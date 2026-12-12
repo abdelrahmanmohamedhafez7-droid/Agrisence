@@ -1,0 +1,204 @@
+/**
+ * READ_ONLY_BACKEND adapter — allowlist-driven, symbolic identifiers only.
+ *
+ * Design constraints (see READ_ONLY_ADAPTER_ALLOWLIST.json v3 and
+ * P3_02_ARCHITECTURE_DECISIONS.md AD-05):
+ *   - the caller names a symbolic endpoint key, never a URL;
+ *   - the adapter owns the path template and the allowed query keys;
+ *   - identifiers are validated against a per-endpoint pattern and encoded;
+ *   - redirects, credentials and non-loopback origins are refused;
+ *   - no fallback: every failure surfaces as a typed SourceError.
+ *
+ * The adapter is inert unless an operator configures a private loopback origin.
+ * It is never enabled by default and is never reachable from the MOCK profile.
+ */
+import { SourceError, ERROR_CODES } from "./errors.js";
+
+const IDENTIFIER_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$/;
+const LOOPBACK_HOSTS = new Set(["127.0.0.1", "127.0.0.2", "::1", "localhost"]);
+
+/** The eighteen proposed GET templates, keyed symbolically. */
+export const READ_ONLY_ENDPOINTS = Object.freeze({
+  "health": Object.freeze({ path: "/api/v1/health", params: {}, description: "Process liveness and buffer length." }),
+  "iot-status": Object.freeze({ path: "/api/v1/iot/status", params: {}, description: "Adapter presence; no connection attempt." }),
+  "iot-contracts": Object.freeze({ path: "/api/v1/iot/contracts", params: {}, description: "Static contract example payload." }),
+  "config": Object.freeze({ path: "/api/v1/config", params: {}, description: "Feature contract and documentation notes." }),
+  "providers": Object.freeze({ path: "/api/v1/providers", params: {}, description: "Registered provider listing." }),
+  "models-registry": Object.freeze({ path: "/api/v1/models/registry", params: {}, description: "Model adapter families; no crop pipeline construction." }),
+  "sensors-registry": Object.freeze({ path: "/api/v1/sensors/registry", params: {}, description: "Validated sensor registry." }),
+  "sensors-mapping": Object.freeze({ path: "/api/v1/sensors/mapping", params: {}, description: "Feature mapping." }),
+  "workflow-plan": Object.freeze({ path: "/api/v1/workflow/plan", params: {}, description: "Workflow graph definition." }),
+  "workflow-dependencies": Object.freeze({ path: "/api/v1/workflow/dependencies", params: {}, description: "Dependency preview; no execution." }),
+  "components": Object.freeze({ path: "/api/v1/components", params: {}, description: "Component and rule versions." }),
+  "integration-status": Object.freeze({ path: "/api/v1/integration/status", params: {}, description: "Identity and rule authority reporting." }),
+  "profiles-crops": Object.freeze({ path: "/api/v1/profiles/crops", params: {}, description: "Crop-profile catalogue." }),
+  "irrigation-state": Object.freeze({
+    path: "/api/v1/irrigation/state",
+    params: { day: { pattern: "^\\d{4}-\\d{2}-\\d{2}$", description: "ISO calendar day (YYYY-MM-DD)." } },
+    query: ["day"],
+    description: "Irrigation state; a newer requested day returns a derived, non-persisted view."
+  }),
+  "vent-state": Object.freeze({ path: "/api/v1/vent-simulation/state", params: {}, description: "Vent safety snapshot and projection." }),
+  "vent-operation": Object.freeze({
+    path: "/api/v1/vent-simulation/operations/{operation_id}",
+    params: { operation_id: { pattern: "^[A-Za-z0-9._-]{1,64}$", description: "Operation identifier." } },
+    description: "Read-only projection of one vent operation."
+  }),
+  "vent-overrides": Object.freeze({ path: "/api/v1/vent-simulation/overrides", params: {}, description: "Override listing." }),
+  "vent-override": Object.freeze({
+    path: "/api/v1/vent-simulation/overrides/{override_id}",
+    params: { override_id: { pattern: "^[A-Za-z0-9._-]{1,64}$", description: "Override identifier." } },
+    description: "One override record; the handler never mutates storage."
+  })
+});
+
+export const READ_ONLY_ENDPOINT_COUNT = Object.freeze(Object.keys(READ_ONLY_ENDPOINTS).length);
+
+/** Identifiers that look like traversal or URL syntax are refused outright. */
+export function validateIdentifier(name, value) {
+  if (typeof value !== "string" || value.length === 0) {
+    throw new SourceError(`missing identifier for ${name}`, ERROR_CODES.INVALID_IDENTIFIER);
+  }
+  if (value.length > 64) throw new SourceError(`identifier for ${name} is too long`, ERROR_CODES.INVALID_IDENTIFIER);
+  if (value === "." || value === ".." || value.includes("..")) {
+    throw new SourceError(`identifier for ${name} contains a traversal segment`, ERROR_CODES.INVALID_IDENTIFIER);
+  }
+  if (/[\\/]/.test(value) || value.includes("?") || value.includes("#") || value.includes("@")) {
+    throw new SourceError(`identifier for ${name} contains path or URL syntax`, ERROR_CODES.INVALID_IDENTIFIER);
+  }
+  if (/%2f|%2e|%5c|%00/i.test(value)) {
+    throw new SourceError(`identifier for ${name} contains an encoded separator or null byte`, ERROR_CODES.INVALID_IDENTIFIER);
+  }
+  if (!IDENTIFIER_PATTERN.test(value)) {
+    throw new SourceError(`identifier for ${name} contains characters outside the allowed set`, ERROR_CODES.INVALID_IDENTIFIER);
+  }
+  return value;
+}
+
+export function resolveEndpoint(key) {
+  const endpoint = READ_ONLY_ENDPOINTS[key];
+  if (!endpoint) throw new SourceError(`endpoint not on the allowlist: ${String(key)}`, ERROR_CODES.UNKNOWN_ENDPOINT);
+  if (endpoint.path.includes("{param}")) {
+    for (const [name, rule] of Object.entries(endpoint.params)) {
+      if (!rule.pattern) throw new SourceError(`endpoint ${key} lacks an identifier rule`, ERROR_CODES.UNKNOWN_ENDPOINT);
+    }
+  }
+  return endpoint;
+}
+
+export function buildRequestUrl(key, params = {}, origin) {
+  const endpoint = resolveEndpoint(key);
+  let pathname = endpoint.path;
+  for (const [name, rule] of Object.entries(endpoint.params)) {
+    const raw = params[name];
+    if (raw === undefined || raw === null || raw === "") {
+      throw new SourceError(`missing identifier ${name} for ${key}`, ERROR_CODES.INVALID_IDENTIFIER);
+    }
+    validateIdentifier(name, raw);
+    if (!new RegExp(rule.pattern).test(raw)) {
+      throw new SourceError(`identifier ${name} for ${key} does not match ${rule.pattern}`, ERROR_CODES.INVALID_IDENTIFIER);
+    }
+    pathname = pathname.replace(`{${name}}`, encodeURIComponent(raw));
+  }
+  const base = validateOrigin(origin);
+  const search = new URLSearchParams();
+  for (const name of endpoint.query ?? []) {
+    if (params[name] === undefined || params[name] === null) continue;
+    validateIdentifier(name, params[name]);
+    search.set(name, params[name]);
+  }
+  const suffix = search.toString() ? `?${search.toString()}` : "";
+  return `${base}${pathname}${suffix}`;
+}
+
+/** Accepts only http(s) loopback origins without credentials. */
+export function validateOrigin(origin) {
+  if (typeof origin !== "string" || origin.length === 0) {
+    throw new SourceError("no backend origin configured", ERROR_CODES.NON_LOOPBACK_ORIGIN);
+  }
+  let url;
+  try { url = new URL(origin); } catch { throw new SourceError("backend origin is not a valid URL", ERROR_CODES.NON_LOOPBACK_ORIGIN); }
+  if (url.username || url.password) throw new SourceError("credentials must not be embedded in a backend origin", ERROR_CODES.NON_LOOPBACK_ORIGIN);
+  if (url.protocol !== "http:" && url.protocol !== "https:") throw new SourceError("backend origin must be http or https", ERROR_CODES.NON_LOOPBACK_ORIGIN);
+  if (url.search || url.hash) throw new SourceError("backend origin must not carry a query or fragment", ERROR_CODES.NON_LOOPBACK_ORIGIN);
+  if (!LOOPBACK_HOSTS.has(url.hostname)) throw new SourceError(`backend origin ${url.hostname} is not a loopback address`, ERROR_CODES.NON_LOOPBACK_ORIGIN);
+  if (url.pathname !== "/" && url.pathname !== "") throw new SourceError("backend origin must not carry a base path", ERROR_CODES.NON_LOOPBACK_ORIGIN);
+  return url.origin;
+}
+
+/** Removes fields that could leak host paths, configuration or secrets. */
+const SENSITIVE_KEY = /(path|file|secret|token|password|credential|config|env|key)/i;
+
+export function sanitizeResponse(payload) {
+  if (payload === null || typeof payload !== "object") return payload;
+  if (Array.isArray(payload)) return payload.map(sanitizeResponse);
+  const out = {};
+  for (const [name, value] of Object.entries(payload)) {
+    if (SENSITIVE_KEY.test(name)) continue;
+    out[name] = sanitizeResponse(value);
+  }
+  return out;
+}
+
+export class ReadOnlyBackendAdapter {
+  constructor({ origin = null, fetchImpl = globalThis.fetch, timeoutMs = 5000 } = {}) {
+    this.origin = origin;
+    this.fetchImpl = fetchImpl;
+    this.timeoutMs = timeoutMs;
+  }
+
+  get enabled() {
+    if (!this.origin) return false;
+    try { validateOrigin(this.origin); return true; } catch { return false; }
+  }
+
+  async request(key, params = {}, { signal, generation = null, profile = "READ_ONLY_BACKEND" } = {}) {
+    if (!this.enabled) throw new SourceError("read-only backend is not configured", ERROR_CODES.PROFILE_UNAVAILABLE);
+    const url = buildRequestUrl(key, params, this.origin);
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), this.timeoutMs);
+    const onAbort = () => controller.abort();
+    if (signal) {
+      if (signal.aborted) { clearTimeout(timer); throw new SourceError("request cancelled", ERROR_CODES.ABORTED); }
+      signal.addEventListener("abort", onAbort, { once: true });
+    }
+    let response;
+    try {
+      response = await this.fetchImpl(url, {
+        method: "GET",
+        redirect: "error",
+        credentials: "omit",
+        referrerPolicy: "no-referrer",
+        signal: controller.signal,
+        headers: { accept: "application/json" }
+      });
+    } catch (error) {
+      if (error?.name === "AbortError") {
+        throw new SourceError("request cancelled or timed out", ERROR_CODES.ABORTED);
+      }
+      throw new SourceError(`network request failed: ${error.message}`, ERROR_CODES.NETWORK, { cause: String(error) });
+    } finally {
+      clearTimeout(timer);
+      if (signal) signal.removeEventListener("abort", onAbort);
+    }
+    if (!response.ok) throw new httpError(response.status, url);
+    let payload;
+    try { payload = await response.json(); } catch { throw new SourceError("backend returned invalid JSON", ERROR_CODES.HTTP_STATUS); }
+    return Object.freeze({
+      key,
+      url,
+      generation,
+      profile,
+      data: sanitizeResponse(payload),
+      sanitized: true
+    });
+  }
+}
+
+function httpError(status, url) {
+  return new SourceError(`backend returned HTTP ${status}`, ERROR_CODES.HTTP_STATUS, { status, url });
+}
+
+export function createReadOnlyAdapter(config) {
+  return new ReadOnlyBackendAdapter({ origin: config?.origin ?? null, timeoutMs: config?.timeoutMs ?? 5000 });
+}

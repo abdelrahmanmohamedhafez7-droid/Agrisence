@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="light" data-source="MOCK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AgriSense Engineering Studio — fixture-driven engineering shell</title>
+<meta name="description" content="Standalone engineering shell for AgriSense AI V1. Default source is MOCK: deterministic fixtures, session-local synthetic state, no device or production connectivity.">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/layout.css">
+<link rel="stylesheet" href="assets/components.css">
+<link rel="stylesheet" href="assets/pages.css">
+</head>
+<body>
+<a class="skip-link" href="#main-content" data-i18n-key="skip.link">Skip to main content</a>
+
+<header class="app-header" role="banner">
+  <div class="app-header__inner">
+    <div class="brand">
+      <span class="brand__mark" aria-hidden="true">AS</span>
+      <div class="brand__text">
+        <p class="brand__name">AgriSense Engineering Studio</p>
+        <p class="brand__sub" data-i18n-key="brand.sub">Independent P3 engineering shell · not production software</p>
+      </div>
+    </div>
+
+    <div class="source-indicator" role="status" aria-live="polite" aria-atomic="true">
+      <span class="source-indicator__label" data-i18n-key="source.label">Source</span>
+      <span class="source-indicator__value" id="source-indicator" data-source="MOCK">MOCK · synthetic fixtures</span>
+    </div>
+
+    <div class="controls">
+      <label class="control" for="profile-select">
+        <span data-i18n-key="control.profile">Source profile</span>
+      </label>
+      <select id="profile-select" class="control__select" name="profile">
+        <option value="MOCK" selected>MOCK (default, local fixtures)</option>
+        <option value="READ_ONLY_BACKEND" disabled>READ_ONLY_BACKEND (disabled)</option>
+      </select>
+      <button type="button" id="locale-toggle" class="control__button" aria-pressed="false">العربية</button>
+      <button type="button" id="theme-toggle" class="control__button" aria-pressed="false">Dark</button>
+    </div>
+  </div>
+</header>
+
+<nav class="app-nav" aria-label="Studio sections">
+  <div class="app-nav__inner">
+    <p class="app-nav__label" data-i18n-key="nav.label">Pages</p>
+    <ul id="nav-list" class="app-nav__list">
+      <li><a href="#/overview" data-page-link="overview" aria-current="page">Overview</a></li>
+      <li><a href="#/sensors" data-page-link="sensors">Sensor Studio</a></li>
+      <li><a href="#/journeys" data-page-link="journeys">Six-Journey Scenario Builder</a></li>
+      <li><a href="#/diagnostics" data-page-link="diagnostics">AI, Rules &amp; Component Diagnostics</a></li>
+      <li><a href="#/irrigation" data-page-link="irrigation">Irrigation</a></li>
+      <li><a href="#/ventilation" data-page-link="ventilation">Ventilation A &amp; B</a></li>
+      <li><a href="#/camera" data-page-link="camera">Camera</a></li>
+      <li><a href="#/alerts" data-page-link="alerts">Alerts &amp; Event Timeline</a></li>
+      <li><a href="#/settings" data-page-link="settings">Diagnostics &amp; Settings</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main id="main-content" class="app-main" tabindex="-1">
+  <p id="route-announce" class="visually-hidden" role="status" aria-live="polite"></p>
+
+  <section class="page" id="page-overview" data-page="overview" aria-label="Overview" hidden>
+    <div class="page__body" id="overview-body"></div>
+  </section>
+
+  <section class="page" id="page-sensors" data-page="sensors" aria-label="Sensor Studio" hidden>
+    <div class="page__body" id="sensors-body"></div>
+  </section>
+
+  <section class="page" id="page-journeys" data-page="journeys" aria-label="Six-Journey Scenario Builder" hidden>
+    <div class="page__body" id="journeys-body"></div>
+  </section>
+
+  <section class="page" id="page-diagnostics" data-page="diagnostics" aria-label="AI, Rules and Component Diagnostics" hidden>
+    <div class="page__body" id="diagnostics-body"></div>
+  </section>
+
+  <section class="page" id="page-irrigation" data-page="irrigation" aria-label="Irrigation" hidden>
+    <div class="page__body" id="irrigation-body"></div>
+  </section>
+
+  <section class="page" id="page-ventilation" data-page="ventilation" aria-label="Ventilation A and B" hidden>
+    <div class="page__body" id="ventilation-body"></div>
+  </section>
+
+  <section class="page" id="page-camera" data-page="camera" aria-label="Camera" hidden>
+    <div class="page__body" id="camera-body"></div>
+  </section>
+
+  <section class="page" id="page-alerts" data-page="alerts" aria-label="Alerts and Event Timeline" hidden>
+    <div class="page__body" id="alerts-body"></div>
+  </section>
+
+  <section class="page" id="page-settings" data-page="settings" aria-label="Diagnostics and Settings" hidden>
+    <div class="page__body" id="settings-body"></div>
+  </section>
+</main>
+
+<footer class="app-footer" role="contentinfo">
+  <p data-i18n-key="footer.note">Engineering shell for independent P3 review. Not a production interface; no actuator, device or owner-data path is implemented.</p>
+</footer>
+
+<noscript>
+  <p class="noscript">This shell requires JavaScript. The documentation and contracts under <code>docs/M3/parallel/P3-engineering-gui/</code> remain readable without it.</p>
+</noscript>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

@@ -1,318 +1,168 @@
-# P3-01 — Engineering GUI & Simulator Studio: Discovery Status
+# P3 Engineering GUI — Status
 
-| Field | Value |
-|---|---|
-| Checkpoint | `P3-01-R1_DISCOVERY_CORRECTIONS` (revision of `P3-01_DISCOVERY_AND_CAPABILITY_MATRIX`) |
-| Assignment | Assignment 01 — P3-01 Discovery and Capability Matrix |
-| Lane | P3 — Engineering GUI & Simulator Studio (independent of Flutter and firmware) |
-| Final disposition | **`P3_01_DISCOVERY_PUBLISHED_PENDING_INDEPENDENT_REVIEW`** |
-| `lane_accepted` | **false** |
-| `project_accepted` | **false** |
-| `production_ready` | **false** |
-| `physical_commissioning_performed` | **false** |
-| Subject commit (immutable base) | `ad0ee98dfd76346f7e0e341b0558d8a023cf08d3` |
-| Revision subject (published predecessor) | `2be24d273bd4b9d7448af9357d1fd4e32e80ca46` (tree `2fe14fcdce566b2361c51bf4eea60ead7f72a292`) |
-| Revision parent | `78ff42d61735cc273b88fedd315f5336bb045d4d` |
-| Immutable base parent | `a3ee12cd525292a9c8678ed53597bb0321155aba` |
-| Subject tree | `2857740bc8733b6db5336f855138c854a476c451` |
-| Publication target | `refs/heads/parallel/p3-engineering-gui` (fast-forward only) |
-| A4 reference | `40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9` (read-only; not merged) |
-| Date | 2026-12-12 (revision R1) |
+**Checkpoint:** `P3-02_UX_AND_ARCHITECTURE`
+**Entry head:** `0b8f9c17e5c90bed00f4ff51e4ec4d19bae105ce`
+**Entry tree:** `a466ca7cf98862e4736a1e7d8bb75a59e74266a9`
+**Disposition:** `P3_02_UX_ARCHITECTURE_PUBLISHED_PENDING_INDEPENDENT_REVIEW`
+
+This document describes the P3-02 foundation as published. It is not an
+acceptance, not a production-readiness statement and not a claim of browser or
+scientific verification.
 
 ## 1. What this checkpoint is
 
-P3-01 is the **discovery and capability-matrix** deliverable for Assignment 01.
-It records what the repository actually contains at the pinned base, reconciles
-that state against the master plans and against the frozen A4 prototype, and
-produces a testable contract for the future Engineering GUI and Simulator
-Studio. It does **not** implement the GUI, does **not** create a simulator, and
-does **not** claim acceptance of any kind.
+A standalone, fixture-driven engineering shell under `engineering_gui/`, plus a
+documentation set that specifies its information architecture, design tokens,
+page contracts, state and source behaviour, and fixture contract.
 
-The deliverable is entirely documentation and machine-readable data under one
-exclusive root:
+The shell exists to let a reviewer inspect the intended structure without
+running a production system. It is not a second backend: it holds no database,
+executes no rule engine, performs no model inference and exposes no actuator.
 
-```
-docs/M3/parallel/P3-engineering-gui/
-```
+The canonical backend remains the only authority for real records. Nothing in
+this checkpoint writes to it.
 
-relative to `ACTIVE_BACKEND_ROOT`.
+## 2. Delivered
 
-## 2. Headline findings
+### 2.1 Implementation (`engineering_gui/`)
 
-1. **The backend is real but unverified in this environment.** The canonical
-   FastAPI application exposes 57 route registrations, a six-journey workflow
-   router, a simulated pump state machine, a simulated ventilation state
-   machine, and an irrigation persistence layer. None of it could be imported or
-   executed here because `fastapi`, `pydantic`, `uvicorn`, `httpx`, and
-   `pytest` are not installed (limitation L-01). Every backend capability is
-   therefore recorded as `IMPLEMENTED_NOT_VERIFIED` or `BLOCKED`, never as
-   verified.
-2. **The simulator already exists, in-process, and is safe by construction.**
-   `services/pump_simulation.py` and `services/vent_simulation.py` are pure
-   state machines that require a literal double opt-in and never touch hardware.
-   The GUI's simulator mode should reuse them rather than reimplement them.
-3. **Camera capture is not implementable today.** `capture_status` is an accepted
-   F01 up kind but is excluded from `INBOUND_DELIVERY_KINDS`; there is no F02
-   capture path; no durable receipt exists. The F04 blocker is recorded, not
-   bypassed (`P3-G-01`…`P3-G-03` are `BLOCKED`).
-4. **The 15-channel vocabulary is not a REST contract.** It lives in the F04
-   simulator. Four conversions are explicitly refused: CO2 ppm from raw ADC,
-   PPFD from lux, litres from pulses, and tank percentage from two floats. The
-   GUI must preserve those refusals rather than reintroduce the conversions as
-   display conveniences.
-5. **A4 is a presentation shell, not an integration.** Its 12 views, defensive
-   DOM handling, and conformance harness are worth reusing; its fixture bundle,
-   absence of network I/O, and absence of inference are not. Reuse is selective
-   (see `A4_PROTOTYPE_REUSE_ASSESSMENT.md` §6).
-6. **Several real gaps exist that no amount of GUI work can close**: no incident
-   store (G04), no durable event timeline, no export route, no reset route, no
-   locale support, and no authentication/tenant model. These are recorded as
-   `BLOCKED` with named prerequisites rather than papered over.
-
-## 3. Deliverable inventory
-
-| File | Purpose |
+| Path | Purpose |
 |---|---|
-| `STATUS.md` | This human-readable status and disposition. |
-| `STATUS.json` | Machine-readable status, dispositions and gate results. |
-| `HANDOFF_MANIFEST.json` | Byte-level inventory of every immutable artefact in this root. |
-| `CHANGELOG.md` | Chronological record of checkpoint changes. |
-| `RECOVERY.md` | Exact recovery procedures for shallow-clone, object-resolution, and scratch-contamination failures. |
-| `P3_01_DISCOVERY_REPORT.md` | Narrative discovery report: repository state, reconciliation, capability classification, channel and journey analysis. |
-| `SOURCE_PROVENANCE.json` | Per-source blob identity, SHA-256 and byte count. |
-| `A4_PROTOTYPE_REUSE_ASSESSMENT.md` | Selective reuse assessment of the A4 prototype. |
-| `FEATURE_CONTRACT_MATRIX.json` | 99 feature records across nine functional areas, with six-value status vocabulary. |
-| `SCENARIO_TEST_MATRIX.md` | 39 planned scenarios (S01–S39), none executed here. |
-| `P3_ARCHITECTURE_PROPOSAL.md` | Design proposal for a future implementation; not an implementation. |
-| `READ_ONLY_ADAPTER_ALLOWLIST.json` | Proposed allowlist for a future read-only adapter; introduces no endpoint. |
-| `evidence/P3-01/01_ENTRY_IDENTITY.md` | Entry identity, worktree state, ancestry, dependency objects. |
-| `evidence/P3-01/02_REMOTE_INVENTORY.md` | 29-head remote inventory at entry and before publication. |
-| `evidence/P3-01/03_SOURCE_VERIFICATION.md` | Route inventory, source hashes, and per-source verification results. |
-| `evidence/P3-01/04_TOOLCHAIN.md` | Measured toolchain and environment facts. |
-| `evidence/P3-01/05_FOCUSED_VALIDATION.md` | Exact commands, exit codes and observed output. |
-| `evidence/P3-01/06_SCOPE_VERIFICATION.md` | Proof of exclusive path scope and non-touch of shared sources. |
-| `evidence/P3-01/07_KNOWN_LIMITATIONS.md` | Limitations, blockers, and observed documentation inconsistencies. |
-| `evidence/P3-01-R1/INDEPENDENT_REVIEW_CORRECTIONS.md` | Review findings and the correction applied to each. |
-| `evidence/P3-01-R1/VALIDATION_RESULTS.json` | Machine-readable output of the R1 structural validator. |
-| `evidence/P3-01-R1/validate_p3_01_r1.py` | The R1 structural validator and its execution instructions. |
+| `index.html` | Semantic shell: banner header, labelled navigation, nine page containers, footer, skip link. |
+| `src/main.js` | Bootstrap, profile/locale/theme wiring, route rendering. |
+| `src/router.js` | Hash router over the nine pages. |
+| `src/locale.js` | EN/AR message dictionary and direction switching. |
+| `src/theme.js` | Light/dark token switching. |
+| `src/api/profile.js` | Source-profile control with generation-based invalidation. |
+| `src/api/mockAdapter.js` | Deterministic fixture bundle; no network path. |
+| `src/api/readOnlyAdapter.js` | Symbolic-key GET adapter; disabled unless a loopback origin is configured. |
+| `src/api/errors.js` | Typed source errors. |
+| `src/domain/` | Channels, journeys, closed state vocabularies, forbidden-conversion guard. |
+| `src/state/` | Source state machine and operation-record timeline ordering. |
+| `src/components/status.js` | Accessible DOM builders for badges, state cards, tables, sparklines. |
+| `src/pages/` | Nine page renderers. |
+| `src/fixtures/` | Deterministic fixtures for channels, journeys and safety-sensitive domains. |
+| `assets/` | Semantic tokens, layout, shared components and page compositions. |
+| `tests/` | Dependency-free unit and static tests. |
+| `serve.mjs` | Dependency-free static server (loopback-capable, traversal-safe). |
+| `package.json` | Zero runtime dependencies; `npm test` and `npm start` scripts. |
+| `config.example.json` | Example configuration shape; no credentials. |
+| `README.md` | Setup, launch command and Egyptian Arabic quick-start. |
 
-## 4. Capability classification summary
+### 2.2 Documentation (`docs/M3/parallel/P3-engineering-gui/`)
 
-The six permitted values are defined in `FEATURE_CONTRACT_MATRIX.json`. Counts
-across the 99 records:
+`P3_02_UX_ARCHITECTURE_SPECIFICATION.md`, `P3_02_ARCHITECTURE_DECISIONS.md`,
+`UI_DESIGN_TOKENS.md`, `UI_PAGE_CONTRACTS.json`,
+`UI_STATE_AND_SOURCE_CONTRACT.md`, `SCENARIO_FIXTURE_CONTRACT.json`,
+plus extended `FEATURE_CONTRACT_MATRIX.json`, `SCENARIO_TEST_MATRIX.md`,
+`READ_ONLY_ADAPTER_ALLOWLIST.json` and `P3_ARCHITECTURE_PROPOSAL.md`.
 
-| Status | Count | Meaning in this checkpoint |
+`evidence/P3-02/` records the toolchain, build and test results, the browser
+blocker, the simulator-persistence correction evidence and the validator
+improvements.
+
+## 3. Capability accounting
+
+The P3-01 matrix remains intact: **99 records**, nine functional areas, six
+journeys and fifteen channels. No P3-01 status was upgraded.
+
+Fifteen P3-02 records are appended in a separate `p3_02_records` array:
+
+| Status | Count | Meaning |
 |---|---|---|
-| `IMPLEMENTED_NOT_VERIFIED` | 66 | Present in committed source at the pinned commit; not executed here. |
-| `BLOCKED` | 17 | A named prerequisite or protected-contract change prevents implementation. |
-| `SIMULATION_ONLY` | 15 | Exists only inside a simulator or synthetic fixture; no physical path. |
-| `NOT_APPLICABLE` | 1 | Deliberately out of scope for this release. |
-| `IMPLEMENTED_VERIFIED` | 0 | Nothing was executed and observed end-to-end in this environment. |
-| `PROPOSED_MOCK_ONLY` | 0 | No feature was promoted on a mock alone. |
+| `SIMULATION_ONLY` | 11 | Fixture-driven views that render synthetic data only. |
+| `IMPLEMENTED_NOT_VERIFIED` | 4 | Implemented and covered by unit or static tests; not verified in a browser. |
+| `IMPLEMENTED_VERIFIED` | 0 | No capability is claimed as verified. |
 
-The 15 `SIMULATION_ONLY` records are exactly the 15 F04 channels
-(`P3-B-01`…`P3-B-15`). The absence of `IMPLEMENTED_VERIFIED` is a statement about
-this environment, not a defect finding: no backend runtime was available.
+The P3-02 records cover journey selection, timeline labelling, diagnostics,
+irrigation lifecycle and water accounting, window independence, camera stages
+and buffer handling, alert lifecycle, profile switching, locale, theme and the
+static server.
 
-## 5. Safety posture
+## 4. Safety posture
 
-The following invariants were treated as non-negotiable throughout discovery and
-are carried into the contract matrix:
+* **No actuation.** No pump, valve, vent or camera control exists. Irrigation and
+  ventilation pages render records; they expose no control surface.
+* **No invented values.** Missing readings render as an em dash; delivered water
+  is never inferred from an acknowledgement; a tank percentage is never derived
+  from two floats.
+* **No fabricated science.** No rule, model or conversion is reimplemented in
+  JavaScript. The four conversions the F04 node refuses are refused in code.
+* **No fabricated diagnosis.** A non-image buffer is never rendered as an image,
+  and a diagnosis is never produced from a buffer, an upload or a receipt.
+* **No combined success.** Windows A and B keep separate identities and outcomes;
+  a fault in one is never averaged into a pair-level success.
+* **No silent fallback.** A read-only failure is an explicit error; the shell
+  never substitutes fixtures for backend data.
 
-* **Missing data never becomes zero.** A missing channel stays absent; it is
-  never zero-filled.
-* **No derived physical quantity without a calibration.** CO2 ppm is not derived
-  from `raw_adc`; PPFD is not derived from lux; litres are not derived from
-  uncalibrated pulses; tank percentage is not derived from two floats.
-* **ACK is not confirmation.** An acknowledged command is not a delivered
-  volume; a `capture_status` heartbeat is not image capture.
-* **Independent failures are never aggregated into a combined success.** Window
-  A failing while Window B succeeds is reported as two outcomes, never as
-  "ventilation OK".
-* **A non-image buffer is never presented as an image.** The F04 synthetic buffer
-  is explicitly not JPEG.
-* **No real actuation.** Nothing in this checkpoint issues, simulates through a
-  real actuator, or authorizes a physical command.
+## 5. Simulator persistence correction
 
-## 6. Explicit non-claims
+The pinned backend simulation services are **SQLite-backed**, not in-memory-only:
 
-* No backend route was added, removed, or modified.
-* No database was opened for write; no broker was launched; no device was
-  addressed.
-* No A4 file was merged, cherry-picked, or copied into the delivery root.
-* No `engineering_gui/` directory was created; it remains the future
-  implementation root.
-* No test was executed against the canonical backend; the 563-check and 81-check
-  results belong to the A4 conformance suite, run against a scratch extraction
-  of the immutable A4 commit.
-* No claim is made that MOD-01…MOD-12 modularity, G05 component-lifecycle
-  acceptance, or G06 six-journey acceptance is satisfied or partially satisfied.
+* `services/pump_simulation.py` — `PumpSimulation` (line 540) accepts a store
+  (line 547); reconciliation and persistence use `BEGIN IMMEDIATE`.
+* `services/vent_simulation.py` — explicit SQLite lifecycle documentation;
+  `VentSimulation` (line 336) accepts a store (line 344) and performs multiple
+  `BEGIN IMMEDIATE` transactions.
 
-## 7. Review status
+Three concepts are kept separate:
 
-This checkpoint is **published for independent review**, not accepted. The
-disposition `P3_01_DISCOVERY_PUBLISHED_PENDING_INDEPENDENT_REVIEW` means:
+| Concept | Execution | Persistence | Status here |
+|---|---|---|---|
+| Browser MOCK profile | In-process fixture assembly | None; session-local view state | Implemented |
+| Isolated backend simulator | May reuse the real services | Dedicated isolated SQLite store | Not implemented; future, separately authorized |
+| `READ_ONLY_BACKEND` | Strict allowlisted GETs | Read-only by definition | Declared, disabled |
 
-* the artefacts are complete against the Assignment 01 deliverable list;
-* the evidence is traceable to named commits and hashes;
-* an external reviewer has not yet adjudicated the capability classifications,
-  the A4 reuse decisions, or the architecture proposal.
+The browser shell does not import, reimplement or execute those services, and no
+statement in this checkpoint asserts that they ran. A fixture replay is not a
+simulation result.
 
-A review of this checkpoint was subsequently received. It accepted the
-publication integrity, scope, provenance and historical evidence, and
-conditionally accepted the content: five targeted corrections were required.
-They are applied in §8 and published as revision R1 (§10.3). Conditional
-acceptance is not acceptance: the disposition above remains unchanged, and
-`lane_accepted` and `project_accepted` remain `false`.
+## 6. Read-only profile
 
-`lane_accepted`, `project_accepted`, `production_ready`, and
-`physical_commissioning_performed` are all **false** and must remain false until
-an authorized acceptance process changes them.
+`READ_ONLY_BACKEND` is declared but disabled. The adapter implements the strict
+contract: symbolic endpoint keys instead of URLs, per-endpoint identifier
+validation and encoding, loopback-only origins without credentials, redirect
+refusal, query-key allowlisting and response sanitisation. The eighteen proposed
+GET templates remain **proposed, not runtime-verified**; the nineteen eligible
+feature records refer to a smaller set of distinct templates.
 
-## 8. Revision R1 — corrections applied
+## 7. Explicit non-claims
 
-Independent review accepted the discovery package's publication integrity,
-scope, provenance and historical evidence, and conditionally accepted its
-content. Five targeted corrections were required. They are applied here without
-repeating discovery or re-running the A4 campaign. The revision's gate results
-are recorded in `STATUS.json` (`r1_gates`): corrections complete, applicable
-focused checks passing, publication readback passing, and zero out-of-scope
-changes. The readback gate refers to the published revision, not to this
-section.
+* No browser acceptance: no browser engine was available, so no visual,
+  interaction, responsive-layout or assistive-technology result is claimed.
+* No backend verification: no FastAPI/pydantic runtime was available, so no
+  backend import or request was exercised.
+* No scientific claim: fixtures are invented values; nothing here is a
+  measurement, a diagnosis or an agronomic recommendation.
+* No modularity or gate claim: MOD-01…MOD-12, G05 and G06 remain unclaimed.
+* No production readiness and no physical commissioning.
 
-### R1-C01 — Strict read-only semantics
+## 8. Review status
 
-The architecture proposal previously described the read-only view as GET-only
-while also admitting `POST /api/v1/readings` and listing
-`POST /api/v1/rules/5/evaluate`. Both statements were wrong. The proposal now
-states that `READ_ONLY_BACKEND` accepts only allowlisted, source-reviewed `GET`
-operations; no `POST`, `PUT`, `PATCH` or `DELETE` is eligible, including
-advisory evaluation, inference and synthetic ingestion. Transport
-admissibility is separated from scientific classification and from
-persistence behaviour. Synthetic ingestion is reassigned to the simulator /
-mock profile, where its in-memory write is explicitly labelled.
+`lane_accepted`, `project_accepted`, `production_ready` and
+`physical_commissioning_performed` are all **false**.
 
-### R1-C02 — Feature classification reconciliation
+`general_central_review_required` is **false**: this checkpoint was reviewed by
+independent P3 Central, not by General Central, and no General Central escalation
+condition was identified. `independent_p3_review_required` is **true**.
 
-Six records were observed with `POST` methods (or no route at all) while
-carrying `read_only_safe=true`. A new field,
-`read_only_backend_eligible`, now states transport eligibility explicitly and
-is `false` for every non-GET record and every record without a concrete
-verified route. `read_only_safe` was separately re-reviewed: it is now `false`
-for the GET routes whose handlers write or lazily initialise state
-(`/api/v1/models/crops` and the three `/api/v1/pump-simulation/*` reads), because
-lazy timeout reconciliation persists a transition inside a `GET`. Those routes
-are recorded as `excluded_read_only_candidate` and appear in the allowlist's
-`excluded_routes` with the observed mechanism.
+## 9. History of the preceding checkpoint
 
-### R1-C03 — Authorization and isolation
+P3-01 (discovery and capability matrix) was published at `2be24d27…` and
+corrected by revision R1 at `4d8bfc85…`, followed by readback and gate-record
+commits. Those artefacts remain in the delivery root and are unchanged by this
+checkpoint except where this checkpoint explicitly extends them (the feature
+matrix gained an additive `p3_02_records` array; the scenario matrix gained
+S40–S59; the architecture proposal was corrected for simulator persistence;
+the allowlist advanced to v3).
 
-The backend has no accepted G01 tenant/ownership model, and `farm`/`plot` are
-partition keys rather than authorization. The proposal now forbids production
-or owner-data connectivity, public deployment, device connectivity, credential
-entry into the browser bundle, arbitrary remote hosts, and access to real
-farm/plot operational data. Optional backend access is restricted to an
-explicitly configured private loopback test backend with synthetic data and an
-isolated store; the default profile is MOCK. A test that imports `api.app` must
-set `AGRISENSE_DB_PATH` to a dedicated temporary path before import.
+The R1 correction record, its validator and its results remain under
+`evidence/P3-01-R1/` and are preserved as history.
 
-### R1-C04 — Coordination schema
+## 10. Publication
 
-`STATUS.json` now exposes the review's required coordination fields
-(`lane`, `checkpoint`, `base_sha`, `subject_sha`, `status`, `lane_accepted`,
-`project_accepted`, `completed`, `remaining`, `dependency_pins`,
-`test_results`, `blockers`, `next_action`, `general_central_review_required`,
-`owner_action_required`). `subject_sha` names the prior published commit, not
-the future containing commit. STATUS.md, STATUS.json, RECOVERY.md and
-CHANGELOG.md now agree on the entry identity, completed gates, remaining gates,
-limitations and next action.
-
-### R1-C05 — Design ambiguities
-
-The documented disagreements (soil EC units, humidity units, raw-ADC
-interpretation, physical versus logical sensor identity, profile versus
-trained-model availability, camera capture-status admission, and the G03/G04/G05
-future contracts) are preserved rather than resolved by invention. No conversion
-is introduced for CO₂, PPFD, litres, tank percentage or physical position, and
-the timeline discussion states explicitly that no complete authoritative event
-ledger exists; the interim view may only present labelled operation records.
-
-## 9. Revision publication
-
-R1 is published as additional commits on the same branch, after the accepted
-content commit, by normal fast-forward only. The revision commits change
-documents and machine-readable records inside this root; they add no backend
-route, no database write, and no device interaction.
-
-## 10. Publication readback
-
-The checkpoint was published to `refs/heads/parallel/p3-engineering-gui` by a
-single fast-forward push from `ad0ee98dfd76346f7e0e341b0558d8a023cf08d3` to
-`260abc8fd3b4961e8e4580c26a83c7205e7d1341`:
-
-* **Publication commit:** `260abc8fd3b4961e8e4580c26a83c7205e7d1341`
-* **Published tree:** `8b51a318737d20b6f932d2d80019bfbd26163155`
-* **Push range:** `ad0ee98d..260abc8f` (linear, one commit, no merge commit,
-  no force-push)
-* **Readback command:** `git ls-remote --heads origin`
-* **Readback result (immediately after the content push):** 29 heads, identical
-  to the entry inventory except for the target ref itself; `main` (`d80f903…`)
-  and `arena/b7904c38-agrisence` (`d62fd831…`) unchanged; no tags.
-
-### 10.1 A later readback observed an external ref addition
-
-A subsequent full inventory, taken after the metadata commits, returned **30
-heads**. One ref was present that was not in the entry inventory:
-
-```
-ad0ee98dfd76346f7e0e341b0558d8a023cf08d3  refs/heads/parallel/p2-flutter-handoff
-```
-
-That ref points at the **entry commit**, not at any commit produced here, and
-was not created, pushed, or written by this checkpoint; only
-`refs/heads/parallel/p3-engineering-gui` was written. It is recorded here
-because an unexplained head-count change would otherwise look like an anomaly
-in this checkpoint's own history. Its shape is consistent with a sibling lane publishing a handoff ref against
-the same shared base, but this checkpoint makes no claim about who created it
-or why. The per-ref comparison
-remains the authoritative check; a bare head count is not.
-
-### 10.2 Follow-up metadata commits
-
-The readback above was written into this document *after* the publication
-commit, which necessarily requires a further commit. That follow-up is
-metadata-only: it records the readback and changes no evidence, classification,
-or contract. Its own SHA is deliberately not embedded in itself, for the
-self-reference reason stated in `02_REMOTE_INVENTORY.md` §4. Readers who need a
-single immutable reference should cite `260abc8f…` as the content-bearing
-publication commit and treat the tip of `parallel/p3-engineering-gui` as the
-current location of this document.
-
-
-### 10.3 Revision R1 readback
-
-The correction revision was published to the same branch by a normal
-fast-forward push, after the accepted content commit:
-
-* **Revision commit:** `4d8bfc850f33ca751b5b6f274c862b324ee854a6`
-* **Revision tree:** `998004e2476e413b19981471c6ff3ed6be37ab28`
-* **Revision parent:** `2be24d273bd4b9d7448af9357d1fd4e32e80ca46` (the accepted
-  discovery publication; not the immutable base `ad0ee98d`)
-* **Push range:** `2be24d27..4d8bfc85` (linear, one commit, no merge commit,
-  no force-push, no tag)
-* **Readback command:** `git ls-remote --heads origin refs/heads/parallel/p3-engineering-gui`
-* **Readback result:** `4d8bfc850f33ca751b5b6f274c862b324ee854a6`
-* **Remote tree comparison:** `refs/remotes/origin/verify-p3^{tree}` equals
-  local `HEAD^{tree}` (`998004e2…`), so the pushed tree is byte-identical to the
-  verified local tree.
-* **Manifest re-verification from the remote commit:** all 21 entries recomputed
-  from `git cat-file blob` at the published revision — 0 size mismatches and 0
-  SHA-256 mismatches.
-* **Validator:** `python3 evidence/P3-01-R1/validate_p3_01_r1.py` → exit 0,
-  31/31 checks passed; `evidence/P3-01-R1/VALIDATION_RESULTS.json` records the
-  same result. These are structural checks, not runtime verification.
-* **Worktree:** clean after the push; no staged or unstaged file remains.
-
-The readback statements above were written into a metadata-only follow-up
-commit on this branch; that commit changes no evidence file and does not alter
-the revision commit identity recorded here.
+P3-02 is published on the same branch by normal fast-forward only. The
+publication readback — commit, tree, parent, manifest bytes and remote inventory —
+is recorded in `evidence/P3-02/` and in `STATUS.json` (`publication.p3_02`)
+after the push. No commit embeds its own SHA; the publication tip is recorded in
+a separate receipt.

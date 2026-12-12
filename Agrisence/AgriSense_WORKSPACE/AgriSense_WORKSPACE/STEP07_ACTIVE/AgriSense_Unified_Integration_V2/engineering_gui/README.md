@@ -1,0 +1,125 @@
+# AgriSense Engineering Studio (P3-02)
+
+A standalone, fixture-driven review shell for the AgriSense AI V1 engineering
+GUI lane. It is deliberately small: semantic HTML, native ES modules, one
+stylesheet set, no framework and **zero runtime dependencies**.
+
+> **Not production software.** The shell renders invented fixtures. It performs
+> no measurement, no inference and no actuation, and it never contacts a device
+> or a production endpoint.
+
+## Quick start
+
+Requirements: Node.js 20 or newer. No package installation is required.
+
+```bash
+cd engineering_gui
+node serve.mjs
+```
+
+Then open <http://127.0.0.1:8080>. The server binds `0.0.0.0` so it also works
+behind a preview proxy; override the port with `PORT=9000 node serve.mjs`.
+
+To run the tests:
+
+```bash
+npm test          # node --test tests/*.mjs
+```
+
+`npm start` is an alias for `node serve.mjs`.
+
+## What is on screen
+
+Nine pages, reachable from the navigation bar or the URL hash:
+
+1. Overview
+2. Sensor Studio
+3. Six-Journey Scenario Builder
+4. AI, Rules & Component Diagnostics
+5. Irrigation
+6. Ventilation A & B
+7. Camera
+8. Alerts & Event Timeline
+9. Diagnostics & Settings
+
+Each page states its data source and provenance in the footer. Every status is
+shown with a text label and an icon, never by colour alone.
+
+## Source profiles
+
+| Profile | State | Behaviour |
+|---|---|---|
+| `MOCK` | Default, enabled | Deterministic fixtures assembled in process; session-local view state; no network. |
+| `READ_ONLY_BACKEND` | Disabled | Would perform strict, allowlisted GET requests against a private loopback test backend. Disabled until isolation and request enforcement are proven. |
+
+There is no automatic fallback between profiles. A failed read-only request is
+reported as an error; fixtures are never substituted for it.
+
+## Data rules
+
+* Missing readings stay missing and render as an em dash — never zero.
+* Raw values keep their recorded units; no conversion is invented for CO₂, PPFD,
+  litres, tank level or physical position.
+* Reserved, delivered and uncertain water are separate quantities.
+* A command acknowledgement is not delivery confirmation.
+* A non-image buffer is never displayed as a photograph.
+* No diagnosis is fabricated.
+
+## Security posture
+
+* No credentials, tokens or host configuration are embedded in source.
+* The static server serves only files inside this directory and refuses
+  traversal, encoded separators and dotfiles.
+* The read-only adapter refuses non-loopback origins, embedded credentials,
+  redirects, unapproved methods and unapproved query parameters.
+* `config.example.json` shows the shape of a future isolated test configuration;
+  it contains no real values and the shell does not read it.
+
+## Files
+
+```
+index.html            semantic shell and nine page containers
+src/main.js           bootstrap and wiring
+src/router.js         hash routing
+src/locale.js         EN/AR messages and direction
+src/theme.js          light/dark switching
+src/api/               profiles, mock source, read-only adapter, errors
+src/domain/            channels, journeys, states, forbidden conversions
+src/state/             source state machine, timeline ordering
+src/components/        accessible DOM builders
+src/pages/             one renderer per page
+src/fixtures/          deterministic fixtures
+assets/                tokens, layout, components, page styles
+tests/                 unit and static tests
+serve.mjs              dependency-free static server
+config.example.json    configuration shape (no real values)
+```
+
+## إقلام سريع (باللهجة المصرية)
+
+بدء التشغيل:
+
+```bash
+cd engineering_gui
+node serve.mjs
+```
+
+بعدها افتح المتصفح على `http://127.0.0.1:8080`. لا يحتاج التشغيل لأي تثبيت —
+المشروع لا يحوي أي اعتمادية خارجية.
+
+إذا رغبت تشغيل الاختبارات:
+
+```bash
+npm test
+```
+
+ملاحظات مهمة:
+
+- الصفحة الافتراضية "Overview" بتقول بوضوح إن كل الأرقام هتظهر معبرة عن
+  "fixture" وليس قياس فعلي. لا ينبغي استخدام أي قيمة هنا في قرار زراعي.
+- زر تبديل المصدر بيوجد في الشريط العلوي، وقسم "READ_ONLY_BACKEND" معطل
+  عمدًا؛ لو حدّا محاولت فتحه، هتظهر رسالة بيان إن الشبكة معطلة، ولاأ يغيّر حاجة.
+- التبديل بين الإنجليزية والعربية بيتم زر بجانب زر الثيم؛ الاتجاه بيتغير
+  للاتجاه الصحيح مع الحفاظ على ترتيب الأرقام كما هي.
+- لو حدث خطأ في الصفحة، زر "Retry" بيعيد تحميل القوالب نفسها؛
+  مفيش أي حاجة لفتح خادم خارجي.

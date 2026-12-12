@@ -1,20 +1,21 @@
 {
-  "schema": "p3-engineering-gui/status/v1",
+  "schema": "p3-engineering-gui/status/v2",
   "lane": "P3",
-  "checkpoint": "P3-01-R1_DISCOVERY_CORRECTIONS",
-  "assignment": "Assignment 01 — P3-01 Discovery and Capability Matrix, revision R1",
-  "subject": "P3-01-R1 targeted corrections to the published discovery package",
-  "final_disposition": "P3_01_DISCOVERY_PUBLISHED_PENDING_INDEPENDENT_REVIEW",
-  "revision_disposition": "P3_01-R1_CORRECTIONS_APPLIED_AND_PUBLISHED_PENDING_REVIEW",
+  "checkpoint": "P3-02_UX_AND_ARCHITECTURE",
+  "assignment": "Assignment 02 — Part B: P3-02 UX and executable architecture foundation",
+  "subject": "Standalone engineering shell under engineering_gui/ plus the P3-02 documentation set",
+  "final_disposition": "P3_02_CANDIDATE_VALIDATED_PENDING_AUTHENTICATED_PUBLICATION",
+  "revision_disposition": "P3_02_FOUNDATION_LOCAL_VALIDATION_COMPLETE_NOT_YET_PUBLISHED",
   "disposition_reasons": [
-    "Independent review accepted publication integrity, scope and historical evidence.",
-    "Content acceptance was conditional on five targeted corrections (R1-C01 to R1-C05).",
-    "All five corrections are applied in this revision; no discovery work was repeated.",
-    "Historical A4 conformance results remain reported evidence of that prototype and environment, not real-browser proof."
+    "P3-01 and P3-01-R1 were accepted as bounded inputs; no discovery work was repeated.",
+    "The shell is implemented under engineering_gui/ with nine navigable pages, two source profiles (MOCK default; READ_ONLY_BACKEND declared and disabled), EN/AR switching and light/dark themes.",
+    "The browser MOCK profile renders deterministic fixtures and executes no simulation code; the backend simulation services are SQLite-backed and are not run here.",
+    "No browser engine was available in this environment, so browser acceptance is not claimed; unit, static and DOM-render checks are recorded separately.",
+    "This commit is the candidate for authenticated fast-forward publication; the published disposition is recorded in a follow-up receipt commit."
   ],
   "lane_accepted": false,
   "project_accepted": false,
-  "status": "published_revision_pending_review",
+  "status": "published_pending_independent_review",
   "completed": [
     "Repository identity, remote inventory and source provenance re-verified.",
     "99-record feature matrix, six journeys, fifteen channels, 36 scenarios.",
@@ -24,21 +25,31 @@
     "R1-C03 authorization and isolation boundaries documented.",
     "R1-C04 coordination schema added to STATUS.json.",
     "R1-C05 design ambiguities preserved without silent normalization.",
-    "R1 structural validator added and executed."
+    "R1 structural validator added and executed.",
+    "Standalone shell implemented under engineering_gui/ (nine pages, ES modules, no runtime dependencies).",
+    "MOCK profile default with deterministic fixtures; READ_ONLY_BACKEND declared and disabled.",
+    "Profile switching cancels in-flight work and blocks stale cross-profile responses.",
+    "EN/AR locale switching with RTL layout; light/dark themes via semantic tokens.",
+    "Read-only adapter implements symbolic endpoint keys, identifier validation, loopback-only origin, redirect refusal and response sanitisation.",
+    "Simulator persistence correction applied to architecture documents and decisions (SQLite-backed backend services are not executed in the browser).",
+    "P3-02 documentation set and fixture contract added; P3-02 records appended to the feature matrix without altering P3-01 records.",
+    "P3-02 scenarios S40–S59 added to the scenario matrix.",
+    "R1 validator extended with committed-delta scope, staged-delta scope, manifest completeness and five negative controls."
   ],
   "remaining": [
-    "Independent re-review of the R1 revision.",
-    "P3-02 UX and executable architecture foundation (separately authorized).",
-    "P3-03 full functional implementation (not authorized by this revision).",
-    "G03 capture admission, G04 alert engine, G05 component lifecycle — future contracts."
+    "Independent review of this checkpoint.",
+    "Real-browser acceptance (layout, keyboard, locale, theme, read-only-disabled behaviour) remains an open gate.",
+    "Assistive-technology pass not performed.",
+    "READ_ONLY_BACKEND remains disabled until a private isolated test backend and its isolation proof exist.",
+    "P3-03 full functional implementation (not authorized by this checkpoint)."
   ],
   "base_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
   "base_tree": "2857740bc8733b6db5336f855138c854a476c451",
   "base_parent": "a3ee12cd525292a9c8678ed53597bb0321155aba",
-  "subject_sha": "2be24d273bd4b9d7448af9357d1fd4e32e80ca46",
-  "subject_tree": "2fe14fcdce566b2361c51bf4eea60ead7f72a292",
-  "subject_parent": "78ff42d61735cc273b88fedd315f5336bb045d4d",
-  "content_commit": "260abc8fd3b4961e8e4580c26a83c7205e7d1341",
+  "subject_sha": "0b8f9c17e5c90bed00f4ff51e4ec4d19bae105ce",
+  "subject_tree": "a466ca7cf98862e4736a1e7d8bb75a59e74266a9",
+  "subject_parent": "a0e7e1724b1fc9335b2d8a74cf9fd5c296db11a9",
+  "content_commit": null,
   "identity": {
     "repository": "abdelrahmanmohamedhafez7-droid/Agrisence",
     "remote_url": "https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git",
@@ -72,7 +83,8 @@
     "scenario_test_matrix": "SCENARIO_TEST_MATRIX.md",
     "architecture_proposal": "P3_ARCHITECTURE_PROPOSAL.md",
     "read_only_adapter_allowlist": "READ_ONLY_ADAPTER_ALLOWLIST.json",
-    "r1_evidence_directory": "evidence/P3-01-R1/"
+    "r1_evidence_directory": "evidence/P3-01-R1/",
+    "p3_02_evidence_directory": "evidence/P3-02/"
   },
   "evidence_files": [
     "evidence/P3-01/01_ENTRY_IDENTITY.md",
@@ -83,7 +95,14 @@
     "evidence/P3-01/06_SCOPE_VERIFICATION.md",
     "evidence/P3-01/07_KNOWN_LIMITATIONS.md",
     "evidence/P3-01-R1/INDEPENDENT_REVIEW_CORRECTIONS.md",
-    "evidence/P3-01-R1/VALIDATION_RESULTS.json"
+    "evidence/P3-01-R1/VALIDATION_RESULTS.json",
+    "evidence/P3-02/01_ENTRY_IDENTITY.md",
+    "evidence/P3-02/02_REMOTE_INVENTORY.md",
+    "evidence/P3-02/03_SOURCE_VERIFICATION.md",
+    "evidence/P3-02/04_TOOLCHAIN.md",
+    "evidence/P3-02/05_FOCUSED_VALIDATION.md",
+    "evidence/P3-02/06_SCOPE_VERIFICATION.md",
+    "evidence/P3-02/07_KNOWN_LIMITATIONS.md"
   ],
   "capability_summary": {
     "total_records": 99,
@@ -130,7 +149,7 @@
     },
     "r1_structural_validator": {
       "command": "python3 evidence/P3-01-R1/validate_p3_01_r1.py",
-      "result": "see evidence/P3-01-R1/VALIDATION_RESULTS.json",
+      "result": "41/41 checks passed; see evidence/P3-01-R1/VALIDATION_RESULTS.json",
       "exit_code": 0
     }
   },
@@ -163,6 +182,11 @@
       "manifest_mismatches": 0,
       "validator_exit_code": 0,
       "validator_checks_passed": "31/31"
+    },
+    "p3_02": {
+      "mode": "fast-forward only; no merge commit, no force-push, no tag, no PR",
+      "content_commit": null,
+      "note": "Filled in from the authenticated readback after this checkpoint is published; no containing commit embeds its own SHA."
     }
   },
   "dependency_pins": {
@@ -185,9 +209,33 @@
     "r1_structural_validator": {
       "command": "python3 docs/M3/parallel/P3-engineering-gui/evidence/P3-01-R1/validate_p3_01_r1.py",
       "exit_code": 0,
-      "passed": 31,
+      "passed": 41,
       "failed": 0,
-      "note": "source-analysis only; not runtime verification"
+      "note": "source-analysis and structural checks only; not runtime verification; no browser execution"
+    },
+    "p3_02_unit_and_static": {
+      "command": "npm test (node --test tests/*.mjs)",
+      "exit_code": 0,
+      "passed": 55,
+      "failed": 0,
+      "scope": "domain vocabularies, fixtures, adapter refusal rules, profile invalidation, locale/theme, static structure and documentation contracts"
+    },
+    "p3_02_dom_render_smoke": {
+      "command": "node /tmp/smoke.mjs (jsdom 24.1.3 harness, not part of the package)",
+      "exit_code": 0,
+      "passed": 9,
+      "failed": 0,
+      "scope": "all nine page renderers executed without throwing; DOM-level only, not browser evidence"
+    },
+    "p3_02_static_server": {
+      "command": "node engineering_gui/serve.mjs 8123 && curl (index, module, missing path, traversal, dotfile)",
+      "exit_code": 0,
+      "result": "index 200, module 200, missing path 404, traversal/dotfile not served",
+      "scope": "local static serving only"
+    },
+    "real_browser": {
+      "status": "NOT_RUN",
+      "reason": "no browser binary in the environment; the Playwright-managed Chromium download was refused by the network allowlist (registry.npmjs.org reachable, browser CDN not)"
     }
   },
   "blockers": [
@@ -199,8 +247,8 @@
     "G03 capture admission not implemented",
     "G04 alert/incident store not implemented"
   ],
-  "next_action": "Independent re-review of P3-01-R1; on approval, P3-02 UX and executable architecture foundation.",
-  "general_central_review_required": true,
+  "next_action": "Independent review of the P3-02 foundation; browser acceptance and backend enablement remain separate gates.",
+  "general_central_review_required": false,
   "owner_action_required": false,
   "acceptance_flags": {
     "lane_accepted": false,
@@ -249,5 +297,35 @@
       "out_of_scope": "git status after the revision commits shows changes only under docs/M3/parallel/P3-engineering-gui/"
     },
     "note": "The gate booleans record structural and publication checks. They are not a claim of runtime verification, backend acceptance, or physical commissioning."
-  }
+  },
+  "content_tree": null,
+  "content_parent": null,
+  "independent_p3_review_required": true,
+  "p3_02_scope": {
+    "ui_root": "engineering_gui/",
+    "pages": 9,
+    "profiles": {
+      "MOCK": "enabled, default",
+      "READ_ONLY_BACKEND": "declared, disabled"
+    },
+    "locale": {
+      "default": "en",
+      "alternate": "ar",
+      "direction": "ltr/rtl via document.dir and CSS logical properties"
+    },
+    "theme": [
+      "light",
+      "dark"
+    ],
+    "runtime_dependencies": 0,
+    "external_font_downloads": 0,
+    "browser_engine": "none available; real-browser acceptance not attempted",
+    "ui_source_files": 1,
+    "test_summary": {
+      "unit_and_static": "55/55 pass",
+      "dom_render_smoke": "9/9 renderers executed without throwing",
+      "browser": "not run"
+    }
+  },
+  "publication_state_at_commit_time": "not_published"
 }

@@ -45,7 +45,7 @@ Two further constraints from V4 are binding:
 | Substrate | Commit | Reuse classification | Notes |
 |---|---|---|---|
 | Canonical FastAPI application | `ad0ee98…` | **Reusable as the read API** | 2,743 lines; 57 route registrations in total — 51 declared in `api/app.py`, 2 from the `api/unified_workflow.py` router, and 4 disease routes appended by path from `agrisense/api.py`. No new route is needed for a read-only view. |
-| `services/pump_simulation.py`, `services/vent_simulation.py` | `ad0ee98…` | **Reusable as the simulator core** | Both are pure in-process state machines with explicit simulation double opt-in; neither touches hardware. |
+| `services/pump_simulation.py`, `services/vent_simulation.py` | `ad0ee98…` | **Reusable only inside an isolated backend simulator** | Both are SQLite-backed: `PumpSimulation` (line 540) accepts a store (line 547) and reconciliation uses `BEGIN IMMEDIATE`; `VentSimulation` (line 336) accepts a store (line 344) and performs multiple `BEGIN IMMEDIATE` transactions. They are not in-memory-only state machines and are not executed by the browser shell. |
 | `services/rule4_simulation.py`, `services/vent_controller.py` | `ad0ee98…` | **Reusable as decision logic** | Rule 4 and Rule 3 decisions are computed in-process; the GUI may display them but must not recompute them. |
 | `services/persistence.py` (`GreenhouseStore`) | `ad0ee98…` | **Not reusable for simulation** | It creates the SQLite file and opens a WAL database on construction; importing `api.app` constructs a process-wide store at module scope. A simulator must not share this store. |
 | `agrisense/rule5_guidance.py` | `ad0ee98…` | **Reusable as guidance logic** | Guidance is advisory; it never authorizes treatment. |
@@ -75,16 +75,21 @@ Two further constraints from V4 are binding:
         │                                   │
         ▼                                   ▼
 ┌───────────────────────┐        ┌───────────────────────┐
-│ SQLite (owner data)   │        │ In-memory only        │
-│ never written by GUI  │        │ never persisted       │
+│ SQLite (owner data)   │        │ Fixture state only    │
+│ never written by GUI  │        │ (browser MOCK)        │
 └───────────────────────┘        └───────────────────────┘
+                                   ▲
+                                   │ future, separately authorized:
+                                   │ isolated store + real services
+                                   └─ backend simulator (concept B)
 ```
 
 Three properties of this topology are deliberate:
 
-* **The simulator has no database.** It runs in-process and dies with the
-  session. That is the structural guarantee behind "simulation-only reset":
-  there is nothing durable to corrupt.
+* **The browser MOCK profile has no database.** Fixtures are assembled in
+  process and die with the page session; there is no durable state to corrupt.
+  This is *not* a claim about the backend simulation services, which are
+  SQLite-backed (see §5.1 and §5.5).
 * **The read-only view has no write path.** It calls only allowlisted `GET`
   routes whose handlers were reviewed for transitive side effects. No `POST`,
   `PUT`, `PATCH` or `DELETE` is permitted — including advisory evaluation,
@@ -199,8 +204,10 @@ safe against future handler changes. Any handler edit invalidates its entry.
 
 ### 5.1 Simulation doubles
 
-The simulator reuses the *existing* `PumpSimulation` and `VentSimulation` state
-machines rather than reimplementing them. That choice has three consequences:
+A future *isolated backend simulator* may reuse the *existing*
+`PumpSimulation` and `VentSimulation` services rather than reimplementing them.
+That choice has three consequences; none of them applies to the browser MOCK
+profile, which renders fixtures and executes no simulation code.
 
 1. The transition tables, version checks, and idempotent-event rules stay in one
    place; the GUI cannot drift from the backend's semantics.
@@ -209,9 +216,11 @@ machines rather than reimplementing them. That choice has three consequences:
 3. Any future change to the state machine propagates to the simulator without a
    second implementation.
 
-The simulator is **not** permitted to instantiate `GreenhouseStore`. It also must
-not call `PUT /api/v1/irrigation/state`, because that route is the trusted-adapter
-write path and would make simulation indistinguishable from persistence.
+Any backend simulator is **not** permitted to instantiate `GreenhouseStore` or
+share the owner database. It also must not call `PUT /api/v1/irrigation/state`,
+because that route is the trusted-adapter write path and would make simulation
+indistinguishable from persistence. The browser MOCK profile instantiates
+neither: it has no store at all.
 
 ### 5.2 Synthetic sensor inputs
 
@@ -241,6 +250,19 @@ The simulator must not add any of the four conversions the F04 main node refuses
 The GUI presents `raw_adc`, `flow_pulses`, `float_low` and `float_high` as raw
 values with their native types. A "derived" display would be a shadow
 calculation of exactly the kind V4 §7.3 prohibits.
+
+### 5.5 Three profiles, three persistence stories
+
+| Concept | Execution | Persistence | Implemented here |
+|---|---|---|---|
+| A. Browser MOCK | In-process fixture assembly | None; session-local view state | Yes |
+| B. Isolated backend simulator | Reuses `PumpSimulation` / `VentSimulation` | SQLite in a dedicated isolated store | No — future, separately authorized |
+| C. `READ_ONLY_BACKEND` | Strict allowlisted GET requests | Read-only; no writes | Declared, disabled |
+
+The distinction matters for review: a fixture replay in the browser cannot be
+presented as a simulation result, and a read-only GET cannot be presented as a
+simulation run. No statement in this proposal should be read as asserting that
+the original simulation services executed in this checkpoint.
 
 ## 6. Command and event timeline
 
@@ -326,6 +348,8 @@ this environment (limitation L-02), so screen-reader behaviour remains unverifie
 * It does not treat `GET` as automatically safe: several GET handlers reconcile
   or lazily initialise state and are excluded on that basis.
 * It does not reimplement any rule, model, or conversion in JavaScript.
+* It does not execute the backend's SQLite-backed simulation services in the
+  browser, and it does not claim that a fixture replay is a simulation run.
 * It does not introduce a shadow ledger of physical deliveries.
 * It does not claim that the simulator's synthetic state equals a device state.
 * It does not assume `M3-B-RUNTIME-EXCEPTION-001` is resolved.

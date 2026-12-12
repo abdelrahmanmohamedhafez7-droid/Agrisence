@@ -1,7 +1,7 @@
 {
-  "schema": "p3-engineering-gui/read-only-adapter-allowlist/v2",
-  "checkpoint": "P3-01-R1_DISCOVERY_CORRECTIONS",
-  "subject_commit": "2be24d273bd4b9d7448af9357d1fd4e32e80ca46",
+  "schema": "p3-engineering-gui/read-only-adapter-allowlist/v3",
+  "checkpoint": "P3-02_UX_AND_ARCHITECTURE",
+  "subject_commit": "0b8f9c17e5c90bed00f4ff51e4ec4d19bae105ce",
   "status": "PROPOSED_NOT_IMPLEMENTED",
   "purpose": "Describe, for a future read-only engineering-GUI adapter, exactly which backend operations may be called, in what mode, and under which precondition. This file introduces no endpoint, changes no guard, and authorises no request.",
   "strict_invariant": {
@@ -45,6 +45,11 @@
       "default": false,
       "description": "Explicit private isolated test configuration only. Strict reviewed GET allowlist. No mutations, no inference POST, no synthetic ingestion, no arbitrary host or request path, no credentials in frontend source.",
       "backend_requests": "GET only, from the allowlist below"
+    },
+    "isolated_backend_simulator": {
+      "default": false,
+      "description": "A future, separately authorized context that may reuse the SQLite-backed PumpSimulation and VentSimulation services against an isolated store. Not the READ_ONLY_BACKEND profile and not a network-accessible service in this checkpoint.",
+      "backend_requests": "none in this checkpoint"
     }
   },
   "read_only_allowlist": {
@@ -56,7 +61,7 @@
       "Handler does not accept an arbitrary destination or path."
     ],
     "count": 18,
-    "note": "Eighteen routes are eligible. The count is deliberately smaller than the full GET surface; see excluded_routes for the reviewed exclusions.",
+    "note": "Eighteen templates are eligible. The count is deliberately smaller than the full GET surface; see excluded_routes for the reviewed exclusions. Eligibility is a source-review statement, not a runtime verification result.",
     "routes": [
       {
         "path": "/api/v1/health",
@@ -419,5 +424,35 @@
     "The trusted-adapter token environment variable is referenced by name only; no value is recorded.",
     "Any future use of these routes must add a dedicated authorization review; the absence of a tenant model is a known gap, not a temporary omission.",
     "A handler change invalidates the corresponding entry; eligibility must be re-reviewed rather than inherited."
-  ]
+  ],
+  "runtime_verification": "NOT_RUNTIME_VERIFIED",
+  "runtime_verification_note": "The eighteen entries are source-reviewed proposals. They were not exercised against a running backend in this checkpoint; no request was issued. Template count is not route count and not a verification claim.",
+  "template_vs_record_note": "Eighteen proposed GET route templates correspond to a smaller set of distinct endpoints than the nineteen read-only-eligible feature records in FEATURE_CONTRACT_MATRIX.json; feature eligibility counts and endpoint counts are different dimensions and must not be compared.",
+  "endpoint_selection": {
+    "principle": "Callers name a symbolic endpoint key; they never supply a URL, a path or a query string.",
+    "symbolic_keys": "See src/api/readOnlyAdapter.js READ_ONLY_ENDPOINTS (eighteen keys).",
+    "identifier_rules": [
+      "Identifiers must match the per-endpoint pattern and length limit.",
+      "Traversal segments ('.', '..', any '..' substring), slashes, backslashes, '?' '#' '@' and percent-encoded separators or null bytes are refused.",
+      "Identifiers are percent-encoded at insertion into the path template.",
+      "Only query keys listed for the endpoint are forwarded; all other parameters are dropped, not merged."
+    ],
+    "prohibited_destinations": [
+      "Path traversal",
+      "Absolute URL substitution",
+      "Protocol-relative destinations",
+      "Cross-origin redirects (fetch redirect: error)",
+      "Non-loopback hosts",
+      "Origins with embedded credentials, a base path, a query or a fragment"
+    ],
+    "prohibited_methods": [
+      "POST",
+      "PUT",
+      "PATCH",
+      "DELETE",
+      "CONNECT",
+      "TRACE"
+    ],
+    "response_review": "Fields whose names suggest internal paths, file locations, configuration, credentials or secrets are removed before rendering. The adapter does not expose raw response bodies to pages."
+  }
 }

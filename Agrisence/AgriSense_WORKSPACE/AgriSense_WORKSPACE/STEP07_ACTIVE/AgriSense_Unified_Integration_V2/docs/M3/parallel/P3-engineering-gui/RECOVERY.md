@@ -241,3 +241,30 @@ authoritative.
 Do not amend or reset the published predecessor commit, and do not force-push.
 If the predecessor cannot be fetched, stop and report the blocker rather than
 fabricating an identity.
+
+## R12 — Recovering or rebuilding the P3-02 shell
+
+**Rule**
+
+The shell is source-only: there is no build artifact, lockfile or generated
+bundle that must be reproduced. Recovery means restoring `engineering_gui/` from
+the published commit and re-running the tests; it never means reconstructing
+pages from screenshots or conversation summaries.
+
+**Procedure**
+
+1. `git fetch origin refs/heads/parallel/p3-engineering-gui`
+2. Confirm the fetched tip matches the entry recorded in `STATUS.json`.
+3. `cd engineering_gui && npm test` — the suite must report the same test count
+   recorded in `evidence/P3-02/`.
+4. `node serve.mjs` and confirm the launch command in `README.md` still serves
+   `index.html`.
+5. If a page was edited, re-run the render smoke test described in
+   `evidence/P3-02/`; do not claim browser acceptance from a DOM test.
+
+**What not to do**
+
+Do not delete `node_modules` inside the delivery root (none exists), do not
+install a framework to "modernise" the shell, and do not add a network call
+outside `readOnlyAdapter.js`. Any such change invalidates the static tests and
+requires a new checkpoint rather than an edit to this one.

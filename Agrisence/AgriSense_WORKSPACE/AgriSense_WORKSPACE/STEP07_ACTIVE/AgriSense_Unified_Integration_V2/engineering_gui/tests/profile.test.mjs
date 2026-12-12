@@ -1,0 +1,91 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+
+import { ProfileController, PROFILES, DEFAULT_PROFILE, describeProfile } from "../src/api/profile.js";
+import { LocaleController, translate, translationCoverage, LOCALES, localeDirection } from "../src/locale.js";
+import { ThemeController, THEMES, applyTheme, preferredTheme } from "../src/theme.js";
+import { SourceState, STATE } from "../src/state/sourceState.js";
+import { SourceError } from "../src/api/errors.js";
+
+test("MOCK is the default profile and the only enabled one", () => {
+  assert.equal(DEFAULT_PROFILE, "MOCK");
+  const controller = new ProfileController();
+  assert.equal(controller.profile, "MOCK");
+  assert.equal(PROFILES.MOCK.enabledByDefault, true);
+  assert.equal(PROFILES.READ_ONLY_BACKEND.enabledByDefault, false);
+  assert.throws(() => controller.select("READ_ONLY_BACKEND"), (error) => error.code === "PROFILE_DISABLED");
+  assert.equal(controller.profile, "MOCK");
+});
+
+test("a profile switch invalidates outstanding requests", () => {
+  const controller = new ProfileController("MOCK");
+  const before = controller.generation;
+  const tag = { profile: "MOCK", generation: before };
+  assert.equal(controller.accepts(tag), true);
+  controller.invalidate();
+  assert.equal(controller.accepts(tag), false);
+  assert.equal(controller.generation, before + 1);
+});
+
+test("unknown profiles are rejected", () => {
+  const controller = new ProfileController();
+  assert.throws(() => controller.select("PRODUCTION"), SourceError);
+  assert.throws(() => new ProfileController("NOPE"), SourceError);
+});
+
+test("profile descriptions expose the safety properties", () => {
+  const mock = describeProfile("MOCK");
+  assert.equal(mock.network, false);
+  assert.equal(mock.synthetic, true);
+  assert.equal(describeProfile("READ_ONLY_BACKEND").network, true);
+});
+
+test("state transitions are explicit and stale values keep provenance", () => {
+  const state = new SourceState("MOCK");
+  assert.equal(state.state, STATE.LOADING);
+  state.apply({ generation: 0, profile: "MOCK", data: { ok: true }, provenance: "synthetic", state: STATE.READY });
+  assert.equal(state.markStale(), STATE.STALE);
+  assert.equal(state.actionsEnabled, false);
+  state.clearForProfile("MOCK");
+  assert.equal(state.data, null);
+  assert.equal(state.state, STATE.LOADING);
+});
+
+test("locale switching changes direction and translates chrome", () => {
+  const locale = new LocaleController("en");
+  assert.equal(locale.direction, "ltr");
+  assert.equal(locale.peek("nav.label"), "Pages");
+  locale.set("ar", { persist: false });
+  assert.equal(locale.direction, "rtl");
+  assert.equal(locale.peek("nav.label"), "الصفحات");
+  assert.equal(localeDirection("ar"), "rtl");
+  assert.equal(translate("nav.label", "fr"), "Pages");
+  assert.ok(LOCALES.ar.label.length > 0);
+});
+
+test("translation coverage is reported rather than implied", () => {
+  const coverage = translationCoverage();
+  assert.equal(coverage.total > 0, true);
+  assert.equal(coverage.translated, coverage.total);
+  assert.equal(coverage.ratio, 1);
+});
+
+test("theme application persists and reports state", () => {
+  const store = new Map();
+  const storage = { getItem: (key) => (store.has(key) ? store.get(key) : null), setItem: (key, value) => store.set(key, value) };
+  const fakeDocument = { documentElement: { dataset: {} } };
+  const previous = globalThis.document;
+  globalThis.document = fakeDocument;
+  try {
+    applyTheme(THEMES.dark, { storage });
+    assert.equal(fakeDocument.documentElement.dataset.theme, "dark");
+    assert.equal(storage.getItem("agrisense.theme"), "dark");
+    const controller = new ThemeController(THEMES.light, storage);
+    assert.equal(controller.toggle(), THEMES.dark);
+    assert.equal(controller.toggle(), THEMES.light);
+  } finally {
+    if (previous === undefined) delete globalThis.document;
+    else globalThis.document = previous;
+  }
+  assert.ok(preferredTheme() === THEMES.light || preferredTheme() === THEMES.dark);
+});

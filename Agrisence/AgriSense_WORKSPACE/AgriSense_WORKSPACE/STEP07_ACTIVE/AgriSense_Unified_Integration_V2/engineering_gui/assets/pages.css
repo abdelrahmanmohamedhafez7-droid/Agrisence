@@ -1,0 +1,81 @@
+/* ==========================================================================
+   Page-level compositions. No page introduces a visual language that the
+   shared components do not already provide.
+   ========================================================================== */
+
+/* --- Overview ---------------------------------------------------------------- */
+
+.overview__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: var(--space-3); }
+.overview__card { display: flex; flex-direction: column; gap: var(--space-2); }
+.overview__card p { margin: 0; font-size: 0.88rem; color: var(--text-secondary); }
+
+/* --- Sensor Studio ------------------------------------------------------------ */
+
+.sensor-filters { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.sensor-filters input, .sensor-filters select {
+  font: inherit;
+  font-size: 0.85rem;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  color: var(--text-primary);
+}
+.channel-value { font-family: var(--font-mono); font-size: 0.95rem; }
+
+/* --- Journey builder ----------------------------------------------------------- */
+
+.journey-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: var(--space-3); }
+.journey-card { text-align: start; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--surface-raised); padding: var(--space-3) var(--space-4); }
+.journey-card[aria-pressed="true"] { border-color: var(--action-primary-bg); box-shadow: inset 0 0 0 1px var(--action-primary-bg); }
+.journey-card__id { font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-muted); }
+.journey-card__title { margin: var(--space-1) 0 0; }
+.journey-detail { display: grid; gap: var(--space-2); }
+
+/* --- Irrigation lifecycle -------------------------------------------------------- */
+
+.lifecycle { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: var(--space-2); list-style: none; margin: 0; padding: 0; }
+.lifecycle__step { border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: var(--space-2) var(--space-3); background: var(--surface-raised); }
+.lifecycle__step[data-active="true"] { border-color: var(--action-primary-bg); box-shadow: inset 0 0 0 1px var(--action-primary-bg); }
+.lifecycle__step h3 { margin: 0 0 var(--space-1); font-size: 0.9rem; }
+.lifecycle__step p { margin: 0; font-size: 0.8rem; color: var(--text-secondary); }
+
+/* --- Ventilation windows --------------------------------------------------------- */
+
+.window-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: var(--space-3); }
+.window { border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); background: var(--surface-raised); padding: var(--space-4); }
+.window[data-outcome="fault"] { border-color: var(--status-fault-text); }
+.window[data-outcome="blocked"] { border-color: var(--status-warning-text); }
+.window__identity { font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-muted); }
+.window__state { font-size: 1.1rem; font-weight: 650; margin-block: var(--space-1) var(--space-2); }
+.window__history { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.25rem; font-size: 0.82rem; }
+.window__history li { display: flex; justify-content: space-between; gap: var(--space-2); border-block-end: 1px dotted var(--border-subtle); padding-block-end: 0.25rem; }
+
+/* --- Camera ------------------------------------------------------------------------ */
+
+.camera-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(14rem, 1fr); gap: var(--space-4); }
+@media (max-width: 40rem) { .camera-grid { grid-template-columns: 1fr; } }
+.camera__frame { display: grid; place-items: center; min-block-size: 14rem; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--surface-inset); overflow: hidden; }
+.camera__frame[data-kind="buffer"] { background: repeating-linear-gradient(135deg, var(--surface-inset), var(--surface-inset) 8px, var(--surface-raised) 8px, var(--surface-raised) 16px); }
+.camera__frame[data-kind="none"] { color: var(--text-muted); }
+.camera__placeholder { font-size: 0.85rem; color: var(--text-muted); padding: var(--space-3); text-align: center; }
+.camera__stage { display: grid; gap: var(--space-2); }
+
+/* --- Alerts and timeline ------------------------------------------------------------ */
+
+.alert-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: var(--space-3); }
+.alert { border: 1px solid var(--border-subtle); border-left-width: 4px; border-radius: var(--radius-md); background: var(--surface-raised); padding: var(--space-3) var(--space-4); }
+.alert[data-severity-source="synthetic"] { border-left-color: var(--status-synthetic-text); }
+.alert[data-severity-source="reported"] { border-left-color: var(--status-fault-text); }
+.alert__head { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: baseline; }
+.alert__id { font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-muted); }
+.alert__title { margin: 0; font-size: 0.98rem; }
+.alert__meta { display: flex; flex-wrap: wrap; gap: var(--space-2); font-size: 0.78rem; color: var(--text-secondary); margin-block: var(--space-1) 0; }
+.alert__states { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+
+/* --- Settings --------------------------------------------------------------------------- */
+
+.settings-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: var(--space-3); }
+.definition { display: grid; gap: 0.25rem; }
+.definition dt { font-size: 0.78rem; color: var(--text-muted); }
+.definition dd { margin: 0; font-family: var(--font-mono); font-size: 0.85rem; overflow-wrap: anywhere; }

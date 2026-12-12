@@ -1,15 +1,15 @@
 {
-  "schema": "p3-engineering-gui/r1-validation/v1",
-  "checkpoint": "P3-01-R1_DISCOVERY_CORRECTIONS",
+  "schema": "p3-engineering-gui/r1-validation/v2",
+  "checkpoint": "P3-02_UX_AND_ARCHITECTURE",
   "validator": "evidence/P3-01-R1/validate_p3_01_r1.py",
   "command": "python3 docs/M3/parallel/P3-engineering-gui/evidence/P3-01-R1/validate_p3_01_r1.py",
   "exit_code": 0,
   "summary": {
-    "total": 31,
-    "passed": 31,
+    "total": 41,
+    "passed": 41,
     "failed": 0
   },
-  "scope_note": "Structural and internal-consistency checks only. No backend was imported or executed; no GUI was rendered; no device was addressed.",
+  "scope_note": "Structural and internal-consistency checks only. No backend was imported or executed; no GUI was rendered; no device was addressed. The committed-delta and staged-delta scope checks inspect Git metadata, not runtime behaviour.",
   "checks": [
     {
       "check": "json_syntax::STATUS.json",
@@ -55,6 +55,11 @@
       "check": "coordination_subject_is_prior_commit",
       "result": "PASS",
       "detail": "subject_sha must name a prior source commit, not the containing commit"
+    },
+    {
+      "check": "coordination_general_central_flag",
+      "result": "PASS",
+      "detail": "general_central_review_required=False"
     },
     {
       "check": "coordination_base_sha",
@@ -122,9 +127,9 @@
       "detail": "unknown=[]"
     },
     {
-      "check": "scenario_ids_stable",
+      "check": "scenario_ids_contiguous",
       "result": "PASS",
-      "detail": "count=39 first=['S01'] last=['S39']"
+      "detail": "count=59"
     },
     {
       "check": "nine_functional_areas",
@@ -149,12 +154,12 @@
     {
       "check": "provenance_records",
       "result": "PASS",
-      "detail": "rows=37 bad=[]"
+      "detail": "rows=73 bad=[]"
     },
     {
       "check": "manifest_entries_verified",
       "result": "PASS",
-      "detail": "entries=21 errors=[]"
+      "detail": "entries=35 errors=[]"
     },
     {
       "check": "manifest_excludes_self",
@@ -162,14 +167,87 @@
       "detail": "manifest must not claim its own hash"
     },
     {
-      "check": "changed_path_scope",
+      "check": "manifest_complete_coverage",
       "result": "PASS",
-      "detail": "offenders=[]"
+      "detail": "delivery_files=35 ui_files=44 missing_delivery=[] missing_ui=[]"
+    },
+    {
+      "check": "ui_manifest_entries_verified",
+      "result": "PASS",
+      "detail": "ui_entries=44 errors=[]"
+    },
+    {
+      "check": "committed_scope_vs_immutable_base",
+      "result": "PASS",
+      "detail": "commits=22 outside=[]"
+    },
+    {
+      "check": "committed_scope_vs_entry",
+      "result": "PASS",
+      "detail": "delta_paths=0 outside=[]"
+    },
+    {
+      "check": "staged_scope",
+      "result": "PASS",
+      "detail": "staged_paths=0 outside=[]"
+    },
+    {
+      "check": "negative_control::non_get_operation_marked_eligible",
+      "result": "PASS",
+      "detail": "mutated P3-A-01 to POST+eligible; detected=['P3-A-01']"
+    },
+    {
+      "check": "negative_control::missing_route_marked_eligible",
+      "result": "PASS",
+      "detail": "cleared backend_route on P3-A-01; detected=['P3-A-01']"
+    },
+    {
+      "check": "negative_control::out_of_scope_committed_path",
+      "result": "PASS",
+      "detail": "delta=['elsewhere/out.txt'] detected_outside=['elsewhere/out.txt']"
+    },
+    {
+      "check": "negative_control::missing_manifest_entry",
+      "result": "PASS",
+      "detail": "added an unlisted file; uncovered=['A4_PROTOTYPE_REUSE_ASSESSMENT.md', 'CHANGELOG.md', 'FEATURE_CONTRACT_MATRIX.json']"
+    },
+    {
+      "check": "negative_control::tampered_manifest_covered_file",
+      "result": "PASS",
+      "detail": "tampered A4_PROTOTYPE_REUSE_ASSESSMENT.md; detected=['A4_PROTOTYPE_REUSE_ASSESSMENT.md']"
     }
   ],
   "manifest": {
-    "entries": 21,
+    "entries": 35,
+    "ui_files": 44,
     "excludes_self": true,
     "verified_at_run": true
-  }
+  },
+  "negative_controls": [
+    {
+      "control": "negative_control::non_get_operation_marked_eligible",
+      "detected": true,
+      "detail": "mutated P3-A-01 to POST+eligible; detected=['P3-A-01']"
+    },
+    {
+      "control": "negative_control::missing_route_marked_eligible",
+      "detected": true,
+      "detail": "cleared backend_route on P3-A-01; detected=['P3-A-01']"
+    },
+    {
+      "control": "negative_control::out_of_scope_committed_path",
+      "detected": true,
+      "detail": "delta=['elsewhere/out.txt'] detected_outside=['elsewhere/out.txt']"
+    },
+    {
+      "control": "negative_control::missing_manifest_entry",
+      "detected": true,
+      "detail": "added an unlisted file; uncovered=['A4_PROTOTYPE_REUSE_ASSESSMENT.md', 'CHANGELOG.md', 'FEATURE_CONTRACT_MATRIX.json']"
+    },
+    {
+      "control": "negative_control::tampered_manifest_covered_file",
+      "detected": true,
+      "detail": "tampered A4_PROTOTYPE_REUSE_ASSESSMENT.md; detected=['A4_PROTOTYPE_REUSE_ASSESSMENT.md']"
+    }
+  ]
 }

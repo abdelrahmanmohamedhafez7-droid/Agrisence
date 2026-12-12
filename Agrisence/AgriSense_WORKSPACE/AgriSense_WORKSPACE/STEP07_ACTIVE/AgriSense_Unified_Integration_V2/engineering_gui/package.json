@@ -1,0 +1,16 @@
+{
+  "name": "agrisense-engineering-studio",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Standalone, fixture-driven engineering studio shell for the AgriSense AI V1 P3 lane. No build step, no runtime dependencies, no backend.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node serve.mjs",
+    "test": "node --test tests/*.mjs"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}

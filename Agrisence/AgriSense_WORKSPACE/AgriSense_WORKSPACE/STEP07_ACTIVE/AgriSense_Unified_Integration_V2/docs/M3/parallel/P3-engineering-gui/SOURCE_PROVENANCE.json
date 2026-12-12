@@ -293,6 +293,258 @@
       "sha256": "363849e1fb875bcc66cefc19f575102836d12b56aab9cf62c9cb90bddef6b34a",
       "bytes": 7144,
       "used_for": "S1 compatibility scope (not re-run)"
+    },
+    {
+      "path": "engineering_gui/src/domain/channels.js",
+      "blob_sha1": null,
+      "sha256": "1006d0dd67911d8b3edf9a00fa2f763ea64beb3c7a1399c5718f359c01cf73a5",
+      "bytes": 7470,
+      "used_for": "P3-02 engineering shell implementation; fixture or behaviour evidence for the UI contract"
+    },
+    {
+      "path": "engineering_gui/src/domain/journeys.js",
+      "blob_sha1": null,
+      "sha256": "7d0a8ad4973c5883eb62bfce4a05f41c314178d6599e62a641eb7227d5e05c62",
+      "bytes": 3290,
+      "used_for": "P3-02 engineering shell implementation; fixture or behaviour evidence for the UI contract"
+    },
+    {
+      "path": "engineering_gui/src/domain/derived.js",
+      "blob_sha1": null,
+      "sha256": "27752cead91fd7608a929d677f1015fc003eb8566bd13a7390e6a22197079516",
+      "bytes": 2026,
+      "used_for": "P3-02 engineering shell implementation; fixture or behaviour evidence for the UI contract"
+    },
+    {
+      "path": "engineering_gui/src/domain/states.js",
+      "blob_sha1": null,
+      "sha256": "8d23b53386d9a8cc662a73a89ea9d83ebc401c282c2149e6bdcb1aa790c001f1",
+      "bytes": 2949,
+      "used_for": "P3-02 engineering shell implementation; fixture or behaviour evidence for the UI contract"
+    },
+    {
+      "path": "engineering_gui/src/fixtures/channels.js",
+      "blob_sha1": null,
+      "sha256": "b0f8ae38464199ad26bb9f80f7715e731cf92501d81a758094d7564517b16b2c",
+      "bytes": 4576,
+      "used_for": "P3-02 engineering shell implementation; fixture or behaviour evidence for the UI contract"
+    },
+    {
+      "path": "engineering_gui/src/fixtures/scenarios.js",
+      "blob_sha1": null,
+      "sha256": "e5da1c1a546f457b8e94cd469d77b865b219b1d8956c0ebfbe7c10ee780687d1",
+      "bytes": 8965,
+      "used_for": "P3-02 engineering shell implementation; fixture or behaviour evidence for the UI contract"
+    },
+    {
+      "path": "engineering_gui/src/fixtures/operations.js",
+      "blob_sha1": null,
+      "sha256": "49cabdee0a56a46f48782143698d7ace446abb0475bac9e9f8a1f33b16d9991b",
+      "bytes": 12863,
+      "used_for": "P3-02 engineering shell implementation; fixture or behaviour evidence for the UI contract"
+    },
+    {
+      "path": "engineering_gui/src/api/errors.js",
+      "blob_sha1": null,
+      "sha256": "d76bd0ff07c39c679b2a90b6363b0dcf474cdb17c658af978131a69fa7c0b856",
+      "bytes": 1066,
+      "used_for": "P3-02 engineering shell implementation; fixture or behaviour evidence for the UI contract"
+    },
+    {
+      "path": "engineering_gui/src/api/profile.js",
+      "blob_sha1": null,
+      "sha256": "7cef3d8c2dbbd1eda11341a7fa70045e0694020ff182f0b605dd6e73f38cf734",
+      "bytes": 3018,
+      "used_for": "P3-02 engineering shell implementation; fixture or behaviour evidence for the UI contract"
+    },
+    {
+      "path": "engineering_gui/src/api/mockAdapter.js",
+      "blob_sha1": null,
+      "sha256": "2ca88b82b533f4c12f1f055cc2832ac90b1e6cfa23fc1216f9f0d4b1f3a23ac3",
+      "bytes": 2703,
+      "used_for": "P3-02 engineering shell implementation; fixture or behaviour evidence for the UI contract"
+    },
+    {
+      "path": "engineering_gui/src/api/readOnlyAdapter.js",
+      "blob_sha1": null,
+      "sha256": "62ea14be16b162eb4ca310a5e29cb0558eef05693ecf55cb2f253cbe4d070786",
+      "bytes": 10719,
+      "used_for": "P3-02 engineering shell implementation; fixture or behaviour evidence for the UI contract"
+    },
+    {
+      "path": "engineering_gui/src/state/sourceState.js",
+      "blob_sha1": null,
+      "sha256": "d6dbcc94f40068e9a1b68f3dc53841dc83ad0c1343246b7834371134814b619c",
+      "bytes": 2933,
+      "used_for": "P3-02 engineering shell implementation; fixture or behaviour evidence for the UI contract"
+    },
+    {
+      "path": "engineering_gui/src/state/timeline.js",
+      "blob_sha1": null,
+      "sha256": "169193d79c7eafbab9a4ecdd24d000c26877c3b7edce5bb59d8ce54b47a538c5",
+      "bytes": 2157,
+      "used_for": "P3-02 engineering shell implementation; fixture or behaviour evidence for the UI contract"
+    },
+    {
+      "path": "engineering_gui/src/components/status.js",
+      "blob_sha1": null,
+      "sha256": "79fc3278215b44c49e5a286c40e00bce8005557ce8d0b31d2dd2706a4b5bbd28",
+      "bytes": 7423,
+      "used_for": "P3-02 engineering shell implementation; fixture or behaviour evidence for the UI contract"
+    },
+    {
+      "path": "engineering_gui/src/locale.js",
+      "blob_sha1": null,
+      "sha256": "bb95cff68bf9f24e494cb899d6488722180ccfaf3073df39ce2bbf15c35a4ef9",
+      "bytes": 7986,
+      "used_for": "P3-02 engineering shell implementation; fixture or behaviour evidence for the UI contract"
+    },
+    {
+      "path": "engineering_gui/src/theme.js",
+      "blob_sha1": null,
+      "sha256": "29afeddbe4935cfb450c2ab0849cc2d169de327b01cba1262a7fa1711c691379",
+      "bytes": 1900,
+      "used_for": "P3-02 engineering shell implementation; fixture or behaviour evidence for the UI contract"
+    },
+    {
+      "path": "engineering_gui/src/router.js",
+      "blob_sha1": null,
+      "sha256": "67c1f44dd1858143f92e1013d5b5deab4f23815fedf2d0a76cc1800ca2ff779c",
+      "bytes": 2165,
+      "used_for": "P3-02 engineering shell implementation; fixture or behaviour evidence for the UI contract"
+    },
+    {
+      "path": "engineering_gui/src/pages/common.js",
+      "blob_sha1": null,
+      "sha256": "a37b6f71a85fe1063bf74658808f112c6fd5944726dce689e9a4e913c7a2f0c3",
+      "bytes": 2305,
+      "used_for": "P3-02 engineering shell implementation; fixture or behaviour evidence for the UI contract"
+    },
+    {
+      "path": "engineering_gui/src/pages/overview.js",
+      "blob_sha1": null,
+      "sha256": "24aed5310bcccd8a65ec1aaa72287e8880524fe86d7426716193fbce1abe7f13",
+      "bytes": 3228,
+      "used_for": "P3-02 engineering shell implementation; fixture or behaviour evidence for the UI contract"
+    },
+    {
+      "path": "engineering_gui/src/pages/sensors.js",
+      "blob_sha1": null,
+      "sha256": "715fc51f3bee4d628ae039e1e2f32282db1b0fe0ebf0f80770354417d1226954",
+      "bytes": 6322,
+      "used_for": "P3-02 engineering shell implementation; fixture or behaviour evidence for the UI contract"
+    },
+    {
+      "path": "engineering_gui/src/pages/journeys.js",
+      "blob_sha1": null,
+      "sha256": "533b89d296142635841d4de481d40d34d45abf6db40ccf72faa56754fc8483cc",
+      "bytes": 3911,
+      "used_for": "P3-02 engineering shell implementation; fixture or behaviour evidence for the UI contract"
+    },
+    {
+      "path": "engineering_gui/src/pages/diagnostics.js",
+      "blob_sha1": null,
+      "sha256": "e8238b8a6d24adcad7a14c3e985200acab9686e3a8d7ffa1bc8f117e5b5639b8",
+      "bytes": 3235,
+      "used_for": "P3-02 engineering shell implementation; fixture or behaviour evidence for the UI contract"
+    },
+    {
+      "path": "engineering_gui/src/pages/irrigation.js",
+      "blob_sha1": null,
+      "sha256": "1d7567641d2193d9ed59c50933ffb30732bcce3455f7d51d166c00fbd5d08661",
+      "bytes": 5835,
+      "used_for": "P3-02 engineering shell implementation; fixture or behaviour evidence for the UI contract"
+    },
+    {
+      "path": "engineering_gui/src/pages/ventilation.js",
+      "blob_sha1": null,
+      "sha256": "c70fa18b96e5b2203441de376ec56a600aa03ac7993dfd8313df8327c322f52b",
+      "bytes": 3471,
+      "used_for": "P3-02 engineering shell implementation; fixture or behaviour evidence for the UI contract"
+    },
+    {
+      "path": "engineering_gui/src/pages/camera.js",
+      "blob_sha1": null,
+      "sha256": "2cf110befeeca46ec559a6d55d8101878e1289019034082c19aed7969a8976a5",
+      "bytes": 6772,
+      "used_for": "P3-02 engineering shell implementation; fixture or behaviour evidence for the UI contract"
+    },
+    {
+      "path": "engineering_gui/src/pages/alerts.js",
+      "blob_sha1": null,
+      "sha256": "2e3584905fe9e4ea07c4920c5fe27ae95f434e90154a6256777db300922a81d2",
+      "bytes": 4934,
+      "used_for": "P3-02 engineering shell implementation; fixture or behaviour evidence for the UI contract"
+    },
+    {
+      "path": "engineering_gui/src/pages/settings.js",
+      "blob_sha1": null,
+      "sha256": "c739a5683df9632dad00b97cd14d098e4bca997413c4b54cc2200ffeb9fd9574",
+      "bytes": 5301,
+      "used_for": "P3-02 engineering shell implementation; fixture or behaviour evidence for the UI contract"
+    },
+    {
+      "path": "engineering_gui/src/pages/index.js",
+      "blob_sha1": null,
+      "sha256": "eb9a964486786384857ceac50f659defe704adac996c274d037b73061b96fc21",
+      "bytes": 1218,
+      "used_for": "P3-02 engineering shell implementation; fixture or behaviour evidence for the UI contract"
+    },
+    {
+      "path": "engineering_gui/src/main.js",
+      "blob_sha1": null,
+      "sha256": "b930cdf97db6acf1da2814879f501b5e787982bab1e8ea69ef4be27c8d71a781",
+      "bytes": 8089,
+      "used_for": "P3-02 engineering shell implementation; fixture or behaviour evidence for the UI contract"
+    },
+    {
+      "path": "engineering_gui/serve.mjs",
+      "blob_sha1": null,
+      "sha256": "eedc28e369682eb418fa314960d1df9b5c8e6182b7204dc86ebe064abc232a3b",
+      "bytes": 3910,
+      "used_for": "P3-02 engineering shell implementation; fixture or behaviour evidence for the UI contract"
+    },
+    {
+      "path": "engineering_gui/index.html",
+      "blob_sha1": null,
+      "sha256": "7a4636fbfed81c3c9dca949f382e9dd7814a2832b2ffb473d8f0e5c16688cc21",
+      "bytes": 5424,
+      "used_for": "P3-02 engineering shell implementation; fixture or behaviour evidence for the UI contract"
+    },
+    {
+      "path": "engineering_gui/package.json",
+      "blob_sha1": null,
+      "sha256": "a877e35dd0b53b17c944fa711b37100fd79a020a56436f27e664f7523afdd748",
+      "bytes": 438,
+      "used_for": "P3-02 engineering shell implementation; fixture or behaviour evidence for the UI contract"
+    },
+    {
+      "path": "engineering_gui/assets/tokens.css",
+      "blob_sha1": null,
+      "sha256": "e7efb01690ecab8ab3841861d2c88c5c7af78ce62e8a734baaa1681e1e07bcee",
+      "bytes": 3892,
+      "used_for": "P3-02 engineering shell implementation; fixture or behaviour evidence for the UI contract"
+    },
+    {
+      "path": "engineering_gui/assets/layout.css",
+      "blob_sha1": null,
+      "sha256": "fbbd175c9566c94c563c44368dda2a73233fc48a960cb3e2427e2221969b3c76",
+      "bytes": 6439,
+      "used_for": "P3-02 engineering shell implementation; fixture or behaviour evidence for the UI contract"
+    },
+    {
+      "path": "engineering_gui/assets/components.css",
+      "blob_sha1": null,
+      "sha256": "85f6c1d42e3943501bd25cd55d1c645976f6b4f5081a731ec4568fdbca809e0e",
+      "bytes": 8657,
+      "used_for": "P3-02 engineering shell implementation; fixture or behaviour evidence for the UI contract"
+    },
+    {
+      "path": "engineering_gui/assets/pages.css",
+      "blob_sha1": null,
+      "sha256": "23ea0442b76b9dc7cebf9fa9624e079cfd2f31ec1f7f766ed08e035907b575ae",
+      "bytes": 5923,
+      "used_for": "P3-02 engineering shell implementation; fixture or behaviour evidence for the UI contract"
     }
   ],
   "a4_prototype_files": [

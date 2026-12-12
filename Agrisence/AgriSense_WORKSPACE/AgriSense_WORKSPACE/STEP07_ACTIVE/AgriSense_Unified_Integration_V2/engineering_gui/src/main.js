@@ -1,0 +1,220 @@
+/**
+ * Application bootstrap.
+ *
+ * Order of guarantees:
+ *   1. MOCK is the only enabled source; nothing network-related is constructed.
+ *   2. Profile switches invalidate outstanding work and clear source-specific
+ *      data before a page is rendered.
+ *   3. Every page states its data source and provenance.
+ */
+import "./theme.js";
+import "./locale.js";
+
+import { Router, pageFromHash } from "./router.js";
+import { LocaleController, readStoredLocale, applyDocumentLocale } from "./locale.js";
+import { ThemeController, preferredTheme, readStoredTheme } from "./theme.js";
+import { ProfileController, DEFAULT_PROFILE } from "./api/profile.js";
+import { SourceState, STATE } from "./state/sourceState.js";
+import { createMockSource } from "./api/mockAdapter.js";
+import { SourceError } from "./api/errors.js";
+import { PAGE_ORDER, rendererFor } from "./pages/index.js";
+
+const dom = {
+  main: document.getElementById("main-content"),
+  announce: document.getElementById("route-announce"),
+  source: document.getElementById("source-indicator"),
+  profile: document.getElementById("profile-select"),
+  localeToggle: document.getElementById("locale-toggle"),
+  themeToggle: document.getElementById("theme-toggle"),
+  navLinks: Array.from(document.querySelectorAll("[data-page-link]")),
+  pages: new Map(PAGE_ORDER.map((id) => [id, document.getElementById(`page-${id}`)])),
+  documentElement: document.documentElement
+};
+
+const locale = new LocaleController(readStoredLocale() ?? "en");
+const theme = new ThemeController(readStoredTheme() ?? preferredTheme());
+const router = new Router(pageFromHash(typeof window === "undefined" ? "" : window.location.hash) ?? "overview");
+const profile = new ProfileController(DEFAULT_PROFILE);
+const state = new SourceState(DEFAULT_PROFILE);
+const source = createMockSource();
+
+let snapshot = null;
+let selectedJourney = null;
+let selectedChannel = null;
+let query = "";
+let qualityFilter = "";
+let irrigationVariant = "completed";
+let cameraVariant = "unavailable";
+let lastError = null;
+
+function refresh({ announce = false } = {}) {
+  try {
+    snapshot = source.getSnapshot();
+    state.apply({
+      generation: profile.generation,
+      profile: profile.profile,
+      data: snapshot,
+      provenance: "synthetic",
+      state: STATE.READY,
+      actionsEnabled: false
+    });
+    lastError = null;
+  } catch (error) {
+    state.fail(error);
+    lastError = error;
+  }
+  render({ announce });
+}
+
+function currentScenario() {
+  if (!snapshot) return null;
+  const id = selectedJourney ?? snapshot.journeys?.[0]?.id;
+  if (!id) return null;
+  try { return source.getSnapshotFor(id); } catch { return null; }
+}
+
+function renderSourceFailure(container, ctx) {
+  const heading = document.createElement("h1");
+  heading.textContent = ctx.t(`page.${router.current}.title`);
+  const purpose = document.createElement("p");
+  purpose.className = "page__purpose";
+  purpose.textContent = ctx.t("state.unavailable");
+  container.appendChild(heading);
+  container.appendChild(purpose);
+  const card = document.createElement("div");
+  card.className = "state-card";
+  card.dataset.state = state.state;
+  const icon = document.createElement("span");
+  icon.className = "state-card__icon";
+  icon.textContent = state.state === "error" ? "✕" : "⊘";
+  const title = document.createElement("p");
+  title.className = "state-card__title";
+  title.textContent = state.state === "error" ? ctx.t("state.error") : ctx.t("state.unavailable");
+  const detail = document.createElement("p");
+  detail.className = "state-card__detail";
+  detail.textContent = lastError?.message ?? ctx.t("profile.unavailable.reason");
+  card.append(icon, title, detail);
+  container.appendChild(card);
+  const noteNode = document.createElement("p");
+  noteNode.className = "small muted";
+  noteNode.textContent = "No fallback to another source is performed. The MOCK profile remains available and unaffected.";
+  container.appendChild(noteNode);
+}
+
+function render({ announce = false } = {}) {
+  const pageId = router.current;
+  for (const [id, node] of dom.pages) node.hidden = id !== pageId;
+  for (const link of dom.navLinks) {
+    const active = link.dataset.pageLink === pageId;
+    if (active) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  }
+  dom.source.textContent = state.profile === "READ_ONLY_BACKEND"
+    ? "READ_ONLY_BACKEND · not configured"
+    : "MOCK · synthetic fixtures";
+  dom.source.dataset.source = state.profile;
+  dom.source.setAttribute("aria-label", `Active source: ${state.profile}`);
+
+  const container = dom.pages.get(pageId);
+  while (container.firstChild) container.removeChild(container.firstChild);
+
+  const ctx = {
+    snapshot,
+    state: state.state,
+    error: lastError,
+    t: (key) => locale.t(key),
+    locale: locale.locale,
+    localeDirection: locale.direction,
+    theme: theme.theme,
+    selectedJourney,
+    selectedChannel,
+    query,
+    qualityFilter,
+    onFilterChange: (patch) => {
+      if (typeof patch.query === "string") query = patch.query;
+      if (typeof patch.quality === "string") qualityFilter = patch.quality;
+      render();
+    },
+    onSelectJourney: (id) => { selectedJourney = id; render(); },
+    scenario: currentScenario(),
+    irrigationVariant,
+    onIrrigationVariant: (value) => { irrigationVariant = value; render(); },
+    windows: snapshot?.windowPairs?.independent_failure ?? [],
+    camera: snapshot?.camera?.[cameraVariant] ?? null,
+    cameraVariant,
+    onCameraVariant: (value) => { cameraVariant = value; render(); },
+    alerts: snapshot?.alerts?.sequence ?? [],
+    timeline: snapshot?.alerts?.sequence?.map((alert) => ({ id: `${alert.id}-${alert.lifecycle}`, at: alert.at, kind: alert.lifecycle, provenance: "synthetic", label: alert.detail })) ?? []
+  };
+
+  if (state.state === "unavailable" || state.state === "error") {
+    renderSourceFailure(container, ctx);
+    return;
+  }
+  const renderer = rendererFor(pageId);
+  if (!renderer) {
+    container.appendChild(document.createTextNode("Unknown page"));
+    return;
+  }
+  renderer(container, ctx);
+  if (announce) dom.announce.textContent = `Showing ${pageId}`;
+}
+
+/* ------------------------------------------------------------------ */
+/* Wiring                                                              */
+/* ------------------------------------------------------------------ */
+
+router.subscribe((pageId) => {
+  render({ announce: true });
+  if (dom.main) dom.main.focus({ preventScroll: false });
+});
+
+if (typeof window !== "undefined") {
+  window.addEventListener("hashchange", () => {
+    router.syncFromLocation();
+    render({ announce: true });
+  });
+}
+
+dom.profile.addEventListener("change", (event) => {
+  const next = event.target.value;
+  if (next === "READ_ONLY_BACKEND") {
+    lastError = new SourceError(
+      "READ_ONLY_BACKEND is disabled until a private isolated test backend is configured and verified",
+      "PROFILE_DISABLED"
+    );
+    state.state = STATE.UNAVAILABLE;
+    state.error = lastError;
+    state.actionsEnabled = false;
+    event.target.value = "MOCK";
+    render({ announce: true });
+    return;
+  }
+  if (next === profile.profile) return;
+  profile.select(next);
+  state.clearForProfile(next);
+  render({ announce: true });
+});
+
+dom.localeToggle.addEventListener("click", () => {
+  const next = locale.locale === "en" ? "ar" : "en";
+  locale.set(next);
+  render();
+});
+
+dom.themeToggle.addEventListener("click", () => {
+  theme.toggle();
+  dom.themeToggle.textContent = theme.theme === "dark" ? "Light" : "Dark";
+  dom.themeToggle.setAttribute("aria-pressed", String(theme.theme === "dark"));
+});
+
+/* Initialise document-level locale and theme before the first paint of pages. */
+applyDocumentLocale(locale.locale);
+theme.set(theme.theme);
+dom.themeToggle.textContent = theme.theme === "dark" ? "Light" : "Dark";
+dom.themeToggle.setAttribute("aria-pressed", String(theme.theme === "dark"));
+dom.localeToggle.setAttribute("aria-pressed", String(locale.locale === "ar"));
+
+refresh();
+
+export { locale, theme, router, profile, state, source, snapshot };

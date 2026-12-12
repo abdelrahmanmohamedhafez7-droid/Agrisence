@@ -446,6 +446,255 @@ classification, and planned test type.
 - **Classification:** `IMPLEMENTED_NOT_VERIFIED`.
 - **Planned test:** negative authentication test; also assert fail-closed behaviour when the token is unset at process start.
 
+### S40 — MOCK is the default profile and performs no network call
+
+* **Provenance:** `engineering_gui/src/api/profile.js`, `src/api/mockAdapter.js`.
+* **Applicable features:** P3-B-01, P3-B-27.
+* **Preconditions:** shell booted with no configuration.
+* **Input:** open the shell; do not interact.
+* **Expected behaviour:** the active source indicator reads MOCK; no request is
+  issued; the fixture bundle is assembled in process.
+* **Safety invariant:** a fixture value must never be attributed to a device or
+  a backend.
+* **Classification:** `IMPLEMENTED_NOT_VERIFIED` (unit and static tests only).
+* **Planned test type:** static inspection plus a test asserting that no source
+  file outside `readOnlyAdapter.js` calls `fetch`.
+
+### S41 — READ_ONLY_BACKEND cannot be enabled in this build
+
+* **Provenance:** `engineering_gui/src/api/profile.js`, `src/main.js`.
+* **Applicable features:** P3-B-27.
+* **Preconditions:** MOCK active.
+* **Input:** attempt to select READ_ONLY_BACKEND in the profile selector.
+* **Expected behaviour:** the option is disabled; if a change event is forced,
+  the shell shows an explicit unavailable state and keeps MOCK active.
+* **Safety invariant:** no request is attempted and no fixture data is relabelled
+  as backend data.
+* **Classification:** `IMPLEMENTED_NOT_VERIFIED`.
+* **Planned test type:** unit test of `ProfileController.select()` plus a render
+  check of the unavailable state.
+
+### S42 — Profile switching cancels in-flight work and blocks stale responses
+
+* **Provenance:** `engineering_gui/src/state/sourceState.js`.
+* **Applicable features:** P3-B-27.
+* **Preconditions:** a request tagged with generation *n*.
+* **Input:** switch profile (or invalidate the generation) before the response.
+* **Expected behaviour:** the request is aborted; the late response is rejected
+  with `STALE_RESPONSE`; the previously rendered state is cleared.
+* **Safety invariant:** data from one profile never appears under another.
+* **Classification:** `IMPLEMENTED_NOT_VERIFIED`.
+* **Planned test type:** unit test of generation acceptance.
+
+### S43 — Cross-profile provenance isolation
+
+* **Provenance:** `engineering_gui/src/state/sourceState.js`,
+  `src/pages/common.js`.
+* **Applicable features:** P3-B-01, P3-B-27.
+* **Preconditions:** MOCK data displayed.
+* **Input:** switch to a profile whose source is unavailable.
+* **Expected behaviour:** MOCK readings are removed, not relabelled; the page
+  shows an unavailable state.
+* **Safety invariant:** synthetic values cannot be presented as backend values.
+* **Classification:** `IMPLEMENTED_NOT_VERIFIED`.
+* **Planned test type:** render test.
+
+### S44 — Fifteen-channel table keeps every field separate
+
+* **Provenance:** `engineering_gui/src/domain/channels.js`,
+  `src/pages/sensors.js`.
+* **Applicable features:** P3-B-01 … P3-B-15.
+* **Preconditions:** nominal fixture bundle.
+* **Input:** open Sensor Studio.
+* **Expected behaviour:** fifteen rows; each shows raw value, unit, provenance,
+  quality, freshness and the synthetic marker in separate columns.
+* **Safety invariant:** no column is derived from another column.
+* **Classification:** `SIMULATION_ONLY`.
+* **Planned test type:** unit test of the channel vocabulary plus a render check.
+
+### S45 — Missing data stays missing
+
+* **Provenance:** `engineering_gui/src/fixtures/channels.js`,
+  `src/domain/channels.js`.
+* **Applicable features:** P3-B-01, P3-B-12, P3-B-13.
+* **Preconditions:** edge-case fixture bundle.
+* **Input:** locate the missing `flow_pulses` reading.
+* **Expected behaviour:** the value renders as an em dash; the row is marked
+  missing; no zero appears anywhere in the view.
+* **Safety invariant:** absence is not zero.
+* **Classification:** `SIMULATION_ONLY`.
+* **Planned test type:** unit test asserting `value === null` and a render test
+  asserting the em dash.
+
+### S46 — Charts preserve gaps
+
+* **Provenance:** `engineering_gui/src/components/status.js`.
+* **Applicable features:** P3-B-12.
+* **Preconditions:** a channel with a null among values.
+* **Input:** select the channel.
+* **Expected behaviour:** the sparkline draws a hatched gap segment instead of a
+  line to zero.
+* **Safety invariant:** a visual gap is not a measured drop.
+* **Classification:** `IMPLEMENTED_NOT_VERIFIED`.
+* **Planned test type:** unit test of the sparkline geometry.
+
+### S47 — Journey selection issues no request
+
+* **Provenance:** `engineering_gui/src/pages/journeys.js`.
+* **Applicable features:** P3-B-16, P3-B-17.
+* **Preconditions:** shell open.
+* **Input:** click a journey card.
+* **Expected behaviour:** the detail panel updates; the card exposes
+  `aria-pressed`; no network call occurs.
+* **Safety invariant:** a view selection is not a command.
+* **Classification:** `SIMULATION_ONLY`.
+* **Planned test type:** render test plus static assertion of no `fetch`.
+
+### S48 — Unsupported model or crop is reported, not substituted
+
+* **Provenance:** `engineering_gui/src/fixtures/scenarios.js` (J5).
+* **Applicable features:** P3-B-16, P3-B-17.
+* **Preconditions:** J5 selected.
+* **Input:** inspect the detail panel.
+* **Expected behaviour:** a warning callout states the crop has no trained model;
+  no alternative model is offered.
+* **Safety invariant:** no silent substitution.
+* **Classification:** `SIMULATION_ONLY`.
+* **Planned test type:** fixture test.
+
+### S49 — Irrigation lifecycle states are exhaustive and closed
+
+* **Provenance:** `engineering_gui/src/domain/states.js`,
+  `src/fixtures/operations.js`.
+* **Applicable features:** P3-B-19.
+* **Preconditions:** irrigation fixture bundle.
+* **Input:** cycle the variant selector.
+* **Expected behaviour:** all eight states appear across the fixtures; each
+  renders its own label.
+* **Safety invariant:** no state is invented.
+* **Classification:** `SIMULATION_ONLY`.
+* **Planned test type:** unit test.
+
+### S50 — Acknowledgement is not delivery
+
+* **Provenance:** `engineering_gui/src/pages/irrigation.js`.
+* **Applicable features:** P3-B-19, P3-B-20.
+* **Preconditions:** `acknowledged` fixture.
+* **Input:** inspect water accounting.
+* **Expected behaviour:** reserved volume shown; delivered shows “—”; an
+  explicit callout states that acknowledgement is not delivery.
+* **Safety invariant:** no invented delivery confirmation.
+* **Classification:** `SIMULATION_ONLY`.
+* **Planned test type:** fixture test plus render check.
+
+### S51 — Independent windows never aggregate to success
+
+* **Provenance:** `engineering_gui/src/fixtures/operations.js`.
+* **Applicable features:** P3-B-21, P3-B-22.
+* **Preconditions:** `independent_failure` pair (A success, B fault).
+* **Input:** open Ventilation A & B.
+* **Expected behaviour:** two separate cards; the pair summary reports one
+  success and one fault; `aggregateSuccess` is false.
+* **Safety invariant:** no averaging, no “1 of 2” headline.
+* **Classification:** `SIMULATION_ONLY`.
+* **Planned test type:** unit test.
+
+### S52 — Camera buffers and diagnosis are never fabricated
+
+* **Provenance:** `engineering_gui/src/pages/camera.js`.
+* **Applicable features:** P3-B-23, P3-B-24.
+* **Preconditions:** `nonImageBuffer` and `imageReceivedNoDiagnosis` fixtures.
+* **Input:** switch variants.
+* **Expected behaviour:** the non-image buffer renders a labelled placeholder;
+  the image receipt renders a receipt card; diagnosis renders “not available”.
+* **Safety invariant:** a non-image buffer is never presented as a JPEG.
+* **Classification:** `SIMULATION_ONLY`.
+* **Planned test type:** fixture test plus render check.
+
+### S53 — Alert duplicates and synthetic severity
+
+* **Provenance:** `engineering_gui/src/fixtures/operations.js`.
+* **Applicable features:** P3-B-25.
+* **Preconditions:** alert sequence fixture.
+* **Input:** open Alerts & Event Timeline.
+* **Expected behaviour:** duplicate records share an id and are marked duplicate;
+  synthetic severity is labelled; delivery reads “not attempted”.
+* **Safety invariant:** synthetic severity is not presented as a reported fault.
+* **Classification:** `SIMULATION_ONLY`.
+* **Planned test type:** unit test.
+
+### S54 — Timeline ordering states its limits
+
+* **Provenance:** `engineering_gui/src/state/timeline.js`.
+* **Applicable features:** P3-B-17, P3-B-26.
+* **Preconditions:** entries with a shared timestamp.
+* **Input:** open the timeline.
+* **Expected behaviour:** entries are ordered by timestamp; ties are reported;
+  a limitation statement is visible.
+* **Safety invariant:** no claim of a complete authoritative ledger.
+* **Classification:** `SIMULATION_ONLY`.
+* **Planned test type:** unit test.
+
+### S55 — Locale switching changes language and direction
+
+* **Provenance:** `engineering_gui/src/locale.js`.
+* **Applicable features:** P3-B-28.
+* **Preconditions:** English active.
+* **Input:** activate the Arabic control.
+* **Expected behaviour:** `lang="ar"`, `dir="rtl"`; chrome strings translate.
+* **Safety invariant:** RTL layout uses logical properties; no mirrored
+  arithmetic on numeric values.
+* **Classification:** `IMPLEMENTED_NOT_VERIFIED`.
+* **Planned test type:** unit test plus a DOM render check.
+
+### S56 — Theme switching applies token overrides
+
+* **Provenance:** `engineering_gui/src/theme.js`, `assets/tokens.css`.
+* **Applicable features:** P3-B-29.
+* **Preconditions:** light theme.
+* **Input:** activate the theme control.
+* **Expected behaviour:** `data-theme` changes and tokens re-resolve.
+* **Safety invariant:** status contrast is preserved in both themes.
+* **Classification:** `IMPLEMENTED_NOT_VERIFIED`.
+* **Planned test type:** unit test.
+
+### S57 — Static server refuses traversal and dotfiles
+
+* **Provenance:** `engineering_gui/serve.mjs`.
+* **Applicable features:** P3-B-30.
+* **Preconditions:** server running on a loopback port.
+* **Input:** request `../../etc/passwd`, `/.git/config`, a missing path.
+* **Expected behaviour:** no file outside the root is served; missing paths are
+  404; traversal attempts do not escape.
+* **Safety invariant:** the shell never exposes repository metadata.
+* **Classification:** `IMPLEMENTED_NOT_VERIFIED`.
+* **Planned test type:** live curl smoke test.
+
+### S58 — Accessibility structure
+
+* **Provenance:** `engineering_gui/index.html`, `assets/layout.css`,
+  `assets/components.css`.
+* **Applicable features:** all pages.
+* **Preconditions:** shell open.
+* **Input:** keyboard-only traversal.
+* **Expected behaviour:** skip link, landmarks, visible focus ring, labelled
+  controls, status text with icons.
+* **Safety invariant:** status is never colour-only.
+* **Classification:** `IMPLEMENTED_NOT_VERIFIED`.
+* **Planned test type:** static structure test; screen-reader pass not available.
+
+### S59 — Dependency and asset discipline
+
+* **Provenance:** `engineering_gui/package.json`, `assets/tokens.css`.
+* **Applicable features:** P3-B-01.
+* **Preconditions:** clean checkout.
+* **Input:** inspect the manifest and stylesheets.
+* **Expected behaviour:** zero runtime dependencies; no external font or script
+  hosts; no bundler.
+* **Safety invariant:** no unreviewed third-party code enters the review surface.
+* **Classification:** `IMPLEMENTED_NOT_VERIFIED`.
+* **Planned test type:** static test.
+
 ## 3. Coverage summary
 
 | Dimension | Coverage |
@@ -476,6 +725,23 @@ classification, and planned test type.
 | Theme / language / RTL | S29 |
 | Keyboard and responsive navigation | S30 |
 | GET routes with write side effects | S37, S39 |
+| Mock profile default and zero network calls | S40 |
+| Read-only profile disabled and explicit | S41 |
+| Profile switch cancellation and stale blocking | S42, S43 |
+| Fifteen-channel field separation | S44 |
+| Missing data never zero | S45 |
+| Gap-preserving charts | S46 |
+| Journey selection issues no request | S47 |
+| Unsupported model reported, not substituted | S48 |
+| Irrigation lifecycle and ACK boundary | S49, S50 |
+| Independent window outcomes | S51 |
+| Camera buffer and diagnosis integrity | S52 |
+| Alert duplicates and severity provenance | S53 |
+| Timeline ordering limitation | S54 |
+| Locale and theme switching | S55, S56 |
+| Static server containment | S57 |
+| Accessibility structure | S58 |
+| Dependency and asset discipline | S59 |
 | Non-GET or unverified-route eligibility | S38 |
 
 ## 4. Explicit non-claims
@@ -489,3 +755,7 @@ classification, and planned test type.
 * S37–S39 encode the P3-01-R1 correction that transport admissibility and
   side-effect safety are separate dimensions; they do not change any capability
   status recorded in the feature matrix.
+* S40–S59 are P3-02 shell scenarios. They specify behaviour of the engineering
+  studio under MOCK; none of them was executed in a browser, and several are
+  deliberately marked `IMPLEMENTED_NOT_VERIFIED` because only unit or static
+  checks were available.

@@ -115,3 +115,44 @@ created. The published tree was compared with the local tree and is identical.
 All 21 manifest entries were re-hashed from the published blobs with no
 mismatch. `evidence/P3-01-R1/VALIDATION_RESULTS.json` records 31/31 structural
 checks passing with exit code 0.
+
+## P3-02 — UX and executable architecture foundation
+
+Implemented the standalone engineering shell under `engineering_gui/` and the
+P3-02 documentation set.
+
+- **Shell** — nine navigable pages (Overview, Sensor Studio, Six-Journey Scenario
+  Builder, AI/Rules/Component Diagnostics, Irrigation, Ventilation A & B, Camera,
+  Alerts & Event Timeline, Diagnostics & Settings) rendered by native ES modules
+  from semantic HTML, with no framework and zero runtime dependencies.
+- **Profiles** — `MOCK` is the default and is the only enabled source; it
+  assembles deterministic fixtures in process and never calls the network.
+  `READ_ONLY_BACKEND` is declared but disabled; the selector cannot enable it and
+  the shell shows an explicit unavailable state instead.
+- **Profile isolation** — generation-based invalidation cancels in-flight work,
+  clears source-specific data and rejects late responses from a previous
+  generation (`STALE_RESPONSE`).
+- **Read-only adapter** — symbolic endpoint keys for eighteen proposed GET
+  templates, per-endpoint identifier validation and encoding, loopback-only
+  origins without credentials, redirect refusal, query-key allowlisting and
+  response sanitisation. No request was issued; the templates remain proposed.
+- **Data model** — fifteen channels with raw value, unit, provenance, quality,
+  timestamp, freshness and synthetic marker kept separate; six journeys with
+  `actuation: none`.
+- **Safety-sensitive views** — irrigation lifecycle with three-way water
+  accounting; independent ventilation windows with no aggregate success; camera
+  pipeline that never renders a non-image buffer as an image and never
+  fabricates a diagnosis; alerts separating intent, feedback, acknowledgement,
+  resolution and duplicates; timeline explicitly labelled as operation records.
+- **Presentation** — semantic tokens for surfaces, text, borders, focus and the
+  six status families; status conveyed by text and icon rather than colour alone;
+  light and dark themes; EN/AR switching with `lang`/`dir` and logical-property
+  layout; responsive breakpoints; `prefers-reduced-motion` and
+  `prefers-contrast` handling; no external fonts.
+- **Simulator persistence correction** — `P3_ARCHITECTURE_PROPOSAL.md`,
+  `P3_02_ARCHITECTURE_DECISIONS.md` and the fixture contracts now state that the
+  backend `PumpSimulation` and `VentSimulation` services are SQLite-backed
+  (`BEGIN IMMEDIATE`, store injection) and are not executed by the browser shell.
+- **Verification** — 55 dependency-free unit and static tests (`npm test`),
+  plus a separate jsdom render smoke test covering all nine pages. No browser
+  engine was available; no browser acceptance is claimed.

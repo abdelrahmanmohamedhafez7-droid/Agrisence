@@ -1,0 +1,62 @@
+/** Overview page: what the current profile can and cannot show. */
+import { badge, metric, callout, syntheticBanner, stateCard } from "../components/status.js";
+import { pageHeader, provenanceFooter, dataSourceLine, section } from "./common.js";
+
+export function renderOverview(container, ctx) {
+  const { snapshot, state } = ctx;
+  container.appendChild(pageHeader(ctx.t("page.overview.title"), "What this shell can and cannot show in the current source profile.", {
+    status: badge(state === "degraded" ? "warning" : "synthetic", ctx.t("label.synthetic"))
+  }));
+
+  if (state === "unavailable" || state === "error") {
+    container.appendChild(stateCard({
+      state,
+      title: ctx.t(`state.${state}`),
+      detail: state === "error" ? ctx.error?.message ?? "Unknown source error." : ctx.t("profile.unavailable.reason")
+    }));
+    return;
+  }
+
+  const body = document.createElement("div");
+  body.className = "page__body";
+  body.appendChild(syntheticBanner(ctx.t("profile.mock.note")));
+  body.appendChild(dataSourceLine(snapshot?.source ?? "MOCK", snapshot?.source ?? "MOCK"));
+
+  const grid = document.createElement("div");
+  grid.className = "overview__grid";
+  grid.appendChild(metric(ctx.t("label.fixture"), String(snapshot?.journeys?.length ?? 0), ctx.t("label.fixture"), "canonical journeys available"));
+  grid.appendChild(metric("15", "channels", ctx.t("label.synthetic"), "one typed vocabulary; gaps stay gaps"));
+  grid.appendChild(metric("0", "network calls", "", "the MOCK profile never performs one"));
+  grid.appendChild(metric("0", "actuator commands", "", "no pump, valve or window control exists in this shell"));
+  body.appendChild(grid);
+
+  const limits = section("Explicit limits", "stated so the same text can be quoted in review");
+  const list = document.createElement("ul");
+  list.className = "stack";
+  for (const line of [
+    "No measurement is displayed: every reading is a fixture and carries the synthetic marker.",
+    "No scientific rule, model or conversion is reimplemented in JavaScript.",
+    "No inference is executed; diagnosis is never fabricated.",
+    "No device, broker or production endpoint is contacted.",
+    "READ_ONLY_BACKEND is declared but disabled; enabling it is a separate authorization."
+  ]) {
+    const item = document.createElement("li");
+    item.textContent = line;
+    list.appendChild(item);
+  }
+  limits.appendChild(list);
+  body.appendChild(limits);
+
+  const profileCard = section("Source profile", "the switch in the header changes this");
+  const profileText = document.createElement("p");
+  profileText.className = "small";
+  profileText.textContent = state === "degraded"
+    ? "The current fixture set includes a deliberately unsupported model case; the page reports it instead of substituting a model."
+    : "MOCK is the only enabled profile. READ_ONLY_BACKEND appears in the selector but is disabled and cannot be selected.";
+  profileCard.appendChild(profileText);
+  body.appendChild(profileCard);
+
+  container.appendChild(body);
+  container.appendChild(provenanceFooter(snapshot));
+  if (state === "stale") container.appendChild(callout("warning", ctx.t("state.stale"), "Cached values are shown; freshness is recomputed on reconnect."));
+}

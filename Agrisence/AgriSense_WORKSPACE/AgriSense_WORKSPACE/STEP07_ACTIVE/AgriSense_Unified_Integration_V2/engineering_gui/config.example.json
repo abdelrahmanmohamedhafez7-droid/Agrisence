@@ -1,0 +1,30 @@
+{
+  "_comment": "Shape only. The shell does not read this file; it exists so a future read-only adapter configuration can be reviewed in one place. No real values, no credentials.",
+  "source": {
+    "default_profile": "MOCK",
+    "profiles": {
+      "MOCK": {
+        "enabled": true,
+        "network": false,
+        "fixtures": "src/fixtures"
+      },
+      "READ_ONLY_BACKEND": {
+        "enabled": false,
+        "origin": null,
+        "require_loopback": true,
+        "allowed_methods": ["GET"],
+        "allowlist_file": "docs/M3/parallel/P3-engineering-gui/READ_ONLY_ADAPTER_ALLOWLIST.json"
+      }
+    }
+  },
+  "ui": {
+    "locale_default": "en",
+    "supported_locales": ["en", "ar"],
+    "theme_default": "light",
+    "theme_supported": ["light", "dark"]
+  },
+  "isolation": {
+    "note": "A future isolated backend simulator must use a dedicated store and must not share owner data. It is not the READ_ONLY_BACKEND profile.",
+    "simulator": "not_implemented"
+  }
+}
