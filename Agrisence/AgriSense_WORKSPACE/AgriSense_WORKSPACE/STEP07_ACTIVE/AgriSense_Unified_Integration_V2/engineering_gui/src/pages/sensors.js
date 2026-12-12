@@ -1,8 +1,13 @@
 /** Sensor Studio: the fifteen channels, each field kept separate. */
 import { badge, table, sparkline, stateCard, el } from "../components/status.js";
 import { CHANNEL_IDS, CHANNEL_DEFINITIONS, QUALITY, PROVENANCE } from "../domain/channels.js";
+import { applySensorOverrides, readingsForScenario, scenarioNoteFor, SENSOR_SCENARIOS } from "../domain/sensorState.js";
 import { freshnessOf, seriesFor } from "../fixtures/channels.js";
+
 import { pageHeader, provenanceFooter, dataSourceLine, section } from "./common.js";
+
+// Re-exported so existing page-level imports keep one vocabulary source.
+export { SENSOR_SCENARIOS, readingsForScenario };
 
 const QUALITY_BADGE = Object.freeze({
   good: ["healthy", "Good"],
@@ -13,84 +18,6 @@ const QUALITY_BADGE = Object.freeze({
   missing: ["offline", "Missing"],
   unknown: ["unknown", "Unknown"]
 });
-
-/**
- * The six explicitly selectable reading scenarios. Each one is a deterministic
- * view of the same fifteen channels; none of them is a measurement and none
- * changes a fixture.
- */
-export const SENSOR_SCENARIOS = Object.freeze([
-  { id: "nominal", label: "Nominal" },
-  { id: "missing", label: "Missing" },
-  { id: "stale", label: "Stale" },
-  { id: "invalid", label: "Invalid" },
-  { id: "fault", label: "Fault" },
-  { id: "conflicting", label: "Conflicting" }
-]);
-
-const SCENARIO_NOTES = Object.freeze({
-  nominal: "All fifteen channels carry a value.",
-  missing: "flow_pulses is absent; no zero is substituted.",
-  stale: "float_high keeps its value but falls outside its freshness window.",
-  invalid: "soil_moisture is outside the recorded envelope and is marked invalid.",
-  fault: "float_low reports a device fault; no usable value is claimed.",
-  conflicting: "temperature carries two disagreeing sources; no winner is chosen."
-});
-
-function faultReading(channel) {
-  return Object.freeze({
-    channel,
-    value: null,
-    unit: CHANNEL_DEFINITIONS[channel].unit,
-    provenance: "device",
-    quality: "unknown",
-    timestamp: null,
-    freshness: "unknown",
-    synthetic: true,
-    note: "Driver fault reported; no usable value is claimed."
-  });
-}
-
-/**
- * Returns the readings for one scenario. The nominal set is the base; the
- * scenario replaces or adds the channels that exercise its condition so that
- * all fifteen identities stay present.
- */
-export function readingsForScenario(snapshot, scenarioId) {
-  const base = snapshot?.nominalReadings ?? [];
-  const nominal = (channel) => base.find((entry) => entry.channel === channel) ?? null;
-  switch (scenarioId) {
-    case "missing": {
-      const missing = nominal("flow_pulses");
-      return base.map((entry) => entry.channel === "flow_pulses" && missing
-        ? Object.freeze({ ...missing, value: null, quality: "missing", timestamp: null, note: "No pulse reading in this window; shown as a gap." })
-        : entry);
-    }
-    case "stale": {
-      const stale = nominal("float_high");
-      return base.map((entry) => entry.channel === "float_high" && stale
-        ? Object.freeze({ ...stale, timestamp: "2026-12-12T08:02:00Z", freshness: "stale", note: "Value retained; older than its freshness window." })
-        : entry);
-    }
-    case "invalid": {
-      const invalid = nominal("soil_moisture");
-      return base.map((entry) => entry.channel === "soil_moisture" && invalid
-        ? Object.freeze({ ...invalid, value: 148.0, quality: "invalid", note: "exceeds the 0–100 %VWC envelope" })
-        : entry);
-    }
-    case "fault": {
-      return base.map((entry) => entry.channel === "float_low" ? faultReading("float_low") : entry);
-    }
-    case "conflicting": {
-      const conflict = nominal("temperature");
-      return base.map((entry) => entry.channel === "temperature" && conflict
-        ? Object.freeze({ ...conflict, value: 25.4, quality: "conflict", note: "device and legacy payload disagree by 1.5 °C" })
-        : entry);
-    }
-    default:
-      return base;
-  }
-}
 
 /** Formats a raw value without turning absence into zero. */
 export function valueTextFor(reading) {
@@ -118,17 +45,7 @@ export function renderSensors(container, ctx) {
   body.appendChild(dataSourceLine(snapshot.source, snapshot.source));
 
   const scenarioId = SENSOR_SCENARIOS.some((entry) => entry.id === ctx.sensorScenario) ? ctx.sensorScenario : "nominal";
-  const readings = readingsForScenario(snapshot, scenarioId).map((reading) => {
-    if (!Object.prototype.hasOwnProperty.call(ctx.overrides ?? {}, reading.channel)) return reading;
-    const edited = ctx.overrides[reading.channel];
-    const quality = edited === null || edited === undefined ? "missing" : (reading.quality === "invalid" || reading.quality === "conflict" ? reading.quality : "good");
-    return Object.freeze({
-      ...reading,
-      value: edited,
-      quality,
-      note: "Local synthetic edit; no backend model was run."
-    });
-  });
+  const readings = applySensorOverrides(readingsForScenario(snapshot, scenarioId), ctx.overrides);
   const filtered = readings.filter((reading) => {
     const matchesQuery = !query || reading.channel.includes(query) || CHANNEL_DEFINITIONS[reading.channel].label.toLowerCase().includes(query);
     const matchesQuality = !qualityFilter || reading.quality === qualityFilter;
@@ -182,7 +99,7 @@ export function renderSensors(container, ctx) {
 
   const scenarioNote = el("p", "small muted");
   scenarioNote.dataset.role = "scenario-note";
-  scenarioNote.textContent = `${scenarioId}: ${SCENARIO_NOTES[scenarioId] ?? ""} Freshness is reported separately from quality, so a stale reading is never hidden by a good-quality filter.`;
+  scenarioNote.textContent = `${scenarioId}: ${scenarioNoteFor(scenarioId)} Freshness is reported separately from quality, so a stale reading is never hidden by a good-quality filter.`;
   body.appendChild(scenarioNote);
 
   const rows = filtered.map((reading) => {

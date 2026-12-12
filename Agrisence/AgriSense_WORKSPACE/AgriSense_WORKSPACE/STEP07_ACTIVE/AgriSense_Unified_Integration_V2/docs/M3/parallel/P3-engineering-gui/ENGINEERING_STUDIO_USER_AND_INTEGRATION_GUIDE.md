@@ -396,17 +396,20 @@ an isolation proof that this repository does not supply.
 Two independent test families exist:
 
 - **Dependency-free Node suites** (`npm test`, i.e. `node --test tests/*.mjs`):
-  144 registered test nodes; 144 pass when the pinned development-only jsdom
-  tooling is installed (`tests/package.json`, jsdom 24.1.3). In a standalone
-  extraction without that tooling the same population reports 144 registered,
-  140 passed and 4 explicit skips (three jsdom-dependent interaction cases and
-  the canonical-contract render check); skips are never counted as passes. The
-  suite covers domain vocabularies, fixtures, profile isolation, read-only
-  adapter refusal rules, HTTP server behaviour, static structure, canonical
-  contract provenance and export serialization.
+  154 registered test nodes in `tests/*.test.mjs`; 154 pass when the pinned
+  development-only jsdom tooling is installed (`tests/package.json`, jsdom
+  24.1.3). `npm test` (`node --test tests/*.mjs`) also runs the guide-parity
+  helper, registering 155 nodes. In a standalone extraction without jsdom the
+  same population reports 155 registered, 150 passed and 5 explicit skips (four
+  jsdom-dependent interaction cases and the canonical-contract render check);
+  skips are never counted as passes. The suite covers domain vocabularies,
+  fixtures, profile isolation, read-only adapter refusal rules, HTTP server
+  behaviour, static structure, canonical contract provenance and export
+  serialization.
 - **Playwright browser suite** (`tests/browser/`): pinned
-  `@playwright/test` 1.49.1 with a committed lockfile. It registers 54 tests
-  across desktop and mobile projects. `npm ci`, config module loading,
+  `@playwright/test` 1.49.1 with a committed lockfile. It registers 56 tests
+  across desktop and mobile projects (28 per project, including the download
+  byte regression). `npm ci`, config module loading,
   the browser-independent server preflight and `playwright test --list`
   succeed; **the tests were not executed** because no
   browser binary is available and the Chromium download is blocked. Discovery is
@@ -433,6 +436,41 @@ Common issues:
 - **Browser tests skipped or unavailable** — the Node suites remain the
   dependency-free regression; browser qualification is reported separately and
   is not silently converted into a pass.
+
+## 28. Causal export closure (R2-R1)
+
+The export path uses one effective sensor-state projection. Sensor Studio
+rendering, the local-override rule, the current-view snapshot, the JSON export
+and the CSV export all consume `src/domain/sensorState.js`; the Download handler
+passes the selected `sensorScenario` readings into `buildViewState()` instead of
+letting the snapshot fall back to journey fixtures. A cleared override renders
+and exports as `missing` with `value: null`; it is never labelled good-quality.
+Baseline value, baseline quality, effective value, effective quality, freshness,
+timestamp, provenance, local-override status and the synthetic marker remain
+separate fields. `null`, `zero` and `false` stay distinct.
+
+The application-level regression `tests/downloadRegression.test.mjs` boots the
+committed `index.html` under pinned jsdom, selects Sensor Studio, cycles all six
+scenarios, reads the rendered rows and selected-channel detail, applies and
+clears a local override, then clicks the real Download JSON and Download CSV
+controls. It captures the emitted Blob bytes, parses them and compares every
+sensor leaf with the rendered effective state; it executes whenever jsdom is
+installed and is never silently skipped. The Playwright spec
+`tests/browser/download.spec.mjs` performs the same comparison over real
+downloaded files; it remains undiscovered-execution pending because no browser
+binary is available in this environment.
+
+Operational exports distinguish the full selected alert bundle from the
+filtered record list (`recordCount`, `filteredRecordCount`, `timelineRecordCount`),
+keep ventilation A/B outcomes independent with no aggregate verdict, preserve
+irrigation delivery versus acknowledgement versus stop correlation, and carry
+the complete eight-stage camera history with stage identifiers and availability.
+The canonical contract keeps its twenty-five-field inventory and six journeys;
+its provenance block records that schema-required fields are not defaults,
+conditional domain requirements are distinct from schema requirements, request
+validation is distinct from downstream evidence eligibility, and nested
+soil/weather/climate/irrigation constraints are labelled by scope rather than
+inferred from fixtures.
 
 Version identity is `0.1.0`, shared by `package.json` and `SHELL_VERSION` and
 enforced by an automated consistency test. The version is a shell version, not a

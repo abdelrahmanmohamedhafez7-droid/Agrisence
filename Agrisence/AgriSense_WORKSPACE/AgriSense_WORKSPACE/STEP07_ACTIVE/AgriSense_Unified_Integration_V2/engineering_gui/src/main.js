@@ -20,6 +20,7 @@ import { SourceError } from "./api/errors.js";
 import { PAGE_ORDER, rendererFor } from "./pages/index.js";
 import { buildExportPayload, exportFile } from "./export.js";
 import { buildViewState } from "./viewState.js";
+import { readingsForScenario } from "./domain/sensorState.js";
 
 const dom = {
   main: document.getElementById("main-content"),
@@ -119,6 +120,7 @@ function downloadExport(format) {
     journeyDraft,
     sensorScenario,
     overrides,
+    readings: readingsForScenario(snapshot, sensorScenario),
     irrigationVariant,
     windowVariant,
     cameraVariant,

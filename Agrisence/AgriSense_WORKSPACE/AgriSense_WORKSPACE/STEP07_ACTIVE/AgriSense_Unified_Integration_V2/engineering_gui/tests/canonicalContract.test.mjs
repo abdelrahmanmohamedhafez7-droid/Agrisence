@@ -110,6 +110,24 @@ test("the machine-readable record matches the module and both shipped copies", a
   assert.equal(parsed.journeys.length, 6);
 });
 
+test("provenance distinctions separate schema, domain and execution claims", () => {
+  const record = buildCanonicalContractRecord();
+  assert.equal(record.provenance.schemaRequired.includes("schema validator"), true);
+  assert.equal(record.provenance.conditionalDomainRequirements.includes("never change schema-required"), true);
+  assert.equal(record.provenance.validationVsEligibility.includes("422"), true);
+  assert.equal(record.provenance.skippedExecution.includes("not failed"), true);
+  assert.equal(record.provenance.fixtureProvenance.includes("not a backend contract"), true);
+  assert.equal(record.provenance.mockEditability.includes("actuation"), true);
+  for (const field of ["soil", "weather", "climate_context", "irrigation"]) {
+    assert.ok(record.provenance.nestedContractScope[field], `${field} states its nested scope`);
+    assert.ok(record.provenance.nestedContractScope[field].status, `${field} states a nested-contract status`);
+  }
+  assert.equal(record.provenance.nestedContractScope.soil.status, "request-level");
+  assert.equal(record.provenance.nestedContractScope.weather.status, "payload-level");
+  assert.equal(record.provenance.nestedContractScope.climate_context.status, "mutual-exclusion-validated");
+  assert.equal(record.provenance.nestedContractScope.irrigation.status, "nested-validation-documented");
+});
+
 test("the contract documents no actuation or fabricated inference", () => {
   const record = JSON.stringify(buildCanonicalContractRecord());
   assert.doesNotMatch(record, /pump_command_sent\s*:\s*true/i);

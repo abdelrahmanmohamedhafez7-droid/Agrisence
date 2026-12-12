@@ -309,3 +309,56 @@ test("reset defaults re-export a missing-input state without inventing a crop", 
   assert.equal(reset.sensor.localOverrides.length, 0);
   assert.equal(reset.sensor.recordCount, 0, "no readings are fabricated without a sensor scenario");
 });
+
+test("ventilation A/B exports independent outcomes and never an aggregate verdict", () => {
+  const partial = buildExportPayload(context({ windowVariant: "a_fault_b_nominal" }));
+  const windows = partial.operational.windows;
+  assert.equal(windows.length, 2);
+  assert.equal(new Set(windows.map((window) => window.id)).size, 2);
+  assert.deepEqual(windows.map((window) => window.outcome), ["fault", "success"]);
+  assert.deepEqual(windows.map((window) => window.state), ["fault", "open"]);
+  assert.equal(partial.operational.windows.some((window) => window.aggregateSuccess !== undefined), false);
+  const bothUnknown = buildExportPayload(context({ windowVariant: "both_unavailable" }));
+  assert.deepEqual(bothUnknown.operational.windows.map((window) => window.outcome), ["unknown", "unknown"]);
+  assert.equal(bothUnknown.operational.windows.some((window) => window.outcome === "success"), false);
+});
+
+test("camera exports stage identifiers, unavailable stages and non-image buffers", () => {
+  const received = buildExportPayload(context({ cameraVariant: "imageReceivedNoDiagnosis" }));
+  const camera = received.operational.camera;
+  assert.equal(camera.cameraId, CAMERA_FIXTURES.imageReceivedNoDiagnosis.cameraId);
+  assert.equal(camera.diagnosisPresent, false);
+  const imageStage = camera.stageHistory.find((stage) => stage.stage === "image_received");
+  assert.equal(imageStage.value.receiptId, "rcpt-00044");
+  assert.equal(imageStage.available, true);
+  const inference = camera.stageHistory.find((stage) => stage.stage === "inference");
+  assert.equal(inference.value.state, "not_requested");
+  assert.equal(inference.available, true);
+  const nonImage = buildExportPayload(context({ cameraVariant: "nonImageBuffer" }));
+  assert.equal(nonImage.operational.camera.bufferKind, "non-image-buffer");
+  assert.equal(nonImage.operational.camera.stageHistory.find((stage) => stage.stage === "image_received").available, false);
+  assert.equal(nonImage.operational.camera.diagnosisPresent, false);
+});
+
+test("the alert bundle distinguishes the full selected bundle from the filtered record list", () => {
+  const payload = buildExportPayload(context({ alertVariant: "partialFailure", alertLifecycle: "unknown_offline", alerts: ALERT_FIXTURES.partialFailure }));
+  const bundle = payload.operational.alertBundle;
+  assert.equal(bundle.recordCount, ALERT_FIXTURES.partialFailure.length);
+  assert.equal(bundle.timelineRecordCount, bundle.recordCount);
+  assert.equal(bundle.filteredRecordCount, ALERT_FIXTURES.partialFailure.filter((alert) => alert.lifecycle === "unknown_offline").length);
+  assert.ok(bundle.filteredRecordCount < bundle.recordCount);
+  assert.equal(bundle.records.length, bundle.recordCount, "records remain the full selected bundle");
+  const unfiltered = buildExportPayload(context({ alertVariant: "partialFailure", alerts: ALERT_FIXTURES.partialFailure }));
+  assert.equal(unfiltered.operational.alertBundle.filteredRecordCount, unfiltered.operational.alertBundle.recordCount);
+});
+
+test("irrigation exports keep delivery, acknowledgement and stop correlation separate", () => {
+  const stopped = buildExportPayload(context({ irrigationVariant: "stopped" }));
+  assert.equal(stopped.operational.irrigation.stopCorrelation.correlated, true);
+  assert.equal(stopped.operational.irrigation.water.deliveredMl, 882);
+  assert.equal(stopped.operational.irrigation.water.uncertainMl, 0, "zero uncertainty is not missing data");
+  assert.equal(stopped.operational.irrigation.duplicateAcks, null);
+  const duplicate = buildExportPayload(context({ irrigationVariant: "duplicate" }));
+  assert.equal(duplicate.operational.irrigation.duplicateAcks, 2);
+  assert.equal(duplicate.operational.irrigation.water.deliveredMl, null, "a repeated acknowledgement is not additional delivery");
+});

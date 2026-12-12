@@ -8,6 +8,7 @@
 import { CHANNEL_DEFINITIONS, CHANNEL_IDS, QUALITY } from "./domain/channels.js";
 import { CAMERA_STAGES, CAMERA_STAGE_LABELS } from "./domain/states.js";
 import { freshnessOf } from "./fixtures/channels.js";
+import { projectSensorState } from "./domain/sensorState.js";
 import { summariseAlertRecords } from "./fixtures/operations.js";
 
 export const VIEW_STATE_SCHEMA = "agrisense.view-state/v1";
@@ -95,49 +96,6 @@ function projectIrrigation(fixture) {
   });
 }
 
-/**
- * Projects every reading actually present in the selected scenario. A channel
- * that the scenario does not carry is omitted rather than filled with a value;
- * the fifteen-channel vocabulary is reported separately so absence stays
- * explicit.
- */
-function projectSensor(readings, overrides) {
-  const overridesByChannel = new Map(Object.entries(overrides ?? {}));
-  const records = (readings ?? []).map((reading) => {
-    const channel = reading.channel;
-    const definition = CHANNEL_DEFINITIONS[channel] ?? null;
-    const overrideApplied = overridesByChannel.has(channel);
-    const baselineValue = reading.value ?? null;
-    const effectiveValue = overrideApplied ? overridesByChannel.get(channel) : baselineValue;
-    return Object.freeze({
-      channel,
-      label: definition?.label ?? channel,
-      unit: reading.unit ?? definition?.unit ?? null,
-      value: effectiveValue,
-      baselineValue,
-      overrideApplied,
-      quality: reading.quality ?? null,
-      status: overrideApplied && reading.quality === QUALITY.MISSING ? "locally_overridden_missing" : reading.quality ?? null,
-      provenance: reading.provenance ?? null,
-      synthetic: reading.synthetic === true,
-      timestamp: reading.timestamp ?? null,
-      freshness: reading.freshness ?? freshnessOf(reading),
-      note: reading.note ?? null
-    });
-  });
-  return Object.freeze({
-    vocabularySize: CHANNEL_IDS.length,
-    presentChannels: Object.freeze(records.map((record) => record.channel)),
-    recordCount: records.length,
-    localOverrides: Object.freeze(records.filter((record) => record.overrideApplied).map((record) => Object.freeze({
-      channel: record.channel,
-      baselineValue: record.baselineValue,
-      effectiveValue: record.value
-    }))),
-    readings: Object.freeze(records)
-  });
-}
-
 function projectWindow(windowRecord) {
   if (!windowRecord) return null;
   const position = windowRecord.position ?? {};
@@ -158,11 +116,22 @@ function projectWindow(windowRecord) {
   });
 }
 
+function alertMatchesFilters(alert, filters) {
+  if (filters.source && (alert.severitySource ?? "synthetic") !== filters.source) return false;
+  if (filters.severity && alert.severity !== filters.severity) return false;
+  if (filters.lifecycle && alert.lifecycle !== filters.lifecycle) return false;
+  if (filters.resource && (alert.resourceId ?? "") !== filters.resource) return false;
+  if (filters.eventType && (alert.eventType ?? "") !== filters.eventType) return false;
+  return true;
+}
+
 function projectAlertBundle(records, variant, filters) {
   const summary = summariseAlertRecords(records);
   return Object.freeze({
     variant: variant ?? null,
     recordCount: records.length,
+    filteredRecordCount: records.filter((record) => alertMatchesFilters(record, filters)).length,
+    timelineRecordCount: records.length,
     distinctIncidentIds: summary.distinctIds,
     distinctLifecycleStates: summary.distinctLifecycleStates,
     lifecycleTransitions: summary.lifecycleTransitions,
@@ -239,7 +208,7 @@ export function buildViewState(input = {}) {
         channel,
         value: value === undefined ? null : value
       }))),
-      ...projectSensor(input.readings ?? scenario?.readings ?? [], overrides)
+      ...projectSensorState(input.readings ?? scenario?.readings ?? [], overrides)
     }),
     operational: Object.freeze({
       irrigationVariant: input.irrigationVariant ?? null,

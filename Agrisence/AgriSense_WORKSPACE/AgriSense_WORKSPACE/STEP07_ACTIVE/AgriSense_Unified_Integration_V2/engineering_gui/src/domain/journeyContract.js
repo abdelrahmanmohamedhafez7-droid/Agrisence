@@ -226,6 +226,20 @@ export function buildCanonicalContractRecord() {
       fields: CANONICAL_REQUEST_SCHEMA.fields.map((field) => ({ ...field })),
       componentMap: Object.fromEntries(Object.entries(CANONICAL_COMPONENT_MAP).map(([key, value]) => [key, { ...value }]))
     },
+    provenance: Object.freeze({
+      schemaRequired: "required reflects the WorkflowRequest schema validator; a false value does not mean optional for every journey.",
+      conditionalDomainRequirements: "journey.requiredInputs and conditionalRequirements describe domain preconditions; they never change schema-required.",
+      validationVsEligibility: "Request validation (422 rejection) is distinct from downstream evidence eligibility; an accepted request can still yield awaiting_* outcomes or skipped components.",
+      skippedExecution: "skippedComponents names components not executed; skipped is not failed and not evaluated.",
+      nestedContractScope: Object.freeze({
+        soil: Object.freeze({ status: "request-level", detail: "soil is required or optional per journey; nested keys are not enumerated and eligibility is decided downstream." }),
+        weather: Object.freeze({ status: "payload-level", detail: "weather is an opaque injected payload; provider resolution and nested keys are not asserted." }),
+        climate_context: Object.freeze({ status: "mutual-exclusion-validated", detail: "climate_context.irrigation cannot coexist with an independent irrigation block; nested climate keys are not enumerated." }),
+        irrigation: Object.freeze({ status: "nested-validation-documented", detail: "water_source/water_level exclusivity and the simulation double opt-in are validated; no nested contract is inferred from fixtures." })
+      }),
+      fixtureProvenance: "Fixtures illustrate rendering only; they are not a backend contract and do not prove field acceptance.",
+      mockEditability: "MOCK editability is limited to crop and note in the journey draft; it does not imply backend writeback, model execution or actuation."
+    }),
     journeys: CANONICAL_REQUEST_SCHEMA.journeys.map((journey) => ({
       id: journey.id,
       environment: journey.environment,

@@ -32,10 +32,10 @@ test("the package is private, dependency-free and version-locked", async () => {
   assert.doesNotMatch(pkg.scripts.test, /interaction|operational/);
 });
 
-test("the guide documents the twenty-seven required topics", async () => {
+test("the guide documents the twenty-eight required topics", async () => {
   const guide = await read("ENGINEERING_STUDIO_USER_AND_INTEGRATION_GUIDE.md");
   const numbered = guide.match(/^## \d+\. /gm) ?? [];
-  assert.equal(numbered.length, 27, `expected 27 numbered sections, found ${numbered.length}`);
+  assert.equal(numbered.length, 28, `expected 28 numbered sections, found ${numbered.length}`);
   assert.match(guide, /شروع سريع \(باللهجة المصرية\)/);
 });
 
