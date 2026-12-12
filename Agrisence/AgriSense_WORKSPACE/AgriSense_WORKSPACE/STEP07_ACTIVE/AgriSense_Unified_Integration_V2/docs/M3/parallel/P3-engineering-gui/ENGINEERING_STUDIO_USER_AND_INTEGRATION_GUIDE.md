@@ -457,7 +457,7 @@ controls. It captures the emitted Blob bytes, parses them and compares every
 sensor leaf with the rendered effective state; it executes whenever jsdom is
 installed and is never silently skipped. The Playwright spec
 `tests/browser/download.spec.mjs` performs the same comparison over real
-downloaded files; it remains undiscovered-execution pending because no browser
+downloaded files; it remains unexecuted because no browser
 binary is available in this environment.
 
 Operational exports distinguish the full selected alert bundle from the

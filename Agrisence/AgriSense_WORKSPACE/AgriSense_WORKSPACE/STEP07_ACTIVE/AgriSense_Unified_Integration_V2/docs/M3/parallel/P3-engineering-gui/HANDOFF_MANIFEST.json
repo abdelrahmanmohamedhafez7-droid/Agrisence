@@ -10,7 +10,7 @@
   },
   "counts": {
     "files": 124,
-    "ui_files": 74
+    "ui_files": 75
   },
   "files": [
     {
@@ -30,8 +30,8 @@
     },
     {
       "path": "ENGINEERING_STUDIO_USER_AND_INTEGRATION_GUIDE.md",
-      "bytes": 25447,
-      "sha256": "0b2e5d658f52072d0d31a91fc01e84c2693874d5ac046622a6a22c69425c0261"
+      "bytes": 25427,
+      "sha256": "25a68234aad3f7cc3f31702dbc1c4b86449ca87daabefc65b00673bb98389876"
     },
     {
       "path": "FEATURE_CONTRACT_MATRIX.json",
@@ -639,8 +639,8 @@
   "ui_files": [
     {
       "path": "ENGINEERING_STUDIO_USER_AND_INTEGRATION_GUIDE.md",
-      "bytes": 25447,
-      "sha256": "0b2e5d658f52072d0d31a91fc01e84c2693874d5ac046622a6a22c69425c0261"
+      "bytes": 25427,
+      "sha256": "25a68234aad3f7cc3f31702dbc1c4b86449ca87daabefc65b00673bb98389876"
     },
     {
       "path": "README.md",
@@ -886,6 +886,11 @@
       "path": "tests/browser/package.json",
       "bytes": 490,
       "sha256": "41528c7e7833d006afed00fae79ebd0ea9eceeefb5a6212c5aa0e41aba7d20a4"
+    },
+    {
+      "path": "tests/browser/playwright-report/index.html",
+      "bytes": 455770,
+      "sha256": "dacdde37cf9adb64778b2a6d8e05d3b5e2ffa7621b3b9b13c032ff4f6bfd50f6"
     },
     {
       "path": "tests/browser/playwright.config.mjs",
