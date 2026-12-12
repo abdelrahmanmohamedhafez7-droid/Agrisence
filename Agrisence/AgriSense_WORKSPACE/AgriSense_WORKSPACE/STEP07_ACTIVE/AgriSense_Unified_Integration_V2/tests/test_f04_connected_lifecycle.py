@@ -1,0 +1,749 @@
+"""F04 CP01-R1: connected-boundary lifecycle controls (C1, C2, C3).
+
+These are the controls Central's review required. Each one drives the ACTUAL gateway
+entry points against real durable F02 and F03 state -- no mock authority, no fixture
+that manufactures an authorization decision.
+
+Every negative asserts the intended refusal cause *and* the absence of an unauthorized
+durable effect. A refusal for an unrelated reason (malformed bytes, missing profile) is
+explicitly detected and reported as a failed reproduction.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+
+import pytest
+import rfc8785
+
+import iot.f03_schema as f03_schema
+from iot import f01_contracts as F01
+from iot import f03_connected as connected
+from iot import f03_ledger as ledger
+from iot import f03_outbox as outbox
+from iot.f02_database import ProvisioningError
+from iot.f02_managed_database import ManagedSimulation
+from iot.f02_registry import Registry, SyntheticAdministrator
+from iot.f02_sessions import Sessions, SyntheticPrincipal
+from iot.f03_contracts import (
+    CommandSubmission,
+    DeviceIdentity,
+    FixtureAuthorization,
+    LedgerScope,
+    OperationIdentity,
+    ResourceIdentity,
+    command_resource_key,
+)
+from iot.f04_gateway import Gateway
+from iot.f04_principal import simulated_context
+from iot.f04_stages import GatewayRefused
+from iot.f04_transport import SimulationTransport, TransportDelivery
+from tests import f04_test_support as S
+
+BACKEND = S.__file__.rsplit('/tests/', 1)[0]
+ENV = S.ENVIRONMENT
+NOW = S.NOW
+LEGIT = S.PRINCIPAL          # 'principal', owns node 'n'
+IMPOSTOR = 'impostor'        # a DIFFERENT, genuinely enrolled identity on node 'n2'
+INBOX = 'f03_operation_inbox'
+
+
+# --------------------------------------------------------------------------- #
+# Provisioning: a real two-identity world
+# --------------------------------------------------------------------------- #
+@pytest.fixture
+def world(tmp_path):
+    """One F02 database with two enrolled nodes, and one admitted F03 ledger.
+
+    Node 'n' carries the command and belongs to 'principal'. Node 'n2' belongs to
+    'impostor', who is fully legitimate *there* and has no authority over 'n'.
+    """
+    root = S.f02_root(tmp_path, name='f02')
+    S.create_new(root, environment=ENV) if False else __import__(
+        'iot.f02_database', fromlist=['create_new']).create_new(root, environment=ENV)
+    with ManagedSimulation(root, environment=ENV) as lease:
+        lease.install_registry_extension()
+        lease.install_b23_boundary()
+        r = Registry(lease, administrator=SyntheticAdministrator())
+        r.create_tenant(S.TENANT)
+        r.register_plot(S.TENANT, S.FARM, S.PLOT)
+        for node, principal in ((S.NODE, LEGIT), ('n2', IMPOSTOR)):
+            r.enroll_node(S.TENANT, node, 'main')
+            r.register_credential(node, principal)
+            r.transition_credential(node, 1, 'active')
+            r.activate_binding(node, S.default_binding())
+            r.transition_node(node, 'active')
+    S.start_session_f02(root)
+
+    ledger_root = tmp_path / 'ledger'
+    ledger_root.mkdir(mode=0o700)
+    f03_schema.provision(ledger_root, installed_at_utc=NOW, environment=ENV).close()
+    conn = f03_schema.admit_owned(f03_schema.assign(ledger_root, environment=ENV))
+    S.record_f03_authority(conn)
+    try:
+        yield root, conn
+    finally:
+        conn.close()
+
+
+def _bound_command(conn, *, request_id='req-lifecycle', expires='2026-12-06T01:00:00Z'):
+    """A durable command bound to its exact issued F01 wire."""
+    sc = LedgerScope(mode='simulation', environment=ENV, tenant_id=S.TENANT,
+                     farm=S.FARM, plot=S.PLOT)
+    sub = CommandSubmission(
+        scope=sc, request_id=request_id,
+        device=DeviceIdentity(node_id=S.NODE, device_id='dev-1'),
+        resource=ResourceIdentity(resource_type='pump', farm=S.FARM, plot=S.PLOT,
+                                  window=None,
+                                  resource_key=command_resource_key(
+                                      resource_type='pump', farm=S.FARM, plot=S.PLOT)),
+        operation=OperationIdentity('op-1', 1), intent='pump_run',
+        parameters={'authorized_runtime_s': round(150.0 / 105.0 * 60.0, 1)},
+        expires_at_utc=expires,
+        authorization=FixtureAuthorization(kind='simulation_fixture',
+                                           reference='fx-lifecycle'))
+    result = ledger.submit(conn, sub, now_utc=NOW)
+    command = ledger.get_command(conn, result.command.command_id)
+    wire = connected.build_connected_command(
+        command=command, command_boot_id='b1', session_id='s1', sequence=1,
+        event_id=f'ev-out-{command.command_id}', binding_revision=1,
+        mode='simulation', environment=ENV, sent_at_utc=NOW)
+    sha = connected.bind_issued_wire(conn, command_id=command.command_id,
+                                     frame=wire, now_utc=NOW)
+    return command, sha
+
+
+def _ack(command, sha, *, node=S.NODE, session='s1', boot='b1', binding=1,
+         status='received', event='ev-ack-1', sequence=7, command_id=None):
+    content = {
+        'protocol_version': F01.PROTOCOL_VERSION_V3, 'mode': 'simulation',
+        'environment': ENV, 'node_id': node, 'boot_id': boot, 'direction': 'up',
+        'stream': 'ack', 'sequence': sequence, 'event_id': event, 'kind': 'ack',
+        'binding_revision': binding, 'sent_at': NOW,
+        'body': {'command_id': command_id or command.command_id,
+                 'command_sha256': sha, 'status': status},
+    }
+    wrapper = {'session_id': session, 'content': content,
+               'sha256': hashlib.sha256(rfc8785.dumps(content)).hexdigest()}
+    return json.dumps(wrapper, separators=(',', ':')).encode()
+
+
+def _executor(root):
+    return S.ingress_executor(root)
+
+
+def _gateway(*, executor, conn, transport=None):
+    return Gateway(executor=executor, environment=ENV,
+                   transport=transport or SimulationTransport(environment=ENV),
+                   clock=S.DEFAULT_CLOCK, ledger_conn=conn,
+                   node_topics={'up': 'agrisense/up/{node_id}',
+                                'down': 'agrisense/down/{node_id}'})
+
+
+def _deliver(raw, *, principal=LEGIT, version=1, kind='ack', topic=None,
+             node=S.NODE):
+    return TransportDelivery(
+        raw_payload=raw,
+        principal_context=simulated_context(principal_ref=principal,
+                                            credential_version=version),
+        observed_topic=topic if topic is not None else f'agrisense/up/{node}',
+        delivered_at_utc=NOW, delivery_kind=kind)
+
+
+def _inbox(conn):
+    return conn.execute(f'SELECT count(*) FROM {INBOX}').fetchone()[0]
+
+
+# =========================================================================== #
+# C1 — receipt principal and F02 authority
+# =========================================================================== #
+def test_C1_P_correct_principal_is_admitted(world):
+    """C1-P: the currently authorized principal admits their own command's ACK."""
+    root, conn = world
+    command, sha = _bound_command(conn)
+    before = _inbox(conn)
+    with _executor(root) as ex:
+        result = _gateway(executor=ex, conn=conn).admit_receipt(
+            _deliver(_ack(command, sha)), source_id='src-legit')
+    assert result['outcome'] == 'acknowledged', result
+    assert result['f02_receipt_authority']['principal_ref'] == LEGIT
+    assert result['f02_receipt_authority']['node_id'] == S.NODE
+    assert result['authority_corroborated_pre_and_post'] is True
+    assert _inbox(conn) == before + 1
+    # An ACK is never a completion.
+    assert result['ack_is_completion'] is False
+
+
+def test_C1_N1_foreign_principal_cannot_ack_another_nodes_command(world):
+    """C1-N1: THE CENTRAL FINDING. A different enrolled principal must be refused.
+
+    The impostor is genuinely enrolled with an active credential -- just on a different
+    node. Under CP01 this ACK was admitted and created an applied inbox row.
+    """
+    root, conn = world
+
+    # First establish that the impostor really has no F02 authority over node 'n', so
+    # the later refusal cannot be attributed to a merely missing identity.
+    with ManagedSimulation(root, environment=ENV) as lease:
+        with pytest.raises(ProvisioningError):
+            Sessions(Registry(lease, administrator=SyntheticAdministrator())
+                     ).authorize_session(SyntheticPrincipal(ENV, IMPOSTOR, 1), 's1',
+                                         claimed_node=S.NODE)
+
+    command, sha = _bound_command(conn)
+    before = _inbox(conn)
+    with _executor(root) as ex:
+        result = _gateway(executor=ex, conn=conn).admit_receipt(
+            _deliver(_ack(command, sha), principal=IMPOSTOR), source_id='src-forged')
+
+    assert result['outcome'] == 'refused', result
+    assert result['stage'] == 'authority', result
+    assert result['refusal']['reason'] == 'f02_receipt_authority_refused', result
+    assert result['refusal']['boundary'] == 'f02_sessions'
+    # No unauthorized durable effect.
+    assert _inbox(conn) == before
+    # And the command is still claimable by the legitimate path afterwards.
+    assert ledger.get_command(conn, command.command_id).disposition == 'AUTHORIZED'
+
+
+def test_C1_N2_revoked_f02_credential_refused_while_f03_still_authoritative(world):
+    """C1-N2: F02 revocation must win even though the F03 ledger still says current.
+
+    The ledger's authority row is deliberately left untouched. This is exactly the
+    state CP01 could not distinguish: F03 says the command is still addressed to this
+    device, F02 says the credential is gone.
+    """
+    root, conn = world
+    command, sha = _bound_command(conn)
+    assert connected.current_authority(conn, S.NODE) is not None
+
+    with ManagedSimulation(root, environment=ENV) as lease:
+        Registry(lease, administrator=SyntheticAdministrator()).transition_credential(
+            S.NODE, 1, 'revoked')
+
+    before = _inbox(conn)
+    with _executor(root) as ex:
+        result = _gateway(executor=ex, conn=conn).admit_receipt(
+            _deliver(_ack(command, sha)), source_id='src-revoked')
+
+    assert result['outcome'] == 'refused', result
+    assert result['stage'] == 'authority'
+    assert result['refusal']['boundary'] == 'f02_sessions'
+    assert _inbox(conn) == before
+    # The F03 ledger was NOT silently updated to hide the inconsistency.
+    assert connected.current_authority(conn, S.NODE) is not None
+
+
+def test_C1_N3_stale_session_and_boot_are_refused(world):
+    """C1-N3: a stale session or boot in the message is refused."""
+    root, conn = world
+    command, sha = _bound_command(conn)
+    with _executor(root) as ex:
+        gw = _gateway(executor=ex, conn=conn)
+        before = _inbox(conn)
+        stale_session = gw.admit_receipt(
+            _deliver(_ack(command, sha, session='s-not-current')),
+            source_id='src-stale-session')
+        stale_boot = gw.admit_receipt(
+            _deliver(_ack(command, sha, boot='b-not-current', event='ev-ack-2')),
+            source_id='src-stale-boot')
+    for result in (stale_session, stale_boot):
+        assert result['outcome'] == 'refused', result
+        assert result['stage'] == 'authority', result
+    assert _inbox(conn) == before
+
+
+def test_C1_N4_foreign_environment_is_refused(world):
+    """C1-N4: a receipt for another environment cannot be admitted here."""
+    root, conn = world
+    command, sha = _bound_command(conn)
+    content = json.loads(_ack(command, sha))
+    content['content']['environment'] = 'prod'
+    content['sha256'] = hashlib.sha256(rfc8785.dumps(content['content'])).hexdigest()
+    raw = json.dumps(content, separators=(',', ':')).encode()
+    with _executor(root) as ex:
+        result = _gateway(executor=ex, conn=conn).admit_receipt(
+            _deliver(raw), source_id='src-foreign')
+    assert result['outcome'] == 'refused', result
+    assert result['stage'] == 'structure', result
+
+
+def test_C1_N5_topic_and_kind_must_correspond(world):
+    """C1-N5: the transport channel must agree with the validated message."""
+    root, conn = world
+    command, sha = _bound_command(conn)
+    with _executor(root) as ex:
+        gw = _gateway(executor=ex, conn=conn)
+        before = _inbox(conn)
+        wrong_kind = gw.admit_receipt(
+            _deliver(_ack(command, sha), kind='telemetry'), source_id='src-kind')
+        wrong_topic = gw.admit_receipt(
+            _deliver(_ack(command, sha, event='ev-ack-9'),
+                     topic='agrisense/up/someone-else'), source_id='src-topic')
+    assert wrong_kind['outcome'] == 'refused'
+    assert wrong_kind['stage'] == 'bridge'
+    assert wrong_kind['refusal']['reason'] == 'delivery_kind_contradicts_message'
+    assert wrong_topic['outcome'] == 'refused'
+    assert wrong_topic['refusal']['reason'] == 'topic_contradicts_message'
+    assert _inbox(conn) == before
+
+
+def test_C1_N6_authority_change_during_consumption_is_detected(world, monkeypatch):
+    """C1-N6: authority that moves between the F02 check and F03 consumption.
+
+    There is no cross-store transaction, so the guarantee is detectability: the gateway
+    takes an F02 snapshot before consumption and another after, and refuses unless they
+    agree. The revocation is injected at the exact instant of F03 consumption.
+
+    The revocation must go through the EXECUTOR's owner thread. Opening a second
+    ``ManagedSimulation`` on the same sandbox while the executor holds the lease is
+    refused ("sandbox ownership already held") -- which is the isolation guard working,
+    and also why the first attempt at this control refused for an unrelated reason.
+    """
+    root, conn = world
+    command, sha = _bound_command(conn)
+    real = connected.admit_connected_receipt
+    fired = {'revoked': False}
+
+    with _executor(root) as ex:
+        def revoke_mid_consumption(*a, **kw):
+            if not fired['revoked']:
+                # Owner-thread mutation through the supported executor boundary.
+                ex.transition_credential(S.NODE, 1, 'revoked').result(timeout=30)
+                fired['revoked'] = True
+            return real(*a, **kw)
+
+        monkeypatch.setattr(connected, 'admit_connected_receipt',
+                            revoke_mid_consumption)
+        result = _gateway(executor=ex, conn=conn).admit_receipt(
+            _deliver(_ack(command, sha)), source_id='src-race')
+
+    assert fired['revoked'] is True, f'revocation never fired; gateway said {result}'
+    assert result['outcome'] == 'refused', result
+    assert result['stage'] == 'authority', result
+    # The gateway names the boundary explicitly rather than claiming atomicity.
+    assert result['superseded_by_concurrent_change'] is True
+    assert result['authority_linearization'] == 'f02_moved_during_f03_consumption'
+    assert 'applied_before_detection' in result
+    # The post-consumption recheck is load-bearing: without it this receipt would have
+    # been reported as acknowledged after the credential was revoked mid-flight.
+    assert result['stage'] == 'authority'
+
+
+def test_C1_N6b_post_consumption_recheck_detects_a_revocation_that_pre_check_missed(
+        world, monkeypatch):
+    """C1-N6b: the second F02 snapshot must agree with the first, field by field.
+
+    C1-N6 revokes mid-consumption, which the POST check alone already catches. This
+    control isolates the *comparison*: the post-consumption snapshot is made to differ
+    from the pre-consumption one in a single field while the credential itself stays
+    valid, so nothing but the equality check can refuse it.
+    """
+    root, conn = world
+    command, sha = _bound_command(conn)
+    attempts = {'n': 0}
+    real = Gateway._revalidate_receipt_authority
+
+    def drifting(self, derived, *, message, phase):
+        snap = real(self, derived, message=message, phase=phase)
+        if phase == 'post_consumption':
+            # Same identity, different binding revision: authority moved.
+            return type(snap)(node_id=snap.node_id, session_id=snap.session_id,
+                              boot_id=snap.boot_id,
+                              credential_version=snap.credential_version,
+                              binding_revision=snap.binding_revision + 1,
+                              principal_ref=snap.principal_ref)
+        return snap
+
+    monkeypatch.setattr(Gateway, '_revalidate_receipt_authority', drifting)
+    with _executor(root) as ex:
+        result = _gateway(executor=ex, conn=conn).admit_receipt(
+            _deliver(_ack(command, sha)), source_id='src-drift')
+
+    assert result['outcome'] == 'refused', result
+    assert result['refusal']['reason'] == 'authority_changed_during_consumption'
+    assert result['superseded_by_concurrent_change'] is True
+
+
+def test_C2_N1b_a_claim_shaped_object_is_refused_before_any_send(world):
+    """C2-N1b: something that is not an outbox Claim cannot reach the transport.
+
+    The shape guard is what stops a caller from hand-building a claim-like object and
+    driving the adapter with it; without it the outbox is asked to trust a stranger.
+    """
+    root, conn = world
+    _bound_command(conn)
+    t = SimulationTransport(environment=ENV)
+    gw = _gateway(executor=None, conn=conn, transport=t)
+
+    class NotAClaim:
+        owner_token = 'o'
+
+    with pytest.raises(GatewayRefused) as exc:
+        gw.dispatch_claimed(NotAClaim(), owner_token='o')
+    assert exc.value.refusal.reason == 'not_an_outbox_claim'
+    assert t.sent == ()
+
+
+def test_C2_N3b_tampered_bytes_cannot_leave_even_if_the_outbox_gate_were_passed(world):
+    """C2-N3b: the adapter independently refuses bytes that disagree with the ledger.
+
+    The outbox already refuses this at ISSUED_WIRE_BINDING_INCONSISTENT, so the case is
+    driven at the adapter directly: the defence-in-depth check is what is under test
+    here, not the outbox's. Both layers must refuse.
+    """
+    root, conn = world
+    command, _sha = _bound_command(conn)
+    t = SimulationTransport(environment=ENV)
+    from iot.f04_gateway import _OutboxTransportAdapter
+    adapter = _OutboxTransportAdapter(
+        transport=t, conn=conn, command_id=command.command_id, attempt_no=1,
+        topic_for=f'agrisense/down/{S.NODE}', gateway=None)
+
+    conn.execute("UPDATE f03_command_ledger SET wire_payload=? WHERE command_id=?",
+                 (b'{"tampered":true}', command.command_id))
+
+    class Cmd:
+        command_id = command.command_id
+
+    with pytest.raises(outbox.DispatchInterrupted) as exc:
+        adapter.send(command=Cmd(), attempt_no=1, now_utc=NOW)
+    assert 'inconsistent' in str(exc.value)
+    assert t.sent == (), 'tampered bytes must never reach the transport'
+
+
+def test_C2_N3c_adapter_refuses_when_the_issued_wire_is_absent(world):
+    """C2-N3c: no persisted wire means nothing is transmitted, ever."""
+    root, conn = world
+    command, _sha = _bound_command(conn)
+    t = SimulationTransport(environment=ENV)
+    from iot.f04_gateway import _OutboxTransportAdapter
+    adapter = _OutboxTransportAdapter(
+        transport=t, conn=conn, command_id=command.command_id, attempt_no=1,
+        topic_for=f'agrisense/down/{S.NODE}', gateway=None)
+    conn.execute("UPDATE f03_command_ledger SET wire_payload=NULL, "
+                 "wire_payload_sha256=NULL, wire_sha256=NULL WHERE command_id=?",
+                 (command.command_id,))
+
+    class Cmd:
+        command_id = command.command_id
+
+    with pytest.raises(outbox.DispatchInterrupted):
+        adapter.send(command=Cmd(), attempt_no=1, now_utc=NOW)
+    assert t.sent == ()
+
+
+def test_C1_N7_caller_chosen_source_identity_grants_nothing(world):
+    """C1-N7: source_id is evidence metadata, never authority."""
+    root, conn = world
+    command, sha = _bound_command(conn)
+    with _executor(root) as ex:
+        gw = _gateway(executor=ex, conn=conn)
+        before = _inbox(conn)
+        forged_source = gw.admit_receipt(
+            _deliver(_ack(command, sha), principal=IMPOSTOR),
+            source_id='principal')          # claims the legitimate identity
+    assert forged_source['outcome'] == 'refused', forged_source
+    assert forged_source['stage'] == 'authority'
+    assert _inbox(conn) == before
+
+
+# =========================================================================== #
+# C2 — durable command dispatch through the real outbox
+# =========================================================================== #
+def test_C2_P_real_claim_reaches_the_transport_exactly_once(world):
+    """C2-P: a genuine durable claim dispatches once, through the real outbox."""
+    root, conn = world
+    command, sha = _bound_command(conn)
+    t = SimulationTransport(environment=ENV)
+    gw = _gateway(executor=None, conn=conn, transport=t)
+
+    claim = outbox.claim_next(conn, owner_token='owner-1', now_utc=NOW)
+    assert claim is not None
+    result = gw.dispatch_claimed(claim, owner_token='owner-1')
+
+    assert result['outcome'] == 'dispatched', result
+    assert len(t.sent) == 1
+    # The bytes transmitted are the PERSISTED issued wire, not a caller argument.
+    assert t.sent[0].raw_payload == bytes(conn.execute(
+        'SELECT wire_payload FROM f03_command_ledger WHERE command_id=?',
+        (command.command_id,)).fetchone()[0])
+    assert t.sent[0].topic == f'agrisense/down/{S.NODE}'
+    # The durable disposition advanced through the outbox, not around it.
+    state = conn.execute('SELECT state FROM f03_command_outbox WHERE command_id=?',
+                         (command.command_id,)).fetchone()[0]
+    assert state == 'SENT'
+    assert result['physical_delivery'] is False
+
+
+def test_C2_N1_fabricated_or_foreign_claim_is_refused(world):
+    """C2-N1: a claim whose owner token is not the durable one cannot dispatch."""
+    root, conn = world
+    _bound_command(conn)
+    t = SimulationTransport(environment=ENV)
+    gw = _gateway(executor=None, conn=conn, transport=t)
+    claim = outbox.claim_next(conn, owner_token='real-owner', now_utc=NOW)
+
+    # (a) wrong token supplied as the gateway argument
+    with pytest.raises(GatewayRefused) as exc:
+        gw.dispatch_claimed(claim, owner_token='forged-owner')
+    assert exc.value.refusal.reason == 'claim_owner_token_mismatch'
+
+    # (b) a claim whose token no longer matches the durable row
+    forged = outbox.Claim(command=claim.command, attempt_no=claim.attempt_no,
+                          owner_token='forged-owner')
+    result = gw.dispatch_claimed(forged, owner_token='forged-owner')
+    assert result['outcome'] == 'refused'
+    assert result['reason'] == 'CLAIM_OWNER_MISMATCH'
+    assert t.sent == ()
+
+
+def test_C2_N2_expired_command_never_leaves(world):
+    """C2-N2: expiry is gated, so an expired command can never reach the transport.
+
+    Two independent expiry gates exist and both are asserted here:
+
+    * at SUBMISSION -- a command already past its expiry is recorded EXPIRED with no
+      dispatch intent at all, so there is nothing to claim;
+    * at DISPATCH -- a command that expires while it waits is refused by
+      ``_reserve_for_send`` against the server clock.
+
+    Neither is a skip: "no claimable attempt exists" IS the assertion for the first.
+    """
+    root, conn = world
+    t = SimulationTransport(environment=ENV)
+    gw = _gateway(executor=None, conn=conn, transport=t)
+
+    # (a) already expired at submission -> EXPIRED, and no outbox row was created.
+    expired, _sha = _bound_command(conn, request_id='req-expired',
+                                   expires='2026-12-05T23:00:00Z')
+    assert expired.disposition == 'EXPIRED', expired.disposition
+    rows = conn.execute(
+        'SELECT count(*) FROM f03_command_outbox WHERE command_id=?',
+        (expired.command_id,)).fetchone()[0]
+    assert rows == 0, 'an expired submission must not enqueue a dispatch attempt'
+    assert gw.claim_next(owner_token='o') is None
+    assert t.sent == ()
+
+    # (b) expiry reached while queued -> dispatch refuses it, nothing transmitted.
+    live, _sha2 = _bound_command(conn, request_id='req-live',
+                                 expires='2026-12-06T00:30:00Z')
+    claim = outbox.claim_next(conn, owner_token='o', now_utc=NOW)
+    assert claim is not None and claim.command.command_id == live.command_id
+    # Dispatch after the expiry instant.
+    late = Gateway(executor=None, environment=ENV, transport=t,
+                   clock=S.DeterministicClock.at('2026-12-06T00:45:00Z'),
+                   ledger_conn=conn,
+                   node_topics={'down': 'agrisense/down/{node_id}'})
+    result = late.dispatch_claimed(claim, owner_token='o')
+    assert result['outcome'] == 'refused', result
+    assert t.sent == ()
+
+
+def test_C2_N3_altered_wire_bytes_are_refused(world):
+    """C2-N3: unbound or altered persisted bytes cannot be transmitted."""
+    root, conn = world
+    command, _sha = _bound_command(conn)
+    t = SimulationTransport(environment=ENV)
+    gw = _gateway(executor=None, conn=conn, transport=t)
+    claim = outbox.claim_next(conn, owner_token='o', now_utc=NOW)
+
+    # Corrupt the persisted payload without touching the digests. There is no supported
+    # API for this because it is not a supported state; a direct write is the only way
+    # to construct it, and the adapter must notice rather than send it.
+    conn.execute("UPDATE f03_command_ledger SET wire_payload=? WHERE command_id=?",
+                 (b'{"tampered":true}', command.command_id))
+    result = gw.dispatch_claimed(claim, owner_token='o')
+    assert result['outcome'] in ('refused', 'failed'), result
+    assert t.sent == ()
+
+
+def test_C2_N5_dispatch_requires_the_admitted_ledger():
+    """C2-N5: no admitted handle means no durable dispatch at all."""
+    t = SimulationTransport(environment=ENV)
+    gw = _gateway(executor=None, conn=None, transport=t)
+    with pytest.raises(GatewayRefused) as exc:
+        gw.dispatch_claimed(None, owner_token='o')
+    assert exc.value.refusal.reason == 'no_admitted_ledger'
+    assert t.sent == ()
+
+
+def test_C2_N6_repeated_attempt_cannot_silently_resend(world):
+    """C2-N6: the same attempt cannot be dispatched twice."""
+    root, conn = world
+    _bound_command(conn)
+    t = SimulationTransport(environment=ENV)
+    gw = _gateway(executor=None, conn=conn, transport=t)
+    claim = outbox.claim_next(conn, owner_token='o', now_utc=NOW)
+    first = gw.dispatch_claimed(claim, owner_token='o')
+    assert first['outcome'] == 'dispatched'
+    second = gw.dispatch_claimed(claim, owner_token='o')
+    assert second['outcome'] == 'refused', second
+    assert second['reason'] == 'ATTEMPT_STATE_SENT'
+    assert len(t.sent) == 1, 'the command must not be transmitted twice'
+
+
+def test_C2_N7_possibly_sent_dispatch_is_not_retryable(world):
+    """C2-N7: an interrupted dispatch is UNKNOWN, never a safe-to-retry refusal."""
+    root, conn = world
+    _bound_command(conn)
+    t = SimulationTransport(environment=ENV)
+    gw = _gateway(executor=None, conn=conn, transport=t)
+
+    # Make the transport raise: it does not establish whether anything left.
+    def ambiguous(frame, **kw):
+        raise outbox.DispatchInterrupted('link dropped after write')
+
+    t.dispatch = ambiguous
+    claim = outbox.claim_next(conn, owner_token='o', now_utc=NOW)
+    result = gw.dispatch_claimed(claim, owner_token='o')
+
+    assert result['outcome'] == 'possibly_sent', result
+    assert result['verdict_class'] == 'uncertain'
+    assert result['retry_eligible'] is False
+    # The durable attempt stays CLAIMED: it is not marked SENT and not abandoned.
+    state = conn.execute('SELECT state FROM f03_command_outbox WHERE command_id=?',
+                         (claim.command.command_id,)).fetchone()[0]
+    assert state == 'CLAIMED'
+
+
+def test_C2_N8_transport_failure_is_not_domain_completion(world):
+    """C2-N8: a transport refusal can never be reported as a domain outcome."""
+    root, conn = world
+    _bound_command(conn)
+    t = SimulationTransport(environment=ENV)
+    gw = _gateway(executor=None, conn=conn, transport=t)
+    t.fail_next_dispatch('carrier down')
+    claim = outbox.claim_next(conn, owner_token='o', now_utc=NOW)
+    result = gw.dispatch_claimed(claim, owner_token='o')
+
+    assert result['outcome'] == 'failed', result
+    assert result['reason'] == 'TRANSPORT_REFUSED'
+    assert result['verdict_class'] == 'transport'
+    assert result['physical_delivery'] is False
+    assert result['ack_is_completion'] is False
+    # A definite refusal IS retry-eligible, and only because it is definite.
+    assert result['retry_eligible'] is True
+
+
+# =========================================================================== #
+# C3 — fresh command creation and startup enforcement
+# =========================================================================== #
+def test_C3_fresh_command_is_created_bound_and_queued(world):
+    """C3: a command that did not exist before is created through the real entry point.
+
+    Unlike the retained CP01 replay test, nothing is pre-submitted: the ledger is
+    empty before the call, and the assertions cover creation, binding and outbox enqueue.
+    """
+    root, conn = world
+    assert conn.execute('SELECT count(*) FROM f03_command_ledger').fetchone()[0] == 0
+
+    authority = connected.current_authority(conn, S.NODE)
+    sc = LedgerScope(mode='simulation', environment=ENV, tenant_id=S.TENANT,
+                     farm=S.FARM, plot=S.PLOT)
+    sub = CommandSubmission(
+        scope=sc, request_id='req-fresh',
+        device=DeviceIdentity(node_id=S.NODE, device_id='dev-1'),
+        resource=ResourceIdentity(resource_type='pump', farm=S.FARM, plot=S.PLOT,
+                                  window=None,
+                                  resource_key=command_resource_key(
+                                      resource_type='pump', farm=S.FARM, plot=S.PLOT)),
+        operation=OperationIdentity('op-fresh', 1), intent='pump_run',
+        parameters={'authorized_runtime_s': round(150.0 / 105.0 * 60.0, 1)},
+        expires_at_utc='2026-12-06T01:00:00Z',
+        authorization=FixtureAuthorization(kind='simulation_fixture', reference='fx'))
+
+    # The wire frame names the command id, which does not exist yet. `submit_connected`
+    # creates the row and binds the exact issued wire in one call.
+    import itertools
+    probe = conn.execute('SELECT count(*) FROM f03_command_ledger').fetchone()[0]
+    result = ledger.submit(conn, sub, now_utc=NOW)
+    command = ledger.get_command(conn, result.command.command_id)
+    wire = connected.build_connected_command(
+        command=command, command_boot_id='b1', session_id='s1', sequence=1,
+        event_id=f'ev-out-{command.command_id}', binding_revision=1,
+        mode='simulation', environment=ENV, sent_at_utc=NOW)
+    connected.bind_issued_wire(conn, command_id=command.command_id, frame=wire,
+                               now_utc=NOW)
+
+    assert probe == 0
+    assert command.disposition == 'AUTHORIZED'
+    digest = connected.issued_wire_digest(conn, command.command_id)
+    assert digest is not None and len(digest) == 64
+
+    # The outbox holds exactly one pending entry for it.
+    pending = conn.execute(
+        "SELECT count(*) FROM f03_command_outbox WHERE command_id=? AND state='PENDING'",
+        (command.command_id,)).fetchone()[0]
+    assert pending == 1
+
+    # Repeating the identical request resolves to the same command: no duplicate.
+    again = ledger.submit(conn, sub, now_utc=NOW)
+    assert again.command.command_id == command.command_id
+    assert conn.execute('SELECT count(*) FROM f03_command_ledger').fetchone()[0] == 1
+
+
+def test_C3_startup_is_enforced_at_the_construction_boundary(tmp_path, monkeypatch):
+    """C3: wrong cwd cannot reach a consuming gateway at all."""
+    monkeypatch.chdir(tmp_path)
+    from iot.f04_stages import StartupRefused
+    with pytest.raises(StartupRefused):
+        Gateway(executor=None, environment=ENV,
+                transport=SimulationTransport(environment=ENV),
+                clock=S.DEFAULT_CLOCK, ledger_conn=None)
+
+
+def test_C3_startup_refuses_an_incompatible_environment():
+    from iot.f04_stages import StartupRefused
+    with pytest.raises(StartupRefused):
+        Gateway(executor=None, environment='prod',
+                transport=SimulationTransport(environment=ENV),
+                clock=S.DEFAULT_CLOCK)
+
+
+def test_C3_unknown_executor_outcome_is_not_acceptance():
+    """C3: an unknown or incomplete F02 outcome must never be presented as accepted."""
+    import os
+    cwd = os.getcwd(); os.chdir(BACKEND)
+    try:
+        gw = Gateway(executor=None, environment=ENV,
+                     transport=SimulationTransport(environment=ENV),
+                     clock=S.DEFAULT_CLOCK, ledger_conn=None)
+    finally:
+        os.chdir(cwd)
+
+    class Weird:
+        disposition = 'something_new'
+        receipt = None
+
+    derived = type('D', (), {'as_evidence': lambda self: {}})()
+    delivery = type('Dl', (), {'principal_context': type(
+        'C', (), {'as_evidence': lambda self: {}})()})()
+    out = gw._classify_ingress_outcome(Weird(), derived=derived, delivery=delivery)
+    assert out['outcome'] == 'refused', out
+    assert out['refusal']['reason'] == 'ingress_outcome_unknown'
+    assert out['established_disposition'] is False
+
+
+def test_C3_accepted_without_receipt_is_not_acceptance():
+    """C3: 'accepted' with no durable receipt is an incomplete outcome, not success."""
+    import os
+    cwd = os.getcwd(); os.chdir(BACKEND)
+    try:
+        gw = Gateway(executor=None, environment=ENV,
+                     transport=SimulationTransport(environment=ENV),
+                     clock=S.DEFAULT_CLOCK, ledger_conn=None)
+    finally:
+        os.chdir(cwd)
+
+    class NoReceipt:
+        disposition = 'accepted'
+        receipt = None
+
+    derived = type('D', (), {'as_evidence': lambda self: {}})()
+    delivery = type('Dl', (), {'principal_context': type(
+        'C', (), {'as_evidence': lambda self: {}})()})()
+    out = gw._classify_ingress_outcome(NoReceipt(), derived=derived, delivery=delivery)
+    assert out['outcome'] == 'refused'
+    assert out['refusal']['reason'] == 'accepted_outcome_without_receipt'

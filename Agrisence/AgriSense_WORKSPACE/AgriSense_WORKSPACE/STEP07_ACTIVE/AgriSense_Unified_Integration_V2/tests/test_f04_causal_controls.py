@@ -170,22 +170,36 @@ def test_M5_structural_precheck_prevents_domain_effect(tmp_path):
 # --------------------------------------------------------------------------- #
 # M6: transport refusal is not a domain success
 # --------------------------------------------------------------------------- #
-def test_M6_transport_dispatch_outcome_is_reported_as_transport():
-    """M6 mutation: return 'dispatched' unconditionally from dispatch_claimed."""
+def test_M6_dispatch_requires_a_real_durable_claim():
+    """M6 mutation: restore CP01's argument-driven ``dispatch_claimed``.
+
+    CP01's signature was ``dispatch_claimed(claim, encoded_wire=..., topic=...)`` and it
+    never used ``claim``: caller bytes went straight to the transport. That is the C2
+    bypass Central found. The correction removed the arguments, so the old call shape
+    cannot even be expressed -- which is the strongest form this control can take.
+
+    The positive durable path is exercised in ``tests/test_f04_connected_lifecycle.py``
+    against the real outbox; asserting it here with a mock adapter would prove nothing.
+    """
     import os
     cwd = os.getcwd(); os.chdir(BACKEND)
     try:
         t = transport.SimulationTransport(environment='sim')
         gw = Gateway(executor=None, environment=S.ENVIRONMENT, transport=t,
                      clock=S.DEFAULT_CLOCK)
-        t.fail_next_dispatch('carrier down')
-        result = gw.dispatch_claimed(None, encoded_wire=b'{"x":1}',
-                                     topic='agrisense/down/n')
     finally:
         os.chdir(cwd)
-    assert result['outcome'] == 'refused'
-    assert result['verdict_class'] == 'transport'
-    assert result['physical_delivery'] is False
+
+    # (a) The bypass arguments are gone: arbitrary bytes and a caller-chosen topic can
+    #     no longer reach the transport at all.
+    with pytest.raises(TypeError):
+        gw.dispatch_claimed(None, encoded_wire=b'{"arbitrary":1}', topic='attacker')
+
+    # (b) Without a durable claim the path refuses rather than sending.
+    with pytest.raises(GatewayRefused) as exc:
+        gw.dispatch_claimed(None, owner_token='tok')
+    assert exc.value.refusal.reason == 'no_admitted_ledger'
+    assert t.sent == (), 'nothing may reach the transport without the durable outbox'
 
 
 # --------------------------------------------------------------------------- #
