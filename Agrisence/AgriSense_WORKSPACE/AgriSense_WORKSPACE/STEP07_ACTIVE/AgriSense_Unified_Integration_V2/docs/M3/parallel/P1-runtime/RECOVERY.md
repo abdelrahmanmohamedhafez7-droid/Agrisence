@@ -1,3 +1,12 @@
+# CP06-R7.1 stage-boundary candidate — evidence and authorization status
+
+On replacement branch `arena/f4ef7b58-agrisence` (entry `c61b481dfd6c38845c5317644c9b7785c7fda80d`, tree `511e900bf78f6fd0edb85c7dc3ebba526e2557cb`), `recover_runtime.py` and `cold_recovery.py` now support `--stop-after C01..C13` for `--cold` `recover`/`resume`:
+- `C01`–`C12` stop after durably persisting/fsyncing `Cxx.json` and `Cxx.attempt.json`, release locks, remove scratch, and exit `10` with `PARTIAL_STOPPED_AFTER_Cxx` (never `COLD_RUNTIME_QUALIFIED`).
+- Default full runs and `--stop-after C13` preserve all `C01`–`C13` checks and exit `0` only on full `COLD_RUNTIME_QUALIFIED`.
+- Invalid stages/combinations, changed `target.json` bindings, skipped prerequisites, and stage failures exit `20` (`BLOCKED`).
+
+40/40 focused synthetic controls passed (`stage_boundary_controls.py` 10/10, `receipt_history_controls.py` 8/8, `cold_controls.py` 22/22); see `evidence/CP06-R7.1/`. **Recovery, resume, rebuild, package install, broker build, and model inference remain unauthorized and unexecuted.** Next: Independent Central review and fast-forward promotion, then R7.2 progressive evidence.
+
 # CP06-R6 finalization — evidence and authorization status
 
 The current source-preservation publication is `249cd4a698a706a62ee83fa8f823cf4054ac2a93` (tree `664edad2cd35e9156dcdb6cf864114bb3438e4d6`, parent `bf8be024da552d4455674273b5379ebc194d198a`). Keep the reported R6 recovery execution subject bound to `bf8be024da552d4455674273b5379ebc194d198a`; do not rebind it to the newer publication.

@@ -1,0 +1,48 @@
+{
+  "evidence_set": "CP06-R7.1",
+  "classification": "SYNTHETIC_STAGE_BOUNDARY_CONTROLS_ONLY; NO_ACTUAL_RUNTIME_RECOVERY",
+  "entry_commit": "c61b481dfd6c38845c5317644c9b7785c7fda80d",
+  "entry_tree": "511e900bf78f6fd0edb85c7dc3ebba526e2557cb",
+  "entry_parent": "249cd4a698a706a62ee83fa8f823cf4054ac2a93",
+  "execution_branch": "arena/f4ef7b58-agrisence",
+  "exclusions": {
+    "post_manifest_validation": "global-manifest-validation.json",
+    "self": "evidence-manifest.json"
+  },
+  "file_count": 5,
+  "files": [
+    {
+      "path": "README.md",
+      "kind": "audit-or-synthetic-control",
+      "bytes": 4285,
+      "sha256": "b5a58471d865cb8e09a19126f318ed1b96af4d122500e8863052e05575226bb4"
+    },
+    {
+      "path": "cold-protocol-controls.json",
+      "kind": "audit-or-synthetic-control",
+      "bytes": 7269,
+      "sha256": "44d118196c5faa79eac6067200b31c6047143d40296c13e3f69b8ea48f95db99"
+    },
+    {
+      "path": "receipt-history-controls.json",
+      "kind": "audit-or-synthetic-control",
+      "bytes": 7410,
+      "sha256": "d5d3eecc51a03bc2609fc52b35157dfee242324c65e9ac5e526efbfe9a3eaad2"
+    },
+    {
+      "path": "remote-refs-before.tsv",
+      "kind": "audit-or-synthetic-control",
+      "bytes": 3208,
+      "sha256": "cc058f96c50d94179ebf81f5df3a02128ef908b365e8db390befb0e9b70f022c"
+    },
+    {
+      "path": "stage-boundary-controls.json",
+      "kind": "audit-or-synthetic-control",
+      "bytes": 12986,
+      "sha256": "aafe08f9437a01953833914d843bfcf6cd5f7f07e3bd2ff66d463d2bec2744b0"
+    }
+  ],
+  "actual_runtime_recovery_executed": false,
+  "historical_d22_reused": false,
+  "recorded_utc": "2026-12-13T17:23:20Z"
+}

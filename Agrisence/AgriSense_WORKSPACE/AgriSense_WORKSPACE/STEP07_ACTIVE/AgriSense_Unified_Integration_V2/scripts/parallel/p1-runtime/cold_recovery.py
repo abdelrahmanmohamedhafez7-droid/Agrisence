@@ -109,12 +109,21 @@ def locked_paho_candidate(broker_lock):
                 expected_bytes_source='CP06-R1/evidence/broker-input-check.txt')
 
 
+def fsync_dir(path):
+    fd = os.open(path, os.O_RDONLY | os.O_DIRECTORY | getattr(os, 'O_NOFOLLOW', 0))
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+
 def atomic(path, record):
     fd, tmp = tempfile.mkstemp(prefix='.receipt-', dir=path.parent)
     try:
         with os.fdopen(fd,'w') as stream:
             json.dump(record,stream,indent=2); stream.write('\n'); stream.flush(); os.fsync(stream.fileno())
         os.replace(tmp,path)
+        fsync_dir(path.parent)
     finally:
         Path(tmp).unlink(missing_ok=True)
 
@@ -155,6 +164,12 @@ class Cold:
             raise Blocked('unsafe evidence lock')
         self.lock=json.loads((DOC/'RECOVERY_INPUT_LOCK.json').read_bytes())
         self.p=None; self.stage='C01'; self.complete=[]; self.logs=None
+        self.stop_after=getattr(a,'stop_after',None)
+        if self.stop_after is not None:
+            if getattr(a,'operation',None) not in ('recover','resume'):
+                raise Blocked('--stop-after supports only cold recover/resume')
+            if not isinstance(self.stop_after,str) or self.stop_after not in IDS:
+                raise Blocked(f'invalid --stop-after stage identifier: {self.stop_after!r}; expected one of C01..C13')
         self.contract=hashlib.sha256((DOC/'RECOVERY_INPUT_LOCK.json').read_bytes()+(DOC/'RECOVERY_WHEELS.requirements.txt').read_bytes()).hexdigest()
 
     def call(self,*argv,cwd=ROOT,stdin=None,limit=None,env=None):
@@ -563,4 +578,21 @@ print(sys.executable,sys.prefix,sys.base_prefix)
                             atomic(journal,attempt)
                             raise
                         attempt.update(status='PASS',data=data); atomic(out,attempt); atomic(journal,attempt); self.complete.append(stage)
-        return {'disposition':'COLD_RUNTIME_QUALIFIED','stages':self.complete,'evidence':str(self.e),'scratch_removed':not self.scratch.exists()}
+                        if self.stop_after==stage and stage!='C13':
+                            file_at(self.e,out.name); file_at(self.e,journal.name); fsync_dir(self.e)
+                            break
+        if self.stop_after and self.stop_after!='C13':
+            next_stage=IDS[IDS.index(self.stop_after)+1]
+            return {
+                'disposition':f'PARTIAL_STOPPED_AFTER_{self.stop_after}',
+                'partial':True,
+                'stopped_after':self.stop_after,
+                'next_stage':next_stage,
+                'stages':self.complete,
+                'evidence':str(self.e),
+                'scratch_removed':not self.scratch.exists(),
+            }
+        result={'disposition':'COLD_RUNTIME_QUALIFIED','stages':self.complete,'evidence':str(self.e),'scratch_removed':not self.scratch.exists()}
+        if self.stop_after=='C13':
+            result['stop_after']='C13'
+        return result

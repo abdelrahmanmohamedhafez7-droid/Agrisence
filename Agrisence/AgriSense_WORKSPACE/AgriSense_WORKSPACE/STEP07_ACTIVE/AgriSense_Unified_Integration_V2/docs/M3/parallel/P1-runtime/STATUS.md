@@ -1,8 +1,16 @@
-# P1 runtime recovery — CP06-R6 finalization and current disposition
+# P1 runtime recovery — CP06-R7.1 stage-boundary candidate and current disposition
 
-**Current disposition: R6 qualification was reported as successful in the prior interactive run, but its raw evidence did not survive into this finalization workspace.** The current audit cannot independently verify C01–C13, successful exits, idempotence, C11/C12 details, or the reported fingerprint. P1-04 acceptance is not claimed.
+**Current disposition: R7.1 cold stage-boundary (`--stop-after C01..C13`) implemented and verified with 40/40 focused synthetic controls on replacement branch `arena/f4ef7b58-agrisence`.** Historical R6 raw evidence remains absent; P1-04 acceptance is not claimed.
 
-## CP06-R6 finalization
+## CP06-R7.1 stage-boundary implementation
+
+- Entry verified at `c61b481dfd6c38845c5317644c9b7785c7fda80d` (tree `511e900bf78f6fd0edb85c7dc3ebba526e2557cb`, parent `249cd4a698a706a62ee83fa8f823cf4054ac2a93` verified via authenticated GitHub API) on replacement branch `arena/f4ef7b58-agrisence` (`arena/fc6ee1ee-agrisence` retired preserved).
+- Added optional `--stop-after C01..C13` in `scripts/parallel/p1-runtime/recover_runtime.py` and `scripts/parallel/p1-runtime/cold_recovery.py` for `--cold` `recover`/`resume` only.
+- Partial stops (`C01`–`C12`) persist/fsync stage and attempt receipts (`fsync_dir` added to `atomic()`), remove scratch, release locks, stop before the next stage, return explicit `PARTIAL_STOPPED_AFTER_Cxx` (`partial=true`, `next_stage=C(xx+1)`), and exit `10` — never emitting `COLD_RUNTIME_QUALIFIED`. Default full runs and `--stop-after C13` preserve full `C13` completion requirements and exit `0`. Same-target `resume` revalidates prerequisites and enforces `target.json` binding; failures propagate as `BLOCKED` (exit `20`).
+- Focused synthetic controls (`python3 -B`): `stage_boundary_controls.py` **10/10 PASS**, `receipt_history_controls.py` **8/8 PASS**, `cold_controls.py` **22/22 PASS** (**40 passed, 0 failed**). Evidence: [`evidence/CP06-R7.1/`](evidence/CP06-R7.1/README.md).
+- No actual cold recovery/resume, native build, package install, broker start, or model inference ran; historical D22 results are not reused; R7.2 progressive C08/C10 receipts and exporter are not implemented. Next: Independent Central review and fast-forward promotion, then R7.2 progressive evidence.
+
+## Historical CP06-R6 finalization (preserved)
 
 The authenticated publication `249cd4a698a706a62ee83fa8f823cf4054ac2a93` (tree `664edad2cd35e9156dcdb6cf864114bb3438e4d6`, parent `bf8be024da552d4455674273b5379ebc194d198a`) is a source-preservation head. The reported R6 recovery execution subject remains `bf8be024da552d4455674273b5379ebc194d198a`; the new publication is not a rebind or new runtime qualification.
 

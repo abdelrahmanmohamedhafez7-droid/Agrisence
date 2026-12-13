@@ -1,0 +1,136 @@
+{
+  "suite_label": "CP06-R1-COLD-PROTOCOL-CONTROLS-RERUN",
+  "entry_commit": "c61b481dfd6c38845c5317644c9b7785c7fda80d",
+  "entry_tree": "511e900bf78f6fd0edb85c7dc3ebba526e2557cb",
+  "entry_parent": "249cd4a698a706a62ee83fa8f823cf4054ac2a93",
+  "recorded_utc": "2026-12-13T17:20:50Z",
+  "interpreter": {
+    "executable": "/usr/bin/python3",
+    "resolved_executable": "/usr/bin/python3.11",
+    "version": "3.11.2 (main, Apr  8 2026, 01:58:00) [GCC 12.2.0]",
+    "platform": "Linux-6.1.158+-x86_64-with-glibc2.36",
+    "optimization_flags": "-B"
+  },
+  "command": "python3 -B scripts/parallel/p1-runtime/cold_controls.py",
+  "cwd_relative_to_repo": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2",
+  "exit_code": 0,
+  "elapsed_seconds": 0.085,
+  "stderr": "",
+  "tested_source_hashes": {
+    "scripts/parallel/p1-runtime/recover_runtime.py": {
+      "bytes": 13136,
+      "sha256": "4241dcf6c0b3b78930ce8cc56bbef01d20d253c2f76e098fa6edcef5b61eafd3"
+    },
+    "scripts/parallel/p1-runtime/cold_recovery.py": {
+      "bytes": 35783,
+      "sha256": "d8973bd91add0ff34c52bde1e73faf5d6d9b1e219d8fbca001d6ea40782e63a9"
+    },
+    "scripts/parallel/p1-runtime/receipt_history.py": {
+      "bytes": 10184,
+      "sha256": "5dd18d396de23873984b8ecc242058ce0ac1442939b7f2d4f89ea76b4a4b4dc5"
+    },
+    "scripts/parallel/p1-runtime/stage_boundary_controls.py": {
+      "bytes": 20485,
+      "sha256": "1a970518049b453457ddbc54fad76b7064edb383b138fd8495b3b3324d0d7814"
+    },
+    "scripts/parallel/p1-runtime/receipt_history_controls.py": {
+      "bytes": 13100,
+      "sha256": "8508bbdbc4252574f0b7b56d7a1d2d289f673eb920513c1e7384077c9326fff9"
+    },
+    "scripts/parallel/p1-runtime/cold_controls.py": {
+      "bytes": 5235,
+      "sha256": "db647d59df3d5f08fe66e60b8df4dd27ee36a9026db02c4356612d734b028c37"
+    }
+  },
+  "stdout_parsed": {
+    "exact_order": {
+      "pass": true,
+      "actual": "True"
+    },
+    "missing_prerequisite": {
+      "pass": true,
+      "actual": "out-of-order or missing prerequisite for C03"
+    },
+    "wrong_target": {
+      "pass": true,
+      "actual": "target overlaps working installation or another private root"
+    },
+    "working_runtime_protection": {
+      "pass": true,
+      "actual": "target overlaps working installation or another private root"
+    },
+    "insufficient_storage": {
+      "pass": true,
+      "actual": "insufficient storage: 20025942016 available, 1237940039285380274899124224 required"
+    },
+    "input_digest_mismatch": {
+      "pass": true,
+      "actual": "input identity mismatch: archive"
+    },
+    "cache_symlink_rejected": {
+      "pass": true,
+      "actual": "unexpected symlink or escape: escape"
+    },
+    "wheel_origin_rejected": {
+      "pass": true,
+      "actual": "unapproved wheel origin or URL components"
+    },
+    "incorrect_freeze": {
+      "pass": true,
+      "actual": "canonical freeze mismatch"
+    },
+    "invalid_completion_marker": {
+      "pass": true,
+      "actual": "invalid stage marker: marker"
+    },
+    "historical_interpreter_substitution": {
+      "pass": true,
+      "actual": "new runtime interpreter does not resolve into this target"
+    },
+    "failed_stage_exit_propagates": {
+      "pass": true,
+      "actual": "C05: false exit 1: "
+    },
+    "actual_nonzero_recorded": {
+      "pass": true,
+      "actual": "True"
+    },
+    "unclaimed_outputs_preserved": {
+      "pass": true,
+      "actual": "C05: existing unclaimed outputs; refusing to overwrite: [PosixPath('/tmp/p1-cold-controls-u0nrn6sl/runtime/deps')]"
+    },
+    "interrupted_stage_is_not_complete": {
+      "pass": true,
+      "actual": "True"
+    },
+    "quarantine_rollback_preserves_bytes": {
+      "pass": true,
+      "actual": "True"
+    },
+    "resume_selects_first_missing_stage": {
+      "pass": true,
+      "actual": "True"
+    },
+    "resume_reuse_validates_live": {
+      "pass": true,
+      "actual": "True"
+    },
+    "broker_version_mismatch": {
+      "pass": true,
+      "actual": "Mosquitto version mismatch"
+    },
+    "broker_native_linkage_mismatch": {
+      "pass": true,
+      "actual": "broker linkage mismatch: /tmp/p1-cold-controls-u0nrn6sl/broker/mosquitto-2.0.23/src/mosquitto"
+    },
+    "wrong_pth": {
+      "pass": true,
+      "actual": "input identity mismatch: venv/lib/python3.12/site-packages/distutils-precedence.pth"
+    },
+    "historical_target_identity_substitution_rejected": {
+      "pass": true,
+      "actual": "resume target/contract mismatch"
+    }
+  },
+  "stdout_raw": "{\n  \"exact_order\": {\n    \"pass\": true,\n    \"actual\": \"True\"\n  },\n  \"missing_prerequisite\": {\n    \"pass\": true,\n    \"actual\": \"out-of-order or missing prerequisite for C03\"\n  },\n  \"wrong_target\": {\n    \"pass\": true,\n    \"actual\": \"target overlaps working installation or another private root\"\n  },\n  \"working_runtime_protection\": {\n    \"pass\": true,\n    \"actual\": \"target overlaps working installation or another private root\"\n  },\n  \"insufficient_storage\": {\n    \"pass\": true,\n    \"actual\": \"insufficient storage: 20025942016 available, 1237940039285380274899124224 required\"\n  },\n  \"input_digest_mismatch\": {\n    \"pass\": true,\n    \"actual\": \"input identity mismatch: archive\"\n  },\n  \"cache_symlink_rejected\": {\n    \"pass\": true,\n    \"actual\": \"unexpected symlink or escape: escape\"\n  },\n  \"wheel_origin_rejected\": {\n    \"pass\": true,\n    \"actual\": \"unapproved wheel origin or URL components\"\n  },\n  \"incorrect_freeze\": {\n    \"pass\": true,\n    \"actual\": \"canonical freeze mismatch\"\n  },\n  \"invalid_completion_marker\": {\n    \"pass\": true,\n    \"actual\": \"invalid stage marker: marker\"\n  },\n  \"historical_interpreter_substitution\": {\n    \"pass\": true,\n    \"actual\": \"new runtime interpreter does not resolve into this target\"\n  },\n  \"failed_stage_exit_propagates\": {\n    \"pass\": true,\n    \"actual\": \"C05: false exit 1: \"\n  },\n  \"actual_nonzero_recorded\": {\n    \"pass\": true,\n    \"actual\": \"True\"\n  },\n  \"unclaimed_outputs_preserved\": {\n    \"pass\": true,\n    \"actual\": \"C05: existing unclaimed outputs; refusing to overwrite: [PosixPath('/tmp/p1-cold-controls-u0nrn6sl/runtime/deps')]\"\n  },\n  \"interrupted_stage_is_not_complete\": {\n    \"pass\": true,\n    \"actual\": \"True\"\n  },\n  \"quarantine_rollback_preserves_bytes\": {\n    \"pass\": true,\n    \"actual\": \"True\"\n  },\n  \"resume_selects_first_missing_stage\": {\n    \"pass\": true,\n    \"actual\": \"True\"\n  },\n  \"resume_reuse_validates_live\": {\n    \"pass\": true,\n    \"actual\": \"True\"\n  },\n  \"broker_version_mismatch\": {\n    \"pass\": true,\n    \"actual\": \"Mosquitto version mismatch\"\n  },\n  \"broker_native_linkage_mismatch\": {\n    \"pass\": true,\n    \"actual\": \"broker linkage mismatch: /tmp/p1-cold-controls-u0nrn6sl/broker/mosquitto-2.0.23/src/mosquitto\"\n  },\n  \"wrong_pth\": {\n    \"pass\": true,\n    \"actual\": \"input identity mismatch: venv/lib/python3.12/site-packages/distutils-precedence.pth\"\n  },\n  \"historical_target_identity_substitution_rejected\": {\n    \"pass\": true,\n    \"actual\": \"resume target/contract mismatch\"\n  }\n}\n"
+}

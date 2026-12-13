@@ -177,6 +177,7 @@ def main():
     cli.add_argument('--seed-from',type=Path); cli.add_argument('--evidence',type=Path)
     cli.add_argument('--zlib-subset',action='store_true'); cli.add_argument('--fail-build',action='store_true')
     cli.add_argument('--cold',action='store_true'); cli.add_argument('--entry'); cli.add_argument('--input-cache',type=Path)
+    cli.add_argument('--stop-after',dest='stop_after')
     a=cli.parse_args(); os.umask(0o077); result={'operation':a.operation,'subject':SUBJECT,'prefix':str(a.prefix)}
     cold=None
     try:
@@ -189,9 +190,9 @@ def main():
             result['subject']=a.entry
             cold=Cold(a,repo)
             result.update(cold.run())
-            print(json.dumps(result,indent=2)); return 0
-        if a.entry or a.input_cache:
-            raise Blocked('--entry and --input-cache require --cold')
+            print(json.dumps(result,indent=2)); return 10 if result.get('partial') else 0
+        if a.entry or a.input_cache or a.stop_after is not None:
+            raise Blocked('--entry, --input-cache and --stop-after require --cold')
         run('git','merge-base','--is-ancestor',SUBJECT,'HEAD')
         args=['git','diff','--quiet',SUBJECT,'--','scripts/f02_b3_2_runtime','scripts/f04_broker','tests/test_m3_b_real_models.py','requirements-unified.txt','docs/M3/evidence/cp06-2/pip-freeze-before.txt']
         run(*args)

@@ -1,0 +1,130 @@
+{
+  "suite_label": "CP06-R6-RECEIPT-HISTORY-CONTROLS-RERUN",
+  "entry_commit": "c61b481dfd6c38845c5317644c9b7785c7fda80d",
+  "entry_tree": "511e900bf78f6fd0edb85c7dc3ebba526e2557cb",
+  "entry_parent": "249cd4a698a706a62ee83fa8f823cf4054ac2a93",
+  "recorded_utc": "2026-12-13T17:20:49Z",
+  "interpreter": {
+    "executable": "/usr/bin/python3",
+    "resolved_executable": "/usr/bin/python3.11",
+    "version": "3.11.2 (main, Apr  8 2026, 01:58:00) [GCC 12.2.0]",
+    "platform": "Linux-6.1.158+-x86_64-with-glibc2.36",
+    "optimization_flags": "-B"
+  },
+  "command": "python3 -B scripts/parallel/p1-runtime/receipt_history_controls.py",
+  "cwd_relative_to_repo": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2",
+  "exit_code": 0,
+  "elapsed_seconds": 0.129,
+  "stderr": "",
+  "tested_source_hashes": {
+    "scripts/parallel/p1-runtime/recover_runtime.py": {
+      "bytes": 13136,
+      "sha256": "4241dcf6c0b3b78930ce8cc56bbef01d20d253c2f76e098fa6edcef5b61eafd3"
+    },
+    "scripts/parallel/p1-runtime/cold_recovery.py": {
+      "bytes": 35783,
+      "sha256": "d8973bd91add0ff34c52bde1e73faf5d6d9b1e219d8fbca001d6ea40782e63a9"
+    },
+    "scripts/parallel/p1-runtime/receipt_history.py": {
+      "bytes": 10184,
+      "sha256": "5dd18d396de23873984b8ecc242058ce0ac1442939b7f2d4f89ea76b4a4b4dc5"
+    },
+    "scripts/parallel/p1-runtime/stage_boundary_controls.py": {
+      "bytes": 20485,
+      "sha256": "1a970518049b453457ddbc54fad76b7064edb383b138fd8495b3b3324d0d7814"
+    },
+    "scripts/parallel/p1-runtime/receipt_history_controls.py": {
+      "bytes": 13100,
+      "sha256": "8508bbdbc4252574f0b7b56d7a1d2d289f673eb920513c1e7384077c9326fff9"
+    },
+    "scripts/parallel/p1-runtime/cold_controls.py": {
+      "bytes": 5235,
+      "sha256": "db647d59df3d5f08fe66e60b8df4dd27ee36a9026db02c4356612d734b028c37"
+    }
+  },
+  "stdout_parsed": {
+    "suite": "CP06-R6-SYNTHETIC-RECEIPT-HISTORY-CONTROLS",
+    "recorded_utc": "2026-12-13T17:20:49Z",
+    "scope": "Disposable synthetic scratch receipts and static driver-wiring check only; no actual runtime, evidence root, model, package, or broker was opened.",
+    "passed": 8,
+    "failed": 0,
+    "status": "PASS",
+    "cases": [
+      {
+        "id": "detailed-pass-survives-reuse",
+        "status": "PASS",
+        "detail": {
+          "archive_count": 1,
+          "original_bytes": 272,
+          "original_sha256": "7ab4d04d419b764439bade72d8e78535aef590616ba10b3d47800301098cf73f",
+          "current_action": "REUSE"
+        }
+      },
+      {
+        "id": "multiple-resumes-retain-first-detail",
+        "status": "PASS",
+        "detail": {
+          "resumes": 3,
+          "history_records": 6,
+          "first_stage_sha256": "dcecd4e710455a8d764928d54c8eb509d78c039ad97b22da664312c5bde59ace",
+          "first_attempt_sha256": "1f3bc3223bb08a30c6caf2f4bd54cbf530759eaaa13742dc485de82d4fcfae53"
+        }
+      },
+      {
+        "id": "failed-attempt-retained",
+        "status": "PASS",
+        "detail": {
+          "attempt_status": "FAIL",
+          "archived_sha256": "3bd7f15b5b2ee0417799b8c79b3340746de7b91e5ad2d7b47dc5f2ed9106d378",
+          "preexisting_failure_unchanged": true
+        }
+      },
+      {
+        "id": "archive-failure-preserves-source",
+        "status": "PASS",
+        "detail": {
+          "current_stage_unchanged": true,
+          "current_attempt_unchanged": true,
+          "partial_archive_retained": true,
+          "subsequent_use_fails_closed": true
+        }
+      },
+      {
+        "id": "modified-binding-rejected",
+        "status": "PASS",
+        "detail": {
+          "original_entry": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "modified_entry": "cccccccccccccccccccccccccccccccccccccccc",
+          "modified_binding_rejected": true
+        }
+      },
+      {
+        "id": "interrupted-publication-fails-closed",
+        "status": "PASS",
+        "detail": {
+          "incomplete_version_detected": true,
+          "reuse_blocked": true
+        }
+      },
+      {
+        "id": "driver-archives-before-replace",
+        "status": "PASS",
+        "detail": {
+          "history_preflight_before_stage_loop": true,
+          "archive_before_attempt_and_stage_replace": true,
+          "legacy_non_exact_failure_rewrite_removed": true
+        }
+      },
+      {
+        "id": "version-collision-refuses-overwrite",
+        "status": "PASS",
+        "detail": {
+          "collision_rejected": true,
+          "existing_archive_unchanged": true,
+          "current_receipt_unchanged": true
+        }
+      }
+    ]
+  },
+  "stdout_raw": "{\n  \"suite\": \"CP06-R6-SYNTHETIC-RECEIPT-HISTORY-CONTROLS\",\n  \"recorded_utc\": \"2026-12-13T17:20:49Z\",\n  \"scope\": \"Disposable synthetic scratch receipts and static driver-wiring check only; no actual runtime, evidence root, model, package, or broker was opened.\",\n  \"passed\": 8,\n  \"failed\": 0,\n  \"status\": \"PASS\",\n  \"cases\": [\n    {\n      \"id\": \"detailed-pass-survives-reuse\",\n      \"status\": \"PASS\",\n      \"detail\": {\n        \"archive_count\": 1,\n        \"original_bytes\": 272,\n        \"original_sha256\": \"7ab4d04d419b764439bade72d8e78535aef590616ba10b3d47800301098cf73f\",\n        \"current_action\": \"REUSE\"\n      }\n    },\n    {\n      \"id\": \"multiple-resumes-retain-first-detail\",\n      \"status\": \"PASS\",\n      \"detail\": {\n        \"resumes\": 3,\n        \"history_records\": 6,\n        \"first_stage_sha256\": \"dcecd4e710455a8d764928d54c8eb509d78c039ad97b22da664312c5bde59ace\",\n        \"first_attempt_sha256\": \"1f3bc3223bb08a30c6caf2f4bd54cbf530759eaaa13742dc485de82d4fcfae53\"\n      }\n    },\n    {\n      \"id\": \"failed-attempt-retained\",\n      \"status\": \"PASS\",\n      \"detail\": {\n        \"attempt_status\": \"FAIL\",\n        \"archived_sha256\": \"3bd7f15b5b2ee0417799b8c79b3340746de7b91e5ad2d7b47dc5f2ed9106d378\",\n        \"preexisting_failure_unchanged\": true\n      }\n    },\n    {\n      \"id\": \"archive-failure-preserves-source\",\n      \"status\": \"PASS\",\n      \"detail\": {\n        \"current_stage_unchanged\": true,\n        \"current_attempt_unchanged\": true,\n        \"partial_archive_retained\": true,\n        \"subsequent_use_fails_closed\": true\n      }\n    },\n    {\n      \"id\": \"modified-binding-rejected\",\n      \"status\": \"PASS\",\n      \"detail\": {\n        \"original_entry\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\n        \"modified_entry\": \"cccccccccccccccccccccccccccccccccccccccc\",\n        \"modified_binding_rejected\": true\n      }\n    },\n    {\n      \"id\": \"interrupted-publication-fails-closed\",\n      \"status\": \"PASS\",\n      \"detail\": {\n        \"incomplete_version_detected\": true,\n        \"reuse_blocked\": true\n      }\n    },\n    {\n      \"id\": \"driver-archives-before-replace\",\n      \"status\": \"PASS\",\n      \"detail\": {\n        \"history_preflight_before_stage_loop\": true,\n        \"archive_before_attempt_and_stage_replace\": true,\n        \"legacy_non_exact_failure_rewrite_removed\": true\n      }\n    },\n    {\n      \"id\": \"version-collision-refuses-overwrite\",\n      \"status\": \"PASS\",\n      \"detail\": {\n        \"collision_rejected\": true,\n        \"existing_archive_unchanged\": true,\n        \"current_receipt_unchanged\": true\n      }\n    }\n  ]\n}\n"
+}

@@ -1,5 +1,12 @@
 # Changes
 
+## 2026-12-13 — CP06-R7.1 cold stage-boundary implementation (`--stop-after`)
+
+- Entry verified on replacement branch `arena/f4ef7b58-agrisence` at `c61b481dfd6c38845c5317644c9b7785c7fda80d` (tree `511e900bf78f6fd0edb85c7dc3ebba526e2557cb`, parent `249cd4a698a706a62ee83fa8f823cf4054ac2a93` via authenticated GitHub API).
+- Added `--stop-after C01..C13` to `recover_runtime.py` and `cold_recovery.py` for `--cold` `recover`/`resume`, with directory fsync durability in `atomic()`, explicit `PARTIAL_STOPPED_AFTER_Cxx` disposition and exit `10` for `C01`–`C12`, preserved default full-run and `C13` exit-`0` `COLD_RUNTIME_QUALIFIED` requirements, and `BLOCKED` exit-`20` propagation on invalid options, binding mismatches, or stage failures.
+- Added `scripts/parallel/p1-runtime/stage_boundary_controls.py` and ran all three synthetic suites (`python3 -B`): `stage_boundary_controls.py` 10/10, `receipt_history_controls.py` 8/8, `cold_controls.py` 22/22 (**40 passed, 0 failed**). Evidence preserved under `docs/M3/parallel/P1-runtime/evidence/CP06-R7.1/`.
+- No actual cold recovery/resume, native build, package install, broker start, or model inference ran; R7.2 progressive receipts/exporter remain unimplemented; historical D22 results are not reused and R6 raw receipts remain absent.
+
 ## 2026-12-12 — CP06-R6 finalization and future receipt retention
 
 - Fetched and verified source-preservation head `249cd4a698a706a62ee83fa8f823cf4054ac2a93` (tree `664edad2cd35e9156dcdb6cf864114bb3438e4d6`, parent/execution subject `bf8be024da552d4455674273b5379ebc194d198a`).

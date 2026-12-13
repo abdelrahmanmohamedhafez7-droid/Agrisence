@@ -1,5 +1,5 @@
 {
-  "actual_execution_branch": "arena/fc6ee1ee-agrisence",
+  "actual_execution_branch": "arena/f4ef7b58-agrisence",
   "base_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
   "blockers": [
     "The reported R6 evidence root /tmp/p1-cp06-r6-evidence and exact C01-C13 stage/attempt receipts are absent; prior session PASS output cannot be independently verified from raw bytes.",
@@ -11,7 +11,7 @@
   "build_tool_candidates_hash_verified": 6,
   "build_tools_freeze_expected_sha256": "60a5bf7f3d0c5bace4d07a23c08c9d21c39782512d821e07b113bc17d6ec8dd2",
   "build_tools_freeze_observed_sha256": "60a5bf7f3d0c5bace4d07a23c08c9d21c39782512d821e07b113bc17d6ec8dd2",
-  "checkpoint": "P1-04-CP06-R6-FINALIZE",
+  "checkpoint": "P1-04-CP06-R7.1-STAGE-BOUNDARY",
   "clean_host_transfer_tested": false,
   "cold_pipeline_implementation_status": "Future-only exact-byte stage receipt-history correction implemented; 8/8 synthetic controls passed. No actual recovery/resume or runtime operation authorized or performed in this finalization. Historical R6 result remains prior-session-reported and raw-evidence-unverifiable.",
   "cold_recover_exit": null,
@@ -39,7 +39,8 @@
     "CP06-R5 corrected the unsupported remote-ref preservation assertion; only the 30-head read-only snapshot and matching P1 tip are claimed.",
     "CP06-R6 source-publication head 249cd4a698a706a62ee83fa8f823cf4054ac2a93 fetched and authenticated readback verified; historical execution subject kept at bf8be024da552d4455674273b5379ebc194d198a.",
     "CP06-R6 evidence survival audit recorded absence; no missing receipt or digest reconstructed.",
-    "Future-only exact-byte receipt-history correction added with 8/8 synthetic controls; historical runtime not reused to claim new-source qualification."
+    "Future-only exact-byte receipt-history correction added with 8/8 synthetic controls; historical runtime not reused to claim new-source qualification.",
+    "CP06-R7.1 cold stage-boundary (--stop-after C01..C13) implemented with 40/40 synthetic controls passing"
   ],
   "completed_cold_stages": [],
   "cp01_development_accepted": true,
@@ -194,12 +195,12 @@
   "full_cold_recovery_tested": null,
   "general_central_review_required": true,
   "handoff_manifest_validation": {
-    "evidence": "evidence/CP06-R6/global-manifest-validation.json",
-    "file_count": 249,
+    "evidence": "evidence/CP06-R7.1/global-manifest-validation.json",
+    "file_count": 257,
     "manifest_self_excluded": true,
     "path_basis": "Active backend root; exact docs/M3/parallel/P1-runtime/** and scripts/parallel/p1-runtime/** scope",
     "status": "PASS",
-    "subject_sha": "249cd4a698a706a62ee83fa8f823cf4054ac2a93",
+    "subject_sha": "c61b481dfd6c38845c5317644c9b7785c7fda80d",
     "validation_report_excluded_from_manifest": true
   },
   "implementation_checkpoint_commit": "fa7771fef658d560808b52c7a8e9b2bfcfe18571",
@@ -208,9 +209,9 @@
   "independent_allocation_established": true,
   "lane": "P1",
   "lane_accepted": false,
-  "local_execution_branch": "arena/fc6ee1ee-agrisence",
+  "local_execution_branch": "arena/f4ef7b58-agrisence",
   "merge_performed": false,
-  "next_action": "Independent Central review of this local CP06-R6 evidence/source checkpoint. Recovery/resume, runtime rebuild, package installation, broker build, and model inference were not authorized or performed here; any future execution requires separate authorization. Do not begin P1-05.",
+  "next_action": "Independent Central review and fast-forward promotion of R7.1 candidate, followed by R7.2 progressive evidence upon separate authorization. Do not begin P1-05.",
   "owner_action_required": false,
   "p1_03_technical_candidate_ready": true,
   "p1_03_technical_qualification_accepted": true,
@@ -250,10 +251,10 @@
   "remote_write_performed": false,
   "runtime_qualified": false,
   "scientific_wheels_verified": 0,
-  "status": "CP06_R6_PRIOR_EXECUTION_REPORTED_RAW_EVIDENCE_ABSENT_RETENTION_CONTROLS_PASS_NOT_ACCEPTED",
-  "subject_role": "CP06-R6 source-preservation publication and local finalization parent; historical recovery execution subject remains bf8be024da552d4455674273b5379ebc194d198a. No P1-04 acceptance.",
-  "subject_sha": "249cd4a698a706a62ee83fa8f823cf4054ac2a93",
-  "test_results": "evidence/CP06-R6/receipt-retention-controls.json",
+  "status": "CP06_R7_1_STAGE_BOUNDARY_CONTROLS_PASS_AWAITING_CENTRAL_REVIEW",
+  "subject_role": "R7.1 stage-boundary candidate on replacement branch arena/f4ef7b58-agrisence, descending from entry c61b481dfd6c38845c5317644c9b7785c7fda80d. Synthetic controls only; no P1-04 acceptance.",
+  "subject_sha": "c61b481dfd6c38845c5317644c9b7785c7fda80d",
+  "test_results": "evidence/CP06-R7.1/stage-boundary-controls.json",
   "cp06_r5_historical_handoff_manifest_validation": {
     "evidence": "evidence/CP06-R5/handoff-manifest-validation.json",
     "file_count": 216,
@@ -263,7 +264,7 @@
     "subject_sha": "3ce20934f233f597e012716e7cbadc412b8ae3c3",
     "validation_report_excluded_from_both_manifests": true
   },
-  "recorded_utc": "2026-12-12T22:59:29Z",
+  "recorded_utc": "2026-12-13T17:23:20Z",
   "recovery_execution_subject": "bf8be024da552d4455674273b5379ebc194d198a",
   "published_entry_head": "249cd4a698a706a62ee83fa8f823cf4054ac2a93",
   "published_entry_tree": "664edad2cd35e9156dcdb6cf864114bb3438e4d6",
@@ -353,5 +354,42 @@
     "production_deployment": false,
     "physical_actuation": false
   },
-  "subject_tree": "664edad2cd35e9156dcdb6cf864114bb3438e4d6"
+  "subject_tree": "511e900bf78f6fd0edb85c7dc3ebba526e2557cb",
+  "cp06_r7_1_stage_boundary": {
+    "entry_commit": "c61b481dfd6c38845c5317644c9b7785c7fda80d",
+    "entry_tree": "511e900bf78f6fd0edb85c7dc3ebba526e2557cb",
+    "entry_parent": "249cd4a698a706a62ee83fa8f823cf4054ac2a93",
+    "execution_branch": "arena/f4ef7b58-agrisence",
+    "retired_session_branch": "arena/fc6ee1ee-agrisence",
+    "cli_option": "--stop-after C01..C13",
+    "partial_exit_code": 10,
+    "partial_disposition_pattern": "PARTIAL_STOPPED_AFTER_<STAGE>",
+    "full_c13_exit_code": 0,
+    "blocked_exit_code": 20,
+    "controls": {
+      "stage_boundary_controls": {
+        "passed": 10,
+        "failed": 0,
+        "exit": 0,
+        "evidence": "evidence/CP06-R7.1/stage-boundary-controls.json"
+      },
+      "receipt_history_controls": {
+        "passed": 8,
+        "failed": 0,
+        "exit": 0,
+        "evidence": "evidence/CP06-R7.1/receipt-history-controls.json"
+      },
+      "cold_protocol_controls": {
+        "passed": 22,
+        "failed": 0,
+        "exit": 0,
+        "evidence": "evidence/CP06-R7.1/cold-protocol-controls.json"
+      },
+      "total_passed": 40,
+      "total_failed": 0
+    },
+    "synthetic_only": true,
+    "historical_d22_reused": false,
+    "progressive_c08_c10_implemented": false
+  }
 }
