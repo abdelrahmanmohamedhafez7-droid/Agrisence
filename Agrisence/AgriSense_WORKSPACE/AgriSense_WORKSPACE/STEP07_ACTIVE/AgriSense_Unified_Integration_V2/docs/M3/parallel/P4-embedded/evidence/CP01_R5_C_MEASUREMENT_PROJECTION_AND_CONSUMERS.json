@@ -1,0 +1,134 @@
+{
+  "checkpoint": "P4_CP01_R5_REMAINING_CENSUS_CLOSURE",
+  "obligation_id": "R3-C",
+  "current_disposition": "OPEN_ESSENTIAL_CENSUS_GAP",
+  "source_pins": [
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/sensor_profile_catalog.py",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob": "3b8ad8a4cf1206f8913e9704aeecd2e3b98d8a91"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f02c_worker.py",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob": "a047b0bbe9e80be41ef72931ce1d8cb29d0827e3"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/preprocessing/data_validator.py",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob": "5f7dc920a82540c7528d051b99f4ff9b3c97bc00"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/sensor_math_reference.py",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob": "7e1072cf7283de49d7c41cec8933056b25bdeb12"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f02c_contracts.py",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob": "c5f32c298fcb751c91b5522e0ab1188ce060d0f5"
+    }
+  ],
+  "reviewed_ranges": {
+    "iot/sensor_profile_catalog.py": [
+      "1-70",
+      "218-296",
+      "297-376",
+      "377-456",
+      "457-536",
+      "537-616",
+      "617-696",
+      "697-776",
+      "777-856",
+      "857-870 EOF"
+    ],
+    "iot/f02c_worker.py": [
+      "1-80",
+      "81-160",
+      "161-240",
+      "241-320",
+      "321-400",
+      "401-480",
+      "481-502 EOF"
+    ],
+    "preprocessing/data_validator.py": [
+      "101-103 EOF"
+    ],
+    "iot/sensor_math_reference.py": [
+      "1-80",
+      "81-160",
+      "161-240",
+      "241-320",
+      "321-400",
+      "401-489",
+      "754-833",
+      "834-913",
+      "914-938",
+      "986-1065",
+      "1066-1111 EOF"
+    ],
+    "iot/f02c_contracts.py": [
+      "1-55",
+      "182-261",
+      "262-341",
+      "342-411",
+      "590-595"
+    ]
+  },
+  "preserved_reviewed_ranges": {
+    "iot/sensor_math_reference.py": [
+      "490-753",
+      "939-985"
+    ],
+    "iot/f02c_contracts.py": [
+      "56-181",
+      "412-589",
+      "596-694"
+    ],
+    "iot/f02c_read.py": [
+      "460-509",
+      "674-824"
+    ],
+    "iot/sensor_profile_catalog.py": [
+      "71-217 (complete output)",
+      "297-432 output truncated: not signed off"
+    ],
+    "data_collection/data_buffer.py": [
+      "full file"
+    ],
+    "preprocessing/data_validator.py": [
+      "1-100 only"
+    ]
+  },
+  "new_material_findings": [
+    "Operator-pinned profile history is immutable/chained but cannot prevent trusted operator rollback; hash is content identity not authentication or physical calibration.",
+    "Registry normalization uses one owned B2 transaction and exact active principal/session/boot/binding/channel/profile/units match; observation equals trusted fixture now.",
+    "Offline reference execution enforces exact role classes/dimensions/time/context, pinned specs, and non-model-eligible outputs; arithmetic availability is not current authorization.",
+    "Projection worker verifies durable policy identity separately and closes expected refusal cleanly, then uses BEGIN IMMEDIATE for evidence/projection/cycle/high-water commit.",
+    "Projection current, last-known and device claim lineage remain separate; authority/absent subject withdrawal is not postponed by backward clock.",
+    "Worker projection interval is not sensor cadence; native calibration, field chemistry and physical outputs not established.",
+    "Current VPD imports actual iot/f02_measurement_context.py; must follow this real consumer, not assume old provisional absence.",
+    "Quantity runtime stage and quality guards\u2014not annotations or F01 vocabulary alone\u2014define accepted legacy mathematical input.",
+    "All remaining math and contract ranges reviewed: legacy and strict arithmetic are distinct, model eligibility never inferred, light/gas estimates experimental, flow K/reference/time/boot restrictions explicit.",
+    "Durable freshness policy digest plus qualification/approval enforced; canonical time ordering does not rewrite accepted evidence. Synthetic thresholds not production defaults."
+  ],
+  "verification_class": "STATIC_SEMANTIC_SOURCE_REVIEW_NO_NEW_RUNTIME_EXECUTION",
+  "applicable_preserved_tests": 628,
+  "new_tests": {
+    "executed": 0,
+    "passed": 0,
+    "failed": 0
+  },
+  "unresolved_census_items": [
+    "iot/f02c_read.py1-459,510-673,825-921; R3 preserves460-509,674-824. Complete read-time current authorization and projection identity chain.",
+    "f02c_repository.py/f02c_schema.py material candidate selection, durable write/identity and transaction consumers imported by fully reviewed worker",
+    "iot/f02_measurement_context.py actual shared current integration consumer",
+    "preprocessing/feature_compatibility.py relevant complete R1-R5 contracts; actual model scientific climate feature order/input availability/sample window/horizon consumers"
+  ],
+  "next_exact_source_cursor": "iot/f02c_read.py:1",
+  "documented_future_dependencies": [
+    "G03/G04/F05 separately owned integration",
+    "Physical calibration/commissioning/native MCU interop; no inferred scientific equivalences"
+  ],
+  "complete_chain_established": false
+}

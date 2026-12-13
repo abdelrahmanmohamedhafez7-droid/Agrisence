@@ -1,0 +1,15 @@
+{
+  "allocated_head": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+  "allocated_shallow": true,
+  "allocated_P4_state": "56 untracked files; all bytes identical publication before any edit",
+  "published_entry": "fdd67321e7bffdab9714f6bfab112d4431992c43",
+  "published_tree": "16bac7ad134b9efcb8d2141010deaeb5580a10d1",
+  "published_parent": "dff2040d1ecea1bd6fc268325dc5c5875a872f2b",
+  "manifest_verified": 55,
+  "base_ancestry": "PASS",
+  "P4_scope": "PASS",
+  "recovery": "unshallow fetch; add exact preserved files; scoped recovery commit, no switch/reset/rebase",
+  "recovery_commit": "a741631743aa496e7752f1e43b8afb4938bb5534",
+  "recovery_tree": "16bac7ad134b9efcb8d2141010deaeb5580a10d1",
+  "newer_central_snapshot_used_as_source": false
+}

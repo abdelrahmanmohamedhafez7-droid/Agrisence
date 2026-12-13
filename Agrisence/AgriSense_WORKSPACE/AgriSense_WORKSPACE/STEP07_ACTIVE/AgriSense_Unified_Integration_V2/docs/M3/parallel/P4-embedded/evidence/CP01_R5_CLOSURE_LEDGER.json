@@ -1,0 +1,612 @@
+{
+  "subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+  "checkpoint": "P4_CP01_R5_REMAINING_CENSUS_CLOSURE",
+  "obligations": [
+    {
+      "obligation_id": "R3-A",
+      "prior_disposition": "OPEN_ESSENTIAL_CENSUS_GAP",
+      "reviewed_sources": {
+        "evidence": "CP01_R3_PLAN_AND_HISTORICAL_RECONCILIATION.md",
+        "qualification": "Use explicit ranges/partial review distinctions, not all listed pins as review claims."
+      },
+      "reviewed_ranges": "preserved R3 evidence; no R4 expansion yet",
+      "source_pins": [
+        {
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V3.md",
+          "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "blob_sha": "758b102668f8ba2816d4d53d72ea17861a4478c2"
+        },
+        {
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+          "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "blob_sha": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3"
+        },
+        {
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/M3_A_ACCEPTANCE_REPORT.md",
+          "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "blob_sha": "f7dc79da39da4f9e469e6770f81067460aafbe45"
+        },
+        {
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/M3_B_OWNER_CONDITIONAL_ACCEPTANCE.md",
+          "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "blob_sha": "a44bbb52e3d2be789ce7bd4f52e3703ad9575f6b"
+        },
+        {
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/M3_C_NPK_AND_NUTRITION_CONTRACT.md",
+          "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "blob_sha": "9126ffef21c4dbb5c5bfc164f90cf1e59ba16550"
+        },
+        {
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/M3_D_WATER_SOURCE_AND_FLOW_CONTRACT.md",
+          "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "blob_sha": "1c03805df470e7ddfb2b73a30bd458bd26398f44"
+        },
+        {
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/M3_E_INPUT_AND_SAFETY_CONTRACT.md",
+          "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "blob_sha": "18a918e372901391558124b61725bf58078b2316"
+        },
+        {
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/M3_F_F01_OWNER_BASELINE_ACCEPTANCE.md",
+          "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "blob_sha": "a7430c87fd327b5ced7a164859d94fe33e6fc644"
+        }
+      ],
+      "new_material_findings": [],
+      "verification_class": "PARTIAL_STATIC_SOURCE_REVIEW",
+      "applicable_preserved_tests": [
+        "CP01_R2_TEST_RESULTS.json (preserved, not rerun)"
+      ],
+      "new_tests": {
+        "executed": 0,
+        "passed": 0,
+        "failed": 0
+      },
+      "documented_future_dependencies": [
+        "G03 durable image/capture owner",
+        "G04 automation/authorization integration",
+        "F05 final integration and M4-A/M4-C/M5 separate acceptance; no implementation required for census closure"
+      ],
+      "unresolved_census_items": [
+        "V4 full sections 3\u20139 and 11\u201312 are not completely read; bounded 6.1/7.1/9 and selected M4/M5 portions cannot stand for all mandatory sections.",
+        "V3 mandatory sections and M3-A/C/E remaining ranges; full CP02/CP02-R2/CP03 qualification chain beyond preserved G7/G8 must still be reconciled."
+      ],
+      "current_disposition": "OPEN_ESSENTIAL_CENSUS_GAP",
+      "next_exact_source_cursor": "Deferred until C closes; exact prior ledger ranges preserved"
+    },
+    {
+      "obligation_id": "R3-B",
+      "prior_disposition": "CLOSED_WITH_DOCUMENTED_QUALIFICATION",
+      "reviewed_sources": [
+        "CP01_R4_B_COMMAND_EFFECT_AND_TRUST_CHAIN.json",
+        "CP01_R4_B_SOURCE_REVIEW.md"
+      ],
+      "reviewed_ranges": {
+        "iot/f03_prepare.py": [
+          "1-327 full source"
+        ],
+        "iot/f03_authority.py": [
+          "1-213 full source"
+        ],
+        "iot/f03_connected.py": [
+          "1-701 full bounded source"
+        ],
+        "iot/f03_ledger.py": [
+          "45-452 all executable bodies and lifecycle constants"
+        ],
+        "iot/f03_outbox.py": [
+          "45-670 all executable bodies; SAFE_RETRY_REASONS/UNRESOLVED_REASONS constants"
+        ],
+        "iot/f03_inbox.py": [
+          "55-359 all executable bodies"
+        ],
+        "iot/f03_domain.py": [
+          "65-771 all executable method/function bodies and dataclass fields"
+        ],
+        "iot/f03_reconciliation.py": [
+          "34-248 all executable bodies"
+        ],
+        "iot/f03_schema.py": [
+          "50-350 DDL including all constraints/triggers (SQL comments omitted in bounded reread)",
+          "357-1298 all executable bodies; ownership trust-model comments 380-418"
+        ],
+        "iot/f03_contracts.py": [
+          "135-673 resource derivation, canonical/time helpers, all command/receipt/submission identities and validation"
+        ],
+        "iot/f03_wire.py": [
+          "1-298 vocabulary constants and all executable bodies"
+        ],
+        "iot/f03_clock.py": [
+          "59-118 all executable bodies"
+        ],
+        "iot/f04_principal.py": [
+          "36-240 all executable bodies/constants"
+        ],
+        "iot/f04_mqtt_principal.py": [
+          "52-344 all executable bodies/constants"
+        ],
+        "iot/f04_tls.py": [
+          "46-289 all executable bodies/constants"
+        ],
+        "iot/f04_connected_authority.py": [
+          "130-608 all executable bodies and projection constants"
+        ],
+        "iot/f04_gateway.py": [
+          "158-976 all Gateway method bodies",
+          "997-1083 complete transport adapter"
+        ],
+        "iot/f04_runtime.py": [
+          "79-190 source/classification helpers",
+          "261-570 complete ContinuousRuntime executable methods"
+        ],
+        "iot/f04_stages.py": [
+          "31-144 constants and all executable bodies"
+        ],
+        "iot/f04_mqtt_adapter.py": [
+          "91-142 BrokerConfig",
+          "178-199 constructor",
+          "229-733 all network/forward/dispatch consumer bodies"
+        ],
+        "iot/f04_broker_verifier.py": [
+          "87-701 all material class fields and methods"
+        ],
+        "iot/f04_transport.py": [
+          "51-435 all executable classes/constants"
+        ],
+        "iot/f04_main_node.py": [
+          "331-473 MainNodeSimulator executable methods"
+        ],
+        "iot/f04_camera_node.py": [
+          "75-276 CameraNodeSimulator and round-trip methods"
+        ],
+        "scripts/f04_broker/f04_identity_forward.c": [
+          "1-477 full bounded source"
+        ],
+        "scripts/f04_broker/broker_harness.py": [
+          "1-362 executable AST, all methods/config/ACL construction"
+        ],
+        "scripts/f04_broker/build_f04_plugin.sh": [
+          "1-36 full source"
+        ],
+        "iot/f01_contracts.py": [
+          "209-282 result/ack/evidence field ownership; full structural findings preserved R2"
+        ],
+        "tests/f04_lifecycle_support.py": [
+          "1-260 provisioning/routing/receipt seams"
+        ],
+        "tests/test_f04_pump_lifecycle.py": [
+          "1-315 preparation, issue and real broker dispatch test source only"
+        ],
+        "tests/test_f04_pump_connected.py": [
+          "268-435 G7p_2 relabelled ACK admission; G7p_3 direct domain transitions"
+        ],
+        "tests/test_f04_dual_window.py": [
+          "1-160 independent A/B synthetic position controls"
+        ]
+      },
+      "source_pins": [
+        {
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f03_prepare.py",
+          "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "blob_sha": "7c0e6c6a26e357c408a7f0896cd2f9f801085f93"
+        },
+        {
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f03_authority.py",
+          "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "blob_sha": "15ea5cdea3196a4ff0896e72d2686eaf5e9de591"
+        },
+        {
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f03_connected.py",
+          "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "blob_sha": "5142eea4fbe6e0f22930fa40a75f48bc0f054faa"
+        },
+        {
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f03_ledger.py",
+          "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "blob_sha": "c7f87495863fea2d71b0f38de389661c85da1f92"
+        },
+        {
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f03_outbox.py",
+          "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "blob_sha": "4b8340b90d7ecc807705814898e46f4e46e46a02"
+        },
+        {
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f03_inbox.py",
+          "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "blob_sha": "c486164180236c3b9d767b81fee923723a79a9ae"
+        },
+        {
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f03_domain.py",
+          "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "blob_sha": "1a7dddbac2a2222ae3b2c2e70002ea8ba99b67c3"
+        },
+        {
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f03_reconciliation.py",
+          "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "blob_sha": "ddda1df977c36723b21cb67ab3182918147b630f"
+        },
+        {
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f03_schema.py",
+          "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "blob_sha": "076f9773d4ff9afdd050f250f118ee499b5c8883"
+        },
+        {
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f03_contracts.py",
+          "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "blob_sha": "ab9d924024ef977c4ec722ce3d1b76685e2aa7dd"
+        },
+        {
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f03_wire.py",
+          "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "blob_sha": "da9f8d5b80257a49d030e06515fb5ffff43e4cb8"
+        },
+        {
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f03_clock.py",
+          "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "blob_sha": "9c2bd55f12f0348df988307d95f1d9263859ac36"
+        },
+        {
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_principal.py",
+          "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "blob_sha": "869173be8e6a9d425564f669295c7c3c188aa2fd"
+        },
+        {
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_mqtt_principal.py",
+          "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "blob_sha": "70f5060f832a15393df1d3f2441a1c87b53fc227"
+        },
+        {
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_tls.py",
+          "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "blob_sha": "eb4171bccd3bbfb8ebc54f7afd434df0650f2085"
+        },
+        {
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_connected_authority.py",
+          "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "blob_sha": "0f51a55cf1eb3c954733383e5757f7570d3744f3"
+        },
+        {
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_gateway.py",
+          "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "blob_sha": "da3020a45ba24b27d8843bd34ca4c728b8af980e"
+        },
+        {
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_runtime.py",
+          "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "blob_sha": "fc587b3d8435e917df64d41528c64356e211a083"
+        },
+        {
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_stages.py",
+          "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "blob_sha": "8a0a6cf3349ed19f6ce6c13d8b2029856840eb93"
+        },
+        {
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_mqtt_adapter.py",
+          "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "blob_sha": "aafa8f1a1ddae00dd6e5f9ffbb58ac46ccd8443e"
+        },
+        {
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_broker_verifier.py",
+          "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "blob_sha": "b5579374634c53cd55bf2eb87c617208a594c041"
+        },
+        {
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_transport.py",
+          "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "blob_sha": "b5697b7f196574902c817e9132558c091d704958"
+        },
+        {
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_main_node.py",
+          "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "blob_sha": "dec25afd880c102a21bb2a54d3616e3d49f79d9d"
+        },
+        {
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_camera_node.py",
+          "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "blob_sha": "5dd07a894b0df2278c4438da5daa951b49d779db"
+        },
+        {
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f04_broker/f04_identity_forward.c",
+          "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "blob_sha": "ece1136fb3cf18ca468fbe3227d6de5956810995"
+        },
+        {
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f04_broker/broker_harness.py",
+          "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "blob_sha": "db7e3301a5deeb9e0137607eb68eb51250d97fd8"
+        },
+        {
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f04_broker/build_f04_plugin.sh",
+          "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "blob_sha": "d678950b8a50b3408e3189b2fdf5780a7422b995"
+        },
+        {
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f01_contracts.py",
+          "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "blob_sha": "33b3d6330de56f6df14e97790a25e30c21a0f45f"
+        },
+        {
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/f04_lifecycle_support.py",
+          "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "blob_sha": "d992364052f47104c3cec3a1f4d25ad4f2ccfb6b"
+        },
+        {
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f04_pump_lifecycle.py",
+          "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "blob_sha": "d8f14dfa88bd51d4157160bf54aa5017ed5a3221"
+        },
+        {
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f04_pump_connected.py",
+          "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "blob_sha": "acedca44071d4e6b827a2191a71060f89d718b4c"
+        },
+        {
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f04_dual_window.py",
+          "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "blob_sha": "7cbd5d0d610cfd8066df48e5608669c52bd792c4"
+        }
+      ],
+      "new_material_findings": [],
+      "verification_class": "STATIC_CONSUMER_CHAIN_PLUS_FOUR_BOUNDED_COMPOSITION_PROBES",
+      "applicable_preserved_tests": [
+        "CP01_R2_TEST_RESULTS.json (preserved, not rerun)"
+      ],
+      "new_tests": {
+        "executed": 0,
+        "passed": 0,
+        "failed": 0
+      },
+      "documented_future_dependencies": [
+        "G03 durable capture/JPEG owner",
+        "G04/final F05 reviewed command routing and receipt-domain effects",
+        "Repair content-only outbound framing, version projection, result vocabulary/evidence projection and default receipt routing/provenance in a separately authorized backend lane",
+        "Native MCU durable dedup/expiry/local safety/calibration and M4/M5 interop/physical qualification"
+      ],
+      "unresolved_census_items": [],
+      "current_disposition": "CLOSED_WITH_DOCUMENTED_QUALIFICATION",
+      "next_exact_source_cursor": null
+    },
+    {
+      "obligation_id": "R3-C",
+      "prior_disposition": "OPEN_ESSENTIAL_CENSUS_GAP",
+      "reviewed_sources": [
+        "CP01_R5_C_SOURCE_REVIEW.md",
+        "CP01_R5_C_MEASUREMENT_PROJECTION_AND_CONSUMERS.json"
+      ],
+      "reviewed_ranges": {
+        "iot/sensor_profile_catalog.py": [
+          "1-70",
+          "218-296",
+          "297-376",
+          "377-456",
+          "457-536",
+          "537-616",
+          "617-696",
+          "697-776",
+          "777-856",
+          "857-870 EOF"
+        ],
+        "iot/f02c_worker.py": [
+          "1-80",
+          "81-160",
+          "161-240",
+          "241-320",
+          "321-400",
+          "401-480",
+          "481-502 EOF"
+        ],
+        "preprocessing/data_validator.py": [
+          "101-103 EOF"
+        ],
+        "iot/sensor_math_reference.py": [
+          "1-80",
+          "81-160",
+          "161-240",
+          "241-320",
+          "321-400",
+          "401-489",
+          "754-833",
+          "834-913",
+          "914-938",
+          "986-1065",
+          "1066-1111 EOF"
+        ],
+        "iot/f02c_contracts.py": [
+          "1-55",
+          "182-261",
+          "262-341",
+          "342-411",
+          "590-595"
+        ]
+      },
+      "source_pins": [
+        {
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/sensor_profile_catalog.py",
+          "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "blob": "3b8ad8a4cf1206f8913e9704aeecd2e3b98d8a91"
+        },
+        {
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f02c_worker.py",
+          "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "blob": "a047b0bbe9e80be41ef72931ce1d8cb29d0827e3"
+        },
+        {
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/preprocessing/data_validator.py",
+          "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "blob": "5f7dc920a82540c7528d051b99f4ff9b3c97bc00"
+        },
+        {
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/sensor_math_reference.py",
+          "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "blob": "7e1072cf7283de49d7c41cec8933056b25bdeb12"
+        },
+        {
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f02c_contracts.py",
+          "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "blob": "c5f32c298fcb751c91b5522e0ab1188ce060d0f5"
+        }
+      ],
+      "new_material_findings": [
+        "Operator-pinned profile history is immutable/chained but cannot prevent trusted operator rollback; hash is content identity not authentication or physical calibration.",
+        "Registry normalization uses one owned B2 transaction and exact active principal/session/boot/binding/channel/profile/units match; observation equals trusted fixture now.",
+        "Offline reference execution enforces exact role classes/dimensions/time/context, pinned specs, and non-model-eligible outputs; arithmetic availability is not current authorization.",
+        "Projection worker verifies durable policy identity separately and closes expected refusal cleanly, then uses BEGIN IMMEDIATE for evidence/projection/cycle/high-water commit.",
+        "Projection current, last-known and device claim lineage remain separate; authority/absent subject withdrawal is not postponed by backward clock.",
+        "Worker projection interval is not sensor cadence; native calibration, field chemistry and physical outputs not established.",
+        "Current VPD imports actual iot/f02_measurement_context.py; must follow this real consumer, not assume old provisional absence.",
+        "Quantity runtime stage and quality guards\u2014not annotations or F01 vocabulary alone\u2014define accepted legacy mathematical input.",
+        "All remaining math and contract ranges reviewed: legacy and strict arithmetic are distinct, model eligibility never inferred, light/gas estimates experimental, flow K/reference/time/boot restrictions explicit.",
+        "Durable freshness policy digest plus qualification/approval enforced; canonical time ordering does not rewrite accepted evidence. Synthetic thresholds not production defaults."
+      ],
+      "verification_class": "STATIC_SEMANTIC_SOURCE_REVIEW_NO_NEW_RUNTIME_EXECUTION",
+      "applicable_preserved_tests": [
+        "CP01_R2_TEST_RESULTS.json (preserved, not rerun)"
+      ],
+      "new_tests": {
+        "executed": 0,
+        "passed": 0,
+        "failed": 0
+      },
+      "documented_future_dependencies": [
+        "G03 durable image/capture owner",
+        "G04 automation/authorization integration",
+        "F05 final integration and M4-A/M4-C/M5 separate acceptance; no implementation required for census closure"
+      ],
+      "unresolved_census_items": [
+        "iot/f02c_read.py1-459,510-673,825-921; R3 preserves460-509,674-824. Complete read-time current authorization and projection identity chain.",
+        "f02c_repository.py/f02c_schema.py material candidate selection, durable write/identity and transaction consumers imported by fully reviewed worker",
+        "iot/f02_measurement_context.py actual shared current integration consumer",
+        "preprocessing/feature_compatibility.py relevant complete R1-R5 contracts; actual model scientific climate feature order/input availability/sample window/horizon consumers"
+      ],
+      "current_disposition": "OPEN_ESSENTIAL_CENSUS_GAP",
+      "next_exact_source_cursor": "iot/f02c_read.py:1"
+    },
+    {
+      "obligation_id": "R3-D",
+      "prior_disposition": "OPEN_ESSENTIAL_CENSUS_GAP",
+      "reviewed_sources": {
+        "evidence": "CP01_R3_A4_FINAL_CROSSWALK.json",
+        "qualification": "Use explicit ranges/partial review distinctions, not all listed pins as review claims."
+      },
+      "reviewed_ranges": "preserved R3 evidence; no R4 expansion yet",
+      "source_pins": [],
+      "new_material_findings": [],
+      "verification_class": "PARTIAL_STATIC_SOURCE_REVIEW",
+      "applicable_preserved_tests": [
+        "CP01_R2_TEST_RESULTS.json (preserved, not rerun)"
+      ],
+      "new_tests": {
+        "executed": 0,
+        "passed": 0,
+        "failed": 0
+      },
+      "documented_future_dependencies": [
+        "G03 durable image/capture owner",
+        "G04 automation/authorization integration",
+        "F05 final integration and M4-A/M4-C/M5 separate acceptance; no implementation required for census closure"
+      ],
+      "unresolved_census_items": [
+        "PACKAGE_MANIFEST.json, PACKAGE_SOURCES.json and README.md still lack complete content reconciliation.",
+        "contract-coverage.json, interface-inventory.json and interface-status-matrix.json require per-entry, not file-level, comparison.",
+        "Conformance tooling listed here is discovered, not all semantically reviewed. Embedded fixture references must be followed from manifests/inventories; this list is not claimed to exhaust transitive embedded fixture dependencies."
+      ],
+      "current_disposition": "OPEN_ESSENTIAL_CENSUS_GAP",
+      "next_exact_source_cursor": "Deferred until C closes; exact prior ledger ranges preserved"
+    },
+    {
+      "obligation_id": "R3-E",
+      "prior_disposition": "CLOSED_WITH_DOCUMENTED_QUALIFICATION",
+      "reviewed_sources": {
+        "evidence": "CP01_R3_JOURNEY_ROUTING_MATRIX.json",
+        "qualification": "Use explicit ranges/partial review distinctions, not all listed pins as review claims."
+      },
+      "reviewed_ranges": "preserved R3 evidence; no R4 expansion yet",
+      "source_pins": [
+        {
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/unified_workflow.py",
+          "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "blob_sha": "448f4a6886b82eeddbf38cc2b6f895c36f25c849"
+        },
+        {
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/services/workflow_graph.py",
+          "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "blob_sha": "06752ec2a9a58bff44fad4feac47332d6b0bd448"
+        },
+        {
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/config/workflow_graph.json",
+          "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "blob_sha": "78699d1d2da93a4d07b05ec379962a2fb3f84e06"
+        },
+        {
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/models/crop_model_router.py",
+          "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "blob_sha": "4f62a0702c5593b6e76b466c2ef6db942a6dd23c"
+        },
+        {
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/config/crop_models.json",
+          "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "blob_sha": "c833c5e5ee55de09a30f282265344fb6b8f79b90"
+        },
+        {
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/agrisense/registry.py",
+          "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "blob_sha": "c0990f68910af5966cb5689d403d1f5eee18327a"
+        },
+        {
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/agrisense/api.py",
+          "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "blob_sha": "e9c8084498353f2f21e910a047a6fd201c714136"
+        },
+        {
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+          "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "blob_sha": "3f06c080619ecc19c8b9220e908daebf52ed6cb3"
+        },
+        {
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/services/preplanting_service.py",
+          "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "blob_sha": "b44a43273aa1cd5b1932e573280089c8386fed6d"
+        },
+        {
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data_collection/data_buffer.py",
+          "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "blob_sha": "f2aec0918a97abe3ffe4e6f720b90e5b2eb021e8"
+        },
+        {
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/config/settings.py",
+          "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "blob_sha": "c36f4a5e5e25b4c8a2ba3886b9012e4838b9b711"
+        },
+        {
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/config/model_config.json",
+          "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "blob_sha": "9818ec3049375970a3a593aa3b58fc827fa61f50"
+        }
+      ],
+      "new_material_findings": [],
+      "verification_class": "STATIC_ROUTING_PLUS_BOUNDED_HOST_TESTS",
+      "applicable_preserved_tests": [
+        "CP01_R3_TEST_RESULTS.json"
+      ],
+      "new_tests": {
+        "executed": 0,
+        "passed": 0,
+        "failed": 0
+      },
+      "documented_future_dependencies": [
+        "G03 durable image/capture owner",
+        "G04 automation/authorization integration",
+        "F05 final integration and M4-A/M4-C/M5 separate acceptance; no implementation required for census closure"
+      ],
+      "unresolved_census_items": [],
+      "current_disposition": "CLOSED_WITH_DOCUMENTED_QUALIFICATION",
+      "next_exact_source_cursor": null
+    }
+  ],
+  "completed_work_packages": [],
+  "next_work_package": "C",
+  "next_unread_boundary": "iot/f02c_read.py:1",
+  "lane_accepted": false,
+  "project_accepted": false,
+  "cp02_authorized": false
+}

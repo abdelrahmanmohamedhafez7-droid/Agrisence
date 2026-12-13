@@ -1,6 +1,6 @@
 {
   "lane": "P4",
-  "checkpoint": "P4_CP01_R4_TARGETED_CLOSURE",
+  "checkpoint": "P4_CP01_R5_REMAINING_CENSUS_CLOSURE",
   "base_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
   "subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
   "status": "PARTIAL_RECOVERABLE_CHECKPOINT",
@@ -25,16 +25,14 @@
     "R3-C typed reference representations, current-vs-history freshness and climate cadence/horizon narrowed with explicit ranges.",
     "R3-B actual source discovery expanded to omitted authority/schema/principal/TLS/plugin consumers; no full-chain promotion.",
     "R4-01 R3-B command effects/trust-chain census closed with documented qualifications; implementation defects remain explicitly uncorrected.",
-    "R4: four new bounded component-composition probes passed; no broker or physical execution."
+    "R4: four new bounded component-composition probes passed; no broker or physical execution.",
+    "R5 allocation recovered exact published R4 tree from shallow BASE with byte-identical untracked P4 files; 55 manifest entries verified.",
+    "R5: all remaining catalog, sensor-math, projection-contract and worker ranges reviewed nontruncated; validator tail completed. Read/model consumers still essential gaps."
   ],
   "remaining": [
-    "R4-02 ProfileAuthority at 297 onward: attempted 297-540 combined output truncated; NOT full signoff. Re-read in bounded nontruncated groups, then remaining catalog through 870 and sensor_math_reference through 1111, full F02-C producer/read/contracts, R1–R5 consumers, climate and typed layers.",
+    "R3-C: iot/f02c_read.py1-459,510-673,825-921; then repository/schema/current measurement context and feature/model compatibility. Math/catalog/contracts/worker missing source ranges completed in R5; no C closure yet.",
     "R3-A: V4 full sections 3–9 and 11–12 are not completely read; bounded 6.1/7.1/9 and selected M4/M5 portions cannot stand for all mandatory sections.",
     "R3-A: V3 mandatory sections and M3-A/C/E remaining ranges; full CP02/CP02-R2/CP03 qualification chain beyond preserved G7/G8 must still be reconciled.",
-    "R3-C: iot/sensor_profile_catalog.py: ProfileAuthority current registry resolution/integration and execute-reference paths after line 297 require nontruncated review.",
-    "R3-C: iot/f02c_worker.py: full projection producer/transaction/identity path has not been reviewed in R3.",
-    "R3-C: preprocessing/feature_compatibility.py: complete R1–R5/model consumer contract mapping, not just invocation guards.",
-    "R3-C: Remaining scientific reference transformations outside listed ranges and their calibration/profile consumers; preprocess validator lines 101 onward.",
     "R3-D: PACKAGE_MANIFEST.json, PACKAGE_SOURCES.json and README.md still lack complete content reconciliation.",
     "R3-D: contract-coverage.json, interface-inventory.json and interface-status-matrix.json require per-entry, not file-level, comparison.",
     "R3-D: Conformance tooling listed here is discovered, not all semantically reviewed. Embedded fixture references must be followed from manifests/inventories; this list is not claimed to exhaust transitive embedded fixture dependencies."
@@ -55,19 +53,25 @@
     "qualification": "Host checks only; no native/canonical runtime, device or hardware qualification."
   },
   "blockers": [],
-  "next_action": "R4-02_C_NONTRUNCATED_MEASUREMENT_AND_CONSUMER_REVIEW",
+  "next_action": "R5_C_F02C_READ_LINE_1_THEN_TRANSITIVE_CURRENT_AND_MODEL_CONSUMERS",
   "general_central_review_required": false,
   "owner_action_required": false,
   "next_action_gate": "CP01 incomplete; no CP02 execution. Independent P4 Central publication/review pending, not General Central escalation.",
   "recovered_archive_sha": "44f494c0453933623e539d6cb31fffcefe84a1ae",
   "publication_authority": "INDEPENDENT_P4_LANE_CENTRAL",
-  "prior_published_entry": "dff2040d1ecea1bd6fc268325dc5c5875a872f2b",
+  "prior_published_entry": "fdd67321e7bffdab9714f6bfab112d4431992c43",
   "cp02_authorized": false,
   "r3_test_results": "evidence/CP01_R3_TEST_RESULTS.json",
   "r4_closure_ledger": "evidence/CP01_R4_CLOSURE_LEDGER.json",
   "r4_new_tests": {
     "executed": 4,
     "passed": 4,
+    "failed": 0
+  },
+  "r5_closure_ledger": "evidence/CP01_R5_CLOSURE_LEDGER.json",
+  "r5_new_tests": {
+    "executed": 0,
+    "passed": 0,
     "failed": 0
   }
 }

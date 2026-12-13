@@ -51,3 +51,28 @@ qualified closed. Totals: two qualified closed, three open, zero blocked. No unr
 mandatory source has been relabelled as future G03/G04/F05 debt. Preserve R1–R3 evidence.
 CP01 remains unaccepted; independent P4 Central review/publication only. No CP02,
 remote push, PR, merge, deployment, physical action or A7 campaign is authorized.
+
+## R5 current recovery cursor (supersedes older next-source guidance)
+
+`P4_CP01_R5_PARTIAL_RECOVERABLE_CHECKPOINT`: B/E preserved qualified closed;
+C/D/A remain open. R5 completed all previously missing catalog/sensor-math/F02-C
+contracts and full worker source ranges, plus validator tail, with incremental
+range findings in `evidence/CP01_R5_C_SOURCE_REVIEW.md` and exact blob pins in its
+paired JSON. Combined source coverage includes explicitly preserved R3 ranges;
+no historical logs rewritten or tests rerun. New runtime tests: zero; preserved628.
+
+**First unread: `iot/f02c_read.py:1`**, remaining1–459,510–673,825–921.
+Follow actual f02c_repository/schema and f02_measurement_context consumers, then
+feature compatibility R1–R5/scientific climate contracts. C remains essential-source
+open, not blocked on physical calibration. Do not begin D or A until C is preserved
+closed; their prior mandatory boundaries remain unchanged. No D/A deliverable or
+closure is claimed this turn. Census ledger: `evidence/CP01_R5_CLOSURE_LEDGER.json`.
+
+Actual allocation was shallow BASE with56 byte-identical untracked P4 files. Published
+fdd67321 entry/tree/parent, cumulative scope and55 manifest entries passed. Local
+scoped recovery commit recreated the published tree without reset/switch/rebase.
+BASE remains authority; newer9ac864 snapshot was not substituted or tested.
+Shared integration findings remain General Central-owned review, not reopened B or
+P4 production fixes. Native/physical calibration, scientific suitability and G03/G04/
+F05 ownership remain explicit future dependencies, never invented measurements.
+CP01 unaccepted; CP02/push/PR/merge/deployment/physical outputs remain prohibited.
