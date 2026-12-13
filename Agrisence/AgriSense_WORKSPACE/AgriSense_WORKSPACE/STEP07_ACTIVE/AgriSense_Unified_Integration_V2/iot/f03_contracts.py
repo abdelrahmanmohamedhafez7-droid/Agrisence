@@ -465,6 +465,21 @@ class ResultEvidenceIdentity:
     delivered_ml: float | None = None
     flow_ml_per_min: float | None = None
     execution_duration_s: float | None = None
+    # -- CP03 operation evidence (version 3) ------------------------------- #
+    #: ``'operation_evidence'`` when this receipt is an operation-level MEASUREMENT
+    #: rather than an ordinary pump/window state result. Absent on every ordinary
+    #: result, which is how long-standing readers keep seeing what they always saw.
+    evidence_kind: str | None = None
+    #: The original run this measurement belongs to, RESOLVED from server-owned durable
+    #: records -- never supplied by the caller.
+    operation_id: str | None = None
+    operation_version: int | None = None
+    #: The device's stated calibration basis for the measurement.
+    calibration_provenance: str | None = None
+    #: The device's OWN measurement instant. Distinct from ``observed_at_utc``, which is
+    #: the observation the result reports; neither may be replaced by the receipt's
+    #: arrival time.
+    evidence_timestamp: str | None = None
 
     def __post_init__(self):
         require_sha256_hex(self.command_sha256, name='result.command_sha256')
@@ -484,6 +499,20 @@ class ResultEvidenceIdentity:
             'reported_state': self.reported_state,
             'provenance': self.provenance, 'synthetic': self.synthetic}
 
+    #: Fields that make an identity a version-3 OPERATION EVIDENCE identity.
+    _V3_FIELDS = ('evidence_kind', 'operation_id', 'operation_version',
+                  'calibration_provenance', 'evidence_timestamp')
+
+    def _v1_digest_fields(self) -> dict:
+        """Exactly the pre-D1 field set, so legacy identities keep their ids."""
+        return {
+            'kind': 'result', 'command_id': self.command_id,
+            'command_sha256': self.command_sha256, 'outcome': self.outcome,
+            'observed_at_utc': self.observed_at_utc,
+            'source': self.evidence_source, 'quality': self.evidence_quality,
+            'reported_state': self.reported_state,
+            'provenance': self.provenance, 'synthetic': self.synthetic}
+
     @property
     def evidence_version(self) -> int:
         """1 for the legacy identity, 2 once any D1 evidence field is present.
@@ -494,6 +523,8 @@ class ResultEvidenceIdentity:
         id and keeps replaying as a duplicate. Backfilling a stored row to version 2
         would silently rewrite receipt identity, which is forbidden.
         """
+        if any(getattr(self, name) is not None for name in self._V3_FIELDS):
+            return 3
         if (self.reported_quality is not None or self.result_kind is not None
                 or self.delivered_ml is not None or self.flow_ml_per_min is not None
                 or self.execution_duration_s is not None):
@@ -522,7 +553,24 @@ class ResultEvidenceIdentity:
         IDENTICAL_REPLAY. A version-1 receipt is untouched.
         """
         fields = self._digest_fields()
-        if self.evidence_version == 2:
+        if self.evidence_version == 3:
+            fields = dict(fields)
+            fields['evidence_version'] = 3
+            fields['reported_quality'] = self.reported_quality
+            fields['result_kind'] = self.result_kind
+            fields['delivered_ml'] = self.delivered_ml
+            fields['flow_ml_per_min'] = self.flow_ml_per_min
+            fields['execution_duration_s'] = self.execution_duration_s
+            # CP03: the measurement's own identity. These are what make this receipt an
+            # OPERATION EVIDENCE receipt rather than an ordinary state result, and they
+            # are in the digest so altered measurement content cannot collide with the
+            # original.
+            fields['evidence_kind'] = self.evidence_kind
+            fields['operation_id'] = self.operation_id
+            fields['operation_version'] = self.operation_version
+            fields['calibration_provenance'] = self.calibration_provenance
+            fields['evidence_timestamp'] = self.evidence_timestamp
+        elif self.evidence_version == 2:
             fields = dict(fields)
             fields['evidence_version'] = 2
             fields['reported_quality'] = self.reported_quality

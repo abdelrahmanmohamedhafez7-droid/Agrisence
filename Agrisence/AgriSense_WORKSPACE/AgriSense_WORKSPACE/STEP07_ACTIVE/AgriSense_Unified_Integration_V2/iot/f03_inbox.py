@@ -261,14 +261,58 @@ def _result_payload(result: ResultEvidenceIdentity) -> dict:
         'reported_state': result.reported_state,
         'provenance': result.provenance, 'synthetic': result.synthetic,
     }
-    if result.evidence_version == 2:
-        payload['evidence_version'] = 2
+    if result.evidence_version in (2, 3):
+        payload['evidence_version'] = result.evidence_version
         payload['reported_quality'] = result.reported_quality
         payload['result_kind'] = result.result_kind
         payload['delivered_ml'] = result.delivered_ml
         payload['flow_ml_per_min'] = result.flow_ml_per_min
         payload['execution_duration_s'] = result.execution_duration_s
+    if result.evidence_version == 3:
+        # CP03: the authenticated evidence-kind distinction lives HERE, inside the
+        # versioned payload of an ordinary kind='result' row. The schema's
+        # CHECK(kind IN ('ack','result')) is deliberately untouched -- an operation
+        # measurement IS a result, it is simply not a STATE result, and that difference
+        # is carried where every reader can see it without a migration.
+        payload['evidence_kind'] = result.evidence_kind
+        payload['operation_id'] = result.operation_id
+        payload['operation_version'] = result.operation_version
+        payload['calibration_provenance'] = result.calibration_provenance
+        payload['evidence_timestamp'] = result.evidence_timestamp
     return payload
+
+
+def _logical_observation_key(payload: dict):
+    """The identity of ONE device account of ONE run at ONE instant.
+
+    Central's correction, adopted exactly: ``apply_result`` used to compare only
+    ``receipt_id``, and different measurement content produces a different id -- so a
+    changed measurement looked like a brand-new observation and was stored as a second
+    applied effect. Different id was never proof of a legitimate new observation.
+
+    The logical observation is therefore keyed on what makes two reports the SAME
+    account: the command, the evidence kind, the resolved run, and the device's own
+    evidence instant. Two reports agreeing on all four are the same observation, and any
+    disagreement in their content is a contradiction rather than a second fact.
+
+    ``observed_at_utc`` is the device's F01-validated evidence instant. The receipt's
+    arrival time is never substituted for it: if the payload has no usable instant the
+    key falls back to the identity that has one, and a missing instant cannot be
+    manufactured from the clock.
+    """
+    return (
+        payload.get('command_id'),
+        payload.get('evidence_kind') or 'state_result',
+        payload.get('operation_id'),
+        # The evidence CLASS must be part of the key. A state-only result and a
+        # measurement can share a command and a device instant and still be two
+        # different, legitimate accounts -- the state result says "it reported
+        # running", the measurement says "it delivered 40 ml". Collapsing them made a
+        # first-ever measurement look like a contradiction of the state result, which
+        # is wrong: they are not competing accounts of the same quantity.
+        payload.get('result_kind'),
+        payload.get('observed_at_utc'),
+    )
 
 
 def apply_result(conn: sqlite3.Connection, result: ResultEvidenceIdentity, *,
@@ -291,6 +335,31 @@ def apply_result(conn: sqlite3.Connection, result: ResultEvidenceIdentity, *,
                 return Applied(receipt_id, 'result', 'conflict',
                                'CONFLICTING_RECEIPT_CONTENT', result.command_id)
             return Applied(receipt_id, 'result', 'duplicate',
+                           'IDENTICAL_REPLAY', result.command_id)
+
+        # CP03: different receipt_id is NOT proof of a new observation.
+        #
+        # Central's correction: content-keyed identity means altered measurement content
+        # yields a DIFFERENT id, so the check above cannot see it and the altered report
+        # would be stored as a second applied effect. The logical observation is what
+        # decides. If this command already holds an account of the same run at the same
+        # device instant with different content, that is a contradiction, and a
+        # contradiction must stay visible rather than become a second fact.
+        #
+        # The earlier row is left exactly as it is. Nothing is overwritten, and no second
+        # durable effect is created.
+        observation = _logical_observation_key(payload)
+        for row in conn.execute(
+                'SELECT receipt_id, payload_json FROM f03_operation_inbox '
+                ' WHERE command_id=? AND kind=? ORDER BY receipt_id',
+                (result.command_id, 'result')).fetchall():
+            stored = json.loads(row[1])
+            if _logical_observation_key(stored) != observation:
+                continue
+            if stored != payload:
+                return Applied(row[0], 'result', 'conflict',
+                               'CONFLICTING_LOGICAL_OBSERVATION', result.command_id)
+            return Applied(row[0], 'result', 'duplicate',
                            'IDENTICAL_REPLAY', result.command_id)
 
         command = _verify_correlation(
