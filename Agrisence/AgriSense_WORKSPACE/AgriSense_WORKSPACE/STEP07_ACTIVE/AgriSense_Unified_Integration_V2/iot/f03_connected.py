@@ -382,16 +382,46 @@ def admit_connected_receipt(conn: sqlite3.Connection, message: F01.ValidatedMess
             source_id=source_id,
         ), now_utc=now_utc)
     elif message.kind == 'result':
+        # ------------------------------------------------------------------ #
+        # D1: read the VALIDATED evidence object, not the result body.
+        #
+        # Every field below used to be read from ``message.body``, where none of them
+        # exist: CommandResultV3 carries the evidence on ``body.evidence``. The
+        # getattr defaults then supplied values the device never sent -- a frame whose
+        # evidence quality was 'stale' was durably recorded as quality 'ok', and a
+        # window's reported position was silently stored as None. That is the
+        # "never replace missing evidence with a default" rule, broken by accident.
+        #
+        # ``body.evidence`` is the object F01 actually validated, so extracting from it
+        # is strictly narrower than before: every value read here has already passed
+        # the frozen contract's own type, range and enum checks.
+        # ------------------------------------------------------------------ #
+        evidence = getattr(body, 'evidence', None)
+        _missing = object()
+
+        def _from_evidence(name, default=None):
+            """The validated value, or ``default`` only when the contract omits it."""
+            if evidence is None:
+                return default
+            value = getattr(evidence, name, _missing)
+            return default if value is _missing else value
+
         applied = inbox.apply_result(conn, inbox.ResultEvidenceIdentity(
             command_id=command_id,
             command_sha256=wire_sha,
             outcome=wire.RESULT_OUTCOME_TO_WIRE.get(body.outcome, body.outcome),
             observed_at_utc=body.observed_at,
             evidence_source=source_id,
-            evidence_quality=getattr(body, 'quality', 'ok'),
-            reported_state=getattr(body, 'reported_state', None),
-            provenance=getattr(body, 'provenance', 'unknown'),
-            synthetic=getattr(body, 'synthetic', None),
+            # No 'ok' fallback: the validated quality decides, and if the contract did
+            # not carry one that is a contract defect, not a licence to assume 'ok'.
+            evidence_quality=_from_evidence('quality', 'unknown'),
+            reported_state=_from_evidence('reported_state'),
+            # A window result carries its own quality for the position it reports.
+            # Previously dropped entirely.
+            reported_quality=_from_evidence('reported_quality'),
+            provenance=_from_evidence('provenance', 'unknown'),
+            synthetic=_from_evidence('synthetic'),
+            result_kind=getattr(body, 'result_kind', None),
         ), now_utc=now_utc)
     else:
         raise ConnectedAuthorityRefused(f'unexpected inbound kind {message.kind!r}')

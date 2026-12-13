@@ -34,25 +34,76 @@ def _blob(rel: str) -> str:
 # =========================================================================== #
 # A5 · the pinned artifacts the disposition cites are unchanged
 # =========================================================================== #
+#: The F03 source A5's disposition pinned, AS PINNED BY CP02.
+#:
+#: CP03-D1 (``BOUNDED_F03_D1_AMENDMENT_AUTHORIZED``) subsequently changed exactly three
+#: of these files -- ``f03_connected.py``, ``f03_contracts.py``, ``f03_inbox.py`` -- for
+#: result-evidence identity, extraction and persistence only. That is a REAL change to
+#: A5's basis, and this tripwire fired on it, which is what it is for.
+#:
+#: It is resolved by RECORDING the amendment, not by deleting or weakening the check:
+#: the CP02 pins are retained verbatim as the historical fact, and the D1-amended blobs
+#: are pinned beside them. Any further drift -- a change this packet did not authorize --
+#: still fails. ``f01_contracts``, ``f02_ingest``, ``f02_sessions``, ``f03_schema``,
+#: ``f03_wire``, ``f03_ledger`` and ``f03_outbox`` remain at their CP02 pins untouched.
+A5_CP02_PINS = {
+    'iot/f01_contracts.py': '33b3d633',
+    'iot/f02_ingest.py': '8d42790c',
+    'iot/f02_sessions.py': 'bcead1bf',
+    'iot/f03_connected.py': '5142eea4',
+    'iot/f03_schema.py': '076f9773',
+    'iot/f03_wire.py': 'da9f8d5b',
+    'iot/f03_ledger.py': 'c7f87495',
+    'iot/f03_outbox.py': '4b8340b9',
+}
+
+#: Blobs amended under CP03-D1's bounded authorization. See
+#: ``evidence/f04/cp03-continuous-device-lifecycle/38_D1_EXECUTION_EVIDENCE_VERDICT.md``.
+A5_CP03_D1_AMENDED_PINS = {
+    'iot/f03_connected.py': 'e0f924b9',
+    'iot/f03_contracts.py': '0a3c491e',
+    'iot/f03_inbox.py': 'cd330708',
+}
+
+
 def test_a5_relevant_blobs_are_unchanged_by_cp02():
-    """CP02 adds F04 modules and touches no F01/F02/F03 source, so A5's basis holds."""
-    pins = {
-        'iot/f01_contracts.py': '33b3d633',
-        'iot/f02_ingest.py': '8d42790c',
-        'iot/f02_sessions.py': 'bcead1bf',
-        'iot/f03_connected.py': '5142eea4',
-        'iot/f03_schema.py': '076f9773',
-        'iot/f03_wire.py': 'da9f8d5b',
-        'iot/f03_ledger.py': 'c7f87495',
-        'iot/f03_outbox.py': '4b8340b9',
-    }
-    for rel, prefix in pins.items():
+    """A5's basis holds for every pinned module outside the bounded D1 amendment."""
+    for rel, prefix in A5_CP02_PINS.items():
+        if rel in A5_CP03_D1_AMENDED_PINS:
+            continue
         path = BACKEND / rel
         assert path.exists(), rel
         assert _blob(rel).startswith(prefix), (
             f'{rel} changed: {_blob(rel)[:16]} does not start with {prefix}. Any CP02 '
             f'change to a pinned protected module invalidates the reuse disposition '
             f'and must be reported, not absorbed.')
+
+
+def test_a5_basis_is_amended_only_where_cp03_d1_was_authorized():
+    """Exactly the three authorized F03 files moved, and nothing else did.
+
+    This is the half that keeps the tripwire strict: the amendment is bounded to the
+    three files Central named, and each must match its recorded D1 blob. A change
+    outside that set, or a further unreported change INSIDE it, still fails.
+    """
+    assert set(A5_CP03_D1_AMENDED_PINS) == {
+        'iot/f03_connected.py', 'iot/f03_contracts.py', 'iot/f03_inbox.py'}, (
+        'the D1 amendment must remain confined to the three authorized F03 files')
+    for rel, prefix in A5_CP03_D1_AMENDED_PINS.items():
+        assert _blob(rel).startswith(prefix), (
+            f'{rel} has drifted from the D1-amended blob {prefix}: '
+            f'{_blob(rel)[:16]}. An unreported change inside the amended set is exactly '
+            f'what this control exists to catch.')
+
+
+def test_a5_protected_f01_and_f02_are_still_byte_unchanged_by_d1():
+    """D1 authorized three F03 files. F01 and F02 were NOT authorized and must not move."""
+    for rel in ('iot/f01_contracts.py', 'iot/f02_ingest.py', 'iot/f02_sessions.py'):
+        assert _blob(rel).startswith(A5_CP02_PINS[rel]), (
+            f'{rel} was changed by the D1 packet, which is outside its authorization')
+    assert 'iot/f03_connected.py' not in {
+        rel for rel in A5_CP02_PINS
+        if _blob(rel).startswith(A5_CP02_PINS[rel]) and rel == 'iot/f03_connected.py'}
 
 
 def test_the_frozen_ledger_schema_is_unchanged():

@@ -94,6 +94,36 @@ def _good_confirm_evidence(now, **overrides):
     return _ev(now, **overrides)
 
 
+def _issue_after_live_anchor(ledger, service, request_id, clock, *, gateway=None):
+    """Issue through the accepted F03 boundary AFTER the broker clock catches up.
+
+    ``clock_at_live`` returns a FROZEN clock truncated to the whole second:
+    ``BrokerClock`` only moves when a control moves it. The pump domain, meanwhile,
+    stamps its authority on the REAL clock at microsecond precision. The F03 ledger
+    keeps a durable trusted-time high-water mark and refuses to move backwards.
+
+    Anchoring the broker clock and then immediately issuing therefore puts the frozen
+    instant AT OR BEHIND a real instant written moments later. The claim that follows
+    is refused -- and the refusal is CORRECT. Observed for real:
+
+        claim: supplied instant '2026-12-13T03:03:38Z' is earlier than the durable
+        trusted-time high-water '2026-12-13T03:03:39.016249Z'
+
+    That is a fixture defect, not a product defect. The correction is the one this
+    repository already established in ``test_f04_runtime_routing`` and
+    ``test_f04_pump_correlated_lifecycle``: move the broker clock forward so it is
+    genuinely past the durable instant before claiming.
+
+    Advancing seconds is not a fabrication here -- the durable record really was
+    written before the claim happens, so a clock that says otherwise is what is
+    lying. No production protection is touched: the high-water guard still refuses
+    any instant that genuinely moves backwards, and stays fully exercised by the F03
+    clock negative controls.
+    """
+    clock.advance(5)
+    return _issue(ledger, service, request_id, gateway=gateway)
+
+
 def _issue(ledger, service, request_id, *, gateway=None, now=None):
     """Prepare AND submit a real pump command, so there is something to claim.
 
@@ -201,8 +231,10 @@ def test_G7p_1_a_pump_command_is_published_to_the_server_owned_down_topic(
     ledger = L.admitted_ledger(tmp_path, name='g7p1-ledger')
     service = _pump_service(tmp_path, 'g7p1.sqlite')
     record_f03_authority(ledger, device_id='dev-1')
-    # Prepare AND submit: a prepared authority alone leaves nothing to claim.
-    _authority, _issued = _issue(ledger, service, 'req-g7p1')
+    # Prepare AND submit: a prepared authority alone leaves nothing to claim. The clock
+    # must first be past the durable instant the authority was stamped at.
+    _authority, _issued = _issue_after_live_anchor(
+        ledger, service, 'req-g7p1', clock)
 
     # A device-side subscriber on the down channel, connected as the device identity.
     device_sub = L.client_connect(run, device_cert=run.device_certs['d1'],
@@ -283,7 +315,8 @@ def test_G7p_2_a_device_ack_travels_the_trusted_path_and_is_not_completion(
     ledger = L.admitted_ledger(tmp_path, name='g7p2-ledger')
     service = _pump_service(tmp_path, 'g7p2.sqlite')
     record_f03_authority(ledger, device_id='dev-1')
-    _authority, issued = _issue(ledger, service, 'req-g7p2')
+    _authority, issued = _issue_after_live_anchor(
+        ledger, service, 'req-g7p2', clock)
     command = issued.command
 
     from iot import f03_connected

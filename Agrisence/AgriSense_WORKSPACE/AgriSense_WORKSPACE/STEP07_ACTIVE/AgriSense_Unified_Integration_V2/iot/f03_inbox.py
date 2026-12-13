@@ -244,7 +244,16 @@ def _verdict_outcome(status: str) -> str:
 # --------------------------------------------------------------------------- #
 
 def _result_payload(result: ResultEvidenceIdentity) -> dict:
-    return {
+    """The durable record of what the device said.
+
+    Version aware, for the same reason ``receipt_id`` is. A version-1 identity stores
+    exactly the keys it always stored, so an inbox row written before this amendment
+    still compares equal to a redelivery of the same legacy evidence. Only a version-2
+    identity adds the D1 keys -- and those keys are part of its digest, so two receipts
+    that differ in execution evidence have different ids AND different payloads, which
+    is what makes the difference a conflict rather than a silent replay.
+    """
+    payload = {
         'kind': 'result', 'command_id': result.command_id,
         'command_sha256': result.command_sha256, 'outcome': result.outcome,
         'observed_at_utc': result.observed_at_utc,
@@ -252,6 +261,14 @@ def _result_payload(result: ResultEvidenceIdentity) -> dict:
         'reported_state': result.reported_state,
         'provenance': result.provenance, 'synthetic': result.synthetic,
     }
+    if result.evidence_version == 2:
+        payload['evidence_version'] = 2
+        payload['reported_quality'] = result.reported_quality
+        payload['result_kind'] = result.result_kind
+        payload['delivered_ml'] = result.delivered_ml
+        payload['flow_ml_per_min'] = result.flow_ml_per_min
+        payload['execution_duration_s'] = result.execution_duration_s
+    return payload
 
 
 def apply_result(conn: sqlite3.Connection, result: ResultEvidenceIdentity, *,

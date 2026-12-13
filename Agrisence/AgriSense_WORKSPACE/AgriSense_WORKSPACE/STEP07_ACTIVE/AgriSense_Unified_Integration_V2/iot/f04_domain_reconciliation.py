@@ -54,6 +54,17 @@ from typing import Optional
 #: The correlation event namespace for a receipt-driven reconciliation. Deliberately a
 #: different namespace from the send-time event so a reconciliation can never be
 #: mistaken for a dispatch, and a replay of one can never resolve the other.
+#: The exact remaining interface gap, named once so every refusal reports the same
+#: precise obligation rather than a vague "needs work".
+D1_MEASUREMENT_DEPENDENCY = (
+    'no accepted connected owner admits pump execution measurements: the frozen F01 v3 '
+    'result kind maps pump evidence to PumpStateEvidence (source, quality, '
+    'reported_state, evidence_timestamp, provenance, synthetic) and F01 rejects '
+    'delivered_ml/flow_ml_per_min/execution_duration_s on it; those fields exist only on '
+    'PumpResultEvidence, reachable only via the v3 operation_evidence kind, which is '
+    'absent from f04_transport INBOUND_DELIVERY_KINDS, has no F02 ingress path and no '
+    'F03 intent/owner')
+
 _RECONCILE_EVENT_PREFIX = 'f04-reconcile:'
 
 #: What the wire did, as a closed vocabulary. These are the *wire* verdicts; the domain
@@ -562,10 +573,27 @@ class DomainReconciliationCoordinator:
         # absent: ``_result_payload`` retains reported_state/quality/provenance when the
         # contract supplies them, and this lane reports None otherwise.
         binding = dict(binding)
+        # Window evidence, from the D1-corrected durable payload. `reported_state` and
+        # `reported_quality` were previously always absent (read from the wrong object)
+        # and are now the values F01 actually validated.
         binding['reported_state'] = payload.get('reported_state')
         binding['reported_quality'] = payload.get('reported_quality')
         binding['reported_provenance'] = payload.get('provenance')
         binding['_result_supports_reported_state'] = 'reported_state' in payload
+        # Pump execution evidence, present only when the evidence_version-2 payload
+        # carried it. Absent keys stay absent; nothing is defaulted.
+        binding['delivered_ml'] = payload.get('delivered_ml')
+        binding['flow_ml_per_min'] = payload.get('flow_ml_per_min')
+        binding['execution_duration_s'] = payload.get('execution_duration_s')
+        binding['result_kind'] = payload.get('result_kind')
+        binding['evidence_quality'] = payload.get('quality')
+        binding['provenance'] = payload.get('provenance')
+        binding['synthetic'] = payload.get('synthetic')
+        # A pump_stop result is not a run measurement, and must never be confirmed as
+        # one however much evidence it carries.
+        if payload.get('result_kind') == 'pump_stop':
+            binding['delivered_ml'] = None
+            binding['execution_duration_s'] = None
         result = binding['reconciler'](
             link=link, kind=kind, outcome=outcome, event_id=event_id,
             binding=binding, now_utc=self._now(), observed_at=observed_at,
@@ -581,17 +609,47 @@ class DomainReconciliationCoordinator:
         deliberately NOT applied to the command's state, so it must not be able to
         advance the domain either. There is no second ledger and no second authority:
         this reads the accepted F03 owner, read-only.
+
+        SELECTION -- not "the first row"
+        ---------------------------------
+        A command may legitimately accumulate several applied result observations: one
+        command has one acknowledgement, but results stream over time and F03 stores
+        each. Returning the first row made the domain depend on insertion order, which
+        is not an authority. Two rules, both taken from the accepted owner's own
+        semantics rather than invented here:
+
+        * **Newest observation wins.** Ordered by the device's ``observed_at_utc`` --
+          the same instant F03's own ``latest_result_verdict`` orders by. An older
+          observation cannot overwrite a newer one.
+        * **Fullest evidence wins a tie.** When two observations share an instant,
+          prefer the one carrying D1 execution evidence; otherwise an evidence-poor
+          duplicate could mask the measurement that actually arrived.
+
+        A later observation that CONTRADICTS an earlier applied one is not silently
+        resolved here either: the inbox has already recorded both, and this method
+        simply applies F03's ordering. Conflict handling stays the inbox's.
         """
         from iot import f03_inbox
+        from iot.f03_contracts import instant_sort_key
 
+        best = None
         for receipt in f03_inbox.receipts_for(self._conn, command_id):
             receipt_id, receipt_kind, sha, payload_json, received_at, applied = receipt
             if receipt_kind != kind:
                 continue
             if not applied:
                 continue
-            return (receipt_id, receipt_kind, sha, payload_json, received_at)
-        return None
+            payload = _receipt_payload(payload_json) or {}
+            observed = payload.get('observed_at_utc') or received_at
+            try:
+                instant = instant_sort_key(observed)
+            except Exception:                          # noqa: BLE001
+                instant = instant_sort_key(received_at)
+            has_execution = payload.get('execution_duration_s') is not None
+            rank = (instant, has_execution)
+            if best is None or rank > best[0]:
+                best = (rank, (receipt_id, receipt_kind, sha, payload_json, received_at))
+        return None if best is None else best[1]
 
     def resume_domain_reconciliation(self, *, limit: int = 100) -> list:
         """Resume DOMAIN reconciliation from durable receipts, after a crash.
@@ -768,6 +826,24 @@ def reconcile_pump(*, link, kind, outcome, event_id, binding, now_utc,
     # carrying a fabricated duration would be a fabricated physical fact, which is a
     # worse failure than an unfinished reconciliation.
     # ------------------------------------------------------------------ #
+    # ------------------------------------------------------------------ #
+    # D1-B: TRANSPORT TIME IS NOT EXECUTION TIME.
+    #
+    # ``t_end - sent_at`` still describes when the durable outbox sent the frame and
+    # when the device observed its result. It is retained below as exactly that and
+    # NOTHING else. Two uses of it were wrong and are removed here:
+    #
+    #   1. it was passed as ``execution_duration_s`` -- a run time it never measured;
+    #   2. it decided the AUTHORIZED-RUNTIME OVERRUN, so a slow network or a delayed
+    #      result report longer than the run budget FAILED a genuinely valid execution.
+    #      Network delay is not a flow fault, and the operation was never authorized
+    #      (or forbidden) by its own reporting latency.
+    #
+    # The only thing that may decide a runtime overrun is the device's own reported
+    # execution duration. When the accepted evidence carries one, it decides. When it
+    # does not, no overrun is asserted from the wall interval at all: the obligation is
+    # recorded as unverifiable rather than guessed in either direction.
+    # ------------------------------------------------------------------ #
     sent_at = binding.get('sent_at')
     if observed_at is None or sent_at is None:
         return {'domain_advanced': False,
@@ -775,8 +851,8 @@ def reconcile_pump(*, link, kind, outcome, event_id, binding, now_utc,
                 'status': status,
                 'device_outcome': outcome,
                 'reason': 'a completed result needs both the durable send instant and '
-                          'the device-observed instant to measure the execution '
-                          'interval; one is missing and no duration will be invented'}
+                          'the device-observed instant to record the transmission '
+                          'interval; one is missing and no interval will be invented'}
     try:
         t_start, t_end = _dt(sent_at), _dt(observed_at)
     except (TypeError, ValueError) as exc:
@@ -784,37 +860,52 @@ def reconcile_pump(*, link, kind, outcome, event_id, binding, now_utc,
                 'status': status, 'device_outcome': outcome,
                 'reason': f'timestamps unreadable: {type(exc).__name__}'}
 
-    elapsed = (t_end - t_start).total_seconds()
-    if elapsed <= 0:
+    transport_interval_s = (t_end - t_start).total_seconds()
+    if transport_interval_s <= 0:
         return {'domain_advanced': False, 'axis': 'non_positive_interval',
                 'status': status, 'device_outcome': outcome,
                 'reason': f'the device reported {observed_at!r} at or before the send '
-                          f'instant {sent_at!r}; there is no execution interval and '
-                          f'none will be invented'}
+                          f'instant {sent_at!r}; the transmission interval is not a '
+                          f'positive span and none will be invented'}
 
-    # The operation's authorized runtime is immutable and is NOT widened to fit the
-    # observed interval. If the device reports a longer run than it was authorized for,
-    # that is a real discrepancy: the operation is failed on the service's own terms,
-    # and the flow fault is reported. Quietly truncating the duration to the limit would
-    # record a run that did not happen, which is the fabrication this module refuses.
+    # The DEVICE's own execution duration, if the accepted evidence carries one.
+    # Today it cannot (see D1_DIAGNOSIS): the frozen v3 pump_run result maps to
+    # PumpStateEvidence, which has no duration. The binding therefore supplies None and
+    # nothing below invents a substitute.
+    execution_duration_s = _as_positive_seconds(binding.get('execution_duration_s'))
     try:
         authorized_runtime = float(
             service._authorized_runtime_from_snapshot(
                 service.get(link.operation_id)))
     except Exception:                                 # noqa: BLE001
         authorized_runtime = None
-    if authorized_runtime is not None and elapsed > authorized_runtime:
+
+    if execution_duration_s is not None and authorized_runtime is not None \
+            and execution_duration_s > authorized_runtime:
+        # A real overrun, from a real measured run. The service's own safety semantics
+        # decide; the coordinator only reports the measurement it was given.
+        # The accepted pump service REQUIRES a non-empty reason on a `fail` event and
+        # raises without one. Omitting it did not merely lose a diagnostic: it made the
+        # overrun branch throw instead of failing the operation, so a genuinely
+        # over-running run was never actually dispositioned. The reason names the
+        # measurement and the bound it exceeded -- both real numbers, neither invented.
         after = service.transition(
             link.operation_id, event_type='fail', event_id=f'{event_id}:overrun',
             expected_version=service.get(link.operation_id)['version'],
-            evidence={'source': 'f04_coordinator', 'quality': 'fault'},
+            evidence={'source': 'f04_coordinator', 'quality': 'fault',
+                      'reason': (f'device-measured run {execution_duration_s:.1f}s '
+                                 f'exceeded the authorized runtime '
+                                 f'{authorized_runtime:.1f}s'),
+                      'execution_duration_s': execution_duration_s,
+                      'authorized_runtime_s': authorized_runtime},
             farm=binding['farm'], plot=binding['plot'],
             simulation=True, simulation_confirmed=True, now=t_end)
         return {'domain_advanced': True, 'axis': 'measured_run_exceeded_authorization',
                 'status': after.get('status'), 'device_outcome': outcome,
-                'measured_interval_s': elapsed,
+                'execution_duration_s': execution_duration_s,
+                'transport_interval_s': transport_interval_s,
                 'authorized_runtime_s': authorized_runtime,
-                'reason': 'the device reported a run longer than the operation was '
+                'reason': 'the DEVICE reported a run longer than the operation was '
                           'authorized for; the operation is failed rather than having '
                           'its duration truncated to fit'}
 
@@ -881,23 +972,62 @@ def reconcile_pump(*, link, kind, outcome, event_id, binding, now_utc,
     # actual persisted state, remains resumable, and is NOT confirmed. An unconfirmed
     # operation is a smaller failure than a confirmed one carrying invented physics.
     # ------------------------------------------------------------------ #
-    observed_interval_s = elapsed
-    return {'domain_advanced': bool(steps), 'axis': 'execution_evidence_unavailable',
+    # ------------------------------------------------------------------ #
+    # Confirm ONLY on device-reported execution evidence.
+    #
+    # These three came from the reservation and the wall interval until CP03 S01, and
+    # that substitution is preserved as forbidden: a reservation is an authorization,
+    # and send-to-result spans network, scheduling and reporting delay. They are now
+    # read from the durable receipt's own D1 fields and nowhere else.
+    #
+    # All three are None today (D1_DIAGNOSIS): the frozen v3 pump_run result maps to
+    # PumpStateEvidence, which carries no measurements. So this block is the honest
+    # unconfirmed path in practice, and becomes the confirming path the moment accepted
+    # operation evidence actually reaches the durable owner -- with no further change
+    # here and no invented values in between.
+    # ------------------------------------------------------------------ #
+    delivered_ml = _as_nonnegative_ml(binding.get('delivered_ml'))
+    flow_ml_per_min = _as_positive_seconds(binding.get('flow_ml_per_min'))
+    if delivered_ml is None or execution_duration_s is None:
+        return {'domain_advanced': bool(steps),
+                'axis': 'execution_evidence_unavailable',
+                'status': record.get('status'), 'steps': steps,
+                'domain_outcome': 'unconfirmed',
+                'device_outcome': outcome,
+                'transport_interval_s': transport_interval_s,
+                'reservation_ml': record.get('reservation_ml'),
+                'delivered_ml': None,
+                'execution_duration_s': None,
+                'reason': ('the admitted result carries no device-reported delivered '
+                           'volume or pump-running duration, and the coordinator will '
+                           'not derive either from the reservation or from the '
+                           'send-to-result interval; the domain outcome is unconfirmed'),
+                'remaining_dependency': D1_MEASUREMENT_DEPENDENCY}
+
+    evidence = {
+        'delivered_ml': float(delivered_ml),
+        'flow_ml_per_min': float(flow_ml_per_min if flow_ml_per_min is not None
+                                 else delivered_ml / max(execution_duration_s / 60.0, 1e-6)),
+        'timestamp': t_end.isoformat().replace('+00:00', 'Z'),
+        'quality': binding.get('reported_quality') or binding.get('evidence_quality')
+                   or 'unknown',
+        'calibration_provenance': binding.get('provenance') or 'unverified',
+        'synthetic': binding.get('synthetic'),
+        'execution_duration_s': float(execution_duration_s),
+    }
+    record = service.transition(
+        link.operation_id, event_type='confirm', event_id=f'{event_id}:confirm',
+        expected_version=record['version'], evidence=evidence,
+        farm=binding['farm'], plot=binding['plot'],
+        simulation=True, simulation_confirmed=True, now=t_end)
+    steps.append(('confirm', record.get('status')))
+    return {'domain_advanced': True, 'axis': 'result_completed_confirmed',
             'status': record.get('status'), 'steps': steps,
-            'domain_outcome': 'unconfirmed',
-            'device_outcome': outcome,
-            'observed_interval_s': observed_interval_s,
-            'reservation_ml': record.get('reservation_ml'),
-            'delivered_ml': None,
-            'execution_duration_s': None,
-            'reason': ('the admitted result carries no device-reported delivered volume '
-                       'or pump-running duration, and the coordinator will not derive '
-                       'either from the reservation or from the send-to-result '
-                       'interval; the domain outcome is unconfirmed'),
-            'remaining_dependency': (
-                'F03 durable result evidence must carry PumpResultEvidence.delivered_ml, '
-                'flow_ml_per_min and execution_duration_s through '
-                'ResultEvidenceIdentity/_result_payload'), }
+            'domain_outcome': 'confirmed',
+            'delivered_ml': record.get('delivered_ml'),
+            'execution_duration_s': execution_duration_s,
+            'transport_interval_s': transport_interval_s,
+            'device_outcome': outcome}
 
 
 def reconcile_window(*, link, kind, outcome, event_id, binding, now_utc,
@@ -1091,6 +1221,32 @@ def _reported_window_quality(binding):
 
 def _reported_window_provenance(binding):
     return binding.get('reported_provenance')
+
+
+def _as_nonnegative_ml(value):
+    """A device-reported delivered volume, or None. Reserved water is not a candidate."""
+    if value is None:
+        return None
+    try:
+        ml = float(value)
+    except (TypeError, ValueError):
+        return None
+    if ml != ml or ml < 0:                          # NaN or negative
+        return None
+    return ml
+
+
+def _as_positive_seconds(value):
+    """A device-reported duration, or None. Never a substitute, never a guess."""
+    if value is None:
+        return None
+    try:
+        seconds = float(value)
+    except (TypeError, ValueError):
+        return None
+    if seconds != seconds or seconds <= 0:          # NaN or non-positive
+        return None
+    return seconds
 
 
 def _receipt_payload(payload_json):

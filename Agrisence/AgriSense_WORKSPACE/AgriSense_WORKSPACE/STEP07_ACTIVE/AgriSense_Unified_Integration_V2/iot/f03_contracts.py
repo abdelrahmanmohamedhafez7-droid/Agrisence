@@ -438,6 +438,18 @@ class ResultEvidenceIdentity:
     ``provenance`` is recorded verbatim and ``synthetic`` is a three-valued field
     (True/False/None) because the accepted F01 evidence types use exactly that, and
     "unknown provenance" must not be silently promoted to "real".
+
+    D1 additions -- all optional, all defaulting to None so a legacy identity is
+    byte-for-byte the identity it always was:
+
+    * ``reported_quality`` -- a window result's own quality for the position it reports.
+      Previously validated by F01 and then dropped.
+    * ``result_kind`` -- ``pump_run`` / ``pump_stop`` / ``window_set_state``. A
+      ``pump_stop`` result must never be read as a run measurement.
+    * ``delivered_ml`` / ``flow_ml_per_min`` / ``execution_duration_s`` -- reserved for
+      the operation-evidence path. They are **always None today**: the frozen v3
+      ``result`` kind maps pump evidence to ``PumpStateEvidence``, which carries no
+      measurements, and F01 rejects any attempt to add them. See D1_DIAGNOSIS.
     """
     command_id: str
     command_sha256: str
@@ -448,6 +460,11 @@ class ResultEvidenceIdentity:
     reported_state: str | None
     provenance: str
     synthetic: bool | None
+    reported_quality: str | None = None
+    result_kind: str | None = None
+    delivered_ml: float | None = None
+    flow_ml_per_min: float | None = None
+    execution_duration_s: float | None = None
 
     def __post_init__(self):
         require_sha256_hex(self.command_sha256, name='result.command_sha256')
@@ -457,15 +474,63 @@ class ResultEvidenceIdentity:
         if self.synthetic not in (True, False, None):
             raise F03ContractError('result.synthetic must be True, False or None')
 
-    @property
-    def receipt_id(self) -> str:
-        return 'result:' + content_digest({
+    def _digest_fields(self) -> dict:
+        """The exact field set this identity contributes to its receipt digest."""
+        return {
             'kind': 'result', 'command_id': self.command_id,
             'command_sha256': self.command_sha256, 'outcome': self.outcome,
             'observed_at_utc': self.observed_at_utc,
             'source': self.evidence_source, 'quality': self.evidence_quality,
             'reported_state': self.reported_state,
-            'provenance': self.provenance, 'synthetic': self.synthetic})
+            'provenance': self.provenance, 'synthetic': self.synthetic}
+
+    @property
+    def evidence_version(self) -> int:
+        """1 for the legacy identity, 2 once any D1 evidence field is present.
+
+        Version 1 is exactly the field set published before this amendment. An identity
+        that carries none of the new fields is version 1 and MUST hash identically to
+        the way it always hashed, so every receipt already in a durable inbox keeps its
+        id and keeps replaying as a duplicate. Backfilling a stored row to version 2
+        would silently rewrite receipt identity, which is forbidden.
+        """
+        if (self.reported_quality is not None or self.result_kind is not None
+                or self.delivered_ml is not None or self.flow_ml_per_min is not None
+                or self.execution_duration_s is not None):
+            return 2
+        return 1
+
+    @property
+    def receipt_id(self) -> str:
+        """Content-keyed receipt identity, version aware.
+
+        Why versioning rather than simply appending
+        --------------------------------------------
+        ``receipt_id`` is the inbox's dedupe and conflict key: a redelivery with the
+        same id and the same stored payload is ``IDENTICAL_REPLAY``; the same id with a
+        different payload is ``CONFLICTING_RECEIPT_CONTENT``. Appending new fields to
+        the v1 digest would change the id of *every* new receipt, so
+
+          * a legacy redelivery would compute a NEW id, miss its stored row, and apply a
+            second time -- silently, and with no evidence to show for it;
+          * worst of all, the conflict scanner would stop comparing, because the ids
+            would no longer collide.
+
+        So the version is part of the preimage, and each version hashes only its own
+        field set. A version-2 receipt keys on its D1 evidence too, which is what makes
+        changed execution evidence a genuine CONFLICT instead of a silent
+        IDENTICAL_REPLAY. A version-1 receipt is untouched.
+        """
+        fields = self._digest_fields()
+        if self.evidence_version == 2:
+            fields = dict(fields)
+            fields['evidence_version'] = 2
+            fields['reported_quality'] = self.reported_quality
+            fields['result_kind'] = self.result_kind
+            fields['delivered_ml'] = self.delivered_ml
+            fields['flow_ml_per_min'] = self.flow_ml_per_min
+            fields['execution_duration_s'] = self.execution_duration_s
+        return 'result:' + content_digest(fields)
 
 
 # --------------------------------------------------------------------------- #
