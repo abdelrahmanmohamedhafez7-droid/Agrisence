@@ -618,12 +618,10 @@ class DomainReconciliationCoordinator:
         is not an authority. Two rules, both taken from the accepted owner's own
         semantics rather than invented here:
 
-        * **Newest observation wins.** Ordered by the device's ``observed_at_utc`` --
-          the same instant F03's own ``latest_result_verdict`` orders by. An older
-          observation cannot overwrite a newer one.
-        * **Fullest evidence wins a tie.** When two observations share an instant,
-          prefer the one carrying D1 execution evidence; otherwise an evidence-poor
-          duplicate could mask the measurement that actually arrived.
+        * **An established measurement is never demoted.** The first observation that
+          carries usable execution measurements is the one a delivery is confirmed on,
+          and a later report -- including a contradictory one -- cannot silently
+          replace it. See the ordering note in the body.
 
         A later observation that CONTRADICTS an earlier applied one is not silently
         resolved here either: the inbox has already recorded both, and this method
@@ -632,7 +630,7 @@ class DomainReconciliationCoordinator:
         from iot import f03_inbox
         from iot.f03_contracts import instant_sort_key
 
-        best = None
+        candidates = []
         for receipt in f03_inbox.receipts_for(self._conn, command_id):
             receipt_id, receipt_kind, sha, payload_json, received_at, applied = receipt
             if receipt_kind != kind:
@@ -645,11 +643,46 @@ class DomainReconciliationCoordinator:
                 instant = instant_sort_key(observed)
             except Exception:                          # noqa: BLE001
                 instant = instant_sort_key(received_at)
-            has_execution = payload.get('execution_duration_s') is not None
-            rank = (instant, has_execution)
-            if best is None or rank > best[0]:
-                best = (rank, (receipt_id, receipt_kind, sha, payload_json, received_at))
-        return None if best is None else best[1]
+            candidates.append((instant, receipt_id, receipt_kind, sha,
+                               payload_json, received_at, payload))
+        if not candidates:
+            return None
+
+        # -- CP03 §6: an established CONFIRMED DELIVERY is never demoted ---------- #
+        #
+        # Central's requirement: "a later report must not silently overwrite an
+        # established confirmed delivery", and "no arbitrary latest/fullest evidence
+        # wins". The previous rule was exactly newest-wins-then-fullest-wins, which
+        # would let a later, weaker or contradictory report silently replace the
+        # measurement a delivery was already confirmed on. That is a re-decision of a
+        # settled fact, which is not this method's business.
+        #
+        # So the ordering is now by EVIDENCE CLASS first:
+        #
+        #   1. an observation carrying usable execution measurements (the class that
+        #      can actually support a delivery) outranks one that cannot;
+        #   2. within that class, the EARLIEST such observation wins -- the first
+        #      sufficient measurement is the one the delivery was established on, and
+        #      keeping it makes the domain stable under redelivery and under later
+        #      contradictory reports;
+        #   3. observations of other classes are only reached when no measurement
+        #      exists at all.
+        #
+        # A contradictory later report does not disappear: the inbox has already kept
+        # it durably, and `applied` rows remain readable. What it cannot do is silently
+        # become the new authoritative confirmation.
+        def _measuring(payload):
+            return (payload.get('delivered_ml') is not None
+                    and payload.get('execution_duration_s') is not None)
+
+        measuring = [c for c in candidates if _measuring(c[6])]
+        if measuring:
+            # earliest sufficient measurement; ties broken by receipt identity so the
+            # result is deterministic rather than dependent on row order
+            chosen = min(measuring, key=lambda c: (c[0], c[1]))
+        else:
+            chosen = min(candidates, key=lambda c: (c[0], c[1]))
+        return chosen[1:6]
 
     def resume_domain_reconciliation(self, *, limit: int = 100) -> list:
         """Resume DOMAIN reconciliation from durable receipts, after a crash.

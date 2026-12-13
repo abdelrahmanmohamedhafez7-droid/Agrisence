@@ -127,7 +127,11 @@ def test_G4_d_the_runtime_routes_on_the_transports_delivery_kind():
 
     assert 'receipt' not in INBOUND_DELIVERY_KINDS, (
         'receipt is not an F01 kind; the pre-G4 runtime invented it')
-    assert set(rt._RECEIPT_KINDS) == {'ack', 'result'}
+    # CP03 added ONE inbound kind, and it is a real F01 v3 kind -- not an invented
+    # 'receipt'. It is routed as a receipt because it is device evidence about an
+    # operation's outcome and is admitted through the same authority boundary.
+    assert set(rt._RECEIPT_KINDS) == {'ack', 'result', 'operation_evidence'}, (
+        'operation_evidence must be routed as a receipt kind, and nothing else added')
     assert set(rt._INGEST_KINDS) == {'telemetry', 'heartbeat'}
     assert rt._INBOUND_KINDS == frozenset(INBOUND_DELIVERY_KINDS)
     # The union covers every inbound kind exactly once.

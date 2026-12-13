@@ -59,10 +59,23 @@ A5_CP02_PINS = {
 
 #: Blobs amended under CP03-D1's bounded authorization. See
 #: ``evidence/f04/cp03-continuous-device-lifecycle/38_D1_EXECUTION_EVIDENCE_VERDICT.md``.
+#: These are the D1 blobs AS PUBLISHED at 78e9d6b, retained verbatim as the historical
+#: fact. A later, separately authorized amendment does not erase them.
 A5_CP03_D1_AMENDED_PINS = {
     'iot/f03_connected.py': 'e0f924b9',
     'iot/f03_contracts.py': '0a3c491e',
     'iot/f03_inbox.py': 'cd330708',
+}
+
+#: Blobs amended under CP03's OPERATION EVIDENCE authorization
+#: (``BOUNDED_OPERATION_EVIDENCE_INTEGRATION_AUTHORIZED``). The same three F03 files,
+#: for the same three concerns -- evidence identity, extraction and durable
+#: representation -- and nothing else. F01/F02/schema/ledger/outbox remain at their CP02
+#: pins. See ``evidence/f04/cp03-continuous-device-lifecycle/41_OE_VERDICT.md``.
+A5_CP03_OE_AMENDED_PINS = {
+    'iot/f03_connected.py': '19ea616c',
+    'iot/f03_contracts.py': '7276cc8e',
+    'iot/f03_inbox.py': '42e17ef9',
 }
 
 
@@ -89,9 +102,14 @@ def test_a5_basis_is_amended_only_where_cp03_d1_was_authorized():
     assert set(A5_CP03_D1_AMENDED_PINS) == {
         'iot/f03_connected.py', 'iot/f03_contracts.py', 'iot/f03_inbox.py'}, (
         'the D1 amendment must remain confined to the three authorized F03 files')
-    for rel, prefix in A5_CP03_D1_AMENDED_PINS.items():
+    # The CURRENT blob must match the LATEST authorized amendment -- CP03 operation
+    # evidence. The D1 pins above stay as the historical record; this is the pair that
+    # says what the files are NOW, so any further unreported drift still fails.
+    assert set(A5_CP03_OE_AMENDED_PINS) == set(A5_CP03_D1_AMENDED_PINS), (
+        'the OE amendment must cover exactly the same three authorized F03 files')
+    for rel, prefix in A5_CP03_OE_AMENDED_PINS.items():
         assert _blob(rel).startswith(prefix), (
-            f'{rel} has drifted from the D1-amended blob {prefix}: '
+            f'{rel} has drifted from the OE-amended blob {prefix}: '
             f'{_blob(rel)[:16]}. An unreported change inside the amended set is exactly '
             f'what this control exists to catch.')
 
