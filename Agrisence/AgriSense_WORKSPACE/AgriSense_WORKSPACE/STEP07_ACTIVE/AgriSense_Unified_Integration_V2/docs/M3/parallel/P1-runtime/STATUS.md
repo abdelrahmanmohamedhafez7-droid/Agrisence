@@ -1,8 +1,16 @@
-# P1 runtime recovery — CP06-R7.1 stage-boundary candidate and current disposition
+# P1 runtime recovery — CP06-R7.2A progressive C08 candidate and current disposition
 
-**Current disposition: R7.1 cold stage-boundary (`--stop-after C01..C13`) implemented and verified with 40/40 focused synthetic controls on replacement branch `arena/f4ef7b58-agrisence`.** Historical R6 raw evidence remains absent; P1-04 acceptance is not claimed.
+**Current disposition: R7.2A private progressive evidence primitive and C08 sequential wheel evidence/reuse gates implemented and verified with 104/104 focused synthetic controls on branch `arena/f4ef7b58-agrisence`.** R7.2B (C10 progressive evidence) and R7.3 remain unimplemented in this micro-checkpoint; historical R6 raw evidence remains absent; P1-04 acceptance is not claimed.
 
-## CP06-R7.1 stage-boundary implementation
+## CP06-R7.2A private progress records & C08 evidence
+
+- Entry verified at `012200a6c0bb417ddbb81e794d4ed50f5dd589dc` (tree `42e82f98d1fb358597ff17c18fe1a538fa442d41`, parent `c61b481dfd6c38845c5317644c9b7785c7fda80d`) on `arena/f4ef7b58-agrisence` (with `parallel/p1-runtime-recovery` at `012200a6c0bb417ddbb81e794d4ed50f5dd589dc`).
+- Added `scripts/parallel/p1-runtime/progress_records.py` implementing exclusive `O_CREAT|O_EXCL|O_NOFOLLOW` `0o600`/`0o700` fsynced progressive records under `evidence/progress/<STAGE>/<attempt_id>/` bound to exact `target.json` bytes, source `entry`, `contract`, monotonic `seq`, and measured payload/record SHA-256 digests.
+- Added optional `observer` hook in `verified_wheels.install_named_wheels()` and progressive C08 evidence persistence + validation in `cold_recovery.py` across all 122 ordered external wheels (retaining archive receipts before install and install receipts bound to archive receipts before advancing; keeping bundled `pip==25.0.1` separate and LightGBM tag-mismatch policy strict; prohibiting `REUSE` without a valid prior `PASS` receipt, complete single-attempt 122-wheel records, and passing `packages_live()`).
+- Focused synthetic controls (`python3 -B`): `progress_c08_controls.py` **15/15 PASS**, `wheel_controls.py` **35/35 PASS**, `cold_wheel_path_controls.py` **4/4 PASS**, `receipt_history_controls.py` **8/8 PASS**, `stage_boundary_controls.py` **10/10 PASS**, `cold_controls.py` **22/22 PASS**, `recovery_controls.py` **10/10 PASS** (**104 passed, 0 failed**). Evidence: [`evidence/CP06-R7.2A/`](evidence/CP06-R7.2A/README.md).
+- No actual cold recovery/resume, native build, actual package install, archive download, broker start, or model inference ran. Next: publish R7.2A to `arena/f4ef7b58-agrisence`, then implement R7.2B (C10 progressive evidence).
+
+## CP06-R7.1 stage-boundary implementation (accepted)
 
 - Entry verified at `c61b481dfd6c38845c5317644c9b7785c7fda80d` (tree `511e900bf78f6fd0edb85c7dc3ebba526e2557cb`, parent `249cd4a698a706a62ee83fa8f823cf4054ac2a93` verified via authenticated GitHub API) on replacement branch `arena/f4ef7b58-agrisence` (`arena/fc6ee1ee-agrisence` retired preserved).
 - Added optional `--stop-after C01..C13` in `scripts/parallel/p1-runtime/recover_runtime.py` and `scripts/parallel/p1-runtime/cold_recovery.py` for `--cold` `recover`/`resume` only.

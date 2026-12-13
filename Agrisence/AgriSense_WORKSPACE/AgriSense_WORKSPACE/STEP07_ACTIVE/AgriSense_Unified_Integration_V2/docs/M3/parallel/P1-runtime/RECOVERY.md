@@ -1,3 +1,11 @@
+# CP06-R7.2A private progressive evidence & C08 candidate — evidence and authorization status
+
+On `arena/f4ef7b58-agrisence` (entry `012200a6c0bb417ddbb81e794d4ed50f5dd589dc`, tree `42e82f98d1fb358597ff17c18fe1a538fa442d41`), `progress_records.py`, `verified_wheels.py`, and `cold_recovery.py` now provide fail-closed owner-private progressive evidence (`evidence/progress/<STAGE>/<attempt_id>/`) across all 122 C08 external wheels:
+- Each wheel persists `c08_wheel_archive` before `pip install` and `c08_wheel_install` bound to that archive record before advancing to the next wheel; failures/interruptions preserve prior completed records without silent deletion.
+- `C08` `REUSE` requires a prior `PASS` `C08.json`, complete unmixed single-attempt 122-wheel progressive records bound to the same `venv_identity`, and passing `packages_live()`; interrupted attempts quarantine and rebuild cleanly.
+
+104/104 focused synthetic controls passed (`progress_c08_controls.py` 15/15, `wheel_controls.py` 35/35, `cold_wheel_path_controls.py` 4/4, `receipt_history_controls.py` 8/8, `stage_boundary_controls.py` 10/10, `cold_controls.py` 22/22, `recovery_controls.py` 10/10); see `evidence/CP06-R7.2A/`. **Recovery, resume, rebuild, package install, broker build, and model inference remain unauthorized and unexecuted.** Next: publish R7.2A, then implement R7.2B (C10 progressive evidence).
+
 # CP06-R7.1 stage-boundary candidate — evidence and authorization status
 
 On replacement branch `arena/f4ef7b58-agrisence` (entry `c61b481dfd6c38845c5317644c9b7785c7fda80d`, tree `511e900bf78f6fd0edb85c7dc3ebba526e2557cb`), `recover_runtime.py` and `cold_recovery.py` now support `--stop-after C01..C13` for `--cold` `recover`/`resume`:

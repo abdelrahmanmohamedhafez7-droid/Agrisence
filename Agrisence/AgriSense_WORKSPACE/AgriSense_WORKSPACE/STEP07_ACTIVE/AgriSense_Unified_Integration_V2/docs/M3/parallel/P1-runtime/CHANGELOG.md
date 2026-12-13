@@ -1,5 +1,13 @@
 # Changes
 
+## 2026-12-13 — CP06-R7.2A private progressive evidence & C08 wheel persistence
+
+- Entry verified on `arena/f4ef7b58-agrisence` at `012200a6c0bb417ddbb81e794d4ed50f5dd589dc` (tree `42e82f98d1fb358597ff17c18fe1a538fa442d41`, parent `c61b481dfd6c38845c5317644c9b7785c7fda80d`).
+- Added `scripts/parallel/p1-runtime/progress_records.py` (`ProgressWriter`, `validate_progress_store`, `validate_attempt_dir`, `new_attempt_id`) with exclusive `O_CREAT|O_EXCL|O_NOFOLLOW` `0o600`/`0o700` file/dir creation, `fsync`, and fail-closed target/contract/entry/digest checks.
+- Integrated optional `observer` into `verified_wheels.install_named_wheels()` and progressive 122-wheel archive/install persistence, `validate_c08_install_evidence()`, and conservative `REUSE` gating into `cold_recovery.py`.
+- Added `scripts/parallel/p1-runtime/progress_c08_controls.py` (**15/15 PASS**) and ran affected regressions (`wheel_controls.py` 35/35, `cold_wheel_path_controls.py` 4/4, `receipt_history_controls.py` 8/8, `stage_boundary_controls.py` 10/10, `cold_controls.py` 22/22, `recovery_controls.py` 10/10 — **104 passed, 0 failed**). Evidence preserved under `docs/M3/parallel/P1-runtime/evidence/CP06-R7.2A/`.
+- Synthetic controls only; no actual cold recovery/resume, native build, package install, broker build/start, or model inference ran; R7.2B and R7.3 remain unimplemented.
+
 ## 2026-12-13 — CP06-R7.1 cold stage-boundary implementation (`--stop-after`)
 
 - Entry verified on replacement branch `arena/f4ef7b58-agrisence` at `c61b481dfd6c38845c5317644c9b7785c7fda80d` (tree `511e900bf78f6fd0edb85c7dc3ebba526e2557cb`, parent `249cd4a698a706a62ee83fa8f823cf4054ac2a93` via authenticated GitHub API).

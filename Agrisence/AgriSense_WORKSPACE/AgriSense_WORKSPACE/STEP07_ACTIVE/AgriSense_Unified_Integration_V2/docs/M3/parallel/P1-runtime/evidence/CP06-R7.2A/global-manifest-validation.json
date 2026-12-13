@@ -1,0 +1,38 @@
+{
+  "classification": "CP06-R7.2A_EXACT_SCOPE_GLOBAL_HANDOFF_MANIFEST_VALIDATION",
+  "status": "PASS",
+  "recorded_utc": "2026-12-13T18:08:20Z",
+  "primary_workspace": "/home/user/Agrisence",
+  "branch": "arena/f4ef7b58-agrisence",
+  "entry_head": "012200a6c0bb417ddbb81e794d4ed50f5dd589dc",
+  "entry_tree": "42e82f98d1fb358597ff17c18fe1a538fa442d41",
+  "entry_parent": "c61b481dfd6c38845c5317644c9b7785c7fda80d",
+  "global_scope_roots": [
+    "docs/M3/parallel/P1-runtime/**",
+    "scripts/parallel/p1-runtime/**"
+  ],
+  "handoff_manifest": {
+    "path": "docs/M3/parallel/P1-runtime/HANDOFF_MANIFEST.json",
+    "sha256": "3dd67de0dc903dc263af5902c766b872e8ee02c1d5f272e7e022a7ab7d9a105b",
+    "file_count": 270,
+    "docs_files": 244,
+    "script_files": 26,
+    "all_sizes_and_sha256_match": true,
+    "coverage_exact": true,
+    "self_excluded": true,
+    "post_manifest_validation_report_excluded": true,
+    "post_manifest_validation_report": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.2A/global-manifest-validation.json",
+    "unlisted_or_out_of_scope_files": []
+  },
+  "r7_2a_evidence_manifest": {
+    "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.2A/evidence-manifest.json",
+    "sha256": "9cccd998fa5054c688059af0457da95117c1a3aa678236bcdc35ed5bde206f09",
+    "file_count": 9,
+    "all_sizes_and_sha256_match": true,
+    "coverage_exact": true,
+    "self_excluded": true,
+    "global_validation_report_excluded": true,
+    "unlisted_or_out_of_scope_files": []
+  },
+  "execution_or_acceptance_claimed": false
+}

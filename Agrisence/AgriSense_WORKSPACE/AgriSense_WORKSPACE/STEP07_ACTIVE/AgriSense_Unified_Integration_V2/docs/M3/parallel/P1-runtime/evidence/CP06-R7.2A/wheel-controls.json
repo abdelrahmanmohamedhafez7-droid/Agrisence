@@ -1,0 +1,185 @@
+{
+  "actual_positive_install_control": "Run separately by c04_wheel_proof.py after implementation commit",
+  "classification": "SYNTHETIC_WHEEL_HELPER_CONTROLS_NOT_ACTUAL_INSTALLATION_OR_QUALIFICATION",
+  "control_count": 35,
+  "controls": {
+    "actual_freeze_mismatch": {
+      "actual": "WheelError: raw freeze bytes mismatch: expected 644e31c8b15ccb5549b7b7f3370f9c2e1c5f9267aad90d8b8c7c91533f174ca2 (10 bytes), observed febe614aa1d26a4dcb22ec54ed3b0ea031611062d1f438410e476a4489a172f7 (40 bytes)",
+      "pass": true,
+      "synthetic": true
+    },
+    "archive_symlink_rejected": {
+      "actual": "WheelError: wheel archive contains a non-regular member: 'demo-link'",
+      "pass": true,
+      "synthetic": true
+    },
+    "content_length_mismatch_rejected": {
+      "actual": "WheelError: wheel download byte count differs from its recorded size",
+      "pass": true,
+      "synthetic": true
+    },
+    "corrupt_wheel_bytes": {
+      "actual": "WheelError: SHA-256 mismatch for demo-1.2-py3-none-any.whl: 73d278e5db38c065d7aab25c4888bddb395b0d7bdf6516919d934acd273b92ee",
+      "pass": true,
+      "synthetic": true
+    },
+    "direct_url_requirement_rejected": {
+      "actual": "WheelError: requirements must contain only exact named pins and SHA-256 hashes",
+      "pass": true,
+      "synthetic": true
+    },
+    "failed_install_cleans_private_wheelhouse": {
+      "actual": "True",
+      "pass": true,
+      "synthetic": true
+    },
+    "historical_direct_url_freeze_substitution": {
+      "actual": "WheelError: raw freeze bytes mismatch: expected 76dde21b2383869f09f81ce25d04f3a52395fd35a961456f567620575a2b0dad (13 bytes), observed 24d7c887b87e6cc669a641f65190824cd03ce299888c35ab86631a4200867b3f (155 bytes)",
+      "pass": true,
+      "synthetic": true
+    },
+    "https_content_length_recorded_and_matched": {
+      "actual": "True",
+      "pass": true,
+      "synthetic": true
+    },
+    "incompatible_target_tag": {
+      "actual": "WheelError: incompatible wheel tag for target interpreter: demo-1.2-cp999-cp999-manylinux_2_17_x86_64.whl",
+      "pass": true,
+      "synthetic": true
+    },
+    "incorrect_distribution_name": {
+      "actual": "WheelError: wheel METADATA name does not match the exact pinned distribution",
+      "pass": true,
+      "synthetic": true
+    },
+    "incorrect_distribution_version": {
+      "actual": "WheelError: wheel METADATA version does not match the exact pin",
+      "pass": true,
+      "synthetic": true
+    },
+    "incorrect_locked_filename": {
+      "actual": "WheelError: wheel URL filename does not match the locked candidate",
+      "pass": true,
+      "synthetic": true
+    },
+    "incorrect_sha256": {
+      "actual": "WheelError: SHA-256 mismatch for demo-1.2-py3-none-any.whl: e4f7c21ab104b7d62904a392c2b69a5d3953069c320206d7bfe3c2bb58c61b21",
+      "pass": true,
+      "synthetic": true
+    },
+    "insufficient_staging_storage_blocks": {
+      "actual": "WheelError: insufficient storage for verified wheel staging: 20022800384 available, 1237940039285380274899124730 required",
+      "pass": true,
+      "synthetic": true
+    },
+    "interrupted_acquisition_cleans_private_wheelhouse": {
+      "actual": "True",
+      "pass": true,
+      "synthetic": true
+    },
+    "interrupted_pip_install_cleans_private_wheelhouse": {
+      "actual": "True",
+      "pass": true,
+      "synthetic": true
+    },
+    "locked_recorded_size_mismatch_rejected": {
+      "actual": "True",
+      "pass": true,
+      "synthetic": true
+    },
+    "missing_hash_enforcement_rejected": {
+      "actual": "WheelError: pip install is missing required flags: --require-hashes",
+      "pass": true,
+      "synthetic": true
+    },
+    "missing_isolated_mode_rejected": {
+      "actual": "WheelError: pip install is missing required flags: --isolated",
+      "pass": true,
+      "synthetic": true
+    },
+    "missing_no_index_rejected": {
+      "actual": "WheelError: pip install is missing required flags: --no-index",
+      "pass": true,
+      "synthetic": true
+    },
+    "missing_private_find_links_rejected": {
+      "actual": "WheelError: pip install is missing required flags: --find-links",
+      "pass": true,
+      "synthetic": true
+    },
+    "named_install_rejects_direct_url_metadata": {
+      "actual": "WheelError: named-pin install unexpectedly created direct_url.json for demo==1.2",
+      "pass": true,
+      "synthetic": true
+    },
+    "named_pin_hash_requirements_accepted": {
+      "actual": "True",
+      "pass": true,
+      "synthetic": true
+    },
+    "non_exception_filename_wheel_tag_mismatch_rejected": {
+      "actual": "WheelError: wheel filename tags disagree with WHEEL metadata",
+      "pass": true,
+      "synthetic": true
+    },
+    "normalized_dot_archive_path": {
+      "actual": "WheelError: unsafe wheel archive path: 'demo/./payload.py'",
+      "pass": true,
+      "synthetic": true
+    },
+    "redirect_limit": {
+      "actual": "WheelError: wheel redirect limit exceeded",
+      "pass": true,
+      "synthetic": true
+    },
+    "same_origin_expected_filename_redirect": {
+      "actual": "https://files.pythonhosted.org",
+      "pass": true,
+      "synthetic": true
+    },
+    "unapproved_cross_origin_redirect": {
+      "actual": "WheelError: unapproved wheel origin or URL components",
+      "pass": true,
+      "synthetic": true
+    },
+    "unapproved_origin": {
+      "actual": "WheelError: unapproved wheel origin or URL components",
+      "pass": true,
+      "synthetic": true
+    },
+    "unexpected_installed_distribution": {
+      "actual": "WheelError: installed distribution inventory mismatch: expected [('demo', '1.2')], observed [('demo', '1.2'), ('extra', '9.9')]",
+      "pass": true,
+      "synthetic": true
+    },
+    "unexpected_wheelhouse_candidate": {
+      "actual": "WheelError: wheelhouse candidate set mismatch: expected ['demo-1.2-py3-none-any.whl'], found ['demo-1.2-py3-none-any.whl', 'extra-9.9-py3-none-any.whl']",
+      "pass": true,
+      "synthetic": true
+    },
+    "unlocked_size_requires_content_length": {
+      "actual": "WheelError: wheel response has no Content-Length and the candidate has no locked byte count",
+      "pass": true,
+      "synthetic": true
+    },
+    "unsafe_archive_path": {
+      "actual": "WheelError: unsafe wheel archive path: '../outside.txt'",
+      "pass": true,
+      "synthetic": true
+    },
+    "unsafe_wheelhouse_symlink": {
+      "actual": "WheelError: unsafe wheelhouse/target directory: /tmp/p1-wheel-controls-8fd3i2ch/private-root/wheelhouse-link",
+      "pass": true,
+      "synthetic": true
+    },
+    "wheel_path_requirement_rejected": {
+      "actual": "WheelError: requirements must contain only exact named pins and SHA-256 hashes",
+      "pass": true,
+      "synthetic": true
+    }
+  },
+  "failed": 0,
+  "passed": 35,
+  "recorded_utc": "2026-12-13T18:06:14.489084+00:00"
+}

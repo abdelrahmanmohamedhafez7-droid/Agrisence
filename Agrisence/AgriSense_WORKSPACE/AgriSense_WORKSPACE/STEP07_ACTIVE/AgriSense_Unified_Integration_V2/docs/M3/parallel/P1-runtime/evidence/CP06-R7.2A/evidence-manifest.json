@@ -1,0 +1,55 @@
+{
+  "checkpoint": "P1-04-CP06-R7.2A-PROGRESSIVE-C08",
+  "recorded_utc": "2026-12-13T18:08:20Z",
+  "entry_commit": "012200a6c0bb417ddbb81e794d4ed50f5dd589dc",
+  "entry_tree": "42e82f98d1fb358597ff17c18fe1a538fa442d41",
+  "entry_parent": "c61b481dfd6c38845c5317644c9b7785c7fda80d",
+  "file_count": 9,
+  "files": [
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.2A/README.md",
+      "bytes": 4726,
+      "sha256": "74c660ed0af791a4896a181b2bc600e7bba766173b876581f9856bda1e103996"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.2A/cold-protocol-controls.json",
+      "bytes": 2460,
+      "sha256": "f50ce5d31ada5cde97269a963c29814937564d4bb306b8a68b38b2f3d77f9779"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.2A/cold-wheel-path-controls.json",
+      "bytes": 3489,
+      "sha256": "947fa405a611105b2789ec2ec24a038bc8bcff0e019bf17f258c01ed2932f885"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.2A/progress-c08-controls.json",
+      "bytes": 3756,
+      "sha256": "9ffac8f139f96fcacbedc1ade13d227e0590748864bd4a02ee71d6f4ff6ae8e1"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.2A/receipt-history-controls.json",
+      "bytes": 2536,
+      "sha256": "5be43a98ed8c1ee42c9d72ceeccbd4bbf06c992b10519f28dfd9274708073326"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.2A/recovery-controls.json",
+      "bytes": 1088,
+      "sha256": "0f11d91a31ea82af06bc3a66e4fad2b60a2a2682827e14c94b6d68c753cf8423"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.2A/remote-refs-before.tsv",
+      "bytes": 3285,
+      "sha256": "7e093f359403901ef3177950e2148754cc1e1f3878c6ccd0895e08260e9a1d32"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.2A/stage-boundary-controls.json",
+      "bytes": 5006,
+      "sha256": "ac2417606d5649add8abb9b70beff691efd57c67e05f003cf0cdda83b14a08c3"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.2A/wheel-controls.json",
+      "bytes": 6837,
+      "sha256": "0d600222d2f28041de50c61bacaef74b6f5e21e3730655b69efd8936ca541e82"
+    }
+  ]
+}

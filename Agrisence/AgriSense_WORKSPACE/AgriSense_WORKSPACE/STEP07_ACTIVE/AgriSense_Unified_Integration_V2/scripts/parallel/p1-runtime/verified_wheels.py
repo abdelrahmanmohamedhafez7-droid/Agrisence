@@ -729,12 +729,14 @@ def assert_exact_inventory(distribution_rows, expected_pins):
 
 
 def install_named_wheels(python, candidates, target_root, runner, *, min_free_bytes=0,
-                         reinstall=False, fetcher=None):
+                         reinstall=False, fetcher=None, observer=None):
     """Acquire, validate and install lock-derived wheels from a private wheelhouse.
 
     ``runner(argv, timeout)`` must return subprocess output or raise on failure.
     The optional ``fetcher`` is a test seam; downloaded bytes are still verified
-    by this function before they can reach pip.
+    by this function before they can reach pip.  The optional ``observer``
+    receives ``(event, payload)`` notifications at verified archive and install
+    boundaries so progressive evidence can be persisted immediately.
     """
     target_root = assert_private_directory(target_root)
     normalized = [parse_candidate(item) for item in candidates]
@@ -755,54 +757,71 @@ def install_named_wheels(python, candidates, target_root, runner, *, min_free_by
         wheelhouse = temp_path / 'wheelhouse'
         wheelhouse.mkdir(mode=0o700)
         assert_private_directory(wheelhouse)
-        for candidate in normalized:
-            _check_storage(target_root,min_free_bytes,candidate['expected_bytes'] or 1)
-            if fetcher is None:
-                acquisition = fetch_wheel(candidate, wheelhouse, target_root,
-                                          min_free_bytes=min_free_bytes)
-            else:
-                acquisition = fetcher(candidate, wheelhouse, target_root, min_free_bytes)
-            archive_path = wheelhouse / candidate['filename']
-            declared_bytes = acquisition.get('declared_bytes')
-            if declared_bytes is None:
-                declared_bytes = candidate['expected_bytes']
-            if type(declared_bytes) is not int or declared_bytes <= 0:
-                raise WheelError(f'wheel acquisition did not record a positive size for {candidate["pin"]}')
-            if (candidate['expected_bytes'] is not None
-                    and declared_bytes != candidate['expected_bytes']):
-                raise WheelError(f'wheel acquisition size differs from locked candidate for {candidate["pin"]}')
-            measured_candidate = dict(candidate, expected_bytes=declared_bytes)
-            byte_record = verify_wheel_bytes(archive_path, measured_candidate, wheelhouse=wheelhouse)
-            metadata = inspect_wheel(archive_path, candidate)
-            compatible = verify_wheel_compatible(candidate, metadata, target_probe['tags'])
-            total_unpacked_bytes += metadata['unpacked_bytes']
-            receipt = {
-                'pin': candidate['pin'], 'source_url': candidate['url'],
-                'filename': candidate['filename'], 'expected_sha256': candidate['sha256'],
-                'actual_sha256': byte_record['sha256'],
-                'expected_bytes': declared_bytes, 'locked_expected_bytes': candidate['expected_bytes'],
-                'locked_expected_bytes_source': candidate['expected_bytes_source'],
-                'size_source': acquisition.get('size_source',
-                    candidate['expected_bytes_source'] if candidate['expected_bytes'] is not None
-                    else 'fetcher_recorded_size'),
-                'actual_bytes': byte_record['bytes'], 'archive_status': 'HASH_AND_SIZE_VERIFIED',
-                'final_url': acquisition.get('final_url'),
-                'redirect_chain': acquisition.get('redirect_chain', []),
-                'download_attempts': acquisition.get('attempts', 1),
-                'metadata_name': metadata['metadata_name'], 'metadata_version': metadata['metadata_version'],
-                'dist_info': metadata['dist_info'], 'wheel_tags': metadata['wheel_tags'],
-                'compatible_tags': compatible,
-                'archive_unpacked_bytes': metadata['unpacked_bytes'],
-                'historical_archive_equivalence': candidate['historical_archive_equivalence'],
-            }
-            if metadata.get('tag_mismatch_exception') is not None:
-                exception = metadata['tag_mismatch_exception']
-                receipt['tag_mismatch_exception'] = exception
-                receipt['filename_compatible_tags'] = sorted(
-                    set(metadata['filename_tags']) & target_probe['tags'])
-                receipt['wheel_metadata_compatible_tags'] = sorted(
-                    set(metadata['wheel_tags']) & target_probe['tags'])
-            receipts.append(receipt)
+        for idx, candidate in enumerate(normalized, start=1):
+            try:
+                _check_storage(target_root,min_free_bytes,candidate['expected_bytes'] or 1)
+                if fetcher is None:
+                    acquisition = fetch_wheel(candidate, wheelhouse, target_root,
+                                              min_free_bytes=min_free_bytes)
+                else:
+                    acquisition = fetcher(candidate, wheelhouse, target_root, min_free_bytes)
+                archive_path = wheelhouse / candidate['filename']
+                declared_bytes = acquisition.get('declared_bytes')
+                if declared_bytes is None:
+                    declared_bytes = candidate['expected_bytes']
+                if type(declared_bytes) is not int or declared_bytes <= 0:
+                    raise WheelError(f'wheel acquisition did not record a positive size for {candidate["pin"]}')
+                if (candidate['expected_bytes'] is not None
+                        and declared_bytes != candidate['expected_bytes']):
+                    raise WheelError(f'wheel acquisition size differs from locked candidate for {candidate["pin"]}')
+                measured_candidate = dict(candidate, expected_bytes=declared_bytes)
+                byte_record = verify_wheel_bytes(archive_path, measured_candidate, wheelhouse=wheelhouse)
+                metadata = inspect_wheel(archive_path, candidate)
+                compatible = verify_wheel_compatible(candidate, metadata, target_probe['tags'])
+                total_unpacked_bytes += metadata['unpacked_bytes']
+                receipt = {
+                    'pin': candidate['pin'], 'source_url': candidate['url'],
+                    'filename': candidate['filename'], 'expected_sha256': candidate['sha256'],
+                    'actual_sha256': byte_record['sha256'],
+                    'expected_bytes': declared_bytes, 'locked_expected_bytes': candidate['expected_bytes'],
+                    'locked_expected_bytes_source': candidate['expected_bytes_source'],
+                    'size_source': acquisition.get('size_source',
+                        candidate['expected_bytes_source'] if candidate['expected_bytes'] is not None
+                        else 'fetcher_recorded_size'),
+                    'actual_bytes': byte_record['bytes'], 'archive_status': 'HASH_AND_SIZE_VERIFIED',
+                    'final_url': acquisition.get('final_url'),
+                    'redirect_chain': acquisition.get('redirect_chain', []),
+                    'download_attempts': acquisition.get('attempts', 1),
+                    'metadata_name': metadata['metadata_name'], 'metadata_version': metadata['metadata_version'],
+                    'dist_info': metadata['dist_info'], 'wheel_tags': metadata['wheel_tags'],
+                    'compatible_tags': compatible,
+                    'archive_unpacked_bytes': metadata['unpacked_bytes'],
+                    'historical_archive_equivalence': candidate['historical_archive_equivalence'],
+                }
+                if metadata.get('tag_mismatch_exception') is not None:
+                    exception = metadata['tag_mismatch_exception']
+                    receipt['tag_mismatch_exception'] = exception
+                    receipt['filename_compatible_tags'] = sorted(
+                        set(metadata['filename_tags']) & target_probe['tags'])
+                    receipt['wheel_metadata_compatible_tags'] = sorted(
+                        set(metadata['wheel_tags']) & target_probe['tags'])
+                receipts.append(receipt)
+            except BaseException as exc:
+                if observer is not None:
+                    observer('wheel_archive', {
+                        'batch_index': idx,
+                        'candidate': candidate,
+                        'status': 'FAIL',
+                        'error': f'{type(exc).__name__}: {exc}',
+                    })
+                raise
+            if observer is not None:
+                observer('wheel_archive', {
+                    'batch_index': idx,
+                    'candidate': candidate,
+                    'receipt': receipt,
+                    'status': 'PASS',
+                })
         verify_wheelhouse_contents(wheelhouse, [item['filename'] for item in normalized])
         install_reserve_bytes = 2 * total_unpacked_bytes
         free_before_install = _check_storage(
@@ -817,13 +836,34 @@ def install_named_wheels(python, candidates, target_root, runner, *, min_free_by
         _assert_private_file(req_path, temp_path)
         argv = build_install_argv(python, wheelhouse, req_path, reinstall=reinstall)
         validate_install_policy(argv, req_bytes, wheelhouse)
-        output = runner(argv, INSTALL_TIMEOUT_SECONDS)
-        if isinstance(output, str):
-            output = output.encode('utf-8')
-        if not isinstance(output, bytes):
-            raise WheelError('pip runner did not return bytes or text output')
-        inventory = _target_inventory(python, runner)
-        installed = validate_installed_pins(inventory, normalized)
+        output = None
+        try:
+            output = runner(argv, INSTALL_TIMEOUT_SECONDS)
+            if isinstance(output, str):
+                output = output.encode('utf-8')
+            if not isinstance(output, bytes):
+                raise WheelError('pip runner did not return bytes or text output')
+            inventory = _target_inventory(python, runner)
+            installed = validate_installed_pins(inventory, normalized)
+        except BaseException as exc:
+            if observer is not None:
+                observer('wheel_install', {
+                    'candidates': receipts,
+                    'install_arguments': argv,
+                    'requirement_lines': validate_requirement_text(req_bytes),
+                    'requirements_sha256': hashlib.sha256(req_bytes).hexdigest(),
+                    'pre_install_space_check': {
+                        'free_bytes': free_before_install,
+                        'reserved_free_bytes': min_free_bytes + install_reserve_bytes,
+                        'installation_expansion_reserve_bytes': install_reserve_bytes,
+                        'expansion_reserve_multiplier': 2,
+                    },
+                    'pip_output_bytes': len(output) if isinstance(output, bytes) else None,
+                    'pip_output_sha256': hashlib.sha256(output).hexdigest() if isinstance(output, bytes) else None,
+                    'status': 'FAIL',
+                    'error': f'{type(exc).__name__}: {exc}',
+                })
+            raise
         install_result = {
             'pip_policy': {
                 'isolated': True, 'no_index': True, 'no_deps': True, 'require_hashes': True,
@@ -852,6 +892,12 @@ def install_named_wheels(python, candidates, target_root, runner, *, min_free_by
     install_result['wheelhouse_removed_after_install'] = not temp_path.exists()
     if not install_result['wheelhouse_removed_after_install']:
         raise WheelError('private wheel staging directory survived install cleanup')
+    if observer is not None:
+        observer('wheel_install', {
+            'candidates': receipts,
+            'install_result': install_result,
+            'status': 'PASS',
+        })
     return install_result
 
 

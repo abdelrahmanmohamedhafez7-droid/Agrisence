@@ -18,6 +18,7 @@ import sys
 import tempfile
 import time
 from intake import acquire
+from progress_records import ProgressWriter, new_attempt_id, validate_progress_store
 from receipt_history import preserve_stage_records, validate_history
 from recover_runtime import (Blocked, DOC, ROOT, assert_freeze, file_at, private,
                              require_storage, sha, verified, verify_archives)
@@ -65,16 +66,182 @@ def locked_scientific_candidates(lock, requirements_path):
     return candidates
 
 
-def install_scientific_sequential(cold, candidates, root, *, min_free_bytes=SCIENTIFIC_WHEEL_MIN_FREE):
+def install_scientific_sequential(cold, candidates, root, *, min_free_bytes=SCIENTIFIC_WHEEL_MIN_FREE, progress=None):
     """Install one verified candidate at a time, never as a bulk C08 operation."""
     if cold.p is None:
         raise Blocked('C08 private scientific interpreter has not been selected')
     installations=[]
-    for candidate in candidates:
+    for wheel_index, candidate in enumerate(candidates, start=1):
         require_storage(root,min_free_bytes)
+        if progress is None:
+            installations.append(cold.pip(cold.p,[candidate],root=root,
+                                          min_free_bytes=min_free_bytes))
+            continue
+        last_archive = None
+
+        def observe(event, data, *, _idx=wheel_index, _cand=candidate):
+            nonlocal last_archive
+            if event == 'wheel_archive':
+                payload = {
+                    'wheel_index': _idx,
+                    'pin': _cand['pin'],
+                    'filename': _cand['filename'],
+                    'source_url': _cand['url'],
+                    'expected_sha256': _cand['sha256'],
+                    'expected_bytes': _cand.get('bytes'),
+                    'expected_bytes_source': _cand.get('expected_bytes_source'),
+                    'status': data['status'],
+                }
+                if data['status'] == 'PASS':
+                    rec = data['receipt']
+                    payload.update({
+                        'actual_sha256': rec['actual_sha256'],
+                        'actual_bytes': rec['actual_bytes'],
+                        'declared_bytes': rec['expected_bytes'],
+                        'size_source': rec['size_source'],
+                        'archive_status': rec['archive_status'],
+                        'final_url': rec.get('final_url'),
+                        'redirect_chain': rec.get('redirect_chain', []),
+                        'download_attempts': rec.get('download_attempts', 1),
+                        'metadata_name': rec['metadata_name'],
+                        'metadata_version': rec['metadata_version'],
+                        'dist_info': rec['dist_info'],
+                        'wheel_tags': rec['wheel_tags'],
+                        'compatible_tags': rec['compatible_tags'],
+                        'archive_unpacked_bytes': rec['archive_unpacked_bytes'],
+                    })
+                    if 'tag_mismatch_exception' in rec:
+                        payload['tag_mismatch_exception'] = rec['tag_mismatch_exception']
+                        payload['filename_compatible_tags'] = rec.get('filename_compatible_tags')
+                        payload['wheel_metadata_compatible_tags'] = rec.get('wheel_metadata_compatible_tags')
+                else:
+                    payload['error'] = data.get('error')
+                last_archive = progress.append('c08_wheel_archive', data['status'], payload)
+            elif event == 'wheel_install':
+                if last_archive is None:
+                    raise Blocked(f'C08 wheel {_idx}: missing archive receipt binding before install')
+                payload = {
+                    'wheel_index': _idx,
+                    'pin': _cand['pin'],
+                    'filename': _cand['filename'],
+                    'archive_seq': last_archive['seq'],
+                    'archive_record_sha256': last_archive['record_sha256'],
+                    'archive_payload_sha256': last_archive['payload_sha256'],
+                    'archive_sha256': last_archive['payload'].get('actual_sha256'),
+                    'archive_bytes': last_archive['payload'].get('actual_bytes'),
+                    'status': data['status'],
+                }
+                if data['status'] == 'PASS':
+                    ir = data['install_result']
+                    payload['install_command_result'] = {
+                        'pip_policy': ir['pip_policy'],
+                        'requirement_lines': ir['requirement_lines'],
+                        'requirements_sha256': ir['requirements_sha256'],
+                        'install_arguments': ir['install_arguments'],
+                        'pip_output_bytes': ir['pip_output_bytes'],
+                        'pip_output_sha256': ir['pip_output_sha256'],
+                        'pre_install_space_check': ir['pre_install_space_check'],
+                        'wheelhouse_removed_after_install': ir['wheelhouse_removed_after_install'],
+                        'console_tail_substituted': False,
+                        'auth_material_persisted': False,
+                    }
+                    payload['install_verification'] = {
+                        'installed_pins': ir['installed_pins'],
+                        'target_interpreter': ir['target_interpreter'],
+                        'install_source': ir['install_source'],
+                    }
+                else:
+                    payload['install_command_result'] = {
+                        'requirement_lines': data.get('requirement_lines'),
+                        'requirements_sha256': data.get('requirements_sha256'),
+                        'install_arguments': data.get('install_arguments'),
+                        'pre_install_space_check': data.get('pre_install_space_check'),
+                        'pip_output_bytes': data.get('pip_output_bytes'),
+                        'pip_output_sha256': data.get('pip_output_sha256'),
+                        'console_tail_substituted': False,
+                        'auth_material_persisted': False,
+                    }
+                    payload['error'] = data.get('error')
+                progress.append('c08_wheel_install', data['status'], payload)
+
         installations.append(cold.pip(cold.p,[candidate],root=root,
-                                      min_free_bytes=min_free_bytes))
+                                      min_free_bytes=min_free_bytes,
+                                      observer=observe))
     return installations
+
+
+def validate_c08_install_evidence(evidence_dir, attempt_id, expected_candidates,
+                                  live_identity, target_raw, repo, *,
+                                  expected_evidence=None):
+    """Validate complete single-attempt C08 wheel archive/install evidence."""
+    by_stage = validate_progress_store(evidence_dir, target_raw, repo)
+    attempts = [a for a in by_stage.get('C08', []) if a['attempt_id'] == attempt_id]
+    if len(attempts) != 1:
+        raise Blocked(f'C08: missing or ambiguous progressive installation attempt {attempt_id}')
+    attempt = attempts[0]
+    records = attempt['records']
+    expected_count = len(expected_candidates)
+    if len(records) != 2 * expected_count + 1:
+        raise Blocked(f'C08: incomplete or unexpected progressive record count ({len(records)} != {2 * expected_count + 1})')
+
+    for idx, candidate in enumerate(expected_candidates, start=1):
+        arch = records[2 * (idx - 1)]
+        inst = records[2 * (idx - 1) + 1]
+        if arch['operation'] != 'c08_wheel_archive' or arch['status'] != 'PASS':
+            raise Blocked(f'C08: wheel {idx} missing verified archive record')
+        if inst['operation'] != 'c08_wheel_install' or inst['status'] != 'PASS':
+            raise Blocked(f'C08: wheel {idx} missing verified installation record')
+        ap = arch['payload']
+        ip = inst['payload']
+        if (ap.get('wheel_index') != idx
+                or ap.get('pin') != candidate['pin']
+                or ap.get('filename') != candidate['filename']
+                or ap.get('source_url') != candidate['url']
+                or ap.get('expected_sha256') != candidate['sha256']
+                or ap.get('actual_sha256') != candidate['sha256']
+                or ap.get('archive_status') != 'HASH_AND_SIZE_VERIFIED'
+                or type(ap.get('actual_bytes')) is not int
+                or ap['actual_bytes'] <= 0
+                or (candidate.get('bytes') is not None and ap['actual_bytes'] != candidate['bytes'])
+                or not ap.get('compatible_tags')
+                or not ap.get('metadata_name')
+                or not ap.get('metadata_version')):
+            raise Blocked(f'C08: wheel {idx} archive evidence does not match locked candidate')
+        installed_pins = ip.get('install_verification', {}).get('installed_pins', [])
+        if (ip.get('wheel_index') != idx
+                or ip.get('pin') != candidate['pin']
+                or ip.get('filename') != candidate['filename']
+                or ip.get('archive_seq') != arch['seq']
+                or ip.get('archive_record_sha256') != arch['record_sha256']
+                or ip.get('archive_payload_sha256') != arch['payload_sha256']
+                or ip.get('archive_sha256') != candidate['sha256']
+                or ip.get('archive_bytes') != ap['actual_bytes']
+                or len(installed_pins) != 1
+                or installed_pins[0].get('pin') != candidate['pin']
+                or installed_pins[0].get('direct_url_json_present') is not False):
+            raise Blocked(f'C08: wheel {idx} installation evidence does not bind archive/pin')
+
+    final_rec = records[-1]
+    if final_rec['operation'] != 'c08_environment_identity' or final_rec['status'] != 'PASS':
+        raise Blocked('C08: missing verified final environment identity progress record')
+    if final_rec['payload'].get('venv_identity') != live_identity:
+        raise Blocked('C08: live scientific environment identity disagrees with recorded installation evidence')
+
+    rel_dir = str(Path(attempt['attempt_dir']).relative_to(evidence_dir))
+    verified_summary = {
+        'original_attempt_id': attempt_id,
+        'progress_dir': rel_dir,
+        'wheel_count': expected_count,
+        'record_count': len(records),
+        'venv_identity': live_identity,
+        'last_record_sha256': final_rec['record_sha256'],
+    }
+    if expected_evidence is not None:
+        for key in ('original_attempt_id', 'progress_dir', 'wheel_count',
+                    'record_count', 'venv_identity', 'last_record_sha256'):
+            if expected_evidence.get(key) != verified_summary[key]:
+                raise Blocked(f'C08: prior PASS receipt {key} disagrees with verified installation evidence')
+    return verified_summary
 
 
 def locked_paho_candidate(broker_lock):
@@ -163,7 +330,7 @@ class Cold:
         if (self.e/'lock').is_symlink() or ((self.e/'lock').exists() and not (self.e/'lock').is_file()):
             raise Blocked('unsafe evidence lock')
         self.lock=json.loads((DOC/'RECOVERY_INPUT_LOCK.json').read_bytes())
-        self.p=None; self.stage='C01'; self.complete=[]; self.logs=None
+        self.p=None; self.stage='C01'; self.complete=[]; self.logs=None; self._target_bytes=None
         self.stop_after=getattr(a,'stop_after',None)
         if self.stop_after is not None:
             if getattr(a,'operation',None) not in ('recover','resume'):
@@ -225,13 +392,19 @@ class Cold:
             return json.loads(file_at(self.e,p.name).read_bytes())
         return None
 
-    def pip(self,p,candidates,*,root,reinstall=False,min_free_bytes=0):
+    def _read_target_bytes(self):
+        if self._target_bytes is not None:
+            return self._target_bytes
+        return file_at(self.e, 'target.json').read_bytes()
+
+    def pip(self,p,candidates,*,root,reinstall=False,min_free_bytes=0,observer=None):
         """Install exact named pins through the shared verified private wheelhouse."""
         def run_target(argv,timeout):
             return self.call(*argv,limit=timeout).encode('utf-8')
         try:
             return install_named_wheels(p,candidates,root,run_target,
-                                        min_free_bytes=min_free_bytes,reinstall=reinstall)
+                                        min_free_bytes=min_free_bytes,reinstall=reinstall,
+                                        observer=observer)
         except WheelError as exc:
             raise Blocked(f'verified named-wheel installation failed: {exc}') from exc
 
@@ -251,12 +424,20 @@ print(sys.executable,sys.prefix,sys.base_prefix)
 
     def packages_live(self):
         self.p=executable(self.r)
-        assert_freeze(self.call(self.p,'-IB','-m','pip','freeze','--all').encode(),self.lock)
+        freeze_bytes=self.call(self.p,'-IB','-m','pip','freeze','--all').encode()
+        assert_freeze(freeze_bytes,self.lock)
         rel='venv/lib/python3.12/site-packages/distutils-precedence.pth'
         pth=verified(self.r,rel,self.lock['canonical']['pth_sha256'])
         if set(pth.parent.glob('*.pth'))!={pth}:
             raise Blocked('unexpected PTH files')
         self.call(self.p,'-IB','-m','pip','check')
+        return {
+            'resolved_python': str(self.p.resolve()),
+            'venv_prefix': str(self.r / 'venv'),
+            'freeze_sha256': hashlib.sha256(freeze_bytes).hexdigest(),
+            'pth_sha256': sha(pth),
+            'external_wheel_count': 122,
+        }
 
     def build_tools_live(self):
         p=self.r/'build-tools/bin/python'
@@ -458,11 +639,24 @@ print(sys.executable,sys.prefix,sys.base_prefix)
                 verify_archives(r,self.lock); self.rscript(S/'native_stage.sh','gl'); self.write_marker(r,'cp03-gl.exit')
             check(); return stage_data
         if stage=='C08':
-            try:
-                self.packages_live(); return {'action':'REUSE'}
-            except Blocked:
-                if prior and prior.get('status')=='PASS':
-                    raise
+            candidates=locked_scientific_candidates(
+                self.lock,DOC/'RECOVERY_WHEELS.requirements.txt')
+            target_bytes=self._read_target_bytes()
+            stage_pass=self.stage_receipt('C08')
+            if stage_pass and stage_pass.get('status')=='PASS':
+                install_ev=stage_pass.get('data',{}).get('install_evidence')
+                if not isinstance(install_ev,dict) or not install_ev.get('original_attempt_id'):
+                    raise Blocked('C08: prior PASS receipt lacks original installation evidence binding')
+                live_identity=self.packages_live()
+                verified_ev=validate_c08_install_evidence(
+                    self.e,install_ev['original_attempt_id'],candidates,
+                    live_identity,target_bytes,self.repo,
+                    expected_evidence=install_ev)
+                return {
+                    'action':'REUSE',
+                    'install_evidence':verified_ev,
+                    'venv_identity':live_identity,
+                }
             require_storage(r,DISK[stage])
             # Fresh venv from the new CPython, never copy or mutate the working venv.
             if prior:
@@ -475,12 +669,28 @@ print(sys.executable,sys.prefix,sys.base_prefix)
                     raise Blocked('C08 expected fresh ensurepip venv')
             bundled=self.lock['bundled_pip']; member=bundled['archive_member'].split('/Lib/',1)[1]
             verified(r,'python312/lib/python3.12/'+member,bundled['sha256'],bundled['bytes'])
-            candidates=locked_scientific_candidates(
-                self.lock,DOC/'RECOVERY_WHEELS.requirements.txt')
-            installations=install_scientific_sequential(self,candidates,r)
-            self.packages_live()
+            attempt_id=record.get('attempt_id') or new_attempt_id('C08')
+            record['attempt_id']=attempt_id
+            writer=ProgressWriter(self.e,'C08',attempt_id,target_bytes,self.repo)
+            installations=install_scientific_sequential(
+                self,candidates,r,progress=writer)
+            live_identity=self.packages_live()
+            writer.append('c08_environment_identity','PASS',{
+                'venv_identity':live_identity,
+                'external_wheel_count':len(installations),
+            })
+            install_evidence={
+                'original_attempt_id':attempt_id,
+                'progress_dir':str(writer.attempt_dir.relative_to(self.e)),
+                'wheel_count':len(installations),
+                'record_count':len(writer.records),
+                'venv_identity':live_identity,
+                'last_record_sha256':writer.records[-1]['record_sha256'],
+            }
             return {'action':'INSTALL','external_wheels':len(installations),
-                    'wheel_installations':installations}
+                    'wheel_installations':installations,
+                    'install_evidence':install_evidence,
+                    'venv_identity':live_identity}
         if stage=='C09':
             return self.qualify(prior)
         if stage=='C10':
@@ -550,7 +760,9 @@ print(sys.executable,sys.prefix,sys.base_prefix)
                         raise Blocked('nonempty target roots without recovery identity')
                     atomic(meta,mapping)
                 target_bytes=file_at(self.e,meta.name).read_bytes()
+                self._target_bytes=target_bytes
                 validate_history(self.e,target_bytes,self.repo)
+                validate_progress_store(self.e,target_bytes,self.repo)
                 with tempfile.TemporaryDirectory(prefix='p1-cold-') as t:
                     self.scratch=Path(t); self.env=dict(PATH='/usr/bin:/bin',HOME=t,TMPDIR=t,XDG_CACHE_HOME=t,YOLO_CONFIG_DIR=t,AGRISENSE_DB_PATH=t+'/cold.sqlite3',AGRISENCE_RUNTIME_ROOT=str(self.r),LD_LIBRARY_PATH=f'{self.r}/deps/lib:{self.r}/deps/lib64',OPENSSL_CONF=str(self.r/'src/openssl/apps/openssl.cnf'),YOLO_AUTOINSTALL='False',CUDA_VISIBLE_DEVICES='-1',OMP_NUM_THREADS='1',OPENBLAS_NUM_THREADS='1',TF_NUM_INTRAOP_THREADS='1',TF_NUM_INTEROP_THREADS='1',TF_CPP_MIN_LOG_LEVEL='2',PYTEST_DISABLE_PLUGIN_AUTOLOAD='1',PYTHONDONTWRITEBYTECODE='1',GIT_TERMINAL_PROMPT='0',GIT_CONFIG_NOSYSTEM='1')
                     for stage in IDS:
@@ -558,7 +770,7 @@ print(sys.executable,sys.prefix,sys.base_prefix)
                         prior=self.stage_receipt(stage); out=self.e/f'{stage}.json'
                         # Keep valid prior measurements if a revalidation is interrupted.
                         journal=self.e/f'{stage}.attempt.json'
-                        attempt=dict(stage=stage,contract=self.contract,attempt_started=True,status='RUNNING',commands=self.logs,prior_status=prior.get('status') if prior else None)
+                        attempt=dict(stage=stage,attempt_id=new_attempt_id(stage),contract=self.contract,attempt_started=True,status='RUNNING',commands=self.logs,prior_status=prior.get('status') if prior else None)
                         last_attempt=self.stage_receipt(stage+'.attempt')
                         if any(r and r.get('contract')!=self.contract for r in (prior,last_attempt)):
                             raise Blocked(f'{stage}: previous record belongs to a different contract')
