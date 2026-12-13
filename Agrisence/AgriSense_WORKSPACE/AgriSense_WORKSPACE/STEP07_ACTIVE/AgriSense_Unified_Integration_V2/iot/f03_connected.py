@@ -211,6 +211,25 @@ def verify_receipt_against_authority(message: F01.ValidatedMessage, expected: di
             raise ConnectedAuthorityRefused(
                 f'result kind {getattr(body, "result_kind", None)!r} does not match the '
                 f'command intent ({wire_kind!r})')
+    elif message.kind == 'operation_evidence':
+        # CP03. An operation-evidence body names NO command and carries NO wire digest
+        # -- the frozen F01 shape. What it must still agree with is the ORIGINAL RUN,
+        # which the caller has already resolved from durable state and passed in as
+        # ``expected``. So the same identities are verified here, against that run:
+        # the operation is the run's operation, and the resource is the run's resource.
+        # The digest comparison is by construction: the run's issued wire digest IS the
+        # identity this evidence was resolved through, and it was re-validated from the
+        # stored wire before this point.
+        body = message.body
+        if getattr(body, 'operation_id', None) != expected['operation_id']:
+            raise ConnectedAuthorityRefused(
+                'operation evidence names a different operation than the run')
+        resource = getattr(body, 'resource', None)
+        if resource is None or (
+                resource.resource_type != expected['resource_type']
+                or resource.resource_key != expected['resource_key']):
+            raise ConnectedAuthorityRefused(
+                'operation evidence resource does not match the run resource')
     else:
         raise ConnectedAuthorityRefused(f'unexpected inbound kind {message.kind!r}')
 
@@ -319,6 +338,285 @@ def _check_result_identity_early(body, expected: dict) -> None:
     if wire_kind is not None and declared != wire_kind:
         raise ConnectedAuthorityRefused(
             f'result kind {declared!r} does not match the command intent ({wire_kind!r})')
+
+
+# --------------------------------------------------------------------------- #
+# CP03: connected OPERATION EVIDENCE admission
+#
+# The F01 v3 operation_evidence message deliberately carries NO command identity:
+# its body is (operation_id, operation_version, resource, observed_at,
+# evidence:PumpResultEvidence). admit_connected_receipt requires command_id and the
+# exact issued-wire digest, so it cannot be used for this kind, and weakening it
+# would destroy the very correlation the connected boundary exists to enforce.
+#
+# So the ORIGINAL RUN is resolved from server-owned durable records, and the F01
+# helper is used for what it actually decides.
+# --------------------------------------------------------------------------- #
+
+#: Reasons this admission can refuse. Each names its own cause; none is a silent no-op.
+OPERATION_EVIDENCE_REFUSALS = (
+    'no_correlated_run',                # nothing durable matches this operation
+    'ambiguous_run_correlation',        # more than one durable pump run -- refuse
+    'not_a_pump_run_command',           # the durable command is not a pump run
+    'resource_mismatch',                # evidence names a foreign resource
+    'operation_identity_mismatch',      # evidence names a different operation
+    'dangling_run_no_issue',            # the run was never issued on the wire
+    'issued_wire_unreadable',           # the stored wire payload no longer validates
+    'issued_wire_digest_moved',         # re-validation disagrees with the durable digest
+    'structural_correlation_failed',    # F01's own predicate refused the pair
+    'evidence_version_regressed',       # evidence older than the issued version
+    'authority_does_not_match',         # authenticated identity differs from durable
+    'evidence_missing',                 # no usable measurement in the body
+)
+
+
+class OperationEvidenceRefused(ConnectedAuthorityRefused):
+    """A connected operation-evidence message was refused, with its cause."""
+
+    def __init__(self, reason: str, detail: str = ''):
+        assert reason in OPERATION_EVIDENCE_REFUSALS, reason
+        self.reason = reason
+        self.detail = detail
+        super().__init__(f'operation evidence refused: {reason}'
+                         + (f' ({detail})' if detail else ''))
+
+
+def _durable_run_for_operation(conn: sqlite3.Connection, operation_id: str) -> dict:
+    """Resolve THE original pump run for this operation from durable state.
+
+    Server-owned only. There is no caller-supplied mapping anywhere on this path.
+
+    Ambiguity is refused rather than resolved: if two durable pump-run commands name
+    the same operation, this cannot know which one the device measured, and picking
+    one would turn an arbitrary choice into an authority. Zero is refused for the same
+    reason in the other direction -- an unmatched measurement authorizes nothing.
+    """
+    rows = conn.execute(
+        "SELECT command_id, operation_id, operation_version, resource_type, "
+        "       resource_key, node_id, device_id, intent, wire_sha256, wire_payload "
+        "FROM f03_command_ledger "
+        " WHERE operation_id=? AND intent='pump_run'",
+        (operation_id,)).fetchall()
+    if not rows:
+        raise OperationEvidenceRefused(
+            'no_correlated_run',
+            f'no durable pump run names operation {operation_id!r}')
+    if len(rows) > 1:
+        raise OperationEvidenceRefused(
+            'ambiguous_run_correlation',
+            f'{len(rows)} durable pump runs name operation {operation_id!r}; '
+            f'refusing to choose one')
+    (command_id, op_id, op_version, resource_type, resource_key,
+     node_id, device_id, intent, wire_sha, wire_payload) = rows[0]
+    if intent != 'pump_run' or resource_type != 'pump':
+        raise OperationEvidenceRefused(
+            'not_a_pump_run_command', f'{intent!r}/{resource_type!r}')
+    if not wire_sha or wire_payload is None:
+        raise OperationEvidenceRefused(
+            'dangling_run_no_issue',
+            f'{command_id} has no issued wire; it was never transmitted')
+    return {
+        'command_id': command_id, 'operation_id': op_id,
+        'operation_version': int(op_version), 'resource_type': resource_type,
+        'resource_key': resource_key, 'node_id': node_id, 'device_id': device_id,
+        'wire_sha256': wire_sha, 'wire_payload': bytes(wire_payload),
+    }
+
+
+def _revalidated_command(conn: sqlite3.Connection, run: dict) -> F01.ValidatedMessage:
+    """Re-validate the DURABLE issued wire into an F01 command message.
+
+    The message is reconstructed from the stored bytes and put through F01 again, so
+    the correlation predicate below compares against a genuinely validated command
+    carrying its own issued identity -- not against a row this module assembled. A
+    payload that no longer validates, or whose digest has moved, refuses: that is the
+    difference between "the wire we sent" and "a wire-shaped record".
+    """
+    import iot.f03_wire as wire
+    # The issuance snapshot is IMMUTABLE (E02) and lives in the ledger. It is read for
+    # the identities F03 requires the wire to be addressed to -- nothing here is
+    # supplied by the caller and nothing is inferred from the evidence message.
+    row = conn.execute(
+        'SELECT wire_session_id, wire_device_id, wire_issuer_node, wire_authority_revision '
+        '  FROM f03_command_ledger WHERE command_id=?', (run['command_id'],)).fetchone()
+    if row is None or not row[0]:
+        raise OperationEvidenceRefused(
+            'dangling_run_no_issue', f'{run["command_id"]} has no issuance snapshot')
+    session_id, _device_id, issuer_node, _revision = row
+    # The durable row also carries the boot identity the wire was addressed to.
+    boot = conn.execute(
+        'SELECT boot_id FROM f03_current_authority '
+        ' WHERE node_id=? AND superseded_at_utc IS NULL',
+        (run['node_id'],)).fetchone()
+    if boot is None or not boot[0]:
+        raise OperationEvidenceRefused(
+            'authority_does_not_match',
+            f'no current authority for node {run["node_id"]!r}')
+    # ``f03_command_ledger.wire_payload`` stores the CANONICAL CONTENT of the issued
+    # command -- the ``content`` object -- NOT the session wrapper around it. The wrapper
+    # carries the session, which the v3 command body deliberately does not, and the
+    # session is recorded separately in the immutable issuance snapshot. So the wrapper
+    # is reconstructed here FROM DURABLE STATE (the snapshot session + the stored content
+    # + that content's own canonical digest) and the whole thing is re-validated by F01.
+    # Nothing is taken from the caller, and nothing is invented: if the stored content
+    # does not canonically hash to the durable digest, the check below refuses.
+    import hashlib as _h
+    import json as _json
+    import rfc8785 as _c
+    deploy = conn.execute(
+        'SELECT mode, environment FROM f03_command_ledger WHERE command_id=?',
+        (run['command_id'],)).fetchone()
+    try:
+        content = _json.loads(run['wire_payload'].decode('utf-8'))
+        wrapper = {'session_id': session_id, 'content': content,
+                   'sha256': _h.sha256(_c.dumps(content)).hexdigest()}
+        binding = wire.bind_wire_command(
+            _json.dumps(wrapper, separators=(',', ':')).encode('utf-8'),
+            expected_deployment=F01.Deployment(mode=deploy[0], environment=deploy[1]),
+            expected_session_id=session_id,
+            expected_boot_id=boot[0],
+            expected_node_id=run['node_id'])
+    except Exception as exc:                      # noqa: BLE001
+        raise OperationEvidenceRefused(
+            'issued_wire_unreadable', f'{type(exc).__name__}: {str(exc)[:300]}') from exc
+    if binding.wire_content_sha256 != run['wire_sha256']:
+        raise OperationEvidenceRefused(
+            'issued_wire_digest_moved',
+            f'stored {run["wire_sha256"][:12]}.. != re-validated '
+            f'{binding.wire_content_sha256[:12]}..')
+    return binding.wire_message
+
+
+def admit_connected_operation_evidence(conn: sqlite3.Connection,
+                                       message: F01.ValidatedMessage, *,
+                                       now_utc: str, source_id: str) -> dict:
+    """Admit an inbound F01 v3 ``operation_evidence`` at the connected boundary.
+
+    Order, and why it is that order:
+
+    1. **Resolve the original run** from durable state (never the caller).
+    2. **Re-validate the issued wire** so the command is a real F01 message.
+    3. **Structural correlation** via ``F01.correlate_operation_evidence_with_run``.
+       That helper decides only whether two messages make compatible claims about ONE
+       run; it explicitly does NOT establish lifecycle, delivery or authority, and it
+       deliberately does not compare ``operation_version`` because issuance and
+       evidence are different lifecycle snapshots. It is therefore used here as a
+       predicate, never as the authorization.
+    4. **Authority** through the existing ``verify_receipt_against_authority`` gate,
+       against the CURRENT authority for the node the command was issued to. This is
+       the same authenticated-identity check every other inbound receipt passes.
+    5. **Version** discipline: evidence may be a LATER lifecycle snapshot, never an
+       earlier one.
+    6. **Durable admission** through the existing inbox, as a version-3 identity.
+
+    The measurement authorizes nothing by itself: it cannot issue a command, cannot
+    start a run, and cannot retransmit the original.
+    """
+    from iot.f03_schema import require_live_owned_handle
+    from iot.f03_contracts import require_utc_instant
+    import iot.f03_inbox as inbox
+
+    require_live_owned_handle(conn, consumer='admit_connected_operation_evidence')
+    require_utc_instant(now_utc, name='now_utc')
+
+    body = message.body
+    if message.kind != 'operation_evidence' or not isinstance(
+            body, F01.OperationDeliveryEvidence):
+        raise OperationEvidenceRefused(
+            'structural_correlation_failed',
+            f'expected operation_evidence, got {message.kind!r}')
+
+    evidence = body.evidence
+    if evidence is None or getattr(evidence, 'delivered_ml', None) is None:
+        raise OperationEvidenceRefused('evidence_missing',
+                                       'the body carries no usable measurement')
+
+    run = _durable_run_for_operation(conn, body.operation_id)
+
+    if body.resource.resource_type != run['resource_type'] or \
+            body.resource.resource_key != run['resource_key']:
+        raise OperationEvidenceRefused(
+            'resource_mismatch',
+            f'{body.resource.resource_key!r} != {run["resource_key"]!r}')
+    if body.operation_id != run['operation_id']:
+        raise OperationEvidenceRefused('operation_identity_mismatch')
+
+    command_msg = _revalidated_command(conn, run)
+
+    try:
+        F01.correlate_operation_evidence_with_run(command_msg, message)
+    except Exception as exc:                      # noqa: BLE001
+        raise OperationEvidenceRefused(
+            'structural_correlation_failed',
+            f'{type(exc).__name__}: {str(exc)[:160]}') from exc
+
+    # Authority: the SAME authenticated-identity predicate as every other receipt.
+    expected = expected_authority(conn, run['command_id'])
+    current = current_authority(conn, expected['node_id'])
+    try:
+        verify_receipt_against_authority(message, expected,
+                                         current=current.as_mapping())
+    except Exception as exc:                      # noqa: BLE001
+        raise OperationEvidenceRefused(
+            'authority_does_not_match',
+            f'{type(exc).__name__}: {str(exc)[:160]}') from exc
+
+    # A later lifecycle snapshot may report; an earlier one may not rewrite history.
+    if int(body.operation_version) < int(run['operation_version']):
+        raise OperationEvidenceRefused(
+            'evidence_version_regressed',
+            f'evidence v{body.operation_version} < issued v{run["operation_version"]}')
+
+    applied = inbox.apply_result(conn, inbox.ResultEvidenceIdentity(
+        command_id=run['command_id'],
+        command_sha256=run['wire_sha256'],
+        outcome='completed',
+        observed_at_utc=body.observed_at,
+        evidence_source=source_id,
+        evidence_quality=_evidence_quality(evidence),
+        reported_state=None,
+        provenance=getattr(evidence, 'calibration_provenance', None) or 'unknown',
+        synthetic=getattr(evidence, 'synthetic', None),
+        result_kind='pump_run',
+        delivered_ml=float(evidence.delivered_ml),
+        flow_ml_per_min=float(evidence.flow_ml_per_min),
+        execution_duration_s=(None if getattr(evidence, 'execution_duration_s', None)
+                              is None
+                              else float(evidence.execution_duration_s)),
+        evidence_kind='operation_evidence',
+        operation_id=run['operation_id'],
+        operation_version=int(body.operation_version),
+        calibration_provenance=getattr(evidence, 'calibration_provenance', None),
+        evidence_timestamp=getattr(evidence, 'evidence_timestamp', None),
+    ), now_utc=now_utc)
+
+    # Same shape as ``admit_connected_receipt``: the gateway and the runtime read this
+    # as a mapping, so returning the ``Applied`` dataclass here would break them for a
+    # reason that is purely about representation. The VALUES are the applied receipt's
+    # own -- nothing is recomputed.
+    return {
+        'receipt_id': applied.receipt_id,
+        'kind': applied.kind,
+        'outcome': applied.outcome,
+        'reason': applied.reason,
+        'command_id': applied.command_id,
+        'operation_id': run['operation_id'],
+        'wire_sha256': run['wire_sha256'],
+        'authority_revision': current.authority_revision,
+        'correlated_from': 'durable_ledger+revalidated_wire',
+        'measurement_is_authority': False,
+    }
+
+
+def _evidence_quality(evidence) -> str:
+    """The evidence quality F01 validated, defaulting to 'unknown' -- never 'ok'.
+
+    ``PumpResultEvidence`` inherits ``quality`` from ``ResultEvidence``. If the
+    contract ever stops carrying one that is a contract gap, not a licence to assume.
+    """
+    value = getattr(evidence, 'quality', None)
+    return value if isinstance(value, str) and value else 'unknown'
+
 
 
 def admit_connected_receipt(conn: sqlite3.Connection, message: F01.ValidatedMessage, *,

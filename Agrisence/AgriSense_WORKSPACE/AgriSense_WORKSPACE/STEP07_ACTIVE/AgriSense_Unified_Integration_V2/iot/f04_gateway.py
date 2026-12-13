@@ -94,6 +94,33 @@ from iot.f04_transport import (
 )
 
 
+
+def _resolve_operation_command_id(conn, operation_id: str) -> str:
+    """THE durable pump-run command for this operation, or a refusal.
+
+    Mirrors ``f03_connected._durable_run_for_operation`` deliberately: ambiguity is
+    refused rather than resolved, because choosing one of two runs would turn an
+    arbitrary pick into an authority. Kept here as a read-only projection lookup so the
+    gateway can obtain the identity it needs before the F03 owner performs the real,
+    fully-authenticated admission.
+    """
+    if conn is None:
+        raise GatewayRefused(GatewayRefusal(
+            'bridge', 'no_admitted_ledger', boundary='f04_gateway'))
+    rows = conn.execute(
+        "SELECT command_id FROM f03_command_ledger "
+        " WHERE operation_id=? AND intent='pump_run'", (operation_id,)).fetchall()
+    if not rows:
+        raise GatewayRefused(GatewayRefusal(
+            'authority', 'no_correlated_run', boundary='f03_connected',
+            detail=f'no durable pump run names operation {operation_id!r}'))
+    if len(rows) > 1:
+        raise GatewayRefused(GatewayRefusal(
+            'authority', 'ambiguous_run_correlation', boundary='f03_connected',
+            detail=f'{len(rows)} durable pump runs name operation {operation_id!r}'))
+    return rows[0][0]
+
+
 class _ConsumptionRefused(Exception):
     """Carries a gateway refusal out of the coordinator's consume callback."""
 
@@ -533,7 +560,7 @@ class Gateway:
         if not isinstance(delivery, TransportDelivery):
             raise GatewayRefused(GatewayRefusal(
                 'transport', 'not_a_transport_delivery', boundary='f04_gateway'))
-        if delivery.delivery_kind not in ('ack', 'result'):
+        if delivery.delivery_kind not in ('ack', 'result', 'operation_evidence'):
             # Recorded as a channel/message contradiction rather than a vague boundary
             # error: the transport says this is not a receipt channel, and that is a
             # statement about the channel, not about the message's kind.
@@ -587,8 +614,19 @@ class Gateway:
         #    cannot commit between the read and the consumption, which is what turns
         #    "detected afterwards" into "excluded during".
         try:
-            projection = self._coordinator.expected_authority(
-                message.body.command_id)
+            if message.kind == 'operation_evidence':
+                # CP03: an operation-evidence body carries NO command_id -- that is the
+                # frozen F01 shape, not an omission. The original run is resolved from
+                # server-owned durable records inside the F03 owner, which is the only
+                # place that can do it without inventing a caller-supplied mapping. The
+                # projection is therefore taken for the run the DURABLE LEDGER resolves,
+                # and a body that resolves to nothing refuses before any authority is
+                # consulted.
+                command_id = _resolve_operation_command_id(
+                    self._ledger_conn, message.body.operation_id)
+            else:
+                command_id = message.body.command_id
+            projection = self._coordinator.expected_authority(command_id)
             return self._admit_receipt_ordered(
                 derived=derived, message=message, delivery=delivery,
                 projection=projection, source_id=source_id)
@@ -612,15 +650,26 @@ class Gateway:
             self._require_correspondence(state={'authority': authority_state},
                                          message=message, projection=projection)
             try:
-                applied = connected.admit_connected_receipt(
-                    self._ledger_conn, message, now_utc=self._now(),
-                    source_id=source_id)
+                if message.kind == 'operation_evidence':
+                    # CP03: operation evidence carries no command identity, so it cannot
+                    # go through admit_connected_receipt (which requires the command_id
+                    # and the exact issued-wire digest). The ORIGINAL RUN is resolved
+                    # from durable state inside this call, the issued wire is
+                    # re-validated, F01's structural predicate runs, and the SAME
+                    # authenticated-authority gate is applied -- nothing is bypassed.
+                    applied = connected.admit_connected_operation_evidence(
+                        self._ledger_conn, message, now_utc=self._now(),
+                        source_id=source_id)
+                else:
+                    applied = connected.admit_connected_receipt(
+                        self._ledger_conn, message, now_utc=self._now(),
+                        source_id=source_id)
             except Exception as exc:              # noqa: BLE001
                 raise _ConsumptionRefused(
                     GatewayRefusal(
                         'domain', 'connected_receipt_refused',
                         boundary='f03_connected',
-                        detail=f'{type(exc).__name__}: {str(exc)[:180]}',
+                        detail=f'{type(exc).__name__}: {str(exc)[:400]}',
                         side_effect_attempted=True)) from exc
             state['applied'] = applied
             # Re-read inside the lease: the receipt must be seen to be a fact before

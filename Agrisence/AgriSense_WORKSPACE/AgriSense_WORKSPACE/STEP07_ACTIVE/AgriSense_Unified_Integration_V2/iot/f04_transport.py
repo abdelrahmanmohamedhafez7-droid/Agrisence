@@ -75,13 +75,23 @@ class TransportUnavailable(TransportError):
 #: transport-level counterpart. The simulation contract is preserved: existing
 #: members are unchanged, ``SimulationTransport`` still refuses to claim a
 #: network, and nothing here grants authority.
-DELIVERY_KINDS = ('telemetry', 'heartbeat', 'ack', 'result', 'command')
+
 
 #: The subset of :data:`DELIVERY_KINDS` that is admissible on the INBOUND side.
 #: A device never sends a command up, so admitting one would be a channel
 #: contradiction rather than a new capability. Kept as a separate, explicit
 #: constant so the outbound addition cannot silently widen the ingress boundary.
-INBOUND_DELIVERY_KINDS = ('telemetry', 'heartbeat', 'ack', 'result')
+#: CP03: ``operation_evidence`` joins the inbound set. The kind is NOT invented here --
+#: ``iot/f01_contracts.py`` already defines it and already fixes its direction to 'up'
+#: (``directions['operation_evidence'] = 'up'``). What was missing is transport-level
+#: classification, without which a validated message of this kind could never be
+#: delivered at all. Classification is not authority: the connected boundary still
+#: resolves the original run from durable state and still re-checks the authenticated
+#: principal. ``DELIVERY_KINDS`` gains it too so the outbound/inbound sets stay coherent.
+DELIVERY_KINDS = ('telemetry', 'heartbeat', 'ack', 'result', 'command',
+                  'operation_evidence')
+INBOUND_DELIVERY_KINDS = ('telemetry', 'heartbeat', 'ack', 'result',
+                          'operation_evidence')
 
 #: Outcomes a dispatch attempt can produce. Deliberately distinct from a *domain*
 #: outcome: ``DISPATCHED`` says the transport accepted the bytes for onward

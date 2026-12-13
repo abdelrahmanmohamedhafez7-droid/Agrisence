@@ -67,7 +67,11 @@ _INGEST_KINDS = frozenset({'telemetry', 'heartbeat'})
 #: Delivery kinds that the F03 receipt boundary owns. An ACK acknowledges a command;
 #: a result records what the device reports it did. Neither is a completion, and
 #: neither is the same claim as the other.
-_RECEIPT_KINDS = frozenset({'ack', 'result'})
+#: CP03: ``operation_evidence`` is routed exactly like ``result`` -- through the
+#: gateway, the F02 principal derivation, the trusted-authority boundary and the durable
+#: inbox. It is NOT special-cased into a shortcut, precisely so it cannot bypass the
+#: predicates the other receipts must satisfy.
+_RECEIPT_KINDS = frozenset({'ack', 'result', 'operation_evidence'})
 
 #: Every inbound kind this runtime recognises, taken from the transport's own
 #: constant rather than restated here -- a local copy could drift from the boundary
