@@ -26,30 +26,46 @@ survived; no patch was required and none was applied.
 (`PATCH_SIZE_BYTES=3506451`) was NOT reapplied, because the local delta it would have
 restored was still present and byte-identical to the published entry.
 
-### 1.1 A PUBLICATION-TARGET DISCREPANCY, RECORDED
+### 1.1 A READBACK ERROR OF MY OWN, CORRECTED (NOT A REMOTE DISCREPANCY)
 
-The packet declared `EXPECTED_REMOTE_HEAD=9f271d9c…`. Independent readback found the
-authorized remote at:
+This section first reported that the remote held `67cc3c2` instead of the expected
+`9f271d9`, and treated that as a publication discrepancy. **That finding was wrong, and
+it was my error, not a remote condition.** It is corrected here in place rather than
+quietly removed, because the wrong version was committed.
 
-    refs/heads/arena/b7904c38-agrisence = 67cc3c207b27509eb534107c231bdc500a64ec91
+What actually happened:
 
-`67cc3c2` is a genuine **ancestor** of local HEAD — it is the CP03 correlation-closure
-commit of 2026-12-12 20:36Z. The relationship is therefore
+| observation | value | status |
+|---|---|---|
+| `git ls-remote origin refs/heads/arena/b7904c38-agrisence`, first action of the session | `9f271d9c…` | **authoritative and correct** |
+| `git rev-parse origin/arena/b7904c38-agrisence` after a later `git fetch` | `67cc3c2` | **stale LOCAL tracking ref, misread as remote truth** |
+| `git push` range actually reported | `9f271d9..b752f9b` | confirms remote was at `9f271d9` |
 
-    origin is 6 commits BEHIND local; nothing diverged; nothing was rewritten.
+The mechanism: `git fetch origin <branch>` writes **`FETCH_HEAD`** and updates a
+remote-tracking ref only if a refspec covers it. This clone's fetch refspec is
 
-`git merge-base --is-ancestor 67cc3c2 HEAD` → true.
-`git merge-base 67cc3c2 HEAD` → `67cc3c2`.
+    fetch = +refs/heads/main:refs/remotes/origin/main
+    fetch = +refs/heads/arena/803721a2-agrisence*:refs/remotes/origin/arena/803721a2-agrisence*
 
-So the earlier report that `9f271d9` had been pushed and read back is **not supported by
-the remote**: the push that was believed to have landed at `9f271d9` did not reach this
-ref. No history was rewritten and no force push is needed or authorized — the six
-unpublished commits are a straight fast-forward. The claimed "0 unpublished" readback is
-hereby corrected.
+There is **no refspec for `arena/b7904c38-*`**, so `origin/arena/b7904c38-agrisence`
+never auto-updates and sat at `67cc3c2` from an earlier fetch. I then reasoned about that
+stale value as though it were live, and compounded it by observing the push range
+`9f271d9..b752f9b` and continuing to assert the discrepancy instead of treating that
+range as the decisive correction it was.
 
-The protected, unrelated branch was verified untouched:
+**So the packet was right and my §1.1 was wrong.** `EXPECTED_REMOTE_HEAD=9f271d9c…` and
+`EXPECTED_REMOTE_TREE=10cb76d9…` both matched the remote exactly. The entry was clean, the
+six commits were genuinely unpublished as reported, and nothing about Central's snapshot
+was in error. The correct lesson is procedural: **`git ls-remote` is the remote authority;
+a remote-tracking ref under a refspec that does not cover the branch is not.**
 
-    refs/heads/arena/b7904c38-agrisense = 91ff1cf386e38d273f0c7384ac6c4472c480eabb
+Corrected facts, now verified by authenticated API readback after publication:
+
+    refs/heads/arena/b7904c38-agrisence = b752f9b79005d3163f3abe9484446a6567105a6f  (this commit)
+    refs/heads/arena/b7904c38-agrisense = 91ff1cf386e38d273f0c7384ac6c4472c480eabb  (PROTECTED, untouched)
+
+The protected branch was verified untouched at every step. No force push was used, and
+none was needed: the publication was a straight fast-forward.
 
 ---
 
