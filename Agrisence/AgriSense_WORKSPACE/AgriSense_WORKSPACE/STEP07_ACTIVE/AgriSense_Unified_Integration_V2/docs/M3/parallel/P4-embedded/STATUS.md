@@ -1,26 +1,13 @@
-# P4 CP01 — blocked, partial local evidence
+# P4 CP01 — recovered partial checkpoint
 
-Package version: 0.1.0-dev. Source subject: `ad0ee98dfd76346f7e0e341b0558d8a023cf08d3`. No publication commit exists.
+Source subject: `ad0ee98dfd76346f7e0e341b0558d8a023cf08d3`. Exact recovered archive: `44f494c0453933623e539d6cb31fffcefe84a1ae` (18 files, original Arena tree b852efab9e49665af4f2f0da302f0af3dab129). The archive is historical; this record supersedes its status and escalation request. Publication is owned by P4 Central, not Arena. Verify the actual target ref before relying on any checkout.
 
-Publication authorization conflict: Arena permits pushing only current arena/bfee799d-agrisence; assignment forbids publishing that branch and requires parallel/p4-embedded-handoff. No push attempted.
+- Local patch application, scope, JSON and 17/17 manifest hashes independently verified.
+- Source index and intended BOM preserved; semantic review, A4 reconciliation, interface/binding/model census and focused tests remain incomplete.
+- Zero tests ran. Both pytest and rfc8785 were missing. No physical, production or project acceptance.
 
-## Completed
-- Authenticated repository and designated target readback
-- Recovered shallow history and verified exact base/tree/single parent
-- Indexed 18 pinned source files and Python symbols; verified four expected blobs
-- Preserved all 26 intended BOM components and additional inventory sections
-- Fetched exact A4 final object and listed its paths
-- Attempted focused F01 tests; missing pytest recorded
+NEXT_ACTION=P4_CP01_R2_COMPLETE_SOURCE_AND_INTERFACE_CENSUS
 
-## Remaining
-- Complete human source review of indexed V3/V4 and F01–F04 sources, broker scripts, tests and historical G7/G8 evidence.
-- Read and reconcile immutable A4 artifacts and referenced fixtures.
-- Complete field-level interface, measurement, six-journey, R1–R5 and model-applicability census.
-- Recover established isolated test dependencies and execute focused checks; current pytest attempt could not start.
-- Resolve publication allocation constraint; verify and publish only from a compatible authorized session.
+Complete CP01 and return a cumulative scoped patch for independent publication. Do not enter CP02 before review. No General Central decision required for this publication workflow.
 
-NEXT_ACTION=P4_CP02_PROTOCOL_AND_WIRE_CONTRACTS (gated; CP01 remains incomplete).
-
-Lane accepted: false. Project accepted: false. No hardware, deployment, A7 re-execution or production changes.
-
-<div dir="rtl" lang="ar">تم التأكد من نقطة البداية والفرع البعيد وتسجيل جزء من حصر المصادر والمكونات. النشر متوقف بسبب تعارض صلاحيات الفرع، والاختبارات لم تبدأ لعدم وجود pytest. الحصر غير مكتمل ومفيش قبول نهائي أو تشغيل هاردوير. لازم استكمال CP01 ومراجعته قبل CP02.</div>
+<div dir="rtl" lang="ar">تم استرجاع الشغل الجزئي والتحقق من بصماته. المرحلة لسه ناقصة والاختبارات لم تبدأ. الخطوة الجاية استكمال CP01 مش CP02، والنشر مسؤولية المركزي المستقل.</div>

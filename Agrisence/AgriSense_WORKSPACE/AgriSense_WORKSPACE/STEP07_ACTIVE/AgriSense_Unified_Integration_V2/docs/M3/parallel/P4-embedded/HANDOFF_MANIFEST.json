@@ -3,12 +3,12 @@
   "subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
   "publication_sha": null,
   "self_hash_excluded": true,
-  "qualification": "Partial blocked evidence, not acceptance",
+  "qualification": "Recovered partial checkpoint, not acceptance; historical evidence preserved",
   "files": [
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/CENTRAL_REVIEW_PACKET.md",
-      "bytes": 648,
-      "sha256": "cecaaad669e0984c0f641a4af1b2ff9890c70b0b0d171496f40985c457d6ecae",
+      "bytes": 422,
+      "sha256": "ab7ace1f182b3740d386d507252e621e3077a479b4f8ca24351bc64f75db5fc6",
       "provenance": {
         "source_subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
         "A4_dependency_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9"
@@ -16,8 +16,8 @@
     },
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/CHANGELOG.md",
-      "bytes": 259,
-      "sha256": "e25aeb0280925e970cd273c5d4b4f825a6d95a6e7ba3a4841fa41be085a458eb",
+      "bytes": 491,
+      "sha256": "6c8cce095d194c3be8a41cf8153184b1c4c4441b6be4973e5f0a262b694baed0",
       "provenance": {
         "source_subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
         "A4_dependency_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9"
@@ -25,8 +25,8 @@
     },
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/README.md",
-      "bytes": 315,
-      "sha256": "6d46c726c842c12bf050a12f37e3e4f059c1124fa0640b1cbcd535bf0dae96dc",
+      "bytes": 285,
+      "sha256": "8ad3bd5cd464188954d0c44587a0d4c4e88cfcbc3b54c1f53339378ac49a4b29",
       "provenance": {
         "source_subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
         "A4_dependency_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9"
@@ -34,8 +34,8 @@
     },
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/RECOVERY.md",
-      "bytes": 1377,
-      "sha256": "3c1c9a00e6845371018897a4bdb2acf1fe853c7bb11a44ba268ad95e2d999023",
+      "bytes": 1064,
+      "sha256": "a1375c2e5a2b60bccfd3ac4bc4a11f0568374cac7a159226a131a86e62f59552",
       "provenance": {
         "source_subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
         "A4_dependency_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9"
@@ -43,8 +43,8 @@
     },
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/STATUS.json",
-      "bytes": 2112,
-      "sha256": "d495ad0516ac9f6c3a8eb96c4dcb1ad2a95d1fa7a6540d081b37d65dbfcc98b8",
+      "bytes": 2501,
+      "sha256": "6914d40505a3518cfbbf009378b89db4b96275a8b3f47539b39e833015d2c93c",
       "provenance": {
         "source_subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
         "A4_dependency_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9"
@@ -52,8 +52,8 @@
     },
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/STATUS.md",
-      "bytes": 1959,
-      "sha256": "0a10a41a876a41130d75f96ab04f5d4189ad0f44f190f3355245738b02769569",
+      "bytes": 1318,
+      "sha256": "eded9ee07e859ea0a072d129e13cb53a48d8c9867ca616391cc9697819b9c4a2",
       "provenance": {
         "source_subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
         "A4_dependency_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9"
@@ -157,6 +157,17 @@
         "source_subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
         "A4_dependency_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9"
       }
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_CENTRAL_RECOVERY.json",
+      "provenance": {
+        "source_subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "recovered_archive_sha": "44f494c0453933623e539d6cb31fffcefe84a1ae"
+      },
+      "bytes": 733,
+      "sha256": "43831b2108f18790e51fa3fbd865a6cae5ed61a761d9cd5eec076a95c5cec7e0"
     }
-  ]
+  ],
+  "recovered_archive_sha": "44f494c0453933623e539d6cb31fffcefe84a1ae",
+  "publication_sha_note": "Read authenticated designated ref; containing commit hash not self-embedded."
 }

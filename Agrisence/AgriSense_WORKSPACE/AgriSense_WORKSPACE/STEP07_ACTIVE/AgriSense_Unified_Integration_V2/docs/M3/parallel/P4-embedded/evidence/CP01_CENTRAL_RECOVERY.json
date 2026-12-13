@@ -1,0 +1,18 @@
+{
+  "source_base": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+  "arena_reported_local_commit": "3818b069b07aa2fadb021cc77be68def5740bb99",
+  "arena_tree": "b852efab9e49665af4f4f2f0da302f0af3dab129",
+  "recovered_archive": "44f494c0453933623e539d6cb31fffcefe84a1ae",
+  "patch_bytes": 99734,
+  "patch_sha256": "c62d2078d1469557108c383d7c35ff0a2e9b9d79437429d6e09cdc53b382dcd0",
+  "scope": "18 additions, P4 only",
+  "manifest_entries_verified": 17,
+  "json_and_diff_checks": "PASS",
+  "actual_tests_executed": 0,
+  "missing_dependencies": [
+    "pytest",
+    "rfc8785"
+  ],
+  "qualification": "Partial evidence only; no new test or hardware acceptance",
+  "publication": "Central-managed candidate; actual remote readback required"
+}
