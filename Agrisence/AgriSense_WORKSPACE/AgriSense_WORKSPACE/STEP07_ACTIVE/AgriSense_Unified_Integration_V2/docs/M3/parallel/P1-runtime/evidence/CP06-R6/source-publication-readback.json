@@ -1,0 +1,80 @@
+{
+  "record_type": "P1-04-CP06-R6-SOURCE-PRESERVATION-READBACK",
+  "recorded_utc": "2026-12-12T23:01:08Z",
+  "repository": "abdelrahmanmohamedhafez7-droid/Agrisence",
+  "execution_branch": "arena/fc6ee1ee-agrisence",
+  "primary_workspace": "/home/user/Agrisence",
+  "fetch": {
+    "ref": "refs/heads/parallel/p1-runtime-recovery",
+    "authenticated_readback": "PASS",
+    "commit": "249cd4a698a706a62ee83fa8f823cf4054ac2a93",
+    "tree": "664edad2cd35e9156dcdb6cf864114bb3438e4d6",
+    "parent": "bf8be024da552d4455674273b5379ebc194d198a"
+  },
+  "recovery_execution_subject": "bf8be024da552d4455674273b5379ebc194d198a",
+  "publication_is_not_execution_subject": true,
+  "current_branch_alignment": {
+    "branch_before": "arena/fc6ee1ee-agrisence",
+    "head_before": "8b8c345557965899daeaeec0193658f95b5cd51a",
+    "fast_forward_only_to_publication": true,
+    "head_after": "249cd4a698a706a62ee83fa8f823cf4054ac2a93",
+    "tree_after": "664edad2cd35e9156dcdb6cf864114bb3438e4d6",
+    "local_changed_paths_compared": 117,
+    "byte_identical_to_publication": 114,
+    "preserved_local_only_artifacts": [
+      "docs/M3/parallel/P1-runtime/evidence/CP06-R5/r4-to-r5-delta-verification.json",
+      "docs/M3/parallel/P1-runtime/evidence/CP06-R5/r4-to-r5-full-index.patch"
+    ],
+    "note": "At the time of this readback, the two unique R5 delta artifacts were untracked local preservation artifacts; they are included in this local descendant checkpoint. The branch was fast-forwarded to the fetched R6 source-preservation head."
+  },
+  "published_R6_source_blobs": {
+    "scripts/parallel/p1-runtime/prepare_r6_continuation.py": {
+      "git_blob": "00783671cd2c6deab903e792bae1eff44369fadd",
+      "sha256": "a2dfe35e23ed797b4375208a4642ddb40f3af1f49038e602c2726a6dabfc1393",
+      "local_bytes_match_publication": true
+    },
+    "scripts/parallel/p1-runtime/r6_continuation_controls.py": {
+      "git_blob": "4f27c0af0e53c96c5acedbc2984ee8b2d2e8695f",
+      "sha256": "5d5e835232157fb958fe7a39f4c9f61778763739cbdd864d829452796b773b10",
+      "local_bytes_match_publication": true
+    }
+  },
+  "publication_scope": {
+    "P1_owned_files_read_from_tree": 239,
+    "r6_execution_evidence_directory_in_publication": "ABSENT",
+    "raw_C01_C13_receipts_in_publication": "ABSENT"
+  },
+  "remote_write_performed": false,
+  "merge_commit_created": false,
+  "local_preserved_R5_delta_artifacts": {
+    "preservation_action": "Existing local-only CP06-R5 delta artifacts were preserved in place and included in this authorized local descendant checkpoint; neither is R6 execution evidence.",
+    "artifacts": [
+      {
+        "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R5/r4-to-r5-delta-verification.json",
+        "bytes": 1441,
+        "sha256": "939842e86817ca0f9328fe228f987781838870766267ad037302d6d6601ec810",
+        "artifact_kind": "verification-report"
+      },
+      {
+        "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R5/r4-to-r5-full-index.patch",
+        "bytes": 790561,
+        "sha256": "48f5b5448fd7d657ebe342e9d1449d6f69535cb142741d439b2871bcea198dff",
+        "artifact_kind": "full-index-source-delta",
+        "diff_entries": 30,
+        "all_diff_paths_within_P1_owned_roots": true,
+        "binary_patch_sections": 0
+      }
+    ],
+    "bounded_secret_marker_screen": {
+      "patterns_checked": [
+        "PEM private-key begin marker",
+        "GitHub token-like prefix",
+        "Slack token-like prefix"
+      ],
+      "matches": 0,
+      "scope": "Both preserved CP06-R5 artifacts; patch contains text-only file deltas and no GIT binary-patch sections.",
+      "limitation": "This bounded marker scan is not a comprehensive secret scanner; no content was redacted.",
+      "redactions": []
+    }
+  }
+}

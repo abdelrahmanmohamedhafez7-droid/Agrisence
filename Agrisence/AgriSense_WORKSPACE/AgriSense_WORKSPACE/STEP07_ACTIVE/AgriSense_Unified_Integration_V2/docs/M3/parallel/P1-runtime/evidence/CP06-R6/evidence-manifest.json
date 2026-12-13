@@ -1,0 +1,52 @@
+{
+  "evidence_set": "CP06-R6",
+  "classification": "RAW_R6_EXECUTION_EVIDENCE_ABSENT; FINALIZATION_AUDIT_AND_FUTURE_SYNTHETIC_CONTROLS_ONLY",
+  "execution_subject": "bf8be024da552d4455674273b5379ebc194d198a",
+  "publication_subject": "249cd4a698a706a62ee83fa8f823cf4054ac2a93",
+  "publication_tree": "664edad2cd35e9156dcdb6cf864114bb3438e4d6",
+  "exclusions": {
+    "post_manifest_validation": "global-manifest-validation.json",
+    "self": "evidence-manifest.json"
+  },
+  "file_count": 6,
+  "files": [
+    {
+      "path": "README.md",
+      "kind": "audit-or-synthetic-control",
+      "bytes": 3789,
+      "sha256": "60bc489f699dc728f882e4f26267b5cd9756def04882b2f41a95f752e6996a9b"
+    },
+    {
+      "path": "evidence-survival-audit.md",
+      "kind": "audit-or-synthetic-control",
+      "bytes": 4552,
+      "sha256": "a79f951668727c571387562c48d02f316c8af8d714bfb9417046ff5c638be184"
+    },
+    {
+      "path": "receipt-retention-controls.json",
+      "kind": "audit-or-synthetic-control",
+      "bytes": 2536,
+      "sha256": "c6e77f861580c1c594d28d652b483af2c81209d8ad8e77f96ff5c61dc822d440"
+    },
+    {
+      "path": "receipt-retention-reconciliation.json",
+      "kind": "audit-or-synthetic-control",
+      "bytes": 5550,
+      "sha256": "c9538922ee22cafed9cc07cf63da381bbd7040813d4d87417ab9c5fdaf5a373d"
+    },
+    {
+      "path": "runtime-survival-check.json",
+      "kind": "audit-or-synthetic-control",
+      "bytes": 4071,
+      "sha256": "daded93a357682e2c780c9df4b65828b606a801061fe56a6622e6ae1a73e50f0"
+    },
+    {
+      "path": "source-publication-readback.json",
+      "kind": "audit-or-synthetic-control",
+      "bytes": 3744,
+      "sha256": "842cb8c2c759cf4430ea007eae7b9eff3721046591e2a111800f0a14fca21499"
+    }
+  ],
+  "raw_R6_receipts_claimed": false,
+  "recorded_utc": "2026-12-12T23:01:48Z"
+}

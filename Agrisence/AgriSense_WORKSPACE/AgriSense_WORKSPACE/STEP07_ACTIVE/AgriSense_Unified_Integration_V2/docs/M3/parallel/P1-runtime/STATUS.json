@@ -2,17 +2,18 @@
   "actual_execution_branch": "arena/fc6ee1ee-agrisence",
   "base_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
   "blockers": [
-    "Full CP06-R5 cold recovery was not invoked: C01-C13, including the complete C08 122-candidate wheel sequence and C09-C13, remain untested.",
-    "Focused 3-wheel LightGBM/NumPy/SciPy installation and focused 12-pin application test environment are not the canonical 123-package environment or freeze.",
-    "No R5 new-runtime qualification, broker/Paho, transport/startup, full real-model qualification, or clean-host/cross-host transfer was run.",
-    "Independent Central review and separate authorization are required before any fresh full cold attempt; P1-04 remains not technically candidate-ready and not accepted."
+    "The reported R6 evidence root /tmp/p1-cp06-r6-evidence and exact C01-C13 stage/attempt receipts are absent; prior session PASS output cannot be independently verified from raw bytes.",
+    "R6 target.json is absent, so the immutable target-bound runtime and broker paths cannot be recovered from surviving evidence. The previously named CP06-R4 runtime and broker paths were separately checked and are absent; no live R6 identity/version check is possible.",
+    "The original C11 failure receipt is absent; its full SHA-256 is not recalculated, and the suspected CONNACK race remains unconfirmed.",
+    "Detailed successful R6 C08 and C10 receipts/install provenance were not recovered in bounded alternate locations; repository lock entries are expected inputs only.",
+    "No independent P1-04 acceptance adjudication; A6, RT02, final integration, and consuming-allocation obligations remain General Central residuals."
   ],
   "build_tool_candidates_hash_verified": 6,
   "build_tools_freeze_expected_sha256": "60a5bf7f3d0c5bace4d07a23c08c9d21c39782512d821e07b113bc17d6ec8dd2",
   "build_tools_freeze_observed_sha256": "60a5bf7f3d0c5bace4d07a23c08c9d21c39782512d821e07b113bc17d6ec8dd2",
-  "checkpoint": "P1-04-CP06-R5-EXACT-LIGHTGBM-TAG-MISMATCH-FOCUSED-CORRECTION",
+  "checkpoint": "P1-04-CP06-R6-FINALIZE",
   "clean_host_transfer_tested": false,
-  "cold_pipeline_implementation_status": "CP06-R5 exact-artifact LightGBM filename/WHEEL mismatch exception and focused install/regression passed; full C01-C13 recovery and C08 122-candidate installation were not run.",
+  "cold_pipeline_implementation_status": "Future-only exact-byte stage receipt-history correction implemented; 8/8 synthetic controls passed. No actual recovery/resume or runtime operation authorized or performed in this finalization. Historical R6 result remains prior-session-reported and raw-evidence-unverifiable.",
   "cold_recover_exit": null,
   "cold_resume_exit": null,
   "completed": [
@@ -35,7 +36,10 @@
     "CP06-R5 actual install_named_wheels path installed locked NumPy 2.1.3, SciPy 1.18.1 and LightGBM 4.6.0 into a disposable CPython 3.12.12 venv; pip check and both existing cucumber LightGBM model loads/predictions passed.",
     "CP06-R5 existing tests/test_cucumber_prediction_pipeline.py focused regression passed 5/5 in a disposable 12-pin locked dependency subset.",
     "CP06-R5 reconstructed CP06-R4 LightGBM WHEEL text from the preserved R4 JSON and verified the original 106-byte SHA-256 without editing R4 evidence.",
-    "CP06-R5 corrected the unsupported remote-ref preservation assertion; only the 30-head read-only snapshot and matching P1 tip are claimed."
+    "CP06-R5 corrected the unsupported remote-ref preservation assertion; only the 30-head read-only snapshot and matching P1 tip are claimed.",
+    "CP06-R6 source-publication head 249cd4a698a706a62ee83fa8f823cf4054ac2a93 fetched and authenticated readback verified; historical execution subject kept at bf8be024da552d4455674273b5379ebc194d198a.",
+    "CP06-R6 evidence survival audit recorded absence; no missing receipt or digest reconstructed.",
+    "Future-only exact-byte receipt-history correction added with 8/8 synthetic controls; historical runtime not reused to claim new-source qualification."
   ],
   "completed_cold_stages": [],
   "cp01_development_accepted": true,
@@ -184,19 +188,19 @@
     "published_cp06_r4": "3ce20934f233f597e012716e7cbadc412b8ae3c3",
     "published_cp06_r4_tree": "716d093bdcf3e8644e6ad538e3c4e1c9d7ab9dec"
   },
-  "evidence_scope_note": "The R5 installation and tests are focused support only; they do not establish C08, full recovery, runtime qualification, P1-04 readiness/acceptance, or clean-host transfer. CP06-R4 remains a historical C08 failure and its roots/evidence were not modified.",
-  "first_incomplete_stage": "C01 (full cold driver not invoked for CP06-R5)",
+  "evidence_scope_note": "CP06-R6 raw evidence and target-bound runtime/broker roots did not survive into finalization. Prior successful cold-resume/idempotence details remain narrative-only; R5 focused install/test evidence is distinct and cannot replace R6 provenance. Current receipt-retention controls are synthetic-only.",
+  "first_incomplete_stage": "UNVERIFIABLE_RAW_R6_RECEIPTS_ABSENT",
   "fresh_allocation_reproducibility": false,
-  "full_cold_recovery_tested": false,
+  "full_cold_recovery_tested": null,
   "general_central_review_required": true,
   "handoff_manifest_validation": {
-    "evidence": "evidence/CP06-R5/handoff-manifest-validation.json",
-    "file_count": 216,
+    "evidence": "evidence/CP06-R6/global-manifest-validation.json",
+    "file_count": 249,
     "manifest_self_excluded": true,
-    "path_basis": "Active backend root",
+    "path_basis": "Active backend root; exact docs/M3/parallel/P1-runtime/** and scripts/parallel/p1-runtime/** scope",
     "status": "PASS",
-    "subject_sha": "3ce20934f233f597e012716e7cbadc412b8ae3c3",
-    "validation_report_excluded_from_both_manifests": true
+    "subject_sha": "249cd4a698a706a62ee83fa8f823cf4054ac2a93",
+    "validation_report_excluded_from_manifest": true
   },
   "implementation_checkpoint_commit": "fa7771fef658d560808b52c7a8e9b2bfcfe18571",
   "implementation_checkpoint_parent": "e3ddb2309ec0b800d4b8e178d147ffa59cdaf11d",
@@ -206,13 +210,13 @@
   "lane_accepted": false,
   "local_execution_branch": "arena/fc6ee1ee-agrisence",
   "merge_performed": false,
-  "next_action": "Independent Central review the local CP06-R5 implementation and evidence; separately authorize any future full cold C01-C13 run against the reviewed entry with fresh disjoint private roots. Do not reuse or modify the retained R4 partial runtime and do not begin P1-05.",
+  "next_action": "Independent Central review of this local CP06-R6 evidence/source checkpoint. Recovery/resume, runtime rebuild, package installation, broker build, and model inference were not authorized or performed here; any future execution requires separate authorization. Do not begin P1-05.",
   "owner_action_required": false,
   "p1_03_technical_candidate_ready": true,
   "p1_03_technical_qualification_accepted": true,
   "p1_04_technical_candidate_ready": false,
   "physical_actuation_performed": false,
-  "portable_recovery_scope": "CP06-R5 focused exact LightGBM exception controls, real locked named-wheel install, two cucumber LightGBM model smoke loads, and existing five-test cucumber pipeline regression only; no full cold driver, complete lock, broker, new-runtime qualification, clean-host, or cross-host qualification.",
+  "portable_recovery_scope": "No portable/full recovery qualification is established by this finalization: R6 raw receipts and the target mapping needed to identify target-bound runtime/broker paths are absent. CP06-R5 LightGBM results remain historical focused supporting evidence only.",
   "previous_runtime_used": false,
   "producing_allocation_runtime_qualified": true,
   "production_deployed": false,
@@ -237,18 +241,117 @@
   "published_cp06_tree": "aef9ec698ee82850f9b94290d31e310d659dc6ee",
   "pytest_central_disposition": "Preserve pytest==9.2.0 as canonical; no extra test distributions",
   "remaining": [
-    "Independent Central review of the local CP06-R5 source diff, evidence and final local checkpoint; no remote publication has occurred.",
-    "If separately authorized after review, run full cold C01-C13 from a fresh reviewed publication in new disjoint private roots; do not reuse R4 partial roots.",
-    "The complete 123-package install, canonical full freeze, C08 122 external candidates and C09-C13 remain untested.",
-    "New-runtime qualification, broker/Paho and transport/startup qualification remain outstanding.",
-    "Clean-host/cross-host transfer remains untested.",
-    "P1-05 requires separate authorization; General Central A6, RT02 and final integration remain residuals."
+    "Independent Central review of the current local source, evidence, exact-scope manifest, and checkpoint is still required; P1-04 acceptance is not claimed.",
+    "R6 C01-C13 receipts, C08/C10 installation provenance, the original C11 failure bytes, C12 case receipts, C13 fingerprint receipt, successful exit logs, and REUSE journals were not recovered.",
+    "No recovery or resume rerun is authorized by this checkpoint. The new receipt-retention code has only synthetic controls, not runtime qualification.",
+    "A6, RT02, final integrated regression, and consuming-allocation qualification remain General Central residuals.",
+    "P1-05 remains unopened and requires separate authorization."
   ],
   "remote_write_performed": false,
   "runtime_qualified": false,
   "scientific_wheels_verified": 0,
-  "status": "CP06_R5_FOCUSED_LIGHTGBM_INSTALL_AND_CUCUMBER_REGRESSION_PASS_FULL_COLD_UNTESTED",
-  "subject_role": "Published CP06-R4 entry used as the base for a local CP06-R5 focused correction; the R5 change has not been published remotely.",
-  "subject_sha": "3ce20934f233f597e012716e7cbadc412b8ae3c3",
-  "test_results": "evidence/CP06-R5/"
+  "status": "CP06_R6_PRIOR_EXECUTION_REPORTED_RAW_EVIDENCE_ABSENT_RETENTION_CONTROLS_PASS_NOT_ACCEPTED",
+  "subject_role": "CP06-R6 source-preservation publication and local finalization parent; historical recovery execution subject remains bf8be024da552d4455674273b5379ebc194d198a. No P1-04 acceptance.",
+  "subject_sha": "249cd4a698a706a62ee83fa8f823cf4054ac2a93",
+  "test_results": "evidence/CP06-R6/receipt-retention-controls.json",
+  "cp06_r5_historical_handoff_manifest_validation": {
+    "evidence": "evidence/CP06-R5/handoff-manifest-validation.json",
+    "file_count": 216,
+    "manifest_self_excluded": true,
+    "path_basis": "Active backend root",
+    "status": "PASS",
+    "subject_sha": "3ce20934f233f597e012716e7cbadc412b8ae3c3",
+    "validation_report_excluded_from_both_manifests": true
+  },
+  "recorded_utc": "2026-12-12T22:59:29Z",
+  "recovery_execution_subject": "bf8be024da552d4455674273b5379ebc194d198a",
+  "published_entry_head": "249cd4a698a706a62ee83fa8f823cf4054ac2a93",
+  "published_entry_tree": "664edad2cd35e9156dcdb6cf864114bb3438e4d6",
+  "published_entry_parent": "bf8be024da552d4455674273b5379ebc194d198a",
+  "evidence_publication_is_not_execution_subject": true,
+  "reported_runtime_fingerprint": "ef8ab5fca50f0a814f9b421965b49d055d610038ca5a1afeb2005b3254b7f0ec",
+  "reported_runtime_fingerprint_verification": "PRIOR_SESSION_REPORT_ONLY_NOT_RECOMPUTED_RUNTIME_ROOT_ABSENT",
+  "r6_prior_session_report": {
+    "reported_invocations": [
+      {
+        "operation": "resume --cold after C11 failure",
+        "reported_exit": 0,
+        "reported_disposition": "COLD_RUNTIME_QUALIFIED",
+        "reported_stages": [
+          "C01",
+          "C02",
+          "C03",
+          "C04",
+          "C05",
+          "C06",
+          "C07",
+          "C08",
+          "C09",
+          "C10",
+          "C11",
+          "C12",
+          "C13"
+        ]
+      },
+      {
+        "operation": "resume --cold idempotence retry",
+        "reported_exit": 0,
+        "reported_disposition": "COLD_RUNTIME_QUALIFIED",
+        "reported_reuse": [
+          "C11",
+          "C12"
+        ]
+      }
+    ],
+    "raw_evidence_status": "ABSENT_IN_FINALIZATION_WORKSPACE",
+    "verification": "NOT_INDEPENDENTLY_VERIFIED"
+  },
+  "r6_evidence_survival": {
+    "root": "/tmp/p1-cp06-r6-evidence",
+    "root_survived": false,
+    "raw_files_copied": 0,
+    "missing_named_reports": [
+      "final-verification.json",
+      "resume-idempotence.json",
+      "stage-receipt-retention-gap.json"
+    ],
+    "C01_C13_receipts": "ABSENT",
+    "original_C11_failure": "ABSENT_SHA256_NOT_RECALCULABLE",
+    "target_bound_runtime_path_identifiable": false,
+    "target_bound_broker_path_identifiable": false,
+    "previously_named_CP06_R4_runtime_and_broker_paths": "ABSENT; NOT REBOUND TO R6"
+  },
+  "cp06_r6_retention_correction": {
+    "implemented_in_current_source": true,
+    "qualified_by_historical_R5_execution": false,
+    "synthetic_controls_passed": 8,
+    "synthetic_controls_failed": 0,
+    "actual_cold_driver_run_after_correction": false,
+    "evidence": "evidence/CP06-R6/receipt-retention-controls.json"
+  },
+  "c08_original_detailed_receipt_recovered": false,
+  "c08_original_installation_provenance": "NOT_RECOVERED",
+  "c10_original_detailed_receipt_recovered": false,
+  "c10_original_installation_provenance": "NOT_RECOVERED",
+  "c11_failure_sha256": "NOT_RECALCULABLE_RECEIPT_ABSENT",
+  "c11_root_cause": "UNCONFIRMED",
+  "c12_actual_model_results": "NOT_VERIFIABLE_RAW_CASE_RECEIPTS_ABSENT",
+  "p1_05_started": false,
+  "general_central_residuals": [
+    "A6",
+    "RT02",
+    "final integrated regression",
+    "consuming-allocation cold qualification"
+  ],
+  "execution_permissions": {
+    "runtime_rebuilt": false,
+    "recovery_rerun": false,
+    "resume_rerun": false,
+    "package_reinstallation": false,
+    "remote_write": false,
+    "merge_or_pr": false,
+    "production_deployment": false,
+    "physical_actuation": false
+  },
+  "subject_tree": "664edad2cd35e9156dcdb6cf864114bb3438e4d6"
 }

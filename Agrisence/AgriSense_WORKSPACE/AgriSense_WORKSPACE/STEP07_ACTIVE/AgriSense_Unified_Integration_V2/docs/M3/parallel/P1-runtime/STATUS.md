@@ -1,8 +1,20 @@
-# P1 runtime recovery — CP06-R5 local correction and current disposition
+# P1 runtime recovery — CP06-R6 finalization and current disposition
 
-**Current result: focused LightGBM wheel-exception validation and application regression passed; full cold recovery and runtime qualification remain untested.** R5 is a local change based directly on published CP06-R4 `3ce20934f233f597e012716e7cbadc412b8ae3c3` (tree `716d093bdcf3e8644e6ad538e3c4e1c9d7ab9dec`, parent `80566961087b781c12fe86725f4d2ade1109ed22`) on `arena/fc6ee1ee-agrisence`. It has not been pushed or otherwise published.
+**Current disposition: R6 qualification was reported as successful in the prior interactive run, but its raw evidence did not survive into this finalization workspace.** The current audit cannot independently verify C01–C13, successful exits, idempotence, C11/C12 details, or the reported fingerprint. P1-04 acceptance is not claimed.
 
-## CP06-R5 focused result
+## CP06-R6 finalization
+
+The authenticated publication `249cd4a698a706a62ee83fa8f823cf4054ac2a93` (tree `664edad2cd35e9156dcdb6cf864114bb3438e4d6`, parent `bf8be024da552d4455674273b5379ebc194d198a`) is a source-preservation head. The reported R6 recovery execution subject remains `bf8be024da552d4455674273b5379ebc194d198a`; the new publication is not a rebind or new runtime qualification.
+
+At the start of this directive, `/tmp/p1-cp06-r6-evidence`, the named preflight files, and controller logs were absent. No R6 `target.json` survived to identify target-bound runtime/broker paths; the previously noted CP06-R4 runtime and broker paths were separately checked and were absent. No C01–C13 raw receipt, C11 original failure receipt, C09 output, C12 per-case result, C13 receipt, successful process exit log, or idempotence journal was recovered. The required `final-verification.json`, `resume-idempotence.json`, and `stage-receipt-retention-gap.json` are not reconstructed. See `evidence/CP06-R6/evidence-survival-audit.md` and `evidence/CP06-R6/receipt-retention-reconciliation.json`.
+
+The earlier conversation reported two successful same-target `resume --cold` invocations, C01–C13 PASS, a second-pass C11/C12 REUSE, and fingerprint `ef8ab5fca50f0a814f9b421965b49d055d610038ca5a1afeb2005b3254b7f0ec`. These are prior narrative claims, not independently verified raw evidence here; the fingerprint was not recomputed. The C11 first failure digest cannot be recalculated because its receipt is absent. The suspected CONNACK race remains unconfirmed.
+
+The bounded C08/C10 audit did not recover their original detailed PASS receipts or another actual log containing those details. No R6 target mapping or target-bound runtime/broker roots survived, so current package/binary identities and actual installation provenance cannot be revalidated. The previously noted CP06-R4 paths are not treated as R6 bindings. The committed input lock provides expected values only; it is not evidence of the specific R6 wheel acquisition or installation. CP06-R4 and CP06-R5 receipts remain historical and are not substituted for R6.
+
+A future-only receipt-retention correction now archives exact prior stage and attempt receipt bytes, byte counts, SHA-256, and target mapping before replacement; interrupted or mismatched archives fail closed. Eight focused synthetic controls passed (0 failed), including driver-wiring and forced version-collision no-overwrite checks. No actual recovery/resume, runtime build, package install, broker build, or model inference was run. The correction is not qualified by the historical R5 execution. P1-04 remains unadjudicated; P1-05 is not started. A6, RT02 and final integration remain General Central residuals.
+
+## Historical CP06-R5 focused result
 
 The shared verified-wheel path now contains an exception bound to only the exact locked `lightgbm==4.6.0` archive and its exact URL, filename, archive size/hash, filename/WHEEL tag sets, and raw WHEEL bytes/hash. The target interpreter must independently support both the filename tag and the internal WHEEL tag; all other wheels retain strict tag-intersection checks. The installer receipt records the exception and each tag set's target compatibility.
 
@@ -12,7 +24,7 @@ These are **focused supporting proofs only**, not a complete C08 stage or canoni
 
 **Historical CP06-R4 remains unchanged and failed at C08 after 37/122 wheels** on the filename/WHEEL tag disagreement; C09-C13 were not reached. R5 did not rerun full cold recovery. C01-C13, all 123 locked distributions, the canonical full-environment freeze, full C08 wheel acquisition/installation, broker/Paho, transport/startup, new-runtime qualification, and clean-host/cross-host transfer remain untested. P1-04 is **not technically candidate-ready and not accepted**; P1-05 is not authorized. No remote write, push, merge, deployment, or physical actuation occurred.
 
-Evidence: [`evidence/CP06-R5/README.md`](evidence/CP06-R5/README.md), [`evidence/CP06-R5/evidence-manifest.json`](evidence/CP06-R5/evidence-manifest.json), and the per-control/installation/regression receipts in that directory. The complete P1-runtime file handoff is indexed by `HANDOFF_MANIFEST.json`; its R5 digest and coverage validation is recorded in [`evidence/CP06-R5/handoff-manifest-validation.json`](evidence/CP06-R5/handoff-manifest-validation.json).
+Historical R5 evidence: [`evidence/CP06-R5/README.md`](evidence/CP06-R5/README.md), [`evidence/CP06-R5/evidence-manifest.json`](evidence/CP06-R5/evidence-manifest.json), and the per-control/installation/regression receipts in that directory. The contemporaneous R5 handoff validation is preserved at [`evidence/CP06-R5/handoff-manifest-validation.json`](evidence/CP06-R5/handoff-manifest-validation.json); the current exact-scope two-root manifest and CP06-R6 validation are recorded in `HANDOFF_MANIFEST.json` and [`evidence/CP06-R6/global-manifest-validation.json`](evidence/CP06-R6/global-manifest-validation.json).
 
 ## Historical CP06-R3 result (preserved)
 

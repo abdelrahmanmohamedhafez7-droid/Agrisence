@@ -1,0 +1,38 @@
+{
+  "classification": "CP06-R6_EXACT_SCOPE_GLOBAL_HANDOFF_MANIFEST_VALIDATION",
+  "status": "PASS",
+  "recorded_utc": "2026-12-12T23:01:48Z",
+  "primary_workspace": "/home/user/Agrisence",
+  "branch": "arena/fc6ee1ee-agrisence",
+  "publication_head": "249cd4a698a706a62ee83fa8f823cf4054ac2a93",
+  "execution_subject": "bf8be024da552d4455674273b5379ebc194d198a",
+  "global_scope_roots": [
+    "docs/M3/parallel/P1-runtime/**",
+    "scripts/parallel/p1-runtime/**"
+  ],
+  "handoff_manifest": {
+    "path": "docs/M3/parallel/P1-runtime/HANDOFF_MANIFEST.json",
+    "sha256": "8b03a90e5cf99f76730ac1fb6ba61c9114ae2fde17d00fe69b1ac62a2b36d74d",
+    "file_count": 249,
+    "docs_files": 226,
+    "script_files": 23,
+    "all_sizes_and_sha256_match": true,
+    "coverage_exact": true,
+    "self_excluded": true,
+    "post_manifest_validation_report_excluded": true,
+    "post_manifest_validation_report": "docs/M3/parallel/P1-runtime/evidence/CP06-R6/global-manifest-validation.json",
+    "unlisted_or_out_of_scope_files": []
+  },
+  "r6_evidence_manifest": {
+    "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R6/evidence-manifest.json",
+    "sha256": "340652db97b7bda7f006b51a0d792314e18f21028e5674db3deb2050014ad02c",
+    "file_count": 6,
+    "all_sizes_and_sha256_match": true,
+    "coverage_exact": true,
+    "self_excluded": true,
+    "global_validation_report_excluded": true,
+    "unlisted_or_out_of_scope_files": []
+  },
+  "corrected_coverage_gap": "The previous 216-entry R5 handoff listed P1 documentation only and omitted all 21 P1 runtime scripts. This manifest now enumerates every regular file in both exact P1-owned roots, including local preservation artifacts and CP06-R6 audit/control files; only the global manifest itself and this post-manifest report are excluded.",
+  "execution_or_acceptance_claimed": false
+}

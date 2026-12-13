@@ -1,0 +1,89 @@
+{
+  "record_type": "CP06-R6-BOUNDED-RECEIPT-PROVENANCE-RECONCILIATION",
+  "recorded_utc": "2026-12-12T22:59:19Z",
+  "execution_subject": "bf8be024da552d4455674273b5379ebc194d198a",
+  "publication_head": "249cd4a698a706a62ee83fa8f823cf4054ac2a93",
+  "scope": "Read-only bounded search of the named R6 evidence root, the previously noted CP06-R4 runtime/broker paths, named process-log directories, and committed P1-owned source/evidence. No target-bound R6 runtime/broker path could be recovered without target.json. No unrelated user files or credential paths searched.",
+  "r6_raw_evidence_root": {
+    "path": "/tmp/p1-cp06-r6-evidence",
+    "status": "ABSENT",
+    "raw_files_inventoried": 0,
+    "named_summaries": {
+      "final-verification.json": "ABSENT",
+      "resume-idempotence.json": "ABSENT",
+      "stage-receipt-retention-gap.json": "ABSENT"
+    },
+    "stage_receipts_and_attempt_journals": "ABSENT",
+    "archived_failure_receipts": "ABSENT",
+    "qualification_directories_and_logs": "ABSENT",
+    "historical_C11_failure": "ABSENT",
+    "historical_C11_failure_sha256": "NOT_RECALCULABLE"
+  },
+  "bounded_alternate_locations_checked": {
+    "three_named_controller_process_log_directories": "ABSENT; process-output service returned not_found for all reported run IDs",
+    "published_R6_source_tree_evidence_CP06_R6": "ABSENT",
+    "committed_P1_CP06_R2_to_R5_files": "PRESENT but historical/scope-distinct; no R6 stage receipt or R6 C08/C10 successful install receipt located",
+    "search_restriction": "No broad search under the user home, credential stores, unrelated files, or generic cache directories.",
+    "previously_named_runtime_and_broker_paths": "The named temporary paths were CP06-R4 paths; both absent. They were not rebound to R6."
+  },
+  "prior_session_narrative_only": {
+    "reported_first_resume_disposition": "COLD_RUNTIME_QUALIFIED, exit 0, C01-C13 listed PASS",
+    "reported_second_resume_disposition": "COLD_RUNTIME_QUALIFIED, exit 0; C11/C12 reported REUSE",
+    "reported_fingerprint": "ef8ab5fca50f0a814f9b421965b49d055d610038ca5a1afeb2005b3254b7f0ec",
+    "reported_first_C11_failure": "gateway connected=false, then a later retry passed without source change; root cause unconfirmed",
+    "evidentiary_weight": "Conversation/tool-result narrative only. Raw receipts and process logs are absent in this audit; values are not upgraded to independently verified evidence."
+  },
+  "C08": {
+    "ORIGINAL_RECEIPT_RECOVERED": false,
+    "ORIGINAL_DETAIL_PRESENT_IN_ANOTHER_ACTUAL_LOG": "NOT_FOUND_IN_BOUNDED_SEARCH",
+    "CURRENT_INSTALLED_IDENTITY_VERIFIED": false,
+    "CURRENT_ARCHIVE_IDENTITY_VERIFIED": false,
+    "ORIGINAL_INSTALLATION_PROVENANCE_NOT_RECOVERED": true,
+    "unresolved_provenance": [
+      "original per-wheel archive bytes, SHA-256, and sizes for the reported 122 external wheels",
+      "actual named-pin installation receipts and wheelhouse-origin enforcement for each package",
+      "bundled pip archive/install provenance in the executed R6 venv",
+      "actual LightGBM 4.6.0 exception receipt used during R6",
+      "the original successful C08 detailed stage receipt and complete attempt journal"
+    ],
+    "evidence_boundary": "RECOVERY_INPUT_LOCK.json, RECOVERY_WHEELS.requirements.txt, CP06-R4 failure records, and CP06-R5 focused LightGBM evidence are source/older-checkpoint evidence only; none proves the missing R6 installation."
+  },
+  "C10": {
+    "ORIGINAL_RECEIPT_RECOVERED": false,
+    "ORIGINAL_DETAIL_PRESENT_IN_ANOTHER_ACTUAL_LOG": "NOT_FOUND_IN_BOUNDED_SEARCH",
+    "CURRENT_INSTALLED_IDENTITY_VERIFIED": false,
+    "CURRENT_ARCHIVE_IDENTITY_VERIFIED": false,
+    "ORIGINAL_INSTALLATION_PROVENANCE_NOT_RECOVERED": true,
+    "unresolved_provenance": [
+      "actual Mosquitto source archive acquisition and archive-byte verification in R6",
+      "actual Mosquitto build result and binary qualification receipt in R6",
+      "actual F04 plugin build/source-to-binary provenance in R6",
+      "original Paho 2.1.0 wheel acquisition bytes/hash receipt",
+      "actual separate client-venv Paho installation provenance and post-install identity"
+    ],
+    "evidence_boundary": "The published lock and source identify expected Mosquitto/Paho inputs; expected hashes and pins are not proof those exact bytes were acquired or installed in the absent R6 run. CP06-R5 did not execute C10."
+  },
+  "c11_and_c12": {
+    "C11_original_failure_raw_bytes": "ABSENT",
+    "C11_original_failure_full_sha256": "NOT_RECALCULABLE",
+    "C11_retry_evidence": "PRIOR_SESSION_REPORT_ONLY; raw successful receipt absent",
+    "C11_root_cause": "UNCONFIRMED",
+    "C12_case_receipts": "ABSENT",
+    "C12_reported_case_count": 10,
+    "C12_case_count_status": "PRIOR_SESSION_REPORT_ONLY; not independently verifiable",
+    "C12_model_versions_artifact_digests_outputs_and_runtime_identity": "NOT_RECOVERED; no replacement from CP06-R2/R4/R5 is permitted"
+  },
+  "c13_and_idempotence": {
+    "C13_receipt": "ABSENT",
+    "reported_fingerprint_recomputed": false,
+    "successful_resume_exit_logs": "ABSENT",
+    "successful_second_resume_exit_logs": "ABSENT",
+    "REUSE_journals": "ABSENT"
+  },
+  "current_checkpoint_controls": {
+    "receipt_retention_synthetic_controls": "PASS 8/8; synthetic-only and not R6 runtime evidence",
+    "retention_correction_is_retroactive": false,
+    "r6_historical_receipts_fabricated": false
+  },
+  "acceptance": "NOT_CLAIMED; Independent P1 Central review and a future authorized evidence-complete qualification are outside this checkpoint."
+}

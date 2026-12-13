@@ -25,7 +25,7 @@
     "xorgproto.tar.gz": "78217ba3acd517ed5b12933ee24e5c41fb7409ced8e9b4c0fa7bf08464e6d675",
     "glvnd.tar.gz": "e31dd71441604cf7467397e740af8070caa84133b5ed71241d3d5ca84c950baf"
   },
-  "qualification": "Top-level identities are expected pins; actual current measurements are separately labeled",
+  "qualification": "Top-level runtime values are immutable expected pins/contract values. Historical actual_current refers to the prior producing-allocation runtime only. R6 actual runtime measurements are unverified because the R6 target and receipts are absent.",
   "actual_current": {
     "native_runtime_qualified": true,
     "build_tools_freeze_sha256": "60a5bf7f3d0c5bace4d07a23c08c9d21c39782512d821e07b113bc17d6ec8dd2",
@@ -209,7 +209,7 @@
       "ultralytics": {
         "exit": 0,
         "seconds": 1.694,
-        "stdout": "Creating new Ultralytics Settings v0.0.8 file ✅ \nView Ultralytics Settings with 'yolo settings' or at '/home/user/p1-runtime/candidate-p102/cp04-h9saof3p/Ultralytics/settings.json'\nUpdate Settings with 'yolo settings key=value', i.e. 'yolo settings runs_dir=path/to/dir'. For help see https://docs.ultralytics.com/usage/settings.\n8.4.192 /home/user/p1-runtime/candidate-p102/venv/lib/python3.12/site-packages/ultralytics/__init__.py\nAUTOINSTALL False",
+        "stdout": "Creating new Ultralytics Settings v0.0.8 file \u2705 \nView Ultralytics Settings with 'yolo settings' or at '/home/user/p1-runtime/candidate-p102/cp04-h9saof3p/Ultralytics/settings.json'\nUpdate Settings with 'yolo settings key=value', i.e. 'yolo settings runs_dir=path/to/dir'. For help see https://docs.ultralytics.com/usage/settings.\n8.4.192 /home/user/p1-runtime/candidate-p102/venv/lib/python3.12/site-packages/ultralytics/__init__.py\nAUTOINSTALL False",
         "stderr": ""
       },
       "pi_heif": {
@@ -360,5 +360,53 @@
   },
   "published_cp06_r2_entry": "e3ddb2309ec0b800d4b8e178d147ffa59cdaf11d",
   "published_cp06_r2_tree": "8fa5a76b25e03e5fd5ab449aa662b7ca8c852a6b",
-  "cp06_r3_implementation_checkpoint": "fa7771fef658d560808b52c7a8e9b2bfcfe18571"
+  "cp06_r3_implementation_checkpoint": "fa7771fef658d560808b52c7a8e9b2bfcfe18571",
+  "cp06_r6_finalization_audit": {
+    "recorded_utc": "2026-12-12T22:59:29Z",
+    "execution_subject": {
+      "commit": "bf8be024da552d4455674273b5379ebc194d198a",
+      "role": "reported R6 recovery source; target.json did not survive finalization"
+    },
+    "publication_subject": {
+      "commit": "249cd4a698a706a62ee83fa8f823cf4054ac2a93",
+      "tree": "664edad2cd35e9156dcdb6cf864114bb3438e4d6",
+      "parent": "bf8be024da552d4455674273b5379ebc194d198a",
+      "role": "source-preservation publication only; not a runtime rebind"
+    },
+    "runtime_measurements": {
+      "CPython": "UNVERIFIED; no target-bound R6 runtime path available",
+      "SQLite": "UNVERIFIED; no target-bound R6 runtime path available",
+      "SQLite_source_id": "UNVERIFIED; no target-bound R6 runtime path available",
+      "OpenSSL": "UNVERIFIED; no target-bound R6 runtime path available",
+      "zlib_compile": "UNVERIFIED; no target-bound R6 runtime path available",
+      "zlib_runtime": "UNVERIFIED; no target-bound R6 runtime path available",
+      "ctypes": "UNVERIFIED; no target-bound R6 runtime path available",
+      "GLVND": "UNVERIFIED; no target-bound R6 runtime path available",
+      "native_linkage": "UNVERIFIED; no target-bound R6 runtime path available",
+      "pip_check": "NOT RUN; no target-bound R6 runtime path available"
+    },
+    "expected_contract_values_are_not_R6_measurements": {
+      "CPython": "3.12.12",
+      "SQLite": "3.50.4",
+      "SQLite_source_id": "2025-07-30 19:33:53 4d8adfb30e03f9cf27f800a2c1ba3c48fb4ca1b08b0f5ed59a4d5ecbf45e20a3",
+      "OpenSSL": "3.0.20",
+      "zlib_compile": "1.3.1",
+      "zlib_runtime": "1.3.1",
+      "GLVND": "1.6.0",
+      "package_freeze_entries": 123,
+      "package_freeze_sha256": "75d305cf99f971a5aa434f532cb5b4be1be62551b4deb0796e61f7a1ed339597",
+      "build_tools_freeze_sha256": "60a5bf7f3d0c5bace4d07a23c08c9d21c39782512d821e07b113bc17d6ec8dd2",
+      "PTH_sha256": "2638ce9e2500e572a5e0de7faed6661eb569d1b696fcba07b0dd223da5f5d224"
+    },
+    "reported_fingerprint": "ef8ab5fca50f0a814f9b421965b49d055d610038ca5a1afeb2005b3254b7f0ec",
+    "reported_fingerprint_status": "PRIOR_SESSION_NARRATIVE_ONLY_NOT_RECOMPUTED",
+    "R6_raw_receipts": "ABSENT",
+    "C08_original_detailed_provenance": "NOT_RECOVERED",
+    "C10_original_detailed_provenance": "NOT_RECOVERED",
+    "C11_failure_root_cause": "UNCONFIRMED",
+    "P1_04_acceptance": false,
+    "target_bound_runtime_path_identifiable": false,
+    "target_bound_broker_path_identifiable": false,
+    "previously_named_CP06_R4_runtime_and_broker_paths": "ABSENT; not rebound to R6"
+  }
 }

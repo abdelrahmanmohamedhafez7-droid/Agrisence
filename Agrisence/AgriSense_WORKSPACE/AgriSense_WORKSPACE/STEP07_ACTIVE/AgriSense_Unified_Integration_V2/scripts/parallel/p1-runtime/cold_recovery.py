@@ -18,6 +18,7 @@ import sys
 import tempfile
 import time
 from intake import acquire
+from receipt_history import preserve_stage_records, validate_history
 from recover_runtime import (Blocked, DOC, ROOT, assert_freeze, file_at, private,
                              require_storage, sha, verified, verify_archives)
 from verified_wheels import WheelError, assert_raw_freeze, install_named_wheels
@@ -533,6 +534,8 @@ print(sys.executable,sys.prefix,sys.base_prefix)
                     if any(self.r.iterdir()) or any(self.q.iterdir()):
                         raise Blocked('nonempty target roots without recovery identity')
                     atomic(meta,mapping)
+                target_bytes=file_at(self.e,meta.name).read_bytes()
+                validate_history(self.e,target_bytes,self.repo)
                 with tempfile.TemporaryDirectory(prefix='p1-cold-') as t:
                     self.scratch=Path(t); self.env=dict(PATH='/usr/bin:/bin',HOME=t,TMPDIR=t,XDG_CACHE_HOME=t,YOLO_CONFIG_DIR=t,AGRISENSE_DB_PATH=t+'/cold.sqlite3',AGRISENCE_RUNTIME_ROOT=str(self.r),LD_LIBRARY_PATH=f'{self.r}/deps/lib:{self.r}/deps/lib64',OPENSSL_CONF=str(self.r/'src/openssl/apps/openssl.cnf'),YOLO_AUTOINSTALL='False',CUDA_VISIBLE_DEVICES='-1',OMP_NUM_THREADS='1',OPENBLAS_NUM_THREADS='1',TF_NUM_INTRAOP_THREADS='1',TF_NUM_INTEROP_THREADS='1',TF_CPP_MIN_LOG_LEVEL='2',PYTEST_DISABLE_PLUGIN_AUTOLOAD='1',PYTHONDONTWRITEBYTECODE='1',GIT_TERMINAL_PROMPT='0',GIT_CONFIG_NOSYSTEM='1')
                     for stage in IDS:
@@ -544,10 +547,12 @@ print(sys.executable,sys.prefix,sys.base_prefix)
                         last_attempt=self.stage_receipt(stage+'.attempt')
                         if any(r and r.get('contract')!=self.contract for r in (prior,last_attempt)):
                             raise Blocked(f'{stage}: previous record belongs to a different contract')
-                        if last_attempt and last_attempt.get('status')!='PASS':
-                            atomic(self.e/f'{stage}.previous-{time.time_ns()}.json',last_attempt)
                         if prior is None:
                             prior=last_attempt
+                        # Preserve exact bytes for both the prior stage result and
+                        # attempt journal before either path is atomically replaced.
+                        # Archival errors stop here; the existing receipts remain intact.
+                        preserve_stage_records(self.e,stage,target_bytes,self.repo)
                         atomic(journal,attempt)
                         try:
                             if stage in ('C02','C03','C09','C11','C12','C13') and not (stage in ('C02','C03') and self.a.operation=='resume' and prior and prior.get('status')=='PASS'):

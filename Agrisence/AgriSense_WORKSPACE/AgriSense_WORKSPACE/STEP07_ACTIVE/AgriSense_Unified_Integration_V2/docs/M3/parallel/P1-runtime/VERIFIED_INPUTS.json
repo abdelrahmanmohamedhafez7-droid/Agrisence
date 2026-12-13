@@ -727,5 +727,45 @@
     "prior_R3_worktree_report_proof": "NOT_PRESENT_NOT_CLAIMED_RECOVERED",
     "evidence": "evidence/CP06-R3/",
     "full_cold_recovery_tested": false
+  },
+  "cp06_r6_evidence_reconciliation": {
+    "recorded_utc": "2026-12-12T22:54:59Z",
+    "execution_subject": "bf8be024da552d4455674273b5379ebc194d198a",
+    "publication_head": "249cd4a698a706a62ee83fa8f823cf4054ac2a93",
+    "publication_tree": "664edad2cd35e9156dcdb6cf864114bb3438e4d6",
+    "publication_parent": "bf8be024da552d4455674273b5379ebc194d198a",
+    "recovery_input_lock": {
+      "path": "RECOVERY_INPUT_LOCK.json",
+      "sha256": "063eeeca0231865878beebd852491d2a57075f5e69b5b87bd9793a7ccceb1d43",
+      "meaning": "expected candidate/input contract only; does not prove R6 acquisition or installation"
+    },
+    "r6_evidence_root": "ABSENT",
+    "actual_C01_C13_receipts": "NOT_AVAILABLE",
+    "actual_archive_acquisition_receipts": "NOT_AVAILABLE",
+    "actual_C08_installation_receipts": "NOT_RECOVERED",
+    "actual_C09_qualification_receipt": "NOT_AVAILABLE",
+    "actual_C10_broker_and_Paho_installation_receipts": "NOT_RECOVERED",
+    "actual_C11_C12_C13_receipts": "NOT_AVAILABLE",
+    "prior_session_reported_fingerprint": "ef8ab5fca50f0a814f9b421965b49d055d610038ca5a1afeb2005b3254b7f0ec",
+    "prior_session_reported_fingerprint_verification": "NOT_RECOMPUTED_RUNTIME_AND_RECEIPTS_ABSENT",
+    "C08_lock_contract": {
+      "external_candidates_expected": 122,
+      "bundled_pip_expected": {
+        "archive_member": "cpython-3.12.12/Lib/ensurepip/_bundled/pip-25.0.1-py3-none-any.whl",
+        "bytes": 1841526,
+        "sha256": "c46efd13b6aa8279f33f2864459c8ce587ea6a1a59ee20de055868d8f7688f7f"
+      },
+      "installation_provenance": "NOT_RECOVERED"
+    },
+    "C10_lock_contract": {
+      "mosquitto_tag_expected": "v2.0.23",
+      "mosquitto_commit_expected": "4a757270c88123d2ea24614e6aea49ed993cca84",
+      "mosquitto_archive_sha256_expected": "891a7002b8b42c3509f0005005bcc2232152cbd1208b1d95199abe3912269b21",
+      "plugin_source_blob_expected": "ece1136fb3cf18ca468fbe3227d6de5956810995",
+      "paho_version_expected": "2.1.0",
+      "paho_wheel_sha256_expected": "6db9ba9b34ed5bc6b6e3812718c7e06e2fd7444540df2455d2c51bd58808feee",
+      "actual_acquisition_or_installation": "NOT_VERIFIED"
+    },
+    "interpretation": "Previously published input identities remain immutable expected values. They are not substituted for missing R6 run receipts, archive bytes, installed RECORDs, or binary measurements."
   }
 }

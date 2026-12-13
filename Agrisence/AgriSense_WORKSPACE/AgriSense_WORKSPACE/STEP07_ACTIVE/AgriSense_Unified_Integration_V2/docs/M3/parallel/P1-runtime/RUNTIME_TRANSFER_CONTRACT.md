@@ -2,6 +2,12 @@
 
 Base publication `2af1351f6b2c531c3d72e5ab03acec81e13722e6` (tree `d365c203fef1b0eeb566b1a323290c41d9dc28dc`). Transfer the reviewed source patch, not a copied venv. No dependency on Arena temporary files and no claim that a consumer already possesses the runtime. Keep the original qualified installation untouched.
 
+## CP06-R6 finalization: identity and evidence boundary
+
+R6 was reported as executed against `bf8be024da552d4455674273b5379ebc194d198a`. Published source-preservation head `249cd4a698a706a62ee83fa8f823cf4054ac2a93` (tree `664edad2cd35e9156dcdb6cf864114bb3438e4d6`, parent `bf8be024da552d4455674273b5379ebc194d198a`) is not a new runtime binding. The reported R6 evidence root and C01–C13 receipts were absent during finalization. No surviving target.json identified target-bound R6 runtime/broker paths, so no current runtime measurement is independently available; previously noted CP06-R4 paths were absent and not rebound. The prior reported fingerprint was not recomputed; lock values below remain expected input values, not actual R6 measurements. Do not infer transferability from the prior narrative or use the R5 execution to qualify the new receipt-retention source.
+
+The cold driver now preserves exact prior stage/attempt receipt bytes, byte counts, hashes and target mapping before replacing them. Archive failures, incomplete publication and changed target bindings fail closed. Synthetic controls passed 8/8; they do not test a real runtime or authorize recovery. No recovery/resume or transfer execution is authorized here. P1-04 remains unadjudicated. A6, RT02, final integrated regression and consuming-allocation qualification remain General Central obligations; P1-05 has not started.
+
 ## Capacity, ABI and prefix
 
 This allocation used x86-64 Linux/glibc 2.36, two CPU slots and about 3.47 GiB available RAM. The exact measured layout is in `evidence/CP06-A/resources.txt`. At entry 8,941,184 KiB (~8.53 GiB) was available on the shared ext4 filesystem. The measured venv (8,659,829,723 bytes), CPython (371,869,422 bytes), private native and build tools (62,170,248 bytes), and broker (37,279,074 bytes) alone need 9,131,148,467 bytes, before adding source/extraction trees, archives, scratch or wheel staging. Use at least 12 GiB free as the conservative planning floor, more if keeping the full wheelhouse; measure on the consumer before starting. The floor is not a guarantee of peak sufficiency. Reserve separate volumes if required.

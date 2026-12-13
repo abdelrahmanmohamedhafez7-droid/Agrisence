@@ -1,5 +1,14 @@
 # Changes
 
+## 2026-12-12 — CP06-R6 finalization and future receipt retention
+
+- Fetched and verified source-preservation head `249cd4a698a706a62ee83fa8f823cf4054ac2a93` (tree `664edad2cd35e9156dcdb6cf864114bb3438e4d6`, parent/execution subject `bf8be024da552d4455674273b5379ebc194d198a`).
+- The reported `/tmp/p1-cp06-r6-evidence`, named stage receipts, required summary reports, and process logs were absent at finalization. No surviving R6 `target.json` identified target-bound runtime/broker paths; previously noted CP06-R4 paths were checked absent and not rebound to R6. Prior successful run output remains narrative-only; no missing R6 receipt or digest was reconstructed. P1-04 acceptance is not claimed.
+- Added exact-byte, versioned, target-bound stage/attempt receipt history to the cold driver. Incomplete archives, changed target mappings, ownership/mode violations and collisions fail closed before the current receipt is replaced.
+- Eight focused synthetic retention controls passed (0 failed), including version-collision protection. They do not qualify the new source against a runtime; no recovery, resume, rebuild, package installation, broker build or inference was performed.
+- Detailed original C08/C10 installation receipts were not recovered. Input-lock pins remain expected identities, not proof of R6 acquisition or installation.
+- General Central residuals remain A6, RT02, final integration and consuming-allocation qualification. P1-05 is not started.
+
 - P1-03-CP05: accepted CP04 identity, canonical pytest disposition, isolated broker/client/plugin, five focused controls and guarded A3 startup.
 
 - P1-02-CP04: package stage exits `{'e1': 0, 'e2': 0, 'e3': 0}`; same-runtime qualification `True`.

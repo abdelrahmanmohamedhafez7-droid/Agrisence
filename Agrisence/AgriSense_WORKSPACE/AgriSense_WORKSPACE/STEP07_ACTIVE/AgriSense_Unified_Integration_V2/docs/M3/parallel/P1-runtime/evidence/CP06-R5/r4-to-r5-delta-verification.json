@@ -1,0 +1,37 @@
+{
+  "all_blob_index_records_full_40_hex": true,
+  "base_commit": "3ce20934f233f597e012716e7cbadc412b8ae3c3",
+  "base_tree": "716d093bdcf3e8644e6ad538e3c4e1c9d7ab9dec",
+  "binary_patch_option_used": true,
+  "classification": "POST_CHECKPOINT_FULL_INDEX_BINARY_DELTA_AND_TREE_RECONSTRUCTION",
+  "diff_file_entries": 30,
+  "full_40_hex_index_records": 30,
+  "generation_argv": [
+    "git",
+    "diff",
+    "--binary",
+    "--full-index",
+    "3ce20934f233f597e012716e7cbadc412b8ae3c3",
+    "c33f1f2b45ab4d4c14ec50bff940507390ee9e3a",
+    "--"
+  ],
+  "included_in_committed_handoff_manifests": false,
+  "patch_artifact_is_post_checkpoint_untracked": true,
+  "patch_bytes": 790561,
+  "patch_path": "r4-to-r5-full-index.patch",
+  "patch_sha256": "48f5b5448fd7d657ebe342e9d1449d6f69535cb142741d439b2871bcea198dff",
+  "r4_historical_files_modified": false,
+  "reconstruction": {
+    "apply_exit_status": 0,
+    "equals_target_tree": true,
+    "method": "temporary GIT_INDEX_FILE seeded from base tree; git apply --cached --binary; git write-tree",
+    "original_index_modified": false,
+    "reconstructed_tree": "9ac95716668364dabe51be9fa28deec92fffca0a",
+    "worktree_modified": false
+  },
+  "recorded_utc": "2026-12-12T21:02:06.493324Z",
+  "status": "PASS",
+  "target_commit": "c33f1f2b45ab4d4c14ec50bff940507390ee9e3a",
+  "target_parent": "3ce20934f233f597e012716e7cbadc412b8ae3c3",
+  "target_tree": "9ac95716668364dabe51be9fa28deec92fffca0a"
+}

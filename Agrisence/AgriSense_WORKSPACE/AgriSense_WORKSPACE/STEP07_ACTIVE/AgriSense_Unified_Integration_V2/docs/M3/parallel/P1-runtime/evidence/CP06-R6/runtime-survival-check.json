@@ -1,0 +1,65 @@
+{
+  "record_type": "CP06-R6-READ-ONLY-RUNTIME-SURVIVAL-CHECK",
+  "recorded_utc": "2026-12-12T22:59:19Z",
+  "check_status": "R6_TARGET_MAPPING_ABSENT; TARGET_BOUND_RUNTIME_AND_BROKER_PATHS_UNIDENTIFIABLE",
+  "execution_subject": "bf8be024da552d4455674273b5379ebc194d198a",
+  "publication_head": "249cd4a698a706a62ee83fa8f823cf4054ac2a93",
+  "target_mapping": {
+    "reported_evidence_root": "/tmp/p1-cp06-r6-evidence",
+    "presence": false,
+    "target_json": "/tmp/p1-cp06-r6-evidence/target.json",
+    "presence_of_target_json": false,
+    "runtime_root_from_mapping": "UNAVAILABLE; R6 target.json absent; no path inferred",
+    "broker_root_from_mapping": "UNAVAILABLE; R6 target.json absent; no path inferred"
+  },
+  "previously_reported_temporary_paths_checked_but_not_rebound": {
+    "runtime": "/tmp/p1-cp06-r4-runtime.RR3QScP0",
+    "runtime_present": false,
+    "broker": "/tmp/p1-cp06-r4-broker.gtcuSz2w",
+    "broker_present": false,
+    "interpretation": "These strings are the previously noted CP06-R4 paths, not recovered R6 bindings. Both were absent. No R6 runtime/broker path was inferred or probed without target.json."
+  },
+  "actual_runtime_measurements": {
+    "CPython": "UNVERIFIED; no target-bound R6 runtime path available",
+    "SQLite": "UNVERIFIED; no target-bound R6 runtime path available",
+    "SQLite_source_id": "UNVERIFIED; no target-bound R6 runtime path available",
+    "OpenSSL": "UNVERIFIED; no target-bound R6 runtime path available",
+    "zlib_compile_and_runtime": "UNVERIFIED; no target-bound R6 runtime path available",
+    "functional_ctypes": "UNVERIFIED; no target-bound R6 runtime path available",
+    "GLVND": "UNVERIFIED; no target-bound R6 runtime path available",
+    "private_native_linkage": "UNVERIFIED; no target-bound R6 runtime path available",
+    "pip_check": "NOT RUN; no target-bound R6 runtime path available",
+    "model_inference": "NOT RUN; explicitly unauthorized"
+  },
+  "source_lock_expectations_not_execution_measurements": {
+    "recovery_input_lock_sha256": "063eeeca0231865878beebd852491d2a57075f5e69b5b87bd9793a7ccceb1d43",
+    "canonical_freeze_entries": 123,
+    "canonical_freeze_sha256": "75d305cf99f971a5aa434f532cb5b4be1be62551b4deb0796e61f7a1ed339597",
+    "build_tools_freeze_sha256": "60a5bf7f3d0c5bace4d07a23c08c9d21c39782512d821e07b113bc17d6ec8dd2",
+    "pth_sha256": "2638ce9e2500e572a5e0de7faed6661eb569d1b696fcba07b0dd223da5f5d224",
+    "canonical_CPython_expected": "3.12.12",
+    "canonical_SQLite_expected": "3.50.4",
+    "canonical_OpenSSL_expected": "3.0.20",
+    "canonical_zlib_compile_and_runtime_expected": "1.3.1",
+    "canonical_GLNV_expected": "1.6.0",
+    "warning": "These are repository lock/contract values only. They do not establish the identity of the missing R6 installation.",
+    "sqlite_source_id_expected": "2025-07-30 19:33:53 4d8adfb30e03f9cf27f800a2c1ba3c48fb4ca1b08b0f5ed59a4d5ecbf45e20a3"
+  },
+  "broker_lock_expectations_not_execution_measurements": {
+    "Mosquitto_expected": "2.0.23",
+    "Paho_expected": "2.1.0",
+    "actual_broker_root": "NOT IDENTIFIABLE; R6 target.json absent; previously named CP06-R4 path absent",
+    "actual_binary_and_client_venv_identity": "UNVERIFIED; no target-bound R6 broker root available",
+    "Mosquitto_commit_expected": "4a757270c88123d2ea24614e6aea49ed993cca84",
+    "Mosquitto_archive_sha256_expected": "891a7002b8b42c3509f0005005bcc2232152cbd1208b1d95199abe3912269b21",
+    "Paho_wheel_sha256_expected": "6db9ba9b34ed5bc6b6e3812718c7e06e2fd7444540df2455d2c51bd58808feee",
+    "plugin_source_blob_expected": "ece1136fb3cf18ca468fbe3227d6de5956810995",
+    "note": "Expected source-lock identities only; no R6 installation or binary identity verified."
+  },
+  "reported_fingerprint": "ef8ab5fca50f0a814f9b421965b49d055d610038ca5a1afeb2005b3254b7f0ec",
+  "fingerprint_status": "PRIOR SESSION REPORT ONLY; NOT RECOMPUTED; R6 target.json, stage receipts, and target-bound runtime/broker paths unavailable",
+  "recovery_rerun": false,
+  "resume_rerun": false,
+  "runtime_mutation": false,
+  "broker_restart": false
+}

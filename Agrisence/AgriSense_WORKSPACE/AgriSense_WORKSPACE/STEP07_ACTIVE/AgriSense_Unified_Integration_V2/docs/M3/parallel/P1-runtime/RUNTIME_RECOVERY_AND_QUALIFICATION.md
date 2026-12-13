@@ -2,6 +2,16 @@
 
 Repository: `abdelrahmanmohamedhafez7-droid/Agrisence`. Entry: `2af1351f6b2c531c3d72e5ab03acec81e13722e6`, tree `d365c203fef1b0eeb566b1a323290c41d9dc28dc`, parent `97fb1fc032cedd9f61a6fdaa930bf86de45d74a7`. Independent P1 Central technically accepted the bounded CP05-R1 transport/startup results. This checkpoint does not establish complete cold recovery or clean-host transfer.
 
+## CP06-R6 finalization status — evidence absent; no execution authorized
+
+The published source-preservation head is `249cd4a698a706a62ee83fa8f823cf4054ac2a93` (tree `664edad2cd35e9156dcdb6cf864114bb3438e4d6`, parent `bf8be024da552d4455674273b5379ebc194d198a`). The reported R6 recovery execution subject remains `bf8be024da552d4455674273b5379ebc194d198a`; do not rebind the historical runtime to this newer head.
+
+Prior interactive output reported a successful same-target `resume --cold`, C01–C13 PASS, a successful idempotent second resume, and fingerprint `ef8ab5fca50f0a814f9b421965b49d055d610038ca5a1afeb2005b3254b7f0ec`. At finalization the R6 evidence root, stage receipts, C11 failure, and controller logs were absent. No surviving target.json identified target-bound R6 runtime/broker paths; previously noted CP06-R4 paths were absent and not rebound. The report is therefore narrative-only here; no raw R6 result or fingerprint was independently verified. The C11 CONNACK race is not an established root cause. See `evidence/CP06-R6/` for the absence audit and provenance reconciliation.
+
+The published cold driver was inspected: it replaced existing stage and attempt receipts without first archiving their exact bytes. The current source-level correction now archives exact receipt bytes, SHA-256, byte count, and `target.json` binding before replacement; incomplete or changed-binding archives block future use. Eight focused synthetic controls passed. This correction does not restore missing historical R6 C08/C10 receipts and does not establish runtime qualification for the corrected source.
+
+**No recovery, resume, native rebuild, package installation, broker build, model inference, or target mutation is authorized by this finalization checkpoint.** The commands below are generic interface documentation, not authorization to invoke them. P1-04 acceptance is not claimed; P1-05 is not started. A6, RT02, final integration, and consuming-allocation obligations remain with General Central.
+
 Run from the active backend in a clean checkout containing these files. Use x86-64 Linux, Python 3.11+ for the orchestrator, Bash, Git, coreutils, GNU compiler/make, binutils, curl, tar, Perl and util-linux (`unshare`, `mount`). Warm qualification needs a working private user/mount namespace to direct the unchanged preflight's one output file to scratch. See the transfer contract for ABI and capacity.
 
 ```bash
@@ -51,7 +61,7 @@ The probe denies Python socket operations and subprocess creation; it does not c
 
 ## CP06-R1 cold mode
 
-The bounded `--seed-from` path above is unchanged. `recover_runtime.py recover|resume <prefix> --cold --broker <prefix> --evidence <prefix> --entry <published SHA>` now selects the full cold driver. For preparation, stages, exact syntax, interruption rules and measured implementation limits, use [COLD_RECOVERY_EXECUTION_PACKET.md](COLD_RECOVERY_EXECUTION_PACKET.md). `qualify_packages.py --new-runtime` is reserved for independent semantic and target-relative linkage qualification; warm qualification retains historical preservation checks. Cold execution remains untested end to end.
+The bounded `--seed-from` path above is unchanged. `recover_runtime.py recover|resume <prefix> --cold --broker <prefix> --evidence <prefix> --entry <published SHA>` now selects the full cold driver. For preparation, stages, exact syntax, interruption rules and measured implementation limits, use [COLD_RECOVERY_EXECUTION_PACKET.md](COLD_RECOVERY_EXECUTION_PACKET.md). `qualify_packages.py --new-runtime` is reserved for independent semantic and target-relative linkage qualification; warm qualification retains historical preservation checks. At the CP06-R1 documentation checkpoint, cold execution had not passed end to end; the later R6 execution is described only by prior interactive output and is not independently verifiable from the absent raw evidence.
 
 
 ## CP06-R2 independent-allocation result

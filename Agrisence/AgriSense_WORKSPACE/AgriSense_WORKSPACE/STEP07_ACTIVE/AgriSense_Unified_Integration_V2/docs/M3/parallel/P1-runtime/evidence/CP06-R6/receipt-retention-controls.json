@@ -1,0 +1,84 @@
+{
+  "suite": "CP06-R6-SYNTHETIC-RECEIPT-HISTORY-CONTROLS",
+  "recorded_utc": "2026-12-12T22:58:45Z",
+  "scope": "Disposable synthetic scratch receipts and static driver-wiring check only; no actual runtime, evidence root, model, package, or broker was opened.",
+  "passed": 8,
+  "failed": 0,
+  "status": "PASS",
+  "cases": [
+    {
+      "id": "detailed-pass-survives-reuse",
+      "status": "PASS",
+      "detail": {
+        "archive_count": 1,
+        "original_bytes": 272,
+        "original_sha256": "7ab4d04d419b764439bade72d8e78535aef590616ba10b3d47800301098cf73f",
+        "current_action": "REUSE"
+      }
+    },
+    {
+      "id": "multiple-resumes-retain-first-detail",
+      "status": "PASS",
+      "detail": {
+        "resumes": 3,
+        "history_records": 6,
+        "first_stage_sha256": "dcecd4e710455a8d764928d54c8eb509d78c039ad97b22da664312c5bde59ace",
+        "first_attempt_sha256": "1f3bc3223bb08a30c6caf2f4bd54cbf530759eaaa13742dc485de82d4fcfae53"
+      }
+    },
+    {
+      "id": "failed-attempt-retained",
+      "status": "PASS",
+      "detail": {
+        "attempt_status": "FAIL",
+        "archived_sha256": "3bd7f15b5b2ee0417799b8c79b3340746de7b91e5ad2d7b47dc5f2ed9106d378",
+        "preexisting_failure_unchanged": true
+      }
+    },
+    {
+      "id": "archive-failure-preserves-source",
+      "status": "PASS",
+      "detail": {
+        "current_stage_unchanged": true,
+        "current_attempt_unchanged": true,
+        "partial_archive_retained": true,
+        "subsequent_use_fails_closed": true
+      }
+    },
+    {
+      "id": "modified-binding-rejected",
+      "status": "PASS",
+      "detail": {
+        "original_entry": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "modified_entry": "cccccccccccccccccccccccccccccccccccccccc",
+        "modified_binding_rejected": true
+      }
+    },
+    {
+      "id": "interrupted-publication-fails-closed",
+      "status": "PASS",
+      "detail": {
+        "incomplete_version_detected": true,
+        "reuse_blocked": true
+      }
+    },
+    {
+      "id": "driver-archives-before-replace",
+      "status": "PASS",
+      "detail": {
+        "history_preflight_before_stage_loop": true,
+        "archive_before_attempt_and_stage_replace": true,
+        "legacy_non_exact_failure_rewrite_removed": true
+      }
+    },
+    {
+      "id": "version-collision-refuses-overwrite",
+      "status": "PASS",
+      "detail": {
+        "collision_rejected": true,
+        "existing_archive_unchanged": true,
+        "current_receipt_unchanged": true
+      }
+    }
+  ]
+}

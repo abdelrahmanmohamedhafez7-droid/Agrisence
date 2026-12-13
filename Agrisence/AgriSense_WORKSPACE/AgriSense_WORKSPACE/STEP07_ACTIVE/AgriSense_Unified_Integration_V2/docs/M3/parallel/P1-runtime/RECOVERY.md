@@ -1,4 +1,12 @@
-# Resume CP05
+# CP06-R6 finalization — evidence and authorization status
+
+The current source-preservation publication is `249cd4a698a706a62ee83fa8f823cf4054ac2a93` (tree `664edad2cd35e9156dcdb6cf864114bb3438e4d6`, parent `bf8be024da552d4455674273b5379ebc194d198a`). Keep the reported R6 recovery execution subject bound to `bf8be024da552d4455674273b5379ebc194d198a`; do not rebind it to the newer publication.
+
+The reported `/tmp/p1-cp06-r6-evidence`, R6 stage receipts, and controller logs were absent during finalization. No surviving R6 `target.json` identified target-bound runtime/broker paths; the previously noted CP06-R4 paths were absent and were not rebound to R6. Prior interactive output reported successful cold-resume and idempotence results, but the raw evidence is not available for verification or fingerprint recomputation. The original C11 failure's SHA-256 is not recalculable from this workspace. See `evidence/CP06-R6/evidence-survival-audit.md` and `evidence/CP06-R6/receipt-retention-reconciliation.json`. Do not recreate missing receipts or substitute CP06-R2/R4/R5 evidence.
+
+The current source adds an exact-byte, target-bound, fail-closed stage receipt history. Eight synthetic retention controls passed; this change is future-only and is not qualified by the historical R5 runtime. **Recovery, resume, rebuild, package install, broker build, and model inference remain unauthorized in this checkpoint.** P1-04 acceptance is not claimed; do not start P1-05. A6, RT02, final integration, and consuming-allocation obligations remain with General Central.
+
+# Historical recovery guidance (CP05/CP06)
 
 Preserve the qualified scientific runtime at `/home/user/p1-runtime/candidate-p102` and private broker tools at `/home/user/p1-broker-cp05`. `transport_controls.sh` and `startup_probe.py` rerun only the selected bounded controls using disposable scratch. Do not treat the absolute paths as portable. Reverify source, binary and distribution identities before reusing the private broker. No Paho in the scientific venv. No P1-04 or P1-05 started.
 
