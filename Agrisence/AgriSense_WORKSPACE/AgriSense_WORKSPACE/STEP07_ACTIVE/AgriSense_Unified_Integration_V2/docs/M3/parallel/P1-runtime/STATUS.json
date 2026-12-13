@@ -11,9 +11,9 @@
   "build_tool_candidates_hash_verified": 6,
   "build_tools_freeze_expected_sha256": "60a5bf7f3d0c5bace4d07a23c08c9d21c39782512d821e07b113bc17d6ec8dd2",
   "build_tools_freeze_observed_sha256": "60a5bf7f3d0c5bace4d07a23c08c9d21c39782512d821e07b113bc17d6ec8dd2",
-  "checkpoint": "P1-04-CP06-R7.2A-PROGRESSIVE-C08",
+  "checkpoint": "P1-04-CP06-R7.2B-PROGRESSIVE-C10",
   "clean_host_transfer_tested": false,
-  "cold_pipeline_implementation_status": "Private progressive evidence primitive and C08 sequential wheel evidence/reuse gates implemented; 104/104 synthetic controls passed. No actual recovery/resume or runtime operation authorized or performed. Historical R6 result remains prior-session-reported and raw-evidence-unverifiable.",
+  "cold_pipeline_implementation_status": "Private progressive evidence implemented for both C08 (122 sequential wheels) and C10 (Mosquitto, plugin, Paho); 104/104 R7.2A and 79/79 R7.2B synthetic controls passed. No actual recovery/resume or runtime operation authorized or performed. Historical R6 result remains prior-session-reported and raw-evidence-unverifiable.",
   "cold_recover_exit": null,
   "cold_resume_exit": null,
   "completed": [
@@ -41,7 +41,8 @@
     "CP06-R6 evidence survival audit recorded absence; no missing receipt or digest reconstructed.",
     "Future-only exact-byte receipt-history correction added with 8/8 synthetic controls; historical runtime not reused to claim new-source qualification.",
     "CP06-R7.1 cold stage-boundary (--stop-after C01..C13) implemented with 40/40 synthetic controls passing",
-    "CP06-R7.2A private progressive evidence primitive and C08 122-wheel progressive/reuse gates implemented with 104/104 synthetic controls passing"
+    "CP06-R7.2A private progressive evidence primitive and C08 122-wheel progressive/reuse gates implemented with 104/104 synthetic controls passing",
+    "CP06-R7.2B progressive C10 Mosquitto, plugin, and Paho evidence/reuse gates implemented with 79/79 synthetic controls passing"
   ],
   "completed_cold_stages": [],
   "cp01_development_accepted": true,
@@ -355,7 +356,63 @@
     "production_deployment": false,
     "physical_actuation": false
   },
-  "subject_tree": "42e82f98d1fb358597ff17c18fe1a538fa442d41",
+  "subject_tree": "23f3f67b4cd9e891c5b4e5c7691d45e40e770a1c",
+  "cp06_r7_2b_progressive_c10": {
+    "entry_commit": "be7aa48d9480891b1a51bfe4093eb2467d2b2832",
+    "entry_tree": "23f3f67b4cd9e891c5b4e5c7691d45e40e770a1c",
+    "entry_parent": "012200a6c0bb417ddbb81e794d4ed50f5dd589dc",
+    "execution_branch": "arena/f4ef7b58-agrisence",
+    "progress_store": "evidence/progress/C10/<attempt_id>/",
+    "controls": {
+      "progress_c10_controls": {
+        "passed": 10,
+        "failed": 0,
+        "exit": 0,
+        "evidence": "evidence/CP06-R7.2B/progress-c10-controls.json"
+      },
+      "progress_c08_controls": {
+        "passed": 15,
+        "failed": 0,
+        "exit": 0,
+        "evidence": "evidence/CP06-R7.2B/progress-c08-controls.json"
+      },
+      "cold_wheel_path_controls": {
+        "passed": 4,
+        "failed": 0,
+        "exit": 0,
+        "evidence": "evidence/CP06-R7.2B/cold-wheel-path-controls.json"
+      },
+      "receipt_history_controls": {
+        "passed": 8,
+        "failed": 0,
+        "exit": 0,
+        "evidence": "evidence/CP06-R7.2B/receipt-history-controls.json"
+      },
+      "stage_boundary_controls": {
+        "passed": 10,
+        "failed": 0,
+        "exit": 0,
+        "evidence": "evidence/CP06-R7.2B/stage-boundary-controls.json"
+      },
+      "cold_protocol_controls": {
+        "passed": 22,
+        "failed": 0,
+        "exit": 0,
+        "evidence": "evidence/CP06-R7.2B/cold-protocol-controls.json"
+      },
+      "recovery_controls": {
+        "passed": 10,
+        "failed": 0,
+        "exit": 0,
+        "evidence": "evidence/CP06-R7.2B/recovery-controls.json"
+      },
+      "total_passed": 79,
+      "total_failed": 0
+    },
+    "synthetic_only": true,
+    "historical_d22_reused": false,
+    "r7_3_exporter_implemented": false
+  },
   "cp06_r7_2a_progressive_c08": {
     "entry_commit": "012200a6c0bb417ddbb81e794d4ed50f5dd589dc",
     "entry_tree": "42e82f98d1fb358597ff17c18fe1a538fa442d41",

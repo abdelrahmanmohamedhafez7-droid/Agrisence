@@ -1,0 +1,219 @@
+{
+  "suite": "CP06-R7.1-SYNTHETIC-STAGE-BOUNDARY-CONTROLS",
+  "recorded_utc": "2026-12-13T18:12:55Z",
+  "scope": "Real driver orchestration (recover_runtime.py, cold_recovery.py, receipt_history.py) with explicitly synthetic stage implementations in disposable scratch roots; no actual C01-C13 runtime build, package install, broker start, or model inference.",
+  "passed": 10,
+  "failed": 0,
+  "status": "PASS",
+  "cases": [
+    {
+      "id": "valid-stage-selection",
+      "status": "PASS",
+      "detail": {
+        "accepted_stages": [
+          "C01",
+          "C02",
+          "C03",
+          "C04",
+          "C05",
+          "C06",
+          "C07",
+          "C08",
+          "C09",
+          "C10",
+          "C11",
+          "C12",
+          "C13"
+        ],
+        "operations": [
+          "recover",
+          "resume"
+        ]
+      }
+    },
+    {
+      "id": "invalid-stage-rejected",
+      "status": "PASS",
+      "detail": {
+        "driver_rejected": [
+          "C00",
+          "C14",
+          "c03",
+          "C3",
+          "",
+          "ALL",
+          "C03 "
+        ],
+        "cli_rejected": [
+          {
+            "value": "C00",
+            "exit": 20,
+            "disposition": "BLOCKED"
+          },
+          {
+            "value": "C14",
+            "exit": 20,
+            "disposition": "BLOCKED"
+          },
+          {
+            "value": "c03",
+            "exit": 20,
+            "disposition": "BLOCKED"
+          },
+          {
+            "value": "C3",
+            "exit": 20,
+            "disposition": "BLOCKED"
+          },
+          {
+            "value": "",
+            "exit": 20,
+            "disposition": "BLOCKED"
+          },
+          {
+            "value": "ALL",
+            "exit": 20,
+            "disposition": "BLOCKED"
+          },
+          {
+            "value": "C03 ",
+            "exit": 20,
+            "disposition": "BLOCKED"
+          }
+        ]
+      }
+    },
+    {
+      "id": "non-cold-and-inapplicable-rejected",
+      "status": "PASS",
+      "detail": {
+        "rejected_cases": [
+          {
+            "case": "missing-cold",
+            "exit": 20,
+            "disposition": "BLOCKED"
+          },
+          {
+            "case": "plan-with-cold",
+            "exit": 20,
+            "disposition": "BLOCKED"
+          },
+          {
+            "case": "qualify-with-cold",
+            "exit": 20,
+            "disposition": "BLOCKED"
+          },
+          {
+            "case": "inventory-with-cold",
+            "exit": 20,
+            "disposition": "BLOCKED"
+          },
+          {
+            "case": "verify-inputs-with-cold",
+            "exit": 20,
+            "disposition": "BLOCKED"
+          },
+          {
+            "case": "seed-from-with-cold",
+            "exit": 20,
+            "disposition": "BLOCKED"
+          },
+          {
+            "case": "zlib-subset-with-cold",
+            "exit": 20,
+            "disposition": "BLOCKED"
+          },
+          {
+            "case": "fail-build-with-cold",
+            "exit": 20,
+            "disposition": "BLOCKED"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pause-after-c03-and-cleanup",
+      "status": "PASS",
+      "detail": {
+        "exit_code": 10,
+        "disposition": "PARTIAL_STOPPED_AFTER_C03",
+        "executed": [
+          "C01",
+          "C02",
+          "C03"
+        ],
+        "locks_released": true,
+        "scratch_removed": true
+      }
+    },
+    {
+      "id": "same-target-continuation-preserves-history",
+      "status": "PASS",
+      "detail": {
+        "run1_stages": [
+          "C01",
+          "C02",
+          "C03"
+        ],
+        "run2_stages": [
+          "C01",
+          "C02",
+          "C03",
+          "C04",
+          "C05"
+        ],
+        "archived_records": 6,
+        "exact_bytes_preserved": true
+      }
+    },
+    {
+      "id": "prerequisites-cannot-be-skipped",
+      "status": "PASS",
+      "detail": {
+        "attempted_before_stop": [
+          "C01",
+          "C02"
+        ],
+        "resume_exit": 20,
+        "c02_history_intact": true
+      }
+    },
+    {
+      "id": "changed-source-or-target-binding-rejected",
+      "status": "PASS",
+      "detail": {
+        "changed_entry_rejected": true,
+        "changed_runtime_rejected": true,
+        "recover_on_nonempty_rejected": true,
+        "changed_contract_rejected": true
+      }
+    },
+    {
+      "id": "stage-failure-not-converted-to-pause",
+      "status": "PASS",
+      "detail": {
+        "exit_code": 20,
+        "disposition": "BLOCKED",
+        "failed_stage": "C03",
+        "locks_released": true
+      }
+    },
+    {
+      "id": "default-full-and-c13-preserved",
+      "status": "PASS",
+      "detail": {
+        "default_full_stages": 13,
+        "default_full_exit": 0,
+        "c13_fail_exit": 20,
+        "c13_pass_exit": 0
+      }
+    },
+    {
+      "id": "durability-fsync-enforced",
+      "status": "PASS",
+      "detail": {
+        "fsync_dir_calls_on_evidence": 5
+      }
+    }
+  ]
+}

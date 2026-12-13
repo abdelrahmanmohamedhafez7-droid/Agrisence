@@ -1,8 +1,16 @@
-# P1 runtime recovery — CP06-R7.2A progressive C08 candidate and current disposition
+# P1 runtime recovery — CP06-R7.2B progressive C10 candidate and current disposition
 
-**Current disposition: R7.2A private progressive evidence primitive and C08 sequential wheel evidence/reuse gates implemented and verified with 104/104 focused synthetic controls on branch `arena/f4ef7b58-agrisence`.** R7.2B (C10 progressive evidence) and R7.3 remain unimplemented in this micro-checkpoint; historical R6 raw evidence remains absent; P1-04 acceptance is not claimed.
+**Current disposition: R7.2A (progressive C08) and R7.2B (progressive C10 Mosquitto/plugin/Paho evidence and reuse gates) implemented and verified with 79/79 focused R7.2B synthetic controls (plus 104/104 R7.2A controls) on branch `arena/f4ef7b58-agrisence`.** R7.3 (durable exporter/resume packaging) remains unimplemented; historical R6 raw evidence remains absent; P1-04 acceptance is not claimed.
 
-## CP06-R7.2A private progress records & C08 evidence
+## CP06-R7.2B progressive C10 broker & Paho evidence
+
+- Entry verified at `be7aa48d9480891b1a51bfe4093eb2467d2b2832` (tree `23f3f67b4cd9e891c5b4e5c7691d45e40e770a1c`, parent `012200a6c0bb417ddbb81e794d4ed50f5dd589dc` verified via authenticated GitHub API) on `arena/f4ef7b58-agrisence`.
+- Reused `scripts/parallel/p1-runtime/progress_records.py` in `cold_recovery.py` (`build_broker`, `Cold.execute('C10', ...)`, `validate_c10_build_evidence`) to persist 10 ordered progressive C10 records (`c10_mosquitto_archive`, `c10_mosquitto_extract`, `c10_mosquitto_build_lib`, `c10_mosquitto_build_src`, `c10_plugin_source_check`, `c10_plugin_build`, `c10_client_venv`, `c10_paho_wheel_archive`, `c10_paho_wheel_install`, `c10_final_validation`) with measured SHA-256/byte sizes, tag/commit verification, immutable plugin blob verification, separate `client` venv, and Paho 2.1.0 verified-wheel binding.
+- Prohibited unqualified C10 `REUSE` without a valid prior `PASS` `C10.json` receipt, complete single-attempt 10-record progressive evidence matching live binaries, and passing `broker_live()` + Mosquitto archive verification; interrupted/failed attempts quarantine and rebuild cleanly.
+- Focused synthetic controls (`python3 -B`): `progress_c10_controls.py` **10/10 PASS**, `progress_c08_controls.py` **15/15 PASS**, `cold_wheel_path_controls.py` **4/4 PASS**, `receipt_history_controls.py` **8/8 PASS**, `stage_boundary_controls.py` **10/10 PASS**, `cold_controls.py` **22/22 PASS**, `recovery_controls.py` **10/10 PASS** (**79 passed, 0 failed**). Evidence: [`evidence/CP06-R7.2B/`](evidence/CP06-R7.2B/README.md).
+- No actual cold recovery/resume, native build, package install, broker build/start, or model inference ran; R7.3 is not started.
+
+## CP06-R7.2A private progress records & C08 evidence (published)
 
 - Entry verified at `012200a6c0bb417ddbb81e794d4ed50f5dd589dc` (tree `42e82f98d1fb358597ff17c18fe1a538fa442d41`, parent `c61b481dfd6c38845c5317644c9b7785c7fda80d`) on `arena/f4ef7b58-agrisence` (with `parallel/p1-runtime-recovery` at `012200a6c0bb417ddbb81e794d4ed50f5dd589dc`).
 - Added `scripts/parallel/p1-runtime/progress_records.py` implementing exclusive `O_CREAT|O_EXCL|O_NOFOLLOW` `0o600`/`0o700` fsynced progressive records under `evidence/progress/<STAGE>/<attempt_id>/` bound to exact `target.json` bytes, source `entry`, `contract`, monotonic `seq`, and measured payload/record SHA-256 digests.

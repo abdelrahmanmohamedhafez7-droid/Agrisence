@@ -244,6 +244,125 @@ def validate_c08_install_evidence(evidence_dir, attempt_id, expected_candidates,
     return verified_summary
 
 
+def validate_c10_build_evidence(evidence_dir, attempt_id, broker_lock,
+                                live_binaries, target_raw, repo, *,
+                                expected_evidence=None):
+    """Validate complete single-attempt C10 Mosquitto/plugin/Paho build evidence."""
+    by_stage = validate_progress_store(evidence_dir, target_raw, repo)
+    attempts = [a for a in by_stage.get('C10', []) if a['attempt_id'] == attempt_id]
+    if len(attempts) != 1:
+        raise Blocked(f'C10: missing or ambiguous progressive build attempt {attempt_id}')
+    attempt = attempts[0]
+    records = attempt['records']
+    expected_ops = (
+        'c10_mosquitto_archive',
+        'c10_mosquitto_extract',
+        'c10_mosquitto_build_lib',
+        'c10_mosquitto_build_src',
+        'c10_plugin_source_check',
+        'c10_plugin_build',
+        'c10_client_venv',
+        'c10_paho_wheel_archive',
+        'c10_paho_wheel_install',
+        'c10_final_validation',
+    )
+    if len(records) != len(expected_ops):
+        raise Blocked(f'C10: incomplete or unexpected progressive record count ({len(records)} != {len(expected_ops)})')
+    for rec, expected_op in zip(records, expected_ops):
+        if rec['operation'] != expected_op or rec['status'] != 'PASS':
+            raise Blocked(f'C10: expected PASS record for {expected_op}, got {rec["operation"]}:{rec["status"]}')
+
+    r_arch, r_ext, r_lib, r_src, r_psrc, r_plug, r_venv, r_parch, r_pinst, r_final = records
+    pa = r_arch['payload']
+    if (pa.get('tag') != 'v2.0.23'
+            or pa.get('annotated_tag') != broker_lock['annotated_tag']
+            or pa.get('peeled_commit') != broker_lock['commit']
+            or pa.get('archive_sha256') != broker_lock['archive_sha256']
+            or type(pa.get('archive_bytes')) is not int
+            or pa['archive_bytes'] <= 0):
+        raise Blocked('C10: Mosquitto archive progressive record does not match broker lock')
+
+    pe = r_ext['payload']
+    if pe.get('extracted_dir') != 'mosquitto-2.0.23' or pe.get('archive_sha256') != broker_lock['archive_sha256']:
+        raise Blocked('C10: Mosquitto extraction record mismatch')
+
+    pl = r_lib['payload']
+    if (pl.get('output_rel') != 'mosquitto-2.0.23/lib/libmosquitto.so.1'
+            or pl.get('output_sha256') != live_binaries.get('mosquitto-2.0.23/lib/libmosquitto.so.1')
+            or type(pl.get('output_bytes')) is not int or pl['output_bytes'] <= 0):
+        raise Blocked('C10: libmosquitto build record disagrees with live binary')
+
+    ps = r_src['payload']
+    if (ps.get('output_rel') != 'mosquitto-2.0.23/src/mosquitto'
+            or ps.get('output_sha256') != live_binaries.get('mosquitto-2.0.23/src/mosquitto')
+            or type(ps.get('output_bytes')) is not int or ps['output_bytes'] <= 0):
+        raise Blocked('C10: mosquitto broker build record disagrees with live binary')
+
+    pps = r_psrc['payload']
+    if (pps.get('plugin_source_blob') != broker_lock['plugin_source_blob']
+            or type(pps.get('source_bytes')) is not int or pps['source_bytes'] <= 0):
+        raise Blocked('C10: immutable plugin source identity mismatch')
+
+    pp = r_plug['payload']
+    if (pp.get('output_rel') != 'f04_identity_forward.so'
+            or pp.get('plugin_source_blob') != broker_lock['plugin_source_blob']
+            or pp.get('output_sha256') != live_binaries.get('f04_identity_forward.so')
+            or type(pp.get('output_bytes')) is not int or pp['output_bytes'] <= 0):
+        raise Blocked('C10: plugin build record disagrees with live plugin binary')
+
+    pv = r_venv['payload']
+    if pv.get('client_venv') != 'client' or pv.get('client_python') != 'client/bin/python':
+        raise Blocked('C10: separate client venv record mismatch')
+
+    paho_sha = broker_lock['paho']['download_info']['archive_info']['hashes']['sha256']
+    ppa = r_parch['payload']
+    if (ppa.get('pin') != 'paho-mqtt==2.1.0'
+            or ppa.get('filename') != 'paho_mqtt-2.1.0-py3-none-any.whl'
+            or ppa.get('expected_sha256') != paho_sha
+            or ppa.get('actual_sha256') != paho_sha
+            or ppa.get('archive_status') != 'HASH_AND_SIZE_VERIFIED'
+            or type(ppa.get('actual_bytes')) is not int or ppa['actual_bytes'] <= 0
+            or not ppa.get('compatible_tags')
+            or not ppa.get('metadata_name')
+            or not ppa.get('metadata_version')):
+        raise Blocked('C10: Paho wheel archive record mismatch')
+
+    ppi = r_pinst['payload']
+    installed_pins = ppi.get('install_verification', {}).get('installed_pins', [])
+    if (ppi.get('pin') != 'paho-mqtt==2.1.0'
+            or ppi.get('archive_seq') != r_parch['seq']
+            or ppi.get('archive_record_sha256') != r_parch['record_sha256']
+            or ppi.get('archive_payload_sha256') != r_parch['payload_sha256']
+            or ppi.get('archive_sha256') != paho_sha
+            or ppi.get('archive_bytes') != ppa['actual_bytes']
+            or len(installed_pins) != 1
+            or installed_pins[0].get('pin') != 'paho-mqtt==2.1.0'
+            or installed_pins[0].get('direct_url_json_present') is not False):
+        raise Blocked('C10: Paho wheel installation record does not bind archive/pin')
+
+    pf = r_final['payload']
+    if (pf.get('binaries') != live_binaries
+            or pf.get('mosquitto_archive_sha256') != broker_lock['archive_sha256']
+            or pf.get('paho_pin') != 'paho-mqtt==2.1.0'
+            or pf.get('scientific_venv_excludes_paho') is not True):
+        raise Blocked('C10: final validation progress record disagrees with live broker/Paho state')
+
+    rel_dir = str(Path(attempt['attempt_dir']).relative_to(evidence_dir))
+    verified_summary = {
+        'original_attempt_id': attempt_id,
+        'progress_dir': rel_dir,
+        'record_count': len(records),
+        'binaries': live_binaries,
+        'last_record_sha256': r_final['record_sha256'],
+    }
+    if expected_evidence is not None:
+        for key in ('original_attempt_id', 'progress_dir', 'record_count',
+                    'binaries', 'last_record_sha256'):
+            if expected_evidence.get(key) != verified_summary[key]:
+                raise Blocked(f'C10: prior PASS receipt {key} disagrees with verified build evidence')
+    return verified_summary
+
+
 def locked_paho_candidate(broker_lock):
     """Bind the separate C10 Paho wheel to its lock and historical recorded size."""
     paho=broker_lock['paho']
@@ -496,34 +615,276 @@ print(sys.executable,sys.prefix,sys.base_prefix)
         self.call(self.p,'-IB','-c','import importlib.util as u; assert u.find_spec("paho") is None')
         return {str(p.relative_to(self.q)):sha(p) for p in self.broker_paths()}
 
-    def build_broker(self,prior):
+    def build_broker(self,prior,*,progress=None):
         b=self.lock['broker']; archive=self.q/'mosquitto-2.0.23.tar.gz'
-        if not archive.exists() and not archive.is_symlink():
-            with tempfile.TemporaryDirectory(prefix='mosquitto-',dir=self.scratch) as t:
-                t=Path(t); upstream=t/'upstream'; tag='v2.0.23'
-                self.call('git','clone','--quiet','--depth','1','--branch',tag,'https://github.com/eclipse-mosquitto/mosquitto.git',upstream)
-                if self.call('git','-C',upstream,'rev-parse',f'refs/tags/{tag}').strip()!=b['annotated_tag'] or self.call('git','-C',upstream,'rev-parse',f'{tag}^{{commit}}').strip()!=b['commit']:
-                    raise Blocked('authenticated Mosquitto tag or peeled commit mismatch')
-                self.call('git','-C',upstream,'archive','--format=tar.gz','--prefix=mosquitto-2.0.23/',f'--output={t/archive.name}',b['commit'])
-                candidate=verified(t,archive.name,b['archive_sha256'])
-                with tempfile.TemporaryDirectory(prefix='.archive-',dir=self.q) as pending:
-                    copy=Path(pending)/archive.name; shutil.copyfile(candidate,copy)
-                    verified(Path(pending),archive.name,b['archive_sha256']); os.replace(copy,archive)
-        verified(self.q,archive.name,b['archive_sha256'])
-        self.quarantine('C10',self.q,('mosquitto-2.0.23','client','f04_identity_forward.so'),prior)
-        self.call('tar','-xf',archive,'-C',self.q)
-        src=self.q/'mosquitto-2.0.23'; d=self.r/'deps'
+
+        def emit(op,status,payload):
+            if progress is not None:
+                return progress.append(op,status,payload)
+            return None
+
+        def measure(rel):
+            p=file_at(self.q,rel)
+            return p.stat().st_size,sha(p)
+
+        # 1. Mosquitto archive acquisition / verified reuse
+        try:
+            if not archive.exists() and not archive.is_symlink():
+                with tempfile.TemporaryDirectory(prefix='mosquitto-',dir=self.scratch) as t:
+                    t=Path(t); upstream=t/'upstream'; tag='v2.0.23'
+                    self.call('git','clone','--quiet','--depth','1','--branch',tag,'https://github.com/eclipse-mosquitto/mosquitto.git',upstream)
+                    obs_tag=self.call('git','-C',upstream,'rev-parse',f'refs/tags/{tag}').strip()
+                    obs_commit=self.call('git','-C',upstream,'rev-parse',f'{tag}^{{commit}}').strip()
+                    if obs_tag!=b['annotated_tag'] or obs_commit!=b['commit']:
+                        raise Blocked('authenticated Mosquitto tag or peeled commit mismatch')
+                    self.call('git','-C',upstream,'archive','--format=tar.gz','--prefix=mosquitto-2.0.23/',f'--output={t/archive.name}',b['commit'])
+                    candidate=verified(t,archive.name,b['archive_sha256'])
+                    with tempfile.TemporaryDirectory(prefix='.archive-',dir=self.q) as pending:
+                        copy=Path(pending)/archive.name; shutil.copyfile(candidate,copy)
+                        verified(Path(pending),archive.name,b['archive_sha256']); os.replace(copy,archive)
+                arch_mode='ACQUIRED'
+            else:
+                obs_tag=b['annotated_tag']; obs_commit=b['commit']
+                arch_mode='REUSED'
+            arch_path=verified(self.q,archive.name,b['archive_sha256'])
+            arch_bytes=arch_path.stat().st_size if arch_path.exists() else None
+            arch_sha=sha(arch_path) if arch_path.exists() else b['archive_sha256']
+        except BaseException as exc:
+            emit('c10_mosquitto_archive','FAIL',{
+                'archive_rel':archive.name,
+                'expected_sha256':b['archive_sha256'],
+                'error':f'{type(exc).__name__}: {exc}',
+            })
+            raise
+        emit('c10_mosquitto_archive','PASS',{
+            'mode':arch_mode,
+            'tag':'v2.0.23',
+            'annotated_tag':obs_tag,
+            'peeled_commit':obs_commit,
+            'archive_rel':archive.name,
+            'archive_sha256':arch_sha,
+            'archive_bytes':arch_bytes,
+        })
+
+        # 2. Quarantine and source extraction
+        try:
+            quarantined=self.quarantine('C10',self.q,('mosquitto-2.0.23','client','f04_identity_forward.so'),prior)
+            self.call('tar','-xf',archive,'-C',self.q)
+            src=self.q/'mosquitto-2.0.23'
+            if progress is not None and not src.is_dir():
+                raise Blocked('C10: extracted Mosquitto directory missing')
+        except BaseException as exc:
+            emit('c10_mosquitto_extract','FAIL',{
+                'archive_rel':archive.name,
+                'archive_sha256':arch_sha,
+                'extracted_dir':'mosquitto-2.0.23',
+                'error':f'{type(exc).__name__}: {exc}',
+            })
+            raise
+        emit('c10_mosquitto_extract','PASS',{
+            'archive_rel':archive.name,
+            'archive_sha256':arch_sha,
+            'extracted_dir':'mosquitto-2.0.23',
+            'quarantined':quarantined,
+        })
+
+        d=self.r/'deps'
         flags=('WITH_DOCS=no','WITH_WEBSOCKETS=no','WITH_CJSON=no','WITH_SRV=no','WITH_TLS=yes',f'CPPFLAGS=-I{d}/include',f'LDFLAGS=-L{d}/lib64 -Wl,-rpath,{d}/lib64')
-        for part in ('lib','src'):
-            self.call('make','-j2','-C',src/part,*flags)
+
+        # 3. Mosquitto library build (libmosquitto.so.1)
+        try:
+            self.call('make','-j2','-C',src/'lib',*flags)
+            if progress is not None:
+                lib_bytes,lib_sha=measure('mosquitto-2.0.23/lib/libmosquitto.so.1')
+            else:
+                lib_bytes,lib_sha=None,None
+        except BaseException as exc:
+            emit('c10_mosquitto_build_lib','FAIL',{
+                'part':'lib',
+                'output_rel':'mosquitto-2.0.23/lib/libmosquitto.so.1',
+                'error':f'{type(exc).__name__}: {exc}',
+            })
+            raise
+        emit('c10_mosquitto_build_lib','PASS',{
+            'part':'lib',
+            'output_rel':'mosquitto-2.0.23/lib/libmosquitto.so.1',
+            'output_bytes':lib_bytes,
+            'output_sha256':lib_sha,
+        })
+
+        # 4. Mosquitto broker build (mosquitto)
+        try:
+            self.call('make','-j2','-C',src/'src',*flags)
+            if progress is not None:
+                bin_bytes,bin_sha=measure('mosquitto-2.0.23/src/mosquitto')
+            else:
+                bin_bytes,bin_sha=None,None
+        except BaseException as exc:
+            emit('c10_mosquitto_build_src','FAIL',{
+                'part':'src',
+                'output_rel':'mosquitto-2.0.23/src/mosquitto',
+                'error':f'{type(exc).__name__}: {exc}',
+            })
+            raise
+        emit('c10_mosquitto_build_src','PASS',{
+            'part':'src',
+            'output_rel':'mosquitto-2.0.23/src/mosquitto',
+            'output_bytes':bin_bytes,
+            'output_sha256':bin_sha,
+        })
+
+        # 5. Immutable forwarding plugin source identity check
         plugin=ROOT/'scripts/f04_broker/f04_identity_forward.c'
-        if self.call('git','hash-object',plugin).strip()!=b['plugin_source_blob']:
-            raise Blocked('immutable forwarding plugin source mismatch')
-        self.rscript(ROOT/'scripts/f04_broker/build_f04_plugin.sh',src,self.q/'f04_identity_forward.so')
-        self.call(self.p,'-IB','-m','venv',self.q/'client')
+        try:
+            obs_blob=self.call('git','hash-object',plugin).strip()
+            if obs_blob!=b['plugin_source_blob']:
+                raise Blocked('immutable forwarding plugin source mismatch')
+            plug_src_bytes=plugin.stat().st_size if plugin.exists() else None
+            plug_src_sha=sha(plugin) if plugin.exists() else None
+        except BaseException as exc:
+            emit('c10_plugin_source_check','FAIL',{
+                'plugin_source':'scripts/f04_broker/f04_identity_forward.c',
+                'expected_blob':b['plugin_source_blob'],
+                'error':f'{type(exc).__name__}: {exc}',
+            })
+            raise
+        emit('c10_plugin_source_check','PASS',{
+            'plugin_source':'scripts/f04_broker/f04_identity_forward.c',
+            'plugin_source_blob':obs_blob,
+            'source_bytes':plug_src_bytes,
+            'source_sha256':plug_src_sha,
+        })
+
+        # 6. Forwarding plugin build (f04_identity_forward.so)
+        try:
+            self.rscript(ROOT/'scripts/f04_broker/build_f04_plugin.sh',src,self.q/'f04_identity_forward.so')
+            if progress is not None:
+                plug_bytes,plug_sha=measure('f04_identity_forward.so')
+            else:
+                plug_bytes,plug_sha=None,None
+        except BaseException as exc:
+            emit('c10_plugin_build','FAIL',{
+                'output_rel':'f04_identity_forward.so',
+                'plugin_source_blob':obs_blob,
+                'error':f'{type(exc).__name__}: {exc}',
+            })
+            raise
+        emit('c10_plugin_build','PASS',{
+            'output_rel':'f04_identity_forward.so',
+            'plugin_source_blob':obs_blob,
+            'output_bytes':plug_bytes,
+            'output_sha256':plug_sha,
+        })
+
+        # 7. Separate private Paho client venv
+        try:
+            self.call(self.p,'-IB','-m','venv',self.q/'client')
+            if progress is not None:
+                cpy=self.q/'client/bin/python'
+                if cpy.resolve()!=(self.r/'python312/bin/python3.12'):
+                    raise Blocked('wrong private Paho interpreter')
+        except BaseException as exc:
+            emit('c10_client_venv','FAIL',{
+                'client_venv':'client',
+                'client_python':'client/bin/python',
+                'error':f'{type(exc).__name__}: {exc}',
+            })
+            raise
+        emit('c10_client_venv','PASS',{
+            'client_venv':'client',
+            'client_python':'client/bin/python',
+            'resolved_python':str((self.q/'client/bin/python').resolve()) if (self.q/'client/bin/python').exists() else None,
+        })
+
+        # 8 & 9. Paho 2.1.0 verified-wheel acquisition and installation into separate client venv
         candidate=locked_paho_candidate(b)
+        if progress is None:
+            return self.pip(self.q/'client/bin/python',[candidate],root=self.q,
+                            min_free_bytes=DISK['C10'])
+
+        paho_archive_rec=None
+
+        def observe_paho(event,data):
+            nonlocal paho_archive_rec
+            if event=='wheel_archive':
+                payload={
+                    'pin':candidate['pin'],
+                    'filename':candidate['filename'],
+                    'source_url':candidate['url'],
+                    'expected_sha256':candidate['sha256'],
+                    'expected_bytes':candidate.get('bytes'),
+                    'expected_bytes_source':candidate.get('expected_bytes_source'),
+                    'status':data['status'],
+                }
+                if data['status']=='PASS':
+                    rec=data['receipt']
+                    payload.update({
+                        'actual_sha256':rec['actual_sha256'],
+                        'actual_bytes':rec['actual_bytes'],
+                        'declared_bytes':rec['expected_bytes'],
+                        'size_source':rec['size_source'],
+                        'archive_status':rec['archive_status'],
+                        'final_url':rec.get('final_url'),
+                        'redirect_chain':rec.get('redirect_chain',[]),
+                        'download_attempts':rec.get('download_attempts',1),
+                        'metadata_name':rec['metadata_name'],
+                        'metadata_version':rec['metadata_version'],
+                        'dist_info':rec['dist_info'],
+                        'wheel_tags':rec['wheel_tags'],
+                        'compatible_tags':rec['compatible_tags'],
+                        'archive_unpacked_bytes':rec['archive_unpacked_bytes'],
+                    })
+                else:
+                    payload['error']=data.get('error')
+                paho_archive_rec=progress.append('c10_paho_wheel_archive',data['status'],payload)
+            elif event=='wheel_install':
+                if paho_archive_rec is None:
+                    raise Blocked('C10 Paho: missing archive receipt binding before install')
+                payload={
+                    'pin':candidate['pin'],
+                    'filename':candidate['filename'],
+                    'archive_seq':paho_archive_rec['seq'],
+                    'archive_record_sha256':paho_archive_rec['record_sha256'],
+                    'archive_payload_sha256':paho_archive_rec['payload_sha256'],
+                    'archive_sha256':paho_archive_rec['payload'].get('actual_sha256'),
+                    'archive_bytes':paho_archive_rec['payload'].get('actual_bytes'),
+                    'status':data['status'],
+                }
+                if data['status']=='PASS':
+                    ir=data['install_result']
+                    payload['install_command_result']={
+                        'pip_policy':ir['pip_policy'],
+                        'requirement_lines':ir['requirement_lines'],
+                        'requirements_sha256':ir['requirements_sha256'],
+                        'install_arguments':ir['install_arguments'],
+                        'pip_output_bytes':ir['pip_output_bytes'],
+                        'pip_output_sha256':ir['pip_output_sha256'],
+                        'pre_install_space_check':ir['pre_install_space_check'],
+                        'wheelhouse_removed_after_install':ir['wheelhouse_removed_after_install'],
+                        'console_tail_substituted':False,
+                        'auth_material_persisted':False,
+                    }
+                    payload['install_verification']={
+                        'installed_pins':ir['installed_pins'],
+                        'target_interpreter':ir['target_interpreter'],
+                        'install_source':ir['install_source'],
+                    }
+                else:
+                    payload['install_command_result']={
+                        'requirement_lines':data.get('requirement_lines'),
+                        'requirements_sha256':data.get('requirements_sha256'),
+                        'install_arguments':data.get('install_arguments'),
+                        'pre_install_space_check':data.get('pre_install_space_check'),
+                        'pip_output_bytes':data.get('pip_output_bytes'),
+                        'pip_output_sha256':data.get('pip_output_sha256'),
+                        'console_tail_substituted':False,
+                        'auth_material_persisted':False,
+                    }
+                    payload['error']=data.get('error')
+                progress.append('c10_paho_wheel_install',data['status'],payload)
+
         return self.pip(self.q/'client/bin/python',[candidate],root=self.q,
-                        min_free_bytes=DISK['C10'])
+                        min_free_bytes=DISK['C10'],observer=observe_paho)
 
     def qualify(self,receipt):
         # Re-run live semantic gates when entering a new attempt; measurements are
@@ -694,15 +1055,48 @@ print(sys.executable,sys.prefix,sys.base_prefix)
         if stage=='C09':
             return self.qualify(prior)
         if stage=='C10':
-            if prior and prior.get('status')=='PASS':
+            target_bytes=self._read_target_bytes()
+            stage_pass=self.stage_receipt('C10')
+            if stage_pass and stage_pass.get('status')=='PASS':
+                build_ev=stage_pass.get('data',{}).get('build_evidence')
+                if not isinstance(build_ev,dict) or not build_ev.get('original_attempt_id'):
+                    raise Blocked('C10: prior PASS receipt lacks original build evidence binding')
                 measured=self.broker_live()
-                if measured!=prior.get('data',{}).get('binaries'):
+                if measured!=stage_pass.get('data',{}).get('binaries'):
                     raise Blocked('new broker binary changed since qualification')
                 verified(self.q,'mosquitto-2.0.23.tar.gz',self.lock['broker']['archive_sha256'])
-                return {'action':'REUSE','binaries':measured}
-            require_storage(self.q,DISK[stage]); paho_install=self.build_broker(prior)
-            return {'action':'BUILD','binaries':self.broker_live(),
-                    'paho_wheel_installation':paho_install}
+                verified_ev=validate_c10_build_evidence(
+                    self.e,build_ev['original_attempt_id'],self.lock['broker'],
+                    measured,target_bytes,self.repo,expected_evidence=build_ev)
+                return {'action':'REUSE','binaries':measured,'build_evidence':verified_ev}
+            require_storage(self.q,DISK[stage])
+            attempt_id=record.get('attempt_id') or new_attempt_id('C10')
+            record['attempt_id']=attempt_id
+            writer=ProgressWriter(self.e,'C10',attempt_id,target_bytes,self.repo)
+            paho_install=self.build_broker(prior,progress=writer)
+            try:
+                binaries=self.broker_live()
+            except BaseException as exc:
+                writer.append('c10_final_validation','FAIL',{
+                    'error':f'{type(exc).__name__}: {exc}',
+                })
+                raise
+            writer.append('c10_final_validation','PASS',{
+                'binaries':binaries,
+                'mosquitto_archive_sha256':self.lock['broker']['archive_sha256'],
+                'paho_pin':'paho-mqtt==2.1.0',
+                'scientific_venv_excludes_paho':True,
+            })
+            build_evidence={
+                'original_attempt_id':attempt_id,
+                'progress_dir':str(writer.attempt_dir.relative_to(self.e)),
+                'record_count':len(writer.records),
+                'binaries':binaries,
+                'last_record_sha256':writer.records[-1]['record_sha256'],
+            }
+            return {'action':'BUILD','binaries':binaries,
+                    'paho_wheel_installation':paho_install,
+                    'build_evidence':build_evidence}
         if stage in ('C11','C12'):
             fingerprint=self.fingerprints()
             if prior and prior.get('status')=='PASS' and prior.get('data',{}).get('fingerprint')==fingerprint:

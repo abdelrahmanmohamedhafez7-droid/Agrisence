@@ -1,5 +1,12 @@
 # Changes
 
+## 2026-12-13 — CP06-R7.2B progressive C10 Mosquitto, plugin & Paho evidence
+
+- Entry verified on `arena/f4ef7b58-agrisence` at `be7aa48d9480891b1a51bfe4093eb2467d2b2832` (tree `23f3f67b4cd9e891c5b4e5c7691d45e40e770a1c`, parent `012200a6c0bb417ddbb81e794d4ed50f5dd589dc`).
+- Updated `cold_recovery.py` (`build_broker`, `Cold.execute('C10', ...)`, `validate_c10_build_evidence`) to reuse `progress_records.py` across all 10 C10 milestones (Mosquitto tag/commit/archive, extraction, `libmosquitto.so.1`, `mosquitto`, immutable plugin blob, `f04_identity_forward.so`, separate `client` venv, Paho 2.1.0 archive/install, final `broker_live()` validation) and enforce single-attempt build evidence on C10 `REUSE`.
+- Added `scripts/parallel/p1-runtime/progress_c10_controls.py` (**10/10 PASS**) and ran affected regressions (`progress_c08_controls.py` 15/15, `cold_wheel_path_controls.py` 4/4, `receipt_history_controls.py` 8/8, `stage_boundary_controls.py` 10/10, `cold_controls.py` 22/22, `recovery_controls.py` 10/10 — **79 passed, 0 failed**). Evidence preserved under `docs/M3/parallel/P1-runtime/evidence/CP06-R7.2B/` with `evidence/CP06-R7.2A/` unchanged.
+- Synthetic controls only; no actual cold recovery/resume, native build, package install, broker build/start, or model inference ran; R7.3 remains unimplemented.
+
 ## 2026-12-13 — CP06-R7.2A private progressive evidence & C08 wheel persistence
 
 - Entry verified on `arena/f4ef7b58-agrisence` at `012200a6c0bb417ddbb81e794d4ed50f5dd589dc` (tree `42e82f98d1fb358597ff17c18fe1a538fa442d41`, parent `c61b481dfd6c38845c5317644c9b7785c7fda80d`).

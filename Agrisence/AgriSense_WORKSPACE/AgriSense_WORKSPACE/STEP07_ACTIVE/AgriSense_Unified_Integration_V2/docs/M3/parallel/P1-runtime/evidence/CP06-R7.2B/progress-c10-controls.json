@@ -1,0 +1,91 @@
+{
+  "controls": {
+    "01_fresh_c10_10_ordered_records": {
+      "detail": {
+        "attempt_id": "C10-01797185565618068441-af9f8fb9a50eb66e",
+        "mosq_archive_sha256": "c37ab1405a57f45761255c9b32233130af94eefe2738028c758c1cef69a7f4a4",
+        "record_count": 10
+      },
+      "status": "PASS",
+      "synthetic": true
+    },
+    "02_mosquitto_tag_commit_failure_records_fail": {
+      "detail": {
+        "failed_operation": "c10_mosquitto_archive",
+        "records_saved": 1
+      },
+      "status": "PASS",
+      "synthetic": true
+    },
+    "03_plugin_check_failure_preserves_prior_and_records_fail": {
+      "detail": {
+        "failed_operation": "c10_plugin_source_check",
+        "preserved_pass_count": 4
+      },
+      "status": "PASS",
+      "synthetic": true
+    },
+    "04_paho_install_failure_preserves_archive_and_prior": {
+      "detail": {
+        "preserved_paho_archive_seq": 8
+      },
+      "status": "PASS",
+      "synthetic": true
+    },
+    "05_final_live_validation_failure_preserves_prior_and_records_fail": {
+      "detail": {
+        "failed_operation": "c10_final_validation",
+        "preserved_pass_count": 9
+      },
+      "status": "PASS",
+      "synthetic": true
+    },
+    "06_interrupted_c10_never_reused_quarantines_and_rebuilds": {
+      "detail": {
+        "attempts_preserved": [
+          "C10-01797185565769176318-2a99a00f41ff3313",
+          "C10-01797185565769184129-5c244b92855f9118"
+        ],
+        "quarantined_and_rebuilt": true
+      },
+      "status": "PASS",
+      "synthetic": true
+    },
+    "07_incomplete_or_unbound_pass_blocks_reuse": {
+      "detail": {
+        "incomplete_attempt_blocked": true,
+        "missing_binding_blocked": true
+      },
+      "status": "PASS",
+      "synthetic": true
+    },
+    "08_tampered_binary_blocks_reuse": {
+      "detail": {
+        "tampered_live_binary_blocked_reuse": true
+      },
+      "status": "PASS",
+      "synthetic": true
+    },
+    "09_valid_pass_plus_evidence_plus_live_grants_reuse_preserving_binding": {
+      "detail": {
+        "original_attempt_id_preserved": "C10-01797185565946787295-60d28993146b33dc"
+      },
+      "status": "PASS",
+      "synthetic": true
+    },
+    "10_paho_isolated_no_truncated_log_claim_no_auth_persisted": {
+      "detail": {
+        "auth_leaks": 0,
+        "paho_isolated_in_client_venv": true
+      },
+      "status": "PASS",
+      "synthetic": true
+    }
+  },
+  "failed": 0,
+  "passed": 10,
+  "recorded_utc": "2026-12-13T18:12:46.029269+00:00",
+  "scope": "Disposable-scratch synthetic controls testing progressive C10 Mosquitto/plugin/Paho evidence and reuse gates.",
+  "status": "PASS",
+  "suite": "CP06-R7.2B-SYNTHETIC-PROGRESSIVE-C10-CONTROLS"
+}

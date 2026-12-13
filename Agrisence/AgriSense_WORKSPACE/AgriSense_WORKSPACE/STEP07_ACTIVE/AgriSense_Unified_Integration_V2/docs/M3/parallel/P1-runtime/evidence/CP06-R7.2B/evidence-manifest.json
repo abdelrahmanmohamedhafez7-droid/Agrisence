@@ -1,0 +1,55 @@
+{
+  "checkpoint": "P1-04-CP06-R7.2B-PROGRESSIVE-C10",
+  "recorded_utc": "2026-12-13T18:12:56Z",
+  "entry_commit": "be7aa48d9480891b1a51bfe4093eb2467d2b2832",
+  "entry_tree": "23f3f67b4cd9e891c5b4e5c7691d45e40e770a1c",
+  "entry_parent": "012200a6c0bb417ddbb81e794d4ed50f5dd589dc",
+  "file_count": 9,
+  "files": [
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.2B/README.md",
+      "bytes": 4267,
+      "sha256": "7c55a0d4692c0815bd4fbbf286cbe93bd2f1f3ee10d99f5c90787dac5cf85a86"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.2B/cold-protocol-controls.json",
+      "bytes": 2460,
+      "sha256": "e7cee9cc2bdf926058efaf726890a383237bf037e28205545c97ebf80ee55a2a"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.2B/cold-wheel-path-controls.json",
+      "bytes": 3489,
+      "sha256": "0ef324041860083d16f97a959ecce942229b5f7f4628a361484d5136db254b85"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.2B/progress-c08-controls.json",
+      "bytes": 3756,
+      "sha256": "c01be4b2653921451791ce2861e2b309a4bb8f9ffb98e88e85d9b1f912f38b5c"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.2B/progress-c10-controls.json",
+      "bytes": 2704,
+      "sha256": "696be124f12eca04bc874af95ace83f4ad26ed62a0653f65c1db0fc7b1d97c20"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.2B/receipt-history-controls.json",
+      "bytes": 2536,
+      "sha256": "ba23a93fab15ed21bbf6c50e0bae282e9c72210c573eb3420146883991a99ad5"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.2B/recovery-controls.json",
+      "bytes": 1088,
+      "sha256": "f441fcc4637c233bc7a6f2a8863a71cc16f4a96255e5c6f459576e1322ecc7a4"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.2B/remote-refs-before.tsv",
+      "bytes": 3285,
+      "sha256": "1f3ac88c4eb4ade358c8193ab4ab1e554698f5c4bb37b0e3b06f2f351276418e"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.2B/stage-boundary-controls.json",
+      "bytes": 5006,
+      "sha256": "c590c77b9e6d14d50fcdb73ef267edbfcbc7845066464cf6633b9faf45069c09"
+    }
+  ]
+}

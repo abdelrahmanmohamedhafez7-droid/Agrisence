@@ -1,0 +1,131 @@
+{
+  "controls": {
+    "01_fresh_c08_122_ordered_records": {
+      "detail": {
+        "attempt_id": "C08-01797185566129129640-154715003a22be57",
+        "record_count": 245,
+        "wheel_count": 122
+      },
+      "status": "PASS",
+      "synthetic": true
+    },
+    "02_interrupt_after_k_preserves_1_to_k": {
+      "detail": {
+        "preserved_completed_wheels": 5,
+        "total_records_preserved": 12
+      },
+      "status": "PASS",
+      "synthetic": true
+    },
+    "03_acquisition_failure_preserves_prior_and_records_fail": {
+      "detail": {
+        "completed_wheels_before_failure": 3,
+        "failed_event": "c08_wheel_archive"
+      },
+      "status": "PASS",
+      "synthetic": true
+    },
+    "04_install_failure_preserves_archive_and_prior": {
+      "detail": {
+        "retained_archive_seq_for_failed_install": 5
+      },
+      "status": "PASS",
+      "synthetic": true
+    },
+    "05_persistence_failure_stops_before_next_step": {
+      "detail": {
+        "archive_persist_blocked_install": true,
+        "install_persist_blocked_next_wheel": true
+      },
+      "status": "PASS",
+      "synthetic": true
+    },
+    "06_exclusive_creation_refuses_overwrite": {
+      "detail": {
+        "duplicate_attempt_blocked": true,
+        "seq_collision_blocked": true
+      },
+      "status": "PASS",
+      "synthetic": true
+    },
+    "07_fsync_dir_and_file_enforced": {
+      "detail": {
+        "dir_fsync_calls": 11,
+        "file_fsync_calls": 19
+      },
+      "status": "PASS",
+      "synthetic": true
+    },
+    "08_symlinks_permissions_and_target_mismatch_fail_closed": {
+      "detail": {
+        "bad_perm_rejected": true,
+        "symlink_rejected": true,
+        "wrong_target_rejected": true
+      },
+      "status": "PASS",
+      "synthetic": true
+    },
+    "09_interrupted_attempt_never_reused_quarantines_and_rebuilds": {
+      "detail": {
+        "preserved_attempts": [
+          "C08-01797185567409782090-6aeedd7ece39e5e2",
+          "C08-01797185567409789303-5de2b44cd3b22e66"
+        ],
+        "quarantined_and_rebuilt": true
+      },
+      "status": "PASS",
+      "synthetic": true
+    },
+    "10_pass_with_incomplete_records_blocks_reuse": {
+      "detail": {
+        "incomplete_pass_blocked_reuse": true
+      },
+      "status": "PASS",
+      "synthetic": true
+    },
+    "11_pass_cannot_mix_across_attempts": {
+      "detail": {
+        "cross_attempt_mixing_blocked": true
+      },
+      "status": "PASS",
+      "synthetic": true
+    },
+    "12_pass_with_complete_records_still_requires_packages_live": {
+      "detail": {
+        "live_check_failure_blocked_reuse": true
+      },
+      "status": "PASS",
+      "synthetic": true
+    },
+    "13_valid_pass_plus_evidence_plus_live_grants_reuse_preserving_binding": {
+      "detail": {
+        "original_attempt_id_preserved": "C08-01797185570978995353-b87c69bf0cd1ef64"
+      },
+      "status": "PASS",
+      "synthetic": true
+    },
+    "14_122_identities_urls_digests_pip_separation_and_lightgbm_preserved": {
+      "detail": {
+        "bundled_pip_separate": true,
+        "lightgbm_policy_preserved": true,
+        "locked_wheels_verified": 122
+      },
+      "status": "PASS",
+      "synthetic": true
+    },
+    "15_no_truncated_log_claim_and_no_auth_material_persisted": {
+      "detail": {
+        "auth_leaks": 0,
+        "install_records_checked": 122
+      },
+      "status": "PASS",
+      "synthetic": true
+    }
+  },
+  "failed": 0,
+  "passed": 15,
+  "recorded_utc": "2026-12-13T18:12:54.236401+00:00",
+  "scope": "Disposable-scratch synthetic controls testing progress_records.py, verified_wheels.py observer seam, and cold_recovery.py C08 progressive/reuse gates.",
+  "status": "PASS",
+  "suite": "CP06-R7.2A-SYNTHETIC-PROGRESSIVE-C08-CONTROLS"
+}
