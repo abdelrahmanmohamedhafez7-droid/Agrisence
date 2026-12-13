@@ -1,0 +1,25 @@
+{
+  "candidate_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+  "python": "3.11.2 (main, Apr  8 2026, 01:58:00) [GCC 12.2.0]",
+  "executable": "/usr/bin/python",
+  "command": [
+    "/usr/bin/python",
+    "-m",
+    "pytest",
+    "-p",
+    "no:cacheprovider",
+    "-q",
+    "tests/test_f01_d1_contracts.py",
+    "tests/test_f01_d2_contracts.py",
+    "tests/test_f01_e2a_contracts.py",
+    "tests/test_f01_e2r1_contracts.py"
+  ],
+  "cwd": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2",
+  "exit_code": 1,
+  "output": "/usr/bin/python: No module named pytest\n",
+  "import_probe": {
+    "exit_code": 1,
+    "output": "Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n  File \"/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f01_contracts.py\", line 20, in <module>\n    import rfc8785\nModuleNotFoundError: No module named 'rfc8785'\n"
+  },
+  "qualification": "Host only; no API import, broker, devices or actuation. No historical counts claimed."
+}

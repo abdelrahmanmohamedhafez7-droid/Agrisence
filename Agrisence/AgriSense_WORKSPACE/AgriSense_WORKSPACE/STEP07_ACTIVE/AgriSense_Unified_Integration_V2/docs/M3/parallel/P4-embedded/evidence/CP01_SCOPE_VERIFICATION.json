@@ -1,0 +1,11 @@
+{
+  "head": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+  "tree": "2857740bc8733b6db5336f855138c854a476c451",
+  "parent": "a3ee12cd525292a9c8678ed53597bb0321155aba",
+  "allowed_root": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/",
+  "initial_state_clean": true,
+  "remote_writes_performed": false,
+  "protected_comparison": "Entry-to-final observation only; supplied historical protected baseline not fully compared",
+  "remote_changes_during_observed_interval": [],
+  "publication": "BLOCKED_NOT_ATTEMPTED"
+}

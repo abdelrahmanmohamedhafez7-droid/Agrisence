@@ -1,0 +1,39 @@
+{
+  "lane": "P4",
+  "checkpoint": "P4_CP01_SOURCE_AND_INTERFACE_CENSUS",
+  "base_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+  "subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+  "status": "BLOCKED_WITH_ACTUAL_EVIDENCE",
+  "lane_accepted": false,
+  "project_accepted": false,
+  "completed": [
+    "Authenticated repository and designated target readback",
+    "Recovered shallow history and verified exact base/tree/single parent",
+    "Indexed 18 pinned source files and Python symbols; verified four expected blobs",
+    "Preserved all 26 intended BOM components and additional inventory sections",
+    "Fetched exact A4 final object and listed its paths",
+    "Attempted focused F01 tests; missing pytest recorded"
+  ],
+  "remaining": [
+    "Complete human source review of indexed V3/V4 and F01–F04 sources, broker scripts, tests and historical G7/G8 evidence.",
+    "Read and reconcile immutable A4 artifacts and referenced fixtures.",
+    "Complete field-level interface, measurement, six-journey, R1–R5 and model-applicability census.",
+    "Recover established isolated test dependencies and execute focused checks; current pytest attempt could not start.",
+    "Resolve publication allocation constraint; verify and publish only from a compatible authorized session."
+  ],
+  "dependency_pins": {
+    "A4_FINAL": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9"
+  },
+  "test_results": {
+    "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_TEST_RESULTS.json",
+    "status": "NOT_EXECUTED_MISSING_PYTEST",
+    "executed_count": 0
+  },
+  "blockers": [
+    "Publication authorization conflict: Arena permits pushing only current arena/bfee799d-agrisence; assignment forbids publishing that branch and requires parallel/p4-embedded-handoff. No push attempted."
+  ],
+  "next_action": "P4_CP02_PROTOCOL_AND_WIRE_CONTRACTS",
+  "general_central_review_required": true,
+  "owner_action_required": false,
+  "next_action_gate": "Do not enter CP02; complete CP01 and obtain independent review first."
+}

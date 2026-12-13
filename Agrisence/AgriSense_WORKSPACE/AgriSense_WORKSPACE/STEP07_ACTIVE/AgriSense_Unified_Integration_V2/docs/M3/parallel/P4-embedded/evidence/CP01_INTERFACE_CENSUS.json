@@ -1,0 +1,134 @@
+{
+  "status": "PARTIAL_NOT_APPROVED",
+  "subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+  "source": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f01_contracts.py",
+  "interfaces": [
+    {
+      "kind": "telemetry",
+      "status": "IMPLEMENTED_NOT_VERIFIED",
+      "structural_versions": [
+        "f01-msg/1.0",
+        "f01-msg/2.0",
+        "f01-msg/3.0"
+      ],
+      "direction": "up",
+      "limitation": "Field-level census and consumer/test verification pending"
+    },
+    {
+      "kind": "heartbeat",
+      "status": "IMPLEMENTED_NOT_VERIFIED",
+      "structural_versions": [
+        "f01-msg/1.0",
+        "f01-msg/2.0",
+        "f01-msg/3.0"
+      ],
+      "direction": "up",
+      "limitation": "Field-level census and consumer/test verification pending"
+    },
+    {
+      "kind": "command",
+      "status": "IMPLEMENTED_NOT_VERIFIED",
+      "structural_versions": [
+        "f01-msg/1.0",
+        "f01-msg/2.0",
+        "f01-msg/3.0"
+      ],
+      "direction": "down",
+      "limitation": "Field-level census and consumer/test verification pending"
+    },
+    {
+      "kind": "ack",
+      "status": "IMPLEMENTED_NOT_VERIFIED",
+      "structural_versions": [
+        "f01-msg/1.0",
+        "f01-msg/2.0",
+        "f01-msg/3.0"
+      ],
+      "direction": "up",
+      "limitation": "Field-level census and consumer/test verification pending"
+    },
+    {
+      "kind": "result",
+      "status": "IMPLEMENTED_NOT_VERIFIED",
+      "structural_versions": [
+        "f01-msg/1.0",
+        "f01-msg/2.0",
+        "f01-msg/3.0"
+      ],
+      "direction": "up",
+      "limitation": "Field-level census and consumer/test verification pending"
+    },
+    {
+      "kind": "capture_request",
+      "status": "IMPLEMENTED_NOT_VERIFIED",
+      "structural_versions": [
+        "f01-msg/1.0",
+        "f01-msg/2.0",
+        "f01-msg/3.0"
+      ],
+      "direction": "down",
+      "limitation": "Field-level census and consumer/test verification pending"
+    },
+    {
+      "kind": "capture_status",
+      "status": "IMPLEMENTED_NOT_VERIFIED",
+      "structural_versions": [
+        "f01-msg/1.0",
+        "f01-msg/2.0",
+        "f01-msg/3.0"
+      ],
+      "direction": "up",
+      "limitation": "Field-level census and consumer/test verification pending"
+    },
+    {
+      "kind": "image_upload",
+      "status": "IMPLEMENTED_NOT_VERIFIED",
+      "structural_versions": [
+        "f01-msg/1.0",
+        "f01-msg/2.0",
+        "f01-msg/3.0"
+      ],
+      "direction": "up",
+      "limitation": "Field-level census and consumer/test verification pending"
+    },
+    {
+      "kind": "image_receipt",
+      "status": "IMPLEMENTED_NOT_VERIFIED",
+      "structural_versions": [
+        "f01-msg/1.0",
+        "f01-msg/2.0",
+        "f01-msg/3.0"
+      ],
+      "direction": "down",
+      "limitation": "Field-level census and consumer/test verification pending"
+    },
+    {
+      "kind": "operation_evidence",
+      "status": "IMPLEMENTED_NOT_VERIFIED",
+      "structural_versions": [
+        "f01-msg/3.0"
+      ],
+      "direction": "up",
+      "limitation": "Field-level census and consumer/test verification pending"
+    }
+  ],
+  "observations": [
+    "F01 validates raw JSON structure and RFC8785 content digest, not authorization or physical execution.",
+    "F04 gateway F02 ingress filters telemetry/heartbeat; F03 receipt ingress filters ack/result. This is not a complete inbound-path review.",
+    "f04_transport principal_context is the trusted identity boundary; payload, topic, client_id and user properties are untrusted.",
+    "Gateway requires profiles_dynamic_draft.json; host topic examples are not deployment approval."
+  ],
+  "receipt_distinctions": {
+    "mqtt_puback": "transport acknowledgement only",
+    "device_ack": "device claim, not execution",
+    "execution_result": "correlated result claim, not physical proof",
+    "durable_backend_receipt": "requires consuming transaction verification",
+    "physical_confirmation": "not established"
+  },
+  "unresolved": [
+    "Camera durable-status ownership and G03 dependency review",
+    "G04 ownership and indicator limitations",
+    "Complete F03 intent and F04 inbound enumeration",
+    "Broker ACL/trusted namespace/profile verification"
+  ]
+}
