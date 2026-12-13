@@ -1,0 +1,398 @@
+{
+  "subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+  "status": "PARTIAL_SEMANTIC_REVIEW",
+  "findings": [
+    {
+      "id": "F01-envelope",
+      "source": {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f01_contracts.py",
+        "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "blob_sha": "33b3d6330de56f6df14e97790a25e30c21a0f45f",
+        "symbols": [
+          "parse_strict_json",
+          "validate_message"
+        ],
+        "lines": [
+          1,
+          181,
+          560,
+          618
+        ]
+      },
+      "behavior": "Raw UTF-8 JSON <=65536 bytes; duplicate keys, invalid Unicode, nonfinite/unsafe numbers refused. Explicit trusted expected deployment and version; default is v1, no negotiation. Wrapper has session_id/content/sha256; SHA-256 is over RFC8785(content), excluding session_id.",
+      "consumer": "F02 ingress selects v3; F03 connected wire selects v3.",
+      "test_or_evidence": [
+        "tests/test_f01_d1_contracts.py",
+        "tests/test_f01_e2r1_contracts.py"
+      ],
+      "limitation": "Structural integrity does not authenticate identity, establish freshness, replay state, permission or physical truth."
+    },
+    {
+      "id": "F01-kinds",
+      "source": {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f01_contracts.py",
+        "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "blob_sha": "33b3d6330de56f6df14e97790a25e30c21a0f45f",
+        "symbols": [
+          "_extended_body",
+          "_body_v2",
+          "_body_v3",
+          "validate_message"
+        ],
+        "lines": [
+          324,
+          618
+        ]
+      },
+      "behavior": "Nine kinds exist in all three structural versions, including capture_request/capture_status/image_upload/image_receipt. v3 adds standalone operation_evidence. v2 adds bounded command parameters, explicit resource scope and richer completed-result evidence; v3 separates pump state result from operation delivery candidate.",
+      "consumer": "F04 does not admit every structurally defined upstream kind.",
+      "test_or_evidence": [
+        "tests/test_f01_d2_contracts.py",
+        "tests/test_f01_e2a_contracts.py",
+        "tests/test_f01_e2r1_contracts.py"
+      ],
+      "limitation": "Image wire kinds carry metadata only, not JPEG bytes or a working HTTPS endpoint."
+    },
+    {
+      "id": "F01-correlation",
+      "source": {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f01_contracts.py",
+        "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "blob_sha": "33b3d6330de56f6df14e97790a25e30c21a0f45f",
+        "symbols": [
+          "_matching_target",
+          "correlate_command_claims",
+          "correlate_operation_evidence_with_run",
+          "correlate_capture_claims",
+          "correlate_image_claims"
+        ],
+        "lines": [
+          620,
+          671
+        ]
+      },
+      "behavior": "Checks protocol, deployment, node, boot and binding revision; command id and content digest; result resource and v3 result_kind; capture id; image metadata. Operation candidate matches run operation/resource but deliberately does not require equal lifecycle snapshot version.",
+      "consumer": "F03 connected receipt boundary adds durable expected authority and current device checks.",
+      "test_or_evidence": [
+        "tests/test_f01_e2r1_contracts.py::test_operation_does_not_need_invented_stop_command"
+      ],
+      "limitation": "F01 target correlation alone is not current session authority or durable receipt."
+    },
+    {
+      "id": "F02-sessions",
+      "source": {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f02_sessions.py",
+        "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "blob_sha": "bcead1bf72989914e2ec3cb73ac03e0d02223b6f",
+        "symbols": [
+          "validate_replay",
+          "Sessions.start_boot",
+          "Sessions.reconnect",
+          "Sessions.authorize_session"
+        ],
+        "lines": [
+          1,
+          218
+        ]
+      },
+      "behavior": "Trusted in-process SyntheticPrincipal, not device credentials. Boot/cursor manifest contains exactly telemetry and heartbeat. Cursor must equal maximum accepted sequence. New boot requires administrator authorization, rejects reused boot identity and supersedes prior session/boot; reconnect keeps same boot and cursors but creates a new session.",
+      "consumer": "F02 managed ingress rechecks mutable authority in its own transaction.",
+      "test_or_evidence": [
+        "iot/f02_ingest.py::_load_authority"
+      ],
+      "limitation": "Lifecycle source reviewed; corresponding full session regression was not executed in R2."
+    },
+    {
+      "id": "F02-binding",
+      "source": {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f02_registry.py",
+        "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "blob_sha": "844c43acc52f9a2eabd18f9e79a4b569f92e823a",
+        "symbols": [
+          "ChannelBinding",
+          "_inventory_ref",
+          "_scope_key",
+          "_register_binding",
+          "_invalidate_sessions"
+        ],
+        "lines": [
+          176,
+          312
+        ]
+      },
+      "behavior": "Server-owned channel metadata includes measurement type, native/canonical units, method and paired profile id/version. Inventory HW references are fingerprint-checked; synthetic-* references are separate. Resources use scoped pump/window keys; windows require a/b. Camera cannot bind main channels/resources; main cannot receive camera_capture. Binding change invalidates active session.",
+      "consumer": "F02 _channel_scope and _heartbeat_scope.",
+      "test_or_evidence": [
+        "iot/f02_ingest.py::_channel_scope"
+      ],
+      "limitation": "Grant existence does not implement a capture lifecycle. No verified physical pin or source mapping follows from a binding."
+    },
+    {
+      "id": "F02-replay",
+      "source": {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f02_ingest.py",
+        "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "blob_sha": "8d42790ced6b202bf4705d02aaa2d951c66239d1",
+        "symbols": [
+          "INGRESS_KINDS",
+          "_consume",
+          "_duplicate_or_conflict",
+          "_event_id_elsewhere",
+          "_persist_event"
+        ],
+        "lines": [
+          1,
+          115,
+          478,
+          853
+        ]
+      },
+      "behavior": "Only exact bytes carrier; explicit v3 telemetry/heartbeat. Authorization before duplicate disclosure; one BEGIN IMMEDIATE transaction. Same replay key + event id + content digest returns original receipt without refreshing time. Reused event id anywhere else under same environment/node is conflict, including another boot. First sequence may be nonzero with recorded gap from zero; higher gaps accepted atomically. Event, observations/heartbeat, gap, audit and cursor commit before durable receipt.",
+      "consumer": "Gateway.ingest -> managed ingress executor.",
+      "test_or_evidence": [
+        "docs/M3/central_integration/evidence/f02-b4/cp01-isolated-ingress/"
+      ],
+      "limitation": "Exact original bytes are persisted; duplicate equality is canonical content identity, not comparison of raw serialization. DurableReceipt has no approved response-wire encoding. No power-loss guarantee established by these host checks."
+    },
+    {
+      "id": "F02-normalization",
+      "source": {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f02_ingest.py",
+        "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "blob_sha": "8d42790ced6b202bf4705d02aaa2d951c66239d1",
+        "symbols": [
+          "PROFILE_AUTHORITY_PINS",
+          "_channel_scope",
+          "_normalization"
+        ],
+        "lines": [
+          282,
+          477
+        ]
+      },
+      "behavior": "Every telemetry channel needs current enabled binding and active grant; mixed-plot frame refused whole. Profile identity comes from registry, not payload. Pinned profile history must resolve active compatible measurement type/input unit. Only exact_units identity with matching declared/input/output units writes normalized value; other transforms remain raw_only or unsupported. Profile authority internal failure propagates.",
+      "consumer": "iot_observation persisted raw and normalized columns.",
+      "test_or_evidence": [
+        "iot/f02_ingest.py::_persist_event"
+      ],
+      "limitation": "Scientific reference conversion support does not imply automatic generic numeric ingress conversion or physical/model eligibility."
+    },
+    {
+      "id": "F03-intents",
+      "source": {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f03_contracts.py",
+        "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "blob_sha": "ab9d924024ef977c4ec722ce3d1b76685e2aa7dd",
+        "symbols": [
+          "INTENTS",
+          "RECEIPT_KINDS",
+          "_require_parameters"
+        ],
+        "lines": [
+          60,
+          100,
+          622,
+          673
+        ]
+      },
+      "behavior": "F03 intents are pump_run, pump_stop, window_state; receipts ack/result only. Pump runtime positive, window desired_state open/closed. Stop correlation may include stop_operation_id/version and original run command/event identities; these are F03 ledger fields, not new F01 fields.",
+      "consumer": "f03_wire maps to pump/run, pump/stop, window/set_state.",
+      "test_or_evidence": [
+        "iot/f03_wire.py",
+        "iot/f03_connected.py"
+      ],
+      "limitation": "No camera intent or generic indicator intent. Full durable stop serialization/consumption audit still required."
+    },
+    {
+      "id": "F03-wire-authority",
+      "source": {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f03_connected.py",
+        "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "blob_sha": "5142eea4fbe6e0f22930fa40a75f48bc0f054faa",
+        "symbols": [
+          "build_connected_command",
+          "expected_authority",
+          "verify_receipt_against_authority"
+        ],
+        "lines": [
+          1,
+          180
+        ]
+      },
+      "behavior": "Wire frame built from durable command; expected receipt digest comes from issued wire_sha256, not local F03 submission digest. An unbound command has no admissible receipt. Current trusted device identity adds checks beyond self-consistent sender claims.",
+      "consumer": "Gateway.admit_receipt.",
+      "test_or_evidence": [
+        "iot/f03_wire.py::WireBinding"
+      ],
+      "limitation": "Only selected connected receipt implementation read; full receipt reconciliation/effect transaction review remains open."
+    },
+    {
+      "id": "F03-outbox",
+      "source": {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f03_outbox.py",
+        "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "blob_sha": "4b8340b90d7ecc807705814898e46f4e46e46a02",
+        "symbols": [
+          "claim_next",
+          "SimulationDispatchAdapter",
+          "DispatchInterrupted"
+        ],
+        "lines": [
+          1,
+          150
+        ]
+      },
+      "behavior": "Conditional PENDING->CLAIMED update in transaction excludes competing claims; attempt and owner are durable. SENT means handed to transport, not execution. Interruption after send may leave CLAIMED/possibly sent; never infer exactly-once physical effects.",
+      "consumer": "Gateway dispatch and ContinuousRuntime drain.",
+      "test_or_evidence": [
+        "iot/f03_outbox.py::dispatch"
+      ],
+      "limitation": "Full dispatch/retry/reservation source review remains open; module introduction describes historical CP02 simulation scope, not all later capabilities."
+    },
+    {
+      "id": "F04-transport",
+      "source": {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_transport.py",
+        "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "blob_sha": "b5697b7f196574902c817e9132558c091d704958",
+        "symbols": [
+          "DELIVERY_KINDS",
+          "INBOUND_DELIVERY_KINDS",
+          "TransportDelivery",
+          "AuthenticatedPrincipalContext"
+        ],
+        "lines": [
+          1,
+          210
+        ]
+      },
+      "behavior": "Delivery kinds telemetry/heartbeat/ack/result/command; inbound excludes command and all capture/image/operation_evidence kinds. Trusted principal_context is separate from payload, observed topic, client id and properties.",
+      "consumer": "Gateway and ContinuousRuntime.",
+      "test_or_evidence": [
+        "tests/test_f04_transport.py"
+      ],
+      "limitation": "58 combined transport/verifier unit tests pass in R2, not broker integration qualification."
+    },
+    {
+      "id": "F04-publisher",
+      "source": {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_mqtt_adapter.py",
+        "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "blob_sha": "aafa8f1a1ddae00dd6e5f9ffbb58ac46ccd8443e",
+        "symbols": [
+          "_read_trusted_envelope",
+          "_convert_trusted",
+          "dispatch"
+        ],
+        "lines": [
+          498,
+          717
+        ]
+      },
+      "behavior": "Trusted forwarding requires broker namespace, authenticated mapped publisher, prefix+source correspondence, strict base64 and length checks. Verifier binds exact payload/source topic; subscriber TLS identity is not publisher. Outbound QoS1 retain=false; PUBACK timeout indeterminate. MQTT3.1.1 refuses an expiry-bearing frame.",
+      "consumer": "BrokerVerifier and Gateway ingress/receipts.",
+      "test_or_evidence": [
+        "docs/M3/central_integration/evidence/f04/cp02-r2-trusted-publisher/01_TRUSTED_PUBLISHER_MECHANISM.md"
+      ],
+      "limitation": "Loopback feasibility adapter, not approved deployment settings. Non-required legacy path exists and must not be mistaken for integrated trusted forwarding. Complete adapter/config audit pending."
+    },
+    {
+      "id": "F04-broker",
+      "source": {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f04_broker/f04_identity_forward.c",
+        "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "blob_sha": "ece1136fb3cf18ca468fbe3227d6de5956810995",
+        "symbols": [
+          "f04_cb_message",
+          "mosquitto_client_username"
+        ],
+        "lines": [
+          1,
+          70
+        ]
+      },
+      "behavior": "CP02-owned adapter reads broker publishing connection username; client id labelled caller-selected; forwards exact application bytes in base64. A7 primitive referenced read-only, not A7 authority imported.",
+      "consumer": "f04_mqtt_adapter trusted envelope.",
+      "test_or_evidence": [
+        "scripts/f04_broker/broker_harness.py"
+      ],
+      "limitation": "Only header/mechanism and harness ACL ranges reviewed; full C allocation/property handling audit remains open. No plugin build or A7 campaign executed."
+    },
+    {
+      "id": "F04-camera-gap",
+      "source": {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_camera_node.py",
+        "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "blob_sha": "5dd07a894b0df2278c4438da5daa951b49d779db",
+        "symbols": [
+          "CAPTURE_ADMISSION_BLOCKER",
+          "CameraNodeSimulator"
+        ],
+        "lines": [
+          1,
+          276
+        ]
+      },
+      "behavior": "Camera has independent node/boot/session/sequences. F01 capture_status builds/validates but no accepted connected durable admission owner; no F02 capture path/F03 capture intent. Synthetic bytes deliberately not JPEG, not stored, no diagnosis. Minimal amendment is G03 work.",
+      "consumer": "G03 dependency, not a P4 production amendment.",
+      "test_or_evidence": [
+        "tests/test_f04_camera_node.py",
+        "docs/M3/central_integration/evidence/f04/cp03-continuous-device-lifecycle/10_G7_PUMP_AND_WINDOWS.md"
+      ],
+      "limitation": "Round-trip fallback checks kind and capture id only after standalone F01 validation, not the full public correlate_capture_claims target tuple. It must not become production authorization."
+    },
+    {
+      "id": "F04-runtime-routing",
+      "source": {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_runtime.py",
+        "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "blob_sha": "fc587b3d8435e917df64d41528c64356e211a083",
+        "symbols": [
+          "_INGEST_KINDS",
+          "_RECEIPT_KINDS",
+          "_route_delivery",
+          "_receipt_source_id"
+        ],
+        "lines": [
+          1,
+          110,
+          456,
+          511
+        ]
+      },
+      "behavior": "Routes telemetry/heartbeat to Gateway.ingest and ack/result to Gateway.admit_receipt; other kinds refused. Receipt origin derives from server-recorded forwarding provenance and verified principal, not topic suffix. Gateway exception is a runtime failure, not a normal refusal.",
+      "consumer": "ContinuousRuntime.",
+      "test_or_evidence": [
+        "tests/test_f04_continuous_runtime.py"
+      ],
+      "limitation": "Comment near _route_delivery mentioning capture_status camera path contradicts executable kind sets; executable sets and CAPTURE_ADMISSION_BLOCKER control. No complete runtime supervisor audit or rerun yet."
+    },
+    {
+      "id": "Plan-G03-G04",
+      "source": {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+        "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "blob_sha": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+        "symbols": [
+          "sections 5, 6.7, 7.2, 8, 11, 12"
+        ],
+        "lines": [
+          195,
+          240,
+          290,
+          344,
+          353,
+          377,
+          440,
+          471
+        ]
+      },
+      "behavior": "G03 owns authenticated capture scheduling, protected actual JPEG storage/hash/durable receipt and independent inference jobs. G04 owns incidents, dedup, ack vs resolution, notification outbox and LED/buzzer intents. Yellow nonblocking 2s means durable upload receipt, never inference accuracy. Red fault/unsafe, green required healthy/fresh, buzzer critical/mute not resolution.",
+      "consumer": "Future embedded integration and G03/G04 services.",
+      "test_or_evidence": [
+        "iot/f04_camera_node.py::CAPTURE_ADMISSION_BLOCKER"
+      ],
+      "limitation": "Plan obligations are not implemented connected command kinds. Full plan sections 4.2, 9 and historical M3-A–F review remain open; no package or production acceptance."
+    }
+  ]
+}

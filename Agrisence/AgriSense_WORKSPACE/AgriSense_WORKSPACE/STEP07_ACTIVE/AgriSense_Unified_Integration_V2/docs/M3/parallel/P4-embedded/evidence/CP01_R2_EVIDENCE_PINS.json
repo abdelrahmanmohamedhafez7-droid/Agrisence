@@ -1,0 +1,137 @@
+{
+  "subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+  "pins": [
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/requirements-contract-tests.txt",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob": "c027638c0965dd09549b096b8299859568c10913",
+      "qualification": "Exact provenance; see semantic finding/range and test execution records. A pin alone does not establish complete semantic review."
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/model_registry.json",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob": "0b002bfc617017c78a62a191ca0b6881887b97ac",
+      "qualification": "Exact provenance; see semantic finding/range and test execution records. A pin alone does not establish complete semantic review."
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f02_measurement_context.py",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob": "9bdec03086a36edce0b4764f3e0cb8cdd8e0c8d9",
+      "qualification": "Exact provenance; see semantic finding/range and test execution records. A pin alone does not establish complete semantic review."
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/sensor_math_reference.py",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob": "7e1072cf7283de49d7c41cec8933056b25bdeb12",
+      "qualification": "Exact provenance; see semantic finding/range and test execution records. A pin alone does not establish complete semantic review."
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/services/pump_simulation.py",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob": "472fe274546ce59d8daf355bf49be549cfb3d078",
+      "qualification": "Exact provenance; see semantic finding/range and test execution records. A pin alone does not establish complete semantic review."
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/services/vent_contracts.py",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob": "9c49b1ddb491bf90efe52661520563c6cde9aaa8",
+      "qualification": "Exact provenance; see semantic finding/range and test execution records. A pin alone does not establish complete semantic review."
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/conftest.py",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob": "0a8ef565f36ded6d3ce06c693d8be82315fa08d8",
+      "qualification": "Exact provenance; see semantic finding/range and test execution records. A pin alone does not establish complete semantic review."
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f01_d1_contracts.py",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob": "32652f1c898f06faadf608ae10d02e52a18e7e97",
+      "qualification": "Exact provenance; see semantic finding/range and test execution records. A pin alone does not establish complete semantic review."
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f01_d2_contracts.py",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob": "7e62e7db71e558ed3b7a8584de66ff60bb531d00",
+      "qualification": "Exact provenance; see semantic finding/range and test execution records. A pin alone does not establish complete semantic review."
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f01_e2a_contracts.py",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob": "6705a86b2320c193b5d905c5d74e438b2f6e8b7d",
+      "qualification": "Exact provenance; see semantic finding/range and test execution records. A pin alone does not establish complete semantic review."
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f01_e2r1_contracts.py",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob": "6d1ac98aa7dd118bf7abfded4b29958aac1d7f4e",
+      "qualification": "Exact provenance; see semantic finding/range and test execution records. A pin alone does not establish complete semantic review."
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f04_transport.py",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob": "6f795ce54dd2f31e0d4b9ecdc16c7ca939fd7c25",
+      "qualification": "Exact provenance; see semantic finding/range and test execution records. A pin alone does not establish complete semantic review."
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f04_broker_verifier.py",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob": "d3d93fc81725c1e89f23bd11ff452c2be5ef491b",
+      "qualification": "Exact provenance; see semantic finding/range and test execution records. A pin alone does not establish complete semantic review."
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f02_b4_ingest.py",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob": "523c52cd980964b3cabdd8b0f055d5a3d581d85b",
+      "qualification": "Exact provenance; see semantic finding/range and test execution records. A pin alone does not establish complete semantic review."
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f04/cp02-r2-trusted-publisher/01_TRUSTED_PUBLISHER_MECHANISM.md",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob": "0b383e8aae6f8a5aeb7d07752950d04958f440ad",
+      "qualification": "Exact provenance; see semantic finding/range and test execution records. A pin alone does not establish complete semantic review."
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f04/cp03-continuous-device-lifecycle/10_G7_PUMP_AND_WINDOWS.md",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob": "7df7760efdfc33c0cd306c7b329680b04690c164",
+      "qualification": "Exact provenance; see semantic finding/range and test execution records. A pin alone does not establish complete semantic review."
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f04/cp03-continuous-device-lifecycle/11_G8_QUALIFICATION.md",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob": "e9abae866aa6243f5a3c83a158ef5400297adc00",
+      "qualification": "Exact provenance; see semantic finding/range and test execution records. A pin alone does not establish complete semantic review."
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f04/cp03-continuous-device-lifecycle/12_G8_MEASURED_ARTIFACTS.txt",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob": "16b8e196984c64e13a4299124cb5c2a6baf3184a",
+      "qualification": "Exact provenance; see semantic finding/range and test execution records. A pin alone does not establish complete semantic review."
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f04_broker/__init__.py",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob": "6a144f8fedfef584be572b84cf51df8cfee41e36",
+      "qualification": "Exact provenance; see semantic finding/range and test execution records. A pin alone does not establish complete semantic review."
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f04_broker/broker_harness.py",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob": "db7e3301a5deeb9e0137607eb68eb51250d97fd8",
+      "qualification": "Exact provenance; see semantic finding/range and test execution records. A pin alone does not establish complete semantic review."
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f04_broker/build_f04_plugin.sh",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob": "d678950b8a50b3408e3189b2fdf5780a7422b995",
+      "qualification": "Exact provenance; see semantic finding/range and test execution records. A pin alone does not establish complete semantic review."
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f04_broker/f04_identity_forward.c",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob": "ece1136fb3cf18ca468fbe3227d6de5956810995",
+      "qualification": "Exact provenance; see semantic finding/range and test execution records. A pin alone does not establish complete semantic review."
+    }
+  ]
+}

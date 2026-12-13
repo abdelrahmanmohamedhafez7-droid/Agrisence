@@ -1,13 +1,22 @@
-# Dependencies and gaps
+# CP01 R2 dependencies and gaps
 
-Publication authorization conflict: Arena permits pushing only current arena/bfee799d-agrisence; assignment forbids publishing that branch and requires parallel/p4-embedded-handoff. No push attempted.
+## Resolved in this execution
 
-Focused test startup failed: `/usr/bin/python: No module named pytest`. F01 import probe is separately recorded in test results. No API imported; no database or services used. Contract requirements are pinned in requirements-contract-tests.txt; environment repair not attempted.
+Central-managed publication replaces the historical publication blocker. No Arena push is required or permitted. Published entry and all 18 current manifest entries verified, Central corrections reconciled locally.
 
-- Complete human source review of indexed V3/V4 and F01–F04 sources, broker scripts, tests and historical G7/G8 evidence.
-- Read and reconcile immutable A4 artifacts and referenced fixtures.
-- Complete field-level interface, measurement, six-journey, R1–R5 and model-applicability census.
-- Recover established isolated test dependencies and execute focused checks; current pytest attempt could not start.
-- Resolve publication allocation constraint; verify and publish only from a compatible authorized session.
+Private `/tmp/p4-cp01-r2-venv` created with Python 3.11; direct pins from actual requirements-contract-tests.txt installed successfully: pytest 9.2.0, rfc8785 0.1.4, jsonschema 4.25.1, openapi-spec-validator 0.7.2. Transitive versions and actual interpreter/import/digest probes recorded. This is a contract-test environment, not recovered A3 canonical/native runtime. Prior missing-dependency failure outputs remain unchanged.
 
-Hardware facts remain intended BOM only: raw MQ-135 is not CO2 ppm; lux is not PPFD/DLI/Iglob; pulse counts are not calibrated litres; floats do not establish tank percentage; PWM does not prove physical position; one BME280 cannot independently measure outdoors; device NPK is not laboratory NPK. No GPIO, register map, polarity or calibration invented.
+## Substantive source gaps, not fabricated implementations
+
+- G03: capture status has no connected durable owner despite F01 structural support. No HTTPS upload endpoint, scope policy or durable receipt encoding is invented by P4.
+- G04: planned central fault/incident/notification/indicator owner; no new F03 LED/buzzer command intent. Yellow receipt != inference; mute != resolution.
+- Full F03 connected authority/effect/reconciliation/outbox and F04 gateway/verifier/runtime/plugin source/test audit remains unfinished. Preserve issued wire digest vs F03 submission digest and uncertain-send semantics.
+- Scientific contracts/profile/method/unit/freshness and consumer eligibility census remains incomplete; numeric ingress does not implement every offline sensor-math transform. Typed register, pulse/counter interval and switch representations need actual accepted contracts, not new P4 schemas.
+- Full V3/V4 required section review, complete A4 fixtures/interface crosswalk and historical M3-A–F evidence remain open.
+- Journey/R1–R5 plan and disease registry applicability recorded; actual complete workflow/model routing and tests not yet verified.
+
+## Physical and release boundaries
+
+26 intended BOM components and all additional sections round-trip to original inventory. No verified as-built, commissioned calibration, GPIO/register/polarity/flow K/actual board identities supplied. Hardware and scientific non-equivalences remain binding. No approval for additions, deployment, firmware compile/flash, physical outputs or final acceptance. G8 historical GLVND qualification debt is not repaired by contract-test PASS.
+
+NEXT_ACTION=P4_CP01_REMAINING_OBLIGATIONS

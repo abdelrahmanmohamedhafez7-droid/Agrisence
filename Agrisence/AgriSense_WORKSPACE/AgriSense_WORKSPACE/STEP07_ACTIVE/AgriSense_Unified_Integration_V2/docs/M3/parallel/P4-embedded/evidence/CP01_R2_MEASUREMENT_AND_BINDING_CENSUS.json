@@ -1,0 +1,204 @@
+{
+  "status": "PARTIAL_SOURCE_BACKED_NOT_PHYSICAL_MAPPING",
+  "subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+  "simulator_source": {
+    "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_main_node.py",
+    "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+    "blob_sha": "dec25afd880c102a21bb2a54d3616e3d49f79d9d",
+    "symbols": [
+      "SUPPORTED_CHANNELS",
+      "HardwareState.readings"
+    ],
+    "lines": [
+      48,
+      157
+    ]
+  },
+  "simulator_channels": [
+    {
+      "id": "temperature",
+      "unit": "°C",
+      "inventory_ids": [
+        "HW-611"
+      ],
+      "classification": "SIMULATION_ONLY_NOT_PHYSICALLY_VERIFIED"
+    },
+    {
+      "id": "humidity",
+      "unit": "%",
+      "inventory_ids": [
+        "HW-611"
+      ],
+      "classification": "SIMULATION_ONLY_NOT_PHYSICALLY_VERIFIED"
+    },
+    {
+      "id": "pressure",
+      "unit": "hPa",
+      "inventory_ids": [
+        "HW-611"
+      ],
+      "classification": "SIMULATION_ONLY_NOT_PHYSICALLY_VERIFIED"
+    },
+    {
+      "id": "soil_moisture",
+      "unit": "%VWC",
+      "inventory_ids": [
+        "HW-615"
+      ],
+      "classification": "SIMULATION_ONLY_NOT_PHYSICALLY_VERIFIED"
+    },
+    {
+      "id": "soil_temperature",
+      "unit": "°C",
+      "inventory_ids": [
+        "HW-615"
+      ],
+      "classification": "SIMULATION_ONLY_NOT_PHYSICALLY_VERIFIED"
+    },
+    {
+      "id": "soil_ph",
+      "unit": "pH",
+      "inventory_ids": [
+        "HW-615"
+      ],
+      "classification": "SIMULATION_ONLY_NOT_PHYSICALLY_VERIFIED"
+    },
+    {
+      "id": "soil_ec",
+      "unit": "mS/cm",
+      "inventory_ids": [
+        "HW-615"
+      ],
+      "classification": "SIMULATION_ONLY_NOT_PHYSICALLY_VERIFIED"
+    },
+    {
+      "id": "soil_nitrogen",
+      "unit": "mg/kg",
+      "inventory_ids": [
+        "HW-615"
+      ],
+      "classification": "SIMULATION_ONLY_NOT_PHYSICALLY_VERIFIED"
+    },
+    {
+      "id": "soil_phosphorus",
+      "unit": "mg/kg",
+      "inventory_ids": [
+        "HW-615"
+      ],
+      "classification": "SIMULATION_ONLY_NOT_PHYSICALLY_VERIFIED"
+    },
+    {
+      "id": "soil_potassium",
+      "unit": "mg/kg",
+      "inventory_ids": [
+        "HW-615"
+      ],
+      "classification": "SIMULATION_ONLY_NOT_PHYSICALLY_VERIFIED"
+    },
+    {
+      "id": "illuminance",
+      "unit": "lux",
+      "inventory_ids": [
+        "HW-616"
+      ],
+      "classification": "SIMULATION_ONLY_NOT_PHYSICALLY_VERIFIED"
+    },
+    {
+      "id": "raw_adc",
+      "unit": "count",
+      "inventory_ids": [
+        "HW-614"
+      ],
+      "classification": "SIMULATION_ONLY_NOT_PHYSICALLY_VERIFIED"
+    },
+    {
+      "id": "flow_pulses",
+      "unit": "count",
+      "inventory_ids": [
+        "HW-612"
+      ],
+      "classification": "SIMULATION_ONLY_NOT_PHYSICALLY_VERIFIED"
+    },
+    {
+      "id": "float_low",
+      "unit": "bool",
+      "inventory_ids": [
+        "HW-613"
+      ],
+      "classification": "SIMULATION_ONLY_NOT_PHYSICALLY_VERIFIED"
+    },
+    {
+      "id": "float_high",
+      "unit": "bool",
+      "inventory_ids": [
+        "HW-613"
+      ],
+      "classification": "SIMULATION_ONLY_NOT_PHYSICALLY_VERIFIED"
+    }
+  ],
+  "wire_reading_fields": {
+    "channel_id": "identifier",
+    "value": "finite int|float, not bool",
+    "unit": "nonempty text <=40",
+    "quality": [
+      "ok",
+      "good",
+      "fault",
+      "stale",
+      "unknown"
+    ],
+    "observed_at": "timestamp",
+    "provenance": "nonempty text <=128"
+  },
+  "binding_source": {
+    "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f02_registry.py",
+    "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+    "blob_sha": "844c43acc52f9a2eabd18f9e79a4b569f92e823a",
+    "symbols": [
+      "ChannelBinding",
+      "_register_binding",
+      "_inventory_ref"
+    ]
+  },
+  "binding_metadata": [
+    "channel_id",
+    "farm",
+    "plot",
+    "hardware_inventory_ref",
+    "measurement_type",
+    "native_unit",
+    "canonical_unit",
+    "method",
+    "profile_id",
+    "profile_version",
+    "verification_status",
+    "telemetry"
+  ],
+  "normalization_source": {
+    "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f02_ingest.py",
+    "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+    "blob_sha": "8d42790ced6b202bf4705d02aaa2d951c66239d1",
+    "symbols": [
+      "_channel_scope",
+      "_normalization",
+      "PROFILE_AUTHORITY_PINS"
+    ]
+  },
+  "normalization": "Only accepted active historical profile + compatible measurement type/input/output/declared units + exact_units identity yields supported normalized numeric value. Other transforms raw_only/unsupported; no inferred unit conversion.",
+  "timestamps_quality": "Wire observed_at and sent_at kept separately from trusted received_at. Wire quality ok/good/fault/stale/unknown is a claim; F02-C durable worker freshness/eligibility policy not fully audited in R2. Duplicate does not refresh receipt time.",
+  "math_reference_vs_ingress": "V4 section 5.1 describes pressure/EC/VWC math, explicit lux estimates, calibrated flow and discrete floats. Those references do not authorize conversion of a generic numeric wire value or prove physical calibration.",
+  "non_equivalences": [
+    "MQ135 raw_adc != CO2 ppm",
+    "BH1750 lux != verified PPFD/DLI/Iglob",
+    "flow_pulses != measured litres",
+    "float_low/high != tank percent",
+    "PWM angle != verified physical window position",
+    "single indoor BME280 != independent outdoor observation",
+    "device NPK != laboratory NPK"
+  ],
+  "remaining": [
+    "Complete accepted scientific/profile/method/unit vocabulary and F02-C freshness policy audit",
+    "Full sensor_math_reference and profile catalog review",
+    "All consumer-specific measurement compatibility and actual firmware representations for typed registers/counters/switches"
+  ]
+}

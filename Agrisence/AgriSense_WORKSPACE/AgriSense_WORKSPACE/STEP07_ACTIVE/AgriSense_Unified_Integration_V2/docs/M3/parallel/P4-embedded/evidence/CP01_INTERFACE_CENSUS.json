@@ -1,134 +1,630 @@
 {
-  "status": "PARTIAL_NOT_APPROVED",
+  "status": "PARTIAL_SEMANTIC_CENSUS_CONSUMER_AUDIT_REMAINS",
   "subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-  "source": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f01_contracts.py",
+  "common": {
+    "wrapper_required": {
+      "session_id": "identifier",
+      "content": "object",
+      "sha256": "64 lowercase hex SHA-256 of RFC8785(content)"
+    },
+    "content_required": {
+      "protocol_version": "exact trusted expected version",
+      "mode": "simulation|physical; must match expected deployment",
+      "environment": "identifier; matches expected deployment",
+      "node_id": "identifier",
+      "boot_id": "identifier",
+      "direction": "up|down as kind map",
+      "stream": "must equal kind",
+      "sequence": "integer 0..2^53-1, not bool",
+      "event_id": "identifier",
+      "kind": "closed version-specific map",
+      "binding_revision": "integer 0..2^53-1, not bool",
+      "sent_at": "explicit offset UTC-representable RFC3339; no -00:00",
+      "body": "kind-specific strict object"
+    },
+    "bounds": {
+      "identifier": "[A-Za-z0-9][A-Za-z0-9._~-]{0,127}",
+      "json_document_bytes_max": 65536,
+      "safe_integer_max": 9007199254740991,
+      "measurement_unit_max_chars": 40,
+      "source_provenance_max_chars": 128
+    },
+    "unknown_fields": "Rejected in wrapper/content and each body/nested object.",
+    "digest": "Session excluded; content canonicalized by rfc8785. SHA-256 is integrity, not MAC/signature or authorization.",
+    "time": "F01 parses timestamps only; no live clock/expiry policy. Consumers enforce current authority and expiry.",
+    "resource_keys": {
+      "pump": "v1:[farm,plot]",
+      "window": "vent_v1:[farm,plot,\"a\"|\"b\"]",
+      "canonicality": "compact ensure_ascii=False JSON, lowercase trimmed nonempty scope strings; v1 permits null farm/plot, v2/v3 command/result/operation require explicit scope; key length <=4096"
+    },
+    "correlation": "F01 checks protocol/deployment/node/boot/binding, command id+issued content digest and result resource/result_kind. F03 additionally checks current session/credential and ledger wire binding."
+  },
   "interfaces": [
     {
       "kind": "telemetry",
-      "status": "IMPLEMENTED_NOT_VERIFIED",
-      "structural_versions": [
+      "direction": "up",
+      "protocol_versions": [
         "f01-msg/1.0",
         "f01-msg/2.0",
         "f01-msg/3.0"
       ],
-      "direction": "up",
-      "limitation": "Field-level census and consumer/test verification pending"
+      "structural_status": "IMPLEMENTED_VERIFIED",
+      "structural_verification": "518 requested F01 host tests passed; not consuming-path verification",
+      "fields": {
+        "required": {
+          "readings": "list 1..64; unique channel_id"
+        },
+        "reading_required": {
+          "channel_id": "identifier",
+          "value": "finite int|float, not bool",
+          "unit": "nonempty text <=40",
+          "quality": [
+            "ok",
+            "good",
+            "fault",
+            "stale",
+            "unknown"
+          ],
+          "observed_at": "timestamp",
+          "provenance": "nonempty text <=128"
+        },
+        "optional": []
+      },
+      "source": {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f01_contracts.py",
+        "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "blob_sha": "33b3d6330de56f6df14e97790a25e30c21a0f45f",
+        "symbols": [
+          "_body",
+          "_extended_body",
+          "_body_v2",
+          "_body_v3",
+          "validate_message"
+        ]
+      },
+      "consuming_owner": "F02 managed ingress through Gateway.ingest",
+      "connected_status": "IMPLEMENTED_NOT_VERIFIED",
+      "producer": "Main/camera simulator or offline fixtures; backend for down kinds. No physical firmware qualified.",
+      "topic_policy": "Only reviewed host harness routing; no approved deployment topic policy inferred.",
+      "tests": [
+        "tests/test_f01_d2_contracts.py",
+        "tests/test_f01_e2a_contracts.py",
+        "tests/test_f01_e2r1_contracts.py"
+      ],
+      "limitations": "Consuming status is not upgraded by F01 structural PASS. No physical operation verified."
     },
     {
       "kind": "heartbeat",
-      "status": "IMPLEMENTED_NOT_VERIFIED",
-      "structural_versions": [
+      "direction": "up",
+      "protocol_versions": [
         "f01-msg/1.0",
         "f01-msg/2.0",
         "f01-msg/3.0"
       ],
-      "direction": "up",
-      "limitation": "Field-level census and consumer/test verification pending"
+      "structural_status": "IMPLEMENTED_VERIFIED",
+      "structural_verification": "518 requested F01 host tests passed; not consuming-path verification",
+      "fields": {
+        "required": {
+          "status": "v1 nonempty text <=64; v2/v3 online|degraded|offline|unknown"
+        },
+        "optional": {
+          "firmware_version": "nonempty text <=128"
+        }
+      },
+      "source": {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f01_contracts.py",
+        "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "blob_sha": "33b3d6330de56f6df14e97790a25e30c21a0f45f",
+        "symbols": [
+          "_body",
+          "_extended_body",
+          "_body_v2",
+          "_body_v3",
+          "validate_message"
+        ]
+      },
+      "consuming_owner": "F02 managed ingress through Gateway.ingest",
+      "connected_status": "IMPLEMENTED_NOT_VERIFIED",
+      "producer": "Main/camera simulator or offline fixtures; backend for down kinds. No physical firmware qualified.",
+      "topic_policy": "Only reviewed host harness routing; no approved deployment topic policy inferred.",
+      "tests": [
+        "tests/test_f01_d2_contracts.py",
+        "tests/test_f01_e2a_contracts.py",
+        "tests/test_f01_e2r1_contracts.py"
+      ],
+      "limitations": "Consuming status is not upgraded by F01 structural PASS. No physical operation verified."
     },
     {
       "kind": "command",
-      "status": "IMPLEMENTED_NOT_VERIFIED",
-      "structural_versions": [
+      "direction": "down",
+      "protocol_versions": [
         "f01-msg/1.0",
         "f01-msg/2.0",
         "f01-msg/3.0"
       ],
-      "direction": "down",
-      "limitation": "Field-level census and consumer/test verification pending"
+      "structural_status": "IMPLEMENTED_VERIFIED",
+      "structural_verification": "518 requested F01 host tests passed; not consuming-path verification",
+      "fields": {
+        "required": {
+          "command_id": "identifier",
+          "operation_id": "identifier",
+          "operation_version": "v1 integer >=0; v2/v3 positive safe integer",
+          "resource_type": "pump|window",
+          "resource_key": "canonical scoped key",
+          "intent": "v1 nonempty text <=128; v2/v3 run|stop|set_state with resource matching",
+          "expires_at": "timestamp"
+        },
+        "v2_v3_add_required": {
+          "parameters": "pump/run {authorized_runtime_s: finite >0}; pump/stop {}; window/set_state {desired_state: open|closed}"
+        },
+        "optional": []
+      },
+      "source": {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f01_contracts.py",
+        "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "blob_sha": "33b3d6330de56f6df14e97790a25e30c21a0f45f",
+        "symbols": [
+          "_body",
+          "_extended_body",
+          "_body_v2",
+          "_body_v3",
+          "validate_message"
+        ]
+      },
+      "consuming_owner": "F03 command ledger/outbox via Gateway.issue_command/dispatch",
+      "connected_status": "IMPLEMENTED_NOT_VERIFIED",
+      "producer": "Main/camera simulator or offline fixtures; backend for down kinds. No physical firmware qualified.",
+      "topic_policy": "Only reviewed host harness routing; no approved deployment topic policy inferred.",
+      "tests": [
+        "tests/test_f01_d2_contracts.py",
+        "tests/test_f01_e2a_contracts.py",
+        "tests/test_f01_e2r1_contracts.py"
+      ],
+      "limitations": "Consuming status is not upgraded by F01 structural PASS. No physical operation verified."
     },
     {
       "kind": "ack",
-      "status": "IMPLEMENTED_NOT_VERIFIED",
-      "structural_versions": [
+      "direction": "up",
+      "protocol_versions": [
         "f01-msg/1.0",
         "f01-msg/2.0",
         "f01-msg/3.0"
       ],
-      "direction": "up",
-      "limitation": "Field-level census and consumer/test verification pending"
+      "structural_status": "IMPLEMENTED_VERIFIED",
+      "structural_verification": "518 requested F01 host tests passed; not consuming-path verification",
+      "fields": {
+        "required": {
+          "command_id": "identifier",
+          "command_sha256": "lowercase SHA256 of command CONTENT, not F03 submission",
+          "status": "received|rejected"
+        },
+        "optional": []
+      },
+      "source": {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f01_contracts.py",
+        "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "blob_sha": "33b3d6330de56f6df14e97790a25e30c21a0f45f",
+        "symbols": [
+          "_body",
+          "_extended_body",
+          "_body_v2",
+          "_body_v3",
+          "validate_message"
+        ]
+      },
+      "consuming_owner": "F03 connected receipt inbox via Gateway.admit_receipt",
+      "connected_status": "IMPLEMENTED_NOT_VERIFIED",
+      "producer": "Main/camera simulator or offline fixtures; backend for down kinds. No physical firmware qualified.",
+      "topic_policy": "Only reviewed host harness routing; no approved deployment topic policy inferred.",
+      "tests": [
+        "tests/test_f01_d2_contracts.py",
+        "tests/test_f01_e2a_contracts.py",
+        "tests/test_f01_e2r1_contracts.py"
+      ],
+      "limitations": "Consuming status is not upgraded by F01 structural PASS. No physical operation verified."
     },
     {
       "kind": "result",
-      "status": "IMPLEMENTED_NOT_VERIFIED",
-      "structural_versions": [
+      "direction": "up",
+      "protocol_versions": [
         "f01-msg/1.0",
         "f01-msg/2.0",
         "f01-msg/3.0"
       ],
-      "direction": "up",
-      "limitation": "Field-level census and consumer/test verification pending"
+      "structural_status": "IMPLEMENTED_VERIFIED",
+      "structural_verification": "518 requested F01 host tests passed; not consuming-path verification",
+      "fields": {
+        "required": {
+          "command_id": "identifier",
+          "command_sha256": "lowercase SHA256",
+          "resource_type": "pump|window",
+          "resource_key": "canonical key",
+          "outcome": "completed|failed|unknown",
+          "observed_at": "timestamp",
+          "evidence": "version/outcome/resource dependent; see evidence_variants"
+        },
+        "v3_add_required": {
+          "result_kind": "pump_run|pump_stop|window_set_state; resource consistent and correlation must match command intent"
+        },
+        "optional": []
+      },
+      "source": {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f01_contracts.py",
+        "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "blob_sha": "33b3d6330de56f6df14e97790a25e30c21a0f45f",
+        "symbols": [
+          "_body",
+          "_extended_body",
+          "_body_v2",
+          "_body_v3",
+          "validate_message"
+        ]
+      },
+      "consuming_owner": "F03 connected receipt inbox via Gateway.admit_receipt",
+      "connected_status": "IMPLEMENTED_NOT_VERIFIED",
+      "producer": "Main/camera simulator or offline fixtures; backend for down kinds. No physical firmware qualified.",
+      "topic_policy": "Only reviewed host harness routing; no approved deployment topic policy inferred.",
+      "tests": [
+        "tests/test_f01_d2_contracts.py",
+        "tests/test_f01_e2a_contracts.py",
+        "tests/test_f01_e2r1_contracts.py"
+      ],
+      "limitations": "Consuming status is not upgraded by F01 structural PASS. No physical operation verified."
     },
     {
       "kind": "capture_request",
-      "status": "IMPLEMENTED_NOT_VERIFIED",
-      "structural_versions": [
+      "direction": "down",
+      "protocol_versions": [
         "f01-msg/1.0",
         "f01-msg/2.0",
         "f01-msg/3.0"
       ],
-      "direction": "down",
-      "limitation": "Field-level census and consumer/test verification pending"
+      "structural_status": "IMPLEMENTED_VERIFIED",
+      "structural_verification": "518 requested F01 host tests passed; not consuming-path verification",
+      "fields": {
+        "required": {
+          "capture_id": "identifier",
+          "expires_at": "timestamp"
+        },
+        "optional": []
+      },
+      "source": {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f01_contracts.py",
+        "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "blob_sha": "33b3d6330de56f6df14e97790a25e30c21a0f45f",
+        "symbols": [
+          "_body",
+          "_extended_body",
+          "_body_v2",
+          "_body_v3",
+          "validate_message"
+        ]
+      },
+      "consuming_owner": "No F04 inbound durable admission owner established at pinned base",
+      "connected_status": "BLOCKED",
+      "producer": "Main/camera simulator or offline fixtures; backend for down kinds. No physical firmware qualified.",
+      "topic_policy": "Only reviewed host harness routing; no approved deployment topic policy inferred.",
+      "tests": [
+        "tests/test_f01_d2_contracts.py",
+        "tests/test_f01_e2a_contracts.py",
+        "tests/test_f01_e2r1_contracts.py"
+      ],
+      "limitations": "Consuming status is not upgraded by F01 structural PASS. No physical operation verified."
     },
     {
       "kind": "capture_status",
-      "status": "IMPLEMENTED_NOT_VERIFIED",
-      "structural_versions": [
+      "direction": "up",
+      "protocol_versions": [
         "f01-msg/1.0",
         "f01-msg/2.0",
         "f01-msg/3.0"
       ],
-      "direction": "up",
-      "limitation": "Field-level census and consumer/test verification pending"
+      "structural_status": "IMPLEMENTED_VERIFIED",
+      "structural_verification": "518 requested F01 host tests passed; not consuming-path verification",
+      "fields": {
+        "required": {
+          "capture_id": "identifier",
+          "status": "capturing|captured|failed|unknown"
+        },
+        "optional": []
+      },
+      "source": {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f01_contracts.py",
+        "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "blob_sha": "33b3d6330de56f6df14e97790a25e30c21a0f45f",
+        "symbols": [
+          "_body",
+          "_extended_body",
+          "_body_v2",
+          "_body_v3",
+          "validate_message"
+        ]
+      },
+      "consuming_owner": "No F04 inbound durable admission owner established at pinned base",
+      "connected_status": "BLOCKED",
+      "producer": "Main/camera simulator or offline fixtures; backend for down kinds. No physical firmware qualified.",
+      "topic_policy": "Only reviewed host harness routing; no approved deployment topic policy inferred.",
+      "tests": [
+        "tests/test_f01_d2_contracts.py",
+        "tests/test_f01_e2a_contracts.py",
+        "tests/test_f01_e2r1_contracts.py"
+      ],
+      "limitations": "Consuming status is not upgraded by F01 structural PASS. No physical operation verified."
     },
     {
       "kind": "image_upload",
-      "status": "IMPLEMENTED_NOT_VERIFIED",
-      "structural_versions": [
+      "direction": "up",
+      "protocol_versions": [
         "f01-msg/1.0",
         "f01-msg/2.0",
         "f01-msg/3.0"
       ],
-      "direction": "up",
-      "limitation": "Field-level census and consumer/test verification pending"
+      "structural_status": "IMPLEMENTED_VERIFIED",
+      "structural_verification": "518 requested F01 host tests passed; not consuming-path verification",
+      "fields": {
+        "required": {
+          "capture_id": "identifier",
+          "media_type": "image/jpeg",
+          "byte_length": "positive safe integer; v2/v3 <=15728640",
+          "bytes_sha256": "lowercase SHA256 of claimed image bytes"
+        },
+        "optional": [],
+        "does_not_carry": "JPEG bytes; this is metadata only."
+      },
+      "source": {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f01_contracts.py",
+        "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "blob_sha": "33b3d6330de56f6df14e97790a25e30c21a0f45f",
+        "symbols": [
+          "_body",
+          "_extended_body",
+          "_body_v2",
+          "_body_v3",
+          "validate_message"
+        ]
+      },
+      "consuming_owner": "No F04 inbound durable admission owner established at pinned base",
+      "connected_status": "BLOCKED",
+      "producer": "Main/camera simulator or offline fixtures; backend for down kinds. No physical firmware qualified.",
+      "topic_policy": "Only reviewed host harness routing; no approved deployment topic policy inferred.",
+      "tests": [
+        "tests/test_f01_d2_contracts.py",
+        "tests/test_f01_e2a_contracts.py",
+        "tests/test_f01_e2r1_contracts.py"
+      ],
+      "limitations": "Consuming status is not upgraded by F01 structural PASS. No physical operation verified."
     },
     {
       "kind": "image_receipt",
-      "status": "IMPLEMENTED_NOT_VERIFIED",
-      "structural_versions": [
+      "direction": "down",
+      "protocol_versions": [
         "f01-msg/1.0",
         "f01-msg/2.0",
         "f01-msg/3.0"
       ],
-      "direction": "down",
-      "limitation": "Field-level census and consumer/test verification pending"
+      "structural_status": "IMPLEMENTED_VERIFIED",
+      "structural_verification": "518 requested F01 host tests passed; not consuming-path verification",
+      "fields": {
+        "required": {
+          "capture_id": "identifier",
+          "receipt_id": "identifier",
+          "media_type": "image/jpeg",
+          "byte_length": "positive safe integer; v2/v3 <=15728640",
+          "bytes_sha256": "lowercase SHA256",
+          "status": "durable"
+        },
+        "optional": [],
+        "limitation": "Structurally valid claim does not prove bytes stored or inference succeeded."
+      },
+      "source": {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f01_contracts.py",
+        "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "blob_sha": "33b3d6330de56f6df14e97790a25e30c21a0f45f",
+        "symbols": [
+          "_body",
+          "_extended_body",
+          "_body_v2",
+          "_body_v3",
+          "validate_message"
+        ]
+      },
+      "consuming_owner": "No F04 inbound durable admission owner established at pinned base",
+      "connected_status": "BLOCKED",
+      "producer": "Main/camera simulator or offline fixtures; backend for down kinds. No physical firmware qualified.",
+      "topic_policy": "Only reviewed host harness routing; no approved deployment topic policy inferred.",
+      "tests": [
+        "tests/test_f01_d2_contracts.py",
+        "tests/test_f01_e2a_contracts.py",
+        "tests/test_f01_e2r1_contracts.py"
+      ],
+      "limitations": "Consuming status is not upgraded by F01 structural PASS. No physical operation verified."
     },
     {
       "kind": "operation_evidence",
-      "status": "IMPLEMENTED_NOT_VERIFIED",
-      "structural_versions": [
+      "direction": "up",
+      "protocol_versions": [
         "f01-msg/3.0"
       ],
-      "direction": "up",
-      "limitation": "Field-level census and consumer/test verification pending"
+      "structural_status": "IMPLEMENTED_VERIFIED",
+      "structural_verification": "518 requested F01 host tests passed; not consuming-path verification",
+      "fields": {
+        "required": {
+          "operation_id": "identifier",
+          "operation_version": "positive safe integer",
+          "resource_type": "pump only",
+          "resource_key": "explicit canonical scope",
+          "observed_at": "timestamp",
+          "evidence": "PumpResultEvidence delivery candidate"
+        },
+        "optional": [],
+        "version": "v3 only; standalone kind with nested evidence object, not result_kind or ACK"
+      },
+      "source": {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f01_contracts.py",
+        "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "blob_sha": "33b3d6330de56f6df14e97790a25e30c21a0f45f",
+        "symbols": [
+          "_body",
+          "_extended_body",
+          "_body_v2",
+          "_body_v3",
+          "validate_message"
+        ]
+      },
+      "consuming_owner": "No F04 inbound durable admission owner established at pinned base",
+      "connected_status": "BLOCKED",
+      "producer": "Main/camera simulator or offline fixtures; backend for down kinds. No physical firmware qualified.",
+      "topic_policy": "Only reviewed host harness routing; no approved deployment topic policy inferred.",
+      "tests": [
+        "tests/test_f01_d2_contracts.py",
+        "tests/test_f01_e2a_contracts.py",
+        "tests/test_f01_e2r1_contracts.py"
+      ],
+      "limitations": "Consuming status is not upgraded by F01 structural PASS. No physical operation verified."
     }
   ],
-  "observations": [
-    "F01 validates raw JSON structure and RFC8785 content digest, not authorization or physical execution.",
-    "F04 gateway F02 ingress filters telemetry/heartbeat; F03 receipt ingress filters ack/result. This is not a complete inbound-path review.",
-    "f04_transport principal_context is the trusted identity boundary; payload, topic, client_id and user properties are untrusted.",
-    "Gateway requires profiles_dynamic_draft.json; host topic examples are not deployment approval."
-  ],
-  "receipt_distinctions": {
-    "mqtt_puback": "transport acknowledgement only",
-    "device_ack": "device claim, not execution",
-    "execution_result": "correlated result claim, not physical proof",
-    "durable_backend_receipt": "requires consuming transaction verification",
-    "physical_confirmation": "not established"
+  "evidence_variants": {
+    "v1_all_results": {
+      "required": {
+        "source": "text <=128",
+        "quality": [
+          "ok",
+          "good",
+          "fault",
+          "stale",
+          "unknown"
+        ]
+      }
+    },
+    "v2_v3_failed_or_unknown": {
+      "required": {
+        "source": "text <=128",
+        "quality": [
+          "ok",
+          "good",
+          "fault",
+          "stale",
+          "unknown"
+        ]
+      },
+      "forbids": "completed state/delivery fields"
+    },
+    "v2_completed_pump_or_v3_operation_candidate": {
+      "required": {
+        "source": "text <=128",
+        "quality": [
+          "ok",
+          "good",
+          "fault",
+          "stale",
+          "unknown"
+        ],
+        "delivered_ml": "finite >0",
+        "flow_ml_per_min": "finite >0",
+        "evidence_timestamp": "timestamp",
+        "calibration_provenance": "synthetic_fixture|unverified"
+      },
+      "optional": {
+        "synthetic": "bool; mandatory true if synthetic_fixture",
+        "execution_duration_s": "finite >=0"
+      }
+    },
+    "v2_v3_completed_window": {
+      "required": {
+        "source": "text <=128",
+        "quality": [
+          "ok",
+          "good",
+          "fault",
+          "stale",
+          "unknown"
+        ],
+        "reported_state": "open|closed|unknown",
+        "reported_quality": "ok|uncertain|unknown",
+        "evidence_timestamp": "timestamp",
+        "provenance": "synthetic_fixture|user_declaration|provider_estimate|station_observation"
+      }
+    },
+    "v3_completed_pump": {
+      "required": {
+        "source": "text <=128",
+        "quality": [
+          "ok",
+          "good",
+          "fault",
+          "stale",
+          "unknown"
+        ],
+        "reported_state": "running for pump_run; stopped for pump_stop",
+        "evidence_timestamp": "timestamp",
+        "provenance": "synthetic_fixture|unverified"
+      },
+      "optional": {
+        "synthetic": "bool; mandatory true if synthetic_fixture"
+      },
+      "forbids": "delivered_ml/flow; operation-level delivery evidence is separate"
+    }
   },
-  "unresolved": [
-    "Camera durable-status ownership and G03 dependency review",
-    "G04 ownership and indicator limitations",
-    "Complete F03 intent and F04 inbound enumeration",
-    "Broker ACL/trusted namespace/profile verification"
+  "f03_intents": [
+    "pump_run",
+    "pump_stop",
+    "window_state"
+  ],
+  "f04_inbound_kinds": [
+    "telemetry",
+    "heartbeat",
+    "ack",
+    "result"
+  ],
+  "durable_replay": {
+    "source": {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f02_ingest.py",
+      "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob_sha": "8d42790ced6b202bf4705d02aaa2d951c66239d1",
+      "symbols": [
+        "_consume",
+        "_event_id_elsewhere"
+      ]
+    },
+    "replay_key": [
+      "mode",
+      "environment",
+      "node_id",
+      "boot_id",
+      "stream",
+      "sequence"
+    ],
+    "duplicate": "After current authorization, same replay key + event_id + canonical content SHA returns original receipt/time. Raw serialization is NOT equality predicate.",
+    "event_id_scope": "mode/environment/node across boot/stream/sequence; reuse under another replay key conflicts",
+    "gap": "Higher sequence accepted and missing interval recorded, including initial 0..sequence-1. No historical gap_quarantined assumption.",
+    "raw_bytes": "Only bytes carrier; first original exact raw frame persisted unchanged.",
+    "refusals": [
+      "protocol_or_structure",
+      "not_authorized",
+      "replay_conflict",
+      "sequence_rejected",
+      "not_applicable"
+    ]
+  },
+  "receipt_distinctions": {
+    "mqtt_puback": "Broker transport acknowledgement; dispatch may be indeterminate if missing.",
+    "device_ack": "received or rejected device claim, not execution.",
+    "execution_result": "Correlated state/outcome claim; v3 pump result not delivered volume.",
+    "durable_backend_receipt": "After successful consuming commit; F02 original receipt returned on duplicate; no response wire approved here.",
+    "physical_confirmation": "Not established; requires separately qualified independent physical evidence."
+  },
+  "g03_dependency": {
+    "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_camera_node.py",
+    "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+    "blob_sha": "5dd07a894b0df2278c4438da5daa951b49d779db",
+    "symbols": [
+      "CAPTURE_ADMISSION_BLOCKER"
+    ]
+  },
+  "g04_dependency": "V4 section 6.7 planned central incidents/alerts/indicator owner; no F03 indicator intent or approved firmware wire kind.",
+  "remaining": [
+    "Full F03 connected/outbox lifecycle and F04 gateway/security configuration audit",
+    "HTTPS upload implementation/endpoints and durable ownership reconciliation",
+    "Complete test/evidence coverage matrix and historical M3-A–F review"
   ]
 }

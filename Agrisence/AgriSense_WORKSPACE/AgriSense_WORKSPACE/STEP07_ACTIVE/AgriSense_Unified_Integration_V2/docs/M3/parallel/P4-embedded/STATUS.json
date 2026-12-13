@@ -1,9 +1,9 @@
 {
   "lane": "P4",
-  "checkpoint": "P4_CP01_SOURCE_AND_INTERFACE_CENSUS",
+  "checkpoint": "P4_CP01_R2_COMPLETE_SOURCE_AND_INTERFACE_CENSUS",
   "base_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
   "subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-  "status": "PARTIAL_CHECKPOINT_RECOVERED_PENDING_COMPLETION",
+  "status": "PARTIAL_RECOVERABLE_CHECKPOINT",
   "lane_accepted": false,
   "project_accepted": false,
   "completed": [
@@ -13,30 +13,43 @@
     "Preserved all 26 intended BOM components and additional inventory sections",
     "Fetched exact A4 final object and listed its paths",
     "Attempted focused F01 tests; missing pytest recorded",
-    "Independent Central applied the uploaded patch in isolation; all 17 manifest entries matched; reconstructed Git tree exactly matches the reported Arena tree. Exact recovery commit: 44f494c0453933623e539d6cb31fffcefe84a1ae"
+    "Independent Central applied the uploaded patch in isolation; all 17 manifest entries matched; reconstructed Git tree exactly matches the reported Arena tree. Exact recovery commit: 44f494c0453933623e539d6cb31fffcefe84a1ae",
+    "R2: verified published entry/tree/parent, base ancestry, P4-only scope, all 18 manifest entries; reconciled Central correction without branch switch.",
+    "R2: isolated pinned contract-test environment recovered; actual import/digest probe and package freeze recorded.",
+    "R2: 16 material semantic findings, corrected field-level F01 structural census, narrower F04 consuming vocabulary and G03/G04 ownership gaps documented.",
+    "R2: 26 BOM components/all additional sections round-trip verified; 15 simulator channel units separated from physical mappings.",
+    "R2: six plan journeys/R1–R5 and disease registry limitations recorded; runtime routing not yet signed off.",
+    "R2: 617 focused host tests passed; exact immutable A4 reference runner 108 vector, 69 digest/canonical and 9 probe checks matched."
   ],
   "remaining": [
-    "Complete human source review of indexed V3/V4 and F01–F04 sources, broker scripts, tests and historical G7/G8 evidence.",
-    "Read and reconcile immutable A4 artifacts and referenced fixtures.",
-    "Complete field-level interface, measurement, six-journey, R1–R5 and model-applicability census.",
-    "Recover established isolated test dependencies and execute focused checks; current pytest attempt could not start.",
-    "Complete historical protected-reference comparison and submit a verified cumulative patch to P4 Central for publication; no Arena push."
+    "Complete full mandatory V3/V4 sections and related historical M3-A–F source/evidence review; selected sections are recorded, not complete-plan signoff.",
+    "Finish complete F03 connected/outbox/ledger/inbox effect and F04 gateway/verifier/runtime/plugin/config implementations and tests; source range findings do not constitute full-file review.",
+    "Finish scientific contracts, profile/method/unit vocabulary and F02-C freshness/consumer eligibility; typed counter/register/switch representation remains subject to actual source contracts.",
+    "Complete A4 embedded package, conformance fixtures, interface inventories and per-entry classification; material conflicts already recorded.",
+    "Verify actual six-journey workflow graph/model/rule consumer routing beyond plan/registry applicability.",
+    "After remaining census obligations: refresh status/manifest, regenerate verified patches and obtain independent Central review/publication; CP02 not authorized."
   ],
   "dependency_pins": {
-    "A4_FINAL": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9"
+    "A4_FINAL": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+    "BASE": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+    "PUBLISHED_ENTRY": "cdcf79f4e85a6e7c777627f98237e9f67e5d0218"
   },
   "test_results": {
-    "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_TEST_RESULTS.json",
-    "status": "NOT_EXECUTED_MISSING_PYTEST_AND_RFC8785",
-    "executed_count": 0
+    "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R2_TEST_RESULTS.json",
+    "status": "FOCUSED_HOST_CHECKS_PASSED",
+    "collected": 617,
+    "executed": 617,
+    "passed": 617,
+    "failed": 0,
+    "skipped": 0,
+    "qualification": "Host checks only; no native/canonical runtime, device or hardware qualification."
   },
-  "blockers": [
-    "CP01 semantic census incomplete; pytest and rfc8785 missing in the prior allocation. Arena publication restriction remains; independent Central owns publication."
-  ],
-  "next_action": "P4_CP01_R2_COMPLETE_SOURCE_AND_INTERFACE_CENSUS",
+  "blockers": [],
+  "next_action": "P4_CP01_REMAINING_OBLIGATIONS",
   "general_central_review_required": false,
   "owner_action_required": false,
-  "next_action_gate": "CP02 is prohibited until CP01 completion and independent review.",
+  "next_action_gate": "CP01 incomplete; no CP02 execution. Independent P4 Central publication/review pending, not General Central escalation.",
   "recovered_archive_sha": "44f494c0453933623e539d6cb31fffcefe84a1ae",
-  "publication_authority": "INDEPENDENT_P4_LANE_CENTRAL"
+  "publication_authority": "INDEPENDENT_P4_LANE_CENTRAL",
+  "prior_published_entry": "cdcf79f4e85a6e7c777627f98237e9f67e5d0218"
 }

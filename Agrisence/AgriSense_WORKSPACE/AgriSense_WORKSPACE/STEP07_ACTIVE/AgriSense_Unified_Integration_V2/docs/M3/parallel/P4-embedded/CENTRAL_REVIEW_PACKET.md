@@ -1,3 +1,5 @@
-# Historical allocation blocker — superseded
+# P4 Central review note — R2
 
-Arena's branch restriction remains binding. P4 Central can publish recovered scoped Git objects directly under the existing lane delegation. No shared contract conflict or General Central decision is established. Keep Arena local-only; complete CP01, return a verified scoped patch, and await independent review. No CP02, merge, deployment or physical execution authorized.
+The historical branch-publication conflict is resolved by Central-managed publication. No General Central escalation or new allocation requested. Arena has not pushed.
+
+This candidate remains PARTIAL_RECOVERABLE_CHECKPOINT: 617 actual focused host tests pass, but full mandatory semantic/consumer/science/workflow/historical/A4 review obligations are not complete. Review the remaining ledger before acceptance. A4 resource/prose mismatches and the G03 camera durable-admission gap are source-backed findings, not requests for P4 to modify production contracts. No CP02 authorization implied.

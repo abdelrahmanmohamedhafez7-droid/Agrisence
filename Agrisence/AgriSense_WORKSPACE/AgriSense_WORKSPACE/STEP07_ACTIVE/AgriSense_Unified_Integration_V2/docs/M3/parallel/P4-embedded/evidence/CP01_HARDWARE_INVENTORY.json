@@ -34,7 +34,19 @@
         "WiFi/Bluetooth, ADC, I2C, SPI and RS485 are NOT claimed enabled or wired.",
         "Pin count, boot/strap behaviour, ADC-Wi-Fi coexistence and GPIO availability for dual-window + indicators must be reviewed before any pin map is frozen (gate A01/D4).",
         "This is the intended commissioning boundary, NOT an installed asset."
-      ]
+      ],
+      "p4_measurement_role": "Main sensor/control node (sensors, pump, two windows, indicators, safety)",
+      "p4_simulator_channels": [],
+      "p4_configuration_dependency": {
+        "source": "Pinned BOM limitations; not a frozen firmware configuration",
+        "unmet_inputs": [
+          "Requires future electrical, communication, isolation and load verification.",
+          "WiFi/Bluetooth, ADC, I2C, SPI and RS485 are NOT claimed enabled or wired.",
+          "Pin count, boot/strap behaviour, ADC-Wi-Fi coexistence and GPIO availability for dual-window + indicators must be reviewed before any pin map is frozen (gate A01/D4).",
+          "This is the intended commissioning boundary, NOT an installed asset."
+        ]
+      },
+      "p4_physical_mapping_status": "NOT_COMMISSIONED"
     },
     {
       "id": "HW-624",
@@ -69,7 +81,20 @@
         "No disease inference runs on the MCU.",
         "Programming via FTDI (HW-628); logic level and power arrangement must be verified before connecting.",
         "PSRAM/config, lighting and framing affect usable images; camera-domain model performance must be validated on independent labeled data, not assumed from model confidence."
-      ]
+      ],
+      "p4_measurement_role": "Color image node (automatic/embedded JPEG capture, status, HTTPS upload)",
+      "p4_simulator_channels": [],
+      "p4_configuration_dependency": {
+        "source": "Pinned BOM limitations; not a frozen firmware configuration",
+        "unmet_inputs": [
+          "Fixed camera observes only its field of view.",
+          "Color JPEG from OV2640; backend performs RGB conversion and per-model preprocessing.",
+          "No disease inference runs on the MCU.",
+          "Programming via FTDI (HW-628); logic level and power arrangement must be verified before connecting.",
+          "PSRAM/config, lighting and framing affect usable images; camera-domain model performance must be validated on independent labeled data, not assumed from model confidence."
+        ]
+      },
+      "p4_physical_mapping_status": "NOT_COMMISSIONED"
     },
     {
       "id": "HW-611",
@@ -103,6 +128,7 @@
       ],
       "p4_evidence_status": [
         "INTENDED_INVENTORY",
+        "CALIBRATION_REQUIRED",
         "NOT_COMMISSIONED"
       ],
       "p4_missing_commissioning_input": [
@@ -110,7 +136,23 @@
         "Pressure is NOT consumed by the current model contract.",
         "No datasheet verification, calibration or range verification is performed; ranges assumed from the intended part class only.",
         "Missing outdoor/second-location observations must remain explicit unavailable inputs, never fabricated."
-      ]
+      ],
+      "p4_measurement_role": "Indoor air temperature, relative humidity and pressure measurement",
+      "p4_simulator_channels": [
+        "temperature",
+        "humidity",
+        "pressure"
+      ],
+      "p4_configuration_dependency": {
+        "source": "Pinned BOM limitations; not a frozen firmware configuration",
+        "unmet_inputs": [
+          "One BME280 cannot observe two locations: indoor AND outdoor context cannot be obtained simultaneously from this single device.",
+          "Pressure is NOT consumed by the current model contract.",
+          "No datasheet verification, calibration or range verification is performed; ranges assumed from the intended part class only.",
+          "Missing outdoor/second-location observations must remain explicit unavailable inputs, never fabricated."
+        ]
+      },
+      "p4_physical_mapping_status": "NOT_COMMISSIONED"
     },
     {
       "id": "HW-615",
@@ -148,6 +190,7 @@
       ],
       "p4_evidence_status": [
         "INTENDED_INVENTORY",
+        "CALIBRATION_REQUIRED",
         "NOT_COMMISSIONED"
       ],
       "p4_missing_commissioning_input": [
@@ -155,7 +198,27 @@
         "Exact register map, electrical details and measurement method must be verified against the exact matching manual before any claim is made.",
         "RS485 transport and register mapping are UNVERIFIED.",
         "Depth is NOT a measured quantity; no IP68 rating verification is performed."
-      ]
+      ],
+      "p4_measurement_role": "Soil moisture, temperature, EC, pH and device-reported NPK measurement (RS485); NOT soil depth",
+      "p4_simulator_channels": [
+        "soil_moisture",
+        "soil_temperature",
+        "soil_ph",
+        "soil_ec",
+        "soil_nitrogen",
+        "soil_phosphorus",
+        "soil_potassium"
+      ],
+      "p4_configuration_dependency": {
+        "source": "Pinned BOM limitations; not a frozen firmware configuration",
+        "unmet_inputs": [
+          "Device-reported NPK registers are EC-derived placeholders unless measurement method and provenance are verified against the exact matching manual; NPK method distinction must stay visible in results.",
+          "Exact register map, electrical details and measurement method must be verified against the exact matching manual before any claim is made.",
+          "RS485 transport and register mapping are UNVERIFIED.",
+          "Depth is NOT a measured quantity; no IP68 rating verification is performed."
+        ]
+      },
+      "p4_physical_mapping_status": "NOT_COMMISSIONED"
     },
     {
       "id": "HW-616",
@@ -182,6 +245,7 @@
       ],
       "p4_evidence_status": [
         "INTENDED_INVENTORY",
+        "CALIBRATION_REQUIRED",
         "NOT_COMMISSIONED"
       ],
       "p4_missing_commissioning_input": [
@@ -189,7 +253,21 @@
         "Lux must not be substituted for Iglob in model features without an explicit, documented and validated spectral conversion.",
         "The existing daylight lux-to-PPFD estimate is estimated and uncalibrated.",
         "NO dedicated PPFD/PAR or radiation sensor is in the inventory."
-      ]
+      ],
+      "p4_measurement_role": "Light intensity (lux) measurement",
+      "p4_simulator_channels": [
+        "illuminance"
+      ],
+      "p4_configuration_dependency": {
+        "source": "Pinned BOM limitations; not a frozen firmware configuration",
+        "unmet_inputs": [
+          "BH1750 lux is NOT global solar irradiance (Iglob, W/m²) and NOT verified PPFD/DLI.",
+          "Lux must not be substituted for Iglob in model features without an explicit, documented and validated spectral conversion.",
+          "The existing daylight lux-to-PPFD estimate is estimated and uncalibrated.",
+          "NO dedicated PPFD/PAR or radiation sensor is in the inventory."
+        ]
+      },
+      "p4_physical_mapping_status": "NOT_COMMISSIONED"
     },
     {
       "id": "HW-614",
@@ -214,6 +292,7 @@
       ],
       "p4_evidence_status": [
         "INTENDED_INVENTORY",
+        "CALIBRATION_REQUIRED",
         "NOT_COMMISSIONED"
       ],
       "p4_missing_commissioning_input": [
@@ -221,7 +300,21 @@
         "Its raw signal MUST NOT be treated as a trustworthy measured CO2 ppm value or fed into model CO2 features as if calibrated.",
         "No datasheet-verified CO2 range or response curve is in scope.",
         "A true CO2 sensor is an unconfirmed engineering addition, NOT part of the confirmed BOM (see engineering_additions_not_confirmed_purchased)."
-      ]
+      ],
+      "p4_measurement_role": "Raw air-quality indicator ONLY — explicitly NOT a calibrated CO2 measurement",
+      "p4_simulator_channels": [
+        "raw_adc"
+      ],
+      "p4_configuration_dependency": {
+        "source": "Pinned BOM limitations; not a frozen firmware configuration",
+        "unmet_inputs": [
+          "MQ-135 is cross-sensitive (NH3, alcohol, benzene, smoke, etc.) — raw gas response ≠ CO2 ppm.",
+          "Its raw signal MUST NOT be treated as a trustworthy measured CO2 ppm value or fed into model CO2 features as if calibrated.",
+          "No datasheet-verified CO2 range or response curve is in scope.",
+          "A true CO2 sensor is an unconfirmed engineering addition, NOT part of the confirmed BOM (see engineering_additions_not_confirmed_purchased)."
+        ]
+      },
+      "p4_physical_mapping_status": "NOT_COMMISSIONED"
     },
     {
       "id": "HW-612",
@@ -244,13 +337,27 @@
       ],
       "p4_evidence_status": [
         "INTENDED_INVENTORY",
+        "CALIBRATION_REQUIRED",
         "NOT_COMMISSIONED"
       ],
       "p4_missing_commissioning_input": [
         "Pulse output requires a calibrated pulse-to-flow and pulse-to-volume conversion verified against the actual pump/flow setup.",
         "No calibration constant or pulses-per-liter value is recorded in this milestone.",
         "Actual pump compatibility and deliverability must be verified before any use."
-      ]
+      ],
+      "p4_measurement_role": "Flow pulses for irrigation flow/volume feedback (Rule 4) — calibrate actual flow/volume",
+      "p4_simulator_channels": [
+        "flow_pulses"
+      ],
+      "p4_configuration_dependency": {
+        "source": "Pinned BOM limitations; not a frozen firmware configuration",
+        "unmet_inputs": [
+          "Pulse output requires a calibrated pulse-to-flow and pulse-to-volume conversion verified against the actual pump/flow setup.",
+          "No calibration constant or pulses-per-liter value is recorded in this milestone.",
+          "Actual pump compatibility and deliverability must be verified before any use."
+        ]
+      },
+      "p4_physical_mapping_status": "NOT_COMMISSIONED"
     },
     {
       "id": "HW-613",
@@ -274,13 +381,28 @@
       ],
       "p4_evidence_status": [
         "INTENDED_INVENTORY",
+        "CALIBRATION_REQUIRED",
         "NOT_COMMISSIONED"
       ],
       "p4_missing_commissioning_input": [
         "Provides discrete (on/off) level information ONLY; continuous tank percentage must NOT be fabricated from float switches.",
         "Two floats support below-low / between / above-high / contradictory-unknown states only after commissioned polarity is known.",
         "No calibration, switching point or dead-band verification is performed."
-      ]
+      ],
+      "p4_measurement_role": "Discrete low/high tank-level safety signals for irrigation — never an invented tank percentage",
+      "p4_simulator_channels": [
+        "float_low",
+        "float_high"
+      ],
+      "p4_configuration_dependency": {
+        "source": "Pinned BOM limitations; not a frozen firmware configuration",
+        "unmet_inputs": [
+          "Provides discrete (on/off) level information ONLY; continuous tank percentage must NOT be fabricated from float switches.",
+          "Two floats support below-low / between / above-high / contradictory-unknown states only after commissioned polarity is known.",
+          "No calibration, switching point or dead-band verification is performed."
+        ]
+      },
+      "p4_physical_mapping_status": "NOT_COMMISSIONED"
     },
     {
       "id": "HW-617",
@@ -309,7 +431,18 @@
         "Requires future electrical verification and local safety interlocks (dry-run, flow mismatch, bounded dosing).",
         "No command-state, flow or delivered-volume verification is performed.",
         "V1 recorded this part class as 'DC 6-12V mini aquarium water pump R385'; the plan records 12V — exact operating voltage, head/flow curve and duty limits must be verified against the actual unit before commissioning."
-      ]
+      ],
+      "p4_measurement_role": "Bounded irrigation water delivery (Rule 4)",
+      "p4_simulator_channels": [],
+      "p4_configuration_dependency": {
+        "source": "Pinned BOM limitations; not a frozen firmware configuration",
+        "unmet_inputs": [
+          "Requires future electrical verification and local safety interlocks (dry-run, flow mismatch, bounded dosing).",
+          "No command-state, flow or delivered-volume verification is performed.",
+          "V1 recorded this part class as 'DC 6-12V mini aquarium water pump R385'; the plan records 12V — exact operating voltage, head/flow curve and duty limits must be verified against the actual unit before commissioning."
+        ]
+      },
+      "p4_physical_mapping_status": "NOT_COMMISSIONED"
     },
     {
       "id": "HW-619",
@@ -341,7 +474,19 @@
         "Intended for the pump path ONLY; vent actuation is via SG90 servos (HW-623).",
         "Inductive-load suppression for the pump motor is not yet in the confirmed BOM (see engineering additions).",
         "Requires future electrical verification and local safety interlocks; no switching-duration or load verification is performed."
-      ]
+      ],
+      "p4_measurement_role": "Pump switching",
+      "p4_simulator_channels": [],
+      "p4_configuration_dependency": {
+        "source": "Pinned BOM limitations; not a frozen firmware configuration",
+        "unmet_inputs": [
+          "V1 recorded an active-low JQC3F-05VDC-C variant; exact module and contact rating must be confirmed.",
+          "Intended for the pump path ONLY; vent actuation is via SG90 servos (HW-623).",
+          "Inductive-load suppression for the pump motor is not yet in the confirmed BOM (see engineering additions).",
+          "Requires future electrical verification and local safety interlocks; no switching-duration or load verification is performed."
+        ]
+      },
+      "p4_physical_mapping_status": "NOT_COMMISSIONED"
     },
     {
       "id": "HW-623",
@@ -377,7 +522,19 @@
         "Do NOT assume SG90 torque is adequate for the actual window load; mechanical load review required (gate D5/C04).",
         "Two servos give each window independent identity; a single shared command must not be recorded as two confirmed results.",
         "Requires future electrical verification, separate supply branch (HW-622) and local safety interlocks."
-      ]
+      ],
+      "p4_measurement_role": "Window A and Window B actuators (greenhouse dual-window ventilation)",
+      "p4_simulator_channels": [],
+      "p4_configuration_dependency": {
+        "source": "Pinned BOM limitations; not a frozen firmware configuration",
+        "unmet_inputs": [
+          "A commanded PWM angle is NOT a verified window position; no position feedback path is in the confirmed BOM.",
+          "Do NOT assume SG90 torque is adequate for the actual window load; mechanical load review required (gate D5/C04).",
+          "Two servos give each window independent identity; a single shared command must not be recorded as two confirmed results.",
+          "Requires future electrical verification, separate supply branch (HW-622) and local safety interlocks."
+        ]
+      },
+      "p4_physical_mapping_status": "NOT_COMMISSIONED"
     },
     {
       "id": "HW-618",
@@ -406,7 +563,18 @@
         "3.3V TTL levels require correct level translation; no isolation is claimed.",
         "V1 recorded this part class without a chip designation; MAX3485 is the plan's named candidate — exact module must be confirmed.",
         "Requires future electrical, protocol and isolation verification; not wired in this milestone."
-      ]
+      ],
+      "p4_measurement_role": "Soil bus interface (RS485 bridge for ZTS-3002)",
+      "p4_simulator_channels": [],
+      "p4_configuration_dependency": {
+        "source": "Pinned BOM limitations; not a frozen firmware configuration",
+        "unmet_inputs": [
+          "3.3V TTL levels require correct level translation; no isolation is claimed.",
+          "V1 recorded this part class without a chip designation; MAX3485 is the plan's named candidate — exact module must be confirmed.",
+          "Requires future electrical, protocol and isolation verification; not wired in this milestone."
+        ]
+      },
+      "p4_physical_mapping_status": "NOT_COMMISSIONED"
     },
     {
       "id": "HW-621",
@@ -441,7 +609,18 @@
         "Sufficiency of 12V/5A for pump + two servos + control electronics simultaneously is NOT assumed; load/peak budget required (gate A01).",
         "Requires future electrical, isolation and load verification; no supply, ripple or grounding verification is performed.",
         "AC/DC input certification is NOT verified here; mains work only by a qualified person."
-      ]
+      ],
+      "p4_measurement_role": "Power candidate for actuators and converter input — load/peak verification required",
+      "p4_simulator_channels": [],
+      "p4_configuration_dependency": {
+        "source": "Pinned BOM limitations; not a frozen firmware configuration",
+        "unmet_inputs": [
+          "Sufficiency of 12V/5A for pump + two servos + control electronics simultaneously is NOT assumed; load/peak budget required (gate A01).",
+          "Requires future electrical, isolation and load verification; no supply, ripple or grounding verification is performed.",
+          "AC/DC input certification is NOT verified here; mains work only by a qualified person."
+        ]
+      },
+      "p4_physical_mapping_status": "NOT_COMMISSIONED"
     },
     {
       "id": "HW-622",
@@ -476,7 +655,18 @@
         "No thermal, ripple or actual-output verification is performed.",
         "No claim that the reported 5A continuous rating is achievable at high-voltage input.",
         "Two converters are intended to isolate control and servo loads; branch loading must be budgeted (gate A01)."
-      ]
+      ],
+      "p4_measurement_role": "Separate 5V control/servo supply branches",
+      "p4_simulator_channels": [],
+      "p4_configuration_dependency": {
+        "source": "Pinned BOM limitations; not a frozen firmware configuration",
+        "unmet_inputs": [
+          "No thermal, ripple or actual-output verification is performed.",
+          "No claim that the reported 5A continuous rating is achievable at high-voltage input.",
+          "Two converters are intended to isolate control and servo loads; branch loading must be budgeted (gate A01)."
+        ]
+      },
+      "p4_physical_mapping_status": "NOT_COMMISSIONED"
     },
     {
       "id": "HW-625",
@@ -506,7 +696,18 @@
         "Yellow indicates durable backend upload receipt only — NOT model accuracy or disease correctness.",
         "Colour semantics must not be redefined without an owner decision; green is required local healthy/fresh status only.",
         "Current limiting via220 Ω candidates (HW-629); exact LED forward voltage must be checked."
-      ]
+      ],
+      "p4_measurement_role": "Local indicators: red = fault/unsafe, green = healthy/fresh status, yellow = confirmed image upload receipt",
+      "p4_simulator_channels": [],
+      "p4_configuration_dependency": {
+        "source": "Pinned BOM limitations; not a frozen firmware configuration",
+        "unmet_inputs": [
+          "Yellow indicates durable backend upload receipt only — NOT model accuracy or disease correctness.",
+          "Colour semantics must not be redefined without an owner decision; green is required local healthy/fresh status only.",
+          "Current limiting via220 Ω candidates (HW-629); exact LED forward voltage must be checked."
+        ]
+      },
+      "p4_physical_mapping_status": "NOT_COMMISSIONED"
     },
     {
       "id": "HW-626",
@@ -535,7 +736,18 @@
         "Mute must remain distinct from fault resolution.",
         "Driven via 2N2222 candidate (HW-627); current draw must be budgeted against the 5V branch.",
         "Requires inductive/transient review; suppression is an unconfirmed engineering addition."
-      ]
+      ],
+      "p4_measurement_role": "Local critical alarm (fault/unsafe)",
+      "p4_simulator_channels": [],
+      "p4_configuration_dependency": {
+        "source": "Pinned BOM limitations; not a frozen firmware configuration",
+        "unmet_inputs": [
+          "Mute must remain distinct from fault resolution.",
+          "Driven via 2N2222 candidate (HW-627); current draw must be budgeted against the 5V branch.",
+          "Requires inductive/transient review; suppression is an unconfirmed engineering addition."
+        ]
+      },
+      "p4_physical_mapping_status": "NOT_COMMISSIONED"
     },
     {
       "id": "HW-627",
@@ -561,7 +773,17 @@
       "p4_missing_commissioning_input": [
         "Base drive via 1 kΩ candidate (HW-630) must be verified against actual buzzer current and MCU logic level.",
         "No flyback/transient suppression component is yet in the confirmed BOM."
-      ]
+      ],
+      "p4_measurement_role": "Buzzer driver candidate",
+      "p4_simulator_channels": [],
+      "p4_configuration_dependency": {
+        "source": "Pinned BOM limitations; not a frozen firmware configuration",
+        "unmet_inputs": [
+          "Base drive via 1 kΩ candidate (HW-630) must be verified against actual buzzer current and MCU logic level.",
+          "No flyback/transient suppression component is yet in the confirmed BOM."
+        ]
+      },
+      "p4_physical_mapping_status": "NOT_COMMISSIONED"
     },
     {
       "id": "HW-628",
@@ -588,7 +810,17 @@
       "p4_missing_commissioning_input": [
         "Logic level and power arrangement must be verified before connecting to ESP32-CAM; 5V vs 3.3V wiring errors can damage boards.",
         "Programming tool only; not part of the deployed sensor/actuator path."
-      ]
+      ],
+      "p4_measurement_role": "Camera (and controller) programming interface",
+      "p4_simulator_channels": [],
+      "p4_configuration_dependency": {
+        "source": "Pinned BOM limitations; not a frozen firmware configuration",
+        "unmet_inputs": [
+          "Logic level and power arrangement must be verified before connecting to ESP32-CAM; 5V vs 3.3V wiring errors can damage boards.",
+          "Programming tool only; not part of the deployed sensor/actuator path."
+        ]
+      },
+      "p4_physical_mapping_status": "NOT_COMMISSIONED"
     },
     {
       "id": "HW-629",
@@ -612,7 +844,16 @@
       ],
       "p4_missing_commissioning_input": [
         "Value is a candidate only; must be recomputed from actual LED forward voltage and desired current."
-      ]
+      ],
+      "p4_measurement_role": "LED current limiting candidate",
+      "p4_simulator_channels": [],
+      "p4_configuration_dependency": {
+        "source": "Pinned BOM limitations; not a frozen firmware configuration",
+        "unmet_inputs": [
+          "Value is a candidate only; must be recomputed from actual LED forward voltage and desired current."
+        ]
+      },
+      "p4_physical_mapping_status": "NOT_COMMISSIONED"
     },
     {
       "id": "HW-630",
@@ -636,7 +877,16 @@
       ],
       "p4_missing_commissioning_input": [
         "Value is a candidate only; must be verified against buzzer current, transistor gain and MCU logic level."
-      ]
+      ],
+      "p4_measurement_role": "Transistor base drive candidate",
+      "p4_simulator_channels": [],
+      "p4_configuration_dependency": {
+        "source": "Pinned BOM limitations; not a frozen firmware configuration",
+        "unmet_inputs": [
+          "Value is a candidate only; must be verified against buzzer current, transistor gain and MCU logic level."
+        ]
+      },
+      "p4_physical_mapping_status": "NOT_COMMISSIONED"
     },
     {
       "id": "HW-631",
@@ -664,7 +914,17 @@
       "p4_missing_commissioning_input": [
         "Low-current prototyping ONLY — no high-current loads (pump, servo supply) through breadboard/jumper wiring.",
         "Not acceptable as permanent field wiring; safe terminals/wiring are an unconfirmed engineering addition."
-      ]
+      ],
+      "p4_measurement_role": "Low-current prototyping interconnect",
+      "p4_simulator_channels": [],
+      "p4_configuration_dependency": {
+        "source": "Pinned BOM limitations; not a frozen firmware configuration",
+        "unmet_inputs": [
+          "Low-current prototyping ONLY — no high-current loads (pump, servo supply) through breadboard/jumper wiring.",
+          "Not acceptable as permanent field wiring; safe terminals/wiring are an unconfirmed engineering addition."
+        ]
+      },
+      "p4_physical_mapping_status": "NOT_COMMISSIONED"
     },
     {
       "id": "HW-632",
@@ -691,7 +951,17 @@
       "p4_missing_commissioning_input": [
         "No high-current loads through breadboard (pump and servo power must not route through it).",
         "Not acceptable inside a commissioned enclosure as final wiring."
-      ]
+      ],
+      "p4_measurement_role": "Low-current prototyping only",
+      "p4_simulator_channels": [],
+      "p4_configuration_dependency": {
+        "source": "Pinned BOM limitations; not a frozen firmware configuration",
+        "unmet_inputs": [
+          "No high-current loads through breadboard (pump and servo power must not route through it).",
+          "Not acceptable inside a commissioned enclosure as final wiring."
+        ]
+      },
+      "p4_physical_mapping_status": "NOT_COMMISSIONED"
     },
     {
       "id": "HW-633",
@@ -717,7 +987,16 @@
       ],
       "p4_missing_commissioning_input": [
         "Actual inner diameter, fittings and achievable flow must be verified against pump and sensor specs."
-      ]
+      ],
+      "p4_measurement_role": "Irrigation water line",
+      "p4_simulator_channels": [],
+      "p4_configuration_dependency": {
+        "source": "Pinned BOM limitations; not a frozen firmware configuration",
+        "unmet_inputs": [
+          "Actual inner diameter, fittings and achievable flow must be verified against pump and sensor specs."
+        ]
+      },
+      "p4_physical_mapping_status": "NOT_COMMISSIONED"
     },
     {
       "id": "HW-634",
@@ -742,7 +1021,16 @@
       ],
       "p4_missing_commissioning_input": [
         "Exact thread/type and leak-free fit with YF-S401 (G1/8) and pump outlets must be verified; no leakage claim is made."
-      ]
+      ],
+      "p4_measurement_role": "Irrigation line fittings",
+      "p4_simulator_channels": [],
+      "p4_configuration_dependency": {
+        "source": "Pinned BOM limitations; not a frozen firmware configuration",
+        "unmet_inputs": [
+          "Exact thread/type and leak-free fit with YF-S401 (G1/8) and pump outlets must be verified; no leakage claim is made."
+        ]
+      },
+      "p4_physical_mapping_status": "NOT_COMMISSIONED"
     },
     {
       "id": "HW-635",
@@ -768,7 +1056,17 @@
       "p4_missing_commissioning_input": [
         "Ingress rating and internal heat rise must be validated for the actual assembly; IP65 rating itself is unverified.",
         "Sensor openings (soil cable gland, camera window, vent paths) can defeat ingress protection if not designed."
-      ]
+      ],
+      "p4_measurement_role": "Protection for main electronics",
+      "p4_simulator_channels": [],
+      "p4_configuration_dependency": {
+        "source": "Pinned BOM limitations; not a frozen firmware configuration",
+        "unmet_inputs": [
+          "Ingress rating and internal heat rise must be validated for the actual assembly; IP65 rating itself is unverified.",
+          "Sensor openings (soil cable gland, camera window, vent paths) can defeat ingress protection if not designed."
+        ]
+      },
+      "p4_physical_mapping_status": "NOT_COMMISSIONED"
     },
     {
       "id": "HW-636",
@@ -794,7 +1092,17 @@
       "p4_missing_commissioning_input": [
         "Fixed camera observes only its field of view; framing/focus/lighting affect every downstream inference.",
         "Framing and focus must be validated during camera setup (gate C03)."
-      ]
+      ],
+      "p4_measurement_role": "Fixed mounting for the ESP32-CAM node",
+      "p4_simulator_channels": [],
+      "p4_configuration_dependency": {
+        "source": "Pinned BOM limitations; not a frozen firmware configuration",
+        "unmet_inputs": [
+          "Fixed camera observes only its field of view; framing/focus/lighting affect every downstream inference.",
+          "Framing and focus must be validated during camera setup (gate C03)."
+        ]
+      },
+      "p4_physical_mapping_status": "NOT_COMMISSIONED"
     }
   ],
   "additional_inventory_sections": {
@@ -943,5 +1251,13 @@
       "manufacturer_note": "Manufacturer not provided for most items; UNVERIFIED manufacturer fields are omitted or 'not_specified'. Named part designations (MAX3485, AI-Thinker, R385, YF-S401, ZTS-3002) are owner/plan-supplied model names, not verified manufacturer attributions."
     }
   },
-  "limitation": "Source preservation mapping only; no electrical or measurement commissioning review completed."
+  "limitation": "All intended BOM facts/limitations retained; no commissioned physical mapping, wiring certification, GPIO/register/polarity/calibration invented.",
+  "r2_source_roundtrip_verified": true,
+  "source_provenance": {
+    "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/OWNER_HARDWARE_INVENTORY_V2.json",
+    "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+    "blob_sha": "fcd4ba2314a0c6f4c7cea2cb14d1d98d820bb1a3"
+  },
+  "engineering_additions_status": "UNCONFIRMED_ADDITION; all ADD-01..ADD-10 remain unpurchased/unapproved, no new purchase authorized by V4",
+  "owner_reported_wiring": "No as-built verification supplied; owner report cannot establish VERIFIED_AS_BUILT."
 }

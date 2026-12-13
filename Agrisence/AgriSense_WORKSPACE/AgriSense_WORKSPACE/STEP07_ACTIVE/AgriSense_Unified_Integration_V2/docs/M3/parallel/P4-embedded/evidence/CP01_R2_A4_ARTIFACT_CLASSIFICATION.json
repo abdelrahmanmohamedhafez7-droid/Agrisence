@@ -1,0 +1,102 @@
+{
+  "A4_final": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+  "status": "PARTIAL_RECONCILIATION_MATERIAL_CONFLICTS_IDENTIFIED",
+  "artifacts": [
+    {
+      "source": {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/packages/embedded/f01-semantic-map.md",
+        "commit_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+        "blob_sha": "205043bef9a3c63aeec5c4bbb46623e72eb6d798"
+      },
+      "classification": "REUSABLE_WITH_DOCUMENTED_ADAPTATION",
+      "reason": "Safety non-equivalences useful; rejects literal reuse: flow unit V, PPFD sensor implication, position_degrees/pulse_count, pump A/B, accepted ACK and degraded/failed quality conflict with actual F01. Metadata does not prove durable JPEG receipt."
+    },
+    {
+      "source": {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/packages/embedded/resource-ids.json",
+        "commit_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+        "blob_sha": "1a5d02d5998f9c61f8e531dde87388b67adc3565"
+      },
+      "classification": "SUPERSEDED_BY_BASE",
+      "reason": "pump_a/pump_b secondary loop not BOM or canonical resource keys; vent degrees not F01 fields; ack is not completion. Use scoped pump and explicit window a/b domain keys."
+    },
+    {
+      "source": {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/packages/embedded/gap-duplicate-replay-semantics.md",
+        "commit_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+        "blob_sha": "bb0970710beafd4f503a2a2b8ec47598e3ff19cb"
+      },
+      "classification": "SUPERSEDED_BY_BASE",
+      "reason": "Current B4 implements durable cursors, accepts higher gaps with record, and rejects event id reused under another key even another boot. A4 consumer policy and schema projection are not current B4 behavior."
+    },
+    {
+      "source": {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/packages/embedded/f01-reference-verification.md",
+        "commit_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+        "blob_sha": "b98198ee5530f6e9b14d2e287c760b1a4f807f17"
+      },
+      "classification": "REUSABLE_WITH_DOCUMENTED_ADAPTATION",
+      "reason": "Keep offline/JCS/no-target qualification; current source SHA/runtime must be recorded; v1 image bound differs from v2/v3 and prose is not schema authority."
+    },
+    {
+      "source": {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/packages/embedded/contract-coverage.json",
+        "commit_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+        "blob_sha": "842a5387d2f11d4bb9b83d582bca730a833c7589"
+      },
+      "classification": "REUSABLE_WITH_DOCUMENTED_ADAPTATION",
+      "reason": "Useful crosswalk, but historical baseline and A4 resource/science prose require current source correction; complete entry-by-entry reconciliation still pending."
+    },
+    {
+      "source": {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/conformance/tools/run_f01_reference_checks.py",
+        "commit_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+        "blob_sha": "77e418bd6b631ca394aa6179562849f71cb31bbb"
+      },
+      "classification": "REUSABLE_WITH_DOCUMENTED_ADAPTATION",
+      "reason": "Exact runner executed read-only with --no-evidence against base: 108 vector expectations, 69 digest/string matches, 9 negative probes. Hardcoded historical manifest source label must not be treated as actual new source identity."
+    },
+    {
+      "source": {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/INTEGRATION_PREPARATION_REPORT.md",
+        "commit_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+        "blob_sha": "43d5648bc24472f1613056e3a394e81ff8aaec28"
+      },
+      "classification": "HISTORICAL_EVIDENCE_ONLY",
+      "reason": "Static inventory/offline mock tooling report on older baseline, not current device integration or current runtime qualification."
+    },
+    {
+      "source": {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/interface-inventory.json",
+        "commit_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+        "blob_sha": "61c178c8f9f4b840b8051c2a44b7407cf51a2a0e"
+      },
+      "classification": "HISTORICAL_EVIDENCE_ONLY",
+      "reason": "61 static source routes, no live OpenAPI proof. Current routes/owners must be re-derived; full route-by-route reconciliation pending."
+    },
+    {
+      "source": {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/interface-status-matrix.json",
+        "commit_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+        "blob_sha": "2936d37d8eb162724d4a6bf316a9f480613cc23d"
+      },
+      "classification": "HISTORICAL_EVIDENCE_ONLY",
+      "reason": "Historical A4 implementation/evidence vocabulary not P4 current verification."
+    },
+    {
+      "source": {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/evidence/a4-r1/tooling-provenance-addendum.txt",
+        "commit_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+        "blob_sha": "e288d45cbcbea477d1072578413837b3fe991921"
+      },
+      "classification": "HISTORICAL_EVIDENCE_ONLY",
+      "reason": "Preserve default tooling vs configured tooling distinction and malformed interpreter identity output. Not proof of current environment; no historical full campaign rerun."
+    }
+  ],
+  "remaining_paths": [
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/packages/embedded/PACKAGE_MANIFEST.json",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/packages/embedded/PACKAGE_SOURCES.json",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/packages/embedded/README.md"
+  ],
+  "qualification": "Remaining paths not semantically signed off. No full A4/A7 campaign repeated."
+}

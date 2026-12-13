@@ -1,0 +1,240 @@
+{
+  "subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+  "prior_published_entry": "cdcf79f4e85a6e7c777627f98237e9f67e5d0218",
+  "local_parent_before_R2_commit": "3818b069b07aa2fadb021cc77be68def5740bb99",
+  "allowed_root": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/",
+  "out_of_scope_tracked_paths": [],
+  "out_of_scope_untracked_paths": [],
+  "exact_intended_paths": [
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/CENTRAL_REVIEW_PACKET.md",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/CHANGELOG.md",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/HANDOFF_MANIFEST.json",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/README.md",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/RECOVERY.md",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/STATUS.json",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/STATUS.md",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_A4_RECONCILIATION.md",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_CENTRAL_RECOVERY.json",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_DEPENDENCIES_AND_GAPS.md",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_ENTRY_AND_SOURCE_CENSUS.md",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_F01_TEST_OUTPUT.txt",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_HARDWARE_INVENTORY.json",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_INTERFACE_CENSUS.json",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R2_A4_ARTIFACT_CLASSIFICATION.json",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R2_A4_REFERENCE_RESULTS.json",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R2_ENTRY_VERIFICATION.json",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R2_ENVIRONMENT_RECOVERY.json",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R2_EVIDENCE_PINS.json",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R2_JOURNEY_AND_MODEL_APPLICABILITY.json",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R2_MEASUREMENT_AND_BINDING_CENSUS.json",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R2_PRIOR_NARRATIVE_RECORDS.json",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R2_REMOTE_REFS_AFTER.tsv",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R2_REMOTE_REFS_BEFORE.tsv",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R2_SCOPE_VERIFICATION.json",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R2_SEMANTIC_FINDINGS.json",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R2_SEMANTIC_SOURCE_REVIEW.md",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R2_TEST_OUTPUT.txt",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R2_TEST_RESULTS.json",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_REMOTE_REFS_AFTER.tsv",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_REMOTE_REFS_BEFORE.tsv",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_SCOPE_VERIFICATION.json",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_SOURCE_INVENTORY.json",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_TEST_RESULTS.json",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/tools/build_cp01_r2_evidence.py"
+  ],
+  "secret_scan": {
+    "credential_or_private_key_patterns_found": [],
+    "utf8_no_nul_all_files": true,
+    "qualification": "Bounded pattern scan and generated-text review, not a general DLP certification; no owner datasets included."
+  },
+  "protected_reference_baseline": "CP01_REMOTE_REFS_BEFORE.tsv (original actual entry; 25 non-Wave-1 refs matching supplied historical protected identities)",
+  "protected_refs": [
+    {
+      "ref": "refs/heads/arena/0561e9ea-agrisence",
+      "expected": "be540d36114e81e8694deead5462d06e382aeabc",
+      "entry": "be540d36114e81e8694deead5462d06e382aeabc",
+      "exit": "be540d36114e81e8694deead5462d06e382aeabc",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/2992a1da-agrisence",
+      "expected": "e6238be926f1ea35b73d4f76ea0bab2b3039a66e",
+      "entry": "e6238be926f1ea35b73d4f76ea0bab2b3039a66e",
+      "exit": "e6238be926f1ea35b73d4f76ea0bab2b3039a66e",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/2992a1da-agrisense",
+      "expected": "515f0fbefed8ac73712fab764aeb4423a0e54f83",
+      "entry": "515f0fbefed8ac73712fab764aeb4423a0e54f83",
+      "exit": "515f0fbefed8ac73712fab764aeb4423a0e54f83",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/33eb9825-agrisence",
+      "expected": "73075c2952d1fc4d42a82735e09a883f5443d150",
+      "entry": "73075c2952d1fc4d42a82735e09a883f5443d150",
+      "exit": "73075c2952d1fc4d42a82735e09a883f5443d150",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/38ada4cb-agrisence",
+      "expected": "a7393fbbf0e1d61daf8b308d69836b8fe2d71b92",
+      "entry": "a7393fbbf0e1d61daf8b308d69836b8fe2d71b92",
+      "exit": "a7393fbbf0e1d61daf8b308d69836b8fe2d71b92",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/39adb68d-agrisence",
+      "expected": "41db190a46bd7427c0077035df8d13c0ceb34a22",
+      "entry": "41db190a46bd7427c0077035df8d13c0ceb34a22",
+      "exit": "41db190a46bd7427c0077035df8d13c0ceb34a22",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/4b693cfa-agrisence",
+      "expected": "c47f4a9e3c4d49245865c98ec271d55f19ab5062",
+      "entry": "c47f4a9e3c4d49245865c98ec271d55f19ab5062",
+      "exit": "c47f4a9e3c4d49245865c98ec271d55f19ab5062",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/797cdd6a-agrisence",
+      "expected": "0b811b56c9562f3ae88758ce0630d3b4ad4f0a7c",
+      "entry": "0b811b56c9562f3ae88758ce0630d3b4ad4f0a7c",
+      "exit": "0b811b56c9562f3ae88758ce0630d3b4ad4f0a7c",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/ab4efc72-agrisence",
+      "expected": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+      "entry": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+      "exit": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/b7904c38-agrisense",
+      "expected": "91ff1cf386e38d273f0c7384ac6c4472c480eabb",
+      "entry": "91ff1cf386e38d273f0c7384ac6c4472c480eabb",
+      "exit": "91ff1cf386e38d273f0c7384ac6c4472c480eabb",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/d047b5b9-agrisence",
+      "expected": "bca1ad5a580492f15c9b2f5df672aeb0fb3bbe0d",
+      "entry": "bca1ad5a580492f15c9b2f5df672aeb0fb3bbe0d",
+      "exit": "bca1ad5a580492f15c9b2f5df672aeb0fb3bbe0d",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/eb780cb6-agrisence",
+      "expected": "2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4",
+      "entry": "2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4",
+      "exit": "2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/eb780cb6-agrisense",
+      "expected": "f27007e37a91555530d006f1c78f50c3e5657d0b",
+      "entry": "f27007e37a91555530d006f1c78f50c3e5657d0b",
+      "exit": "f27007e37a91555530d006f1c78f50c3e5657d0b",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/m3-a-audit",
+      "expected": "22df2cddf82983da3f7cce19b9931f2ebc56031b",
+      "entry": "22df2cddf82983da3f7cce19b9931f2ebc56031b",
+      "exit": "22df2cddf82983da3f7cce19b9931f2ebc56031b",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/m3-b-ai-integration",
+      "expected": "ce12feb1718cd3b3f0ff87d8527be7682545a18c",
+      "entry": "ce12feb1718cd3b3f0ff87d8527be7682545a18c",
+      "exit": "ce12feb1718cd3b3f0ff87d8527be7682545a18c",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/m3-c-soil-nutrition",
+      "expected": "687912b4789d5a66ea2ead97ef4d45e2d22942fe",
+      "entry": "687912b4789d5a66ea2ead97ef4d45e2d22942fe",
+      "exit": "687912b4789d5a66ea2ead97ef4d45e2d22942fe",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/m3-d-irrigation-simulation",
+      "expected": "29defeb7d6d02a73d2b13d209cbf4ec9e5de364f",
+      "entry": "29defeb7d6d02a73d2b13d209cbf4ec9e5de364f",
+      "exit": "29defeb7d6d02a73d2b13d209cbf4ec9e5de364f",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/m3-e-ventilation-simulation",
+      "expected": "fb77eb64c9ed0a7b7c25fb7b9a27614098ae57bd",
+      "entry": "fb77eb64c9ed0a7b7c25fb7b9a27614098ae57bd",
+      "exit": "fb77eb64c9ed0a7b7c25fb7b9a27614098ae57bd",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/main",
+      "expected": "d80f903eb4d980c8e21d64447c31fc904f860a86",
+      "entry": "d80f903eb4d980c8e21d64447c31fc904f860a86",
+      "exit": "d80f903eb4d980c8e21d64447c31fc904f860a86",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/parallel/a5-offline-tooling",
+      "expected": "40e6eb71f4ffa1e720a82bcff31dd6ed13ae07dd",
+      "entry": "40e6eb71f4ffa1e720a82bcff31dd6ed13ae07dd",
+      "exit": "40e6eb71f4ffa1e720a82bcff31dd6ed13ae07dd",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/parallel/a6-storage-auth",
+      "expected": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+      "entry": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+      "exit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/parallel/a7-secure-transport",
+      "expected": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+      "entry": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+      "exit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/parallel/central-integration",
+      "expected": "41db190a46bd7427c0077035df8d13c0ceb34a22",
+      "entry": "41db190a46bd7427c0077035df8d13c0ceb34a22",
+      "exit": "41db190a46bd7427c0077035df8d13c0ceb34a22",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/parallel/integration-preparation",
+      "expected": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+      "entry": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+      "exit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/parallel/s4-disease-compatibility",
+      "expected": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+      "entry": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+      "exit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+      "unchanged": true
+    }
+  ],
+  "authorized_movement_since_original_entry": [
+    {
+      "ref": "refs/heads/parallel/p4-embedded-handoff",
+      "before": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "after": "cdcf79f4e85a6e7c777627f98237e9f67e5d0218"
+    }
+  ],
+  "movement_during_R2": [],
+  "arena_remote_push_performed": false,
+  "production_source_modified": false,
+  "manifest_verification_method": "Every file under allowed root except HANDOFF_MANIFEST.json is covered by byte size and SHA-256. Verified again after staging/commit.",
+  "self_reference_note": "Containing candidate commit/tree not embedded in this scoped evidence."
+}
