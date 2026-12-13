@@ -1,0 +1,12 @@
+{
+  "entry_head": "91aae4a3adee3cf412c8ed9c629a9810a801b09f",
+  "entry_tree": "90aac7c79a5b94412088fe10651eb365555963fc",
+  "published_entry": "dff2040d1ecea1bd6fc268325dc5c5875a872f2b",
+  "published_tree": "90aac7c79a5b94412088fe10651eb365555963fc",
+  "published_parent": "34d01675efeff6078541c9c1e0a26c6f147da906",
+  "BASE": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+  "base_ancestor": true,
+  "cumulative_P4_only": true,
+  "manifest_verified": 48,
+  "sync_required": false
+}

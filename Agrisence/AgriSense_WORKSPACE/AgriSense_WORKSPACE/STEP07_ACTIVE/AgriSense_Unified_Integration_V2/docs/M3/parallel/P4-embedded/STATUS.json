@@ -1,6 +1,6 @@
 {
   "lane": "P4",
-  "checkpoint": "P4_CP01_R3_FINAL_CENSUS_CLOSURE",
+  "checkpoint": "P4_CP01_R4_TARGETED_CLOSURE",
   "base_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
   "subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
   "status": "PARTIAL_RECOVERABLE_CHECKPOINT",
@@ -23,13 +23,14 @@
     "R3 entry: published 34d01675 tree/ancestry/scope and 34 manifest entries verified; no synchronization needed.",
     "R3-E executable six-journey routing census closed with documented qualification; seven new bounded graph/router host checks passed.",
     "R3-C typed reference representations, current-vs-history freshness and climate cadence/horizon narrowed with explicit ranges.",
-    "R3-B actual source discovery expanded to omitted authority/schema/principal/TLS/plugin consumers; no full-chain promotion."
+    "R3-B actual source discovery expanded to omitted authority/schema/principal/TLS/plugin consumers; no full-chain promotion.",
+    "R4-01 R3-B command effects/trust-chain census closed with documented qualifications; implementation defects remain explicitly uncorrected.",
+    "R4: four new bounded component-composition probes passed; no broker or physical execution."
   ],
   "remaining": [
+    "R4-02 ProfileAuthority at 297 onward: attempted 297-540 combined output truncated; NOT full signoff. Re-read in bounded nontruncated groups, then remaining catalog through 870 and sensor_math_reference through 1111, full F02-C producer/read/contracts, R1–R5 consumers, climate and typed layers.",
     "R3-A: V4 full sections 3–9 and 11–12 are not completely read; bounded 6.1/7.1/9 and selected M4/M5 portions cannot stand for all mandatory sections.",
     "R3-A: V3 mandatory sections and M3-A/C/E remaining ranges; full CP02/CP02-R2/CP03 qualification chain beyond preserved G7/G8 must still be reconciled.",
-    "R3-B: Read iot/f03_prepare.py + f03_authority.py before connected/outbox issuance, then f03_inbox.py/f03_domain.py/f03_ledger.py/f03_reconciliation.py storage/effects and schema consumers. These are discovered owners, not only the three wire intents.",
-    "R3-B: Read f04_mqtt_principal.py/f04_principal.py/f04_tls.py with gateway/runtime/stages and scripts/f04_broker/f04_identity_forward.c (477 lines), broker_harness.py (362), build_f04_plugin.sh (36). R2 transport/verifier tests do not cover every owner.",
     "R3-C: iot/sensor_profile_catalog.py: ProfileAuthority current registry resolution/integration and execute-reference paths after line 297 require nontruncated review.",
     "R3-C: iot/f02c_worker.py: full projection producer/transaction/identity path has not been reviewed in R3.",
     "R3-C: preprocessing/feature_compatibility.py: complete R1–R5/model consumer contract mapping, not just invocation guards.",
@@ -54,13 +55,19 @@
     "qualification": "Host checks only; no native/canonical runtime, device or hardware qualification."
   },
   "blockers": [],
-  "next_action": "P4_CP01_R3_FINISH_EXACT_UNREAD_SOURCE_BOUNDARIES",
+  "next_action": "R4-02_C_NONTRUNCATED_MEASUREMENT_AND_CONSUMER_REVIEW",
   "general_central_review_required": false,
   "owner_action_required": false,
   "next_action_gate": "CP01 incomplete; no CP02 execution. Independent P4 Central publication/review pending, not General Central escalation.",
   "recovered_archive_sha": "44f494c0453933623e539d6cb31fffcefe84a1ae",
   "publication_authority": "INDEPENDENT_P4_LANE_CENTRAL",
-  "prior_published_entry": "34d01675efeff6078541c9c1e0a26c6f147da906",
+  "prior_published_entry": "dff2040d1ecea1bd6fc268325dc5c5875a872f2b",
   "cp02_authorized": false,
-  "r3_test_results": "evidence/CP01_R3_TEST_RESULTS.json"
+  "r3_test_results": "evidence/CP01_R3_TEST_RESULTS.json",
+  "r4_closure_ledger": "evidence/CP01_R4_CLOSURE_LEDGER.json",
+  "r4_new_tests": {
+    "executed": 4,
+    "passed": 4,
+    "failed": 0
+  }
 }

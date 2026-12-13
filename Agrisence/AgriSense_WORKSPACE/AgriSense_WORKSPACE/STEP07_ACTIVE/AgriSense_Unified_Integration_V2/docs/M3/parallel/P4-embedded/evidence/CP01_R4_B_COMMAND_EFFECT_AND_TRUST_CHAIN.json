@@ -1,0 +1,483 @@
+{
+  "subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+  "obligation_id": "R3-B",
+  "disposition": "CLOSED_WITH_DOCUMENTED_QUALIFICATION",
+  "review_method": "Bounded source and AST-executable extraction; exact original ranges; no truncated display counted as complete",
+  "source_reviews": [
+    {
+      "source": {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f03_prepare.py",
+        "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "blob_sha": "7c0e6c6a26e357c408a7f0896cd2f9f801085f93"
+      },
+      "reviewed_ranges": [
+        "1-327 full source"
+      ]
+    },
+    {
+      "source": {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f03_authority.py",
+        "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "blob_sha": "15ea5cdea3196a4ff0896e72d2686eaf5e9de591"
+      },
+      "reviewed_ranges": [
+        "1-213 full source"
+      ]
+    },
+    {
+      "source": {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f03_connected.py",
+        "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "blob_sha": "5142eea4fbe6e0f22930fa40a75f48bc0f054faa"
+      },
+      "reviewed_ranges": [
+        "1-701 full bounded source"
+      ]
+    },
+    {
+      "source": {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f03_ledger.py",
+        "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "blob_sha": "c7f87495863fea2d71b0f38de389661c85da1f92"
+      },
+      "reviewed_ranges": [
+        "45-452 all executable bodies and lifecycle constants"
+      ]
+    },
+    {
+      "source": {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f03_outbox.py",
+        "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "blob_sha": "4b8340b90d7ecc807705814898e46f4e46e46a02"
+      },
+      "reviewed_ranges": [
+        "45-670 all executable bodies; SAFE_RETRY_REASONS/UNRESOLVED_REASONS constants"
+      ]
+    },
+    {
+      "source": {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f03_inbox.py",
+        "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "blob_sha": "c486164180236c3b9d767b81fee923723a79a9ae"
+      },
+      "reviewed_ranges": [
+        "55-359 all executable bodies"
+      ]
+    },
+    {
+      "source": {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f03_domain.py",
+        "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "blob_sha": "1a7dddbac2a2222ae3b2c2e70002ea8ba99b67c3"
+      },
+      "reviewed_ranges": [
+        "65-771 all executable method/function bodies and dataclass fields"
+      ]
+    },
+    {
+      "source": {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f03_reconciliation.py",
+        "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "blob_sha": "ddda1df977c36723b21cb67ab3182918147b630f"
+      },
+      "reviewed_ranges": [
+        "34-248 all executable bodies"
+      ]
+    },
+    {
+      "source": {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f03_schema.py",
+        "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "blob_sha": "076f9773d4ff9afdd050f250f118ee499b5c8883"
+      },
+      "reviewed_ranges": [
+        "50-350 DDL including all constraints/triggers (SQL comments omitted in bounded reread)",
+        "357-1298 all executable bodies; ownership trust-model comments 380-418"
+      ]
+    },
+    {
+      "source": {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f03_contracts.py",
+        "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "blob_sha": "ab9d924024ef977c4ec722ce3d1b76685e2aa7dd"
+      },
+      "reviewed_ranges": [
+        "135-673 resource derivation, canonical/time helpers, all command/receipt/submission identities and validation"
+      ]
+    },
+    {
+      "source": {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f03_wire.py",
+        "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "blob_sha": "da9f8d5b80257a49d030e06515fb5ffff43e4cb8"
+      },
+      "reviewed_ranges": [
+        "1-298 vocabulary constants and all executable bodies"
+      ]
+    },
+    {
+      "source": {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f03_clock.py",
+        "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "blob_sha": "9c2bd55f12f0348df988307d95f1d9263859ac36"
+      },
+      "reviewed_ranges": [
+        "59-118 all executable bodies"
+      ]
+    },
+    {
+      "source": {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_principal.py",
+        "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "blob_sha": "869173be8e6a9d425564f669295c7c3c188aa2fd"
+      },
+      "reviewed_ranges": [
+        "36-240 all executable bodies/constants"
+      ]
+    },
+    {
+      "source": {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_mqtt_principal.py",
+        "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "blob_sha": "70f5060f832a15393df1d3f2441a1c87b53fc227"
+      },
+      "reviewed_ranges": [
+        "52-344 all executable bodies/constants"
+      ]
+    },
+    {
+      "source": {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_tls.py",
+        "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "blob_sha": "eb4171bccd3bbfb8ebc54f7afd434df0650f2085"
+      },
+      "reviewed_ranges": [
+        "46-289 all executable bodies/constants"
+      ]
+    },
+    {
+      "source": {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_connected_authority.py",
+        "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "blob_sha": "0f51a55cf1eb3c954733383e5757f7570d3744f3"
+      },
+      "reviewed_ranges": [
+        "130-608 all executable bodies and projection constants"
+      ]
+    },
+    {
+      "source": {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_gateway.py",
+        "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "blob_sha": "da3020a45ba24b27d8843bd34ca4c728b8af980e"
+      },
+      "reviewed_ranges": [
+        "158-976 all Gateway method bodies",
+        "997-1083 complete transport adapter"
+      ]
+    },
+    {
+      "source": {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_runtime.py",
+        "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "blob_sha": "fc587b3d8435e917df64d41528c64356e211a083"
+      },
+      "reviewed_ranges": [
+        "79-190 source/classification helpers",
+        "261-570 complete ContinuousRuntime executable methods"
+      ]
+    },
+    {
+      "source": {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_stages.py",
+        "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "blob_sha": "8a0a6cf3349ed19f6ce6c13d8b2029856840eb93"
+      },
+      "reviewed_ranges": [
+        "31-144 constants and all executable bodies"
+      ]
+    },
+    {
+      "source": {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_mqtt_adapter.py",
+        "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "blob_sha": "aafa8f1a1ddae00dd6e5f9ffbb58ac46ccd8443e"
+      },
+      "reviewed_ranges": [
+        "91-142 BrokerConfig",
+        "178-199 constructor",
+        "229-733 all network/forward/dispatch consumer bodies"
+      ]
+    },
+    {
+      "source": {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_broker_verifier.py",
+        "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "blob_sha": "b5579374634c53cd55bf2eb87c617208a594c041"
+      },
+      "reviewed_ranges": [
+        "87-701 all material class fields and methods"
+      ]
+    },
+    {
+      "source": {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_transport.py",
+        "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "blob_sha": "b5697b7f196574902c817e9132558c091d704958"
+      },
+      "reviewed_ranges": [
+        "51-435 all executable classes/constants"
+      ]
+    },
+    {
+      "source": {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_main_node.py",
+        "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "blob_sha": "dec25afd880c102a21bb2a54d3616e3d49f79d9d"
+      },
+      "reviewed_ranges": [
+        "331-473 MainNodeSimulator executable methods"
+      ]
+    },
+    {
+      "source": {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_camera_node.py",
+        "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "blob_sha": "5dd07a894b0df2278c4438da5daa951b49d779db"
+      },
+      "reviewed_ranges": [
+        "75-276 CameraNodeSimulator and round-trip methods"
+      ]
+    },
+    {
+      "source": {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f04_broker/f04_identity_forward.c",
+        "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "blob_sha": "ece1136fb3cf18ca468fbe3227d6de5956810995"
+      },
+      "reviewed_ranges": [
+        "1-477 full bounded source"
+      ]
+    },
+    {
+      "source": {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f04_broker/broker_harness.py",
+        "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "blob_sha": "db7e3301a5deeb9e0137607eb68eb51250d97fd8"
+      },
+      "reviewed_ranges": [
+        "1-362 executable AST, all methods/config/ACL construction"
+      ]
+    },
+    {
+      "source": {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f04_broker/build_f04_plugin.sh",
+        "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "blob_sha": "d678950b8a50b3408e3189b2fdf5780a7422b995"
+      },
+      "reviewed_ranges": [
+        "1-36 full source"
+      ]
+    },
+    {
+      "source": {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f01_contracts.py",
+        "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "blob_sha": "33b3d6330de56f6df14e97790a25e30c21a0f45f"
+      },
+      "reviewed_ranges": [
+        "209-282 result/ack/evidence field ownership; full structural findings preserved R2"
+      ]
+    },
+    {
+      "source": {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/f04_lifecycle_support.py",
+        "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "blob_sha": "d992364052f47104c3cec3a1f4d25ad4f2ccfb6b"
+      },
+      "reviewed_ranges": [
+        "1-260 provisioning/routing/receipt seams"
+      ]
+    },
+    {
+      "source": {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f04_pump_lifecycle.py",
+        "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "blob_sha": "d8f14dfa88bd51d4157160bf54aa5017ed5a3221"
+      },
+      "reviewed_ranges": [
+        "1-315 preparation, issue and real broker dispatch test source only"
+      ]
+    },
+    {
+      "source": {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f04_pump_connected.py",
+        "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "blob_sha": "acedca44071d4e6b827a2191a71060f89d718b4c"
+      },
+      "reviewed_ranges": [
+        "268-435 G7p_2 relabelled ACK admission; G7p_3 direct domain transitions"
+      ]
+    },
+    {
+      "source": {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f04_dual_window.py",
+        "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "blob_sha": "7cbd5d0d610cfd8066df48e5608669c52bd792c4"
+      },
+      "reviewed_ranges": [
+        "1-160 independent A/B synthetic position controls"
+      ]
+    }
+  ],
+  "new_material_findings": [
+    {
+      "id": "B01",
+      "finding": "Domain preparation reads persisted runtime and scope; intent committed before domain call; no cross-store atomicity."
+    },
+    {
+      "id": "B02",
+      "finding": "Only fixture simulation authority exists; raw direct ledger.submit is an in-process caller contract, not mandatory authenticated admit gate."
+    },
+    {
+      "id": "B03",
+      "finding": "Command/outbox atomic transaction; immutable identities; request-conflict _record_refusal is no-op, not durable refusal audit."
+    },
+    {
+      "id": "B04",
+      "finding": "Issuance snapshot immutable; current authority correspondence gates dispatch, safe retry only TRANSPORT_REFUSED."
+    },
+    {
+      "id": "B05",
+      "finding": "Pump stop requires resolved original run/event/resource/version in domain adapter; generic wire builder does not adapt ledger-only stop parameters."
+    },
+    {
+      "id": "B06",
+      "finding": "Explicit independent A/B window keys; no legacy fallback or physical movement proof."
+    },
+    {
+      "id": "B07",
+      "finding": "Result receipt id includes mutable evidence; connected stable_receipt_identity is not used by inbox. Body.evidence fields are not correctly projected by body-level defaults."
+    },
+    {
+      "id": "B08",
+      "finding": "Wire completed/ok does not become internal succeeded/qualified; no automatic inbox->domain delivery/motion transition."
+    },
+    {
+      "id": "B09",
+      "finding": "Persisted outbound bytes are content-only, not full F01 wrapper; OutboundFrame performs no F01 validation. Seven prior routing checks do not cover this."
+    },
+    {
+      "id": "B10",
+      "finding": "Gateway operation.version default differs from OperationIdentity.operation_version; non-1 version can refuse correspondence."
+    },
+    {
+      "id": "B11",
+      "finding": "Trusted Mosquitto callback + ACL namespace + enrolled publisher + exact-byte/topic single-use attestation is the intended trust chain. Legacy journal topic+size matching is weaker."
+    },
+    {
+      "id": "B12",
+      "finding": "Default conversion telemetry and runtime provenance topic/source_topic mismatch prevent assuming uninterrupted default ACK/result composition; G7 ACK test explicitly relabels."
+    },
+    {
+      "id": "B13",
+      "finding": "MQTT5 nominal expiry/session properties can fall back to None on construction failure; loopback/persistence-false harness is not production qualification."
+    },
+    {
+      "id": "B14",
+      "finding": "Main/camera producers are not complete durable firmware command consumers. G03/G04/F05/native safety remain explicit future dependencies."
+    }
+  ],
+  "command_chains": [
+    {
+      "intent": "pump_run",
+      "preparation": "f03_prepare.prepare_pump_request",
+      "validation": "f03_contracts.CommandSubmission/_require_parameters; f03_wire helper F01 validation only when invoked",
+      "authorization": "simulation FixtureAuthorization, domain authoritative service and current F03/F02 session correspondence; not G01 public authentication",
+      "creation": "f03_ledger.submit transaction + issued identity snapshot",
+      "dispatch": "claim/reserve/current authority -> _OutboxTransportAdapter -> OutboundFrame -> MQTT QoS1 nonretained; content-only wrapper limitation B09",
+      "effect": "ConnectedIrrigationAdapter",
+      "receipt": "Gateway.admit_receipt -> coordinator F02 lease/correspondence -> connected receipt -> inbox; B07/B08/B12 qualifications",
+      "refusal_and_recovery": "exact target/scope/version/digest mismatch refused; late retained historical; uncertain nonretry; only positive non-send retry; correlation resolver, never guessed success",
+      "device_consumer": "No complete durable command executor in MainNodeSimulator; f03_wire.bind_wire_command helper checks F01/session/boot/node only when invoked. Native safety/dedup unverified.",
+      "test_consumers": [
+        "tests/test_f03_cp03_connected.py (prior suite source family, not new execution)",
+        "tests/test_f04_pump_connected.py: G7p_2/G7p_3 read"
+      ],
+      "physical_confirmation": false
+    },
+    {
+      "intent": "pump_stop",
+      "preparation": "resolved original-run stop target required",
+      "validation": "f03_contracts.CommandSubmission/_require_parameters; f03_wire helper F01 validation only when invoked",
+      "authorization": "simulation FixtureAuthorization, domain authoritative service and current F03/F02 session correspondence; not G01 public authentication",
+      "creation": "f03_ledger.submit transaction + issued identity snapshot",
+      "dispatch": "claim/reserve/current authority -> _OutboxTransportAdapter -> OutboundFrame -> MQTT QoS1 nonretained; content-only wrapper limitation B09",
+      "effect": "ConnectedIrrigationAdapter",
+      "receipt": "Gateway.admit_receipt -> coordinator F02 lease/correspondence -> connected receipt -> inbox; B07/B08/B12 qualifications",
+      "refusal_and_recovery": "exact target/scope/version/digest mismatch refused; late retained historical; uncertain nonretry; only positive non-send retry; correlation resolver, never guessed success",
+      "device_consumer": "No complete durable command executor in MainNodeSimulator; f03_wire.bind_wire_command helper checks F01/session/boot/node only when invoked. Native safety/dedup unverified.",
+      "test_consumers": [
+        "tests/test_f03_cp03_connected.py (prior suite source family, not new execution)",
+        "tests/test_f04_pump_connected.py: G7p_2/G7p_3 read"
+      ],
+      "physical_confirmation": false
+    },
+    {
+      "intent": "window_state",
+      "preparation": "explicit resource a/b and desired_state; vent.create_operation derives accepted domain decision",
+      "validation": "f03_contracts.CommandSubmission/_require_parameters; f03_wire helper F01 validation only when invoked",
+      "authorization": "simulation FixtureAuthorization, domain authoritative service and current F03/F02 session correspondence; not G01 public authentication",
+      "creation": "f03_ledger.submit transaction + issued identity snapshot",
+      "dispatch": "claim/reserve/current authority -> _OutboxTransportAdapter -> OutboundFrame -> MQTT QoS1 nonretained; content-only wrapper limitation B09",
+      "effect": "ConnectedWindowAdapter",
+      "receipt": "Gateway.admit_receipt -> coordinator F02 lease/correspondence -> connected receipt -> inbox; B07/B08/B12 qualifications",
+      "refusal_and_recovery": "exact target/scope/version/digest mismatch refused; late retained historical; uncertain nonretry; only positive non-send retry; correlation resolver, never guessed success",
+      "device_consumer": "No complete durable command executor in MainNodeSimulator; f03_wire.bind_wire_command helper checks F01/session/boot/node only when invoked. Native safety/dedup unverified.",
+      "test_consumers": [
+        "tests/test_f03_cp03_connected.py (prior suite source family, not new execution)",
+        "tests/test_f04_dual_window.py: first independent-resource/synthetic-position controls read"
+      ],
+      "physical_confirmation": false
+    }
+  ],
+  "trust_chain": [
+    "test TLS verified certificate CN",
+    "broker use_identity_as_username",
+    "CP02-owned plugin mosquitto_client_username callback, ACL-protected trusted namespace",
+    "base64 exact bytes + source-topic envelope",
+    "enrolled subject and payload/topic single-use verifier attestation",
+    "derive_f02_principal consumes attestation",
+    "F02 current authority + F03 issuance correspondence + durable inbox or refusal"
+  ],
+  "trust_qualifications": [
+    "Local trusted configuration/process assumptions, not hostile same-process protection",
+    "Lease is in-process/cooperating, not distributed atomic revocation",
+    "TLS helper/harness loopback only, persistence false, not deployable certification",
+    "Default runtime composition seams B09/B12 remain implementation limitations"
+  ],
+  "applicable_preserved_tests": {
+    "R2": 617,
+    "R3_unique": 7,
+    "rerun": false,
+    "new_full_broker_or_physical_tests": false
+  },
+  "new_tests": {
+    "suite": "tools/check_cp01_r4_chain_boundaries.py",
+    "executed": 4,
+    "passed": 4,
+    "failed": 0,
+    "duration_seconds": 0.002,
+    "execution_count": 1,
+    "qualification": "In-process component-composition probes only; no API import, broker, keys, device, filesystem-domain effects or physical IO"
+  },
+  "unresolved_census_items": [],
+  "implementation_complete": false,
+  "production_qualified": false,
+  "documented_future_dependencies": [
+    "G03 durable capture/JPEG owner",
+    "G04/final F05 reviewed command routing and receipt-domain effects",
+    "Repair content-only outbound framing, version projection, result vocabulary/evidence projection and default receipt routing/provenance in a separately authorized backend lane",
+    "Native MCU durable dedup/expiry/local safety/calibration and M4/M5 interop/physical qualification"
+  ]
+}

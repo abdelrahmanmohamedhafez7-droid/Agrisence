@@ -1,0 +1,36 @@
+{
+  "protected_entry_refs_compared": 30,
+  "changed_entry_refs": {},
+  "new_remote_refs": [
+    "HEAD",
+    "refs/pull/1/head",
+    "refs/pull/1/merge",
+    "refs/pull/2/head",
+    "refs/pull/2/merge",
+    "refs/pull/3/head",
+    "refs/pull/3/merge",
+    "refs/pull/4/head",
+    "refs/pull/4/merge",
+    "refs/pull/5/head",
+    "refs/pull/5/merge",
+    "refs/pull/6/head",
+    "refs/pull/6/merge",
+    "refs/pull/7/head",
+    "refs/pull/7/merge"
+  ],
+  "remote_push_performed": false,
+  "json_validation": "PASS",
+  "diff_check": "PASS",
+  "scope": "P4 only",
+  "new_tests": {
+    "executed": 4,
+    "passed": 4,
+    "failed": 0
+  },
+  "mandatory_unread": [
+    "R4-02 C: ProfileAuthority297 onward and remaining mandatory consumers; truncated attempted read not signed off",
+    "R4-03 D: exact immutable per-entry A4 crosswalk",
+    "R4-04 A: remaining mandatory plans and historical qualification chains"
+  ],
+  "historical_evidence_modified": false
+}
