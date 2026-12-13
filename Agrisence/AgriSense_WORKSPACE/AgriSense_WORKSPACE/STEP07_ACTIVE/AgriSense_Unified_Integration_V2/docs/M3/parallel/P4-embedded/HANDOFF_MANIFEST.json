@@ -1,78 +1,78 @@
 {
-  "version": "0.1.0-dev",
+  "version": "0.1.0-r3-partial",
   "subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-  "prior_published_entry": "cdcf79f4e85a6e7c777627f98237e9f67e5d0218",
+  "prior_published_entry": "34d01675efeff6078541c9c1e0a26c6f147da906",
   "publication_authority": "INDEPENDENT_P4_LANE_CENTRAL",
   "self_hash_excluded": true,
-  "qualification": "R2 partial recoverable checkpoint, not complete CP01 or acceptance",
+  "qualification": "R3 partial checkpoint; R3-E closed with qualification, R3-A/B/C/D essential census review remains; no CP01 acceptance",
   "files": [
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/CENTRAL_REVIEW_PACKET.md",
-      "bytes": 626,
-      "sha256": "30034c2390cb7166f8569841f734f0dfd37cd90fdc755178b09b95f98b7bd4d6",
+      "bytes": 1015,
+      "sha256": "70e330e9879e9c9f3258375a229fcc36033be69d1f759a9058bd46813931e64e",
       "provenance": {
         "source_subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-        "prior_published_entry": "cdcf79f4e85a6e7c777627f98237e9f67e5d0218",
+        "prior_published_entry": "34d01675efeff6078541c9c1e0a26c6f147da906",
         "A4_dependency_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9"
       }
     },
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/CHANGELOG.md",
-      "bytes": 1111,
-      "sha256": "45b6cb748d60e053d331715d6678ffb30a34fc485e247b53bb5d2635232d258c",
+      "bytes": 1515,
+      "sha256": "92927b9027650301781c894e9749aa8afbb614227b21cba225007f3b45f7b4cf",
       "provenance": {
         "source_subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-        "prior_published_entry": "cdcf79f4e85a6e7c777627f98237e9f67e5d0218",
+        "prior_published_entry": "34d01675efeff6078541c9c1e0a26c6f147da906",
         "A4_dependency_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9"
       }
     },
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/README.md",
-      "bytes": 1225,
-      "sha256": "7551b3351afdbf6ad8d0f4868b108425d515f41f9490c1e88738319d97206e18",
+      "bytes": 1494,
+      "sha256": "24ec7002594723357ff1fcdb6dcd3c9dc985b4d1ad5f4d8cf8ad6f5bd7601467",
       "provenance": {
         "source_subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-        "prior_published_entry": "cdcf79f4e85a6e7c777627f98237e9f67e5d0218",
+        "prior_published_entry": "34d01675efeff6078541c9c1e0a26c6f147da906",
         "A4_dependency_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9"
       }
     },
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/RECOVERY.md",
-      "bytes": 3521,
-      "sha256": "93e439d9b48de8a7afa7e63084e8c85f10ff55a7d33905452a7b8ca9afc47fc0",
+      "bytes": 2289,
+      "sha256": "d2c42c9d594566d4ab253aa0113ee501e430d9e1d493ed37d5602119a2943660",
       "provenance": {
         "source_subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-        "prior_published_entry": "cdcf79f4e85a6e7c777627f98237e9f67e5d0218",
+        "prior_published_entry": "34d01675efeff6078541c9c1e0a26c6f147da906",
         "A4_dependency_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9"
       }
     },
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/STATUS.json",
-      "bytes": 3958,
-      "sha256": "00d45038ae04acc2d3046d2c956757efea6a020e4db989e47df1255a0356f6eb",
+      "bytes": 5498,
+      "sha256": "bf8002f9e04465ecda98966f479701c7aaa7d70a20983da8355a4b160bc0195f",
       "provenance": {
         "source_subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-        "prior_published_entry": "cdcf79f4e85a6e7c777627f98237e9f67e5d0218",
+        "prior_published_entry": "34d01675efeff6078541c9c1e0a26c6f147da906",
         "A4_dependency_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9"
       }
     },
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/STATUS.md",
-      "bytes": 2576,
-      "sha256": "2a8d6dd2b0e83e0de7d99660c5c3e4b5bcc64ba1e10f2ce75cd1f66b1a65dad4",
+      "bytes": 769,
+      "sha256": "ea48a412b179258b95354d4960c3b878502caae54ee088c0af0c5b5eb21382f1",
       "provenance": {
         "source_subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-        "prior_published_entry": "cdcf79f4e85a6e7c777627f98237e9f67e5d0218",
+        "prior_published_entry": "34d01675efeff6078541c9c1e0a26c6f147da906",
         "A4_dependency_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9"
       }
     },
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_A4_RECONCILIATION.md",
-      "bytes": 3198,
-      "sha256": "e6eea1391da8fef59d04df85387d095efd4f9a647047fbf0c7e518d9a4904782",
+      "bytes": 3399,
+      "sha256": "b46a3694a424dd375e9ed22aac30d54257f57ef9923c3ee1b8d5862e2b7e610f",
       "provenance": {
         "source_subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-        "prior_published_entry": "cdcf79f4e85a6e7c777627f98237e9f67e5d0218",
+        "prior_published_entry": "34d01675efeff6078541c9c1e0a26c6f147da906",
         "A4_dependency_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9"
       }
     },
@@ -82,17 +82,17 @@
       "sha256": "43831b2108f18790e51fa3fbd865a6cae5ed61a761d9cd5eec076a95c5cec7e0",
       "provenance": {
         "source_subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-        "prior_published_entry": "cdcf79f4e85a6e7c777627f98237e9f67e5d0218",
+        "prior_published_entry": "34d01675efeff6078541c9c1e0a26c6f147da906",
         "A4_dependency_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9"
       }
     },
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_DEPENDENCIES_AND_GAPS.md",
-      "bytes": 2388,
-      "sha256": "107bac59b35ab803268848da00964bd0b4b5b95a047db4b5a09c41f5d80d6964",
+      "bytes": 2659,
+      "sha256": "9dda7f29b6209ffa15dec2bc36ac4fb189f9c1f75eab9b9eba7a4c4f62343e64",
       "provenance": {
         "source_subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-        "prior_published_entry": "cdcf79f4e85a6e7c777627f98237e9f67e5d0218",
+        "prior_published_entry": "34d01675efeff6078541c9c1e0a26c6f147da906",
         "A4_dependency_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9"
       }
     },
@@ -102,7 +102,7 @@
       "sha256": "660f2cf828fbad803532e8ba0e7096cb09de2fe17c33f4ffdb2d0594c9349909",
       "provenance": {
         "source_subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-        "prior_published_entry": "cdcf79f4e85a6e7c777627f98237e9f67e5d0218",
+        "prior_published_entry": "34d01675efeff6078541c9c1e0a26c6f147da906",
         "A4_dependency_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9"
       }
     },
@@ -112,7 +112,7 @@
       "sha256": "91d02d7cbbf1e5910c909dbc567dfa491e4124096a8aad6c721fbc2a6329c386",
       "provenance": {
         "source_subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-        "prior_published_entry": "cdcf79f4e85a6e7c777627f98237e9f67e5d0218",
+        "prior_published_entry": "34d01675efeff6078541c9c1e0a26c6f147da906",
         "A4_dependency_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9"
       }
     },
@@ -122,17 +122,17 @@
       "sha256": "4ad3d260d4342e0a138e84fdbfb80c3e32c43b4075cb380938a25ac8f91063e6",
       "provenance": {
         "source_subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-        "prior_published_entry": "cdcf79f4e85a6e7c777627f98237e9f67e5d0218",
+        "prior_published_entry": "34d01675efeff6078541c9c1e0a26c6f147da906",
         "A4_dependency_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9"
       }
     },
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_INTERFACE_CENSUS.json",
-      "bytes": 24652,
-      "sha256": "7ab46e15f08baf6d6a17a638b4cb72c4e819c98b909ae0ec49dc42fd52cdf1f2",
+      "bytes": 24857,
+      "sha256": "58da7bce04e64adc17d82c869c0f44d00bd1a8a38a8ba830e2873166a04d295f",
       "provenance": {
         "source_subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-        "prior_published_entry": "cdcf79f4e85a6e7c777627f98237e9f67e5d0218",
+        "prior_published_entry": "34d01675efeff6078541c9c1e0a26c6f147da906",
         "A4_dependency_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9"
       }
     },
@@ -142,7 +142,7 @@
       "sha256": "676b429a6be00e5ac4a677ec6b24ac03cbd023b2e9cce724fd9238ae439f9fff",
       "provenance": {
         "source_subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-        "prior_published_entry": "cdcf79f4e85a6e7c777627f98237e9f67e5d0218",
+        "prior_published_entry": "34d01675efeff6078541c9c1e0a26c6f147da906",
         "A4_dependency_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9"
       }
     },
@@ -152,7 +152,7 @@
       "sha256": "2ac853fa8af75ca9d3c62b3e9f3b1eed49f72e8e2af7bb33fcf97746fe27cca3",
       "provenance": {
         "source_subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-        "prior_published_entry": "cdcf79f4e85a6e7c777627f98237e9f67e5d0218",
+        "prior_published_entry": "34d01675efeff6078541c9c1e0a26c6f147da906",
         "A4_dependency_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9"
       }
     },
@@ -162,7 +162,7 @@
       "sha256": "a964a49b94f88d9107304eb8728824d56d6ad2b1c64c91944de087d027f96fc7",
       "provenance": {
         "source_subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-        "prior_published_entry": "cdcf79f4e85a6e7c777627f98237e9f67e5d0218",
+        "prior_published_entry": "34d01675efeff6078541c9c1e0a26c6f147da906",
         "A4_dependency_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9"
       }
     },
@@ -172,7 +172,7 @@
       "sha256": "22cf0241f584e91494ac4319ac4fcb7c94ba2d2e365cf1fcd10d31c2b0ea3a68",
       "provenance": {
         "source_subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-        "prior_published_entry": "cdcf79f4e85a6e7c777627f98237e9f67e5d0218",
+        "prior_published_entry": "34d01675efeff6078541c9c1e0a26c6f147da906",
         "A4_dependency_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9"
       }
     },
@@ -182,7 +182,7 @@
       "sha256": "0eb0b6b477c84cbd455784f765b3bfcd5d5c5750b1d6d8992968af46aed59af9",
       "provenance": {
         "source_subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-        "prior_published_entry": "cdcf79f4e85a6e7c777627f98237e9f67e5d0218",
+        "prior_published_entry": "34d01675efeff6078541c9c1e0a26c6f147da906",
         "A4_dependency_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9"
       }
     },
@@ -192,7 +192,7 @@
       "sha256": "3bd84e2cdc987dcbf0b6c25c0a4e9801e92e9955b603d2fbfae370e9bec4e9e8",
       "provenance": {
         "source_subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-        "prior_published_entry": "cdcf79f4e85a6e7c777627f98237e9f67e5d0218",
+        "prior_published_entry": "34d01675efeff6078541c9c1e0a26c6f147da906",
         "A4_dependency_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9"
       }
     },
@@ -202,7 +202,7 @@
       "sha256": "c1789cd99347a6e3f111bf580c1522c9e68a9ca8936401e69f8bb352e153dfc4",
       "provenance": {
         "source_subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-        "prior_published_entry": "cdcf79f4e85a6e7c777627f98237e9f67e5d0218",
+        "prior_published_entry": "34d01675efeff6078541c9c1e0a26c6f147da906",
         "A4_dependency_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9"
       }
     },
@@ -212,7 +212,7 @@
       "sha256": "deb78aaa45e6fd40881f2dce9e681e203642f247d36dead31c320d5b84af1903",
       "provenance": {
         "source_subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-        "prior_published_entry": "cdcf79f4e85a6e7c777627f98237e9f67e5d0218",
+        "prior_published_entry": "34d01675efeff6078541c9c1e0a26c6f147da906",
         "A4_dependency_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9"
       }
     },
@@ -222,7 +222,7 @@
       "sha256": "e8561ccf6ac4123d6386f767ad70a3164bae1de5c9f519dfcf2c4863efc1991d",
       "provenance": {
         "source_subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-        "prior_published_entry": "cdcf79f4e85a6e7c777627f98237e9f67e5d0218",
+        "prior_published_entry": "34d01675efeff6078541c9c1e0a26c6f147da906",
         "A4_dependency_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9"
       }
     },
@@ -232,7 +232,7 @@
       "sha256": "e8561ccf6ac4123d6386f767ad70a3164bae1de5c9f519dfcf2c4863efc1991d",
       "provenance": {
         "source_subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-        "prior_published_entry": "cdcf79f4e85a6e7c777627f98237e9f67e5d0218",
+        "prior_published_entry": "34d01675efeff6078541c9c1e0a26c6f147da906",
         "A4_dependency_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9"
       }
     },
@@ -242,7 +242,7 @@
       "sha256": "7e601f4e96d187f21e2126a190c757ab86c8c34c882b4317f58534d69347f61e",
       "provenance": {
         "source_subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-        "prior_published_entry": "cdcf79f4e85a6e7c777627f98237e9f67e5d0218",
+        "prior_published_entry": "34d01675efeff6078541c9c1e0a26c6f147da906",
         "A4_dependency_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9"
       }
     },
@@ -252,7 +252,7 @@
       "sha256": "937dfd4bae42e4c5aba726aa6de62c479eb101f56f1d488e2d222d7f4a57fd8d",
       "provenance": {
         "source_subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-        "prior_published_entry": "cdcf79f4e85a6e7c777627f98237e9f67e5d0218",
+        "prior_published_entry": "34d01675efeff6078541c9c1e0a26c6f147da906",
         "A4_dependency_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9"
       }
     },
@@ -262,7 +262,7 @@
       "sha256": "6f88fb117de581254fd8cf2771a82c6c517d61e6ba765d94ac1888890cf6d82c",
       "provenance": {
         "source_subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-        "prior_published_entry": "cdcf79f4e85a6e7c777627f98237e9f67e5d0218",
+        "prior_published_entry": "34d01675efeff6078541c9c1e0a26c6f147da906",
         "A4_dependency_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9"
       }
     },
@@ -272,7 +272,7 @@
       "sha256": "16f53e2758bcbf1f82b3b087effb73e49222c3b977b1438ca19c31dd9d637853",
       "provenance": {
         "source_subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-        "prior_published_entry": "cdcf79f4e85a6e7c777627f98237e9f67e5d0218",
+        "prior_published_entry": "34d01675efeff6078541c9c1e0a26c6f147da906",
         "A4_dependency_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9"
       }
     },
@@ -282,7 +282,127 @@
       "sha256": "38c4b0d9f6cb9bbbd9bb83e40dbdc00c36ce8e5a8f2302aa593bd160c3d4a5e8",
       "provenance": {
         "source_subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-        "prior_published_entry": "cdcf79f4e85a6e7c777627f98237e9f67e5d0218",
+        "prior_published_entry": "34d01675efeff6078541c9c1e0a26c6f147da906",
+        "A4_dependency_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9"
+      }
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R3_A4_FINAL_CROSSWALK.json",
+      "bytes": 27771,
+      "sha256": "182d55f660f1fb97f728e8cbf8dac83ebdd23b7b077e34b7ae7a79278a339fb4",
+      "provenance": {
+        "source_subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "prior_published_entry": "34d01675efeff6078541c9c1e0a26c6f147da906",
+        "A4_dependency_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9"
+      }
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R3_CLOSURE_LEDGER.json",
+      "bytes": 27467,
+      "sha256": "7a1d6a77e9ec2abe4b60946ca027b2b03b3c8ede2c700374d5ccdc494d733743",
+      "provenance": {
+        "source_subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "prior_published_entry": "34d01675efeff6078541c9c1e0a26c6f147da906",
+        "A4_dependency_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9"
+      }
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R3_ENTRY_VERIFICATION.json",
+      "bytes": 686,
+      "sha256": "ed19e8574d2c33e7fce647534735dc73395aa21bc73817f07b89bc1b246b01ca",
+      "provenance": {
+        "source_subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "prior_published_entry": "34d01675efeff6078541c9c1e0a26c6f147da906",
+        "A4_dependency_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9"
+      }
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R3_F03_F04_CONSUMER_CHAIN.json",
+      "bytes": 12064,
+      "sha256": "08b9b7573e63c9659f92f3b443bbd62df57c683c8a1ca7b2c4f6726e344b7a42",
+      "provenance": {
+        "source_subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "prior_published_entry": "34d01675efeff6078541c9c1e0a26c6f147da906",
+        "A4_dependency_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9"
+      }
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R3_INITIAL_OBLIGATION_LEDGER.json",
+      "bytes": 1710,
+      "sha256": "53ef94379efd651ace3dfe74a9868785c88da9cb9988dd0267f338eaae819a87",
+      "provenance": {
+        "source_subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "prior_published_entry": "34d01675efeff6078541c9c1e0a26c6f147da906",
+        "A4_dependency_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9"
+      }
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R3_JOURNEY_ROUTING_MATRIX.json",
+      "bytes": 15124,
+      "sha256": "7dec7c494983e42e67b4adac8078900aa7fcd3907f333d774e3aec8b868ee7ae",
+      "provenance": {
+        "source_subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "prior_published_entry": "34d01675efeff6078541c9c1e0a26c6f147da906",
+        "A4_dependency_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9"
+      }
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R3_PLAN_AND_HISTORICAL_RECONCILIATION.md",
+      "bytes": 2593,
+      "sha256": "87df72c76a72dd05cfbdd3de10acb8bb1a703f176e440044f6465ca5f2d2425a",
+      "provenance": {
+        "source_subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "prior_published_entry": "34d01675efeff6078541c9c1e0a26c6f147da906",
+        "A4_dependency_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9"
+      }
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R3_REMOTE_REFS_AFTER.tsv",
+      "bytes": 2343,
+      "sha256": "db00e6f8919f80bf83469df6744a94bc6b9449cf4313e6b0a8c8704ecea92570",
+      "provenance": {
+        "source_subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "prior_published_entry": "34d01675efeff6078541c9c1e0a26c6f147da906",
+        "A4_dependency_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9"
+      }
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R3_REMOTE_REFS_BEFORE.tsv",
+      "bytes": 2343,
+      "sha256": "4c41c2d503f3023537fe7a989049792e4c454c9c5037368a9e9b2081f0e7bb9a",
+      "provenance": {
+        "source_subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "prior_published_entry": "34d01675efeff6078541c9c1e0a26c6f147da906",
+        "A4_dependency_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9"
+      }
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R3_SCIENCE_AND_FRESHNESS_CENSUS.json",
+      "bytes": 8007,
+      "sha256": "b8e33aaa9fd043aea1de3b7b73f98c29ff9ffdd2c06b38486a25ff47a4cf7432",
+      "provenance": {
+        "source_subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "prior_published_entry": "34d01675efeff6078541c9c1e0a26c6f147da906",
+        "A4_dependency_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9"
+      }
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R3_SCOPE_VERIFICATION.json",
+      "bytes": 12045,
+      "sha256": "2dceea8c8dc9a310dafcbbe63f73839745649ab342734391c40fa79bd67b821c",
+      "provenance": {
+        "source_subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "prior_published_entry": "34d01675efeff6078541c9c1e0a26c6f147da906",
+        "A4_dependency_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9"
+      }
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R3_TEST_RESULTS.json",
+      "bytes": 990,
+      "sha256": "d3e8e92a0e69d9e42d1c20141ce4cceb2985c343247eada92f86dd10035cb435",
+      "provenance": {
+        "source_subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "prior_published_entry": "34d01675efeff6078541c9c1e0a26c6f147da906",
         "A4_dependency_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9"
       }
     },
@@ -292,7 +412,7 @@
       "sha256": "8f3e6503aa829920e91a7b432b83241e8cf3dd80f273b58bfdd891f05bc6379e",
       "provenance": {
         "source_subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-        "prior_published_entry": "cdcf79f4e85a6e7c777627f98237e9f67e5d0218",
+        "prior_published_entry": "34d01675efeff6078541c9c1e0a26c6f147da906",
         "A4_dependency_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9"
       }
     },
@@ -302,7 +422,7 @@
       "sha256": "8f3e6503aa829920e91a7b432b83241e8cf3dd80f273b58bfdd891f05bc6379e",
       "provenance": {
         "source_subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-        "prior_published_entry": "cdcf79f4e85a6e7c777627f98237e9f67e5d0218",
+        "prior_published_entry": "34d01675efeff6078541c9c1e0a26c6f147da906",
         "A4_dependency_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9"
       }
     },
@@ -312,17 +432,17 @@
       "sha256": "05156d68cf17070ffa17f5b636b755fe06cb729b18a9b0159c17f22b30404f4d",
       "provenance": {
         "source_subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-        "prior_published_entry": "cdcf79f4e85a6e7c777627f98237e9f67e5d0218",
+        "prior_published_entry": "34d01675efeff6078541c9c1e0a26c6f147da906",
         "A4_dependency_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9"
       }
     },
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_SOURCE_INVENTORY.json",
-      "bytes": 29755,
-      "sha256": "691bb9092a15deb055f0cac53f9c58f0919dcdf49388a0c41ffe6001ee06c5c2",
+      "bytes": 30030,
+      "sha256": "242ea4fc5f8d654da3605335330baf5ccebff46645e8a5a63a0634cff7ff92d8",
       "provenance": {
         "source_subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-        "prior_published_entry": "cdcf79f4e85a6e7c777627f98237e9f67e5d0218",
+        "prior_published_entry": "34d01675efeff6078541c9c1e0a26c6f147da906",
         "A4_dependency_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9"
       }
     },
@@ -332,7 +452,7 @@
       "sha256": "c3b6a35df6044e8c62bbd158d9e62aec1225c2beb78be58c061f0d25fcad577f",
       "provenance": {
         "source_subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-        "prior_published_entry": "cdcf79f4e85a6e7c777627f98237e9f67e5d0218",
+        "prior_published_entry": "34d01675efeff6078541c9c1e0a26c6f147da906",
         "A4_dependency_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9"
       }
     },
@@ -342,7 +462,27 @@
       "sha256": "54781ac8e6a3a8a4a9c6067c8f3a7947cba21053963759c023884d464f53f0f0",
       "provenance": {
         "source_subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-        "prior_published_entry": "cdcf79f4e85a6e7c777627f98237e9f67e5d0218",
+        "prior_published_entry": "34d01675efeff6078541c9c1e0a26c6f147da906",
+        "A4_dependency_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9"
+      }
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/tools/build_cp01_r3_checkpoint.py",
+      "bytes": 27948,
+      "sha256": "248882c98edaa8dc152807f3f07d9fbf5d734c0e0959cc39429d8bd4db4ee82f",
+      "provenance": {
+        "source_subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "prior_published_entry": "34d01675efeff6078541c9c1e0a26c6f147da906",
+        "A4_dependency_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9"
+      }
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/tools/check_cp01_r3_routing.py",
+      "bytes": 2330,
+      "sha256": "45ff3f137af092a5d5f8fbefe0812c04ba3fbb1e2c5524820be5d472340f94bb",
+      "provenance": {
+        "source_subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "prior_published_entry": "34d01675efeff6078541c9c1e0a26c6f147da906",
         "A4_dependency_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9"
       }
     }

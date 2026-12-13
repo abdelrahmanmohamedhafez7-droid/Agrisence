@@ -1,0 +1,294 @@
+{
+  "subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+  "disposition": "CLOSED_WITH_DOCUMENTED_QUALIFICATION",
+  "source_pins": [
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/unified_workflow.py",
+      "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob_sha": "448f4a6886b82eeddbf38cc2b6f895c36f25c849"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/services/workflow_graph.py",
+      "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob_sha": "06752ec2a9a58bff44fad4feac47332d6b0bd448"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/config/workflow_graph.json",
+      "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob_sha": "78699d1d2da93a4d07b05ec379962a2fb3f84e06"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/models/crop_model_router.py",
+      "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob_sha": "4f62a0702c5593b6e76b466c2ef6db942a6dd23c"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/config/crop_models.json",
+      "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob_sha": "c833c5e5ee55de09a30f282265344fb6b8f79b90"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/agrisense/registry.py",
+      "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob_sha": "c0990f68910af5966cb5689d403d1f5eee18327a"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/agrisense/api.py",
+      "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob_sha": "e9c8084498353f2f21e910a047a6fd201c714136"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+      "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob_sha": "3f06c080619ecc19c8b9220e908daebf52ed6cb3"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/services/preplanting_service.py",
+      "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob_sha": "b44a43273aa1cd5b1932e573280089c8386fed6d"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data_collection/data_buffer.py",
+      "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob_sha": "f2aec0918a97abe3ffe4e6f720b90e5b2eb021e8"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/config/settings.py",
+      "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob_sha": "c36f4a5e5e25b4c8a2ba3886b9012e4838b9b711"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/config/model_config.json",
+      "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob_sha": "9818ec3049375970a3a593aa3b58fc827fa61f50"
+    }
+  ],
+  "rows": [
+    {
+      "journey": "J1",
+      "environment": "open_field",
+      "scenario": "plant_selected_crop",
+      "entry": "/api/v1/workflow/evaluate; /api/v1/workflow/monitor (multipart monitoring only)",
+      "plan": [
+        "rule1",
+        "weather_context",
+        "rule2"
+      ],
+      "executable_owner": "api/unified_workflow.py::_result (branches, not a generic dynamic graph interpreter)",
+      "required_inputs": [
+        "soil object",
+        "enabled supported selected crop"
+      ],
+      "rule1": "evaluate_preplanting -> guarded analyze_soil -> registered Rule 1",
+      "rule2": "guarded evaluate_crops; advisory ranking, no planting clearance; optional nutrition does not change score",
+      "rule3": "prohibited/not applicable",
+      "rule4": "prohibited",
+      "rule5": "prohibited",
+      "models": "no climate/disease invocation",
+      "degradation": "missing optional evidence -> partial advisory, no invented weather/location/NPK",
+      "allowed_physical_actuators": [],
+      "prohibited_physical_actuators": [
+        "pump",
+        "window_a",
+        "window_b",
+        "chemical/treatment delivery"
+      ],
+      "backend_responsibility": "input validation, registered decisions, independent branch degradation; simulation ledgers are separate routes",
+      "firmware_responsibility": "future commissioned independent local safety and bounded command execution; not executed by workflow",
+      "verification": "STATIC_EXECUTABLE_ROUTING_REVIEW; seven bounded host graph/router checks separately recorded; no new six HTTP journey or real-model run"
+    },
+    {
+      "journey": "J2",
+      "environment": "open_field",
+      "scenario": "recommend_crop",
+      "entry": "/api/v1/workflow/evaluate; /api/v1/workflow/monitor (multipart monitoring only)",
+      "plan": [
+        "rule1",
+        "weather_context",
+        "rule2"
+      ],
+      "executable_owner": "api/unified_workflow.py::_result (branches, not a generic dynamic graph interpreter)",
+      "required_inputs": [
+        "soil object",
+        "selected crop must be absent"
+      ],
+      "rule1": "evaluate_preplanting -> guarded analyze_soil -> registered Rule 1",
+      "rule2": "guarded evaluate_crops; advisory ranking, no planting clearance; optional nutrition does not change score",
+      "rule3": "prohibited/not applicable",
+      "rule4": "prohibited",
+      "rule5": "prohibited",
+      "models": "no climate/disease invocation",
+      "degradation": "missing optional evidence -> partial advisory, no invented weather/location/NPK",
+      "allowed_physical_actuators": [],
+      "prohibited_physical_actuators": [
+        "pump",
+        "window_a",
+        "window_b",
+        "chemical/treatment delivery"
+      ],
+      "backend_responsibility": "input validation, registered decisions, independent branch degradation; simulation ledgers are separate routes",
+      "firmware_responsibility": "future commissioned independent local safety and bounded command execution; not executed by workflow",
+      "verification": "STATIC_EXECUTABLE_ROUTING_REVIEW; seven bounded host graph/router checks separately recorded; no new six HTTP journey or real-model run"
+    },
+    {
+      "journey": "J3",
+      "environment": "open_field",
+      "scenario": "monitor_existing_crop",
+      "entry": "/api/v1/workflow/evaluate; /api/v1/workflow/monitor (multipart monitoring only)",
+      "plan": [
+        "rule1",
+        "weather_context",
+        "rule4",
+        "disease_model",
+        "rule5"
+      ],
+      "executable_owner": "api/unified_workflow.py::_result (branches, not a generic dynamic graph interpreter)",
+      "required_inputs": [
+        "enabled supported crop"
+      ],
+      "rule1": "optional soil monitoring; missing soil reported, typed incompatible soil withheld",
+      "rule2": "not rerun",
+      "rule3": "prohibited/not applicable",
+      "rule4": "optional item.irrigation -> _independent_rule4; independent of climate and disease; open-field explicit software simulation",
+      "rule5": "optional real uploaded image -> disease_predict -> evaluate_disease_prediction; advisory-only environmental handoff",
+      "models": "tomato/cucumber only where registered; profile crop support is not model support; unknown model/version is not defaulted",
+      "degradation": "no image -> awaiting_leaf_image; only dedicated unavailable exceptions degrade optional branches; invalid image/MIME/version and unexpected errors are not fabricated absence",
+      "allowed_physical_actuators": [],
+      "prohibited_physical_actuators": [
+        "pump",
+        "window_a",
+        "window_b",
+        "chemical/treatment delivery"
+      ],
+      "backend_responsibility": "input validation, registered decisions, independent branch degradation; simulation ledgers are separate routes",
+      "firmware_responsibility": "future commissioned independent local safety and bounded command execution; not executed by workflow",
+      "verification": "STATIC_EXECUTABLE_ROUTING_REVIEW; seven bounded host graph/router checks separately recorded; no new six HTTP journey or real-model run"
+    },
+    {
+      "journey": "J4",
+      "environment": "greenhouse",
+      "scenario": "plant_selected_crop",
+      "entry": "/api/v1/workflow/evaluate; /api/v1/workflow/monitor (multipart monitoring only)",
+      "plan": [
+        "rule1",
+        "greenhouse_observations",
+        "rule2"
+      ],
+      "executable_owner": "api/unified_workflow.py::_result (branches, not a generic dynamic graph interpreter)",
+      "required_inputs": [
+        "soil object",
+        "enabled supported selected crop"
+      ],
+      "rule1": "evaluate_preplanting -> guarded analyze_soil -> registered Rule 1",
+      "rule2": "guarded evaluate_crops; advisory ranking, no planting clearance; optional nutrition does not change score",
+      "rule3": "prohibited/not applicable",
+      "rule4": "prohibited",
+      "rule5": "prohibited",
+      "models": "no climate/disease invocation",
+      "degradation": "missing optional evidence -> partial advisory, no invented weather/location/NPK",
+      "allowed_physical_actuators": [],
+      "prohibited_physical_actuators": [
+        "pump",
+        "window_a",
+        "window_b",
+        "chemical/treatment delivery"
+      ],
+      "backend_responsibility": "input validation, registered decisions, independent branch degradation; simulation ledgers are separate routes",
+      "firmware_responsibility": "future commissioned independent local safety and bounded command execution; not executed by workflow",
+      "verification": "STATIC_EXECUTABLE_ROUTING_REVIEW; seven bounded host graph/router checks separately recorded; no new six HTTP journey or real-model run"
+    },
+    {
+      "journey": "J5",
+      "environment": "greenhouse",
+      "scenario": "recommend_crop",
+      "entry": "/api/v1/workflow/evaluate; /api/v1/workflow/monitor (multipart monitoring only)",
+      "plan": [
+        "rule1",
+        "greenhouse_observations",
+        "rule2"
+      ],
+      "executable_owner": "api/unified_workflow.py::_result (branches, not a generic dynamic graph interpreter)",
+      "required_inputs": [
+        "soil object",
+        "selected crop must be absent"
+      ],
+      "rule1": "evaluate_preplanting -> guarded analyze_soil -> registered Rule 1",
+      "rule2": "guarded evaluate_crops; advisory ranking, no planting clearance; optional nutrition does not change score",
+      "rule3": "prohibited/not applicable",
+      "rule4": "prohibited",
+      "rule5": "prohibited",
+      "models": "no climate/disease invocation",
+      "degradation": "missing optional evidence -> partial advisory, no invented weather/location/NPK",
+      "allowed_physical_actuators": [],
+      "prohibited_physical_actuators": [
+        "pump",
+        "window_a",
+        "window_b",
+        "chemical/treatment delivery"
+      ],
+      "backend_responsibility": "input validation, registered decisions, independent branch degradation; simulation ledgers are separate routes",
+      "firmware_responsibility": "future commissioned independent local safety and bounded command execution; not executed by workflow",
+      "verification": "STATIC_EXECUTABLE_ROUTING_REVIEW; seven bounded host graph/router checks separately recorded; no new six HTTP journey or real-model run"
+    },
+    {
+      "journey": "J6",
+      "environment": "greenhouse",
+      "scenario": "monitor_existing_crop",
+      "entry": "/api/v1/workflow/evaluate; /api/v1/workflow/monitor (multipart monitoring only)",
+      "plan": [
+        "rule1",
+        "climate_model",
+        "rule3",
+        "rule4",
+        "disease_model",
+        "rule5"
+      ],
+      "executable_owner": "api/unified_workflow.py::_result (branches, not a generic dynamic graph interpreter)",
+      "required_inputs": [
+        "enabled supported crop"
+      ],
+      "rule1": "optional soil monitoring; missing soil reported, typed incompatible soil withheld",
+      "rule2": "not rerun",
+      "rule3": "greenhouse only; explicit run_climate_cycle, six cadenced scope readings then run_cycle/evaluate_request",
+      "rule4": "optional item.irrigation -> _independent_rule4; independent of climate and disease; open-field explicit software simulation",
+      "rule5": "optional real uploaded image -> disease_predict -> evaluate_disease_prediction; advisory-only environmental handoff",
+      "models": "tomato/cucumber only where registered; profile crop support is not model support; unknown model/version is not defaulted",
+      "degradation": "no image -> awaiting_leaf_image; only dedicated unavailable exceptions degrade optional branches; invalid image/MIME/version and unexpected errors are not fabricated absence",
+      "allowed_physical_actuators": [],
+      "prohibited_physical_actuators": [
+        "pump",
+        "window_a",
+        "window_b",
+        "chemical/treatment delivery"
+      ],
+      "backend_responsibility": "input validation, registered decisions, independent branch degradation; simulation ledgers are separate routes",
+      "firmware_responsibility": "future commissioned independent local safety and bounded command execution; not executed by workflow",
+      "verification": "STATIC_EXECUTABLE_ROUTING_REVIEW; seven bounded host graph/router checks separately recorded; no new six HTTP journey or real-model run"
+    }
+  ],
+  "source_ranges": {
+    "api/unified_workflow.py": [
+      "69-262",
+      "950-1205",
+      "1206-1403 (executable AST routing reviewed; comments not fully reviewed)",
+      "1406-1518"
+    ],
+    "api/app.py": [
+      "2400-2485; remainder executable AST output truncated, not full function signoff"
+    ],
+    "services/preplanting_service.py": [
+      "guard/invocation symbols indexed; not full implementation signoff"
+    ]
+  },
+  "material_findings": [
+    "Historical M3-A open-field Rule 4 not-wired claim is superseded by BASE optional independent Rule 4 branch.",
+    "Graph validates six allowed plans and order but does not dynamically execute arbitrary JSON node implementations.",
+    "Default crop is registry configuration, not unknown-crop inference fallback.",
+    "Workflow has no physical command dispatch; F03 command authorization cannot be inferred from advisory output."
+  ],
+  "qualifications": [
+    "Closure is executable journey routing census, not full scientific implementation review (R3-C) or end-to-end command review (R3-B).",
+    "No new model loads, six-journey HTTP requests, device interoperability or physical checks.",
+    "G03 durable capture/image ownership and G04 automation/command integration remain future separately authorized work."
+  ]
+}

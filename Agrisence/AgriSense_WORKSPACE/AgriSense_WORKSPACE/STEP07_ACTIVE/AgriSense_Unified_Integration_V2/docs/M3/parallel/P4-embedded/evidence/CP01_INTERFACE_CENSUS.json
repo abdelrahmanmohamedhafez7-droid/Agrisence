@@ -626,5 +626,10 @@
     "Full F03 connected/outbox lifecycle and F04 gateway/security configuration audit",
     "HTTPS upload implementation/endpoints and durable ownership reconciliation",
     "Complete test/evidence coverage matrix and historical M3-A–F review"
-  ]
+  ],
+  "r3_addendum": {
+    "consumer_chain": "CP01_R3_F03_F04_CONSUMER_CHAIN.json",
+    "routing": "CP01_R3_JOURNEY_ROUTING_MATRIX.json",
+    "status": "PARTIAL; no complete command consumer chain claim"
+  }
 }

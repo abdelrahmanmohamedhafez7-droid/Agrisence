@@ -1,0 +1,219 @@
+{
+  "subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+  "status": "OPEN_ESSENTIAL_CENSUS_GAP",
+  "discovered_sources": [
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f03_authority.py",
+      "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob_sha": "15ea5cdea3196a4ff0896e72d2686eaf5e9de591",
+      "lines": 213,
+      "review_status": "DISCOVERED_EXACT_SOURCE_NOT_FULL_R3_SEMANTIC_SIGNOFF"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f03_clock.py",
+      "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob_sha": "9c2bd55f12f0348df988307d95f1d9263859ac36",
+      "lines": 118,
+      "review_status": "DISCOVERED_EXACT_SOURCE_NOT_FULL_R3_SEMANTIC_SIGNOFF"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f03_connected.py",
+      "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob_sha": "5142eea4fbe6e0f22930fa40a75f48bc0f054faa",
+      "lines": 701,
+      "review_status": "DISCOVERED_EXACT_SOURCE_NOT_FULL_R3_SEMANTIC_SIGNOFF"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f03_contracts.py",
+      "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob_sha": "ab9d924024ef977c4ec722ce3d1b76685e2aa7dd",
+      "lines": 673,
+      "review_status": "DISCOVERED_EXACT_SOURCE_NOT_FULL_R3_SEMANTIC_SIGNOFF"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f03_domain.py",
+      "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob_sha": "1a7dddbac2a2222ae3b2c2e70002ea8ba99b67c3",
+      "lines": 771,
+      "review_status": "DISCOVERED_EXACT_SOURCE_NOT_FULL_R3_SEMANTIC_SIGNOFF"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f03_inbox.py",
+      "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob_sha": "c486164180236c3b9d767b81fee923723a79a9ae",
+      "lines": 359,
+      "review_status": "DISCOVERED_EXACT_SOURCE_NOT_FULL_R3_SEMANTIC_SIGNOFF"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f03_ledger.py",
+      "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob_sha": "c7f87495863fea2d71b0f38de389661c85da1f92",
+      "lines": 452,
+      "review_status": "DISCOVERED_EXACT_SOURCE_NOT_FULL_R3_SEMANTIC_SIGNOFF"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f03_outbox.py",
+      "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob_sha": "4b8340b90d7ecc807705814898e46f4e46e46a02",
+      "lines": 670,
+      "review_status": "DISCOVERED_EXACT_SOURCE_NOT_FULL_R3_SEMANTIC_SIGNOFF"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f03_prepare.py",
+      "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob_sha": "7c0e6c6a26e357c408a7f0896cd2f9f801085f93",
+      "lines": 327,
+      "review_status": "DISCOVERED_EXACT_SOURCE_NOT_FULL_R3_SEMANTIC_SIGNOFF"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f03_reconciliation.py",
+      "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob_sha": "ddda1df977c36723b21cb67ab3182918147b630f",
+      "lines": 248,
+      "review_status": "DISCOVERED_EXACT_SOURCE_NOT_FULL_R3_SEMANTIC_SIGNOFF"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f03_schema.py",
+      "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob_sha": "076f9773d4ff9afdd050f250f118ee499b5c8883",
+      "lines": 1298,
+      "review_status": "DISCOVERED_EXACT_SOURCE_NOT_FULL_R3_SEMANTIC_SIGNOFF"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f03_wire.py",
+      "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob_sha": "da9f8d5b80257a49d030e06515fb5ffff43e4cb8",
+      "lines": 298,
+      "review_status": "DISCOVERED_EXACT_SOURCE_NOT_FULL_R3_SEMANTIC_SIGNOFF"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_broker_verifier.py",
+      "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob_sha": "b5579374634c53cd55bf2eb87c617208a594c041",
+      "lines": 708,
+      "review_status": "DISCOVERED_EXACT_SOURCE_NOT_FULL_R3_SEMANTIC_SIGNOFF"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_camera_node.py",
+      "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob_sha": "5dd07a894b0df2278c4438da5daa951b49d779db",
+      "lines": 276,
+      "review_status": "DISCOVERED_EXACT_SOURCE_NOT_FULL_R3_SEMANTIC_SIGNOFF"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_connected_authority.py",
+      "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob_sha": "0f51a55cf1eb3c954733383e5757f7570d3744f3",
+      "lines": 608,
+      "review_status": "DISCOVERED_EXACT_SOURCE_NOT_FULL_R3_SEMANTIC_SIGNOFF"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_gateway.py",
+      "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob_sha": "da3020a45ba24b27d8843bd34ca4c728b8af980e",
+      "lines": 1083,
+      "review_status": "DISCOVERED_EXACT_SOURCE_NOT_FULL_R3_SEMANTIC_SIGNOFF"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_main_node.py",
+      "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob_sha": "dec25afd880c102a21bb2a54d3616e3d49f79d9d",
+      "lines": 510,
+      "review_status": "DISCOVERED_EXACT_SOURCE_NOT_FULL_R3_SEMANTIC_SIGNOFF"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_mqtt_adapter.py",
+      "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob_sha": "aafa8f1a1ddae00dd6e5f9ffbb58ac46ccd8443e",
+      "lines": 742,
+      "review_status": "DISCOVERED_EXACT_SOURCE_NOT_FULL_R3_SEMANTIC_SIGNOFF"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_mqtt_principal.py",
+      "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob_sha": "70f5060f832a15393df1d3f2441a1c87b53fc227",
+      "lines": 344,
+      "review_status": "DISCOVERED_EXACT_SOURCE_NOT_FULL_R3_SEMANTIC_SIGNOFF"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_principal.py",
+      "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob_sha": "869173be8e6a9d425564f669295c7c3c188aa2fd",
+      "lines": 240,
+      "review_status": "DISCOVERED_EXACT_SOURCE_NOT_FULL_R3_SEMANTIC_SIGNOFF"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_runtime.py",
+      "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob_sha": "fc587b3d8435e917df64d41528c64356e211a083",
+      "lines": 570,
+      "review_status": "DISCOVERED_EXACT_SOURCE_NOT_FULL_R3_SEMANTIC_SIGNOFF"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_stages.py",
+      "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob_sha": "8a0a6cf3349ed19f6ce6c13d8b2029856840eb93",
+      "lines": 144,
+      "review_status": "DISCOVERED_EXACT_SOURCE_NOT_FULL_R3_SEMANTIC_SIGNOFF"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_tls.py",
+      "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob_sha": "eb4171bccd3bbfb8ebc54f7afd434df0650f2085",
+      "lines": 289,
+      "review_status": "DISCOVERED_EXACT_SOURCE_NOT_FULL_R3_SEMANTIC_SIGNOFF"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_transport.py",
+      "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob_sha": "b5697b7f196574902c817e9132558c091d704958",
+      "lines": 435,
+      "review_status": "DISCOVERED_EXACT_SOURCE_NOT_FULL_R3_SEMANTIC_SIGNOFF"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f04_broker/__init__.py",
+      "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob_sha": "6a144f8fedfef584be572b84cf51df8cfee41e36",
+      "lines": 1,
+      "review_status": "DISCOVERED_EXACT_SOURCE_NOT_FULL_R3_SEMANTIC_SIGNOFF"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f04_broker/broker_harness.py",
+      "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob_sha": "db7e3301a5deeb9e0137607eb68eb51250d97fd8",
+      "lines": 362,
+      "review_status": "DISCOVERED_EXACT_SOURCE_NOT_FULL_R3_SEMANTIC_SIGNOFF"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f04_broker/build_f04_plugin.sh",
+      "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob_sha": "d678950b8a50b3408e3189b2fdf5780a7422b995",
+      "lines": 36,
+      "review_status": "DISCOVERED_EXACT_SOURCE_NOT_FULL_R3_SEMANTIC_SIGNOFF"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f04_broker/f04_identity_forward.c",
+      "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob_sha": "ece1136fb3cf18ca468fbe3227d6de5956810995",
+      "lines": 477,
+      "review_status": "DISCOVERED_EXACT_SOURCE_NOT_FULL_R3_SEMANTIC_SIGNOFF"
+    }
+  ],
+  "preserved_findings": "CP01_R2_SEMANTIC_FINDINGS.json; CP01_R2_SEMANTIC_SOURCE_REVIEW.md",
+  "supported_command_mapping_from_R2": {
+    "pump_run": "F03 issued wire -> F01 run with authorized_runtime_s",
+    "pump_stop": "F03 ledger-side stop target -> F01 stop",
+    "window_state": "F03 -> F01 set_state desired_state"
+  },
+  "not_yet_verified_end_to_end": "No R3 claim that all producer->validation->authorization->storage/effect/refusal->test chains are complete.",
+  "precise_resume_boundary": [
+    "Read iot/f03_prepare.py + f03_authority.py before connected/outbox issuance, then f03_inbox.py/f03_domain.py/f03_ledger.py/f03_reconciliation.py storage/effects and schema consumers. These are discovered owners, not only the three wire intents.",
+    "Read f04_mqtt_principal.py/f04_principal.py/f04_tls.py with gateway/runtime/stages and scripts/f04_broker/f04_identity_forward.c (477 lines), broker_harness.py (362), build_f04_plugin.sh (36). R2 transport/verifier tests do not cover every owner."
+  ],
+  "preserved_qualifications": [
+    "PUBACK != device ACK != result != durable receipt != physical confirmation.",
+    "SENT is dispatch evidence, unknown remains uncertain.",
+    "Payload node/client ID/subscriber TLS cannot establish publisher identity.",
+    "G03 capture durable owner and G04 automation are future dependencies, not reasons by themselves to keep census open. Actual unread effect/identity consumers above are the gap."
+  ]
+}

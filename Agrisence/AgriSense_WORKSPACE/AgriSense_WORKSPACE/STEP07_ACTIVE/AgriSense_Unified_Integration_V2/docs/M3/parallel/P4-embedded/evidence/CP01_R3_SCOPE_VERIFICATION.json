@@ -1,0 +1,228 @@
+{
+  "subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+  "published_entry": "34d01675efeff6078541c9c1e0a26c6f147da906",
+  "status": "PASS_WITH_OBSERVED_CONCURRENT_P1_MOVEMENT",
+  "exact_incremental_allowlist": [
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/CENTRAL_REVIEW_PACKET.md",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/CHANGELOG.md",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/HANDOFF_MANIFEST.json",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/README.md",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/RECOVERY.md",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/STATUS.json",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/STATUS.md",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_A4_RECONCILIATION.md",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_DEPENDENCIES_AND_GAPS.md",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_INTERFACE_CENSUS.json",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R3_A4_FINAL_CROSSWALK.json",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R3_CLOSURE_LEDGER.json",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R3_ENTRY_VERIFICATION.json",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R3_F03_F04_CONSUMER_CHAIN.json",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R3_INITIAL_OBLIGATION_LEDGER.json",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R3_JOURNEY_ROUTING_MATRIX.json",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R3_PLAN_AND_HISTORICAL_RECONCILIATION.md",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R3_REMOTE_REFS_AFTER.tsv",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R3_REMOTE_REFS_BEFORE.tsv",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R3_SCIENCE_AND_FRESHNESS_CENSUS.json",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R3_SCOPE_VERIFICATION.json",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R3_TEST_RESULTS.json",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_SOURCE_INVENTORY.json",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/tools/build_cp01_r3_checkpoint.py",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/tools/check_cp01_r3_routing.py"
+  ],
+  "all_paths_under_P4": true,
+  "protected_refs": [
+    {
+      "ref": "refs/heads/arena/0561e9ea-agrisence",
+      "expected": "be540d36114e81e8694deead5462d06e382aeabc",
+      "entry": "be540d36114e81e8694deead5462d06e382aeabc",
+      "exit": "be540d36114e81e8694deead5462d06e382aeabc",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/2992a1da-agrisence",
+      "expected": "e6238be926f1ea35b73d4f76ea0bab2b3039a66e",
+      "entry": "e6238be926f1ea35b73d4f76ea0bab2b3039a66e",
+      "exit": "e6238be926f1ea35b73d4f76ea0bab2b3039a66e",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/2992a1da-agrisense",
+      "expected": "515f0fbefed8ac73712fab764aeb4423a0e54f83",
+      "entry": "515f0fbefed8ac73712fab764aeb4423a0e54f83",
+      "exit": "515f0fbefed8ac73712fab764aeb4423a0e54f83",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/33eb9825-agrisence",
+      "expected": "73075c2952d1fc4d42a82735e09a883f5443d150",
+      "entry": "73075c2952d1fc4d42a82735e09a883f5443d150",
+      "exit": "73075c2952d1fc4d42a82735e09a883f5443d150",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/38ada4cb-agrisence",
+      "expected": "a7393fbbf0e1d61daf8b308d69836b8fe2d71b92",
+      "entry": "a7393fbbf0e1d61daf8b308d69836b8fe2d71b92",
+      "exit": "a7393fbbf0e1d61daf8b308d69836b8fe2d71b92",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/39adb68d-agrisence",
+      "expected": "41db190a46bd7427c0077035df8d13c0ceb34a22",
+      "entry": "41db190a46bd7427c0077035df8d13c0ceb34a22",
+      "exit": "41db190a46bd7427c0077035df8d13c0ceb34a22",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/4b693cfa-agrisence",
+      "expected": "c47f4a9e3c4d49245865c98ec271d55f19ab5062",
+      "entry": "c47f4a9e3c4d49245865c98ec271d55f19ab5062",
+      "exit": "c47f4a9e3c4d49245865c98ec271d55f19ab5062",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/797cdd6a-agrisence",
+      "expected": "0b811b56c9562f3ae88758ce0630d3b4ad4f0a7c",
+      "entry": "0b811b56c9562f3ae88758ce0630d3b4ad4f0a7c",
+      "exit": "0b811b56c9562f3ae88758ce0630d3b4ad4f0a7c",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/ab4efc72-agrisence",
+      "expected": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+      "entry": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+      "exit": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/b7904c38-agrisense",
+      "expected": "91ff1cf386e38d273f0c7384ac6c4472c480eabb",
+      "entry": "91ff1cf386e38d273f0c7384ac6c4472c480eabb",
+      "exit": "91ff1cf386e38d273f0c7384ac6c4472c480eabb",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/d047b5b9-agrisence",
+      "expected": "bca1ad5a580492f15c9b2f5df672aeb0fb3bbe0d",
+      "entry": "bca1ad5a580492f15c9b2f5df672aeb0fb3bbe0d",
+      "exit": "bca1ad5a580492f15c9b2f5df672aeb0fb3bbe0d",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/eb780cb6-agrisence",
+      "expected": "2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4",
+      "entry": "2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4",
+      "exit": "2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/eb780cb6-agrisense",
+      "expected": "f27007e37a91555530d006f1c78f50c3e5657d0b",
+      "entry": "f27007e37a91555530d006f1c78f50c3e5657d0b",
+      "exit": "f27007e37a91555530d006f1c78f50c3e5657d0b",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/m3-a-audit",
+      "expected": "22df2cddf82983da3f7cce19b9931f2ebc56031b",
+      "entry": "22df2cddf82983da3f7cce19b9931f2ebc56031b",
+      "exit": "22df2cddf82983da3f7cce19b9931f2ebc56031b",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/m3-b-ai-integration",
+      "expected": "ce12feb1718cd3b3f0ff87d8527be7682545a18c",
+      "entry": "ce12feb1718cd3b3f0ff87d8527be7682545a18c",
+      "exit": "ce12feb1718cd3b3f0ff87d8527be7682545a18c",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/m3-c-soil-nutrition",
+      "expected": "687912b4789d5a66ea2ead97ef4d45e2d22942fe",
+      "entry": "687912b4789d5a66ea2ead97ef4d45e2d22942fe",
+      "exit": "687912b4789d5a66ea2ead97ef4d45e2d22942fe",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/m3-d-irrigation-simulation",
+      "expected": "29defeb7d6d02a73d2b13d209cbf4ec9e5de364f",
+      "entry": "29defeb7d6d02a73d2b13d209cbf4ec9e5de364f",
+      "exit": "29defeb7d6d02a73d2b13d209cbf4ec9e5de364f",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/m3-e-ventilation-simulation",
+      "expected": "fb77eb64c9ed0a7b7c25fb7b9a27614098ae57bd",
+      "entry": "fb77eb64c9ed0a7b7c25fb7b9a27614098ae57bd",
+      "exit": "fb77eb64c9ed0a7b7c25fb7b9a27614098ae57bd",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/main",
+      "expected": "d80f903eb4d980c8e21d64447c31fc904f860a86",
+      "entry": "d80f903eb4d980c8e21d64447c31fc904f860a86",
+      "exit": "d80f903eb4d980c8e21d64447c31fc904f860a86",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/parallel/a5-offline-tooling",
+      "expected": "40e6eb71f4ffa1e720a82bcff31dd6ed13ae07dd",
+      "entry": "40e6eb71f4ffa1e720a82bcff31dd6ed13ae07dd",
+      "exit": "40e6eb71f4ffa1e720a82bcff31dd6ed13ae07dd",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/parallel/a6-storage-auth",
+      "expected": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+      "entry": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+      "exit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/parallel/a7-secure-transport",
+      "expected": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+      "entry": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+      "exit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/parallel/central-integration",
+      "expected": "41db190a46bd7427c0077035df8d13c0ceb34a22",
+      "entry": "41db190a46bd7427c0077035df8d13c0ceb34a22",
+      "exit": "41db190a46bd7427c0077035df8d13c0ceb34a22",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/parallel/integration-preparation",
+      "expected": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+      "entry": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+      "exit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/parallel/s4-disease-compatibility",
+      "expected": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+      "entry": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+      "exit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+      "unchanged": true
+    }
+  ],
+  "protected_remote_refs_unchanged": true,
+  "all_remote_refs_unchanged": false,
+  "observed_concurrent_movement": [
+    {
+      "ref": "refs/heads/parallel/p1-runtime-recovery",
+      "before": "249cd4a698a706a62ee83fa8f823cf4054ac2a93",
+      "after": "c61b481dfd6c38845c5317644c9b7785c7fda80d"
+    }
+  ],
+  "movement_qualification": "Observed only; not performed by this agent. No assumption about another lane authorization. Immutable source and P4 publication unchanged.",
+  "remote_ref_count": 30,
+  "prior_R2_evidence_unmodified": true,
+  "json_parse": "all current JSON parsed; final manifest checked after generation",
+  "secret_scan": "bounded private-key/GitHub-token/AWS-key patterns only; not exhaustive credential certification",
+  "utf8_and_nul_scan": "passed for incremental files",
+  "no_production_changes": true,
+  "push_performed": false,
+  "cp02_authorized": false
+}

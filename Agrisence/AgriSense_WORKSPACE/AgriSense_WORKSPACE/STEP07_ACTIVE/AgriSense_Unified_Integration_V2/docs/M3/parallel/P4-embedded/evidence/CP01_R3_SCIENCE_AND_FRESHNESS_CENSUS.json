@@ -1,0 +1,156 @@
+{
+  "subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+  "status": "PARTIAL_SOURCE_REVIEW_NARROWED",
+  "source_pins": [
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/sensor_math_reference.py",
+      "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob_sha": "7e1072cf7283de49d7c41cec8933056b25bdeb12"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/sensor_profile_catalog.py",
+      "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob_sha": "3b8ad8a4cf1206f8913e9704aeecd2e3b98d8a91"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f02c_contracts.py",
+      "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob_sha": "c5f32c298fcb751c91b5522e0ab1188ce060d0f5"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f02c_read.py",
+      "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob_sha": "bd49046c25428c68000b8a4a0eb7e54a4c84f573"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f02c_worker.py",
+      "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob_sha": "a047b0bbe9e80be41ef72931ce1d8cb29d0827e3"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/preprocessing/feature_compatibility.py",
+      "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob_sha": "517f404fab546603d4032628c6fd0a70cf1647fc"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data_collection/data_buffer.py",
+      "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob_sha": "f2aec0918a97abe3ffe4e6f720b90e5b2eb021e8"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/preprocessing/data_validator.py",
+      "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob_sha": "5f7dc920a82540c7528d051b99f4ff9b3c97bc00"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/config/model_config.json",
+      "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob_sha": "9818ec3049375970a3a593aa3b58fc827fa61f50"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/config/settings.py",
+      "commit_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob_sha": "c36f4a5e5e25b4c8a2ba3886b9012e4838b9b711"
+    }
+  ],
+  "reviewed_ranges": {
+    "iot/sensor_math_reference.py": [
+      "490-753",
+      "939-985"
+    ],
+    "iot/f02c_contracts.py": [
+      "56-181",
+      "412-589",
+      "596-694"
+    ],
+    "iot/f02c_read.py": [
+      "460-509",
+      "674-824"
+    ],
+    "iot/sensor_profile_catalog.py": [
+      "71-217 (complete output)",
+      "297-432 output truncated: not signed off"
+    ],
+    "data_collection/data_buffer.py": [
+      "full file"
+    ],
+    "preprocessing/data_validator.py": [
+      "1-100 only"
+    ]
+  },
+  "raw_representations": [
+    {
+      "type": "register",
+      "actual": "SourceEvidence raw tuple[int,...], each 0..65535, unit register; RegisterSpec width 16/32, signed, byte/word order, dimensional scale/offset, limits, variant/method/profile",
+      "boundary": "offline typed reference, not proof of F01 wire or current ingress support"
+    },
+    {
+      "type": "counter",
+      "actual": "SourceEvidence flow_pulses integer count <= 2^53-1; CounterObservation boot; counter_delta requires same source/profile/boot, increasing time, explicit modulus, no_wrap/confirmed_single_wrap and classification evidence",
+      "boundary": "reset/ambiguous/cross-boot delta refused; count not volume"
+    },
+    {
+      "type": "switch",
+      "actual": "SourceEvidence float_switch boolean or None; explicit independent polarity/commissioned config, scope and skew; derived discrete tank state",
+      "boundary": "no percentage fabricated; not proof of wire support"
+    },
+    {
+      "type": "ADC",
+      "actual": "No generic raw ADC encoding accepted by reviewed SourceEvidence raw branches; raw register and illuminance/flow count branches are explicit",
+      "boundary": "does not establish absence from every firmware/source file; native driver/ADC contract remains future or unreviewed"
+    }
+  ],
+  "eligibility_layers": {
+    "structural": "F01 envelope/type validation only",
+    "bound": "current server principal/session/boot/credential/binding/resource; device claim cannot grant authority",
+    "normalized": "reviewed profile, matching kind/method/unit/stage/range, transformation outcome; not calibration or model authority",
+    "fresh_consumer": "F02-C approved synthetic policy; source-at-receipt and source-at-evaluation distinct from receipt age; current read requires authorized FRESH current_available",
+    "model": "independent consumer contract guard, feature shape/method/scope/time/provenance; offline MeasurementResult explicitly requires model_eligible=False",
+    "physical": "separate commissioning, calibration, electrical and measured physical evidence; none established"
+  },
+  "freshness_findings": [
+    "Source chronology uses parsed source time; sequence cannot order different boots.",
+    "Latest attempt, eligible selection and historical last-known are different. Newer unusable attempt withholds old current value.",
+    "STALE selection is history only, never current_available. Historical entitlement is separately revalidated.",
+    "Read authorization compares originating event authority with current session, boot, credential, binding, tenant and resource; denied current value/provenance are redacted.",
+    "Device quality fault/bad/error withholds; reassuring good cannot rescue unsupported normalization.",
+    "Policy approved=True alone is insufficient: synthetic_simulation qualification, configuration digest/registered durable identity and per-type windows apply. No universal MCU sampling policy follows."
+  ],
+  "climate": {
+    "ordered_features": [
+      "Tair",
+      "Rhair",
+      "CO2air",
+      "VentLee",
+      "Ventwind",
+      "Tout",
+      "Rhout",
+      "Windsp",
+      "Rain",
+      "Iglob"
+    ],
+    "readings": 6,
+    "interval_minutes": 5,
+    "interval_tolerance_seconds": 6,
+    "forecast_horizon_minutes": 10,
+    "latest_input_max_age_seconds": 600,
+    "tomato_engineered_features": 120,
+    "cucumber_engineered_features": 122,
+    "qualification": "source contract, not validated forecast quality. Tomato CatBoost diagnostic-only persistence_fallback is explicit, not arbitrary cross-model fallback. MCU cadence is not set by this model history contract."
+  },
+  "non_equivalences": [
+    "MQ135 is not independently calibrated CO2 ppm",
+    "lux is not PPFD/DLI/Iglob",
+    "pulses are not litres",
+    "floats are not tank percent",
+    "PWM is not actual window position",
+    "one BME280 is not independent indoor/outdoor evidence",
+    "device NPK is not a laboratory plant-available result"
+  ],
+  "remaining_exact": [
+    "iot/sensor_profile_catalog.py: ProfileAuthority current registry resolution/integration and execute-reference paths after line 297 require nontruncated review.",
+    "iot/f02c_worker.py: full projection producer/transaction/identity path has not been reviewed in R3.",
+    "preprocessing/feature_compatibility.py: complete R1–R5/model consumer contract mapping, not just invocation guards.",
+    "Remaining scientific reference transformations outside listed ranges and their calibration/profile consumers; preprocess validator lines 101 onward."
+  ]
+}

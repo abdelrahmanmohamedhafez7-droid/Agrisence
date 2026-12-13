@@ -1,0 +1,23 @@
+{
+  "subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+  "new_R3": {
+    "suite": "tools/check_cp01_r3_routing.py",
+    "command": "PYTHONDONTWRITEBYTECODE=1 AGRISENSE_DB_PATH=/tmp/p4-cp01-r3-review.sqlite3 /tmp/p4-cp01-r2-venv/bin/python <P4>/tools/check_cp01_r3_routing.py",
+    "framework": "stdlib unittest",
+    "executed": 7,
+    "passed": 7,
+    "failed": 0,
+    "duration_seconds_reported": 0.001,
+    "exit_code": 0,
+    "qualification": "Six-plan validation, prohibited routing, dependency order, unknown node/crop rejection and registry horizons only. No api.app import/model load/HTTP/device/physical test.",
+    "preparation_executions": 2,
+    "counting_note": "Same seven checks executed twice during preparation; seven unique checks, not fourteen different coverage claims."
+  },
+  "preserved_R2": {
+    "path": "CP01_R2_TEST_RESULTS.json",
+    "pytest_passed": 617,
+    "rerun": false,
+    "A4_reference_rerun": false
+  },
+  "production_or_hardware_claim": false
+}

@@ -1,6 +1,6 @@
 {
   "lane": "P4",
-  "checkpoint": "P4_CP01_R2_COMPLETE_SOURCE_AND_INTERFACE_CENSUS",
+  "checkpoint": "P4_CP01_R3_FINAL_CENSUS_CLOSURE",
   "base_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
   "subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
   "status": "PARTIAL_RECOVERABLE_CHECKPOINT",
@@ -19,20 +19,29 @@
     "R2: 16 material semantic findings, corrected field-level F01 structural census, narrower F04 consuming vocabulary and G03/G04 ownership gaps documented.",
     "R2: 26 BOM components/all additional sections round-trip verified; 15 simulator channel units separated from physical mappings.",
     "R2: six plan journeys/R1–R5 and disease registry limitations recorded; runtime routing not yet signed off.",
-    "R2: 617 focused host tests passed; exact immutable A4 reference runner 108 vector, 69 digest/canonical and 9 probe checks matched."
+    "R2: 617 focused host tests passed; exact immutable A4 reference runner 108 vector, 69 digest/canonical and 9 probe checks matched.",
+    "R3 entry: published 34d01675 tree/ancestry/scope and 34 manifest entries verified; no synchronization needed.",
+    "R3-E executable six-journey routing census closed with documented qualification; seven new bounded graph/router host checks passed.",
+    "R3-C typed reference representations, current-vs-history freshness and climate cadence/horizon narrowed with explicit ranges.",
+    "R3-B actual source discovery expanded to omitted authority/schema/principal/TLS/plugin consumers; no full-chain promotion."
   ],
   "remaining": [
-    "Complete full mandatory V3/V4 sections and related historical M3-A–F source/evidence review; selected sections are recorded, not complete-plan signoff.",
-    "Finish complete F03 connected/outbox/ledger/inbox effect and F04 gateway/verifier/runtime/plugin/config implementations and tests; source range findings do not constitute full-file review.",
-    "Finish scientific contracts, profile/method/unit vocabulary and F02-C freshness/consumer eligibility; typed counter/register/switch representation remains subject to actual source contracts.",
-    "Complete A4 embedded package, conformance fixtures, interface inventories and per-entry classification; material conflicts already recorded.",
-    "Verify actual six-journey workflow graph/model/rule consumer routing beyond plan/registry applicability.",
-    "After remaining census obligations: refresh status/manifest, regenerate verified patches and obtain independent Central review/publication; CP02 not authorized."
+    "R3-A: V4 full sections 3–9 and 11–12 are not completely read; bounded 6.1/7.1/9 and selected M4/M5 portions cannot stand for all mandatory sections.",
+    "R3-A: V3 mandatory sections and M3-A/C/E remaining ranges; full CP02/CP02-R2/CP03 qualification chain beyond preserved G7/G8 must still be reconciled.",
+    "R3-B: Read iot/f03_prepare.py + f03_authority.py before connected/outbox issuance, then f03_inbox.py/f03_domain.py/f03_ledger.py/f03_reconciliation.py storage/effects and schema consumers. These are discovered owners, not only the three wire intents.",
+    "R3-B: Read f04_mqtt_principal.py/f04_principal.py/f04_tls.py with gateway/runtime/stages and scripts/f04_broker/f04_identity_forward.c (477 lines), broker_harness.py (362), build_f04_plugin.sh (36). R2 transport/verifier tests do not cover every owner.",
+    "R3-C: iot/sensor_profile_catalog.py: ProfileAuthority current registry resolution/integration and execute-reference paths after line 297 require nontruncated review.",
+    "R3-C: iot/f02c_worker.py: full projection producer/transaction/identity path has not been reviewed in R3.",
+    "R3-C: preprocessing/feature_compatibility.py: complete R1–R5/model consumer contract mapping, not just invocation guards.",
+    "R3-C: Remaining scientific reference transformations outside listed ranges and their calibration/profile consumers; preprocess validator lines 101 onward.",
+    "R3-D: PACKAGE_MANIFEST.json, PACKAGE_SOURCES.json and README.md still lack complete content reconciliation.",
+    "R3-D: contract-coverage.json, interface-inventory.json and interface-status-matrix.json require per-entry, not file-level, comparison.",
+    "R3-D: Conformance tooling listed here is discovered, not all semantically reviewed. Embedded fixture references must be followed from manifests/inventories; this list is not claimed to exhaust transitive embedded fixture dependencies."
   ],
   "dependency_pins": {
     "A4_FINAL": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
     "BASE": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-    "PUBLISHED_ENTRY": "cdcf79f4e85a6e7c777627f98237e9f67e5d0218"
+    "PUBLISHED_ENTRY": "34d01675efeff6078541c9c1e0a26c6f147da906"
   },
   "test_results": {
     "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R2_TEST_RESULTS.json",
@@ -45,11 +54,13 @@
     "qualification": "Host checks only; no native/canonical runtime, device or hardware qualification."
   },
   "blockers": [],
-  "next_action": "P4_CP01_REMAINING_OBLIGATIONS",
+  "next_action": "P4_CP01_R3_FINISH_EXACT_UNREAD_SOURCE_BOUNDARIES",
   "general_central_review_required": false,
   "owner_action_required": false,
   "next_action_gate": "CP01 incomplete; no CP02 execution. Independent P4 Central publication/review pending, not General Central escalation.",
   "recovered_archive_sha": "44f494c0453933623e539d6cb31fffcefe84a1ae",
   "publication_authority": "INDEPENDENT_P4_LANE_CENTRAL",
-  "prior_published_entry": "cdcf79f4e85a6e7c777627f98237e9f67e5d0218"
+  "prior_published_entry": "34d01675efeff6078541c9c1e0a26c6f147da906",
+  "cp02_authorized": false,
+  "r3_test_results": "evidence/CP01_R3_TEST_RESULTS.json"
 }

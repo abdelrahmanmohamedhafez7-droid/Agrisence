@@ -10,3 +10,6 @@ Version 0.1.0-dev. Start with STATUS.md, STATUS.json and RECOVERY.md. This is a 
 - HANDOFF_MANIFEST.json: every current scoped deliverable except itself; no containing commit self-hash.
 
 No Arena push. Independent P4 Central publishes reviewed portable patches. NEXT_ACTION=P4_CP01_REMAINING_OBLIGATIONS. CP02 prohibited pending completion and review.
+
+## R3 current checkpoint
+Partial, not final closure. Start at `evidence/CP01_R3_CLOSURE_LEDGER.json`; R3-E closed with qualification, A–D exact source review remains. Historical R1/R2 artifacts unchanged. New test count: seven bounded host checks, separate from R2.

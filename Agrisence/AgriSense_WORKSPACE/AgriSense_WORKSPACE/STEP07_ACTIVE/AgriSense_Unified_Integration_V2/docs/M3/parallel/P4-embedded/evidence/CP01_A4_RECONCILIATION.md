@@ -21,3 +21,7 @@ Exit 0: 108 vector expectations matched; 69 SHA and canonical-string exact match
 ## Remaining
 
 Finish all embedded package and conformance fixture source review, full inventory/status reconciliation and applicability classification for still-unreviewed paths. Do not mark CP01 complete or advance CP02. No A7 campaign/authority reuse occurred.
+
+
+## R3 additive reconciliation
+R3 exact artifact discovery and unfinished per-entry review: CP01_R3_A4_FINAL_CROSSWALK.json. R2 classifications are preserved, not promoted to complete reconciliation.

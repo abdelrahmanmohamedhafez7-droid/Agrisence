@@ -20,3 +20,7 @@ Private `/tmp/p4-cp01-r2-venv` created with Python 3.11; direct pins from actual
 26 intended BOM components and all additional sections round-trip to original inventory. No verified as-built, commissioned calibration, GPIO/register/polarity/flow K/actual board identities supplied. Hardware and scientific non-equivalences remain binding. No approval for additions, deployment, firmware compile/flash, physical outputs or final acceptance. G8 historical GLVND qualification debt is not repaired by contract-test PASS.
 
 NEXT_ACTION=P4_CP01_REMAINING_OBLIGATIONS
+
+
+## R3 additive reconciliation
+R3-E executable routing is CLOSED_WITH_DOCUMENTED_QUALIFICATION. Four unread source obligations remain enumerated in CP01_R3_CLOSURE_LEDGER.json. G03/G04/final F05 are future implementation debt, distinct from these essential census gaps.

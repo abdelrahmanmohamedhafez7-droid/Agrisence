@@ -1,0 +1,17 @@
+{
+  "published_entry": "34d01675efeff6078541c9c1e0a26c6f147da906",
+  "published_tree": "07036d54aee8bee262cccc2974187f752166368e",
+  "published_parent": "cdcf79f4e85a6e7c777627f98237e9f67e5d0218",
+  "local_entry": "de572ec2acb4e5eee5a93ac52ea1dd26cd4de1a5",
+  "local_tree_equivalent": true,
+  "local_entry_clean": true,
+  "manifest_entries_verified": 34,
+  "base": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+  "base_tree": "2857740bc8733b6db5336f855138c854a476c451",
+  "base_parent": "a3ee12cd525292a9c8678ed53597bb0321155aba",
+  "ancestry_verified": true,
+  "cumulative_scope_count": 35,
+  "all_P4": true,
+  "branch": "arena/bfee799d-agrisence",
+  "synchronization_required": false
+}

@@ -922,5 +922,11 @@
         "F04-broker"
       ]
     }
-  ]
+  ],
+  "r3_addendum": {
+    "ledger": "CP01_R3_CLOSURE_LEDGER.json",
+    "routing": "CP01_R3_JOURNEY_ROUTING_MATRIX.json",
+    "science": "CP01_R3_SCIENCE_AND_FRESHNESS_CENSUS.json",
+    "qualification": "new pins/ranges are in R3 evidence; original source records retained"
+  }
 }

@@ -1,0 +1,53 @@
+{
+  "source_subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+  "initial_remaining_sources": {
+    "R3-A": [
+      "docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V3.md",
+      "docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+      "docs/M3/central_integration/evidence/f04/"
+    ],
+    "R3-B": [
+      "iot/f03_contracts.py",
+      "iot/f03_wire.py",
+      "iot/f03_connected.py",
+      "iot/f03_outbox.py",
+      "iot/f03_inbox.py",
+      "iot/f03_ledger.py",
+      "iot/f03_domain.py",
+      "iot/f04_gateway.py",
+      "iot/f04_connected_authority.py",
+      "iot/f04_transport.py",
+      "iot/f04_mqtt_adapter.py",
+      "iot/f04_broker_verifier.py",
+      "iot/f04_main_node.py",
+      "iot/f04_camera_node.py",
+      "iot/f04_runtime.py",
+      "scripts/f04_broker/"
+    ],
+    "R3-C": [
+      "iot/sensor_math_reference.py",
+      "iot/sensor_profile_catalog.py",
+      "iot/f02_measurement_context.py",
+      "iot/f02c_contracts.py",
+      "iot/f02c_read.py",
+      "iot/f02c_worker.py",
+      "preprocessing/feature_compatibility.py",
+      "models/crop_model_router.py"
+    ],
+    "R3-D": [
+      "A4_FINAL:docs/M3/parallel/A4/packages/embedded/",
+      "A4_FINAL:docs/M3/parallel/A4/interface-inventory.json",
+      "A4_FINAL:docs/M3/parallel/A4/interface-status-matrix.json",
+      "A4_FINAL:docs/M3/parallel/A4/conformance/"
+    ],
+    "R3-E": [
+      "api/unified_workflow.py",
+      "services/workflow_graph.py",
+      "config/workflow_graph.json",
+      "system_orchestrator.py",
+      "models/crop_model_router.py",
+      "agrisense/registry.py"
+    ]
+  },
+  "qualification": "Initial work ledger, not closure disposition; final closure ledger records actual reading."
+}

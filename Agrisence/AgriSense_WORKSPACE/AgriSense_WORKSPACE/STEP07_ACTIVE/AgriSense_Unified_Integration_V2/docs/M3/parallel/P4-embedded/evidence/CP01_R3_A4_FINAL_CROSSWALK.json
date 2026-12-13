@@ -1,0 +1,372 @@
+{
+  "A4_FINAL": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+  "status": "INCOMPLETE_PER_ENTRY_REVIEW",
+  "artifacts": [
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/INTEGRATION_PREPARATION_REPORT.md",
+      "blob_sha": "43d5648bc24472f1613056e3a394e81ff8aaec28",
+      "commit_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+      "disposition": "HISTORICAL_EVIDENCE_ONLY",
+      "reason": "Static inventory/offline mock tooling report on older baseline, not current device integration or current runtime qualification.",
+      "classification_provenance": "preserved R2, artifact-level not per-entry completion",
+      "current_authority": "BASE F01/F02/F03/F04 and actual registered consumers, not A4 prose",
+      "future_usage": "No firmware authority granted; only specifically reconciled fixtures can later be selected."
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/conformance/check_embedded_package.py",
+      "blob_sha": "6befd3d95680a42ca2ccbc79f263e95c2e3dbe23",
+      "commit_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+      "disposition": null,
+      "reason": "Exact path discovered; semantic review not complete. No reusable disposition invented.",
+      "classification_provenance": "UNREVIEWED",
+      "current_authority": "BASE F01/F02/F03/F04 and actual registered consumers, not A4 prose",
+      "future_usage": "No firmware authority granted; only specifically reconciled fixtures can later be selected."
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/conformance/check_flutter_fixtures.py",
+      "blob_sha": "d3f9f910d8d5ac64855503cd088ec997b8fd343e",
+      "commit_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+      "disposition": null,
+      "reason": "Exact path discovered; semantic review not complete. No reusable disposition invented.",
+      "classification_provenance": "UNREVIEWED",
+      "current_authority": "BASE F01/F02/F03/F04 and actual registered consumers, not A4 prose",
+      "future_usage": "No firmware authority granted; only specifically reconciled fixtures can later be selected."
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/conformance/check_gui_prototype.py",
+      "blob_sha": "efd32c210dcbaab4fe75e0cd644cea3bfed8d118",
+      "commit_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+      "disposition": null,
+      "reason": "Exact path discovered; semantic review not complete. No reusable disposition invented.",
+      "classification_provenance": "UNREVIEWED",
+      "current_authority": "BASE F01/F02/F03/F04 and actual registered consumers, not A4 prose",
+      "future_usage": "No firmware authority granted; only specifically reconciled fixtures can later be selected."
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/conformance/run_all_checks.py",
+      "blob_sha": "edd86718fc3616d73aac5dd425f607a71cdd04d4",
+      "commit_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+      "disposition": null,
+      "reason": "Exact path discovered; semantic review not complete. No reusable disposition invented.",
+      "classification_provenance": "UNREVIEWED",
+      "current_authority": "BASE F01/F02/F03/F04 and actual registered consumers, not A4 prose",
+      "future_usage": "No firmware authority granted; only specifically reconciled fixtures can later be selected."
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/conformance/tools/build_future_design.py",
+      "blob_sha": "a8e3f6ed26f51a46d9ffe92391e8c033050f8d51",
+      "commit_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+      "disposition": null,
+      "reason": "Exact path discovered; semantic review not complete. No reusable disposition invented.",
+      "classification_provenance": "UNREVIEWED",
+      "current_authority": "BASE F01/F02/F03/F04 and actual registered consumers, not A4 prose",
+      "future_usage": "No firmware authority granted; only specifically reconciled fixtures can later be selected."
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/conformance/tools/build_gui_bundle.py",
+      "blob_sha": "4f1576b91782ebc49f84dfa1d45d592f68ed18b5",
+      "commit_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+      "disposition": null,
+      "reason": "Exact path discovered; semantic review not complete. No reusable disposition invented.",
+      "classification_provenance": "UNREVIEWED",
+      "current_authority": "BASE F01/F02/F03/F04 and actual registered consumers, not A4 prose",
+      "future_usage": "No firmware authority granted; only specifically reconciled fixtures can later be selected."
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/conformance/tools/build_interface_inventory.py",
+      "blob_sha": "223af5c5cefb9203144b4d5787a0d975c5b090df",
+      "commit_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+      "disposition": null,
+      "reason": "Exact path discovered; semantic review not complete. No reusable disposition invented.",
+      "classification_provenance": "UNREVIEWED",
+      "current_authority": "BASE F01/F02/F03/F04 and actual registered consumers, not A4 prose",
+      "future_usage": "No firmware authority granted; only specifically reconciled fixtures can later be selected."
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/conformance/tools/check_evidence_attribution.py",
+      "blob_sha": "11e08e3407dcafdb883cb250780fc4fde102f817",
+      "commit_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+      "disposition": null,
+      "reason": "Exact path discovered; semantic review not complete. No reusable disposition invented.",
+      "classification_provenance": "UNREVIEWED",
+      "current_authority": "BASE F01/F02/F03/F04 and actual registered consumers, not A4 prose",
+      "future_usage": "No firmware authority granted; only specifically reconciled fixtures can later be selected."
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/conformance/tools/check_fixture_semantics.py",
+      "blob_sha": "094766f1e69607f3669c79a50dda1d878c324c2a",
+      "commit_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+      "disposition": null,
+      "reason": "Exact path discovered; semantic review not complete. No reusable disposition invented.",
+      "classification_provenance": "UNREVIEWED",
+      "current_authority": "BASE F01/F02/F03/F04 and actual registered consumers, not A4 prose",
+      "future_usage": "No firmware authority granted; only specifically reconciled fixtures can later be selected."
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/conformance/tools/check_manifest_controls.py",
+      "blob_sha": "664855e26b9e89e8798ceb869e6c2d036767f6d9",
+      "commit_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+      "disposition": null,
+      "reason": "Exact path discovered; semantic review not complete. No reusable disposition invented.",
+      "classification_provenance": "UNREVIEWED",
+      "current_authority": "BASE F01/F02/F03/F04 and actual registered consumers, not A4 prose",
+      "future_usage": "No firmware authority granted; only specifically reconciled fixtures can later be selected."
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/conformance/tools/check_ownership_controls.py",
+      "blob_sha": "1a7406f8027de0a4deade1b4f06541a0ab06c57d",
+      "commit_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+      "disposition": null,
+      "reason": "Exact path discovered; semantic review not complete. No reusable disposition invented.",
+      "classification_provenance": "UNREVIEWED",
+      "current_authority": "BASE F01/F02/F03/F04 and actual registered consumers, not A4 prose",
+      "future_usage": "No firmware authority granted; only specifically reconciled fixtures can later be selected."
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/conformance/tools/check_primary_entry_controls.py",
+      "blob_sha": "809cf700d05eb69ee9bc86d69f588b671023ae81",
+      "commit_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+      "disposition": null,
+      "reason": "Exact path discovered; semantic review not complete. No reusable disposition invented.",
+      "classification_provenance": "UNREVIEWED",
+      "current_authority": "BASE F01/F02/F03/F04 and actual registered consumers, not A4 prose",
+      "future_usage": "No firmware authority granted; only specifically reconciled fixtures can later be selected."
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/conformance/tools/check_r1_controls.py",
+      "blob_sha": "59d71110cec400fbe3bd1a12f2119204f6dff533",
+      "commit_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+      "disposition": null,
+      "reason": "Exact path discovered; semantic review not complete. No reusable disposition invented.",
+      "classification_provenance": "UNREVIEWED",
+      "current_authority": "BASE F01/F02/F03/F04 and actual registered consumers, not A4 prose",
+      "future_usage": "No firmware authority granted; only specifically reconciled fixtures can later be selected."
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/conformance/tools/check_route_registration.py",
+      "blob_sha": "c1c62ca268e7860a45a25ddb44b9957e20514f31",
+      "commit_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+      "disposition": null,
+      "reason": "Exact path discovered; semantic review not complete. No reusable disposition invented.",
+      "classification_provenance": "UNREVIEWED",
+      "current_authority": "BASE F01/F02/F03/F04 and actual registered consumers, not A4 prose",
+      "future_usage": "No firmware authority granted; only specifically reconciled fixtures can later be selected."
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/conformance/tools/check_tooling_controls.py",
+      "blob_sha": "c1dd059de016a3c39b06e35827cf4fe982d9bf3a",
+      "commit_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+      "disposition": null,
+      "reason": "Exact path discovered; semantic review not complete. No reusable disposition invented.",
+      "classification_provenance": "UNREVIEWED",
+      "current_authority": "BASE F01/F02/F03/F04 and actual registered consumers, not A4 prose",
+      "future_usage": "No firmware authority granted; only specifically reconciled fixtures can later be selected."
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/conformance/tools/extract_route_inventory.py",
+      "blob_sha": "e2c5de705fd7b69d6a89e7238e740870693d4274",
+      "commit_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+      "disposition": null,
+      "reason": "Exact path discovered; semantic review not complete. No reusable disposition invented.",
+      "classification_provenance": "UNREVIEWED",
+      "current_authority": "BASE F01/F02/F03/F04 and actual registered consumers, not A4 prose",
+      "future_usage": "No firmware authority granted; only specifically reconciled fixtures can later be selected."
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/conformance/tools/finalize_flutter_manifest.py",
+      "blob_sha": "f9906bbfc1e0eba571d2ba04cba1107861f5b4e1",
+      "commit_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+      "disposition": null,
+      "reason": "Exact path discovered; semantic review not complete. No reusable disposition invented.",
+      "classification_provenance": "UNREVIEWED",
+      "current_authority": "BASE F01/F02/F03/F04 and actual registered consumers, not A4 prose",
+      "future_usage": "No firmware authority granted; only specifically reconciled fixtures can later be selected."
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/conformance/tools/generate_flutter_package.py",
+      "blob_sha": "a2c979ee19baa39624f89a67a96b474dae3a48fa",
+      "commit_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+      "disposition": null,
+      "reason": "Exact path discovered; semantic review not complete. No reusable disposition invented.",
+      "classification_provenance": "UNREVIEWED",
+      "current_authority": "BASE F01/F02/F03/F04 and actual registered consumers, not A4 prose",
+      "future_usage": "No firmware authority granted; only specifically reconciled fixtures can later be selected."
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/conformance/tools/git_ownership.py",
+      "blob_sha": "19b4d8c886c04f7466cb42e2b4b754972fead11a",
+      "commit_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+      "disposition": null,
+      "reason": "Exact path discovered; semantic review not complete. No reusable disposition invented.",
+      "classification_provenance": "UNREVIEWED",
+      "current_authority": "BASE F01/F02/F03/F04 and actual registered consumers, not A4 prose",
+      "future_usage": "No firmware authority granted; only specifically reconciled fixtures can later be selected."
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/conformance/tools/gui_smoke_test.cjs",
+      "blob_sha": "d1ae6072c7dce1d0e72b44e434571ee86e72ab91",
+      "commit_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+      "disposition": null,
+      "reason": "Exact path discovered; semantic review not complete. No reusable disposition invented.",
+      "classification_provenance": "UNREVIEWED",
+      "current_authority": "BASE F01/F02/F03/F04 and actual registered consumers, not A4 prose",
+      "future_usage": "No firmware authority granted; only specifically reconciled fixtures can later be selected."
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/conformance/tools/provision_tooling.py",
+      "blob_sha": "b89f3f3ca8f211c4bb59864ac5e289a4d1f8aa8f",
+      "commit_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+      "disposition": null,
+      "reason": "Exact path discovered; semantic review not complete. No reusable disposition invented.",
+      "classification_provenance": "UNREVIEWED",
+      "current_authority": "BASE F01/F02/F03/F04 and actual registered consumers, not A4 prose",
+      "future_usage": "No firmware authority granted; only specifically reconciled fixtures can later be selected."
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/conformance/tools/run_f01_reference_checks.py",
+      "blob_sha": "77e418bd6b631ca394aa6179562849f71cb31bbb",
+      "commit_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+      "disposition": "REUSABLE_WITH_DOCUMENTED_ADAPTATION",
+      "reason": "Exact runner executed read-only with --no-evidence against base: 108 vector expectations, 69 digest/string matches, 9 negative probes. Hardcoded historical manifest source label must not be treated as actual new source identity.",
+      "classification_provenance": "preserved R2, artifact-level not per-entry completion",
+      "current_authority": "BASE F01/F02/F03/F04 and actual registered consumers, not A4 prose",
+      "future_usage": "No firmware authority granted; only specifically reconciled fixtures can later be selected."
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/conformance/tools/strict_policy.py",
+      "blob_sha": "7aa0df21aef524ae77f634440679002b718a83af",
+      "commit_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+      "disposition": null,
+      "reason": "Exact path discovered; semantic review not complete. No reusable disposition invented.",
+      "classification_provenance": "UNREVIEWED",
+      "current_authority": "BASE F01/F02/F03/F04 and actual registered consumers, not A4 prose",
+      "future_usage": "No firmware authority granted; only specifically reconciled fixtures can later be selected."
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/evidence/a4-r1/tooling-provenance-addendum.txt",
+      "blob_sha": "e288d45cbcbea477d1072578413837b3fe991921",
+      "commit_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+      "disposition": "HISTORICAL_EVIDENCE_ONLY",
+      "reason": "Preserve default tooling vs configured tooling distinction and malformed interpreter identity output. Not proof of current environment; no historical full campaign rerun.",
+      "classification_provenance": "preserved R2, artifact-level not per-entry completion",
+      "current_authority": "BASE F01/F02/F03/F04 and actual registered consumers, not A4 prose",
+      "future_usage": "No firmware authority granted; only specifically reconciled fixtures can later be selected."
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/interface-inventory.json",
+      "blob_sha": "61c178c8f9f4b840b8051c2a44b7407cf51a2a0e",
+      "commit_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+      "disposition": "HISTORICAL_EVIDENCE_ONLY",
+      "reason": "61 static source routes, no live OpenAPI proof. Current routes/owners must be re-derived; full route-by-route reconciliation pending.",
+      "classification_provenance": "preserved R2, artifact-level not per-entry completion",
+      "current_authority": "BASE F01/F02/F03/F04 and actual registered consumers, not A4 prose",
+      "future_usage": "No firmware authority granted; only specifically reconciled fixtures can later be selected."
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/interface-inventory.md",
+      "blob_sha": "1831cc15a031c1dd1ce376d53c4100d22da83a7a",
+      "commit_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+      "disposition": null,
+      "reason": "Exact path discovered; semantic review not complete. No reusable disposition invented.",
+      "classification_provenance": "UNREVIEWED",
+      "current_authority": "BASE F01/F02/F03/F04 and actual registered consumers, not A4 prose",
+      "future_usage": "No firmware authority granted; only specifically reconciled fixtures can later be selected."
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/interface-status-matrix.json",
+      "blob_sha": "2936d37d8eb162724d4a6bf316a9f480613cc23d",
+      "commit_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+      "disposition": "HISTORICAL_EVIDENCE_ONLY",
+      "reason": "Historical A4 implementation/evidence vocabulary not P4 current verification.",
+      "classification_provenance": "preserved R2, artifact-level not per-entry completion",
+      "current_authority": "BASE F01/F02/F03/F04 and actual registered consumers, not A4 prose",
+      "future_usage": "No firmware authority granted; only specifically reconciled fixtures can later be selected."
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/packages/embedded/PACKAGE_MANIFEST.json",
+      "blob_sha": "2739a750e809c9d85b2c1fb85d412c6b94981158",
+      "commit_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+      "disposition": null,
+      "reason": "Exact path discovered; semantic review not complete. No reusable disposition invented.",
+      "classification_provenance": "UNREVIEWED",
+      "current_authority": "BASE F01/F02/F03/F04 and actual registered consumers, not A4 prose",
+      "future_usage": "No firmware authority granted; only specifically reconciled fixtures can later be selected."
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/packages/embedded/PACKAGE_SOURCES.json",
+      "blob_sha": "b5308e227fd11a8dabc40a94699c1c82c92f53d2",
+      "commit_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+      "disposition": null,
+      "reason": "Exact path discovered; semantic review not complete. No reusable disposition invented.",
+      "classification_provenance": "UNREVIEWED",
+      "current_authority": "BASE F01/F02/F03/F04 and actual registered consumers, not A4 prose",
+      "future_usage": "No firmware authority granted; only specifically reconciled fixtures can later be selected."
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/packages/embedded/README.md",
+      "blob_sha": "ad9f0ba406417c2ad6f81762b10e9b570d798a83",
+      "commit_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+      "disposition": null,
+      "reason": "Exact path discovered; semantic review not complete. No reusable disposition invented.",
+      "classification_provenance": "UNREVIEWED",
+      "current_authority": "BASE F01/F02/F03/F04 and actual registered consumers, not A4 prose",
+      "future_usage": "No firmware authority granted; only specifically reconciled fixtures can later be selected."
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/packages/embedded/contract-coverage.json",
+      "blob_sha": "842a5387d2f11d4bb9b83d582bca730a833c7589",
+      "commit_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+      "disposition": "REUSABLE_WITH_DOCUMENTED_ADAPTATION",
+      "reason": "Useful crosswalk, but historical baseline and A4 resource/science prose require current source correction; complete entry-by-entry reconciliation still pending.",
+      "classification_provenance": "preserved R2, artifact-level not per-entry completion",
+      "current_authority": "BASE F01/F02/F03/F04 and actual registered consumers, not A4 prose",
+      "future_usage": "No firmware authority granted; only specifically reconciled fixtures can later be selected."
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/packages/embedded/f01-reference-verification.md",
+      "blob_sha": "b98198ee5530f6e9b14d2e287c760b1a4f807f17",
+      "commit_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+      "disposition": "REUSABLE_WITH_DOCUMENTED_ADAPTATION",
+      "reason": "Keep offline/JCS/no-target qualification; current source SHA/runtime must be recorded; v1 image bound differs from v2/v3 and prose is not schema authority.",
+      "classification_provenance": "preserved R2, artifact-level not per-entry completion",
+      "current_authority": "BASE F01/F02/F03/F04 and actual registered consumers, not A4 prose",
+      "future_usage": "No firmware authority granted; only specifically reconciled fixtures can later be selected."
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/packages/embedded/f01-semantic-map.md",
+      "blob_sha": "205043bef9a3c63aeec5c4bbb46623e72eb6d798",
+      "commit_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+      "disposition": "REUSABLE_WITH_DOCUMENTED_ADAPTATION",
+      "reason": "Safety non-equivalences useful; rejects literal reuse: flow unit V, PPFD sensor implication, position_degrees/pulse_count, pump A/B, accepted ACK and degraded/failed quality conflict with actual F01. Metadata does not prove durable JPEG receipt.",
+      "classification_provenance": "preserved R2, artifact-level not per-entry completion",
+      "current_authority": "BASE F01/F02/F03/F04 and actual registered consumers, not A4 prose",
+      "future_usage": "No firmware authority granted; only specifically reconciled fixtures can later be selected."
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/packages/embedded/gap-duplicate-replay-semantics.md",
+      "blob_sha": "bb0970710beafd4f503a2a2b8ec47598e3ff19cb",
+      "commit_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+      "disposition": "SUPERSEDED_BY_BASE",
+      "reason": "Current B4 implements durable cursors, accepts higher gaps with record, and rejects event id reused under another key even another boot. A4 consumer policy and schema projection are not current B4 behavior.",
+      "classification_provenance": "preserved R2, artifact-level not per-entry completion",
+      "current_authority": "BASE F01/F02/F03/F04 and actual registered consumers, not A4 prose",
+      "future_usage": "No firmware authority granted; only specifically reconciled fixtures can later be selected."
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/A4/packages/embedded/resource-ids.json",
+      "blob_sha": "1a5d02d5998f9c61f8e531dde87388b67adc3565",
+      "commit_sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+      "disposition": "SUPERSEDED_BY_BASE",
+      "reason": "pump_a/pump_b secondary loop not BOM or canonical resource keys; vent degrees not F01 fields; ack is not completion. Use scoped pump and explicit window a/b domain keys.",
+      "classification_provenance": "preserved R2, artifact-level not per-entry completion",
+      "current_authority": "BASE F01/F02/F03/F04 and actual registered consumers, not A4 prose",
+      "future_usage": "No firmware authority granted; only specifically reconciled fixtures can later be selected."
+    }
+  ],
+  "remaining_exact": [
+    "PACKAGE_MANIFEST.json, PACKAGE_SOURCES.json and README.md still lack complete content reconciliation.",
+    "contract-coverage.json, interface-inventory.json and interface-status-matrix.json require per-entry, not file-level, comparison.",
+    "Conformance tooling listed here is discovered, not all semantically reviewed. Embedded fixture references must be followed from manifests/inventories; this list is not claimed to exhaust transitive embedded fixture dependencies."
+  ],
+  "qualification": "Null disposition deliberately denotes unfinished review, not BLOCKED and not an allowed final disposition. No full A4/A7 campaign run."
+}
