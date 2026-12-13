@@ -1,6 +1,6 @@
 {
   "lane": "P4",
-  "checkpoint": "P4_CP01_R5_REMAINING_CENSUS_CLOSURE",
+  "checkpoint": "P4_CP01_R6_FINITE_CLOSURE",
   "base_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
   "subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
   "status": "PARTIAL_RECOVERABLE_CHECKPOINT",
@@ -27,10 +27,12 @@
     "R4-01 R3-B command effects/trust-chain census closed with documented qualifications; implementation defects remain explicitly uncorrected.",
     "R4: four new bounded component-composition probes passed; no broker or physical execution.",
     "R5 allocation recovered exact published R4 tree from shallow BASE with byte-identical untracked P4 files; 55 manifest entries verified.",
-    "R5: all remaining catalog, sensor-math, projection-contract and worker ranges reviewed nontruncated; validator tail completed. Read/model consumers still essential gaps."
+    "R5: all remaining catalog, sensor-math, projection-contract and worker ranges reviewed nontruncated; validator tail completed. Read/model consumers still essential gaps.",
+    "R6 exact publication/tree/parent/BASE ancestry and 63-entry manifest verified; two exact Central additions recovered.",
+    "R6 C closed with documented qualifications: all missing read-side ranges; repository/schema/context/compatibility material consumers and actual climate/R1-R5 eligibility reviewed."
   ],
   "remaining": [
-    "R3-C: iot/f02c_read.py1-459,510-673,825-921; then repository/schema/current measurement context and feature/model compatibility. Math/catalog/contracts/worker missing source ranges completed in R5; no C closure yet.",
+    "A4_FINAL:docs/M3/parallel/A4/packages/embedded/PACKAGE_MANIFEST.json: first artifacts entry; exact full project prefix retained in prior crosswalk. Then PACKAGE_SOURCES, README, contract-coverage, relevant interface-inventory/status entries and transitive fixtures.",
     "R3-A: V4 full sections 3–9 and 11–12 are not completely read; bounded 6.1/7.1/9 and selected M4/M5 portions cannot stand for all mandatory sections.",
     "R3-A: V3 mandatory sections and M3-A/C/E remaining ranges; full CP02/CP02-R2/CP03 qualification chain beyond preserved G7/G8 must still be reconciled.",
     "R3-D: PACKAGE_MANIFEST.json, PACKAGE_SOURCES.json and README.md still lack complete content reconciliation.",
@@ -53,13 +55,13 @@
     "qualification": "Host checks only; no native/canonical runtime, device or hardware qualification."
   },
   "blockers": [],
-  "next_action": "R5_C_F02C_READ_LINE_1_THEN_TRANSITIVE_CURRENT_AND_MODEL_CONSUMERS",
+  "next_action": "R6_D_IMMUTABLE_A4_PER_ENTRY_RECONCILIATION_THEN_A",
   "general_central_review_required": false,
   "owner_action_required": false,
   "next_action_gate": "CP01 incomplete; no CP02 execution. Independent P4 Central publication/review pending, not General Central escalation.",
   "recovered_archive_sha": "44f494c0453933623e539d6cb31fffcefe84a1ae",
   "publication_authority": "INDEPENDENT_P4_LANE_CENTRAL",
-  "prior_published_entry": "fdd67321e7bffdab9714f6bfab112d4431992c43",
+  "prior_published_entry": "8f72cb7961d628520478ca098d272be7d82e7547",
   "cp02_authorized": false,
   "r3_test_results": "evidence/CP01_R3_TEST_RESULTS.json",
   "r4_closure_ledger": "evidence/CP01_R4_CLOSURE_LEDGER.json",
@@ -70,6 +72,12 @@
   },
   "r5_closure_ledger": "evidence/CP01_R5_CLOSURE_LEDGER.json",
   "r5_new_tests": {
+    "executed": 0,
+    "passed": 0,
+    "failed": 0
+  },
+  "r6_closure_ledger": "evidence/CP01_R6_CLOSURE_LEDGER.json",
+  "r6_new_tests": {
     "executed": 0,
     "passed": 0,
     "failed": 0

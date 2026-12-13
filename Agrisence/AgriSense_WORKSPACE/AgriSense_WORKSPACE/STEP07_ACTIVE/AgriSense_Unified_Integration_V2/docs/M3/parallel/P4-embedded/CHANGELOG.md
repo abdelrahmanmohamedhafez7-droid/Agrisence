@@ -63,3 +63,31 @@ Shared integration findings remain General Central-owned review, not reopened B 
 P4 production fixes. Native/physical calibration, scientific suitability and G03/G04/
 F05 ownership remain explicit future dependencies, never invented measurements.
 CP01 unaccepted; CP02/push/PR/merge/deployment/physical outputs remain prohibited.
+
+## R6 authoritative current checkpoint
+
+`P4_CP01_R6_PARTIAL_RECOVERABLE_CHECKPOINT`: **C closed with documented qualification**;
+B/E qualified closure preserved. Three closed/two open. C evidence is consolidated in
+`evidence/CP01_R6_C_FINAL_CONSUMER_CENSUS.json` and `CP01_R6_C_CLOSURE.md`, ledger
+`CP01_R6_CLOSURE_LEDGER.json`. All exact missing read ranges completed, material
+repository/schema/current-context/compatibility and actual model consumers resolved.
+Legacy helper weaknesses, synthetic-only policy, unknown training/physical authority
+and absence of automatic projection-to-model bridge explicitly qualify closure.
+Do not reopen C solely for implementation debt. No new tests;628 prior host checks
+and A4 reference counts retained, not rerun.
+
+Next **D**: immutable A4 `packages/embedded/PACKAGE_MANIFEST.json`, first artifacts
+entry, then PACKAGE_SOURCES/README/coverage and relevant inventory/status + transitive
+fixtures. Exact full paths/pins are in R3 crosswalk. R6 only recovered missing A4 object
+and parsed top-level shapes/counts for next cursor; NO per-entry closure claimed.
+D remains OPEN. A remains OPEN at preserved mandatory plan/historical boundaries and
+must follow D. Do not reopen historical engineering or advance CP02.
+
+Entry8f72cb7961d628520478ca098d272be7d82e7547/tree3d8fc1f9bd2ddce32f3ae5a3cf47e29679e8bc14
+verified; only manifest+GENERAL_CENTRAL_SHARED_CONTRACT_DISPOSITION.md incorporated
+from publication. That decision remains exact and authoritative: SC01 wrapper,
+SC02 operation_version, SC03 outcome/independent qualification, SC04 operation_evidence
+are OPEN fail-closed General Central-owned. F01V3 BASE is development reference, no
+firmware contract freeze/live interoperability acceptance or alternate wire format.
+No production change, push, PR, merge, physical action, deployment or A7 rerun.
+CP01 unaccepted; independent P4 Central publication/review only; CP02 prohibited.

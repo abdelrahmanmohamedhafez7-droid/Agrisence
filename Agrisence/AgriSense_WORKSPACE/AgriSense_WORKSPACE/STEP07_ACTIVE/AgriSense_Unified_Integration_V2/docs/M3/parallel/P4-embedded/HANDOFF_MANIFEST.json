@@ -1,40 +1,40 @@
 {
-  "version": "0.1.0-r5-partial",
+  "version": "0.1.0-r6-partial",
   "subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-  "prior_published_entry": "fdd67321e7bffdab9714f6bfab112d4431992c43",
+  "prior_published_entry": "8f72cb7961d628520478ca098d272be7d82e7547",
   "publication_authority": "INDEPENDENT_P4_LANE_CENTRAL",
   "self_hash_excluded": true,
-  "qualification": "R5 partial: B/E qualified closed; C/D/A essential census gaps; no acceptance",
+  "qualification": "R6: B/C/E qualified census closed; D/A essential unread; no CP01 acceptance",
   "files": [
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/CENTRAL_REVIEW_PACKET.md",
-      "bytes": 4218,
-      "sha256": "e8ec14494346a23194c9c67e0cb877cd4cf3be33a8852d1bf42897a68899b0dc"
+      "bytes": 6146,
+      "sha256": "d68d1bdfc0a8d59054b074dce021cc245b7c8d0cef0e974f108593313c075035"
     },
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/CHANGELOG.md",
-      "bytes": 4718,
-      "sha256": "a60d5ddbb7250bd257007b64d1079d17244b3eb59f1b80e368a1d57eef8e104c"
+      "bytes": 6646,
+      "sha256": "09673ce3403ec47afa1bb81303a0e2f61876e4721b8690bdd875fa5a056734fa"
     },
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/README.md",
-      "bytes": 4697,
-      "sha256": "da2f70f0a72b36302746465c845657427892cb3c0d2e209bc0725b1195a55d70"
+      "bytes": 6625,
+      "sha256": "f02fedc9ad57479ef6e07ab243a94ef0896c0c708867edec4f4c6d5abd24aac2"
     },
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/RECOVERY.md",
-      "bytes": 5492,
-      "sha256": "6e7ab28d344a42c7e861eab2bf24acb6fdbdddbc7e6e1bcc65624dd4f022c0d6"
+      "bytes": 7420,
+      "sha256": "8246c4eed4e66c2778ccffefb3bd2ae90bb26bb35d98052881aca4fffea4501c"
     },
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/STATUS.json",
-      "bytes": 5489,
-      "sha256": "c14cf6bc3daf7972edc350c4bdb47cf82fcb2152f63761ce4625544bcb6e4318"
+      "bytes": 5965,
+      "sha256": "62eed0e4a7940ed27629a6f64633090b1411e5ec7e270e4ba8476cd81d38ecd0"
     },
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/STATUS.md",
-      "bytes": 1964,
-      "sha256": "f8af3a81ad57b2352b511c2dcf3fa7401a97bd015575ca894bf1c40ada2aa755"
+      "bytes": 2574,
+      "sha256": "0be52b57290e513e79da712f171c4f6eb021a8ebf159760b1875c7ebc1293e79"
     },
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_A4_RECONCILIATION.md",
@@ -270,6 +270,21 @@
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R5_SCOPE_VERIFICATION.json",
       "bytes": 5422,
       "sha256": "33a20fabbaba257bfc9d7e8f31e93f86896ba4e98696650e9ba7244ce103d895"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R6_CLOSURE_LEDGER.json",
+      "bytes": 36175,
+      "sha256": "ed8d881c58135f59567474ee097b9a9c53c97753cefb62dda507d24e9ad95d0a"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R6_C_CLOSURE.md",
+      "bytes": 21918,
+      "sha256": "d8dd0acd03739e4f9b28f7d2444237257904aa977b45b3bd8e5fe1a7cf8c2a6f"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R6_C_FINAL_CONSUMER_CENSUS.json",
+      "bytes": 15617,
+      "sha256": "0a28a4d3c7fa48a777d142176abc6b79f7952143c9a9e0c1a09e0899a588c844"
     },
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_REMOTE_REFS_AFTER.tsv",

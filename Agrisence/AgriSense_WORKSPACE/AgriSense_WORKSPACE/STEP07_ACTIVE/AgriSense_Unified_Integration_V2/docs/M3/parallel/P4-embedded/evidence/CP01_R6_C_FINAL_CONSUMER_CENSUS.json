@@ -1,0 +1,408 @@
+{
+  "obligation_id": "R3-C",
+  "current_disposition": "CLOSED_WITH_DOCUMENTED_QUALIFICATION",
+  "source_pins": [
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f02c_read.py",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob": "bd49046c25428c68000b8a4a0eb7e54a4c84f573"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f02c_repository.py",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob": "f180e993af96bc25d3496f42692b6930e4f8c96e"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f02c_schema.py",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob": "aa5e130f055ec3cd702a89a9c9f4a67f3249c2ba"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f02_measurement_context.py",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob": "9bdec03086a36edce0b4764f3e0cb8cdd8e0c8d9"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/preprocessing/feature_compatibility.py",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob": "517f404fab546603d4032628c6fd0a70cf1647fc"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/config/f02_b3_2_feature_contracts.json",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob": "5ecc82a3607a5585b2d59714a705b1e5fa4d57ff"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/config/settings.py",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob": "c36f4a5e5e25b4c8a2ba3886b9012e4838b9b711"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/config/model_config.json",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob": "9818ec3049375970a3a593aa3b58fc827fa61f50"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/config/crop_models.json",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob": "c833c5e5ee55de09a30f282265344fb6b8f79b90"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/config/feature_bounds.json",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob": "e87c7357fc55eccb5b3f2745c85afd6233c66bf5"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/preprocessing/feature_engineering.py",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob": "ba8ff4e3b5a7651d4e5c87158bea74c4792f50fc"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/models/prediction_pipeline.py",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob": "aee394ad5cc95e7a482c101bd4adc5e458747b5d"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/models/cucumber_prediction_pipeline.py",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob": "2af1d497f3e41d84d7c4f9ecce2faa2a77542748"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/models/crop_model_router.py",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob": "4f62a0702c5593b6e76b466c2ef6db942a6dd23c"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/services/preplanting_service.py",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob": "b44a43273aa1cd5b1932e573280089c8386fed6d"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/services/core_component_registry.py",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob": "16b7244c8cbc435d286ceb15c30685a6c914d816"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/config/core_component_registry.json",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob": "b98d2878dbb8a00b727783469f5f47680b8e290f"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/rules/backend_adapter.py",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob": "6d3394e04de6b26f070283bc1312782486ab556b"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/agrisense/images.py",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob": "c8f9461a1f1ee5f4217c3cfd761b1f13c8ba80ed"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/agrisense/rules_bridge.py",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob": "bfd0701b96a8b975312c24cc9485b98b5c3061c0"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/agrisense/adapters.py",
+      "commit": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "blob": "b6fd0b882987e8e1d9912ad3c28a16f5e2ed8ef7"
+    }
+  ],
+  "reviewed_ranges": {
+    "iot/f02c_read.py": [
+      "1-100",
+      "101-200",
+      "201-300",
+      "301-400",
+      "401-459",
+      "510-609",
+      "610-673",
+      "825-921 EOF"
+    ],
+    "iot/f02c_repository.py": [
+      "1-100",
+      "101-200",
+      "201-300",
+      "301-400",
+      "401-500",
+      "501-600",
+      "601-700",
+      "701-819 EOF"
+    ],
+    "iot/f02c_schema.py": [
+      "1-100",
+      "101-200",
+      "201-290 EOF"
+    ],
+    "iot/f02_measurement_context.py": [
+      "1-100",
+      "101-200",
+      "201-300",
+      "301-400",
+      "401-500",
+      "501-600",
+      "601-700",
+      "701-734 EOF"
+    ],
+    "preprocessing/feature_compatibility.py": [
+      "1-100",
+      "101-200",
+      "201-300",
+      "301-400",
+      "401-500",
+      "501-600",
+      "601-700",
+      "701-800",
+      "801-900",
+      "901-944 EOF"
+    ],
+    "config/f02_b3_2_feature_contracts.json": [
+      "structured material quantity/unit/method/refusal projections R1-R4; climate raw and engineered order/window; journey applicability; not all584-entry certification"
+    ],
+    "config/settings.py": [
+      "1-61 EOF"
+    ],
+    "config/model_config.json": [
+      "input/models/preprocessing"
+    ],
+    "config/crop_models.json": [
+      "all crops and policy"
+    ],
+    "config/feature_bounds.json": [
+      "all features/units/bounds policy"
+    ],
+    "preprocessing/feature_engineering.py": [
+      "1-55 EOF"
+    ],
+    "models/prediction_pipeline.py": [
+      "54-164 EOF"
+    ],
+    "models/cucumber_prediction_pipeline.py": [
+      "1-90",
+      "71-158 EOF"
+    ],
+    "models/crop_model_router.py": [
+      "1-128 EOF"
+    ],
+    "services/preplanting_service.py": [
+      "1-38 guarded wrappers/core inputs"
+    ],
+    "services/core_component_registry.py": [
+      "89-170 material invoke/validate path"
+    ],
+    "config/core_component_registry.json": [
+      "active/components all entries"
+    ],
+    "rules/backend_adapter.py": [
+      "24-64 R3/R4 wrappers"
+    ],
+    "agrisense/images.py": [
+      "1-61 EOF"
+    ],
+    "agrisense/rules_bridge.py": [
+      "85-133 disease prediction/guidance"
+    ],
+    "agrisense/adapters.py": [
+      "174-230 EOF"
+    ]
+  },
+  "preserved_sources": [
+    "CP01_R5_C_SOURCE_REVIEW.md",
+    "CP01_R5_C_MEASUREMENT_PROJECTION_AND_CONSUMERS.json",
+    "CP01_R3_SCIENCE_AND_FRESHNESS_CENSUS.json"
+  ],
+  "verification_class": "STATIC_SOURCE_CONSUMER_CENSUS_NO_NEW_EXECUTION",
+  "new_material_findings": [
+    "Read-time snapshot scope/authority and origin revalidation separates current/last-known/device claim; internal trusted scope not authentication.",
+    "Exact immutable policy registry with managed transaction; projections lack universal source FKs; weaker legacy helpers explicitly qualified.",
+    "Live-context opaque refs and pinned source/policy/assignment/time lineage; public evidence never model capability.",
+    "Actual scalar model order six10,5min±6s,10min horizon; tomato120/cucumber122; persistence fallback and unknown training semantics retained.",
+    "R1-R5 typed evidence unavailable at scalar boundaries, optional nutrient exclusion and no physical/actuator authority."
+  ],
+  "unresolved_census_items": [],
+  "new_tests": {
+    "executed": 0,
+    "passed": 0,
+    "failed": 0
+  },
+  "applicable_preserved_tests": 628,
+  "documented_future_dependencies": [
+    "SC01-SC04 OPEN fail-closed General Central-owned",
+    "G03 durable decoded capture/image authority",
+    "G04/F05 integrated consumer and native interop",
+    "Physical commissioning/calibration and scientifically representative model validation"
+  ],
+  "next_exact_source_cursor": null,
+  "entry_verification": {
+    "published_entry": "8f72cb7961d628520478ca098d272be7d82e7547",
+    "published_tree": "3d8fc1f9bd2ddce32f3ae5a3cf47e29679e8bc14",
+    "published_parent": "34274b7aeeb9283df266818114d7189f2ed88781",
+    "local_entry": "5d1ed84ddc3b473cd6426c8b29757e8c10261c49",
+    "local_entry_tree": "24b38baf6719d18da608d394340d940bebb6cabf",
+    "clean_before_recovery": true,
+    "manifest_verified": 63,
+    "minimal_recovery": "Exact two published files only; no reset/switch/rebase",
+    "source_base_ancestry_and_P4_scope": "PASS"
+  },
+  "protected_refs_verification": [
+    {
+      "ref": "refs/heads/arena/0561e9ea-agrisence",
+      "entry": "be540d36114e81e8694deead5462d06e382aeabc",
+      "exit": "be540d36114e81e8694deead5462d06e382aeabc",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/2992a1da-agrisence",
+      "entry": "e6238be926f1ea35b73d4f76ea0bab2b3039a66e",
+      "exit": "e6238be926f1ea35b73d4f76ea0bab2b3039a66e",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/2992a1da-agrisense",
+      "entry": "515f0fbefed8ac73712fab764aeb4423a0e54f83",
+      "exit": "515f0fbefed8ac73712fab764aeb4423a0e54f83",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/33eb9825-agrisence",
+      "entry": "73075c2952d1fc4d42a82735e09a883f5443d150",
+      "exit": "73075c2952d1fc4d42a82735e09a883f5443d150",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/38ada4cb-agrisence",
+      "entry": "a7393fbbf0e1d61daf8b308d69836b8fe2d71b92",
+      "exit": "a7393fbbf0e1d61daf8b308d69836b8fe2d71b92",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/39adb68d-agrisence",
+      "entry": "41db190a46bd7427c0077035df8d13c0ceb34a22",
+      "exit": "41db190a46bd7427c0077035df8d13c0ceb34a22",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/4b693cfa-agrisence",
+      "entry": "c47f4a9e3c4d49245865c98ec271d55f19ab5062",
+      "exit": "c47f4a9e3c4d49245865c98ec271d55f19ab5062",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/797cdd6a-agrisence",
+      "entry": "0b811b56c9562f3ae88758ce0630d3b4ad4f0a7c",
+      "exit": "0b811b56c9562f3ae88758ce0630d3b4ad4f0a7c",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/ab4efc72-agrisence",
+      "entry": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+      "exit": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/b7904c38-agrisense",
+      "entry": "91ff1cf386e38d273f0c7384ac6c4472c480eabb",
+      "exit": "91ff1cf386e38d273f0c7384ac6c4472c480eabb",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/d047b5b9-agrisence",
+      "entry": "bca1ad5a580492f15c9b2f5df672aeb0fb3bbe0d",
+      "exit": "bca1ad5a580492f15c9b2f5df672aeb0fb3bbe0d",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/eb780cb6-agrisence",
+      "entry": "2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4",
+      "exit": "2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/eb780cb6-agrisense",
+      "entry": "f27007e37a91555530d006f1c78f50c3e5657d0b",
+      "exit": "f27007e37a91555530d006f1c78f50c3e5657d0b",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/m3-a-audit",
+      "entry": "22df2cddf82983da3f7cce19b9931f2ebc56031b",
+      "exit": "22df2cddf82983da3f7cce19b9931f2ebc56031b",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/m3-b-ai-integration",
+      "entry": "ce12feb1718cd3b3f0ff87d8527be7682545a18c",
+      "exit": "ce12feb1718cd3b3f0ff87d8527be7682545a18c",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/m3-c-soil-nutrition",
+      "entry": "687912b4789d5a66ea2ead97ef4d45e2d22942fe",
+      "exit": "687912b4789d5a66ea2ead97ef4d45e2d22942fe",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/m3-d-irrigation-simulation",
+      "entry": "29defeb7d6d02a73d2b13d209cbf4ec9e5de364f",
+      "exit": "29defeb7d6d02a73d2b13d209cbf4ec9e5de364f",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/m3-e-ventilation-simulation",
+      "entry": "fb77eb64c9ed0a7b7c25fb7b9a27614098ae57bd",
+      "exit": "fb77eb64c9ed0a7b7c25fb7b9a27614098ae57bd",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/main",
+      "entry": "d80f903eb4d980c8e21d64447c31fc904f860a86",
+      "exit": "d80f903eb4d980c8e21d64447c31fc904f860a86",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/parallel/a5-offline-tooling",
+      "entry": "40e6eb71f4ffa1e720a82bcff31dd6ed13ae07dd",
+      "exit": "40e6eb71f4ffa1e720a82bcff31dd6ed13ae07dd",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/parallel/a6-storage-auth",
+      "entry": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+      "exit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/parallel/a7-secure-transport",
+      "entry": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+      "exit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/parallel/central-integration",
+      "entry": "41db190a46bd7427c0077035df8d13c0ceb34a22",
+      "exit": "41db190a46bd7427c0077035df8d13c0ceb34a22",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/parallel/integration-preparation",
+      "entry": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+      "exit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/parallel/s4-disease-compatibility",
+      "entry": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+      "exit": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+      "unchanged": true
+    }
+  ],
+  "checks": {
+    "new_tests_executed": 0,
+    "new_tests_passed": 0,
+    "new_tests_failed": 0,
+    "preserved_host_checks": 628,
+    "A4_reference": "108 vectors/69 digests/69 canonical/9 negative probes preserved; not rerun",
+    "shared_SC01_SC04": "OPEN fail-closed, General Central-owned",
+    "central_decision_record": "byte-identical publication"
+  }
+}
