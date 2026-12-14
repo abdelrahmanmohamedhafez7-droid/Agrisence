@@ -144,16 +144,16 @@ def test_supervised_timeout_after_device_broker_disconnect(connected):
     send(gateway,adapter.down,command(now,key,duration=1))
     adapter.process_one(timeout=8)
     received.get(timeout=8);received.get(timeout=8)
-    with SimulationProtectionLoop(receiver=r,node=node,interval_s=.02) as guard:
-        adapter.close()  # no subsequent MQTT processing
-        until=time.monotonic()+4
-        while time.monotonic()<until:
-            with r._connect() as conn:
-                state=conn.execute('SELECT state FROM device_pump').fetchone()[0]
-                ended=conn.execute('SELECT ended_at FROM device_operations').fetchone()[0]
-            if state=='failed': break
-            time.sleep(.02)
-        assert state=='failed' and ended is not None and guard.failure is None
+    guard=adapter.supervisor
+    adapter.close()  # no subsequent MQTT processing; original supervisor stays live
+    until=time.monotonic()+4
+    while time.monotonic()<until:
+        with r._connect() as conn:
+            state=conn.execute('SELECT state FROM device_pump').fetchone()[0]
+            ended=conn.execute('SELECT ended_at FROM device_operations').fetchone()[0]
+        if state=='failed': break
+        time.sleep(.02)
+    assert state=='failed' and ended is not None and guard.is_alive and guard.failure is None
 
 
 @requires_broker

@@ -169,11 +169,11 @@ def clock_at_live():
 
 
 def verifier_for(run, clock, *, node=NODE, principal='principal', version=1,
-                 device_id='d1', tls_subject='device-one'):
+                 device_id='d1', tls_subject='device-one', credential_id=None):
     return BrokerVerifier(enrollments=[EnrollmentMapping(
         tls_subject=tls_subject, principal_ref=principal,
         credential_version=version, environment=BROKER_ENV, node_id=node,
-        device_id=device_id)], clock=clock)
+        device_id=device_id, credential_id=credential_id)], clock=clock)
 
 
 def integrated_gateway(*, executor, environment, transport, clock, ledger_conn,

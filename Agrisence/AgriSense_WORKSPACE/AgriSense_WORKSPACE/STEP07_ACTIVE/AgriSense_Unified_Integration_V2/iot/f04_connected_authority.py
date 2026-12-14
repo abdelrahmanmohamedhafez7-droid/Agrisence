@@ -273,6 +273,11 @@ class AuthorityLeaseRegistry:
             lock.release()
 
 
+# Coordinators around the same executor must not create disjoint ordering domains.
+# The executor owns the shared registry for its lifetime; no cross-process lock is implied.
+_EXECUTOR_REGISTRY_GUARD = threading.Lock()
+
+
 class ConnectedAuthorityCoordinator:
     """The server-owned ordering point. The only thing the gateway consults.
 
@@ -284,7 +289,17 @@ class ConnectedAuthorityCoordinator:
         self._executor = executor
         self._clock = clock
         self._ledger_conn = ledger_conn
-        self._leases = AuthorityLeaseRegistry()
+        if executor is None:
+            self._leases = AuthorityLeaseRegistry()
+        else:
+            with _EXECUTOR_REGISTRY_GUARD:
+                registry = getattr(executor, '_f04_authority_leases', None)
+                if registry is None:
+                    registry = AuthorityLeaseRegistry()
+                    setattr(executor, '_f04_authority_leases', registry)
+                if type(registry) is not AuthorityLeaseRegistry:
+                    raise OrderingRefused('executor authority lease registry is invalid')
+                self._leases = registry
 
     # -- introspection ------------------------------------------------------ #
     @property

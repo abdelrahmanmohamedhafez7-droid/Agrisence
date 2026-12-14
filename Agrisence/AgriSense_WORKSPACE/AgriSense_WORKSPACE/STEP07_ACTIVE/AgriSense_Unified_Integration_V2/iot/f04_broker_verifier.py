@@ -165,6 +165,9 @@ class EnrollmentMapping:
     #: later F02 lookup use the claimed node; it does NOT grant authority.
     node_id: str
     device_id: str
+    # Explicit server-owned correspondence for outbound publication; legacy
+    # receipt-only enrollments intentionally leave this unset.
+    credential_id: str | None = None
 
     def __post_init__(self):
         if not self.tls_subject:

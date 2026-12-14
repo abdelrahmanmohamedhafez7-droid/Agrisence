@@ -56,3 +56,25 @@ def test_legacy_f03_simulation_sink_is_not_an_owner_publication_fence(world):
         assert conn.execute('SELECT count(*) FROM pump_stop_authorizations').fetchone()[0] == 0
     # This fixture sink is an in-process ledger test, not a device, transport or
     # publication; it shows why its semantics must not be mistaken for F04 authority.
+
+
+def test_direct_outbox_with_real_gateway_and_forged_context_cannot_publish(world):
+    from test_f04_owner_gateway_submission import gateway
+    pump, ledger, stop, now, _, _ = world
+    gw, transport = gateway(ledger, pump, now)
+    command = gw.issue_command(submission=stop).command
+    when = now.isoformat().replace('+00:00', 'Z')
+    claim = f03_outbox.claim_specific(ledger, command.command_id, 1,
+                                      owner_token='worker', now_utc=when)
+    pump.record_stop_publication_intent(ledger=ledger, submission=stop,
+        command_id=command.command_id, attempt_no=1, owner_token='worker', now=now)
+    adapter = _OutboxTransportAdapter(transport=transport, conn=ledger,
+        command_id=command.command_id, attempt_no=1,
+        topic_for=gw._down_topic_for(command), gateway=gw,
+        stop_context=(pump,stop,'worker'))
+    with pytest.raises(f03_outbox.DispatchInterrupted):
+        f03_outbox.dispatch(ledger, claim, adapter, now_utc=when)
+    assert not transport.sent
+    with pump.store._connect() as conn:
+        assert conn.execute('SELECT count(*) FROM pump_stop_publication_admissions').fetchone()[0]==0
+        assert conn.execute('SELECT count(*) FROM pump_stop_publication_consumptions').fetchone()[0]==0

@@ -271,3 +271,20 @@ def test_a_missing_projection_field_is_never_treated_as_agreement():
         gateway._require_correspondence(state={'authority': authority},
                                         message=message, projection=projection)
     assert exc.value.charge.subject == 'session_id_missing_from_projection'
+
+
+def test_coordinators_for_same_executor_share_authority_ordering():
+    class Executor:
+        pass
+    executor=Executor()
+    first=_coordinator(executor)
+    second=_coordinator(executor)
+    assert first.leases is second.leases
+    acquired=threading.Event()
+    with first.leases.acquire('n', purpose='publication'):
+        thread=threading.Thread(target=lambda: second.revoke_under_lease(
+            node_id='n', mutation=acquired.set))
+        thread.start()
+        assert not acquired.wait(.1)
+    thread.join(2)
+    assert acquired.is_set() and not thread.is_alive()

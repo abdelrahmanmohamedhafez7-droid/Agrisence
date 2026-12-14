@@ -541,6 +541,7 @@ class GreenhouseStore:
             raise PersistenceError('pump stop admission foreign key missing')
         self._ensure_pump_stop_bindings(conn)
         self._ensure_pump_stop_publication_admissions(conn)
+        self._ensure_pump_stop_publication_consumptions(conn)
         # M3-D irrigation-cycle lifecycle (P0-5): one persisted record per
         # (resource, cycle_number). The cycle is the coherent accounting unit
         # distinguishing lifetime quantities from the current cycle budget:
@@ -648,6 +649,34 @@ class GreenhouseStore:
                 raise PersistenceError(f'missing pump stop publication admission schema {name}')
             if existing is not None and existing['sql'] != ddl.replace(' IF NOT EXISTS ',' ',1):
                 raise PersistenceError(f'incompatible pump stop publication admission schema {name}')
+            conn.execute(ddl)
+
+    def _ensure_pump_stop_publication_consumptions(self, conn):
+        """Immutable one-shot handoff evidence; never an execution receipt."""
+        table = 'pump_stop_publication_consumptions'
+        statements = {
+            table: """CREATE TABLE IF NOT EXISTS pump_stop_publication_consumptions (
+                authorization_id TEXT PRIMARY KEY NOT NULL,
+                command_id TEXT NOT NULL UNIQUE,
+                consumed_at_utc TEXT NOT NULL,
+                FOREIGN KEY(authorization_id) REFERENCES pump_stop_publication_admissions(authorization_id)
+            )""",
+        }
+        for action in ('UPDATE', 'DELETE'):
+            name = table + '_no_' + action.lower()
+            statements[name] = (f"CREATE TRIGGER IF NOT EXISTS {name} BEFORE {action} ON {table} "
+                                "BEGIN SELECT RAISE(ABORT, 'immutable stop consumption'); END")
+        name = table + '_no_replace'
+        statements[name] = (f"CREATE TRIGGER IF NOT EXISTS {name} BEFORE INSERT ON {table} "
+            f"WHEN EXISTS(SELECT 1 FROM {table} WHERE authorization_id=NEW.authorization_id OR command_id=NEW.command_id) "
+            "BEGIN SELECT RAISE(ABORT, 'stop admission already consumed'); END")
+        present = conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (table,)).fetchone() is not None
+        for name, ddl in statements.items():
+            existing = conn.execute('SELECT sql FROM sqlite_master WHERE name=?', (name,)).fetchone()
+            if present and existing is None:
+                raise PersistenceError(f'missing pump stop consumption schema {name}')
+            if existing is not None and existing['sql'] != ddl.replace(' IF NOT EXISTS ', ' ', 1):
+                raise PersistenceError(f'incompatible pump stop consumption schema {name}')
             conn.execute(ddl)
 
     def _ensure_pump_stop_authorizations(self, conn):

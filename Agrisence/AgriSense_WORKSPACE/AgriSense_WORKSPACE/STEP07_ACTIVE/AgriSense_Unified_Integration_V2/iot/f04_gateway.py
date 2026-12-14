@@ -238,6 +238,7 @@ class Gateway:
             # The complete projection replaces the incomplete one. Narrow on
             # purpose: only receipts consult it.
         )
+        self._active_stop_adapter = None
         self._received = 0
         self._refused = 0
         self._stage_counts: dict[str, int] = {}
@@ -1146,8 +1147,16 @@ class Gateway:
             gateway=self, stop_context=stop_context)
 
         try:
-            outcome = outbox.dispatch(self._ledger_conn, claim, adapter,
-                                      now_utc=self._now())
+            if stop_context is not None:
+                if self._active_stop_adapter is not None:
+                    raise outbox.DispatchInterrupted('stop dispatch already active')
+                self._active_stop_adapter = adapter
+            try:
+                outcome = outbox.dispatch(self._ledger_conn, claim, adapter,
+                                          now_utc=self._now())
+            finally:
+                if self._active_stop_adapter is adapter:
+                    self._active_stop_adapter = None
         except (outbox.DispatchInterrupted, Exception) as exc:  # noqa: BLE001
             # Once transport invocation is entered, even an unexpected exception or
             # a failure persisting SENT cannot prove non-transmission. The durable
@@ -1462,19 +1471,73 @@ class _OutboxTransportAdapter:
         # earlier owner check. Keep the reserved attempt conservative rather
         # than classifying this as a retryable transport refusal.
         if durable.intent == 'pump_stop':
-            if self._gateway is not None and self._stop_context is not None:
-                owner, submission, token = self._stop_context
-                try:
-                    owner.admit_reserved_stop_publication(ledger=self._conn,submission=submission,
-                        command_id=self._command_id,attempt_no=attempt_no,owner_token=token,
-                        now=self._gateway._clock())
-                    self.admission_observed = True
-                except Exception as exc:          # noqa: BLE001
-                    raise outbox.DispatchInterrupted('stop final admission refused') from exc
-            # Unconditional: neither a caller-provided context nor a final
-            # admission currently authorizes network transmission.
-            raise outbox.DispatchInterrupted(
-                'stop publication unavailable until the owner-to-device fence is qualified')
+            # Only the adapter actually registered by this gateway's dispatch may
+            # consume. Neither a caller-constructed adapter nor stop_context itself
+            # is authority; resolve all owner/transport/routing from the gateway.
+            from iot.f04_mqtt_adapter import MqttTransport, MQTT_VERSION_5
+            from iot.f04_broker_verifier import BrokerVerifier
+            from iot.f02_sessions import SyntheticPrincipal
+            from iot import f03_connected
+            gateway = self._gateway
+            binding = (gateway._domain_coordinator._domains.get('pump')
+                       if gateway is not None else None)
+            if (gateway is None or gateway._active_stop_adapter is not self or
+                self._conn is not gateway._ledger_conn or self._transport is not gateway._transport or
+                not isinstance(binding, dict) or self._stop_context is None):
+                raise outbox.DispatchInterrupted('owner-to-device fence: trusted stop consumer unavailable')
+            owner, submission, token = self._stop_context
+            if (owner is not binding.get('service') or
+                (binding.get('farm'), binding.get('plot')) != (durable.farm, durable.plot)):
+                raise outbox.DispatchInterrupted('owner-to-device fence: trusted stop owner mismatch')
+            try:
+                owner.admit_reserved_stop_publication(ledger=self._conn, submission=submission,
+                    command_id=self._command_id, attempt_no=attempt_no, owner_token=token,
+                    now=gateway._clock())
+                self.admission_observed = True
+            except Exception as exc:
+                raise outbox.DispatchInterrupted('stop final admission refused') from exc
+            if (type(self._transport) is not MqttTransport or
+                self._transport._config.protocol != MQTT_VERSION_5 or
+                not self._transport._config.require_trusted_forwarding or
+                type(self._transport._verifier) is not BrokerVerifier or
+                self._topic != gateway._down_topic_for(durable) or
+                self._topic != 'agrisense/down/' + durable.node_id):
+                raise outbox.DispatchInterrupted('owner-to-device fence: trusted transport unavailable')
+            try:
+                current = f03_connected.current_authority(self._conn, durable.node_id)
+                # This mapping is server-owned verifier enrollment, never F03 wire.
+                mappings = [m for m in self._transport._verifier._mappings.values()
+                            if m.node_id == durable.node_id and m.device_id == durable.device_id
+                            and m.environment == gateway._environment
+                            and m.credential_id is not None
+                            and current is not None and m.credential_id == current.credential_id]
+                if len(mappings) != 1:
+                    raise ValueError('unique credential enrollment required')
+                mapping = mappings[0]
+                principal = SyntheticPrincipal(mapping.environment, mapping.principal_ref,
+                                               mapping.credential_version)
+                with gateway._coordinator.leases.acquire(durable.node_id, purpose='publication') as lease:
+                    state = gateway._coordinator._read_authority(
+                        principal, current.session_id, durable.node_id, generation=lease.generation)
+                    if (state.node_id, state.session_id, state.boot_id, state.binding_revision,
+                        state.credential_version) != (current.node_id, current.session_id,
+                        current.boot_id, current.binding_revision, mapping.credential_version):
+                        raise ValueError('F02 and F03 authority do not correspond')
+                    fresh = gateway._clock()
+                    consumed = owner.consume_reserved_stop_publication(ledger=self._conn, submission=submission,
+                        command_id=self._command_id, attempt_no=attempt_no, owner_token=token,
+                        wrapper_sha256=_sha256(transmitted), now=fresh)
+                    # Consume is the bounded in-flight ordering point. This lease
+                    # orders supported in-process revocation, not external writers.
+                    now_utc = gateway._now()
+                    from iot import f03_clock
+                    from iot.f03_contracts import compare_instants
+                    high_water = f03_clock.high_water(self._conn)
+                    if (high_water is None or compare_instants(now_utc, high_water) < 0 or
+                        compare_instants(now_utc, consumed['consumed_at_utc']) < 0):
+                        raise ValueError('clock regressed after stop consumption')
+            except Exception as exc:
+                raise outbox.DispatchInterrupted('stop consuming handoff refused') from exc
 
         payload = transmitted
         digest = _sha256(payload)
@@ -1495,15 +1558,25 @@ class _OutboxTransportAdapter:
                 raw_payload=payload, topic=self._topic,
                 expires_at_utc=row[3], now_utc=now_utc)
         except TransportRefused as exc:
+            if durable.intent == 'pump_stop':
+                raise outbox.DispatchInterrupted('consumed stop cannot be retried after frame refusal') from exc
             raise outbox.DispatchFailure(
                 f'command_expired_before_dispatch: {exc}') from exc
 
         from iot.f04_mqtt_adapter import MqttPrePublishRefused
         try:
             self.transport_entered = True
-            result = self._transport.dispatch(frame)
+            if durable.intent == 'pump_stop':
+                # Do not let an instance-level replacement dispatch become the
+                # effecting adapter after the gateway's transport check.
+                result = MqttTransport.dispatch(self._transport, frame)
+            else:
+                result = self._transport.dispatch(frame)
         except MqttPrePublishRefused as exc:
-            # This dedicated exception is raised only before publish is invoked.
+            # A consumed stop is never automatically replaced even when the
+            # transport knows publication had not begun.
+            if durable.intent == 'pump_stop':
+                raise outbox.DispatchInterrupted('consumed stop pre-publish refusal') from exc
             raise outbox.DispatchFailure(f'pre_publish_refused: {exc}') from exc
         except TransportError as exc:
             # The adapter raised before establishing whether anything left. Treated as
@@ -1512,7 +1585,9 @@ class _OutboxTransportAdapter:
                 f'transport raised without a definite verdict: {type(exc).__name__}') from exc
 
         if result.outcome == 'refused':
-            # The transport positively states nothing was transmitted.
+            # Even a definite refusal cannot make a consumed stop retryable.
+            if durable.intent == 'pump_stop':
+                raise outbox.DispatchInterrupted('consumed stop transport refusal')
             raise outbox.DispatchFailure(result.reason or 'transport refused')
         if result.outcome != 'dispatched':
             raise outbox.DispatchInterrupted(

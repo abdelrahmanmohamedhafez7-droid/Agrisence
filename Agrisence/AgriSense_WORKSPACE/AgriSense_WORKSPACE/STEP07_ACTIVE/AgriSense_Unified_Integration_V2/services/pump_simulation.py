@@ -2363,6 +2363,55 @@ class PumpSimulation:
             return {'authorization_id':row['authorization_id'],'command_id':command_id,
                     'attempt_no':attempt_no,'wrapper_sha256':wrapper_hash,'admitted_at_utc':now_iso}
 
+    def consume_reserved_stop_publication(self, *, ledger, submission, command_id,
+                                          attempt_no, owner_token, wrapper_sha256, now=None):
+        """Consume the exact owner admission once, without spanning network I/O."""
+        import hashlib
+        from iot import f03_clock, f03_ledger, f03_outbox, f03_schema
+        from iot.f03_contracts import compare_instants
+        now = self._now(now)
+        now_iso = _utc_iso(now)
+        holder = f03_schema.require_live_owned_handle(ledger, consumer='stop handoff')
+        high_water = f03_clock.high_water(ledger)
+        if high_water is None or compare_instants(now_iso, high_water) < 0:
+            raise PumpSimulationError('handoff clock is behind the durable F03 high-water')
+        if holder.assignment.environment != submission.scope.environment:
+            raise PumpSimulationError('handoff assignment mismatch')
+        lineage = self._stop_lineage(ledger, submission, now)
+        binding = self._stop_command_binding(ledger, submission, command_id)
+        token_hash = hashlib.sha256(owner_token.encode()).hexdigest()
+        with self.store._lock, self.store._connect() as conn:
+            conn.execute('BEGIN IMMEDIATE')
+            row = self._validate_stop_admission_in_tx(conn, ledger=ledger, submission=submission,
+                now=now, lineage=lineage, allowed_states=('possibly_sent',))
+            if self._stop_command_binding(ledger, submission, command_id) != binding:
+                raise PumpSimulationError('stop binding changed at handoff')
+            saved = conn.execute('SELECT * FROM pump_stop_command_bindings WHERE authorization_id=?',
+                                 (row['authorization_id'],)).fetchone()
+            intent = conn.execute('SELECT * FROM pump_stop_publication_intents WHERE authorization_id=?',
+                                  (row['authorization_id'],)).fetchone()
+            admission = conn.execute('SELECT * FROM pump_stop_publication_admissions WHERE authorization_id=?',
+                                     (row['authorization_id'],)).fetchone()
+            claims = ledger.execute('SELECT attempt_no,state,owner_token,reserved_at_utc,reserved_by,sent_at_utc '
+                                    'FROM f03_command_outbox WHERE command_id=? ORDER BY attempt_no', (command_id,)).fetchall()
+            if (saved is None or tuple(saved)[1:5] != binding or intent is None or
+                tuple(intent)[1:3] != (attempt_no, token_hash) or len(claims) != 1 or
+                claims[0][0:3] != (attempt_no, 'CLAIMED', owner_token) or
+                not claims[0][3] or claims[0][4] != owner_token or claims[0][5] is not None or
+                admission is None or tuple(admission)[1:7] !=
+                (command_id, binding[1], wrapper_sha256, attempt_no, token_hash, claims[0][3]) or
+                compare_instants(now_iso, admission['admitted_at_utc']) < 0 or
+                compare_instants(now_iso, claims[0][3]) < 0):
+                raise PumpSimulationError('exact reserved admission is required')
+            command = f03_ledger.get_command(ledger, command_id)
+            if (command is None or command.disposition != 'AUTHORIZED' or
+                f03_outbox._authority_refusal(ledger, command, now_iso) is not None or
+                compare_instants(now_iso, command.expires_at_utc) >= 0):
+                raise PumpSimulationError('handoff authority, disposition or expiry refused')
+            conn.execute('INSERT INTO pump_stop_publication_consumptions VALUES (?,?,?)',
+                         (row['authorization_id'], command_id, now_iso))
+            return {'authorization_id': row['authorization_id'], 'consumed_at_utc': now_iso}
+
     # ---- transitions -----------------------------------------------------
     def transition(self, operation_id, *, event_type, event_id, expected_version,
                   now=None, evidence=None, farm=None, plot=None,
