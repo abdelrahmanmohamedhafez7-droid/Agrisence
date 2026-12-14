@@ -1,0 +1,48 @@
+P6 CP02-CORRECTIVE CLOSURE (Directive 03) authenticated readback
+date_utc=2026-12-14T22:04:26Z
+
+== git ls-remote refs (authenticated origin) ==
+de534d4a33cf159ed073528ace7aca7496ad2aaf	refs/heads/arena/05177125-agrisence
+d80f903eb4d980c8e21d64447c31fc904f860a86	refs/heads/main
+41db190a46bd7427c0077035df8d13c0ceb34a22	refs/heads/parallel/central-integration
+3649cc69e16ecd49d80ca08a0bf806738a1f888f	refs/heads/parallel/p6-g03-camera-inference
+
+== local commit ==
+head=de534d4a33cf159ed073528ace7aca7496ad2aaf
+tree=9ac3de525aa52f27e6b75cc79f73e2765a0b5570
+parent=3e64ed1d04681d6a2e0fa2792c9ca5a6758182de
+subject=p6(cp02): corrective closure P6-R05..R09 with authority-derived scope/read, one receipt identity policy, private-root storage hardening, enforced approved decoder + strict native probe, real-process crash consistency, and read-only CP03 readiness probe
+
+== remote fetch and compare ==
+remote_arena_sha=de534d4a33cf159ed073528ace7aca7496ad2aaf
+remote_tree=9ac3de525aa52f27e6b75cc79f73e2765a0b5570
+local_tree=9ac3de525aa52f27e6b75cc79f73e2765a0b5570
+tree_match=YES
+
+== subtree hash comparison (P6 namespaces) ==
+docs/M3/parallel/P6-camera-inference local=2b9e304db13d72843107067c8c18968581843cc5 remote=2b9e304db13d72843107067c8c18968581843cc5 match=YES
+scripts/parallel/p6_camera_inference local=449b249edc7711fa4ec5ceae5a0840dda5240bd9 remote=449b249edc7711fa4ec5ceae5a0840dda5240bd9 match=YES
+tests/parallel/p6_camera_inference local=333bd00cca47283471c7eb9fed5067275cec8eed remote=333bd00cca47283471c7eb9fed5067275cec8eed match=YES
+
+== manifest blob + sha at published commit ==
+manifest_blob=bacb39bb416c8cfabf87e62ec3bcd9091fe7c117
+manifest_sha256_local=089cbd2d38b0b191776cda1f96387649ba28cf1c9d5e26aa962dc55b8fc64713
+manifest_sha256_remote=089cbd2d38b0b191776cda1f96387649ba28cf1c9d5e26aa962dc55b8fc64713
+manifest_entries=82
+manifest_checkpoint="checkpoint": "P6_CP02_CORRECTIVE_CLOSURE"
+
+== ancestor checks ==
+base_3649cc69_ancestor=YES
+previous_tested_c4a80c63_ancestor=YES
+entry_3e64ed1d_ancestor=YES
+
+== frozen acceptance subject unchanged ==
+frozen_subject_entries=26 unchanged=26 changed=0
+
+== F01 accepted contract unchanged ==
+f01_blob=33b3d6330de56f6df14e97790a25e30c21a0f45f
+f01_sha256=2798037d7aad2626723f629da272a2e69f1ff33de180b95a8661a8f9b0a58452
+
+== official p6 ref NOT advanced ==
+official_p6_ref=3649cc69e16ecd49d80ca08a0bf806738a1f888f
+official_ref_advanced=NO
