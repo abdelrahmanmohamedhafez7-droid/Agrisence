@@ -191,6 +191,26 @@ class _FakeTrustedTransport:
         pass
 
 
+def _assert_issued_wrapper(ledger, command_id, observed):
+    """Check actual received bytes against durable content and issuance snapshot."""
+    import hashlib
+    import rfc8785
+    from iot import f01_contracts as F01, f03_connected
+    row = ledger.execute('SELECT wire_payload,wire_payload_sha256,wire_session_id,mode,environment '
+                         'FROM f03_command_ledger WHERE command_id=?', (command_id,)).fetchone()
+    content_bytes = bytes(row[0])
+    content_digest = f03_connected.issued_wire_digest(ledger, command_id)
+    assert hashlib.sha256(content_bytes).hexdigest() == row[1] == content_digest
+    content = json.loads(content_bytes)
+    assert rfc8785.dumps(content) == content_bytes
+    expected = rfc8785.dumps({'content':content, 'session_id':row[2], 'sha256':content_digest})
+    assert observed == expected, 'transmitted wrapper differs from durable issuance'
+    message = F01.validate_message(observed, expected_deployment=F01.Deployment(row[3], row[4]),
+                                   expected_protocol_version=F01.PROTOCOL_VERSION_V3)
+    assert message.content_sha256 == content_digest and message.body.command_id == command_id
+    return hashlib.sha256(expected).hexdigest()
+
+
 # --------------------------------------------------------------------------- #
 # P1b — the same run, all the way to a dispatched frame, over a real broker
 # --------------------------------------------------------------------------- #
@@ -221,6 +241,16 @@ def test_G4_P1b_a_real_pump_command_reaches_the_wire_through_the_runtime(
     record_f03_authority(ledger, device_id='dev-1')
 
     transport = L.transport(run, clock, verifier, client_id='g4-pump-gw')
+    from f04_broker_support import client_connect
+    from queue import Queue
+    from threading import Event
+    received, subscribed = Queue(), Event()
+    device = client_connect(run, device_cert=run.device_certs['d1'],
+                            device_key=run.device_keys['d1'], client_id='g4-pump-observer')
+    device.on_message = lambda c, u, m: received.put(bytes(m.payload))
+    device.on_subscribe = lambda c, u, mid, reasons, props: subscribed.set()
+    device.subscribe('agrisense/down/' + NODE, qos=1)
+    assert subscribed.wait(8)
     executor = SimulationExecutor(root, environment=BROKER_ENV, capacity=8)
     try:
         with executor:
@@ -254,16 +284,25 @@ def test_G4_P1b_a_real_pump_command_reaches_the_wire_through_the_runtime(
                 f'the command never reached the wire: {counters.as_dict()} '
                 f'{[o.detail for o in runtime.observations]}')
 
-            # The transport recorded a real send, and its recorded digest is the
-            # digest of the frame the outbox bound -- not merely "something went out".
+            # F03 persists canonical CONTENT, not wrapper bytes. Reconstruct the
+            # immutable wrapper from durable content and session, then compare it to
+            # the actual MQTT-delivered bytes and separately check the content digest.
             sent = getattr(transport, 'sent_frames', None) or getattr(transport, '_sent', [])
             assert sent, 'the transport recorded no sent frame'
-            from iot import f03_connected
-            issued_digest = f03_connected.issued_wire_digest(ledger, command_id)
-            assert any(f.get('wire_sha256') == issued_digest for f in sent), (
-                f'no transmitted frame matches the durably bound issued wire '
-                f'({issued_digest}); sent digests were '
-                f'{[f.get("wire_sha256") for f in sent]}')
+            observed = received.get(timeout=8)
+            wrapper_digest = _assert_issued_wrapper(ledger, command_id, observed)
+            assert any(f.get('wire_sha256') == wrapper_digest for f in sent)
+            import hashlib
+            import rfc8785
+            altered = json.loads(observed)
+            altered['session_id'] = 'another-session'
+            with pytest.raises(AssertionError, match='wrapper differs'):
+                _assert_issued_wrapper(ledger, command_id, rfc8785.dumps(altered))
+            altered = json.loads(observed)
+            altered['content']['body']['operation_id'] = 'different-operation'
+            altered['sha256'] = hashlib.sha256(rfc8785.dumps(altered['content'])).hexdigest()
+            with pytest.raises(AssertionError, match='wrapper differs'):
+                _assert_issued_wrapper(ledger, command_id, rfc8785.dumps(altered))
 
             # And the durable ledger says the attempt reached SENT.
             from iot import f03_outbox as outbox
@@ -272,6 +311,8 @@ def test_G4_P1b_a_real_pump_command_reaches_the_wire_through_the_runtime(
             assert rows[0].state == 'SENT', (
                 f'the attempt did not reach SENT: {rows[0].state}')
     finally:
+        device.disconnect()
+        device.loop_stop()
         try:
             transport.close()
         except Exception:

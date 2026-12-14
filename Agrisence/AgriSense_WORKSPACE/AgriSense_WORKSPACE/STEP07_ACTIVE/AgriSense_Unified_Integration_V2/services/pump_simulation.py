@@ -2242,6 +2242,39 @@ class PumpSimulation:
                          (row['authorization_id'],))
             return {'authorization_id': row['authorization_id'], 'state': 'queued', 'duplicate': False}
 
+    def validate_queued_stop_claim(self, *, ledger, submission, command_id, attempt_no, owner_token, now=None):
+        """Pre-reservation check; neither intent nor dispatch authority.
+
+        Protective owner timeout reconciliation may still make a safety transition.
+        F03 and owner state are distinct transactions and can change after return.
+        The real consumer must revalidate at the effect boundary; this is not a
+        substitute for recording possible-send or for a qualified publication fence.
+        """
+        if type(attempt_no) is not int or attempt_no < 1 or not isinstance(owner_token, str) or not owner_token:
+            raise PumpSimulationError('an exact claimed attempt and owner token are required')
+        now = self._now(now)
+        lineage = self._stop_lineage(ledger, submission, now)
+        binding = self._stop_command_binding(ledger, submission, command_id)
+        with self.store._lock, self.store._connect() as conn:
+            conn.execute('BEGIN IMMEDIATE')
+            row = self._validate_stop_admission_in_tx(conn, ledger=ledger, submission=submission,
+                now=now, lineage=lineage, allowed_states=('queued',))
+            if self._stop_command_binding(ledger, submission, command_id) != binding:
+                raise PumpSimulationError('stop issued command changed during claim validation')
+            saved = conn.execute('SELECT * FROM pump_stop_command_bindings WHERE authorization_id=?',
+                                 (row['authorization_id'],)).fetchone()
+            if saved is None or tuple(saved)[1:5] != binding:
+                raise PumpSimulationError('stop claim requires exact durable binding')
+            if conn.execute('SELECT 1 FROM pump_stop_publication_intents WHERE authorization_id=?',
+                            (row['authorization_id'],)).fetchone() is not None:
+                raise PumpSimulationError('stop already has unresolved publication intent')
+            claims = ledger.execute('SELECT attempt_no,state,owner_token,reserved_at_utc FROM f03_command_outbox '
+                                    'WHERE command_id=? ORDER BY attempt_no', (command_id,)).fetchall()
+            if len(claims) != 1 or tuple(claims[0]) != (attempt_no, 'CLAIMED', owner_token, None):
+                raise PumpSimulationError('stop requires the unique unreserved owned claim')
+            return {'authorization_id':row['authorization_id'], 'state':'queued',
+                    'dispatch_authorized':False}
+
     def record_stop_publication_intent(self, *, ledger, submission, command_id, attempt_no, owner_token, now=None):
         """Conservatively record possible send before publication, never perform one.
 

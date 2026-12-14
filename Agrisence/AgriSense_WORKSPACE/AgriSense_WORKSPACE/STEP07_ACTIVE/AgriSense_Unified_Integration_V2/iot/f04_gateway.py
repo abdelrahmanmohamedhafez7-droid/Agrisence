@@ -1116,9 +1116,43 @@ class Gateway:
         # The wire projection now makes stops structurally buildable. Do not widen
         # network authority until the original-run owner/version check is integrated.
         if durable_command.intent == 'pump_stop':
+            # Reconstitute the request from F03's durable command, never the
+            # caller-held Claim.command or a caller-supplied publication permit.
+            # This consumes the owner pre-reservation check but does not confer
+            # dispatch permission or manufacture a possibly-sent event.
+            binding = self._domain_coordinator._domains.get('pump')
+            if isinstance(binding, dict) and binding.get('service') is not None:
+                try:
+                    from types import SimpleNamespace
+                    from services.pump_simulation import PumpSimulation
+                    from iot.f03_contracts import (CommandSubmission, LedgerScope, DeviceIdentity,
+                                                   ResourceIdentity, OperationIdentity)
+                    owner = binding['service']
+                    c = durable_command
+                    if (not isinstance(owner, PumpSimulation) or
+                            (binding.get('farm'), binding.get('plot')) != (c.farm, c.plot) or
+                            c.environment != self._environment):
+                        raise ValueError('pump owner scope mismatch')
+                    submission = CommandSubmission(
+                        scope=LedgerScope(c.mode,c.environment,c.tenant_id,c.farm,c.plot),
+                        request_id=c.request_id, device=DeviceIdentity(c.node_id,c.device_id),
+                        resource=ResourceIdentity(c.resource_type,c.farm,c.plot,c.window_id,c.resource_key),
+                        operation=OperationIdentity(c.operation_id,c.operation_version),
+                        intent=c.intent, parameters=c.parameters, expires_at_utc=c.expires_at_utc,
+                        authorization=SimpleNamespace(reference=c.authorization_reference))
+                    if submission.request_digest() != c.request_digest:
+                        raise ValueError('durable request digest mismatch')
+                    owner.validate_queued_stop_claim(ledger=self._ledger_conn,submission=submission,
+                        command_id=c.command_id,attempt_no=claim.attempt_no,owner_token=owner_token,
+                        now=self._clock())
+                except Exception as exc:          # noqa: BLE001
+                    return {**self._refusal(GatewayRefusal(
+                        'domain', 'stop_owner_claim_refused', boundary='pump_simulation',
+                        detail=f'{type(exc).__name__}: {str(exc)[:180]}')),
+                        'domain_correlated':False, 'wire':'not_attempted'}
             return {**self._refusal(GatewayRefusal(
                 'domain', 'stop_original_run_gate_unavailable', boundary='f04_domain_reconciliation',
-                detail='stop is disabled until owner-backed original-run correlation is enforced')),
+                detail='stop publication remains disabled pending the consuming fence')),
                 'domain_correlated': False, 'wire': 'not_attempted'}
         if self._domain_correlation_required:
             try:

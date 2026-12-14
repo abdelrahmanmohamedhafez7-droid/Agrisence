@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.459" timestamp="2026-12-14T07:39:15.022103+00:00" hostname="e2b.local"><testcase classname="tests.test_f04_owner_gateway_submission" name="test_dispatch_claim_check_rejects_prior_reservation" time="0.164"><failure message="AssertionError: assert ('stop_origina...e_unavailable' == 'stop_owner_claim_refused'&#10;  &#10;  - stop_owner_claim_refused&#10;  + stop_original_run_gate_unavailable)">tests/test_f04_owner_gateway_submission.py:183: in test_dispatch_claim_check_rejects_prior_reservation
+    assert verdict['reason']=='stop_owner_claim_refused' and verdict['wire']=='not_attempted'
+E   AssertionError: assert ('stop_origina...e_unavailable' == 'stop_owner_claim_refused'
+E     
+E     - stop_owner_claim_refused
+E     + stop_original_run_gate_unavailable)</failure></testcase></testsuite></testsuites>

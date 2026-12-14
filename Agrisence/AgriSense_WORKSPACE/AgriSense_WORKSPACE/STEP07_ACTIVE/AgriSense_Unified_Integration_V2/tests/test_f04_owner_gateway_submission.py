@@ -126,3 +126,104 @@ def test_uncertain_owner_intent_cannot_be_reissued_via_gateway(world):
     with pump.store._connect() as c:
         assert c.execute('SELECT state FROM pump_stop_authorizations').fetchone()[0]=='possibly_sent'
         assert c.execute('SELECT count(*) FROM pump_stop_publication_intents').fetchone()[0]==1
+
+
+def test_dispatch_consumes_exact_owner_claim_without_creating_intent(world,monkeypatch):
+    pump,ledger,stop,now,path,op=world
+    gw,transport=gateway(ledger,pump,now)
+    command=gw.issue_command(submission=stop).command
+    claim=f03_outbox.claim_specific(ledger,command.command_id,1,owner_token='owner',
+                                     now_utc=now.isoformat().replace('+00:00','Z'))
+    calls=[]; original=pump.validate_queued_stop_claim
+    def checked(**kwargs):
+        calls.append(kwargs)
+        return original(**kwargs)
+    monkeypatch.setattr(pump,'validate_queued_stop_claim',checked)
+    verdict=gw.dispatch_claimed(claim,owner_token='owner')
+    assert verdict['reason']=='stop_original_run_gate_unavailable' and len(calls)==1
+    assert calls[0]['command_id']==command.command_id and calls[0]['owner_token']=='owner'
+    row=ledger.execute('SELECT reserved_at_utc FROM f03_command_outbox WHERE command_id=?',(command.command_id,)).fetchone()
+    assert row[0] is None and not transport.sent
+    with pump.store._connect() as c:
+        assert c.execute('SELECT count(*) FROM pump_stop_publication_intents').fetchone()[0]==0
+        assert c.execute('SELECT state FROM pump_stop_authorizations').fetchone()[0]=='queued'
+
+
+def test_dispatch_claim_check_detects_owner_protective_fail(world):
+    pump,ledger,stop,now,path,op=world
+    gw,transport=gateway(ledger,pump,now)
+    cmd=gw.issue_command(submission=stop).command
+    claim=f03_outbox.claim_specific(ledger,cmd.command_id,1,owner_token='owner',now_utc=now.isoformat().replace('+00:00','Z'))
+    pump.transition(op['operation_id'],event_type='fail',event_id='claim-fail',expected_version=op['version'],
+        farm=op['farm'],plot=op['plot'],now=now,simulation=True,simulation_confirmed=True,evidence={'reason':'safety'})
+    verdict=gw.dispatch_claimed(claim,owner_token='owner')
+    assert verdict['reason']=='stop_owner_claim_refused' and verdict['wire']=='not_attempted'
+    assert 'terminal' in verdict['detail'] and not transport.sent
+
+
+def test_dispatch_claim_check_detects_authority_replacement(world):
+    from f04_test_support import record_f03_authority
+    pump,ledger,stop,now,path,op=world
+    gw,transport=gateway(ledger,pump,now)
+    cmd=gw.issue_command(submission=stop).command
+    claim=f03_outbox.claim_specific(ledger,cmd.command_id,1,owner_token='owner',now_utc=now.isoformat().replace('+00:00','Z'))
+    record_f03_authority(ledger,device_id='dev-1',session_id='new-session',authority_revision=2)
+    verdict=gw.dispatch_claimed(claim,owner_token='owner')
+    assert verdict['reason']=='stop_owner_claim_refused' and verdict['wire']=='not_attempted'
+    assert 'authority' in verdict['detail'] and not transport.sent
+
+
+def test_dispatch_claim_check_rejects_prior_reservation(world):
+    pump,ledger,stop,now,path,op=world
+    gw,transport=gateway(ledger,pump,now)
+    cmd=gw.issue_command(submission=stop).command
+    claim=f03_outbox.claim_specific(ledger,cmd.command_id,1,owner_token='owner',now_utc=now.isoformat().replace('+00:00','Z'))
+    f03_outbox._reserve_for_send(ledger,claim,now.isoformat().replace('+00:00','Z'))
+    verdict=gw.dispatch_claimed(claim,owner_token='owner')
+    assert verdict['reason']=='stop_owner_claim_refused' and verdict['wire']=='not_attempted'
+    assert 'unreserved' in verdict['detail'] and not transport.sent
+
+
+def test_missing_issued_wire_remains_unbound_without_replacement_and_original_lineage_survives(world,monkeypatch):
+    from iot import f03_connected
+    pump,ledger,stop,now,path,op=world
+    gw,transport=gateway(ledger,pump,now)
+    run_id=stop.parameters['stop_run_command_id']
+    original=f03_connected.bind_issued_wire
+    def interrupt(*args,**kwargs): raise RuntimeError('injected issued-wire binding failure')
+    monkeypatch.setattr(f03_connected,'bind_issued_wire',interrupt)
+    with pytest.raises(GatewayRefused,match='issued_wire_binding_refused'):
+        gw.issue_command(submission=stop)
+    prior=f03_ledger.find_by_request(ledger,stop.scope,stop.request_id)
+    assert prior is not None
+    assert ledger.execute('SELECT wire_payload FROM f03_command_ledger WHERE command_id=?',(prior.command_id,)).fetchone()[0] is None
+    run=f03_ledger.get_command(ledger,run_id)
+    assert run is not None and run.disposition=='SUPERSEDED'
+    assert ledger.execute('SELECT resolved FROM f03_domain_link WHERE command_id=?',(run_id,)).fetchone()[0]
+    monkeypatch.setattr(f03_connected,'bind_issued_wire',original)
+    with pytest.raises(GatewayRefused,match='stop_owner_binding_refused'):
+        gw.issue_command(submission=stop)
+    assert f03_ledger.find_by_request(ledger,stop.scope,stop.request_id).command_id==prior.command_id
+    assert len(f03_ledger.commands_for_operation(ledger,op['operation_id'],scoped_to=stop.scope))==2
+    assert pump.get(op['operation_id'],now=now)['status']=='simulated_running'
+    assert not transport.sent
+
+
+def test_authority_change_between_issuance_and_binding_leaves_no_owner_binding(world,monkeypatch):
+    from iot import f03_connected
+    from f04_test_support import record_f03_authority
+    pump,ledger,stop,now,path,op=world
+    gw,transport=gateway(ledger,pump,now)
+    original=f03_connected.bind_issued_wire
+    def replacement(*args,**kwargs):
+        result=original(*args,**kwargs)
+        record_f03_authority(ledger,device_id='dev-1',session_id='new-session',authority_revision=2)
+        return result
+    monkeypatch.setattr(f03_connected,'bind_issued_wire',replacement)
+    with pytest.raises(GatewayRefused,match='stop_owner_binding_refused'):
+        gw.issue_command(submission=stop)
+    prior=f03_ledger.find_by_request(ledger,stop.scope,stop.request_id)
+    assert prior is not None
+    with pump.store._connect() as c:
+        assert c.execute('SELECT count(*) FROM pump_stop_command_bindings').fetchone()[0]==0
+    assert pump.get(op['operation_id'],now=now)['status']=='simulated_running' and not transport.sent
