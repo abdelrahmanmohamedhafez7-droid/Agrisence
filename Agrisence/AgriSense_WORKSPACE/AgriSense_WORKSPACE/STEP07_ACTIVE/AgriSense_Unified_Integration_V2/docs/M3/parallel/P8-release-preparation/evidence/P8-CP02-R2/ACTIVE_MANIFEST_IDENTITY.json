@@ -1,9 +1,9 @@
 {
-  "file_count": 115,
-  "listed_file_count": 113,
-  "manifest_bytes": 31013,
+  "file_count": 128,
+  "listed_file_count": 126,
+  "manifest_bytes": 34101,
   "manifest_path": "docs/M3/parallel/P8-release-preparation/HANDOFF_MANIFEST.json",
-  "manifest_sha256": "777f36e1f6635e3e8e69dc04536efc9304079f86f5d88fab1d6f4c4f3b2c7dd3",
+  "manifest_sha256": "75c1b0f86020b8f07e4d9c472fd2164c59eff835e0b064ec8cfe81a7ea0b456c",
   "schema_version": 1,
   "scope": "active P8 namespace membership receipt; not remote-ref authentication",
   "self_and_receipt_exclusions": 2

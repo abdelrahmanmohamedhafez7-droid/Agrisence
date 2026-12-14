@@ -1,5 +1,12 @@
 # P8 release-preparation changelog
 
+## Directive 06 — CP02 records closeout and CP03 synthetic publication
+
+- Reconciled current test population to 65 unique CP02-closeout nodes (28 CP01 plus 37 CP02-R2), retained earlier CP02/R1 executions as historical observations, preserved all 15 explicit exclusions, and recorded the recovered Dec 11 handoff without rewriting CP01 history.
+- Regenerated and audited the active P8 manifest for the exact closeout subject; authenticated readback of execution commit `3940e1e678c112503a020900d9057a44a0edf4ef` matched. The reviewed R2 executable subtree was unchanged. Official P8 remained at CP01.
+- After all Part A predicates passed, added and executed CP03 synthetic-only SQLite WAL-aware backup/restore and bounded release-artifact verification; 12 unique focused test nodes passed. Evidence is under `evidence/P8-CP03-SYNTHETIC/`.
+- CP03 is published pending Independent Central review. No formal CP02/CP03, final-release, or M5 acceptance is claimed; production owner decisions remain pending.
+
 ## Directive 04 — P8 CP02-R1 (current correction candidate)
 
 - Added explicit local-preparation/future-staging configuration profiles, mandatory guarded-attestation settings, strict type/range/placeholder/shell-syntax validation, non-disclosing secret controls, and a complete source-linked key register.

@@ -1,0 +1,46 @@
+{
+  "artifact_verification": {
+    "manifest": "release-manifest.json",
+    "network_access": false,
+    "read_only": true,
+    "state": "PASS",
+    "verified_bytes": 34,
+    "verified_files": 1
+  },
+  "backup": {
+    "artifact_bytes": 8192,
+    "artifact_sha256": "ef90642f38d0802c1469b93526f0ef08c6adfe831b7ff4d5a2e77053b05de4d5",
+    "destination_relative": "fixture-backup.db",
+    "integrity_check": "ok",
+    "logical_sha256": "ac85b4a5a8970c2a5a33da570db3f2d2232ad42807b1cfa524f458c082e62b11",
+    "method": "sqlite3.Connection.backup",
+    "operation": "backup",
+    "source_open_mode": "read-only",
+    "source_relative": "fixture.db"
+  },
+  "cleanup": "fixture directory is isolated in TemporaryDirectory and removed by context exit",
+  "journal_mode": "wal",
+  "nonempty_wal_present_at_backup": true,
+  "restore": {
+    "artifact_bytes": 8192,
+    "artifact_sha256": "ef90642f38d0802c1469b93526f0ef08c6adfe831b7ff4d5a2e77053b05de4d5",
+    "destination_relative": "fixture-restored.db",
+    "integrity_check": "ok",
+    "logical_sha256": "ac85b4a5a8970c2a5a33da570db3f2d2232ad42807b1cfa524f458c082e62b11",
+    "method": "sqlite3.Connection.backup",
+    "operation": "restore",
+    "source_open_mode": "read-only",
+    "source_relative": "fixture-backup.db"
+  },
+  "schema_version": 1,
+  "scope": "disposable synthetic SQLite database and synthetic artifact directory only",
+  "side_effects": {
+    "application_db_discovery": false,
+    "deployment": false,
+    "network_access": false,
+    "owner_database_access": false,
+    "package_installation": false,
+    "production_write": false
+  },
+  "state": "PASS"
+}

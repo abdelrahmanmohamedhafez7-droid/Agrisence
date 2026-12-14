@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "checkpoint": "P8_CP02_R2_RECORD_CLOSEOUT",
+  "checkpoint": "P8_CP03_PUBLISHED_PENDING_INDEPENDENT_REVIEW",
   "authority_note": "Directive 06: Independent Central has granted bounded technical acceptance of CP02-R2. Formal CP02 acceptance remains pending records reconciliation and Central adoption. The Dec 11 master handoff is now recovered and identity-verified for current CP02/CP03 preparation; its CP01-time unavailability remains historical and preserved in evidence/P8-CP01. CP03 is conditionally authorized for synthetic fixture/verifier preparation only after Part A predicates; no M5 or final release acceptance.",
   "requirements": [
     {
@@ -175,5 +175,25 @@
     "bytes": 235553,
     "sha256": "3013e429f08edce9bbd54e3af6df6c496fab397c91abd821700dc06fe8219904",
     "recovered_for": "CP02 only"
+  },
+  "cp03_synthetic_evidence": {
+    "classification": "SYNTHETIC_FIXTURE_QUALIFICATION_ONLY",
+    "record": "evidence/P8-CP03-SYNTHETIC/README.md",
+    "sqlite_wal_backup_restore": "EXECUTED_AND_TESTED",
+    "bounded_release_artifact_verifier": "EXECUTED_AND_TESTED",
+    "m5_requirement_status_changed": false,
+    "owner_decisions_pending": [
+      "FINAL_DATABASE_ENGINE",
+      "BACKUP_STORAGE_LOCATION",
+      "BACKUP_ENCRYPTION_AND_KEY_CUSTODY",
+      "BACKUP_RETENTION",
+      "RPO",
+      "RTO",
+      "ACTUAL_BACKUP_SCHEDULE",
+      "PRODUCTION_RESTORE_AUTHORIZATION",
+      "DEPLOYMENT_PROFILE"
+    ],
+    "formal_cp03_acceptance": false,
+    "final_release_acceptance": false
   }
 }

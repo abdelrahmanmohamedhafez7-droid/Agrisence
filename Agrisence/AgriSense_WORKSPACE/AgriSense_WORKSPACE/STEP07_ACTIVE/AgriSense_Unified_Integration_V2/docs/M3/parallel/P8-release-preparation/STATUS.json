@@ -1,8 +1,8 @@
 {
   "schema_version": 2,
   "directive": "Directive 06",
-  "checkpoint": "P8_CP02_R2_RECORD_CLOSEOUT",
-  "disposition": "CP02_RECORDS_RECONCILED; TECHNICAL_ACCEPTANCE_GRANTED; FORMAL_ACCEPTANCE_PENDING_CENTRAL_ADOPTION; CP03_CONDITIONALLY_AUTHORIZED",
+  "checkpoint": "P8_CP03_PUBLISHED_PENDING_INDEPENDENT_REVIEW",
+  "disposition": "CP02_RECORDS_RECONCILED; BOUNDED_CP02_TECHNICAL_ACCEPTANCE_GRANTED; FORMAL_CP02_ACCEPTANCE_PENDING_CENTRAL_ADOPTION; CP03_SYNTHETIC_FIXTURE_QUALIFICATION_PUBLISHED_PENDING_INDEPENDENT_REVIEW; NO_M5_OR_FINAL_RELEASE_ACCEPTANCE",
   "execution_ref": "refs/heads/arena/21be6054-agrisence",
   "entry_subject": {
     "head": "faddc4e89b0571011ec49597222135b29528f810",
@@ -120,12 +120,35 @@
   },
   "cp03_execution": {
     "authorization": "CONDITIONALLY_AUTHORIZED_BY_DIRECTIVE_06",
-    "entry_gate": "PART_A_RECORDS_RECONCILED; FINAL_MANIFEST_AND_PUBLICATION_READBACK_PENDING",
-    "scope": "disposable synthetic fixture and release-verifier preparation only",
+    "entry_gate": "PART_A_ALL_PREDICATES_PASSED_AND_AUTHENTICATED_READBACK_COMPLETED",
+    "scope": "executed disposable synthetic SQLite WAL backup/restore and bounded artifact verifier only",
     "owner_database_access": false,
     "package_installation": false,
     "native_runtime_recovery": false,
     "actual_staging": false,
-    "production_deployment": false
+    "production_deployment": false,
+    "state": "P8_CP03_PUBLISHED_PENDING_INDEPENDENT_REVIEW",
+    "test_nodes": 12,
+    "tests_passed": 12,
+    "tests_failed": 0,
+    "tests_errored": 0,
+    "tests_skipped": 0,
+    "junit": "evidence/P8-CP03-SYNTHETIC/cp03_synthetic.junit.xml",
+    "rehearsal_record": "evidence/P8-CP03-SYNTHETIC/synthetic_rehearsal.json",
+    "formal_cp03_acceptance": false,
+    "m5_completion": false,
+    "final_release_acceptance": false,
+    "official_p8_advanced": false,
+    "owner_decisions_pending": [
+      "FINAL_DATABASE_ENGINE",
+      "BACKUP_STORAGE_LOCATION",
+      "BACKUP_ENCRYPTION_AND_KEY_CUSTODY",
+      "BACKUP_RETENTION",
+      "RPO",
+      "RTO",
+      "ACTUAL_BACKUP_SCHEDULE",
+      "PRODUCTION_RESTORE_AUTHORIZATION",
+      "DEPLOYMENT_PROFILE"
+    ]
   }
 }

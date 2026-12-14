@@ -1,0 +1,1 @@
+python scripts/parallel/p8_release_preparation/run_cp03_synthetic_tests.py --project-root <active-project-root> --junit docs/M3/parallel/P8-release-preparation/evidence/P8-CP03-SYNTHETIC/cp03_synthetic.junit.xml

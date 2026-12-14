@@ -4,7 +4,7 @@
     "scripts/parallel/p8_release_preparation/**",
     "tests/parallel/p8_release_preparation/**"
   ],
-  "candidate_file_count": 115,
+  "candidate_file_count": 128,
   "central_review": {
     "arena_r1": "26/26 CP02 focused; distinct from Central result",
     "cp02_r1_user_reported": "25 passed; 1 environment-related FileNotFoundError because patch-only checkout lacked protected backend main.py; not a complete independent pass",
@@ -38,14 +38,14 @@
     {
       "path": "docs/M3/parallel/P8-release-preparation/CHANGELOG.md",
       "mode": "0644",
-      "bytes": 4657,
-      "sha256": "1b0c6df7972e02814d023cdfec0d9445bf1e8359a1f481e8b5bcb3ff867c9e5a"
+      "bytes": 5663,
+      "sha256": "6230613c638ba5d13836df9f6b624df9753b064a085467fcd0c2cf6962c67c0e"
     },
     {
       "path": "docs/M3/parallel/P8-release-preparation/CP02_INSTALLATION_AND_STAGING_PREPARATION.md",
       "mode": "0644",
-      "bytes": 17324,
-      "sha256": "2d573dfadf5f7cb1b9b2f352b1ee2bbeebc0b09e8102a64bf6ddafe0e397d3cd"
+      "bytes": 18266,
+      "sha256": "70fae16f304dd21c688e7618b2e1e422623d5978607e247b268bfa568df67b37"
     },
     {
       "path": "docs/M3/parallel/P8-release-preparation/CP02_R2_CORRECTION_MATRIX.md",
@@ -68,32 +68,32 @@
     {
       "path": "docs/M3/parallel/P8-release-preparation/REQUIREMENT_MATRIX.json",
       "mode": "0644",
-      "bytes": 11185,
-      "sha256": "99efddb5598fb7085f19d57dbc5c62b8dbdc67e61c7d7990e120684dea1412a7"
+      "bytes": 11894,
+      "sha256": "644c1d9d09a822d9fef0a4e924b63ec92e6c04ec4b748598aece84f2f6513f7c"
     },
     {
       "path": "docs/M3/parallel/P8-release-preparation/SOURCE_INVENTORY.json",
       "mode": "0644",
-      "bytes": 164370,
-      "sha256": "6bb153b0451e8a935005ecdf1ecc87b11ad1f349ad4b2bf1d52bb3bf1011a2ad"
+      "bytes": 172155,
+      "sha256": "8da3d2ebb5686833e864e923eb0a408092d6f5655ced2f7318a9ab3d4fb26828"
     },
     {
       "path": "docs/M3/parallel/P8-release-preparation/SOURCE_INVENTORY.md",
       "mode": "0644",
-      "bytes": 8933,
-      "sha256": "fc518172ff98e281002d9076cf111fbf841f8dad4632675f76d9947f6db053cc"
+      "bytes": 9556,
+      "sha256": "6d3057c9315562dceb06e091526a5f61a7750cb270c26f151f125f39b83ebef1"
     },
     {
       "path": "docs/M3/parallel/P8-release-preparation/STATUS.json",
       "mode": "0644",
-      "bytes": 5036,
-      "sha256": "2edf2a376160fdf9ec6c63d89a1685fe1a247fa1fbb4748a65dbfe6a605b9a04"
+      "bytes": 5930,
+      "sha256": "ab279e54fafd9eb5d9457e716b68fc8592de4e4f8c5eacb8e87d238e883f7741"
     },
     {
       "path": "docs/M3/parallel/P8-release-preparation/STATUS.md",
       "mode": "0644",
-      "bytes": 2470,
-      "sha256": "fe9f7ab7db43c5380b18cfed0e4ebbbd212480eced59e62d40154e6afadcfb78"
+      "bytes": 3518,
+      "sha256": "62ffcb6a06d45b3d4a4ab1c085ebe9dabb6f0fd1093021ce7eb41c88f0d71821"
     },
     {
       "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/causal_controls.json",
@@ -404,8 +404,8 @@
     {
       "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R2/CP02_RECORD_RECONCILIATION.json",
       "mode": "0644",
-      "bytes": 14915,
-      "sha256": "198494041edccac1c92934adf78995353cea7c2ea9bfc9e2197eb50bd809d539"
+      "bytes": 15359,
+      "sha256": "42064dc637a8398d765b489a0f372501c831ebb6389edcd80db4768d3424ea61"
     },
     {
       "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R2/INDEPENDENT_CENTRAL_TECHNICAL_ACCEPTANCE.md",
@@ -660,16 +660,76 @@
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP03-SYNTHETIC/EXECUTION_RECORD.json",
+      "mode": "0644",
+      "bytes": 3609,
+      "sha256": "e493fe5ba1ade3dd57855585977693bcc8fba58b8b18e8eb343eca5deb5f489a"
+    },
+    {
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP03-SYNTHETIC/README.md",
+      "mode": "0644",
+      "bytes": 3143,
+      "sha256": "e8fff3d911f2b41e353b356b5bdd9e718c7e8676066dcbed436d8a9f3ba57b6b"
+    },
+    {
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP03-SYNTHETIC/cp03_synthetic.command.txt",
+      "mode": "0644",
+      "bytes": 212,
+      "sha256": "622cea936a64479af1f8834cdae3ff1df19c4920eeffd2d9b160ccc6d0a812fd"
+    },
+    {
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP03-SYNTHETIC/cp03_synthetic.console.log",
+      "mode": "0644",
+      "bytes": 3523,
+      "sha256": "ea4adf0c4281b8bfc636095845f13a7074691265b97adc46ace6a0af8bda616b"
+    },
+    {
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP03-SYNTHETIC/cp03_synthetic.junit.xml",
+      "mode": "0644",
+      "bytes": 2605,
+      "sha256": "60b4abd09afc5f40802a6f72b5351d16063abb0b78722fcaf1ba96d171298e2e"
+    },
+    {
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP03-SYNTHETIC/inventory_validation.log",
+      "mode": "0644",
+      "bytes": 175,
+      "sha256": "10eced5d72745d17a858e88a84ddf3b297e648488a89618e4c2ead4051731e1f"
+    },
+    {
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP03-SYNTHETIC/synthetic_rehearsal.command.txt",
+      "mode": "0644",
+      "bytes": 74,
+      "sha256": "f89c8ea0846136f96eadf31143dec0bf5baf2a2b4586ed9852d3e7d14562ed83"
+    },
+    {
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP03-SYNTHETIC/synthetic_rehearsal.json",
+      "mode": "0644",
+      "bytes": 1623,
+      "sha256": "22a6c1bae0c3b6b132294f88ef9590230c0b7ebf4ae0d01edf7f639c1a7a451b"
+    },
+    {
       "path": "docs/M3/parallel/P8-release-preparation/templates/backend-install.env.example",
       "mode": "0644",
       "bytes": 967,
       "sha256": "647c4d470b743668a83101df6cb95afd40bfb3c99aa5f62dbc42d3c92bbd6755"
     },
     {
+      "path": "scripts/parallel/p8_release_preparation/release_artifact_verifier.py",
+      "mode": "0644",
+      "bytes": 6811,
+      "sha256": "3c53ed547f98df13096a274ad3ac89641d8b970c66fc10284f53e5c07b682666"
+    },
+    {
       "path": "scripts/parallel/p8_release_preparation/run_cp01_regression.py",
       "mode": "0644",
       "bytes": 2901,
       "sha256": "34abee00597cfd541a26107e698d9e45a90254250835c6fdbb7d854bc0a4c55f"
+    },
+    {
+      "path": "scripts/parallel/p8_release_preparation/run_cp03_synthetic_tests.py",
+      "mode": "0644",
+      "bytes": 2940,
+      "sha256": "e7a88c6b23e202f98b86930c4ee1ea64371ae4c73a1a6f22aabe9880f8a88dc7"
     },
     {
       "path": "scripts/parallel/p8_release_preparation/run_inventory_tests.py",
@@ -684,10 +744,22 @@
       "sha256": "77086c5a4d5fb234ec2011e0193ce68b3af1eb81b4a32ae54396311dafa3dd8d"
     },
     {
+      "path": "scripts/parallel/p8_release_preparation/run_synthetic_rehearsal.py",
+      "mode": "0644",
+      "bytes": 3238,
+      "sha256": "cb15cee67c1105abe3e5b2f5ab10370dd9864500a7300d5df48d7eef472dc8e3"
+    },
+    {
       "path": "scripts/parallel/p8_release_preparation/staging_preflight.py",
       "mode": "0644",
       "bytes": 70507,
       "sha256": "ded87c6715af373e7c69b2d0c508177efde0ae53b310e936b9c30b4fc9ce7c55"
+    },
+    {
+      "path": "scripts/parallel/p8_release_preparation/synthetic_sqlite_rehearsal.py",
+      "mode": "0644",
+      "bytes": 7487,
+      "sha256": "9cc2d306adf6db34b1b01d14eb3d551f54bf53b8876200c945945fb626239e0d"
     },
     {
       "path": "scripts/parallel/p8_release_preparation/validate_inventory.py",
@@ -702,6 +774,12 @@
       "sha256": "1c0c30c80d374fdacb10c9c44fbd57e08a43c78748a0795df7214dca2a5e1856"
     },
     {
+      "path": "tests/parallel/p8_release_preparation/test_cp03_synthetic.py",
+      "mode": "0644",
+      "bytes": 7609,
+      "sha256": "fc3a58295461528fef262dae15555aedb1e5f38bc1c4ef7190e53a1183735f1d"
+    },
+    {
       "path": "tests/parallel/p8_release_preparation/test_staging_preflight.py",
       "mode": "0644",
       "bytes": 24447,
@@ -714,7 +792,7 @@
       "sha256": "c3b7bfdc48236527ba651abb15d442eb7fe8db86846d8aa03d37cbcc00b4017a"
     }
   ],
-  "listed_file_count": 113,
+  "listed_file_count": 126,
   "manifest_kind": "P8 CP02-R2 finite correction candidate; preparation and read-only observations only; not a final M5 release manifest",
   "official_ref": {
     "advanced": false,

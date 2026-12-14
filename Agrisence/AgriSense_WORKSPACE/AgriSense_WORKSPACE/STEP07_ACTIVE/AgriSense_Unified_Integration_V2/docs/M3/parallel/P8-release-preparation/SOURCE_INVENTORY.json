@@ -5,7 +5,7 @@
     "repository_id": 1465939392,
     "visibility": "public"
   },
-  "inventory_scope": "Directive 06 records-only CP02 closeout and conditionally authorized CP03 preparation; CP02 is bounded technical-accepted but formal record reconciliation is pending; no final M5/release acceptance.",
+  "inventory_scope": "Directive 06 CP02 records reconciliation and conditionally authorized CP03 synthetic fixture rehearsal; CP02 formal acceptance remains pending Central adoption; CP03 is published pending Independent Central review; no final M5/release acceptance.",
   "allowed_paths": [
     "docs/M3/parallel/P8-release-preparation/",
     "scripts/parallel/p8_release_preparation/",
@@ -95,10 +95,23 @@
     "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/staging_tests_final.junit.xml",
     "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/template_config_validation.json",
     "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/template_config_validation.stderr.log",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP03-SYNTHETIC/EXECUTION_RECORD.json",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP03-SYNTHETIC/README.md",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP03-SYNTHETIC/cp03_synthetic.command.txt",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP03-SYNTHETIC/cp03_synthetic.console.log",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP03-SYNTHETIC/cp03_synthetic.junit.xml",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP03-SYNTHETIC/inventory_validation.log",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP03-SYNTHETIC/synthetic_rehearsal.command.txt",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP03-SYNTHETIC/synthetic_rehearsal.json",
     "docs/M3/parallel/P8-release-preparation/templates/backend-install.env.example",
+    "scripts/parallel/p8_release_preparation/release_artifact_verifier.py",
     "scripts/parallel/p8_release_preparation/run_cp01_regression.py",
+    "scripts/parallel/p8_release_preparation/run_cp03_synthetic_tests.py",
     "scripts/parallel/p8_release_preparation/run_staging_tests.py",
+    "scripts/parallel/p8_release_preparation/run_synthetic_rehearsal.py",
     "scripts/parallel/p8_release_preparation/staging_preflight.py",
+    "scripts/parallel/p8_release_preparation/synthetic_sqlite_rehearsal.py",
+    "tests/parallel/p8_release_preparation/test_cp03_synthetic.py",
     "tests/parallel/p8_release_preparation/test_staging_preflight.py"
   ],
   "status_vocabulary": [
@@ -2595,6 +2608,102 @@
       "outcome": "PASS",
       "scope": "Arena focused CP02-R2 preparation controls; stdlib unit/synthetic fixtures only; no backend-wide regression, installation, runtime qualification, staging, or production action.",
       "evidence": "evidence/P8-CP02-R2/focused_tests.junit.xml"
+    },
+    {
+      "id": "P8-CP03-SYN-T01",
+      "node_id": "test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_duplicate_manifest_entries_are_rejected",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "Directive 06 CP03 synthetic-only controls; isolated TemporaryDirectory fixtures; no application or production database, credentials, network, install, staging, or deployment. Specific control: exact membership and duplicate rejection.",
+      "evidence": "evidence/P8-CP03-SYNTHETIC/cp03_synthetic.junit.xml"
+    },
+    {
+      "id": "P8-CP03-SYN-T02",
+      "node_id": "test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_exact_manifest_and_artifact_are_accepted_read_only",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "Directive 06 CP03 synthetic-only controls; isolated TemporaryDirectory fixtures; no application or production database, credentials, network, install, staging, or deployment. Specific control: bounded exact-membership success path.",
+      "evidence": "evidence/P8-CP03-SYNTHETIC/cp03_synthetic.junit.xml"
+    },
+    {
+      "id": "P8-CP03-SYN-T03",
+      "node_id": "test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_modified_file_fails_digest_check",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "Directive 06 CP03 synthetic-only controls; isolated TemporaryDirectory fixtures; no application or production database, credentials, network, install, staging, or deployment. Specific control: tampered artifact rejection.",
+      "evidence": "evidence/P8-CP03-SYNTHETIC/cp03_synthetic.junit.xml"
+    },
+    {
+      "id": "P8-CP03-SYN-T04",
+      "node_id": "test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_symlink_anywhere_in_artifact_tree_is_rejected",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "Directive 06 CP03 synthetic-only controls; isolated TemporaryDirectory fixtures; no application or production database, credentials, network, install, staging, or deployment. Specific control: symlink rejection.",
+      "evidence": "evidence/P8-CP03-SYNTHETIC/cp03_synthetic.junit.xml"
+    },
+    {
+      "id": "P8-CP03-SYN-T05",
+      "node_id": "test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_total_byte_bound_is_enforced",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "Directive 06 CP03 synthetic-only controls; isolated TemporaryDirectory fixtures; no application or production database, credentials, network, install, staging, or deployment. Specific control: total byte ceiling.",
+      "evidence": "evidence/P8-CP03-SYNTHETIC/cp03_synthetic.junit.xml"
+    },
+    {
+      "id": "P8-CP03-SYN-T06",
+      "node_id": "test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_traversal_path_is_rejected",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "Directive 06 CP03 synthetic-only controls; isolated TemporaryDirectory fixtures; no application or production database, credentials, network, install, staging, or deployment. Specific control: path traversal rejection.",
+      "evidence": "evidence/P8-CP03-SYNTHETIC/cp03_synthetic.junit.xml"
+    },
+    {
+      "id": "P8-CP03-SYN-T07",
+      "node_id": "test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_unlisted_file_fails_exact_membership",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "Directive 06 CP03 synthetic-only controls; isolated TemporaryDirectory fixtures; no application or production database, credentials, network, install, staging, or deployment. Specific control: unlisted file rejection.",
+      "evidence": "evidence/P8-CP03-SYNTHETIC/cp03_synthetic.junit.xml"
+    },
+    {
+      "id": "P8-CP03-SYN-T08",
+      "node_id": "test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_existing_destination_is_never_overwritten",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "Directive 06 CP03 synthetic-only controls; isolated TemporaryDirectory fixtures; no application or production database, credentials, network, install, staging, or deployment. Specific control: non-overwrite destination control.",
+      "evidence": "evidence/P8-CP03-SYNTHETIC/cp03_synthetic.junit.xml"
+    },
+    {
+      "id": "P8-CP03-SYN-T09",
+      "node_id": "test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_online_backup_captures_committed_wal_content_without_copying_sidecars",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "Directive 06 CP03 synthetic-only controls; isolated TemporaryDirectory fixtures; no application or production database, credentials, network, install, staging, or deployment. Specific control: read-only online backup captures committed WAL content.",
+      "evidence": "evidence/P8-CP03-SYNTHETIC/cp03_synthetic.junit.xml"
+    },
+    {
+      "id": "P8-CP03-SYN-T10",
+      "node_id": "test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_restore_creates_new_database_with_matching_logical_digest",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "Directive 06 CP03 synthetic-only controls; isolated TemporaryDirectory fixtures; no application or production database, credentials, network, install, staging, or deployment. Specific control: restore integrity and logical digest match.",
+      "evidence": "evidence/P8-CP03-SYNTHETIC/cp03_synthetic.junit.xml"
+    },
+    {
+      "id": "P8-CP03-SYN-T11",
+      "node_id": "test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_traversal_and_outside_root_sources_are_rejected",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "Directive 06 CP03 synthetic-only controls; isolated TemporaryDirectory fixtures; no application or production database, credentials, network, install, staging, or deployment. Specific control: scratch-root path boundary.",
+      "evidence": "evidence/P8-CP03-SYNTHETIC/cp03_synthetic.junit.xml"
+    },
+    {
+      "id": "P8-CP03-SYN-T12",
+      "node_id": "test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_noncanonical_path_alias_is_rejected",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "Directive 06 CP03 synthetic-only controls; isolated TemporaryDirectory fixtures; rejects noncanonical path aliases.",
+      "evidence": "evidence/P8-CP03-SYNTHETIC/cp03_synthetic.junit.xml"
     }
   ],
   "test_exclusions": [
@@ -3174,7 +3283,7 @@
     }
   },
   "current_test_population": {
-    "unique_node_count": 65,
+    "unique_node_count": 77,
     "cp01_regression_nodes": 28,
     "cp02_r2_focused_nodes": 37,
     "overlap_deduplicated": true,
@@ -3184,7 +3293,9 @@
     "interpreter": "/usr/bin/python3 3.11.2",
     "failures": 0,
     "errors": 0,
-    "skipped": 0
+    "skipped": 0,
+    "cp03_synthetic_nodes": 12,
+    "cp03_synthetic_evidence": "evidence/P8-CP03-SYNTHETIC/cp03_synthetic.junit.xml"
   },
   "cp02_authority_reconciliation": {
     "cp01_dec11_handoff_unavailable_at_cp01": true,
@@ -3194,8 +3305,10 @@
       "sha256": "3013e429f08edce9bbd54e3af6df6c496fab397c91abd821700dc06fe8219904"
     },
     "cp02_r2_technical_acceptance": "GRANTED_BY_INDEPENDENT_CENTRAL",
-    "cp02_formal_acceptance": "PENDING_RECORD_RECONCILIATION_AND_CENTRAL_ADOPTION",
-    "cp03": "CONDITIONALLY_AUTHORIZED_BY_DIRECTIVE_06_AFTER_PART_A_PREDICATES",
-    "m5_or_final_release_acceptance": false
+    "cp02_formal_acceptance": "PENDING_CENTRAL_ADOPTION_AFTER_PART_A_RECORD_RECONCILIATION",
+    "cp03": "P8_CP03_PUBLISHED_PENDING_INDEPENDENT_REVIEW; SYNTHETIC_FIXTURE_QUALIFICATION_ONLY",
+    "m5_or_final_release_acceptance": false,
+    "part_a_closeout_commit": "3940e1e678c112503a020900d9057a44a0edf4ef",
+    "part_a_authenticated_remote_readback": "PASS"
   }
 }

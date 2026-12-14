@@ -335,5 +335,15 @@
     "log": "CP02_RECORD_INVENTORY_VALIDATION.log"
   },
   "cp02_formal_acceptance": "PENDING_CENTRAL_ADOPTION_AFTER_PART_A_RECORD_RECONCILIATION",
-  "cp03_gate_state": "PENDING_FINAL_MANIFEST_AUDIT_AND_CLOSEOUT_PUBLICATION"
+  "cp03_gate_state": "P8_CP03_PUBLISHED_PENDING_INDEPENDENT_REVIEW; SYNTHETIC_FIXTURE_QUALIFICATION_ONLY",
+  "part_a_closeout_publication": {
+    "state": "PASS",
+    "commit": "3940e1e678c112503a020900d9057a44a0edf4ef",
+    "tree": "ca117aa63636412dfbf5b823b8f76a64f9e067c7",
+    "authenticated_remote_readback": "PASS",
+    "active_manifest_audit": "PASS",
+    "reviewed_executable_subtree_unchanged": true,
+    "official_p8_advanced": false
+  },
+  "cp03_execution_record": "../P8-CP03-SYNTHETIC/EXECUTION_RECORD.json"
 }

@@ -1,0 +1,1 @@
+python scripts/parallel/p8_release_preparation/run_synthetic_rehearsal.py

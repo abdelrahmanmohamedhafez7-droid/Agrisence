@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "checkpoint": "P8_CP03_SYNTHETIC",
+  "publication_state": "P8_CP03_PUBLISHED_PENDING_INDEPENDENT_REVIEW",
+  "classification": "SYNTHETIC_FIXTURE_QUALIFICATION_ONLY",
+  "part_a_entry_gate": {
+    "state": "PASS",
+    "commit": "3940e1e678c112503a020900d9057a44a0edf4ef",
+    "tree": "ca117aa63636412dfbf5b823b8f76a64f9e067c7",
+    "authenticated_remote_readback": "PASS",
+    "official_p8_advanced": false
+  },
+  "test_execution": {
+    "suite": "run_cp03_synthetic_tests.py",
+    "collected": 12,
+    "passed": 12,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "node_ids": [
+      "test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_duplicate_manifest_entries_are_rejected",
+      "test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_exact_manifest_and_artifact_are_accepted_read_only",
+      "test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_modified_file_fails_digest_check",
+      "test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_noncanonical_path_alias_is_rejected",
+      "test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_symlink_anywhere_in_artifact_tree_is_rejected",
+      "test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_total_byte_bound_is_enforced",
+      "test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_traversal_path_is_rejected",
+      "test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_unlisted_file_fails_exact_membership",
+      "test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_existing_destination_is_never_overwritten",
+      "test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_online_backup_captures_committed_wal_content_without_copying_sidecars",
+      "test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_restore_creates_new_database_with_matching_logical_digest",
+      "test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_traversal_and_outside_root_sources_are_rejected"
+    ],
+    "junit": "cp03_synthetic.junit.xml",
+    "console": "cp03_synthetic.console.log",
+    "inventory_validator": "inventory_validation.log",
+    "inventory_validator_state": "INVENTORY_VALID; 118 source records; 77 test nodes; 15 exclusions"
+  },
+  "actual_synthetic_rehearsal": {
+    "state": "PASS",
+    "journal_mode": "wal",
+    "nonempty_wal_present_at_backup": true,
+    "backup_method": "sqlite3.Connection.backup",
+    "backup_source_open_mode": "read-only",
+    "backup_integrity": "ok",
+    "backup_logical_sha256": "ac85b4a5a8970c2a5a33da570db3f2d2232ad42807b1cfa524f458c082e62b11",
+    "restore_logical_sha256": "ac85b4a5a8970c2a5a33da570db3f2d2232ad42807b1cfa524f458c082e62b11",
+    "restore_matches_backup": true,
+    "artifact_verification": {
+      "manifest": "release-manifest.json",
+      "network_access": false,
+      "read_only": true,
+      "state": "PASS",
+      "verified_bytes": 34,
+      "verified_files": 1
+    }
+  },
+  "side_effect_boundary": {
+    "application_db_discovery": false,
+    "deployment": false,
+    "network_access": false,
+    "owner_database_access": false,
+    "package_installation": false,
+    "production_write": false
+  },
+  "pending_owner_decisions": [
+    "FINAL_DATABASE_ENGINE",
+    "BACKUP_STORAGE_LOCATION",
+    "BACKUP_ENCRYPTION_AND_KEY_CUSTODY",
+    "BACKUP_RETENTION",
+    "RPO",
+    "RTO",
+    "ACTUAL_BACKUP_SCHEDULE",
+    "PRODUCTION_RESTORE_AUTHORIZATION",
+    "DEPLOYMENT_PROFILE"
+  ],
+  "acceptance_claims": {
+    "formal_cp02_acceptance": false,
+    "formal_cp03_acceptance": false,
+    "final_release_acceptance": false,
+    "m5_completion": false,
+    "operational_rpo_rto": false
+  }
+}

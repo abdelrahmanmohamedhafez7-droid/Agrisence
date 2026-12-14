@@ -1,0 +1,17 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuites>
+  <testsuite name="p8_cp03_synthetic_rehearsal" tests="12" failures="0" errors="0" skipped="0" time="0.023835">
+    <testcase classname="test_cp03_synthetic.BoundedReleaseArtifactVerifierTests" name="test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_duplicate_manifest_entries_are_rejected" time="0" />
+    <testcase classname="test_cp03_synthetic.BoundedReleaseArtifactVerifierTests" name="test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_exact_manifest_and_artifact_are_accepted_read_only" time="0" />
+    <testcase classname="test_cp03_synthetic.BoundedReleaseArtifactVerifierTests" name="test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_modified_file_fails_digest_check" time="0" />
+    <testcase classname="test_cp03_synthetic.BoundedReleaseArtifactVerifierTests" name="test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_noncanonical_path_alias_is_rejected" time="0" />
+    <testcase classname="test_cp03_synthetic.BoundedReleaseArtifactVerifierTests" name="test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_symlink_anywhere_in_artifact_tree_is_rejected" time="0" />
+    <testcase classname="test_cp03_synthetic.BoundedReleaseArtifactVerifierTests" name="test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_total_byte_bound_is_enforced" time="0" />
+    <testcase classname="test_cp03_synthetic.BoundedReleaseArtifactVerifierTests" name="test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_traversal_path_is_rejected" time="0" />
+    <testcase classname="test_cp03_synthetic.BoundedReleaseArtifactVerifierTests" name="test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_unlisted_file_fails_exact_membership" time="0" />
+    <testcase classname="test_cp03_synthetic.SyntheticSqliteRehearsalTests" name="test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_existing_destination_is_never_overwritten" time="0" />
+    <testcase classname="test_cp03_synthetic.SyntheticSqliteRehearsalTests" name="test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_online_backup_captures_committed_wal_content_without_copying_sidecars" time="0" />
+    <testcase classname="test_cp03_synthetic.SyntheticSqliteRehearsalTests" name="test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_restore_creates_new_database_with_matching_logical_digest" time="0" />
+    <testcase classname="test_cp03_synthetic.SyntheticSqliteRehearsalTests" name="test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_traversal_and_outside_root_sources_are_rejected" time="0" />
+  </testsuite>
+</testsuites>
