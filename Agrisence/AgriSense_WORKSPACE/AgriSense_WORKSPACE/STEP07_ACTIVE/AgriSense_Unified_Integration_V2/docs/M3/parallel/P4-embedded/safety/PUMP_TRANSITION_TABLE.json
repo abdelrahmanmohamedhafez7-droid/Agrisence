@@ -1,0 +1,307 @@
+{
+  "classification": "PROPOSED_LOCAL_INTERNAL_REFERENCE_ONLY",
+  "resource_type": "pump",
+  "states": [
+    "INHIBITED",
+    "IDLE",
+    "RESERVED",
+    "MOCK_ACTIVE",
+    "REPORTED",
+    "UNCERTAIN",
+    "FAULT"
+  ],
+  "transitions": [
+    {
+      "transition_id": "PUMP-T01",
+      "current_local_state": "ANY",
+      "event": "startup",
+      "guards": "never autoexecute",
+      "required_durable_state": "intact/recoverable journal",
+      "mock_HAL_request": "none",
+      "next_local_state": "INHIBITED or UNCERTAIN",
+      "refusal_or_uncertainty": "corrupt/unresolved requires review",
+      "wire_reporting_boundary": "INTERNAL_REFERENCE_ONLY; any ACK/result is a claim, not backend admission/physical confirmation",
+      "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
+      "verification_scenarios": [
+        "recovery_after_reserve",
+        "default_refusal"
+      ]
+    },
+    {
+      "transition_id": "PUMP-T02",
+      "current_local_state": "INHIBITED",
+      "event": "eligible_run",
+      "guards": "all synthetic eligibility predicates",
+      "required_durable_state": "atomic RESERVED",
+      "mock_HAL_request": "run abstract only",
+      "next_local_state": "MOCK_ACTIVE",
+      "refusal_or_uncertainty": "MOCK_HANDOFF_ONLY",
+      "wire_reporting_boundary": "INTERNAL_REFERENCE_ONLY; any ACK/result is a claim, not backend admission/physical confirmation",
+      "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
+      "verification_scenarios": [
+        "pump_run"
+      ]
+    },
+    {
+      "transition_id": "PUMP-T03",
+      "current_local_state": "INHIBITED",
+      "event": "bad_or_expired_run",
+      "guards": "invalid admission",
+      "required_durable_state": "no reservation",
+      "mock_HAL_request": "none",
+      "next_local_state": "INHIBITED",
+      "refusal_or_uncertainty": "EXPIRED/refusal",
+      "wire_reporting_boundary": "INTERNAL_REFERENCE_ONLY; any ACK/result is a claim, not backend admission/physical confirmation",
+      "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
+      "verification_scenarios": [
+        "expired",
+        "parameters"
+      ]
+    },
+    {
+      "transition_id": "PUMP-T04",
+      "current_local_state": "MOCK_ACTIVE",
+      "event": "correlated_stop",
+      "guards": "fresh sameoperation/resource,nonolderversion",
+      "required_durable_state": "newcommand reservation",
+      "mock_HAL_request": "stop abstract only",
+      "next_local_state": "MOCK_ACTIVE",
+      "refusal_or_uncertainty": "stop-state still claim",
+      "wire_reporting_boundary": "INTERNAL_REFERENCE_ONLY; any ACK/result is a claim, not backend admission/physical confirmation",
+      "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
+      "verification_scenarios": [
+        "correlated_stop"
+      ]
+    },
+    {
+      "transition_id": "PUMP-T05",
+      "current_local_state": "INHIBITED",
+      "event": "uncorrelated_stop",
+      "guards": "no known mockedrun",
+      "required_durable_state": "none",
+      "mock_HAL_request": "none",
+      "next_local_state": "INHIBITED",
+      "refusal_or_uncertainty": "STOP_CORRELATION",
+      "wire_reporting_boundary": "INTERNAL_REFERENCE_ONLY; any ACK/result is a claim, not backend admission/physical confirmation",
+      "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
+      "verification_scenarios": [
+        "wrong_stop"
+      ]
+    },
+    {
+      "transition_id": "PUMP-T06",
+      "current_local_state": "ANY",
+      "event": "exact_duplicate",
+      "guards": "sameidentity/fingerprint",
+      "required_durable_state": "existing record",
+      "mock_HAL_request": "none",
+      "next_local_state": "UNCHANGED",
+      "refusal_or_uncertainty": "DUPLICATE_NO_OUTPUT",
+      "wire_reporting_boundary": "INTERNAL_REFERENCE_ONLY; any ACK/result is a claim, not backend admission/physical confirmation",
+      "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
+      "verification_scenarios": [
+        "duplicate"
+      ]
+    },
+    {
+      "transition_id": "PUMP-T07",
+      "current_local_state": "ANY",
+      "event": "conflicting_duplicate",
+      "guards": "sameID differentcontent",
+      "required_durable_state": "original preserved",
+      "mock_HAL_request": "none",
+      "next_local_state": "UNCHANGED",
+      "refusal_or_uncertainty": "CONFLICT",
+      "wire_reporting_boundary": "INTERNAL_REFERENCE_ONLY; any ACK/result is a claim, not backend admission/physical confirmation",
+      "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
+      "verification_scenarios": [
+        "conflict"
+      ]
+    },
+    {
+      "transition_id": "PUMP-T08",
+      "current_local_state": "UNCERTAIN",
+      "event": "new_run",
+      "guards": "unresolved earlier attempt",
+      "required_durable_state": "keep earlier record",
+      "mock_HAL_request": "none",
+      "next_local_state": "UNCERTAIN",
+      "refusal_or_uncertainty": "UNRESOLVED",
+      "wire_reporting_boundary": "INTERNAL_REFERENCE_ONLY; any ACK/result is a claim, not backend admission/physical confirmation",
+      "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
+      "verification_scenarios": [
+        "unresolved_restart"
+      ]
+    },
+    {
+      "transition_id": "PUMP-T09",
+      "current_local_state": "MOCK_ACTIVE",
+      "event": "local_inhibit",
+      "guards": "localhazard independentnetwork/journal",
+      "required_durable_state": "best effortUNRESOLVED",
+      "mock_HAL_request": "LOCAL_PROTECTION_REQUIRED",
+      "next_local_state": "FAULT",
+      "refusal_or_uncertainty": "actual cutoff unverified",
+      "wire_reporting_boundary": "INTERNAL_REFERENCE_ONLY; any ACK/result is a claim, not backend admission/physical confirmation",
+      "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
+      "verification_scenarios": [
+        "cutoff_storage_down"
+      ]
+    },
+    {
+      "transition_id": "PUMP-T10",
+      "current_local_state": "MOCK_ACTIVE",
+      "event": "clock_loss_or_expiry",
+      "guards": "trustedclocklost/rollback/deadline",
+      "required_durable_state": "best effortUNRESOLVED",
+      "mock_HAL_request": "LOCAL_PROTECTION_REQUIRED",
+      "next_local_state": "FAULT",
+      "refusal_or_uncertainty": "no assumed stopped",
+      "wire_reporting_boundary": "INTERNAL_REFERENCE_ONLY; any ACK/result is a claim, not backend admission/physical confirmation",
+      "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
+      "verification_scenarios": [
+        "clock_loss_active",
+        "runtime_deadline"
+      ]
+    },
+    {
+      "transition_id": "PUMP-T11",
+      "current_local_state": "MOCK_ACTIVE",
+      "event": "network_loss",
+      "guards": "loss of approved connectedpermission",
+      "required_durable_state": "best effortUNRESOLVED",
+      "mock_HAL_request": "LOCAL_PROTECTION_REQUIRED",
+      "next_local_state": "FAULT",
+      "refusal_or_uncertainty": "no blindretry",
+      "wire_reporting_boundary": "INTERNAL_REFERENCE_ONLY; any ACK/result is a claim, not backend admission/physical confirmation",
+      "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
+      "verification_scenarios": [
+        "network_loss"
+      ]
+    },
+    {
+      "transition_id": "PUMP-T12",
+      "current_local_state": "INHIBITED",
+      "event": "storage_fail_before",
+      "guards": "reservation unavailable",
+      "required_durable_state": "no durableexecution",
+      "mock_HAL_request": "none",
+      "next_local_state": "INHIBITED",
+      "refusal_or_uncertainty": "STORAGE_BEFORE_HANDOFF",
+      "wire_reporting_boundary": "INTERNAL_REFERENCE_ONLY; any ACK/result is a claim, not backend admission/physical confirmation",
+      "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
+      "verification_scenarios": [
+        "storage_before"
+      ]
+    },
+    {
+      "transition_id": "PUMP-T13",
+      "current_local_state": "RESERVED",
+      "event": "crash_before_handoff",
+      "guards": "reservation exists",
+      "required_durable_state": "RESERVED retained",
+      "mock_HAL_request": "none",
+      "next_local_state": "UNCERTAIN afterboot",
+      "refusal_or_uncertainty": "reconcile,not replay",
+      "wire_reporting_boundary": "INTERNAL_REFERENCE_ONLY; any ACK/result is a claim, not backend admission/physical confirmation",
+      "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
+      "verification_scenarios": [
+        "recovery_after_reserve"
+      ]
+    },
+    {
+      "transition_id": "PUMP-T14",
+      "current_local_state": "MOCK_ACTIVE",
+      "event": "storage_fail_after",
+      "guards": "output may have beenrequested",
+      "required_durable_state": "retain original/reservation+uncertainty",
+      "mock_HAL_request": "LOCAL_PROTECTION_REQUIRED",
+      "next_local_state": "FAULT",
+      "refusal_or_uncertainty": "never definite refusal",
+      "wire_reporting_boundary": "INTERNAL_REFERENCE_ONLY; any ACK/result is a claim, not backend admission/physical confirmation",
+      "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
+      "verification_scenarios": [
+        "storage_after"
+      ]
+    },
+    {
+      "transition_id": "PUMP-T15",
+      "current_local_state": "MOCK_ACTIVE",
+      "event": "crash_after_handoff",
+      "guards": "no terminaldurable outcome",
+      "required_durable_state": "reservation retained",
+      "mock_HAL_request": "no automatic repeat",
+      "next_local_state": "UNCERTAIN afterboot",
+      "refusal_or_uncertainty": "CRASH_AFTER_HANDOFF",
+      "wire_reporting_boundary": "INTERNAL_REFERENCE_ONLY; any ACK/result is a claim, not backend admission/physical confirmation",
+      "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
+      "verification_scenarios": [
+        "crash_after_handoff"
+      ]
+    },
+    {
+      "transition_id": "PUMP-T16",
+      "current_local_state": "MOCK_ACTIVE",
+      "event": "correlated_result",
+      "guards": "currenttarget/digest and withinexpiry",
+      "required_durable_state": "REPORTED orUNRESOLVED",
+      "mock_HAL_request": "none",
+      "next_local_state": "REPORTED or UNCERTAIN",
+      "refusal_or_uncertainty": "STATE_CLAIM_ONLY",
+      "wire_reporting_boundary": "INTERNAL_REFERENCE_ONLY; any ACK/result is a claim, not backend admission/physical confirmation",
+      "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
+      "verification_scenarios": [
+        "result_claim",
+        "unknown_result"
+      ]
+    },
+    {
+      "transition_id": "PUMP-T17",
+      "current_local_state": "UNCERTAIN/FAULT",
+      "event": "late_result",
+      "guards": "late or old command",
+      "required_durable_state": "retain original",
+      "mock_HAL_request": "none",
+      "next_local_state": "UNCHANGED",
+      "refusal_or_uncertainty": "LATE_UNRESOLVED",
+      "wire_reporting_boundary": "INTERNAL_REFERENCE_ONLY; any ACK/result is a claim, not backend admission/physical confirmation",
+      "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
+      "verification_scenarios": [
+        "late_result"
+      ]
+    },
+    {
+      "transition_id": "PUMP-T18",
+      "current_local_state": "MOCK_ACTIVE",
+      "event": "flow_or_tank_invalid",
+      "guards": "missing/ambiguous/stale/invalid safetyinput",
+      "required_durable_state": "best effortUNRESOLVED",
+      "mock_HAL_request": "LOCAL_PROTECTION_REQUIRED",
+      "next_local_state": "FAULT",
+      "refusal_or_uncertainty": "no volume or tankpercent",
+      "wire_reporting_boundary": "INTERNAL_REFERENCE_ONLY; any ACK/result is a claim, not backend admission/physical confirmation",
+      "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
+      "verification_scenarios": [
+        "flow_invalid",
+        "tank_ambiguity"
+      ]
+    },
+    {
+      "transition_id": "PUMP-T19",
+      "current_local_state": "ANY",
+      "event": "delivery_metadata",
+      "guards": "pulse/quality claims insufficient",
+      "required_durable_state": "no qualified waterledger",
+      "mock_HAL_request": "none",
+      "next_local_state": "UNCHANGED",
+      "refusal_or_uncertainty": "UNQUALIFIED operation evidence",
+      "wire_reporting_boundary": "INTERNAL_REFERENCE_ONLY; any ACK/result is a claim, not backend admission/physical confirmation",
+      "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
+      "verification_scenarios": [
+        "no_volume"
+      ]
+    }
+  ],
+  "backend_enum_policy": "Localstates are NOT F03 dispositions/outbox/domain states",
+  "physical_output_enabled": false
+}

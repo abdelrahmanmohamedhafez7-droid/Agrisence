@@ -1,0 +1,256 @@
+{
+  "classification": "PROPOSED_LOCAL_INTERNAL_REFERENCE_ONLY",
+  "resource_type": "window",
+  "states": [
+    "INHIBITED",
+    "IDLE",
+    "RESERVED",
+    "MOCK_ACTIVE",
+    "REPORTED",
+    "UNCERTAIN",
+    "FAULT"
+  ],
+  "transitions": [
+    {
+      "transition_id": "WINDOW-T01",
+      "current_local_state": "ANY",
+      "event": "startup",
+      "guards": "no blindresume",
+      "required_durable_state": "recover journal",
+      "mock_HAL_request": "none",
+      "next_local_state": "INHIBITED or UNCERTAIN",
+      "refusal_or_uncertainty": "positionunknown",
+      "wire_reporting_boundary": "INTERNAL_REFERENCE_ONLY; any ACK/result is a claim, not backend admission/physical confirmation",
+      "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
+      "verification_scenarios": [
+        "window_restart"
+      ]
+    },
+    {
+      "transition_id": "WINDOW-T02",
+      "current_local_state": "INHIBITED",
+      "event": "scoped_set_state",
+      "guards": "correcta/b,feedback/mechanism/localeligibility",
+      "required_durable_state": "RESERVED",
+      "mock_HAL_request": "set_state abstract only",
+      "next_local_state": "MOCK_ACTIVE",
+      "refusal_or_uncertainty": "desirednotobserved",
+      "wire_reporting_boundary": "INTERNAL_REFERENCE_ONLY; any ACK/result is a claim, not backend admission/physical confirmation",
+      "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
+      "verification_scenarios": [
+        "windows_independent"
+      ]
+    },
+    {
+      "transition_id": "WINDOW-T03",
+      "current_local_state": "INHIBITED",
+      "event": "wrong_resource",
+      "guards": "no fallback",
+      "required_durable_state": "no write",
+      "mock_HAL_request": "none",
+      "next_local_state": "INHIBITED",
+      "refusal_or_uncertainty": "RESOURCE/OPERATION_RESOURCE",
+      "wire_reporting_boundary": "INTERNAL_REFERENCE_ONLY; any ACK/result is a claim, not backend admission/physical confirmation",
+      "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
+      "verification_scenarios": [
+        "wrong_window"
+      ]
+    },
+    {
+      "transition_id": "WINDOW-T04",
+      "current_local_state": "ANY",
+      "event": "duplicate",
+      "guards": "sameID/content",
+      "required_durable_state": "existingrecord",
+      "mock_HAL_request": "none",
+      "next_local_state": "UNCHANGED",
+      "refusal_or_uncertainty": "DUPLICATE_NO_OUTPUT",
+      "wire_reporting_boundary": "INTERNAL_REFERENCE_ONLY; any ACK/result is a claim, not backend admission/physical confirmation",
+      "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
+      "verification_scenarios": [
+        "window_duplicate"
+      ]
+    },
+    {
+      "transition_id": "WINDOW-T05",
+      "current_local_state": "ANY",
+      "event": "conflict",
+      "guards": "sameID differentcontent",
+      "required_durable_state": "preserveoriginal",
+      "mock_HAL_request": "none",
+      "next_local_state": "UNCHANGED",
+      "refusal_or_uncertainty": "CONFLICT",
+      "wire_reporting_boundary": "INTERNAL_REFERENCE_ONLY; any ACK/result is a claim, not backend admission/physical confirmation",
+      "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
+      "verification_scenarios": [
+        "window_conflict"
+      ]
+    },
+    {
+      "transition_id": "WINDOW-T06",
+      "current_local_state": "INHIBITED",
+      "event": "expired",
+      "guards": "deadline passed",
+      "required_durable_state": "none",
+      "mock_HAL_request": "none",
+      "next_local_state": "INHIBITED",
+      "refusal_or_uncertainty": "EXPIRED",
+      "wire_reporting_boundary": "INTERNAL_REFERENCE_ONLY; any ACK/result is a claim, not backend admission/physical confirmation",
+      "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
+      "verification_scenarios": [
+        "window_expired"
+      ]
+    },
+    {
+      "transition_id": "WINDOW-T07",
+      "current_local_state": "INHIBITED",
+      "event": "missingfeedback",
+      "guards": "position/feedbackunverified",
+      "required_durable_state": "none",
+      "mock_HAL_request": "none",
+      "next_local_state": "INHIBITED",
+      "refusal_or_uncertainty": "WINDOW_FEEDBACK",
+      "wire_reporting_boundary": "INTERNAL_REFERENCE_ONLY; any ACK/result is a claim, not backend admission/physical confirmation",
+      "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
+      "verification_scenarios": [
+        "window_no_feedback"
+      ]
+    },
+    {
+      "transition_id": "WINDOW-T08",
+      "current_local_state": "INHIBITED",
+      "event": "mechanismunreviewed",
+      "guards": "travel/limitsunknown",
+      "required_durable_state": "none",
+      "mock_HAL_request": "none",
+      "next_local_state": "INHIBITED",
+      "refusal_or_uncertainty": "WINDOW_FEEDBACK",
+      "wire_reporting_boundary": "INTERNAL_REFERENCE_ONLY; any ACK/result is a claim, not backend admission/physical confirmation",
+      "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
+      "verification_scenarios": [
+        "window_mechanism"
+      ]
+    },
+    {
+      "transition_id": "WINDOW-T09",
+      "current_local_state": "MOCK_ACTIVE",
+      "event": "localsafetyfault",
+      "guards": "resource-specificinhibit",
+      "required_durable_state": "best effortUNRESOLVED",
+      "mock_HAL_request": "LOCAL_PROTECTION_REQUIRED",
+      "next_local_state": "FAULT",
+      "refusal_or_uncertainty": "no blindclose",
+      "wire_reporting_boundary": "INTERNAL_REFERENCE_ONLY; any ACK/result is a claim, not backend admission/physical confirmation",
+      "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
+      "verification_scenarios": [
+        "window_partial"
+      ]
+    },
+    {
+      "transition_id": "WINDOW-T10",
+      "current_local_state": "MOCK_ACTIVE",
+      "event": "clockloss",
+      "guards": "clockunavailable",
+      "required_durable_state": "best effortUNRESOLVED",
+      "mock_HAL_request": "LOCAL_PROTECTION_REQUIRED",
+      "next_local_state": "FAULT",
+      "refusal_or_uncertainty": "unknownposition",
+      "wire_reporting_boundary": "INTERNAL_REFERENCE_ONLY; any ACK/result is a claim, not backend admission/physical confirmation",
+      "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
+      "verification_scenarios": [
+        "window_clock"
+      ]
+    },
+    {
+      "transition_id": "WINDOW-T11",
+      "current_local_state": "RESERVED/MOCK_ACTIVE",
+      "event": "restart",
+      "guards": "unresolvedjournal",
+      "required_durable_state": "retainidentity",
+      "mock_HAL_request": "none",
+      "next_local_state": "UNCERTAIN",
+      "refusal_or_uncertainty": "no motionreplay",
+      "wire_reporting_boundary": "INTERNAL_REFERENCE_ONLY; any ACK/result is a claim, not backend admission/physical confirmation",
+      "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
+      "verification_scenarios": [
+        "window_restart"
+      ]
+    },
+    {
+      "transition_id": "WINDOW-T12",
+      "current_local_state": "MOCK_ACTIVE",
+      "event": "stateclaim",
+      "guards": "correlatedcurrentresult",
+      "required_durable_state": "REPORTED",
+      "mock_HAL_request": "none",
+      "next_local_state": "REPORTED",
+      "refusal_or_uncertainty": "physicalpositionstillunknown",
+      "wire_reporting_boundary": "INTERNAL_REFERENCE_ONLY; any ACK/result is a claim, not backend admission/physical confirmation",
+      "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
+      "verification_scenarios": [
+        "window_result"
+      ]
+    },
+    {
+      "transition_id": "WINDOW-T13",
+      "current_local_state": "UNCERTAIN/FAULT",
+      "event": "late_result",
+      "guards": "olduncertainattempt",
+      "required_durable_state": "preservehistory",
+      "mock_HAL_request": "none",
+      "next_local_state": "UNCHANGED",
+      "refusal_or_uncertainty": "LATE_UNRESOLVED",
+      "wire_reporting_boundary": "INTERNAL_REFERENCE_ONLY; any ACK/result is a claim, not backend admission/physical confirmation",
+      "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
+      "verification_scenarios": [
+        "window_late"
+      ]
+    },
+    {
+      "transition_id": "WINDOW-T14",
+      "current_local_state": "MOCK_ACTIVE",
+      "event": "unknown_result",
+      "guards": "uncertainreport",
+      "required_durable_state": "UNRESOLVED-categoryrecord",
+      "mock_HAL_request": "none",
+      "next_local_state": "UNCERTAIN",
+      "refusal_or_uncertainty": "unknown remainsunknown",
+      "wire_reporting_boundary": "INTERNAL_REFERENCE_ONLY; any ACK/result is a claim, not backend admission/physical confirmation",
+      "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
+      "verification_scenarios": [
+        "window_unknown"
+      ]
+    },
+    {
+      "transition_id": "WINDOW-T15",
+      "current_local_state": "ANY",
+      "event": "pwm_or_desiredstate",
+      "guards": "notindependentfeedback",
+      "required_durable_state": "none",
+      "mock_HAL_request": "none",
+      "next_local_state": "UNCHANGED",
+      "refusal_or_uncertainty": "observedpositionunknown",
+      "wire_reporting_boundary": "INTERNAL_REFERENCE_ONLY; any ACK/result is a claim, not backend admission/physical confirmation",
+      "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
+      "verification_scenarios": [
+        "no_pwm_position"
+      ]
+    },
+    {
+      "transition_id": "WINDOW-T16",
+      "current_local_state": "MOCK_ACTIVE",
+      "event": "localprotection",
+      "guards": "approvedactualhardwaredesignrequired",
+      "required_durable_state": "best effortUNRESOLVED",
+      "mock_HAL_request": "LOCAL_PROTECTION_REQUIRED",
+      "next_local_state": "FAULT",
+      "refusal_or_uncertainty": "no newwirestopintent",
+      "wire_reporting_boundary": "INTERNAL_REFERENCE_ONLY; any ACK/result is a claim, not backend admission/physical confirmation",
+      "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
+      "verification_scenarios": [
+        "window_partial"
+      ]
+    }
+  ],
+  "physical_output_enabled": false
+}

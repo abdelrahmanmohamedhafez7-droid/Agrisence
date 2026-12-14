@@ -1,0 +1,1811 @@
+{
+  "classification": "MOCK_ONLY; numeric clockticks/runtimefixtures nondeployable",
+  "input_boundary": "Previously validated CP02 command claims; stdlib extraction+test clock adaptation,NOT strict BASE parser verification",
+  "command_fixture_source": {
+    "subject": "1b1c90c179d31118efe582c822e23e4c4ca9f0f3",
+    "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/valid/v3-command_pump.wire",
+    "blob": "8001cc54fe6d8b09372db572d632029f15f961d8",
+    "sha256": "ffb4749a00ced3c64ee91e565dd78082ef7223e23f21af2f1844497ed39038d7"
+  },
+  "test_source": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/verify_actuation_safety_package.py",
+  "scenario_count": 101,
+  "negative_controls": 11,
+  "package_integrity_cases": 1,
+  "scenarios": [
+    {
+      "scenario_id": "default_refusal",
+      "category": "admission",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "default must refuse live"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "pump_run",
+      "category": "pump",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "handoff not physical evidence",
+        "no live output"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "physical_flag_refused",
+      "category": "admission",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "physical flag cannot enable"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "missing_identity",
+      "category": "admission",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "admission:IDENTITY"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "missing_operation",
+      "category": "admission",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "admission:IDENTITY"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "wrong_node",
+      "category": "admission",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "admission:RECIPIENT_BINDING"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "wrong_boot",
+      "category": "admission",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "admission:RECIPIENT_BINDING"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "changed_session",
+      "category": "admission",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "admission:RECIPIENT_BINDING"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "changed_binding",
+      "category": "admission",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "admission:RECIPIENT_BINDING"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "wrong_credential",
+      "category": "admission",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "admission:RECIPIENT_BINDING"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "wrong_mode",
+      "category": "admission",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "admission:RECIPIENT_BINDING"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "wrong_environment",
+      "category": "admission",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "admission:RECIPIENT_BINDING"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "version_zero",
+      "category": "admission",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "admission:OPERATION_VERSION"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "version_bool",
+      "category": "admission",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "admission:OPERATION_VERSION"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "version_unsafe",
+      "category": "admission",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "admission:OPERATION_VERSION"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "wrong_resource",
+      "category": "admission",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "admission:RESOURCE"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "unsupported_intent",
+      "category": "admission",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "admission:INTENT"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "parameters",
+      "category": "admission",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "admission:PARAMETERS"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "malformed_parameters",
+      "category": "admission",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "admission:PARAMETERS"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "bool_runtime",
+      "category": "admission",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "admission:PARAMETERS"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "nonfinite_runtime",
+      "category": "admission",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "admission:PARAMETERS"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "expired",
+      "category": "admission",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "admission:EXPIRED"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "content_only",
+      "category": "admission",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "admission:WIRE_PRECONDITION"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "unverified_parse",
+      "category": "admission",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "admission:WIRE_PRECONDITION"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "legacy_protocol",
+      "category": "admission",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "admission:WIRE_PRECONDITION"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "authority_revoked",
+      "category": "admission",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "context:AUTHORITY"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "wrong_device_context",
+      "category": "admission",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "context:AUTHORITY"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "open_shared",
+      "category": "admission",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "context:SHARED_DEPENDENCY"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "sc02_open",
+      "category": "admission",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "context:SHARED_DEPENDENCY"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "sc03_open",
+      "category": "admission",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "context:SHARED_DEPENDENCY"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "sc04_open",
+      "category": "admission",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "context:SHARED_DEPENDENCY"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "ttl_open",
+      "category": "admission",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "context:SHARED_DEPENDENCY"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "unresolved_configuration",
+      "category": "admission",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "context:SAFETY_CONTEXT"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "local_inhibit",
+      "category": "admission",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "context:SAFETY_CONTEXT"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "safety_missing",
+      "category": "admission",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "context:PUMP_INPUT"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "flow_missing",
+      "category": "admission",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "context:PUMP_INPUT"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "network_absent",
+      "category": "admission",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "context:SAFETY_CONTEXT"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "unknown_clock",
+      "category": "admission",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "clock required"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "handoff_expiry_recheck",
+      "category": "admission",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "recheck before handoff"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "non_v1_version",
+      "category": "admission",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "eligible mock handoff",
+        "exact resource handoff"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "duplicate",
+      "category": "deduplication",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "duplicate no repeat"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "conflict",
+      "category": "deduplication",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "conflicting identity refused"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "same_digest_changed_fields",
+      "category": "deduplication",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "field conflict with same claimed digest"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "older_version",
+      "category": "deduplication",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "version downgrade refused"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "cross_resource_attempt",
+      "category": "deduplication",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "operation resource cannot change"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "correlated_stop",
+      "category": "pump",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "legitimate stop separate command"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "wrong_stop",
+      "category": "pump",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "stop correlation required"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "stop_foreign_operation",
+      "category": "pump",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "foreign stop refused; protection separate"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "recovery_before_reserve",
+      "category": "recovery",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "crash before reserve",
+        "no automatic before-reserve replay"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "recovery_after_reserve",
+      "category": "recovery",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "reserved before handoff",
+        "reserved restart uncertain no replay"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "crash_after_handoff",
+      "category": "recovery",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "crash after abstract handoff",
+        "posthandoff restart uncertain"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "unresolved_restart",
+      "category": "recovery",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "restart cannot auto resume",
+        "unresolved cannot resume"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "corrupt_journal",
+      "category": "recovery",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "corrupt journal not repaired"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "storage_before",
+      "category": "recovery",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "storage failure inhibits new output"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "storage_after",
+      "category": "recovery",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "posthandoff failure requires protection",
+        "indeterminate not clean refusal"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "cutoff_storage_down",
+      "category": "pump",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "cutoff independent of storage network clock"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "network_loss",
+      "category": "pump",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "active safety loss protection"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "flow_invalid",
+      "category": "pump",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "active safety loss protection"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "tank_ambiguity",
+      "category": "pump",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "active safety loss protection"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "active_local_inhibit",
+      "category": "pump",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "active safety loss protection"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "authority_loss_active",
+      "category": "pump",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "active safety loss protection"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "clock_loss_active",
+      "category": "pump",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "clock loss protection"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "clock_rollback",
+      "category": "pump",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "rollback protection"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "runtime_deadline",
+      "category": "pump",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "runtime measured from handoff",
+        "authorized runtime cutoff required"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "application_deadline",
+      "category": "pump",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "application deadline protection"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "no_volume",
+      "category": "reporting",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "no pulse to physical delivery"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "result_claim",
+      "category": "reporting",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "result is claim only",
+        "received is not physical success"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "ack_not_completion",
+      "category": "reporting",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "ACK not completion"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "puback_not_ack",
+      "category": "reporting",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "PUBACK/transport not device ACK"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "unknown_result",
+      "category": "reporting",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "unknown remains unknown"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "late_result",
+      "category": "reporting",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "late cannot clear fault"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "conflicting_result",
+      "category": "reporting",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "result conflict preserved"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "duplicate_result",
+      "category": "reporting",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "result duplicate no new evidence"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "wrong_result_identity",
+      "category": "reporting",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "receipt digest correlation"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "result_storage_failure",
+      "category": "recovery",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "outcome write failure protection"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "windows_independent",
+      "category": "window",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "independent A B outputs"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "wrong_window",
+      "category": "window",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "no fallback window"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "window_duplicate",
+      "category": "window",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "window duplicate no motion"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "window_conflict",
+      "category": "window",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "window conflicting command"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "window_expired",
+      "category": "window",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "window expiry"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "window_no_feedback",
+      "category": "window",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "window feedback and mechanical gate"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "window_mechanism",
+      "category": "window",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "window feedback and mechanical gate"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "window_partial",
+      "category": "window",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "one window fault not copied"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "window_clock",
+      "category": "window",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "window clock unknown"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "window_restart",
+      "category": "window",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "window restart no blind motion",
+        "window unresolved inhibited"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "window_result",
+      "category": "window",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "window claim not observed position"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "window_late",
+      "category": "window",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "window late unresolved"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "window_unknown",
+      "category": "window",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "window unknown preserved"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "no_pwm_position",
+      "category": "window",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "PWM not confirmed position"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "active_corrupt_journal",
+      "category": "recovery",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "corrupt active journal requires protection"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "late_run_after_stop",
+      "category": "reporting",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "old run cannot replace current stop"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "wrong_result_resource",
+      "category": "reporting",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "no cross-window result"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "operation_evidence_separate",
+      "category": "reporting",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "state claim cannot fill water evidence"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "injected_watchdog",
+      "category": "local_fault",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "injected fault protection requirement"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "injected_backpressure",
+      "category": "local_fault",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "injected fault protection requirement"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "injected_sensor_conflict",
+      "category": "local_fault",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "injected fault protection requirement"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "injected_switch_stale",
+      "category": "local_fault",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "injected fault protection requirement"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "injected_brownout",
+      "category": "local_fault",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "injected fault protection requirement"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "injected_mechanical_unapproved",
+      "category": "local_fault",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "injected fault protection requirement"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "injected_emergency_inhibit",
+      "category": "local_fault",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "injected fault protection requirement"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "inactive_emergency_inhibit",
+      "category": "local_fault",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "causal_assertion": [
+        "inactive inhibit no movement"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "package_integrity_and_contract_consistency",
+      "category": "package_integrity",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "PACKAGE_IDENTITY_AND_CONSISTENCY",
+      "causal_assertion": [
+        "unique transition IDs",
+        "transition scenario resolves",
+        "journey source match",
+        "no journey physical authority",
+        "physical config unresolved",
+        "inert imports only",
+        "no output escape",
+        "accepted byte preservation",
+        "original invalid byte",
+        "unique requirement IDs",
+        "requirement scenario reference",
+        "design blob trace",
+        "trace exact source pin",
+        "exact command intent vocabulary",
+        "admission order unique and complete"
+      ],
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "mutation:open_shared_bypass",
+      "category": "negative_control",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "CONTROLLED_MUTATION",
+      "causal_assertion": "context:SHARED_DEPENDENCY",
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "mutation:ttl_ignored",
+      "category": "negative_control",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "CONTROLLED_MUTATION",
+      "causal_assertion": "context:SHARED_DEPENDENCY",
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "mutation:expiry_ignored",
+      "category": "negative_control",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "CONTROLLED_MUTATION",
+      "causal_assertion": "admission:EXPIRED",
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "mutation:restart_replay",
+      "category": "negative_control",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "CONTROLLED_MUTATION",
+      "causal_assertion": "restart cannot auto resume",
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "mutation:conflict_accepted",
+      "category": "negative_control",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "CONTROLLED_MUTATION",
+      "causal_assertion": "conflicting identity refused",
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "mutation:cross_window",
+      "category": "negative_control",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "CONTROLLED_MUTATION",
+      "causal_assertion": "exact resource handoff",
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "mutation:received_physical",
+      "category": "negative_control",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "CONTROLLED_MUTATION",
+      "causal_assertion": "received is not physical success",
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "mutation:pulse_volume",
+      "category": "negative_control",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "CONTROLLED_MUTATION",
+      "causal_assertion": "no pulse to physical delivery",
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "mutation:pwm_position",
+      "category": "negative_control",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "CONTROLLED_MUTATION",
+      "causal_assertion": "PWM not confirmed position",
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "mutation:unknown_refusal",
+      "category": "negative_control",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "CONTROLLED_MUTATION",
+      "causal_assertion": "PUBACK/transport not device ACK",
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    },
+    {
+      "scenario_id": "mutation:storage_blocks_cutoff",
+      "category": "negative_control",
+      "expected_outcome": "assertion passes / deliberate mutant causally refused",
+      "actual_outcome": "passed",
+      "verification_layer": "CONTROLLED_MUTATION",
+      "causal_assertion": "cutoff independent of storage network clock",
+      "not_proof_of": [
+        "actual GPIO/sensor detection/cutoff timing",
+        "physical confirmation",
+        "accepted shared integration"
+      ]
+    }
+  ]
+}

@@ -1,9 +1,9 @@
 {
   "lane": "P4",
-  "checkpoint": "P4_CP03_INDEPENDENT_CENTRAL_ACCEPTANCE",
+  "checkpoint": "P4_CP04_R1_ACTUATION_AND_LOCAL_SAFETY",
   "base_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
   "subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-  "status": "CP03_ACCEPTED_ARCHITECTURE_DESIGN_WITH_DOCUMENTED_QUALIFICATIONS",
+  "status": "CP04_LOCAL_CANDIDATE_READY_FOR_INDEPENDENT_REVIEW",
   "lane_accepted": false,
   "project_accepted": false,
   "completed": [
@@ -38,15 +38,16 @@
     "CP02 R1: versioned development package A–H produced; all10 structural kinds,45wire vectors and JCS probe;91 focused package checks passed.",
     "Independent P4 Central accepted exact CP02 R1 development reference with documented qualifications after byte recovery, full-tree verification, 25 blob pin checks, vector hashes, and 28 independent schema checks.",
     "CP03:26component ownership/measurement/templates;13main9camera4shared architecture; exact plan-gate mapping; actual stdlib semantic checks and negative controls passed.",
-    "Independent P4 Central accepted CP03 architecture design after exact tree and manifest verification, 15 source pin checks, actual source comparisons and 22 independent subset checks (17 negative)."
+    "Independent P4 Central accepted CP03 architecture design after exact tree and manifest verification, 15 source pin checks, actual source comparisons and 22 independent subset checks (17 negative).",
+    "CP04:source-backed admission/control/safety/recovery design;independent pump/A/B mock reference;113unique checks and11causalnegativecontrols passed;no parser/physical claim."
   ],
   "remaining": [
-    "CP04 mock-only actuation and local safety contracts; SC01-SC04/TTL-01, G03/G04/F05, native and physical gates remain separately pending."
+    "Independent P4 Central CP04 review;shared/native/asbuilt/calibration/physical gates remain OPEN"
   ],
   "dependency_pins": {
     "A4_FINAL": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
     "BASE": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-    "PUBLISHED_ENTRY": "69deaec51a93cb02a1953c3a9ddecd7ae5ddb73f"
+    "PUBLISHED_ENTRY": "1b1c90c179d31118efe582c822e23e4c4ca9f0f3"
   },
   "test_results": {
     "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R2_TEST_RESULTS.json",
@@ -59,13 +60,13 @@
     "qualification": "Host checks only; no native/canonical runtime, device or hardware qualification."
   },
   "blockers": [],
-  "next_action": "P4_CP04_ACTUATION_AND_LOCAL_SAFETY",
+  "next_action": "P4_CP04_INDEPENDENT_CENTRAL_REVIEW",
   "general_central_review_required": true,
   "owner_action_required": false,
-  "next_action_gate": "CP04 design and mock-only verification. No live execution, physical actuation, flashing, production firmware or backend edits, merge or Arena push.",
+  "next_action_gate": "CP04 mock-only candidate review; no CP05,productionfirmware or physical authorization",
   "recovered_archive_sha": "44f494c0453933623e539d6cb31fffcefe84a1ae",
   "publication_authority": "INDEPENDENT_P4_LANE_CENTRAL",
-  "prior_published_entry": "69deaec51a93cb02a1953c3a9ddecd7ae5ddb73f",
+  "prior_published_entry": "1b1c90c179d31118efe582c822e23e4c4ca9f0f3",
   "cp02_authorized": true,
   "r3_test_results": "evidence/CP01_R3_TEST_RESULTS.json",
   "r4_closure_ledger": "evidence/CP01_R4_CLOSURE_LEDGER.json",
@@ -134,11 +135,28 @@
   },
   "preserved_verification_categories": {
     "CP01_host": 628,
-    "CP02_Arena_package": 91,
-    "Central_schema": 28
+    "CP02_Arena": 91,
+    "CP02_Central_schema": 28,
+    "CP03_Arena": 314,
+    "CP03_unique_IDs": 312,
+    "CP03_Central_subset": 22
   },
   "cp03_accepted_candidate_commit": "69deaec51a93cb02a1953c3a9ddecd7ae5ddb73f",
   "cp03_accepted_candidate_tree": "69e3ca94309bb5c87d11e977b13a98b7c6a805f4",
   "cp03_independent_acceptance_record": "evidence/CP03_INDEPENDENT_CENTRAL_ACCEPTANCE.json",
-  "ttl01_disposition_record": "evidence/GENERAL_CENTRAL_TTL01_DISPOSITION.md"
+  "ttl01_disposition_record": "evidence/GENERAL_CENTRAL_TTL01_DISPOSITION.md",
+  "cp04_accepted": false,
+  "cp05_authorized": false,
+  "CP04_ACCEPTED": false,
+  "CP05_AUTHORIZED": false,
+  "cp04_new_checks": {
+    "executed": 113,
+    "unique_check_identifiers": 113,
+    "passed": 113,
+    "failed": 0,
+    "skipped": 0,
+    "blocked": 0,
+    "negative_controls_executed": 11,
+    "negative_controls_passed": 11
+  }
 }

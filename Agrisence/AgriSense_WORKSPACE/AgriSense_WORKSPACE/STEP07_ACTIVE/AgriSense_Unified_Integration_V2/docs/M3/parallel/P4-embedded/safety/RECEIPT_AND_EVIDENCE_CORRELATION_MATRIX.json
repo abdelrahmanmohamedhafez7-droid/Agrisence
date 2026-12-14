@@ -1,0 +1,56 @@
+{
+  "source_subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+  "rows": [
+    {
+      "artifact": "MQTT_PUBACK",
+      "identity": "transport attempt",
+      "meaning": "brokeracceptedpublish",
+      "not_proof_of": "deviceACK/domainexecution/physicalconfirmation",
+      "pending": "TTL01/SC01"
+    },
+    {
+      "artifact": "DEVICE_ACK",
+      "identity": "commandID+issuedcontentdigest,targetdeployment/node/boot/binding/protocol",
+      "meaning": "received|rejected claim",
+      "not_proof_of": "completion/water/physicalstate",
+      "pending": "SC03"
+    },
+    {
+      "artifact": "DEVICE_RESULT",
+      "identity": "samecommand+digest+resource/resultkind+target",
+      "meaning": "completed|failed|unknown stateclaim",
+      "not_proof_of": "independentqualifiedexecution/volume",
+      "pending": "SC03"
+    },
+    {
+      "artifact": "operation_evidence",
+      "identity": "operationID/version+pumpresource+time;versionnotnecessarilyequalissue",
+      "meaning": "operation-levelwaterclaim",
+      "not_proof_of": "acceptedSC04admission/physicaldelivery",
+      "pending": "SC04"
+    },
+    {
+      "artifact": "DURABLE_BACKEND_RECEIPT",
+      "identity": "trustedreceiptowner/principal/session/store",
+      "meaning": "persistedcorrelatedreceipt",
+      "not_proof_of": "domainconfirmation/physicalresult",
+      "pending": "SC01–04"
+    },
+    {
+      "artifact": "DOMAIN_RECONCILIATION",
+      "identity": "authoritativedomainlifecycle/version/conservation",
+      "meaning": "domainaccountingtransition",
+      "not_proof_of": "measuredphysicalsuccess",
+      "pending": "independentphysicalgates"
+    },
+    {
+      "artifact": "PHYSICAL_CONFIRMATION",
+      "identity": "qualifiedcalibratedindependentevidence",
+      "meaning": "notestablishedhere",
+      "not_proof_of": "hostmock doesnot supplyit",
+      "pending": "M4-C/physicalqualification"
+    }
+  ],
+  "F01_matching_target_session_equality": "Not in F01 _matching_target; actual session authorization remains consuming-owner responsibility. Proposed local policy pins current session separately.",
+  "operation_evidence_and_state_result_distinct": true
+}

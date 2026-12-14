@@ -1,0 +1,32 @@
+{
+  "resources": [
+    {
+      "window": "a",
+      "resource_key": "vent_v1:[\"demo-farm\",\"demo-plot\",\"a\"]",
+      "state_owner": "window_a",
+      "journal_scope": "exact node/operation/resource/command",
+      "evidence_owner": "same exactresource only",
+      "fallback_resource": null,
+      "physical_position": "unknown"
+    },
+    {
+      "window": "b",
+      "resource_key": "vent_v1:[\"demo-farm\",\"demo-plot\",\"b\"]",
+      "state_owner": "window_b",
+      "journal_scope": "exact node/operation/resource/command",
+      "evidence_owner": "same exactresource only",
+      "fallback_resource": null,
+      "physical_position": "unknown"
+    }
+  ],
+  "implicit_both_allowed": false,
+  "cross_resource_evidence_allowed": false,
+  "wire_intent": "set_state",
+  "parameters": {
+    "desired_state": [
+      "open",
+      "closed"
+    ]
+  },
+  "local_protection": "hardware-reviewed inhibit/cutoff requirement; no guessed stop wireintent or blind close"
+}

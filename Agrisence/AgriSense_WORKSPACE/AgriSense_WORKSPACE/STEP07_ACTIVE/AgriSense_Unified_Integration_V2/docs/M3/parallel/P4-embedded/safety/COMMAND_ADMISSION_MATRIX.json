@@ -1,0 +1,120 @@
+{
+  "classification": "INTERNAL_REFERENCE_ONLY; actual BASE rules distinguished from proposed local policy",
+  "ordered_requirements": [
+    {
+      "requirement_id": "ADM01",
+      "order": 1,
+      "requirement": "Complete previously verified strict F01 wrapper,digest and configuredV3",
+      "verification_layer": "EXACT_BASE_PRECONDITION_NOT_RERUN",
+      "physical_execution_authorized": false
+    },
+    {
+      "requirement_id": "ADM02",
+      "order": 2,
+      "requirement": "Nonempty command/operation/digest identity and current node/boot/session/binding/credential/mode/environment",
+      "verification_layer": "BASE_AND_PROPOSED_LOCAL_BINDING",
+      "physical_execution_authorized": false
+    },
+    {
+      "requirement_id": "ADM03",
+      "order": 3,
+      "requirement": "Authenticated backend authority and intended recipient current",
+      "verification_layer": "BACKEND_AUTHORITY_PRECONDITION",
+      "physical_execution_authorized": false
+    },
+    {
+      "requirement_id": "ADM04",
+      "order": 4,
+      "requirement": "AllSC01–04/TTL01 eligibility; mock predicates only,never liveoutput",
+      "verification_layer": "PROPOSED_LOCAL_FAIL_CLOSED",
+      "physical_execution_authorized": false
+    },
+    {
+      "requirement_id": "ADM05",
+      "order": 5,
+      "requirement": "Positiveversion/exactresource/intents/parameter shape",
+      "verification_layer": "EXACT_BASE_AND_LOCAL_SCOPE",
+      "physical_execution_authorized": false
+    },
+    {
+      "requirement_id": "ADM06",
+      "order": 6,
+      "requirement": "Valid applicationclock and unexpired command",
+      "verification_layer": "PROPOSED_LOCAL_EXPIRY",
+      "physical_execution_authorized": false
+    },
+    {
+      "requirement_id": "ADM07",
+      "order": 7,
+      "requirement": "Configuration/safety/network and applicable flow/tank or feedback/mechanism",
+      "verification_layer": "PROPOSED_LOCAL_SAFETY",
+      "physical_execution_authorized": false
+    },
+    {
+      "requirement_id": "ADM08",
+      "order": 8,
+      "requirement": "Journal integrity,current operation resource and nonolder version",
+      "verification_layer": "PROPOSED_LOCAL_IDENTITY",
+      "physical_execution_authorized": false
+    },
+    {
+      "requirement_id": "ADM09",
+      "order": 9,
+      "requirement": "Exactduplicate produces nooutput; conflicting duplicate refused",
+      "verification_layer": "PROPOSED_LOCAL_DEDUP",
+      "physical_execution_authorized": false
+    },
+    {
+      "requirement_id": "ADM10",
+      "order": 10,
+      "requirement": "Outstanding unresolved attempt inhibits; correlated freshstop only knownmockedrun",
+      "verification_layer": "PROPOSED_LOCAL_RECOVERY",
+      "physical_execution_authorized": false
+    },
+    {
+      "requirement_id": "ADM11",
+      "order": 11,
+      "requirement": "Atomic durable reservation before abstracthandoff",
+      "verification_layer": "PROPOSED_LOCAL_PERSISTENCE",
+      "physical_execution_authorized": false
+    },
+    {
+      "requirement_id": "ADM12",
+      "order": 12,
+      "requirement": "Recheck eligibility/expiry at handoff; record only abstractrequest and possibleoutcome",
+      "verification_layer": "MOCK_REFERENCE_ONLY",
+      "physical_execution_authorized": false
+    }
+  ],
+  "intents": [
+    {
+      "backend": "pump_run",
+      "wire_resource": "pump",
+      "wire_intent": "run",
+      "parameters": [
+        "authorized_runtime_s finite positive number"
+      ]
+    },
+    {
+      "backend": "pump_stop",
+      "wire_resource": "pump",
+      "wire_intent": "stop",
+      "parameters": []
+    },
+    {
+      "backend": "window_state",
+      "wire_resource": "window",
+      "wire_intent": "set_state",
+      "parameters": [
+        "desired_state open|closed"
+      ]
+    }
+  ],
+  "resource_keys": {
+    "pump": "v1:[\"farm\",\"plot\"]",
+    "window_a": "vent_v1:[\"farm\",\"plot\",\"a\"]",
+    "window_b": "vent_v1:[\"farm\",\"plot\",\"b\"]"
+  },
+  "real_execution_inhibited": true,
+  "parser_boundary": "Reference Command is already-validated synthetic claim object; no strict BASE parser rerun, no authority derivation from payload; predicate represents trusted upstream precondition only"
+}

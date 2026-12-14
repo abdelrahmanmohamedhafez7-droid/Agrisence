@@ -1,0 +1,126 @@
+{
+  "source": "evidence/CP01_R3_JOURNEY_ROUTING_MATRIX.json",
+  "rows": [
+    {
+      "journey": "J1",
+      "environment": "open_field",
+      "scenario": "plant_selected_crop",
+      "accepted_plan": [
+        "rule1",
+        "weather_context",
+        "rule2"
+      ],
+      "backend_rule3": "prohibited/not applicable",
+      "backend_rule4": "prohibited",
+      "proposed_control_applicability": "No preplant/recommendation actuation",
+      "actual_BASE_physical_actuators": [],
+      "physical_authorized": false,
+      "backend_owner": "Agricultural decision+scope+operation authorization/domain reconciliation",
+      "firmware_owner": "Independentlocaleligibility/expiry/durableidentity/safety;cannot override backend",
+      "disease": "OptionalR5imageanalysis separate;noautomaticactuation",
+      "night_schedule": "No blanketnightban or universalschedule;actualprofiles/safetyrequired"
+    },
+    {
+      "journey": "J2",
+      "environment": "open_field",
+      "scenario": "recommend_crop",
+      "accepted_plan": [
+        "rule1",
+        "weather_context",
+        "rule2"
+      ],
+      "backend_rule3": "prohibited/not applicable",
+      "backend_rule4": "prohibited",
+      "proposed_control_applicability": "No preplant/recommendation actuation",
+      "actual_BASE_physical_actuators": [],
+      "physical_authorized": false,
+      "backend_owner": "Agricultural decision+scope+operation authorization/domain reconciliation",
+      "firmware_owner": "Independentlocaleligibility/expiry/durableidentity/safety;cannot override backend",
+      "disease": "OptionalR5imageanalysis separate;noautomaticactuation",
+      "night_schedule": "No blanketnightban or universalschedule;actualprofiles/safetyrequired"
+    },
+    {
+      "journey": "J3",
+      "environment": "open_field",
+      "scenario": "monitor_existing_crop",
+      "accepted_plan": [
+        "rule1",
+        "weather_context",
+        "rule4",
+        "disease_model",
+        "rule5"
+      ],
+      "backend_rule3": "prohibited/not applicable",
+      "backend_rule4": "optional item.irrigation -> _independent_rule4; independent of climate and disease; open-field explicit software simulation",
+      "proposed_control_applicability": "Conditional independent R4 irrigation; no greenhousewindows",
+      "actual_BASE_physical_actuators": [],
+      "physical_authorized": false,
+      "backend_owner": "Agricultural decision+scope+operation authorization/domain reconciliation",
+      "firmware_owner": "Independentlocaleligibility/expiry/durableidentity/safety;cannot override backend",
+      "disease": "OptionalR5imageanalysis separate;noautomaticactuation",
+      "night_schedule": "No blanketnightban or universalschedule;actualprofiles/safetyrequired"
+    },
+    {
+      "journey": "J4",
+      "environment": "greenhouse",
+      "scenario": "plant_selected_crop",
+      "accepted_plan": [
+        "rule1",
+        "greenhouse_observations",
+        "rule2"
+      ],
+      "backend_rule3": "prohibited/not applicable",
+      "backend_rule4": "prohibited",
+      "proposed_control_applicability": "No preplant/recommendation actuation",
+      "actual_BASE_physical_actuators": [],
+      "physical_authorized": false,
+      "backend_owner": "Agricultural decision+scope+operation authorization/domain reconciliation",
+      "firmware_owner": "Independentlocaleligibility/expiry/durableidentity/safety;cannot override backend",
+      "disease": "OptionalR5imageanalysis separate;noautomaticactuation",
+      "night_schedule": "No blanketnightban or universalschedule;actualprofiles/safetyrequired"
+    },
+    {
+      "journey": "J5",
+      "environment": "greenhouse",
+      "scenario": "recommend_crop",
+      "accepted_plan": [
+        "rule1",
+        "greenhouse_observations",
+        "rule2"
+      ],
+      "backend_rule3": "prohibited/not applicable",
+      "backend_rule4": "prohibited",
+      "proposed_control_applicability": "No preplant/recommendation actuation",
+      "actual_BASE_physical_actuators": [],
+      "physical_authorized": false,
+      "backend_owner": "Agricultural decision+scope+operation authorization/domain reconciliation",
+      "firmware_owner": "Independentlocaleligibility/expiry/durableidentity/safety;cannot override backend",
+      "disease": "OptionalR5imageanalysis separate;noautomaticactuation",
+      "night_schedule": "No blanketnightban or universalschedule;actualprofiles/safetyrequired"
+    },
+    {
+      "journey": "J6",
+      "environment": "greenhouse",
+      "scenario": "monitor_existing_crop",
+      "accepted_plan": [
+        "rule1",
+        "climate_model",
+        "rule3",
+        "rule4",
+        "disease_model",
+        "rule5"
+      ],
+      "backend_rule3": "greenhouse only; explicit run_climate_cycle, six cadenced scope readings then run_cycle/evaluate_request",
+      "backend_rule4": "optional item.irrigation -> _independent_rule4; independent of climate and disease; open-field explicit software simulation",
+      "proposed_control_applicability": "Conditional greenhouseR3 window/R4 irrigation,not directmodel-to-actuator",
+      "actual_BASE_physical_actuators": [],
+      "physical_authorized": false,
+      "backend_owner": "Agricultural decision+scope+operation authorization/domain reconciliation",
+      "firmware_owner": "Independentlocaleligibility/expiry/durableidentity/safety;cannot override backend",
+      "disease": "OptionalR5imageanalysis separate;noautomaticactuation",
+      "night_schedule": "No blanketnightban or universalschedule;actualprofiles/safetyrequired"
+    }
+  ],
+  "model_output_direct_physical_command": false,
+  "cloud_can_override_local_inhibit": false
+}

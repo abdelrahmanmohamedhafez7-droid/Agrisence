@@ -1,0 +1,103 @@
+{
+  "classification": "PROPOSED_LOCAL_DURABILITY_CONCEPTS_NOT_BACKEND_ENUMS",
+  "automatic_resume": false,
+  "corrupt_journal_repair": false,
+  "scenarios": [
+    {
+      "recovery_id": "REC-never_admitted",
+      "situation": "admission fails",
+      "durable_state": "none",
+      "classification": "definite prehandoff refusal",
+      "required_recovery": "no automatic action; may evaluate separately authorized fresh request",
+      "physical_reexecution_allowed": false
+    },
+    {
+      "recovery_id": "REC-before_reservation",
+      "situation": "crash before durable reserve",
+      "durable_state": "none",
+      "classification": "definitely no abstracthandoff in reference",
+      "required_recovery": "fresh explicit admission only,not stored replay",
+      "physical_reexecution_allowed": false
+    },
+    {
+      "recovery_id": "REC-reserved",
+      "situation": "crash after atomic reservation",
+      "durable_state": "RESERVED",
+      "classification": "cannot prove physical noexecution from local history alone",
+      "required_recovery": "recoverUNCERTAIN; require reconciliation,no replay",
+      "physical_reexecution_allowed": false
+    },
+    {
+      "recovery_id": "REC-possibly_handed_off",
+      "situation": "crash after abstractrequest",
+      "durable_state": "reservation/attempt record",
+      "classification": "possiblysent/unknown",
+      "required_recovery": "retainuncertainty,independentprotection,reconcile",
+      "physical_reexecution_allowed": false
+    },
+    {
+      "recovery_id": "REC-reported_result",
+      "situation": "correlated result persisted",
+      "durable_state": "REPORTED",
+      "classification": "stateclaim,not domain/physicalconfirmation",
+      "required_recovery": "do not automatically unlock/reexecute",
+      "physical_reexecution_allowed": false
+    },
+    {
+      "recovery_id": "REC-conflicting_result",
+      "situation": "sameidentity differentresult",
+      "durable_state": "originalunchanged",
+      "classification": "conflict",
+      "required_recovery": "refuse conflict,keep original evidence",
+      "physical_reexecution_allowed": false
+    },
+    {
+      "recovery_id": "REC-storage_before",
+      "situation": "reservation write fails",
+      "durable_state": "no newexecutionidentity",
+      "classification": "definitely prehandoff in oracle",
+      "required_recovery": "no abstractoutput",
+      "physical_reexecution_allowed": false
+    },
+    {
+      "recovery_id": "REC-storage_after",
+      "situation": "write fails after abstractrequest",
+      "durable_state": "oldreservation/unknown",
+      "classification": "indeterminate",
+      "required_recovery": "localprotection even if writesfail",
+      "physical_reexecution_allowed": false
+    },
+    {
+      "recovery_id": "REC-corrupt_journal",
+      "situation": "integrity/history failure",
+      "durable_state": "never silently repaired",
+      "classification": "unknown",
+      "required_recovery": "inhibit/reconcile with specialist/owner",
+      "physical_reexecution_allowed": false
+    },
+    {
+      "recovery_id": "REC-changed_binding_session",
+      "situation": "current identity differs",
+      "durable_state": "oldhistoryretained",
+      "classification": "not reauthorized by reconnect",
+      "required_recovery": "fresh ownerauthority plus reconciliation,not replay",
+      "physical_reexecution_allowed": false
+    },
+    {
+      "recovery_id": "REC-older_version",
+      "situation": "staleoperationversion",
+      "durable_state": "newercurrentversionretained",
+      "classification": "refused",
+      "required_recovery": "no downgrade/reissue",
+      "physical_reexecution_allowed": false
+    },
+    {
+      "recovery_id": "REC-multiple_commands",
+      "situation": "sameoperation run then legitimate freshstop",
+      "durable_state": "separatecommandID/digest/version",
+      "classification": "distinct authorized transitions",
+      "required_recovery": "resource/scope/version/currentrun correlation required",
+      "physical_reexecution_allowed": false
+    }
+  ]
+}

@@ -1,0 +1,3720 @@
+{
+  "immutable_subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+  "published_entry": "1b1c90c179d31118efe582c822e23e4c4ca9f0f3",
+  "exact_BASE_sources": [
+    {
+      "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f01_contracts.py",
+      "blob": "33b3d6330de56f6df14e97790a25e30c21a0f45f",
+      "sha256": "2798037d7aad2626723f629da272a2e69f1ff33de180b95a8661a8f9b0a58452",
+      "symbols_or_ranges": [
+        {
+          "symbol": [
+            "_resource"
+          ],
+          "lines": [
+            373,
+            391
+          ]
+        },
+        {
+          "symbol": [
+            "_body_v2"
+          ],
+          "lines": [
+            477,
+            510
+          ]
+        },
+        {
+          "symbol": [
+            "_body_v3"
+          ],
+          "lines": [
+            513,
+            550
+          ]
+        },
+        {
+          "symbol": [
+            "correlate_command_claims"
+          ],
+          "lines": [
+            619,
+            635
+          ]
+        },
+        {
+          "symbol": [
+            "correlate_operation_evidence_with_run"
+          ],
+          "lines": [
+            638,
+            646
+          ]
+        }
+      ]
+    },
+    {
+      "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f03_contracts.py",
+      "blob": "ab9d924024ef977c4ec722ce3d1b76685e2aa7dd",
+      "sha256": "4cb2dabaee2a954be0b35389123eaff85f0faa0c490721609fa23a0635ed7fd7",
+      "symbols_or_ranges": [
+        {
+          "symbol": [
+            "DISPOSITIONS"
+          ],
+          "lines": [
+            62,
+            69
+          ]
+        },
+        {
+          "symbol": [
+            "OUTBOX_STATES"
+          ],
+          "lines": [
+            74,
+            74
+          ]
+        },
+        {
+          "symbol": [
+            "INTENTS"
+          ],
+          "lines": [
+            80,
+            80
+          ]
+        }
+      ]
+    },
+    {
+      "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f03_wire.py",
+      "blob": "da9f8d5b80257a49d030e06515fb5ffff43e4cb8",
+      "sha256": "67456db1cd6a1753ecb331f3a171f22d7a3f7cb32d7310dc2b823496d671b6d6",
+      "symbols_or_ranges": [
+        {
+          "symbol": [
+            "INTENT_TO_WIRE"
+          ],
+          "lines": [
+            60,
+            64
+          ]
+        }
+      ]
+    },
+    {
+      "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f03_connected.py",
+      "blob": "5142eea4fbe6e0f22930fa40a75f48bc0f054faa",
+      "sha256": "71f1b469224de69f1bc47238fb59894c6c10b7a9f90adcd9a577b28d70d5ca28",
+      "symbols_or_ranges": [
+        {
+          "symbol": [
+            "build_connected_command"
+          ],
+          "lines": [
+            65,
+            98
+          ]
+        },
+        {
+          "symbol": [
+            "verify_receipt_against_authority"
+          ],
+          "lines": [
+            163,
+            253
+          ]
+        },
+        {
+          "symbol": [
+            "bind_issued_wire"
+          ],
+          "lines": [
+            504,
+            662
+          ]
+        }
+      ]
+    },
+    {
+      "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_mqtt_adapter.py",
+      "blob": "aafa8f1a1ddae00dd6e5f9ffbb58ac46ccd8443e",
+      "sha256": "4d2a6d18e8d584f77bb74128624e063b0a9c267ab8a8e9daaf1a8bfa0f052fc1",
+      "symbols_or_ranges": [
+        {
+          "symbol": [
+            "BrokerConfig"
+          ],
+          "lines": [
+            91,
+            142
+          ]
+        },
+        {
+          "symbol": [
+            "MqttTransport"
+          ],
+          "lines": [
+            167,
+            733
+          ]
+        }
+      ]
+    }
+  ],
+  "local_design_source": {
+    "subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+    "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+    "blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+    "sha256": "fac09cf006136acb4408f19d194997da049da580056cbef45d1499323ccf7943"
+  },
+  "accepted_evidence_pins": [
+    {
+      "subject": "1b1c90c179d31118efe582c822e23e4c4ca9f0f3",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/COMMAND_AND_RECEIPT_CONTRACTS.md",
+      "blob": "054233aec4786bd5a30fc84a60fa3d796ac0d334",
+      "sha256": "494638a4c04a2924421e3474af1b65b9a4723f23dccd0505bc92892a909d2d79"
+    },
+    {
+      "subject": "1b1c90c179d31118efe582c822e23e4c4ca9f0f3",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/WIRE_MESSAGE_CONTRACT_REFERENCE.md",
+      "blob": "7b0a1ac1fef4d6c077a00e1e244cb1de11c0ba45",
+      "sha256": "02ecf1a8ad2fe9dac87c57b8911015d615738ca9956515ae5d7d5e6f4a732c5c"
+    },
+    {
+      "subject": "1b1c90c179d31118efe582c822e23e4c4ca9f0f3",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/CONTRACT_MANIFEST.json",
+      "blob": "a786d25cb848ef3eda8f86c732097fe6d63310fa",
+      "sha256": "00a18c9c80a1400a61e29346b654ba12bfe48f4affe7dd96b0e705aa45db4abc"
+    },
+    {
+      "subject": "1b1c90c179d31118efe582c822e23e4c4ca9f0f3",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/MQTT_TLS_AND_TRANSPORT_PROFILE.md",
+      "blob": "7c829900373154e48e257d5277abf1701c98c626",
+      "sha256": "ded1e621ddf20664eda1f5ae829b81a0428f23dad9a7ccd60b8773688db5694f"
+    },
+    {
+      "subject": "1b1c90c179d31118efe582c822e23e4c4ca9f0f3",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/HARDWARE_MEASUREMENT_AND_BINDING_MATRIX.md",
+      "blob": "d3eabd8fde89839ff7db6d1794f041c8576b593f",
+      "sha256": "4a5e59de77ddc09c52d4647ae7235a725987c77b2d77ee1f8c58aaa757fde20b"
+    },
+    {
+      "subject": "1b1c90c179d31118efe582c822e23e4c4ca9f0f3",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/architecture/MAIN_NODE_ARCHITECTURE.md",
+      "blob": "c6a8e8e16099063c681917e2bdc545652352a3b1",
+      "sha256": "4c03cce7be167a37d57522647deba39651458773932e2a07348b341ce33ea23d"
+    },
+    {
+      "subject": "1b1c90c179d31118efe582c822e23e4c4ca9f0f3",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/architecture/PERSISTENCE_AND_RECOVERY_MATRIX.json",
+      "blob": "b1ff542cab27b69645f04f1d5bf8d38c234a3ef1",
+      "sha256": "3c2aeccabc2d3b73de263eda9f2cda4a8f08d50daf71be7862cac9d1b586cc76"
+    },
+    {
+      "subject": "1b1c90c179d31118efe582c822e23e4c4ca9f0f3",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/architecture/STARTUP_SHUTDOWN_AND_FAULT_BOUNDARIES.md",
+      "blob": "faad601114c332f32cadff51f8a79e53c4f22cc6",
+      "sha256": "bb48851872f52ec2bb09bca064465824237a641e97c5496d6856809fec37efe0"
+    },
+    {
+      "subject": "1b1c90c179d31118efe582c822e23e4c4ca9f0f3",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/architecture/HARDWARE_AND_FIRMWARE_GATE_REGISTER.json",
+      "blob": "057ddd8bca7e6ce67994bd44fca669647063a1ab",
+      "sha256": "e77ef07784b674e4916aa6695631582c5902e94de81853f7364fb0047ab26d4f"
+    },
+    {
+      "subject": "1b1c90c179d31118efe582c822e23e4c4ca9f0f3",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R4_B_COMMAND_EFFECT_AND_TRUST_CHAIN.json",
+      "blob": "33e927942d05d3051f4b0d4e02742415e8c45a52",
+      "sha256": "043ca0474ddf9973020a23904f314df19d2aa6d1ad9027329b14e0e33d4569b7"
+    },
+    {
+      "subject": "1b1c90c179d31118efe582c822e23e4c4ca9f0f3",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R6_C_FINAL_CONSUMER_CENSUS.json",
+      "blob": "39937338d5955edd1ef874712087f016f955fc6a",
+      "sha256": "0a28a4d3c7fa48a777d142176abc6b79f7952143c9a9e0c1a09e0899a588c844"
+    },
+    {
+      "subject": "1b1c90c179d31118efe582c822e23e4c4ca9f0f3",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R3_JOURNEY_ROUTING_MATRIX.json",
+      "blob": "f6ff17ad65c5a583b8a2b8d5d901ac2481650e0f",
+      "sha256": "7dec7c494983e42e67b4adac8078900aa7fcd3907f333d774e3aec8b868ee7ae"
+    },
+    {
+      "subject": "1b1c90c179d31118efe582c822e23e4c4ca9f0f3",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/GENERAL_CENTRAL_SHARED_CONTRACT_DISPOSITION.md",
+      "blob": "b89237f91100957e90ece3eef726c407fd2b217e",
+      "sha256": "8a5c0f33f050ea6cc466680ce4f4046438b226f0ccade90e0aa9b937907d6e09"
+    },
+    {
+      "subject": "1b1c90c179d31118efe582c822e23e4c4ca9f0f3",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/GENERAL_CENTRAL_TTL01_DISPOSITION.md",
+      "blob": "94f2a51cb7508b0b278135b1f996c05c02e45062",
+      "sha256": "1b76a88186aa64527ac016673f71d2e7a49be6daa91494328e77e6f100bfcc7a"
+    }
+  ],
+  "requirements": [
+    {
+      "requirement_id": "ADM01",
+      "exact_source_or_design_basis": "Complete previously verified strict F01 wrapper,digest and configuredV3",
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "eligible",
+        "lines": [
+          111,
+          141
+        ]
+      },
+      "verification_layer": "BASE_PRECONDITIONS_PLUS_PROPOSED_LOCAL_DESIGN",
+      "test_scenario": [
+        "content_only",
+        "unverified_parse",
+        "legacy_protocol"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "content_only",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "unverified_parse",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "legacy_protocol",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Exact F01/authority prerequisites source-pinned; upstream proof injected,strict parser NOT rerun; local checks tested",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "ADM02",
+      "exact_source_or_design_basis": "Nonempty command/operation/digest identity and current node/boot/session/binding/credential/mode/environment",
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "eligible",
+        "lines": [
+          111,
+          141
+        ]
+      },
+      "verification_layer": "BASE_PRECONDITIONS_PLUS_PROPOSED_LOCAL_DESIGN",
+      "test_scenario": [
+        "missing_identity",
+        "wrong_node",
+        "changed_session",
+        "changed_binding",
+        "wrong_credential",
+        "wrong_mode"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "missing_identity",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "wrong_node",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "changed_session",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "changed_binding",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "wrong_credential",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "wrong_mode",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Exact F01/authority prerequisites source-pinned; upstream proof injected,strict parser NOT rerun; local checks tested",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "ADM03",
+      "exact_source_or_design_basis": "Authenticated backend authority and intended recipient current",
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "eligible",
+        "lines": [
+          111,
+          141
+        ]
+      },
+      "verification_layer": "BASE_PRECONDITIONS_PLUS_PROPOSED_LOCAL_DESIGN",
+      "test_scenario": [
+        "authority_revoked",
+        "wrong_device_context"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "authority_revoked",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "wrong_device_context",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Exact F01/authority prerequisites source-pinned; upstream proof injected,strict parser NOT rerun; local checks tested",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "ADM04",
+      "exact_source_or_design_basis": "AllSC01–04/TTL01 eligibility; mock predicates only,never liveoutput",
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "eligible",
+        "lines": [
+          111,
+          141
+        ]
+      },
+      "verification_layer": "BASE_PRECONDITIONS_PLUS_PROPOSED_LOCAL_DESIGN",
+      "test_scenario": [
+        "open_shared",
+        "ttl_open"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "open_shared",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "ttl_open",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Exact F01/authority prerequisites source-pinned; upstream proof injected,strict parser NOT rerun; local checks tested",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "ADM05",
+      "exact_source_or_design_basis": "Positiveversion/exactresource/intents/parameter shape",
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "eligible",
+        "lines": [
+          111,
+          141
+        ]
+      },
+      "verification_layer": "BASE_PRECONDITIONS_PLUS_PROPOSED_LOCAL_DESIGN",
+      "test_scenario": [
+        "version_zero",
+        "wrong_resource",
+        "parameters",
+        "malformed_parameters",
+        "non_v1_version"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "version_zero",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "wrong_resource",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "parameters",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "malformed_parameters",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "non_v1_version",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Exact F01/authority prerequisites source-pinned; upstream proof injected,strict parser NOT rerun; local checks tested",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "ADM06",
+      "exact_source_or_design_basis": "Valid applicationclock and unexpired command",
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "eligible",
+        "lines": [
+          111,
+          141
+        ]
+      },
+      "verification_layer": "BASE_PRECONDITIONS_PLUS_PROPOSED_LOCAL_DESIGN",
+      "test_scenario": [
+        "expired",
+        "unknown_clock",
+        "clock_rollback"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "expired",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "unknown_clock",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "clock_rollback",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Exact F01/authority prerequisites source-pinned; upstream proof injected,strict parser NOT rerun; local checks tested",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "ADM07",
+      "exact_source_or_design_basis": "Configuration/safety/network and applicable flow/tank or feedback/mechanism",
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "eligible",
+        "lines": [
+          111,
+          141
+        ]
+      },
+      "verification_layer": "BASE_PRECONDITIONS_PLUS_PROPOSED_LOCAL_DESIGN",
+      "test_scenario": [
+        "unresolved_configuration",
+        "flow_missing",
+        "window_no_feedback"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "unresolved_configuration",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "flow_missing",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "window_no_feedback",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Exact F01/authority prerequisites source-pinned; upstream proof injected,strict parser NOT rerun; local checks tested",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "ADM08",
+      "exact_source_or_design_basis": "Journal integrity,current operation resource and nonolder version",
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "admit",
+        "lines": [
+          142,
+          173
+        ]
+      },
+      "verification_layer": "BASE_PRECONDITIONS_PLUS_PROPOSED_LOCAL_DESIGN",
+      "test_scenario": [
+        "corrupt_journal",
+        "cross_resource_attempt",
+        "older_version"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "corrupt_journal",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "cross_resource_attempt",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "older_version",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Exact F01/authority prerequisites source-pinned; upstream proof injected,strict parser NOT rerun; local checks tested",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "ADM09",
+      "exact_source_or_design_basis": "Exactduplicate produces nooutput; conflicting duplicate refused",
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "admit",
+        "lines": [
+          142,
+          173
+        ]
+      },
+      "verification_layer": "BASE_PRECONDITIONS_PLUS_PROPOSED_LOCAL_DESIGN",
+      "test_scenario": [
+        "duplicate",
+        "conflict",
+        "same_digest_changed_fields"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "duplicate",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "conflict",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "same_digest_changed_fields",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Exact F01/authority prerequisites source-pinned; upstream proof injected,strict parser NOT rerun; local checks tested",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "ADM10",
+      "exact_source_or_design_basis": "Outstanding unresolved attempt inhibits; correlated freshstop only knownmockedrun",
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "admit",
+        "lines": [
+          142,
+          173
+        ]
+      },
+      "verification_layer": "BASE_PRECONDITIONS_PLUS_PROPOSED_LOCAL_DESIGN",
+      "test_scenario": [
+        "unresolved_restart",
+        "correlated_stop",
+        "wrong_stop"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "unresolved_restart",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "correlated_stop",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "wrong_stop",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Exact F01/authority prerequisites source-pinned; upstream proof injected,strict parser NOT rerun; local checks tested",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "ADM11",
+      "exact_source_or_design_basis": "Atomic durable reservation before abstracthandoff",
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "admit",
+        "lines": [
+          142,
+          173
+        ]
+      },
+      "verification_layer": "BASE_PRECONDITIONS_PLUS_PROPOSED_LOCAL_DESIGN",
+      "test_scenario": [
+        "storage_before",
+        "recovery_after_reserve"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "storage_before",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "recovery_after_reserve",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Exact F01/authority prerequisites source-pinned; upstream proof injected,strict parser NOT rerun; local checks tested",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "ADM12",
+      "exact_source_or_design_basis": "Recheck eligibility/expiry at handoff; record only abstractrequest and possibleoutcome",
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "admit",
+        "lines": [
+          142,
+          173
+        ]
+      },
+      "verification_layer": "BASE_PRECONDITIONS_PLUS_PROPOSED_LOCAL_DESIGN",
+      "test_scenario": [
+        "handoff_expiry_recheck",
+        "storage_after"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "handoff_expiry_recheck",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "storage_after",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Exact F01/authority prerequisites source-pinned; upstream proof injected,strict parser NOT rerun; local checks tested",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "PUMP-T01",
+      "exact_source_or_design_basis": {
+        "transition_id": "PUMP-T01",
+        "current_local_state": "ANY",
+        "event": "startup",
+        "guards": "never autoexecute",
+        "required_durable_state": "intact/recoverable journal",
+        "mock_HAL_request": "none",
+        "next_local_state": "INHIBITED or UNCERTAIN",
+        "refusal_or_uncertainty": "corrupt/unresolved requires review",
+        "wire_reporting_boundary": "INTERNAL_REFERENCE_ONLY; any ACK/result is a claim, not backend admission/physical confirmation",
+        "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
+        "verification_scenarios": [
+          "recovery_after_reserve",
+          "default_refusal"
+        ]
+      },
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "admit",
+        "lines": [
+          142,
+          173
+        ]
+      },
+      "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
+      "test_scenario": [
+        "recovery_after_reserve",
+        "default_refusal"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "recovery_after_reserve",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "default_refusal",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed local design; verified only on inert synthetic reference",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "PUMP-T02",
+      "exact_source_or_design_basis": {
+        "transition_id": "PUMP-T02",
+        "current_local_state": "INHIBITED",
+        "event": "eligible_run",
+        "guards": "all synthetic eligibility predicates",
+        "required_durable_state": "atomic RESERVED",
+        "mock_HAL_request": "run abstract only",
+        "next_local_state": "MOCK_ACTIVE",
+        "refusal_or_uncertainty": "MOCK_HANDOFF_ONLY",
+        "wire_reporting_boundary": "INTERNAL_REFERENCE_ONLY; any ACK/result is a claim, not backend admission/physical confirmation",
+        "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
+        "verification_scenarios": [
+          "pump_run"
+        ]
+      },
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "admit",
+        "lines": [
+          142,
+          173
+        ]
+      },
+      "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
+      "test_scenario": [
+        "pump_run"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "pump_run",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed local design; verified only on inert synthetic reference",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "PUMP-T03",
+      "exact_source_or_design_basis": {
+        "transition_id": "PUMP-T03",
+        "current_local_state": "INHIBITED",
+        "event": "bad_or_expired_run",
+        "guards": "invalid admission",
+        "required_durable_state": "no reservation",
+        "mock_HAL_request": "none",
+        "next_local_state": "INHIBITED",
+        "refusal_or_uncertainty": "EXPIRED/refusal",
+        "wire_reporting_boundary": "INTERNAL_REFERENCE_ONLY; any ACK/result is a claim, not backend admission/physical confirmation",
+        "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
+        "verification_scenarios": [
+          "expired",
+          "parameters"
+        ]
+      },
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "admit",
+        "lines": [
+          142,
+          173
+        ]
+      },
+      "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
+      "test_scenario": [
+        "expired",
+        "parameters"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "expired",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "parameters",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed local design; verified only on inert synthetic reference",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "PUMP-T04",
+      "exact_source_or_design_basis": {
+        "transition_id": "PUMP-T04",
+        "current_local_state": "MOCK_ACTIVE",
+        "event": "correlated_stop",
+        "guards": "fresh sameoperation/resource,nonolderversion",
+        "required_durable_state": "newcommand reservation",
+        "mock_HAL_request": "stop abstract only",
+        "next_local_state": "MOCK_ACTIVE",
+        "refusal_or_uncertainty": "stop-state still claim",
+        "wire_reporting_boundary": "INTERNAL_REFERENCE_ONLY; any ACK/result is a claim, not backend admission/physical confirmation",
+        "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
+        "verification_scenarios": [
+          "correlated_stop"
+        ]
+      },
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "admit",
+        "lines": [
+          142,
+          173
+        ]
+      },
+      "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
+      "test_scenario": [
+        "correlated_stop"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "correlated_stop",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed local design; verified only on inert synthetic reference",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "PUMP-T05",
+      "exact_source_or_design_basis": {
+        "transition_id": "PUMP-T05",
+        "current_local_state": "INHIBITED",
+        "event": "uncorrelated_stop",
+        "guards": "no known mockedrun",
+        "required_durable_state": "none",
+        "mock_HAL_request": "none",
+        "next_local_state": "INHIBITED",
+        "refusal_or_uncertainty": "STOP_CORRELATION",
+        "wire_reporting_boundary": "INTERNAL_REFERENCE_ONLY; any ACK/result is a claim, not backend admission/physical confirmation",
+        "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
+        "verification_scenarios": [
+          "wrong_stop"
+        ]
+      },
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "admit",
+        "lines": [
+          142,
+          173
+        ]
+      },
+      "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
+      "test_scenario": [
+        "wrong_stop"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "wrong_stop",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed local design; verified only on inert synthetic reference",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "PUMP-T06",
+      "exact_source_or_design_basis": {
+        "transition_id": "PUMP-T06",
+        "current_local_state": "ANY",
+        "event": "exact_duplicate",
+        "guards": "sameidentity/fingerprint",
+        "required_durable_state": "existing record",
+        "mock_HAL_request": "none",
+        "next_local_state": "UNCHANGED",
+        "refusal_or_uncertainty": "DUPLICATE_NO_OUTPUT",
+        "wire_reporting_boundary": "INTERNAL_REFERENCE_ONLY; any ACK/result is a claim, not backend admission/physical confirmation",
+        "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
+        "verification_scenarios": [
+          "duplicate"
+        ]
+      },
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "admit",
+        "lines": [
+          142,
+          173
+        ]
+      },
+      "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
+      "test_scenario": [
+        "duplicate"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "duplicate",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed local design; verified only on inert synthetic reference",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "PUMP-T07",
+      "exact_source_or_design_basis": {
+        "transition_id": "PUMP-T07",
+        "current_local_state": "ANY",
+        "event": "conflicting_duplicate",
+        "guards": "sameID differentcontent",
+        "required_durable_state": "original preserved",
+        "mock_HAL_request": "none",
+        "next_local_state": "UNCHANGED",
+        "refusal_or_uncertainty": "CONFLICT",
+        "wire_reporting_boundary": "INTERNAL_REFERENCE_ONLY; any ACK/result is a claim, not backend admission/physical confirmation",
+        "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
+        "verification_scenarios": [
+          "conflict"
+        ]
+      },
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "admit",
+        "lines": [
+          142,
+          173
+        ]
+      },
+      "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
+      "test_scenario": [
+        "conflict"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "conflict",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed local design; verified only on inert synthetic reference",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "PUMP-T08",
+      "exact_source_or_design_basis": {
+        "transition_id": "PUMP-T08",
+        "current_local_state": "UNCERTAIN",
+        "event": "new_run",
+        "guards": "unresolved earlier attempt",
+        "required_durable_state": "keep earlier record",
+        "mock_HAL_request": "none",
+        "next_local_state": "UNCERTAIN",
+        "refusal_or_uncertainty": "UNRESOLVED",
+        "wire_reporting_boundary": "INTERNAL_REFERENCE_ONLY; any ACK/result is a claim, not backend admission/physical confirmation",
+        "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
+        "verification_scenarios": [
+          "unresolved_restart"
+        ]
+      },
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "admit",
+        "lines": [
+          142,
+          173
+        ]
+      },
+      "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
+      "test_scenario": [
+        "unresolved_restart"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "unresolved_restart",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed local design; verified only on inert synthetic reference",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "PUMP-T09",
+      "exact_source_or_design_basis": {
+        "transition_id": "PUMP-T09",
+        "current_local_state": "MOCK_ACTIVE",
+        "event": "local_inhibit",
+        "guards": "localhazard independentnetwork/journal",
+        "required_durable_state": "best effortUNRESOLVED",
+        "mock_HAL_request": "LOCAL_PROTECTION_REQUIRED",
+        "next_local_state": "FAULT",
+        "refusal_or_uncertainty": "actual cutoff unverified",
+        "wire_reporting_boundary": "INTERNAL_REFERENCE_ONLY; any ACK/result is a claim, not backend admission/physical confirmation",
+        "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
+        "verification_scenarios": [
+          "cutoff_storage_down"
+        ]
+      },
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "protect",
+        "lines": [
+          174,
+          183
+        ]
+      },
+      "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
+      "test_scenario": [
+        "cutoff_storage_down"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "cutoff_storage_down",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed local design; verified only on inert synthetic reference",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "PUMP-T10",
+      "exact_source_or_design_basis": {
+        "transition_id": "PUMP-T10",
+        "current_local_state": "MOCK_ACTIVE",
+        "event": "clock_loss_or_expiry",
+        "guards": "trustedclocklost/rollback/deadline",
+        "required_durable_state": "best effortUNRESOLVED",
+        "mock_HAL_request": "LOCAL_PROTECTION_REQUIRED",
+        "next_local_state": "FAULT",
+        "refusal_or_uncertainty": "no assumed stopped",
+        "wire_reporting_boundary": "INTERNAL_REFERENCE_ONLY; any ACK/result is a claim, not backend admission/physical confirmation",
+        "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
+        "verification_scenarios": [
+          "clock_loss_active",
+          "runtime_deadline"
+        ]
+      },
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "protect",
+        "lines": [
+          174,
+          183
+        ]
+      },
+      "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
+      "test_scenario": [
+        "clock_loss_active",
+        "runtime_deadline"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "clock_loss_active",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "runtime_deadline",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed local design; verified only on inert synthetic reference",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "PUMP-T11",
+      "exact_source_or_design_basis": {
+        "transition_id": "PUMP-T11",
+        "current_local_state": "MOCK_ACTIVE",
+        "event": "network_loss",
+        "guards": "loss of approved connectedpermission",
+        "required_durable_state": "best effortUNRESOLVED",
+        "mock_HAL_request": "LOCAL_PROTECTION_REQUIRED",
+        "next_local_state": "FAULT",
+        "refusal_or_uncertainty": "no blindretry",
+        "wire_reporting_boundary": "INTERNAL_REFERENCE_ONLY; any ACK/result is a claim, not backend admission/physical confirmation",
+        "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
+        "verification_scenarios": [
+          "network_loss"
+        ]
+      },
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "protect",
+        "lines": [
+          174,
+          183
+        ]
+      },
+      "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
+      "test_scenario": [
+        "network_loss"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "network_loss",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed local design; verified only on inert synthetic reference",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "PUMP-T12",
+      "exact_source_or_design_basis": {
+        "transition_id": "PUMP-T12",
+        "current_local_state": "INHIBITED",
+        "event": "storage_fail_before",
+        "guards": "reservation unavailable",
+        "required_durable_state": "no durableexecution",
+        "mock_HAL_request": "none",
+        "next_local_state": "INHIBITED",
+        "refusal_or_uncertainty": "STORAGE_BEFORE_HANDOFF",
+        "wire_reporting_boundary": "INTERNAL_REFERENCE_ONLY; any ACK/result is a claim, not backend admission/physical confirmation",
+        "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
+        "verification_scenarios": [
+          "storage_before"
+        ]
+      },
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "admit",
+        "lines": [
+          142,
+          173
+        ]
+      },
+      "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
+      "test_scenario": [
+        "storage_before"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "storage_before",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed local design; verified only on inert synthetic reference",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "PUMP-T13",
+      "exact_source_or_design_basis": {
+        "transition_id": "PUMP-T13",
+        "current_local_state": "RESERVED",
+        "event": "crash_before_handoff",
+        "guards": "reservation exists",
+        "required_durable_state": "RESERVED retained",
+        "mock_HAL_request": "none",
+        "next_local_state": "UNCERTAIN afterboot",
+        "refusal_or_uncertainty": "reconcile,not replay",
+        "wire_reporting_boundary": "INTERNAL_REFERENCE_ONLY; any ACK/result is a claim, not backend admission/physical confirmation",
+        "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
+        "verification_scenarios": [
+          "recovery_after_reserve"
+        ]
+      },
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "admit",
+        "lines": [
+          142,
+          173
+        ]
+      },
+      "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
+      "test_scenario": [
+        "recovery_after_reserve"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "recovery_after_reserve",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed local design; verified only on inert synthetic reference",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "PUMP-T14",
+      "exact_source_or_design_basis": {
+        "transition_id": "PUMP-T14",
+        "current_local_state": "MOCK_ACTIVE",
+        "event": "storage_fail_after",
+        "guards": "output may have beenrequested",
+        "required_durable_state": "retain original/reservation+uncertainty",
+        "mock_HAL_request": "LOCAL_PROTECTION_REQUIRED",
+        "next_local_state": "FAULT",
+        "refusal_or_uncertainty": "never definite refusal",
+        "wire_reporting_boundary": "INTERNAL_REFERENCE_ONLY; any ACK/result is a claim, not backend admission/physical confirmation",
+        "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
+        "verification_scenarios": [
+          "storage_after"
+        ]
+      },
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "protect",
+        "lines": [
+          174,
+          183
+        ]
+      },
+      "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
+      "test_scenario": [
+        "storage_after"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "storage_after",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed local design; verified only on inert synthetic reference",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "PUMP-T15",
+      "exact_source_or_design_basis": {
+        "transition_id": "PUMP-T15",
+        "current_local_state": "MOCK_ACTIVE",
+        "event": "crash_after_handoff",
+        "guards": "no terminaldurable outcome",
+        "required_durable_state": "reservation retained",
+        "mock_HAL_request": "no automatic repeat",
+        "next_local_state": "UNCERTAIN afterboot",
+        "refusal_or_uncertainty": "CRASH_AFTER_HANDOFF",
+        "wire_reporting_boundary": "INTERNAL_REFERENCE_ONLY; any ACK/result is a claim, not backend admission/physical confirmation",
+        "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
+        "verification_scenarios": [
+          "crash_after_handoff"
+        ]
+      },
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "admit",
+        "lines": [
+          142,
+          173
+        ]
+      },
+      "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
+      "test_scenario": [
+        "crash_after_handoff"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "crash_after_handoff",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed local design; verified only on inert synthetic reference",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "PUMP-T16",
+      "exact_source_or_design_basis": {
+        "transition_id": "PUMP-T16",
+        "current_local_state": "MOCK_ACTIVE",
+        "event": "correlated_result",
+        "guards": "currenttarget/digest and withinexpiry",
+        "required_durable_state": "REPORTED orUNRESOLVED",
+        "mock_HAL_request": "none",
+        "next_local_state": "REPORTED or UNCERTAIN",
+        "refusal_or_uncertainty": "STATE_CLAIM_ONLY",
+        "wire_reporting_boundary": "INTERNAL_REFERENCE_ONLY; any ACK/result is a claim, not backend admission/physical confirmation",
+        "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
+        "verification_scenarios": [
+          "result_claim",
+          "unknown_result"
+        ]
+      },
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "admit",
+        "lines": [
+          142,
+          173
+        ]
+      },
+      "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
+      "test_scenario": [
+        "result_claim",
+        "unknown_result"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "result_claim",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "unknown_result",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed local design; verified only on inert synthetic reference",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "PUMP-T17",
+      "exact_source_or_design_basis": {
+        "transition_id": "PUMP-T17",
+        "current_local_state": "UNCERTAIN/FAULT",
+        "event": "late_result",
+        "guards": "late or old command",
+        "required_durable_state": "retain original",
+        "mock_HAL_request": "none",
+        "next_local_state": "UNCHANGED",
+        "refusal_or_uncertainty": "LATE_UNRESOLVED",
+        "wire_reporting_boundary": "INTERNAL_REFERENCE_ONLY; any ACK/result is a claim, not backend admission/physical confirmation",
+        "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
+        "verification_scenarios": [
+          "late_result"
+        ]
+      },
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "admit",
+        "lines": [
+          142,
+          173
+        ]
+      },
+      "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
+      "test_scenario": [
+        "late_result"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "late_result",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed local design; verified only on inert synthetic reference",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "PUMP-T18",
+      "exact_source_or_design_basis": {
+        "transition_id": "PUMP-T18",
+        "current_local_state": "MOCK_ACTIVE",
+        "event": "flow_or_tank_invalid",
+        "guards": "missing/ambiguous/stale/invalid safetyinput",
+        "required_durable_state": "best effortUNRESOLVED",
+        "mock_HAL_request": "LOCAL_PROTECTION_REQUIRED",
+        "next_local_state": "FAULT",
+        "refusal_or_uncertainty": "no volume or tankpercent",
+        "wire_reporting_boundary": "INTERNAL_REFERENCE_ONLY; any ACK/result is a claim, not backend admission/physical confirmation",
+        "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
+        "verification_scenarios": [
+          "flow_invalid",
+          "tank_ambiguity"
+        ]
+      },
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "protect",
+        "lines": [
+          174,
+          183
+        ]
+      },
+      "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
+      "test_scenario": [
+        "flow_invalid",
+        "tank_ambiguity"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "flow_invalid",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "tank_ambiguity",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed local design; verified only on inert synthetic reference",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "PUMP-T19",
+      "exact_source_or_design_basis": {
+        "transition_id": "PUMP-T19",
+        "current_local_state": "ANY",
+        "event": "delivery_metadata",
+        "guards": "pulse/quality claims insufficient",
+        "required_durable_state": "no qualified waterledger",
+        "mock_HAL_request": "none",
+        "next_local_state": "UNCHANGED",
+        "refusal_or_uncertainty": "UNQUALIFIED operation evidence",
+        "wire_reporting_boundary": "INTERNAL_REFERENCE_ONLY; any ACK/result is a claim, not backend admission/physical confirmation",
+        "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
+        "verification_scenarios": [
+          "no_volume"
+        ]
+      },
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "admit",
+        "lines": [
+          142,
+          173
+        ]
+      },
+      "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
+      "test_scenario": [
+        "no_volume"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "no_volume",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed local design; verified only on inert synthetic reference",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "WINDOW-T01",
+      "exact_source_or_design_basis": {
+        "transition_id": "WINDOW-T01",
+        "current_local_state": "ANY",
+        "event": "startup",
+        "guards": "no blindresume",
+        "required_durable_state": "recover journal",
+        "mock_HAL_request": "none",
+        "next_local_state": "INHIBITED or UNCERTAIN",
+        "refusal_or_uncertainty": "positionunknown",
+        "wire_reporting_boundary": "INTERNAL_REFERENCE_ONLY; any ACK/result is a claim, not backend admission/physical confirmation",
+        "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
+        "verification_scenarios": [
+          "window_restart"
+        ]
+      },
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "admit",
+        "lines": [
+          142,
+          173
+        ]
+      },
+      "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
+      "test_scenario": [
+        "window_restart"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "window_restart",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed local design; verified only on inert synthetic reference",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "WINDOW-T02",
+      "exact_source_or_design_basis": {
+        "transition_id": "WINDOW-T02",
+        "current_local_state": "INHIBITED",
+        "event": "scoped_set_state",
+        "guards": "correcta/b,feedback/mechanism/localeligibility",
+        "required_durable_state": "RESERVED",
+        "mock_HAL_request": "set_state abstract only",
+        "next_local_state": "MOCK_ACTIVE",
+        "refusal_or_uncertainty": "desirednotobserved",
+        "wire_reporting_boundary": "INTERNAL_REFERENCE_ONLY; any ACK/result is a claim, not backend admission/physical confirmation",
+        "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
+        "verification_scenarios": [
+          "windows_independent"
+        ]
+      },
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "admit",
+        "lines": [
+          142,
+          173
+        ]
+      },
+      "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
+      "test_scenario": [
+        "windows_independent"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "windows_independent",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed local design; verified only on inert synthetic reference",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "WINDOW-T03",
+      "exact_source_or_design_basis": {
+        "transition_id": "WINDOW-T03",
+        "current_local_state": "INHIBITED",
+        "event": "wrong_resource",
+        "guards": "no fallback",
+        "required_durable_state": "no write",
+        "mock_HAL_request": "none",
+        "next_local_state": "INHIBITED",
+        "refusal_or_uncertainty": "RESOURCE/OPERATION_RESOURCE",
+        "wire_reporting_boundary": "INTERNAL_REFERENCE_ONLY; any ACK/result is a claim, not backend admission/physical confirmation",
+        "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
+        "verification_scenarios": [
+          "wrong_window"
+        ]
+      },
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "admit",
+        "lines": [
+          142,
+          173
+        ]
+      },
+      "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
+      "test_scenario": [
+        "wrong_window"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "wrong_window",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed local design; verified only on inert synthetic reference",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "WINDOW-T04",
+      "exact_source_or_design_basis": {
+        "transition_id": "WINDOW-T04",
+        "current_local_state": "ANY",
+        "event": "duplicate",
+        "guards": "sameID/content",
+        "required_durable_state": "existingrecord",
+        "mock_HAL_request": "none",
+        "next_local_state": "UNCHANGED",
+        "refusal_or_uncertainty": "DUPLICATE_NO_OUTPUT",
+        "wire_reporting_boundary": "INTERNAL_REFERENCE_ONLY; any ACK/result is a claim, not backend admission/physical confirmation",
+        "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
+        "verification_scenarios": [
+          "window_duplicate"
+        ]
+      },
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "admit",
+        "lines": [
+          142,
+          173
+        ]
+      },
+      "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
+      "test_scenario": [
+        "window_duplicate"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "window_duplicate",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed local design; verified only on inert synthetic reference",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "WINDOW-T05",
+      "exact_source_or_design_basis": {
+        "transition_id": "WINDOW-T05",
+        "current_local_state": "ANY",
+        "event": "conflict",
+        "guards": "sameID differentcontent",
+        "required_durable_state": "preserveoriginal",
+        "mock_HAL_request": "none",
+        "next_local_state": "UNCHANGED",
+        "refusal_or_uncertainty": "CONFLICT",
+        "wire_reporting_boundary": "INTERNAL_REFERENCE_ONLY; any ACK/result is a claim, not backend admission/physical confirmation",
+        "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
+        "verification_scenarios": [
+          "window_conflict"
+        ]
+      },
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "admit",
+        "lines": [
+          142,
+          173
+        ]
+      },
+      "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
+      "test_scenario": [
+        "window_conflict"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "window_conflict",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed local design; verified only on inert synthetic reference",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "WINDOW-T06",
+      "exact_source_or_design_basis": {
+        "transition_id": "WINDOW-T06",
+        "current_local_state": "INHIBITED",
+        "event": "expired",
+        "guards": "deadline passed",
+        "required_durable_state": "none",
+        "mock_HAL_request": "none",
+        "next_local_state": "INHIBITED",
+        "refusal_or_uncertainty": "EXPIRED",
+        "wire_reporting_boundary": "INTERNAL_REFERENCE_ONLY; any ACK/result is a claim, not backend admission/physical confirmation",
+        "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
+        "verification_scenarios": [
+          "window_expired"
+        ]
+      },
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "admit",
+        "lines": [
+          142,
+          173
+        ]
+      },
+      "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
+      "test_scenario": [
+        "window_expired"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "window_expired",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed local design; verified only on inert synthetic reference",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "WINDOW-T07",
+      "exact_source_or_design_basis": {
+        "transition_id": "WINDOW-T07",
+        "current_local_state": "INHIBITED",
+        "event": "missingfeedback",
+        "guards": "position/feedbackunverified",
+        "required_durable_state": "none",
+        "mock_HAL_request": "none",
+        "next_local_state": "INHIBITED",
+        "refusal_or_uncertainty": "WINDOW_FEEDBACK",
+        "wire_reporting_boundary": "INTERNAL_REFERENCE_ONLY; any ACK/result is a claim, not backend admission/physical confirmation",
+        "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
+        "verification_scenarios": [
+          "window_no_feedback"
+        ]
+      },
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "admit",
+        "lines": [
+          142,
+          173
+        ]
+      },
+      "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
+      "test_scenario": [
+        "window_no_feedback"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "window_no_feedback",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed local design; verified only on inert synthetic reference",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "WINDOW-T08",
+      "exact_source_or_design_basis": {
+        "transition_id": "WINDOW-T08",
+        "current_local_state": "INHIBITED",
+        "event": "mechanismunreviewed",
+        "guards": "travel/limitsunknown",
+        "required_durable_state": "none",
+        "mock_HAL_request": "none",
+        "next_local_state": "INHIBITED",
+        "refusal_or_uncertainty": "WINDOW_FEEDBACK",
+        "wire_reporting_boundary": "INTERNAL_REFERENCE_ONLY; any ACK/result is a claim, not backend admission/physical confirmation",
+        "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
+        "verification_scenarios": [
+          "window_mechanism"
+        ]
+      },
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "admit",
+        "lines": [
+          142,
+          173
+        ]
+      },
+      "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
+      "test_scenario": [
+        "window_mechanism"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "window_mechanism",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed local design; verified only on inert synthetic reference",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "WINDOW-T09",
+      "exact_source_or_design_basis": {
+        "transition_id": "WINDOW-T09",
+        "current_local_state": "MOCK_ACTIVE",
+        "event": "localsafetyfault",
+        "guards": "resource-specificinhibit",
+        "required_durable_state": "best effortUNRESOLVED",
+        "mock_HAL_request": "LOCAL_PROTECTION_REQUIRED",
+        "next_local_state": "FAULT",
+        "refusal_or_uncertainty": "no blindclose",
+        "wire_reporting_boundary": "INTERNAL_REFERENCE_ONLY; any ACK/result is a claim, not backend admission/physical confirmation",
+        "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
+        "verification_scenarios": [
+          "window_partial"
+        ]
+      },
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "protect",
+        "lines": [
+          174,
+          183
+        ]
+      },
+      "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
+      "test_scenario": [
+        "window_partial"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "window_partial",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed local design; verified only on inert synthetic reference",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "WINDOW-T10",
+      "exact_source_or_design_basis": {
+        "transition_id": "WINDOW-T10",
+        "current_local_state": "MOCK_ACTIVE",
+        "event": "clockloss",
+        "guards": "clockunavailable",
+        "required_durable_state": "best effortUNRESOLVED",
+        "mock_HAL_request": "LOCAL_PROTECTION_REQUIRED",
+        "next_local_state": "FAULT",
+        "refusal_or_uncertainty": "unknownposition",
+        "wire_reporting_boundary": "INTERNAL_REFERENCE_ONLY; any ACK/result is a claim, not backend admission/physical confirmation",
+        "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
+        "verification_scenarios": [
+          "window_clock"
+        ]
+      },
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "protect",
+        "lines": [
+          174,
+          183
+        ]
+      },
+      "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
+      "test_scenario": [
+        "window_clock"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "window_clock",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed local design; verified only on inert synthetic reference",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "WINDOW-T11",
+      "exact_source_or_design_basis": {
+        "transition_id": "WINDOW-T11",
+        "current_local_state": "RESERVED/MOCK_ACTIVE",
+        "event": "restart",
+        "guards": "unresolvedjournal",
+        "required_durable_state": "retainidentity",
+        "mock_HAL_request": "none",
+        "next_local_state": "UNCERTAIN",
+        "refusal_or_uncertainty": "no motionreplay",
+        "wire_reporting_boundary": "INTERNAL_REFERENCE_ONLY; any ACK/result is a claim, not backend admission/physical confirmation",
+        "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
+        "verification_scenarios": [
+          "window_restart"
+        ]
+      },
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "admit",
+        "lines": [
+          142,
+          173
+        ]
+      },
+      "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
+      "test_scenario": [
+        "window_restart"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "window_restart",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed local design; verified only on inert synthetic reference",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "WINDOW-T12",
+      "exact_source_or_design_basis": {
+        "transition_id": "WINDOW-T12",
+        "current_local_state": "MOCK_ACTIVE",
+        "event": "stateclaim",
+        "guards": "correlatedcurrentresult",
+        "required_durable_state": "REPORTED",
+        "mock_HAL_request": "none",
+        "next_local_state": "REPORTED",
+        "refusal_or_uncertainty": "physicalpositionstillunknown",
+        "wire_reporting_boundary": "INTERNAL_REFERENCE_ONLY; any ACK/result is a claim, not backend admission/physical confirmation",
+        "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
+        "verification_scenarios": [
+          "window_result"
+        ]
+      },
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "admit",
+        "lines": [
+          142,
+          173
+        ]
+      },
+      "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
+      "test_scenario": [
+        "window_result"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "window_result",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed local design; verified only on inert synthetic reference",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "WINDOW-T13",
+      "exact_source_or_design_basis": {
+        "transition_id": "WINDOW-T13",
+        "current_local_state": "UNCERTAIN/FAULT",
+        "event": "late_result",
+        "guards": "olduncertainattempt",
+        "required_durable_state": "preservehistory",
+        "mock_HAL_request": "none",
+        "next_local_state": "UNCHANGED",
+        "refusal_or_uncertainty": "LATE_UNRESOLVED",
+        "wire_reporting_boundary": "INTERNAL_REFERENCE_ONLY; any ACK/result is a claim, not backend admission/physical confirmation",
+        "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
+        "verification_scenarios": [
+          "window_late"
+        ]
+      },
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "admit",
+        "lines": [
+          142,
+          173
+        ]
+      },
+      "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
+      "test_scenario": [
+        "window_late"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "window_late",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed local design; verified only on inert synthetic reference",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "WINDOW-T14",
+      "exact_source_or_design_basis": {
+        "transition_id": "WINDOW-T14",
+        "current_local_state": "MOCK_ACTIVE",
+        "event": "unknown_result",
+        "guards": "uncertainreport",
+        "required_durable_state": "UNRESOLVED-categoryrecord",
+        "mock_HAL_request": "none",
+        "next_local_state": "UNCERTAIN",
+        "refusal_or_uncertainty": "unknown remainsunknown",
+        "wire_reporting_boundary": "INTERNAL_REFERENCE_ONLY; any ACK/result is a claim, not backend admission/physical confirmation",
+        "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
+        "verification_scenarios": [
+          "window_unknown"
+        ]
+      },
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "admit",
+        "lines": [
+          142,
+          173
+        ]
+      },
+      "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
+      "test_scenario": [
+        "window_unknown"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "window_unknown",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed local design; verified only on inert synthetic reference",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "WINDOW-T15",
+      "exact_source_or_design_basis": {
+        "transition_id": "WINDOW-T15",
+        "current_local_state": "ANY",
+        "event": "pwm_or_desiredstate",
+        "guards": "notindependentfeedback",
+        "required_durable_state": "none",
+        "mock_HAL_request": "none",
+        "next_local_state": "UNCHANGED",
+        "refusal_or_uncertainty": "observedpositionunknown",
+        "wire_reporting_boundary": "INTERNAL_REFERENCE_ONLY; any ACK/result is a claim, not backend admission/physical confirmation",
+        "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
+        "verification_scenarios": [
+          "no_pwm_position"
+        ]
+      },
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "admit",
+        "lines": [
+          142,
+          173
+        ]
+      },
+      "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
+      "test_scenario": [
+        "no_pwm_position"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "no_pwm_position",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed local design; verified only on inert synthetic reference",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "WINDOW-T16",
+      "exact_source_or_design_basis": {
+        "transition_id": "WINDOW-T16",
+        "current_local_state": "MOCK_ACTIVE",
+        "event": "localprotection",
+        "guards": "approvedactualhardwaredesignrequired",
+        "required_durable_state": "best effortUNRESOLVED",
+        "mock_HAL_request": "LOCAL_PROTECTION_REQUIRED",
+        "next_local_state": "FAULT",
+        "refusal_or_uncertainty": "no newwirestopintent",
+        "wire_reporting_boundary": "INTERNAL_REFERENCE_ONLY; any ACK/result is a claim, not backend admission/physical confirmation",
+        "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
+        "verification_scenarios": [
+          "window_partial"
+        ]
+      },
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "protect",
+        "lines": [
+          174,
+          183
+        ]
+      },
+      "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
+      "test_scenario": [
+        "window_partial"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "window_partial",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed local design; verified only on inert synthetic reference",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "FAULT-startup",
+      "exact_source_or_design_basis": {
+        "fault_id": "FAULT-startup",
+        "affected_resource": "all",
+        "detection_basis": "boot/reset before trusted configuration",
+        "required_approved_physical_configuration": "inactive outputs hardware state unresolved",
+        "admission_effect": "Inhibit new execution; no fabricated safety context",
+        "local_protection_requirement": "Inactive: keep inhibited. Possibly active: independent approved local protection required without waiting for clock/network/new backend command/journal. Actual physical action unresolved,not assumed stop/close.",
+        "durable_state_effect": "Before reservation definite refusal; after possible handoff retain uncertainty/reconciliation; write failure cannot disable cutoff",
+        "reporting_effect": "Explicit fault/uncertain claim; no physical confirmation or healthy default",
+        "recovery_predicate": "Fault resolved with reviewed current evidence+authoritative reconciliation and specific external approval; never blindrestart",
+        "verification": "Synthetic injection,applicable scenario in SAFETY_SCENARIO_MANIFEST; physical exercise external",
+        "qualification": "INTERNAL_REFERENCE_ONLY; no physical facts supplied"
+      },
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "protect",
+        "lines": [
+          174,
+          183
+        ]
+      },
+      "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
+      "test_scenario": [
+        "default_refusal"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "default_refusal",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Injected fault response only; actual detector thresholds/physical cutoff not implemented or tested",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "FAULT-unapproved_configuration",
+      "exact_source_or_design_basis": {
+        "fault_id": "FAULT-unapproved_configuration",
+        "affected_resource": "all",
+        "detection_basis": "pin/config/profile approval absent",
+        "required_approved_physical_configuration": "specialist-approved inactive polarity and board map",
+        "admission_effect": "Inhibit new execution; no fabricated safety context",
+        "local_protection_requirement": "Inactive: keep inhibited. Possibly active: independent approved local protection required without waiting for clock/network/new backend command/journal. Actual physical action unresolved,not assumed stop/close.",
+        "durable_state_effect": "Before reservation definite refusal; after possible handoff retain uncertainty/reconciliation; write failure cannot disable cutoff",
+        "reporting_effect": "Explicit fault/uncertain claim; no physical confirmation or healthy default",
+        "recovery_predicate": "Fault resolved with reviewed current evidence+authoritative reconciliation and specific external approval; never blindrestart",
+        "verification": "Synthetic injection,applicable scenario in SAFETY_SCENARIO_MANIFEST; physical exercise external",
+        "qualification": "INTERNAL_REFERENCE_ONLY; no physical facts supplied"
+      },
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "protect",
+        "lines": [
+          174,
+          183
+        ]
+      },
+      "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
+      "test_scenario": [
+        "unresolved_configuration"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "unresolved_configuration",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Injected fault response only; actual detector thresholds/physical cutoff not implemented or tested",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "FAULT-local_inhibit",
+      "exact_source_or_design_basis": {
+        "fault_id": "FAULT-local_inhibit",
+        "affected_resource": "all",
+        "detection_basis": "explicit localhazard or emergency input",
+        "required_approved_physical_configuration": "independent inhibit/cutoff hardware behavior",
+        "admission_effect": "Inhibit new execution; no fabricated safety context",
+        "local_protection_requirement": "Inactive: keep inhibited. Possibly active: independent approved local protection required without waiting for clock/network/new backend command/journal. Actual physical action unresolved,not assumed stop/close.",
+        "durable_state_effect": "Before reservation definite refusal; after possible handoff retain uncertainty/reconciliation; write failure cannot disable cutoff",
+        "reporting_effect": "Explicit fault/uncertain claim; no physical confirmation or healthy default",
+        "recovery_predicate": "Fault resolved with reviewed current evidence+authoritative reconciliation and specific external approval; never blindrestart",
+        "verification": "Synthetic injection,applicable scenario in SAFETY_SCENARIO_MANIFEST; physical exercise external",
+        "qualification": "INTERNAL_REFERENCE_ONLY; no physical facts supplied"
+      },
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "protect",
+        "lines": [
+          174,
+          183
+        ]
+      },
+      "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
+      "test_scenario": [
+        "cutoff_storage_down",
+        "inactive_emergency_inhibit"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "cutoff_storage_down",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "inactive_emergency_inhibit",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Injected fault response only; actual detector thresholds/physical cutoff not implemented or tested",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "FAULT-watchdog",
+      "exact_source_or_design_basis": {
+        "fault_id": "FAULT-watchdog",
+        "affected_resource": "all",
+        "detection_basis": "task/safety supervision unavailable",
+        "required_approved_physical_configuration": "independent watchdog/cutoff design",
+        "admission_effect": "Inhibit new execution; no fabricated safety context",
+        "local_protection_requirement": "Inactive: keep inhibited. Possibly active: independent approved local protection required without waiting for clock/network/new backend command/journal. Actual physical action unresolved,not assumed stop/close.",
+        "durable_state_effect": "Before reservation definite refusal; after possible handoff retain uncertainty/reconciliation; write failure cannot disable cutoff",
+        "reporting_effect": "Explicit fault/uncertain claim; no physical confirmation or healthy default",
+        "recovery_predicate": "Fault resolved with reviewed current evidence+authoritative reconciliation and specific external approval; never blindrestart",
+        "verification": "Synthetic injection,applicable scenario in SAFETY_SCENARIO_MANIFEST; physical exercise external",
+        "qualification": "INTERNAL_REFERENCE_ONLY; no physical facts supplied"
+      },
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "protect",
+        "lines": [
+          174,
+          183
+        ]
+      },
+      "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
+      "test_scenario": [
+        "injected_watchdog"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "injected_watchdog",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Injected fault response only; actual detector thresholds/physical cutoff not implemented or tested",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "FAULT-clock_unavailable",
+      "exact_source_or_design_basis": {
+        "fault_id": "FAULT-clock_unavailable",
+        "affected_resource": "all",
+        "detection_basis": "missing/rolledback time",
+        "required_approved_physical_configuration": "approved clock trust and monotonic limits",
+        "admission_effect": "Inhibit new execution; no fabricated safety context",
+        "local_protection_requirement": "Inactive: keep inhibited. Possibly active: independent approved local protection required without waiting for clock/network/new backend command/journal. Actual physical action unresolved,not assumed stop/close.",
+        "durable_state_effect": "Before reservation definite refusal; after possible handoff retain uncertainty/reconciliation; write failure cannot disable cutoff",
+        "reporting_effect": "Explicit fault/uncertain claim; no physical confirmation or healthy default",
+        "recovery_predicate": "Fault resolved with reviewed current evidence+authoritative reconciliation and specific external approval; never blindrestart",
+        "verification": "Synthetic injection,applicable scenario in SAFETY_SCENARIO_MANIFEST; physical exercise external",
+        "qualification": "INTERNAL_REFERENCE_ONLY; no physical facts supplied"
+      },
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "protect",
+        "lines": [
+          174,
+          183
+        ]
+      },
+      "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
+      "test_scenario": [
+        "clock_loss_active",
+        "clock_rollback"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "clock_loss_active",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "clock_rollback",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Injected fault response only; actual detector thresholds/physical cutoff not implemented or tested",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "FAULT-expired_operation",
+      "exact_source_or_design_basis": {
+        "fault_id": "FAULT-expired_operation",
+        "affected_resource": "all",
+        "detection_basis": "application expiry/runtime budget reached",
+        "required_approved_physical_configuration": "approved local deadline enforcement",
+        "admission_effect": "Inhibit new execution; no fabricated safety context",
+        "local_protection_requirement": "Inactive: keep inhibited. Possibly active: independent approved local protection required without waiting for clock/network/new backend command/journal. Actual physical action unresolved,not assumed stop/close.",
+        "durable_state_effect": "Before reservation definite refusal; after possible handoff retain uncertainty/reconciliation; write failure cannot disable cutoff",
+        "reporting_effect": "Explicit fault/uncertain claim; no physical confirmation or healthy default",
+        "recovery_predicate": "Fault resolved with reviewed current evidence+authoritative reconciliation and specific external approval; never blindrestart",
+        "verification": "Synthetic injection,applicable scenario in SAFETY_SCENARIO_MANIFEST; physical exercise external",
+        "qualification": "INTERNAL_REFERENCE_ONLY; no physical facts supplied"
+      },
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "protect",
+        "lines": [
+          174,
+          183
+        ]
+      },
+      "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
+      "test_scenario": [
+        "runtime_deadline",
+        "application_deadline"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "runtime_deadline",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "application_deadline",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Injected fault response only; actual detector thresholds/physical cutoff not implemented or tested",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "FAULT-sensor_invalid",
+      "exact_source_or_design_basis": {
+        "fault_id": "FAULT-sensor_invalid",
+        "affected_resource": "pump",
+        "detection_basis": "invalid/conflicting/stale safety observation",
+        "required_approved_physical_configuration": "approved sensor method/profile/age",
+        "admission_effect": "Inhibit new execution; no fabricated safety context",
+        "local_protection_requirement": "Inactive: keep inhibited. Possibly active: independent approved local protection required without waiting for clock/network/new backend command/journal. Actual physical action unresolved,not assumed stop/close.",
+        "durable_state_effect": "Before reservation definite refusal; after possible handoff retain uncertainty/reconciliation; write failure cannot disable cutoff",
+        "reporting_effect": "Explicit fault/uncertain claim; no physical confirmation or healthy default",
+        "recovery_predicate": "Fault resolved with reviewed current evidence+authoritative reconciliation and specific external approval; never blindrestart",
+        "verification": "Synthetic injection,applicable scenario in SAFETY_SCENARIO_MANIFEST; physical exercise external",
+        "qualification": "INTERNAL_REFERENCE_ONLY; no physical facts supplied"
+      },
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "protect",
+        "lines": [
+          174,
+          183
+        ]
+      },
+      "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
+      "test_scenario": [
+        "injected_sensor_conflict"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "injected_sensor_conflict",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Injected fault response only; actual detector thresholds/physical cutoff not implemented or tested",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "FAULT-tank_ambiguity",
+      "exact_source_or_design_basis": {
+        "fault_id": "FAULT-tank_ambiguity",
+        "affected_resource": "pump",
+        "detection_basis": "low/high evidence missing/contradictory",
+        "required_approved_physical_configuration": "commissioned separate switch polarity/skew",
+        "admission_effect": "Inhibit new execution; no fabricated safety context",
+        "local_protection_requirement": "Inactive: keep inhibited. Possibly active: independent approved local protection required without waiting for clock/network/new backend command/journal. Actual physical action unresolved,not assumed stop/close.",
+        "durable_state_effect": "Before reservation definite refusal; after possible handoff retain uncertainty/reconciliation; write failure cannot disable cutoff",
+        "reporting_effect": "Explicit fault/uncertain claim; no physical confirmation or healthy default",
+        "recovery_predicate": "Fault resolved with reviewed current evidence+authoritative reconciliation and specific external approval; never blindrestart",
+        "verification": "Synthetic injection,applicable scenario in SAFETY_SCENARIO_MANIFEST; physical exercise external",
+        "qualification": "INTERNAL_REFERENCE_ONLY; no physical facts supplied"
+      },
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "protect",
+        "lines": [
+          174,
+          183
+        ]
+      },
+      "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
+      "test_scenario": [
+        "tank_ambiguity",
+        "injected_switch_stale"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "tank_ambiguity",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "injected_switch_stale",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Injected fault response only; actual detector thresholds/physical cutoff not implemented or tested",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "FAULT-flow_unavailable",
+      "exact_source_or_design_basis": {
+        "fault_id": "FAULT-flow_unavailable",
+        "affected_resource": "pump",
+        "detection_basis": "missing/invalid flow evidence",
+        "required_approved_physical_configuration": "approved interval/counter/calibration/policy",
+        "admission_effect": "Inhibit new execution; no fabricated safety context",
+        "local_protection_requirement": "Inactive: keep inhibited. Possibly active: independent approved local protection required without waiting for clock/network/new backend command/journal. Actual physical action unresolved,not assumed stop/close.",
+        "durable_state_effect": "Before reservation definite refusal; after possible handoff retain uncertainty/reconciliation; write failure cannot disable cutoff",
+        "reporting_effect": "Explicit fault/uncertain claim; no physical confirmation or healthy default",
+        "recovery_predicate": "Fault resolved with reviewed current evidence+authoritative reconciliation and specific external approval; never blindrestart",
+        "verification": "Synthetic injection,applicable scenario in SAFETY_SCENARIO_MANIFEST; physical exercise external",
+        "qualification": "INTERNAL_REFERENCE_ONLY; no physical facts supplied"
+      },
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "protect",
+        "lines": [
+          174,
+          183
+        ]
+      },
+      "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
+      "test_scenario": [
+        "flow_invalid"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "flow_invalid",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Injected fault response only; actual detector thresholds/physical cutoff not implemented or tested",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "FAULT-feedback_unavailable",
+      "exact_source_or_design_basis": {
+        "fault_id": "FAULT-feedback_unavailable",
+        "affected_resource": "window_a/window_b",
+        "detection_basis": "missing/stale/unqualified independent feedback",
+        "required_approved_physical_configuration": "reviewed position/limit feedback",
+        "admission_effect": "Inhibit new execution; no fabricated safety context",
+        "local_protection_requirement": "Inactive: keep inhibited. Possibly active: independent approved local protection required without waiting for clock/network/new backend command/journal. Actual physical action unresolved,not assumed stop/close.",
+        "durable_state_effect": "Before reservation definite refusal; after possible handoff retain uncertainty/reconciliation; write failure cannot disable cutoff",
+        "reporting_effect": "Explicit fault/uncertain claim; no physical confirmation or healthy default",
+        "recovery_predicate": "Fault resolved with reviewed current evidence+authoritative reconciliation and specific external approval; never blindrestart",
+        "verification": "Synthetic injection,applicable scenario in SAFETY_SCENARIO_MANIFEST; physical exercise external",
+        "qualification": "INTERNAL_REFERENCE_ONLY; no physical facts supplied"
+      },
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "protect",
+        "lines": [
+          174,
+          183
+        ]
+      },
+      "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
+      "test_scenario": [
+        "window_no_feedback"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "window_no_feedback",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Injected fault response only; actual detector thresholds/physical cutoff not implemented or tested",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "FAULT-network_loss",
+      "exact_source_or_design_basis": {
+        "fault_id": "FAULT-network_loss",
+        "affected_resource": "all",
+        "detection_basis": "disconnect/unknownsend",
+        "required_approved_physical_configuration": "local cutoff independent of backend",
+        "admission_effect": "Inhibit new execution; no fabricated safety context",
+        "local_protection_requirement": "Inactive: keep inhibited. Possibly active: independent approved local protection required without waiting for clock/network/new backend command/journal. Actual physical action unresolved,not assumed stop/close.",
+        "durable_state_effect": "Before reservation definite refusal; after possible handoff retain uncertainty/reconciliation; write failure cannot disable cutoff",
+        "reporting_effect": "Explicit fault/uncertain claim; no physical confirmation or healthy default",
+        "recovery_predicate": "Fault resolved with reviewed current evidence+authoritative reconciliation and specific external approval; never blindrestart",
+        "verification": "Synthetic injection,applicable scenario in SAFETY_SCENARIO_MANIFEST; physical exercise external",
+        "qualification": "INTERNAL_REFERENCE_ONLY; no physical facts supplied"
+      },
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "protect",
+        "lines": [
+          174,
+          183
+        ]
+      },
+      "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
+      "test_scenario": [
+        "network_loss"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "network_loss",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Injected fault response only; actual detector thresholds/physical cutoff not implemented or tested",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "FAULT-queue_pressure",
+      "exact_source_or_design_basis": {
+        "fault_id": "FAULT-queue_pressure",
+        "affected_resource": "all",
+        "detection_basis": "boundedqueue overflow/backpressure",
+        "required_approved_physical_configuration": "team measured capacity/deadline policy",
+        "admission_effect": "Inhibit new execution; no fabricated safety context",
+        "local_protection_requirement": "Inactive: keep inhibited. Possibly active: independent approved local protection required without waiting for clock/network/new backend command/journal. Actual physical action unresolved,not assumed stop/close.",
+        "durable_state_effect": "Before reservation definite refusal; after possible handoff retain uncertainty/reconciliation; write failure cannot disable cutoff",
+        "reporting_effect": "Explicit fault/uncertain claim; no physical confirmation or healthy default",
+        "recovery_predicate": "Fault resolved with reviewed current evidence+authoritative reconciliation and specific external approval; never blindrestart",
+        "verification": "Synthetic injection,applicable scenario in SAFETY_SCENARIO_MANIFEST; physical exercise external",
+        "qualification": "INTERNAL_REFERENCE_ONLY; no physical facts supplied"
+      },
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "protect",
+        "lines": [
+          174,
+          183
+        ]
+      },
+      "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
+      "test_scenario": [
+        "injected_backpressure"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "injected_backpressure",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Injected fault response only; actual detector thresholds/physical cutoff not implemented or tested",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "FAULT-storage_failure",
+      "exact_source_or_design_basis": {
+        "fault_id": "FAULT-storage_failure",
+        "affected_resource": "all",
+        "detection_basis": "reservation/outcome commit fails",
+        "required_approved_physical_configuration": "atomic integrity storage and independent cutoff",
+        "admission_effect": "Inhibit new execution; no fabricated safety context",
+        "local_protection_requirement": "Inactive: keep inhibited. Possibly active: independent approved local protection required without waiting for clock/network/new backend command/journal. Actual physical action unresolved,not assumed stop/close.",
+        "durable_state_effect": "Before reservation definite refusal; after possible handoff retain uncertainty/reconciliation; write failure cannot disable cutoff",
+        "reporting_effect": "Explicit fault/uncertain claim; no physical confirmation or healthy default",
+        "recovery_predicate": "Fault resolved with reviewed current evidence+authoritative reconciliation and specific external approval; never blindrestart",
+        "verification": "Synthetic injection,applicable scenario in SAFETY_SCENARIO_MANIFEST; physical exercise external",
+        "qualification": "INTERNAL_REFERENCE_ONLY; no physical facts supplied"
+      },
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "protect",
+        "lines": [
+          174,
+          183
+        ]
+      },
+      "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
+      "test_scenario": [
+        "storage_before",
+        "storage_after",
+        "cutoff_storage_down"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "storage_before",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "storage_after",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "cutoff_storage_down",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Injected fault response only; actual detector thresholds/physical cutoff not implemented or tested",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "FAULT-journal_corruption",
+      "exact_source_or_design_basis": {
+        "fault_id": "FAULT-journal_corruption",
+        "affected_resource": "all",
+        "detection_basis": "integrity/schema/history untrusted",
+        "required_approved_physical_configuration": "reviewed integrity and supervised reenrollment/reconciliation",
+        "admission_effect": "Inhibit new execution; no fabricated safety context",
+        "local_protection_requirement": "Inactive: keep inhibited. Possibly active: independent approved local protection required without waiting for clock/network/new backend command/journal. Actual physical action unresolved,not assumed stop/close.",
+        "durable_state_effect": "Before reservation definite refusal; after possible handoff retain uncertainty/reconciliation; write failure cannot disable cutoff",
+        "reporting_effect": "Explicit fault/uncertain claim; no physical confirmation or healthy default",
+        "recovery_predicate": "Fault resolved with reviewed current evidence+authoritative reconciliation and specific external approval; never blindrestart",
+        "verification": "Synthetic injection,applicable scenario in SAFETY_SCENARIO_MANIFEST; physical exercise external",
+        "qualification": "INTERNAL_REFERENCE_ONLY; no physical facts supplied"
+      },
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "protect",
+        "lines": [
+          174,
+          183
+        ]
+      },
+      "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
+      "test_scenario": [
+        "corrupt_journal",
+        "active_corrupt_journal"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "corrupt_journal",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "active_corrupt_journal",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Injected fault response only; actual detector thresholds/physical cutoff not implemented or tested",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "FAULT-reset_brownout",
+      "exact_source_or_design_basis": {
+        "fault_id": "FAULT-reset_brownout",
+        "affected_resource": "all",
+        "detection_basis": "unexpected restart while prior attempt unresolved",
+        "required_approved_physical_configuration": "safe boot hardware and identity protection",
+        "admission_effect": "Inhibit new execution; no fabricated safety context",
+        "local_protection_requirement": "Inactive: keep inhibited. Possibly active: independent approved local protection required without waiting for clock/network/new backend command/journal. Actual physical action unresolved,not assumed stop/close.",
+        "durable_state_effect": "Before reservation definite refusal; after possible handoff retain uncertainty/reconciliation; write failure cannot disable cutoff",
+        "reporting_effect": "Explicit fault/uncertain claim; no physical confirmation or healthy default",
+        "recovery_predicate": "Fault resolved with reviewed current evidence+authoritative reconciliation and specific external approval; never blindrestart",
+        "verification": "Synthetic injection,applicable scenario in SAFETY_SCENARIO_MANIFEST; physical exercise external",
+        "qualification": "INTERNAL_REFERENCE_ONLY; no physical facts supplied"
+      },
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "protect",
+        "lines": [
+          174,
+          183
+        ]
+      },
+      "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
+      "test_scenario": [
+        "injected_brownout",
+        "unresolved_restart"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "injected_brownout",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "unresolved_restart",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Injected fault response only; actual detector thresholds/physical cutoff not implemented or tested",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "FAULT-mechanical_electrical_unapproved",
+      "exact_source_or_design_basis": {
+        "fault_id": "FAULT-mechanical_electrical_unapproved",
+        "affected_resource": "all",
+        "detection_basis": "limits/load/travel/protection not established",
+        "required_approved_physical_configuration": "qualified electrical/mechanical review",
+        "admission_effect": "Inhibit new execution; no fabricated safety context",
+        "local_protection_requirement": "Inactive: keep inhibited. Possibly active: independent approved local protection required without waiting for clock/network/new backend command/journal. Actual physical action unresolved,not assumed stop/close.",
+        "durable_state_effect": "Before reservation definite refusal; after possible handoff retain uncertainty/reconciliation; write failure cannot disable cutoff",
+        "reporting_effect": "Explicit fault/uncertain claim; no physical confirmation or healthy default",
+        "recovery_predicate": "Fault resolved with reviewed current evidence+authoritative reconciliation and specific external approval; never blindrestart",
+        "verification": "Synthetic injection,applicable scenario in SAFETY_SCENARIO_MANIFEST; physical exercise external",
+        "qualification": "INTERNAL_REFERENCE_ONLY; no physical facts supplied"
+      },
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "protect",
+        "lines": [
+          174,
+          183
+        ]
+      },
+      "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
+      "test_scenario": [
+        "window_mechanism",
+        "injected_mechanical_unapproved"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "window_mechanism",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "injected_mechanical_unapproved",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Injected fault response only; actual detector thresholds/physical cutoff not implemented or tested",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "FAULT-shared_gate_open",
+      "exact_source_or_design_basis": {
+        "fault_id": "FAULT-shared_gate_open",
+        "affected_resource": "all",
+        "detection_basis": "SC01–04 orTTL01 unresolved",
+        "required_approved_physical_configuration": "GeneralCentral finalsharedissuance",
+        "admission_effect": "Inhibit new execution; no fabricated safety context",
+        "local_protection_requirement": "Inactive: keep inhibited. Possibly active: independent approved local protection required without waiting for clock/network/new backend command/journal. Actual physical action unresolved,not assumed stop/close.",
+        "durable_state_effect": "Before reservation definite refusal; after possible handoff retain uncertainty/reconciliation; write failure cannot disable cutoff",
+        "reporting_effect": "Explicit fault/uncertain claim; no physical confirmation or healthy default",
+        "recovery_predicate": "Fault resolved with reviewed current evidence+authoritative reconciliation and specific external approval; never blindrestart",
+        "verification": "Synthetic injection,applicable scenario in SAFETY_SCENARIO_MANIFEST; physical exercise external",
+        "qualification": "INTERNAL_REFERENCE_ONLY; no physical facts supplied"
+      },
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "protect",
+        "lines": [
+          174,
+          183
+        ]
+      },
+      "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
+      "test_scenario": [
+        "open_shared",
+        "ttl_open"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "open_shared",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "ttl_open",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Injected fault response only; actual detector thresholds/physical cutoff not implemented or tested",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "FAULT-authority_revocation",
+      "exact_source_or_design_basis": {
+        "fault_id": "FAULT-authority_revocation",
+        "affected_resource": "all",
+        "detection_basis": "trusted authority or recipient withdrawn",
+        "required_approved_physical_configuration": "approved revocation and loss-of-permission policy",
+        "admission_effect": "Inhibit new execution; no fabricated safety context",
+        "local_protection_requirement": "Inactive: keep inhibited. Possibly active: independent approved local protection required without waiting for clock/network/new backend command/journal. Actual physical action unresolved,not assumed stop/close.",
+        "durable_state_effect": "Before reservation definite refusal; after possible handoff retain uncertainty/reconciliation; write failure cannot disable cutoff",
+        "reporting_effect": "Explicit fault/uncertain claim; no physical confirmation or healthy default",
+        "recovery_predicate": "Fault resolved with reviewed current evidence+authoritative reconciliation and specific external approval; never blindrestart",
+        "verification": "Synthetic injection,applicable scenario in SAFETY_SCENARIO_MANIFEST; physical exercise external",
+        "qualification": "INTERNAL_REFERENCE_ONLY; no physical facts supplied"
+      },
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "protect",
+        "lines": [
+          174,
+          183
+        ]
+      },
+      "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
+      "test_scenario": [
+        "authority_loss_active"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "authority_loss_active",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Injected fault response only; actual detector thresholds/physical cutoff not implemented or tested",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "REC-never_admitted",
+      "exact_source_or_design_basis": {
+        "recovery_id": "REC-never_admitted",
+        "situation": "admission fails",
+        "durable_state": "none",
+        "classification": "definite prehandoff refusal",
+        "required_recovery": "no automatic action; may evaluate separately authorized fresh request",
+        "physical_reexecution_allowed": false
+      },
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "boot",
+        "lines": [
+          100,
+          105
+        ]
+      },
+      "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
+      "test_scenario": [
+        "default_refusal"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "default_refusal",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed local design; verified only on inert synthetic reference",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "REC-before_reservation",
+      "exact_source_or_design_basis": {
+        "recovery_id": "REC-before_reservation",
+        "situation": "crash before durable reserve",
+        "durable_state": "none",
+        "classification": "definitely no abstracthandoff in reference",
+        "required_recovery": "fresh explicit admission only,not stored replay",
+        "physical_reexecution_allowed": false
+      },
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "boot",
+        "lines": [
+          100,
+          105
+        ]
+      },
+      "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
+      "test_scenario": [
+        "recovery_before_reserve"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "recovery_before_reserve",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed local design; verified only on inert synthetic reference",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "REC-reserved",
+      "exact_source_or_design_basis": {
+        "recovery_id": "REC-reserved",
+        "situation": "crash after atomic reservation",
+        "durable_state": "RESERVED",
+        "classification": "cannot prove physical noexecution from local history alone",
+        "required_recovery": "recoverUNCERTAIN; require reconciliation,no replay",
+        "physical_reexecution_allowed": false
+      },
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "boot",
+        "lines": [
+          100,
+          105
+        ]
+      },
+      "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
+      "test_scenario": [
+        "recovery_after_reserve"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "recovery_after_reserve",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed local design; verified only on inert synthetic reference",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "REC-possibly_handed_off",
+      "exact_source_or_design_basis": {
+        "recovery_id": "REC-possibly_handed_off",
+        "situation": "crash after abstractrequest",
+        "durable_state": "reservation/attempt record",
+        "classification": "possiblysent/unknown",
+        "required_recovery": "retainuncertainty,independentprotection,reconcile",
+        "physical_reexecution_allowed": false
+      },
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "boot",
+        "lines": [
+          100,
+          105
+        ]
+      },
+      "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
+      "test_scenario": [
+        "crash_after_handoff"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "crash_after_handoff",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed local design; verified only on inert synthetic reference",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "REC-reported_result",
+      "exact_source_or_design_basis": {
+        "recovery_id": "REC-reported_result",
+        "situation": "correlated result persisted",
+        "durable_state": "REPORTED",
+        "classification": "stateclaim,not domain/physicalconfirmation",
+        "required_recovery": "do not automatically unlock/reexecute",
+        "physical_reexecution_allowed": false
+      },
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "boot",
+        "lines": [
+          100,
+          105
+        ]
+      },
+      "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
+      "test_scenario": [
+        "result_claim"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "result_claim",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed local design; verified only on inert synthetic reference",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "REC-conflicting_result",
+      "exact_source_or_design_basis": {
+        "recovery_id": "REC-conflicting_result",
+        "situation": "sameidentity differentresult",
+        "durable_state": "originalunchanged",
+        "classification": "conflict",
+        "required_recovery": "refuse conflict,keep original evidence",
+        "physical_reexecution_allowed": false
+      },
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "boot",
+        "lines": [
+          100,
+          105
+        ]
+      },
+      "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
+      "test_scenario": [
+        "conflicting_result"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "conflicting_result",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed local design; verified only on inert synthetic reference",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "REC-storage_before",
+      "exact_source_or_design_basis": {
+        "recovery_id": "REC-storage_before",
+        "situation": "reservation write fails",
+        "durable_state": "no newexecutionidentity",
+        "classification": "definitely prehandoff in oracle",
+        "required_recovery": "no abstractoutput",
+        "physical_reexecution_allowed": false
+      },
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "boot",
+        "lines": [
+          100,
+          105
+        ]
+      },
+      "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
+      "test_scenario": [
+        "storage_before"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "storage_before",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed local design; verified only on inert synthetic reference",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "REC-storage_after",
+      "exact_source_or_design_basis": {
+        "recovery_id": "REC-storage_after",
+        "situation": "write fails after abstractrequest",
+        "durable_state": "oldreservation/unknown",
+        "classification": "indeterminate",
+        "required_recovery": "localprotection even if writesfail",
+        "physical_reexecution_allowed": false
+      },
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "boot",
+        "lines": [
+          100,
+          105
+        ]
+      },
+      "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
+      "test_scenario": [
+        "storage_after"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "storage_after",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed local design; verified only on inert synthetic reference",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "REC-corrupt_journal",
+      "exact_source_or_design_basis": {
+        "recovery_id": "REC-corrupt_journal",
+        "situation": "integrity/history failure",
+        "durable_state": "never silently repaired",
+        "classification": "unknown",
+        "required_recovery": "inhibit/reconcile with specialist/owner",
+        "physical_reexecution_allowed": false
+      },
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "boot",
+        "lines": [
+          100,
+          105
+        ]
+      },
+      "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
+      "test_scenario": [
+        "corrupt_journal"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "corrupt_journal",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed local design; verified only on inert synthetic reference",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "REC-changed_binding_session",
+      "exact_source_or_design_basis": {
+        "recovery_id": "REC-changed_binding_session",
+        "situation": "current identity differs",
+        "durable_state": "oldhistoryretained",
+        "classification": "not reauthorized by reconnect",
+        "required_recovery": "fresh ownerauthority plus reconciliation,not replay",
+        "physical_reexecution_allowed": false
+      },
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "boot",
+        "lines": [
+          100,
+          105
+        ]
+      },
+      "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
+      "test_scenario": [
+        "changed_session",
+        "changed_binding"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "changed_session",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "changed_binding",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed local design; verified only on inert synthetic reference",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "REC-older_version",
+      "exact_source_or_design_basis": {
+        "recovery_id": "REC-older_version",
+        "situation": "staleoperationversion",
+        "durable_state": "newercurrentversionretained",
+        "classification": "refused",
+        "required_recovery": "no downgrade/reissue",
+        "physical_reexecution_allowed": false
+      },
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "boot",
+        "lines": [
+          100,
+          105
+        ]
+      },
+      "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
+      "test_scenario": [
+        "older_version"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "older_version",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed local design; verified only on inert synthetic reference",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "REC-multiple_commands",
+      "exact_source_or_design_basis": {
+        "recovery_id": "REC-multiple_commands",
+        "situation": "sameoperation run then legitimate freshstop",
+        "durable_state": "separatecommandID/digest/version",
+        "classification": "distinct authorized transitions",
+        "required_recovery": "resource/scope/version/currentrun correlation required",
+        "physical_reexecution_allowed": false
+      },
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "boot",
+        "lines": [
+          100,
+          105
+        ]
+      },
+      "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
+      "test_scenario": [
+        "correlated_stop"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "correlated_stop",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed local design; verified only on inert synthetic reference",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "ELIG-J1",
+      "exact_source_or_design_basis": {
+        "journey": "J1",
+        "environment": "open_field",
+        "scenario": "plant_selected_crop",
+        "accepted_plan": [
+          "rule1",
+          "weather_context",
+          "rule2"
+        ],
+        "backend_rule3": "prohibited/not applicable",
+        "backend_rule4": "prohibited",
+        "proposed_control_applicability": "No preplant/recommendation actuation",
+        "actual_BASE_physical_actuators": [],
+        "physical_authorized": false,
+        "backend_owner": "Agricultural decision+scope+operation authorization/domain reconciliation",
+        "firmware_owner": "Independentlocaleligibility/expiry/durableidentity/safety;cannot override backend",
+        "disease": "OptionalR5imageanalysis separate;noautomaticactuation",
+        "night_schedule": "No blanketnightban or universalschedule;actualprofiles/safetyrequired"
+      },
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "eligible",
+        "lines": [
+          111,
+          141
+        ]
+      },
+      "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
+      "test_scenario": [
+        "package_integrity_and_contract_consistency"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "package_integrity_and_contract_consistency",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Accepted CP01 routing reused; static exact matrix comparison only,not new workflow/physical run",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "ELIG-J2",
+      "exact_source_or_design_basis": {
+        "journey": "J2",
+        "environment": "open_field",
+        "scenario": "recommend_crop",
+        "accepted_plan": [
+          "rule1",
+          "weather_context",
+          "rule2"
+        ],
+        "backend_rule3": "prohibited/not applicable",
+        "backend_rule4": "prohibited",
+        "proposed_control_applicability": "No preplant/recommendation actuation",
+        "actual_BASE_physical_actuators": [],
+        "physical_authorized": false,
+        "backend_owner": "Agricultural decision+scope+operation authorization/domain reconciliation",
+        "firmware_owner": "Independentlocaleligibility/expiry/durableidentity/safety;cannot override backend",
+        "disease": "OptionalR5imageanalysis separate;noautomaticactuation",
+        "night_schedule": "No blanketnightban or universalschedule;actualprofiles/safetyrequired"
+      },
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "eligible",
+        "lines": [
+          111,
+          141
+        ]
+      },
+      "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
+      "test_scenario": [
+        "package_integrity_and_contract_consistency"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "package_integrity_and_contract_consistency",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Accepted CP01 routing reused; static exact matrix comparison only,not new workflow/physical run",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "ELIG-J3",
+      "exact_source_or_design_basis": {
+        "journey": "J3",
+        "environment": "open_field",
+        "scenario": "monitor_existing_crop",
+        "accepted_plan": [
+          "rule1",
+          "weather_context",
+          "rule4",
+          "disease_model",
+          "rule5"
+        ],
+        "backend_rule3": "prohibited/not applicable",
+        "backend_rule4": "optional item.irrigation -> _independent_rule4; independent of climate and disease; open-field explicit software simulation",
+        "proposed_control_applicability": "Conditional independent R4 irrigation; no greenhousewindows",
+        "actual_BASE_physical_actuators": [],
+        "physical_authorized": false,
+        "backend_owner": "Agricultural decision+scope+operation authorization/domain reconciliation",
+        "firmware_owner": "Independentlocaleligibility/expiry/durableidentity/safety;cannot override backend",
+        "disease": "OptionalR5imageanalysis separate;noautomaticactuation",
+        "night_schedule": "No blanketnightban or universalschedule;actualprofiles/safetyrequired"
+      },
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "eligible",
+        "lines": [
+          111,
+          141
+        ]
+      },
+      "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
+      "test_scenario": [
+        "package_integrity_and_contract_consistency"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "package_integrity_and_contract_consistency",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Accepted CP01 routing reused; static exact matrix comparison only,not new workflow/physical run",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "ELIG-J4",
+      "exact_source_or_design_basis": {
+        "journey": "J4",
+        "environment": "greenhouse",
+        "scenario": "plant_selected_crop",
+        "accepted_plan": [
+          "rule1",
+          "greenhouse_observations",
+          "rule2"
+        ],
+        "backend_rule3": "prohibited/not applicable",
+        "backend_rule4": "prohibited",
+        "proposed_control_applicability": "No preplant/recommendation actuation",
+        "actual_BASE_physical_actuators": [],
+        "physical_authorized": false,
+        "backend_owner": "Agricultural decision+scope+operation authorization/domain reconciliation",
+        "firmware_owner": "Independentlocaleligibility/expiry/durableidentity/safety;cannot override backend",
+        "disease": "OptionalR5imageanalysis separate;noautomaticactuation",
+        "night_schedule": "No blanketnightban or universalschedule;actualprofiles/safetyrequired"
+      },
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "eligible",
+        "lines": [
+          111,
+          141
+        ]
+      },
+      "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
+      "test_scenario": [
+        "package_integrity_and_contract_consistency"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "package_integrity_and_contract_consistency",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Accepted CP01 routing reused; static exact matrix comparison only,not new workflow/physical run",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "ELIG-J5",
+      "exact_source_or_design_basis": {
+        "journey": "J5",
+        "environment": "greenhouse",
+        "scenario": "recommend_crop",
+        "accepted_plan": [
+          "rule1",
+          "greenhouse_observations",
+          "rule2"
+        ],
+        "backend_rule3": "prohibited/not applicable",
+        "backend_rule4": "prohibited",
+        "proposed_control_applicability": "No preplant/recommendation actuation",
+        "actual_BASE_physical_actuators": [],
+        "physical_authorized": false,
+        "backend_owner": "Agricultural decision+scope+operation authorization/domain reconciliation",
+        "firmware_owner": "Independentlocaleligibility/expiry/durableidentity/safety;cannot override backend",
+        "disease": "OptionalR5imageanalysis separate;noautomaticactuation",
+        "night_schedule": "No blanketnightban or universalschedule;actualprofiles/safetyrequired"
+      },
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "eligible",
+        "lines": [
+          111,
+          141
+        ]
+      },
+      "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
+      "test_scenario": [
+        "package_integrity_and_contract_consistency"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "package_integrity_and_contract_consistency",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Accepted CP01 routing reused; static exact matrix comparison only,not new workflow/physical run",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "ELIG-J6",
+      "exact_source_or_design_basis": {
+        "journey": "J6",
+        "environment": "greenhouse",
+        "scenario": "monitor_existing_crop",
+        "accepted_plan": [
+          "rule1",
+          "climate_model",
+          "rule3",
+          "rule4",
+          "disease_model",
+          "rule5"
+        ],
+        "backend_rule3": "greenhouse only; explicit run_climate_cycle, six cadenced scope readings then run_cycle/evaluate_request",
+        "backend_rule4": "optional item.irrigation -> _independent_rule4; independent of climate and disease; open-field explicit software simulation",
+        "proposed_control_applicability": "Conditional greenhouseR3 window/R4 irrigation,not directmodel-to-actuator",
+        "actual_BASE_physical_actuators": [],
+        "physical_authorized": false,
+        "backend_owner": "Agricultural decision+scope+operation authorization/domain reconciliation",
+        "firmware_owner": "Independentlocaleligibility/expiry/durableidentity/safety;cannot override backend",
+        "disease": "OptionalR5imageanalysis separate;noautomaticactuation",
+        "night_schedule": "No blanketnightban or universalschedule;actualprofiles/safetyrequired"
+      },
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "eligible",
+        "lines": [
+          111,
+          141
+        ]
+      },
+      "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
+      "test_scenario": [
+        "package_integrity_and_contract_consistency"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "package_integrity_and_contract_consistency",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Accepted CP01 routing reused; static exact matrix comparison only,not new workflow/physical run",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "REPORT-ACK",
+      "exact_source_or_design_basis": "Accepted CP02 claim correlation and proposed reporting boundaries",
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "result",
+        "lines": [
+          193,
+          209
+        ]
+      },
+      "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
+      "test_scenario": [
+        "ack_not_completion"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "ack_not_completion",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed local design; verified only on inert synthetic reference",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "REPORT-PUBACK",
+      "exact_source_or_design_basis": "Accepted CP02 claim correlation and proposed reporting boundaries",
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "result",
+        "lines": [
+          193,
+          209
+        ]
+      },
+      "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
+      "test_scenario": [
+        "puback_not_ack"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "puback_not_ack",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed local design; verified only on inert synthetic reference",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "REPORT-STATE_RESULT",
+      "exact_source_or_design_basis": "Accepted CP02 claim correlation and proposed reporting boundaries",
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "result",
+        "lines": [
+          193,
+          209
+        ]
+      },
+      "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
+      "test_scenario": [
+        "result_claim",
+        "window_result"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "result_claim",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "window_result",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed local design; verified only on inert synthetic reference",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "REPORT-OPERATION_EVIDENCE",
+      "exact_source_or_design_basis": "Accepted CP02 claim correlation and proposed reporting boundaries",
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "result",
+        "lines": [
+          193,
+          209
+        ]
+      },
+      "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
+      "test_scenario": [
+        "operation_evidence_separate",
+        "no_volume"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "operation_evidence_separate",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "no_volume",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed local design; verified only on inert synthetic reference",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "REPORT-UNKNOWN",
+      "exact_source_or_design_basis": "Accepted CP02 claim correlation and proposed reporting boundaries",
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "result",
+        "lines": [
+          193,
+          209
+        ]
+      },
+      "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
+      "test_scenario": [
+        "unknown_result",
+        "window_unknown"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "unknown_result",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "window_unknown",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed local design; verified only on inert synthetic reference",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    },
+    {
+      "requirement_id": "REPORT-CORRELATION",
+      "exact_source_or_design_basis": "Accepted CP02 claim correlation and proposed reporting boundaries",
+      "source_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "result",
+        "lines": [
+          193,
+          209
+        ]
+      },
+      "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
+      "test_scenario": [
+        "wrong_result_identity",
+        "wrong_result_resource",
+        "late_run_after_stop"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "wrong_result_identity",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "wrong_result_resource",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "late_run_after_stop",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed local design; verified only on inert synthetic reference",
+      "pending_owner_dependency": "SC01–SC04/TTL01 final shared issuance; native/physical gates"
+    }
+  ],
+  "actual_future_shared_integration": "SC01–SC04 and TTL01 OPEN_FAIL_CLOSED,not modeled as accepted subject; final issuance General Central-owned",
+  "physical_qualification": "NOT_ACCEPTED; pure oracle only"
+}
