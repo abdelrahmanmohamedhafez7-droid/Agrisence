@@ -1,0 +1,25 @@
+RUNTIME IDENTITY (CP01 contract seam environment)
+date_utc=2026-12-14T20:36:34Z
+os="Debian GNU/Linux 12 (bookworm)"
+kernel=Linux 6.1.158+ x86_64 GNU/Linux
+arch=x86_64
+system_python=/usr/bin/python3 Python 3.11.2
+system_python_lacks=pytest rfc8785 jsonschema Pillow torch numpy
+disposable_venv=/tmp/agrisense_p6_cp01_venv
+disposable_python=Python 3.11.2
+venv_freeze_selected:
+  jsonschema==4.25.1
+  jsonschema-path==0.3.4
+  jsonschema-specifications==2025.9.1
+  openapi-schema-validator==0.6.3
+  openapi-spec-validator==0.7.2
+  pytest==9.2.0
+  rfc8785==0.1.4
+cpu_affinity_slots=2
+mem_total_mib=3939
+home_free_bytes=19940859904
+home_free_inodes=5683440
+cgroup_memory_max=unknown
+runtime_class=ORDINARY_DEVELOPMENT_CONTRACT_TEST_ENV (NOT P1 QUALIFIED RUNTIME)
+p1_qualified_runtime_present=no
+git_auth=present (fetch/ls-remote succeeded)

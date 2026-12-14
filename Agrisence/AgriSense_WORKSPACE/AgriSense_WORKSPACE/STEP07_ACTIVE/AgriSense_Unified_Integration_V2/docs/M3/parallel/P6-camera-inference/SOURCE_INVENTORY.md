@@ -1,0 +1,64 @@
+# P6 CP01 — Authoritative Source Inventory
+
+ACTIVE_ROOT = `Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/`
+All blob SHAs are Git blob OIDs at the stated subject. SHA-256 is over the working file at the current base unless noted.
+
+## A. Frozen F01 contract (reused directly, unmodified)
+
+| Path | Blob | SHA-256 | What it provides | Existing tests | Status |
+|---|---|---|---|---|---|
+| `iot/f01_contracts.py` | `33b3d6330de56f6df14e97790a25e30c21a0f45f` | `2798037d…a58452` | `CaptureRequest`, `CaptureStatus`, `ImageUpload`, `ImageReceipt`, `correlate_capture_claims`, `correlate_image_claims`, `MAX_IMAGE_BYTES_V2 = 15*1024*1024`, strict JSON/JCS validation, v1/v2/v3 selection | `tests/test_f01_d1_contracts.py`, `test_f01_d2_contracts.py`, `test_f01_e2a_contracts.py`, `test_f01_e2b_artifacts.py`, `test_f01_e2r1_contracts.py` (601 tests, all pass) | Accepted/frozen; identical blob at base and General Central `9113d3a` |
+| `tests/fixtures/f01_d2/positive.json` | `f72c7ce794d1a4dcc998c8583a3b80e8672643c2` | `0ce3aa0f…` | Accepted synthetic v1 vectors incl. capture_request/status/upload/receipt | used by `test_f01_d2_contracts.py` | Accepted |
+| `tests/fixtures/f01_e2a/positive.json` | `8c903654e574c65b556e6290684cea2f622e4ec1` | `aa28b483…` | Accepted synthetic v2 vectors | used by `test_f01_e2a_contracts.py` | Accepted |
+| `tests/fixtures/f01_e2r1/positive.json` | `c77b0b094095ad71a545cfb891a10e108b5fd076` | `116edfbb…` | Accepted synthetic v3 vectors | used by `test_f01_e2r1_contracts.py` | Accepted |
+| `requirements-contract-tests.txt` | `c027638c0965dd09549b096b8299859568c10913` | `cf622f25…` | Contract-test pins | — | Read-only reference (venv built from it; file not modified) |
+
+### F01 boundary semantics verified from source (not assumed)
+- `MAX_IMAGE_BYTES_V2 = 15 * 1024 * 1024 = 15728640`.
+- v2 and v3 reject `image_upload`/`image_receipt` with `byte_length > MAX_IMAGE_BYTES_V2`; **v1 does not apply this cap** (verified: v1 accepts 15728641).
+- `media_type` is `image/jpeg` only in all versions; `byte_length` must be a positive integer (`0` rejected; `bool` rejected); `bytes_sha256` must be lowercase 64-hex.
+- `image_receipt.status` vocabulary is closed to `durable`; `capture_status.status` ∈ {capturing, captured, failed, unknown}.
+- `validate_message` requires an explicitly selected `protocol_version`; an unsupported expected version is rejected. Wrapper `sha256` is `sha256(rfc8785(content))`. The validator is explicitly "a structurally valid claim; not a verified identity or authorization".
+- Correlation helpers compare claims only; `correlate_capture_claims(request, status|upload)` and `correlate_image_claims(upload, receipt)` do not prove bytes, durability, or inference.
+
+## B. Existing camera/inference implementation (read-only reuse inventory)
+
+| Path | Blob | SHA-256 | Role | Tests | Status / gaps |
+|---|---|---|---|---|---|
+| `iot/f04_camera_node.py` | `5dd07a894b0df2278c4438da5daa951b49d779db` | `7d2fc2e7…` | F04 CP03 **camera-node simulator**: independent node/boot/session/sequences, emits F01 frames, `CAPTURE_ADMISSION_BLOCKER` | `tests/test_f04_camera_node.py` (10 tests: 9 pass, 1 skip) | Simulator only. No real JPEG, no storage, no diagnosis. Records `CAPTURE_ADMISSION_BLOCKER`: `f04_transport.INBOUND_DELIVERY_KINDS` excludes `capture_status`; F02 has no capture path; F03 `INTENTS` has only pump/window. No accepted connected capture consumer. |
+| `agrisense/images.py` | `c8f9461a1f1ee5f4217c3cfd761b1f13c8ba80ed` | `fdaf1aa3…` | Existing safe upload validation: JPEG/PNG Pillow decode, ≤15 MiB, ≤20 Mpx, side ≥96 px, EXIF transpose, RGB | used by API tests | Reusable validator **for JSON multipart path**, but NOT F01 `image/jpeg`-only wire semantics and not a protected-storage/durable-receipt/inference owner. P4 records backend PNG capability does not widen camera wire MIME. |
+| `agrisense/adapters.py` | `b6fd0b882987e8e1d9912ad3c28a16f5e2ed8ef7` | `765b8f0e…` | Model registry adapter selection; `ModelUnavailable`, `PredictionContractError` | tests_disease / API tests | Actual inference requires torch/ultralytics (not installed here); no model executed in CP01. |
+| `model_registry.json` | `0b002bfc617017c78a62a191ca0b6881887b97ac` | `293a9628…` | Active v1 for cucumber & tomato, class lists, preprocessing, weights SHA-256 | — | Registry present; artifacts verified below |
+| `models/cucumber/v1/bestmodel.pt` | `7318acfb55f0987c24f28b33ef70949aa4afe6c9` | `22b80a15…` (matches registry) | Approved cucumber classifier weights (16,367,321 bytes) | — | In-tree blob (not LFS pointer); **not executed** |
+| `models/cucumber/v1/lesion_detector_yolo11n.pt` | `712ea9fe51aa3c62c84ef50bd601729018afd0ed` | `15d4399e…` (matches) | Approved YOLO11n detector (5,505,178 bytes) | — | In-tree; not executed |
+| `models/tomato/v1/best_finetuned_model.pth` | `1bce4e15284ded3113aa7de32f92f1651bbe740d` | `b5c498e2…` (matches) | Approved tomato classifier (16,384,581 bytes) | — | In-tree; not executed |
+| `models/cucumber/v1/frozen_policy.json` | `f2d635bc13743f8de803296b793bea57e32f4c10` | `1e2df3ac…` | Classifier/detector/fusion/OOD policy, `evidence` block, `ood_gate_validation_failed: true`, not certified for unusable input | — | Accepted; honest limitations recorded |
+| `models/cucumber/v1/package_manifest.json` | `6d84742c8572ce076800747729aea78cc5912b97` | `b9c8f8b0…` | Package SHA-256 map | — | Present |
+| `models/cucumber/v1/inference.py` | `1897459e860a7e8bb5e4cc801455b20a3887674a` | `a78522ba…` | Original category inference | — | Requires ultralytics+torch; not executed |
+| `models/tomato/v1/class_names.json` | `07b75ac85dae9a78a67a0f1de638f1152305a13b` | `ff1c1c86…` | 10 tomato classes | — | Present |
+| `docs/M3/M3_B_MODEL_RUNTIME_MATRIX.md` | `0de23ab1a9aa4066b49e11e15dc66d0726335db6` | `3a3324d0…` | Historical real-inference runtime matrix | — | Historical evidence, not this environment |
+| `docs/M3/M3_B_REAL_INFERENCE_EVIDENCE.md` | `2236dc628771335104a92facdc9887d8866e6bf8` | `6cd5226a…` | Real weights executed on synthetic inputs; explicit "no real leaf photographs in repo" | — | Historical evidence label `VERIFIED REAL INFERENCE (mechanism) / synthetic input` |
+| `docs/M3/M3_F_F01_E2_R1_FINAL_CONTRACT_EVIDENCE.md` | `382b7061934969c14bd296bb988db4f8a73d36bc` | `6c68808b…` | F01 final contract evidence | — | Accepted |
+
+## C. Immutable cross-lane anchors (read at pinned refs, not copied into P6)
+
+| Source | Commit | Tree | Relevant content |
+|---|---|---|---|
+| P1_FINAL | `ad830a796473485dc0ca9c15db4dd8ba842e5fb4` | `3fa9e9d8…` | `docs/M3/parallel/P1-runtime/**`; qualified runtime identity (CPython 3.12.12 custom build) — historical, absent in this sandbox |
+| P1_EXECUTABLE_ENTRY | `f2b79f4580686f2c9b71614b335bb06bd35d9e1f` | `00fbfa908edb1cc0da76b8ddca8ef21e2c68f1d7` | Pinned executable subject of P1 runtime campaign |
+| P2_FINAL | `671ed4c3ef2ec709da2245917de54b82f2332293` | `ad2072fb…` | `P2-flutter/FUTURE_CONTRACTS.md`: proposed `G03-CAMERA-CAPTURE-V1`, `G03-CAMERA-CAPTURE-STATUS-V1`, `G03-IMAGE-UPLOAD-V1`, `G03-DISEASE-JOB-V1`, `G01-IMAGE-HISTORY-V1`; PROPOSED_MOCK_ONLY |
+| P3_FINAL | `e155d5a2b575226762674164532890c95c225ed9` | `35c087b5…` | Engineering GUI mock acceptance; read-only adapter allowlist |
+| P4_FINAL | `916d80ad08307e345d620b7474284710567bb830` | `757563ce…` | `P4-embedded/camera/**`: `FUTURE_G03_REQUIREMENTS.json`, `IMAGE_TRANSFER_AND_RECEIPT_MATRIX.json`, `IMAGE_VALIDATION_AND_TRANSFER_REQUIREMENTS.md`, `CAMERA_IDENTITY_AND_CAPTURE_CONTRACT.md`, `FUTURE_CAMERA_ALERT_CONTRACTS.md`, `CAMERA_CAPTURE_STATE_MACHINE.md`, `UNRESOLVED_CAMERA_CONFIGURATION_TEMPLATE.json` |
+
+### P4 camera requirements summary (verbatim facts, not invented)
+- `FUTURE_G03_REQUIREMENTS.json`: namespace `PROPOSED_NONDEPLOYABLE`, owner `GENERAL_CENTRAL`, status `PENDING_NOT_IMPLEMENTED_NOT_ACCEPTED`; requirements: durable scoped capture identity+authorization+expiry; bounded streamed JPEG bytes validation+hash+storage; identity-correlated idempotent durable receipt; separate inference job and crop/model eligibility; bounded retry/restart/retention/access policy.
+- `IMAGE_TRANSFER_AND_RECEIPT_MATRIX.json`: layered facts vs non-proofs (capture_buffer, JPEG_metadata, actual_bytes, upload_request, durable_receipt, inference_eligibility, prediction); backend limits `max_file_bytes=15728640`, `max_pixels=20000000`, `min_side_pixels=96`, `F01_media=["image/jpeg"]`, backend formats JPEG+PNG (backend PNG ≠ wire MIME).
+- `IMAGE_VALIDATION_AND_TRANSFER_REQUIREMENTS.md`: F01 v2/v3 metadata JPEG ONLY; MQTT `image_upload` is metadata, NEVER an image blob channel; receipt is a separate transaction from inference job; no endpoint/hostname/authheader invented; `agrisense/images.py::read_upload` bounds recorded statically (not a reproduced campaign here).
+- `CAMERA_IDENTITY_AND_CAPTURE_CONTRACT.md`: `CaptureRequest` has only `capture_id`/`expires_at`; no crop/resource/auth fields invented; matching-target compares version/deployment/node/boot/binding, NOT session; authority must separately establish current session/credentials/recipient/scope; full wrapper validation never grants permission.
+- P4 R2 corrections (PROPOSED internal concepts, not new F01 enums): causal attempt history, trusted time floor, post-reservation final gate, contradiction reconciliation, no yellow from contradiction.
+- Proposed indicator: a "notice/yellow" is an event after a durable upload receipt — **never** inference completion; exact P4 contract = `CAMERA_CAPTURE_STATE_MACHINE.md` / `CAMERA_RECOVERY_MATRIX.json`.
+
+## D. Model/asset availability facts
+- All three selected model blobs are present in-tree (not Git LFS pointers) and match registry SHA-256.
+- No torch/ultralytics/Pillow/numpy in this sandbox; **no model loaded or executed** in CP01. This is truthfully labelled `QUALIFIED_REAL_MODEL_EXECUTION = NOT RUN`.
+- Repo ships no real leaf photographs (documented in `M3_B_REAL_INFERENCE_EVIDENCE.md`); real JPEG decode is CP02 work and will use synthetic-but-real JPEG bytes, labelled as such.

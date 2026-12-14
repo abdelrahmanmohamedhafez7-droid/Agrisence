@@ -1,0 +1,14 @@
+P6 CP01 ACCEPTED F01 CONTRACT SUITE EXECUTION (bounded)
+command: /tmp/agrisense_p6_cp01_venv/bin/python -m pytest tests/test_f01_d1_contracts.py tests/test_f01_d2_contracts.py tests/test_f01_e2a_contracts.py tests/test_f01_e2b_artifacts.py tests/test_f01_e2r1_contracts.py -q -p no:cacheprovider --junitxml=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P6-camera-inference/evidence/CP01/08_F01_JUNIT.xml
+cwd: /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2
+interpreter: Python 3.11.2 (/tmp/agrisense_p6_cp01_venv/bin/python)
+start_utc: 2026-12-14T20:38:24Z
+exit_code: 0
+end_utc: 2026-12-14T20:38:26Z
+essential_subject: iot/f01_contracts.py blob 33b3d6330de56f6df14e97790a25e30c21a0f45f
+--- output ---
+........................................................................ [ 71%]
+........................................................................ [ 83%]
+........................................................................ [ 95%]
+.........................                                                [100%]
+601 passed in 1.20s

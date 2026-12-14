@@ -1,0 +1,9 @@
+P6 CP01 EXISTING F04 CAMERA-NODE SUITE (bounded, read-only reuse execution)
+command: /tmp/agrisense_p6_cp01_venv/bin/python -m pytest tests/test_f04_camera_node.py -q -p no:cacheprovider --junitxml=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P6-camera-inference/evidence/CP01/09_F04_CAMERA_JUNIT.xml
+cwd: /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2
+start_utc: 2026-12-14T20:38:30Z
+exit_code: 0
+end_utc: 2026-12-14T20:38:31Z
+--- output ---
+.........s                                                               [100%]
+9 passed, 1 skipped in 0.08s

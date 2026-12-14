@@ -1,0 +1,11 @@
+P6 CP01 ATTEMPT 1 (PRESERVED FAILURE)
+command: /tmp/agrisense_p6_cp01_venv/bin/python -m pytest tests/parallel/p6_camera_inference/test_p6_cp01_contract_seam.py -q -p no:cacheprovider --junitxml=/tmp/p6_cp01_junit.xml
+cwd: /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2
+start_utc: 2026-12-14T20:38:06Z
+end_utc: 2026-12-14T20:38:06Z
+exit_code: 1
+collected: 58
+passed: 57  failed: 1  skipped: 0  xfailed: 0  errored: 0
+failed_node: tests/parallel/p6_camera_inference/test_p6_cp01_contract_seam.py::test_p6_t04_inconsistent_receipt_metadata_rejected[capture_id-other-capture]
+failure_class: TEST_EXPECTATION_DEFECT (the seam rejected earlier at trusted-context CAPTURE_MISMATCH gate; the test wanted to isolate the later correlation gate)
+remediation: validate the receipt at schema tier only for this correlation-specific control; keep context-binding check separate.

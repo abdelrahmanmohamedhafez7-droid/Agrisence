@@ -1,0 +1,10 @@
+PROTECTED REFS BEFORE/AFTER RECONCILIATION (UTC 2026-12-14T20:38:44Z)
+unchanged by this executor: all refs except the two files below
+external advancement observed: refs/heads/arena/803721a2-agrisence 9113d3a3d8c9b5ef14a9fee8f00a67496a9c1c83 -> 3d06f1c774c658f33410c40f6d8dec44b3fdc655 (General Central writer; not this executor)
+official P6 ref unchanged:
+3649cc69e16ecd49d80ca08a0bf806738a1f888f	refs/heads/parallel/p6-g03-camera-inference
+diff before/after (all refs):
+12a13
+> 3d06f1c774c658f33410c40f6d8dec44b3fdc655	refs/heads/arena/803721a2-agrisence
+24d24
+< 9113d3a3d8c9b5ef14a9fee8f00a67496a9c1c83	refs/heads/arena/803721a2-agrisence

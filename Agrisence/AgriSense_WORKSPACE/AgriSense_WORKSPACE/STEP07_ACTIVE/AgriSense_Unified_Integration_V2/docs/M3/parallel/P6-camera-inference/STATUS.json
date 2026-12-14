@@ -1,0 +1,93 @@
+{
+  "lane": "P6",
+  "group": "G03",
+  "checkpoint": "P6_CP01_SOURCE_AND_CONTRACT_INVENTORY",
+  "disposition": "P6_CP01_PUBLISHED_PENDING_INDEPENDENT_REVIEW",
+  "repository": "abdelrahmanmohamedhafez7-droid/Agrisence",
+  "official_ref": "refs/heads/parallel/p6-g03-camera-inference",
+  "execution_ref": "refs/heads/arena/05177125-agrisence",
+  "base_head": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+  "base_tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+  "base_parent": "e9f8ada7969c141a99df2984c30967f60226b2f1",
+  "entry_head": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+  "entry_tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+  "entry_parent": "e9f8ada7969c141a99df2984c30967f60226b2f1",
+  "entry_status": "CLEAN",
+  "ancestry_result": "BASE_IS_ANCESTOR_OF_OFFICIAL_P6 (merge-base == base; --is-ancestor yes)",
+  "f01_accepted_blob": "33b3d6330de56f6df14e97790a25e30c21a0f45f",
+  "f01_accepted_sha256": "2798037d7aad2626723f629da272a2e69f1ff33de180b95a8661a8f9b0a58452",
+  "f01_blob_identical_at_central_9113d3a": true,
+  "general_central_observed_head": "9113d3a3d8c9b5ef14a9fee8f00a67496a9c1c83",
+  "general_central_head_observed_advanced_to": "3d06f1c774c658f33410c40f6d8dec44b3fdc655",
+  "general_central_advancement_actor": "EXTERNAL (not this executor)",
+  "source_gaps": [
+    "AGRISENSE_NEW_CENTRAL_MASTER_HANDOFF_20261211.md (SHA256 3013e429...) absent from all fetched refs; G03 wording not recovered, not invented"
+  ],
+  "write_allowlist_result": "COMPLIANT: all new paths under the three authorized P6 namespaces",
+  "namespace_collision_result": "NONE: namespaces did not exist at base",
+  "runtime": {
+    "class": "ORDINARY_DEVELOPMENT_CONTRACT_TEST_ENV",
+    "os": "Debian 12 (bookworm) x86_64",
+    "kernel": "6.1.158+",
+    "system_python": "CPython 3.11.2 (/usr/bin/python3) - lacks pytest/rfc8785/jsonschema/Pillow/torch/numpy",
+    "disposable_venv": "/tmp/agrisense_p6_cp01_venv (CPython 3.11.2, not committed)",
+    "p1_qualified_runtime_present": false,
+    "cold_recovery_launched": false,
+    "contract_test_pins": ["pytest==9.2.0", "rfc8785==0.1.4", "jsonschema==4.25.1", "openapi-spec-validator==0.7.2"]
+  },
+  "tests": {
+    "cp01_seam": {
+      "collected": 62,
+      "passed": 62,
+      "failed": 0,
+      "skipped": 0,
+      "evidence_label": ["ACTUAL_CONTRACT_EXECUTION", "SYNTHETIC_FIXTURE_CONTROL"]
+    },
+    "accepted_f01_suites": {
+      "collected": 601,
+      "passed": 601,
+      "failed": 0,
+      "skipped": 0,
+      "evidence_label": ["ACTUAL_CONTRACT_EXECUTION"]
+    },
+    "existing_f04_camera_node": {
+      "collected": 10,
+      "passed": 9,
+      "failed": 0,
+      "skipped": 1,
+      "skip_reason": "no mosquitto source tree to build the forwarding plugin from"
+    },
+    "failed_attempts_preserved": [
+      "attempt1: 57 passed, 1 failed (test-expectation defect)",
+      "attempt2: 60 passed, 1 failed (test wrote capture_id into wrapper instead of body)"
+    ]
+  },
+  "executable_seam": "scripts/parallel/p6_camera_inference/p6_contract_seam.py",
+  "coverage_controls": {
+    "P6-T01": "PARTIAL",
+    "P6-T02": "PARTIAL",
+    "P6-T03": "PARTIAL",
+    "P6-T04": "PARTIAL",
+    "P6-T05": "NOT_COVERED",
+    "P6-T06": "NOT_COVERED",
+    "P6-T07": "NOT_COVERED",
+    "P6-T08": "INVENTORIED_ONLY",
+    "P6-T09": "PARTIAL",
+    "P6-T10": "NOT_COVERED",
+    "P6-T11": "PARTIAL",
+    "P6-T12": "NOT_COVERED",
+    "P6-T13": "PARTIAL"
+  },
+  "approved_model_inventory": {
+    "cucumber_v1_classifier_sha256": "22b80a1570ee071341eee00cb64b25834667388b0d97c08856721c93cb0bb0a0",
+    "cucumber_v1_detector_sha256": "15d4399e4f20ff774969cab2c06495e13c96fb2365b707d3a278e54fcaf57ec2",
+    "tomato_v1_sha256": "b5c498e22a2162f6a6ba84e45a7747426f65f1181325594dc771f0a9fa1184c7",
+    "artifacts_are_lfs_pointers": false,
+    "model_execution_occurred": false
+  },
+  "next_checkpoint": "P6_CP02_PROTECTED_UPLOAD_AND_CAPTURE_RECEIPT",
+  "no_merge": true,
+  "no_production": true,
+  "no_physical_actuation": true,
+  "no_other_lane_modification": true
+}

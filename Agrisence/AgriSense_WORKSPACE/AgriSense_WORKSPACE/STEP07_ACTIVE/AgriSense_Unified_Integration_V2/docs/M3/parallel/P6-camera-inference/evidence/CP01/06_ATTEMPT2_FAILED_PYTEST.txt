@@ -1,0 +1,42 @@
+........................................F....................            [100%]
+=================================== FAILURES ===================================
+_ test_p6_t04_context_gate_catches_receipt_field_conflicts_earlier[capture_id-other-capture-CAPTURE_MISMATCH] _
+
+field = 'capture_id', value = 'other-capture', code = 'CAPTURE_MISMATCH'
+
+    @pytest.mark.parametrize(
+        "field,value,code",
+        [
+            ("capture_id", "other-capture", "CAPTURE_MISMATCH"),
+            ("node_id", "other-node", "NODE_MISMATCH"),
+            ("session_id_carrier", None, "SESSION_MISMATCH"),
+        ],
+    )
+    def test_p6_t04_context_gate_catches_receipt_field_conflicts_earlier(field, value, code):
+        """Separate gate: the trusted context rejects receipt conflicts before correlation."""
+        version = F01.PROTOCOL_VERSION_V2
+        if field == "session_id_carrier":
+            raw = signed(fixture(version, "image_receipt"))
+            outcome = S.validate_image_receipt_against_context(
+                raw,
+                context=context_for(session_id="other-session"),
+                expected_protocol_version=version,
+            )
+        else:
+            raw = mutate(
+                version, "image_receipt", lambda m: m["content"].__setitem__(field, value)
+            )
+            outcome = S.validate_image_receipt_against_context(
+                raw, context=context_for(), expected_protocol_version=version
+            )
+        assert outcome.status is S.OutcomeStatus.REJECTED
+>       assert outcome.reason_code == code
+E       AssertionError: assert 'CONTRACT_REJECTED' == 'CAPTURE_MISMATCH'
+E         
+E         - CAPTURE_MISMATCH
+E         + CONTRACT_REJECTED
+
+tests/parallel/p6_camera_inference/test_p6_cp01_contract_seam.py:427: AssertionError
+=========================== short test summary info ============================
+FAILED tests/parallel/p6_camera_inference/test_p6_cp01_contract_seam.py::test_p6_t04_context_gate_catches_receipt_field_conflicts_earlier[capture_id-other-capture-CAPTURE_MISMATCH]
+1 failed, 60 passed in 0.20s
