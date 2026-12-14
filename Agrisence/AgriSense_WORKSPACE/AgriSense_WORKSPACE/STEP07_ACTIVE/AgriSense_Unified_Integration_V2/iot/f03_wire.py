@@ -96,6 +96,18 @@ def wire_command_digest(content: dict) -> str:
     return hashlib.sha256(rfc8785.dumps(content)).hexdigest()
 
 
+def command_wire_parameters(intent: str, parameters: dict) -> dict:
+    """Project validated durable F03 parameters into the frozen F01 shape.
+
+    Stop-target metadata is server-owned correlation, not a device parameter.
+    Validate the entire durable shape before projecting so unknown fields never
+    disappear silently. Other intents retain their strict parameter comparison.
+    """
+    from iot.f03_contracts import _require_parameters
+    _require_parameters(intent, parameters)
+    return {} if intent == 'pump_stop' else dict(parameters)
+
+
 def build_wire_command(*, command_id: str, operation_id: str, operation_version: int,
                        resource_type: str, resource_key: str, intent: str,
                        parameters: dict, expires_at_utc: str, node_id: str,
@@ -146,7 +158,7 @@ def build_wire_command(*, command_id: str, operation_id: str, operation_version:
             'resource_type': resource_type,
             'resource_key': resource_key,
             'intent': wire_intent,
-            'parameters': parameters,
+            'parameters': command_wire_parameters(intent, parameters),
             'expires_at': expires_at_utc,
         },
     }

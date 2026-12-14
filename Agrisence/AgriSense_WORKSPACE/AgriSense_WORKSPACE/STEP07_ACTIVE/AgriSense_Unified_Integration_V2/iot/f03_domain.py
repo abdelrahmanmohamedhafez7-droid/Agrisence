@@ -113,6 +113,53 @@ def correlation_event_id(command_id: str) -> str:
     return 'f03-' + hashlib.sha256(command_id.encode()).hexdigest()[:32]
 
 
+def validate_original_stop_link(command, links):
+    """Read-only original-run link validation shared by both stop paths."""
+    parameters = command.parameters or {}
+    target = parameters.get('stop_operation_id')
+    target_version = parameters.get('stop_operation_version')
+    run_command_id = parameters.get('stop_run_command_id')
+    target_event_id = parameters.get('stop_target_event_id')
+    if not target or target_version is None:
+        raise _refusal_before_effect(
+            'a pump_stop command must name its target operation and version; refusing to '
+            'stop by selection rather than by identity')
+    if not run_command_id or not target_event_id:
+        raise _refusal_before_effect(
+            'a pump_stop must name the ORIGINAL run command and its creation event; a '
+            'caller-supplied target that is not tied to an authorised run is not authority '
+            'to stop it')
+
+    # P2. The target is not accepted because the caller named it. It must equal the
+    # PERSISTED domain link of the original run command -- same environment, same resource,
+    # same domain operation -- and that link must be resolved. A same-scope operation the
+    # caller merely names is refused, which is what prevents stopping an unrelated run.
+    origin = links.get(run_command_id)
+    if origin is None:
+        raise _refusal_before_effect(
+            f'no durable domain link exists for the named original run {run_command_id!r}; '
+            'a stop cannot inherit authority from a run this ledger never dispatched')
+    if not getattr(origin, 'resolved', False) or not origin.operation_id:
+        raise _refusal_before_effect(
+            f'the original run {run_command_id!r} has no RESOLVED domain operation; a stop '
+            'whose target nobody established is not a stop')
+    if origin.operation_id != target:
+        raise _refusal_before_effect(
+            f'the stop names {target!r} but the original run {run_command_id!r} resolved to '
+            f'{origin.operation_id!r}; refusing to stop an operation that run never created')
+    if origin.resource_key != command.resource_key:
+        raise _refusal_before_effect(
+            f'the original run belongs to {origin.resource_key!r}, not to '
+            f'{command.resource_key!r}; refusing a cross-resource stop')
+    if origin.event_id != target_event_id:
+        raise _refusal_before_effect(
+            f'the stop names creation event {target_event_id!r} but the original run '
+            f'{run_command_id!r} was created under {origin.event_id!r}; refusing a stop '
+            'that attributes itself to a transition that never happened')
+
+    return origin, target, target_version
+
+
 @dataclass
 class DomainLinkStore:
     """Durable correlation rows, kept in F03's own ledger database.
@@ -425,47 +472,7 @@ class ConnectedIrrigationAdapter:
         status, and the stable stop event identity comes from the command itself so a replay
         resolves the same event rather than applying a second transition.
         """
-        parameters = command.parameters or {}
-        target = parameters.get('stop_operation_id')
-        target_version = parameters.get('stop_operation_version')
-        run_command_id = parameters.get('stop_run_command_id')
-        target_event_id = parameters.get('stop_target_event_id')
-        if not target or target_version is None:
-            raise _refusal_before_effect(
-                'a pump_stop command must name its target operation and version; refusing to '
-                'stop by selection rather than by identity')
-        if not run_command_id or not target_event_id:
-            raise _refusal_before_effect(
-                'a pump_stop must name the ORIGINAL run command and its creation event; a '
-                'caller-supplied target that is not tied to an authorised run is not authority '
-                'to stop it')
-
-        # P2. The target is not accepted because the caller named it. It must equal the
-        # PERSISTED domain link of the original run command -- same environment, same resource,
-        # same domain operation -- and that link must be resolved. A same-scope operation the
-        # caller merely names is refused, which is what prevents stopping an unrelated run.
-        origin = self.links.get(run_command_id)
-        if origin is None:
-            raise _refusal_before_effect(
-                f'no durable domain link exists for the named original run {run_command_id!r}; '
-                'a stop cannot inherit authority from a run this ledger never dispatched')
-        if not getattr(origin, 'resolved', False) or not origin.operation_id:
-            raise _refusal_before_effect(
-                f'the original run {run_command_id!r} has no RESOLVED domain operation; a stop '
-                'whose target nobody established is not a stop')
-        if origin.operation_id != target:
-            raise _refusal_before_effect(
-                f'the stop names {target!r} but the original run {run_command_id!r} resolved to '
-                f'{origin.operation_id!r}; refusing to stop an operation that run never created')
-        if origin.resource_key != command.resource_key:
-            raise _refusal_before_effect(
-                f'the original run belongs to {origin.resource_key!r}, not to '
-                f'{command.resource_key!r}; refusing a cross-resource stop')
-        if origin.event_id != target_event_id:
-            raise _refusal_before_effect(
-                f'the stop names creation event {target_event_id!r} but the original run '
-                f'{run_command_id!r} was created under {origin.event_id!r}; refusing a stop '
-                'that attributes itself to a transition that never happened')
+        origin, target, target_version = validate_original_stop_link(command, self.links)
 
         event_id = correlation_event_id(command.command_id)
         self.calls.append({'command_id': command.command_id, 'event_id': event_id,

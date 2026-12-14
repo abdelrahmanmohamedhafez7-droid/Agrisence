@@ -901,6 +901,12 @@ class Gateway:
         if submission is None:
             raise GatewayRefused(GatewayRefusal(
                 'bridge', 'submission_required', boundary='f03_connected'))
+        # Issuing a newer version can supersede a live run in the durable owner.
+        # Refuse before submission until F04 can validate the exact target first.
+        if getattr(submission, 'intent', None) == 'pump_stop':
+            raise GatewayRefused(GatewayRefusal(
+                'domain', 'stop_original_run_gate_unavailable',
+                boundary='f04_domain_reconciliation', side_effect_attempted=False))
 
         import uuid
 
@@ -1056,10 +1062,22 @@ class Gateway:
         # refusal that follows it has nothing to unwind, which is exactly why the
         # ordering is correlate-then-transmit and not the reverse.
         # ------------------------------------------------------------------ #
+        from iot import f03_ledger as ledger_mod
+        durable_command = ledger_mod.get_command(self._ledger_conn, claim.command.command_id)
+        if durable_command is None:
+            raise GatewayRefused(GatewayRefusal('bridge', 'durable_command_missing',
+                                                boundary='f03_ledger'))
         correlation = None
+        # The wire projection now makes stops structurally buildable. Do not widen
+        # network authority until the original-run owner/version check is integrated.
+        if durable_command.intent == 'pump_stop':
+            return {**self._refusal(GatewayRefusal(
+                'domain', 'stop_original_run_gate_unavailable', boundary='f04_domain_reconciliation',
+                detail='stop is disabled until owner-backed original-run correlation is enforced')),
+                'domain_correlated': False, 'wire': 'not_attempted'}
         if self._domain_correlation_required:
             try:
-                correlation = self._domain_coordinator.correlate(claim.command)
+                correlation = self._domain_coordinator.correlate(durable_command)
             except Exception as exc:                  # noqa: BLE001
                 # A correlation refusal happens BEFORE any transmission, so it is a
                 # clean refusal: nothing left the host and nothing moved in the
@@ -1363,7 +1381,8 @@ class _OutboxTransportAdapter:
                 or body.get('resource_type') != durable.resource_type
                 or body.get('resource_key') != durable.resource_key
                 or body.get('intent') != expected_intent
-                or body.get('parameters') != durable.parameters
+                or body.get('parameters') != _wire.command_wire_parameters(
+                    durable.intent, durable.parameters)
                 or body.get('expires_at') != durable.expires_at_utc):
             raise outbox.DispatchInterrupted(
                 'issued wrapper contradicts the durable command identity')

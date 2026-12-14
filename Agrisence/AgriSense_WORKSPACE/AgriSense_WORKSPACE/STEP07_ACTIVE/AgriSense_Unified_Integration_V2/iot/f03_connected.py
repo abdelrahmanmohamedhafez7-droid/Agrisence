@@ -892,7 +892,7 @@ def bind_issued_wire(conn: sqlite3.Connection, *, command_id: str, frame: dict,
     wire_intent = body.get('intent')
     expected_intent = wire.INTENT_TO_WIRE.get(durable[2], (None, None))[1]
     _same('intent', expected_intent, wire_intent)
-    if body.get('parameters') != durable_parameters:
+    if body.get('parameters') != wire.command_wire_parameters(durable[2], durable_parameters):
         raise ConnectedAuthorityRefused(
             f'issued wire body parameters {body.get("parameters")!r} do not match the durable '
             f'command {durable_parameters!r}')

@@ -950,3 +950,61 @@ def test_sc01_rehashed_issued_body_must_correspond_to_durable_owner(world, field
     with pytest.raises(outbox.DispatchInterrupted, match='durable command identity'):
         adapter.send(command=command, attempt_no=1, now_utc=NOW)
     assert t.sent == ()
+
+
+def test_stop_issuance_is_refused_before_superseding_original_until_owner_gate_exists(world):
+    """A structurally buildable stop is not authority to supersede the original run."""
+    from dataclasses import replace
+    from iot.f03_contracts import OperationIdentity
+    from test_f04_pump_lifecycle import _submission
+    _, conn = world
+    run, _ = _bound_command(conn)
+    gw = _gateway(executor=None, conn=conn)
+    template = _submission({'operation_id': run.operation_id, 'operation_version': 2,
+                            'authorized_runtime_s': 30}, request_id='stop-guard',
+                           expires_at='2026-12-06T01:00:00Z')
+    stop = replace(template, intent='pump_stop', operation=OperationIdentity(run.operation_id, 2),
+        parameters={'stop_operation_id': run.operation_id, 'stop_operation_version': 2,
+                    'stop_run_command_id': run.command_id, 'stop_target_event_id': 'event-run'})
+    before = ledger.get_command(conn, run.command_id)
+    count = conn.execute('SELECT COUNT(*) FROM f03_command_ledger').fetchone()[0]
+    with pytest.raises(GatewayRefused) as exc:
+        gw.issue_command(submission=stop)
+    assert exc.value.refusal.reason == 'stop_original_run_gate_unavailable'
+    assert ledger.get_command(conn, run.command_id).disposition == before.disposition
+    assert conn.execute('SELECT COUNT(*) FROM f03_command_ledger').fetchone()[0] == count
+
+
+def test_preexisting_stop_is_never_published_without_f04_owner_gate(world):
+    """Direct F03 issuance cannot bypass F04's temporary network stop block."""
+    _, conn = world
+    run, _ = _bound_command(conn)
+    scope = LedgerScope(mode=run.mode, environment=run.environment, tenant_id=run.tenant_id,
+                        farm=run.farm, plot=run.plot)
+    sub = CommandSubmission(scope=scope, request_id='preexisting-stop',
+        device=DeviceIdentity(node_id=run.node_id, device_id=run.device_id),
+        resource=ResourceIdentity(resource_type=run.resource_type, farm=run.farm, plot=run.plot,
+                                  window=None, resource_key=run.resource_key),
+        operation=OperationIdentity(run.operation_id, 2), intent='pump_stop',
+        parameters={'stop_operation_id': run.operation_id, 'stop_operation_version': 2,
+                    'stop_run_command_id': run.command_id, 'stop_target_event_id': 'event-run'},
+        expires_at_utc='2026-12-06T01:00:00Z',
+        authorization=FixtureAuthorization(kind='simulation_fixture', reference='stop-fixture'))
+    result = ledger.submit(conn, sub, now_utc=NOW)
+    stop = result.command
+    frame = connected.build_connected_command(command=stop, command_boot_id='b1',
+        session_id='s1', sequence=9, event_id='ev-stop', binding_revision=1,
+        mode='simulation', environment=ENV, sent_at_utc=NOW)
+    assert frame['content']['body']['parameters'] == {}
+    validated = F01.validate_message(rfc8785.dumps(frame),
+        expected_deployment=F01.Deployment('simulation', ENV),
+        expected_protocol_version=F01.PROTOCOL_VERSION_V3)
+    assert validated.body.operation_id == run.operation_id
+    connected.bind_issued_wire(conn, command_id=stop.command_id, frame=frame, now_utc=NOW)
+    claim = outbox.claim_specific(conn, stop.command_id, 1, owner_token='stop-owner', now_utc=NOW)
+    t = SimulationTransport(environment=ENV)
+    gateway = _gateway(executor=None, conn=conn, transport=t)
+    outcome = gateway.dispatch_claimed(claim, owner_token='stop-owner')
+    assert outcome['reason'] == 'stop_original_run_gate_unavailable'
+    assert outcome['wire'] == 'not_attempted'
+    assert not t.sent
