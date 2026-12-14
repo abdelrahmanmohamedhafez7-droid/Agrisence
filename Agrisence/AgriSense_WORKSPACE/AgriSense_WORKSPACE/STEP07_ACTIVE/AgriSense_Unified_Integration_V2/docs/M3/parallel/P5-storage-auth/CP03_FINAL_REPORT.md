@@ -266,3 +266,35 @@ Clean worktree after publication. `MERGE_PERFORMED=FALSE`,
 - CP03 exit conditions met; do not advance to CP04 without independent Central
   review.
 - EXACT_NEXT_CP = `P5_CP04_BACKUP_RESTORE_HISTORY_AND_AUDIT`.
+
+---
+
+## 27. Publication addendum (authenticated readback)
+
+- **TESTED_EXECUTABLE_HEAD/TREE** (unchanged by the docs-only packet commit):
+  `9a3574907d6f5fbda2b65970f023cbfa4ec754b6` / `95f3f059d37357d9da7cc6c2de8ebb1f422481c1`
+  (parent `a3d50ed320278805ba46cbc6e39251aae98b539d`).
+- **CP03 packet commit (docs-only):** `73056262d9a7858c7720f9f632e2f2549028d05d`
+  (tree `c6944f74cf3b47386b03d8dc05580807548083b0`, parent `9a357490…`),
+  39 files changed, only under `docs/M3/parallel/P5-storage-auth/**`;
+  executable subtree OIDs identical to `9a357490` (`scripts/parallel/p5_storage_auth`
+  `393e69fc…`, `tests/parallel/p5_storage_auth` `253fbc09…`).
+- **PUBLISHED_HEAD/TREE/PARENT:** `73056262…` / `c6944f74…` / `9a357490…`.
+- **PROTECTED_REFS_BEFORE_AFTER:** both `arena/f5cabea4-agrisence` and
+  `parallel/p5-g01-storage-auth` advanced `9a357490` → `73056262` by guarded
+  **non-force** fast-forward (no force, no history rewrite, no merge).
+- **AUTHENTICATED_READBACK (gh api):**
+  - `git/ref/heads/arena/f5cabea4-agrisence` → `73056262d9a7858c7720f9f632e2f2549028d05d`
+  - `git/ref/heads/parallel/p5-g01-storage-auth` → `73056262d9a7858c7720f9f632e2f2549028d05d`
+  - `git/commits/73056262…` → tree `c6944f74…`, parent `9a357490…`, 39 files,
+    9795 insertions.
+- **OFFICIAL_REF_FINAL_HEAD = EXECUTION_REF_FINAL_HEAD = `73056262d9a7858c7720f9f632e2f2549028d05d`.**
+- **MANIFEST:** `docs/M3/parallel/P5-storage-auth/HANDOFF_MANIFEST.json`
+  (regenerated after this addendum by the final docs-only commit; entry count
+  and sha256 recorded in the session return; self-hash and own final commit
+  SHA excluded).
+- **WORKTREE_STATUS:** clean after publication.
+- **MERGE_PERFORMED=FALSE**, **PRODUCTION_APPROVED=FALSE**,
+  **GENERAL_CENTRAL_APPROVAL=FALSE**, **G01_INTEGRATED_ACCEPTANCE=FALSE**.
+- **EXACT_NEXT_ACTION:** independent Central review of CP03 before any CP04 work.
+- **EXACT_NEXT_CP = `P5_CP04_BACKUP_RESTORE_HISTORY_AND_AUDIT`** (not started).
