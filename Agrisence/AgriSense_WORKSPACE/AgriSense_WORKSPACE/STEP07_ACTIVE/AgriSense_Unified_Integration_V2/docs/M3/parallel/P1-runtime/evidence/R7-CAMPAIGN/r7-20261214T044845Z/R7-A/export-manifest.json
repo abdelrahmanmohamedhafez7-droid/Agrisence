@@ -1,0 +1,58 @@
+{
+  "campaign_disposition": "PARTIAL_CHECKPOINT",
+  "evidence_origin": "ACTUAL_RUNTIME_EVIDENCE",
+  "file_count": 8,
+  "files": [
+    {
+      "bytes": 10001,
+      "path": "campaign-summary.json",
+      "sha256": "2b3d6434ff56e61c5ff9efc4c202671f5d193af466cfc93b8bf52727874e2161",
+      "source_relative_path": "<generated:campaign-summary.json>"
+    },
+    {
+      "bytes": 3344,
+      "path": "stages/C01.attempt.json",
+      "sha256": "df2b2c4961424685cfacf5de6d3a30a23256f166e3b491a62ff08f723ccf8bf9",
+      "source_relative_path": "C01.attempt.json"
+    },
+    {
+      "bytes": 3344,
+      "path": "stages/C01.json",
+      "sha256": "df2b2c4961424685cfacf5de6d3a30a23256f166e3b491a62ff08f723ccf8bf9",
+      "source_relative_path": "C01.json"
+    },
+    {
+      "bytes": 2580,
+      "path": "stages/C02.attempt.json",
+      "sha256": "87444eb2f421ad4c428a78ca98037c7377910033ddfec9dec9006c09b20bd401",
+      "source_relative_path": "C02.attempt.json"
+    },
+    {
+      "bytes": 2580,
+      "path": "stages/C02.json",
+      "sha256": "87444eb2f421ad4c428a78ca98037c7377910033ddfec9dec9006c09b20bd401",
+      "source_relative_path": "C02.json"
+    },
+    {
+      "bytes": 12318,
+      "path": "stages/C03.attempt.json",
+      "sha256": "eafc77813a6b2c874995487c6c7cc3932a3567b74830e4daa6f92225594c78db",
+      "source_relative_path": "C03.attempt.json"
+    },
+    {
+      "bytes": 12318,
+      "path": "stages/C03.json",
+      "sha256": "eafc77813a6b2c874995487c6c7cc3932a3567b74830e4daa6f92225594c78db",
+      "source_relative_path": "C03.json"
+    },
+    {
+      "bytes": 260,
+      "path": "target.json",
+      "sha256": "44302031cd18c7f0254a6683332c48959815eaf65e1f7e78270aee2ca627250d",
+      "source_relative_path": "target.json"
+    }
+  ],
+  "full_qualification_claimed": false,
+  "run_id": "r7-20261214T044845Z",
+  "schema": "p1-cold-export-manifest-v1"
+}

@@ -1,10 +1,10 @@
 {
   "exclusions": {
     "mutable_indexes": [],
-    "post_manifest_validation_report": "docs/M3/parallel/P1-runtime/evidence/R7-CAMPAIGN/r7-20261214T044845Z/R7-A-global-manifest-validation.json",
+    "post_manifest_validation_report": "docs/M3/parallel/P1-runtime/evidence/R7-CAMPAIGN/r7-20261214T044845Z/R7-A-retry-global-manifest-validation.json",
     "self": "docs/M3/parallel/P1-runtime/HANDOFF_MANIFEST.json"
   },
-  "file_count": 331,
+  "file_count": 345,
   "files": [
     {
       "applicable_identity": {
@@ -39,8 +39,8 @@
     },
     {
       "path": "docs/M3/parallel/P1-runtime/CHANGELOG.md",
-      "bytes": 16235,
-      "sha256": "f73f5e37117f659c92428abc43e02a405ca79595123445e3e8f7eee1c9790ca5"
+      "bytes": 16729,
+      "sha256": "ae836809e39278fd8f8ec057f1a2301caeda6aaa91725568c191fa97cfcd497a"
     },
     {
       "applicable_identity": {
@@ -232,13 +232,13 @@
     },
     {
       "path": "docs/M3/parallel/P1-runtime/STATUS.json",
-      "bytes": 30216,
-      "sha256": "f81bc5b82c0f2be283a62e612c165aad2ec4f59d02a80106b86187abc9255461"
+      "bytes": 30335,
+      "sha256": "d5fa9d4f0a789931df388a792bd933842a7946f44a94154f3e299f4910ef340b"
     },
     {
       "path": "docs/M3/parallel/P1-runtime/STATUS.md",
-      "bytes": 24881,
-      "sha256": "7dec51ec4c2c304ffc62fe28a0ad72b73a3167975bd458305c20645d2ae5c555"
+      "bytes": 24918,
+      "sha256": "d2115ff4cf6ffdc2923cc2860b6afea3453803d5943a770d9d1e2de60385f6fb"
     },
     {
       "applicable_identity": {
@@ -8056,9 +8056,79 @@
       "sha256": "a7860c50db2982ded307cefa257af42da200907f266ac928262e9a9ca8f6f9e9"
     },
     {
+      "path": "docs/M3/parallel/P1-runtime/evidence/R7-CAMPAIGN/r7-20261214T044845Z/R7-A-global-manifest-validation.json",
+      "bytes": 525,
+      "sha256": "3d6bbf50831f7a3c48be16b80e31f0b78e41d43b53d2b2cab0ae09a0b8c6aa85"
+    },
+    {
       "path": "docs/M3/parallel/P1-runtime/evidence/R7-CAMPAIGN/r7-20261214T044845Z/R7-A-resources.json",
       "bytes": 217,
       "sha256": "92c5a27c3bc4ffd6a1e2aff412ff5bdc91531f6872bfd2acefa1c56a1b849b87"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/R7-CAMPAIGN/r7-20261214T044845Z/R7-A-retry-controller.json",
+      "bytes": 1601,
+      "sha256": "2c6606fb0469747c0164b3b7d8c1d8fc2b57b1fceb100bfa8e5565c98a30207a"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/R7-CAMPAIGN/r7-20261214T044845Z/R7-A-retry-export-invocation.json",
+      "bytes": 2138,
+      "sha256": "4a2de5ba504089d9039417cd64a55b253ab8c20e739444e69add81d0eebd6e73"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/R7-CAMPAIGN/r7-20261214T044845Z/R7-A-retry-resources.json",
+      "bytes": 217,
+      "sha256": "bb026db3d4c145c749534b0551f1e4c967da4d388fa1f96e131a43b4472aa666"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/R7-CAMPAIGN/r7-20261214T044845Z/R7-A/campaign-summary.json",
+      "bytes": 10001,
+      "sha256": "2b3d6434ff56e61c5ff9efc4c202671f5d193af466cfc93b8bf52727874e2161"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/R7-CAMPAIGN/r7-20261214T044845Z/R7-A/export-manifest.json",
+      "bytes": 1867,
+      "sha256": "e90a21fbb776b84cce89b0789e7e3db15eda5c675dfe6c0691bc5490379341c8"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/R7-CAMPAIGN/r7-20261214T044845Z/R7-A/export-verification.json",
+      "bytes": 168,
+      "sha256": "41ebe2bcbb7cd5ec3592e92a88d93df02e74f0b0f20b66667d6d2bda1441adbd"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/R7-CAMPAIGN/r7-20261214T044845Z/R7-A/stages/C01.attempt.json",
+      "bytes": 3344,
+      "sha256": "df2b2c4961424685cfacf5de6d3a30a23256f166e3b491a62ff08f723ccf8bf9"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/R7-CAMPAIGN/r7-20261214T044845Z/R7-A/stages/C01.json",
+      "bytes": 3344,
+      "sha256": "df2b2c4961424685cfacf5de6d3a30a23256f166e3b491a62ff08f723ccf8bf9"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/R7-CAMPAIGN/r7-20261214T044845Z/R7-A/stages/C02.attempt.json",
+      "bytes": 2580,
+      "sha256": "87444eb2f421ad4c428a78ca98037c7377910033ddfec9dec9006c09b20bd401"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/R7-CAMPAIGN/r7-20261214T044845Z/R7-A/stages/C02.json",
+      "bytes": 2580,
+      "sha256": "87444eb2f421ad4c428a78ca98037c7377910033ddfec9dec9006c09b20bd401"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/R7-CAMPAIGN/r7-20261214T044845Z/R7-A/stages/C03.attempt.json",
+      "bytes": 12318,
+      "sha256": "eafc77813a6b2c874995487c6c7cc3932a3567b74830e4daa6f92225594c78db"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/R7-CAMPAIGN/r7-20261214T044845Z/R7-A/stages/C03.json",
+      "bytes": 12318,
+      "sha256": "eafc77813a6b2c874995487c6c7cc3932a3567b74830e4daa6f92225594c78db"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/R7-CAMPAIGN/r7-20261214T044845Z/R7-A/target.json",
+      "bytes": 260,
+      "sha256": "44302031cd18c7f0254a6683332c48959815eaf65e1f7e78270aee2ca627250d"
     },
     {
       "path": "docs/M3/parallel/P1-runtime/evidence/R7-CAMPAIGN/r7-20261214T044845Z/resource-preflight.json",
