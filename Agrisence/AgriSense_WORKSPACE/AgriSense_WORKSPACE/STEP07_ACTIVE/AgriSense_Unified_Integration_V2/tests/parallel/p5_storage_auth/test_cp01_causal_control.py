@@ -8,17 +8,32 @@ predicate must PASS again. The mutant is never written into the repository.
 """
 from __future__ import annotations
 
+import subprocess
 from pathlib import Path
 
 from scripts.parallel.p5_storage_auth import cp01_causal as causal
 
-#: Repository root is five levels above this test file:
-#: <repo>/Agrisence/.../AgriSense_Unified_Integration_V2/tests/parallel/p5_storage_auth/x.py
-REPO_ROOT = Path(__file__).resolve().parents[6]
+
+def _repo_root() -> Path:
+    """Resolve the actual git repository root containing this test file."""
+    probe = Path(__file__).resolve().parent
+    proc = subprocess.run(
+        ['git', '-C', str(probe), 'rev-parse', '--show-toplevel'],
+        capture_output=True, text=True,
+    )
+    if proc.returncode == 0 and proc.stdout.strip():
+        return Path(proc.stdout.strip()).resolve()
+    # Fallback: walk upward for a .git directory.
+    current = probe
+    while current.parent != current:
+        if (current / '.git').exists():
+            return current
+        current = current.parent
+    raise RuntimeError('could not locate the git repository root')
 
 
 def test_cp01_causal_mutant_is_detected_and_pristine_restored():
-    record = causal.run_causal_control(REPO_ROOT)
+    record = causal.run_causal_control(_repo_root())
     assert record['pristine_positive_exit'] == 0
     assert record['pristine_positive_stdout'] == 'CAUSAL_DENIAL_DETECTED=YES'
     assert record['mutant_detected_exit'] == 1

@@ -17,6 +17,7 @@ import argparse
 import json
 import platform
 import sqlite3
+import subprocess
 import sys
 from pathlib import Path
 
@@ -29,6 +30,22 @@ def _runtime_identity() -> dict:
         'machine': platform.machine(),
         'sqlite_version': sqlite3.sqlite_version,
     }
+
+
+def _git_root(start: Path) -> Path:
+    """Resolve the actual git repository root containing ``start``."""
+    proc = subprocess.run(
+        ['git', '-C', str(start), 'rev-parse', '--show-toplevel'],
+        capture_output=True, text=True,
+    )
+    if proc.returncode == 0 and proc.stdout.strip():
+        return Path(proc.stdout.strip()).resolve()
+    current = start
+    while current.parent != current:
+        if (current / '.git').exists():
+            return current
+        current = current.parent
+    raise RuntimeError('could not locate the git repository root')
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -44,12 +61,8 @@ def main(argv: list[str] | None = None) -> int:
     backend = Path(__file__).resolve().parents[3]
     if str(backend) not in sys.path:
         sys.path.insert(0, str(backend))
-    repo_root = Path(args.repo_root).resolve() if args.repo_root else backend.parents[0]
-    # Resolve the actual git repository root (not the backend root).
-    candidate = backend
-    while candidate.parent != candidate and not (candidate / '.git').exists():
-        candidate = candidate.parent
-    git_root = candidate if (candidate / '.git').exists() else repo_root
+    git_root = (Path(args.repo_root).resolve() if args.repo_root
+                else _git_root(backend))
 
     from scripts.parallel.p5_storage_auth import cp01_causal as causal
     from scripts.parallel.p5_storage_auth import cp01_f02_authority as f02
