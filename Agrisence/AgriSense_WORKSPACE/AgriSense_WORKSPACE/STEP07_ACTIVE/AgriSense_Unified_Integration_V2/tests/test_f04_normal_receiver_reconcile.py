@@ -11,7 +11,7 @@ from test_f04_pump_connected import _fresh_tank
 import f04_lifecycle_support as L
 
 
-def _normal_run(tmp_path, f04_plugin_path, *, qualified, revoke=False, replay_check=False, stale=False, regress=False, expire=False, owner_fail=False, ordering_probe=False, inflight_probe=False, late_owner_probe=False, provenance_fault=False, credential_mismatch=False, transition_fault=False, late_failure=False, enrollment_bypass=False, version_mismatch=False, tamper_proof=False, correlation_fault=False, measurement=False, measurement_incomplete=False, confirm_fault=None, measurement_credential_fault=False, measurement_source_fault=False, measurement_short=False, measurement_excess=False, measurement_forged=False, measurement_no_source=False, measurement_late_failure=False, measurement_badversion=False, measurement_credential_bypass=False, measurement_missing_duration=False):
+def _normal_run(tmp_path, f04_plugin_path, *, qualified, revoke=False, replay_check=False, stale=False, regress=False, expire=False, owner_fail=False, ordering_probe=False, inflight_probe=False, late_owner_probe=False, provenance_fault=False, credential_mismatch=False, transition_fault=False, late_failure=False, enrollment_bypass=False, version_mismatch=False, tamper_proof=False, correlation_fault=False, measurement=False, measurement_incomplete=False, confirm_fault=None, measurement_credential_fault=False, measurement_source_fault=False, measurement_short=False, measurement_excess=False, measurement_forged=False, measurement_no_source=False, measurement_late_failure=False, measurement_badversion=False, measurement_credential_bypass=False, measurement_missing_duration=False, uncertain_stop=False):
     assert f04_plugin_path is not None
     harness=BrokerHarness(directory=tmp_path/'broker',devices=[('d1','device-one')],
         node_for=lambda d:NODE,plugin=f04_plugin_path,
@@ -249,7 +249,38 @@ def _normal_run(tmp_path, f04_plugin_path, *, qualified, revoke=False, replay_ch
             with receiver._connect() as c:
                 assert c.execute('SELECT state FROM device_pump').fetchone()[0]=='stopped'
             return
-        stop_verdict=gw.dispatch_claimed(stop_claim,owner_token='stop-worker')
+        if uncertain_stop:
+            from unittest.mock import patch
+            original_record=f03_outbox._record_decision
+            def interrupt_sent(*args,**kwargs):
+                if args[1]==issued.command_id and args[4]=='DISPATCH':
+                    raise RuntimeError('injected STOP SENT persistence interruption')
+                return original_record(*args,**kwargs)
+            sent_frames=[]
+            publish=transport._client.publish
+            def record_publish(*args,**kwargs):
+                sent_frames.append(bytes(args[1] if len(args)>1 else kwargs['payload']))
+                return publish(*args,**kwargs)
+            with patch.object(f03_outbox,'_record_decision',side_effect=interrupt_sent), \
+                 patch.object(transport._client,'publish',side_effect=record_publish):
+                stop_verdict=gw.dispatch_claimed(stop_claim,owner_token='stop-worker')
+            assert len(sent_frames)==1
+            assert stop_verdict['wire']=='possibly_sent' and not stop_verdict['retry_eligible'],stop_verdict
+            assert stop_verdict['transport_entered'] and stop_verdict['transport_reported_dispatched'],stop_verdict
+            row=ledger.execute('SELECT state,reserved_at_utc,sent_at_utc FROM f03_command_outbox WHERE command_id=?',(issued.command_id,)).fetchone()
+            assert row[0]=='CLAIMED' and row[1] and row[2] is None
+            with pump.store._connect() as c:
+                assert c.execute('SELECT state FROM pump_stop_authorizations').fetchone()[0]=='possibly_sent'
+            from services.persistence import GreenhouseStore
+            from services.pump_simulation import PumpSimulation
+            recovered_owner=PumpSimulation(GreenhouseStore(pump.store.db_path))
+            recovery_domains=domains_for(pump_domain(service=recovered_owner,farm='farm-1',plot='plot-1',water_source=_fresh_tank))
+            gw=L.integrated_gateway(executor=executor,environment=L.BROKER_ENV,transport=transport,
+                clock=clock,ledger_conn=ledger,enforce_preflight=False,domain_domains=recovery_domains)
+            retry=gw.dispatch_claimed(stop_claim,owner_token='stop-worker')
+            assert retry['wire']=='not_attempted',retry
+        else:
+            stop_verdict=gw.dispatch_claimed(stop_claim,owner_token='stop-worker')
         if not qualified or revoke or stale or regress or expire or owner_fail:
             assert stop_verdict['wire']=='not_attempted' and stop_verdict['retry_eligible'] is False
             assert receiver.snapshot(node,now=clock())['state']=='running'
@@ -257,11 +288,19 @@ def _normal_run(tmp_path, f04_plugin_path, *, qualified, revoke=False, replay_ch
             with pump.store._connect() as c:
                 assert c.execute('SELECT count(*) FROM pump_stop_publication_consumptions').fetchone()[0]==0
             return
-        assert stop_verdict['wire']=='transmitted', json.dumps(stop_verdict,indent=2,default=str)
+        if not uncertain_stop:
+            assert stop_verdict['wire']=='transmitted', json.dumps(stop_verdict,indent=2,default=str)
         if replay_check:
             assert replay_attempts == [True]
         execution=device.process_one(timeout=8)
         assert execution and receiver.snapshot(node,now=clock())['state']=='stopped'
+        if uncertain_stop:
+            replay=receiver.receive(node,sent_frames[0],now=clock())
+            assert replay['duplicate'] and replay['result']==execution['result'] and replay['ack']==execution['ack']
+            assert device.process_one(timeout=.3) is None
+            with receiver._connect() as c:
+                assert c.execute("SELECT count(*) FROM device_commands WHERE intent='stop'").fetchone()[0]==1
+            assert ledger.execute("SELECT count(*) FROM f03_command_ledger WHERE intent='pump_stop'").fetchone()[0]==1
         if credential_mismatch or version_mismatch:
             from dataclasses import replace as replace_mapping
             changes={'credential_id':'foreign-credential'} if credential_mismatch else {'credential_version':2}
@@ -781,3 +820,7 @@ def test_measurement_wrong_owner_version_cannot_confirm(tmp_path,f04_plugin_path
 
 def test_measurement_consumer_independently_rejects_wrong_credential(tmp_path,f04_plugin_path):
     _normal_run(tmp_path,f04_plugin_path,qualified=True,measurement=True,measurement_credential_bypass=True)
+
+
+def test_uncertain_stop_after_broker_acceptance_and_sent_persistence_interruption(tmp_path,f04_plugin_path):
+    _normal_run(tmp_path,f04_plugin_path,qualified=True,measurement=True,uncertain_stop=True)

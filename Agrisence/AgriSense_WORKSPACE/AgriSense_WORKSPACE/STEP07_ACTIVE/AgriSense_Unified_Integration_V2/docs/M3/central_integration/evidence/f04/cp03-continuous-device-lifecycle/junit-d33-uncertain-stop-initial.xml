@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="2.399" timestamp="2026-12-14T15:24:30.442164+00:00" hostname="e2b.local"><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_uncertain_stop_after_broker_acceptance_and_sent_persistence_interruption" time="2.042"><failure message="iot.f04_main_node.PumpReceiverRefused: invalid simulation command frame">iot/f04_main_node.py:717: in receive
+    command = F01.validate_message(raw, expected_deployment=F01.Deployment('simulation', node.environment),
+iot/f01_contracts.py:564: in validate_message
+    wrapper = _object(parse_strict_json(raw), "wrapper", {"session_id", "content", "sha256"})
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+iot/f01_contracts.py:148: in _object
+    raise ContractRejected(f"{name}: missing or unknown fields")
+E   iot.f01_contracts.ContractRejected: wrapper: missing or unknown fields
+
+The above exception was the direct cause of the following exception:
+tests/test_f04_normal_receiver_reconcile.py:820: in test_uncertain_stop_after_broker_acceptance_and_sent_persistence_interruption
+    _normal_run(tmp_path,f04_plugin_path,qualified=True,measurement=True,uncertain_stop=True)
+tests/test_f04_normal_receiver_reconcile.py:292: in _normal_run
+    replay=receiver.receive(node,exact_wire,now=clock())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+iot/f04_main_node.py:720: in receive
+    raise PumpReceiverRefused('invalid simulation command frame') from exc
+E   iot.f04_main_node.PumpReceiverRefused: invalid simulation command frame</failure></testcase></testsuite></testsuites>
