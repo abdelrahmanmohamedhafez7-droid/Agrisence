@@ -1,17 +1,17 @@
-# P8 CP01 exact path boundary
+# P8 CP02 exact write boundary
 
 All paths are relative to `Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/`.
 
-## Authorized writes
+## Authorized namespaces
 
 - `docs/M3/parallel/P8-release-preparation/**`
 - `scripts/parallel/p8_release_preparation/**`
 - `tests/parallel/p8_release_preparation/**`
 
-The actual entry tree was checked before creating files; all three namespaced paths were absent. `SOURCE_INVENTORY.json` declares the exact allowlist, protected scope, and complete CP01-R1 proposed file set, including preserved pre-R1 candidate snapshot and separate R1 execution evidence. The executable validator rejects absolute paths, traversal, protected prefixes, and paths outside this allowlist.
+CP02 remains strictly inside these three namespaces. The candidate manifest and `SOURCE_INVENTORY.json#proposed_write_paths` enumerate the complete write set; production inventory validation continues to reject absolute paths, traversal, protected paths and anything outside this exact allowlist.
 
 ## Protected read-only scope
 
-No source changes are made to `iot/**`, `services/**`, `api/**`, storage/migration/scheduler modules, registries, shared tests, root requirements/CI/deployment, `docs/M3/central_integration/**`, other parallel lanes, P5/P6/P7 work, or existing A1–A7 / P1–P4 evidence. The source records bind protected files to immutable Git commit/tree/blob/mode/SHA256 identities.
+No application/backend source, API, service, IOT, storage, migration, scheduler, model/registry, shared tests, root requirements, configuration, CI, deployment, P1 recovery source, other lane tree, central integration path or protected ref is changed. Pinned source is read from immutable Git objects. No package installation, system-library substitution, native recovery, service start, secret lookup, database action, external connection, staging, deployment, merge or physical actuation is performed.
 
-This increment contains no shared changes or unapplied patch proposal: CP01 is an inventory/verifier-only change. Any later shared-source need must be returned as an exact unapplied proposal for Central review.
+The historical CP01 accepted candidate/manifest remains preserved under `evidence/P8-CP01/`. CP02 is a new bounded preparation candidate and does not advance official P8. Independent Central review is pending.

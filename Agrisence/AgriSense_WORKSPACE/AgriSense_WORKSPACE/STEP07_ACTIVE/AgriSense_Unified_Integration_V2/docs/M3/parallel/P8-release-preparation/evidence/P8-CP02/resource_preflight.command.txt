@@ -1,0 +1,8 @@
+working_directory=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2
+resource_command=/usr/bin/python3 -B scripts/parallel/p8_release_preparation/staging_preflight.py --path /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2
+resource_exit=1
+resource_disposition=UNAVAILABLE (C08 per-wheel measurement intentionally unavailable; no wheel install)
+placeholder_template_command=/usr/bin/python3 -B scripts/parallel/p8_release_preparation/staging_preflight.py --path /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2 --config docs/M3/parallel/P8-release-preparation/templates/backend-install.env.example
+placeholder_template_exit=1
+placeholder_template_disposition=EXPECTED_REJECTION; no owner file or credential was supplied
+recorded_utc=2026-12-14T22:06:28Z

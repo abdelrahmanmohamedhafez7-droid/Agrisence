@@ -1,0 +1,88 @@
+{
+  "available_ram_kib": 3687120,
+  "cpu_affinity_ids": [
+    0,
+    1
+  ],
+  "cpu_affinity_slots": 2,
+  "disk_free_bytes": 19998146560,
+  "free_inodes": 5686933,
+  "host": {
+    "libc": "glibc",
+    "libc_version": "2.36",
+    "machine": "x86_64",
+    "release": "6.1.158+",
+    "system": "Linux"
+  },
+  "measured_path": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2",
+  "platform_gate": {
+    "checks": {
+      "glibc_2_36_or_newer": true,
+      "linux": true,
+      "x86_64": true
+    },
+    "note": "P1's documented host profile only; not clean-host or runtime qualification.",
+    "state": "PASS",
+    "unsupported_or_unavailable": []
+  },
+  "python": {
+    "executable": "/usr/bin/python3",
+    "version": "3.11.2"
+  },
+  "resource_gates": {
+    "checks": {
+      "available_ram_kib": {
+        "measurement": 3687120,
+        "minimum": 2500000,
+        "requirement": "C02 MemAvailable >= 2,500,000 KiB",
+        "state": "PASS",
+        "unit": "KiB"
+      },
+      "c02_free_bytes": {
+        "measurement": 19998146560,
+        "minimum": 16106127360,
+        "requirement": "C02 initial free disk >= 15 GiB",
+        "state": "PASS",
+        "unit": "bytes"
+      },
+      "c08_start_free_bytes": {
+        "measurement": 19998146560,
+        "minimum": 11811160064,
+        "requirement": "C08 start free disk >= 11 GiB",
+        "state": "PASS",
+        "unit": "bytes"
+      },
+      "c08_wheel_free_bytes": {
+        "measurement": null,
+        "minimum": 805306368,
+        "note": "Must be remeasured immediately before every wheel; a host snapshot is not qualification.",
+        "requirement": "Before each sequential scientific wheel install >= 768 MiB free",
+        "state": "UNAVAILABLE",
+        "unit": "bytes"
+      },
+      "cpu_slots": {
+        "measurement": 2,
+        "minimum": 2,
+        "requirement": "C02 CPU affinity slots >= 2",
+        "state": "PASS",
+        "unit": "slots"
+      },
+      "free_inodes": {
+        "measurement": 5686933,
+        "minimum": 100000,
+        "requirement": "C02 free inodes >= 100,000",
+        "state": "PASS",
+        "unit": "inodes"
+      }
+    },
+    "qualification_note": "Read-only host preflight only; does not qualify P1 runtime or a clean install.",
+    "state": "UNAVAILABLE"
+  },
+  "side_effects": {
+    "file_creation": false,
+    "network_access": false,
+    "package_install": false,
+    "service_start": false
+  },
+  "state": "UNAVAILABLE"
+}

@@ -1,0 +1,79 @@
+{
+  "schema_version": 1,
+  "directive": "Directive 03",
+  "checkpoint": "P8_CP02_REPRODUCIBLE_INSTALLATION_AND_STAGING",
+  "disposition": "PREPARATION_CANDIDATE_PENDING_INDEPENDENT_CENTRAL_REVIEW",
+  "requirement_authority": {
+    "original_source": "AGRISENSE_NEW_CENTRAL_MASTER_HANDOFF_20261211.md",
+    "bytes": 235553,
+    "sha256": "3013e429f08edce9bbd54e3af6df6c496fab397c91abd821700dc06fe8219904",
+    "recovery_status": "VERIFIED_FOR_CP02; CP01 unavailable observation is preserved",
+    "reviewed_sections": ["5", "8", "9.5", "10"]
+  },
+  "pinned_p1_identities": {
+    "documentation_subject": {"commit": "ad830a796473485dc0ca9c15db4dd8ba842e5fb4", "tree": "3fa9e9d8cda1ca6e8653d6fff027cf82a23987e6", "role": "documentation/evidence only"},
+    "qualified_executable": {"commit": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f", "tree": "00fbfa908edb1cc0da76b8ddca8ef21e2c68f1d7", "c01_ancestor": "0f04da11ac2de0dd74ea87dc9fcfd8ea07b7361f", "role": "separate qualified executable; not executed by CP02"}
+  },
+  "requirements": [
+    {
+      "id": "M5-01",
+      "name": "Reproducible clean install, pinned dependency/artifact/native hashes, resolved runtime debt, model/full tests, Windows/Linux integrity scope.",
+      "handoff_source": "Section 9.5, M5-01 row; Section 8.2 release debt.",
+      "source_refs": ["backend-req-runtime", "backend-req-unified", "backend-install-ar", "backend-runbook", "backend-verify-install", "backend-verify-models", "backend-verify-integrity", "p1-deployment-prep", "p1-canonical-identity", "p1-recovery-lock"],
+      "cp02_delivered": ["P1 identity separation and C02/C08 thresholds documented", "backend installation requirements and entrypoints reconciled to actual source", "placeholder-only installation/config template", "read-only preflight implementation and focused threshold/identity tests"],
+      "evidence_status": "PREPARATION_ONLY",
+      "not_claimed": ["resolved backend lock", "package installation", "native recovery", "clean-host qualification", "model inference", "full tests", "Windows qualification"],
+      "pending": "Approved complete hash lock and target matrix, authorized clean install, exact model/artifact/native identity, real model verification and full approved test population.",
+      "status": "BLOCKED"
+    },
+    {
+      "id": "M5-02",
+      "name": "Owner-approved local/LAN/hosted deployment, auth/TLS/ACL/secrets/provisioning, storage security, backup/restore, worker monitoring/restart, actual staging.",
+      "handoff_source": "Section 9.5, M5-02 row; Section 8.2 release debt.",
+      "source_refs": ["p1-deployment-prep", "p1-recovery", "backend-api-app", "backend-persistence", "backend-f02-database", "backend-f04-tls", "backend-f04-mqtt-principal", "backend-f04-transport", "backend-f04-device-mqtt", "backend-f04-device-protection"],
+      "cp02_delivered": ["source-derived configuration/placeholder validator", "loopback/local-only security and provisioning design", "SQLite WAL-safe backup/restore boundary", "monitoring/restart and rollback prerequisites", "fail-closed staging qualification gate"],
+      "evidence_status": "PREPARATION_ONLY",
+      "owner_decisions_open": ["hosting and allowed reachability", "identity/auth/roles and TLS/ACL profile", "secret custody/rotation", "retention", "authoritative DB engine/store", "RPO/RTO", "monitoring and restart authority", "actual deployment profile"],
+      "not_claimed": ["credentials", "owner approval", "DB restore", "broker/service start", "staging qualification", "deployment"],
+      "pending": "Central F04/F05 and P5/G01 reconciliation; owner-approved profile; actual security and storage controls; isolated restore, monitoring/restart proof and separate staging authorization.",
+      "status": "INTEGRATION_PENDING"
+    },
+    {
+      "id": "M5-03",
+      "name": "J1-J6, simulated IoT/alerts/camera/replacement/rollback/fault/restart/long-run/performance/GUI/REST actual tests.",
+      "handoff_source": "Section 9.5, M5-03 row.",
+      "source_refs": ["backend-test-six-journeys", "backend-test-api-persistence", "backend-test-f04-transport", "backend-test-f04-restart", "p2-status", "p3-final-mock", "p4-final-acceptance"],
+      "cp02_delivered": ["future gate preserved; no journey or integration run"],
+      "pending": "Authorized exact integrated journey matrix and full scoped evidence after prerequisites and separate checkpoint authorization.",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "M5-04",
+      "name": "Architecture/ERD/API/transport/install/config/runbooks/inventory/demo/metrics/evidence/dissertation documentation.",
+      "handoff_source": "Section 9.5, M5-04 row.",
+      "source_refs": ["backend-architecture-guide", "backend-runbook", "backend-install-ar", "backend-integration-inventory", "p1-deployment-prep", "p2-status", "p3-final-mock", "p4-general-central-handoff"],
+      "cp02_delivered": ["bounded source-linked installation and staging preparation record", "supplemental handoff provenance and M5 requirement reconciliation"],
+      "pending": "Owner/Central acceptance of exact integration APIs, architecture and release documentation; no final dissertation or product evidence claim.",
+      "status": "INTEGRATION_PENDING"
+    },
+    {
+      "id": "M5-05",
+      "name": "Exact final release manifest and independent/owner readiness acceptance.",
+      "handoff_source": "Section 9.5, M5-05 row.",
+      "source_refs": ["backend-release-info", "backend-integration-inventory", "p1-final-handoff", "p2-acceptance", "p3-final-mock", "p4-final-acceptance"],
+      "cp02_delivered": ["CP01 historical manifest/digest preserved; CP02 candidate manifest is preparation evidence only"],
+      "pending": "Final executable-bound release manifest, all M5 evidence, independent Central review, owner acceptance and separate release decision.",
+      "status": "BLOCKED"
+    }
+  ],
+  "execution_boundary": {
+    "actual_installation": false,
+    "native_recovery": false,
+    "service_start": false,
+    "database_open_or_restore": false,
+    "broker_connection": false,
+    "staging_or_deployment": false,
+    "full_backend_regression": false,
+    "official_p8_ref_advanced": false
+  }
+}

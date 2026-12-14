@@ -1,136 +1,115 @@
 {
   "schema_version": 1,
-  "directive": "P8 DIRECTIVE 02",
-  "checkpoint": "P8_CP01_R1",
-  "disposition": "P8_CP01_R1_PUBLISHED_PENDING_INDEPENDENT_REVIEW",
+  "directive": "Directive 03",
+  "checkpoint": "P8_CP02_REPRODUCIBLE_INSTALLATION_AND_STAGING",
+  "disposition": "CP02_PREPARATION_CANDIDATE_PENDING_INDEPENDENT_CENTRAL_REVIEW",
   "repository": {
     "name": "abdelrahmanmohamedhafez7-droid/Agrisence",
     "repository_id": 1465939392,
-    "remote": "https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git",
-    "visibility": "public",
-    "visibility_readback_source": "authenticated gh api repository readback",
-    "readback": {
-      "default_branch": "main",
-      "full_name": "abdelrahmanmohamedhafez7-droid/Agrisence",
-      "id": 1465939392,
-      "private": false,
-      "visibility": "public"
+    "execution_ref": "refs/heads/arena/21be6054-agrisence",
+    "official_ref": "refs/heads/parallel/p8-m5-release-preparation",
+    "official_ref_advanced": false
+  },
+  "cp01_historical_acceptance": {
+    "disposition": "ACCEPTED_BOUNDED_CP01",
+    "subject": "1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
+    "tree": "ffd2eb8742d01d342e68d797d6a7b5f9e9b4abc8",
+    "parent": "e2887e95fa8d837f8c0a62874bb6c46e3652074f",
+    "original_manifest_path": "HANDOFF_MANIFEST.json",
+    "preserved_manifest": "evidence/P8-CP01/HANDOFF_MANIFEST_CP01.json",
+    "manifest_bytes": 29835,
+    "manifest_sha256": "690e4902458ff04259140133258f3ea235ef5df1abb4a8efabe98a89afcfd69e",
+    "acceptance_record": "evidence/P8-CP01/INDEPENDENT_ACCEPTANCE.json"
+  },
+  "supplemental_handoff": {
+    "path": "evidence/P8-CP02/AGRISENSE_NEW_CENTRAL_MASTER_HANDOFF_20261211.md",
+    "bytes": 235553,
+    "sha256": "3013e429f08edce9bbd54e3af6df6c496fab397c91abd821700dc06fe8219904",
+    "cp01_unavailable_observation_preserved": true,
+    "cp02_source_identity": "evidence/P8-CP02/SUPPLEMENTAL_HANDOFF_IDENTITY.json",
+    "requirement_matrix": "evidence/P8-CP02/P8_CP02_REQUIREMENTS_MATRIX.json"
+  },
+  "p1_pins": {
+    "documentation_subject": {
+      "commit": "ad830a796473485dc0ca9c15db4dd8ba842e5fb4",
+      "tree": "3fa9e9d8cda1ca6e8653d6fff027cf82a23987e6"
+    },
+    "qualified_executable": {
+      "commit": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+      "tree": "00fbfa908edb1cc0da76b8ddca8ef21e2c68f1d7",
+      "c01_ancestor": "0f04da11ac2de0dd74ea87dc9fcfd8ea07b7361f",
+      "executed_in_cp02": false
     }
   },
-  "official_ref": "refs/heads/parallel/p8-m5-release-preparation",
-  "execution_ref": "refs/heads/arena/21be6054-agrisence",
-  "arena_session_binding": {
-    "execution_ref": "refs/heads/arena/21be6054-agrisence",
-    "session_suffix_from_generated_branch": "21be6054",
-    "separate_session_environment_identifier": "not exposed; only E2B sandbox variable names were present and values omitted"
+  "deliverables": [
+    "CP02_INSTALLATION_AND_STAGING_PREPARATION.md",
+    "templates/backend-install.env.example",
+    "scripts/parallel/p8_release_preparation/staging_preflight.py",
+    "scripts/parallel/p8_release_preparation/run_staging_tests.py",
+    "scripts/parallel/p8_release_preparation/run_cp01_regression.py",
+    "tests/parallel/p8_release_preparation/test_staging_preflight.py",
+    "evidence/P8-CP02/TEST_EXECUTION_RECORD.json"
+  ],
+  "current_allocation": {
+    "python": "/usr/bin/python3 3.11.2",
+    "os": "Linux x86_64 glibc 2.36",
+    "c02_disk": "PASS at observed reading",
+    "c02_cpu": "PASS at observed reading",
+    "c02_available_ram": "PASS at observed reading",
+    "c02_inodes": "PASS at observed reading",
+    "c08_start_disk": "PASS at observed reading",
+    "c08_per_wheel_768_mib": "UNAVAILABLE; no wheel install executed",
+    "overall_resource_preflight": "UNAVAILABLE; not a runtime qualification",
+    "raw_observation": "evidence/P8-CP02/resource_preflight.json"
   },
-  "entry": {
-    "head": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
-    "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
-    "parent": "e9f8ada7969c141a99df2984c30967f60226b2f1",
-    "worktree_clean": null,
-    "ancestry_verified": true,
-    "worktree_clean_interpretation": "UNVERIFIED: entry receipt has contradictory status/namespace statements; see evidence/P8-CP01/entry_receipt.json.",
-    "allowlist_namespace_absence_at_entry": "UNVERIFIED: receipt records false,false,false despite a separate textual claim of absence."
-  },
-  "tested_source_basis": {
-    "entry_commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
-    "p8_candidate_paths_sha256": {
-      "scripts/parallel/p8_release_preparation/validate_inventory.py": "4e469d1a4dec2ac4dbdbb6ba981cebd04dabe8fdde5581735755185c241c776c",
-      "scripts/parallel/p8_release_preparation/run_inventory_tests.py": "0f28f95c8b1c3d51eee10b4acd7f7fab62bda76bf411249aa38a84dd1202eb18",
-      "tests/parallel/p8_release_preparation/test_validate_inventory.py": "c3b7bfdc48236527ba651abb15d442eb7fe8db86846d8aa03d37cbcc00b4017a",
-      "tests/parallel/p8_release_preparation/__init__.py": "1c0c30c80d374fdacb10c9c44fbd57e08a43c78748a0795df7214dca2a5e1856"
-    },
-    "test_scope": "P8 CP01-R1 isolated stdlib inventory verifier; synthetic fixtures and production inventory object validation only; no backend/runtime/contract suite execution."
-  },
-  "inventory_counts": {
-    "reference_bindings": 17,
-    "source_records": 110,
-    "execution_subjects": 15,
-    "assertions": 9,
-    "requirements": 5,
-    "test_nodes": 28,
-    "test_exclusions": 5
+  "publication_preflight": "evidence/P8-CP02/publication_preflight.json; execution and official P8 refs were observed at accepted CP01 subject before any CP02 publication.",
+  "manifest": {
+    "path": "HANDOFF_MANIFEST.json",
+    "kind": "CP02 preparation candidate, not final M5 release manifest",
+    "listed_files": 78,
+    "excluded_paths": 2,
+    "digest_receipt": "evidence/P8-CP02/manifest_identity.txt"
   },
   "tests": {
-    "tests": 28,
-    "failures": 0,
-    "errors": 0,
-    "skipped": 0,
-    "passed": 28,
-    "source": "evidence/P8-CP01-R1/test_console.log and junit.xml"
-  },
-  "negative_controls": {
-    "passed": 27,
-    "failed": 0,
-    "causal_controls": "PASS: duplicate node, wrong repo name/ID, missing expected identity rejected; explicitly bound synthetic fixture accepted."
+    "cp02_focused": {
+      "collected": 19,
+      "passed": 19,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit": "evidence/P8-CP02/staging_tests_final.junit.xml"
+    },
+    "cp01_regression": {
+      "collected": 28,
+      "passed": 28,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit": "evidence/P8-CP02/cp01_regression_final.junit.xml"
+    },
+    "initial_failed_attempts_preserved": true,
+    "full_backend_regression": "NOT_RUN"
   },
   "requirement_status": {
-    "M5-01": "BLOCKED",
-    "M5-02": "INTEGRATION_PENDING",
+    "M5-01": "BLOCKED; preparation only, no resolved backend lock/install/model/full tests/clean-host qualification",
+    "M5-02": "INTEGRATION_PENDING; local-only design only, owner decisions and actual staging open",
     "M5-03": "NOT_EXECUTED",
     "M5-04": "INTEGRATION_PENDING",
     "M5-05": "BLOCKED"
   },
-  "runtime_qualification": "BLOCKED/NOT_EXECUTED: current host Python 3.11.2; exact P1 target not present; see environment.json",
-  "master_handoff": "BLOCKED: not found; expected SHA256 unverified; see source_discovery.log",
-  "p8_control_coverage": {
-    "P8-T01": "NOT_EXECUTED",
-    "P8-T02": "PARTIAL: wrong/missing source ref, commit, tree, blob, SHA256, path and allowlist rejected; ABI and unsupported-Windows cases not executed.",
-    "P8-T03": "NOT_EXECUTED",
-    "P8-T04": "NOT_EXECUTED",
-    "P8-T05": "NOT_EXECUTED",
-    "P8-T06": "NOT_EXECUTED",
-    "P8-T07": "PARTIAL: immutable source refs and path inventory checked; hyperlinks and full release artifact consistency not checked.",
-    "P8-T08": "NOT_EXECUTED",
-    "P8-T09": "PARTIAL: CP01 test IDs/exclusions are enumerated and validated; later full test population/exclusion audit not complete.",
-    "P8-T10": "NOT_EXECUTED",
-    "P8-T11": "NOT_EXECUTED"
-  },
-  "manifest": {
-    "path": "docs/M3/parallel/P8-release-preparation/HANDOFF_MANIFEST.json",
-    "manifest_sha256_record_path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/manifest_identity.txt",
-    "manifest_sha256_record_excluded_from_manifest_to_avoid_self_reference": true,
-    "state": "Final R1 follow-up manifest generated; digest receipt excludes itself and the manifest excludes its own bytes",
-    "listed_files": 45,
-    "excluded_files": 2
-  },
-  "authorizations": {
+  "execution_boundary": {
+    "package_install": false,
+    "native_recovery": false,
+    "runtime_qualification": false,
+    "model_inference": false,
+    "api_worker_broker_start": false,
+    "secret_store_read": false,
+    "database_open_or_restore": false,
+    "network_connection": false,
+    "staging_or_deployment": false,
     "central_integration": false,
     "merge": false,
-    "production_deployment": false,
-    "physical_actuation": false,
-    "native_runtime_recovery": false,
-    "cp02": false,
-    "publication": true,
-    "cp01_acceptance": false
+    "physical_actuation": false
   },
-  "publication_state": "Published and authenticated readback recorded for first R1 candidate commit e2887e95fa8d837f8c0a62874bb6c46e3652074f; follow-up receipt/status update is part of the current execution branch.",
-  "independent_review": "Prior CP01 transfer reviewed by Independent Central; CP01-R1 final independent review pending.",
-  "cp01_formal_acceptance": "NOT_GRANTED",
-  "trusted_repository_identity": {
-    "name": "abdelrahmanmohamedhafez7-droid/Agrisence",
-    "repository_id": 1465939392,
-    "binding": "hard-coded validator production constants independent of inventory fields",
-    "remote_ownership_proof": "separate authenticated GitHub API readback required; local Git-object checks are not remote ownership evidence"
-  },
-  "candidate_file_count": 47,
-  "r1_control_coverage": {
-    "R1-C01": "PASS: duplicate test record ID and node ID independently rejected; malformed/empty node IDs rejected.",
-    "R1-C02": "PASS: name and ID mismatches plus absent expected identity rejected; production CLI uses fixed trusted constants.",
-    "production_inventory": "PASS: 110 source records, 15 subjects, 17 ref bindings, exact five M5 rows, 28 unique test nodes; offline Git object checks only.",
-    "remote_ownership": "AUTHENTICATED API and git ls-remote readback pending actual publication."
-  },
-  "independent_central_prior_review": "Transfer of CP01 candidate reviewed; 7 manifest-listed log omissions and 2 verifier weaknesses confirmed; R1 corrections and revalidation performed; independent R1 acceptance remains pending.",
-  "publication_readback": {
-    "execution_ref": "refs/heads/arena/21be6054-agrisence",
-    "commit": "e2887e95fa8d837f8c0a62874bb6c46e3652074f",
-    "tree": "77358d04697244f796fdf6115431ebc8cd532e2e",
-    "parent": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
-    "authenticated_github_api": "PASS",
-    "git_ls_remote": "PASS",
-    "remote_candidate_files": 47,
-    "manifest_listed_files": 45,
-    "manifest_exclusions": 2
-  }
+  "next_review": "Independent Central review of exact CP02 candidate. No CP03 or deployment authorization implied."
 }

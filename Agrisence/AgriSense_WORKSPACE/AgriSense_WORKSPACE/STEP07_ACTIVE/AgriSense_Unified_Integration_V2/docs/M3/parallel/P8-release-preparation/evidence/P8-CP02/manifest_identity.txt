@@ -1,0 +1,9 @@
+manifest_path=docs/M3/parallel/P8-release-preparation/HANDOFF_MANIFEST.json
+manifest_bytes=47767
+manifest_sha256=cd0f28804e587d441b75dbf6ce9dbf270a4f0ecccc7854b55db834fb8e5ae4c1
+manifest_self_hashing=false
+manifest_identity_record_path=docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/manifest_identity.txt
+identity_record_excluded_from_manifest=true
+checkpoint=P8_CP02_REPRODUCIBLE_INSTALLATION_AND_STAGING
+listed_file_count=79
+excluded_path_count=2

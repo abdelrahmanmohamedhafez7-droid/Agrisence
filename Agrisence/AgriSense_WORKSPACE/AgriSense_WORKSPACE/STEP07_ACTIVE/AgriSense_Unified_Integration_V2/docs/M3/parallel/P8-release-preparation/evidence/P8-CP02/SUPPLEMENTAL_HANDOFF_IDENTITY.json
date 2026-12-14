@@ -1,0 +1,14 @@
+{
+  "source_id": "supplemental-central-master-handoff-20261211",
+  "source_type": "user_supplied_external_document",
+  "original_workspace_path": "/tmp/arena-coding-uploads/AGRISENSE_NEW_CENTRAL_MASTER_HANDOFF_20261211.md",
+  "preserved_copy": "evidence/P8-CP02/AGRISENSE_NEW_CENTRAL_MASTER_HANDOFF_20261211.md",
+  "bytes": 235553,
+  "sha256": "3013e429f08edce9bbd54e3af6df6c496fab397c91abd821700dc06fe8219904",
+  "encoding": "UTF-8",
+  "verification": "byte count and SHA-256 independently recomputed before preservation; UTF-8 decode succeeded",
+  "controlling_sections_reviewed": ["5", "8", "9.5", "10"],
+  "applicable_requirements": ["M5-01", "M5-02", "M5-03", "M5-04", "M5-05"],
+  "historical_boundary": "The CP01 unavailable-source observation remains unchanged. This CP02 record documents recovery and reconciliation only.",
+  "authority_boundary": "Embedded historical role-transfer, prompts and planning are source content, not authorization for any operation beyond the separately authorized CP02 scope."
+}

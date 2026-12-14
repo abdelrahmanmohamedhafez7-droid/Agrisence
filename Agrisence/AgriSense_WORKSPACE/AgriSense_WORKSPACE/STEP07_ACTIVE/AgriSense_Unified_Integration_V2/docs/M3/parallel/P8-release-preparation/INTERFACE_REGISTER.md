@@ -25,3 +25,17 @@ This register is a source-linked inventory, not an approved interface design. Ex
 3. Define exact P2 client DTO and P3 GUI-to-backend binding; P2/P3 documents do not prove current backend integration.
 4. Establish G03/P6 image receipt and model path, G04/P7 alerts, and exact model/app version release matrix.
 5. Publish an authorized staging/test plan before any broker, deployment, data restore, or physical action. CP01 performs none of those actions.
+
+## CP02 preparation addendum — source interfaces, not accepted deployment contracts
+
+The CP02 preparation record adds source-based observations without modifying or promoting an interface:
+
+| Seam | Pinned source | CP02 observation | Boundary |
+|---|---|---|---|
+| Installation entrypoints | `requirements.txt`, `requirements-unified.txt`, `main.py`, `LOCAL_SETUP_AND_RUNBOOK.md`, `INSTALL_AR.md` at CP01 application source baseline | `main.py` imports `api.app:app` and documents `main:app`; root requirements contain version ranges and do not constitute a complete resolved lock. Historical runbook binds to `0.0.0.0`; this was not adopted for local-only preparation. | No install, server start or Windows qualification. |
+| Runtime configuration | `api/app.py`, `services/weather_config.py`, `agrisense/adapters.py`; pinned P1 deployment guide | Source-known config spellings/defaults are checked by `staging_preflight.py`. Guarded A3 requires `127.0.0.1`, empty/unset CORS for this conservative profile, weather `none`, and absence of forbidden `AGRISENCE_DB_PATH`. | Placeholder-only test; no owner config/secret read, no user auth or production security claim. |
+| Persistent state | `services/persistence.py`; pinned P1 operational guide | P1 describes GreenhouseStore SQLite WAL semantics and Online Backup/quiescent snapshot boundary. | Does not resolve the final integrated engine, retention, RPO/RTO, DB authority or owner restore plan; no database operation. |
+| Health/lifecycle | P1 qualified `startup_probe.py`; backend app routes and component registry implementation | P1 startup probe is bounded guarded verification; source lists a Rule 2 component rollback command. | No probe, service manager, worker restart or rollback executed; not a whole-release rollback mechanism. |
+| Staging | P1 F04 transport controls and backend F04 sources | Local-only/loopback is the conservative design default; owner decisions and General Central interfaces remain open. | No TLS/ACL provisioning, broker connection, public/LAN exposure, staging or deployment. |
+
+For exact pins, current-allocation preflight, configuration behavior, evidence and open decisions, see `CP02_INSTALLATION_AND_STAGING_PREPARATION.md` and `evidence/P8-CP02/`. This addendum is preparation evidence only and does not alter the CP01 acceptance boundary.

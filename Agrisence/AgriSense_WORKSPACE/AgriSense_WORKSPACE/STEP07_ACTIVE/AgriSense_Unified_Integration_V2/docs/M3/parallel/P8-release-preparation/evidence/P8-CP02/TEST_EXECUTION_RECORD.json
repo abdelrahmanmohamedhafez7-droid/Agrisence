@@ -1,0 +1,118 @@
+{
+  "checkpoint": "P8_CP02_REPRODUCIBLE_INSTALLATION_AND_STAGING",
+  "recorded_utc": "2026-12-14T22:06:28Z",
+  "interpreter": {
+    "path": "/usr/bin/python3",
+    "version": "3.11.2",
+    "flags": [
+      "-B"
+    ],
+    "note": "Current Arena allocation interpreter; not P1's separate qualified CPython 3.12.12 runtime."
+  },
+  "runs": [
+    {
+      "id": "CP02-focused-read-only-controls-final-after-doc-review",
+      "command": "/usr/bin/python3 -B scripts/parallel/p8_release_preparation/run_staging_tests.py --tests tests/parallel/p8_release_preparation --junit docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/staging_tests_final.junit.xml",
+      "collected": 19,
+      "node_ids_log": "staging_tests_final.console.log",
+      "junit": "staging_tests_final.junit.xml",
+      "console_log": "staging_tests_final.console.log",
+      "exit": 0,
+      "passed": 19,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "scope": "Final focused suite after documentation/entrypoint edits; includes static API health route and no-side-effect consistency checks."
+    },
+    {
+      "id": "CP02-focused-read-only-controls-final",
+      "command": "/usr/bin/python3 -B scripts/parallel/p8_release_preparation/run_staging_tests.py --tests tests/parallel/p8_release_preparation --junit docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/staging_tests_attempt02.junit.xml",
+      "collected": 19,
+      "node_ids_log": "staging_tests_attempt02.console.log",
+      "junit": "staging_tests_attempt02.junit.xml",
+      "console_log": "staging_tests_attempt02.console.log",
+      "exit": 0,
+      "passed": 19,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "scope": "Synthetic/unit checks for thresholds, unavailable metrics, platform, P1 executable identity, reviewed source identity, config placeholder/security rules, staging gates, rollback prerequisites and docs/entrypoint consistency."
+    },
+    {
+      "id": "CP01-verifier-regression-final",
+      "command": "/usr/bin/python3 -B scripts/parallel/p8_release_preparation/run_cp01_regression.py --tests tests/parallel/p8_release_preparation --junit docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/cp01_regression_final.junit.xml",
+      "collected": 28,
+      "node_ids_log": "cp01_regression_final.console.log",
+      "junit": "cp01_regression_final.junit.xml",
+      "console_log": "cp01_regression_final.console.log",
+      "exit": 0,
+      "passed": 28,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "scope": "Only the accepted CP01 test_validate_inventory.py suite; no other backend test modules."
+    },
+    {
+      "id": "placeholder-template-cli-validation",
+      "command": "/usr/bin/python3 -B scripts/parallel/p8_release_preparation/staging_preflight.py --path /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2 --config docs/M3/parallel/P8-release-preparation/templates/backend-install.env.example",
+      "exit": 1,
+      "disposition": "EXPECTED_REJECTION_OF_PLACEHOLDER_TEMPLATE",
+      "json": "template_config_validation.json",
+      "stderr": "template_config_validation.stderr.log",
+      "scope": "Only the committed placeholder-only example was parsed; no owner file or credential was loaded. Validator listed key names/reasons only and confirmed secret_values_emitted=false."
+    },
+    {
+      "id": "read-only-resource-preflight",
+      "command": "/usr/bin/python3 -B scripts/parallel/p8_release_preparation/staging_preflight.py --path /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2",
+      "exit": 1,
+      "disposition": "UNAVAILABLE",
+      "reason": "C02/platform and C08 starting floors measured PASS; C08 per-wheel threshold cannot be observed before an actual sequential wheel install, which is unauthorized and was not attempted.",
+      "json": "resource_preflight.json",
+      "stderr": "resource_preflight.stderr.log",
+      "command_record": "resource_preflight.command.txt"
+    },
+    {
+      "id": "production-inventory-validation",
+      "command": "/usr/bin/python3 -B scripts/parallel/p8_release_preparation/validate_inventory.py --inventory docs/M3/parallel/P8-release-preparation/SOURCE_INVENTORY.json --repo-root /home/user/Agrisence",
+      "working_directory": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2",
+      "exit": 0,
+      "outcome": "INVENTORY_VALID",
+      "summary": {
+        "source_records": 118,
+        "execution_subjects": 15,
+        "reference_bindings": 17,
+        "assertions": 11,
+        "requirements": 5,
+        "test_inventory": 47,
+        "test_exclusions": 15
+      },
+      "console_log": "production_inventory_validation.log"
+    }
+  ],
+  "failed_attempts_preserved": [
+    {
+      "attempt": "staging-focused-attempt-01",
+      "console_log": "staging_tests.console.log",
+      "junit": "staging_tests.junit.xml",
+      "outcome": "17 passed, 2 test assertion failures; test expectations disagreed with capitalization and source/runbook phrasing. No application or deployment action occurred. Corrected assertions to verify actual source/documentation entrypoints; attempt 02 passed all 19."
+    },
+    {
+      "attempt": "CP01-regression-runner-attempt-01",
+      "console_log": "cp01_regression.console.log",
+      "junit": "cp01_regression.junit.xml",
+      "outcome": "Runner import setup omitted the active root from sys.path; test import failed before executing CP01 tests. Runner fixed to add the active root; attempt 02 collected and passed all 28."
+    }
+  ],
+  "explicitly_not_run": [
+    "P1 C01-C13 recovery/resume/qualification or C08 wheel installation",
+    "any package installation, dependency resolution, native build or system-library check that changes host state",
+    "full backend regression, model inference, real-model accuracy or agronomic validation",
+    "API/server/worker/broker start, live endpoint, external network or actual connection",
+    "database open/migration/backup/restore/corruption/restart test",
+    "clean-host or Windows/Linux cross-host qualification",
+    "staging/deployment, TLS/ACL provisioning, real credentials, LAN/public exposure",
+    "P8 CP03+, central integration, merge, production or physical actuation"
+  ],
+  "claim_limit": "These focused tests are not installation, runtime, staging, integration, M5, production or release qualification.",
+  "working_directory": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2"
+}

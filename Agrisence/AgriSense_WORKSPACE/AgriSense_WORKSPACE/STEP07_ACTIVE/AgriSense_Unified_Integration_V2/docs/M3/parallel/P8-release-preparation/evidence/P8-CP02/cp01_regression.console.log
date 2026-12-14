@@ -1,0 +1,26 @@
+COLLECTED_NODE_IDS_BEGIN
+unittest.loader._FailedTest.test_validate_inventory
+COLLECTED_NODE_IDS_END
+test_validate_inventory (unittest.loader._FailedTest.test_validate_inventory) ... ERROR
+
+======================================================================
+ERROR: test_validate_inventory (unittest.loader._FailedTest.test_validate_inventory)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_validate_inventory
+Traceback (most recent call last):
+  File "/usr/lib/python3.11/unittest/loader.py", line 407, in _find_test_path
+    module = self._get_module_from_name(name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.11/unittest/loader.py", line 350, in _get_module_from_name
+    __import__(name)
+  File "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p8_release_preparation/test_validate_inventory.py", line 10, in <module>
+    from scripts.parallel.p8_release_preparation.validate_inventory import (
+ModuleNotFoundError: No module named 'scripts'
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (errors=1)
+JUNIT_XML=docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/cp01_regression.junit.xml
+COLLECTED=1 PASSED=0 FAILED=1 SKIPPED=0

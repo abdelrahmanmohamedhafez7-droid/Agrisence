@@ -5,7 +5,7 @@
     "repository_id": 1465939392,
     "visibility": "public"
   },
-  "inventory_scope": "P8 CP01 source/contract inventory and non-invasive verifier only; no M5 runtime, integration, deployment, or hardware qualification.",
+  "inventory_scope": "P8 CP02 source-linked reproducible-installation and local-only staging preparation; exact CP01 accepted history retained; no install, runtime recovery, service/database/network action, staging, deployment or broad backend qualification.",
   "allowed_paths": [
     "docs/M3/parallel/P8-release-preparation/",
     "scripts/parallel/p8_release_preparation/",
@@ -23,53 +23,49 @@
     "existing A1-A7/P1-P7 artifacts/**"
   ],
   "proposed_write_paths": [
-    "docs/M3/parallel/P8-release-preparation/STATUS.md",
-    "docs/M3/parallel/P8-release-preparation/STATUS.json",
-    "docs/M3/parallel/P8-release-preparation/SOURCE_INVENTORY.md",
-    "docs/M3/parallel/P8-release-preparation/SOURCE_INVENTORY.json",
-    "docs/M3/parallel/P8-release-preparation/REQUIREMENT_MATRIX.json",
+    "docs/M3/parallel/P8-release-preparation/CHANGELOG.md",
+    "docs/M3/parallel/P8-release-preparation/CP02_INSTALLATION_AND_STAGING_PREPARATION.md",
+    "docs/M3/parallel/P8-release-preparation/HANDOFF_MANIFEST.json",
     "docs/M3/parallel/P8-release-preparation/INTERFACE_REGISTER.md",
     "docs/M3/parallel/P8-release-preparation/PATH_ALLOWLIST.md",
-    "docs/M3/parallel/P8-release-preparation/CHANGELOG.md",
-    "docs/M3/parallel/P8-release-preparation/HANDOFF_MANIFEST.json",
-    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/entry_receipt.json",
-    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/protected_refs_before.txt",
-    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/source_discovery.log",
-    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/environment.json",
-    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/dependency_pins.json",
-    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/source_identity_verification.log",
-    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/test_collection.txt",
-    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/test_console.log",
-    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/junit.xml",
-    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/inventory_positive.log",
-    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/negative_controls.json",
-    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/failed_attempts.json",
-    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/publication_preflight.json",
-    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/manifest_identity.txt",
-    "scripts/parallel/p8_release_preparation/validate_inventory.py",
-    "scripts/parallel/p8_release_preparation/run_inventory_tests.py",
-    "tests/parallel/p8_release_preparation/test_validate_inventory.py",
-    "tests/parallel/p8_release_preparation/__init__.py",
-    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/repository_readback.json",
-    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/test_console_attempt01.log",
-    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/junit-attempt01.xml",
-    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/test_console_attempt02.log",
-    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/junit-attempt02.xml",
-    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/pinned_lane_identity.log",
-    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/pre_r1_candidate_snapshot.tar",
-    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/pre_r1_candidate_snapshot.json",
-    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/run_identity.json",
-    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/test_collection.txt",
-    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/test_console.log",
-    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/junit.xml",
-    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/production_inventory_validation.log",
-    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/causal_controls.json",
-    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/classification_audit.json",
-    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/causal_controls_driver.txt",
-    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/failed_attempts.json",
-    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/recovered_evidence.json",
-    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/publication_observation.json",
-    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/continuation_preflight.json"
+    "docs/M3/parallel/P8-release-preparation/REQUIREMENT_MATRIX.json",
+    "docs/M3/parallel/P8-release-preparation/SOURCE_INVENTORY.json",
+    "docs/M3/parallel/P8-release-preparation/SOURCE_INVENTORY.md",
+    "docs/M3/parallel/P8-release-preparation/STATUS.json",
+    "docs/M3/parallel/P8-release-preparation/STATUS.md",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/HANDOFF_MANIFEST_CP01.json",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/INDEPENDENT_ACCEPTANCE.json",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/REQUIREMENT_MATRIX_CP01.json",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/SOURCE_INVENTORY_CP01.json",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/AGRISENSE_NEW_CENTRAL_MASTER_HANDOFF_20261211.md",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/P8_CP02_REQUIREMENTS_MATRIX.json",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/SUPPLEMENTAL_HANDOFF_IDENTITY.json",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/TEST_EXECUTION_RECORD.json",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/cp01_regression.console.log",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/cp01_regression.junit.xml",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/cp01_regression_attempt02.console.log",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/cp01_regression_attempt02.junit.xml",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/cp01_regression_final.console.log",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/cp01_regression_final.junit.xml",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/manifest_identity.txt",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/production_inventory_validation.log",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/publication_preflight.json",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/resource_preflight.command.txt",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/resource_preflight.json",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/resource_preflight.stderr.log",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/staging_tests.console.log",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/staging_tests.junit.xml",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/staging_tests_attempt02.console.log",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/staging_tests_attempt02.junit.xml",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/staging_tests_final.console.log",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/staging_tests_final.junit.xml",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/template_config_validation.json",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/template_config_validation.stderr.log",
+    "docs/M3/parallel/P8-release-preparation/templates/backend-install.env.example",
+    "scripts/parallel/p8_release_preparation/run_cp01_regression.py",
+    "scripts/parallel/p8_release_preparation/run_staging_tests.py",
+    "scripts/parallel/p8_release_preparation/staging_preflight.py",
+    "tests/parallel/p8_release_preparation/test_staging_preflight.py"
   ],
   "status_vocabulary": [
     "BLOCKED",
@@ -1510,6 +1506,110 @@
       "status": "SOURCE_VERIFIED",
       "claim": "Tomato model historical package requirements.",
       "bytes": 2072
+    },
+    {
+      "id": "backend-weather-config",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/services/weather_config.py",
+      "blob": "6d396cb04299ba19b76e2e932a719fcc6887770c",
+      "mode": "100644",
+      "sha256": "d27b46667c0122bb3d7f8d8eb8f974d6d0f4fb97b3a47c1f3ef4880359e6f7cd",
+      "status": "SOURCE_VERIFIED",
+      "claim": "Source-defined weather provider names, bounds and offline default.",
+      "bytes": 5082
+    },
+    {
+      "id": "backend-model-adapters",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/agrisense/adapters.py",
+      "blob": "b6fd0b882987e8e1d9912ad3c28a16f5e2ed8ef7",
+      "mode": "100644",
+      "sha256": "765b8f0edb49e838834d320844d7d98386d3dcde8dde07dc0793d1763af9c9c4",
+      "status": "SOURCE_VERIFIED",
+      "claim": "Source-defined Torch thread control and model adapter behavior.",
+      "bytes": 11457
+    },
+    {
+      "id": "backend-component-registry-implementation",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/services/core_component_registry.py",
+      "blob": "16b7244c8cbc435d286ceb15c30685a6c914d816",
+      "mode": "100644",
+      "sha256": "1023e21c7273e22de5e9eafadc7309ec26d8887295a0fd1e54d7536c62a22d28",
+      "status": "SOURCE_VERIFIED",
+      "claim": "Actual component registry status/preflight/activate/rollback CLI implementation.",
+      "bytes": 13025
+    },
+    {
+      "id": "p1-executable-recovery-cli",
+      "source_ref": "P1 R7 qualified executable subject",
+      "commit": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+      "tree": "00fbfa908edb1cc0da76b8ddca8ef21e2c68f1d7",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p1-runtime/recover_runtime.py",
+      "blob": "05d62e5b05a02cf53bb348a1ac729001fb101df0",
+      "mode": "100644",
+      "sha256": "4241dcf6c0b3b78930ce8cc56bbef01d20d253c2f76e098fa6edcef5b61eafd3",
+      "status": "HISTORICAL_EVIDENCE",
+      "claim": "Pinned executable recovery CLI and positional-prefix syntax; not executed by CP02.",
+      "bytes": 13136
+    },
+    {
+      "id": "p1-executable-cold-gates",
+      "source_ref": "P1 R7 qualified executable subject",
+      "commit": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+      "tree": "00fbfa908edb1cc0da76b8ddca8ef21e2c68f1d7",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p1-runtime/cold_recovery.py",
+      "blob": "fae20239021996de5102508958bc0c9bfe4ed984",
+      "mode": "100644",
+      "sha256": "1ef44283e24d8b102da0750b8f7eef43b8c8b3b33d52db0d9b04c5be35583f5f",
+      "status": "HISTORICAL_EVIDENCE",
+      "claim": "Pinned executable C02/C08 gates and sequential wheel requirements; not executed by CP02.",
+      "bytes": 81038
+    },
+    {
+      "id": "p1-executable-runtime-qualifier",
+      "source_ref": "P1 R7 qualified executable subject",
+      "commit": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+      "tree": "00fbfa908edb1cc0da76b8ddca8ef21e2c68f1d7",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p1-runtime/qualify_packages.py",
+      "blob": "abcf5d0ee1d3cd7c8721983ff66bc1bf34d6ce55",
+      "mode": "100644",
+      "sha256": "721370197452f97675f4ced314b9536fdd6626736670a0ecab3b4f1030347537",
+      "status": "HISTORICAL_EVIDENCE",
+      "claim": "Pinned executable new-runtime semantic/linkage qualifier; not executed by CP02.",
+      "bytes": 8747
+    },
+    {
+      "id": "p1-executable-startup-probe",
+      "source_ref": "P1 R7 qualified executable subject",
+      "commit": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+      "tree": "00fbfa908edb1cc0da76b8ddca8ef21e2c68f1d7",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p1-runtime/startup_probe.py",
+      "blob": "2c885771f9b483bb6b71cfe77ea15db9b7cf6ecc",
+      "mode": "100644",
+      "sha256": "856531b6c65305e04e6469aedd6aafc1859902684f3ab113ad788c7046f4407a",
+      "status": "HISTORICAL_EVIDENCE",
+      "claim": "Pinned executable guarded loopback startup probe; not run by CP02.",
+      "bytes": 5891
+    },
+    {
+      "id": "p1-executable-transport-controls",
+      "source_ref": "P1 R7 qualified executable subject",
+      "commit": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+      "tree": "00fbfa908edb1cc0da76b8ddca8ef21e2c68f1d7",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p1-runtime/transport_controls.sh",
+      "blob": "8767b56f8fe6b9d2277c1bd73e0e7a2d0d055974",
+      "mode": "100644",
+      "sha256": "a2f7a66d88a876b778085e82e42d8ac8a9c21c229bf2ccfc4398e36b8570f25c",
+      "status": "HISTORICAL_EVIDENCE",
+      "claim": "Pinned executable loopback transport control harness; not run by CP02.",
+      "bytes": 2410
     }
   ],
   "assertions": [
@@ -1586,8 +1686,8 @@
     },
     {
       "id": "GAP-01",
-      "claim": "The required Dec 11 master handoff could not be located by repository, GitHub code, local filesystem, or connected Drive search; its supplied SHA is unverified.",
-      "status": "BLOCKED",
+      "claim": "At CP01 time the required Dec 11 master handoff could not be located; supplied SHA was unverified. This historical observation is preserved; see supplemental CP02 recovery record.",
+      "status": "HISTORICAL_EVIDENCE",
       "source_refs": [
         "backend-integration-inventory"
       ]
@@ -1600,6 +1700,26 @@
         "backend-f01-contracts",
         "backend-persistence",
         "backend-component-registry"
+      ]
+    },
+    {
+      "id": "HANDOFF-CP02-01",
+      "claim": "The Dec 11 master handoff was byte/hash verified for CP02 and its applicable M5-01..05 requirements were reconciled; embedded historical prompts are not authority.",
+      "status": "HISTORICAL_EVIDENCE",
+      "source_refs": [
+        "p1-deployment-prep",
+        "p1-final-handoff"
+      ]
+    },
+    {
+      "id": "CP02-SCOPE-01",
+      "claim": "CP02 adds bounded preparation/preflight/tests only; no package installation, native recovery, database action, service start, staging, deployment, or official P8 ref update occurred.",
+      "status": "HISTORICAL_EVIDENCE",
+      "source_refs": [
+        "p1-executable-cold-gates",
+        "p1-executable-startup-probe",
+        "backend-persistence",
+        "backend-runbook"
       ]
     }
   ],
@@ -1635,12 +1755,14 @@
         "model-cucumber-requirements",
         "model-cucumber-readme",
         "model-tomato-class-names",
-        "model-tomato-requirements"
+        "model-tomato-requirements",
+        "p1-deployment-prep",
+        "backend-verify-integrity"
       ],
-      "current_scope": "Static pins/artifact identities inventoried; host identity measured. P1 accepted target is a separate Debian 12 x86_64 CPython 3.12.12 allocation; this host is Debian 12 x86_64 CPython 3.11.2.",
-      "existing_evidence": "P1 R7 historical target-specific runtime qualification and package freeze; current source registry/model artifacts; no P8 clean install.",
+      "current_scope": "CP02 adds source-linked install preparation, exact P1 C02/C08 floor documentation and read-only measured preflight. Backend requirements are not a complete hash lock; no install or qualification was run. Supplemental handoff identity is recorded in evidence/P8-CP02/SUPPLEMENTAL_HANDOFF_IDENTITY.json.",
+      "existing_evidence": "CP01 source inventory plus pinned P1 deployment/runtime evidence and CP02 read-only preflight/unit controls.",
       "existing_evidence_status": "HISTORICAL_EVIDENCE",
-      "pending_evidence": "Exact P8 clean-host install with complete resolved lock, native hashes, model verification, supported OS/ABI matrix, full approved test population, preserved failures and machine-readable reports.",
+      "pending_evidence": "Approved complete backend hash lock, authorized clean install, exact native/artifact identity, model verification, full approved tests and OS scope.",
       "intended_checkpoint": "P8-CP03+ after independent CP02 review; exact execution CP to be authorized separately.",
       "integration_prerequisite": "Independent P8 Central accepts source/allocation identity; P1/Central runtime obligations and model owners approve target matrix.",
       "status": "BLOCKED"
@@ -1661,12 +1783,16 @@
         "backend-f04-transport",
         "backend-f04-device-mqtt",
         "backend-central-cp01b",
-        "backend-f04-device-protection"
+        "backend-f04-device-protection",
+        "backend-weather-config",
+        "backend-model-adapters",
+        "backend-component-registry-implementation",
+        "p1-executable-startup-probe"
       ],
-      "current_scope": "Existing P1 deployment/recovery guidance, API/persistence/auth transport seams and subsystem storage boundaries are inventoried. No P8 deployment, secret configuration, database restore, broker or staging environment was touched.",
-      "existing_evidence": "P1 documented target-specific preparation and historical TLS/ACL evidence; static backend modules and P5 synthetic status only.",
+      "current_scope": "CP02 records local-only security/provisioning, source-derived configuration validation, SQLite backup boundary, and monitoring/restart/rollback preparation only; no services, credentials, database or staging were touched.",
+      "existing_evidence": "P1 historical loopback/TLS/ACL and guarded-startup evidence plus source-verified backend API/persistence interfaces; downstream interfaces and owner profile remain open.",
       "existing_evidence_status": "HISTORICAL_EVIDENCE",
-      "pending_evidence": "Owner-authorized exact deployment plan and least-privilege auth/TLS/ACL/config validation; one authoritative store decision; disposable backup/restore/corruption controls; monitoring/health/restart/rollback; authorized staging evidence.",
+      "pending_evidence": "Owner-approved deployment/reachability/auth/TLS/ACL/secrets/storage/retention/DB/RPO/RTO profile, isolated restore, monitoring/restart proof and separately authorized staging.",
       "intended_checkpoint": "P8-CP03+ after source/interface and deployment prerequisite reviews.",
       "integration_prerequisite": "Central F04/F05 acceptance, P5 G01 reconciliation, exact credentials/ACL and staging authorization.",
       "status": "INTEGRATION_PENDING"
@@ -1971,6 +2097,158 @@
       "status": "EXECUTED",
       "scope": "P8 CP01-R1 validator regression; disposable synthetic Git fixture; exact expected trusted identity passed explicitly.",
       "evidence": "evidence/P8-CP01-R1/junit.xml"
+    },
+    {
+      "id": "P8-CP02-T01",
+      "node_id": "test_staging_preflight.DocumentationConsistencyTests.test_docs_and_entrypoint_are_linked_and_no_execution_claim",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "CP02 focused read-only preflight/config/staging gate/unit suite; no service, installation or deployment.",
+      "evidence": "evidence/P8-CP02/staging_tests_final.junit.xml"
+    },
+    {
+      "id": "P8-CP02-T02",
+      "node_id": "test_staging_preflight.DocumentationConsistencyTests.test_documentation_entrypoints_match_source",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "CP02 focused read-only preflight/config/staging gate/unit suite; no service, installation or deployment.",
+      "evidence": "evidence/P8-CP02/staging_tests_final.junit.xml"
+    },
+    {
+      "id": "P8-CP02-T03",
+      "node_id": "test_staging_preflight.IdentityAndConfigurationTests.test_db_path_must_be_absolute_and_outside_checkout",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "CP02 focused read-only preflight/config/staging gate/unit suite; no service, installation or deployment.",
+      "evidence": "evidence/P8-CP02/staging_tests_final.junit.xml"
+    },
+    {
+      "id": "P8-CP02-T04",
+      "node_id": "test_staging_preflight.IdentityAndConfigurationTests.test_docs_head_and_wrong_tree_are_rejected",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "CP02 focused read-only preflight/config/staging gate/unit suite; no service, installation or deployment.",
+      "evidence": "evidence/P8-CP02/staging_tests_final.junit.xml"
+    },
+    {
+      "id": "P8-CP02-T05",
+      "node_id": "test_staging_preflight.IdentityAndConfigurationTests.test_dotenv_rejects_duplicate_and_unquoted_value_not_interpolated",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "CP02 focused read-only preflight/config/staging gate/unit suite; no service, installation or deployment.",
+      "evidence": "evidence/P8-CP02/staging_tests_final.junit.xml"
+    },
+    {
+      "id": "P8-CP02-T06",
+      "node_id": "test_staging_preflight.IdentityAndConfigurationTests.test_exact_p1_executable_identity_passes",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "CP02 focused read-only preflight/config/staging gate/unit suite; no service, installation or deployment.",
+      "evidence": "evidence/P8-CP02/staging_tests_final.junit.xml"
+    },
+    {
+      "id": "P8-CP02-T07",
+      "node_id": "test_staging_preflight.IdentityAndConfigurationTests.test_nonplaceholder_secret_is_not_claimed_as_verified_credential",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "CP02 focused read-only preflight/config/staging gate/unit suite; no service, installation or deployment.",
+      "evidence": "evidence/P8-CP02/staging_tests_final.junit.xml"
+    },
+    {
+      "id": "P8-CP02-T08",
+      "node_id": "test_staging_preflight.IdentityAndConfigurationTests.test_placeholder_secret_rejected_without_echoing_value",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "CP02 focused read-only preflight/config/staging gate/unit suite; no service, installation or deployment.",
+      "evidence": "evidence/P8-CP02/staging_tests_final.junit.xml"
+    },
+    {
+      "id": "P8-CP02-T09",
+      "node_id": "test_staging_preflight.IdentityAndConfigurationTests.test_source_commit_and_tree_must_both_match_reviewed_release",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "CP02 focused read-only preflight/config/staging gate/unit suite; no service, installation or deployment.",
+      "evidence": "evidence/P8-CP02/staging_tests_final.junit.xml"
+    },
+    {
+      "id": "P8-CP02-T10",
+      "node_id": "test_staging_preflight.IdentityAndConfigurationTests.test_unsafe_bind_weather_cors_and_forbidden_db_alias_rejected",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "CP02 focused read-only preflight/config/staging gate/unit suite; no service, installation or deployment.",
+      "evidence": "evidence/P8-CP02/staging_tests_final.junit.xml"
+    },
+    {
+      "id": "P8-CP02-T11",
+      "node_id": "test_staging_preflight.ResourceGateTests.test_each_floor_fails_just_below_exact_value",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "CP02 focused read-only preflight/config/staging gate/unit suite; no service, installation or deployment.",
+      "evidence": "evidence/P8-CP02/staging_tests_final.junit.xml"
+    },
+    {
+      "id": "P8-CP02-T12",
+      "node_id": "test_staging_preflight.ResourceGateTests.test_exact_thresholds_pass_except_per_wheel_not_measured",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "CP02 focused read-only preflight/config/staging gate/unit suite; no service, installation or deployment.",
+      "evidence": "evidence/P8-CP02/staging_tests_final.junit.xml"
+    },
+    {
+      "id": "P8-CP02-T13",
+      "node_id": "test_staging_preflight.ResourceGateTests.test_measurement_path_must_already_exist",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "CP02 focused read-only preflight/config/staging gate/unit suite; no service, installation or deployment.",
+      "evidence": "evidence/P8-CP02/staging_tests_final.junit.xml"
+    },
+    {
+      "id": "P8-CP02-T14",
+      "node_id": "test_staging_preflight.ResourceGateTests.test_unknown_is_unavailable_not_zero",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "CP02 focused read-only preflight/config/staging gate/unit suite; no service, installation or deployment.",
+      "evidence": "evidence/P8-CP02/staging_tests_final.junit.xml"
+    },
+    {
+      "id": "P8-CP02-T15",
+      "node_id": "test_staging_preflight.ResourceGateTests.test_wrong_platform_and_glibc_fail",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "CP02 focused read-only preflight/config/staging gate/unit suite; no service, installation or deployment.",
+      "evidence": "evidence/P8-CP02/staging_tests_final.junit.xml"
+    },
+    {
+      "id": "P8-CP02-T16",
+      "node_id": "test_staging_preflight.StagingAndRollbackGateTests.test_all_explicit_staging_evidence_passes_design_gate_only",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "CP02 focused read-only preflight/config/staging gate/unit suite; no service, installation or deployment.",
+      "evidence": "evidence/P8-CP02/staging_tests_final.junit.xml"
+    },
+    {
+      "id": "P8-CP02-T17",
+      "node_id": "test_staging_preflight.StagingAndRollbackGateTests.test_all_future_staging_gates_required",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "CP02 focused read-only preflight/config/staging gate/unit suite; no service, installation or deployment.",
+      "evidence": "evidence/P8-CP02/staging_tests_final.junit.xml"
+    },
+    {
+      "id": "P8-CP02-T18",
+      "node_id": "test_staging_preflight.StagingAndRollbackGateTests.test_rollback_is_blocked_without_each_prerequisite",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "CP02 focused read-only preflight/config/staging gate/unit suite; no service, installation or deployment.",
+      "evidence": "evidence/P8-CP02/staging_tests_final.junit.xml"
+    },
+    {
+      "id": "P8-CP02-T19",
+      "node_id": "test_staging_preflight.StagingAndRollbackGateTests.test_rollback_prerequisites_are_explicit_and_nonexecuting",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "CP02 focused read-only preflight/config/staging gate/unit suite; no service, installation or deployment.",
+      "evidence": "evidence/P8-CP02/staging_tests_final.junit.xml"
     }
   ],
   "test_exclusions": [
@@ -1997,6 +2275,56 @@
     {
       "scope": "Physical hardware, flashing, actuation and target interoperability",
       "reason": "Explicitly not authorized; no physical device or hardware evidence is present in CP01.",
+      "status": "EXCLUDED"
+    },
+    {
+      "scope": "P1 C01-C13 runtime recovery/resume/qualification and C08 wheel install",
+      "reason": "Native recovery and actual installation are outside CP02 authorization; per-wheel resource measurement therefore unavailable.",
+      "status": "EXCLUDED"
+    },
+    {
+      "scope": "Dependency resolution, package install, native build and system-library substitution",
+      "reason": "No package installation or host mutation is authorized; a clean install is not CP02 scope.",
+      "status": "EXCLUDED"
+    },
+    {
+      "scope": "Full backend/shared F01-F05 regression and all historical broad test populations",
+      "reason": "CP02 is limited to 19 focused controls plus the 28 CP01 inventory-verifier regression tests; no broad backend regression authorized.",
+      "status": "EXCLUDED"
+    },
+    {
+      "scope": "Real-model inference, model accuracy, agronomic validity and model-owner acceptance",
+      "reason": "Model execution and specialist/owner validation are not authorized or in this bounded preparation scope.",
+      "status": "EXCLUDED"
+    },
+    {
+      "scope": "API, worker, Mosquitto, service-manager or broker start; actual network/endpoint connection",
+      "reason": "Service starts and external/LAN connections are prohibited; no staging target or connection authority.",
+      "status": "EXCLUDED"
+    },
+    {
+      "scope": "Database open, migration, backup, restore, corruption, restart or data mutation",
+      "reason": "No database operation is authorized; data profile, retention, RPO/RTO and owner restore decisions remain open.",
+      "status": "EXCLUDED"
+    },
+    {
+      "scope": "Clean-host, consuming-allocation and Windows/Linux compatibility qualification",
+      "reason": "No clean target installation or Windows runtime was authorized; current allocation preflight is not qualification.",
+      "status": "EXCLUDED"
+    },
+    {
+      "scope": "TLS/ACL/secret provisioning, local/LAN/hosted actual staging or production deployment",
+      "reason": "Owner security/deployment decisions and separate staging authorization are pending.",
+      "status": "EXCLUDED"
+    },
+    {
+      "scope": "J1-J6 integrated journeys, GUI/REST/firmware/client integration, performance and long-run tests",
+      "reason": "Cross-lane interfaces remain pending; no connected subsystem execution in CP02.",
+      "status": "EXCLUDED"
+    },
+    {
+      "scope": "CP03+, Central integration, merge, release decision and physical actuation",
+      "reason": "Explicitly outside current authorization; CP02 independent review remains pending.",
       "status": "EXCLUDED"
     }
   ],
@@ -2284,6 +2612,24 @@
       "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
       "status": "SOURCE_VERIFIED",
       "binding_basis": "authenticated entry snapshot; ref name annotated as entry-time identity"
+    }
+  ],
+  "supplemental_external_sources": [
+    {
+      "id": "supplemental-central-master-handoff-20261211",
+      "path": "evidence/P8-CP02/AGRISENSE_NEW_CENTRAL_MASTER_HANDOFF_20261211.md",
+      "bytes": 235553,
+      "sha256": "3013e429f08edce9bbd54e3af6df6c496fab397c91abd821700dc06fe8219904",
+      "source_type": "user_supplied_external_document",
+      "utf8_verified": true,
+      "cp01_historical_status_preserved": true,
+      "used_for_requirements": [
+        "M5-01",
+        "M5-02",
+        "M5-03",
+        "M5-04",
+        "M5-05"
+      ]
     }
   ]
 }

@@ -1,0 +1,2289 @@
+{
+  "schema_version": 1,
+  "repository": {
+    "name": "abdelrahmanmohamedhafez7-droid/Agrisence",
+    "repository_id": 1465939392,
+    "visibility": "public"
+  },
+  "inventory_scope": "P8 CP01 source/contract inventory and non-invasive verifier only; no M5 runtime, integration, deployment, or hardware qualification.",
+  "allowed_paths": [
+    "docs/M3/parallel/P8-release-preparation/",
+    "scripts/parallel/p8_release_preparation/",
+    "tests/parallel/p8_release_preparation/"
+  ],
+  "protected_paths": [
+    "iot/**",
+    "services/**",
+    "api/**",
+    "shared storage/migrations/schedulers/**",
+    "registries/**",
+    "shared tests/global pytest/CI/deployment/root requirements/**",
+    "docs/M3/central_integration/**",
+    "docs/M3/parallel/{other lanes}/**",
+    "existing A1-A7/P1-P7 artifacts/**"
+  ],
+  "proposed_write_paths": [
+    "docs/M3/parallel/P8-release-preparation/STATUS.md",
+    "docs/M3/parallel/P8-release-preparation/STATUS.json",
+    "docs/M3/parallel/P8-release-preparation/SOURCE_INVENTORY.md",
+    "docs/M3/parallel/P8-release-preparation/SOURCE_INVENTORY.json",
+    "docs/M3/parallel/P8-release-preparation/REQUIREMENT_MATRIX.json",
+    "docs/M3/parallel/P8-release-preparation/INTERFACE_REGISTER.md",
+    "docs/M3/parallel/P8-release-preparation/PATH_ALLOWLIST.md",
+    "docs/M3/parallel/P8-release-preparation/CHANGELOG.md",
+    "docs/M3/parallel/P8-release-preparation/HANDOFF_MANIFEST.json",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/entry_receipt.json",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/protected_refs_before.txt",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/source_discovery.log",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/environment.json",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/dependency_pins.json",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/source_identity_verification.log",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/test_collection.txt",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/test_console.log",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/junit.xml",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/inventory_positive.log",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/negative_controls.json",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/failed_attempts.json",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/publication_preflight.json",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/manifest_identity.txt",
+    "scripts/parallel/p8_release_preparation/validate_inventory.py",
+    "scripts/parallel/p8_release_preparation/run_inventory_tests.py",
+    "tests/parallel/p8_release_preparation/test_validate_inventory.py",
+    "tests/parallel/p8_release_preparation/__init__.py",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/repository_readback.json",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/test_console_attempt01.log",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/junit-attempt01.xml",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/test_console_attempt02.log",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/junit-attempt02.xml",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/pinned_lane_identity.log",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/pre_r1_candidate_snapshot.tar",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/pre_r1_candidate_snapshot.json",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/run_identity.json",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/test_collection.txt",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/test_console.log",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/junit.xml",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/production_inventory_validation.log",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/causal_controls.json",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/classification_audit.json",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/causal_controls_driver.txt",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/failed_attempts.json",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/recovered_evidence.json",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/publication_observation.json",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/continuation_preflight.json"
+  ],
+  "status_vocabulary": [
+    "BLOCKED",
+    "EXTERNAL_PENDING",
+    "HISTORICAL_EVIDENCE",
+    "INTEGRATION_PENDING",
+    "NOT_EXECUTED",
+    "PROPOSED",
+    "SOURCE_VERIFIED"
+  ],
+  "source_records": [
+    {
+      "id": "backend-main",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/main.py",
+      "blob": "0c538d8ac9a677e4bcdd82c638553810861fa680",
+      "mode": "100644",
+      "sha256": "95541b427c102958d29257f3e3d8761d164f4c9008a86f9610db1898b92075ae",
+      "status": "SOURCE_VERIFIED",
+      "claim": "Compatibility application entry re-export.",
+      "bytes": 101
+    },
+    {
+      "id": "backend-api-app",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+      "blob": "3f06c080619ecc19c8b9220e908daebf52ed6cb3",
+      "mode": "100644",
+      "sha256": "8fb3ad2c70a9c22ec2a86f74dc744fcfe1187be9a2f7154abd9afbcbf20245be",
+      "status": "SOURCE_VERIFIED",
+      "claim": "FastAPI application, middleware, route registrations and configured SQLite path.",
+      "bytes": 120634
+    },
+    {
+      "id": "backend-api-unified",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/unified_workflow.py",
+      "blob": "448f4a6886b82eeddbf38cc2b6f895c36f25c849",
+      "mode": "100644",
+      "sha256": "21f036b97bb7352347fb691256506f1586dffb750c8446b3cea9d4a5923118ad",
+      "status": "SOURCE_VERIFIED",
+      "claim": "Unified API workflow surface.",
+      "bytes": 86235
+    },
+    {
+      "id": "backend-orchestrator",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/system_orchestrator.py",
+      "blob": "a15e59c143cf9480a3f3ae949ad57d25497fc550",
+      "mode": "100644",
+      "sha256": "56548dc3a546e128e4faf8d4314a029936ca3300c1ea11362f9cf39451f9e435",
+      "status": "SOURCE_VERIFIED",
+      "claim": "Existing backend orchestration composition.",
+      "bytes": 7041
+    },
+    {
+      "id": "backend-persistence",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/services/persistence.py",
+      "blob": "18cba2a37597fe061242392793b1277768287f76",
+      "mode": "100644",
+      "sha256": "6e13f02d92180180ffd7352f9ec71cff7c9cfdff6bebf9e05723c328e25827e9",
+      "status": "SOURCE_VERIFIED",
+      "claim": "SQLite greenhouse/domain persistence and additive migration boundary.",
+      "bytes": 69044
+    },
+    {
+      "id": "backend-f01-contracts",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f01_contracts.py",
+      "blob": "33b3d6330de56f6df14e97790a25e30c21a0f45f",
+      "mode": "100644",
+      "sha256": "2798037d7aad2626723f629da272a2e69f1ff33de180b95a8661a8f9b0a58452",
+      "status": "SOURCE_VERIFIED",
+      "claim": "Strict F01 message contract/parser; exact expected Git blob pinned by directive.",
+      "bytes": 32912
+    },
+    {
+      "id": "backend-f02-database",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f02_database.py",
+      "blob": "8b72f6ee983b6c0a7baaf34632127228e80717f3",
+      "mode": "100644",
+      "sha256": "17f5556fa6464618e683d8e467a1caca8a234d9c2235ba3f811c6c4626ed8fc7",
+      "status": "SOURCE_VERIFIED",
+      "claim": "F02 database provisioning, migration and synthetic fixture safeguards.",
+      "bytes": 19157
+    },
+    {
+      "id": "backend-f02-managed",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f02_managed_database.py",
+      "blob": "332447ef5b4af022474c04e4da261301982efcda",
+      "mode": "100644",
+      "sha256": "daa9f3b36b6af9f3a99f0a4ed6a81ed9e3c73f3b2476d3afd645779ab8362a07",
+      "status": "SOURCE_VERIFIED",
+      "claim": "F02 managed runtime/transaction authority.",
+      "bytes": 13213
+    },
+    {
+      "id": "backend-f02c-repository",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f02c_repository.py",
+      "blob": "f180e993af96bc25d3496f42692b6930e4f8c96e",
+      "mode": "100644",
+      "sha256": "58e9658d35096670a8f30b35bb2e5245d3a86e43118189f0ad38e9194d5a178a",
+      "status": "SOURCE_VERIFIED",
+      "claim": "Tenant/deployment/node/session/channel-qualified read repository.",
+      "bytes": 38584
+    },
+    {
+      "id": "backend-f02c-worker",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f02c_worker.py",
+      "blob": "a047b0bbe9e80be41ef72931ce1d8cb29d0827e3",
+      "mode": "100644",
+      "sha256": "e4a537968b6de9dc485b936673cb4d77efb53f91eb951f3bdefde0df5c71c417",
+      "status": "SOURCE_VERIFIED",
+      "claim": "F02-C evidence worker source; does not imply process supervision.",
+      "bytes": 24837
+    },
+    {
+      "id": "backend-f03-authority",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f03_authority.py",
+      "blob": "15ea5cdea3196a4ff0896e72d2686eaf5e9de591",
+      "mode": "100644",
+      "sha256": "99ed841496e09613cefed1522fe721c4973edab76c4b1ef5e7691c73ff9d866e",
+      "status": "SOURCE_VERIFIED",
+      "claim": "F03 trusted publisher/principal authority seams.",
+      "bytes": 9781
+    },
+    {
+      "id": "backend-f03-ledger",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f03_ledger.py",
+      "blob": "a3feb1804c12a8a2299b92cf9d27688004110241",
+      "mode": "100644",
+      "sha256": "42f2f54b50c442873806d468581faa4751af95174e0f3456ae0ab3c0ccd86249",
+      "status": "SOURCE_VERIFIED",
+      "claim": "F03 operation ledger/idempotency state.",
+      "bytes": 24492
+    },
+    {
+      "id": "backend-f03-inbox",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f03_inbox.py",
+      "blob": "5eb034d20dc2afdd9809b364055db190e5cc7adf",
+      "mode": "100644",
+      "sha256": "031c793e6a74c08a2beadeb1c1465f769c94afcb25029c573b53e86a20c0fc80",
+      "status": "SOURCE_VERIFIED",
+      "claim": "F03 replay/inbox boundary.",
+      "bytes": 22613
+    },
+    {
+      "id": "backend-f03-outbox",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f03_outbox.py",
+      "blob": "a297c66a00dbf0137d5749da6574745f1cfafae5",
+      "mode": "100644",
+      "sha256": "380c5835071fa74b616458e723721464cf4298e889554e8e02b84547f116daa0",
+      "status": "SOURCE_VERIFIED",
+      "claim": "F03 durable outbox boundary.",
+      "bytes": 36999
+    },
+    {
+      "id": "backend-model-registry",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/model_registry.json",
+      "blob": "0b002bfc617017c78a62a191ca0b6881887b97ac",
+      "mode": "100644",
+      "sha256": "293a96280fc05aacbd3383640ad7ff40878654a10c75a8c222a1ef42f6b2bab8",
+      "status": "SOURCE_VERIFIED",
+      "claim": "Model versions and status declarations.",
+      "bytes": 2514
+    },
+    {
+      "id": "backend-component-registry",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/component_registry.json",
+      "blob": "3e699c5430c53cf0dc99269db57ad28b7840c4a8",
+      "mode": "100644",
+      "sha256": "d40a6374339a20d452b8b0ebff5b67281cf912221f111a19dbeeda02e9cab894",
+      "status": "SOURCE_VERIFIED",
+      "claim": "Component versions and review/release status declarations.",
+      "bytes": 3289
+    },
+    {
+      "id": "backend-integration-inventory",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/INTEGRATION_INVENTORY.json",
+      "blob": "4973d57604ffbc134db4bd72ddcd9b3e0b631744",
+      "mode": "100644",
+      "sha256": "723dcc87b0b9b9cebf002e3f7c5122970beef7dc81dda0cfd9e5866698890ff9",
+      "status": "SOURCE_VERIFIED",
+      "claim": "Source manifest/navigation inventory.",
+      "bytes": 10674
+    },
+    {
+      "id": "backend-release-info",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/RELEASE_INFO.json",
+      "blob": "e08bb3bbabf8497b2e9363caaa66ce8af7188af1",
+      "mode": "100644",
+      "sha256": "9e843ef08d448b34d666a3a165d63b340693db7268826b3c6f4ffdfd944ade92",
+      "status": "SOURCE_VERIFIED",
+      "claim": "Historical release metadata; not current M5 acceptance.",
+      "bytes": 2631
+    },
+    {
+      "id": "backend-req-runtime",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/requirements.txt",
+      "blob": "fc2ac81776ae43a65f819466d2c96ff3a8c20731",
+      "mode": "100644",
+      "sha256": "4100b8953853e2616efa4c5ef7a8f4b17a7889a204cbdaa6ef5d282135dcc32e",
+      "status": "SOURCE_VERIFIED",
+      "claim": "Backend runtime requirement pins/ranges.",
+      "bytes": 363
+    },
+    {
+      "id": "backend-req-unified",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/requirements-unified.txt",
+      "blob": "459a056b51372b9315ea92485ceae6f44b64196a",
+      "mode": "100644",
+      "sha256": "d47022ef1f229d496d00efc2e0bef147136ebcb96da42b83325d22f444be711f",
+      "status": "SOURCE_VERIFIED",
+      "claim": "Unified model/runtime requirement pins/ranges.",
+      "bytes": 308
+    },
+    {
+      "id": "backend-req-contract",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/requirements-contract-tests.txt",
+      "blob": "c027638c0965dd09549b096b8299859568c10913",
+      "mode": "100644",
+      "sha256": "cf622f25b2dea68e0fb3f87714b90acd9e977da7ea3c7aefb2fdbd2f3137dd4e",
+      "status": "SOURCE_VERIFIED",
+      "claim": "Exact contract-test dependency pins.",
+      "bytes": 163
+    },
+    {
+      "id": "backend-runbook",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/LOCAL_SETUP_AND_RUNBOOK.md",
+      "blob": "68d6344e95e4c445f210c6bfca0e16176db7e521",
+      "mode": "100644",
+      "sha256": "9eb7a1be74bc1bd91b909000b73353dda09a6098fa9a0bb74630de76465d73ef",
+      "status": "SOURCE_VERIFIED",
+      "claim": "Existing legacy/local runbook; not executed as deployment authority.",
+      "bytes": 3665
+    },
+    {
+      "id": "backend-install-ar",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/INSTALL_AR.md",
+      "blob": "94f4cc1f6a94a3a4f162998056d73909e2473bfa",
+      "mode": "100644",
+      "sha256": "dc9c471c9c30df8e78444db360d508d5bbc5303b1df200d855237cf2195d7570",
+      "status": "SOURCE_VERIFIED",
+      "claim": "Existing Arabic installation instructions; static only.",
+      "bytes": 1752
+    },
+    {
+      "id": "backend-architecture-guide",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/ARCHITECTURE_AND_COMPONENT_REPLACEMENT_GUIDE.md",
+      "blob": "fcf8a2610d8501a1ba5bfc98918ca00d019f2538",
+      "mode": "100644",
+      "sha256": "c458ed559a673c90be24d360c532c659973fbd0fa4586ff50a07f3b4910ae6d5",
+      "status": "SOURCE_VERIFIED",
+      "claim": "Architecture and component lifecycle guide; static only.",
+      "bytes": 5112
+    },
+    {
+      "id": "backend-verify-install",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/verify_install.py",
+      "blob": "0aba8eaea6f4ff691d6842e1edd174b792ee5e9d",
+      "mode": "100644",
+      "sha256": "44cc9e47236c774a5c28d4e5abce08e3b7dee48c96cb95cd7e5a71f0954d4c60",
+      "status": "SOURCE_VERIFIED",
+      "claim": "Existing install verification entry; not executed.",
+      "bytes": 1568
+    },
+    {
+      "id": "backend-verify-models",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/verify_real_models.py",
+      "blob": "c344e9b6436d40f9b6af1ff0a088f300b510da8a",
+      "mode": "100644",
+      "sha256": "03d16276f25bfffb2476dcab7c5c5ad737929182c9041a70e5b747cd106824d3",
+      "status": "SOURCE_VERIFIED",
+      "claim": "Existing real-model verification entry; not executed.",
+      "bytes": 1283
+    },
+    {
+      "id": "backend-verify-integrity",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/verify_source_integrity.py",
+      "blob": "dfdf8d690cd4ed549cc951ea7131b8cb7ce6246a",
+      "mode": "100644",
+      "sha256": "5bde9c8762c9e627cc42b741887b641a401e62578d43e0955c0b499f146aa6a0",
+      "status": "SOURCE_VERIFIED",
+      "claim": "Existing source integrity verifier; not executed.",
+      "bytes": 1028
+    },
+    {
+      "id": "backend-crop-config",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/config/crop_models.json",
+      "blob": "c833c5e5ee55de09a30f282265344fb6b8f79b90",
+      "mode": "100644",
+      "sha256": "6963a26342df6f1d1cab41a0a7889be4f399820d97057954d9560ff8851104f3",
+      "status": "SOURCE_VERIFIED",
+      "claim": "Crop routing/model family declarations.",
+      "bytes": 612
+    },
+    {
+      "id": "backend-model-metadata",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/artifacts/metadata.json",
+      "blob": "52d669e297f6d76a21fd5287cc940490394a9e19",
+      "mode": "100644",
+      "sha256": "92f504424737647fd176aa15be4c8affa2db2c22777122953f65b1ac46bc737b",
+      "status": "SOURCE_VERIFIED",
+      "claim": "Forecast feature/input/horizon declarations.",
+      "bytes": 1904
+    },
+    {
+      "id": "model-catboost",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/artifacts/catboost_tair.cbm",
+      "blob": "eb71d1d5776e511757d5124eda1c58680b2d21d0",
+      "mode": "100644",
+      "sha256": "1cc640fea649daa8c4d90cd907f8c3a3c862d2fdf3b51741ca8958baef523cb8",
+      "status": "SOURCE_VERIFIED",
+      "claim": "In-tree forecast model artifact; identity only, no inference.",
+      "bytes": 560288
+    },
+    {
+      "id": "model-gru",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/artifacts/gru_model.keras",
+      "blob": "85ae36549a7a1dd22dd9795ba30aa7a51e257983",
+      "mode": "100644",
+      "sha256": "b885b95e0aee1ccc5caca474d0e529156889c5f14de1891f4c2e14334153e142",
+      "status": "SOURCE_VERIFIED",
+      "claim": "In-tree forecast model artifact; identity only, no inference.",
+      "bytes": 231943
+    },
+    {
+      "id": "model-cucumber-classifier",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/models/cucumber/v1/bestmodel.pt",
+      "blob": "7318acfb55f0987c24f28b33ef70949aa4afe6c9",
+      "mode": "100644",
+      "sha256": "22b80a1570ee071341eee00cb64b25834667388b0d97c08856721c93cb0bb0a0",
+      "status": "SOURCE_VERIFIED",
+      "claim": "In-tree cucumber model weight; development/validation status only.",
+      "bytes": 16367321
+    },
+    {
+      "id": "model-cucumber-lesion",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/models/cucumber/v1/lesion_detector_yolo11n.pt",
+      "blob": "712ea9fe51aa3c62c84ef50bd601729018afd0ed",
+      "mode": "100644",
+      "sha256": "15d4399e4f20ff774969cab2c06495e13c96fb2365b707d3a278e54fcaf57ec2",
+      "status": "SOURCE_VERIFIED",
+      "claim": "In-tree cucumber detector artifact; identity only.",
+      "bytes": 5505178
+    },
+    {
+      "id": "model-tomato-classifier",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/models/tomato/v1/best_finetuned_model.pth",
+      "blob": "1bce4e15284ded3113aa7de32f92f1651bbe740d",
+      "mode": "100644",
+      "sha256": "b5c498e22a2162f6a6ba84e45a7747426f65f1181325594dc771f0a9fa1184c7",
+      "status": "SOURCE_VERIFIED",
+      "claim": "In-tree tomato model weight; development/validation status only.",
+      "bytes": 16384581
+    },
+    {
+      "id": "backend-test-six-journeys",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_six_journey_contracts.py",
+      "blob": "a9549525f92441a07c47985f321c80ce97bc4ab6",
+      "mode": "100644",
+      "sha256": "801b3bd4b364c75f8f4fd800bb33895e3814334eeb70bfdc9701ab2161bf58ae",
+      "status": "SOURCE_VERIFIED",
+      "claim": "Existing six-journey test source; not run in CP01.",
+      "bytes": 9910
+    },
+    {
+      "id": "backend-test-api-persistence",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_api_persistence.py",
+      "blob": "1b54a96a7f254408b8f4592e48258f40567a1660",
+      "mode": "100644",
+      "sha256": "2188ae887513ab566c9c8c1a1f645e255d963547139ae6c8e39ec97c74462754",
+      "status": "SOURCE_VERIFIED",
+      "claim": "Existing API/persistence test source; not run in CP01.",
+      "bytes": 4984
+    },
+    {
+      "id": "backend-test-f01-d1",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f01_d1_contracts.py",
+      "blob": "32652f1c898f06faadf608ae10d02e52a18e7e97",
+      "mode": "100644",
+      "sha256": "28f6d95807fd5095f944d56d1e4c2ba7b2631fab747935c5a78f131c3c5f029b",
+      "status": "SOURCE_VERIFIED",
+      "claim": "Existing F01 contract test source; not run in CP01.",
+      "bytes": 10638
+    },
+    {
+      "id": "backend-test-f04-transport",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f04_transport.py",
+      "blob": "9e597389baa82b738ac25d4d956ae4bdbd7b1519",
+      "mode": "100644",
+      "sha256": "18f5f0f5968c0d67283d608df324670cc26e5e68350e8c93b7711b961153ed81",
+      "status": "SOURCE_VERIFIED",
+      "claim": "Existing F04 transport test source; not run in CP01.",
+      "bytes": 11132
+    },
+    {
+      "id": "backend-test-f04-restart",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f04_restart_recovery.py",
+      "blob": "2cdcd693b0ad88e0cbfd7d0c6afe18a96c8fcbba",
+      "mode": "100644",
+      "sha256": "02710544dc790fb61d1896ee09a8530ce0570edfbac44c75ec7e50052b55746f",
+      "status": "SOURCE_VERIFIED",
+      "claim": "Existing F04 restart test source; not run in CP01.",
+      "bytes": 26603
+    },
+    {
+      "id": "backend-test-models",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_m3_b_real_models.py",
+      "blob": "b50ad76c494e5527047d48d60b8f2292557bf3d3",
+      "mode": "100644",
+      "sha256": "628be25102df6113655cf18b3744b557a6fe9fb632c9b39f5b764667b7fd6eac",
+      "status": "SOURCE_VERIFIED",
+      "claim": "Existing real-model test source; not run in CP01.",
+      "bytes": 19370
+    },
+    {
+      "id": "backend-central-cp01b",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/cp01-b/CENTRAL-INTEGRATION-CP01-B-coordination-packet.md",
+      "blob": "912838b3cf3cdc0a67b92b9f9e6c325acda3dd9e",
+      "mode": "100644",
+      "sha256": "ecc6610d2085ebae95896141db5c5d137cb6347b58eee22ff2b2476d80363500",
+      "status": "HISTORICAL_EVIDENCE",
+      "claim": "Moving General Central evidence records a blocked runtime identity gate; not an accepted P8 baseline.",
+      "bytes": 6911
+    },
+    {
+      "id": "backend-f03-a06-evidence",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f03/cp03-connected-simulation/a06_worker_qualification.json",
+      "blob": "21c28c3d573d7e9d70a17399f9c615a3de374ea2",
+      "mode": "100644",
+      "sha256": "bb10b22252cba43281207cd7b222ef703fdab3eba10a452f71fc510d88df9d27",
+      "status": "HISTORICAL_EVIDENCE",
+      "claim": "Historical worker qualification evidence only.",
+      "bytes": 5771
+    },
+    {
+      "id": "p1-final-handoff",
+      "source_ref": "refs/heads/parallel/p1-runtime-recovery",
+      "commit": "ad830a796473485dc0ca9c15db4dd8ba842e5fb4",
+      "tree": "3fa9e9d8cda1ca6e8653d6fff027cf82a23987e6",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P1-runtime/P1_FINAL_HANDOFF.md",
+      "blob": "9972fc78b1fef3bdf0e8fe3546bc58b4aa12e410",
+      "mode": "100644",
+      "sha256": "ea6771bc07c6ba27dbde9f628d8a39a9f15826944de01be6e50c634723de85e1",
+      "status": "HISTORICAL_EVIDENCE",
+      "claim": "P1 final handoff states accepted P1-04 reference, qualified executable and open P1/central obligations.",
+      "bytes": 10518
+    },
+    {
+      "id": "p1-review-packet",
+      "source_ref": "refs/heads/parallel/p1-runtime-recovery",
+      "commit": "ad830a796473485dc0ca9c15db4dd8ba842e5fb4",
+      "tree": "3fa9e9d8cda1ca6e8653d6fff027cf82a23987e6",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P1-runtime/CENTRAL_REVIEW_PACKET.md",
+      "blob": "71380b25e9480cbb821973fe2f6f1d4ce3dfcc77",
+      "mode": "100644",
+      "sha256": "c17efd6a9466d6a2067e6e4ae2b744baa4b95c0a252f24864ffb942d4c76fcb3",
+      "status": "HISTORICAL_EVIDENCE",
+      "claim": "P1 CP09 final candidate review packet.",
+      "bytes": 6808
+    },
+    {
+      "id": "p1-deployment-prep",
+      "source_ref": "refs/heads/parallel/p1-runtime-recovery",
+      "commit": "ad830a796473485dc0ca9c15db4dd8ba842e5fb4",
+      "tree": "3fa9e9d8cda1ca6e8653d6fff027cf82a23987e6",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P1-runtime/DEPLOYMENT_PREPARATION.md",
+      "blob": "3acc8cdcdd354001572cddc44037acb8c5e1edec",
+      "mode": "100644",
+      "sha256": "5cf5cddb212809da5af199e1a58f4c0dd6e9b9c46cf7df76a70b4fbeb9910f61",
+      "status": "HISTORICAL_EVIDENCE",
+      "claim": "P1 deployment preparation instructions and explicit non-production limits.",
+      "bytes": 46095
+    },
+    {
+      "id": "p1-recovery",
+      "source_ref": "refs/heads/parallel/p1-runtime-recovery",
+      "commit": "ad830a796473485dc0ca9c15db4dd8ba842e5fb4",
+      "tree": "3fa9e9d8cda1ca6e8653d6fff027cf82a23987e6",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P1-runtime/RECOVERY.md",
+      "blob": "33b570b20e2ca8f95d3ea199baaa376d36ddfbc0",
+      "mode": "100644",
+      "sha256": "ac6013b4c6097a98b087ab26cc3fe8f3153983c8ff1fd358cf959fb00cf7d128",
+      "status": "HISTORICAL_EVIDENCE",
+      "claim": "P1 recovery record.",
+      "bytes": 16551
+    },
+    {
+      "id": "p1-handoff-manifest",
+      "source_ref": "refs/heads/parallel/p1-runtime-recovery",
+      "commit": "ad830a796473485dc0ca9c15db4dd8ba842e5fb4",
+      "tree": "3fa9e9d8cda1ca6e8653d6fff027cf82a23987e6",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P1-runtime/HANDOFF_MANIFEST.json",
+      "blob": "fa5d68889c8ad99c0e3b9be71a69ba30b07ed521",
+      "mode": "100644",
+      "sha256": "193c6d2413126b9481f0f0d7282712b5d82a1eeacdd1186a4bce7f439794b433",
+      "status": "HISTORICAL_EVIDENCE",
+      "claim": "Pinned P1 handoff manifest.",
+      "bytes": 1694953
+    },
+    {
+      "id": "p1-recovery-lock",
+      "source_ref": "refs/heads/parallel/p1-runtime-recovery",
+      "commit": "ad830a796473485dc0ca9c15db4dd8ba842e5fb4",
+      "tree": "3fa9e9d8cda1ca6e8653d6fff027cf82a23987e6",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P1-runtime/RECOVERY_INPUT_LOCK.json",
+      "blob": "b27b68ff024ee29acac44e5f96aaca3e697bad04",
+      "mode": "100644",
+      "sha256": "063eeeca0231865878beebd852491d2a57075f5e69b5b87bd9793a7ccceb1d43",
+      "status": "HISTORICAL_EVIDENCE",
+      "claim": "P1 native/archive input lock.",
+      "bytes": 142199
+    },
+    {
+      "id": "p1-canonical-identity",
+      "source_ref": "refs/heads/parallel/p1-runtime-recovery",
+      "commit": "ad830a796473485dc0ca9c15db4dd8ba842e5fb4",
+      "tree": "3fa9e9d8cda1ca6e8653d6fff027cf82a23987e6",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P1-runtime/CANONICAL_IDENTITY.json",
+      "blob": "050ee2351434a0c6270a2b2601b495cfcb3a02e4",
+      "mode": "100644",
+      "sha256": "591de0c1a9c691edcaae3da1adeeaef00ea1c074bf4583fdc11e07c1fd0fa5c2",
+      "status": "HISTORICAL_EVIDENCE",
+      "claim": "P1 runtime identity pins.",
+      "bytes": 41333
+    },
+    {
+      "id": "p2-status",
+      "source_ref": "refs/heads/parallel/p2-flutter-handoff",
+      "commit": "671ed4c3ef2ec709da2245917de54b82f2332293",
+      "tree": "ad2072fb3b87f11a848b1a8958f1b3ea32a078b5",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P2-flutter/STATUS.md",
+      "blob": "65c4bcb6d5d0a2a32f5abe1b27b1eff7827eb8f2",
+      "mode": "100644",
+      "sha256": "a0e9f64b6f3b3ebc7600b00cd50e5765977944442355bc3b82bc0ba44637d2cc",
+      "status": "HISTORICAL_EVIDENCE",
+      "claim": "P2 bounded development handoff, mock-only routes and no live integration.",
+      "bytes": 1485
+    },
+    {
+      "id": "p2-acceptance",
+      "source_ref": "refs/heads/parallel/p2-flutter-handoff",
+      "commit": "671ed4c3ef2ec709da2245917de54b82f2332293",
+      "tree": "ad2072fb3b87f11a848b1a8958f1b3ea32a078b5",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P2-flutter/CP04_ACCEPTANCE.json",
+      "blob": "5ce693db40dfbca3ce5f56d0c253a10149814ad4",
+      "mode": "100644",
+      "sha256": "3b855bc5ddb740c436370eb693305c9dcd535116a16f3afa975d37d6c127335b",
+      "status": "HISTORICAL_EVIDENCE",
+      "claim": "P2 independent bounded acceptance record.",
+      "bytes": 1556
+    },
+    {
+      "id": "p2-handoff-manifest",
+      "source_ref": "refs/heads/parallel/p2-flutter-handoff",
+      "commit": "671ed4c3ef2ec709da2245917de54b82f2332293",
+      "tree": "ad2072fb3b87f11a848b1a8958f1b3ea32a078b5",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P2-flutter/HANDOFF_MANIFEST.json",
+      "blob": "76319c4de960873ee6eaa785228bfeb546b86a0a",
+      "mode": "100644",
+      "sha256": "c9626028523050abc2f33ef8c69538903ea71cb4b3fc78b68a3912dd266cbb1d",
+      "status": "HISTORICAL_EVIDENCE",
+      "claim": "P2 handoff manifest; exact blob expected by directive.",
+      "bytes": 12640
+    },
+    {
+      "id": "p2-contract-manifest",
+      "source_ref": "refs/heads/parallel/p2-flutter-handoff",
+      "commit": "671ed4c3ef2ec709da2245917de54b82f2332293",
+      "tree": "ad2072fb3b87f11a848b1a8958f1b3ea32a078b5",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P2-flutter/CONTRACT_MANIFEST.json",
+      "blob": "215499785c9bb1de7a75b663159b7639cea52b06",
+      "mode": "100644",
+      "sha256": "a9946ce616a7abd71c924b58b0c45f6b50c5a331863a3484cce5eb798a8a5275",
+      "status": "HISTORICAL_EVIDENCE",
+      "claim": "P2 contract manifest; exact blob expected by directive.",
+      "bytes": 8137
+    },
+    {
+      "id": "p3-final-mock",
+      "source_ref": "refs/heads/parallel/p3-engineering-gui",
+      "commit": "e155d5a2b575226762674164532890c95c225ed9",
+      "tree": "35c087b5c3d5a294051474471082e66de063ae1e",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P3-engineering-gui/P3_FINAL_MOCK_ACCEPTANCE.md",
+      "blob": "81938c52b504dcaa4da5258da1ab18c6b5022a86",
+      "mode": "100644",
+      "sha256": "b9be3c2fd4fb0f5d76036f215f1b431f54adc3c9042ed60515c314a0110b11bc",
+      "status": "HISTORICAL_EVIDENCE",
+      "claim": "P3 bounded MOCK acceptance; executable subject distinct from documentation head.",
+      "bytes": 4005
+    },
+    {
+      "id": "p3-handoff-manifest",
+      "source_ref": "refs/heads/parallel/p3-engineering-gui",
+      "commit": "e155d5a2b575226762674164532890c95c225ed9",
+      "tree": "35c087b5c3d5a294051474471082e66de063ae1e",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P3-engineering-gui/HANDOFF_MANIFEST.json",
+      "blob": "210c51c23ce86e2ff9e4ad9e8db8a2c5174a4101",
+      "mode": "100644",
+      "sha256": "8fb7ce09f77f45b0b8cad2a1643e851773450f526458a4710b90f3e05de6556c",
+      "status": "HISTORICAL_EVIDENCE",
+      "claim": "P3 handoff manifest; exact blob expected by directive.",
+      "bytes": 36466
+    },
+    {
+      "id": "p4-status",
+      "source_ref": "refs/heads/parallel/p4-embedded-handoff",
+      "commit": "916d80ad08307e345d620b7474284710567bb830",
+      "tree": "757563cef23aff4cbb565aed7642df972c7c8edb",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/STATUS.md",
+      "blob": "58c5810fff7694c574dacef33855964eb7a64380",
+      "mode": "100644",
+      "sha256": "58af4d082958103b902922e2669e1fdc1dbaffa0e7c70b6785c71db85d698c7e",
+      "status": "HISTORICAL_EVIDENCE",
+      "claim": "P4 historical status records; final acceptance below governs current lane disposition.",
+      "bytes": 35767
+    },
+    {
+      "id": "p4-general-central-handoff",
+      "source_ref": "refs/heads/parallel/p4-embedded-handoff",
+      "commit": "916d80ad08307e345d620b7474284710567bb830",
+      "tree": "757563cef23aff4cbb565aed7642df972c7c8edb",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/P4_GENERAL_CENTRAL_HANDOFF.md",
+      "blob": "986add23da391d31912d30e8399ee553c726fbdd",
+      "mode": "100644",
+      "sha256": "c68a06f52516df30f347cbaf323576b00f699c636c9edb7b92180c7cc5b3d935",
+      "status": "HISTORICAL_EVIDENCE",
+      "claim": "P4 development handoff and CP08 final bounded lane acceptance.",
+      "bytes": 8854
+    },
+    {
+      "id": "p4-handoff-manifest",
+      "source_ref": "refs/heads/parallel/p4-embedded-handoff",
+      "commit": "916d80ad08307e345d620b7474284710567bb830",
+      "tree": "757563cef23aff4cbb565aed7642df972c7c8edb",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/HANDOFF_MANIFEST.json",
+      "blob": "7702c982a3f3489e797c2d6cd504813377f866e9",
+      "mode": "100644",
+      "sha256": "e4ff5492f72625693cb4725475a6ba5eb44381ee100657404eedcfd69b17f4ae",
+      "status": "HISTORICAL_EVIDENCE",
+      "claim": "P4 handoff manifest; exact blob expected by directive.",
+      "bytes": 142162
+    },
+    {
+      "id": "p4-contract-manifest",
+      "source_ref": "refs/heads/parallel/p4-embedded-handoff",
+      "commit": "916d80ad08307e345d620b7474284710567bb830",
+      "tree": "757563cef23aff4cbb565aed7642df972c7c8edb",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/CONTRACT_MANIFEST.json",
+      "blob": "a786d25cb848ef3eda8f86c732097fe6d63310fa",
+      "mode": "100644",
+      "sha256": "00a18c9c80a1400a61e29346b654ba12bfe48f4affe7dd96b0e705aa45db4abc",
+      "status": "HISTORICAL_EVIDENCE",
+      "claim": "P4 contract manifest; exact blob expected by directive.",
+      "bytes": 12627
+    },
+    {
+      "id": "p4-final-acceptance",
+      "source_ref": "refs/heads/parallel/p4-embedded-handoff",
+      "commit": "916d80ad08307e345d620b7474284710567bb830",
+      "tree": "757563cef23aff4cbb565aed7642df972c7c8edb",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP08_INDEPENDENT_FINAL_LANE_ACCEPTANCE.json",
+      "blob": "1066e4012caa4c5baad3b15c63702e062802893c",
+      "mode": "100644",
+      "sha256": "65f2e0dca592eb3e6743a24ebaeaa22b541c3a25ebe6430a3099166f3aa31cda",
+      "status": "HISTORICAL_EVIDENCE",
+      "claim": "P4 independent final lane acceptance limited to development handoff.",
+      "bytes": 4706
+    },
+    {
+      "id": "p4-a4-reconciliation",
+      "source_ref": "refs/heads/parallel/p4-embedded-handoff",
+      "commit": "916d80ad08307e345d620b7474284710567bb830",
+      "tree": "757563cef23aff4cbb565aed7642df972c7c8edb",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_A4_RECONCILIATION.md",
+      "blob": "f83ccfa3bf07e08ec8bc9db2638dbfed82be3327",
+      "mode": "100644",
+      "sha256": "b46a3694a424dd375e9ed22aac30d54257f57ef9923c3ee1b8d5862e2b7e610f",
+      "status": "HISTORICAL_EVIDENCE",
+      "claim": "A4 static/historical mapping requires documented adaptation; scope limitations.",
+      "bytes": 3399
+    },
+    {
+      "id": "p4-dependencies-gaps",
+      "source_ref": "refs/heads/parallel/p4-embedded-handoff",
+      "commit": "916d80ad08307e345d620b7474284710567bb830",
+      "tree": "757563cef23aff4cbb565aed7642df972c7c8edb",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_DEPENDENCIES_AND_GAPS.md",
+      "blob": "e5c6fbdf68f120eb9ba92d95cb4a88495f8968b5",
+      "mode": "100644",
+      "sha256": "9dda7f29b6209ffa15dec2bc36ac4fb189f9c1f75eab9b9eba7a4c4f62343e64",
+      "status": "HISTORICAL_EVIDENCE",
+      "claim": "P4 integration gaps and no physical/production approval.",
+      "bytes": 2659
+    },
+    {
+      "id": "p5-status",
+      "source_ref": "refs/heads/parallel/p5-g01-storage-auth@entry",
+      "commit": "b4d1a0c6fbc6d946f7c30d6d2e39a6be7f272dd4",
+      "tree": "4f9c1c4d844a5b19133a2426bbf407013a55b826",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P5-storage-auth/STATUS.md",
+      "blob": "7ac2a0435ac1b743ac295b954d974d8c42ca1fd6",
+      "mode": "100644",
+      "sha256": "cd23b69b82ccc2f928bb5befdb866e939e8d6f05788b6f5859a242a38e42cb38",
+      "status": "HISTORICAL_EVIDENCE",
+      "claim": "P5 CP01 synthetic candidate; lane/G01 integrated acceptance remain false and CP02 has not started.",
+      "bytes": 5181
+    },
+    {
+      "id": "p5-interface-register",
+      "source_ref": "refs/heads/parallel/p5-g01-storage-auth@entry",
+      "commit": "b4d1a0c6fbc6d946f7c30d6d2e39a6be7f272dd4",
+      "tree": "4f9c1c4d844a5b19133a2426bbf407013a55b826",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P5-storage-auth/INTERFACE_REGISTER.md",
+      "blob": "d248490ffbae25bae4628f83da48a86e0d5ca8f6",
+      "mode": "100644",
+      "sha256": "7ce11b23dac9f8d8cfb9229482c359151a6c17c7176bdbfa935e02594a0872cc",
+      "status": "HISTORICAL_EVIDENCE",
+      "claim": "P5 draft interface register, not an adopted P8 interface.",
+      "bytes": 8375
+    },
+    {
+      "id": "p5-requirement-matrix",
+      "source_ref": "refs/heads/parallel/p5-g01-storage-auth@entry",
+      "commit": "b4d1a0c6fbc6d946f7c30d6d2e39a6be7f272dd4",
+      "tree": "4f9c1c4d844a5b19133a2426bbf407013a55b826",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P5-storage-auth/REQUIREMENT_MATRIX.json",
+      "blob": "65e748e33fa28dfee3c8e118d5e86903431c2526",
+      "mode": "100644",
+      "sha256": "1aa770a4d29e7ed40a73af9fc5025143a712e3f44d0a3e5bb3d2d368ba98b658",
+      "status": "HISTORICAL_EVIDENCE",
+      "claim": "P5 CP01 requirement inventory, not integrated acceptance.",
+      "bytes": 13728
+    },
+    {
+      "id": "backend-f04-tls",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_tls.py",
+      "blob": "eb4171bccd3bbfb8ebc54f7afd434df0650f2085",
+      "mode": "100644",
+      "sha256": "ec1e12ccf275e5b2468e842d56312e43e439e6f2390a2bcdc35a320cfbda37ae",
+      "status": "SOURCE_VERIFIED",
+      "claim": "F04 TLS configuration source; static only.",
+      "bytes": 12311
+    },
+    {
+      "id": "backend-f04-mqtt-principal",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_mqtt_principal.py",
+      "blob": "70f5060f832a15393df1d3f2441a1c87b53fc227",
+      "mode": "100644",
+      "sha256": "8db5e175b3c3e081d98ee512aa8ba58932ed3277a56b2cf3978a2084101e2c1f",
+      "status": "SOURCE_VERIFIED",
+      "claim": "F04 MQTT principal mapping source; no P8 live broker.",
+      "bytes": 14541
+    },
+    {
+      "id": "backend-f04-transport",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_transport.py",
+      "blob": "91ac0906f71bc7c5402fa2feab2bbcc7835cd507",
+      "mode": "100644",
+      "sha256": "bae17f345f0e7644c1a57241823cbc38012221dd241bcb2d31f2d885d58a9f67",
+      "status": "SOURCE_VERIFIED",
+      "claim": "F04 transport adapter and delivery outcomes; no P8 live transport.",
+      "bytes": 20774
+    },
+    {
+      "id": "backend-f04-device-mqtt",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_device_mqtt.py",
+      "blob": "525975bbe640e6228abccd9f8738ee857ffa48b8",
+      "mode": "100644",
+      "sha256": "360c32265d93d529c98274a4fed2eec4ac9d4c6eff73488f3886ba4787725209",
+      "status": "SOURCE_VERIFIED",
+      "claim": "F04 device MQTT source; exact control constraints remain downstream.",
+      "bytes": 8999
+    },
+    {
+      "id": "backend-test-f04-mqtt-acl",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f04_mqtt_tls_acl.py",
+      "blob": "c5b9a9c496a379f436825ba148c3c3e50d708cc9",
+      "mode": "100644",
+      "sha256": "4d0693422db9bcb1b9eab4c4dddaae8cbcace624bce72cadd8dd43dab443882d",
+      "status": "SOURCE_VERIFIED",
+      "claim": "Existing F04 MQTT TLS/ACL test source; not run in CP01.",
+      "bytes": 12072
+    },
+    {
+      "id": "backend-test-f02-isolation",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f02_b3_2_database_isolation.py",
+      "blob": "8a7180827f9c0c9382472ec0f9e3952f6ce9c1ae",
+      "mode": "100644",
+      "sha256": "607e6346c556d6bd7dc2ae1698c6fc900bc76920329f5e5e6865882fd63fa3da",
+      "status": "SOURCE_VERIFIED",
+      "claim": "Existing F02 database isolation test source; not run in CP01.",
+      "bytes": 7451
+    },
+    {
+      "id": "backend-test-f03-connected",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f03_cp03_connected.py",
+      "blob": "b253d4a0ca1926220807db961d5fb89c1db4df53",
+      "mode": "100644",
+      "sha256": "93069e30644c2a1695dfd162768fb90f2d1f0fd876c43f5e538db1d95b25dd11",
+      "status": "SOURCE_VERIFIED",
+      "claim": "Existing F03 connected-simulation test source; not run in CP01.",
+      "bytes": 211750
+    },
+    {
+      "id": "p1-a6-matrix",
+      "source_ref": "refs/heads/parallel/p1-runtime-recovery",
+      "commit": "ad830a796473485dc0ca9c15db4dd8ba842e5fb4",
+      "tree": "3fa9e9d8cda1ca6e8653d6fff027cf82a23987e6",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P1-runtime/evidence/CP08/P1_05_REQUIREMENTS_MATRIX.json",
+      "blob": "a1f37a87d1806ba59b37ca99b240587732e82368",
+      "mode": "100644",
+      "sha256": "aaa529bdf5007ec7bdc8441b28833b1a399b638cb72f9dea8597e678835cae13",
+      "status": "HISTORICAL_EVIDENCE",
+      "claim": "P1 preserved applicable-reuse/A6 requirement matrix; open obligations remain.",
+      "bytes": 4163
+    },
+    {
+      "id": "backend-f01-v1-schema",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/contracts/f01/v1/message.schema.json",
+      "blob": "adc70f2190d9004baa1cab1ea7ca4167abcaa6c8",
+      "mode": "100644",
+      "sha256": "1883f433b5b75c661b3055b7e9da48c607016983b4b1cea9cad6e6f39c816459",
+      "status": "SOURCE_VERIFIED",
+      "claim": "F01 v1 JSON schema source; static only.",
+      "bytes": 14259
+    },
+    {
+      "id": "backend-f01-v2-schema",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/contracts/f01/v2/message.schema.json",
+      "blob": "009f6eb949fbb264643949e561eaab9aa5a2f9c7",
+      "mode": "100644",
+      "sha256": "646509361d236a0af0c7c3cbc8c9bd9fc1e99f1588e483b65e91542db0173d38",
+      "status": "SOURCE_VERIFIED",
+      "claim": "F01 v2 JSON schema source; static only.",
+      "bytes": 26456
+    },
+    {
+      "id": "backend-f01-v3-schema",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/contracts/f01/v3/message.schema.json",
+      "blob": "09a0c1ffa40e466f3f9ef117c733260ae7431665",
+      "mode": "100644",
+      "sha256": "5d3e43e992079c5cd21411bbde31c409578a9abb8a2e184677330332a9ba4648",
+      "status": "SOURCE_VERIFIED",
+      "claim": "F01 v3 JSON schema source; static only.",
+      "bytes": 35674
+    },
+    {
+      "id": "backend-test-f01-d2",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f01_d2_contracts.py",
+      "blob": "7e62e7db71e558ed3b7a8584de66ff60bb531d00",
+      "mode": "100644",
+      "sha256": "809048a34eff9c6602c3ea3c53ea36c6d851d85c7f2729d44286c6dc489e3649",
+      "status": "SOURCE_VERIFIED",
+      "claim": "F01 D2 contract test source; not run in CP01.",
+      "bytes": 12132
+    },
+    {
+      "id": "backend-test-f01-e2a",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f01_e2a_contracts.py",
+      "blob": "6705a86b2320c193b5d905c5d74e438b2f6e8b7d",
+      "mode": "100644",
+      "sha256": "284b82ecead566860b50980446c205ff5cf96adc0c0fdd18f2c7d5dfc66fbdce",
+      "status": "SOURCE_VERIFIED",
+      "claim": "F01 E2A contract test source; not run in CP01.",
+      "bytes": 27963
+    },
+    {
+      "id": "backend-test-f01-e2b",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f01_e2b_artifacts.py",
+      "blob": "aca8d99610461da0d0296875a85894e0c17ba773",
+      "mode": "100644",
+      "sha256": "c32eb619d22b2c04ccac1da1161c12751ee83788f8abbf5758db63310207dbf7",
+      "status": "SOURCE_VERIFIED",
+      "claim": "F01 E2B artifact test source; not run in CP01.",
+      "bytes": 6834
+    },
+    {
+      "id": "backend-test-f01-e2r1",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f01_e2r1_contracts.py",
+      "blob": "6d1ac98aa7dd118bf7abfded4b29958aac1d7f4e",
+      "mode": "100644",
+      "sha256": "fe8e01a9ab41374d0c41e5ab5ea8bf1ee0dc63433f33f824f5516d816a824b5f",
+      "status": "SOURCE_VERIFIED",
+      "claim": "F01 E2R1 contract test source; not run in CP01.",
+      "bytes": 12854
+    },
+    {
+      "id": "backend-test-f02-schema",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f02_b1_schema.py",
+      "blob": "3ac68e46bff6091893516c9abbf33a424d10ae63",
+      "mode": "100644",
+      "sha256": "2bb77d8869333ce4f29dbd7c2f4cca9c40cc0de3cf78a08eade95bab577e5334",
+      "status": "SOURCE_VERIFIED",
+      "claim": "F02 schema invariant test source; not run in CP01.",
+      "bytes": 32544
+    },
+    {
+      "id": "backend-test-f02-sessions",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f02_b2_3_sessions.py",
+      "blob": "942f44dad798c2653ce226af41499974927c1a2d",
+      "mode": "100644",
+      "sha256": "92a295dd3ed7b582ff07b893e53e3fe3ed2c6febbdee67cd6336a466f1235a2f",
+      "status": "SOURCE_VERIFIED",
+      "claim": "F02 session authority test source; not run in CP01.",
+      "bytes": 31420
+    },
+    {
+      "id": "backend-test-f03-matrix",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f03_b07_matrix.py",
+      "blob": "4741fce31c77628209af2e6eac8b2aa6342d9ef1",
+      "mode": "100644",
+      "sha256": "7c7f19750a7696736affd61cdbc0be2995813d306249f778bc7c0fa3ee288b1f",
+      "status": "SOURCE_VERIFIED",
+      "claim": "F03 contract/authority test source; not run in CP01.",
+      "bytes": 34820
+    },
+    {
+      "id": "backend-test-f04-broker",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f04_broker_integration.py",
+      "blob": "fa80ff27bf166ae73cfeb78c6ab9211bca1ab7ca",
+      "mode": "100644",
+      "sha256": "32503bc29dd9981a5ceac3438eb10937b7f5a688c7471554b501826f8afa3b6c",
+      "status": "SOURCE_VERIFIED",
+      "claim": "F04 broker integration test source; not run in CP01.",
+      "bytes": 27541
+    },
+    {
+      "id": "backend-test-f04-mqtt-adapter",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f04_mqtt_adapter.py",
+      "blob": "984bf4e099fa308a05764d7de7cb953720b9ad24",
+      "mode": "100644",
+      "sha256": "9b483c35704d0e9ab036152e1a2e2a4adca1982bd94a177c71c4499bfb109895",
+      "status": "SOURCE_VERIFIED",
+      "claim": "F04 MQTT adapter test source; not run in CP01.",
+      "bytes": 10246
+    },
+    {
+      "id": "backend-test-f04-trust",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f04_trust_consumption.py",
+      "blob": "e2263a26f0b1ed86a6bc54be0fdd7aa8f41a6be7",
+      "mode": "100644",
+      "sha256": "738b159965d453601f63850e996a1242f2c0e5d6800c3990090f4c06356efaf0",
+      "status": "SOURCE_VERIFIED",
+      "claim": "F04 trusted consumption test source; not run in CP01.",
+      "bytes": 26640
+    },
+    {
+      "id": "backend-test-f04-device-protection",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f04_device_protection.py",
+      "blob": "d410d2cfdb65785304107be97bef4233232b8ad4",
+      "mode": "100644",
+      "sha256": "af78d737a5bda782bfc81d5c4f39891bc14ccc437a32bf82b535613b78fa18d9",
+      "status": "SOURCE_VERIFIED",
+      "claim": "F04 device protection test source; not run in CP01.",
+      "bytes": 3705
+    },
+    {
+      "id": "backend-test-f04-reconnect",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f04_mqtt_reconnect.py",
+      "blob": "2cc7b79066b326adda071377eeccf6fc36f0f5b7",
+      "mode": "100644",
+      "sha256": "befd69e6a0af4724b6f1f73dfc314a92d1de443d0cf40fd87b10c84c27ee24c7",
+      "status": "SOURCE_VERIFIED",
+      "claim": "F04 MQTT reconnect/duplicate test source; not run in CP01.",
+      "bytes": 8893
+    },
+    {
+      "id": "backend-f04-device-protection",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_device_protection.py",
+      "blob": "62f72037a38df3df10ed4e64f9c0edb6511d2322",
+      "mode": "100644",
+      "sha256": "89461818bb87a2713541e3b9b6d195881a24c9ca65a227cc135c946931b3d33f",
+      "status": "SOURCE_VERIFIED",
+      "claim": "F04 stale/unsafe device command protection source; no P8 device execution.",
+      "bytes": 3471
+    },
+    {
+      "id": "release-test-report",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/TEST_REPORT_AR.md",
+      "blob": "2b4d6aa27afd4fe3f98ada73ccd964909f9b1b98",
+      "mode": "100644",
+      "sha256": "b0b8d6d3b9d62aaacfce21e13dad63072796c22a85bfed1b8d1aff3f80589378",
+      "status": "HISTORICAL_EVIDENCE",
+      "claim": "Historical Arabic backend test/release report; not CP01 evidence.",
+      "bytes": 4860
+    },
+    {
+      "id": "release-test-report-v124",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/TEST_REPORT_V1.2.4_AR.md",
+      "blob": "36e9728e65d5fc8af45bad0cc7bc55dd5f75365f",
+      "mode": "100644",
+      "sha256": "69173db6605c14e2a32cf64174806dd5354d1359de834fc58ae16536c569102f",
+      "status": "HISTORICAL_EVIDENCE",
+      "claim": "Historical V1.2.4 test report; not current M5 qualification.",
+      "bytes": 2693
+    },
+    {
+      "id": "m2-full-test-output",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/M2_verification/full_test_output_2026-11-20.txt",
+      "blob": "7dabb690a87bd82c76f8a4216241a4736f974045",
+      "mode": "100644",
+      "sha256": "d86a537ca8c6f86dcc38b1c9ff924dcc4460cd9ab5451f314b76c44975755d35",
+      "status": "HISTORICAL_EVIDENCE",
+      "claim": "Historical M2 test output; not current P8 test result.",
+      "bytes": 1416
+    },
+    {
+      "id": "m2-test-collection",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/M2_verification/test_collection_inventory_2026-11-20.txt",
+      "blob": "60ec349d6dcf0288329d9f8e2d8b16ac70f5a3cf",
+      "mode": "100644",
+      "sha256": "23cb45afe0641856bb8cf620a179d93c1f1fa23616e086177b5a55c67034caf7",
+      "status": "HISTORICAL_EVIDENCE",
+      "claim": "Historical M2 collection inventory; not CP01 collection.",
+      "bytes": 72671
+    },
+    {
+      "id": "m2-env-report",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/M2_verification/environment_and_versions_2026-11-20.txt",
+      "blob": "c30062da3f409e042edd2ccc411093d5ddf0edd5",
+      "mode": "100644",
+      "sha256": "1c17ec7d37f65f78d6c0d048de0312ac60e7ee9feff84e83a87c4db01562602d",
+      "status": "HISTORICAL_EVIDENCE",
+      "claim": "Historical environment/version report; not current runtime identity.",
+      "bytes": 1852
+    },
+    {
+      "id": "model-cucumber-ensemble-manifest",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/artifacts/cucumber_ensemble_manifest.json",
+      "blob": "6587ecd4b0e16e4479f2ea76e520122dc72eb22c",
+      "mode": "100644",
+      "sha256": "fa65479d182fb740f4ec5b7365c1ab0c8ad912d7083567edafad20ec159898e4",
+      "status": "SOURCE_VERIFIED",
+      "claim": "Cucumber ensemble artifact manifest.",
+      "bytes": 5887
+    },
+    {
+      "id": "model-cucumber-rhair-extra",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/artifacts/cucumber_models/rhair_extratrees.npz",
+      "blob": "dfd4cdf12460e92b66f47eec2cf472deda4736d8",
+      "mode": "100644",
+      "sha256": "d4abf18caec1feff718d9dcaf0395bb44cadb88db32c4d3bb6aae8cbd1cd5db7",
+      "status": "SOURCE_VERIFIED",
+      "claim": "Cucumber forecast artifact identity; no inference.",
+      "bytes": 25445455
+    },
+    {
+      "id": "model-cucumber-rhair-lightgbm",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/artifacts/cucumber_models/rhair_lightgbm.txt",
+      "blob": "046e1129cf66b94b897a265fa9fb8a535c1ed3a4",
+      "mode": "100644",
+      "sha256": "2a00ce50aa93544a29fef55165794ab56cf1551195a5dd8413117bff967d8283",
+      "status": "SOURCE_VERIFIED",
+      "claim": "Cucumber forecast artifact identity; no inference.",
+      "bytes": 1343155
+    },
+    {
+      "id": "model-cucumber-rhair-xgboost",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/artifacts/cucumber_models/rhair_xgboost.json",
+      "blob": "51d7a07dd28a8d58376866b6726ba4a5766b59d9",
+      "mode": "100644",
+      "sha256": "63b8bec3832e67f1847ed9af27c2724fd7850a8521dab1f4c6abf6cacb4ad941",
+      "status": "SOURCE_VERIFIED",
+      "claim": "Cucumber forecast artifact identity; no inference.",
+      "bytes": 1378676
+    },
+    {
+      "id": "model-cucumber-tair-extra",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/artifacts/cucumber_models/tair_extratrees.npz",
+      "blob": "749846d2f615d4123fb78d64465d27474f4f4e1b",
+      "mode": "100644",
+      "sha256": "8baf8c5ebeea20443eaecfebcf0549ccdda97a47dd8d1c410d15e50832ec5760",
+      "status": "SOURCE_VERIFIED",
+      "claim": "Cucumber forecast artifact identity; no inference.",
+      "bytes": 24133121
+    },
+    {
+      "id": "model-cucumber-tair-lightgbm",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/artifacts/cucumber_models/tair_lightgbm.txt",
+      "blob": "7799ffc314e2c14291fa7d6503597dcb9f1dbc57",
+      "mode": "100644",
+      "sha256": "10c0fede3d40524ec310afc5f5e4b959af6ea8c1a3899a3f77a999879d3d6471",
+      "status": "SOURCE_VERIFIED",
+      "claim": "Cucumber forecast artifact identity; no inference.",
+      "bytes": 1373796
+    },
+    {
+      "id": "model-cucumber-tair-xgboost",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/artifacts/cucumber_models/tair_xgboost.json",
+      "blob": "57ba5cc6dd838d2b5ad569122afdf44597eaf827",
+      "mode": "100644",
+      "sha256": "ac7b33bc4395e591773bf48e9cc94dee52204182972c4fd941b83046b225e425",
+      "status": "SOURCE_VERIFIED",
+      "claim": "Cucumber forecast artifact identity; no inference.",
+      "bytes": 1388015
+    },
+    {
+      "id": "model-feature-scaler",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/artifacts/feature_scaler.json",
+      "blob": "51c1ea8268a0d35817f2023f98524c281703f694",
+      "mode": "100644",
+      "sha256": "b81d0223989c2941ac89632b650f2b8dfd15101aefa442dbbc22d74ad6a0f7d5",
+      "status": "SOURCE_VERIFIED",
+      "claim": "Forecast preprocessing artifact identity.",
+      "bytes": 1178
+    },
+    {
+      "id": "model-target-scaler",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/artifacts/target_scaler.json",
+      "blob": "8bc2a623f3ea5ce005ba33e35b5908540e1be49a",
+      "mode": "100644",
+      "sha256": "1338f8eaaa9b96a8e80d51b896841cc1ee2a0e8331dfe1099fd30e1f18aabb7b",
+      "status": "SOURCE_VERIFIED",
+      "claim": "Forecast preprocessing artifact identity.",
+      "bytes": 480
+    },
+    {
+      "id": "model-cucumber-environment",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/models/cucumber/v1/environment.json",
+      "blob": "ab1b89f00f4390dc10e16e7de662d9cefc407b93",
+      "mode": "100644",
+      "sha256": "afb84b3189a7f9cd52205f3152a0187df31ab54ceb03a1e877983ddab84d06a2",
+      "status": "SOURCE_VERIFIED",
+      "claim": "Cucumber package declared environment; not a P8 host qualification.",
+      "bytes": 156
+    },
+    {
+      "id": "model-cucumber-policy",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/models/cucumber/v1/frozen_policy.json",
+      "blob": "f2d635bc13743f8de803296b793bea57e32f4c10",
+      "mode": "100644",
+      "sha256": "1e2df3ace0b9f5214b8ce3e8406e56ea8af9099552feb37b20ee3c2144e0a530",
+      "status": "SOURCE_VERIFIED",
+      "claim": "Cucumber model policy declaration.",
+      "bytes": 2183
+    },
+    {
+      "id": "model-cucumber-package-manifest",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/models/cucumber/v1/package_manifest.json",
+      "blob": "6d84742c8572ce076800747729aea78cc5912b97",
+      "mode": "100644",
+      "sha256": "b9c8f8b02de1860ff383dbb681b7a999a77f0b1004bf6867c2b67e4e0c5f6d8f",
+      "status": "SOURCE_VERIFIED",
+      "claim": "Cucumber package artifact manifest.",
+      "bytes": 1190
+    },
+    {
+      "id": "model-cucumber-requirements",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/models/cucumber/v1/requirements.txt",
+      "blob": "a13d1f86553bbe90b700a5f1fddd91520865e69f",
+      "mode": "100644",
+      "sha256": "1d8f3bbb5fa7b85507694fe7e54ad1cd92e0dd964a39cee38d22e73d6ccc45c4",
+      "status": "SOURCE_VERIFIED",
+      "claim": "Cucumber model package requirements.",
+      "bytes": 83
+    },
+    {
+      "id": "model-cucumber-readme",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/models/cucumber/v1/README.md",
+      "blob": "b3738176b90773d277e1566d02f389bd5a7cb3d7",
+      "mode": "100644",
+      "sha256": "4de787462dda4317fa107697afbf82dd7318acaed95f23eaaf417f111e908355",
+      "status": "SOURCE_VERIFIED",
+      "claim": "Cucumber model scope and interface documentation.",
+      "bytes": 988
+    },
+    {
+      "id": "model-tomato-class-names",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/models/tomato/v1/class_names.json",
+      "blob": "07b75ac85dae9a78a67a0f1de638f1152305a13b",
+      "mode": "100644",
+      "sha256": "ff1c1c8616ed9d291abcc6f6e86cede2cf91cbf70be52c9bb99e0ab2aef243ff",
+      "status": "SOURCE_VERIFIED",
+      "claim": "Tomato model output class identity.",
+      "bytes": 338
+    },
+    {
+      "id": "model-tomato-requirements",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/models/tomato/v1/original_requirements.txt",
+      "blob": "422af40013f933d50300159f1d4b0ab18b7be920",
+      "mode": "100644",
+      "sha256": "2100b76c1a4c3e3683b2721c8e6068cb987351cfa637120ad0c36bf1635a65ee",
+      "status": "SOURCE_VERIFIED",
+      "claim": "Tomato model historical package requirements.",
+      "bytes": 2072
+    }
+  ],
+  "assertions": [
+    {
+      "id": "SRC-01",
+      "claim": "The entry active-root source and exact F01 Git blob were inspected as immutable source; no source modifications were made.",
+      "status": "SOURCE_VERIFIED",
+      "source_refs": [
+        "backend-main",
+        "backend-api-app",
+        "backend-f01-contracts",
+        "backend-persistence"
+      ]
+    },
+    {
+      "id": "DEP-01",
+      "claim": "P1 final documentation and its handoff manifest are distinct from the qualified executable subject and target-specific historical R7 evidence.",
+      "status": "HISTORICAL_EVIDENCE",
+      "source_refs": [
+        "p1-final-handoff",
+        "p1-handoff-manifest",
+        "p1-canonical-identity",
+        "p1-deployment-prep"
+      ]
+    },
+    {
+      "id": "DEP-02",
+      "claim": "P2 is accepted only as bounded development/mock handoff; no Flutter build or live/staging integration is qualified.",
+      "status": "HISTORICAL_EVIDENCE",
+      "source_refs": [
+        "p2-status",
+        "p2-acceptance",
+        "p2-handoff-manifest",
+        "p2-contract-manifest"
+      ]
+    },
+    {
+      "id": "DEP-03",
+      "claim": "P3 acceptance is a bounded engineering GUI MOCK, not a live backend integration.",
+      "status": "HISTORICAL_EVIDENCE",
+      "source_refs": [
+        "p3-final-mock",
+        "p3-handoff-manifest"
+      ]
+    },
+    {
+      "id": "DEP-04",
+      "claim": "P4 final lane acceptance is development-handoff-only; no target build, live interoperability or physical qualification is accepted.",
+      "status": "HISTORICAL_EVIDENCE",
+      "source_refs": [
+        "p4-general-central-handoff",
+        "p4-final-acceptance",
+        "p4-contract-manifest",
+        "p4-a4-reconciliation"
+      ]
+    },
+    {
+      "id": "DEP-05",
+      "claim": "P5 advanced concurrently to a CP01 synthetic candidate, but lane/G01 integration acceptance remain false; P6/P7 refs did not advance at entry.",
+      "status": "HISTORICAL_EVIDENCE",
+      "source_refs": [
+        "p5-status",
+        "p5-interface-register",
+        "p5-requirement-matrix"
+      ]
+    },
+    {
+      "id": "INT-01",
+      "claim": "Current General Central coordination evidence reports a runtime identity block and is not an accepted F04/P8 integration baseline.",
+      "status": "HISTORICAL_EVIDENCE",
+      "source_refs": [
+        "backend-central-cp01b"
+      ]
+    },
+    {
+      "id": "GAP-01",
+      "claim": "The required Dec 11 master handoff could not be located by repository, GitHub code, local filesystem, or connected Drive search; its supplied SHA is unverified.",
+      "status": "BLOCKED",
+      "source_refs": [
+        "backend-integration-inventory"
+      ]
+    },
+    {
+      "id": "SCOPE-01",
+      "claim": "Proposed writes are constrained to exactly the three P8 CP01 namespaces; shared backend, contracts, registries, tests and Central evidence remain untouched.",
+      "status": "SOURCE_VERIFIED",
+      "source_refs": [
+        "backend-f01-contracts",
+        "backend-persistence",
+        "backend-component-registry"
+      ]
+    }
+  ],
+  "requirement_records": [
+    {
+      "id": "M5-01",
+      "name": "Reproducible clean installation, exact pins, native identities, real models, operating-system scope and full tests.",
+      "requirement_authority": "Directive 01 supplied wording; original Dec 11 master document unavailable/unverified.",
+      "source_refs": [
+        "backend-req-runtime",
+        "backend-req-unified",
+        "backend-req-contract",
+        "backend-verify-install",
+        "backend-verify-models",
+        "p1-canonical-identity",
+        "p1-final-handoff",
+        "backend-test-models",
+        "m2-full-test-output",
+        "m2-test-collection",
+        "m2-env-report",
+        "model-cucumber-ensemble-manifest",
+        "model-cucumber-rhair-extra",
+        "model-cucumber-rhair-lightgbm",
+        "model-cucumber-rhair-xgboost",
+        "model-cucumber-tair-extra",
+        "model-cucumber-tair-lightgbm",
+        "model-cucumber-tair-xgboost",
+        "model-feature-scaler",
+        "model-target-scaler",
+        "model-cucumber-environment",
+        "model-cucumber-policy",
+        "model-cucumber-package-manifest",
+        "model-cucumber-requirements",
+        "model-cucumber-readme",
+        "model-tomato-class-names",
+        "model-tomato-requirements"
+      ],
+      "current_scope": "Static pins/artifact identities inventoried; host identity measured. P1 accepted target is a separate Debian 12 x86_64 CPython 3.12.12 allocation; this host is Debian 12 x86_64 CPython 3.11.2.",
+      "existing_evidence": "P1 R7 historical target-specific runtime qualification and package freeze; current source registry/model artifacts; no P8 clean install.",
+      "existing_evidence_status": "HISTORICAL_EVIDENCE",
+      "pending_evidence": "Exact P8 clean-host install with complete resolved lock, native hashes, model verification, supported OS/ABI matrix, full approved test population, preserved failures and machine-readable reports.",
+      "intended_checkpoint": "P8-CP03+ after independent CP02 review; exact execution CP to be authorized separately.",
+      "integration_prerequisite": "Independent P8 Central accepts source/allocation identity; P1/Central runtime obligations and model owners approve target matrix.",
+      "status": "BLOCKED"
+    },
+    {
+      "id": "M5-02",
+      "name": "Authorized deployment preparation, authentication, TLS, ACL, configuration, storage, backup/restore, monitoring, restart and staging.",
+      "requirement_authority": "Directive 01 supplied wording; original Dec 11 master document unavailable/unverified.",
+      "source_refs": [
+        "p1-deployment-prep",
+        "p1-recovery",
+        "backend-api-app",
+        "backend-persistence",
+        "backend-f02-database",
+        "p5-status",
+        "backend-f04-tls",
+        "backend-f04-mqtt-principal",
+        "backend-f04-transport",
+        "backend-f04-device-mqtt",
+        "backend-central-cp01b",
+        "backend-f04-device-protection"
+      ],
+      "current_scope": "Existing P1 deployment/recovery guidance, API/persistence/auth transport seams and subsystem storage boundaries are inventoried. No P8 deployment, secret configuration, database restore, broker or staging environment was touched.",
+      "existing_evidence": "P1 documented target-specific preparation and historical TLS/ACL evidence; static backend modules and P5 synthetic status only.",
+      "existing_evidence_status": "HISTORICAL_EVIDENCE",
+      "pending_evidence": "Owner-authorized exact deployment plan and least-privilege auth/TLS/ACL/config validation; one authoritative store decision; disposable backup/restore/corruption controls; monitoring/health/restart/rollback; authorized staging evidence.",
+      "intended_checkpoint": "P8-CP03+ after source/interface and deployment prerequisite reviews.",
+      "integration_prerequisite": "Central F04/F05 acceptance, P5 G01 reconciliation, exact credentials/ACL and staging authorization.",
+      "status": "INTEGRATION_PENDING"
+    },
+    {
+      "id": "M5-03",
+      "name": "J1–J6, simulated IoT, alerts, camera, replacement, rollback, fault handling, restart, long-run, performance, GUI and REST verification.",
+      "requirement_authority": "Directive 01 supplied wording; original Dec 11 master document unavailable/unverified.",
+      "source_refs": [
+        "backend-test-six-journeys",
+        "backend-test-api-persistence",
+        "backend-test-f04-transport",
+        "backend-test-f04-restart",
+        "p2-status",
+        "p3-final-mock",
+        "p4-final-acceptance",
+        "backend-f03-a06-evidence",
+        "backend-test-f04-mqtt-acl",
+        "backend-test-f02-isolation",
+        "backend-test-f03-connected",
+        "backend-test-f01-d2",
+        "backend-test-f01-e2a",
+        "backend-test-f01-e2b",
+        "backend-test-f01-e2r1",
+        "backend-test-f02-schema",
+        "backend-test-f02-sessions",
+        "backend-test-f03-matrix",
+        "backend-test-f04-broker",
+        "backend-test-f04-mqtt-adapter",
+        "backend-test-f04-trust",
+        "backend-test-f04-device-protection",
+        "backend-test-f04-reconnect"
+      ],
+      "current_scope": "Existing journey/API/transport/model test sources and bounded P2/P3/P4 historical evidence were inventoried. CP01 ran only the P8 inventory verifier tests; no IoT simulation, journey, GUI/REST integration, fault, long-run or performance scenario was executed.",
+      "existing_evidence": "Historical separate lane/unit populations with documented mock/synthetic scope; not one M5 integrated run.",
+      "existing_evidence_status": "HISTORICAL_EVIDENCE",
+      "pending_evidence": "Authorized isolated J1–J6 end-to-end matrix including simulated and actual evidence separation, alerts/camera/worker boundaries, replacement/rollback, fault/restart/long-run/performance, GUI and REST bindings.",
+      "intended_checkpoint": "P8-CP04+ after independent CP02/CP03 review and compatible F04/F05 baseline.",
+      "integration_prerequisite": "P2 DTO reconciliation, P3 actual backend binding, P4 target scope, P5/P6/P7 delivery, General Central F04/F05 acceptance.",
+      "status": "NOT_EXECUTED"
+    },
+    {
+      "id": "M5-04",
+      "name": "Architecture, ERD, API, transport, installation, configuration, runbooks, inventory, demonstration, metrics, evidence and dissertation documentation.",
+      "requirement_authority": "Directive 01 supplied wording; original Dec 11 master document unavailable/unverified.",
+      "source_refs": [
+        "backend-architecture-guide",
+        "backend-runbook",
+        "backend-install-ar",
+        "backend-integration-inventory",
+        "p1-deployment-prep",
+        "p2-status",
+        "p3-final-mock",
+        "p4-general-central-handoff",
+        "release-test-report",
+        "release-test-report-v124",
+        "m2-test-collection"
+      ],
+      "current_scope": "Existing architecture, runbooks, registries, release metadata and lane handoff records are inventoried with source identities. CP01 adds source-linked requirement and interface registers.",
+      "existing_evidence": "Static documentation and prior lane-specific evidence; known legacy/runtime conflicts and non-live scopes are disclosed.",
+      "existing_evidence_status": "SOURCE_VERIFIED",
+      "pending_evidence": "Reconciled release architecture/ERD/API/transport docs tied to accepted source, reproducible install/config/runbooks, demonstration and metrics/evidence policy, and dissertation artifacts with owner-approved claims.",
+      "intended_checkpoint": "P8-CP02 inventory reconciliation, then later documentation closure.",
+      "integration_prerequisite": "Central-approved F04/F05/store/API/transport baseline plus P2/P3/P4 reconciliation and owner review.",
+      "status": "INTEGRATION_PENDING"
+    },
+    {
+      "id": "M5-05",
+      "name": "Exact final release manifest, independent review and owner acceptance.",
+      "requirement_authority": "Directive 01 supplied wording; original Dec 11 master document unavailable/unverified.",
+      "source_refs": [
+        "backend-release-info",
+        "backend-integration-inventory",
+        "p1-final-handoff",
+        "p2-acceptance",
+        "p3-final-mock",
+        "p4-final-acceptance"
+      ],
+      "current_scope": "CP01 manifest covers CP01 artifacts and immutable source evidence only; it is not a final release manifest. Independent review and owner acceptance have not occurred.",
+      "existing_evidence": "Historical lane-specific manifests/acceptance records with bounded scopes; no M5/P8 final package or owner acceptance.",
+      "existing_evidence_status": "HISTORICAL_EVIDENCE",
+      "pending_evidence": "Exact release manifest bound to final tested executable/source, complete hashes/bytes, permitted deployment/test evidence, independent Central review, owner acceptance and explicit M5 release decision.",
+      "intended_checkpoint": "P8 final checkpoint only, after all M5 gates and separate authorization.",
+      "integration_prerequisite": "All prior M5 evidence, cross-lane F04/F05 integration, independent P8 Central review and owner acceptance.",
+      "status": "BLOCKED"
+    }
+  ],
+  "test_inventory": [
+    {
+      "id": "P8-CP01-T01",
+      "node_id": "test_validate_inventory.InventoryValidationTests.test_duplicate_source_id_is_rejected",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "CP01 stdlib-only inventory verifier; disposable synthetic Git fixture; no protected-source mutation.",
+      "evidence": "evidence/P8-CP01/junit.xml"
+    },
+    {
+      "id": "P8-CP01-T02",
+      "node_id": "test_validate_inventory.InventoryValidationTests.test_malformed_commit_or_hash_is_rejected",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "CP01 stdlib-only inventory verifier; disposable synthetic Git fixture; no protected-source mutation.",
+      "evidence": "evidence/P8-CP01/junit.xml"
+    },
+    {
+      "id": "P8-CP01-T03",
+      "node_id": "test_validate_inventory.InventoryValidationTests.test_malformed_json_is_rejected_by_loader_boundary",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "CP01 stdlib-only inventory verifier; disposable synthetic Git fixture; no protected-source mutation.",
+      "evidence": "evidence/P8-CP01/junit.xml"
+    },
+    {
+      "id": "P8-CP01-T04",
+      "node_id": "test_validate_inventory.InventoryValidationTests.test_missing_required_top_level_field_is_rejected",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "CP01 stdlib-only inventory verifier; disposable synthetic Git fixture; no protected-source mutation.",
+      "evidence": "evidence/P8-CP01/junit.xml"
+    },
+    {
+      "id": "P8-CP01-T05",
+      "node_id": "test_validate_inventory.InventoryValidationTests.test_missing_source_identity_field_is_rejected",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "CP01 stdlib-only inventory verifier; disposable synthetic Git fixture; no protected-source mutation.",
+      "evidence": "evidence/P8-CP01/junit.xml"
+    },
+    {
+      "id": "P8-CP01-T06",
+      "node_id": "test_validate_inventory.InventoryValidationTests.test_missing_source_path_is_rejected",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "CP01 stdlib-only inventory verifier; disposable synthetic Git fixture; no protected-source mutation.",
+      "evidence": "evidence/P8-CP01/junit.xml"
+    },
+    {
+      "id": "P8-CP01-T07",
+      "node_id": "test_validate_inventory.InventoryValidationTests.test_out_of_allowlist_path_is_rejected",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "CP01 stdlib-only inventory verifier; disposable synthetic Git fixture; no protected-source mutation.",
+      "evidence": "evidence/P8-CP01/junit.xml"
+    },
+    {
+      "id": "P8-CP01-T08",
+      "node_id": "test_validate_inventory.InventoryValidationTests.test_path_traversal_is_rejected",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "CP01 stdlib-only inventory verifier; disposable synthetic Git fixture; no protected-source mutation.",
+      "evidence": "evidence/P8-CP01/junit.xml"
+    },
+    {
+      "id": "P8-CP01-T09",
+      "node_id": "test_validate_inventory.InventoryValidationTests.test_protected_path_is_rejected",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "CP01 stdlib-only inventory verifier; disposable synthetic Git fixture; no protected-source mutation.",
+      "evidence": "evidence/P8-CP01/junit.xml"
+    },
+    {
+      "id": "P8-CP01-T10",
+      "node_id": "test_validate_inventory.InventoryValidationTests.test_test_exclusions_require_explicit_scope_and_reason",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "CP01 stdlib-only inventory verifier; disposable synthetic Git fixture; no protected-source mutation.",
+      "evidence": "evidence/P8-CP01/junit.xml"
+    },
+    {
+      "id": "P8-CP01-T11",
+      "node_id": "test_validate_inventory.InventoryValidationTests.test_unknown_assertion_reference_is_rejected",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "CP01 stdlib-only inventory verifier; disposable synthetic Git fixture; no protected-source mutation.",
+      "evidence": "evidence/P8-CP01/junit.xml"
+    },
+    {
+      "id": "P8-CP01-T12",
+      "node_id": "test_validate_inventory.InventoryValidationTests.test_unknown_status_is_rejected",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "CP01 stdlib-only inventory verifier; disposable synthetic Git fixture; no protected-source mutation.",
+      "evidence": "evidence/P8-CP01/junit.xml"
+    },
+    {
+      "id": "P8-CP01-T13",
+      "node_id": "test_validate_inventory.InventoryValidationTests.test_unknown_test_state_is_rejected",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "CP01 stdlib-only inventory verifier; disposable synthetic Git fixture; no protected-source mutation.",
+      "evidence": "evidence/P8-CP01/junit.xml"
+    },
+    {
+      "id": "P8-CP01-T14",
+      "node_id": "test_validate_inventory.InventoryValidationTests.test_valid_inventory_resolves_exact_immutable_source",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "CP01 stdlib-only inventory verifier; disposable synthetic Git fixture; no protected-source mutation.",
+      "evidence": "evidence/P8-CP01/junit.xml"
+    },
+    {
+      "id": "P8-CP01-T15",
+      "node_id": "test_validate_inventory.InventoryValidationTests.test_write_manifest_cannot_be_silently_narrowed",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "CP01 stdlib-only inventory verifier; disposable synthetic Git fixture; no protected-source mutation.",
+      "evidence": "evidence/P8-CP01/junit.xml"
+    },
+    {
+      "id": "P8-CP01-T16",
+      "node_id": "test_validate_inventory.InventoryValidationTests.test_wrong_blob_identity_is_rejected",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "CP01 stdlib-only inventory verifier; disposable synthetic Git fixture; no protected-source mutation.",
+      "evidence": "evidence/P8-CP01/junit.xml"
+    },
+    {
+      "id": "P8-CP01-T17",
+      "node_id": "test_validate_inventory.InventoryValidationTests.test_wrong_execution_subject_parent_is_rejected",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "CP01 stdlib-only inventory verifier; disposable synthetic Git fixture; no protected-source mutation.",
+      "evidence": "evidence/P8-CP01/junit.xml"
+    },
+    {
+      "id": "P8-CP01-T18",
+      "node_id": "test_validate_inventory.InventoryValidationTests.test_wrong_execution_subject_tree_is_rejected",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "CP01 stdlib-only inventory verifier; disposable synthetic Git fixture; no protected-source mutation.",
+      "evidence": "evidence/P8-CP01/junit.xml"
+    },
+    {
+      "id": "P8-CP01-T19",
+      "node_id": "test_validate_inventory.InventoryValidationTests.test_wrong_sha256_is_rejected",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "CP01 stdlib-only inventory verifier; disposable synthetic Git fixture; no protected-source mutation.",
+      "evidence": "evidence/P8-CP01/junit.xml"
+    },
+    {
+      "id": "P8-CP01-T20",
+      "node_id": "test_validate_inventory.InventoryValidationTests.test_wrong_source_ref_binding_is_rejected",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "CP01 stdlib-only inventory verifier; disposable synthetic Git fixture; no protected-source mutation.",
+      "evidence": "evidence/P8-CP01/junit.xml"
+    },
+    {
+      "id": "P8-CP01-T21",
+      "node_id": "test_validate_inventory.InventoryValidationTests.test_wrong_tree_is_rejected",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "CP01 stdlib-only inventory verifier; disposable synthetic Git fixture; no protected-source mutation.",
+      "evidence": "evidence/P8-CP01/junit.xml"
+    },
+    {
+      "id": "P8-CP01-R1-T01",
+      "node_id": "test_validate_inventory.InventoryValidationTests.test_duplicate_test_record_id_is_rejected",
+      "status": "EXECUTED",
+      "scope": "P8 CP01-R1 validator regression; disposable synthetic Git fixture; exact expected trusted identity passed explicitly.",
+      "evidence": "evidence/P8-CP01-R1/junit.xml"
+    },
+    {
+      "id": "P8-CP01-R1-T02",
+      "node_id": "test_validate_inventory.InventoryValidationTests.test_duplicate_test_node_id_is_rejected",
+      "status": "EXECUTED",
+      "scope": "P8 CP01-R1 validator regression; disposable synthetic Git fixture; exact expected trusted identity passed explicitly.",
+      "evidence": "evidence/P8-CP01-R1/junit.xml"
+    },
+    {
+      "id": "P8-CP01-R1-T03",
+      "node_id": "test_validate_inventory.InventoryValidationTests.test_empty_test_node_id_is_rejected",
+      "status": "EXECUTED",
+      "scope": "P8 CP01-R1 validator regression; disposable synthetic Git fixture; exact expected trusted identity passed explicitly.",
+      "evidence": "evidence/P8-CP01-R1/junit.xml"
+    },
+    {
+      "id": "P8-CP01-R1-T04",
+      "node_id": "test_validate_inventory.InventoryValidationTests.test_malformed_test_node_id_is_rejected",
+      "status": "EXECUTED",
+      "scope": "P8 CP01-R1 validator regression; disposable synthetic Git fixture; exact expected trusted identity passed explicitly.",
+      "evidence": "evidence/P8-CP01-R1/junit.xml"
+    },
+    {
+      "id": "P8-CP01-R1-T05",
+      "node_id": "test_validate_inventory.InventoryValidationTests.test_wrong_trusted_repository_name_is_rejected",
+      "status": "EXECUTED",
+      "scope": "P8 CP01-R1 validator regression; disposable synthetic Git fixture; exact expected trusted identity passed explicitly.",
+      "evidence": "evidence/P8-CP01-R1/junit.xml"
+    },
+    {
+      "id": "P8-CP01-R1-T06",
+      "node_id": "test_validate_inventory.InventoryValidationTests.test_wrong_trusted_repository_id_is_rejected",
+      "status": "EXECUTED",
+      "scope": "P8 CP01-R1 validator regression; disposable synthetic Git fixture; exact expected trusted identity passed explicitly.",
+      "evidence": "evidence/P8-CP01-R1/junit.xml"
+    },
+    {
+      "id": "P8-CP01-R1-T07",
+      "node_id": "test_validate_inventory.InventoryValidationTests.test_missing_trusted_repository_identity_is_rejected",
+      "status": "EXECUTED",
+      "scope": "P8 CP01-R1 validator regression; disposable synthetic Git fixture; exact expected trusted identity passed explicitly.",
+      "evidence": "evidence/P8-CP01-R1/junit.xml"
+    }
+  ],
+  "test_exclusions": [
+    {
+      "scope": "Full project regression and all shared F01/F02/F03/F04/F05 tests",
+      "reason": "CP01 is scoped to a pure-Python inventory verifier; the baseline is an unfinished integration candidate and several dependencies are absent.",
+      "status": "EXCLUDED"
+    },
+    {
+      "scope": "P1 native rebuild/recovery, Mosquitto/Paho, model installs and real inference",
+      "reason": "Native runtime recovery is not authorized; target Python/runtime packages are absent; no external service started.",
+      "status": "EXCLUDED"
+    },
+    {
+      "scope": "M5-02 deployment, TLS/ACL staging, production database, backup/restore and restart",
+      "reason": "No staging/production authorization or deployment target; CP01 performs static inventory only.",
+      "status": "EXCLUDED"
+    },
+    {
+      "scope": "M5-03 J1-J6 full journey, simulated IoT, alerts/camera, live GUI/REST, long-run and performance",
+      "reason": "Cross-lane interfaces and F04/F05 baseline are pending; no service, broker or client integration executed.",
+      "status": "EXCLUDED"
+    },
+    {
+      "scope": "Physical hardware, flashing, actuation and target interoperability",
+      "reason": "Explicitly not authorized; no physical device or hardware evidence is present in CP01.",
+      "status": "EXCLUDED"
+    }
+  ],
+  "execution_subjects": [
+    {
+      "id": "p8-official-entry",
+      "source_ref": "refs/heads/parallel/p8-m5-release-preparation",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "parents": [
+        "e9f8ada7969c141a99df2984c30967f60226b2f1"
+      ],
+      "status": "SOURCE_VERIFIED",
+      "subject_type": "commit",
+      "claim": "official entry"
+    },
+    {
+      "id": "p1-documentation-head",
+      "source_ref": "refs/heads/parallel/p1-runtime-recovery",
+      "commit": "ad830a796473485dc0ca9c15db4dd8ba842e5fb4",
+      "tree": "3fa9e9d8cda1ca6e8653d6fff027cf82a23987e6",
+      "parents": [
+        "2432a36da9eeb875887c56a33bc900929a5dcbdd"
+      ],
+      "status": "HISTORICAL_EVIDENCE",
+      "subject_type": "commit",
+      "claim": "P1 final documentation head"
+    },
+    {
+      "id": "p1-qualified-executable",
+      "source_ref": "P1 R7 qualified executable subject",
+      "commit": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+      "tree": "00fbfa908edb1cc0da76b8ddca8ef21e2c68f1d7",
+      "parents": [
+        "ed9b80dd94066646b336b89f673a3c353ff6c119"
+      ],
+      "status": "HISTORICAL_EVIDENCE",
+      "subject_type": "commit",
+      "claim": "P1 exact previously qualified executable; not P8 qualification"
+    },
+    {
+      "id": "p1-accepted-evidence-subject",
+      "source_ref": "P1 R7 accepted evidence subject",
+      "commit": "2df3a056fa09b2c91a0ad437ab1b492c401cecc9",
+      "tree": "bd05202e525c580214cfe69fa6e879ed2ae876c5",
+      "parents": [
+        "2aabb1f999b369cc8f25d76d6af2ce7eb7e6fa44"
+      ],
+      "status": "HISTORICAL_EVIDENCE",
+      "subject_type": "commit",
+      "claim": "P1 exported R7 evidence subject, distinct from documentation head"
+    },
+    {
+      "id": "p1-c01-ancestor",
+      "source_ref": "P1 specified C01 ancestor",
+      "commit": "0f04da11ac2de0dd74ea87dc9fcfd8ea07b7361f",
+      "tree": "aef9ec698ee82850f9b94290d31e310d659dc6ee",
+      "parents": [
+        "2af1351f6b2c531c3d72e5ab03acec81e13722e6"
+      ],
+      "status": "HISTORICAL_EVIDENCE",
+      "subject_type": "commit",
+      "claim": "P1 qualified executable ancestry check anchor"
+    },
+    {
+      "id": "p2-documentation-head",
+      "source_ref": "refs/heads/parallel/p2-flutter-handoff",
+      "commit": "671ed4c3ef2ec709da2245917de54b82f2332293",
+      "tree": "ad2072fb3b87f11a848b1a8958f1b3ea32a078b5",
+      "parents": [
+        "4ef826f76b695527dd0322d8dae4053cc8384b33"
+      ],
+      "status": "HISTORICAL_EVIDENCE",
+      "subject_type": "commit",
+      "claim": "P2 documentation head"
+    },
+    {
+      "id": "p2-reviewed-executable-subject",
+      "source_ref": "P2 CP04 reviewed executable/documentation subject",
+      "commit": "4ef826f76b695527dd0322d8dae4053cc8384b33",
+      "tree": "88f8b6c78afe83f072208eb078f37064b4d13361",
+      "parents": [
+        "c8b497cc62f2949009dda33016fab433e2c6d77b"
+      ],
+      "status": "HISTORICAL_EVIDENCE",
+      "subject_type": "commit",
+      "claim": "P2 bounded development interface acceptance subject"
+    },
+    {
+      "id": "p3-documentation-head",
+      "source_ref": "refs/heads/parallel/p3-engineering-gui",
+      "commit": "e155d5a2b575226762674164532890c95c225ed9",
+      "tree": "35c087b5c3d5a294051474471082e66de063ae1e",
+      "parents": [
+        "027b690b70b0b466871a37ddebd801d43604d66d"
+      ],
+      "status": "HISTORICAL_EVIDENCE",
+      "subject_type": "commit",
+      "claim": "P3 documentation head"
+    },
+    {
+      "id": "p3-qualified-mock-executable",
+      "source_ref": "P3 bounded MOCK executable subject",
+      "commit": "027b690b70b0b466871a37ddebd801d43604d66d",
+      "tree": "06d24b73c37b62985e01087c8d52811694eccd0a",
+      "parents": [
+        "5b5d983417eeb2f2025eb227ea2c76e372f2a70d"
+      ],
+      "status": "HISTORICAL_EVIDENCE",
+      "subject_type": "commit",
+      "claim": "P3 mock qualification subject; not live integration"
+    },
+    {
+      "id": "p4-documentation-head",
+      "source_ref": "refs/heads/parallel/p4-embedded-handoff",
+      "commit": "916d80ad08307e345d620b7474284710567bb830",
+      "tree": "757563cef23aff4cbb565aed7642df972c7c8edb",
+      "parents": [
+        "6278a0d9c2ddbc2cd9f26f6851deea3377f071b0"
+      ],
+      "status": "HISTORICAL_EVIDENCE",
+      "subject_type": "commit",
+      "claim": "P4 documentation head"
+    },
+    {
+      "id": "p4-accepted-development-handoff",
+      "source_ref": "P4 CP08 accepted development-handoff subject",
+      "commit": "6278a0d9c2ddbc2cd9f26f6851deea3377f071b0",
+      "tree": "5128607c99295a6abe658e08909e814713580f6f",
+      "parents": [
+        "6d39b179b528661e1c2e4679153f19087d2e94f7"
+      ],
+      "status": "HISTORICAL_EVIDENCE",
+      "subject_type": "commit",
+      "claim": "P4 accepted candidate, development scope only"
+    },
+    {
+      "id": "p5-actual-entry-remote",
+      "source_ref": "refs/heads/parallel/p5-g01-storage-auth at entry",
+      "commit": "b4d1a0c6fbc6d946f7c30d6d2e39a6be7f272dd4",
+      "tree": "4f9c1c4d844a5b19133a2426bbf407013a55b826",
+      "parents": [
+        "f1331c639eb3dce8d1432e180d77b1f7ab0367c0"
+      ],
+      "status": "HISTORICAL_EVIDENCE",
+      "subject_type": "commit",
+      "claim": "Concurrent P5 CP01 candidate; G01 integration acceptance remains false"
+    },
+    {
+      "id": "p6-actual-entry-remote",
+      "source_ref": "refs/heads/parallel/p6-g03-camera-inference at entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "parents": [
+        "e9f8ada7969c141a99df2984c30967f60226b2f1"
+      ],
+      "status": "EXTERNAL_PENDING",
+      "subject_type": "commit",
+      "claim": "P6 did not advance beyond shared base at entry"
+    },
+    {
+      "id": "p7-actual-entry-remote",
+      "source_ref": "refs/heads/parallel/p7-g04-alerts-notifications at entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+      "parents": [
+        "e9f8ada7969c141a99df2984c30967f60226b2f1"
+      ],
+      "status": "EXTERNAL_PENDING",
+      "subject_type": "commit",
+      "claim": "P7 did not advance beyond shared base at entry"
+    },
+    {
+      "id": "central-integration-entry",
+      "source_ref": "refs/heads/parallel/central-integration at entry",
+      "commit": "41db190a46bd7427c0077035df8d13c0ceb34a22",
+      "tree": "ebfbe9ab58df5e95b809de903259e77a1c264680",
+      "parents": [
+        "a9395ccd7817afbf35eb3f4eaa52042889c34663"
+      ],
+      "status": "BLOCKED",
+      "subject_type": "commit",
+      "claim": "Moving Central head; not an accepted P8/F04 integration baseline"
+    }
+  ],
+  "reference_bindings": [
+    {
+      "ref": "P1 R7 accepted evidence subject",
+      "commit": "2df3a056fa09b2c91a0ad437ab1b492c401cecc9",
+      "status": "HISTORICAL_EVIDENCE",
+      "binding_basis": "immutable subject named in pinned handoff/evidence record; commit/tree/parent verified locally"
+    },
+    {
+      "ref": "P1 R7 qualified executable subject",
+      "commit": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+      "status": "HISTORICAL_EVIDENCE",
+      "binding_basis": "immutable subject named in pinned handoff/evidence record; commit/tree/parent verified locally"
+    },
+    {
+      "ref": "P1 specified C01 ancestor",
+      "commit": "0f04da11ac2de0dd74ea87dc9fcfd8ea07b7361f",
+      "status": "HISTORICAL_EVIDENCE",
+      "binding_basis": "immutable subject named in pinned handoff/evidence record; commit/tree/parent verified locally"
+    },
+    {
+      "ref": "P2 CP04 reviewed executable/documentation subject",
+      "commit": "4ef826f76b695527dd0322d8dae4053cc8384b33",
+      "status": "HISTORICAL_EVIDENCE",
+      "binding_basis": "immutable subject named in pinned handoff/evidence record; commit/tree/parent verified locally"
+    },
+    {
+      "ref": "P3 bounded MOCK executable subject",
+      "commit": "027b690b70b0b466871a37ddebd801d43604d66d",
+      "status": "HISTORICAL_EVIDENCE",
+      "binding_basis": "immutable subject named in pinned handoff/evidence record; commit/tree/parent verified locally"
+    },
+    {
+      "ref": "P4 CP08 accepted development-handoff subject",
+      "commit": "6278a0d9c2ddbc2cd9f26f6851deea3377f071b0",
+      "status": "HISTORICAL_EVIDENCE",
+      "binding_basis": "immutable subject named in pinned handoff/evidence record; commit/tree/parent verified locally"
+    },
+    {
+      "ref": "refs/heads/parallel/central-integration at entry",
+      "commit": "41db190a46bd7427c0077035df8d13c0ceb34a22",
+      "status": "HISTORICAL_EVIDENCE",
+      "binding_basis": "authenticated ls-remote snapshot at CP01 entry"
+    },
+    {
+      "ref": "refs/heads/parallel/p1-runtime-recovery",
+      "commit": "ad830a796473485dc0ca9c15db4dd8ba842e5fb4",
+      "status": "HISTORICAL_EVIDENCE",
+      "binding_basis": "authenticated ls-remote snapshot at CP01 entry"
+    },
+    {
+      "ref": "refs/heads/parallel/p2-flutter-handoff",
+      "commit": "671ed4c3ef2ec709da2245917de54b82f2332293",
+      "status": "HISTORICAL_EVIDENCE",
+      "binding_basis": "authenticated ls-remote snapshot at CP01 entry"
+    },
+    {
+      "ref": "refs/heads/parallel/p3-engineering-gui",
+      "commit": "e155d5a2b575226762674164532890c95c225ed9",
+      "status": "HISTORICAL_EVIDENCE",
+      "binding_basis": "authenticated ls-remote snapshot at CP01 entry"
+    },
+    {
+      "ref": "refs/heads/parallel/p4-embedded-handoff",
+      "commit": "916d80ad08307e345d620b7474284710567bb830",
+      "status": "HISTORICAL_EVIDENCE",
+      "binding_basis": "authenticated ls-remote snapshot at CP01 entry"
+    },
+    {
+      "ref": "refs/heads/parallel/p5-g01-storage-auth at entry",
+      "commit": "b4d1a0c6fbc6d946f7c30d6d2e39a6be7f272dd4",
+      "status": "HISTORICAL_EVIDENCE",
+      "binding_basis": "authenticated ls-remote snapshot at CP01 entry"
+    },
+    {
+      "ref": "refs/heads/parallel/p5-g01-storage-auth@entry",
+      "commit": "b4d1a0c6fbc6d946f7c30d6d2e39a6be7f272dd4",
+      "status": "HISTORICAL_EVIDENCE",
+      "binding_basis": "authenticated entry snapshot; ref name annotated as entry-time identity"
+    },
+    {
+      "ref": "refs/heads/parallel/p6-g03-camera-inference at entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "status": "SOURCE_VERIFIED",
+      "binding_basis": "authenticated ls-remote snapshot at CP01 entry"
+    },
+    {
+      "ref": "refs/heads/parallel/p7-g04-alerts-notifications at entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "status": "SOURCE_VERIFIED",
+      "binding_basis": "authenticated ls-remote snapshot at CP01 entry"
+    },
+    {
+      "ref": "refs/heads/parallel/p8-m5-release-preparation",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "status": "SOURCE_VERIFIED",
+      "binding_basis": "authenticated ls-remote snapshot at CP01 entry"
+    },
+    {
+      "ref": "refs/heads/parallel/p8-m5-release-preparation@entry",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "status": "SOURCE_VERIFIED",
+      "binding_basis": "authenticated entry snapshot; ref name annotated as entry-time identity"
+    }
+  ]
+}

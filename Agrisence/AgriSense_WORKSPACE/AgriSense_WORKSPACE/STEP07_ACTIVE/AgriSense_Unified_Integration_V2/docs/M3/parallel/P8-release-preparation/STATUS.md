@@ -1,28 +1,28 @@
-# P8 CP01-R1 — Bounded correction and published candidate
+# P8 release-preparation status — CP02
 
-**Directive / checkpoint:** 02 / `P8_CP01_R1`
-**Disposition:** `P8_CP01_R1_PUBLISHED_PENDING_INDEPENDENT_REVIEW`
+**Checkpoint:** `P8_CP02_REPRODUCIBLE_INSTALLATION_AND_STAGING`
+**Disposition:** `CP02_PREPARATION_CANDIDATE_PENDING_INDEPENDENT_CENTRAL_REVIEW`
 **Execution ref:** `refs/heads/arena/21be6054-agrisence`
-**First published candidate commit/tree/parent:** `e2887e95fa8d837f8c0a62874bb6c46e3652074f` / `77358d04697244f796fdf6115431ebc8cd532e2e` / `3649cc69e16ecd49d80ca08a0bf806738a1f888f`
-**Official P8 ref:** remains `3649cc69e16ecd49d80ca08a0bf806738a1f888f`; not advanced.
-**CP01 formal acceptance:** not granted. **CP02:** unauthorized.
+**Official P8 ref:** not advanced by CP02
+**CP01:** bounded independent acceptance remains historical; accepted subject `1e7880fb94c1114c6f06cf39a3ba97c8210e618c`, tree `ffd2eb8742d01d342e68d797d6a7b5f9e9b4abc8`. Original manifest bytes/digest preserved in `evidence/P8-CP01/`.
 
-## Corrections, preservation and evidence
+## Delivered in this preparation candidate
 
-The pre-R1 33-file candidate was preserved in `evidence/P8-CP01-R1/pre_r1_candidate_snapshot.tar`, with exact per-file hashes in its JSON index. All seven transferred-omission logs were recovered with the required exact byte lengths and SHA256 values. Their omission was explained by the active backend `.gitignore` rule `*.log`; only those authorized verified logs were explicitly force-staged. No ignore rule was modified.
+- Source-linked M5 requirement reconciliation based on the independently verified Dec 11 Central master handoff; its CP02 identity is recorded separately without erasing CP01's historical unavailable-source observation.
+- Distinct P1 documentation/evidence/executable identities; source-linked install template and read-only C02/C08 host preflight.
+- Source-known configuration and placeholder-secret validator with loopback/local-only constraints and non-disclosing output.
+- Local-only staging/security/provisioning design; storage/WAL-safe backup, monitoring/restart and rollback prerequisites; fail-closed future qualification gates.
+- 19 focused synthetic/unit controls and 28 CP01 inventory-verifier regression tests, with actual interpreter/commands/node IDs/logs/JUnit, failed-attempt history and unrun scope recorded in `evidence/P8-CP02/`.
 
-R1-C01 now rejects duplicate test record IDs, duplicate node IDs even under different record IDs, and empty/malformed node IDs. R1-C02 binds production validation to fixed trusted constants for the authorized repository name and ID; synthetic fixtures require explicit trusted identities. Production validation enforces exact M5-01..05 rows.
+## Bounded result and limitations
 
-The 28-test isolated suite passed (0 failures/errors/skips); six isolated causal controls passed; production validation verified all 110 source records, 15 subjects, 17 ref bindings, 28 unique test nodes, and the five required M5 rows against local Git objects. Local object identity is distinct from authenticated remote ownership evidence.
+- Current allocation is `/usr/bin/python3` 3.11.2, Linux x86_64/glibc 2.36. Read-only resource measurements show C02 thresholds and C08 starting disk floor passed at the observation; per-wheel C08 free space is unavailable because no wheel install was run. Overall resource preflight is `UNAVAILABLE`, not qualification.
+- 19/19 focused CP02 unit controls and 28/28 CP01 inventory-verifier regressions passed. The initial test/runner failures are preserved with their corrections; see `TEST_EXECUTION_RECORD.json`.
+- `HANDOFF_MANIFEST.json` inventories the CP02 candidate (78 listed files, 2 self/digest exclusions); `evidence/P8-CP02/manifest_identity.txt` carries its digest. It is not a final M5 release manifest.
+- No install, native recovery, runtime qualification, model inference, broad backend regression, server/worker/broker start, secret lookup, database operation/restore, external connection, staging or deployment occurred.
+- M5-01 remains blocked pending approved complete lock, clean install, exact native/model identity, real model/full tests and OS scope. M5-02 remains integration/owner pending for hosting/reachability, auth/TLS/ACL/secrets, data/DB/retention/RPO/RTO, restore, monitoring/restart and actual staging.
+- P1 native Windows recovery, RT02/consuming-allocation qualification, F04/F05 and G01/G02 remain open. No full M5, Gate SW/Gate FULL, final release, production or physical acceptance claim is made.
 
-## Actual publication and readback
+## Authorization boundaries
 
-Directive 02's non-force push succeeded. Authenticated GitHub API ref and commit readback and `git ls-remote` matched the first candidate commit and tree. The authenticated recursive GitHub tree was not truncated and contained exactly the 47 candidate blobs; all 45 manifest-listed blob IDs matched the published commit and the two manifest exclusions were the manifest itself and separate digest receipt. See `evidence/P8-CP01-R1/publication_observation.json`. A follow-up receipt/status commit persists this publication observation on the same execution ref as a normal fast-forward update.
-
-The official P8 ref remains unchanged. No merge, main update, production deployment, native recovery, hardware actuation, or CP02 execution occurred. Independent CP01-R1 review remains pending.
-
-## Qualification and provenance limits
-
-The original Dec 11 master handoff was not recovered and its supplied SHA256 remains unverified. M5 requirement text remains attributed to Directive 01. The entry receipt's historical worktree-cleanliness claim remains **UNVERIFIED**; the separate immutable base-tree queries established the three P8 namespaces were absent at the base commit.
-
-Pre-publication and post-publication protected-ref comparisons show no protected ref was modified by this session. P5 advanced externally before the captured pre-push baseline; that movement is documented and not attributed to P8.
+CP02 is the only checkpoint currently authorized. CP03, native recovery, actual clean-host qualification, staging/deployment, central integration, merge and physical actuation remain unauthorized. The Central handoff's historical prompts do not change this boundary.

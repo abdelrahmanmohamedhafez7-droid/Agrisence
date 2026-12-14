@@ -1,0 +1,38 @@
+{
+  "record_type": "independent_bounded_checkpoint_acceptance",
+  "checkpoint": "P8_CP01_SOURCE_AND_CONTRACT_INVENTORY_R1",
+  "disposition": "ACCEPTED_BOUNDED_CP01",
+  "accepted_historical_subject": {
+    "commit": "1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
+    "tree": "ffd2eb8742d01d342e68d797d6a7b5f9e9b4abc8",
+    "parent": "e2887e95fa8d837f8c0a62874bb6c46e3652074f",
+    "original_base": "3649cc69e16ecd49d80ca08a0bf806738a1f888f"
+  },
+  "historical_manifest": {
+    "path": "evidence/P8-CP01/HANDOFF_MANIFEST_CP01.json",
+    "original_path": "HANDOFF_MANIFEST.json",
+    "bytes": 29835,
+    "sha256": "690e4902458ff04259140133258f3ea235ef5df1abb4a8efabe98a89afcfd69e",
+    "listed_files": 45,
+    "excluded_paths": 2,
+    "candidate_paths": 47,
+    "digest_receipt": "evidence/P8-CP01/manifest_identity.txt"
+  },
+  "central_findings_as_supplied": {
+    "isolated_tests": {"passed": 28, "failures": 0, "errors": 0, "skipped": 0},
+    "negative_controls": ["duplicate test node rejected", "trusted repository name/ID mismatches rejected"],
+    "source_inventory": {"source_records": 110, "execution_subjects": 15, "unique_commits": 13, "source_trees": 6},
+    "source_identity": "110 records and 15 execution subjects matched authenticated commit/tree/parent/blob/mode/size identities; Central did not independently recompute every archived source raw-byte SHA256.",
+    "recovered_archive": {"bytes": 348160, "sha256": "8813ab1a980b09c816107c408de306f2810bbbe34566dcf7dd90e1853d9e958e", "scope_note": "Central recovered by GitHub and verified the archive digest; not every archived member was independently re-inspected."},
+    "transfer_patch": {"textual_files": 46, "binary_archive_marker": true},
+    "worktree_cleanliness": "Historical clean-tree status remains UNVERIFIED; immutable base-tree namespace absence was established separately.",
+    "acceptance_limit": "CP01 source/contract inventory and verifier only; no runtime, backend, M5, production, hardware, integration, or release acceptance."
+  },
+  "arena_observations_kept_distinct": {
+    "execution_subject_and_tree": "Entry and publication identities were independently re-read in Arena; see evidence/P8-CP01-R1/run_identity.json and publication_observation.json.",
+    "local_test_and_inventory_execution": "28 isolated verifier tests and local Git-object inventory verification were run in Arena; logs remain under evidence/P8-CP01-R1/.",
+    "remote_source_sha256": "Local raw-byte SHA256 verification is distinct from Central's GitHub identity checks and is not attributed to Central.",
+    "handoff_at_cp01": "The Dec 11 master handoff was unavailable at CP01 time; historical observation retained."
+  },
+  "not_authorized_by_this_record": ["CP02 beyond its separate authorization", "CP03", "native runtime recovery", "clean-host qualification", "staging/deployment", "central integration", "merge", "physical actuation"]
+}

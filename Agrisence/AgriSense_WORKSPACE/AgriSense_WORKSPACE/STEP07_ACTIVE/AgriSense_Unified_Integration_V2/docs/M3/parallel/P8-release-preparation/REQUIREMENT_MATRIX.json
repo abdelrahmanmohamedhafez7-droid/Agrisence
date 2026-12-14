@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
   "checkpoint": "P8_CP01_SOURCE_AND_CONTRACT_INVENTORY",
-  "authority_note": "M5 wording supplied in Directive 01; original Dec 11 master handoff unavailable and expected SHA256 unverified.",
+  "authority_note": "M5 requirements reconciled against the verified Dec 11 Central master handoff for CP02. CP01 historical unavailability remains documented in evidence/P8-CP01/ and the supplemental source identity is evidence/P8-CP02/SUPPLEMENTAL_HANDOFF_IDENTITY.json.",
   "requirements": [
     {
       "id": "M5-01",
       "name": "Reproducible clean installation, exact pins, native identities, real models, operating-system scope and full tests.",
-      "requirement_authority": "Directive 01 supplied wording; original Dec 11 master document unavailable/unverified.",
+      "requirement_authority": "Verified Central master handoff Section 9.5 M5-01; identity recorded in evidence/P8-CP02/SUPPLEMENTAL_HANDOFF_IDENTITY.json.",
       "source_refs": [
         "backend-req-runtime",
         "backend-req-unified",
@@ -36,18 +36,21 @@
         "model-tomato-class-names",
         "model-tomato-requirements"
       ],
-      "current_scope": "Static pins/artifact identities inventoried; host identity measured. P1 accepted target is a separate Debian 12 x86_64 CPython 3.12.12 allocation; this host is Debian 12 x86_64 CPython 3.11.2.",
-      "existing_evidence": "P1 R7 historical target-specific runtime qualification and package freeze; current source registry/model artifacts; no P8 clean install.",
+      "current_scope": "CP02 provides source-linked installation preparation, exact P1 C02/C08 floor logic and current-allocation read-only preflight, source/runtime identity checks and a placeholder config template. Backend requirements do not form a complete hash lock. No installation, native recovery, model inference, clean-host qualification or full tests were run.",
+      "existing_evidence": "CP01 immutable source inventory; pinned P1 historical R7 acceptance and deployment guide; CP02 synthetic focused tests and current allocation preflight only.",
       "existing_evidence_status": "HISTORICAL_EVIDENCE",
-      "pending_evidence": "Exact P8 clean-host install with complete resolved lock, native hashes, model verification, supported OS/ABI matrix, full approved test population, preserved failures and machine-readable reports.",
-      "intended_checkpoint": "P8-CP03+ after independent CP02 review; exact execution CP to be authorized separately.",
-      "integration_prerequisite": "Independent P8 Central accepts source/allocation identity; P1/Central runtime obligations and model owners approve target matrix.",
-      "status": "BLOCKED"
+      "pending_evidence": "Approved complete backend dependency/artifact lock; exact authorized target and clean install; pinned native/artifact hashes; real model verification; full approved tests and separate supported Linux/Windows scope.",
+      "intended_checkpoint": "CP02 preparation candidate; installation/qualification remains a later separately authorized checkpoint.",
+      "integration_prerequisite": "Independent CP02 review, approved OS/ABI and model/runtime target, resolved runtime debt, authorized clean-host qualification.",
+      "status": "BLOCKED",
+      "supplemental_source_refs": [
+        "supplemental-central-master-handoff-20261211"
+      ]
     },
     {
       "id": "M5-02",
       "name": "Authorized deployment preparation, authentication, TLS, ACL, configuration, storage, backup/restore, monitoring, restart and staging.",
-      "requirement_authority": "Directive 01 supplied wording; original Dec 11 master document unavailable/unverified.",
+      "requirement_authority": "Verified Central master handoff Section 9.5 M5-02; identity recorded in evidence/P8-CP02/SUPPLEMENTAL_HANDOFF_IDENTITY.json.",
       "source_refs": [
         "p1-deployment-prep",
         "p1-recovery",
@@ -62,18 +65,21 @@
         "backend-central-cp01b",
         "backend-f04-device-protection"
       ],
-      "current_scope": "Existing P1 deployment/recovery guidance, API/persistence/auth transport seams and subsystem storage boundaries are inventoried. No P8 deployment, secret configuration, database restore, broker or staging environment was touched.",
-      "existing_evidence": "P1 documented target-specific preparation and historical TLS/ACL evidence; static backend modules and P5 synthetic status only.",
+      "current_scope": "CP02 provides a source-derived local-only config validator, provisioning/security design, SQLite WAL backup boundary, monitoring/restart plan, rollback prerequisites and fail-closed future staging gates. No secrets, database, services, network endpoint, broker or staging environment were accessed.",
+      "existing_evidence": "P1 target-specific loopback/TLS/ACL and guarded-startup evidence; backend API/persistence/configuration interfaces pinned in the CP01 source inventory; focused synthetic gate tests.",
       "existing_evidence_status": "HISTORICAL_EVIDENCE",
-      "pending_evidence": "Owner-authorized exact deployment plan and least-privilege auth/TLS/ACL/config validation; one authoritative store decision; disposable backup/restore/corruption controls; monitoring/health/restart/rollback; authorized staging evidence.",
-      "intended_checkpoint": "P8-CP03+ after source/interface and deployment prerequisite reviews.",
-      "integration_prerequisite": "Central F04/F05 acceptance, P5 G01 reconciliation, exact credentials/ACL and staging authorization.",
-      "status": "INTEGRATION_PENDING"
+      "pending_evidence": "Owner-approved host/reachability/auth/TLS/ACL/secrets/retention/DB/RPO/RTO profile; Central F04/F05 and G01 reconciliation; isolated backup/restore; monitoring/restart proof and separately authorized staging.",
+      "intended_checkpoint": "CP02 preparation candidate; actual deployment/staging is not authorized.",
+      "integration_prerequisite": "Owner decisions, Central security and interface review, approved local-only profile and separate staging authorization.",
+      "status": "INTEGRATION_PENDING",
+      "supplemental_source_refs": [
+        "supplemental-central-master-handoff-20261211"
+      ]
     },
     {
       "id": "M5-03",
       "name": "J1–J6, simulated IoT, alerts, camera, replacement, rollback, fault handling, restart, long-run, performance, GUI and REST verification.",
-      "requirement_authority": "Directive 01 supplied wording; original Dec 11 master document unavailable/unverified.",
+      "requirement_authority": "Verified Central master handoff Section 9.5 M5-03; identity recorded in evidence/P8-CP02/SUPPLEMENTAL_HANDOFF_IDENTITY.json.",
       "source_refs": [
         "backend-test-six-journeys",
         "backend-test-api-persistence",
@@ -105,12 +111,15 @@
       "pending_evidence": "Authorized isolated J1–J6 end-to-end matrix including simulated and actual evidence separation, alerts/camera/worker boundaries, replacement/rollback, fault/restart/long-run/performance, GUI and REST bindings.",
       "intended_checkpoint": "P8-CP04+ after independent CP02/CP03 review and compatible F04/F05 baseline.",
       "integration_prerequisite": "P2 DTO reconciliation, P3 actual backend binding, P4 target scope, P5/P6/P7 delivery, General Central F04/F05 acceptance.",
-      "status": "NOT_EXECUTED"
+      "status": "NOT_EXECUTED",
+      "supplemental_source_refs": [
+        "supplemental-central-master-handoff-20261211"
+      ]
     },
     {
       "id": "M5-04",
       "name": "Architecture, ERD, API, transport, installation, configuration, runbooks, inventory, demonstration, metrics, evidence and dissertation documentation.",
-      "requirement_authority": "Directive 01 supplied wording; original Dec 11 master document unavailable/unverified.",
+      "requirement_authority": "Verified Central master handoff Section 9.5 M5-04; identity recorded in evidence/P8-CP02/SUPPLEMENTAL_HANDOFF_IDENTITY.json.",
       "source_refs": [
         "backend-architecture-guide",
         "backend-runbook",
@@ -130,12 +139,15 @@
       "pending_evidence": "Reconciled release architecture/ERD/API/transport docs tied to accepted source, reproducible install/config/runbooks, demonstration and metrics/evidence policy, and dissertation artifacts with owner-approved claims.",
       "intended_checkpoint": "P8-CP02 inventory reconciliation, then later documentation closure.",
       "integration_prerequisite": "Central-approved F04/F05/store/API/transport baseline plus P2/P3/P4 reconciliation and owner review.",
-      "status": "INTEGRATION_PENDING"
+      "status": "INTEGRATION_PENDING",
+      "supplemental_source_refs": [
+        "supplemental-central-master-handoff-20261211"
+      ]
     },
     {
       "id": "M5-05",
       "name": "Exact final release manifest, independent review and owner acceptance.",
-      "requirement_authority": "Directive 01 supplied wording; original Dec 11 master document unavailable/unverified.",
+      "requirement_authority": "Verified Central master handoff Section 9.5 M5-05; identity recorded in evidence/P8-CP02/SUPPLEMENTAL_HANDOFF_IDENTITY.json.",
       "source_refs": [
         "backend-release-info",
         "backend-integration-inventory",
@@ -150,7 +162,18 @@
       "pending_evidence": "Exact release manifest bound to final tested executable/source, complete hashes/bytes, permitted deployment/test evidence, independent Central review, owner acceptance and explicit M5 release decision.",
       "intended_checkpoint": "P8 final checkpoint only, after all M5 gates and separate authorization.",
       "integration_prerequisite": "All prior M5 evidence, cross-lane F04/F05 integration, independent P8 Central review and owner acceptance.",
-      "status": "BLOCKED"
+      "status": "BLOCKED",
+      "supplemental_source_refs": [
+        "supplemental-central-master-handoff-20261211"
+      ]
     }
-  ]
+  ],
+  "cp01_historical_authority_note": "At CP01 time the Dec 11 handoff was unavailable and its supplied SHA was unverified; this historical observation is preserved unchanged in evidence/P8-CP01/SOURCE_INVENTORY_CP01.json and prior CP01 recovery evidence.",
+  "supplemental_source_identity": {
+    "source_id": "supplemental-central-master-handoff-20261211",
+    "path": "evidence/P8-CP02/AGRISENSE_NEW_CENTRAL_MASTER_HANDOFF_20261211.md",
+    "bytes": 235553,
+    "sha256": "3013e429f08edce9bbd54e3af6df6c496fab397c91abd821700dc06fe8219904",
+    "recovered_for": "CP02 only"
+  }
 }

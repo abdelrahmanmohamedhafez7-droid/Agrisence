@@ -1,0 +1,19 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuites>
+  <testsuite name="p8_cp01_regression" tests="1" failures="0" errors="1" skipped="0" time="0.000282">
+    <testcase classname="unittest.loader._FailedTest" name="unittest.loader._FailedTest.test_validate_inventory" time="0">
+      <error message="test error">ImportError: Failed to import test module: test_validate_inventory
+Traceback (most recent call last):
+  File "/usr/lib/python3.11/unittest/loader.py", line 407, in _find_test_path
+    module = self._get_module_from_name(name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.11/unittest/loader.py", line 350, in _get_module_from_name
+    __import__(name)
+  File "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p8_release_preparation/test_validate_inventory.py", line 10, in &lt;module&gt;
+    from scripts.parallel.p8_release_preparation.validate_inventory import (
+ModuleNotFoundError: No module named 'scripts'
+
+</error>
+    </testcase>
+  </testsuite>
+</testsuites>
