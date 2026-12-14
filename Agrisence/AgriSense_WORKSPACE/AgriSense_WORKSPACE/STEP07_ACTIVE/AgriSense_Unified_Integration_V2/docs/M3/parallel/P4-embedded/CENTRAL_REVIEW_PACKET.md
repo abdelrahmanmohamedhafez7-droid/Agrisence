@@ -618,3 +618,17 @@ PROJECT_ACCEPTED=false
 Local scopedcommit only. Full local Git/tree comparisons used,not truncated300-path
 GitHubcompare. Preferincrementalpatch fromexactentry;binary-safeZIP protects all45vectors
 includingoriginalonebyteff. Stop independentCentralCP05review;noCP06.
+
+
+## Independent P4 Central decision — CP05 acceptance
+
+CP05 is ACCEPTED for bounded camera/indicator mock design with documented qualifications. Exact R2 candidate d4db879122fce7ab5ebe2b5bb8477ec704df30ba, tree a82b88d79c61b8d36b0719b78fe339684ece9c72. See evidence/CP05_INDEPENDENT_CENTRAL_ACCEPTANCE.json. CAM-01 through CAM-03 closed within the tested mock scope. Arena 152/152; Central 151 behavioral/mutation checks, including 23 causal controls. Git-backed check not reproduced locally; manifest, full untruncated scope, 40 pinned source/evidence blobs and preserved historical bytes independently verified. No actual JPEG decoding, live upload, native or physical qualification. CP06 development conformance and inert host integration authorized; no final shared-contract freeze, deployment, real output or production source modification.
+
+STATUS=CP05_ACCEPTED_CAMERA_INDICATOR_MOCK_DESIGN_WITH_DOCUMENTED_QUALIFICATIONS
+NEXT_ACTION=P4_CP06_CONFORMANCE_AND_INTEGRATION
+CP05_ACCEPTED=true
+CP06_AUTHORIZED=true
+LANE_ACCEPTED=false
+PROJECT_ACCEPTED=false
+FIRMWARE_CONTRACT_FREEZE=false
+LIVE_INTEROPERABILITY_ACCEPTED=false

@@ -1,0 +1,69 @@
+{
+  "decision": "CP05_ACCEPTED_CAMERA_INDICATOR_MOCK_DESIGN_WITH_DOCUMENTED_QUALIFICATIONS",
+  "issuer": "INDEPENDENT_P4_LANE_CENTRAL",
+  "scope": "CAMERA_AND_INDICATOR_DESIGN_AND_INERT_HOST_REFERENCE_ONLY",
+  "base_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+  "accepted_candidate_commit": "d4db879122fce7ab5ebe2b5bb8477ec704df30ba",
+  "accepted_candidate_tree": "a82b88d79c61b8d36b0719b78fe339684ece9c72",
+  "accepted_candidate_parent": "b0e5e1f571b9d842a6608b6be08b4107698e405b",
+  "actual_uploaded_patch": {
+    "bytes": 5264103,
+    "sha256": "9aaeaf62e584ca454e1b86f714986fcab2c694285d9e7448b6d70286ec809d13",
+    "qualification": "Original historical ff byte restored from accepted manifest after text-transfer substitution."
+  },
+  "verification": {
+    "candidate_files": 316,
+    "manifest_entries_verified": 315,
+    "json_files_valid": 127,
+    "incremental_changed_paths": 30,
+    "full_tree_scope": "316 P4-only paths; complete nontruncated recursive Git trees",
+    "protected_refs": 25,
+    "exact_full_tree": "PASS",
+    "authenticated_readback": "PASS",
+    "source_blob_pins_verified": 40,
+    "local_model_blob": "4e544291e3a70828b9bb5fb7c159225668674ef9",
+    "accepted_prior_blobs_preserved": 267,
+    "historical_evidence_blobs_preserved": 122,
+    "arena_checks": {
+      "executed": 152,
+      "passed": 152,
+      "unique_ids": 152,
+      "negative_controls": 23
+    },
+    "central_independent_subset": {
+      "runtime": "CPython 3.13.5 standard library",
+      "attempted": 152,
+      "passed": 151,
+      "negative_controls_passed": 23,
+      "qualification": "Behavioral and mutation checks rerun; Git-backed package check failed in patch-only workspace due to missing immutable Git objects. Scope, manifest, blob pins and historical preservation verified separately."
+    },
+    "findings": {
+      "P4-CAM-01": "CLOSED_IN_BOUNDED_MOCK_SCOPE",
+      "P4-CAM-02": "CLOSED_IN_BOUNDED_MOCK_SCOPE",
+      "P4-CAM-03": "CLOSED_IN_BOUNDED_MOCK_SCOPE"
+    }
+  },
+  "qualifications": [
+    "Synthetic prevalidated claims and injected decoder/authority proofs; no strict F01 parser, actual JPEG decoding, G03 durable backend admission, live transport or hardware qualification established by CP05.",
+    "Clock and attempt recovery reference is not proof of native durable persistence.",
+    "SC01-SC04 final acceptance and canonical runtime pending; TTL-01 supplementary acceptance only; G03/G04/F05 pending."
+  ],
+  "cp01_accepted": true,
+  "cp02_accepted": true,
+  "cp03_accepted": true,
+  "cp04_accepted": true,
+  "cp05_accepted": true,
+  "cp06_authorized": true,
+  "cp06_scope": "DEVELOPMENT_CONFORMANCE_PACKAGE_AND_INERT_HOST_INTEGRATION_ONLY",
+  "lane_accepted": false,
+  "project_accepted": false,
+  "firmware_contract_freeze": false,
+  "live_interoperability_accepted": false,
+  "physical_actuation_authorized": false,
+  "production_firmware_implementation_authorized": false,
+  "production_source_change_authorized": false,
+  "device_flashing_authorized": false,
+  "arena_remote_push_authorized": false,
+  "merge_authorized": false,
+  "next_action": "P4_CP06_CONFORMANCE_AND_INTEGRATION"
+}
