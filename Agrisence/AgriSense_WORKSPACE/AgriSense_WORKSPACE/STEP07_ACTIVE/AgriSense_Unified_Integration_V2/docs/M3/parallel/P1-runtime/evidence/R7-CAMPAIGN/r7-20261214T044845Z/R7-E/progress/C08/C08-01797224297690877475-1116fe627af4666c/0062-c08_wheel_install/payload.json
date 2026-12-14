@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 7552,
+  "archive_payload_sha256": "e0f9d336ffae8cbb2cd64b8a6659d7b7267b9c873c535f453286b60c96a96b49",
+  "archive_record_sha256": "d03397a2aa11124059dfeb5507b316626d12d26e6be913ed45f6deb9ee9410e5",
+  "archive_seq": 61,
+  "archive_sha256": "9121e2c1fdb355232495be3194c8dfe87ccc2d5dee45947b78e68f499790d7a7",
+  "filename": "iniconfig-2.3.1-py3-none-any.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/home/user/p1-r7-runtime-r7-20261214T044845Z/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/home/user/p1-r7-runtime-r7-20261214T044845Z/.p1-wheel-install-864bl07f/wheelhouse",
+      "-r",
+      "/home/user/p1-r7-runtime-r7-20261214T044845Z/.p1-wheel-install-864bl07f/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 416,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "c41bcf0934f0228641e452a4223a584f86e466d9add664460fcfd9b6141551f9",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 17292754944,
+      "installation_expansion_reserve_bytes": 36682,
+      "reserved_free_bytes": 805343050
+    },
+    "requirement_lines": [
+      "iniconfig==2.3.1 --hash=sha256:9121e2c1fdb355232495be3194c8dfe87ccc2d5dee45947b78e68f499790d7a7"
+    ],
+    "requirements_sha256": "f8a1ffe85370b668a23bf9ca6e834ed9cda7f22d3a1d7efd9efededa45761869",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "iniconfig",
+        "installed_version": "2.3.1",
+        "pin": "iniconfig==2.3.1"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "iniconfig==2.3.1",
+  "status": "PASS",
+  "wheel_index": 31
+}

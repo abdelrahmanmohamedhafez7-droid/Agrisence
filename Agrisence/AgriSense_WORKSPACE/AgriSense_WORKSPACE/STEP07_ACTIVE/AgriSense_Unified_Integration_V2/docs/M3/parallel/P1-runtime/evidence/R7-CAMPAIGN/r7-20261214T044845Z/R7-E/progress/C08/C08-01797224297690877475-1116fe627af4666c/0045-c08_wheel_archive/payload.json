@@ -1,0 +1,28 @@
+{
+  "actual_bytes": 47300,
+  "actual_sha256": "54f33de9f4f911d7e84e4191749cac8cc5653f815b06738c54db9a15ab8b1e42",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 137514,
+  "compatible_tags": [
+    "py3-none-any"
+  ],
+  "declared_bytes": 47300,
+  "dist_info": "graphviz-0.21.dist-info",
+  "download_attempts": 1,
+  "expected_bytes": null,
+  "expected_bytes_source": null,
+  "expected_sha256": "54f33de9f4f911d7e84e4191749cac8cc5653f815b06738c54db9a15ab8b1e42",
+  "filename": "graphviz-0.21-py3-none-any.whl",
+  "final_url": "https://files.pythonhosted.org/packages/91/4c/e0ce1ef95d4000ebc1c11801f9b944fa5910ecc15b5e351865763d8657f8/graphviz-0.21-py3-none-any.whl",
+  "metadata_name": "graphviz",
+  "metadata_version": "0.21",
+  "pin": "graphviz==0.21",
+  "redirect_chain": [],
+  "size_source": "HTTPS_Content-Length",
+  "source_url": "https://files.pythonhosted.org/packages/91/4c/e0ce1ef95d4000ebc1c11801f9b944fa5910ecc15b5e351865763d8657f8/graphviz-0.21-py3-none-any.whl",
+  "status": "PASS",
+  "wheel_index": 23,
+  "wheel_tags": [
+    "py3-none-any"
+  ]
+}

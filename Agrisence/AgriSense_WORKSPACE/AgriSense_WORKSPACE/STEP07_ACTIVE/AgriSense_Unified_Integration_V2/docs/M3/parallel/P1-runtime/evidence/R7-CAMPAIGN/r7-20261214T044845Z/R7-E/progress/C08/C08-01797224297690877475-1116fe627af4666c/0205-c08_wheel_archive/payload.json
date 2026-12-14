@@ -1,0 +1,30 @@
+{
+  "actual_bytes": 620682547,
+  "actual_sha256": "25265b0bc527e0d54b1e9cc60c44a24f44a809fe27666b905f0466471f9c52ec",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 1824149731,
+  "compatible_tags": [
+    "cp312-cp312-manylinux2014_x86_64",
+    "cp312-cp312-manylinux_2_17_x86_64"
+  ],
+  "declared_bytes": 620682547,
+  "dist_info": "tensorflow-2.20.0.dist-info",
+  "download_attempts": 1,
+  "expected_bytes": null,
+  "expected_bytes_source": null,
+  "expected_sha256": "25265b0bc527e0d54b1e9cc60c44a24f44a809fe27666b905f0466471f9c52ec",
+  "filename": "tensorflow-2.20.0-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+  "final_url": "https://files.pythonhosted.org/packages/9c/d1/6aa15085d672056d5f08b5f28b1c7ce01c4e12149a23b0c98e3c79d04441/tensorflow-2.20.0-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+  "metadata_name": "tensorflow",
+  "metadata_version": "2.20.0",
+  "pin": "tensorflow==2.20.0",
+  "redirect_chain": [],
+  "size_source": "HTTPS_Content-Length",
+  "source_url": "https://files.pythonhosted.org/packages/9c/d1/6aa15085d672056d5f08b5f28b1c7ce01c4e12149a23b0c98e3c79d04441/tensorflow-2.20.0-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+  "status": "PASS",
+  "wheel_index": 103,
+  "wheel_tags": [
+    "cp312-cp312-manylinux2014_x86_64",
+    "cp312-cp312-manylinux_2_17_x86_64"
+  ]
+}

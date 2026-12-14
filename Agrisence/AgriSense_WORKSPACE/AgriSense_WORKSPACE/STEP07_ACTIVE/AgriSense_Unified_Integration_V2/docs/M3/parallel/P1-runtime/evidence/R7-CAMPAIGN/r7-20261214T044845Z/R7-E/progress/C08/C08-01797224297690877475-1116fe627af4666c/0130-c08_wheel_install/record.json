@@ -1,0 +1,21 @@
+{
+  "attempt_id": "C08-01797224297690877475-1116fe627af4666c",
+  "created_ns": 1797224456437221094,
+  "operation": "c08_wheel_install",
+  "payload_bytes": 2837,
+  "payload_sha256": "288cc88090f5b00ae53e263d9ef92ba2a35821f291ee4c4a150611f4594ce1d2",
+  "schema": "p1-cold-progress-record-v1",
+  "seq": 130,
+  "source_contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+  "source_execution_subject": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+  "stage": "C08",
+  "status": "PASS",
+  "target_bytes": 260,
+  "target_mapping": {
+    "broker": "/home/user/p1-r7-broker-r7-20261214T044845Z",
+    "contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+    "entry": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+    "runtime": "/home/user/p1-r7-runtime-r7-20261214T044845Z"
+  },
+  "target_sha256": "44302031cd18c7f0254a6683332c48959815eaf65e1f7e78270aee2ca627250d"
+}

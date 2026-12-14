@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 8378158,
+  "archive_payload_sha256": "c7a75876069b486bbd8757b0e8ddd18d15853d32b8e32ddf728501543ad4a68d",
+  "archive_record_sha256": "35cfdfcb832596ca5ab9a0325099c4a768483a559079df22ceca9c6d6eab4ec2",
+  "archive_seq": 23,
+  "archive_sha256": "a46a8cc84112d769d0f57bf3ae3fedc115cf09348f14da85a1a8200968b6f262",
+  "filename": "cuda_bindings-13.5.0-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/home/user/p1-r7-runtime-r7-20261214T044845Z/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/home/user/p1-r7-runtime-r7-20261214T044845Z/.p1-wheel-install-_i0e0us9/wheelhouse",
+      "-r",
+      "/home/user/p1-r7-runtime-r7-20261214T044845Z/.p1-wheel-install-_i0e0us9/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 473,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "259e7229fe4c6d657c54bbdc2092fcb3b46e212d5c6e6ffa472de75bca47cf1f",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 17405284352,
+      "installation_expansion_reserve_bytes": 65787596,
+      "reserved_free_bytes": 871093964
+    },
+    "requirement_lines": [
+      "cuda-bindings==13.5.0 --hash=sha256:a46a8cc84112d769d0f57bf3ae3fedc115cf09348f14da85a1a8200968b6f262"
+    ],
+    "requirements_sha256": "13911ffe1c070d57ef220bfb9240d029c014f29cd5ba279ccd7f5114b7eec089",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "cuda-bindings",
+        "installed_version": "13.5.0",
+        "pin": "cuda-bindings==13.5.0"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "cuda-bindings==13.5.0",
+  "status": "PASS",
+  "wheel_index": 12
+}

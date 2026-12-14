@@ -1,6 +1,6 @@
-# P1 runtime recovery — Actual R7 Campaign (r7-20261214T044845Z / R7-D)
+# P1 runtime recovery — Actual R7 Campaign (r7-20261214T044845Z / R7-E)
 
-**Current disposition: Batch `R7-D` finished with exit `10` (`PARTIAL_STOPPED_AFTER_C10`) and durable export `EXPORTED` (`PARTIAL_CHECKPOINT`) on branch `arena/f4ef7b58-agrisence` from pinned execution commit `f2b79f4580686f2c9b71614b335bb06bd35d9e1f`.** P1-04 independent Central acceptance is not claimed; P1-05 is not started.
+**Current disposition: Batch `R7-E` finished with exit `0` (`COLD_RUNTIME_QUALIFIED`) and durable export `EXPORTED` (`FULL_COLD_RUNTIME_QUALIFIED`) on branch `arena/f4ef7b58-agrisence` from pinned execution commit `f2b79f4580686f2c9b71614b335bb06bd35d9e1f`.** P1-04 independent Central acceptance is not claimed; P1-05 is not started.
 
 ## CP06-R7.3-CLOSURE bounded exporter closure
 
