@@ -1,0 +1,91 @@
+{
+  "decision": "CP02_ACCEPTED_DEVELOPMENT_REFERENCE_WITH_DOCUMENTED_QUALIFICATIONS",
+  "issuer": "INDEPENDENT_P4_LANE_CENTRAL",
+  "scope": "VERSIONED_DEVELOPMENT_PROTOCOL_WIRE_CONTRACTS_ONLY",
+  "package_version": "0.1.0-dev.1",
+  "base_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+  "accepted_candidate_commit": "88dc10396aca047f39d1cda75242d86dbcdad822",
+  "accepted_candidate_tree": "8b2a5a321e4e8cc17d4e0005ea1fd32cce409b62",
+  "accepted_candidate_parent": "6042b2ab67ba0958d3bf9edc7509bafa77c3afd2",
+  "actual_uploaded_patch": {
+    "bytes": 3170194,
+    "sha256": "6224f9588cb751992336923eb6a60c28ee9b4a887d9671234d3c25a1c682b47f",
+    "qualification": "Platform text transfer replaced the intentionally invalid one-byte UTF-8 vector with U+FFFD (3 bytes). Isolated git application initially yielded 183/184 matching manifest entries. Exact original recovered uniquely by enumerating 256 one-byte values against committed SHA-256, then matching original Git blob and full candidate tree before publication.",
+    "recovered_vector": {
+      "path": "vectors/invalid/invalid-utf8.wire",
+      "original_byte_hex": "ff",
+      "sha256": "a8100ae6aa1940d0b663bb31cd466142ebbdbd5187131b92d93818987832eb89",
+      "git_blob": "ce542efaa5124a0437f0c4db329d7ec4b7ba70a7",
+      "bytes": 1
+    }
+  },
+  "independent_checks": {
+    "isolated_patch_application": "PASS_WITH_EXACT_SINGLE_BYTE_RECOVERY",
+    "candidate_full_tree": "EXACT_MATCH",
+    "manifest": "184/184 after recovery",
+    "json_files_valid": 56,
+    "git_diff_check": "PASS",
+    "scope": "P4 only",
+    "incremental_paths": 118,
+    "candidate_files": 185,
+    "protected_refs_unchanged": 25,
+    "source_and_schema_blob_pins_verified": 25,
+    "exact_copied_schema_blobs": 3,
+    "wire_hashes_verified": 45,
+    "positive_schema_checks": 25,
+    "schema_dialect_checks": 3,
+    "canonical_file_hashes_verified": true,
+    "cp01_acceptance_blob": "2491bee828a642319f740193b4e27d2f9e04f07a",
+    "general_central_decision_blob": "b89237f91100957e90ece3eef726c407fd2b217e",
+    "authenticated_candidate_readback": "PASS"
+  },
+  "arena_reported_package_checks": {
+    "executed": 91,
+    "passed": 91,
+    "failed": 0,
+    "skipped": 0,
+    "blocked": 0,
+    "qualification": "Actual reported pinned BASE validator/RFC8785 supplementary host run; Central inspected result records and runner but did not independently rerun it because the isolated pinned environment/dependencies were not available in Central's container."
+  },
+  "independent_schema_checks": {
+    "executed": 28,
+    "passed": 28,
+    "qualification": "3 Draft202012 schema dialect checks and 25 positive vector schema validations; not strict wire validator, consumer or target execution."
+  },
+  "historical_cp01_checks": 628,
+  "structural_v3_kinds": 10,
+  "wire_vectors": {
+    "valid": 17,
+    "invalid": 20,
+    "canonicalization": 8,
+    "jcs_only_probe": 1
+  },
+  "future_dependencies": {
+    "SC01_SC04": "OPEN_FAIL_CLOSED_GENERAL_CENTRAL_OWNED",
+    "G03_G04_F05": "PENDING",
+    "TTL_01": "OPEN_SHARED_TRANSPORT_FINDING_FOR_GENERAL_CENTRAL_REVIEW",
+    "native_and_physical": "NOT_QUALIFIED"
+  },
+  "ttl_finding": {
+    "base_blob": "aafa8f1a1ddae00dd6e5f9ffbb58ac46ccd8443e",
+    "base_range": "687-697",
+    "reviewed_central_snapshot": "c23027570194bfbb853ee40bd17310ae8d78a2ce",
+    "central_blob": "39f9767c8d43aee2ffc176755b63dcd3350e45a7",
+    "central_range": "844-854",
+    "finding": "If MQTT5 PUBLISH expiry property construction fails, dispatch catches Exception and publishes properties=None. Source-level observation, not runtime reproduction.",
+    "required_shared_review": "Require fail-closed behavior when expiry property cannot be constructed, no unqualified transmit; prove broker-observed remaining TTL and injected property failure in a permitted test. Device expiry checking remains independent; no backend edits by P4."
+  },
+  "cp01_accepted": true,
+  "cp02_accepted": true,
+  "cp03_authorized": true,
+  "cp03_scope": "HARDWARE_MEASUREMENT_AND_TWO_FIRMWARE_ARCHITECTURE_DESIGN_ONLY",
+  "lane_accepted": false,
+  "project_accepted": false,
+  "firmware_contract_freeze": false,
+  "live_interoperability_accepted": false,
+  "physical_actuation_authorized": false,
+  "production_source_change_authorized": false,
+  "merge_authorized": false,
+  "arena_remote_push_authorized": false,
+  "next_action": "P4_CP03_HARDWARE_AND_FIRMWARE_ARCHITECTURE"
+}

@@ -216,3 +216,18 @@ NEXT_ACTION=P4_CP02_INDEPENDENT_CENTRAL_REVIEW
 
 No push/merge/PR,shared production modification,deployment,physical output,A7 campaign
 or CP03. Independent Central alone owns publication/acceptance.
+
+
+## Independent P4 Central decision — CP02 development acceptance
+
+CP02 is ACCEPTED as a versioned DEVELOPMENT REFERENCE ONLY, with documented qualifications. Exact candidate: `88dc10396aca047f39d1cda75242d86dbcdad822`, tree `8b2a5a321e4e8cc17d4e0005ea1fd32cce409b62`. See `evidence/CP02_INDEPENDENT_CENTRAL_ACCEPTANCE.json`. A one-byte malformed UTF-8 vector was restored exactly after platform text transfer; all 184 candidate manifest entries and the complete candidate tree matched before publication. Central verified 25 source/schema blob pins and ran 28 independent schema checks; Arena's 91 pinned-validator package checks were inspected, not independently rerun. The 628 historical CP01 checks remain preserved. SC01–SC04 remain OPEN; TTL-01 is a separate shared-transport review finding (MQTT5 expiry property fallback). G03/G04/F05, target firmware and physical qualification remain pending. MQTT5 is the intended development profile for expiry-bearing commands; legacy transport is not equivalent. No contract freeze or live interoperability. CP03 hardware/firmware architecture design is authorized. No production source or firmware changes, flashing, physical actuation, deployment, rebase, merge or Arena remote push.
+
+STATUS=CP02_ACCEPTED_DEVELOPMENT_REFERENCE_WITH_DOCUMENTED_QUALIFICATIONS
+NEXT_ACTION=P4_CP03_HARDWARE_AND_FIRMWARE_ARCHITECTURE
+CP01_ACCEPTED=true
+CP02_ACCEPTED=true
+CP03_AUTHORIZED=true
+LANE_ACCEPTED=false
+PROJECT_ACCEPTED=false
+FIRMWARE_CONTRACT_FREEZE=false
+LIVE_INTEROPERABILITY_ACCEPTED=false
