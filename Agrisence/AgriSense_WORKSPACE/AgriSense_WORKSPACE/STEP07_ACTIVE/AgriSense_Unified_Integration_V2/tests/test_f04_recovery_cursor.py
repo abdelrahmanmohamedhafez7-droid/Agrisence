@@ -198,3 +198,23 @@ os._exit(0)
     assert child.returncode==0,child.stderr
     with pytest.raises(f03_schema.OwnershipRecordError,match='holder.*ACTIVE|holder.*active|previous holder'):
         f03_schema.admit_owned(assignment)
+
+
+def test_budgeted_wrap_bounds_query_before_fetching_out_of_range(tmp_path):
+    from iot.f04_recovery_work import CURRENT, RecoveryWork
+    conn=_open(tmp_path/'bounded-wrap.sqlite')
+    try:
+        _seed(conn)
+        worker=_worker(conn)
+        worker._prepare_recovery_cursor()
+        conn.execute("INSERT INTO f04_recovery_cursor VALUES(1,'0')")
+        queries=[]; conn.set_trace_callback(queries.append)
+        work=RecoveryWork(); token=CURRENT.set(work)
+        try:
+            assert [r[0] for r in worker._unfinished_links(limit=10)]==['a','b','c','d','z']
+        finally:
+            CURRENT.reset(token)
+        assert work.commands==5 and work.rows==1
+        assert any("c.command_id<='0' ORDER BY c.command_id LIMIT 1" in sql for sql in queries),queries
+    finally:
+        conn.close()

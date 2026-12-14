@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="0" skipped="0" tests="1" time="28.200" timestamp="2026-12-14T18:51:07.456834+00:00" hostname="e2b.local"><testcase classname="tests.test_f04_d38_connected_conflict" name="test_connected_recovery_fair_to_ineligible_and_oversized_linked_histories" time="27.748"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+D37_ACTUAL_WORK {"attempts": 10, "calls": 1004, "commands": 10, "decodes": 50, "lookups": 15, "rows": 14}
+D32_ACCOUNTING_EVIDENCE {"accounting_delta_ml": 140.0, "confirmation_event_id": "f04-authenticated-measurement:result:7dc2168a4d3c7717ee69f2452c9c8b56b11aefdf8d4238472efc4f7e553cd8bb", "duration_s": 7.0, "measurement_receipt_id": "result:7dc2168a4d3c7717ee69f2452c9c8b56b11aefdf8d4238472efc4f7e553cd8bb", "operation_id": "sim-f03-4e4813a9f6804f606e7c40c72e2afede", "run_command_id": "cmd-8ed37bec42614f5fa41fb29537ef1eb7", "sensor_flow_ml_per_min": 1200.0, "start": "2026-12-14T18:51:10.123456Z", "stop": "2026-12-14T18:51:17.123456Z", "stop_command_id": "cmd-5ce2175db4e4442392b46366e978a919"}
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase></testsuite></testsuites>

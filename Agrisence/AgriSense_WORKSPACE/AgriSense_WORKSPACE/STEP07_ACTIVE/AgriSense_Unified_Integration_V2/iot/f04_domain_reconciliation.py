@@ -543,6 +543,8 @@ class DomainReconciliationCoordinator:
         if (digest != wire[1] or digest != wire[2] or durable[2] != digest or
                 payload.get('command_id') != command.command_id or payload.get('command_sha256') != digest):
             raise DomainReconciliationRefused('correlate', 'stop_receipt_wire_mismatch')
+        from iot.f04_recovery_work import charge_wire_revalidation
+        charge_wire_revalidation()
         f03_connected._revalidated_command(self._conn, {'command_id':command.command_id,
             'node_id':command.node_id, 'wire_payload':content_bytes, 'wire_sha256':digest})
         from iot.f04_recovery_work import payload_decode
@@ -563,6 +565,7 @@ class DomainReconciliationCoordinator:
         issued = f03_connected._durable_run_for_operation(self._conn, run.operation_id)
         if issued['command_id'] != run.command_id:
             raise DomainReconciliationRefused('correlate','stop_original_run_ambiguous')
+        charge_wire_revalidation()
         f03_connected._revalidated_command(self._conn, issued)
         run_identity = command_projection(self._conn, run.command_id,
             ('wire_session_id','wire_device_id','wire_issuer_node','wire_authority_revision'))
@@ -692,6 +695,8 @@ class DomainReconciliationCoordinator:
         evidence=json.loads(encoded)
         raw=bytes(saved['raw_message'])
         try:
+            from iot.f04_recovery_work import charge_f01_validation
+            charge_f01_validation()
             message=F01.validate_message(raw, expected_deployment=F01.Deployment(command.mode,command.environment),
                                          expected_protocol_version=F01.PROTOCOL_VERSION_V3)
         except Exception as exc:
@@ -783,6 +788,8 @@ class DomainReconciliationCoordinator:
             from iot.f04_recovery_work import payload_decode
             payload_decode()
             evidence=json.loads(encoded)
+            from iot.f04_recovery_work import charge_f01_validation
+            charge_f01_validation()
             message=F01.validate_message(raw,expected_deployment=F01.Deployment(command.mode,command.environment),
                                          expected_protocol_version=F01.PROTOCOL_VERSION_V3)
         except Exception as exc:
@@ -838,6 +845,8 @@ class DomainReconciliationCoordinator:
         run=f03_connected._durable_run_for_operation(self._conn,command.operation_id)
         if run['command_id']!=command.command_id or run['wire_sha256']!=inbox[2]:
             raise DomainReconciliationRefused('reconcile','measurement_original_run_mismatch')
+        from iot.f04_recovery_work import charge_wire_revalidation
+        charge_wire_revalidation()
         f03_connected._revalidated_command(self._conn,run)
         stop=f03_ledger.get_command(self._conn,proof['stop_command_id'])
         if stop is None or stop.intent!='pump_stop' or stop.parameters.get('stop_run_command_id')!=command.command_id:
@@ -1257,7 +1266,11 @@ class DomainReconciliationCoordinator:
                     # The indexed EXISTS may inspect one STOP result row.
                     work.require('rows')
                 if lower is None:
-                    row = self._conn.execute(query+'ORDER BY c.command_id LIMIT 1').fetchone()
+                    if wrapped and cursor is not None:
+                        row = self._conn.execute(query+'WHERE c.command_id<=? ORDER BY c.command_id LIMIT 1',
+                                                 (cursor,)).fetchone()
+                    else:
+                        row = self._conn.execute(query+'ORDER BY c.command_id LIMIT 1').fetchone()
                 else:
                     upper = ' AND c.command_id<=?' if wrapped and cursor is not None else ''
                     params = (lower, cursor) if upper else (lower,)

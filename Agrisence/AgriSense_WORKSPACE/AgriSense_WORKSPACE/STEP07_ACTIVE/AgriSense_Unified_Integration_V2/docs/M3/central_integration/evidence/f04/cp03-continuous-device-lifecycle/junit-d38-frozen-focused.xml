@@ -1,0 +1,388 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="0" skipped="0" tests="64" time="20.226" timestamp="2026-12-14T19:01:12.895035+00:00" hostname="e2b.local"><testcase classname="tests.test_f04_d38_frozen_f01_boundary" name="test_f01_matches_accepted_git_blob" time="0.060"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d38_frozen_f01_boundary" name="test_f01_v3_validation_uses_no_more_than_two_reserved_strict_parses[ack]" time="0.001"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d38_frozen_f01_boundary" name="test_f01_v3_validation_uses_no_more_than_two_reserved_strict_parses[ack_window_b]" time="0.001"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d38_frozen_f01_boundary" name="test_f01_v3_validation_uses_no_more_than_two_reserved_strict_parses[capture_request]" time="0.001"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d38_frozen_f01_boundary" name="test_f01_v3_validation_uses_no_more_than_two_reserved_strict_parses[capture_status]" time="0.001"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d38_frozen_f01_boundary" name="test_f01_v3_validation_uses_no_more_than_two_reserved_strict_parses[command_pump]" time="0.001"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d38_frozen_f01_boundary" name="test_f01_v3_validation_uses_no_more_than_two_reserved_strict_parses[command_pump_stop]" time="0.001"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d38_frozen_f01_boundary" name="test_f01_v3_validation_uses_no_more_than_two_reserved_strict_parses[command_window_a]" time="0.001"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d38_frozen_f01_boundary" name="test_f01_v3_validation_uses_no_more_than_two_reserved_strict_parses[command_window_b]" time="0.001"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d38_frozen_f01_boundary" name="test_f01_v3_validation_uses_no_more_than_two_reserved_strict_parses[heartbeat]" time="0.001"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d38_frozen_f01_boundary" name="test_f01_v3_validation_uses_no_more_than_two_reserved_strict_parses[image_receipt]" time="0.001"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d38_frozen_f01_boundary" name="test_f01_v3_validation_uses_no_more_than_two_reserved_strict_parses[image_upload]" time="0.001"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d38_frozen_f01_boundary" name="test_f01_v3_validation_uses_no_more_than_two_reserved_strict_parses[operation_evidence]" time="0.001"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d38_frozen_f01_boundary" name="test_f01_v3_validation_uses_no_more_than_two_reserved_strict_parses[result]" time="0.016"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d38_frozen_f01_boundary" name="test_f01_v3_validation_uses_no_more_than_two_reserved_strict_parses[result_pump]" time="0.001"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d38_frozen_f01_boundary" name="test_f01_v3_validation_uses_no_more_than_two_reserved_strict_parses[result_pump_stop]" time="0.020"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d38_frozen_f01_boundary" name="test_f01_v3_validation_uses_no_more_than_two_reserved_strict_parses[result_window_b]" time="0.001"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d38_frozen_f01_boundary" name="test_f01_v3_validation_uses_no_more_than_two_reserved_strict_parses[telemetry]" time="0.001"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d38_frozen_f01_boundary" name="test_f01_validation_reservation_exhausts_before_validator_entry" time="0.000"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d38_frozen_f01_boundary" name="test_connected_f01_strict_parse_calls_are_covered_by_boundary_reservations" time="2.717"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+D32_ACCOUNTING_EVIDENCE {"accounting_delta_ml": 140.0, "confirmation_event_id": "f04-authenticated-measurement:result:f0145b6c584efa2a150d282f0e570273800065eba11361425dc4c3440a7f0584", "duration_s": 7.0, "measurement_receipt_id": "result:f0145b6c584efa2a150d282f0e570273800065eba11361425dc4c3440a7f0584", "operation_id": "sim-f03-4e4813a9f6804f606e7c40c72e2afede", "run_command_id": "cmd-c6c52b4b95584e24a4e687236aa129d5", "sensor_flow_ml_per_min": 1200.0, "start": "2026-12-14T19:01:16.123456Z", "stop": "2026-12-14T19:01:23.123456Z", "stop_command_id": "cmd-4d649d7095204c1e9e568882792e9f88"}
+D38_F01_VALIDATION_AUDIT [[16, 16], [16, 16], [18, 18]]
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d38_frozen_f01_boundary" name="test_indexed_run_correlation_plan_and_actual_budgeted_selection" time="0.050"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d38_frozen_f01_boundary" name="test_owned_authoritative_consumer_sees_earlier_append_and_rollback" time="0.051"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d38_owner_proposals" name="test_summary_prototype_matches_public_get_and_lazy_timeout" time="0.048"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d38_owner_proposals" name="test_proposed_last_stop_preserves_lexical_timestamp_and_rowid_order_for_valid_rows" time="0.053"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d38_owner_proposals" name="test_naive_last_stop_is_not_equivalent_when_an_older_stop_timestamp_is_invalid" time="0.061"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d38_owner_proposals" name="test_test_only_invalid_timestamp_index_keeps_naive_last_stop_fail_closed" time="0.112"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d38_owner_proposals" name="test_summary_and_public_get_match_on_independent_owner_copies[0]" time="0.055"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d38_owner_proposals" name="test_summary_and_public_get_match_on_independent_owner_copies[301]" time="0.053"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d37_recovery_index" name="test_index_selects_exact_established_semantics_across_5000_rows" time="0.179"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d37_recovery_index" name="test_owned_install_is_atomic_reopenable_and_refuses_unowned" time="0.021"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d37_recovery_index" name="test_incomplete_or_incompatible_owned_index_installation_refuses" time="0.024"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d37_recovery_index" name="test_index_tracks_earlier_receipt_and_conflict_transactionally" time="0.001"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d37_recovery_index" name="test_work_limits_reject_values_above_shared_ceilings" time="0.001"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d37_recovery_index" name="test_owned_installed_object_deletion_is_refused[f04_receipt_selection_v1]" time="0.016"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d37_recovery_index" name="test_owned_installed_object_deletion_is_refused[f04_recovery_cursor]" time="0.020"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d37_recovery_index" name="test_owned_installed_object_deletion_is_refused[f04_recovery_inbox_lookup]" time="0.018"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d37_recovery_index" name="test_owned_installed_object_deletion_is_refused[f04_recovery_meta]" time="0.016"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d37_recovery_index" name="test_owned_installed_object_deletion_is_refused[f04_recovery_phase]" time="0.015"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d37_recovery_index" name="test_owned_installed_object_deletion_is_refused[f04_recovery_run_lookup_v1]" time="0.014"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d37_recovery_index" name="test_installed_all_artifacts_deleted_does_not_become_legacy" time="0.020"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d37_recovery_index" name="test_installed_marker_and_scheduling_must_be_exact" time="0.018"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d37_recovery_index" name="test_existing_legacy_scheduling_migrates_atomically_and_reopens" time="0.022"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d37_recovery_index" name="test_mutation_stale_population_misses_earlier_committed_append" time="0.001"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d37_recovery_index" name="test_mutation_incomplete_selection_hides_admitted_receipt" time="0.001"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d37_recovery_index" name="test_mutation_removing_nested_get_command_enforcement_exceeds_limit" time="0.015"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d37_recovery_index" name="test_available_validates_real_installed_metadata_and_deleted_indexes" time="0.018"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d36_stop_exact_provenance" name="test_exact_provenance_candidate_is_not_first_and_other_classes_are_excluded" time="0.008"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d36_stop_exact_provenance" name="test_later_competing_applied_state_result_is_refused" time="0.006"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d36_stop_exact_provenance" name="test_provenance_must_name_the_unique_same_command_result[absent]" time="0.010"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d36_stop_exact_provenance" name="test_provenance_must_name_the_unique_same_command_result[foreign]" time="0.010"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d36_stop_exact_provenance" name="test_missing_provenance_never_promotes_a_unique_result" time="0.006"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d36_stop_exact_provenance" name="test_indexed_stop_conflict_after_large_measurement_population" time="0.083"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d36_stop_exact_provenance" name="test_indexed_missing_stop_provenance_does_not_authorize" time="0.006"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d36_stop_exact_provenance" name="test_mutation_ignoring_second_stop_changes_conflict_to_unqualified" time="0.006"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_recovery_cursor" name="test_recovery_cursor_survives_repeated_reopen_and_wraps" time="0.018"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_recovery_cursor" name="test_recovery_cursor_does_not_skip_interrupted_item" time="0.013"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_recovery_cursor" name="test_recovery_scheduler_does_not_break_owned_f03_reopening" time="0.022"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_recovery_cursor" name="test_scan_budget_counts_ineligible_history_across_restarts" time="0.026"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_recovery_cursor" name="test_incompatible_recovery_schema_fails_closed[f04_recovery_cursor-CREATE TABLE f04_recovery_cursor(singleton INTEGER PRIMARY KEY, command_id TEXT)]" time="0.010"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_recovery_cursor" name="test_incompatible_recovery_schema_fails_closed[f04_recovery_inbox_lookup-CREATE INDEX f04_recovery_inbox_lookup ON f03_operation_inbox(kind)]" time="0.011"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_recovery_cursor" name="test_missing_recovery_index_is_additively_provisioned" time="0.012"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_recovery_cursor" name="test_large_history_command_cursor_budget_is_not_a_receipt_budget" time="15.001"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+D34_WORK_CHARACTERIZATION commands=10000 page=10 receipts_one_command=5000 receipts_fetched=5000 verdict=unbounded_receipt_work
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_recovery_cursor" name="test_unclean_owned_worker_death_requires_review_not_blind_takeover" time="0.128"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_recovery_cursor" name="test_budgeted_wrap_bounds_query_before_fetching_out_of_range" time="0.025"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase></testsuite></testsuites>

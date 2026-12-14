@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="0" skipped="0" tests="1" time="2.593" timestamp="2026-12-14T18:45:38.946251+00:00" hostname="e2b.local"><testcase classname="tests.test_f04_d38_frozen_f01_boundary" name="test_connected_f01_strict_parse_calls_are_covered_by_boundary_reservations" time="2.491"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+D32_ACCOUNTING_EVIDENCE {"accounting_delta_ml": 140.0, "confirmation_event_id": "f04-authenticated-measurement:result:351a24152ffd1fc9e8deb574308206f323a9fdecfd993d1f7caf89380494439f", "duration_s": 7.0, "measurement_receipt_id": "result:351a24152ffd1fc9e8deb574308206f323a9fdecfd993d1f7caf89380494439f", "operation_id": "sim-f03-4e4813a9f6804f606e7c40c72e2afede", "run_command_id": "cmd-6cec13e8690c4bd7a030a19e6d68bc24", "sensor_flow_ml_per_min": 1200.0, "start": "2026-12-14T18:45:41.123456Z", "stop": "2026-12-14T18:45:48.123456Z", "stop_command_id": "cmd-5cb5b303350f46b6bcb5c7c6d7e2e33d"}
+D38_F01_VALIDATION_AUDIT [[16, 16], [16, 16], [18, 18]]
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase></testsuite></testsuites>

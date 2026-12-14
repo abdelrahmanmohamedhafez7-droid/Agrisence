@@ -249,3 +249,9 @@ and safe handling of append-during-selection/corrupt progress is still needed
 across `resume_domain_reconciliation`, `_admitted_receipt`, `_correlate_consumed_stop`,
 `_observe_authenticated_stop`, and RUN-to-STOP validation. No eventual 5,000-row
 qualification, final collection or full disjoint frozen-subject regression was run.
+
+## D38 prospective scope qualification — no parent acceptance
+
+See `96_D38_TESTED_INCREMENT.md` and retained `junit-d38-*.xml`. F01 restored to accepted blob, original contracts 601 passed, frozen focused controls 64 passed, connected actual stress/mutations 12 passed; bounded F04/F03 scenarios exclude owner internal accounting and one-time index construction. REC-B01, REC-B02, REC-B03, REC-B04, REC-B05, REC-B06, REC-B07, REC-B08, REC-B09, REC-B10, REC-B11 and REC-B12 remain OPEN individually because the governing text and complete qualification remain absent; no per-ID wording is inferred. The pre-existing D36 blocker paragraph is historical, not a claim that none of D37/D38's bounded work exists.
+
+Final unmutated QoS evidence includes two actual `DUP=false` failures. Deterministic before-publish-return scheduling reproduced the state transition and wire behavior; historical D37 cause is not proven, no assertion was weakened, and QoS stays OPEN. Owner exact finite design, global bounds, CP03 final acceptance and Central promotion remain OPEN; no takeover authority or physical-delivery claim is implied.

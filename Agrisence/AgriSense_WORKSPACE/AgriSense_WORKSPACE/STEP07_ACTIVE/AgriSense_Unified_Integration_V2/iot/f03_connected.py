@@ -396,11 +396,12 @@ def _durable_run_for_operation(conn: sqlite3.Connection, operation_id: str) -> d
     if work is not None:
         # Reserve for both rows needed to refuse ambiguous correlation.
         work.require('commands', 2)
+    source = ('f03_command_ledger INDEXED BY f04_recovery_run_lookup_v1'
+              if work is not None else 'f03_command_ledger')
     rows = conn.execute(
         "SELECT command_id, operation_id, operation_version, resource_type, "
         "       resource_key, node_id, device_id, intent, wire_sha256, wire_payload "
-        "FROM f03_command_ledger "
-        " WHERE operation_id=? AND intent='pump_run' LIMIT 2",
+        "FROM " + source + " WHERE operation_id=? AND intent='pump_run' LIMIT 2",
         (operation_id,)).fetchall()
     if work is not None:
         work.charge('commands', len(rows))
@@ -472,8 +473,6 @@ def _revalidated_command(conn: sqlite3.Connection, run: dict) -> F01.ValidatedMe
     import rfc8785 as _c
     deploy = command_projection(conn, run['command_id'], ('mode','environment'))
     try:
-        from iot.f04_recovery_work import payload_decode
-        payload_decode()
         content = _json.loads(run['wire_payload'].decode('utf-8'))
         wrapper = {'session_id': session_id, 'content': content,
                    'sha256': _h.sha256(_c.dumps(content)).hexdigest()}

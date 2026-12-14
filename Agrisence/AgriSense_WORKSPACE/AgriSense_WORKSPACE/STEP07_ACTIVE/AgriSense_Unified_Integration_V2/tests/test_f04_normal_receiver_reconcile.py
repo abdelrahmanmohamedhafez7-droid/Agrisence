@@ -11,12 +11,12 @@ from test_f04_pump_connected import _fresh_tank
 import f04_lifecycle_support as L
 
 
-def _normal_run(tmp_path, f04_plugin_path, *, qualified, revoke=False, replay_check=False, stale=False, regress=False, expire=False, owner_fail=False, ordering_probe=False, inflight_probe=False, late_owner_probe=False, provenance_fault=False, credential_mismatch=False, transition_fault=False, late_failure=False, enrollment_bypass=False, version_mismatch=False, tamper_proof=False, correlation_fault=False, measurement=False, measurement_incomplete=False, confirm_fault=None, measurement_credential_fault=False, measurement_source_fault=False, measurement_short=False, measurement_excess=False, measurement_forged=False, measurement_no_source=False, measurement_late_failure=False, measurement_badversion=False, measurement_credential_bypass=False, measurement_missing_duration=False, uncertain_stop=False, lost_puback_stop=False, recovery_hook=None, exhaust_first_recovery=False, expect_budget_violation=False):
+def _normal_run(tmp_path, f04_plugin_path, *, qualified, revoke=False, replay_check=False, stale=False, regress=False, expire=False, owner_fail=False, ordering_probe=False, inflight_probe=False, late_owner_probe=False, provenance_fault=False, credential_mismatch=False, transition_fault=False, late_failure=False, enrollment_bypass=False, version_mismatch=False, tamper_proof=False, correlation_fault=False, measurement=False, measurement_incomplete=False, confirm_fault=None, measurement_credential_fault=False, measurement_source_fault=False, measurement_short=False, measurement_excess=False, measurement_forged=False, measurement_no_source=False, measurement_late_failure=False, measurement_badversion=False, measurement_credential_bypass=False, measurement_missing_duration=False, uncertain_stop=False, lost_puback_stop=False, recovery_hook=None, exhaust_first_recovery=False, expect_budget_violation=False, expect_stop_conflict=False, qos_before_reconnect=None, expect_selection_mutation=False, qos_fault_mode="natural", qos_defer_failure=False):
     assert f04_plugin_path is not None
     harness=BrokerHarness(directory=tmp_path/'broker',devices=[('d1','device-one')],
         node_for=lambda d:NODE,plugin=f04_plugin_path,
         source_patterns=('agrisense/up/+','agrisense/down/+'),device_trusted_downlinks=True)
-    run=harness.start();ledger=None;transport=None;device=None;executor=None;protection=None;fault_patches=None
+    run=harness.start();ledger=None;transport=None;device=None;executor=None;protection=None;fault_patches=None;qos_trace=None;qos_failure=None
     try:
         from f04_broker_support import BrokerClock
         clock=BrokerClock(start=datetime.now(timezone.utc).replace(microsecond=123456)) if measurement and not measurement_incomplete else lambda:datetime.now(timezone.utc)
@@ -256,17 +256,33 @@ def _normal_run(tmp_path, f04_plugin_path, *, qualified, revoke=False, replay_ch
             from unittest.mock import patch
             from threading import Event
             from contextlib import ExitStack
-            import inspect
+            import inspect, hashlib, threading, time, sys
             client=transport._client
+            qos_trace=[]
+            generation=[0]
+            streams={0:bytearray(),1:bytearray()}
+            def trace(event, **fields):
+                qos_trace.append({'event':event, 'generation':generation[0],
+                    'thread':threading.current_thread().name, 'monotonic_ns':time.monotonic_ns(),
+                    'client_id':client._client_id.decode('utf-8'), **fields})
+            def message_states():
+                return [{'mid':m.mid,'state':str(m.state),'dup':m.dup,'qos':m.qos}
+                        for m in list(client._out_messages.values())]
             assert not client._out_messages  # no older QoS1 PUBACK can be mistaken for this one
-            drops=Event(); disconnected=Event(); reconnected=Event()
+            drops=Event(); disconnected=Event(); reconnected=Event(); publish_returned=Event()
             packets=[]; app_publishes=[]
             recv=client._sock_recv; send=client._send_publish; publish=client.publish
+            socket_send=client._sock_send; reset_messages=client._messages_reconnect_reset_out
             on_disconnect=client.on_disconnect; on_connect=client.on_connect
             dispatch=transport.dispatch
             def interrupted_read(n):
                 data=recv(n)
                 if not drops.is_set() and n==1 and client._in_packet['command']==0 and data==b'\x40':
+                    if qos_fault_mode=='after_return':
+                        if not publish_returned.wait(8):
+                            raise RuntimeError('publish did not return before delayed PUBACK fault')
+                        trace('after_publish_return_barrier')
+                    trace('drop_puback_header',messages=message_states())
                     drops.set()
                     raise OSError('injected loss of PUBACK before MQTT parser')
                 return data
@@ -275,13 +291,64 @@ def _normal_run(tmp_path, f04_plugin_path, *, qualified, revoke=False, replay_ch
                 v=bound.arguments
                 packets.append((v['mid'],bytes(v['topic']),bytes(v['payload']),v['qos'],v['dup'],
                     getattr(v['properties'],'MessageExpiryInterval',None)))
-                return send(*args,**kwargs)
+                frame=sys._getframe(1)
+                while frame is not None and frame.f_code.co_filename.endswith('/unittest/mock.py'):
+                    frame=frame.f_back
+                trace('send_publish_enter',mid=v['mid'],dup=v['dup'],qos=v['qos'],
+                    payload_sha256=hashlib.sha256(bytes(v['payload'])).hexdigest(),
+                    caller=frame.f_code.co_name if frame else None,messages=message_states())
+                if qos_fault_mode=='before_return' and generation[0]==0 and frame.f_code.co_name=='publish':
+                    # Test-only scheduling barrier inside the wakeup socket: let
+                    # the network thread deliver the packet, drop the PUBACK and
+                    # exit before Paho's _packet_queue resumes. No protocol state
+                    # is altered by the test.
+                    writer=client._sockpairW
+                    network_thread=client._thread
+                    class WakeupGate:
+                        def send(self,data):
+                            count=writer.send(data)
+                            if not drops.wait(8):
+                                raise RuntimeError('PUBACK fault did not arrive at before-return barrier')
+                            network_thread.join(8)
+                            if client._thread is not None:
+                                raise RuntimeError('network thread did not exit at before-return barrier')
+                            trace('before_publish_return_barrier_released',messages=message_states())
+                            return count
+                        def __getattr__(self,name):
+                            return getattr(writer,name)
+                    client._sockpairW=WakeupGate()
+                    try:
+                        rc=send(*args,**kwargs)
+                    finally:
+                        client._sockpairW=writer
+                else:
+                    rc=send(*args,**kwargs)
+                trace('send_publish_return',mid=v['mid'],rc=int(rc),messages=message_states())
+                return rc
+            def record_socket_send(buf):
+                data=bytes(buf)
+                sent=socket_send(buf)
+                streams[generation[0]].extend(data[:sent])
+                trace('socket_send',length=len(data),sent=sent,header=(data[0] if data else None),
+                    sha256=hashlib.sha256(data[:sent]).hexdigest(),socket_id=id(client._sock))
+                return sent
+            def record_reset():
+                trace('reset_before',messages=message_states())
+                result=reset_messages()
+                trace('reset_after',messages=message_states())
+                return result
             def record_application(*args,**kwargs):
                 app_publishes.append((args,kwargs))
-                return publish(*args,**kwargs)
+                trace('application_publish_enter')
+                result=publish(*args,**kwargs)
+                trace('application_publish_return',mid=result.mid,rc=int(result.rc),messages=message_states())
+                publish_returned.set()
+                return result
             def disconnected_callback(*args):
+                trace('disconnected_callback',messages=message_states())
                 on_disconnect(*args); disconnected.set()
             def connected_callback(*args):
+                trace('connected_callback',messages=message_states())
                 on_connect(*args); reconnected.set()
             def short_wait(frame,**kwargs):
                 return dispatch(frame,timeout_s=2,**kwargs)
@@ -289,6 +356,8 @@ def _normal_run(tmp_path, f04_plugin_path, *, qualified, revoke=False, replay_ch
             fault_patches=ExitStack()
             fault_patches.enter_context(patch.object(client,'_sock_recv',side_effect=interrupted_read))
             fault_patches.enter_context(patch.object(client,'_send_publish',side_effect=record_protocol))
+            fault_patches.enter_context(patch.object(client,'_sock_send',side_effect=record_socket_send))
+            fault_patches.enter_context(patch.object(client,'_messages_reconnect_reset_out',side_effect=record_reset))
             fault_patches.enter_context(patch.object(client,'publish',side_effect=record_application))
             client.on_disconnect=disconnected_callback; client.on_connect=connected_callback
             fault_patches.callback(setattr,client,'on_disconnect',on_disconnect)
@@ -360,13 +429,55 @@ def _normal_run(tmp_path, f04_plugin_path, *, qualified, revoke=False, replay_ch
             thread=client._thread
             if thread is not None: thread.join(5)
             assert client._thread is None
+            trace('before_reconnect',messages=message_states())
+            if qos_before_reconnect is not None:
+                qos_before_reconnect(client)
+                trace('test_only_mutation',messages=message_states())
+            generation[0]=1
             assert client.reconnect()==0 and client.loop_start()==0
             assert reconnected.wait(8) and transport.session_present
             duplicate_execution=device.process_one(timeout=8)
             assert duplicate_execution and duplicate_execution['duplicate']
             assert duplicate_execution['ack']==execution['ack'] and duplicate_execution['result']==execution['result']
             assert len(app_publishes)==1 and len(packets)==2,packets
-            assert packets[0][:4]==packets[1][:4] and packets[1][4] is True
+            def wire_publishes(data, generation_number):
+                # Decode complete MQTT fixed headers and PUBLISH identity from
+                # bytes actually accepted by the TLS socket, not hook arguments.
+                data=bytes(data); offset=0; found=[]
+                while offset < len(data):
+                    start=offset; header=data[offset]; offset+=1; remaining=0; mult=1
+                    while True:
+                        assert offset<len(data), 'incomplete fixed header'
+                        byte=data[offset]; offset+=1; remaining+=(byte&127)*mult; mult*=128
+                        if not byte&128: break
+                        assert mult<=128**4, 'invalid MQTT remaining length'
+                    end=offset+remaining
+                    assert end<=len(data), 'incomplete MQTT frame'
+                    if header&0xf0==0x30:
+                        size=int.from_bytes(data[offset:offset+2],'big')
+                        topic=data[offset+2:offset+2+size]
+                        mid=int.from_bytes(data[offset+2+size:offset+4+size],'big')
+                        payload=packets[0][2]
+                        found.append({'generation':generation_number,'header':header,'mid':mid,
+                            'topic':topic.decode('utf-8'),'dup':bool(header&8),
+                            'matches_application_payload':data[offset:end].endswith(payload),
+                            'frame_sha256':hashlib.sha256(data[start:end]).hexdigest()})
+                    offset=end
+                return found
+            captured=wire_publishes(streams[0],0)+wire_publishes(streams[1],1)
+            print('D38_QOS_WIRE',json.dumps(captured,sort_keys=True))
+            assert len(captured)==2 and all(p['mid']==packets[0][0] and
+                   p['matches_application_payload'] for p in captured),captured
+            def assert_exact_dup():
+                assert packets[0][:4]==packets[1][:4] and packets[1][4] is True
+                assert not captured[0]['dup'] and captured[1]['dup'] is True,captured
+            if qos_defer_failure:
+                try:
+                    assert_exact_dup()
+                except AssertionError as exc:
+                    qos_failure=exc
+            else:
+                assert_exact_dup()
             assert packets[0][5] and packets[1][5] and packets[1][5]<=packets[0][5]
             refused=gw.dispatch_claimed(stop_claim,owner_token='stop-worker')
             assert refused['wire']=='not_attempted' and len(app_publishes)==1,refused
@@ -714,7 +825,7 @@ def _normal_run(tmp_path, f04_plugin_path, *, qualified, revoke=False, replay_ch
                     recovery_hook(ledger,cmd,issued,auth,clock)
                 recovery=[]
                 observed_work=[]
-                for _ in range(1120 if recovery_hook is not None else 20):
+                for _ in range(12 if expect_selection_mutation else (1120 if recovery_hook is not None else 20)):
                     worker=L.integrated_gateway(executor=executor,environment=L.BROKER_ENV,transport=transport,
                         clock=clock,ledger_conn=ledger,enforce_preflight=False,domain_domains=restarted_domains)
                     kwargs = {'max_payload_decodes': 1} if exhaust_first_recovery and not observed_work else {}
@@ -731,6 +842,31 @@ def _normal_run(tmp_path, f04_plugin_path, *, qualified, revoke=False, replay_ch
                                for w in observed_work)
                     if any(x.get('outcome')=='measurement_confirmed' for x in recovery):
                         break
+                    if expect_stop_conflict and any(x.get('command_id')==cmd.command_id and
+                            x.get('kind')=='operation_evidence' and
+                            x.get('reason')=='stop_result_missing_or_conflicting' for x in recovery):
+                        break
+                if expect_selection_mutation:
+                    measurement_id=result['applied']['receipt_id']
+                    stored=ledger.execute('SELECT command_id,applied FROM f03_operation_inbox WHERE receipt_id=?',
+                                          (measurement_id,)).fetchone()
+                    assert tuple(stored)==(cmd.command_id,0)
+                    with pump.store._connect() as c:
+                        assert c.execute('SELECT receipt_id FROM pump_measurement_provenance WHERE run_command_id=?',
+                                         (cmd.command_id,)).fetchone()[0]==measurement_id
+                    assert not any(x.get('outcome')=='measurement_confirmed' for x in recovery)
+                    assert pump.get(status['operation_id'],now=clock())['status']=='awaiting_confirmation'
+                    assert pump.accounting_for_resource(auth['resource_key'],now=clock())['delivered_today_ml']==0
+                    print('D38_INCOMPLETE_SELECTION_MUTATION',json.dumps({'calls':len(observed_work),
+                        'qualified_receipt_present':True,'confirmed':False,'delivered_ml':0}))
+                    return
+                if expect_stop_conflict:
+                    assert any(x.get('command_id')==cmd.command_id and x.get('kind')=='operation_evidence' and
+                               x.get('reason')=='stop_result_missing_or_conflicting' for x in recovery),recovery[-10:]
+                    assert pump.get(status['operation_id'],now=clock())['status']=='awaiting_confirmation'
+                    assert pump.accounting_for_resource(auth['resource_key'],now=clock())['delivered_today_ml']==0
+                    print('D38_CONNECTED_STOP_CONFLICT_REFUSED',json.dumps(recovery[-10:]))
+                    return
                 assert any(x.get('outcome')=='measurement_confirmed' for x in recovery),recovery[-10:]
                 if expect_budget_violation:
                     assert max(w['commands'] for w in observed_work)>10,observed_work
@@ -807,7 +943,13 @@ def _normal_run(tmp_path, f04_plugin_path, *, qualified, revoke=False, replay_ch
             assert any(row['delivered_ml']==expected+2 for row in historical)
             assert pump.get(status['operation_id'],now=clock())['status']=='confirmed'
             assert pump.accounting_for_resource(auth['resource_key'],now=clock())['delivered_today_ml']==expected
+        if qos_failure is not None:
+            # Preserve the original DUP assertion failure after collecting the
+            # device idempotence and accounting evidence for the same race.
+            raise qos_failure
     finally:
+        if qos_trace is not None:
+            print('D38_QOS_TRACE',json.dumps(qos_trace,sort_keys=True))
         if fault_patches:fault_patches.close()
         if device:device.close()
         if protection:protection.close()

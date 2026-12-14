@@ -21,6 +21,8 @@ class RecoveryWork:
     decodes: int = 0
     attempts: int = 0
     lookups: int = 0
+    f01_reserved: int = 0
+    f01_validations: int = 0
     exhausted: bool = False
     command_cache: dict = field(default_factory=dict, repr=False)
 
@@ -75,7 +77,7 @@ class RecoveryWork:
 
     def snapshot(self):
         return {key: getattr(self, key) for key in (
-            'commands', 'rows', 'decodes', 'attempts', 'lookups', 'exhausted',
+            'commands', 'rows', 'decodes', 'attempts', 'lookups', 'f01_reserved', 'f01_validations', 'exhausted',
             'max_commands', 'max_rows', 'max_decodes', 'max_attempts')}
 
 
@@ -100,3 +102,32 @@ def nested_attempt():
     work = CURRENT.get()
     if work is not None:
         work.charge('attempts')
+
+
+def charge_f01_validation():
+    """Conservatively reserve F01 strict JSON work at the consuming boundary.
+
+    The frozen accepted F01 validator parses one wrapper and, for a resource
+    message, at most one resource-key JSON document. Reserve both before entry,
+    including for malformed messages and early rejection. The charge is an upper
+    bound, not a claim that every validation executes exactly two parses.
+    """
+    work = CURRENT.get()
+    if work is not None:
+        work.charge('decodes', 2)
+        work.f01_reserved += 2
+        work.f01_validations += 1
+
+
+def charge_wire_revalidation():
+    """Reserve issued-wire JSON plus both possible frozen F01 strict parses.
+
+    F03's wire revalidator loads the durable content once and invokes the
+    unchanged F01 validator through bind_wire_command once. Reservation happens
+    atomically before entering it; unused work is conservatively charged.
+    """
+    work = CURRENT.get()
+    if work is not None:
+        work.charge('decodes', 3)
+        work.f01_reserved += 2
+        work.f01_validations += 1

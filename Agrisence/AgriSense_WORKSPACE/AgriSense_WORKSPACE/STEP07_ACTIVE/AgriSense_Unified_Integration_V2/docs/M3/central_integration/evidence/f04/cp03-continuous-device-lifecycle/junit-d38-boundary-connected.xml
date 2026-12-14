@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="0" skipped="0" tests="7" time="88.968" timestamp="2026-12-14T18:43:30.721190+00:00" hostname="e2b.local"><testcase classname="tests.test_f04_d37_connected_stress" name="test_d37_actual_connected_recovery_after_10000_commands_and_5000_receipts_each" time="42.429"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+D37_ACTUAL_WORK {"attempts": 10, "calls": 1002, "commands": 10, "decodes": 50, "lookups": 15, "rows": 14}
+D32_ACCOUNTING_EVIDENCE {"accounting_delta_ml": 140.0, "confirmation_event_id": "f04-authenticated-measurement:result:c9b2d6a997dfa2d4487c0ec61a815c686bcf9239875811ebee5041249816dcb7", "duration_s": 7.0, "measurement_receipt_id": "result:c9b2d6a997dfa2d4487c0ec61a815c686bcf9239875811ebee5041249816dcb7", "operation_id": "sim-f03-4e4813a9f6804f606e7c40c72e2afede", "run_command_id": "cmd-26393d54be9848508bf5276b1587dcb8", "sensor_flow_ml_per_min": 1200.0, "start": "2026-12-14T18:43:33.123456Z", "stop": "2026-12-14T18:43:40.123456Z", "stop_command_id": "cmd-1a2dedfd9cac451da42e96dea40432d6"}
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d37_connected_stress" name="test_d37_decode_exhaustion_is_incomplete_then_recovers_without_debit" time="2.026"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+D32_ACCOUNTING_EVIDENCE {"accounting_delta_ml": 140.0, "confirmation_event_id": "f04-authenticated-measurement:result:8883c915cc92baf31dacc8bfc623e30e555e3f88f86f94834742d66f1de07a90", "duration_s": 7.0, "measurement_receipt_id": "result:8883c915cc92baf31dacc8bfc623e30e555e3f88f86f94834742d66f1de07a90", "operation_id": "sim-f03-4e4813a9f6804f606e7c40c72e2afede", "run_command_id": "cmd-186eb1e983374b2f8e27817b3733bd82", "sensor_flow_ml_per_min": 1200.0, "start": "2026-12-14T18:44:15.123456Z", "stop": "2026-12-14T18:44:22.123456Z", "stop_command_id": "cmd-4a87bc6f8f40454594c4aa03a8140215"}
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d37_connected_stress" name="test_d37_mutating_command_enforcement_violates_actual_connected_budget" time="36.772"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+D37_MUTATED_WORK {"attempts": 6, "calls": 1001, "commands": 14, "decodes": 38, "lookups": 9, "rows": 9}
+D32_ACCOUNTING_EVIDENCE {"accounting_delta_ml": 140.0, "confirmation_event_id": "f04-authenticated-measurement:result:4c49b779b21bc4e9801c4ffffd3c87c5abad97a3f516883bd3190e5c18e7f15f", "duration_s": 7.0, "measurement_receipt_id": "result:4c49b779b21bc4e9801c4ffffd3c87c5abad97a3f516883bd3190e5c18e7f15f", "operation_id": "sim-f03-4e4813a9f6804f606e7c40c72e2afede", "run_command_id": "cmd-15caf9eb3ec74d349c5da703a9176093", "sensor_flow_ml_per_min": 1200.0, "start": "2026-12-14T18:44:17.123456Z", "stop": "2026-12-14T18:44:24.123456Z", "stop_command_id": "cmd-4d7c4d2630c64f85b206e7082a7c44c2"}
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_recovery_discovers_stop_receipt_before_link_creation" time="1.624"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_measurement_recovery_before_confirmation" time="2.135"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+D32_ACCOUNTING_EVIDENCE {"accounting_delta_ml": 140.0, "confirmation_event_id": "f04-authenticated-measurement:result:814f32ac91c05348a8c927c9a61739cf7b7db728cdc47ebca95a02b9df1da099", "duration_s": 7.0, "measurement_receipt_id": "result:814f32ac91c05348a8c927c9a61739cf7b7db728cdc47ebca95a02b9df1da099", "operation_id": "sim-f03-4e4813a9f6804f606e7c40c72e2afede", "run_command_id": "cmd-6364fecf87e5484a9875293612e2341a", "sensor_flow_ml_per_min": 1200.0, "start": "2026-12-14T18:44:56.123456Z", "stop": "2026-12-14T18:45:03.123456Z", "stop_command_id": "cmd-af750e2a1e094c48a7facccca5f39f11"}
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_measurement_recovery_after_confirmation_before_resolution" time="1.920"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+D32_ACCOUNTING_EVIDENCE {"accounting_delta_ml": 140.0, "confirmation_event_id": "f04-authenticated-measurement:result:f04016d617257052ec99e43fc0a616cf2fdf8f24438de8e0848ae331cf59ec31", "duration_s": 7.0, "measurement_receipt_id": "result:f04016d617257052ec99e43fc0a616cf2fdf8f24438de8e0848ae331cf59ec31", "operation_id": "sim-f03-4e4813a9f6804f606e7c40c72e2afede", "run_command_id": "cmd-0112d8245c734f64b5b75d50ecaff315", "sensor_flow_ml_per_min": 1200.0, "start": "2026-12-14T18:44:58.123456Z", "stop": "2026-12-14T18:45:05.123456Z", "stop_command_id": "cmd-7b59bed317f84ca3abaa10006ad26655"}
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_stop_receipt_provenance_interrupted_never_upgrades_on_replay" time="1.353"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase></testsuite></testsuites>
