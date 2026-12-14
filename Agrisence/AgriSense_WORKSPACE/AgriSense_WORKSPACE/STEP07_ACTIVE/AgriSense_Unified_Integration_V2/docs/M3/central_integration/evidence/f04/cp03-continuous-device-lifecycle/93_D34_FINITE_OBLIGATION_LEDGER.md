@@ -143,6 +143,31 @@ qualification is inferred from historical evidence on another executable.
   SHA-256 `cb742411df4f6ad5ebcfc67ab7248a144bd1978bb389e166bbf2aefc604f6e01`
   as the documented private input cache. One resume was refused because its
   cache parent was not mode 0700; correcting that private directory permission
-  allowed C03 to pass with the expected partial exit 10. C04–C13 and all
-  dependent runtime/transport tests remain **OPEN**, not PASS. External working
-  prefixes are not durable across sandbox rehydration.
+  allowed C03 to pass with the expected partial exit 10. C07, C08 and C10
+  likewise completed with partial exit 10. Initial C11 failed: two devices were
+  connected but the gateway was not (`d35-p1-c11-initial-failure.json`); the
+  native TLS/ACL five-test command in that attempt passed. A same-allocation
+  resume passed C11–C13 with exit 0; full reuse revalidation also exited 0.
+  Actual C13 fingerprint: `40229e878d43d72e9a0752c5fcdb8e6c7653b9df1dd3ef0657bf61f9e5a4df8e`.
+  Official exporter reported `FULL_COLD_RUNTIME_QUALIFIED`, exact-byte coverage
+  PASS, 1,133 files, manifest SHA-256
+  `a1548cb3701895f8b7c241f14ce06c38a87afc39b966b4030a075be99f25b9cf`;
+  see `d35-p1-consumer-export/`. This is the newly recovered allocation, not
+  the old run's machine or binary hashes. External runtime prefixes themselves
+  are not durable across sandbox rehydration.
+* `CANONICAL` connected follow-up: on publication subject `e297268006ca768cbda58d039b97694f4eaf194c`
+  (production unchanged from `2de9f358c212d541765f7720c3a32e688b6e3a95`),
+  using the recovered P1 Python, separate recovered Paho 2.1.0 client package
+  on `PYTHONPATH`, recovered Mosquitto and byte-identical copied plugin, the
+  five selected STOP/QoS/OE accounting tests and accepted source identity passed;
+  the historical A06 runtime identity test skipped because its hardcoded
+  `/home/user/agrisence-a3/runtime` is absent. See
+  `junit-d35-canonical-connected-and-a06-retry.xml` (6 pass, 1 skip). This is a
+  composite execution environment, not the untouched scientific venv alone;
+  plugin SHA-256 `40bd283771300ae67b24cdaa9070e408bf726995bb94bb9bd4015fe871715277`,
+  broker SHA-256 `6c9efbb0d6dbc5f5c5077273c41375617c0aca53ce4c9ecd7ba8147eee1c8ce3`.
+  Initial test run had four failures and one error because `/usr/bin/openssl`
+  loaded recovered libraries whose default config path was absent. Retry used
+  `OPENSSL_CONF=/etc/ssl/openssl.cnf`; initial results remain in
+  `junit-d35-canonical-connected-and-a06.xml`. A06 as written, full integrated
+  regression, and the complete canonical obligation remain OPEN.

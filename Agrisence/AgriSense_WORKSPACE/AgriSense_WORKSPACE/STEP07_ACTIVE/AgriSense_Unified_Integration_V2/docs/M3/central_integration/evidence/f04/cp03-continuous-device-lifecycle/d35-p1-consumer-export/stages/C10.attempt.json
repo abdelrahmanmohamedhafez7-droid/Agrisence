@@ -1,0 +1,161 @@
+{
+  "stage": "C10",
+  "attempt_id": "C10-01797265647183879923-4f00afac59d146b0",
+  "contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+  "attempt_started": true,
+  "status": "PASS",
+  "commands": [
+    {
+      "argv": [
+        "/home/user/p1-broker-f2b79f45/mosquitto-2.0.23/src/mosquitto",
+        "-h"
+      ],
+      "exit": 0,
+      "seconds": 0.004,
+      "raw_output_bytes": 526,
+      "raw_output_sha256": "454a30ac38781516ad96c27633955c9d62f2e18c25a28d15e6e8b1af76c64df8",
+      "tail": "mosquitto version 2.0.23\n\nmosquitto is an MQTT v5.0/v3.1.1/v3.1 broker.\n\nUsage: mosquitto [-c config_file] [-d] [-h] [-p port]\n\n -c : specify the broker config file.\n -d : put the broker into the background after starting.\n -h : display this help.\n -p : start the broker listening on the specified port.\n      Not recommended in conjunction with the -c option.\n -v : verbose mode - enable all logging types. This overrides\n      any logging options given in the config file.\n\nSee https://mosquitto.org/ for more information.\n\n",
+      "tail_bytes": 526,
+      "tail_truncated": false,
+      "preview_truncated_8mib": false,
+      "decoded_with_replacement": false,
+      "redacted": false,
+      "classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES"
+    },
+    {
+      "argv": [
+        "ldd",
+        "/home/user/p1-broker-f2b79f45/mosquitto-2.0.23/src/mosquitto"
+      ],
+      "exit": 0,
+      "seconds": 0.008,
+      "raw_output_bytes": 410,
+      "raw_output_sha256": "61d153550bd6ad5308aca559e76ca220c514de287ffcb89cca6b5020b114e7fb",
+      "tail": "\tlinux-vdso.so.1 (0x00007ffe557d2000)\n\tlibm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007f119eca3000)\n\tlibssl.so.3 => /home/user/p1-runtime-f2b79f45/deps/lib64/libssl.so.3 (0x00007f119ebfb000)\n\tlibcrypto.so.3 => /home/user/p1-runtime-f2b79f45/deps/lib64/libcrypto.so.3 (0x00007f119e600000)\n\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f119e41e000)\n\t/lib64/ld-linux-x86-64.so.2 (0x00007f119edd4000)\n",
+      "tail_bytes": 410,
+      "tail_truncated": false,
+      "preview_truncated_8mib": false,
+      "decoded_with_replacement": false,
+      "redacted": false,
+      "classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES"
+    },
+    {
+      "argv": [
+        "ldd",
+        "/home/user/p1-broker-f2b79f45/mosquitto-2.0.23/lib/libmosquitto.so.1"
+      ],
+      "exit": 0,
+      "seconds": 0.016,
+      "raw_output_bytes": 343,
+      "raw_output_sha256": "f99dfb7f3397ca58eb8683e7e9b851b71f7b78105d871c81e8a040745660010e",
+      "tail": "\tlinux-vdso.so.1 (0x00007ffc15f65000)\n\tlibssl.so.3 => /home/user/p1-runtime-f2b79f45/deps/lib64/libssl.so.3 (0x00007fad5605b000)\n\tlibcrypto.so.3 => /home/user/p1-runtime-f2b79f45/deps/lib64/libcrypto.so.3 (0x00007fad55a00000)\n\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007fad55e75000)\n\t/lib64/ld-linux-x86-64.so.2 (0x00007fad56120000)\n",
+      "tail_bytes": 343,
+      "tail_truncated": false,
+      "preview_truncated_8mib": false,
+      "decoded_with_replacement": false,
+      "redacted": false,
+      "classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES"
+    },
+    {
+      "argv": [
+        "ldd",
+        "/home/user/p1-broker-f2b79f45/f04_identity_forward.so"
+      ],
+      "exit": 0,
+      "seconds": 0.008,
+      "raw_output_bytes": 455,
+      "raw_output_sha256": "9310670004871931572ff5ba84105e03afdbbb293c13ef1f0f5b83924ae16717",
+      "tail": "\tlinux-vdso.so.1 (0x00007fffd6feb000)\n\tlibmosquitto.so.1 => /home/user/p1-broker-f2b79f45/mosquitto-2.0.23/lib/libmosquitto.so.1 (0x00007f8a34e42000)\n\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f8a34c5c000)\n\tlibssl.so.3 => /home/user/p1-runtime-f2b79f45/deps/lib64/libssl.so.3 (0x00007f8a34bb4000)\n\tlibcrypto.so.3 => /home/user/p1-runtime-f2b79f45/deps/lib64/libcrypto.so.3 (0x00007f8a34600000)\n\t/lib64/ld-linux-x86-64.so.2 (0x00007f8a34e65000)\n",
+      "tail_bytes": 455,
+      "tail_truncated": false,
+      "preview_truncated_8mib": false,
+      "decoded_with_replacement": false,
+      "redacted": false,
+      "classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES"
+    },
+    {
+      "argv": [
+        "/home/user/p1-broker-f2b79f45/client/bin/python",
+        "-IB",
+        "-c",
+        "import sys,importlib.metadata as m; assert sys.prefix==sys.argv[1]; assert m.version(\"paho-mqtt\")==\"2.1.0\"",
+        "/home/user/p1-broker-f2b79f45/client"
+      ],
+      "exit": 0,
+      "seconds": 0.114,
+      "raw_output_bytes": 0,
+      "raw_output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tail": "",
+      "tail_bytes": 0,
+      "tail_truncated": false,
+      "preview_truncated_8mib": false,
+      "decoded_with_replacement": false,
+      "redacted": false,
+      "classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES"
+    },
+    {
+      "argv": [
+        "/home/user/p1-runtime-f2b79f45/venv/bin/python",
+        "-IB",
+        "-c",
+        "import importlib.util as u; assert u.find_spec(\"paho\") is None"
+      ],
+      "exit": 0,
+      "seconds": 0.016,
+      "raw_output_bytes": 0,
+      "raw_output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tail": "",
+      "tail_bytes": 0,
+      "tail_truncated": false,
+      "preview_truncated_8mib": false,
+      "decoded_with_replacement": false,
+      "redacted": false,
+      "classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES"
+    }
+  ],
+  "prior_status": "PASS",
+  "data": {
+    "action": "REUSE",
+    "binaries": {
+      "mosquitto-2.0.23/src/mosquitto": "6c9efbb0d6dbc5f5c5077273c41375617c0aca53ce4c9ecd7ba8147eee1c8ce3",
+      "mosquitto-2.0.23/lib/libmosquitto.so.1": "7b1f7055f14dfb5e9499d2842bd92557b13810f61b5476b34e6e94f479a73907",
+      "f04_identity_forward.so": "40bd283771300ae67b24cdaa9070e408bf726995bb94bb9bd4015fe871715277"
+    },
+    "build_evidence": {
+      "original_attempt_id": "C10-01797265077945635068-e59167dfd4e1f04c",
+      "progress_dir": "progress/C10/C10-01797265077945635068-e59167dfd4e1f04c",
+      "record_count": 10,
+      "binaries": {
+        "mosquitto-2.0.23/src/mosquitto": "6c9efbb0d6dbc5f5c5077273c41375617c0aca53ce4c9ecd7ba8147eee1c8ce3",
+        "mosquitto-2.0.23/lib/libmosquitto.so.1": "7b1f7055f14dfb5e9499d2842bd92557b13810f61b5476b34e6e94f479a73907",
+        "f04_identity_forward.so": "40bd283771300ae67b24cdaa9070e408bf726995bb94bb9bd4015fe871715277"
+      },
+      "live_identity": {
+        "binaries": {
+          "mosquitto-2.0.23/src/mosquitto": "6c9efbb0d6dbc5f5c5077273c41375617c0aca53ce4c9ecd7ba8147eee1c8ce3",
+          "mosquitto-2.0.23/lib/libmosquitto.so.1": "7b1f7055f14dfb5e9499d2842bd92557b13810f61b5476b34e6e94f479a73907",
+          "f04_identity_forward.so": "40bd283771300ae67b24cdaa9070e408bf726995bb94bb9bd4015fe871715277"
+        },
+        "binary_sizes": {
+          "mosquitto-2.0.23/src/mosquitto": 1633840,
+          "mosquitto-2.0.23/lib/libmosquitto.so.1": 503632,
+          "f04_identity_forward.so": 21136
+        },
+        "mosquitto_archive_sha256": "891a7002b8b42c3509f0005005bcc2232152cbd1208b1d95199abe3912269b21",
+        "mosquitto_archive_bytes": 2175181,
+        "client_python_sha256": "fdf4d0ee5115aac234323ad22f12bb586afb2094bc660f0e16efb442fa4da4ed",
+        "client_python_bytes": 31457248,
+        "client_content": {
+          "content_sha256": "4e8083fe1dade061c3596284f3ef21f86236bec734e28f0fac523f9d89e2d5d5",
+          "file_count": 888,
+          "symlink_count": 4,
+          "total_bytes": 11714460,
+          "exclusions": []
+        },
+        "paho_pin": "paho-mqtt==2.1.0",
+        "scientific_venv_excludes_paho": true
+      },
+      "last_record_sha256": "2b70e8c42e6657c01d92484e45bf42ae9a08c115bc91d1a1cbd76c112bc73176"
+    }
+  }
+}

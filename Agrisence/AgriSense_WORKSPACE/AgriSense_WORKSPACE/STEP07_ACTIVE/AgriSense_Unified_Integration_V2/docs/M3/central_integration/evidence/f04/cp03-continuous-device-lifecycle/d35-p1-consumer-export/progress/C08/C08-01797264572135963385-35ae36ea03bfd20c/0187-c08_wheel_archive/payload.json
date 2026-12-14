@@ -1,0 +1,28 @@
+{
+  "actual_bytes": 310654,
+  "actual_sha256": "33bd4ef74232fb73fe9279a257718407f169c09b78a87ad3d296f548e27de0bb",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 1245816,
+  "compatible_tags": [
+    "py3-none-any"
+  ],
+  "declared_bytes": 310654,
+  "dist_info": "rich-15.0.0.dist-info",
+  "download_attempts": 1,
+  "expected_bytes": null,
+  "expected_bytes_source": null,
+  "expected_sha256": "33bd4ef74232fb73fe9279a257718407f169c09b78a87ad3d296f548e27de0bb",
+  "filename": "rich-15.0.0-py3-none-any.whl",
+  "final_url": "https://files.pythonhosted.org/packages/82/3b/64d4899d73f91ba49a8c18a8ff3f0ea8f1c1d75481760df8c68ef5235bf5/rich-15.0.0-py3-none-any.whl",
+  "metadata_name": "rich",
+  "metadata_version": "15.0.0",
+  "pin": "rich==15.0.0",
+  "redirect_chain": [],
+  "size_source": "HTTPS_Content-Length",
+  "source_url": "https://files.pythonhosted.org/packages/82/3b/64d4899d73f91ba49a8c18a8ff3f0ea8f1c1d75481760df8c68ef5235bf5/rich-15.0.0-py3-none-any.whl",
+  "status": "PASS",
+  "wheel_index": 94,
+  "wheel_tags": [
+    "py3-none-any"
+  ]
+}

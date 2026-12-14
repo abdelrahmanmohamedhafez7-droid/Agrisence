@@ -1,0 +1,30 @@
+{
+  "actual_bytes": 371261,
+  "actual_sha256": "addeda51556dac7c1a2f14cda62db8b621cd12afba3091d03a96c72932387eab",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 1069044,
+  "compatible_tags": [
+    "cp312-cp312-manylinux2014_x86_64",
+    "cp312-cp312-manylinux_2_17_x86_64"
+  ],
+  "declared_bytes": 371261,
+  "dist_info": "rpds_py-2026.9.1.dist-info",
+  "download_attempts": 1,
+  "expected_bytes": null,
+  "expected_bytes_source": null,
+  "expected_sha256": "addeda51556dac7c1a2f14cda62db8b621cd12afba3091d03a96c72932387eab",
+  "filename": "rpds_py-2026.9.1-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+  "final_url": "https://files.pythonhosted.org/packages/1d/6d/b26eb1e75395925b3a142ed351cbed2ec8212f5c9d937aee3df32c701baa/rpds_py-2026.9.1-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+  "metadata_name": "rpds-py",
+  "metadata_version": "2026.9.1",
+  "pin": "rpds-py==2026.9.1",
+  "redirect_chain": [],
+  "size_source": "HTTPS_Content-Length",
+  "source_url": "https://files.pythonhosted.org/packages/1d/6d/b26eb1e75395925b3a142ed351cbed2ec8212f5c9d937aee3df32c701baa/rpds_py-2026.9.1-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+  "status": "PASS",
+  "wheel_index": 95,
+  "wheel_tags": [
+    "cp312-cp312-manylinux2014_x86_64",
+    "cp312-cp312-manylinux_2_17_x86_64"
+  ]
+}

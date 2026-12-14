@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 63462,
+  "archive_payload_sha256": "6a32160bbe34fcac850de8c2509ce8d1a604c6a816052bb1bea0346a33dde424",
+  "archive_record_sha256": "6a56cf14937ad27a48ca4e25aa5bd97b5f1f46deb8e2ca4348b32d8c0c699f1a",
+  "archive_seq": 25,
+  "archive_sha256": "b743c132f90ad2d1e71d43fd28f31ebcde518f943e50fd44aca62b2a80d5230d",
+  "filename": "cuda_pathfinder-1.9.1-py3-none-any.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/home/user/p1-runtime-f2b79f45/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/home/user/p1-runtime-f2b79f45/.p1-wheel-install-4u0zhy6b/wheelhouse",
+      "-r",
+      "/home/user/p1-runtime-f2b79f45/.p1-wheel-install-4u0zhy6b/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 392,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "eafb577545123dd7413ffd39f9d235db13e26c5bf2de60f2fdbca8bd8882b9ad",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 16619909120,
+      "installation_expansion_reserve_bytes": 380046,
+      "reserved_free_bytes": 805686414
+    },
+    "requirement_lines": [
+      "cuda-pathfinder==1.9.1 --hash=sha256:b743c132f90ad2d1e71d43fd28f31ebcde518f943e50fd44aca62b2a80d5230d"
+    ],
+    "requirements_sha256": "cf48bd7e34897ad22ea8c5e49438c2dcbc396109aee8091dccec722946a969ce",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "cuda-pathfinder",
+        "installed_version": "1.9.1",
+        "pin": "cuda-pathfinder==1.9.1"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "cuda-pathfinder==1.9.1",
+  "status": "PASS",
+  "wheel_index": 13
+}

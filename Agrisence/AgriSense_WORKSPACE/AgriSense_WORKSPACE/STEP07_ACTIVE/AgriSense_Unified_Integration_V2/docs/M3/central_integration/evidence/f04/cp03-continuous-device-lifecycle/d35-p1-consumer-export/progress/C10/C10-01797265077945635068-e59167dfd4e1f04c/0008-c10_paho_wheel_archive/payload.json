@@ -1,0 +1,27 @@
+{
+  "actual_bytes": 67219,
+  "actual_sha256": "6db9ba9b34ed5bc6b6e3812718c7e06e2fd7444540df2455d2c51bd58808feee",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 289964,
+  "compatible_tags": [
+    "py3-none-any"
+  ],
+  "declared_bytes": 67219,
+  "dist_info": "paho_mqtt-2.1.0.dist-info",
+  "download_attempts": 1,
+  "expected_bytes": 67219,
+  "expected_bytes_source": "CP06-R1/evidence/broker-input-check.txt",
+  "expected_sha256": "6db9ba9b34ed5bc6b6e3812718c7e06e2fd7444540df2455d2c51bd58808feee",
+  "filename": "paho_mqtt-2.1.0-py3-none-any.whl",
+  "final_url": "https://files.pythonhosted.org/packages/c4/cb/00451c3cf31790287768bb12c6bec834f5d292eaf3022afc88e14b8afc94/paho_mqtt-2.1.0-py3-none-any.whl",
+  "metadata_name": "paho-mqtt",
+  "metadata_version": "2.1.0",
+  "pin": "paho-mqtt==2.1.0",
+  "redirect_chain": [],
+  "size_source": "CP06-R1/evidence/broker-input-check.txt",
+  "source_url": "https://files.pythonhosted.org/packages/c4/cb/00451c3cf31790287768bb12c6bec834f5d292eaf3022afc88e14b8afc94/paho_mqtt-2.1.0-py3-none-any.whl",
+  "status": "PASS",
+  "wheel_tags": [
+    "py3-none-any"
+  ]
+}

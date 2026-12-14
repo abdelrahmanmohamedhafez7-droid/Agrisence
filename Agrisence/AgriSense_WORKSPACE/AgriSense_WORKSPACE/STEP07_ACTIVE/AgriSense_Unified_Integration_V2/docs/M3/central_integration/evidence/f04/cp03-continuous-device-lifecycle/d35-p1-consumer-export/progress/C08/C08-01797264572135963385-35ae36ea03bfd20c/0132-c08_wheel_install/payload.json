@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 148047,
+  "archive_payload_sha256": "16a57ae207e8d517419b14500f3e2535fb0d981d2d97369e65cb871d8f11388f",
+  "archive_record_sha256": "e99655f22490ef71313a2dbf1e670a0aaa3b6f6f775da75f82098cfdfec3c3d8",
+  "archive_seq": 131,
+  "archive_sha256": "4936d1d6780fbe68db454f5e72a42ff64d1fd6397df9f363ae786930fd5c1cd4",
+  "filename": "nvidia_nvtx-13.0.85-py3-none-manylinux1_x86_64.manylinux_2_5_x86_64.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/home/user/p1-runtime-f2b79f45/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/home/user/p1-runtime-f2b79f45/.p1-wheel-install-ursr4vu6/wheelhouse",
+      "-r",
+      "/home/user/p1-runtime-f2b79f45/.p1-wheel-install-ursr4vu6/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 419,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "6da926228c893dd7261b5e405db7ec7bff9c851d1bda3bcbfcb39baa4168b379",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 13435269120,
+      "installation_expansion_reserve_bytes": 1180606,
+      "reserved_free_bytes": 806486974
+    },
+    "requirement_lines": [
+      "nvidia-nvtx==13.0.85 --hash=sha256:4936d1d6780fbe68db454f5e72a42ff64d1fd6397df9f363ae786930fd5c1cd4"
+    ],
+    "requirements_sha256": "5971d1088baca5ff18d20335b13954b3e4aa35bb28b8faaa65683421c878fc49",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "nvidia-nvtx",
+        "installed_version": "13.0.85",
+        "pin": "nvidia-nvtx==13.0.85"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "nvidia-nvtx==13.0.85",
+  "status": "PASS",
+  "wheel_index": 66
+}

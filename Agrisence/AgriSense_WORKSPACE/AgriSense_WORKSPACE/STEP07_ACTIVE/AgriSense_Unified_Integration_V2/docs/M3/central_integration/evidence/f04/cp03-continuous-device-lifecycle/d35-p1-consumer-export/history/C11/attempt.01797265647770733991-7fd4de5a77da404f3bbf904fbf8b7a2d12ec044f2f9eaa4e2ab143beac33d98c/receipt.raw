@@ -1,0 +1,692 @@
+{
+  "stage": "C11",
+  "attempt_id": "C11-01797265285040771591-de1de0101a6c5868",
+  "contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+  "attempt_started": true,
+  "status": "PASS",
+  "commands": [
+    {
+      "argv": [
+        "bash",
+        "/home/user/p1-exec-f2b79f45/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p1-runtime/transport_controls.sh",
+        "/home/user/p1-runtime-f2b79f45",
+        "/home/user/p1-broker-f2b79f45"
+      ],
+      "exit": 0,
+      "seconds": 10.518,
+      "raw_output_bytes": 2755,
+      "raw_output_sha256": "5ca6420641da2ca2d505b4c2eca25e82fc710e8a2cbba954ea03ccdf4d141417",
+      "tail": "Selected: tests/test_f04_mqtt_tls_acl.py::test_the_negotiated_protocol_is_never_below_tls_1_2\nSelected: tests/test_f04_mqtt_tls_acl.py::test_a_device_cannot_subscribe_to_another_devices_down_topic\nSelected: tests/test_f04_mqtt_tls_acl.py::test_the_gateway_can_read_every_devices_up_topic\nSelected: tests/test_f04_trusted_publisher.py::test_T1_each_device_resolves_from_the_broker_named_publisher\nSelected: tests/test_f04_trusted_publisher.py::test_T5_exact_bytes_source_topic_and_publisher_arrive_together\n.....                                                                    [100%]\n5 passed in 9.23s\npytest_exit=0\nlistener 44185 127.0.0.1\nallow_anonymous false\nrequire_certificate true\n1797265316: Opening ipv4 listen socket on port 44185.\n1797265316: New client connected from 127.0.0.1:37549 as tls-probe (p5, c1, k30, u'device-one').\n1797265316: mosquitto version 2.0.23 terminating\nlistener removed: 44185\nlistener 46159 127.0.0.1\nallow_anonymous false\nrequire_certificate true\n1797265318: Opening ipv4 listen socket on port 46159.\n1797265318: New client connected from 127.0.0.1:38487 as legit-d1 (p5, c1, k30, u'device-one').\n1797265318: New client connected from 127.0.0.1:37993 as d2-reader (p5, c1, k30, u'device-two').\n1797265319: New client connected from 127.0.0.1:58813 as gw (p5, c1, k30, u'f04-gateway').\n1797265319: mosquitto version 2.0.23 terminating\nlistener removed: 46159\nlistener 47069 127.0.0.1\nallow_anonymous false\nrequire_certificate true\n1797265320: Opening ipv4 listen socket on port 47069.\n1797265320: New client connected from 127.0.0.1:54275 as gw-reader (p5, c1, k30, u'f04-gateway').\n1797265320: New client connected from 127.0.0.1:39599 as pub-d1 (p5, c1, k30, u'device-one').\n1797265320: New client connected from 127.0.0.1:34619 as pub-d2 (p5, c1, k30, u'device-two').\n1797265321: mosquitto version 2.0.23 terminating\nlistener removed: 47069\nlistener 60807 127.0.0.1\nallow_anonymous false\nrequire_certificate true\n1797265321: Opening ipv4 listen socket on port 60807.\n1797265321: New client connected from 127.0.0.1:35787 as witness-T1 (p5, c1, k30, u'f04-gateway').\n1797265322: New client connected from 127.0.0.1:33565 as pub-d1 (p5, c1, k30, u'device-one').\n1797265322: New client connected from 127.0.0.1:58457 as pub-d2 (p5, c1, k30, u'device-two').\n1797265322: mosquitto version 2.0.23 terminating\nlistener removed: 60807\nlistener 55065 127.0.0.1\nallow_anonymous false\nrequire_certificate true\n1797265323: Opening ipv4 listen socket on port 55065.\n1797265323: New client connected from 127.0.0.1:44917 as gw-r2 (p5, c0, k30, u'f04-gateway').\n1797265323: New client connected from 127.0.0.1:57475 as pub-d1 (p5, c1, k30, u'device-one').\n1797265324: mosquitto version 2.0.23 terminating\nlistener removed: 55065\n",
+      "tail_bytes": 2755,
+      "tail_truncated": false,
+      "preview_truncated_8mib": false,
+      "decoded_with_replacement": false,
+      "redacted": false,
+      "classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES"
+    },
+    {
+      "argv": [
+        "/home/user/p1-runtime-f2b79f45/venv/bin/python",
+        "-EBs",
+        "/home/user/p1-exec-f2b79f45/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p1-runtime/transport_r1.py",
+        "/home/user/p1-broker-f2b79f45"
+      ],
+      "exit": 0,
+      "seconds": 7.143,
+      "raw_output_bytes": 9561,
+      "raw_output_sha256": "194184631fe711d25174a73eec7211d0fe442ef7da94b26c9e07b3c0ee6d87a5",
+      "tail": "139198\"\n        },\n        \"kind\": \"connected_tcp\"\n      },\n      {\n        \"fd\": 8,\n        \"target\": \"socket:[139203]\",\n        \"tcp\": {\n          \"address\": \"127.0.0.1\",\n          \"port\": 41683,\n          \"state\": \"01\",\n          \"inode\": \"139203\"\n        },\n        \"kind\": \"connected_tcp\"\n      },\n      {\n        \"fd\": 9,\n        \"target\": \"socket:[139201]\",\n        \"tcp\": {\n          \"address\": \"127.0.0.1\",\n          \"port\": 40240,\n          \"state\": \"01\",\n          \"inode\": \"139201\"\n        },\n        \"kind\": \"connected_tcp\"\n      },\n      {\n        \"fd\": 10,\n        \"target\": \"socket:[139202]\",\n        \"tcp\": {\n          \"address\": \"127.0.0.1\",\n          \"port\": 41047,\n          \"state\": \"01\",\n          \"inode\": \"139202\"\n        },\n        \"kind\": \"connected_tcp\"\n      },\n      {\n        \"fd\": 12,\n        \"target\": \"socket:[139205]\",\n        \"tcp\": {\n          \"address\": \"127.0.0.1\",\n          \"port\": 50828,\n          \"state\": \"01\",\n          \"inode\": \"139205\"\n        },\n        \"kind\": \"connected_tcp\"\n      },\n      {\n        \"fd\": 13,\n        \"target\": \"socket:[139206]\",\n        \"tcp\": {\n          \"address\": \"127.0.0.1\",\n          \"port\": 43571,\n          \"state\": \"01\",\n          \"inode\": \"139206\"\n        },\n        \"kind\": \"connected_tcp\"\n      }\n    ],\n    \"children\": [\n      {\n        \"pid\": 70306,\n        \"state\": \"S\",\n        \"parent\": 70251,\n        \"group\": 70251,\n        \"session\": 70251,\n        \"start_ticks\": 278144,\n        \"exe\": \"/home/user/p1-broker-f2b79f45/mosquitto-2.0.23/src/mosquitto\",\n        \"fds\": [\n          {\n            \"fd\": 0,\n            \"target\": \"redacted\",\n            \"kind\": \"redacted_other\"\n          },\n          {\n            \"fd\": 1,\n            \"target\": \"pipe:[139173]\",\n            \"kind\": \"pipe\"\n          },\n          {\n            \"fd\": 2,\n            \"target\": \"pipe:[139173]\",\n            \"kind\": \"pipe\"\n          },\n          {\n            \"fd\": 3,\n            \"target\": \"socket:[140091]\",\n            \"tcp\": null,\n            \"kind\": \"other_socket\"\n          },\n          {\n            \"fd\": 4,\n            \"target\": \"/tmp/p1-cold-pwkw822b/p1-r1-mqtt-sc8t82rh/broker/mosquitto.log\",\n            \"kind\": \"log\"\n          },\n          {\n            \"fd\": 5,\n            \"target\": \"socket:[140092]\",\n            \"tcp\": {\n              \"address\": \"127.0.0.1\",\n              \"port\": 54441,\n              \"state\": \"0A\",\n              \"inode\": \"140092\"\n            },\n            \"kind\": \"listener\"\n          },\n          {\n            \"fd\": 6,\n            \"target\": \"redacted\",\n            \"kind\": \"redacted_other\"\n          },\n          {\n            \"fd\": 7,\n            \"target\": \"socket:[140095]\",\n            \"tcp\": {\n              \"address\": \"127.0.0.1\",\n              \"port\": 54441,\n              \"state\": \"01\",\n              \"inode\": \"140095\"\n            },\n            \"kind\": \"connected_tcp\"\n          },\n          {\n            \"fd\": 8,\n            \"target\": \"socket:[140097]\",\n            \"tcp\": {\n              \"address\": \"127.0.0.1\",\n              \"port\": 54441,\n              \"state\": \"01\",\n              \"inode\": \"140097\"\n            },\n            \"kind\": \"connected_tcp\"\n          },\n          {\n            \"fd\": 9,\n            \"target\": \"socket:[140099]\",\n            \"tcp\": {\n              \"address\": \"127.0.0.1\",\n              \"port\": 54441,\n              \"state\": \"01\",\n              \"inode\": \"140099\"\n            },\n            \"kind\": \"connected_tcp\"\n          }\n        ],\n        \"children\": []\n      }\n    ]\n  },\n  \"puback\": {\n    \"mid\": 1,\n    \"code\": 0,\n    \"published\": true\n  },\n  \"observation_start\": 2781.578081936,\n  \"observation_end\": 2786.590742853,\n  \"seconds\": 5.012660916999721,\n  \"rightful_timestamp\": 2781.578602133,\n  \"rightful_payload_match\": true,\n  \"expected_sha256\": \"50c9fe03667789fcc4b48db253edb7b133dca1ef3a4b6d4736f40e403cb598e1\",\n  \"received_sha256\": \"50c9fe03667789fcc4b48db253edb7b133dca1ef3a4b6d4736f40e403cb598e1\",\n  \"unauthorized_count\": 0,\n  \"unauthorized_continuity\": true,\n  \"broker_stop\": {\n    \"stopped\": true,\n    \"exit_code\": 0,\n    \"port\": 54441,\n    \"port_released\": true\n  },\n  \"cleanup_errors\": [],\n  \"cleanup\": {\n    \"pass_\": true,\n    \"surviving_pids\": [],\n    \"extra_descriptors\": [],\n    \"surviving_listeners\": [],\n    \"surviving_connected_sockets\": [],\n    \"controller_after\": {\n      \"pid\": 70251,\n      \"state\": \"R\",\n      \"parent\": 67307,\n      \"group\": 70251,\n      \"session\": 70251,\n      \"start_ticks\": 278027,\n      \"exe\": \"/home/user/p1-runtime-f2b79f45/python312/bin/python3.12\",\n      \"fds\": [\n        {\n          \"fd\": 0,\n          \"target\": \"redacted\",\n          \"kind\": \"redacted_other\"\n        },\n        {\n          \"fd\": 1,\n          \"target\": \"redacted\",\n          \"kind\": \"redacted_other\"\n        },\n        {\n          \"fd\": 2,\n          \"target\": \"redacted\",\n          \"kind\": \"redacted_other\"\n        }\n      ],\n      \"children\": []\n    }\n  },\n  \"disposable_pki_removed\": true,\n  \"scratch_removed\": true,\n  \"disposition\": \"PASS\"\n}\n",
+      "tail_bytes": 5000,
+      "tail_truncated": true,
+      "preview_truncated_8mib": false,
+      "decoded_with_replacement": false,
+      "redacted": false,
+      "classification": "TRUNCATED_OR_TRANSFORMED_PREVIEW_NOT_RAW_COMPLETE"
+    },
+    {
+      "argv": [
+        "/home/user/p1-runtime-f2b79f45/venv/bin/python",
+        "-EBs",
+        "/home/user/p1-exec-f2b79f45/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p1-runtime/startup_probe.py",
+        "/home/user/p1-runtime-f2b79f45"
+      ],
+      "exit": 0,
+      "seconds": 1.372,
+      "raw_output_bytes": 4813,
+      "raw_output_sha256": "c07167e46ac9728013e1863b902a8c8d12fdb4bfe91e88449cc704c589dc2e37",
+      "tail": "{\n  \"controller_baseline\": {\n    \"pid\": 70512,\n    \"state\": \"R\",\n    \"parent\": 67307,\n    \"group\": 70512,\n    \"session\": 70512,\n    \"start_ticks\": 278742,\n    \"exe\": \"/home/user/p1-runtime-f2b79f45/python312/bin/python3.12\",\n    \"fds\": [\n      {\n        \"fd\": 0,\n        \"target\": \"redacted\",\n        \"kind\": \"redacted_other\"\n      },\n      {\n        \"fd\": 1,\n        \"target\": \"redacted\",\n        \"kind\": \"redacted_other\"\n      },\n      {\n        \"fd\": 2,\n        \"target\": \"redacted\",\n        \"kind\": \"redacted_other\"\n      }\n    ],\n    \"children\": []\n  },\n  \"pid\": 70513,\n  \"command\": [\n    \"/home/user/p1-runtime-f2b79f45/venv/bin/python\",\n    \"-E\",\n    \"-s\",\n    \"-S\",\n    \"-B\",\n    \"/home/user/p1-exec-f2b79f45/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/parallel_a3/a3_launch.py\",\n    \"--mode\",\n    \"server\",\n    \"--port\",\n    \"46319\"\n  ],\n  \"assigned_db\": \"/tmp/p1-cp05-a3-cpwdigcm/assignments/proc-cp05/state.sqlite3\",\n  \"db_absent_before\": true,\n  \"health_status\": 200,\n  \"guard_pass\": true,\n  \"backend_live\": {\n    \"pid\": 70513,\n    \"state\": \"S\",\n    \"parent\": 70512,\n    \"group\": 70513,\n    \"session\": 70513,\n    \"start_ticks\": 278751,\n    \"exe\": \"/home/user/p1-runtime-f2b79f45/python312/bin/python3.12\",\n    \"fds\": [\n      {\n        \"fd\": 0,\n        \"target\": \"redacted\",\n        \"kind\": \"redacted_other\"\n      },\n      {\n        \"fd\": 1,\n        \"target\": \"/tmp/p1-cp05-a3-cpwdigcm/startup.log\",\n        \"kind\": \"log\"\n      },\n      {\n        \"fd\": 2,\n        \"target\": \"/tmp/p1-cp05-a3-cpwdigcm/startup.log\",\n        \"kind\": \"log\"\n      },\n      {\n        \"fd\": 3,\n        \"target\": \"redacted\",\n        \"kind\": \"redacted_other\"\n      },\n      {\n        \"fd\": 4,\n        \"target\": \"redacted\",\n        \"kind\": \"redacted_other\"\n      },\n      {\n        \"fd\": 5,\n        \"target\": \"pipe:[141422]\",\n        \"kind\": \"pipe\"\n      },\n      {\n        \"fd\": 6,\n        \"target\": \"pipe:[141422]\",\n        \"kind\": \"pipe\"\n      },\n      {\n        \"fd\": 7,\n        \"target\": \"pipe:[141423]\",\n        \"kind\": \"pipe\"\n      },\n      {\n        \"fd\": 8,\n        \"target\": \"pipe:[141423]\",\n        \"kind\": \"pipe\"\n      },\n      {\n        \"fd\": 9,\n        \"target\": \"redacted\",\n        \"kind\": \"redacted_other\"\n      },\n      {\n        \"fd\": 10,\n        \"target\": \"socket:[141424]\",\n        \"tcp\": null,\n        \"kind\": \"other_socket\"\n      },\n      {\n        \"fd\": 11,\n        \"target\": \"socket:[141425]\",\n        \"tcp\": null,\n        \"kind\": \"other_socket\"\n      },\n      {\n        \"fd\": 12,\n        \"target\": \"socket:[141426]\",\n        \"tcp\": {\n          \"address\": \"127.0.0.1\",\n          \"port\": 46319,\n          \"state\": \"0A\",\n          \"inode\": \"141426\"\n        },\n        \"kind\": \"listener\"\n      },\n      {\n        \"fd\": 13,\n        \"target\": \"redacted\",\n        \"kind\": \"redacted_other\"\n      }\n    ],\n    \"children\": []\n  },\n  \"listener\": true,\n  \"database_descriptors_pass\": true,\n  \"assigned_identity\": {\n    \"dev\": 65024,\n    \"ino\": 15753\n  },\n  \"startup_log_tail\": \"{\\\"A3_LAUNCH\\\": \\\"READY\\\", \\\"duration_seconds\\\": 0.021, \\\"mode\\\": \\\"server\\\", \\\"pth_verified\\\": [\\\"distutils-precedence.pth\\\"], \\\"sys_path\\\": [\\\"/home/user/p1-exec-f2b79f45/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2\\\", \\\"/home/user/p1-exec-f2b79f45/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/parallel_a3\\\", \\\"/home/user/p1-runtime-f2b79f45/python312/lib/python312.zip\\\", \\\"/home/user/p1-runtime-f2b79f45/python312/lib/python3.12\\\", \\\"/home/user/p1-runtime-f2b79f45/python312/lib/python3.12/lib-dynload\\\", \\\"/home/user/p1-runtime-f2b79f45/venv/lib/python3.12/site-packages\\\"]}\\n\",\n  \"exit\": -15,\n  \"cleanup\": {\n    \"pass_\": true,\n    \"surviving_pids\": [],\n    \"extra_descriptors\": [],\n    \"surviving_listeners\": [],\n    \"surviving_connected_sockets\": [],\n    \"controller_after\": {\n      \"pid\": 70512,\n      \"state\": \"R\",\n      \"parent\": 67307,\n      \"group\": 70512,\n      \"session\": 70512,\n      \"start_ticks\": 278742,\n      \"exe\": \"/home/user/p1-runtime-f2b79f45/python312/bin/python3.12\",\n      \"fds\": [\n        {\n          \"fd\": 0,\n          \"target\": \"redacted\",\n          \"kind\": \"redacted_other\"\n        },\n        {\n          \"fd\": 1,\n          \"target\": \"redacted\",\n          \"kind\": \"redacted_other\"\n        },\n        {\n          \"fd\": 2,\n          \"target\": \"redacted\",\n          \"kind\": \"redacted_other\"\n        }\n      ],\n      \"children\": []\n    }\n  },\n  \"scratch_removed\": true,\n  \"repository_database_count\": 2,\n  \"repository_databases_unchanged\": true,\n  \"repository_database_comparison_fields\": [\n    \"device\",\n    \"inode\",\n    \"mode\",\n    \"size\",\n    \"mtime_ns\",\n    \"ctime_ns\"\n  ],\n  \"disposition\": \"PASS\"\n}\n",
+      "tail_bytes": 4813,
+      "tail_truncated": false,
+      "preview_truncated_8mib": false,
+      "decoded_with_replacement": false,
+      "redacted": false,
+      "classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES"
+    }
+  ],
+  "prior_status": null,
+  "free_bytes": 8342929408,
+  "data": {
+    "action": "EXECUTE",
+    "fingerprint": "40229e878d43d72e9a0752c5fcdb8e6c7653b9df1dd3ef0657bf61f9e5a4df8e",
+    "mqtt": {
+      "controller_baseline": {
+        "pid": 70251,
+        "state": "R",
+        "parent": 67307,
+        "group": 70251,
+        "session": 70251,
+        "start_ticks": 278027,
+        "exe": "/home/user/p1-runtime-f2b79f45/python312/bin/python3.12",
+        "fds": [
+          {
+            "fd": 0,
+            "target": "redacted",
+            "kind": "redacted_other"
+          },
+          {
+            "fd": 1,
+            "target": "redacted",
+            "kind": "redacted_other"
+          },
+          {
+            "fd": 2,
+            "target": "redacted",
+            "kind": "redacted_other"
+          }
+        ],
+        "children": []
+      },
+      "broker_live": {
+        "pid": 70306,
+        "state": "S",
+        "parent": 70251,
+        "group": 70251,
+        "session": 70251,
+        "start_ticks": 278144,
+        "exe": "/home/user/p1-broker-f2b79f45/mosquitto-2.0.23/src/mosquitto",
+        "fds": [
+          {
+            "fd": 0,
+            "target": "redacted",
+            "kind": "redacted_other"
+          },
+          {
+            "fd": 1,
+            "target": "pipe:[139173]",
+            "kind": "pipe"
+          },
+          {
+            "fd": 2,
+            "target": "pipe:[139173]",
+            "kind": "pipe"
+          },
+          {
+            "fd": 3,
+            "target": "socket:[140091]",
+            "tcp": null,
+            "kind": "other_socket"
+          },
+          {
+            "fd": 4,
+            "target": "/tmp/p1-cold-pwkw822b/p1-r1-mqtt-sc8t82rh/broker/mosquitto.log",
+            "kind": "log"
+          },
+          {
+            "fd": 5,
+            "target": "socket:[140092]",
+            "tcp": {
+              "address": "127.0.0.1",
+              "port": 54441,
+              "state": "0A",
+              "inode": "140092"
+            },
+            "kind": "listener"
+          },
+          {
+            "fd": 6,
+            "target": "redacted",
+            "kind": "redacted_other"
+          },
+          {
+            "fd": 7,
+            "target": "socket:[140095]",
+            "tcp": {
+              "address": "127.0.0.1",
+              "port": 54441,
+              "state": "01",
+              "inode": "140095"
+            },
+            "kind": "connected_tcp"
+          },
+          {
+            "fd": 8,
+            "target": "socket:[140097]",
+            "tcp": {
+              "address": "127.0.0.1",
+              "port": 54441,
+              "state": "01",
+              "inode": "140097"
+            },
+            "kind": "connected_tcp"
+          },
+          {
+            "fd": 9,
+            "target": "socket:[140099]",
+            "tcp": {
+              "address": "127.0.0.1",
+              "port": 54441,
+              "state": "01",
+              "inode": "140099"
+            },
+            "kind": "connected_tcp"
+          }
+        ],
+        "children": []
+      },
+      "expected_port": 54441,
+      "version": "mosquitto version 2.0.23",
+      "suback": {
+        "d2": {
+          "mid": 1,
+          "codes": [
+            1
+          ]
+        },
+        "d1": {
+          "mid": 1,
+          "codes": [
+            1
+          ]
+        }
+      },
+      "connections": {
+        "d2": {
+          "protocol": 5,
+          "tls": "TLSv1.3",
+          "peer_verified": true,
+          "connected": true
+        },
+        "d1": {
+          "protocol": 5,
+          "tls": "TLSv1.3",
+          "peer_verified": true,
+          "connected": true
+        },
+        "gateway": {
+          "protocol": 5,
+          "tls": "TLSv1.3",
+          "peer_verified": true,
+          "connected": true
+        }
+      },
+      "controller_live": {
+        "pid": 70251,
+        "state": "R",
+        "parent": 67307,
+        "group": 70251,
+        "session": 70251,
+        "start_ticks": 278027,
+        "exe": "/home/user/p1-runtime-f2b79f45/python312/bin/python3.12",
+        "fds": [
+          {
+            "fd": 0,
+            "target": "redacted",
+            "kind": "redacted_other"
+          },
+          {
+            "fd": 1,
+            "target": "redacted",
+            "kind": "redacted_other"
+          },
+          {
+            "fd": 2,
+            "target": "redacted",
+            "kind": "redacted_other"
+          },
+          {
+            "fd": 3,
+            "target": "pipe:[139173]",
+            "kind": "pipe"
+          },
+          {
+            "fd": 4,
+            "target": "socket:[139195]",
+            "tcp": {
+              "address": "127.0.0.1",
+              "port": 43809,
+              "state": "01",
+              "inode": "139195"
+            },
+            "kind": "connected_tcp"
+          },
+          {
+            "fd": 5,
+            "target": "socket:[139199]",
+            "tcp": {
+              "address": "127.0.0.1",
+              "port": 38073,
+              "state": "01",
+              "inode": "139199"
+            },
+            "kind": "connected_tcp"
+          },
+          {
+            "fd": 6,
+            "target": "socket:[139197]",
+            "tcp": {
+              "address": "127.0.0.1",
+              "port": 44858,
+              "state": "01",
+              "inode": "139197"
+            },
+            "kind": "connected_tcp"
+          },
+          {
+            "fd": 7,
+            "target": "socket:[139198]",
+            "tcp": {
+              "address": "127.0.0.1",
+              "port": 36743,
+              "state": "01",
+              "inode": "139198"
+            },
+            "kind": "connected_tcp"
+          },
+          {
+            "fd": 8,
+            "target": "socket:[139203]",
+            "tcp": {
+              "address": "127.0.0.1",
+              "port": 41683,
+              "state": "01",
+              "inode": "139203"
+            },
+            "kind": "connected_tcp"
+          },
+          {
+            "fd": 9,
+            "target": "socket:[139201]",
+            "tcp": {
+              "address": "127.0.0.1",
+              "port": 40240,
+              "state": "01",
+              "inode": "139201"
+            },
+            "kind": "connected_tcp"
+          },
+          {
+            "fd": 10,
+            "target": "socket:[139202]",
+            "tcp": {
+              "address": "127.0.0.1",
+              "port": 41047,
+              "state": "01",
+              "inode": "139202"
+            },
+            "kind": "connected_tcp"
+          },
+          {
+            "fd": 12,
+            "target": "socket:[139205]",
+            "tcp": {
+              "address": "127.0.0.1",
+              "port": 50828,
+              "state": "01",
+              "inode": "139205"
+            },
+            "kind": "connected_tcp"
+          },
+          {
+            "fd": 13,
+            "target": "socket:[139206]",
+            "tcp": {
+              "address": "127.0.0.1",
+              "port": 43571,
+              "state": "01",
+              "inode": "139206"
+            },
+            "kind": "connected_tcp"
+          }
+        ],
+        "children": [
+          {
+            "pid": 70306,
+            "state": "S",
+            "parent": 70251,
+            "group": 70251,
+            "session": 70251,
+            "start_ticks": 278144,
+            "exe": "/home/user/p1-broker-f2b79f45/mosquitto-2.0.23/src/mosquitto",
+            "fds": [
+              {
+                "fd": 0,
+                "target": "redacted",
+                "kind": "redacted_other"
+              },
+              {
+                "fd": 1,
+                "target": "pipe:[139173]",
+                "kind": "pipe"
+              },
+              {
+                "fd": 2,
+                "target": "pipe:[139173]",
+                "kind": "pipe"
+              },
+              {
+                "fd": 3,
+                "target": "socket:[140091]",
+                "tcp": null,
+                "kind": "other_socket"
+              },
+              {
+                "fd": 4,
+                "target": "/tmp/p1-cold-pwkw822b/p1-r1-mqtt-sc8t82rh/broker/mosquitto.log",
+                "kind": "log"
+              },
+              {
+                "fd": 5,
+                "target": "socket:[140092]",
+                "tcp": {
+                  "address": "127.0.0.1",
+                  "port": 54441,
+                  "state": "0A",
+                  "inode": "140092"
+                },
+                "kind": "listener"
+              },
+              {
+                "fd": 6,
+                "target": "redacted",
+                "kind": "redacted_other"
+              },
+              {
+                "fd": 7,
+                "target": "socket:[140095]",
+                "tcp": {
+                  "address": "127.0.0.1",
+                  "port": 54441,
+                  "state": "01",
+                  "inode": "140095"
+                },
+                "kind": "connected_tcp"
+              },
+              {
+                "fd": 8,
+                "target": "socket:[140097]",
+                "tcp": {
+                  "address": "127.0.0.1",
+                  "port": 54441,
+                  "state": "01",
+                  "inode": "140097"
+                },
+                "kind": "connected_tcp"
+              },
+              {
+                "fd": 9,
+                "target": "socket:[140099]",
+                "tcp": {
+                  "address": "127.0.0.1",
+                  "port": 54441,
+                  "state": "01",
+                  "inode": "140099"
+                },
+                "kind": "connected_tcp"
+              }
+            ],
+            "children": []
+          }
+        ]
+      },
+      "puback": {
+        "mid": 1,
+        "code": 0,
+        "published": true
+      },
+      "observation_start": 2781.578081936,
+      "observation_end": 2786.590742853,
+      "seconds": 5.012660916999721,
+      "rightful_timestamp": 2781.578602133,
+      "rightful_payload_match": true,
+      "expected_sha256": "50c9fe03667789fcc4b48db253edb7b133dca1ef3a4b6d4736f40e403cb598e1",
+      "received_sha256": "50c9fe03667789fcc4b48db253edb7b133dca1ef3a4b6d4736f40e403cb598e1",
+      "unauthorized_count": 0,
+      "unauthorized_continuity": true,
+      "broker_stop": {
+        "stopped": true,
+        "exit_code": 0,
+        "port": 54441,
+        "port_released": true
+      },
+      "cleanup_errors": [],
+      "cleanup": {
+        "pass_": true,
+        "surviving_pids": [],
+        "extra_descriptors": [],
+        "surviving_listeners": [],
+        "surviving_connected_sockets": [],
+        "controller_after": {
+          "pid": 70251,
+          "state": "R",
+          "parent": 67307,
+          "group": 70251,
+          "session": 70251,
+          "start_ticks": 278027,
+          "exe": "/home/user/p1-runtime-f2b79f45/python312/bin/python3.12",
+          "fds": [
+            {
+              "fd": 0,
+              "target": "redacted",
+              "kind": "redacted_other"
+            },
+            {
+              "fd": 1,
+              "target": "redacted",
+              "kind": "redacted_other"
+            },
+            {
+              "fd": 2,
+              "target": "redacted",
+              "kind": "redacted_other"
+            }
+          ],
+          "children": []
+        }
+      },
+      "disposable_pki_removed": true,
+      "scratch_removed": true,
+      "disposition": "PASS"
+    },
+    "startup": {
+      "controller_baseline": {
+        "pid": 70512,
+        "state": "R",
+        "parent": 67307,
+        "group": 70512,
+        "session": 70512,
+        "start_ticks": 278742,
+        "exe": "/home/user/p1-runtime-f2b79f45/python312/bin/python3.12",
+        "fds": [
+          {
+            "fd": 0,
+            "target": "redacted",
+            "kind": "redacted_other"
+          },
+          {
+            "fd": 1,
+            "target": "redacted",
+            "kind": "redacted_other"
+          },
+          {
+            "fd": 2,
+            "target": "redacted",
+            "kind": "redacted_other"
+          }
+        ],
+        "children": []
+      },
+      "pid": 70513,
+      "command": [
+        "/home/user/p1-runtime-f2b79f45/venv/bin/python",
+        "-E",
+        "-s",
+        "-S",
+        "-B",
+        "/home/user/p1-exec-f2b79f45/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/parallel_a3/a3_launch.py",
+        "--mode",
+        "server",
+        "--port",
+        "46319"
+      ],
+      "assigned_db": "/tmp/p1-cp05-a3-cpwdigcm/assignments/proc-cp05/state.sqlite3",
+      "db_absent_before": true,
+      "health_status": 200,
+      "guard_pass": true,
+      "backend_live": {
+        "pid": 70513,
+        "state": "S",
+        "parent": 70512,
+        "group": 70513,
+        "session": 70513,
+        "start_ticks": 278751,
+        "exe": "/home/user/p1-runtime-f2b79f45/python312/bin/python3.12",
+        "fds": [
+          {
+            "fd": 0,
+            "target": "redacted",
+            "kind": "redacted_other"
+          },
+          {
+            "fd": 1,
+            "target": "/tmp/p1-cp05-a3-cpwdigcm/startup.log",
+            "kind": "log"
+          },
+          {
+            "fd": 2,
+            "target": "/tmp/p1-cp05-a3-cpwdigcm/startup.log",
+            "kind": "log"
+          },
+          {
+            "fd": 3,
+            "target": "redacted",
+            "kind": "redacted_other"
+          },
+          {
+            "fd": 4,
+            "target": "redacted",
+            "kind": "redacted_other"
+          },
+          {
+            "fd": 5,
+            "target": "pipe:[141422]",
+            "kind": "pipe"
+          },
+          {
+            "fd": 6,
+            "target": "pipe:[141422]",
+            "kind": "pipe"
+          },
+          {
+            "fd": 7,
+            "target": "pipe:[141423]",
+            "kind": "pipe"
+          },
+          {
+            "fd": 8,
+            "target": "pipe:[141423]",
+            "kind": "pipe"
+          },
+          {
+            "fd": 9,
+            "target": "redacted",
+            "kind": "redacted_other"
+          },
+          {
+            "fd": 10,
+            "target": "socket:[141424]",
+            "tcp": null,
+            "kind": "other_socket"
+          },
+          {
+            "fd": 11,
+            "target": "socket:[141425]",
+            "tcp": null,
+            "kind": "other_socket"
+          },
+          {
+            "fd": 12,
+            "target": "socket:[141426]",
+            "tcp": {
+              "address": "127.0.0.1",
+              "port": 46319,
+              "state": "0A",
+              "inode": "141426"
+            },
+            "kind": "listener"
+          },
+          {
+            "fd": 13,
+            "target": "redacted",
+            "kind": "redacted_other"
+          }
+        ],
+        "children": []
+      },
+      "listener": true,
+      "database_descriptors_pass": true,
+      "assigned_identity": {
+        "dev": 65024,
+        "ino": 15753
+      },
+      "startup_log_tail": "{\"A3_LAUNCH\": \"READY\", \"duration_seconds\": 0.021, \"mode\": \"server\", \"pth_verified\": [\"distutils-precedence.pth\"], \"sys_path\": [\"/home/user/p1-exec-f2b79f45/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2\", \"/home/user/p1-exec-f2b79f45/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/parallel_a3\", \"/home/user/p1-runtime-f2b79f45/python312/lib/python312.zip\", \"/home/user/p1-runtime-f2b79f45/python312/lib/python3.12\", \"/home/user/p1-runtime-f2b79f45/python312/lib/python3.12/lib-dynload\", \"/home/user/p1-runtime-f2b79f45/venv/lib/python3.12/site-packages\"]}\n",
+      "exit": -15,
+      "cleanup": {
+        "pass_": true,
+        "surviving_pids": [],
+        "extra_descriptors": [],
+        "surviving_listeners": [],
+        "surviving_connected_sockets": [],
+        "controller_after": {
+          "pid": 70512,
+          "state": "R",
+          "parent": 67307,
+          "group": 70512,
+          "session": 70512,
+          "start_ticks": 278742,
+          "exe": "/home/user/p1-runtime-f2b79f45/python312/bin/python3.12",
+          "fds": [
+            {
+              "fd": 0,
+              "target": "redacted",
+              "kind": "redacted_other"
+            },
+            {
+              "fd": 1,
+              "target": "redacted",
+              "kind": "redacted_other"
+            },
+            {
+              "fd": 2,
+              "target": "redacted",
+              "kind": "redacted_other"
+            }
+          ],
+          "children": []
+        }
+      },
+      "scratch_removed": true,
+      "repository_database_count": 2,
+      "repository_databases_unchanged": true,
+      "repository_database_comparison_fields": [
+        "device",
+        "inode",
+        "mode",
+        "size",
+        "mtime_ns",
+        "ctime_ns"
+      ],
+      "disposition": "PASS"
+    },
+    "forwarding_log": "Selected: tests/test_f04_mqtt_tls_acl.py::test_the_negotiated_protocol_is_never_below_tls_1_2\nSelected: tests/test_f04_mqtt_tls_acl.py::test_a_device_cannot_subscribe_to_another_devices_down_topic\nSelected: tests/test_f04_mqtt_tls_acl.py::test_the_gateway_can_read_every_devices_up_topic\nSelected: tests/test_f04_trusted_publisher.py::test_T1_each_device_resolves_from_the_broker_named_publisher\nSelected: tests/test_f04_trusted_publisher.py::test_T5_exact_bytes_source_topic_and_publisher_arrive_together\n.....                                                                    [100%]\n5 passed in 9.23s\npytest_exit=0\nlistener 44185 127.0.0.1\nallow_anonymous false\nrequire_certificate true\n1797265316: Opening ipv4 listen socket on port 44185.\n1797265316: New client connected from 127.0.0.1:37549 as tls-probe (p5, c1, k30, u'device-one').\n1797265316: mosquitto version 2.0.23 terminating\nlistener removed: 44185\nlistener 46159 127.0.0.1\nallow_anonymous false\nrequire_certificate true\n1797265318: Opening ipv4 listen socket on port 46159.\n1797265318: New client connected from 127.0.0.1:38487 as legit-d1 (p5, c1, k30, u'device-one').\n1797265318: New client connected from 127.0.0.1:37993 as d2-reader (p5, c1, k30, u'device-two').\n1797265319: New client connected from 127.0.0.1:58813 as gw (p5, c1, k30, u'f04-gateway').\n1797265319: mosquitto version 2.0.23 terminating\nlistener removed: 46159\nlistener 47069 127.0.0.1\nallow_anonymous false\nrequire_certificate true\n1797265320: Opening ipv4 listen socket on port 47069.\n1797265320: New client connected from 127.0.0.1:54275 as gw-reader (p5, c1, k30, u'f04-gateway').\n1797265320: New client connected from 127.0.0.1:39599 as pub-d1 (p5, c1, k30, u'device-one').\n1797265320: New client connected from 127.0.0.1:34619 as pub-d2 (p5, c1, k30, u'device-two').\n1797265321: mosquitto version 2.0.23 terminating\nlistener removed: 47069\nlistener 60807 127.0.0.1\nallow_anonymous false\nrequire_certificate true\n1797265321: Opening ipv4 listen socket on port 60807.\n1797265321: New client connected from 127.0.0.1:35787 as witness-T1 (p5, c1, k30, u'f04-gateway').\n1797265322: New client connected from 127.0.0.1:33565 as pub-d1 (p5, c1, k30, u'device-one').\n1797265322: New client connected from 127.0.0.1:58457 as pub-d2 (p5, c1, k30, u'device-two').\n1797265322: mosquitto version 2.0.23 terminating\nlistener removed: 60807\nlistener 55065 127.0.0.1\nallow_anonymous false\nrequire_certificate true\n1797265323: Opening ipv4 listen socket on port 55065.\n1797265323: New client connected from 127.0.0.1:44917 as gw-r2 (p5, c0, k30, u'f04-gateway').\n1797265323: New client connected from 127.0.0.1:57475 as pub-d1 (p5, c1, k30, u'device-one').\n1797265324: mosquitto version 2.0.23 terminating\nlistener removed: 55065\n"
+  }
+}

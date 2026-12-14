@@ -1,0 +1,21 @@
+{
+  "attempt_id": "C10-01797265077945635068-e59167dfd4e1f04c",
+  "created_ns": 1797265094451063590,
+  "operation": "c10_mosquitto_build_src",
+  "payload_bytes": 184,
+  "payload_sha256": "2088ffa2eea57b682b5ba60b0852cca7fa9f49c80be1ff69d84d81953a39573f",
+  "schema": "p1-cold-progress-record-v1",
+  "seq": 4,
+  "source_contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+  "source_execution_subject": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+  "stage": "C10",
+  "status": "PASS",
+  "target_bytes": 232,
+  "target_mapping": {
+    "broker": "/home/user/p1-broker-f2b79f45",
+    "contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+    "entry": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+    "runtime": "/home/user/p1-runtime-f2b79f45"
+  },
+  "target_sha256": "f248b7312cd2ee0a21ddae5aa22caaae24c4b03a47a7c5f24cd854cddeb55a11"
+}

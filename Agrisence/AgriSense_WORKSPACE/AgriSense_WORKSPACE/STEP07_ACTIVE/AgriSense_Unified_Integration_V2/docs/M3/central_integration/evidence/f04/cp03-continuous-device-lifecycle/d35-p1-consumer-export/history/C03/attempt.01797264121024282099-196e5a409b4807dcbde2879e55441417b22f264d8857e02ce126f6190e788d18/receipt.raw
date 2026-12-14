@@ -1,0 +1,26 @@
+{
+  "stage": "C03",
+  "attempt_id": "C03-01797263944316735151-f371446bbd62c2a2",
+  "contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+  "attempt_started": true,
+  "status": "FAIL",
+  "commands": [],
+  "prior_status": null,
+  "free_bytes": 19178811392,
+  "intake": [
+    {
+      "name": "chromium-net.tar.gz",
+      "url": "https://codeload.github.com/hanpfei/chromium-net/tar.gz/9df8ce98c2a14fb60c2f581853011e32eb4bed0f",
+      "version_or_ref": "9df8ce98c2a14fb60c2f581853011e32eb4bed0f",
+      "expected_sha256": "cb742411df4f6ad5ebcfc67ab7248a144bd1978bb389e166bbf2aefc604f6e01",
+      "distribution": "https://codeload.github.com/hanpfei/chromium-net",
+      "extraction": "debian_wheezy_amd64-sysroot/usr/include/{X11,xcb} only, strip 6",
+      "status": "BLOCKED",
+      "acquisition_exit": 28,
+      "acquisition": "new download",
+      "error": "curl: (28) Operation timed out after 90000 milliseconds with 292113335 bytes received"
+    }
+  ],
+  "first_failure": "Blocked: native input unavailable: src/chromium-net.tar.gz; expected 323070038 bytes SHA-256 cb742411df4f6ad5ebcfc67ab7248a144bd1978bb389e166bbf2aefc604f6e01",
+  "cleanup": "controller scratch removed on unwind; verified inputs and partial outputs retained"
+}

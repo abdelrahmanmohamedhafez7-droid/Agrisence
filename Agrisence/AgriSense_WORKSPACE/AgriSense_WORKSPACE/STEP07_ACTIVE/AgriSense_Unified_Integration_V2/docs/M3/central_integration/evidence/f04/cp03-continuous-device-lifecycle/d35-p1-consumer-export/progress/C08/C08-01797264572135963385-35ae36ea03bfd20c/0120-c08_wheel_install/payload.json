@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 169884119,
+  "archive_payload_sha256": "ae5c45799b8901fdc7e5ee62539bbf052e2c1cfb01b162249249ca84a4ede8ba",
+  "archive_record_sha256": "82813e522c26c2b51fd3294302096df25844550be387bee93a4323dbce123f20",
+  "archive_seq": 119,
+  "archive_sha256": "25e30a8a7323935d4ad0340b95a0b69926eee755767e8e0b1cf8dd85b197d3fd",
+  "filename": "nvidia_cusparselt_cu13-0.8.0-py3-none-manylinux2014_x86_64.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/home/user/p1-runtime-f2b79f45/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/home/user/p1-runtime-f2b79f45/.p1-wheel-install-uvxl9drh/wheelhouse",
+      "-r",
+      "/home/user/p1-runtime-f2b79f45/.p1-wheel-install-uvxl9drh/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 430,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "75bf8e5274d935cfcc235769a85bed8f3cac23dac0dffe1c4c02e837c1dd68e1",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 13913939968,
+      "installation_expansion_reserve_bytes": 467325324,
+      "reserved_free_bytes": 1272631692
+    },
+    "requirement_lines": [
+      "nvidia-cusparselt-cu13==0.8.0 --hash=sha256:25e30a8a7323935d4ad0340b95a0b69926eee755767e8e0b1cf8dd85b197d3fd"
+    ],
+    "requirements_sha256": "557c21c61823a734fdab8cfce855cc0c9419e2f2bebee45db7079e132d5262cc",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "nvidia-cusparselt-cu13",
+        "installed_version": "0.8.0",
+        "pin": "nvidia-cusparselt-cu13==0.8.0"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "nvidia-cusparselt-cu13==0.8.0",
+  "status": "PASS",
+  "wheel_index": 60
+}

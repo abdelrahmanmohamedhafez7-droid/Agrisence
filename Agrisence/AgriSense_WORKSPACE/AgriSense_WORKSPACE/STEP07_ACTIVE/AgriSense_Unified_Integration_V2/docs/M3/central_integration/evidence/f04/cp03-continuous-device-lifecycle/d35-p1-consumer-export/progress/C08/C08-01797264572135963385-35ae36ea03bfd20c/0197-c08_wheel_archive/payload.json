@@ -1,0 +1,28 @@
+{
+  "actual_bytes": 80571,
+  "actual_sha256": "478c0ab3b4ced6e82719849c118fa406f0278a3499c1a898cd15cd31bdc38ce4",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 275681,
+  "compatible_tags": [
+    "py3-none-any"
+  ],
+  "declared_bytes": 80571,
+  "dist_info": "starlette-1.10.0.dist-info",
+  "download_attempts": 1,
+  "expected_bytes": null,
+  "expected_bytes_source": null,
+  "expected_sha256": "478c0ab3b4ced6e82719849c118fa406f0278a3499c1a898cd15cd31bdc38ce4",
+  "filename": "starlette-1.10.0-py3-none-any.whl",
+  "final_url": "https://files.pythonhosted.org/packages/88/2e/947cfe02def9371c07cd5bf5b6b61c829e9aecb9904db02a66cfafbc1eec/starlette-1.10.0-py3-none-any.whl",
+  "metadata_name": "starlette",
+  "metadata_version": "1.10.0",
+  "pin": "starlette==1.10.0",
+  "redirect_chain": [],
+  "size_source": "HTTPS_Content-Length",
+  "source_url": "https://files.pythonhosted.org/packages/88/2e/947cfe02def9371c07cd5bf5b6b61c829e9aecb9904db02a66cfafbc1eec/starlette-1.10.0-py3-none-any.whl",
+  "status": "PASS",
+  "wheel_index": 99,
+  "wheel_tags": [
+    "py3-none-any"
+  ]
+}

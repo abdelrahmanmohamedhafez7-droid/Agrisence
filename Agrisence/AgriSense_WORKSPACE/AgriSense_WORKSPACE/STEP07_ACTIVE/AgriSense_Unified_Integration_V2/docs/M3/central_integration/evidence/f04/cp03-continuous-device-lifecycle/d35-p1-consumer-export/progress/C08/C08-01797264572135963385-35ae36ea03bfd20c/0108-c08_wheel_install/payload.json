@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 366066321,
+  "archive_payload_sha256": "60e41af42827db5357202d566459d9d192da9a7d7742144ddc90291a56c8c390",
+  "archive_record_sha256": "e37d23e22c12e3c93bbf5723c920156f1588a4da0e87676828cc5a934d5c2cd5",
+  "archive_seq": 107,
+  "archive_sha256": "d20e1734305e9d68889a96e3f35094d733ff1f83932ebe462753973e53a572bf",
+  "filename": "nvidia_cudnn_cu13-9.19.0.56-py3-none-manylinux_2_27_x86_64.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/home/user/p1-runtime-f2b79f45/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/home/user/p1-runtime-f2b79f45/.p1-wheel-install-wodr7tqf/wheelhouse",
+      "-r",
+      "/home/user/p1-runtime-f2b79f45/.p1-wheel-install-wodr7tqf/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 424,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "f0be82bc68eb525b8983a6a817368d57579d6d6f3b195ea84d9b22fd8b9e6b64",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 15046107136,
+      "installation_expansion_reserve_bytes": 987618122,
+      "reserved_free_bytes": 1792924490
+    },
+    "requirement_lines": [
+      "nvidia-cudnn-cu13==9.19.0.56 --hash=sha256:d20e1734305e9d68889a96e3f35094d733ff1f83932ebe462753973e53a572bf"
+    ],
+    "requirements_sha256": "4c83c5da328810e7e1b157cff8aa91731bdb1c973fb70012d67846aba8ce3af1",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "nvidia-cudnn-cu13",
+        "installed_version": "9.19.0.56",
+        "pin": "nvidia-cudnn-cu13==9.19.0.56"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "nvidia-cudnn-cu13==9.19.0.56",
+  "status": "PASS",
+  "wheel_index": 54
+}

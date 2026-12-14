@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="1" failures="4" skipped="1" tests="7" time="2.351" timestamp="2026-12-14T16:29:42.158555+00:00" hostname="e2b.local"><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_actual_stop_lost_puback_and_paho_qos1_retransmission" time="0.118"><failure message="iot.f04_tls.TlsPolicyRefused: openssl command failed (/usr/bin/openssl ...): Can't open &quot;/home/user/p1-runtime-f2b79f45/deps/ssl/openssl.cnf&quot; for reading, No such file or directory&#10;80EB9F5BE97F0000:error:80000002:system library:BIO_new_file:No such file or directory:crypto/bio/bss_file.c:67:calling fopen(/home/user/p1-runtime-f2b79f45/deps/ssl/openssl.cnf, r)&#10;80EB9F5BE97F0000:error:10000080:BIO routines:BIO_new_file:no such file:crypto/bio/bss_file.c:75:">tests/test_f04_normal_receiver_reconcile.py:924: in test_actual_stop_lost_puback_and_paho_qos1_retransmission
+    _normal_run(tmp_path,f04_plugin_path,qualified=True,measurement=True,lost_puback_stop=True)
+tests/test_f04_normal_receiver_reconcile.py:19: in _normal_run
+    run=harness.start();ledger=None;transport=None;device=None;executor=None;protection=None;fault_patches=None
+        ^^^^^^^^^^^^^^^
+scripts/f04_broker/broker_harness.py:174: in start
+    materials = generate_deployment_material(
+iot/f04_tls.py:196: in generate_deployment_material
+    _run([openssl, 'req', '-x509', '-new', '-key', names.ca_key,
+iot/f04_tls.py:147: in _run
+    raise TlsPolicyRefused(
+E   iot.f04_tls.TlsPolicyRefused: openssl command failed (/usr/bin/openssl ...): Can't open "/home/user/p1-runtime-f2b79f45/deps/ssl/openssl.cnf" for reading, No such file or directory
+E   80EB9F5BE97F0000:error:80000002:system library:BIO_new_file:No such file or directory:crypto/bio/bss_file.c:67:calling fopen(/home/user/p1-runtime-f2b79f45/deps/ssl/openssl.cnf, r)
+E   80EB9F5BE97F0000:error:10000080:BIO routines:BIO_new_file:no such file:crypto/bio/bss_file.c:75:</failure></testcase><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_uncertain_stop_after_broker_acceptance_and_sent_persistence_interruption" time="0.189"><failure message="iot.f04_tls.TlsPolicyRefused: openssl command failed (/usr/bin/openssl ...): Can't open &quot;/home/user/p1-runtime-f2b79f45/deps/ssl/openssl.cnf&quot; for reading, No such file or directory&#10;803BA434727F0000:error:80000002:system library:BIO_new_file:No such file or directory:crypto/bio/bss_file.c:67:calling fopen(/home/user/p1-runtime-f2b79f45/deps/ssl/openssl.cnf, r)&#10;803BA434727F0000:error:10000080:BIO routines:BIO_new_file:no such file:crypto/bio/bss_file.c:75:">tests/test_f04_normal_receiver_reconcile.py:920: in test_uncertain_stop_after_broker_acceptance_and_sent_persistence_interruption
+    _normal_run(tmp_path,f04_plugin_path,qualified=True,measurement=True,uncertain_stop=True)
+tests/test_f04_normal_receiver_reconcile.py:19: in _normal_run
+    run=harness.start();ledger=None;transport=None;device=None;executor=None;protection=None;fault_patches=None
+        ^^^^^^^^^^^^^^^
+scripts/f04_broker/broker_harness.py:174: in start
+    materials = generate_deployment_material(
+iot/f04_tls.py:196: in generate_deployment_material
+    _run([openssl, 'req', '-x509', '-new', '-key', names.ca_key,
+iot/f04_tls.py:147: in _run
+    raise TlsPolicyRefused(
+E   iot.f04_tls.TlsPolicyRefused: openssl command failed (/usr/bin/openssl ...): Can't open "/home/user/p1-runtime-f2b79f45/deps/ssl/openssl.cnf" for reading, No such file or directory
+E   803BA434727F0000:error:80000002:system library:BIO_new_file:No such file or directory:crypto/bio/bss_file.c:67:calling fopen(/home/user/p1-runtime-f2b79f45/deps/ssl/openssl.cnf, r)
+E   803BA434727F0000:error:10000080:BIO routines:BIO_new_file:no such file:crypto/bio/bss_file.c:75:</failure></testcase><testcase classname="tests.test_f04_operation_evidence_connected" name="test_OE01_operation_evidence_travels_the_real_authenticated_path" time="0.372"><error message="failed on setup with &quot;iot.f04_tls.TlsPolicyRefused: openssl command failed (/usr/bin/openssl ...): Can't open &quot;/home/user/p1-runtime-f2b79f45/deps/ssl/openssl.cnf&quot; for reading, No such file or directory&#10;808B8CFBDC7F0000:error:80000002:system library:BIO_new_file:No such file or directory:crypto/bio/bss_file.c:67:calling fopen(/home/user/p1-runtime-f2b79f45/deps/ssl/openssl.cnf, r)&#10;808B8CFBDC7F0000:error:10000080:BIO routines:BIO_new_file:no such file:crypto/bio/bss_file.c:75:&quot;">tests/conftest.py:121: in trusted_broker_world
+    run = harness.start()
+          ^^^^^^^^^^^^^^^
+scripts/f04_broker/broker_harness.py:174: in start
+    materials = generate_deployment_material(
+iot/f04_tls.py:196: in generate_deployment_material
+    _run([openssl, 'req', '-x509', '-new', '-key', names.ca_key,
+iot/f04_tls.py:147: in _run
+    raise TlsPolicyRefused(
+E   iot.f04_tls.TlsPolicyRefused: openssl command failed (/usr/bin/openssl ...): Can't open "/home/user/p1-runtime-f2b79f45/deps/ssl/openssl.cnf" for reading, No such file or directory
+E   808B8CFBDC7F0000:error:80000002:system library:BIO_new_file:No such file or directory:crypto/bio/bss_file.c:67:calling fopen(/home/user/p1-runtime-f2b79f45/deps/ssl/openssl.cnf, r)
+E   808B8CFBDC7F0000:error:10000080:BIO routines:BIO_new_file:no such file:crypto/bio/bss_file.c:75:</error></testcase><testcase classname="tests.test_f04_operation_evidence_connected" name="test_OE03_sufficient_measurements_confirm_through_the_domain" time="0.526"><failure message="iot.f04_tls.TlsPolicyRefused: openssl command failed (/usr/bin/openssl ...): Can't open &quot;/home/user/p1-runtime-f2b79f45/deps/ssl/openssl.cnf&quot; for reading, No such file or directory&#10;807B6901F17F0000:error:80000002:system library:BIO_new_file:No such file or directory:crypto/bio/bss_file.c:67:calling fopen(/home/user/p1-runtime-f2b79f45/deps/ssl/openssl.cnf, r)&#10;807B6901F17F0000:error:10000080:BIO routines:BIO_new_file:no such file:crypto/bio/bss_file.c:75:">tests/test_f04_operation_evidence_connected.py:465: in test_OE03_sufficient_measurements_confirm_through_the_domain
+    _normal_run(tmp_path,f04_plugin_path,qualified=True,measurement=True)
+tests/test_f04_normal_receiver_reconcile.py:19: in _normal_run
+    run=harness.start();ledger=None;transport=None;device=None;executor=None;protection=None;fault_patches=None
+        ^^^^^^^^^^^^^^^
+scripts/f04_broker/broker_harness.py:174: in start
+    materials = generate_deployment_material(
+iot/f04_tls.py:196: in generate_deployment_material
+    _run([openssl, 'req', '-x509', '-new', '-key', names.ca_key,
+iot/f04_tls.py:147: in _run
+    raise TlsPolicyRefused(
+E   iot.f04_tls.TlsPolicyRefused: openssl command failed (/usr/bin/openssl ...): Can't open "/home/user/p1-runtime-f2b79f45/deps/ssl/openssl.cnf" for reading, No such file or directory
+E   807B6901F17F0000:error:80000002:system library:BIO_new_file:No such file or directory:crypto/bio/bss_file.c:67:calling fopen(/home/user/p1-runtime-f2b79f45/deps/ssl/openssl.cnf, r)
+E   807B6901F17F0000:error:10000080:BIO routines:BIO_new_file:no such file:crypto/bio/bss_file.c:75:</failure></testcase><testcase classname="tests.test_f04_operation_evidence_connected" name="test_OE07_exact_replay_creates_no_duplicate_water_effect" time="0.154"><failure message="iot.f04_tls.TlsPolicyRefused: openssl command failed (/usr/bin/openssl ...): Can't open &quot;/home/user/p1-runtime-f2b79f45/deps/ssl/openssl.cnf&quot; for reading, No such file or directory&#10;807B9CE88F7F0000:error:80000002:system library:BIO_new_file:No such file or directory:crypto/bio/bss_file.c:67:calling fopen(/home/user/p1-runtime-f2b79f45/deps/ssl/openssl.cnf, r)&#10;807B9CE88F7F0000:error:10000080:BIO routines:BIO_new_file:no such file:crypto/bio/bss_file.c:75:">tests/test_f04_operation_evidence_connected.py:510: in test_OE07_exact_replay_creates_no_duplicate_water_effect
+    _normal_run(tmp_path,f04_plugin_path,qualified=True,measurement=True)
+tests/test_f04_normal_receiver_reconcile.py:19: in _normal_run
+    run=harness.start();ledger=None;transport=None;device=None;executor=None;protection=None;fault_patches=None
+        ^^^^^^^^^^^^^^^
+scripts/f04_broker/broker_harness.py:174: in start
+    materials = generate_deployment_material(
+iot/f04_tls.py:196: in generate_deployment_material
+    _run([openssl, 'req', '-x509', '-new', '-key', names.ca_key,
+iot/f04_tls.py:147: in _run
+    raise TlsPolicyRefused(
+E   iot.f04_tls.TlsPolicyRefused: openssl command failed (/usr/bin/openssl ...): Can't open "/home/user/p1-runtime-f2b79f45/deps/ssl/openssl.cnf" for reading, No such file or directory
+E   807B9CE88F7F0000:error:80000002:system library:BIO_new_file:No such file or directory:crypto/bio/bss_file.c:67:calling fopen(/home/user/p1-runtime-f2b79f45/deps/ssl/openssl.cnf, r)
+E   807B9CE88F7F0000:error:10000080:BIO routines:BIO_new_file:no such file:crypto/bio/bss_file.c:75:</failure></testcase><testcase classname="tests.test_f03_cp03_entry" name="test_A06_accepted_f02c_source_is_unchanged" time="0.020" /><testcase classname="tests.test_f03_cp03_entry" name="test_A06_runtime_identity_is_the_qualified_one" time="0.001"><skipped type="pytest.skip" message="qualified runtime not present in this environment">/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f03_cp03_entry.py:876: qualified runtime not present in this environment</skipped></testcase></testsuite></testsuites>

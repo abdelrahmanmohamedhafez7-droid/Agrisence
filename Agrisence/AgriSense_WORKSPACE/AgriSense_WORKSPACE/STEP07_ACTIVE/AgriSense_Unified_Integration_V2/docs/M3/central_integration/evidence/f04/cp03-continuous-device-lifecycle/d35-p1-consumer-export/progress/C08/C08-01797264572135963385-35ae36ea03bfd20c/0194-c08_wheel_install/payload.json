@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 1062021,
+  "archive_payload_sha256": "14ed07cd1a3868ec8a3bf166a1819f87d85a1250a16d303e2b231e9a4c10edd5",
+  "archive_record_sha256": "38193ae12f287ec316da80c9f1a6d67460f7a3757a6461441076652d1d1a82a7",
+  "archive_seq": 193,
+  "archive_sha256": "fdd925d5c5d9f62e4b74b30d6dd7828ce236fd6ed998a08d81de62ce5a6310d6",
+  "filename": "setuptools-81.0.0-py3-none-any.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/home/user/p1-runtime-f2b79f45/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/home/user/p1-runtime-f2b79f45/.p1-wheel-install-de284d2w/wheelhouse",
+      "-r",
+      "/home/user/p1-runtime-f2b79f45/.p1-wheel-install-de284d2w/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 379,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "62128a34586b8c66eb787b1c13d6f5f9741b5c547d1d3a6a9fcd230451d21636",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 12583747584,
+      "installation_expansion_reserve_bytes": 7304572,
+      "reserved_free_bytes": 812610940
+    },
+    "requirement_lines": [
+      "setuptools==81.0.0 --hash=sha256:fdd925d5c5d9f62e4b74b30d6dd7828ce236fd6ed998a08d81de62ce5a6310d6"
+    ],
+    "requirements_sha256": "6ab91624ebf7586929471d12fab8099dd2d74d97987e86d1f457a34094cc7620",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "setuptools",
+        "installed_version": "81.0.0",
+        "pin": "setuptools==81.0.0"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "setuptools==81.0.0",
+  "status": "PASS",
+  "wheel_index": 97
+}

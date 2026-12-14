@@ -1,0 +1,28 @@
+{
+  "actual_bytes": 8321,
+  "actual_sha256": "85cef7cff222d8644161529808465972e51340599459b8ac3ccbac5a854e0d30",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 22614,
+  "compatible_tags": [
+    "py3-none-any"
+  ],
+  "declared_bytes": 8321,
+  "dist_info": "cycler-0.12.1.dist-info",
+  "download_attempts": 1,
+  "expected_bytes": null,
+  "expected_bytes_source": null,
+  "expected_sha256": "85cef7cff222d8644161529808465972e51340599459b8ac3ccbac5a854e0d30",
+  "filename": "cycler-0.12.1-py3-none-any.whl",
+  "final_url": "https://files.pythonhosted.org/packages/e7/05/c19819d5e3d95294a6f5947fb9b9629efb316b96de511b418c53d245aae6/cycler-0.12.1-py3-none-any.whl",
+  "metadata_name": "cycler",
+  "metadata_version": "0.12.1",
+  "pin": "cycler==0.12.1",
+  "redirect_chain": [],
+  "size_source": "HTTPS_Content-Length",
+  "source_url": "https://files.pythonhosted.org/packages/e7/05/c19819d5e3d95294a6f5947fb9b9629efb316b96de511b418c53d245aae6/cycler-0.12.1-py3-none-any.whl",
+  "status": "PASS",
+  "wheel_index": 15,
+  "wheel_tags": [
+    "py3-none-any"
+  ]
+}
