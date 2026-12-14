@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.112" timestamp="2026-12-14T07:08:22.237605+00:00" hostname="e2b.local"><testcase classname="tests.test_f04_device_pump_receiver" name="test_delayed_stop_for_a_cannot_stop_new_run_b" time="0.018"><failure message="Failed: DID NOT RAISE PumpReceiverRefused">tests/test_f04_device_pump_receiver.py:72: in test_delayed_stop_for_a_cannot_stop_new_run_b
+    with pytest.raises(PumpReceiverRefused,match='active original operation'):
+E   Failed: DID NOT RAISE PumpReceiverRefused</failure></testcase></testsuite></testsuites>

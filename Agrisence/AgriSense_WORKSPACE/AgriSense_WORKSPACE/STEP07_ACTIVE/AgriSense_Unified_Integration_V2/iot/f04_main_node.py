@@ -39,6 +39,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from contextlib import closing, contextmanager
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Iterable, Optional
@@ -444,6 +445,14 @@ class MainNodeSimulator:
         """
         return self.heartbeat(status=f'fault:{message}'[:64], sequence=sequence)
 
+    def receive_pump_command(self, receiver, raw, *, now):
+        """Apply a simulated command through its durable receiver.
+
+        This local seam is not an authenticated network subscription; integration
+        with the existing broker path remains required before enabling F04 stops.
+        """
+        return receiver.receive(self, raw, now=now)
+
     # -- honest non-claims ------------------------------------------------- #
     @staticmethod
     def co2_ppm_from_raw(_raw: int) -> float:
@@ -508,3 +517,241 @@ NOMINAL = HardwareState(
     soil_nitrogen=45.0, soil_phosphorus=22.0, soil_potassium=180.0,
     illuminance=12000.0, raw_adc=410, flow_pulses=0,
     float_low=False, float_high=False)
+
+
+class PumpReceiverRefused(NodeRefused):
+    """A simulated device command failed an identity or safety predicate."""
+
+
+class DurablePumpReceiver:
+    """SQLite-backed, simulation-only command executor for ONE configured pump.
+
+    `create=True` is a trusted explicit provisioning action, never an automatic
+    recovery fallback. Reopen requires the same node/boot/session/binding and
+    resource; a replacement identity fails closed pending reviewed recovery. This
+    class has no network subscription and does not authenticate the sender. The
+    caller must establish transport origin before using it; F04 stop gates stay closed.
+    No real relay or actuator is accessed.
+    """
+
+    _DDL = (
+        "CREATE TABLE device_meta (singleton INTEGER PRIMARY KEY CHECK(singleton=1), node TEXT NOT NULL, boot TEXT NOT NULL, session TEXT NOT NULL, binding INTEGER NOT NULL, environment TEXT NOT NULL, resource TEXT NOT NULL, highwater TEXT, last_sequence INTEGER NOT NULL, ack_sequence INTEGER NOT NULL, result_sequence INTEGER NOT NULL)",
+        "CREATE TABLE device_pump (singleton INTEGER PRIMARY KEY CHECK(singleton=1), operation_id TEXT, run_version INTEGER, state TEXT NOT NULL CHECK(state IN ('idle','running','stopped','failed')), started_at TEXT, deadline TEXT)",
+        "CREATE TABLE device_operations (operation_id TEXT PRIMARY KEY NOT NULL, run_version INTEGER NOT NULL, state TEXT NOT NULL, started_at TEXT NOT NULL, ended_at TEXT)",
+        "CREATE TABLE device_commands (command_id TEXT PRIMARY KEY NOT NULL, digest TEXT NOT NULL, operation_id TEXT NOT NULL, intent TEXT NOT NULL, executed_at TEXT NOT NULL, ack BLOB NOT NULL, result BLOB NOT NULL)",
+    )
+
+    def __init__(self, *, path, node, resource_key, create=False):
+        import os
+        import sqlite3
+        from pathlib import Path
+        if node.mode != 'simulation' or not isinstance(resource_key, str) or not resource_key:
+            raise PumpReceiverRefused('a simulation node and exact pump resource are required')
+        if type(node.binding_revision) is not int or node.binding_revision < 1:
+            raise PumpReceiverRefused('binding revision must be a positive integer')
+        self.path = Path(path)
+        self.identity = (node.node_id, node.boot_id, node.session_id, node.binding_revision,
+                         node.environment, resource_key)
+        if create:
+            try:
+                fd = os.open(self.path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+            except OSError as exc:
+                raise PumpReceiverRefused('device store must be newly provisioned') from exc
+            os.close(fd)
+            with closing(sqlite3.connect(self.path)) as conn, conn:
+                conn.execute('BEGIN IMMEDIATE')
+                for ddl in self._DDL:
+                    conn.execute(ddl)
+                conn.execute('INSERT INTO device_meta VALUES (1,?,?,?,?,?,?,NULL,-1,0,0)', self.identity)
+                conn.execute("INSERT INTO device_pump VALUES (1,NULL,NULL,'idle',NULL,NULL)")
+        elif not self.path.is_file():
+            raise PumpReceiverRefused('device store absent; recovery is not automatic')
+        with self._connect() as conn:
+            self._check(conn, node)
+
+    @contextmanager
+    def _connect(self):
+        import sqlite3
+        try:
+            # Never manufacture a fresh empty store during restart/recovery.
+            conn = sqlite3.connect(self.path.absolute().as_uri() + '?mode=rw', uri=True, timeout=10)
+        except sqlite3.Error as exc:
+            raise PumpReceiverRefused('device store unavailable; recovery required') from exc
+        conn.row_factory = sqlite3.Row
+        conn.execute('PRAGMA synchronous=FULL')
+        conn.execute('PRAGMA busy_timeout=10000')
+        with closing(conn), conn:
+            yield conn
+
+    def _check(self, conn, node):
+        import sqlite3
+        if (node.mode != 'simulation' or
+                (node.node_id, node.boot_id, node.session_id, node.binding_revision,
+                 node.environment, self.identity[-1]) != self.identity):
+            raise PumpReceiverRefused('node identity changed; explicit recovery required')
+        try:
+            schema = {r['name']: r['sql'] for r in conn.execute(
+                "SELECT name,sql FROM sqlite_master WHERE type='table' AND name LIKE 'device_%'")}
+            expected = {ddl.split()[2]: ddl for ddl in self._DDL}
+            if schema != expected:
+                raise PumpReceiverRefused('device store schema is missing or incompatible')
+            meta = conn.execute('SELECT * FROM device_meta WHERE singleton=1').fetchone()
+            state = conn.execute('SELECT * FROM device_pump WHERE singleton=1').fetchone()
+            if meta is None or state is None or tuple(meta[k] for k in
+                    ('node','boot','session','binding','environment','resource')) != self.identity:
+                raise PumpReceiverRefused('device store identity or state is missing')
+            return meta, state
+        except sqlite3.DatabaseError as exc:
+            raise PumpReceiverRefused('device store is unreadable') from exc
+
+    @staticmethod
+    def _instant(now):
+        if not isinstance(now, datetime) or now.utcoffset() is None:
+            raise PumpReceiverRefused('trusted aware clock is required')
+        try:
+            return now.astimezone(timezone.utc)
+        except (ValueError, OverflowError) as exc:
+            raise PumpReceiverRefused('clock is not representable') from exc
+
+    @staticmethod
+    def _iso(instant):
+        return instant.isoformat().replace('+00:00', 'Z')
+
+    def _observe(self, conn, meta, state, now):
+        now = self._instant(now)
+        high = meta['highwater']
+        if high and now < datetime.fromisoformat(high.replace('Z', '+00:00')):
+            raise PumpReceiverRefused('device clock regressed')
+        ts = self._iso(now)
+        conn.execute('UPDATE device_meta SET highwater=? WHERE singleton=1', (ts,))
+        if state['state'] == 'running' and now >= datetime.fromisoformat(state['deadline'].replace('Z', '+00:00')):
+            conn.execute("UPDATE device_pump SET state='failed' WHERE singleton=1")
+            conn.execute("UPDATE device_operations SET state='failed', ended_at=? WHERE operation_id=?",
+                         (ts, state['operation_id']))
+            state = conn.execute('SELECT * FROM device_pump WHERE singleton=1').fetchone()
+        return now, ts, state
+
+    def _result_frame(self, node, command, *, kind, seq, at):
+        import rfc8785
+        body = {'command_id': command.body.command_id, 'command_sha256': command.content_sha256}
+        if kind == 'ack':
+            body['status'] = 'received'
+        else:
+            running = command.body.intent == 'run'
+            body.update({'resource_type':'pump', 'resource_key':command.body.resource.resource_key,
+                'outcome':'completed', 'observed_at':at, 'result_kind':'pump_run' if running else 'pump_stop',
+                'evidence':{'source':'f04-main-simulator', 'quality':'good',
+                    'reported_state':'running' if running else 'stopped', 'evidence_timestamp':at,
+                    'provenance':'synthetic_fixture', 'synthetic':True}})
+        content = {'protocol_version':F01.PROTOCOL_VERSION_V3, 'mode':'simulation',
+            'environment':node.environment, 'node_id':node.node_id, 'boot_id':node.boot_id,
+            'direction':'up', 'stream':kind, 'sequence':seq,
+            'event_id':f'device-{kind}-{seq}', 'kind':kind, 'binding_revision':node.binding_revision,
+            'sent_at':at, 'body':body}
+        wrapper = {'session_id':node.session_id, 'content':content, 'sha256':_canonical_sha256(content)}
+        raw = rfc8785.dumps(wrapper)
+        validated = F01.validate_message(raw, expected_deployment=F01.Deployment('simulation', node.environment),
+                                         expected_protocol_version=F01.PROTOCOL_VERSION_V3)
+        F01.correlate_command_claims(command, validated)
+        return raw
+
+    def receive(self, node, raw, *, now):
+        from datetime import timedelta
+        import sqlite3
+        try:
+            command = F01.validate_message(raw, expected_deployment=F01.Deployment('simulation', node.environment),
+                                           expected_protocol_version=F01.PROTOCOL_VERSION_V3)
+        except (F01.ContractRejected, ValueError, TypeError) as exc:
+            raise PumpReceiverRefused('invalid simulation command frame') from exc
+        body = command.body
+        if (command.kind != 'command' or command.direction != 'down' or
+                not isinstance(body, F01.CommandV2) or body.resource.resource_type != 'pump' or
+                body.resource.resource_key != self.identity[-1] or
+                (command.node_id, command.boot_id, command.session_id, command.binding_revision) !=
+                (node.node_id, node.boot_id, node.session_id, node.binding_revision)):
+            raise PumpReceiverRefused('command target, session, binding or resource mismatch')
+        with self._connect() as conn:
+            conn.execute('BEGIN IMMEDIATE')
+            meta, state = self._check(conn, node)
+            now, ts, state = self._observe(conn, meta, state, now)
+            def refuse(message):
+                # Persist the trusted time high-water and any protective timeout.
+                conn.commit()
+                raise PumpReceiverRefused(message)
+            expiry = datetime.fromisoformat(body.expires_at.replace('Z', '+00:00')).astimezone(timezone.utc)
+            if now >= expiry:
+                refuse('command expired')
+            previous = conn.execute('SELECT * FROM device_commands WHERE command_id=?', (body.command_id,)).fetchone()
+            if previous is not None:
+                if previous['digest'] != command.content_sha256:
+                    refuse('command identity conflicts with prior content')
+                if previous['operation_id'] != body.operation_id or previous['intent'] != body.intent:
+                    refuse('stored replay identity is inconsistent')
+                try:
+                    stored_ack = F01.validate_message(bytes(previous['ack']),
+                        expected_deployment=F01.Deployment('simulation', node.environment),
+                        expected_protocol_version=F01.PROTOCOL_VERSION_V3)
+                    stored_result = F01.validate_message(bytes(previous['result']),
+                        expected_deployment=F01.Deployment('simulation', node.environment),
+                        expected_protocol_version=F01.PROTOCOL_VERSION_V3)
+                    F01.correlate_command_claims(command, stored_ack)
+                    F01.correlate_command_claims(command, stored_result)
+                    if (stored_ack.kind != 'ack' or stored_result.kind != 'result' or
+                            stored_result.body.observed_at != previous['executed_at'] or
+                            stored_result.body.evidence.reported_state != ('running' if body.intent == 'run' else 'stopped')):
+                        refuse('stored replay evidence is inconsistent')
+                except (F01.ContractRejected, ValueError, TypeError, AttributeError) as exc:
+                    raise PumpReceiverRefused('stored replay evidence is invalid') from exc
+                return {'duplicate':True, 'ack':bytes(previous['ack']), 'result':bytes(previous['result']),
+                        'executed_at':previous['executed_at']}
+            if command.sequence <= meta['last_sequence']:
+                refuse('command sequence is stale or reordered')
+            if body.intent == 'run':
+                if state['state'] == 'running':
+                    refuse('a pump operation is already active')
+                if conn.execute('SELECT 1 FROM device_operations WHERE operation_id=?', (body.operation_id,)).fetchone():
+                    refuse('a prior operation identity cannot be reused')
+                try:
+                    deadline = self._iso(now + timedelta(seconds=body.parameters.authorized_runtime_s))
+                except (OverflowError, ValueError, TypeError) as exc:
+                    raise PumpReceiverRefused('run deadline is not representable') from exc
+                conn.execute("UPDATE device_pump SET operation_id=?,run_version=?,state='running',started_at=?,deadline=? WHERE singleton=1",
+                             (body.operation_id, body.operation_version, ts, deadline))
+                conn.execute("INSERT INTO device_operations VALUES (?,?, 'running',?,NULL)",
+                             (body.operation_id, body.operation_version, ts))
+            elif body.intent == 'stop':
+                # This comparison and effect share the same IMMEDIATE transaction.
+                # Device run version and later stop version are different facts.
+                if (state['state'] != 'running' or state['operation_id'] != body.operation_id or
+                        body.operation_version <= state['run_version']):
+                    refuse('stop does not match the active original operation and newer version')
+                conn.execute("UPDATE device_pump SET state='stopped' WHERE singleton=1")
+                conn.execute("UPDATE device_operations SET state='stopped',ended_at=? WHERE operation_id=?",
+                             (ts, body.operation_id))
+            else:
+                refuse('unsupported simulated pump intent')
+            ack = self._result_frame(node, command, kind='ack', seq=meta['ack_sequence'], at=ts)
+            result = self._result_frame(node, command, kind='result', seq=meta['result_sequence'], at=ts)
+            conn.execute('INSERT INTO device_commands VALUES (?,?,?,?,?,?,?)',
+                         (body.command_id, command.content_sha256, body.operation_id, body.intent, ts, ack, result))
+            conn.execute('UPDATE device_meta SET last_sequence=?,ack_sequence=ack_sequence+1,result_sequence=result_sequence+1 WHERE singleton=1',
+                         (command.sequence,))
+            return {'duplicate':False, 'ack':ack, 'result':result, 'executed_at':ts}
+
+    def snapshot(self, node, *, now):
+        with self._connect() as conn:
+            conn.execute('BEGIN IMMEDIATE')
+            meta, state = self._check(conn, node)
+            _, _, state = self._observe(conn, meta, state, now)
+            return dict(state)
+
+    def protective_fail(self, node, *, now):
+        with self._connect() as conn:
+            conn.execute('BEGIN IMMEDIATE')
+            meta, state = self._check(conn, node)
+            _, ts, state = self._observe(conn, meta, state, now)
+            if state['state'] == 'running':
+                conn.execute("UPDATE device_pump SET state='failed' WHERE singleton=1")
+                conn.execute("UPDATE device_operations SET state='failed',ended_at=? WHERE operation_id=?",
+                             (ts, state['operation_id']))
+            return {'state':'failed' if state['state'] == 'running' else state['state']}

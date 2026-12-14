@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.121" timestamp="2026-12-14T07:08:34.823772+00:00" hostname="e2b.local"><testcase classname="tests.test_f04_device_pump_receiver" name="test_duplicate_run_and_stop_replay_no_second_effect_even_after_restart" time="0.011"><failure message="iot.f04_main_node.PumpReceiverRefused: command sequence is stale or reordered">tests/test_f04_device_pump_receiver.py:115: in test_duplicate_run_and_stop_replay_no_second_effect_even_after_restart
+    again = receive(node,DurablePumpReceiver(path=path,node=node,resource_key=key),run,now)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_f04_device_pump_receiver.py:43: in receive
+    return node.receive_pump_command(receiver, raw, now=now)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+iot/f04_main_node.py:453: in receive_pump_command
+    return receiver.receive(self, raw, now=now)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+iot/f04_main_node.py:705: in receive
+    refuse('command sequence is stale or reordered')
+iot/f04_main_node.py:677: in refuse
+    raise PumpReceiverRefused(message)
+E   iot.f04_main_node.PumpReceiverRefused: command sequence is stale or reordered</failure></testcase></testsuite></testsuites>
