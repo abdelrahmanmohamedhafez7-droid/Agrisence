@@ -1,0 +1,187 @@
+{
+  "accepted_keys": {
+    "A3_CONTROLLED_RESTART": {
+      "rule": "Pinned source observes this name; profile acceptance is not deployment authorization.",
+      "source": "scripts/f02_b3_2_runtime/parallel_a3/a3_launch.py (pinned P1 executable)"
+    },
+    "A3_DB_ASSIGNMENT_ROOT": {
+      "rule": "A3 database assignment must use the guarded assignment root.",
+      "source": "scripts/f02_b3_2_runtime/parallel_a3/a3_db_guard.py (pinned P1 executable)"
+    },
+    "A3_LANE_PROCESS_DIR": {
+      "rule": "A3 database assignment is bound to the allocated lane directory.",
+      "source": "scripts/f02_b3_2_runtime/parallel_a3/a3_db_guard.py (pinned P1 executable)"
+    },
+    "A3_POST_STATE_PATH": {
+      "rule": "Post-state attestation path is explicit.",
+      "source": "scripts/f02_b3_2_runtime/parallel_a3/a3_serve.py (pinned P1 executable)"
+    },
+    "A3_REQUIRE_APP_ATTEST": {
+      "rule": "Pinned P1 runner defaults attestation to required; explicit false disables the guard and is rejected.",
+      "source": "scripts/f02_b3_2_runtime/parallel_a3/a3_pytest_plugin.py; a3_run.py (pinned P1 executable)"
+    },
+    "A3_ROOT": {
+      "rule": "Pinned source observes this name; profile acceptance is not deployment authorization.",
+      "source": "scripts/f02_b3_2_runtime/parallel_a3/a3_db_guard.py (pinned P1 executable)"
+    },
+    "A3_RUN_ID": {
+      "rule": "Pinned source observes this name; profile acceptance is not deployment authorization.",
+      "source": "scripts/f02_b3_2_runtime/parallel_a3/a3_db_guard.py (pinned P1 executable)"
+    },
+    "A3_SERVER_ATTESTATION_PATH": {
+      "rule": "Server attestation output is explicit.",
+      "source": "scripts/f02_b3_2_runtime/parallel_a3/a3_launch.py (pinned P1 executable)"
+    },
+    "A3_SERVER_BIND": {
+      "rule": "A3 bind must stay loopback for local preparation.",
+      "source": "scripts/f02_b3_2_runtime/parallel_a3/a3_serve.py (pinned P1 executable)"
+    },
+    "A3_TRIPWIRE_PATH": {
+      "rule": "Tripwire path is explicit.",
+      "source": "scripts/f02_b3_2_runtime/parallel_a3/a3_bootstrap.py (pinned P1 executable)"
+    },
+    "A3_TRUSTED_ADAPTER_TOKEN": {
+      "rule": "Secret-bearing name is opaque; value is never emitted or credential-verified.",
+      "source": "api/app.py; agrisense/adapters.py; P1 guarded A3 source where applicable"
+    },
+    "AGRISENCE_DB_PATH": {
+      "rule": "Forbidden misspelled environment key; must be absent/empty at guarded startup.",
+      "source": "scripts/f02_b3_2_runtime/parallel_a3/a3_db_guard.py"
+    },
+    "AGRISENCE_FARM_LOCATIONS": {
+      "rule": "Backend farm-location configuration name; no location value inferred.",
+      "source": "services/preplanting_service.py; services/weather_config.py"
+    },
+    "AGRISENCE_RUNTIME_ROOT": {
+      "rule": "Runtime path convention is documented in pinned P1 handoff; values remain owner-controlled.",
+      "source": "docs/M3/parallel/P1-runtime/DEPLOYMENT_PREPARATION.md at P1 documentation subject ad830a796473485dc0ca9c15db4dd8ba842e5fb4"
+    },
+    "AGRISENCE_TRUSTED_ADAPTER_TOKEN": {
+      "rule": "Secret-bearing name is opaque; value is never emitted or credential-verified.",
+      "source": "api/app.py; agrisense/adapters.py; P1 guarded A3 source where applicable"
+    },
+    "AGRISENCE_WEATHER_FIXTURES": {
+      "rule": "Backend weather configuration name; no owner value inferred.",
+      "source": "services/weather_config.py"
+    },
+    "AGRISENCE_WEATHER_LATITUDE": {
+      "rule": "Backend weather configuration name; no owner value inferred.",
+      "source": "services/weather_config.py"
+    },
+    "AGRISENCE_WEATHER_LONGITUDE": {
+      "rule": "Backend weather configuration name; no owner value inferred.",
+      "source": "services/weather_config.py"
+    },
+    "AGRISENCE_WEATHER_PROVIDER": {
+      "rule": "Preparation is offline and uses provider none.",
+      "source": "services/weather_config.py"
+    },
+    "AGRISENCE_WEATHER_REGION": {
+      "rule": "Backend weather configuration name; no owner value inferred.",
+      "source": "services/weather_config.py"
+    },
+    "AGRISENCE_WEATHER_TIMEOUT_S": {
+      "rule": "Backend weather configuration name; no owner value inferred.",
+      "source": "services/weather_config.py"
+    },
+    "AGRISENSE_CORS_ORIGINS": {
+      "rule": "Non-empty CORS origin configuration is not approved by this preparation profile.",
+      "source": "api/app.py"
+    },
+    "AGRISENSE_DB_PATH": {
+      "rule": "Database path name is source-listed; must be absolute/outside checkout for this preparation check.",
+      "source": "services/persistence.py; api/app.py"
+    },
+    "AGRISENSE_IRRIGATION_TZ": {
+      "rule": "Backend irrigation timezone setting; no owner timezone decision inferred.",
+      "source": "api/app.py; services/persistence.py"
+    },
+    "AGRISENSE_TORCH_THREADS": {
+      "rule": "Backend adapter thread setting; bounded integer only.",
+      "source": "agrisense/adapters.py"
+    },
+    "CUDA_VISIBLE_DEVICES": {
+      "rule": "Source-documented runtime environment knob; not a universal OS or deployment requirement.",
+      "source": "docs/M3/M3_E_CP06_2_FULL_REGRESSION.md; pinned P1 launcher environment"
+    },
+    "F04_MOSQUITTO": {
+      "rule": "F04 test-harness configuration names only; no broker activation is implied.",
+      "source": "tests/conftest.py; tests/f04_broker_support.py"
+    },
+    "F04_PLUGIN_DIR": {
+      "rule": "F04 test-harness configuration names only; no broker activation is implied.",
+      "source": "tests/conftest.py; tests/f04_broker_support.py"
+    },
+    "LD_LIBRARY_PATH": {
+      "rule": "Runtime path convention is documented in pinned P1 handoff; values remain owner-controlled.",
+      "source": "docs/M3/parallel/P1-runtime/DEPLOYMENT_PREPARATION.md at P1 documentation subject ad830a796473485dc0ca9c15db4dd8ba842e5fb4"
+    },
+    "OMP_NUM_THREADS": {
+      "rule": "Source-documented runtime environment knob; not a universal OS or deployment requirement.",
+      "source": "docs/M3/M3_E_CP06_2_FULL_REGRESSION.md; pinned P1 launcher environment"
+    },
+    "OPENBLAS_NUM_THREADS": {
+      "rule": "Source-documented runtime environment knob; not a universal OS or deployment requirement.",
+      "source": "docs/M3/M3_E_CP06_2_FULL_REGRESSION.md; pinned P1 launcher environment"
+    },
+    "OPENSSL_CONF": {
+      "rule": "Test/transport configuration reference only; not a P8 deployment setting.",
+      "source": "tests/test_f04_d36_canonical_environment.py; P1 transport-controls evidence"
+    },
+    "TF_CPP_MIN_LOG_LEVEL": {
+      "rule": "Source-documented runtime environment knob; not a universal OS or deployment requirement.",
+      "source": "docs/M3/M3_E_CP06_2_FULL_REGRESSION.md; pinned P1 launcher environment"
+    },
+    "TF_NUM_INTEROP_THREADS": {
+      "rule": "Source-documented runtime environment knob; not a universal OS or deployment requirement.",
+      "source": "docs/M3/M3_E_CP06_2_FULL_REGRESSION.md; pinned P1 launcher environment"
+    },
+    "TF_NUM_INTRAOP_THREADS": {
+      "rule": "Source-documented runtime environment knob; not a universal OS or deployment requirement.",
+      "source": "docs/M3/M3_E_CP06_2_FULL_REGRESSION.md; pinned P1 launcher environment"
+    },
+    "YOLO_AUTOINSTALL": {
+      "rule": "Disable automatic package installation in guarded preparation.",
+      "source": "agrisense/adapters.py; scripts/f02_b3_2_runtime/parallel_a3/a3_run.py (pinned P1 executable)"
+    }
+  },
+  "note": "Source-linked accepted-name register and profile rules; no owner values, secrets or deployment authorization.",
+  "profiles": {
+    "future-staging": {
+      "fixed_values": {
+        "A3_REQUIRE_APP_ATTEST": "1",
+        "A3_SERVER_BIND": "127.0.0.1",
+        "AGRISENCE_WEATHER_PROVIDER": "none",
+        "YOLO_AUTOINSTALL": "False"
+      },
+      "required_keys": [
+        "A3_DB_ASSIGNMENT_ROOT",
+        "A3_LANE_PROCESS_DIR",
+        "A3_POST_STATE_PATH",
+        "A3_REQUIRE_APP_ATTEST",
+        "A3_RUN_ID",
+        "A3_SERVER_ATTESTATION_PATH",
+        "A3_SERVER_BIND",
+        "A3_TRIPWIRE_PATH",
+        "AGRISENCE_WEATHER_PROVIDER",
+        "AGRISENSE_DB_PATH",
+        "YOLO_AUTOINSTALL"
+      ]
+    },
+    "local-preparation": {
+      "fixed_values": {
+        "A3_REQUIRE_APP_ATTEST": "1",
+        "A3_SERVER_BIND": "127.0.0.1",
+        "AGRISENCE_WEATHER_PROVIDER": "none",
+        "YOLO_AUTOINSTALL": "False"
+      },
+      "required_keys": [
+        "A3_REQUIRE_APP_ATTEST",
+        "A3_SERVER_BIND",
+        "AGRISENCE_WEATHER_PROVIDER",
+        "YOLO_AUTOINSTALL"
+      ]
+    }
+  },
+  "schema_version": 1
+}

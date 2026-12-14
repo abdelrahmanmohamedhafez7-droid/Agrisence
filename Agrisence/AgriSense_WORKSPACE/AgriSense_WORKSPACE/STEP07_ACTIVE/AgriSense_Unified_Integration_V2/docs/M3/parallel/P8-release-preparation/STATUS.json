@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "directive": "Directive 03",
-  "checkpoint": "P8_CP02_REPRODUCIBLE_INSTALLATION_AND_STAGING",
-  "disposition": "CP02_PREPARATION_CANDIDATE_PENDING_INDEPENDENT_CENTRAL_REVIEW",
+  "directive": "Directive 04",
+  "checkpoint": "P8_CP02_R1_CONFIGURATION_RESOURCE_AND_IDENTITY_CORRECTION",
+  "disposition": "CP02_R1_CORRECTION_CANDIDATE_PENDING_INDEPENDENT_CENTRAL_REVIEW",
   "repository": {
     "name": "abdelrahmanmohamedhafez7-droid/Agrisence",
     "repository_id": 1465939392,
@@ -51,22 +51,40 @@
     "evidence/P8-CP02/TEST_EXECUTION_RECORD.json"
   ],
   "current_allocation": {
-    "python": "/usr/bin/python3 3.11.2",
-    "os": "Linux x86_64 glibc 2.36",
-    "c02_disk": "PASS at observed reading",
-    "c02_cpu": "PASS at observed reading",
-    "c02_available_ram": "PASS at observed reading",
-    "c02_inodes": "PASS at observed reading",
-    "c08_start_disk": "PASS at observed reading",
-    "c08_per_wheel_768_mib": "UNAVAILABLE; no wheel install executed",
-    "overall_resource_preflight": "UNAVAILABLE; not a runtime qualification",
-    "raw_observation": "evidence/P8-CP02/resource_preflight.json"
+    "python": {
+      "executable": "/usr/bin/python",
+      "version": "3.11.2"
+    },
+    "os_release": {
+      "id": "debian",
+      "pretty_name": "Debian GNU/Linux 12 (bookworm)",
+      "version_id": "12"
+    },
+    "kernel_release": "6.1.158+",
+    "libc": "glibc 2.36",
+    "cgroup_allocation": {
+      "cpu_period_us": 100000,
+      "cpu_quota_us": null,
+      "memory_current_bytes": 818688000,
+      "memory_limit_bytes": 3997061120,
+      "source": "cgroup-v2"
+    },
+    "effective_cpu_slots": 2,
+    "effective_available_ram_kib": 3103880,
+    "free_disk_bytes": 19996164096,
+    "free_inodes": 5686818,
+    "c02_floor_state": "PASS",
+    "c08_start_disk_state": "PASS",
+    "c08_per_wheel_768_mib": "UNAVAILABLE; NOT_EXECUTED",
+    "overall_state": "UNAVAILABLE",
+    "observation": "evidence/P8-CP02-R1/resource_preflight.json",
+    "qualification": "none; observational only; no distribution-specific or runtime qualification inferred"
   },
   "publication_preflight": "evidence/P8-CP02/publication_preflight.json; execution and official P8 refs were observed at accepted CP01 subject before any CP02 publication.",
   "manifest": {
     "path": "HANDOFF_MANIFEST.json",
     "kind": "CP02 preparation candidate, not final M5 release manifest",
-    "listed_files": 78,
+    "listed_files": 79,
     "excluded_paths": 2,
     "digest_receipt": "evidence/P8-CP02/manifest_identity.txt"
   },
@@ -111,5 +129,49 @@
     "merge": false,
     "physical_actuation": false
   },
-  "next_review": "Independent Central review of exact CP02 candidate. No CP03 or deployment authorization implied."
+  "next_review": "Independent Central review of exact CP02-R1 candidate. No CP02 acceptance, CP03, runtime qualification, staging/deployment or official P8 update is implied.",
+  "r1_correction": {
+    "scope": [
+      "configuration profiles and source-linked key register",
+      "fail-closed validation and secret non-disclosure",
+      "host/cgroup allocation-aware observations",
+      "actual local Git/artifact identity",
+      "deterministic CLI aggregation",
+      "source-consistent docs"
+    ],
+    "evidence_directory": "evidence/P8-CP02-R1/",
+    "focused_controls": {
+      "collected": 26,
+      "passed": 26,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit": "evidence/P8-CP02-R1/staging_tests.junit.xml"
+    },
+    "cp01_regression": {
+      "collected": 28,
+      "passed": 28,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit": "evidence/P8-CP02-R1/cp01_regression.junit.xml"
+    },
+    "resource_state": "UNAVAILABLE; C08 per-wheel 768 MiB measurement remains unavailable and NOT_EXECUTED",
+    "central_review": "PENDING; no formal CP02 acceptance or runtime qualification",
+    "official_p8_advanced": false,
+    "cp02_manifest_bytes_or_digest_changed": false
+  },
+  "cp02_historical_allocation": {
+    "python": "/usr/bin/python3 3.11.2",
+    "os": "Linux x86_64 glibc 2.36",
+    "c02_disk": "PASS at observed reading",
+    "c02_cpu": "PASS at observed reading",
+    "c02_available_ram": "PASS at observed reading",
+    "c02_inodes": "PASS at observed reading",
+    "c08_start_disk": "PASS at observed reading",
+    "c08_per_wheel_768_mib": "UNAVAILABLE; no wheel install executed",
+    "overall_resource_preflight": "UNAVAILABLE; not a runtime qualification",
+    "raw_observation": "evidence/P8-CP02/resource_preflight.json",
+    "observation_scope": "historical CP02 resource observation; preserved unchanged"
+  }
 }

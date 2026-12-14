@@ -1,0 +1,103 @@
+{
+  "available_ram_kib": 3103752,
+  "cgroup_allocation": {
+    "cpu_period_us": 100000,
+    "cpu_quota_us": null,
+    "memory_current_bytes": 818819072,
+    "memory_limit_bytes": 3997061120,
+    "source": "cgroup-v2"
+  },
+  "cpu_affinity_ids": [
+    0,
+    1
+  ],
+  "cpu_affinity_slots": 2,
+  "disk_free_bytes": 19996028928,
+  "effective_cpu_slots": 2,
+  "free_inodes": 5686796,
+  "host": {
+    "kernel_release": "6.1.158+",
+    "libc": "glibc",
+    "libc_version": "2.36",
+    "machine": "x86_64",
+    "note": "OS metadata is observational only; no distribution-specific qualification is inferred.",
+    "os_release": {
+      "id": "debian",
+      "pretty_name": "Debian GNU/Linux 12 (bookworm)",
+      "version_id": "12"
+    },
+    "system": "Linux"
+  },
+  "host_mem_available_kib": 3696488,
+  "measured_path": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2",
+  "platform_gate": {
+    "checks": {
+      "glibc_2_36_or_newer": true,
+      "linux": true,
+      "x86_64": true
+    },
+    "note": "P1's documented host profile only; not clean-host or runtime qualification.",
+    "state": "PASS",
+    "unsupported_or_unavailable": []
+  },
+  "python": {
+    "executable": "/usr/bin/python",
+    "version": "3.11.2"
+  },
+  "resource_gates": {
+    "checks": {
+      "available_ram_kib": {
+        "measurement": 3103752,
+        "minimum": 2500000,
+        "requirement": "C02 MemAvailable >= 2,500,000 KiB",
+        "state": "PASS",
+        "unit": "KiB"
+      },
+      "c02_free_bytes": {
+        "measurement": 19996028928,
+        "minimum": 16106127360,
+        "requirement": "C02 initial free disk >= 15 GiB",
+        "state": "PASS",
+        "unit": "bytes"
+      },
+      "c08_start_free_bytes": {
+        "measurement": 19996028928,
+        "minimum": 11811160064,
+        "requirement": "C08 start free disk >= 11 GiB",
+        "state": "PASS",
+        "unit": "bytes"
+      },
+      "c08_wheel_free_bytes": {
+        "measurement": null,
+        "minimum": 805306368,
+        "note": "Must be remeasured immediately before every wheel; a host snapshot is not qualification.",
+        "requirement": "Before each sequential scientific wheel install >= 768 MiB free",
+        "state": "UNAVAILABLE",
+        "unit": "bytes"
+      },
+      "cpu_slots": {
+        "measurement": 2,
+        "minimum": 2,
+        "requirement": "C02 CPU affinity slots >= 2",
+        "state": "PASS",
+        "unit": "slots"
+      },
+      "free_inodes": {
+        "measurement": 5686796,
+        "minimum": 100000,
+        "requirement": "C02 free inodes >= 100,000",
+        "state": "PASS",
+        "unit": "inodes"
+      }
+    },
+    "qualification_note": "Read-only host preflight only; does not qualify P1 runtime or a clean install.",
+    "state": "UNAVAILABLE"
+  },
+  "side_effects": {
+    "file_creation": false,
+    "network_access": false,
+    "package_install": false,
+    "service_start": false
+  },
+  "state": "UNAVAILABLE"
+}

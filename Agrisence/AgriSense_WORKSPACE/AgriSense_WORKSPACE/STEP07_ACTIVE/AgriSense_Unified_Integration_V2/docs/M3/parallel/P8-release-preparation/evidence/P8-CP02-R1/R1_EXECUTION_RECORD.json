@@ -1,0 +1,89 @@
+{
+  "branch": "arena/21be6054-agrisence",
+  "corrected_controls": [
+    "explicit local-preparation/future-staging profiles with required source-backed settings",
+    "strict text, numeric, geographic, placeholder and shell-syntax validation without evaluation",
+    "source-linked register for all 36 accepted configuration keys; secret values never emitted or verified",
+    "guarded A3 attestation cannot be disabled; wrapper-owned restart flag rejected; assignment/DB path contract checks",
+    "P1 C02/C08 floors measured with effective host/cgroup memory and CPU observations",
+    "actual local Git HEAD/tree/clean-worktree and tracked artifact SHA-256 verification",
+    "deterministic CLI status precedence; config failure remains visible with unavailable resource observations",
+    "source-consistent guide/interface/status updates"
+  ],
+  "directive": "Directive 04 / P8 CP02-R1",
+  "disposition": "CP02-R1 correction candidate pending independent Central review; no CP02 acceptance, runtime qualification, deployment authorization, or official P8 advancement.",
+  "entry_identity": {
+    "head": "c139211ea4979d7cb0ce4c3ff1a1523a76de07ad",
+    "parent": "1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
+    "tree": "38ce4e6fce5cc00993da335b554e50bdb9bb7636",
+    "worktree_clean_at_entry": true
+  },
+  "execution_boundaries": {
+    "configuration_evaluated_or_expanded": false,
+    "database_open_or_mutation": false,
+    "native_recovery": false,
+    "network_or_external_connection": false,
+    "owner_secret_file_read": false,
+    "package_install": false,
+    "physical_actuation": false,
+    "secret_values_emitted": false,
+    "service_or_broker_start": false,
+    "staging_or_deployment": false
+  },
+  "preserved_inputs": {
+    "cp01_manifest_sha256": "690e4902458ff04259140133258f3ea235ef5df1abb4a8efabe98a89afcfd69e",
+    "cp02_candidate_manifest_bytes_changed": false,
+    "cp02_candidate_manifest_sha256": "cd0f28804e587d441b75dbf6ce9dbf270a4f0ecccc7854b55db834fb8e5ae4c1",
+    "official_p8_advanced": false
+  },
+  "recorded_at_utc": "2026-12-14T22:37:00.335031+00:00",
+  "resource_observation": {
+    "c02_disk_free_bytes": 19996028928,
+    "c08_per_wheel_768_mib": "UNAVAILABLE / NOT EXECUTED",
+    "c08_start_disk_state": "PASS",
+    "effective_available_ram_kib": 3103752,
+    "effective_cpu_slots": 2,
+    "exit_code": 1,
+    "free_inodes": 5686796,
+    "note": "Read-only host/allocation observation only; not runtime, clean-install, or staging qualification.",
+    "observed_os_release": {
+      "id": "debian",
+      "pretty_name": "Debian GNU/Linux 12 (bookworm)",
+      "version_id": "12"
+    },
+    "os_qualification_inferred": false,
+    "platform_gate": "PASS",
+    "resource_evidence": "resource_preflight.json",
+    "resource_gate": "UNAVAILABLE",
+    "state": "UNAVAILABLE"
+  },
+  "schema_version": 1,
+  "sensitivity_review": {
+    "receipt": "PUBLIC_REPOSITORY_SENSITIVITY_REVIEW.json",
+    "result": "No indicators found in scoped scan; handoff preserved unchanged."
+  },
+  "tests": {
+    "actual_git_artifact_controls": "Passing local unit test creates temporary Git repo, reads actual HEAD/tree/status and tracked artifact bytes, verifies SHA-256, and rejects dirty/mismatched identity.",
+    "central_prior_run_distinction": "Central CP02: 18 passed / 1 failed in patch-only test environment because protected sources were absent; later five static source assertions are not a test suite. Neither counted as R1 local tests or 47/47.",
+    "cp01_local_accepted_regression": {
+      "collected": 28,
+      "console": "cp01_regression.console.log",
+      "errors": 0,
+      "failed": 0,
+      "junit": "cp01_regression.junit.xml",
+      "passed": 28,
+      "skipped": 0
+    },
+    "cp02_r1_local_focused": {
+      "additional_r1_controls": 7,
+      "collected": 26,
+      "console": "staging_tests.console.log",
+      "errors": 0,
+      "failed": 0,
+      "junit": "staging_tests.junit.xml",
+      "legacy_cp02_controls_included": 19,
+      "passed": 26,
+      "skipped": 0
+    }
+  }
+}

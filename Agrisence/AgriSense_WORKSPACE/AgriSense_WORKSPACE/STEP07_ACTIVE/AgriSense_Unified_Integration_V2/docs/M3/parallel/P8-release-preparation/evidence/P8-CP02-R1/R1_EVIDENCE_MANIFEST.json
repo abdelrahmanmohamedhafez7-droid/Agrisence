@@ -1,0 +1,64 @@
+{
+  "directory": "evidence/P8-CP02-R1/",
+  "file_count": 11,
+  "files": [
+    {
+      "bytes": 8597,
+      "path": "CONFIGURATION_SOURCE_REGISTER.json",
+      "sha256": "dc60bffab2a7bc53ee9ef4b01afaee360c1cdb52227c4aea6fc09c4730b0878d"
+    },
+    {
+      "bytes": 1374,
+      "path": "PUBLIC_REPOSITORY_SENSITIVITY_REVIEW.json",
+      "sha256": "a438c40f240254853b15f1040fbfeb5a05103a9a1e356903023ef339d3a33810"
+    },
+    {
+      "bytes": 4023,
+      "path": "R1_EXECUTION_RECORD.json",
+      "sha256": "8f7015f71beb2706c5169281b66017aa57f9cb43fea6057e2dd59350efe0cfd1"
+    },
+    {
+      "bytes": 715,
+      "path": "configuration_controls.json",
+      "sha256": "b237dbe48e3ff3af1327c5b03cb810eaaa3fa6c9ba3ca80bb7e6ce9e08792f06"
+    },
+    {
+      "bytes": 6888,
+      "path": "cp01_regression.console.log",
+      "sha256": "3043762158a5f6b79826de49c67cc13efc35eeaa86d75fe8d8451fb7ade8dfce"
+    },
+    {
+      "bytes": 5357,
+      "path": "cp01_regression.junit.xml",
+      "sha256": "fec215a976369ebd8100714a2328e65383accb00e869f1aade014399aaba1afd"
+    },
+    {
+      "bytes": 2,
+      "path": "resource_preflight.exit_code",
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+    },
+    {
+      "bytes": 2997,
+      "path": "resource_preflight.json",
+      "sha256": "f3217cffd79fb1db4d7340e458f10e5cc2bf3683b02de8c5e4b32049e23cad38"
+    },
+    {
+      "bytes": 0,
+      "path": "resource_preflight.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 7368,
+      "path": "staging_tests.console.log",
+      "sha256": "22f48710333c3c85d8fa9abda7dd5641897e749e88839e40b8a0db75db16970e"
+    },
+    {
+      "bytes": 5358,
+      "path": "staging_tests.junit.xml",
+      "sha256": "db9e6cf3d9428b60c076f8886d2419c3c91603bac1f08523a46daa4a95b85e20"
+    }
+  ],
+  "manifest_excludes_itself": true,
+  "note": "R1 evidence inventory; original CP02 HANDOFF_MANIFEST identity is separately preserved.",
+  "schema_version": 1
+}

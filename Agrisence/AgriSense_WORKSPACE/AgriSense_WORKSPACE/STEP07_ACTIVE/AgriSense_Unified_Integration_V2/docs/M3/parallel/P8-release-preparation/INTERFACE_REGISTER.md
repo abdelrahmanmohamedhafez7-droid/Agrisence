@@ -1,6 +1,6 @@
-# P8 release/interface register — CP01 discovery only
+# P8 release/interface register — CP01 discovery and CP02-R1 preparation
 
-This register is a source-linked inventory, not an approved interface design. Existing contract sources remain authoritative; P8 does not add or alter API, transport, identity, storage, or runtime contracts in CP01.
+This register is a source-linked inventory, not an approved interface design. Existing contract sources remain authoritative; P8 adds no API, transport, identity, storage, or runtime contract. R1 configuration validation is limited to source-listed names and conservative local preparation rules.
 
 | Seam | Current source / identity | CP01 finding | State / prerequisite |
 |---|---|---|---|
@@ -33,7 +33,7 @@ The CP02 preparation record adds source-based observations without modifying or 
 | Seam | Pinned source | CP02 observation | Boundary |
 |---|---|---|---|
 | Installation entrypoints | `requirements.txt`, `requirements-unified.txt`, `main.py`, `LOCAL_SETUP_AND_RUNBOOK.md`, `INSTALL_AR.md` at CP01 application source baseline | `main.py` imports `api.app:app` and documents `main:app`; root requirements contain version ranges and do not constitute a complete resolved lock. Historical runbook binds to `0.0.0.0`; this was not adopted for local-only preparation. | No install, server start or Windows qualification. |
-| Runtime configuration | `api/app.py`, `services/weather_config.py`, `agrisense/adapters.py`; pinned P1 deployment guide | Source-known config spellings/defaults are checked by `staging_preflight.py`. Guarded A3 requires `127.0.0.1`, empty/unset CORS for this conservative profile, weather `none`, and absence of forbidden `AGRISENCE_DB_PATH`. | Placeholder-only test; no owner config/secret read, no user auth or production security claim. |
+| Runtime configuration | `api/app.py`, `services/weather_config.py`, `agrisense/adapters.py`; pinned P1 deployment guide | Every accepted configuration spelling is linked to a source path by `CONFIG_SOURCE_REGISTER`; explicit profiles enforce required values, primitive types/ranges, non-expanding parsing, guarded `A3_REQUIRE_APP_ATTEST=1`, loopback, and offline weather. `AGRISENCE_DB_PATH` is forbidden; nonempty CORS requires separate approval. Host CPU/RAM observations are bounded by cgroup allocation limits. Actual Git HEAD/tree/clean state and artifact SHA-256 can be checked from the checkout. | R1 negative/synthetic controls only; no owner config/secret read, no user auth or production security claim. |
 | Persistent state | `services/persistence.py`; pinned P1 operational guide | P1 describes GreenhouseStore SQLite WAL semantics and Online Backup/quiescent snapshot boundary. | Does not resolve the final integrated engine, retention, RPO/RTO, DB authority or owner restore plan; no database operation. |
 | Health/lifecycle | P1 qualified `startup_probe.py`; backend app routes and component registry implementation | P1 startup probe is bounded guarded verification; source lists a Rule 2 component rollback command. | No probe, service manager, worker restart or rollback executed; not a whole-release rollback mechanism. |
 | Staging | P1 F04 transport controls and backend F04 sources | Local-only/loopback is the conservative design default; owner decisions and General Central interfaces remain open. | No TLS/ACL provisioning, broker connection, public/LAN exposure, staging or deployment. |

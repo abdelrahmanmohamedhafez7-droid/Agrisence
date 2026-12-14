@@ -1,6 +1,9 @@
 from __future__ import annotations
 
+import hashlib
 import importlib.util
+import json
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -10,6 +13,15 @@ spec = importlib.util.spec_from_file_location("p8_staging_preflight", SCRIPT)
 preflight = importlib.util.module_from_spec(spec)
 assert spec and spec.loader
 spec.loader.exec_module(preflight)
+
+
+SAFE_CONFIG = {"A3_SERVER_BIND": "127.0.0.1", "A3_REQUIRE_APP_ATTEST": "1",
+               "AGRISENCE_WEATHER_PROVIDER": "none", "YOLO_AUTOINSTALL": "False"}
+
+def validate(values=None, **kwargs):
+    merged = dict(SAFE_CONFIG)
+    merged.update(values or {})
+    return preflight.validate_configuration(merged, profile="local-preparation", **kwargs)
 
 
 class ResourceGateTests(unittest.TestCase):
@@ -92,15 +104,106 @@ class IdentityAndConfigurationTests(unittest.TestCase):
             "executable_commit": preflight.P1_EXECUTABLE_COMMIT, "executable_tree": "0" * 40,
         })["state"], "FAIL")
 
+    def test_profiles_require_explicit_profile_and_required_guarded_values(self):
+        self.assertEqual(preflight.validate_configuration({}, profile="local-preparation")["state"], "FAIL")
+        self.assertEqual(preflight.validate_configuration(SAFE_CONFIG, profile="not-a-profile")["state"], "FAIL")
+        disabled = dict(SAFE_CONFIG, A3_REQUIRE_APP_ATTEST="0")
+        self.assertEqual(preflight.validate_configuration(disabled, profile="local-preparation")["state"], "FAIL")
+        self.assertEqual(preflight.validate_configuration(SAFE_CONFIG, profile="local-preparation")["state"], "PASS")
+        self.assertEqual(validate({"AGRISENSE_CORS_ORIGINS": ""})["state"], "PASS")
+        self.assertIn("A3_REQUIRE_APP_ATTEST", preflight.CONFIG_SOURCE_REGISTER)
+
+    def test_typed_numeric_and_placeholder_values_fail_closed(self):
+        invalid = dict(SAFE_CONFIG, OMP_NUM_THREADS="999", AGRISENCE_WEATHER_TIMEOUT_S="NaN")
+        self.assertEqual(preflight.validate_configuration(invalid, profile="local-preparation")["state"], "FAIL")
+        self.assertEqual(validate({"OMP_NUM_THREADS": 2})["state"], "FAIL")
+        self.assertEqual(validate({"AGRISENSE_DB_PATH": 3})["state"], "FAIL")
+        self.assertEqual(preflight.validate_configuration({1: "not-text"}, profile="local-preparation")["state"], "FAIL")
+        invalid = dict(SAFE_CONFIG, AGRISENCE_WEATHER_LATITUDE="91")
+        self.assertEqual(preflight.validate_configuration(invalid, profile="local-preparation")["state"], "FAIL")
+        invalid = dict(SAFE_CONFIG, A3_RUN_ID="${UNTRUSTED}")
+        self.assertEqual(preflight.validate_configuration(invalid, profile="local-preparation")["state"], "FAIL")
+
+    def test_source_ranges_and_guarded_path_relations(self):
+        self.assertEqual(validate({"AGRISENSE_TORCH_THREADS": "64", "AGRISENCE_WEATHER_TIMEOUT_S": "120", "AGRISENCE_WEATHER_LATITUDE": "30", "AGRISENCE_WEATHER_LONGITUDE": "31"})["state"], "PASS")
+        self.assertEqual(validate({"AGRISENSE_TORCH_THREADS": "65"})["state"], "FAIL")
+        self.assertEqual(validate({"AGRISENCE_WEATHER_TIMEOUT_S": "120.1"})["state"], "FAIL")
+        self.assertEqual(validate({"AGRISENCE_WEATHER_LATITUDE": "30"})["state"], "FAIL")
+        self.assertEqual(validate({"A3_CONTROLLED_RESTART": "allow-existing-target"})["state"], "FAIL")
+        valid_assignment = {"A3_DB_ASSIGNMENT_ROOT": "/var/lib/a3/assignments", "A3_LANE_PROCESS_DIR": "/var/lib/a3/assignments/run-1", "AGRISENSE_DB_PATH": "/var/lib/a3/assignments/run-1/check.sqlite3"}
+        self.assertEqual(validate(valid_assignment)["state"], "PASS")
+        invalid_assignment = dict(valid_assignment, AGRISENSE_DB_PATH="/var/lib/a3/other/check.sqlite3")
+        self.assertEqual(validate(invalid_assignment)["state"], "FAIL")
+        future_missing_db = preflight.validate_configuration(SAFE_CONFIG | {"A3_DB_ASSIGNMENT_ROOT":"/var/lib/a3", "A3_LANE_PROCESS_DIR":"/var/lib/a3/run", "A3_RUN_ID":"run-1", "A3_POST_STATE_PATH":"/tmp/post.json", "A3_TRIPWIRE_PATH":"/tmp/tripwire", "A3_SERVER_ATTESTATION_PATH":"/tmp/server.json"}, profile="future-staging")
+        self.assertEqual(future_missing_db["state"], "FAIL")
+
+    def test_allocation_limits_bound_host_cpu_and_memory(self):
+        cpu, memory = preflight._allocation_observations(affinity_count=8, host_ram_kib=8_000_000,
+            cgroup={"cpu_quota_us": 150000, "cpu_period_us": 100000,
+                     "memory_limit_bytes": 4_000_000, "memory_current_bytes": 1_000_000})
+        self.assertEqual(cpu, 1)
+        self.assertEqual(memory, min(8_000_000, (3_000_000 // 1024)))
+        cpu, memory = preflight._allocation_observations(affinity_count=1, host_ram_kib=10,
+            cgroup={"cpu_quota_us": 50000, "cpu_period_us": 100000,
+                     "memory_limit_bytes": 100, "memory_current_bytes": 200})
+        self.assertEqual(cpu, 0)
+        self.assertEqual(memory, 0)
+
+    def test_actual_git_and_artifact_identity_are_read_not_caller_claimed(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            subprocess.run(["git", "init", "-q", str(root)], check=True)
+            (root / "artifact.json").write_text('{"release":"test"}\n', encoding="utf-8")
+            subprocess.run(["git", "-C", str(root), "add", "artifact.json"], check=True)
+            subprocess.run(["git", "-C", str(root), "-c", "user.name=Test", "-c", "user.email=test@example.invalid", "commit", "-qm", "fixture"], check=True)
+            commit = subprocess.check_output(["git", "-C", str(root), "rev-parse", "HEAD"], text=True).strip()
+            tree = subprocess.check_output(["git", "-C", str(root), "rev-parse", "HEAD^{tree}"], text=True).strip()
+            digest = hashlib.sha256((root / "artifact.json").read_bytes()).hexdigest()
+            good = preflight.inspect_git_artifact_identity(root, root / "artifact.json", commit, tree, digest)
+            self.assertEqual(good["state"], "PASS")
+            self.assertTrue(good["git_worktree_clean"])
+            self.assertEqual(set(preflight.CONFIG_SOURCE_REGISTER), set(preflight.ALLOWED_CONFIG_KEYS))
+            (root / "untracked.txt").write_text("dirty", encoding="utf-8")
+            dirty = preflight.inspect_git_artifact_identity(root, root / "artifact.json", commit, tree, digest)
+            self.assertEqual(dirty["state"], "FAIL")
+            self.assertFalse(dirty["git_worktree_clean"])
+            (root / "untracked.txt").unlink()
+            bad = preflight.inspect_git_artifact_identity(root, root / "artifact.json", "0" * 40, tree, digest)
+            self.assertEqual(bad["state"], "FAIL")
+
+    def test_deterministic_resource_configuration_result_precedence(self):
+        aggregate = preflight.aggregate_result_state
+        self.assertEqual(aggregate(resource_state="PASS", platform_state="PASS", configuration_state="PASS"), "PASS")
+        self.assertEqual(aggregate(resource_state="UNAVAILABLE", platform_state="PASS", configuration_state="FAIL"), "CONFIGURATION_FAIL")
+        self.assertEqual(aggregate(resource_state="FAIL", platform_state="PASS", configuration_state="FAIL"), "FAIL")
+        self.assertEqual(aggregate(resource_state="UNAVAILABLE", platform_state="PASS", configuration_state="PASS"), "UNAVAILABLE")
+        self.assertEqual(aggregate(resource_state="PASS", platform_state="PASS", source_identity_state="FAIL"), "FAIL")
+
+    def test_cli_configuration_failure_not_masked_by_unavailable_resources(self):
+        import contextlib
+        import io
+        import tempfile
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "bad.env"
+            path.write_text("A3_SERVER_BIND=0.0.0.0\nA3_REQUIRE_APP_ATTEST=0\nAGRISENCE_WEATHER_PROVIDER=none\nYOLO_AUTOINSTALL=False\n", encoding="utf-8")
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                code = preflight.main(["--path", temp, "--config", str(path), "--profile", "local-preparation"])
+            report = json.loads(out.getvalue())
+            self.assertEqual(code, 1)
+            self.assertEqual(report["configuration_validation"]["state"], "FAIL")
+            self.assertNotEqual(report["state"], "UNAVAILABLE")
+
     def test_placeholder_secret_rejected_without_echoing_value(self):
         secret = "<OWNER_ISSUED_SECRET_NOT_FOR_GIT>"
-        result = preflight.validate_configuration({"AGRISENCE_TRUSTED_ADAPTER_TOKEN": secret})
+        result = validate({"AGRISENCE_TRUSTED_ADAPTER_TOKEN": secret})
         self.assertEqual(result["state"], "FAIL")
         self.assertNotIn(secret, str(result))
         self.assertFalse(result["secret_values_emitted"])
 
     def test_nonplaceholder_secret_is_not_claimed_as_verified_credential(self):
-        result = preflight.validate_configuration({"AGRISENCE_TRUSTED_ADAPTER_TOKEN": "synthetic-test-only-token"})
+        result = validate({"AGRISENCE_TRUSTED_ADAPTER_TOKEN": "synthetic-test-only-token"})
         self.assertEqual(result["state"], "PASS")
         self.assertNotIn("synthetic-test-only-token", str(result))
         self.assertFalse(result["secret_values_emitted"])
@@ -115,17 +218,17 @@ class IdentityAndConfigurationTests(unittest.TestCase):
         ]
         for values in cases:
             with self.subTest(values=list(values)):
-                self.assertEqual(preflight.validate_configuration(values)["state"], "FAIL")
-                self.assertNotIn("do-not-echo", str(preflight.validate_configuration(values)))
+                self.assertEqual(validate(values)["state"], "FAIL")
+                self.assertNotIn("do-not-echo", str(validate(values)))
 
     def test_db_path_must_be_absolute_and_outside_checkout(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
-            inside = preflight.validate_configuration({"AGRISENSE_DB_PATH": str(root / "data.db")}, checkout=root)
+            inside = validate({"AGRISENSE_DB_PATH": str(root / "data.db")}, checkout=root)
             self.assertEqual(inside["state"], "FAIL")
-            relative = preflight.validate_configuration({"AGRISENSE_DB_PATH": "data.db"})
+            relative = validate({"AGRISENSE_DB_PATH": "data.db"})
             self.assertEqual(relative["state"], "FAIL")
-            outside = preflight.validate_configuration({"AGRISENSE_DB_PATH": "/var/lib/agrisense/data.db"}, checkout=root)
+            outside = validate({"AGRISENSE_DB_PATH": "/var/lib/agrisense/data.db"}, checkout=root)
             self.assertEqual(outside["state"], "PASS")
 
     def test_dotenv_rejects_duplicate_and_unquoted_value_not_interpolated(self):
@@ -185,7 +288,7 @@ class DocumentationConsistencyTests(unittest.TestCase):
         self.assertIn("no dependencies were installed", text.lower())
         self.assertIn("never copy an active database", text)
         self.assertIn("GET /api/v1/health", text)
-        self.assertIn("CP02 did not pass any owner secret file", text)
+        self.assertIn("CP02-R1 did not pass any owner secret file", text)
         self.assertIn('"service_start": False', SCRIPT.read_text(encoding="utf-8"))
 
     def test_documentation_entrypoints_match_source(self):

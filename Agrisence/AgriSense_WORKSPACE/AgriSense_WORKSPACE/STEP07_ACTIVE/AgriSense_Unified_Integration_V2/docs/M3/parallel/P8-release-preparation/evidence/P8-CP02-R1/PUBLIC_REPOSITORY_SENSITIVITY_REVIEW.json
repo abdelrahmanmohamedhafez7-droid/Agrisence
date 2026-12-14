@@ -1,0 +1,42 @@
+{
+  "broad_numeric_pattern_matches": 21,
+  "bytes": 235553,
+  "finding": "No credential/private-key/email/contact-data indicators identified by scoped checks; broad numeric matches were consistent with technical content, timestamps, and hashes/attachment identifiers.",
+  "handling": "Preserved in place; not copied, edited, deleted, or history-rewritten.",
+  "numeric_context_categories": [
+    "attachment identifiers or hash strings",
+    "technical test/model numeric text or hashes",
+    "timestamp/timezone"
+  ],
+  "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/AGRISENSE_NEW_CENTRAL_MASTER_HANDOFF_20261211.md",
+  "pattern_results": {
+    "aws_key_shape": {
+      "matches": 0,
+      "unique_lines": 0
+    },
+    "bearer_literal": {
+      "matches": 0,
+      "unique_lines": 0
+    },
+    "credential_assignment": {
+      "matches": 0,
+      "unique_lines": 0
+    },
+    "email_address": {
+      "matches": 0,
+      "unique_lines": 0
+    },
+    "github_pat_shape": {
+      "matches": 0,
+      "unique_lines": 0
+    },
+    "private_key_block": {
+      "matches": 0,
+      "unique_lines": 0
+    }
+  },
+  "review_scope": "narrow literal-pattern scan and redacted-context classification; not a complete security/privacy audit",
+  "schema_version": 1,
+  "sha256": "3013e429f08edce9bbd54e3af6df6c496fab397c91abd821700dc06fe8219904",
+  "unchanged": true
+}

@@ -1,0 +1,16 @@
+{
+  "checks": {
+    "actual_git_and_artifact_identity": "passing temporary Git repository test verifies HEAD/tree/clean status and tracked artifact SHA-256; dirty/mismatch rejected",
+    "allowed_key_count": 36,
+    "attempt_to_disable_guarded_attestation": "FAIL",
+    "configuration_resource_precedence": "passing deterministic matrix and CLI combination tests",
+    "explicit_local_preparation_profile": "PASS",
+    "placeholder_secret_rejected": "FAIL",
+    "source_register_key_count": 36
+  },
+  "evidence_kind": "synthetic controls summary",
+  "note": "Only states and control coverage recorded; values omitted.",
+  "owner_configuration_read": false,
+  "schema_version": 1,
+  "secret_values_emitted": false
+}

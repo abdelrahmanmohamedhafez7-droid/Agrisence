@@ -1,7 +1,7 @@
-# P8 release-preparation status — CP02
+# P8 release-preparation status — CP02-R1
 
-**Checkpoint:** `P8_CP02_REPRODUCIBLE_INSTALLATION_AND_STAGING`
-**Disposition:** `CP02_PREPARATION_CANDIDATE_PENDING_INDEPENDENT_CENTRAL_REVIEW`
+**Checkpoint:** `P8_CP02_R1_CONFIGURATION_RESOURCE_AND_IDENTITY_CORRECTION`
+**Disposition:** `CP02_R1_CORRECTION_CANDIDATE_PENDING_INDEPENDENT_CENTRAL_REVIEW`
 **Execution ref:** `refs/heads/arena/21be6054-agrisence`
 **Official P8 ref:** not advanced by CP02
 **CP01:** bounded independent acceptance remains historical; accepted subject `1e7880fb94c1114c6f06cf39a3ba97c8210e618c`, tree `ffd2eb8742d01d342e68d797d6a7b5f9e9b4abc8`. Original manifest bytes/digest preserved in `evidence/P8-CP01/`.
@@ -26,3 +26,14 @@
 ## Authorization boundaries
 
 CP02 is the only checkpoint currently authorized. CP03, native recovery, actual clean-host qualification, staging/deployment, central integration, merge and physical actuation remain unauthorized. The Central handoff's historical prompts do not change this boundary.
+
+## Directive 04 / CP02-R1 correction result
+
+- Corrected explicit configuration profiles, required guarded-startup values, strict type/value/placeholder/syntax checks and full source-linked key register. Secret values are neither emitted nor treated as verified credentials.
+- Host measurements now include effective allocation-bounded RAM/CPU and cgroup observations; P1 C02/C08 floors are unchanged. Current R1 C08 per-wheel 768 MiB remains `UNAVAILABLE` / `NOT_EXECUTED`; no package installation was performed. Distribution/kernel observations do not generalize historical Debian qualification.
+- Added actual local Git HEAD/tree/clean-worktree and exact artifact SHA-256 verification; CLI precedence prevents invalid config from being hidden by unavailable observations.
+- R1 local CP02 controls: **26/26 passed**. Accepted CP01 regression: **28/28 passed**. Central's earlier CP02 18/19 run and later five static source assertions are distinct and are not reported as R1 suite evidence.
+- The Dec 11 handoff remains unmodified; a sanitized literal-pattern public-repository sensitivity review found no credential/private-key/email indicators. This was a scoped scan, not a full security audit.
+- CP02 manifest bytes/digest and CP01 history preserved. R1 awaits independent Central review. Official P8 remains unchanged; no CP02 acceptance, runtime qualification, staging or deployment claim.
+
+Evidence: `evidence/P8-CP02-R1/`.
