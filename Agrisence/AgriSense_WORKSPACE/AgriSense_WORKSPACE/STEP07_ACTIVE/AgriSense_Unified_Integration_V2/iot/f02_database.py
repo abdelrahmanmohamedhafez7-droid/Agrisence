@@ -293,8 +293,23 @@ def create_new(directory: str | Path, *, environment: str, _fail_at: str | None 
     root=_private_sandbox(directory);environment=_environment(environment)
     with sandbox_startup_lock(root):
         _check_empty_destination(root)
-        _create_exclusive(root/DB_NAME)
-        return _initialize(root,environment,{'kind':'fresh_exclusive'},fresh=True,fail_at=_fail_at)
+        # Publish a fail-closed provisioning intent before exposing the new
+        # database filename. Direct domain openers must not initialize a
+        # partially provisioned F02 between exclusive creation and schema install.
+        provenance={'kind':'fresh_exclusive'}
+        _record_write(root,RECORD,{'format':1,'state':'initializing',
+                                   'environment':environment,'provenance':provenance})
+        try:
+            _create_exclusive(root/DB_NAME)
+            return _initialize(root,environment,provenance,fresh=True,fail_at=_fail_at)
+        except BaseException:
+            try:
+                current=_record_read(root/RECORD)
+                if current.get('state')=='initializing':
+                    current['state']='quarantined'
+                    _record_write(root,RECORD,current)
+            except Exception: pass  # incomplete or absent also refuses admission
+            raise
 
 
 def create_synthetic_source(directory: str | Path, *, builder: Callable[[sqlite3.Connection],None]) -> None:
@@ -346,15 +361,24 @@ def migrate_copy(directory: str | Path, *, environment: str, source: str,
             source_hash=src_inspection.sha256
         else:
             src,source_hash=_fixture(source)
-        dest=root/DB_NAME;_create_exclusive(dest)
+        # As with fresh creation, make partial provisioning visible before
+        # exposing the destination; no direct domain initializer may race the copy.
+        _record_write(root,RECORD,{'format':1,'state':'initializing',
+                                   'environment':environment,
+                                   'provenance':{'kind':source,'source_sha256':source_hash}})
+        dest=root/DB_NAME
         try:
+            _create_exclusive(dest)
             _backup(src,dest)
             if _hash(src)!=source_hash:raise ProvisioningError('source changed during copy')
             return _initialize(root,environment,{'kind':source,'source_sha256':source_hash},fresh=False,fail_at=_fail_at)
         except BaseException:
-            if not (root/RECORD).exists():
-                try:_record_write(root,RECORD,{'format':1,'state':'quarantined','environment':environment,'provenance':{'kind':source,'source_sha256':source_hash}})
-                except Exception:pass
+            try:
+                current=_record_read(root/RECORD)
+                if current.get('state')=='initializing':
+                    current['state']='quarantined'
+                    _record_write(root,RECORD,current)
+            except Exception: pass  # incomplete or absent also refuses admission
             raise
 
 

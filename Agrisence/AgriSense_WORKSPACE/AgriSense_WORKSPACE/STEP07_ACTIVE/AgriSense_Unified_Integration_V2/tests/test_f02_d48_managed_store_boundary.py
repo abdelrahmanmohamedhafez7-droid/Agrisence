@@ -104,3 +104,54 @@ def test_real_wal_checkpoint_and_fingerprint_survive_refused_domain_writer(world
         finally:
             snapshot.close()
         assert _fingerprint(database) == first
+
+
+@pytest.mark.parametrize('kind', ['fresh', 'copy'])
+def test_domain_initialization_refused_during_f02_provisioning(kind, tmp_path, monkeypatch):
+    from iot import f02_database
+    root = tmp_path/'provisioning'; root.mkdir(mode=0o700)
+    (root/'.f02-b1-startup.lock').touch(mode=0o600)
+    original = f02_database._create_exclusive
+    outcomes = []
+    script = '''\nimport sys\nfrom services.persistence import GreenhouseStore\nGreenhouseStore(sys.argv[1])\n'''
+    def create_and_probe(path):
+        if path.name != DB_NAME:
+            return original(path)
+        # A concurrent supported domain opener must neither create the missing
+        # managed target nor initialize it after F02 exclusively created it.
+        before = subprocess.run([sys.executable,'-B','-c',script,str(path)],
+                                capture_output=True,text=True,timeout=15)
+        assert before.returncode != 0 and 'managed F02 database is missing' in before.stderr, before.stderr
+        assert not path.exists()
+        result = original(path)
+        after = subprocess.run([sys.executable,'-B','-c',script,str(path)],
+                               capture_output=True,text=True,timeout=15)
+        assert after.returncode != 0 and 'managed F02 initialization or recovery is incomplete' in after.stderr, after.stderr
+        outcomes.extend(['missing-refused','initializing-refused'])
+        return result
+    monkeypatch.setattr(f02_database, '_create_exclusive', create_and_probe)
+    if kind == 'fresh':
+        f02_database.create_new(root, environment='broker')
+    else:
+        f02_database.migrate_copy(root, environment='broker', source='moving', authorized=True)
+    assert outcomes == ['missing-refused','initializing-refused']
+    assert f02_database.reopen(root, environment='broker') == root/DB_NAME
+
+
+@pytest.mark.parametrize('kind', ['fresh','copy'])
+def test_failed_exclusive_creation_quarantines_provisioning_intent(kind, tmp_path, monkeypatch):
+    from iot import f02_database
+    root=tmp_path/'quarantine';root.mkdir(mode=0o700)
+    (root/'.f02-b1-startup.lock').touch(mode=0o600)
+    def fail_creation(path):
+        raise f02_database.ProvisioningError('injected exclusive creation failure')
+    monkeypatch.setattr(f02_database,'_create_exclusive',fail_creation)
+    with pytest.raises(f02_database.ProvisioningError,match='injected exclusive'):
+        if kind == 'fresh':
+            f02_database.create_new(root,environment='broker')
+        else:
+            f02_database.migrate_copy(root,environment='broker',source='moving',authorized=True)
+    assert f02_database._record_read(root/RECORD)['state'] == 'quarantined'
+    assert not (root/DB_NAME).exists()
+    with pytest.raises(f02_database.ProvisioningError):
+        f02_database.reopen(root,environment='broker')
