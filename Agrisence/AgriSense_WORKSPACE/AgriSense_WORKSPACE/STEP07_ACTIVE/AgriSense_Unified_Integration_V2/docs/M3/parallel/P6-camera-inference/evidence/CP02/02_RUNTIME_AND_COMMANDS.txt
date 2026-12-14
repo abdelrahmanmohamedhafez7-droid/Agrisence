@@ -1,0 +1,12 @@
+runtime_class=ORDINARY_DEVELOPMENT_CONTRACT_TEST_ENV
+os=Debian GNU/Linux 12 (bookworm)
+interpreter=/tmp/agrisense_p6_cp01_venv/bin/python (CPython 3.11.2, disposable, not committed)
+pytest=pytest 9.2.0
+pillow=13.0.0
+sqlite=3.40.1
+subject_freeze=01_FROZEN_SUBJECT.tsv (18 files; re-frozen after tmp_path-only test-helper fix; frozen BEFORE this acceptance run; verified unchanged after)
+workdir=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2
+run_start_utc=2026-12-14T21:05:21Z
+exact_command=PYTHONDONTWRITEBYTECODE=1 /tmp/agrisense_p6_cp01_venv/bin/python -m pytest tests/parallel/p6_camera_inference -q -p no:cacheprovider --junitxml=docs/M3/parallel/P6-camera-inference/evidence/CP02/03_ACCEPTANCE_JUNIT.xml
+run_end_utc=2026-12-14T21:05:23Z
+exit_code=0

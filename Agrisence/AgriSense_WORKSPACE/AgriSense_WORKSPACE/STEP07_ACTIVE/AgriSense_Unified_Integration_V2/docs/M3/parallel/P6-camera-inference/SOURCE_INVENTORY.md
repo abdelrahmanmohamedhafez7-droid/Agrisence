@@ -62,3 +62,23 @@ All blob SHAs are Git blob OIDs at the stated subject. SHA-256 is over the worki
 - All three selected model blobs are present in-tree (not Git LFS pointers) and match registry SHA-256.
 - No torch/ultralytics/Pillow/numpy in this sandbox; **no model loaded or executed** in CP01. This is truthfully labelled `QUALIFIED_REAL_MODEL_EXECUTION = NOT RUN`.
 - Repo ships no real leaf photographs (documented in `M3_B_REAL_INFERENCE_EVIDENCE.md`); real JPEG decode is CP02 work and will use synthetic-but-real JPEG bytes, labelled as such.
+
+## E. CP02 checkpoint sources & dependency facts (Directive 02)
+
+| Source | Value | Role in CP02 |
+|---|---|---|
+| `models/cucumber/v1/requirements.txt` | `Pillow==13.0.0` | Governing pin for the approved decoder used for real JPEG validation |
+| `models/cucumber/v1/environment.json` | `pillow 13.0.0` (python 3.13.15, torch 2.11.0+cu128, ultralytics 8.4.192, numpy 2.1.3) | Cross-confirms decoder version |
+| `requirements-unified.txt` | `Pillow>=12,<14` | Compatible range |
+| `requirements.txt` | no Pillow | Base contract-test runtime lacks decoder (decoder provisioned in disposable venv only; no repo pin changed) |
+| `model_registry.json` active versions | cucumber → `cucumber-model-v1.0.0`; tomato → `tomato-model-v1.0.0-integration` | `expected_model_version` in CP03 handoff (proposal only) |
+| Approved decoder wheel | `pillow-13.0.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl`, 7140667 bytes, SHA-256 `a625df9a2a5597fa5e5266e01aefc82604bb85d291e3547981e863560d75da6c` | Installed `--no-deps` in `/tmp/agrisense_p6_cp01_venv` only |
+| stdlib `sqlite3` | 3.40.1 | Receipt store fixture adapter (no production DB/migration committed) |
+| P4 backend limits | `max_file_bytes=15728640`, `max_pixels=20000000`, `min_side_pixels=96` | Preserved as policy constants; P4 proposed values keep proposal status |
+
+### CP02 evidence & artifacts added (all inside P6 namespaces)
+- `scripts/parallel/p6_camera_inference/{p6_capture_admission.py,p6_jpeg_validator.py,p6_protected_storage.py,p6_upload_service.py,p6_manifest_tool.py,p6_retention_proposal.py,p6_p7_event_proposal.py}`
+- `tests/parallel/p6_camera_inference/{p6_cp02_support.py,test_p6_cp01_manifest_tool.py,test_p6_cp02_real_jpeg_validation.py,test_p6_cp02_admission_and_authority.py,test_p6_cp02_protected_storage.py,test_p6_cp02_idempotence_and_durability.py,test_p6_cp02_discriminator_and_mutants.py,test_p6_cp02_proposal_surfaces.py}`
+- `docs/M3/parallel/P6-camera-inference/evidence/CP01_CORRECTIVE/**` (historical snapshots + R01 rejection)
+- `docs/M3/parallel/P6-camera-inference/evidence/CP02/**` (frozen subject, runtime/commands, JUnit, stdout, collection, F01 recheck, decoder provenance, counts, summary)
+- `evidence/CP01/**` preserved untouched.

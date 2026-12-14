@@ -1,0 +1,50 @@
+PROVENANCE OF APPROVED DECODER (discovered from governing sources; NOT repinned)
+governing_source_1=models/cucumber/v1/requirements.txt -> Pillow==13.0.0
+governing_source_2=models/cucumber/v1/environment.json -> pillow 13.0.0 (python 3.13.15, torch 2.11.0+cu128, ultralytics 8.4.192, numpy 2.1.3)
+governing_source_3=requirements-unified.txt -> Pillow>=12,<14
+governing_source_4=requirements.txt -> no Pillow pin (runtime requirement not met by base contract-test env)
+
+wheel=/tmp/piptest2/pillow-13.0.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
+wheel_bytes=7140667
+wheel_sha256=a625df9a2a5597fa5e5266e01aefc82604bb85d291e3547981e863560d75da6c
+install_command=/tmp/agrisense_p6_cp01_venv/bin/pip install --no-deps /tmp/piptest2/pillow-13.0.0-...whl
+install_scope=disposable venv /tmp/agrisense_p6_cp01_venv only (no global install, no repo dependency file modified)
+
+pip_freeze:
+attrs==26.1.0
+certifi==2026.11.20
+charset-normalizer==3.5.3
+idna==3.22
+iniconfig==2.3.1
+jsonschema==4.25.1
+jsonschema-path==0.3.4
+jsonschema-specifications==2025.9.1
+lazy-object-proxy==1.13.1
+openapi-schema-validator==0.6.3
+openapi-spec-validator==0.7.2
+packaging==26.4
+pathable==0.4.4
+pillow @ file:///tmp/piptest2/pillow-13.0.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
+pluggy==1.7.0
+Pygments==2.21.0
+pytest==9.2.0
+PyYAML==6.0.4
+referencing==0.36.2
+requests==2.34.2
+rfc3339-validator==0.1.4
+rfc8785==0.1.4
+rpds-py==2026.9.1
+six==1.17.0
+typing_extensions==4.16.0
+urllib3==2.8.0
+
+decoder_identity():
+{
+ "package": "Pillow",
+ "version": "13.0.0",
+ "libjpeg_turbo": true,
+ "jpg": true,
+ "expected_pinned_version": "13.0.0",
+ "pinned_version_match": true
+}
+sqlite3: 3.40.1

@@ -31,3 +31,40 @@
 
 ### Next
 - `P6_CP02_PROTECTED_UPLOAD_AND_CAPTURE_RECEIPT` (not started under Directive 01).
+
+---
+
+# P6 CP01-CORRECTIVE + CP02 Changelog — `P6_CP01_CORRECTED_CP02_PROTECTED_UPLOAD_AND_CAPTURE_RECEIPT` (2026-12-14, Directive 02)
+
+## Entry
+- Bound to `arena/05177125-agrisence` at `051c8124…` (tree `990a738b…`, parent `3649cc69…`); base ancestor confirmed; official `parallel/p6-g03-camera-inference` left at `3649cc69…`.
+
+## Part A — corrective closure (P6-R01..R04)
+- **P6-R01 manifest integrity:** added Git-tree/index-blob manifest tool `p6_manifest_tool.py` (replaces filesystem walk; excludes manifest itself; forbids caches/DBs; validates unique paths/bytes/SHA-256/exact path-set; rejects missing/unexpected/duplicate/mismatch/forbidden; normalizes absolute root). Defective CP01 manifest SHA-256 `9d1643e9…` (32 entries, 3 `__pycache__`) preserved in history + snapshot; rejection recorded in `evidence/CP01_CORRECTIVE/R01_HISTORICAL_MANIFEST_REJECTION.txt`; 8 tool tests. Corrected manifest regenerated from staged blobs covering all corrective+CP02 files.
+- **P6-R02:** rewrote `p6_contract_seam.py`; removed `validate_image_upload_bytes`/`validate_receipt_against_upload`; `synthetic_inspect_upload_bytes` always `SYNTHETIC_BYTE_INSPECTION_ONLY`; operational real decode owned by service. Discriminator reproduces historical non-JPEG bypass on preserved snapshot.
+- **P6-R03:** `validate_in_memory_receipt_record` always refuses; durability only from trusted `ReceiptStore` commit + post-commit stored-byte readback consistency. Discriminator reproduces historical in-memory receipt bypass.
+- **P6-R04:** added `p6_capture_admission.py` (fail-closed owner admission; scope/device/job/lease/expiry/versions; trusted UTC clock; fixture authority labelled; F01 wire unchanged).
+- Historical CP01 seam/test snapshots stored as `.txt` in `evidence/CP01_CORRECTIVE/`; CP01 tests re-pointed to corrected seam (62 tests: 36 in final file).
+
+## Part B — CP02 isolated reusable candidate
+- `p6_jpeg_validator.py`: real Pillow 13.0.0 JPEG validation (bounded read, 15,728,640-byte operational cap, length/sha256==actual, SOI/EOI, format==JPEG, 20Mpx/96px pre-checks, full decode, warnings/bombs/exceptions reject). Exact 15 MiB boundary fixture feasible (COM-padded valid JPEG). OPEN decoder boundary documented (mid-stream truncation + re-appended EOI decodes silently; not claimed rejected).
+- `p6_protected_storage.py`: protected byte store (private root, dir_fd/O_NOFOLLOW confinement, atomic fsync/replace, verify-existing, cross-scope isolation, conservative orphan scan) + SQLite `ReceiptStore` (synchronous=FULL, idempotent/conflict, thread lock).
+- `p6_upload_service.py`: operational ingestion flow; receipt stops at `DURABLE_UPLOAD_RECEIPT`; `inference_state=NOT_STARTED`; CP03 handoff proposal; scoped read refusal.
+- `p6_retention_proposal.py`, `p6_p7_event_proposal.py`: proposal-only surfaces (no execution/delivery/LED).
+- Tests (149 total): GROUP A/C real JPEG (19), GROUP B admission/authority (20), GROUP D protected storage (12), GROUP E/F idempotence/restart/crash/evidence boundaries (14), GROUP G discriminator + disposable mutants M1a/M1b/M2/M3/M4 (10), corrected seam (36), manifest tool (8), proposal surfaces (4).
+
+## Test evidence (all in `evidence/CP02/`)
+- Frozen subject `01_FROZEN_SUBJECT.tsv` (18 files) before final acceptance; 0 changed after.
+- Acceptance: **149 passed, 0 failed, 0 skipped, 0 errors** (`02_RUNTIME_AND_COMMANDS.txt`, `03_ACCEPTANCE_JUNIT.xml`, `03_ACCEPTANCE_STDOUT.txt`, `03_COLLECTION.txt`, `07_COUNTS_AND_UNRUN.txt`).
+- F01 accepted frozen suites recheck: **601 passed** (`04_F01_ACCEPTED_SUITES_RECHECK.txt`; `iot/f01_contracts.py` unchanged).
+- Existing F04 camera-node: 9 passed, 1 skipped (no mosquitto) (`04_F04_CAMERA_NODE_STDOUT.txt`).
+- Decoder provenance `06_DECODER_PROVENANCE.txt`; summary `CP02_EVIDENCE_SUMMARY.md`.
+- Runtime class `ORDINARY_DEVELOPMENT_CONTRACT_TEST_ENV`; disposable venv only; no global install; no repo dependency repin.
+- Energy/process limits: process-restart/failpoint evidence only; **no power-loss qualification claimed**.
+
+## Constraints observed
+`NO_MERGE=true NO_PRODUCTION=true NO_PHYSICAL_ACTUATION=true NO_OTHER_LANE_MODIFICATION=true NO_CP03=true`
+No shared-path modification; no other-lane modification; no dependency repin; no model execution; no `__pycache__`/DB/venv committed.
+
+## Next
+Independent Central review of CP01-corrective + CP02 candidate. CP03 NOT AUTHORIZED.

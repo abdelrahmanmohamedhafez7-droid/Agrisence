@@ -1,0 +1,29 @@
+P6-R01 EVIDENCE — historical manifest rejection by corrected Git-tree verifier
+ref: HEAD = 051c8124ca84a79101fea4ac4606e64b49eb38f1 (published CP01 tree)
+command: python scripts/parallel/p6_camera_inference/p6_manifest_tool.py verify --repo /home/user/Agrisence --ref HEAD --root Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2 --manifest <tmp>/old_manifest.json
+
+MANIFEST_ERROR: {
+  "valid": false,
+  "listed_paths": 32,
+  "expected_paths": 29,
+  "missing_paths": [],
+  "unexpected_paths": [
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p6_camera_inference/__pycache__/__init__.cpython-311.pyc",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p6_camera_inference/__pycache__/p6_contract_seam.cpython-311.pyc",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p6_camera_inference/__pycache__/test_p6_cp01_contract_seam.cpython-311-pytest-9.2.0.pyc"
+  ],
+  "forbidden_paths": [
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p6_camera_inference/__pycache__/__init__.cpython-311.pyc",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p6_camera_inference/__pycache__/p6_contract_seam.cpython-311.pyc",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p6_camera_inference/__pycache__/test_p6_cp01_contract_seam.cpython-311-pytest-9.2.0.pyc"
+  ],
+  "mismatches": [],
+  "hash_match_count": 29,
+  "byte_match_count": 29,
+  "entry_count_declared": 32,
+  "entry_count_actual": 32
+}
+exit_code=1
+
+Historical manifest sha256: 9d1643e93f977a0a68ac7d7d3e787e2ada4f6254a21b22907320a757af60fdb8
+Historical manifest entry_count: 32

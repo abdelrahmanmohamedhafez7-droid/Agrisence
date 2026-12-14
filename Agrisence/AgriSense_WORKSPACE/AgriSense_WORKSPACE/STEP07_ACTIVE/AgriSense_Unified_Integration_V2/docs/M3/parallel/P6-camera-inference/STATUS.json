@@ -1,55 +1,113 @@
 {
   "lane": "P6",
   "group": "G03",
-  "checkpoint": "P6_CP01_SOURCE_AND_CONTRACT_INVENTORY",
-  "disposition": "P6_CP01_PUBLISHED_PENDING_INDEPENDENT_REVIEW",
+  "checkpoint": "P6_CP01_CORRECTED_CP02_PROTECTED_UPLOAD_AND_CAPTURE_RECEIPT",
+  "disposition": "P6_CP01_CORRECTED_CP02_PUBLISHED_PENDING_INDEPENDENT_REVIEW",
+  "prior_checkpoint": {
+    "checkpoint": "P6_CP01_SOURCE_AND_CONTRACT_INVENTORY",
+    "published_head": "051c8124ca84a79101fea4ac4606e64b49eb38f1",
+    "published_tree": "990a738b977399e042a033a9cdf6a35494d746c0",
+    "published_parent": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+    "disposition": "P6_CP01_PUBLISHED_PENDING_INDEPENDENT_REVIEW",
+    "defective_manifest_sha256": "9d1643e93f977a0a68ac7d7d3e787e2ada4f6254a21b22907320a757af60fdb8",
+    "preserved_in_history": true
+  },
   "repository": "abdelrahmanmohamedhafez7-droid/Agrisence",
   "official_ref": "refs/heads/parallel/p6-g03-camera-inference",
   "execution_ref": "refs/heads/arena/05177125-agrisence",
   "base_head": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
-  "base_tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
-  "base_parent": "e9f8ada7969c141a99df2984c30967f60226b2f1",
-  "entry_head": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
-  "entry_tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
-  "entry_parent": "e9f8ada7969c141a99df2984c30967f60226b2f1",
-  "entry_status": "CLEAN",
-  "ancestry_result": "BASE_IS_ANCESTOR_OF_OFFICIAL_P6 (merge-base == base; --is-ancestor yes)",
+  "entry_head": "051c8124ca84a79101fea4ac4606e64b49eb38f1",
+  "entry_tree": "990a738b977399e042a033a9cdf6a35494d746c0",
+  "entry_parent": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+  "base_ancestor_of_entry": true,
+  "official_p6_advanced": false,
   "f01_accepted_blob": "33b3d6330de56f6df14e97790a25e30c21a0f45f",
   "f01_accepted_sha256": "2798037d7aad2626723f629da272a2e69f1ff33de180b95a8661a8f9b0a58452",
-  "f01_blob_identical_at_central_9113d3a": true,
-  "general_central_observed_head": "9113d3a3d8c9b5ef14a9fee8f00a67496a9c1c83",
-  "general_central_head_observed_advanced_to": "3d06f1c774c658f33410c40f6d8dec44b3fdc655",
-  "general_central_advancement_actor": "EXTERNAL (not this executor)",
-  "source_gaps": [
-    "AGRISENSE_NEW_CENTRAL_MASTER_HANDOFF_20261211.md (SHA256 3013e429...) absent from all fetched refs; G03 wording not recovered, not invented"
-  ],
-  "write_allowlist_result": "COMPLIANT: all new paths under the three authorized P6 namespaces",
-  "namespace_collision_result": "NONE: namespaces did not exist at base",
+  "f01_unchanged": true,
+  "write_allowlist_result": "COMPLIANT: all new/modified paths under the three authorized P6 namespaces",
+  "part_a_corrective": {
+    "P6-R01": {
+      "status": "CLOSED",
+      "correction": "Git-tree/index-blob manifest tool (not filesystem walk); excludes manifest; forbids caches/DBs; validates unique/bytes/sha256/exact path-set; rejects missing/unexpected/mismatch; absolute-root normalized",
+      "evidence": [
+        "evidence/CP01_CORRECTIVE/R01_HISTORICAL_MANIFEST_REJECTION.txt",
+        "tests/parallel/p6_camera_inference/test_p6_cp01_manifest_tool.py"
+      ],
+      "historical_defective_manifest_sha256": "9d1643e93f977a0a68ac7d7d3e787e2ada4f6254a21b22907320a757af60fdb8"
+    },
+    "P6-R02": {
+      "status": "CLOSED",
+      "correction": "removed validate_image_upload_bytes/validate_receipt_against_upload; synthetic_inspect_upload_bytes always SYNTHETIC_BYTE_INSPECTION_ONLY; operational real decode owned by service"
+    },
+    "P6-R03": {
+      "status": "CLOSED",
+      "correction": "validate_in_memory_receipt_record always refuses; durability only from trusted ReceiptStore commit + post-commit stored-byte readback consistency"
+    },
+    "P6-R04": {
+      "status": "CLOSED",
+      "correction": "p6_capture_admission.py owner-supplied admission interface, fail-closed, trusted UTC clock, fixture authority labelled; F01 wire schemas unchanged"
+    }
+  },
+  "part_b_cp02": {
+    "classification": "ISOLATED_REUSABLE_CANDIDATE",
+    "modules": [
+      "scripts/parallel/p6_camera_inference/p6_capture_admission.py",
+      "scripts/parallel/p6_camera_inference/p6_jpeg_validator.py",
+      "scripts/parallel/p6_camera_inference/p6_protected_storage.py",
+      "scripts/parallel/p6_camera_inference/p6_upload_service.py",
+      "scripts/parallel/p6_camera_inference/p6_manifest_tool.py",
+      "scripts/parallel/p6_camera_inference/p6_retention_proposal.py",
+      "scripts/parallel/p6_camera_inference/p6_p7_event_proposal.py"
+    ],
+    "approval_decoder": {
+      "package": "Pillow",
+      "version": "13.0.0",
+      "discovered_from": ["models/cucumber/v1/requirements.txt", "models/cucumber/v1/environment.json", "requirements-unified.txt"],
+      "wheel_sha256": "a625df9a2a5597fa5e5266e01aefc82604bb85d291e3547981e863560d75da6c",
+      "install_scope": "disposable venv only (no global, no repo pin change)"
+    },
+    "open_decoder_boundary": "mid-stream truncation with re-appended valid EOI decodes silently in libjpeg; documented OPEN, not claimed rejected; re-encoding prohibited",
+    "receipt_stops_at": "DURABLE_UPLOAD_RECEIPT",
+    "inference_state": "NOT_STARTED",
+    "cp03_started": false,
+    "physical_yellow_led": false,
+    "event_delivery_claimed": false
+  },
   "runtime": {
     "class": "ORDINARY_DEVELOPMENT_CONTRACT_TEST_ENV",
     "os": "Debian 12 (bookworm) x86_64",
-    "kernel": "6.1.158+",
     "system_python": "CPython 3.11.2 (/usr/bin/python3) - lacks pytest/rfc8785/jsonschema/Pillow/torch/numpy",
     "disposable_venv": "/tmp/agrisense_p6_cp01_venv (CPython 3.11.2, not committed)",
+    "pinned_packages": ["pytest==9.2.0", "rfc8785==0.1.4", "jsonschema==4.25.1", "openapi-spec-validator==0.7.2", "Pillow==13.0.0"],
+    "sqlite3": "3.40.1",
     "p1_qualified_runtime_present": false,
     "cold_recovery_launched": false,
-    "contract_test_pins": ["pytest==9.2.0", "rfc8785==0.1.4", "jsonschema==4.25.1", "openapi-spec-validator==0.7.2"]
+    "model_execution_occurred": false
   },
   "tests": {
-    "cp01_seam": {
-      "collected": 62,
-      "passed": 62,
+    "acceptance_frozen_subject": {
+      "frozen_subject_file": "evidence/CP02/01_FROZEN_SUBJECT.tsv",
+      "frozen_subject_entries": 18,
+      "frozen_subject_changed_after_run": 0,
+      "command": "PYTHONDONTWRITEBYTECODE=1 /tmp/agrisense_p6_cp01_venv/bin/python -m pytest tests/parallel/p6_camera_inference -q -p no:cacheprovider --junitxml=docs/M3/parallel/P6-camera-inference/evidence/CP02/03_ACCEPTANCE_JUNIT.xml",
+      "collected": 149,
+      "passed": 149,
       "failed": 0,
       "skipped": 0,
-      "evidence_label": ["ACTUAL_CONTRACT_EXECUTION", "SYNTHETIC_FIXTURE_CONTROL"]
+      "errors": 0,
+      "evidence_label": ["ACTUAL_CONTRACT_EXECUTION", "SYNTHETIC_FIXTURE_CONTROL", "ACTUAL_ISOLATED_IMPLEMENTATION"]
     },
-    "accepted_f01_suites": {
-      "collected": 601,
-      "passed": 601,
-      "failed": 0,
-      "skipped": 0,
-      "evidence_label": ["ACTUAL_CONTRACT_EXECUTION"]
+    "by_file": {
+      "test_p6_cp01_contract_seam.py": 36,
+      "test_p6_cp01_manifest_tool.py": 8,
+      "test_p6_cp02_real_jpeg_validation.py": 19,
+      "test_p6_cp02_admission_and_authority.py": 20,
+      "test_p6_cp02_protected_storage.py": 12,
+      "test_p6_cp02_idempotence_and_durability.py": 14,
+      "test_p6_cp02_discriminator_and_mutants.py": 10,
+      "test_p6_cp02_proposal_surfaces.py": 4
     },
+    "accepted_f01_suites_recheck": {"collected": 601, "passed": 601, "failed": 0},
     "existing_f04_camera_node": {
       "collected": 10,
       "passed": 9,
@@ -57,37 +115,34 @@
       "skipped": 1,
       "skip_reason": "no mosquitto source tree to build the forwarding plugin from"
     },
-    "failed_attempts_preserved": [
-      "attempt1: 57 passed, 1 failed (test-expectation defect)",
-      "attempt2: 60 passed, 1 failed (test wrote capture_id into wrapper instead of body)"
-    ]
+    "historical_cp01_failed_attempts_preserved_in": "evidence/CP01/ (04/05, 06)"
   },
-  "executable_seam": "scripts/parallel/p6_camera_inference/p6_contract_seam.py",
   "coverage_controls": {
-    "P6-T01": "PARTIAL",
-    "P6-T02": "PARTIAL",
-    "P6-T03": "PARTIAL",
-    "P6-T04": "PARTIAL",
-    "P6-T05": "NOT_COVERED",
-    "P6-T06": "NOT_COVERED",
-    "P6-T07": "NOT_COVERED",
+    "P6-T01": "COVERED_ISOLATED_CANDIDATE",
+    "P6-T02": "COVERED_ISOLATED_CANDIDATE",
+    "P6-T03": "COVERED_ISOLATED_CANDIDATE",
+    "P6-T04": "COVERED_ISOLATED_CANDIDATE",
+    "P6-T05": "COVERED_ISOLATED_CANDIDATE",
+    "P6-T06": "COVERED_ISOLATED_CANDIDATE",
+    "P6-T07": "COVERED_ISOLATED_CANDIDATE",
     "P6-T08": "INVENTORIED_ONLY",
     "P6-T09": "PARTIAL",
-    "P6-T10": "NOT_COVERED",
-    "P6-T11": "PARTIAL",
-    "P6-T12": "NOT_COVERED",
-    "P6-T13": "PARTIAL"
+    "P6-T10": "PARTIAL",
+    "P6-T11": "COVERED_ISOLATED_CANDIDATE",
+    "P6-T12": "PROPOSAL_ONLY",
+    "P6-T13": "COVERED_ISOLATED_CANDIDATE"
   },
-  "approved_model_inventory": {
-    "cucumber_v1_classifier_sha256": "22b80a1570ee071341eee00cb64b25834667388b0d97c08856721c93cb0bb0a0",
-    "cucumber_v1_detector_sha256": "15d4399e4f20ff774969cab2c06495e13c96fb2365b707d3a278e54fcaf57ec2",
-    "tomato_v1_sha256": "b5c498e22a2162f6a6ba84e45a7747426f65f1181325594dc771f0a9fa1184c7",
-    "artifacts_are_lfs_pointers": false,
-    "model_execution_occurred": false
+  "source_gaps": [
+    "AGRISENSE_NEW_CENTRAL_MASTER_HANDOFF_20261211.md (SHA256 3013e429...) absent from all fetched refs; G03 wording not recovered, not invented"
+  ],
+  "flags": {
+    "merge_authorized": false,
+    "production_authorized": false,
+    "physical_actuation_authorized": false,
+    "shared_path_modification_authorized": false,
+    "cold_runtime_recovery_authorized": false,
+    "model_retraining_authorized": false,
+    "cp03_implementation_authorized": false
   },
-  "next_checkpoint": "P6_CP02_PROTECTED_UPLOAD_AND_CAPTURE_RECEIPT",
-  "no_merge": true,
-  "no_production": true,
-  "no_physical_actuation": true,
-  "no_other_lane_modification": true
+  "next_checkpoint": "INDEPENDENT_CENTRAL_REVIEW (CP03 NOT AUTHORIZED)"
 }

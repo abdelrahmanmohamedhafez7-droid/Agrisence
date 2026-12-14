@@ -1,0 +1,5 @@
+F01 accepted frozen suites re-check (unchanged iot/f01_contracts.py)
+f01_sha256=2798037d7aad2626723f629da272a2e69f1ff33de180b95a8661a8f9b0a58452
+command: pytest tests/test_f01_d1_contracts.py tests/test_f01_d2_contracts.py tests/test_f01_e2a_contracts.py tests/test_f01_e2b_artifacts.py tests/test_f01_e2r1_contracts.py -q -p no:cacheprovider
+.........................                                                [100%]
+601 passed in 1.20s

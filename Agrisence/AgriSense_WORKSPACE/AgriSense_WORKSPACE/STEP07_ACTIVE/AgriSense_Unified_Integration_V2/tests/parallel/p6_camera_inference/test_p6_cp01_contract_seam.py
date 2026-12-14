@@ -1,4 +1,12 @@
-"""P6 CP01 — executable contract seam controls (metadata/correlation tier only).
+"""P6 CP01-CORRECTIVE — executable contract seam controls (metadata/correlation only).
+
+Directive 02 corrective note (independent Central P6-R02/R03): the CP01 unit
+helpers `validate_image_upload_bytes` and `validate_receipt_against_upload`
+were removed from the operational seam. The controls below now target
+`synthetic_inspect_upload_bytes` (always SYNTHETIC_BYTE_INSPECTION_ONLY, never
+an operational tier) and `validate_in_memory_receipt_record` (always refusal).
+The genuinely operational byte/decoder/receipt paths are covered by the CP02
+suite (`test_p6_cp02_*`).
 
 RUNTIME CLASS: ORDINARY_DEVELOPMENT_CONTRACT_TEST_ENV (Python 3.11.2 +
 pytest 9.2.0 + rfc8785 0.1.4). This is NOT the P1-qualified runtime, and
@@ -505,7 +513,7 @@ def test_p6_metadata_validation_never_reaches_receipt_or_inference_tiers():
 def test_p6_inference_completion_is_explicitly_unavailable_in_cp01():
     outcome = S.inference_completion_is_not_established()
     assert outcome.status is S.OutcomeStatus.REJECTED
-    assert outcome.reason_code == "NOT_IMPLEMENTED_IN_CP01"
+    assert outcome.reason_code == "NOT_IMPLEMENTED_IN_CP02"
 
 
 # --------------------------------------------------------------------------- #
@@ -532,101 +540,79 @@ class _InertPredicate:
         )
 
 
-def test_p6_synthetic_predicate_without_actual_decode_cannot_escalate():
-    """A metadata-only predicate can NEVER reach ACTUAL_BYTES_VALIDATED."""
+def test_p6_synthetic_predicate_without_actual_decode_is_synthetic_only():
+    """A metadata-only predicate can NEVER reach an operational tier."""
     version = F01.PROTOCOL_VERSION_V2
     payload = b"SYNTHETIC-NOT-A-JPEG-" + b"\x00" * 10
     upload = upload_with_payload(version, payload)
     assert upload.status is S.OutcomeStatus.ACCEPTED
     predicate = _InertPredicate(actual_decode_observed=False)
-    outcome = S.validate_image_upload_bytes(upload, payload, predicate)
-    assert outcome.status is S.OutcomeStatus.REJECTED
-    assert outcome.reason_code == "NO_ACTUAL_DECODE"
+    outcome = S.synthetic_inspect_upload_bytes(upload, payload, predicate)
+    assert outcome.status is S.OutcomeStatus.ACCEPTED
+    assert outcome.tier is S.EvidenceTier.SYNTHETIC_BYTE_INSPECTION_ONLY
+    assert outcome.tier is not S.EvidenceTier.ACTUAL_BYTES_VALIDATED
     assert predicate.calls == 1
+
+
+def test_p6_synthetic_predicate_claiming_decode_stays_synthetic_only():
+    """P6-R02: a predicate asserting actual_decode_observed=True is NOT operational proof."""
+    version = F01.PROTOCOL_VERSION_V2
+    payload = b"SYNTHETIC-BYTES-2" * 2
+    upload = upload_with_payload(version, payload)
+    outcome = S.synthetic_inspect_upload_bytes(
+        upload, payload, _InertPredicate(actual_decode_observed=True)
+    )
+    assert outcome.status is S.OutcomeStatus.ACCEPTED
+    assert outcome.tier is S.EvidenceTier.SYNTHETIC_BYTE_INSPECTION_ONLY
+    assert outcome.tier is not S.EvidenceTier.ACTUAL_BYTES_VALIDATED
+    assert outcome.reason_code == "SYNTHETIC_ACCEPTED_NOT_OPERATIONAL"
 
 
 def test_p6_byte_validation_length_and_digest_gates():
     version = F01.PROTOCOL_VERSION_V2
     payload = b"SYNTHETIC-BYTES-1" * 2
     upload = upload_with_payload(version, payload)
-    outcome = S.validate_image_upload_bytes(
+    outcome = S.synthetic_inspect_upload_bytes(
         upload, payload + b"x", _InertPredicate(actual_decode_observed=True)
     )
     assert outcome.status is S.OutcomeStatus.REJECTED
     assert outcome.reason_code == "LENGTH_MISMATCH"
     other = b"A" * len(payload)
-    outcome = S.validate_image_upload_bytes(
+    outcome = S.synthetic_inspect_upload_bytes(
         upload, other, _InertPredicate(actual_decode_observed=True)
     )
     assert outcome.status is S.OutcomeStatus.REJECTED
     assert outcome.reason_code == "DIGEST_MISMATCH"
 
 
-def test_p6_byte_validated_tier_reachable_only_through_predicate():
-    version = F01.PROTOCOL_VERSION_V2
-    payload = b"SYNTHETIC-BYTES-2" * 2
-    upload = upload_with_payload(version, payload)
-    outcome = S.validate_image_upload_bytes(
-        upload, payload, _InertPredicate(actual_decode_observed=True)
-    )
-    assert outcome.status is S.OutcomeStatus.ACCEPTED
-    assert outcome.tier is S.EvidenceTier.ACTUAL_BYTES_VALIDATED
-
-
-def _receipt_for_payload(version: str, payload: bytes):
-    message = fixture(version, "image_receipt")
-    message["content"]["body"]["byte_length"] = len(payload)
-    message["content"]["body"]["bytes_sha256"] = hashlib.sha256(payload).hexdigest()
-    return S.validate_image_receipt_against_context(
-        signed(message), context=context_for(), expected_protocol_version=version
-    )
-
-
-def test_p6_receipt_tier_requires_byte_validated_upload_and_owner_record():
+def test_p6_in_memory_receipt_record_is_never_durability_evidence():
+    """P6-R03: a caller-constructed in-memory record never establishes durability."""
     version = F01.PROTOCOL_VERSION_V2
     payload = b"SYNTHETIC-BYTES-3" * 2
-    upload = upload_with_payload(version, payload)
-    receipt = _receipt_for_payload(version, payload)
-    matching = S.DurableReceiptRecord(
+    record = S.DurableReceiptRecord(
         receipt_id="sim-receipt-1",
         capture_id="sim-cap-1",
         media_type="image/jpeg",
         byte_length=len(payload),
         bytes_sha256=hashlib.sha256(payload).hexdigest(),
     )
-    # Claim-tier upload is refused even with a matching owner record.
-    refused = S.validate_receipt_against_upload(upload, receipt, matching)
-    assert refused.status is S.OutcomeStatus.REJECTED
-    assert refused.reason_code == "UPLOAD_NOT_BYTE_VALIDATED"
-
-    validated_upload = S.validate_image_upload_bytes(
-        upload, payload, _InertPredicate(actual_decode_observed=True)
-    )
-    outcome = S.validate_receipt_against_upload(validated_upload, receipt, matching)
-    assert outcome.status is S.OutcomeStatus.ACCEPTED
-    assert outcome.tier is S.EvidenceTier.DURABLE_UPLOAD_RECEIPT
-    assert outcome.tier is not S.EvidenceTier.INFERENCE_JOB_COMPLETION
+    outcome = S.validate_in_memory_receipt_record(record)
+    assert outcome.status is S.OutcomeStatus.REJECTED
+    assert outcome.reason_code == "IN_MEMORY_RECORD_NOT_DURABLE"
+    assert outcome.tier is None
 
 
-def test_p6_receipt_tier_refused_without_owner_record_or_with_mismatch():
-    version = F01.PROTOCOL_VERSION_V2
-    payload = b"SYNTHETIC-BYTES-4" * 2
-    upload = upload_with_payload(version, payload)
-    validated = S.validate_image_upload_bytes(
-        upload, payload, _InertPredicate(actual_decode_observed=True)
+def test_p6_in_memory_receipt_record_status_and_missing_are_distinguished():
+    non_durable = S.DurableReceiptRecord(
+        receipt_id="r", capture_id="c", media_type="image/jpeg",
+        byte_length=1, bytes_sha256="0" * 64, status="reserved",
     )
-    receipt = _receipt_for_payload(version, payload)
-    no_record = S.validate_receipt_against_upload(validated, receipt, None)
-    assert no_record.reason_code == "NO_DURABLE_RECORD"
-    bad_record = S.DurableReceiptRecord(
-        receipt_id="sim-receipt-1",
-        capture_id="sim-cap-1",
-        media_type="image/jpeg",
-        byte_length=len(payload) + 1,
-        bytes_sha256=hashlib.sha256(payload).hexdigest(),
-    )
-    mismatch = S.validate_receipt_against_upload(validated, receipt, bad_record)
-    assert mismatch.reason_code == "DURABLE_RECORD_MISMATCH"
+    out = S.validate_in_memory_receipt_record(non_durable)
+    assert out.status is S.OutcomeStatus.REJECTED
+    assert out.reason_code == "RECORD_STATUS_NOT_DURABLE"
+    missing = S.validate_in_memory_receipt_record(None)
+    assert missing.status is S.OutcomeStatus.REJECTED
+    assert missing.reason_code == "NO_RECORD"
 
 
 # --------------------------------------------------------------------------- #
@@ -653,13 +639,21 @@ def _mutant_context(module):
     )
 
 
-def test_p6_t13_bypassing_actual_decode_gate_is_caught(tmp_path):
-    mutation = "if not report.actual_decode_observed:"
+def test_p6_t13_bypassing_synthetic_tier_boundary_is_caught(tmp_path):
+    """Correction of the CP01 decode mutation: the genuine seam can no longer emit
+    ACTUAL_BYTES_VALIDATED from a predicate. The mutant that restores that
+    emission is caught by the operational-tier assertion."""
+    mutation = """    return _accept(
+        EvidenceTier.SYNTHETIC_BYTE_INSPECTION_ONLY,"""
     source = SEAM_SOURCE.read_text(encoding="utf-8")
-    assert source.count(mutation) == 1
+    assert source.count(mutation) == 1, "synthetic-tier return anchor must be unique"
     mutant = _load_mutated(
-        source.replace(mutation, "if False:  # MUTATION: bypass actual-decode gate"),
-        "p6_cp01_mutant_decode",
+        source.replace(
+            mutation,
+            """    return _accept(
+        EvidenceTier.ACTUAL_BYTES_VALIDATED,  # MUTATION: restore CP01 escalation""",
+        ),
+        "p6_cp01_mutant_synthetic_tier",
         tmp_path,
     )
     version = F01.PROTOCOL_VERSION_V2
@@ -672,27 +666,26 @@ def test_p6_t13_bypassing_actual_decode_gate_is_caught(tmp_path):
     genuine_upload = S.validate_image_upload_against_context(
         raw, context=context_for(), expected_protocol_version=version
     )
-    genuine = S.validate_image_upload_bytes(
-        genuine_upload, payload, _InertPredicate(actual_decode_observed=False)
+    genuine = S.synthetic_inspect_upload_bytes(
+        genuine_upload, payload, _InertPredicate(actual_decode_observed=True)
     )
-    assert genuine.status is S.OutcomeStatus.REJECTED
-    assert genuine.reason_code == "NO_ACTUAL_DECODE"
+    assert genuine.tier is S.EvidenceTier.SYNTHETIC_BYTE_INSPECTION_ONLY
+    assert genuine.tier is not S.EvidenceTier.ACTUAL_BYTES_VALIDATED
 
     mutant_upload = mutant.validate_image_upload_against_context(
         raw, context=_mutant_context(mutant), expected_protocol_version=version
     )
-    assert mutant_upload.status is mutant.OutcomeStatus.ACCEPTED
 
     def mutant_predicate(raw_bytes, *, expected_length, expected_sha256):
-        return mutant.ByteInspection(True, "OK", "mutant", actual_decode_observed=False)
+        return mutant.ByteInspection(True, "OK", "mutant", actual_decode_observed=True)
 
-    mutant_outcome = mutant.validate_image_upload_bytes(
+    mutant_outcome = mutant.synthetic_inspect_upload_bytes(
         mutant_upload, payload, mutant_predicate
     )
-    assert mutant_outcome.status is mutant.OutcomeStatus.ACCEPTED, (
-        "the mutated seam accepted a predicate with no observed decode"
+    assert mutant_outcome.status is mutant.OutcomeStatus.ACCEPTED
+    assert mutant_outcome.tier is mutant.EvidenceTier.ACTUAL_BYTES_VALIDATED, (
+        "the mutated seam must reproduce the CP01 escalation defect"
     )
-    assert mutant_outcome.tier is mutant.EvidenceTier.ACTUAL_BYTES_VALIDATED
 
 
 def test_p6_t13_bypassing_node_context_gate_is_caught(tmp_path):
@@ -740,7 +733,7 @@ def test_p6_t13_bypassing_exact_length_gate_is_caught(tmp_path):
     genuine_upload = S.validate_image_upload_against_context(
         raw, context=context_for(), expected_protocol_version=version
     )
-    genuine = S.validate_image_upload_bytes(
+    genuine = S.synthetic_inspect_upload_bytes(
         genuine_upload, payload + b"EXTRA", _InertPredicate(actual_decode_observed=True)
     )
     assert genuine.status is S.OutcomeStatus.REJECTED
@@ -753,11 +746,10 @@ def test_p6_t13_bypassing_exact_length_gate_is_caught(tmp_path):
     def mutant_predicate(raw_bytes, *, expected_length, expected_sha256):
         return mutant.ByteInspection(True, "OK", "mutant", actual_decode_observed=True)
 
-    mutant_outcome = mutant.validate_image_upload_bytes(
+    mutant_outcome = mutant.synthetic_inspect_upload_bytes(
         mutant_upload, payload + b"EXTRA", mutant_predicate
     )
-    # Removing the length gate moves enforcement to the digest gate, which is
-    # the correct next gate: the seam still fails closed.
+    # Removing the length gate moves enforcement to the digest gate: still fails closed.
     assert mutant_outcome.status is mutant.OutcomeStatus.REJECTED
     assert mutant_outcome.reason_code == "DIGEST_MISMATCH"
 
@@ -772,12 +764,11 @@ def test_p6_genuine_seam_still_enforces_all_gates():
     upload = S.validate_image_upload_against_context(
         signed(message), context=context_for(), expected_protocol_version=version
     )
-    assert (
-        S.validate_image_upload_bytes(
-            upload, payload, _InertPredicate(actual_decode_observed=False)
-        ).reason_code
-        == "NO_ACTUAL_DECODE"
+    # The synthetic helper can never produce an operational tier.
+    synthetic = S.synthetic_inspect_upload_bytes(
+        upload, payload, _InertPredicate(actual_decode_observed=True)
     )
+    assert synthetic.tier is S.EvidenceTier.SYNTHETIC_BYTE_INSPECTION_ONLY
     bad_raw = mutate(
         version, "image_upload", lambda m: m["content"].__setitem__("node_id", "other-node")
     )
@@ -788,7 +779,7 @@ def test_p6_genuine_seam_still_enforces_all_gates():
         == "NODE_MISMATCH"
     )
     assert (
-        S.validate_image_upload_bytes(
+        S.synthetic_inspect_upload_bytes(
             upload, payload + b"X", _InertPredicate(actual_decode_observed=True)
         ).reason_code
         == "LENGTH_MISMATCH"

@@ -34,3 +34,21 @@ ACTIVE_ROOT (repository-relative) =
 
 ## Explicitly prohibited and NOT touched
 `iot/**`, `services/**`, `api/**`, shared DB/migrations/storage, scheduler/worker, model registry/rules, shared pytest config or `tests/conftest.py`, root requirements/lock/CI/deploy, other parallel lanes, Central evidence, root archives/duplicate backend. No merge, force-push, reset, clean, production service, camera access, or GPIO.
+
+---
+
+# CP01-CORRECTIVE + CP02 additions (Directive 02)
+
+## Files changed/added (all inside the three authorized P6 namespaces)
+- Modified: `scripts/parallel/p6_camera_inference/p6_contract_seam.py`, `tests/parallel/p6_camera_inference/test_p6_cp01_contract_seam.py`
+- Added scripts: `p6_capture_admission.py`, `p6_jpeg_validator.py`, `p6_protected_storage.py`, `p6_upload_service.py`, `p6_manifest_tool.py`, `p6_retention_proposal.py`, `p6_p7_event_proposal.py`
+- Added tests: `p6_cp02_support.py`, `test_p6_cp01_manifest_tool.py`, `test_p6_cp02_real_jpeg_validation.py`, `test_p6_cp02_admission_and_authority.py`, `test_p6_cp02_protected_storage.py`, `test_p6_cp02_idempotence_and_durability.py`, `test_p6_cp02_discriminator_and_mutants.py`, `test_p6_cp02_proposal_surfaces.py`
+- Added evidence: `docs/M3/parallel/P6-camera-inference/evidence/CP01_CORRECTIVE/**`, `docs/M3/parallel/P6-camera-inference/evidence/CP02/**`
+- Updated packet docs: `STATUS.md`, `STATUS.json`, `SOURCE_INVENTORY.md`, `REQUIREMENT_MATRIX.csv`, `INTERFACE_REGISTER.md`, `PATH_ALLOWLIST.md`, `CHANGELOG.md`, `HANDOFF_MANIFEST.json`
+- Preserved: `evidence/CP01/**` untouched; historical defective manifest/seam/test snapshots captured as `.txt` in `evidence/CP01_CORRECTIVE/`.
+
+## Post-write verification
+`git status --porcelain=v1 -uall` → only paths under the three P6 namespaces. No tracked file modified outside them. `git diff HEAD -- iot/ agrisense/` → empty (F01/agrisense unchanged). No `__pycache__`, `.pyc`, sqlite DB, venv, or transient cache committed (`PYTHONDONTWRITEBYTECODE=1`, `-p no:cacheprovider`; caches removed from disk).
+
+## Explicitly prohibited and NOT touched (unchanged from CP01)
+`iot/**`, `services/**`, `api/**`, shared DB/migrations/storage, scheduler/worker, model registry/rules, shared pytest config/`tests/conftest.py`, root requirements/lock/CI/deploy, other parallel lanes, Central evidence, root archives. No merge, force-push, reset, clean, production service, camera/GPIO, model execution, or CP03 implementation.

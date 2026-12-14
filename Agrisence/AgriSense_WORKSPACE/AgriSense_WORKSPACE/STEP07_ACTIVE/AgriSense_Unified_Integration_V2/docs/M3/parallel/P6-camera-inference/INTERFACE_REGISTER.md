@@ -115,3 +115,63 @@ Common rules across every proposal:
 - Each event must carry identity/scope/version/UTC, be idempotent by unique event id, and fail closed.
 - P6 does not emit these in CP01.
 - Required Central adoption: event schema, severity/dedup/ack/mute/resolution ownership in G04 (P7).
+
+---
+
+# CP02 additions (Directive 02) — all PROPOSED / NONDEPLOYABLE
+
+## IF-P6-CP02-01 — Owner-provided capture admission context (`p6_capture_admission`)
+
+| Field | Value |
+|---|---|
+| Source pin | P4 `CAMERA_IDENTITY_AND_CAPTURE_CONTRACT.md`, `FUTURE_G03_REQUIREMENTS.json`; F01 blob `33b3d633…` (unchanged) |
+| Existing vs proposed | **Proposed** lane-local owner interface. `TrustedCaptureAdmission(context, scope, capture_id, expected_job_id, lease, capture_expires_at, authorization_expires_at, protocol_version, image_contract_version)`; `ResourceScope(tenant_id, farm_id, plot_id, crop)`; `LeaseState(lease_id, job_id, active, revoked, expires_at)`; `TrustedClock(utc_now)`. |
+| Producer / consumer | Producer: future P5/G01 + G02 (owner). Consumer: `P6UploadIngestionService`. Fixture authority label `P6_FIXTURE_CAPTURE_AUTHORITY_NOT_DEPLOYED_G01_G02`. |
+| Identity / scope / version / UTC | Scope/journal/expiry owned by owner; P6 compares claims and fails closed. Trusted UTC clock only; caller `sent_at` never authorization time. |
+| Failure | Missing/unset/revoked/expired/mismatched → refusal codes (`NO_TRUSTED_ADMISSION_CONTEXT`, `MISSING_AUTHORITY_SOURCE`, `CAPTURE_EXPIRED`, …). |
+| Authority boundary | P6 is not the auth authority; no G01/G02 fields added to F01 wire. |
+| Required Central adoption | Publish canonical trusted-context/admission contract (P5/G01 + G02). |
+
+## IF-P6-CP02-02 — Upload ingestion DTO/flow (`p6_upload_service`)
+
+| Field | Value |
+|---|---|
+| Source pin | P2 `G03-IMAGE-UPLOAD-V1` (PROPOSED_MOCK_ONLY); F01 `ImageUpload`/`ImageReceipt`; P4 matrix |
+| Existing vs proposed | **Proposed** lane-local isolated candidate: `P6UploadIngestionService.ingest(raw_envelope, raw_bytes, admission=…) → UploadResult`. |
+| Identity / scope / version / UTC | Binds scope/device/capture/job/lease/versions; receipt includes UTC receipt time. |
+| Idempotency | Same content retry → same receipt (`idempotent=True`); conflicting content → `CAPTURE_CONFLICT` + scoped `receipt_conflicts` audit. |
+| Failure | Explicit reason codes; never false success; post-commit stored-byte readback check. |
+| Authority boundary | Receipt stops at `DURABLE_UPLOAD_RECEIPT`; `inference_state=NOT_STARTED`; never `INFERENCE_JOB_COMPLETION`. |
+| Required Central adoption | Approve DTO mapping to P2 response; adopt protected storage authority (P5/G01). |
+
+## IF-P6-CP02-03 — CP03 inference handoff seam (PROPOSED, NOT EXECUTED)
+
+| Field | Value |
+|---|---|
+| Source pin | model_registry active versions; P4 separate-transaction requirement |
+| Shape | `handoff_version="p6-cp03-handoff/1.0"`, `classification="PROPOSED_NOT_EXECUTED"`, capture_id, receipt_id, protected_object_key, bytes_sha256, byte_length, media_type, scope, `expected_model_version`, job_id, lease_id, versions, `inference_state="NOT_STARTED"`, `requires_worker_revalidation` (worker must revalidate provenance/digest/identity/model qualification). |
+| Failure | No labels/confidence/predictions produced by CP02; CP03 not authorized. |
+| Required Central adoption | CP03 owner must adopt and revalidate provenance before any model execution. |
+
+## IF-P6-CP02-04 — Retention interface proposal (`p6_retention_proposal`)
+
+| Field | Value |
+|---|---|
+| Status | `PROPOSED_NOT_IMPLEMENTED_NOT_AUTHORIZED` (`p6-retention-proposal/1.0`). `retention_execution_is_not_available()` refuses; no deletion/scheduling. Orphan scan is read-only report. |
+| Required Central adoption | Define retention ownership, approval, and deletion authority before any enforcement. |
+
+## IF-P6-CP02-05 — P7 durable-receipt event proposal (`p6_p7_event_proposal`)
+
+| Field | Value |
+|---|---|
+| Guarded ref | `event_name="G03.IMAGE_UPLOAD.DURABLE_RECEIPT"`, `status="PROPOSED_NOT_EMITTED_NOT_DELIVERED"`, requires durable receipt; `delivery_claimed=false`, `physical_actuation_claimed=false`, `yellow_led_claimed=false`, `inference_state="NOT_STARTED"`. |
+| Boundary | Proposal only; no event publication, no delivery claim, no physical yellow LED/GPIO. P4 two-second yellow indication remains a proposal gated on durable receipt, never inference completion. |
+| Required Central adoption | P7/G04 adopts event schema/wiring; P4 resolves indicator contract wording. |
+
+## IF-P6-CP02-06 — Protected storage candidate (`p6_protected_storage`)
+
+| Field | Value |
+|---|---|
+| Shape | `ProtectedByteStore` (private 0700 root; objects 0600; `objects/<tenant>/<farm>/<plot>/<crop>/<sha[:2]>/<sha>.jpg`; dir_fd+O_NOFOLLOW traversal; atomic write+fsync+replace; verify-existing; explicit corrupt/missing errors); `ReceiptStore` (SQLite `receipts` + `receipt_conflicts`; `synchronous=FULL`; idempotent/conflict). |
+| Boundary | Disposable fixture adapter; no production DB/migrations committed. Authoritative protected storage owner remains P5/G01. |
+| Required Central adoption | Confirm storage owner, path/symlink policy, retention lifecycle. |
