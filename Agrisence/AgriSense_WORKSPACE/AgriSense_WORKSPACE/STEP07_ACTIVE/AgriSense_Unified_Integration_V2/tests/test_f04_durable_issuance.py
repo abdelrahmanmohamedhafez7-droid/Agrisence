@@ -114,3 +114,32 @@ def test_wrong_device_cannot_acquire_new_issuance_snapshot(world):
     with pytest.raises(GatewayRefused,match='authority or deployment'):
         gateway(ledger,pump,now)[0].issue_command(submission=request)
     assert f03_ledger.find_by_request(ledger,request.scope,request.request_id) is None
+
+
+def test_private_join_rejects_unrelated_transaction_and_no_row_commits(world):
+    import sqlite3
+    pump,ledger,stop,now,path,op=world
+    with f03_ledger.transaction(ledger):
+        with pytest.raises(sqlite3.ProgrammingError,match='no owned F03 issuance transaction'):
+            f03_ledger.submit(ledger,stop,now_utc=now.isoformat().replace('+00:00','Z'),_join_issuance=True)
+    assert f03_ledger.find_by_request(ledger,stop.scope,stop.request_id) is None
+
+
+def test_owned_issuance_cannot_commit_partial_even_if_caller_omits_wire(world):
+    import sqlite3
+    pump,ledger,stop,now,path,op=world
+    run_id=stop.parameters['stop_run_command_id']
+    with pytest.raises(sqlite3.IntegrityError,match='incomplete new issuance'):
+        with f03_ledger.issuance_transaction(ledger):
+            f03_ledger.submit(ledger,stop,now_utc=now.isoformat().replace('+00:00','Z'),_join_issuance=True)
+    assert f03_ledger.find_by_request(ledger,stop.scope,stop.request_id) is None
+    assert f03_ledger.get_command(ledger,run_id).disposition=='AUTHORIZED'
+
+
+def test_standalone_nested_transaction_still_refused(world):
+    import sqlite3
+    pump,ledger,stop,now,path,op=world
+    with f03_ledger.issuance_transaction(ledger):
+        with pytest.raises(sqlite3.ProgrammingError,match='refuses to join'):
+            f03_ledger.submit(ledger,stop,now_utc=now.isoformat().replace('+00:00','Z'))
+    assert f03_ledger.find_by_request(ledger,stop.scope,stop.request_id) is None

@@ -540,6 +540,7 @@ class GreenhouseStore:
                    and r['to'] == 'authorization_id' for r in admission_fk):
             raise PersistenceError('pump stop admission foreign key missing')
         self._ensure_pump_stop_bindings(conn)
+        self._ensure_pump_stop_publication_admissions(conn)
         # M3-D irrigation-cycle lifecycle (P0-5): one persisted record per
         # (resource, cycle_number). The cycle is the coherent accounting unit
         # distinguishing lifetime quantities from the current cycle budget:
@@ -614,6 +615,39 @@ class GreenhouseStore:
                 raise PersistenceError(f'missing pump stop binding schema {name}')
             if existing is not None and existing['sql'] != stored_ddl(ddl):
                 raise PersistenceError(f'incompatible pump stop binding schema {name}')
+            conn.execute(ddl)
+
+    def _ensure_pump_stop_publication_admissions(self, conn):
+        """Add a strictly immutable owner publication admission; not a send."""
+        table = 'pump_stop_publication_admissions'
+        statements = {
+            table: """CREATE TABLE IF NOT EXISTS pump_stop_publication_admissions (
+                authorization_id TEXT PRIMARY KEY NOT NULL,
+                command_id TEXT NOT NULL UNIQUE,
+                wire_sha256 TEXT NOT NULL CHECK(length(wire_sha256)=64 AND wire_sha256 NOT GLOB '*[^0-9a-f]*'),
+                wrapper_sha256 TEXT NOT NULL CHECK(length(wrapper_sha256)=64 AND wrapper_sha256 NOT GLOB '*[^0-9a-f]*'),
+                attempt_no INTEGER NOT NULL CHECK(typeof(attempt_no)='integer' AND attempt_no>0),
+                owner_token_sha256 TEXT NOT NULL CHECK(length(owner_token_sha256)=64 AND owner_token_sha256 NOT GLOB '*[^0-9a-f]*'),
+                reserved_at_utc TEXT NOT NULL,
+                admitted_at_utc TEXT NOT NULL,
+                FOREIGN KEY(authorization_id) REFERENCES pump_stop_publication_intents(authorization_id)
+            )""",
+        }
+        for action in ('UPDATE','DELETE'):
+            name=table+'_no_'+action.lower()
+            statements[name]=(f"CREATE TRIGGER IF NOT EXISTS {name} BEFORE {action} ON {table} "
+                              "BEGIN SELECT RAISE(ABORT, 'immutable stop evidence'); END")
+        name=table+'_no_replace'
+        statements[name]=(f"CREATE TRIGGER IF NOT EXISTS {name} BEFORE INSERT ON {table} "
+            f"WHEN EXISTS(SELECT 1 FROM {table} WHERE authorization_id=NEW.authorization_id OR command_id=NEW.command_id) "
+            "BEGIN SELECT RAISE(ABORT, 'immutable stop evidence'); END")
+        present=conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?",(table,)).fetchone() is not None
+        for name,ddl in statements.items():
+            existing=conn.execute('SELECT sql FROM sqlite_master WHERE name=?',(name,)).fetchone()
+            if present and existing is None:
+                raise PersistenceError(f'missing pump stop publication admission schema {name}')
+            if existing is not None and existing['sql'] != ddl.replace(' IF NOT EXISTS ',' ',1):
+                raise PersistenceError(f'incompatible pump stop publication admission schema {name}')
             conn.execute(ddl)
 
     def _ensure_pump_stop_authorizations(self, conn):

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.461" timestamp="2026-12-14T08:15:38.306077+00:00" hostname="e2b.local"><testcase classname="tests.test_f04_stop_final_admission" name="test_final_admission_requires_exact_reservation_and_is_immutable_and_single_use" time="0.169"><failure message="AssertionError: Regex pattern did not match.&#10;  Expected regex: 'exact binding and possible-send'&#10;  Actual message: 'exact unique reserved owned attempt is required'">tests/test_f04_stop_final_admission.py:36: in test_final_admission_requires_exact_reservation_and_is_immutable_and_single_use
+    with pytest.raises(PumpSimulationError,match='exact binding and possible-send'):
+E   AssertionError: Regex pattern did not match.
+E     Expected regex: 'exact binding and possible-send'
+E     Actual message: 'exact unique reserved owned attempt is required'</failure></testcase></testsuite></testsuites>

@@ -2309,6 +2309,60 @@ class PumpSimulation:
             return {'authorization_id': row['authorization_id'], 'state': 'possibly_sent',
                     'dispatch_authorized': False, 'automatic_retry_allowed': False}
 
+    def admit_reserved_stop_publication(self, *, ledger, submission, command_id, attempt_no, owner_token, now=None):
+        """Commit one final owner admission for an already reserved exact attempt.
+
+        Bounded in-flight policy F04_INFLIGHT_STOP_POLICY_01. This is not a
+        network send, not an execution receipt and not a reusable caller permit.
+        Owner and F03 are separate stores; a consumer must check current F03
+        authority again at handoff and never retry after a possibly-sent boundary.
+        """
+        import hashlib
+        import json
+        import rfc8785
+        from iot import f03_outbox, f03_ledger, f03_connected
+        from iot.f03_contracts import compare_instants
+        if type(attempt_no) is not int or attempt_no < 1 or not isinstance(owner_token,str) or not owner_token:
+            raise PumpSimulationError('an exact reserved attempt and owner token are required')
+        now = self._now(now)
+        now_iso = _utc_iso(now)
+        lineage = self._stop_lineage(ledger,submission,now)
+        binding = self._stop_command_binding(ledger,submission,command_id)
+        token_hash = hashlib.sha256(owner_token.encode()).hexdigest()
+        with self.store._lock, self.store._connect() as conn:
+            conn.execute('BEGIN IMMEDIATE')
+            row = self._validate_stop_admission_in_tx(conn,ledger=ledger,submission=submission,
+                now=now,lineage=lineage,allowed_states=('possibly_sent',))
+            if self._stop_command_binding(ledger,submission,command_id) != binding:
+                raise PumpSimulationError('stop issued command changed before final admission')
+            saved=conn.execute('SELECT * FROM pump_stop_command_bindings WHERE authorization_id=?',(row['authorization_id'],)).fetchone()
+            intent=conn.execute('SELECT * FROM pump_stop_publication_intents WHERE authorization_id=?',(row['authorization_id'],)).fetchone()
+            if saved is None or tuple(saved)[1:5] != binding or intent is None or tuple(intent)[1:3] != (attempt_no,token_hash):
+                raise PumpSimulationError('exact binding and possible-send intent are required')
+            if conn.execute('SELECT 1 FROM pump_stop_publication_admissions WHERE authorization_id=? OR command_id=?',
+                            (row['authorization_id'],command_id)).fetchone():
+                raise PumpSimulationError('publication admission already exists; no resend')
+            claims=ledger.execute('SELECT attempt_no,state,owner_token,reserved_at_utc,reserved_by,sent_at_utc '
+                                  'FROM f03_command_outbox WHERE command_id=? ORDER BY attempt_no',(command_id,)).fetchall()
+            if (len(claims)!=1 or claims[0][0]!=attempt_no or claims[0][1]!='CLAIMED' or
+                    claims[0][2]!=owner_token or not claims[0][3] or claims[0][4]!=owner_token or claims[0][5] is not None):
+                raise PumpSimulationError('exact unique reserved owned attempt is required')
+            command=f03_ledger.get_command(ledger,command_id)
+            reason=f03_outbox._authority_refusal(ledger,command,now_iso)
+            if reason is not None or compare_instants(now_iso,command.expires_at_utc)>=0:
+                raise PumpSimulationError('current publication authority or expiry refused: '+str(reason))
+            content_row=ledger.execute('SELECT wire_payload,wire_session_id FROM f03_command_ledger WHERE command_id=?',(command_id,)).fetchone()
+            content=json.loads(bytes(content_row[0]))
+            current=f03_connected.current_authority(ledger,command.node_id)
+            if content.get('binding_revision') != current.binding_revision:
+                raise PumpSimulationError('current binding revision differs from issued wire')
+            wrapper=rfc8785.dumps({'content':content,'session_id':content_row[1],'sha256':binding[1]})
+            wrapper_hash=hashlib.sha256(wrapper).hexdigest()
+            conn.execute('INSERT INTO pump_stop_publication_admissions VALUES (?,?,?,?,?,?,?,?)',
+                (row['authorization_id'],command_id,binding[1],wrapper_hash,attempt_no,token_hash,claims[0][3],now_iso))
+            return {'authorization_id':row['authorization_id'],'command_id':command_id,
+                    'attempt_no':attempt_no,'wrapper_sha256':wrapper_hash,'admitted_at_utc':now_iso}
+
     # ---- transitions -----------------------------------------------------
     def transition(self, operation_id, *, event_type, event_id, expected_version,
                   now=None, evidence=None, farm=None, plot=None,

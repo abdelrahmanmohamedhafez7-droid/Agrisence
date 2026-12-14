@@ -98,6 +98,11 @@ def _row_to_record(row: sqlite3.Row) -> CommandRecord:
 # Transaction discipline
 # --------------------------------------------------------------------------- #
 
+# Scoped to the owned connection and originating thread; this is an internal
+# orchestration guard, not a security boundary against privileged in-process code.
+_ACTIVE_ISSUANCE = {}
+
+
 class transaction:
     """Explicit transaction ownership.
 
@@ -117,7 +122,10 @@ class transaction:
     def __enter__(self):
         if self._conn.in_transaction:
             if self._join_issuance:
-                return self._conn
+                import threading
+                if _ACTIVE_ISSUANCE.get(id(self._conn)) == threading.get_ident():
+                    return self._conn
+                raise sqlite3.ProgrammingError('no owned F03 issuance transaction')
             raise sqlite3.ProgrammingError(
                 'F03 refuses to join a caller-owned transaction')
         if self._join_issuance:
@@ -137,6 +145,55 @@ class transaction:
         finally:
             self._opened = False
         return False
+
+
+class issuance_transaction:
+    """Exclusive owned issuance; refuse commit of any incomplete new command.
+
+    This owns an F03 IMMEDIATE transaction and protects the private join path.
+    The accepted F03 assignment lease and connection/thread affinity remain in force.
+    No network or owner-database transaction belongs inside this boundary.
+    """
+    def __init__(self, conn):
+        self.conn = conn
+        self._tx = transaction(conn)
+        self._before = set()
+
+    def __enter__(self):
+        import threading
+        from iot.f03_schema import require_live_owned_handle
+        require_live_owned_handle(self.conn, consumer='issuance_transaction')
+        self._tx.__enter__()
+        try:
+            if id(self.conn) in _ACTIVE_ISSUANCE:
+                raise sqlite3.ProgrammingError('issuance transaction already active')
+            self._before = {row[0] for row in self.conn.execute('SELECT command_id FROM f03_command_ledger')}
+            _ACTIVE_ISSUANCE[id(self.conn)] = threading.get_ident()
+            return self.conn
+        except BaseException as exc:
+            self._tx.__exit__(type(exc), exc, exc.__traceback__)
+            raise
+
+    def __exit__(self, typ, value, tb):
+        try:
+            if typ is None:
+                try:
+                    from iot import f03_connected
+                    rows = self.conn.execute('SELECT command_id,node_id,mode,environment,wire_payload,wire_sha256 '
+                                             'FROM f03_command_ledger').fetchall()
+                    new = [row for row in rows if row[0] not in self._before]
+                    for command_id,node,mode,environment,payload,digest in new:
+                        if payload is None or not digest:
+                            raise sqlite3.IntegrityError('incomplete new issuance cannot commit')
+                        authority = f03_connected.current_authority(self.conn,node)
+                        f03_connected.next_durable_command_sequence(self.conn,node_id=node,boot_id=authority.boot_id,
+                                                                  mode=mode,environment=environment)
+                except BaseException as exc:
+                    self._tx.__exit__(type(exc), exc, exc.__traceback__)
+                    raise
+            return self._tx.__exit__(typ,value,tb)
+        finally:
+            _ACTIVE_ISSUANCE.pop(id(self.conn),None)
 
 
 # --------------------------------------------------------------------------- #

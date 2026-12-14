@@ -945,7 +945,7 @@ class Gateway:
         now = self._now()
         command_id = 'cmd-' + uuid.uuid4().hex
         try:
-            with ledger.transaction(self._ledger_conn):
+            with ledger.issuance_transaction(self._ledger_conn):
                 current = connected.current_authority(self._ledger_conn, node_id)
                 if (current.device_id != submission.device.device_id or
                         submission.scope.mode != 'simulation' or submission.scope.environment != self._environment):
@@ -1071,6 +1071,7 @@ class Gateway:
             raise GatewayRefused(GatewayRefusal('bridge', 'durable_command_missing',
                                                 boundary='f03_ledger'))
         correlation = None
+        stop_context = None
         # The wire projection now makes stops structurally buildable. Do not widen
         # network authority until the original-run owner/version check is integrated.
         if durable_command.intent == 'pump_stop':
@@ -1103,16 +1104,24 @@ class Gateway:
                     owner.validate_queued_stop_claim(ledger=self._ledger_conn,submission=submission,
                         command_id=c.command_id,attempt_no=claim.attempt_no,owner_token=owner_token,
                         now=self._clock())
+                    # Persist uncertainty before the F03 reservation. This is
+                    # not itself a dispatch permit; the transport guard remains
+                    # closed until the full consumer is qualified.
+                    owner.record_stop_publication_intent(ledger=self._ledger_conn,submission=submission,
+                        command_id=c.command_id,attempt_no=claim.attempt_no,owner_token=owner_token,
+                        now=self._clock())
+                    stop_context = (owner,submission,owner_token)
                 except Exception as exc:          # noqa: BLE001
                     return {**self._refusal(GatewayRefusal(
                         'domain', 'stop_owner_claim_refused', boundary='pump_simulation',
                         detail=f'{type(exc).__name__}: {str(exc)[:180]}')),
                         'domain_correlated':False, 'wire':'not_attempted'}
-            return {**self._refusal(GatewayRefusal(
-                'domain', 'stop_original_run_gate_unavailable', boundary='f04_domain_reconciliation',
-                detail='stop publication remains disabled pending the consuming fence')),
-                'domain_correlated': False, 'wire': 'not_attempted'}
-        if self._domain_correlation_required:
+            if stop_context is None:
+                return {**self._refusal(GatewayRefusal(
+                    'domain', 'stop_original_run_gate_unavailable', boundary='f04_domain_reconciliation',
+                    detail='stop publication remains disabled pending the consuming fence')),
+                    'domain_correlated': False, 'wire': 'not_attempted'}
+        if self._domain_correlation_required and stop_context is None:
             try:
                 correlation = self._domain_coordinator.correlate(durable_command)
             except Exception as exc:                  # noqa: BLE001
@@ -1134,12 +1143,18 @@ class Gateway:
             transport=self._transport, conn=self._ledger_conn,
             command_id=claim.command.command_id, attempt_no=claim.attempt_no,
             topic_for=self._down_topic_for(claim.command),
-            gateway=self)
+            gateway=self, stop_context=stop_context)
 
         try:
             outcome = outbox.dispatch(self._ledger_conn, claim, adapter,
                                       now_utc=self._now())
         except outbox.DispatchInterrupted:
+            if stop_context is not None:
+                # This branch is valid only while the unconditional adapter
+                # stop guard below prevents every transport invocation.
+                return {'outcome':'refused','reason':'stop_publication_gate_closed',
+                        'wire':'not_attempted','retry_eligible':False,'domain_correlated':False,
+                        'ack_is_completion':False,'physical_delivery':False}
             # The adapter reported that it may have transmitted. The attempt stays
             # CLAIMED and is never resent automatically. This must NOT be reported as a
             # refusal: that would invite a retry of a possibly-delivered command.
@@ -1300,13 +1315,14 @@ class _OutboxTransportAdapter:
       physically executed twice.
     """
 
-    def __init__(self, *, transport, conn, command_id, attempt_no, topic_for, gateway):
+    def __init__(self, *, transport, conn, command_id, attempt_no, topic_for, gateway, stop_context=None):
         self._transport = transport
         self._conn = conn
         self._command_id = command_id
         self._attempt_no = attempt_no
         self._topic = topic_for
         self._gateway = gateway
+        self._stop_context = stop_context
         self.sent: list[dict] = []
 
     def send(self, *, command, attempt_no, now_utc):
@@ -1432,6 +1448,16 @@ class _OutboxTransportAdapter:
         # earlier owner check. Keep the reserved attempt conservative rather
         # than classifying this as a retryable transport refusal.
         if durable.intent == 'pump_stop':
+            if self._gateway is not None and self._stop_context is not None:
+                owner, submission, token = self._stop_context
+                try:
+                    owner.admit_reserved_stop_publication(ledger=self._conn,submission=submission,
+                        command_id=self._command_id,attempt_no=attempt_no,owner_token=token,
+                        now=self._gateway._clock())
+                except Exception as exc:          # noqa: BLE001
+                    raise outbox.DispatchInterrupted('stop final admission refused') from exc
+            # Unconditional: neither a caller-provided context nor a final
+            # admission currently authorizes network transmission.
             raise outbox.DispatchInterrupted(
                 'stop publication unavailable until the owner-to-device fence is qualified')
 

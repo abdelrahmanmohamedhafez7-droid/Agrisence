@@ -140,13 +140,14 @@ def test_dispatch_consumes_exact_owner_claim_without_creating_intent(world,monke
         return original(**kwargs)
     monkeypatch.setattr(pump,'validate_queued_stop_claim',checked)
     verdict=gw.dispatch_claimed(claim,owner_token='owner')
-    assert verdict['reason']=='stop_original_run_gate_unavailable' and len(calls)==1
+    assert verdict['reason']=='stop_publication_gate_closed' and len(calls)==1
     assert calls[0]['command_id']==command.command_id and calls[0]['owner_token']=='owner'
     row=ledger.execute('SELECT reserved_at_utc FROM f03_command_outbox WHERE command_id=?',(command.command_id,)).fetchone()
-    assert row[0] is None and not transport.sent
+    assert row[0] is not None and not transport.sent
     with pump.store._connect() as c:
-        assert c.execute('SELECT count(*) FROM pump_stop_publication_intents').fetchone()[0]==0
-        assert c.execute('SELECT state FROM pump_stop_authorizations').fetchone()[0]=='queued'
+        assert c.execute('SELECT count(*) FROM pump_stop_publication_intents').fetchone()[0]==1
+        assert c.execute('SELECT count(*) FROM pump_stop_publication_admissions').fetchone()[0]==1
+        assert c.execute('SELECT state FROM pump_stop_authorizations').fetchone()[0]=='possibly_sent'
 
 
 def test_dispatch_claim_check_detects_owner_protective_fail(world):
