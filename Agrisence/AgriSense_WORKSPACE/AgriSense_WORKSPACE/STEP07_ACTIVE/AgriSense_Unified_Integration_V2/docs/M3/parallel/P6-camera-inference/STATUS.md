@@ -109,7 +109,14 @@ See `INTERFACE_REGISTER.md` IF-P6-CP03-01 (worker + handoff revalidation), IF-P6
 
 ## 10. Publication record
 
-Execution branch `arena/05177125-agrisence`; non-force ancestry-preserving push to this ref only (FF from entry `682090a3…`). Official `parallel/p6-g03-camera-inference` left at base `3649cc69…` (not advanced). `HANDOFF_MANIFEST.json` regenerated to cover the D04 evidence/scripts/tests (self-excluded), verified after commit. Authenticated readback recorded post-publish where performed.
+| Field | Value |
+|---|---|
+| Execution branch | `arena/05177125-agrisence` (only ref pushed; non-force FF `682090a3..07252997`) |
+| Published subject commit | `072529973f7eca7d5ef38ba23ae9e6cd64fb0d5a` (tree `6b5acda826919c89d9e6fa6785ddc01b0421ad3b`, parent `682090a3…`) |
+| Push | FF non-force to `refs/heads/arena/05177125-agrisence`; `parallel/p6-g03-camera-inference` left at `3649cc69…` (not advanced); `main`/`central-integration`/`p1-runtime-recovery` untouched |
+| Manifest at subject commit | 1161 entries, blob `24ca242e…`, sha256 `26b6e6092e9cab0e1f1173a93313072a23cc89db5164abe28ac210b6367718d7`; valid 1161/1161 at HEAD and at the remote commit |
+| Authenticated readback | `evidence/CP03/14_AUTHENTICATED_READBACK.txt` — remote head/tree match YES; subtree match docs/scripts/tests YES; manifest sha match YES; frozen subject 36/36 match remote; manifest valid 1161/1161 at remote commit |
+| Readback evidence commit | publication follow-up commit (SHA in the Directive 04 final report; not self-referenced) |
 
 `NO_MERGE=true NO_PRODUCTION=true NO_PHYSICAL_ACTUATION=true NO_OTHER_LANE_MODIFICATION=true NO_DEPENDENCY_REPIN=true NO_MODEL_RETRAINING=true NO_OFFICIAL_REF_ADVANCEMENT=true NO_SHARED_PATH_MODIFICATION=true`
 

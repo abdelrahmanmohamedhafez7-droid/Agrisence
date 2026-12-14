@@ -39,10 +39,10 @@
   "entry_manifest_blob": "fdbe8717979f30fa8168f0e4191443fbe73219ab",
   "entry_manifest_sha256": "118a279380cf520efc2cf229b2659ced415b498f90607e0e3168fadba5a85609",
   "entry_manifest_entries": 83,
-  "published_subject_head": null,
-  "published_subject_tree": null,
-  "published_manifest_sha256_subject": null,
-  "published_manifest_entries_subject": null,
+  "published_subject_head": "072529973f7eca7d5ef38ba23ae9e6cd64fb0d5a",
+  "published_subject_tree": "6b5acda826919c89d9e6fa6785ddc01b0421ad3b",
+  "published_manifest_sha256_subject": "26b6e6092e9cab0e1f1173a93313072a23cc89db5164abe28ac210b6367718d7",
+  "published_manifest_entries_subject": 1161,
   "readback_head": null,
   "manifest_refresh_head": null,
   "manifest_refresh_tree": null,
@@ -308,5 +308,20 @@
     "approved_model_execution_authorized": true,
     "p1_consuming_allocation_recovery_authorized_conditionally": true
   },
-  "next_checkpoint": "INDEPENDENT_CENTRAL_REVIEW (G03 integrated acceptance NOT claimed; CP04 open)"
+  "next_checkpoint": "INDEPENDENT_CENTRAL_REVIEW (G03 integrated acceptance NOT claimed; CP04 open)",
+  "readback_head_note": "readback evidence committed in the publication follow-up commit; its SHA is reported in the Directive 04 final report (not self-referenced inside the same commit)",
+  "remote_readback": {
+    "evidence": "evidence/CP03/14_AUTHENTICATED_READBACK.txt",
+    "head_match": true,
+    "tree_match": true,
+    "subtree_match": {
+      "docs": true,
+      "scripts": true,
+      "tests": true
+    },
+    "manifest_sha_match": true,
+    "frozen_subject_remote_match": "36/36",
+    "manifest_valid_at_remote": "1161/1161",
+    "official_p6_ref_unchanged": "3649cc69e16ecd49d80ca08a0bf806738a1f888f"
+  }
 }

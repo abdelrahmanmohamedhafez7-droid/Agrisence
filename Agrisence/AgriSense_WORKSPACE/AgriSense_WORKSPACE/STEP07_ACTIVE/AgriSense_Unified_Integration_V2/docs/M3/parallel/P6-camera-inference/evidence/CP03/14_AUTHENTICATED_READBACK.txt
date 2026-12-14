@@ -1,0 +1,52 @@
+P6 CP03 (Directive 04) authenticated readback
+date_utc=2026-12-14T23:30:02Z
+
+== git ls-remote refs (authenticated origin) ==
+072529973f7eca7d5ef38ba23ae9e6cd64fb0d5a	refs/heads/arena/05177125-agrisence
+d80f903eb4d980c8e21d64447c31fc904f860a86	refs/heads/main
+41db190a46bd7427c0077035df8d13c0ceb34a22	refs/heads/parallel/central-integration
+ad830a796473485dc0ca9c15db4dd8ba842e5fb4	refs/heads/parallel/p1-runtime-recovery
+3649cc69e16ecd49d80ca08a0bf806738a1f888f	refs/heads/parallel/p6-g03-camera-inference
+
+== local commit ==
+head=072529973f7eca7d5ef38ba23ae9e6cd64fb0d5a
+tree=6b5acda826919c89d9e6fa6785ddc01b0421ad3b
+parent=682090a3809a0153022b46b717609303071619a7
+subject=p6(cp03): independent real inference worker (P6-R10..R14) — CP02 residual ABI binding + two-process retry, durable job state machine with lease/fencing, immutable result provenance, CPU-masked approved-model execution in P1-qualified runtime, evidence CP03 01-13
+
+== remote fetch and compare ==
+remote_arena_sha=072529973f7eca7d5ef38ba23ae9e6cd64fb0d5a
+remote_tree=6b5acda826919c89d9e6fa6785ddc01b0421ad3b
+local_tree=6b5acda826919c89d9e6fa6785ddc01b0421ad3b
+head_match=YES
+tree_match=YES
+
+== subtree hash comparison (P6 namespaces) ==
+docs/M3/parallel/P6-camera-inference local=6fd5bdc3db50d0eedbf34fef63991f6fcd1e5c3d remote=6fd5bdc3db50d0eedbf34fef63991f6fcd1e5c3d match=YES
+scripts/parallel/p6_camera_inference local=dde8bc1bfc391078cfafc36c3b64b3981faf8b60 remote=dde8bc1bfc391078cfafc36c3b64b3981faf8b60 match=YES
+tests/parallel/p6_camera_inference local=582ddaf6f65e038eb25ac64e39791e3c6a3c4eef remote=582ddaf6f65e038eb25ac64e39791e3c6a3c4eef match=YES
+
+== manifest blob + sha at published commit ==
+manifest_blob=24ca242e7c1b54eadbed4b9df07228f5128c6876
+manifest_sha256_local=26b6e6092e9cab0e1f1173a93313072a23cc89db5164abe28ac210b6367718d7
+manifest_sha256_remote=26b6e6092e9cab0e1f1173a93313072a23cc89db5164abe28ac210b6367718d7
+manifest_sha_match=YES
+
+== frozen executable subject correspondence at published commit (36 files) ==
+(verified against remote blobs below)
+entries=36 remote_match=36 remote_mismatch=0
+
+== manifest verification at remote commit ==
+{
+  "valid": true,
+  "listed_paths": 1161,
+  "expected_paths": 1161,
+  "missing_paths": [],
+  "unexpected_paths": [],
+  "forbidden_paths": [],
+  "mismatches": [],
+  "hash_match_count": 1161,
+  "byte_match_count": 1161,
+  "entry_count_declared": 1161,
+  "entry_count_actual": 1161
+}
