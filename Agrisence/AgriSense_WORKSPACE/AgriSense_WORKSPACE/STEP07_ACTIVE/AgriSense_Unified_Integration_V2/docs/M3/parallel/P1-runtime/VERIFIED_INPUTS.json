@@ -786,5 +786,13 @@
       "docs/M3/parallel/P1-runtime/RECOVERY_WHEELS.requirements.txt"
     ],
     "cp08_evidence_path": "docs/M3/parallel/P1-runtime/evidence/CP08/"
+  },
+  "p1_05_cp09_closure": {
+    "recorded_utc": "2026-12-14T07:15:34Z",
+    "entry_commit": "ce4864d0b7b10a98d0245ec24b17d6194c6a4716",
+    "accepted_p1_04_evidence_commit": "2df3a056fa09b2c91a0ad437ab1b492c401cecc9",
+    "qualified_executable_commit": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+    "cp08_evidence_preserved": true,
+    "cp09_evidence_path": "docs/M3/parallel/P1-runtime/evidence/CP09/"
   }
 }

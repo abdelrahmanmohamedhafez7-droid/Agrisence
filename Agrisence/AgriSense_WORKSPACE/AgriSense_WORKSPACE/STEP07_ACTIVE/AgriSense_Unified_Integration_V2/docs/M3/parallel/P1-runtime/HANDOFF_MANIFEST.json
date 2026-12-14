@@ -1,10 +1,10 @@
 {
   "exclusions": {
     "mutable_indexes": [],
-    "post_manifest_validation_report": "docs/M3/parallel/P1-runtime/evidence/CP08/P1_05_VALIDATION.json",
+    "post_manifest_validation_report": "docs/M3/parallel/P1-runtime/evidence/CP09/P1_05_VALIDATION.json",
     "self": "docs/M3/parallel/P1-runtime/HANDOFF_MANIFEST.json"
   },
-  "file_count": 4156,
+  "file_count": 4159,
   "files": [
     {
       "applicable_identity": {
@@ -32,21 +32,21 @@
         "entry_cp06_r7_2a": "012200a6c0bb417ddbb81e794d4ed50f5dd589dc",
         "entry_cp06_r7_2b": "be7aa48d9480891b1a51bfe4093eb2467d2b2832"
       },
-      "bytes": 40815,
+      "bytes": 41333,
       "path": "docs/M3/parallel/P1-runtime/CANONICAL_IDENTITY.json",
       "purpose": "CANONICAL_IDENTITY",
-      "sha256": "1fd7ac58e7272b7fb868bb1fd1aaf8800852f4c349d28923fadacceb1109d463"
+      "sha256": "591de0c1a9c691edcaae3da1adeeaef00ea1c074bf4583fdc11e07c1fd0fa5c2"
     },
     {
-      "bytes": 6223,
+      "bytes": 6331,
       "path": "docs/M3/parallel/P1-runtime/CENTRAL_REVIEW_PACKET.md",
       "purpose": "P1_05_HANDOFF_DOC",
-      "sha256": "b760d6ffcc3b27fc6ebd74c73aa28c26f71cafd2f29ac05ba93a24923c5f501d"
+      "sha256": "07377ec9c159a332228a30d17f8ad7aabad16865af5986680a5a76ab3e69b153"
     },
     {
       "path": "docs/M3/parallel/P1-runtime/CHANGELOG.md",
-      "bytes": 20982,
-      "sha256": "b9a459cb67c8c256964f13a12e421f00839ef89c7b71a19981710bf49ff12009"
+      "bytes": 23401,
+      "sha256": "f808a39ce8b5215034df2cf9ba20f6c7a600cd881cdd95f9266fd0435f02eea6"
     },
     {
       "applicable_identity": {
@@ -80,21 +80,21 @@
       "sha256": "eaf86b4f893630c7e483b4d4d1010ba985c13bcabfe6113762c78d44458b97d1"
     },
     {
-      "bytes": 30019,
+      "bytes": 45310,
       "path": "docs/M3/parallel/P1-runtime/DEPLOYMENT_PREPARATION.md",
       "purpose": "P1_05_HANDOFF_DOC",
-      "sha256": "c1b330cf912bbe7f1cd395ba488c93371c008d5012fe012f3b013dfb4d4bd029"
+      "sha256": "49c36e6b960775c0e61bbdc6e8b5c3044d6a5821d0bca25edd39ec0a7fd86e2b"
     },
     {
-      "bytes": 8106,
+      "bytes": 10386,
       "path": "docs/M3/parallel/P1-runtime/P1_FINAL_HANDOFF.md",
       "purpose": "P1_05_HANDOFF_DOC",
-      "sha256": "db181c4fee532a3e45fd01f3357689ffff7b105044fe0c2b675b7f4ea2c1746b"
+      "sha256": "4b9a62be9e1c239bcfc0b6393ba0583ba56fa0b0cb3dcb28a4fe355ef0372f38"
     },
     {
       "path": "docs/M3/parallel/P1-runtime/RECOVERY.md",
-      "bytes": 14662,
-      "sha256": "94bfaaa11278cd9e33cb83595ec49c87116c7f84ffd7cd668c86e7de5a238807",
+      "bytes": 16035,
+      "sha256": "62e130c554eda1195c84f7cc1c4bf6116678ec32e04bec745e5015228a683603",
       "applicable_identity": {
         "a3_final": "2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4",
         "a3_tested_candidate": "697f140e8cdc3cb4715f5704aedce6ba84b636c0",
@@ -212,10 +212,10 @@
         "entry_cp06_r7_2a": "012200a6c0bb417ddbb81e794d4ed50f5dd589dc",
         "entry_cp06_r7_2b": "be7aa48d9480891b1a51bfe4093eb2467d2b2832"
       },
-      "bytes": 15017,
+      "bytes": 15941,
       "path": "docs/M3/parallel/P1-runtime/RUNTIME_RECOVERY_AND_QUALIFICATION.md",
       "purpose": "RUNTIME_RECOVERY_AND_QUALIFICATION",
-      "sha256": "ceca9894c9963519513722aeffaa036d316493b5b0983f197c6a68ba3f87c1f6"
+      "sha256": "082a4d18f0feaa14e254076711ed16c921ffe05a08b57b0faf9f9f89f6331312"
     },
     {
       "applicable_identity": {
@@ -243,20 +243,20 @@
         "entry_cp06_r7_2a": "012200a6c0bb417ddbb81e794d4ed50f5dd589dc",
         "entry_cp06_r7_2b": "be7aa48d9480891b1a51bfe4093eb2467d2b2832"
       },
-      "bytes": 15246,
+      "bytes": 15919,
       "path": "docs/M3/parallel/P1-runtime/RUNTIME_TRANSFER_CONTRACT.md",
       "purpose": "RUNTIME_TRANSFER_CONTRACT",
-      "sha256": "f211773bea5107cf80b66ef5b935440ba1294452e7506ce5f65dd8b820954637"
+      "sha256": "cc3cdd85a6f7601c38c324a509042f019b483eb98f8d429acda63e9e18c91d2c"
     },
     {
       "path": "docs/M3/parallel/P1-runtime/STATUS.json",
-      "bytes": 34673,
-      "sha256": "58922120c97e78638e07512f5e83b4c7b68d8b5673e42a71b8c12b98ed811ee9"
+      "bytes": 36330,
+      "sha256": "222d9e5e5c9b276004ccb37266acffbdb42cb12b0aa1d1da20721b7642585a88"
     },
     {
       "path": "docs/M3/parallel/P1-runtime/STATUS.md",
-      "bytes": 27058,
-      "sha256": "9770154d63c3697fb4d9182cbca1ee643929f4b047eb902fbdcf109e0b9873a1"
+      "bytes": 29156,
+      "sha256": "29a7a7007299e6ff9329be660511806a510fc3f54e04ebb0450e24cd5d66b4cc"
     },
     {
       "applicable_identity": {
@@ -284,10 +284,10 @@
         "entry_cp06_r7_2a": "012200a6c0bb417ddbb81e794d4ed50f5dd589dc",
         "entry_cp06_r7_2b": "be7aa48d9480891b1a51bfe4093eb2467d2b2832"
       },
-      "bytes": 36910,
+      "bytes": 37318,
       "path": "docs/M3/parallel/P1-runtime/VERIFIED_INPUTS.json",
       "purpose": "VERIFIED_INPUTS",
-      "sha256": "51c7eaea9506b91fbd2a91e05165801c9a9ff946daf379399ef41cbad540f284"
+      "sha256": "09b88ba48d0c8a2a233efacf31e6b83a61528945527d9e9e05caeb3372438640"
     },
     {
       "applicable_identity": {
@@ -8061,10 +8061,28 @@
       "sha256": "aaa529bdf5007ec7bdc8441b28833b1a399b638cb72f9dea8597e678835cae13"
     },
     {
+      "bytes": 2228,
+      "path": "docs/M3/parallel/P1-runtime/evidence/CP08/P1_05_VALIDATION.json",
+      "purpose": "P1_05_CP08_VALIDATION_REPORT",
+      "sha256": "171c646ed7ccc65bb809dc079c7ecc1a7380932a781731b19be05fc0881a10ee"
+    },
+    {
       "bytes": 5287,
       "path": "docs/M3/parallel/P1-runtime/evidence/CP08/PROTECTED_REFS_BEFORE.json",
       "purpose": "P1_05_CP08_EVIDENCE",
       "sha256": "1728d799a21b5c822b834ce839d5a82c5ffbe465286c47912955d82835ad7834"
+    },
+    {
+      "bytes": 5937,
+      "path": "docs/M3/parallel/P1-runtime/evidence/CP09/P1_05_REQUIREMENTS_MATRIX.json",
+      "purpose": "P1_05_CP09_EVIDENCE",
+      "sha256": "e8d412d4f23542112feab6cb268f75170bff1de5d91deabea093b14515e2328c"
+    },
+    {
+      "bytes": 4403,
+      "path": "docs/M3/parallel/P1-runtime/evidence/CP09/PROTECTED_REFS_BEFORE.json",
+      "purpose": "P1_05_CP09_EVIDENCE",
+      "sha256": "741d9105e250ae7af805f182c6801eaa2bd262cbbefc36d8733f68872970960b"
     },
     {
       "path": "docs/M3/parallel/P1-runtime/evidence/R7-CAMPAIGN/r7-20261214T044845Z/R7-A-DIAGNOSTIC/diagnostic-summary.json",

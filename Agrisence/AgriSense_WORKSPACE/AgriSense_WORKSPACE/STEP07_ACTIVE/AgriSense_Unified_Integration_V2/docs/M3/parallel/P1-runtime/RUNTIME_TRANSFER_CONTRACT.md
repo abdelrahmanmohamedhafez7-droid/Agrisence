@@ -1,5 +1,9 @@
 # P1-04 / P1-05 consuming-allocation transfer contract
 
+**P1-05-CP09 Closure (`arena/f4ef7b58-agrisence`, entry `ce4864d0b7b10a98d0245ec24b17d6194c6a4716`, parent `2df3a056fa09b2c91a0ad437ab1b492c401cecc9`):**
+- Use the copy-ready detached checkout & `C01` ancestry sequence in [`DEPLOYMENT_PREPARATION.md`](DEPLOYMENT_PREPARATION.md) Section B.2 pinned to the qualified executable commit `f2b79f4580686f2c9b71614b335bb06bd35d9e1f` (`tree 00fbfa908edb1cc0da76b8ddca8ef21e2c68f1d7`) — never a documentation-only commit (`CP08`/`CP09`).
+- `RT02` (clean-host/cross-host), Windows cold execution, and consuming-allocation cold qualification remain **open / unestablished** (`P1_FINAL_CANDIDATE_READY_FOR_INDEPENDENT_ACCEPTANCE`).
+
 **P1-05-CP08 Update (`arena/f4ef7b58-agrisence`, entry `2df3a056fa09b2c91a0ad437ab1b492c401cecc9`, tree `bd05202e525c580214cfe69fa6e879ed2ae876c5`):**
 - `P1_REFERENCE_ADJUDICATION_01` (`REFERENCE_ADJUDICATION=ACCEPTED`, `P1_04_FINAL_DISPOSITION=ACCEPTED`, prospective current-state approval only; historical promotion actor/authorization/owner approval `UNESTABLISHED`, `HISTORICAL_AUTHORIZATION_RETROACTIVELY_ASSERTED=false`) accepted the `r7-20261214T044845Z` cold qualification on `f2b79f4580686f2c9b71614b335bb06bd35d9e1f` (`C01`–`C13` PASS, `R7-F` `REUSE`).
 - Consuming allocations **must** transfer reviewed source commits (`f2b79f45...` / `2df3a056...` / `CP08`), `RECOVERY_INPUT_LOCK.json`, and `CANONICAL_IDENTITY.json` — **never** copied venvs — and execute `recover_runtime.py recover <prefix> --cold ...` (positional `<prefix>`, never `--prefix`) followed by `qualify_packages.py --new-runtime`. See [`DEPLOYMENT_PREPARATION.md`](DEPLOYMENT_PREPARATION.md) Section H for the full transfer summary.

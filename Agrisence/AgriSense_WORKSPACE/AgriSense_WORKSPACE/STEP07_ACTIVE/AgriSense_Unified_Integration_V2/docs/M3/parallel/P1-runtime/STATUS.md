@@ -1,3 +1,13 @@
+# P1 runtime recovery — `P1-05-CP09` Final Documentation Closure
+
+**Current disposition: `P1_FINAL_CANDIDATE_READY_FOR_INDEPENDENT_ACCEPTANCE` on branch `arena/f4ef7b58-agrisence` from entry `ce4864d0b7b10a98d0245ec24b17d6194c6a4716` (`tree 304a19609c40ece682cc4e0165ec153c6a73e7a2`, parent `2df3a056fa09b2c91a0ad437ab1b492c401cecc9`).**
+
+- **Preserved P1-04 Acceptance (`P1_REFERENCE_ADJUDICATION_01`):** `REFERENCE_ADJUDICATION=ACCEPTED`, `P1_04_FINAL_DISPOSITION=ACCEPTED` as **prospective current-state approval** at `2df3a056fa09b2c91a0ad437ab1b492c401cecc9` (`r7-20261214T044845Z`, qualified executable subject `f2b79f4580686f2c9b71614b335bb06bd35d9e1f`, `C13` fingerprint `7bf42743bab50d3e659bf7bd063dee952b4765ad58171f583291763e54453cfb`, `1,052` exported files in `R7-F/`). Historical promotion actor, historical promotion authorization, and historical owner approval remain `UNESTABLISHED` (`HISTORICAL_AUTHORIZATION_RETROACTIVELY_ASSERTED=false`).
+- **P1-05-CP09 Bounded Corrections (Corrections A–F):** Updated [`DEPLOYMENT_PREPARATION.md`](DEPLOYMENT_PREPARATION.md), [`P1_FINAL_HANDOFF.md`](P1_FINAL_HANDOFF.md), [`CENTRAL_REVIEW_PACKET.md`](CENTRAL_REVIEW_PACKET.md), status/inventory files, regenerated `HANDOFF_MANIFEST.json`, and wrote `evidence/CP09/{P1_05_REQUIREMENTS_MATRIX.json,P1_05_VALIDATION.json,PROTECTED_REFS_BEFORE.json}` while preserving `evidence/CP08/*` byte-identical.
+- **Preservation & Non-Live-Deployment Boundaries:** `scripts/parallel/p1-runtime/**`, backend code, `RECOVERY_INPUT_LOCK.json`, `RECOVERY_WHEELS.requirements.txt`, `evidence/R7-CAMPAIGN/**`, `evidence/CP01..CP07/**`, and `evidence/CP08/**` are byte-identical. External `/home/user/p1-r7-*` dirs did not survive sandbox rehydration. `COLD_RECOVERY_REPEATED=false`, `ACTUAL_DEPLOYMENT_PERFORMED=false`, `BACKEND_MODIFIED=false`, `CROSS_LANE_MODIFIED=false`, `MERGED=false`; General Central residuals (`RT02`, `A6_INT_01`, `F04`/`F05`, final integrated regression, `G01`/`G02`, production deployment authorization, agronomic verification, hardware commissioning) remain explicitly open.
+
+---
+
 # P1 runtime recovery — `P1-05-CP08` Deployment Preparation & Final Handoff Candidate
 
 **Current disposition: `P1_05_COMPLETE_PENDING_INDEPENDENT_FINAL_ACCEPTANCE` on branch `arena/f4ef7b58-agrisence` from entry `2df3a056fa09b2c91a0ad437ab1b492c401cecc9` (`tree bd05202e525c580214cfe69fa6e879ed2ae876c5`, matching `parallel/p1-runtime-recovery` at entry).**

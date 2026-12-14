@@ -1,0 +1,160 @@
+{
+  "validation_id": "P1_05_CP09_VALIDATION",
+  "recorded_utc": "2026-12-14T07:16:22Z",
+  "overall_status": "PASS",
+  "entry_commit": "ce4864d0b7b10a98d0245ec24b17d6194c6a4716",
+  "execution_branch": "arena/f4ef7b58-agrisence",
+  "validation_scope": "LIGHTWEIGHT_STATIC_DOCS_PARSER_BASH_SYNTAX_AND_MANIFEST_VERIFICATION_ONLY",
+  "cold_recovery_repeated": false,
+  "actual_deployment_performed": false,
+  "checks": [
+    {
+      "name": "json_parse_all",
+      "status": "PASS",
+      "details": "6 JSON files parsed cleanly"
+    },
+    {
+      "name": "markdown_bash_syntax_checks",
+      "status": "PASS",
+      "details": {
+        "block_count": 7,
+        "blocks": [
+          {
+            "block": 1,
+            "lines": 39,
+            "exit": 0,
+            "stderr": ""
+          },
+          {
+            "block": 2,
+            "lines": 33,
+            "exit": 0,
+            "stderr": ""
+          },
+          {
+            "block": 3,
+            "lines": 1,
+            "exit": 0,
+            "stderr": ""
+          },
+          {
+            "block": 4,
+            "lines": 98,
+            "exit": 0,
+            "stderr": ""
+          },
+          {
+            "block": 5,
+            "lines": 2,
+            "exit": 0,
+            "stderr": ""
+          },
+          {
+            "block": 6,
+            "lines": 12,
+            "exit": 0,
+            "stderr": ""
+          },
+          {
+            "block": 7,
+            "lines": 2,
+            "exit": 0,
+            "stderr": ""
+          }
+        ],
+        "note": "Syntax validation only; does not execute commands"
+      }
+    },
+    {
+      "name": "source_script_ast_parse",
+      "status": "PASS",
+      "details": "6 Python scripts parsed cleanly"
+    },
+    {
+      "name": "recover_runtime_cli_positional_prefix",
+      "status": "PASS",
+      "details": {
+        "exit_code": 0,
+        "has_positional_prefix": true,
+        "has_flag_prefix": false
+      }
+    },
+    {
+      "name": "env_var_spelling_parity",
+      "status": "PASS",
+      "details": {
+        "misspellings_found": [],
+        "agrisence_db_path_mentions": 5,
+        "all_agrisence_db_path_are_forbidden_notices": true
+      }
+    },
+    {
+      "name": "positional_prefix_guardrail",
+      "status": "PASS",
+      "details": {
+        "mentions": [
+          [
+            97,
+            "#    (Only invoke when separately authorized; prefix \"$R\" is POSITIONAL, never --prefix)"
+          ],
+          [
+            105,
+            "### B.3 Critical CLI Syntax Guardrail (`prefix` Is Positional, NEVER `--prefix`)"
+          ],
+          [
+            115,
+            "- **INVALID (exits `2`):** `python3 -B scripts/parallel/p1-runtime/recover_runtime.py recover --cold --prefix /path/to/runtime ...` (this caused the historical `R7-A` initial `exit 2` before retry)."
+          ],
+          [
+            161,
+            "| `2` | `argparse` CLI syntax error (e.g., invalid `--prefix` flag) | Fix positional/flag CLI arguments and retry cleanly. |"
+          ]
+        ]
+      }
+    },
+    {
+      "name": "loopback_only_bind_check",
+      "status": "PASS",
+      "details": {
+        "unsafe_0_0_0_0_hits": []
+      }
+    },
+    {
+      "name": "secret_pattern_scan",
+      "status": "PASS",
+      "details": {
+        "secret_hits": []
+      }
+    },
+    {
+      "name": "individual_requirements_matrix_11_of_11",
+      "status": "PASS",
+      "details": {
+        "total": 11,
+        "met": 11,
+        "failed": 0,
+        "blocked": 0
+      }
+    },
+    {
+      "name": "strict_scope_and_preservation",
+      "status": "PASS",
+      "details": {
+        "changed_count": 14,
+        "in_scope_only": true,
+        "forbidden_touched": []
+      }
+    },
+    {
+      "name": "handoff_manifest_integrity",
+      "status": "PASS",
+      "details": {
+        "file_count": 4159,
+        "mismatch_count": 0,
+        "cp08_validation_included": true,
+        "self_excluded": true,
+        "cp09_validation_excluded": true
+      }
+    }
+  ]
+}

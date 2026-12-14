@@ -1,3 +1,10 @@
+# P1-05-CP09 final documentation closure — status & guidance
+
+On `arena/f4ef7b58-agrisence` (entry `ce4864d0b7b10a98d0245ec24b17d6194c6a4716`, parent `2df3a056fa09b2c91a0ad437ab1b492c401cecc9` matching `parallel/p1-runtime-recovery`), [`DEPLOYMENT_PREPARATION.md`](DEPLOYMENT_PREPARATION.md) incorporates bounded Corrections A–F (`P1_FINAL_CANDIDATE_READY_FOR_INDEPENDENT_ACCEPTANCE`):
+- Copy-ready detached execution checkout & `C01` ancestry sequence pinned to `f2b79f4580686f2c9b71614b335bb06bd35d9e1f` (never `--prefix` and never passing a doc-only commit as `--entry`).
+- Complete bounded loopback `startup_probe.py` / `a3_launch.py --mode server` procedure, `C12` `model_smoke.py` orchestration, 7-tier versioned release layout, `AGRISENCE_WEATHER_PROVIDER` / `AGRISENCE_TRUSTED_ADAPTER_TOKEN` / `AGRISENSE_DB_PATH` source-exact env spellings, TLS 1.2 min vs. `C11` `TLSv1.3` + `MQTT 5` mTLS precision, and 11-item individual requirement checklist (`evidence/CP09/P1_05_REQUIREMENTS_MATRIX.json`).
+- `P1_REFERENCE_ADJUDICATION_01` (`ACCEPTED` prospectively; historical promotion provenance `UNESTABLISHED`), sandbox rehydration limitations, and General Central residuals (`RT02`, `A6_INT_01`, `F04`/`F05`, final integrated regression, `G01`/`G02`, production deployment authorization, agronomic verification, hardware commissioning) remain explicitly preserved.
+
 # P1-05-CP08 deployment preparation & final handoff — status & guidance
 
 On `arena/f4ef7b58-agrisence` (verified entry `2df3a056fa09b2c91a0ad437ab1b492c401cecc9`, tree `bd05202e525c580214cfe69fa6e879ed2ae876c5`, matching `parallel/p1-runtime-recovery` at entry), `P1_REFERENCE_ADJUDICATION_01` is incorporated (`REFERENCE_ADJUDICATION=ACCEPTED`, `P1_04_FINAL_DISPOSITION=ACCEPTED`, prospective current-state approval only; historical promotion actor/authorization/owner approval `UNESTABLISHED`, `HISTORICAL_AUTHORIZATION_RETROACTIVELY_ASSERTED=false`).

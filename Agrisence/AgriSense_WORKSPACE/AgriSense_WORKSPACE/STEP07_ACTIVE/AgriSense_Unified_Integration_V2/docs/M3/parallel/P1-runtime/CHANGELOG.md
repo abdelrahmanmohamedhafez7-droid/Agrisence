@@ -1,5 +1,17 @@
 # Changes
 
+## 2026-12-14 — P1-05-CP09 Bounded Final Documentation Correction and Closure
+
+- Verified Directive 33 Entry Gate on `arena/f4ef7b58-agrisence` (`ce4864d0b7b10a98d0245ec24b17d6194c6a4716`, tree `304a19609c40ece682cc4e0165ec153c6a73e7a2`, parent `2df3a056fa09b2c91a0ad437ab1b492c401cecc9` matching `parallel/p1-runtime-recovery`) and `4,156`-entry manifest (`fa21bb9897638f98d48b7558b3d06d6fed59c93f300292bac266982ae591e1e4`), recording `evidence/CP09/PROTECTED_REFS_BEFORE.json`.
+- Applied Corrections A–F in `DEPLOYMENT_PREPARATION.md` and companion handoff/status records:
+  - **Correction A:** Added complete copy-ready Linux checkout/ancestry/detached-subject sequence for `f2b79f4580686f2c9b71614b335bb06bd35d9e1f` and explicit 4-commit distinction (qualified executable vs. accepted P1-04 evidence vs. P1-05 documentation vs. future Central candidate).
+  - **Correction B:** Documented `startup_probe.py`, a complete bounded loopback `a3_launch.py --mode server` operational sequence with all required private dirs, env vars, DB assignment bindings, `a3-server-db-attestation-v1` check, `SIGTERM`/`SIGKILL` cleanup, and `C12` `model_smoke.py` 1..10 sequence & prerequisites.
+  - **Correction C:** Added 7-tier versioned release layout separating source, `$R`, `$Q`, `$E`, secrets, authoritative persistent SQLite WAL DB, and disposable A3 verification DBs, explicitly labeling unimplemented service-manager packaging.
+  - **Correction D:** Standardized source-verified `AGRISENCE_WEATHER_PROVIDER` (and `AGRISENCE_WEATHER_*`, `AGRISENCE_FARM_LOCATIONS`, `AGRISENCE_TRUSTED_ADAPTER_TOKEN`) vs. `AGRISENSE_DB_PATH` (and forbidden `AGRISENCE_DB_PATH`).
+  - **Correction E:** Distinguished minimum TLS 1.2 policy (`iot/f04_tls.py`), actual `C11` `TLSv1.3` + `MQTT 5` mTLS/ACL qualification (`R7-E/stages/C11.json`), and future deployment PKI configuration.
+  - **Correction F:** Added 11-row individual requirement acceptance checklist (`P1-05-REQ-01`..`P1-05-REQ-11`) mapped in `evidence/CP09/P1_05_REQUIREMENTS_MATRIX.json`.
+- Generated `evidence/CP09/P1_05_VALIDATION.json` (`bash -n`, JSON parse, CLI parser, env-spelling, secret scan, scope/preservation, manifest validation) and regenerated `HANDOFF_MANIFEST.json`, keeping `evidence/CP08/*`, `evidence/R7-CAMPAIGN/**`, `scripts/parallel/p1-runtime/**`, backend code, and input locks byte-identical (`P1_FINAL_CANDIDATE_READY_FOR_INDEPENDENT_ACCEPTANCE`).
+
 ## 2026-12-14 — P1-05-CP08 Deployment Preparation and Final Handoff Candidate
 
 - Verified Directive 32 Entry Gate on `arena/f4ef7b58-agrisence` matching `parallel/p1-runtime-recovery` at `2df3a056fa09b2c91a0ad437ab1b492c401cecc9` (`tree bd05202e525c580214cfe69fa6e879ed2ae876c5`), descending from qualified `r7-20261214T044845Z` execution subject `f2b79f4580686f2c9b71614b335bb06bd35d9e1f` (`tree 00fbfa908edb1cc0da76b8ddca8ef21e2c68f1d7`), and recorded `evidence/CP08/PROTECTED_REFS_BEFORE.json`.

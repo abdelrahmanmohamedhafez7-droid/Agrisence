@@ -1,21 +1,26 @@
-# P1 Final Handoff Summary (`P1-05-CP08`)
+# P1 Final Handoff Summary (`P1-05-CP09-FINAL-CLOSURE`)
 
 **Repository:** `abdelrahmanmohamedhafez7-droid/Agrisence`  
 **Execution Branch:** `refs/heads/arena/f4ef7b58-agrisence`  
-**Official P1 Reference at Entry:** `refs/heads/parallel/p1-runtime-recovery` (`2df3a056fa09b2c91a0ad437ab1b492c401cecc9`, tree `bd05202e525c580214cfe69fa6e879ed2ae876c5`)  
-**Qualified Cold Execution Subject:** `f2b79f4580686f2c9b71614b335bb06bd35d9e1f` (tree `00fbfa908edb1cc0da76b8ddca8ef21e2c68f1d7`)  
+**Accepted P1-04 Evidence Subject (`parallel/p1-runtime-recovery`):** `2df3a056fa09b2c91a0ad437ab1b492c401cecc9` (`tree bd05202e525c580214cfe69fa6e879ed2ae876c5`)  
+**Qualified Executable Subject:** `f2b79f4580686f2c9b71614b335bb06bd35d9e1f` (`tree 00fbfa908edb1cc0da76b8ddca8ef21e2c68f1d7`)  
 **Accepted Cold Qualification Campaign:** `r7-20261214T044845Z` (`C01`–`C13` PASS, `R7-F` `REUSE`, `1,052` exported files)  
-**Current Handoff Disposition:** `P1_05_COMPLETE_PENDING_INDEPENDENT_FINAL_ACCEPTANCE`
+**Final P1-05 Documentation Entry (`CP08`):** `ce4864d0b7b10a98d0245ec24b17d6194c6a4716` (`tree 304a19609c40ece682cc4e0165ec153c6a73e7a2`, parent `2df3a056...`)  
+**Current Handoff Disposition:** `P1_FINAL_CANDIDATE_READY_FOR_INDEPENDENT_ACCEPTANCE` (pending independent Central acceptance; P1 does not self-approve)
 
 ---
 
 ## 1. Incorporation of `P1_REFERENCE_ADJUDICATION_01` (Bounded Prospective Scope)
 
-This final handoff incorporates `P1_REFERENCE_ADJUDICATION_01` with exact fidelity:
+This final handoff preserves `P1-04` accepted status and incorporates `P1_REFERENCE_ADJUDICATION_01`:
 - **`REFERENCE_ADJUDICATION = ACCEPTED`** and **`P1_04_FINAL_DISPOSITION = ACCEPTED`** for the prospective current-state runtime recovery and qualification baseline at `2df3a056fa09b2c91a0ad437ab1b492c401cecc9` (`r7-20261214T044845Z`).
 - **Prospective Approval Boundary:** Approval applies prospectively to the current state established at `2df3a056fa09b2c91a0ad437ab1b492c401cecc9`.
 - **Historical Promotion Provenance Preserved Honest:** Historical promotion actor, historical promotion authorization, and historical owner approval remain **`UNESTABLISHED`** (`HISTORICAL_AUTHORIZATION_RETROACTIVELY_ASSERTED = false`). Nothing in P1-05 fabricates owner signatures or retroactively asserts historical promotion authorization.
-- **Independent Final Acceptance:** P1-05 is a documentation and deployment-preparation handoff candidate (`P1_05_COMPLETE_PENDING_INDEPENDENT_FINAL_ACCEPTANCE`); P1 does not self-approve final independent acceptance.
+- **Subject Separation:**
+  1. **Qualified executable commit:** `f2b79f4580686f2c9b71614b335bb06bd35d9e1f` (`tree 00fbfa90...`) — exact code executed in `r7-20261214T044845Z`.
+  2. **Accepted P1-04 evidence commit:** `2df3a056fa09b2c91a0ad437ab1b492c401cecc9` (`tree bd05202e...`) — exported `R7` receipts & `4,149`-entry manifest.
+  3. **Final P1-05 documentation commit:** `CP09` final head on `arena/f4ef7b58-agrisence` (descending from `CP08` `ce4864d0...`) — documentation/evidence closure only, never used as an execution subject.
+  4. **Future General Central executable candidate:** Any downstream integration candidate combining cross-lane work requires its own Central qualification.
 
 ---
 
@@ -30,7 +35,8 @@ This final handoff incorporates `P1_REFERENCE_ADJUDICATION_01` with exact fideli
 | `P1-04-CP06..CP06-R6` | `0f04da11...` -> `8b8c3455...` -> `e3ddb230...` -> `3ce20934...` -> `249cd4a6...` | Warm recovery & subset zlib, `R2` C04 direct-URL discovery, `R3` named-pin wheel proof, `R4` LightGBM tag finding, `R5` exact LightGBM exception, `R6` source preservation + exact-byte receipt history. |
 | `P1-04-CP06-R7.1..R7.3-CLOSURE` | `c61b481d...` -> `012200a6...` -> `be7aa48d...` -> `41ecfb25...` -> `d9396e75...` -> `ed9b80dd...` -> `f2b79f45...` | `--stop-after` stage boundaries, progressive `C08` (122 wheels) & `C10` (10 milestones) persistence, content identity, command output classification, fail-closed `export_cold_evidence.py` (`24/24` closure controls). |
 | `R7` Campaign (`r7-20261214T044845Z`) | `f2b79f4580686f2c9b71614b335bb06bd35d9e1f` -> `2df3a056fa09b2c91a0ad437ab1b492c401cecc9` | Staged `R7-A`..`R7-E` (`C01`–`C13` PASS, `COLD_RUNTIME_QUALIFIED`) + `R7-F` full-prefix `REUSE` idempotence (`C13` fingerprint `7bf42743bab50d3e659bf7bd063dee952b4765ad58171f583291763e54453cfb`, `HANDOFF_MANIFEST.json` `4,149` entries `4f1b2781...`). Adjudicated `ACCEPTED` via `P1_REFERENCE_ADJUDICATION_01`. |
-| `P1-05-CP08` | Entry `2df3a056fa09b2c91a0ad437ab1b492c401cecc9` (this commit) | Deployment preparation guide (`DEPLOYMENT_PREPARATION.md`), final handoff (`P1_FINAL_HANDOFF.md`), central review packet (`CENTRAL_REVIEW_PACKET.md`), updated inventory & `evidence/CP08/*`, regenerated `HANDOFF_MANIFEST.json`. |
+| `P1-05-CP08` | `ce4864d0b7b10a98d0245ec24b17d6194c6a4716` | Initial deployment preparation guide, final handoff, central review packet, inventory updates, `evidence/CP08/*`, `4,156`-entry manifest (`fa21bb98...`). |
+| `P1-05-CP09` | Entry `ce4864d0...` -> `CP09` head | Bounded final documentation correction and closure (Corrections A–F: copy-ready checkout/recovery sequence & 4-commit distinction, complete guarded `a3_launch.py` + `startup_probe.py` + `model_smoke.py` procedures, 7-tier release layout, `AGRISENCE_*` env var consistency, TLS 1.2 min vs TLS 1.3 MQTT 5 `C11` precision, 11-item individual requirement checklist, `evidence/CP09/*`). |
 
 ---
 
@@ -41,7 +47,7 @@ This final handoff incorporates `P1_REFERENCE_ADJUDICATION_01` with exact fideli
   - `R7-B` (`C04`–`C07`): `exit 10`, `PARTIAL_STOPPED_AFTER_C07`, `18` exported files (`11` native archives, `6` build-tool wheels, private CPython `3.12.12`, GLVND `1.6.0`).
   - `R7-C` (`C08`): `exit 10`, `PARTIAL_STOPPED_AFTER_C08`, `265` exported files (`122` external wheel archive/install pairs + bundled `pip==25.0.1` + full `venv` content hash).
   - `R7-D` (`C09`–`C10`): `exit 10`, `PARTIAL_STOPPED_AFTER_C10`, `960` exported files (`qualify_packages.py --new-runtime`, `runtime.sh --preflight`, Mosquitto `2.0.23`, `f04_identity_forward.so`, `$Q/client` `paho-mqtt==2.1.0`).
-  - `R7-E` (`C11`–`C13`): `exit 0`, `COLD_RUNTIME_QUALIFIED`, `971` exported files (`C11` plugin/broker/A3 startup probe, `C12` `10/10` isolated model smoke cases, `C13` fingerprint `7bf42743...`).
+  - `R7-E` (`C11`–`C13`): `exit 0`, `COLD_RUNTIME_QUALIFIED`, `971` exported files (`C11` live Mosquitto `2.0.23` TLSv1.3 + MQTT 5 across `d1`/`d2`/`gateway`, `5/5` forwarding/ACL pytest nodes, `startup_probe.py` HTTP 200 + DB attestation; `C12` `10/10` isolated model smoke cases; `C13` fingerprint `7bf42743...`).
   - `R7-F` (idempotent `resume --cold`): `exit 0`, `COLD_RUNTIME_QUALIFIED` with verified `C08`/`C10` byte-identity and `C01`–`C13` `REUSE`, `1,052` exported files (`export-verification.json` `status: PASS`, `exact_byte_identity_verified: true`).
 - **Sandbox Rehydration Limitation:** External runtime, broker, evidence, and detached execution directories (`/home/user/p1-r7-exec-r7-20261214T044845Z`, `/home/user/p1-r7-runtime-r7-20261214T044845Z`, `/home/user/p1-r7-broker-r7-20261214T044845Z`, `/home/user/p1-r7-evidence-r7-20261214T044845Z`) did **not** survive sandbox rehydration and are absent from `/home/user`. All committed evidence exports under `docs/M3/parallel/P1-runtime/evidence/R7-CAMPAIGN/r7-20261214T044845Z/` remain byte-identical in Git.
 
@@ -50,23 +56,26 @@ This final handoff incorporates `P1_REFERENCE_ADJUDICATION_01` with exact fideli
 ## 4. P1-05 Deliverables Inventory
 
 All deliverables are scoped strictly inside `docs/M3/parallel/P1-runtime/**`:
-- `DEPLOYMENT_PREPARATION.md` (Sections A–I: prerequisites, cold/resume syntax, identities, secure config placeholders, DB/persistence boundaries, supervision, smoke checks, transfer contract, release-readiness/rollback)
+- `DEPLOYMENT_PREPARATION.md` (Sections A–I + Corrections A–F: copy-ready checkout & recovery sequence, 4-commit distinction, complete guarded `a3_launch.py` / `startup_probe.py` / `model_smoke.py` operational procedures, 7-tier release layout, source-exact `AGRISENCE_*` / `AGRISENSE_*` env parity, TLS 1.2 min vs TLS 1.3 MQTT 5 `C11` qualification precision, SQLite WAL boundaries, provisional `G01`/`G02`/`F04`/`F05`/`A6` labeling, rollback procedures, and 11-row individual requirement checklist)
 - `P1_FINAL_HANDOFF.md` (this document)
 - `CENTRAL_REVIEW_PACKET.md` (Independent & General Central review packet)
 - Updated status/inventory docs: `STATUS.md`, `STATUS.json`, `CHANGELOG.md`, `RECOVERY.md`, `RUNTIME_RECOVERY_AND_QUALIFICATION.md`, `RUNTIME_TRANSFER_CONTRACT.md`, `CANONICAL_IDENTITY.json`, `VERIFIED_INPUTS.json`
-- Regenerated `HANDOFF_MANIFEST.json` (covering `docs/M3/parallel/P1-runtime/**` and `scripts/parallel/p1-runtime/**`, excluding self and `evidence/CP08/P1_05_VALIDATION.json`)
-- Checkpoint `CP08` evidence artifacts under `evidence/CP08/`:
-  - `P1_04_ACCEPTANCE_RECORD.json`
-  - `P1_05_REQUIREMENTS_MATRIX.json`
-  - `P1_05_VALIDATION.json`
-  - `PROTECTED_REFS_BEFORE.json`
+- Regenerated `HANDOFF_MANIFEST.json` (covering `docs/M3/parallel/P1-runtime/**` and `scripts/parallel/p1-runtime/**`, excluding self and `evidence/CP09/P1_05_VALIDATION.json`; `evidence/CP08/P1_05_VALIDATION.json` is preserved and now included in the manifest)
+- Preserved `evidence/CP08/*` (`P1_04_ACCEPTANCE_RECORD.json`, `P1_05_REQUIREMENTS_MATRIX.json`, `P1_05_VALIDATION.json`, `PROTECTED_REFS_BEFORE.json`)
+- New `evidence/CP09/*`:
+  - `evidence/CP09/P1_05_REQUIREMENTS_MATRIX.json` (individual closure of `P1-05-REQ-01`..`P1-05-REQ-11`)
+  - `evidence/CP09/P1_05_VALIDATION.json` (CP09 lightweight static, `bash -n`, parser, env-spelling, and manifest verification)
+  - `evidence/CP09/PROTECTED_REFS_BEFORE.json` (authenticated `gh api` entry ledger at `ce4864d0...`)
 
 ---
 
-## 5. Open Residuals & Explicit Boundaries
+## 5. General Central Residual Obligations & Non-Production Boundaries
 
-1. **Independent P1-05 Final Acceptance:** Pending Central review of `P1-05-CP08` deliverables.
-2. **Consuming-Allocation Cold Qualification & `RT02`:** Clean-host / cross-host transfer (`RT02`) and Windows cold execution remain **untested / unestablished**.
-3. **Provisional / Unsettled Downstream Interfaces:** `G01`/`G02`, `F04`/`F05` connected bridge, and `A6` (`A6_INT_01_STRICT_RECONCILIATION_BEFORE_REUSE`, `OPEN_BLOCKING_APPLICABLE_REUSE`) remain open Central/downstream items.
-4. **Non-Production Safety Locks:** `PRODUCTION_DEPLOYMENT_AUTHORIZED=FALSE`, `actuation_enabled=false`, `DisabledESP32Adapter`, `0/18` crops agronomically verified, Rule 4 irrigation `blocked_unverified_threshold`, `AGRISENSE_WEATHER_PROVIDER=none`.
-5. **Preservation Guarantee:** `scripts/parallel/p1-runtime/**`, backend application code, cross-lane files, `RECOVERY_INPUT_LOCK.json`, `RECOVERY_WHEELS.requirements.txt`, `evidence/R7-CAMPAIGN/**`, and `evidence/CP01..CP07/**` remain byte-identical to `2df3a056fa09b2c91a0ad437ab1b492c401cecc9`.
+These obligations remain explicitly open for **General Central** and the **human owner** (never claimed closed by P1):
+1. **Independent Final P1 Acceptance:** Central review & explicit adjudication of `P1-05-CP09` (`P1_FINAL_CANDIDATE_READY_FOR_INDEPENDENT_ACCEPTANCE`).
+2. **`RT02` Clean-Host & Consuming-Allocation Cold Qualification:** Independent clean-host / cross-host transfer (`RT02`), Windows cold execution, and consuming-allocation cold qualification remain **open / unestablished**.
+3. **`A6_INT_01` Applicable Reuse:** `A6_INT_01_STRICT_RECONCILIATION_BEFORE_REUSE` remains `OPEN_BLOCKING_APPLICABLE_REUSE`.
+4. **Exact Current `F04`/`F05` Executable Candidate Qualification & `G01`/`G02` Final Interfaces:** Downstream `F04`/`F05` and `G01`/`G02` interfaces remain provisional.
+5. **Final Integrated Regression:** General Central full cross-lane integrated regression.
+6. **Production Deployment Authorization, Agronomic Owner Verification (`0/18` crops verified), and Hardware Commissioning (`DisabledESP32Adapter` / `actuation_enabled=false`, `AGRISENCE_WEATHER_PROVIDER=none`, Rule 4 `blocked_unverified_threshold`).**
+7. **Preservation Guarantee:** `scripts/parallel/p1-runtime/**`, backend application code, cross-lane files, `RECOVERY_INPUT_LOCK.json`, `RECOVERY_WHEELS.requirements.txt`, `evidence/R7-CAMPAIGN/**`, `evidence/CP01..CP07/**`, and `evidence/CP08/**` remain byte-identical.
