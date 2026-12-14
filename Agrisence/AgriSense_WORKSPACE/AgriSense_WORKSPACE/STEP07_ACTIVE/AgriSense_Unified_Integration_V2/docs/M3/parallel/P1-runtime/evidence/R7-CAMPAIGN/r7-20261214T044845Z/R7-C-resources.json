@@ -1,0 +1,9 @@
+{
+  "batch_id": "R7-C",
+  "recorded_utc": "2026-12-14T05:03:41Z",
+  "available_ram_kib": 3650616,
+  "cgroup_memory_current": "3673309184",
+  "free_bytes": 9154269184,
+  "free_gib": 8.526,
+  "free_inodes": 5579790
+}

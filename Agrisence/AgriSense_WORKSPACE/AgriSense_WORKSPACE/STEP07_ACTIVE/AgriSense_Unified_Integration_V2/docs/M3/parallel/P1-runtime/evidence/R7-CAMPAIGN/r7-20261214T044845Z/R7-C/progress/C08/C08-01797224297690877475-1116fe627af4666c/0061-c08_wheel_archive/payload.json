@@ -1,0 +1,28 @@
+{
+  "actual_bytes": 7552,
+  "actual_sha256": "9121e2c1fdb355232495be3194c8dfe87ccc2d5dee45947b78e68f499790d7a7",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 18341,
+  "compatible_tags": [
+    "py3-none-any"
+  ],
+  "declared_bytes": 7552,
+  "dist_info": "iniconfig-2.3.1.dist-info",
+  "download_attempts": 1,
+  "expected_bytes": null,
+  "expected_bytes_source": null,
+  "expected_sha256": "9121e2c1fdb355232495be3194c8dfe87ccc2d5dee45947b78e68f499790d7a7",
+  "filename": "iniconfig-2.3.1-py3-none-any.whl",
+  "final_url": "https://files.pythonhosted.org/packages/56/43/4ca9e49d27a1fcf6bece6f6aec0ea46bb9112489b93d4b688fb415457bdb/iniconfig-2.3.1-py3-none-any.whl",
+  "metadata_name": "iniconfig",
+  "metadata_version": "2.3.1",
+  "pin": "iniconfig==2.3.1",
+  "redirect_chain": [],
+  "size_source": "HTTPS_Content-Length",
+  "source_url": "https://files.pythonhosted.org/packages/56/43/4ca9e49d27a1fcf6bece6f6aec0ea46bb9112489b93d4b688fb415457bdb/iniconfig-2.3.1-py3-none-any.whl",
+  "status": "PASS",
+  "wheel_index": 31,
+  "wheel_tags": [
+    "py3-none-any"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "command": [
+    "python3",
+    "-B",
+    "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p1-runtime/export_cold_evidence.py",
+    "--evidence",
+    "/home/user/p1-r7-evidence-r7-20261214T044845Z",
+    "--dest",
+    "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P1-runtime/evidence/R7-CAMPAIGN/r7-20261214T044845Z/R7-C",
+    "--entry",
+    "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+    "--exec-repo",
+    "/home/user/p1-r7-exec-r7-20261214T044845Z",
+    "--pub-repo",
+    "/home/user/Agrisence",
+    "--diagnostic-dest",
+    "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P1-runtime/evidence/R7-CAMPAIGN/r7-20261214T044845Z/R7-C-DIAGNOSTIC",
+    "--run-id",
+    "r7-20261214T044845Z",
+    "--batch-id",
+    "R7-C"
+  ],
+  "exit_code": 0,
+  "stdout": "{\n  \"campaign_disposition\": \"PARTIAL_CHECKPOINT\",\n  \"dest_dir\": \"/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P1-runtime/evidence/R7-CAMPAIGN/r7-20261214T044845Z/R7-C\",\n  \"evidence_origin\": \"ACTUAL_RUNTIME_EVIDENCE\",\n  \"exported_file_count\": 815,\n  \"full_qualification_claimed\": false,\n  \"immutable_execution_commit\": \"f2b79f4580686f2c9b71614b335bb06bd35d9e1f\",\n  \"immutable_execution_tree\": \"00fbfa908edb1cc0da76b8ddca8ef21e2c68f1d7\",\n  \"manifest_sha256\": \"14308d7acffb9c79b70cd0242eee02857588a954e8deca2002e4893ee6ba1846\",\n  \"publication_repo_head\": \"73793219163d93c87d3d403e663f6fb3f8ecb20a\",\n  \"publication_repo_tree\": \"a839137fc9bcf6c8fa3141c8425f49812cb1fd31\",\n  \"run_id\": \"r7-20261214T044845Z\",\n  \"status\": \"EXPORTED\",\n  \"verification\": {\n    \"exact_byte_identity_verified\": true,\n    \"manifest_coverage_exact\": true,\n    \"status\": \"PASS\",\n    \"verified_file_count\": 815,\n    \"verified_utc\": \"2026-12-14T05:03:41Z\"\n  }\n}\n",
+  "stderr": ""
+}

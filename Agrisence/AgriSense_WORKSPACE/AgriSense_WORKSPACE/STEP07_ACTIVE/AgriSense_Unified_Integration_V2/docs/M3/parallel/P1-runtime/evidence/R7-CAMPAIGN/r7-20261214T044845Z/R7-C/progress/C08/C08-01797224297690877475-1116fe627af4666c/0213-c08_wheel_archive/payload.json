@@ -1,0 +1,30 @@
+{
+  "actual_bytes": 188266850,
+  "actual_sha256": "74caf5e34b66d9f3a429af689c1c7128daba1d8208df60e81106b115c00d6fca",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 669050695,
+  "compatible_tags": [
+    "cp312-cp312-manylinux_2_27_x86_64",
+    "cp312-cp312-manylinux_2_28_x86_64"
+  ],
+  "declared_bytes": 188266850,
+  "dist_info": "triton-3.6.0.dist-info",
+  "download_attempts": 1,
+  "expected_bytes": null,
+  "expected_bytes_source": null,
+  "expected_sha256": "74caf5e34b66d9f3a429af689c1c7128daba1d8208df60e81106b115c00d6fca",
+  "filename": "triton-3.6.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+  "final_url": "https://files.pythonhosted.org/packages/ab/a8/cdf8b3e4c98132f965f88c2313a4b493266832ad47fb52f23d14d4f86bb5/triton-3.6.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+  "metadata_name": "triton",
+  "metadata_version": "3.6.0",
+  "pin": "triton==3.6.0",
+  "redirect_chain": [],
+  "size_source": "HTTPS_Content-Length",
+  "source_url": "https://files.pythonhosted.org/packages/ab/a8/cdf8b3e4c98132f965f88c2313a4b493266832ad47fb52f23d14d4f86bb5/triton-3.6.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+  "status": "PASS",
+  "wheel_index": 107,
+  "wheel_tags": [
+    "cp312-cp312-manylinux_2_27_x86_64",
+    "cp312-cp312-manylinux_2_28_x86_64"
+  ]
+}

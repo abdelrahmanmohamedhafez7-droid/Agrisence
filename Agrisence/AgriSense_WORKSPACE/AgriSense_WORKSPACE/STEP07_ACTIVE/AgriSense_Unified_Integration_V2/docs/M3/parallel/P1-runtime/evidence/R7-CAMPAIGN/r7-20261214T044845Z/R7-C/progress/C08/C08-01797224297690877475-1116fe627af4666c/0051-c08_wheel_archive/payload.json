@@ -1,0 +1,28 @@
+{
+  "actual_bytes": 5405250,
+  "actual_sha256": "dfc21898ff025f1e8e67e194965a95a8d4754f452f83454538f98f8a3fcb207e",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 17228343,
+  "compatible_tags": [
+    "cp312-cp312-manylinux_2_28_x86_64"
+  ],
+  "declared_bytes": 5405250,
+  "dist_info": "h5py-3.16.0.dist-info",
+  "download_attempts": 1,
+  "expected_bytes": null,
+  "expected_bytes_source": null,
+  "expected_sha256": "dfc21898ff025f1e8e67e194965a95a8d4754f452f83454538f98f8a3fcb207e",
+  "filename": "h5py-3.16.0-cp312-cp312-manylinux_2_28_x86_64.whl",
+  "final_url": "https://files.pythonhosted.org/packages/9e/e9/1a19e42cd43cc1365e127db6aae85e1c671da1d9a5d746f4d34a50edb577/h5py-3.16.0-cp312-cp312-manylinux_2_28_x86_64.whl",
+  "metadata_name": "h5py",
+  "metadata_version": "3.16.0",
+  "pin": "h5py==3.16.0",
+  "redirect_chain": [],
+  "size_source": "HTTPS_Content-Length",
+  "source_url": "https://files.pythonhosted.org/packages/9e/e9/1a19e42cd43cc1365e127db6aae85e1c671da1d9a5d746f4d34a50edb577/h5py-3.16.0-cp312-cp312-manylinux_2_28_x86_64.whl",
+  "status": "PASS",
+  "wheel_index": 26,
+  "wheel_tags": [
+    "cp312-cp312-manylinux_2_28_x86_64"
+  ]
+}

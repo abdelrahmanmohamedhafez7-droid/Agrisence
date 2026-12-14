@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 1477929,
+  "archive_payload_sha256": "de8d84fbd120d53431df56b24680573c6704454abbb14e0faf7543d421e75a9f",
+  "archive_record_sha256": "d3ffc824ad34a752f930972757b6e45ba54cf9e368ededc2582f1303d2bb67d4",
+  "archive_seq": 71,
+  "archive_sha256": "34633ecf50d16187ab8e5528b7a2530f2feb4e23f300db4672538b51cfc5cd38",
+  "filename": "kiwisolver-1.5.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/home/user/p1-r7-runtime-r7-20261214T044845Z/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/home/user/p1-r7-runtime-r7-20261214T044845Z/.p1-wheel-install-lnevwc63/wheelhouse",
+      "-r",
+      "/home/user/p1-r7-runtime-r7-20261214T044845Z/.p1-wheel-install-lnevwc63/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 461,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "cdeb44978c5477876f69a995f11c9ce3f432f3a93db16ac93cd9b3c62488dd1a",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 17272094720,
+      "installation_expansion_reserve_bytes": 11519812,
+      "reserved_free_bytes": 816826180
+    },
+    "requirement_lines": [
+      "kiwisolver==1.5.1 --hash=sha256:34633ecf50d16187ab8e5528b7a2530f2feb4e23f300db4672538b51cfc5cd38"
+    ],
+    "requirements_sha256": "6346c97514c2b47134567e1b9f381c84c1e331c73c6c415322227d3eefaf4259",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "kiwisolver",
+        "installed_version": "1.5.1",
+        "pin": "kiwisolver==1.5.1"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "kiwisolver==1.5.1",
+  "status": "PASS",
+  "wheel_index": 36
+}

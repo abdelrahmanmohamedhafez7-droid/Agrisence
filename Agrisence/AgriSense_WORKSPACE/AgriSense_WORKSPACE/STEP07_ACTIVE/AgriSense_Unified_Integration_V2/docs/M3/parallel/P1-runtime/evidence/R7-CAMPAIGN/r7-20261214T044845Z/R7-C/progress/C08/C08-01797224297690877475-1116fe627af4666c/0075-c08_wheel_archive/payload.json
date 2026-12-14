@@ -1,0 +1,55 @@
+{
+  "actual_bytes": 3569831,
+  "actual_sha256": "cb19b5afea55b5b61cbb2131095f50538bd608a00655f23ad5d25ae3e3bf1c8d",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 10592451,
+  "compatible_tags": [
+    "py3-none-linux_x86_64"
+  ],
+  "declared_bytes": 3569831,
+  "dist_info": "lightgbm-4.6.0.dist-info",
+  "download_attempts": 1,
+  "expected_bytes": null,
+  "expected_bytes_source": null,
+  "expected_sha256": "cb19b5afea55b5b61cbb2131095f50538bd608a00655f23ad5d25ae3e3bf1c8d",
+  "filename": "lightgbm-4.6.0-py3-none-manylinux_2_28_x86_64.whl",
+  "filename_compatible_tags": [
+    "py3-none-manylinux_2_28_x86_64"
+  ],
+  "final_url": "https://files.pythonhosted.org/packages/42/86/dabda8fbcb1b00bcfb0003c3776e8ade1aa7b413dff0a2c08f457dace22f/lightgbm-4.6.0-py3-none-manylinux_2_28_x86_64.whl",
+  "metadata_name": "lightgbm",
+  "metadata_version": "4.6.0",
+  "pin": "lightgbm==4.6.0",
+  "redirect_chain": [],
+  "size_source": "HTTPS_Content-Length",
+  "source_url": "https://files.pythonhosted.org/packages/42/86/dabda8fbcb1b00bcfb0003c3776e8ade1aa7b413dff0a2c08f457dace22f/lightgbm-4.6.0-py3-none-manylinux_2_28_x86_64.whl",
+  "status": "PASS",
+  "tag_mismatch_exception": {
+    "archive_bytes": 3569831,
+    "archive_sha256": "cb19b5afea55b5b61cbb2131095f50538bd608a00655f23ad5d25ae3e3bf1c8d",
+    "canonical_name": "lightgbm",
+    "filename": "lightgbm-4.6.0-py3-none-manylinux_2_28_x86_64.whl",
+    "filename_tags": [
+      "py3-none-manylinux_2_28_x86_64"
+    ],
+    "id": "CP06-R5-LIGHTGBM-4.6.0-EXACT-ARTIFACT-TAG-MISMATCH",
+    "pin": "lightgbm==4.6.0",
+    "scope": "one exact lock-derived LightGBM wheel; no other candidate is eligible",
+    "strict_filename_wheel_intersection": [],
+    "target_compatibility_still_required_for_both_tag_sets": true,
+    "url": "https://files.pythonhosted.org/packages/42/86/dabda8fbcb1b00bcfb0003c3776e8ade1aa7b413dff0a2c08f457dace22f/lightgbm-4.6.0-py3-none-manylinux_2_28_x86_64.whl",
+    "version": "4.6.0",
+    "wheel_metadata_bytes": 106,
+    "wheel_metadata_sha256": "f7500c694fe3499b3db6a0c36dbc1ef817ab28f9e62d2c561fd7481a0283a2d3",
+    "wheel_metadata_tags": [
+      "py3-none-linux_x86_64"
+    ]
+  },
+  "wheel_index": 38,
+  "wheel_metadata_compatible_tags": [
+    "py3-none-linux_x86_64"
+  ],
+  "wheel_tags": [
+    "py3-none-linux_x86_64"
+  ]
+}
