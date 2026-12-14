@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="0" skipped="0" tests="6" time="11.945" timestamp="2026-12-14T22:13:16.292352+00:00" hostname="e2b.local"><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_normal_stop_revoked_f02_session_cannot_publish" time="1.949"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_normal_stop_superseded_f03_authority_after_admission_cannot_publish" time="1.675"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_normal_stop_expired_at_handoff_cannot_publish" time="1.641"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_revocation_between_consumption_and_handoff" time="2.200"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_handoff_releases_authority_lease_before_puback" time="2.062"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_owner_failure_after_consumption_before_handoff_refuses" time="2.026"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase></testsuite></testsuites>
