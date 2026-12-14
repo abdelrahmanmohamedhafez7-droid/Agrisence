@@ -1,0 +1,62 @@
+{
+  "decision": "CP04_R1_PRESERVED_CORRECTION_REQUIRED_NOT_ACCEPTED",
+  "issuer": "INDEPENDENT_P4_LANE_CENTRAL",
+  "subject_commit": "744c38eaf837155a486d6fea5514d94cdfb9f5de",
+  "subject_tree": "7dff056dcdd301d32420a8ea187dfd5e93c491c1",
+  "subject_parent": "1b1c90c179d31118efe582c822e23e4c4ca9f0f3",
+  "base_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+  "actual_uploaded_patch": {
+    "bytes": 4143520,
+    "sha256": "7bd554d04b8b3c6867b99a930c02edd6bb8f784464811d6499f00f56c5f65b2f",
+    "qualification": "Applied to isolated index; historical one-byte ff vector restored from manifest-verified accepted bytes after text-transfer U+FFFD substitution. Exact full tree reproduced by remote reconstruction."
+  },
+  "verification": {
+    "manifest_entries": 248,
+    "json_files": 87,
+    "candidate_files": 249,
+    "incremental_changed_paths": 37,
+    "protected_refs": 25,
+    "scope": "P4_ONLY",
+    "git_diff_check": "PASS",
+    "exact_tree": "PASS",
+    "arena_reported_checks": 113,
+    "arena_reported_passed": 113,
+    "independent_runner_attempted": 113,
+    "independent_passed": 112,
+    "independent_negative_controls_passed": 11,
+    "independent_package_integrity_check": "NOT_REPRODUCED_LOCALLY_MISSING_PINNED_GIT_TREE; separately checked scope, bytes and remote identity",
+    "strict_parser_rerun": false,
+    "physical_output": false
+  },
+  "model_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+  "findings": [
+    {
+      "id": "P4-SAF-01",
+      "range": "149-172,185-209",
+      "observed": "Synthetic run authorized_runtime_s=20; at t=19 correlated stop handed off and failed result accepted as STATE_CLAIM_ONLY; at t=20 monitor has cutoff_required empty, current intent stop, state REPORTED. Stop replaces original run supervision.",
+      "required": "Retain outstanding run supervision and original deadlines independently of latest command; failed/unknown/unconfirmed stop cannot discharge protection. Do not claim physical stopped from result."
+    },
+    {
+      "id": "P4-SAF-02",
+      "range": "193-209",
+      "observed": "Run failed -> REPORTED; run unknown -> UNCERTAIN; monitor leaves cutoff_required empty while other inputs valid.",
+      "required": "Latch protection requirement for any possibly-active resource with failed/unknown outcome; preserve uncertainty and result identity without fabricated physical state."
+    },
+    {
+      "id": "P4-SAF-03",
+      "range": "100-105,167-168,185-192",
+      "observed": "Crash after stop handoff; new reference boot returns RECOVERY_REQUIRED with empty cutoff_required; monitor still empty. Restart after unknown run produces same gap.",
+      "required": "Reconstruct conservative protection obligations from unresolved durable records or journal corruption before new work; no automatic replay; cannot claim actual physical stop."
+    },
+    {
+      "id": "P4-SAF-04",
+      "range": "149-153,193-209",
+      "observed": "Run handoff then completed/running state claim sets REPORTED; valid correlated stop returns UNRESOLVED.",
+      "required": "Model a safe correlated stop of an ongoing reported run without enabling new starts or blind replay. If admission cannot safely establish correlation, independently require protection; do not bypass authority/expiry."
+    }
+  ],
+  "shared_update": "evidence/GENERAL_CENTRAL_TTL01_SUPPLEMENTARY_UPDATE.md",
+  "cp04_accepted": false,
+  "cp05_authorized": false,
+  "next_action": "P4_CP04_R2_TARGETED_SAFETY_CORRECTION"
+}

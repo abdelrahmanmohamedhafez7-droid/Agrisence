@@ -1,9 +1,9 @@
 {
   "lane": "P4",
-  "checkpoint": "P4_CP04_R1_ACTUATION_AND_LOCAL_SAFETY",
+  "checkpoint": "P4_CP04_R1_INDEPENDENT_CORRECTIVE_REVIEW",
   "base_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
   "subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-  "status": "CP04_LOCAL_CANDIDATE_READY_FOR_INDEPENDENT_REVIEW",
+  "status": "CP04_R1_PRESERVED_CORRECTION_REQUIRED_NOT_ACCEPTED",
   "lane_accepted": false,
   "project_accepted": false,
   "completed": [
@@ -42,12 +42,12 @@
     "CP04:source-backed admission/control/safety/recovery design;independent pump/A/B mock reference;113unique checks and11causalnegativecontrols passed;no parser/physical claim."
   ],
   "remaining": [
-    "Independent P4 Central CP04 review;shared/native/asbuilt/calibration/physical gates remain OPEN"
+    "Targeted correction P4-SAF-01 through P4-SAF-04 and causal controls; CP04 acceptance withheld. Final shared/runtime/native/physical gates remain pending."
   ],
   "dependency_pins": {
     "A4_FINAL": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
     "BASE": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-    "PUBLISHED_ENTRY": "1b1c90c179d31118efe582c822e23e4c4ca9f0f3"
+    "PUBLISHED_ENTRY": "744c38eaf837155a486d6fea5514d94cdfb9f5de"
   },
   "test_results": {
     "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R2_TEST_RESULTS.json",
@@ -59,14 +59,19 @@
     "skipped": 0,
     "qualification": "Host checks only; no native/canonical runtime, device or hardware qualification."
   },
-  "blockers": [],
-  "next_action": "P4_CP04_INDEPENDENT_CENTRAL_REVIEW",
+  "blockers": [
+    "P4-SAF-01",
+    "P4-SAF-02",
+    "P4-SAF-03",
+    "P4-SAF-04"
+  ],
+  "next_action": "P4_CP04_R2_TARGETED_SAFETY_CORRECTION",
   "general_central_review_required": true,
   "owner_action_required": false,
-  "next_action_gate": "CP04 mock-only candidate review; no CP05,productionfirmware or physical authorization",
+  "next_action_gate": "Only scoped mock model, related contract, and host verification corrections authorized. No CP05 or physical/live execution.",
   "recovered_archive_sha": "44f494c0453933623e539d6cb31fffcefe84a1ae",
   "publication_authority": "INDEPENDENT_P4_LANE_CENTRAL",
-  "prior_published_entry": "1b1c90c179d31118efe582c822e23e4c4ca9f0f3",
+  "prior_published_entry": "744c38eaf837155a486d6fea5514d94cdfb9f5de",
   "cp02_authorized": true,
   "r3_test_results": "evidence/CP01_R3_TEST_RESULTS.json",
   "r4_closure_ledger": "evidence/CP01_R4_CLOSURE_LEDGER.json",
@@ -120,7 +125,7 @@
   "cp02_accepted_candidate_commit": "88dc10396aca047f39d1cda75242d86dbcdad822",
   "cp02_accepted_candidate_tree": "8b2a5a321e4e8cc17d4e0005ea1fd32cce409b62",
   "cp02_independent_acceptance_record": "evidence/CP02_INDEPENDENT_CENTRAL_ACCEPTANCE.json",
-  "shared_transport_review_item": "TTL-01 OPEN_FAIL_CLOSED; General Central owns closure within F04_CP03_SC01.",
+  "shared_transport_review_item": "TTL-01 supplementary accepted at 1089d60a75bcec7e704f4d038b1e6f0ba131ff06 per General Central; final canonical/runtime and SC01-SC04 acceptance pending.",
   "cp03_accepted": true,
   "cp04_authorized": true,
   "CP03_ACCEPTED": true,
@@ -158,5 +163,7 @@
     "blocked": 0,
     "negative_controls_executed": 11,
     "negative_controls_passed": 11
-  }
+  },
+  "cp04_independent_review_record": "evidence/CP04_R1_INDEPENDENT_CORRECTIVE_REVIEW.json",
+  "ttl01_supplementary_update_record": "evidence/GENERAL_CENTRAL_TTL01_SUPPLEMENTARY_UPDATE.md"
 }

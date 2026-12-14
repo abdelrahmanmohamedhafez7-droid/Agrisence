@@ -335,3 +335,12 @@ No productionfirmware/sharedsource changes,GPIO/serial/broker/device/productionD
 flash,physicaloperation,deployment,push,merge orA7rerun. Stop at independentCentralreview.
 Publication Central-owned. Preferincrementalpatch; binary-safeZIP protects historical
 invalidUTF8 byte in cumulative recovery; both reconstructed trees andvectorhashes verified.
+
+
+## Independent P4 Central CP04 R1 review — corrective gate
+
+Exact R1 candidate 744c38eaf837155a486d6fea5514d94cdfb9f5de, tree 7dff056dcdd301d32420a8ea187dfd5e93c491c1, is preserved; CP04 is NOT accepted. See evidence/CP04_R1_INDEPENDENT_CORRECTIVE_REVIEW.json. Independent re-execution reproduced 112 behavioral/mutation checks; the Git-backed package check could not run in the local patch-only index, with manifest/scope/remote identity checked separately. Four material mock-reference findings P4-SAF-01 through P4-SAF-04 require targeted correction and causal regression tests. No CP05. General Central TTL-01 supplementary acceptance is recorded in evidence/GENERAL_CENTRAL_TTL01_SUPPLEMENTARY_UPDATE.md; final shared subject and runtime remain pending. BASE unchanged. No live or physical execution.
+
+NEXT_ACTION=P4_CP04_R2_TARGETED_SAFETY_CORRECTION
+CP04_ACCEPTED=false
+CP05_AUTHORIZED=false
