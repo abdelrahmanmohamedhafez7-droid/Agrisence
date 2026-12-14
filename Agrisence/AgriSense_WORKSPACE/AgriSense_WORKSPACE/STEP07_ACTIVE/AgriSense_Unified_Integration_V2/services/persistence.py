@@ -523,6 +523,7 @@ class GreenhouseStore:
         self._ensure_policy_columns(conn)
         self._ensure_operation_cycle_column(conn)
         self._ensure_events_cycle_column(conn)
+        self._ensure_pump_stop_authorizations(conn)
         # M3-D irrigation-cycle lifecycle (P0-5): one persisted record per
         # (resource, cycle_number). The cycle is the coherent accounting unit
         # distinguishing lifetime quantities from the current cycle budget:
@@ -541,6 +542,69 @@ class GreenhouseStore:
             notes TEXT,
             PRIMARY KEY (resource_key, cycle_number)
         )""")
+
+    def _ensure_pump_stop_authorizations(self, conn):
+        """Add inert owner-specific stop-intent storage without altering events.
+
+        Presence of a row is not yet dispatch authority. F04's stop gate remains
+        closed until owner validation, lifecycle fencing, and recovery are implemented.
+        This does not use PRAGMA user_version, which belongs to vent migrations.
+        """
+        conn.execute("""CREATE TABLE IF NOT EXISTS pump_stop_authorizations (
+            authorization_id TEXT PRIMARY KEY NOT NULL,
+            request_key TEXT NOT NULL UNIQUE,
+            run_command_id TEXT NOT NULL,
+            device_operation_id TEXT NOT NULL,
+            domain_operation_id TEXT NOT NULL,
+            owner_version INTEGER NOT NULL CHECK(owner_version > 0),
+            creation_event_id TEXT NOT NULL,
+            resource_key TEXT NOT NULL,
+            deployment_mode TEXT NOT NULL,
+            deployment_environment TEXT NOT NULL,
+            tenant_id TEXT NOT NULL,
+            node_id TEXT NOT NULL,
+            issuance_session_id TEXT NOT NULL,
+            expires_at_utc TEXT NOT NULL,
+            request_digest TEXT NOT NULL,
+            state TEXT NOT NULL CHECK(state IN
+                ('authorized','queued','possibly_sent','observed','invalidated','resolved')),
+            created_at_utc TEXT NOT NULL,
+            FOREIGN KEY(domain_operation_id) REFERENCES pump_simulation_operations(operation_id)
+        )""")
+        # Refuse incompatible pre-existing storage; never silently adopt it as
+        # an owner authority or rewrite a table that may contain someone else's data.
+        columns = conn.execute('PRAGMA table_info(pump_stop_authorizations)').fetchall()
+        actual = [(row['name'], row['type'], row['notnull'], row['pk']) for row in columns]
+        names = ['authorization_id', 'request_key', 'run_command_id', 'device_operation_id',
+                 'domain_operation_id', 'owner_version', 'creation_event_id', 'resource_key',
+                 'deployment_mode', 'deployment_environment', 'tenant_id', 'node_id',
+                 'issuance_session_id', 'expires_at_utc', 'request_digest', 'state',
+                 'created_at_utc']
+        expected = [(name, 'INTEGER' if name == 'owner_version' else 'TEXT', 1,
+                     1 if name == 'authorization_id' else 0) for name in names]
+        if actual != expected:
+            raise PersistenceError('incompatible pump stop authorization storage')
+        ddl = conn.execute("SELECT sql FROM sqlite_master WHERE type='table' AND "
+                           "name='pump_stop_authorizations'").fetchone()['sql'].lower()
+        normalized = ''.join(ddl.split()).replace('"', '').replace('`', '')
+        if ('check(owner_version>0)' not in normalized or
+                "check(statein('authorized','queued','possibly_sent','observed','invalidated','resolved'))"
+                not in normalized):
+            raise PersistenceError('pump stop authorization constraints missing')
+        keys = conn.execute('PRAGMA foreign_key_list(pump_stop_authorizations)').fetchall()
+        if not any(row['table'] == 'pump_simulation_operations'
+                   and row['from'] == 'domain_operation_id' and row['to'] == 'operation_id'
+                   for row in keys):
+            raise PersistenceError('pump stop authorization foreign key missing')
+        unique_request = False
+        for idx in conn.execute('PRAGMA index_list(pump_stop_authorizations)').fetchall():
+            if idx['unique']:
+                cols = conn.execute('SELECT name FROM pragma_index_info(?) ORDER BY seqno',
+                                    (idx['name'],)).fetchall()
+                if [r['name'] for r in cols] == ['request_key']:
+                    unique_request = True
+        if not unique_request:
+            raise PersistenceError('pump stop authorization request uniqueness missing')
 
     def _ensure_policy_columns(self, conn):
         """Additive policy-column migration: the original policy table gains the
