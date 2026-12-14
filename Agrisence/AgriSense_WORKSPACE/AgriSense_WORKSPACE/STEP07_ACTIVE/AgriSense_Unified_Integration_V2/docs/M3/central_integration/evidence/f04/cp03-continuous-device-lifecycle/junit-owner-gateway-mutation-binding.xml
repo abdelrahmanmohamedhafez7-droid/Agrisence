@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.411" timestamp="2026-12-14T07:27:04.708193+00:00" hostname="e2b.local"><testcase classname="tests.test_f04_owner_gateway_submission" name="test_normal_gateway_admits_issues_binds_and_still_refuses_dispatch" time="0.158"><failure message="AssertionError: assert ('authorized' == 'queued'&#10;  &#10;  - queued&#10;  + authorized)">tests/test_f04_owner_gateway_submission.py:37: in test_normal_gateway_admits_issues_binds_and_still_refuses_dispatch
+    assert row[0]=='queued' and binding[0]==issued.command.command_id
+E   AssertionError: assert ('authorized' == 'queued'
+E     
+E     - queued
+E     + authorized)</failure></testcase></testsuite></testsuites>

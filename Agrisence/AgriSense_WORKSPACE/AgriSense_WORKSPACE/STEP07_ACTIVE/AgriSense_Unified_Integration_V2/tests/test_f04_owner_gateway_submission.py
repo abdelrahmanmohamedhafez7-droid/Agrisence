@@ -1,0 +1,128 @@
+"""Owner-backed normal gateway submission; publication remains explicitly closed."""
+from dataclasses import replace
+
+import pytest
+import f04_lifecycle_support as L
+from iot import f03_ledger, f03_outbox
+from iot.f04_gateway import GatewayRefused
+from test_f04_owner_stop_admission import world
+
+
+class Transport:
+    class _config:
+        trusted_prefix=L.TRUSTED
+        require_trusted_forwarding=True
+    def __init__(self): self.sent=[]
+    def receive(self,timeout_s): return None
+    def dispatch(self,frame): self.sent.append(frame)
+    def close(self): pass
+
+
+def gateway(ledger,pump,now):
+    transport=Transport()
+    instance=L.integrated_gateway(executor=None,environment=L.BROKER_ENV,transport=transport,
+        clock=lambda:now,ledger_conn=ledger,enforce_preflight=False,
+        domain_domains={'pump':{'service':pump,'farm':'farm-1','plot':'plot-1'}})
+    return instance,transport
+
+
+def test_normal_gateway_admits_issues_binds_and_still_refuses_dispatch(world):
+    pump,ledger,stop,now,path,op=world
+    gw,transport=gateway(ledger,pump,now)
+    issued=gw.issue_command(submission=stop)
+    assert issued.outcome=='recorded'
+    with pump.store._connect() as c:
+        row=c.execute('SELECT state FROM pump_stop_authorizations').fetchone()
+        binding=c.execute('SELECT command_id,wire_sha256 FROM pump_stop_command_bindings').fetchone()
+        assert row[0]=='queued' and binding[0]==issued.command.command_id
+        assert binding[1]==ledger.execute('SELECT wire_sha256 FROM f03_command_ledger WHERE command_id=?',(issued.command.command_id,)).fetchone()[0]
+    repeat=gw.issue_command(submission=stop)
+    assert repeat.outcome=='idempotent_replay' and repeat.command.command_id==issued.command.command_id
+    claim=f03_outbox.claim_specific(ledger,issued.command.command_id,1,owner_token='owner',
+        now_utc=now.isoformat().replace('+00:00','Z'))
+    verdict=gw.dispatch_claimed(claim,owner_token='owner')
+    assert verdict['wire']=='not_attempted' and not transport.sent
+
+
+def test_invalid_lineage_refused_before_f03_submission(world):
+    pump,ledger,stop,now,path,op=world
+    gw,transport=gateway(ledger,pump,now)
+    changed=replace(stop,parameters={**stop.parameters,'stop_run_command_id':'wrong'})
+    before=ledger.execute('SELECT count(*) FROM f03_command_ledger').fetchone()[0]
+    with pytest.raises(GatewayRefused,match='stop_owner_admission_refused'):
+        gw.issue_command(submission=changed)
+    assert ledger.execute('SELECT count(*) FROM f03_command_ledger').fetchone()[0]==before
+    assert not transport.sent
+
+
+def test_owner_changed_after_admission_before_submission_is_not_binding_authority(world,monkeypatch):
+    pump,ledger,stop,now,path,op=world
+    gw,transport=gateway(ledger,pump,now)
+    original=f03_ledger.submit
+    def changing_owner(conn,submission,**kw):
+        pump.transition(op['operation_id'],event_type='fail',event_id='safety-before-submit',
+            expected_version=op['version'],farm=op['farm'],plot=op['plot'],now=now,
+            simulation=True,simulation_confirmed=True,evidence={'reason':'protective fault'})
+        return original(conn,submission,**kw)
+    monkeypatch.setattr(f03_ledger,'submit',changing_owner)
+    with pytest.raises(GatewayRefused,match='stop_owner_binding_refused'):
+        gw.issue_command(submission=stop)
+    row=ledger.execute("SELECT command_id FROM f03_command_ledger WHERE request_id=?",(stop.request_id,)).fetchone()
+    assert row is not None
+    with pump.store._connect() as conn:
+        assert conn.execute('SELECT count(*) FROM pump_stop_command_bindings').fetchone()[0]==0
+    claim=f03_outbox.claim_specific(ledger,row[0],1,owner_token='owner',now_utc=now.isoformat().replace('+00:00','Z'))
+    assert gw.dispatch_claimed(claim,owner_token='owner')['wire']=='not_attempted'
+    assert not transport.sent
+
+
+def test_interruption_after_admission_before_f03_can_resume_exact_request(world,monkeypatch):
+    pump,ledger,stop,now,path,op=world
+    gw,_=gateway(ledger,pump,now)
+    original=f03_ledger.submit
+    def interrupt(*args,**kwargs): raise RuntimeError('injected before F03 commit')
+    monkeypatch.setattr(f03_ledger,'submit',interrupt)
+    with pytest.raises(GatewayRefused,match='submit_refused'):
+        gw.issue_command(submission=stop)
+    assert f03_ledger.find_by_request(ledger,stop.scope,stop.request_id) is None
+    with pump.store._connect() as c:
+        assert c.execute('SELECT state FROM pump_stop_authorizations').fetchone()[0]=='authorized'
+    monkeypatch.setattr(f03_ledger,'submit',original)
+    result=gw.issue_command(submission=stop)
+    assert result.outcome=='recorded'
+    with pump.store._connect() as c:
+        assert c.execute('SELECT state FROM pump_stop_authorizations').fetchone()[0]=='queued'
+
+
+def test_interruption_after_wire_before_owner_binding_recovers_same_command(world,monkeypatch):
+    pump,ledger,stop,now,path,op=world
+    gw,_=gateway(ledger,pump,now)
+    original=pump.bind_stop_command
+    def interrupt(**kwargs): raise RuntimeError('injected before owner binding')
+    monkeypatch.setattr(pump,'bind_stop_command',interrupt)
+    with pytest.raises(GatewayRefused,match='stop_owner_binding_refused'):
+        gw.issue_command(submission=stop)
+    prior=f03_ledger.find_by_request(ledger,stop.scope,stop.request_id)
+    assert prior is not None
+    monkeypatch.setattr(pump,'bind_stop_command',original)
+    replay=gw.issue_command(submission=stop)
+    assert replay.outcome=='idempotent_replay' and replay.command.command_id==prior.command_id
+    with pump.store._connect() as c:
+        assert c.execute('SELECT command_id FROM pump_stop_command_bindings').fetchone()[0]==prior.command_id
+
+
+def test_uncertain_owner_intent_cannot_be_reissued_via_gateway(world):
+    pump,ledger,stop,now,path,op=world
+    gw,transport=gateway(ledger,pump,now)
+    issued=gw.issue_command(submission=stop)
+    claim=f03_outbox.claim_specific(ledger,issued.command.command_id,1,owner_token='owner',
+        now_utc=now.isoformat().replace('+00:00','Z'))
+    pump.record_stop_publication_intent(ledger=ledger,submission=stop,command_id=issued.command.command_id,
+        attempt_no=claim.attempt_no,owner_token='owner',now=now)
+    with pytest.raises(GatewayRefused,match='stop_owner_admission_refused'):
+        gw.issue_command(submission=stop)
+    assert gw.dispatch_claimed(claim,owner_token='owner')['wire']=='not_attempted'
+    assert not transport.sent
+    with pump.store._connect() as c:
+        assert c.execute('SELECT state FROM pump_stop_authorizations').fetchone()[0]=='possibly_sent'
+        assert c.execute('SELECT count(*) FROM pump_stop_publication_intents').fetchone()[0]==1

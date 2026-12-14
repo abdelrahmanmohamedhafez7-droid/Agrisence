@@ -901,12 +901,37 @@ class Gateway:
         if submission is None:
             raise GatewayRefused(GatewayRefusal(
                 'bridge', 'submission_required', boundary='f03_connected'))
-        # Issuing a newer version can supersede a live run in the durable owner.
-        # Refuse before submission until F04 can validate the exact target first.
+        # Submission is distinct from publication: resolve the pump owner only from
+        # trusted gateway construction, and commit its exact original-run admission
+        # before F03 can supersede anything. Dispatch and the transport consumer
+        # remain fail-closed until the consuming publication fence is qualified.
+        stop_owner = None
         if getattr(submission, 'intent', None) == 'pump_stop':
-            raise GatewayRefused(GatewayRefusal(
-                'domain', 'stop_original_run_gate_unavailable',
-                boundary='f04_domain_reconciliation', side_effect_attempted=False))
+            from services.pump_simulation import PumpSimulation
+            binding = self._domain_coordinator._domains.get('pump')
+            if (not isinstance(binding, dict) or not isinstance(binding.get('service'), PumpSimulation)
+                    or submission.resource.resource_type != 'pump'
+                    or submission.scope.mode != 'simulation'
+                    or submission.scope.environment != self._environment
+                    or (binding.get('farm'), binding.get('plot')) !=
+                       (submission.scope.farm, submission.scope.plot)):
+                raise GatewayRefused(GatewayRefusal(
+                    'domain', 'stop_original_run_gate_unavailable',
+                    boundary='f04_domain_reconciliation', side_effect_attempted=False))
+            stop_owner = binding['service']
+            try:
+                admitted = stop_owner.authorize_stop(ledger=self._ledger_conn,
+                                                       submission=submission, now=self._clock())
+                if admitted['state'] == 'authorized':
+                    stop_owner.validate_stop_authorization(ledger=self._ledger_conn,
+                                                           submission=submission, now=self._clock())
+                elif admitted['state'] != 'queued':
+                    raise ValueError('stop has unresolved or terminal publication state')
+            except Exception as exc:              # noqa: BLE001
+                raise GatewayRefused(GatewayRefusal(
+                    'domain', 'stop_owner_admission_refused', boundary='pump_simulation',
+                    detail=f'{type(exc).__name__}: {str(exc)[:180]}',
+                    side_effect_attempted=False)) from exc
 
         import uuid
 
@@ -991,6 +1016,15 @@ class Gateway:
         # command; rebuilding for the minted id would be a second issue, which is not
         # what a retry means.
         if result.command is None or result.command.command_id != command_id:
+            if stop_owner is not None and result.outcome == 'idempotent_replay':
+                try:
+                    stop_owner.bind_stop_command(ledger=self._ledger_conn, submission=submission,
+                                                 command_id=result.command.command_id, now=self._clock())
+                except Exception as exc:          # noqa: BLE001
+                    raise GatewayRefused(GatewayRefusal(
+                        'domain', 'stop_owner_binding_refused', boundary='pump_simulation',
+                        detail=f'{type(exc).__name__}: {str(exc)[:180]}',
+                        side_effect_attempted=True)) from exc
             return result
 
         # 6. Bind the exact bytes and verify the binding is what was built.
@@ -1010,6 +1044,17 @@ class Gateway:
                        'must not be dispatchable',
                 side_effect_attempted=True))
         self._issue_sequence = getattr(self, '_issue_sequence', 0) + 1
+        if stop_owner is not None:
+            try:
+                stop_owner.bind_stop_command(ledger=self._ledger_conn, submission=submission,
+                                             command_id=command_id, now=self._clock())
+            except Exception as exc:              # noqa: BLE001
+                # F03 is already committed; leave its residue non-effecting behind
+                # both stop dispatch guards, never pretend cross-DB atomicity.
+                raise GatewayRefused(GatewayRefusal(
+                    'domain', 'stop_owner_binding_refused', boundary='pump_simulation',
+                    detail=f'{type(exc).__name__}: {str(exc)[:180]}',
+                    side_effect_attempted=True)) from exc
         return result
 
     def dispatch_claimed(self, claim, *, owner_token: str):

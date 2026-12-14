@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.391" timestamp="2026-12-14T07:27:03.974051+00:00" hostname="e2b.local"><testcase classname="tests.test_f04_owner_gateway_submission" name="test_invalid_lineage_refused_before_f03_submission" time="0.142"><failure message="Failed: DID NOT RAISE GatewayRefused">tests/test_f04_owner_gateway_submission.py:52: in test_invalid_lineage_refused_before_f03_submission
+    with pytest.raises(GatewayRefused,match='stop_owner_admission_refused'):
+E   Failed: DID NOT RAISE GatewayRefused</failure></testcase></testsuite></testsuites>
