@@ -1,0 +1,3 @@
+# D42 entry preservation — EXPERIMENTAL_NOT_ACCEPTED
+
+This is evidence-only quarantine, not activation or acceptance of the D41 source. `d41-workspace-snapshot.tar.gz` SHA256 `1e3d4c2d54d182e9aa1bc0b21bf8ee98082e44aa1a7908a6f8bbb4ceeedb61ed`; its 35-file manifest was rechecked successfully on D42 entry. Entry execution head `3d06f1c774c658f33410c40f6d8dec44b3fdc655`, tree `7f7449613fae3fec48b94d0e685a1bc661273409`, parent `9113d3a3d8c9b5ef14a9fee8f00a67496a9c1c83`. Authenticated Central `3649cc69e16ecd49d80ca08a0bf806738a1f888f`. Snapshot and its manifest contain experimental source and receipts, including prior failed attempts; no runtime, root bundles or databases. They must not be treated as a stable executable.
