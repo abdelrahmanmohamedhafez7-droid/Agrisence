@@ -1,0 +1,48 @@
+{
+  "template_class": "UNRESOLVED_NOT_APPROVED",
+  "physical_operation_authorized": false,
+  "boards": [
+    {
+      "project": "main_node",
+      "hardware_id": "HW-620",
+      "exact_board_revision": null,
+      "schematic_reference": null,
+      "pins": [],
+      "buses": [],
+      "power_review": null,
+      "approval": null
+    },
+    {
+      "project": "camera_node",
+      "hardware_id": "HW-624",
+      "exact_board_revision": null,
+      "schematic_reference": null,
+      "pins": [],
+      "buses": [],
+      "power_review": null,
+      "approval": null
+    }
+  ],
+  "pin_record_contract": {
+    "hardware_id": "required intended inventory reference",
+    "signal_name": "team documented actual signal",
+    "gpio": "UNRESOLVED until qualified actual board review",
+    "direction": "reviewed input/output/bidirectional",
+    "active_polarity": "UNRESOLVED",
+    "safe_inactive_state": "UNRESOLVED; no generic safe-low assumption",
+    "boot_strap_constraints": "required",
+    "logic_supply_compatibility": "required",
+    "specialist_approval": "required"
+  },
+  "bus_record_contract": {
+    "manual_revision": "required",
+    "bus_type": "actual reviewed interface",
+    "address_or_register_map": "UNRESOLVED exact manual only",
+    "scaling_and_crc": "UNRESOLVED",
+    "timeout_owner": "driver task",
+    "approval": "required"
+  },
+  "default_gpio": null,
+  "default_bus_address": null,
+  "default_polarity": null
+}

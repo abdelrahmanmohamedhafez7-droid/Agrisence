@@ -1,0 +1,964 @@
+{
+  "source": {
+    "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+    "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/OWNER_HARDWARE_INVENTORY_V2.json",
+    "blob": "fcd4ba2314a0c6f4c7cea2cb14d1d98d820bb1a3",
+    "sha256": "8c6f3c2cca60fcd2dd66f3256aa98483d47b589431913b806a5c55bcc997adbf"
+  },
+  "classification_values": [
+    "INTENDED_INVENTORY",
+    "OWNER_REPORTED_AS_BUILT",
+    "VERIFIED_AS_BUILT",
+    "UNCONFIRMED_ENGINEERING_ADDITION",
+    "NOT_APPLICABLE"
+  ],
+  "owner_report": "OWNER_REPORTED: wiring completed, awaiting backend guidance; no independent evidence supplied",
+  "components": [
+    {
+      "hardware_id": "HW-620",
+      "exact_inventory_name": "ESP32-WROOM-32 DevKit V1 38-pin",
+      "quantity": 1,
+      "intended_role": "Main sensor/control node (sensors, pump, two windows, indicators, safety)",
+      "responsible_firmware_project": "main_node",
+      "responsibility_qualification": "Accountable design owner, not proof of wiring; shared infrastructure reviewed for both projects",
+      "interface_or_driver_class": "board HAL/config",
+      "raw_observation_or_control_role": "Main sensor/control node (sensors, pump, two windows, indicators, safety)",
+      "relevant_backend_consumer": "No direct measurement/API consumer; supports system safely if reviewed",
+      "required_configuration": [
+        "Exact part/revision/manual",
+        "Approved as-built pin/bus/power mapping; unresolved until supplied",
+        "Requires future electrical, communication, isolation and load verification.",
+        "WiFi/Bluetooth, ADC, I2C, SPI and RS485 are NOT claimed enabled or wired.",
+        "Pin count, boot/strap behaviour, ADC-Wi-Fi coexistence and GPIO availability for dual-window + indicators must be reviewed before any pin map is frozen (gate A01/D4).",
+        "This is the intended commissioning boundary, NOT an installed asset."
+      ],
+      "required_evidence": [
+        "Annotated schematic/netlist/photos",
+        "Team datasheet and actual part correspondence",
+        "Qualified review; isolated test logs before commissioning"
+      ],
+      "calibration_requirement": "Approved profile/method/reference/uncertainty for measurements; travel/load/interface characterization for outputs; not applicable as measurement calibration for passive parts",
+      "safe_failure_behavior": "No fabricated healthy state; unavailable observations stay absent/unknown; outputs disabled or approved local safe state; no automatic operation resume",
+      "current_qualification": "INTENDED_INVENTORY",
+      "as_built_status": "OWNER_REPORTED_AS_BUILT",
+      "verified_as_built": false,
+      "source_limitations": [
+        "Requires future electrical, communication, isolation and load verification.",
+        "WiFi/Bluetooth, ADC, I2C, SPI and RS485 are NOT claimed enabled or wired.",
+        "Pin count, boot/strap behaviour, ADC-Wi-Fi coexistence and GPIO availability for dual-window + indicators must be reviewed before any pin map is frozen (gate A01/D4).",
+        "This is the intended commissioning boundary, NOT an installed asset."
+      ]
+    },
+    {
+      "hardware_id": "HW-624",
+      "exact_inventory_name": "ESP32-CAM AI-Thinker + OV2640",
+      "quantity": 1,
+      "intended_role": "Color image node (automatic/embedded JPEG capture, status, HTTPS upload)",
+      "responsible_firmware_project": "camera_node",
+      "responsibility_qualification": "Accountable design owner, not proof of wiring; shared infrastructure reviewed for both projects",
+      "interface_or_driver_class": "camera board HAL",
+      "raw_observation_or_control_role": "Color image node (automatic/embedded JPEG capture, status, HTTPS upload)",
+      "relevant_backend_consumer": "heartbeat; capture/JPEG admission G03 pending",
+      "required_configuration": [
+        "Exact part/revision/manual",
+        "Approved as-built pin/bus/power mapping; unresolved until supplied",
+        "Fixed camera observes only its field of view.",
+        "Color JPEG from OV2640; backend performs RGB conversion and per-model preprocessing.",
+        "No disease inference runs on the MCU.",
+        "Programming via FTDI (HW-628); logic level and power arrangement must be verified before connecting.",
+        "PSRAM/config, lighting and framing affect usable images; camera-domain model performance must be validated on independent labeled data, not assumed from model confidence."
+      ],
+      "required_evidence": [
+        "Annotated schematic/netlist/photos",
+        "Team datasheet and actual part correspondence",
+        "Qualified review; isolated test logs before commissioning"
+      ],
+      "calibration_requirement": "Approved profile/method/reference/uncertainty for measurements; travel/load/interface characterization for outputs; not applicable as measurement calibration for passive parts",
+      "safe_failure_behavior": "No fabricated healthy state; unavailable observations stay absent/unknown; outputs disabled or approved local safe state; no automatic operation resume",
+      "current_qualification": "INTENDED_INVENTORY",
+      "as_built_status": "OWNER_REPORTED_AS_BUILT",
+      "verified_as_built": false,
+      "source_limitations": [
+        "Fixed camera observes only its field of view.",
+        "Color JPEG from OV2640; backend performs RGB conversion and per-model preprocessing.",
+        "No disease inference runs on the MCU.",
+        "Programming via FTDI (HW-628); logic level and power arrangement must be verified before connecting.",
+        "PSRAM/config, lighting and framing affect usable images; camera-domain model performance must be validated on independent labeled data, not assumed from model confidence."
+      ]
+    },
+    {
+      "hardware_id": "HW-611",
+      "exact_inventory_name": "BME280 temperature/humidity/pressure sensor",
+      "quantity": 1,
+      "intended_role": "Indoor air temperature, relative humidity and pressure measurement",
+      "responsible_firmware_project": "main_node",
+      "responsibility_qualification": "Accountable design owner, not proof of wiring; shared infrastructure reviewed for both projects",
+      "interface_or_driver_class": "I2C environmental driver candidate",
+      "raw_observation_or_control_role": "Indoor air temperature, relative humidity and pressure measurement",
+      "relevant_backend_consumer": "F02 measurement projection; Rule3 typed context; climate only exact eligible features",
+      "required_configuration": [
+        "Exact part/revision/manual",
+        "Approved as-built pin/bus/power mapping; unresolved until supplied",
+        "One BME280 cannot observe two locations: indoor AND outdoor context cannot be obtained simultaneously from this single device.",
+        "Pressure is NOT consumed by the current model contract.",
+        "No datasheet verification, calibration or range verification is performed; ranges assumed from the intended part class only.",
+        "Missing outdoor/second-location observations must remain explicit unavailable inputs, never fabricated."
+      ],
+      "required_evidence": [
+        "Annotated schematic/netlist/photos",
+        "Team datasheet and actual part correspondence",
+        "Qualified review; isolated test logs before commissioning"
+      ],
+      "calibration_requirement": "Approved profile/method/reference/uncertainty for measurements; travel/load/interface characterization for outputs; not applicable as measurement calibration for passive parts",
+      "safe_failure_behavior": "No fabricated healthy state; unavailable observations stay absent/unknown; outputs disabled or approved local safe state; no automatic operation resume",
+      "current_qualification": "INTENDED_INVENTORY",
+      "as_built_status": "OWNER_REPORTED_AS_BUILT",
+      "verified_as_built": false,
+      "source_limitations": [
+        "One BME280 cannot observe two locations: indoor AND outdoor context cannot be obtained simultaneously from this single device.",
+        "Pressure is NOT consumed by the current model contract.",
+        "No datasheet verification, calibration or range verification is performed; ranges assumed from the intended part class only.",
+        "Missing outdoor/second-location observations must remain explicit unavailable inputs, never fabricated."
+      ]
+    },
+    {
+      "hardware_id": "HW-615",
+      "exact_inventory_name": "ZTS-3002 7-in-1 soil sensor, RS485",
+      "quantity": 1,
+      "intended_role": "Soil moisture, temperature, EC, pH and device-reported NPK measurement (RS485); NOT soil depth",
+      "responsible_firmware_project": "main_node",
+      "responsibility_qualification": "Accountable design owner, not proof of wiring; shared infrastructure reviewed for both projects",
+      "interface_or_driver_class": "RS485 protocol driver; exact manual/register map unresolved",
+      "raw_observation_or_control_role": "Soil moisture, temperature, EC, pH and device-reported NPK measurement (RS485); NOT soil depth",
+      "relevant_backend_consumer": "R1 soil/R2 suitability/R3 nutrient context/R4 moisture evidence only approved methods",
+      "required_configuration": [
+        "Exact part/revision/manual",
+        "Approved as-built pin/bus/power mapping; unresolved until supplied",
+        "Device-reported NPK registers are EC-derived placeholders unless measurement method and provenance are verified against the exact matching manual; NPK method distinction must stay visible in results.",
+        "Exact register map, electrical details and measurement method must be verified against the exact matching manual before any claim is made.",
+        "RS485 transport and register mapping are UNVERIFIED.",
+        "Depth is NOT a measured quantity; no IP68 rating verification is performed."
+      ],
+      "required_evidence": [
+        "Annotated schematic/netlist/photos",
+        "Team datasheet and actual part correspondence",
+        "Qualified review; isolated test logs before commissioning"
+      ],
+      "calibration_requirement": "Approved profile/method/reference/uncertainty for measurements; travel/load/interface characterization for outputs; not applicable as measurement calibration for passive parts",
+      "safe_failure_behavior": "No fabricated healthy state; unavailable observations stay absent/unknown; outputs disabled or approved local safe state; no automatic operation resume",
+      "current_qualification": "INTENDED_INVENTORY",
+      "as_built_status": "OWNER_REPORTED_AS_BUILT",
+      "verified_as_built": false,
+      "source_limitations": [
+        "Device-reported NPK registers are EC-derived placeholders unless measurement method and provenance are verified against the exact matching manual; NPK method distinction must stay visible in results.",
+        "Exact register map, electrical details and measurement method must be verified against the exact matching manual before any claim is made.",
+        "RS485 transport and register mapping are UNVERIFIED.",
+        "Depth is NOT a measured quantity; no IP68 rating verification is performed."
+      ]
+    },
+    {
+      "hardware_id": "HW-616",
+      "exact_inventory_name": "BH1750 digital light intensity sensor (I2C)",
+      "quantity": 1,
+      "intended_role": "Light intensity (lux) measurement",
+      "responsible_firmware_project": "main_node",
+      "responsibility_qualification": "Accountable design owner, not proof of wiring; shared infrastructure reviewed for both projects",
+      "interface_or_driver_class": "I2C illuminance driver",
+      "raw_observation_or_control_role": "Light intensity (lux) measurement",
+      "relevant_backend_consumer": "raw lux; approved scientific light path only, no climate Iglob substitute",
+      "required_configuration": [
+        "Exact part/revision/manual",
+        "Approved as-built pin/bus/power mapping; unresolved until supplied",
+        "BH1750 lux is NOT global solar irradiance (Iglob, W/m²) and NOT verified PPFD/DLI.",
+        "Lux must not be substituted for Iglob in model features without an explicit, documented and validated spectral conversion.",
+        "The existing daylight lux-to-PPFD estimate is estimated and uncalibrated.",
+        "NO dedicated PPFD/PAR or radiation sensor is in the inventory."
+      ],
+      "required_evidence": [
+        "Annotated schematic/netlist/photos",
+        "Team datasheet and actual part correspondence",
+        "Qualified review; isolated test logs before commissioning"
+      ],
+      "calibration_requirement": "Approved profile/method/reference/uncertainty for measurements; travel/load/interface characterization for outputs; not applicable as measurement calibration for passive parts",
+      "safe_failure_behavior": "No fabricated healthy state; unavailable observations stay absent/unknown; outputs disabled or approved local safe state; no automatic operation resume",
+      "current_qualification": "INTENDED_INVENTORY",
+      "as_built_status": "OWNER_REPORTED_AS_BUILT",
+      "verified_as_built": false,
+      "source_limitations": [
+        "BH1750 lux is NOT global solar irradiance (Iglob, W/m²) and NOT verified PPFD/DLI.",
+        "Lux must not be substituted for Iglob in model features without an explicit, documented and validated spectral conversion.",
+        "The existing daylight lux-to-PPFD estimate is estimated and uncalibrated.",
+        "NO dedicated PPFD/PAR or radiation sensor is in the inventory."
+      ]
+    },
+    {
+      "hardware_id": "HW-614",
+      "exact_inventory_name": "MQ-135 air quality sensor",
+      "quantity": 1,
+      "intended_role": "Raw air-quality indicator ONLY — explicitly NOT a calibrated CO2 measurement",
+      "responsible_firmware_project": "main_node",
+      "responsibility_qualification": "Accountable design owner, not proof of wiring; shared infrastructure reviewed for both projects",
+      "interface_or_driver_class": "ADC raw acquisition",
+      "raw_observation_or_control_role": "Raw air-quality indicator ONLY — explicitly NOT a calibrated CO2 measurement",
+      "relevant_backend_consumer": "raw gas channel only; no CO2 model feature",
+      "required_configuration": [
+        "Exact part/revision/manual",
+        "Approved as-built pin/bus/power mapping; unresolved until supplied",
+        "MQ-135 is cross-sensitive (NH3, alcohol, benzene, smoke, etc.) — raw gas response ≠ CO2 ppm.",
+        "Its raw signal MUST NOT be treated as a trustworthy measured CO2 ppm value or fed into model CO2 features as if calibrated.",
+        "No datasheet-verified CO2 range or response curve is in scope.",
+        "A true CO2 sensor is an unconfirmed engineering addition, NOT part of the confirmed BOM (see engineering_additions_not_confirmed_purchased)."
+      ],
+      "required_evidence": [
+        "Annotated schematic/netlist/photos",
+        "Team datasheet and actual part correspondence",
+        "Qualified review; isolated test logs before commissioning"
+      ],
+      "calibration_requirement": "Approved profile/method/reference/uncertainty for measurements; travel/load/interface characterization for outputs; not applicable as measurement calibration for passive parts",
+      "safe_failure_behavior": "No fabricated healthy state; unavailable observations stay absent/unknown; outputs disabled or approved local safe state; no automatic operation resume",
+      "current_qualification": "INTENDED_INVENTORY",
+      "as_built_status": "OWNER_REPORTED_AS_BUILT",
+      "verified_as_built": false,
+      "source_limitations": [
+        "MQ-135 is cross-sensitive (NH3, alcohol, benzene, smoke, etc.) — raw gas response ≠ CO2 ppm.",
+        "Its raw signal MUST NOT be treated as a trustworthy measured CO2 ppm value or fed into model CO2 features as if calibrated.",
+        "No datasheet-verified CO2 range or response curve is in scope.",
+        "A true CO2 sensor is an unconfirmed engineering addition, NOT part of the confirmed BOM (see engineering_additions_not_confirmed_purchased)."
+      ]
+    },
+    {
+      "hardware_id": "HW-612",
+      "exact_inventory_name": "YF-S401 water flow sensor",
+      "quantity": 1,
+      "intended_role": "Flow pulses for irrigation flow/volume feedback (Rule 4) — calibrate actual flow/volume",
+      "responsible_firmware_project": "main_node",
+      "responsibility_qualification": "Accountable design owner, not proof of wiring; shared infrastructure reviewed for both projects",
+      "interface_or_driver_class": "pulse counter HAL",
+      "raw_observation_or_control_role": "Flow pulses for irrigation flow/volume feedback (Rule 4) — calibrate actual flow/volume",
+      "relevant_backend_consumer": "raw pulses; operation delivery integration/calibration pending SC04",
+      "required_configuration": [
+        "Exact part/revision/manual",
+        "Approved as-built pin/bus/power mapping; unresolved until supplied",
+        "Pulse output requires a calibrated pulse-to-flow and pulse-to-volume conversion verified against the actual pump/flow setup.",
+        "No calibration constant or pulses-per-liter value is recorded in this milestone.",
+        "Actual pump compatibility and deliverability must be verified before any use."
+      ],
+      "required_evidence": [
+        "Annotated schematic/netlist/photos",
+        "Team datasheet and actual part correspondence",
+        "Qualified review; isolated test logs before commissioning"
+      ],
+      "calibration_requirement": "Approved profile/method/reference/uncertainty for measurements; travel/load/interface characterization for outputs; not applicable as measurement calibration for passive parts",
+      "safe_failure_behavior": "No fabricated healthy state; unavailable observations stay absent/unknown; outputs disabled or approved local safe state; no automatic operation resume",
+      "current_qualification": "INTENDED_INVENTORY",
+      "as_built_status": "OWNER_REPORTED_AS_BUILT",
+      "verified_as_built": false,
+      "source_limitations": [
+        "Pulse output requires a calibrated pulse-to-flow and pulse-to-volume conversion verified against the actual pump/flow setup.",
+        "No calibration constant or pulses-per-liter value is recorded in this milestone.",
+        "Actual pump compatibility and deliverability must be verified before any use."
+      ]
+    },
+    {
+      "hardware_id": "HW-613",
+      "exact_inventory_name": "Float switch (tank level)",
+      "quantity": 2,
+      "intended_role": "Discrete low/high tank-level safety signals for irrigation — never an invented tank percentage",
+      "responsible_firmware_project": "main_node",
+      "responsibility_qualification": "Accountable design owner, not proof of wiring; shared infrastructure reviewed for both projects",
+      "interface_or_driver_class": "two independent digital inputs; polarity unresolved",
+      "raw_observation_or_control_role": "Discrete low/high tank-level safety signals for irrigation — never an invented tank percentage",
+      "relevant_backend_consumer": "independent tank safety observations; not percentage",
+      "required_configuration": [
+        "Exact part/revision/manual",
+        "Approved as-built pin/bus/power mapping; unresolved until supplied",
+        "Provides discrete (on/off) level information ONLY; continuous tank percentage must NOT be fabricated from float switches.",
+        "Two floats support below-low / between / above-high / contradictory-unknown states only after commissioned polarity is known.",
+        "No calibration, switching point or dead-band verification is performed."
+      ],
+      "required_evidence": [
+        "Annotated schematic/netlist/photos",
+        "Team datasheet and actual part correspondence",
+        "Qualified review; isolated test logs before commissioning"
+      ],
+      "calibration_requirement": "Approved profile/method/reference/uncertainty for measurements; travel/load/interface characterization for outputs; not applicable as measurement calibration for passive parts",
+      "safe_failure_behavior": "No fabricated healthy state; unavailable observations stay absent/unknown; outputs disabled or approved local safe state; no automatic operation resume",
+      "current_qualification": "INTENDED_INVENTORY",
+      "as_built_status": "OWNER_REPORTED_AS_BUILT",
+      "verified_as_built": false,
+      "source_limitations": [
+        "Provides discrete (on/off) level information ONLY; continuous tank percentage must NOT be fabricated from float switches.",
+        "Two floats support below-low / between / above-high / contradictory-unknown states only after commissioned polarity is known.",
+        "No calibration, switching point or dead-band verification is performed."
+      ]
+    },
+    {
+      "hardware_id": "HW-617",
+      "exact_inventory_name": "R385 DC 12V pump",
+      "quantity": 1,
+      "intended_role": "Bounded irrigation water delivery (Rule 4)",
+      "responsible_firmware_project": "main_node",
+      "responsibility_qualification": "Accountable design owner, not proof of wiring; shared infrastructure reviewed for both projects",
+      "interface_or_driver_class": "pump output interface via reviewed power stage",
+      "raw_observation_or_control_role": "Bounded irrigation water delivery (Rule 4)",
+      "relevant_backend_consumer": "F03 pump resource; no physical activation accepted",
+      "required_configuration": [
+        "Exact part/revision/manual",
+        "Approved as-built pin/bus/power mapping; unresolved until supplied",
+        "Requires future electrical verification and local safety interlocks (dry-run, flow mismatch, bounded dosing).",
+        "No command-state, flow or delivered-volume verification is performed.",
+        "V1 recorded this part class as 'DC 6-12V mini aquarium water pump R385'; the plan records 12V — exact operating voltage, head/flow curve and duty limits must be verified against the actual unit before commissioning."
+      ],
+      "required_evidence": [
+        "Annotated schematic/netlist/photos",
+        "Team datasheet and actual part correspondence",
+        "Qualified review; isolated test logs before commissioning"
+      ],
+      "calibration_requirement": "Approved profile/method/reference/uncertainty for measurements; travel/load/interface characterization for outputs; not applicable as measurement calibration for passive parts",
+      "safe_failure_behavior": "No fabricated healthy state; unavailable observations stay absent/unknown; outputs disabled or approved local safe state; no automatic operation resume",
+      "current_qualification": "INTENDED_INVENTORY",
+      "as_built_status": "OWNER_REPORTED_AS_BUILT",
+      "verified_as_built": false,
+      "source_limitations": [
+        "Requires future electrical verification and local safety interlocks (dry-run, flow mismatch, bounded dosing).",
+        "No command-state, flow or delivered-volume verification is performed.",
+        "V1 recorded this part class as 'DC 6-12V mini aquarium water pump R385'; the plan records 12V — exact operating voltage, head/flow curve and duty limits must be verified against the actual unit before commissioning."
+      ]
+    },
+    {
+      "hardware_id": "HW-619",
+      "exact_inventory_name": "5V single-channel relay module",
+      "quantity": 1,
+      "intended_role": "Pump switching",
+      "responsible_firmware_project": "main_node",
+      "responsibility_qualification": "Accountable design owner, not proof of wiring; shared infrastructure reviewed for both projects",
+      "interface_or_driver_class": "relay switching HAL; inactive polarity unresolved",
+      "raw_observation_or_control_role": "Pump switching",
+      "relevant_backend_consumer": "No direct measurement/API consumer; supports system safely if reviewed",
+      "required_configuration": [
+        "Exact part/revision/manual",
+        "Approved as-built pin/bus/power mapping; unresolved until supplied",
+        "V1 recorded an active-low JQC3F-05VDC-C variant; exact module and contact rating must be confirmed.",
+        "Intended for the pump path ONLY; vent actuation is via SG90 servos (HW-623).",
+        "Inductive-load suppression for the pump motor is not yet in the confirmed BOM (see engineering additions).",
+        "Requires future electrical verification and local safety interlocks; no switching-duration or load verification is performed."
+      ],
+      "required_evidence": [
+        "Annotated schematic/netlist/photos",
+        "Team datasheet and actual part correspondence",
+        "Qualified review; isolated test logs before commissioning"
+      ],
+      "calibration_requirement": "Approved profile/method/reference/uncertainty for measurements; travel/load/interface characterization for outputs; not applicable as measurement calibration for passive parts",
+      "safe_failure_behavior": "No fabricated healthy state; unavailable observations stay absent/unknown; outputs disabled or approved local safe state; no automatic operation resume",
+      "current_qualification": "INTENDED_INVENTORY",
+      "as_built_status": "OWNER_REPORTED_AS_BUILT",
+      "verified_as_built": false,
+      "source_limitations": [
+        "V1 recorded an active-low JQC3F-05VDC-C variant; exact module and contact rating must be confirmed.",
+        "Intended for the pump path ONLY; vent actuation is via SG90 servos (HW-623).",
+        "Inductive-load suppression for the pump motor is not yet in the confirmed BOM (see engineering additions).",
+        "Requires future electrical verification and local safety interlocks; no switching-duration or load verification is performed."
+      ]
+    },
+    {
+      "hardware_id": "HW-623",
+      "exact_inventory_name": "SG90 micro servo motor",
+      "quantity": 2,
+      "intended_role": "Window A and Window B actuators (greenhouse dual-window ventilation)",
+      "responsible_firmware_project": "main_node",
+      "responsibility_qualification": "Accountable design owner, not proof of wiring; shared infrastructure reviewed for both projects",
+      "interface_or_driver_class": "two independent PWM command interfaces; NOT position feedback",
+      "raw_observation_or_control_role": "Window A and Window B actuators (greenhouse dual-window ventilation)",
+      "relevant_backend_consumer": "F03 window a/b resources; independent feedback absent",
+      "required_configuration": [
+        "Exact part/revision/manual",
+        "Approved as-built pin/bus/power mapping; unresolved until supplied",
+        "A commanded PWM angle is NOT a verified window position; no position feedback path is in the confirmed BOM.",
+        "Do NOT assume SG90 torque is adequate for the actual window load; mechanical load review required (gate D5/C04).",
+        "Two servos give each window independent identity; a single shared command must not be recorded as two confirmed results.",
+        "Requires future electrical verification, separate supply branch (HW-622) and local safety interlocks."
+      ],
+      "required_evidence": [
+        "Annotated schematic/netlist/photos",
+        "Team datasheet and actual part correspondence",
+        "Qualified review; isolated test logs before commissioning"
+      ],
+      "calibration_requirement": "Approved profile/method/reference/uncertainty for measurements; travel/load/interface characterization for outputs; not applicable as measurement calibration for passive parts",
+      "safe_failure_behavior": "No fabricated healthy state; unavailable observations stay absent/unknown; outputs disabled or approved local safe state; no automatic operation resume",
+      "current_qualification": "INTENDED_INVENTORY",
+      "as_built_status": "OWNER_REPORTED_AS_BUILT",
+      "verified_as_built": false,
+      "source_limitations": [
+        "A commanded PWM angle is NOT a verified window position; no position feedback path is in the confirmed BOM.",
+        "Do NOT assume SG90 torque is adequate for the actual window load; mechanical load review required (gate D5/C04).",
+        "Two servos give each window independent identity; a single shared command must not be recorded as two confirmed results.",
+        "Requires future electrical verification, separate supply branch (HW-622) and local safety interlocks."
+      ]
+    },
+    {
+      "hardware_id": "HW-618",
+      "exact_inventory_name": "MAX3485 RS485-TTL 3.3V interface module",
+      "quantity": 1,
+      "intended_role": "Soil bus interface (RS485 bridge for ZTS-3002)",
+      "responsible_firmware_project": "main_node",
+      "responsibility_qualification": "Accountable design owner, not proof of wiring; shared infrastructure reviewed for both projects",
+      "interface_or_driver_class": "RS485 transceiver interface candidate",
+      "raw_observation_or_control_role": "Soil bus interface (RS485 bridge for ZTS-3002)",
+      "relevant_backend_consumer": "No direct measurement/API consumer; supports system safely if reviewed",
+      "required_configuration": [
+        "Exact part/revision/manual",
+        "Approved as-built pin/bus/power mapping; unresolved until supplied",
+        "3.3V TTL levels require correct level translation; no isolation is claimed.",
+        "V1 recorded this part class without a chip designation; MAX3485 is the plan's named candidate — exact module must be confirmed.",
+        "Requires future electrical, protocol and isolation verification; not wired in this milestone."
+      ],
+      "required_evidence": [
+        "Annotated schematic/netlist/photos",
+        "Team datasheet and actual part correspondence",
+        "Qualified review; isolated test logs before commissioning"
+      ],
+      "calibration_requirement": "Approved profile/method/reference/uncertainty for measurements; travel/load/interface characterization for outputs; not applicable as measurement calibration for passive parts",
+      "safe_failure_behavior": "No fabricated healthy state; unavailable observations stay absent/unknown; outputs disabled or approved local safe state; no automatic operation resume",
+      "current_qualification": "INTENDED_INVENTORY",
+      "as_built_status": "OWNER_REPORTED_AS_BUILT",
+      "verified_as_built": false,
+      "source_limitations": [
+        "3.3V TTL levels require correct level translation; no isolation is claimed.",
+        "V1 recorded this part class without a chip designation; MAX3485 is the plan's named candidate — exact module must be confirmed.",
+        "Requires future electrical, protocol and isolation verification; not wired in this milestone."
+      ]
+    },
+    {
+      "hardware_id": "HW-621",
+      "exact_inventory_name": "12V 5A power supply",
+      "quantity": 1,
+      "intended_role": "shared physical infrastructure; team must document both board allocations",
+      "responsible_firmware_project": "main_node",
+      "responsibility_qualification": "Accountable design owner, not proof of wiring; shared infrastructure reviewed for both projects",
+      "interface_or_driver_class": "passive mechanical/electrical accessory; no runtime firmware driver",
+      "raw_observation_or_control_role": "Power candidate for actuators and converter input — load/peak verification required",
+      "relevant_backend_consumer": "No direct measurement/API consumer; supports system safely if reviewed",
+      "required_configuration": [
+        "Exact part/revision/manual",
+        "Approved as-built pin/bus/power mapping; unresolved until supplied",
+        "Sufficiency of 12V/5A for pump + two servos + control electronics simultaneously is NOT assumed; load/peak budget required (gate A01).",
+        "Requires future electrical, isolation and load verification; no supply, ripple or grounding verification is performed.",
+        "AC/DC input certification is NOT verified here; mains work only by a qualified person."
+      ],
+      "required_evidence": [
+        "Annotated schematic/netlist/photos",
+        "Team datasheet and actual part correspondence",
+        "Qualified review; isolated test logs before commissioning"
+      ],
+      "calibration_requirement": "Approved profile/method/reference/uncertainty for measurements; travel/load/interface characterization for outputs; not applicable as measurement calibration for passive parts",
+      "safe_failure_behavior": "No fabricated healthy state; unavailable observations stay absent/unknown; outputs disabled or approved local safe state; no automatic operation resume",
+      "current_qualification": "INTENDED_INVENTORY",
+      "as_built_status": "OWNER_REPORTED_AS_BUILT",
+      "verified_as_built": false,
+      "source_limitations": [
+        "Sufficiency of 12V/5A for pump + two servos + control electronics simultaneously is NOT assumed; load/peak budget required (gate A01).",
+        "Requires future electrical, isolation and load verification; no supply, ripple or grounding verification is performed.",
+        "AC/DC input certification is NOT verified here; mains work only by a qualified person."
+      ]
+    },
+    {
+      "hardware_id": "HW-622",
+      "exact_inventory_name": "XL4015 DC-DC buck converter",
+      "quantity": 2,
+      "intended_role": "shared physical infrastructure; team must document both board allocations",
+      "responsible_firmware_project": "main_node",
+      "responsibility_qualification": "Accountable design owner, not proof of wiring; shared infrastructure reviewed for both projects",
+      "interface_or_driver_class": "passive mechanical/electrical accessory; no runtime firmware driver",
+      "raw_observation_or_control_role": "Separate 5V control/servo supply branches",
+      "relevant_backend_consumer": "No direct measurement/API consumer; supports system safely if reviewed",
+      "required_configuration": [
+        "Exact part/revision/manual",
+        "Approved as-built pin/bus/power mapping; unresolved until supplied",
+        "No thermal, ripple or actual-output verification is performed.",
+        "No claim that the reported 5A continuous rating is achievable at high-voltage input.",
+        "Two converters are intended to isolate control and servo loads; branch loading must be budgeted (gate A01)."
+      ],
+      "required_evidence": [
+        "Annotated schematic/netlist/photos",
+        "Team datasheet and actual part correspondence",
+        "Qualified review; isolated test logs before commissioning"
+      ],
+      "calibration_requirement": "Approved profile/method/reference/uncertainty for measurements; travel/load/interface characterization for outputs; not applicable as measurement calibration for passive parts",
+      "safe_failure_behavior": "No fabricated healthy state; unavailable observations stay absent/unknown; outputs disabled or approved local safe state; no automatic operation resume",
+      "current_qualification": "INTENDED_INVENTORY",
+      "as_built_status": "OWNER_REPORTED_AS_BUILT",
+      "verified_as_built": false,
+      "source_limitations": [
+        "No thermal, ripple or actual-output verification is performed.",
+        "No claim that the reported 5A continuous rating is achievable at high-voltage input.",
+        "Two converters are intended to isolate control and servo loads; branch loading must be budgeted (gate A01)."
+      ]
+    },
+    {
+      "hardware_id": "HW-625",
+      "exact_inventory_name": "Red/green/yellow LED indicators",
+      "quantity": 3,
+      "intended_role": "Local indicators: red = fault/unsafe, green = healthy/fresh status, yellow = confirmed image upload receipt",
+      "responsible_firmware_project": "main_node",
+      "responsibility_qualification": "Accountable design owner, not proof of wiring; shared infrastructure reviewed for both projects",
+      "interface_or_driver_class": "indicator output HAL",
+      "raw_observation_or_control_role": "Local indicators: red = fault/unsafe, green = healthy/fresh status, yellow = confirmed image upload receipt",
+      "relevant_backend_consumer": "No direct measurement/API consumer; supports system safely if reviewed",
+      "required_configuration": [
+        "Exact part/revision/manual",
+        "Approved as-built pin/bus/power mapping; unresolved until supplied",
+        "Yellow indicates durable backend upload receipt only — NOT model accuracy or disease correctness.",
+        "Colour semantics must not be redefined without an owner decision; green is required local healthy/fresh status only.",
+        "Current limiting via220 Ω candidates (HW-629); exact LED forward voltage must be checked."
+      ],
+      "required_evidence": [
+        "Annotated schematic/netlist/photos",
+        "Team datasheet and actual part correspondence",
+        "Qualified review; isolated test logs before commissioning"
+      ],
+      "calibration_requirement": "Approved profile/method/reference/uncertainty for measurements; travel/load/interface characterization for outputs; not applicable as measurement calibration for passive parts",
+      "safe_failure_behavior": "No fabricated healthy state; unavailable observations stay absent/unknown; outputs disabled or approved local safe state; no automatic operation resume",
+      "current_qualification": "INTENDED_INVENTORY",
+      "as_built_status": "OWNER_REPORTED_AS_BUILT",
+      "verified_as_built": false,
+      "source_limitations": [
+        "Yellow indicates durable backend upload receipt only — NOT model accuracy or disease correctness.",
+        "Colour semantics must not be redefined without an owner decision; green is required local healthy/fresh status only.",
+        "Current limiting via220 Ω candidates (HW-629); exact LED forward voltage must be checked."
+      ]
+    },
+    {
+      "hardware_id": "HW-626",
+      "exact_inventory_name": "Active 5V buzzer",
+      "quantity": 1,
+      "intended_role": "Local critical alarm (fault/unsafe)",
+      "responsible_firmware_project": "main_node",
+      "responsibility_qualification": "Accountable design owner, not proof of wiring; shared infrastructure reviewed for both projects",
+      "interface_or_driver_class": "nonblocking buzzer interface",
+      "raw_observation_or_control_role": "Local critical alarm (fault/unsafe)",
+      "relevant_backend_consumer": "No direct measurement/API consumer; supports system safely if reviewed",
+      "required_configuration": [
+        "Exact part/revision/manual",
+        "Approved as-built pin/bus/power mapping; unresolved until supplied",
+        "Mute must remain distinct from fault resolution.",
+        "Driven via 2N2222 candidate (HW-627); current draw must be budgeted against the 5V branch.",
+        "Requires inductive/transient review; suppression is an unconfirmed engineering addition."
+      ],
+      "required_evidence": [
+        "Annotated schematic/netlist/photos",
+        "Team datasheet and actual part correspondence",
+        "Qualified review; isolated test logs before commissioning"
+      ],
+      "calibration_requirement": "Approved profile/method/reference/uncertainty for measurements; travel/load/interface characterization for outputs; not applicable as measurement calibration for passive parts",
+      "safe_failure_behavior": "No fabricated healthy state; unavailable observations stay absent/unknown; outputs disabled or approved local safe state; no automatic operation resume",
+      "current_qualification": "INTENDED_INVENTORY",
+      "as_built_status": "OWNER_REPORTED_AS_BUILT",
+      "verified_as_built": false,
+      "source_limitations": [
+        "Mute must remain distinct from fault resolution.",
+        "Driven via 2N2222 candidate (HW-627); current draw must be budgeted against the 5V branch.",
+        "Requires inductive/transient review; suppression is an unconfirmed engineering addition."
+      ]
+    },
+    {
+      "hardware_id": "HW-627",
+      "exact_inventory_name": "2N2222 NPN transistor",
+      "quantity": 1,
+      "intended_role": "Buzzer driver candidate",
+      "responsible_firmware_project": "main_node",
+      "responsibility_qualification": "Accountable design owner, not proof of wiring; shared infrastructure reviewed for both projects",
+      "interface_or_driver_class": "switching stage; electrical design unresolved",
+      "raw_observation_or_control_role": "Buzzer driver candidate",
+      "relevant_backend_consumer": "No direct measurement/API consumer; supports system safely if reviewed",
+      "required_configuration": [
+        "Exact part/revision/manual",
+        "Approved as-built pin/bus/power mapping; unresolved until supplied",
+        "Base drive via 1 kΩ candidate (HW-630) must be verified against actual buzzer current and MCU logic level.",
+        "No flyback/transient suppression component is yet in the confirmed BOM."
+      ],
+      "required_evidence": [
+        "Annotated schematic/netlist/photos",
+        "Team datasheet and actual part correspondence",
+        "Qualified review; isolated test logs before commissioning"
+      ],
+      "calibration_requirement": "Approved profile/method/reference/uncertainty for measurements; travel/load/interface characterization for outputs; not applicable as measurement calibration for passive parts",
+      "safe_failure_behavior": "No fabricated healthy state; unavailable observations stay absent/unknown; outputs disabled or approved local safe state; no automatic operation resume",
+      "current_qualification": "INTENDED_INVENTORY",
+      "as_built_status": "OWNER_REPORTED_AS_BUILT",
+      "verified_as_built": false,
+      "source_limitations": [
+        "Base drive via 1 kΩ candidate (HW-630) must be verified against actual buzzer current and MCU logic level.",
+        "No flyback/transient suppression component is yet in the confirmed BOM."
+      ]
+    },
+    {
+      "hardware_id": "HW-628",
+      "exact_inventory_name": "FTDI USB-TTL adapter",
+      "quantity": 1,
+      "intended_role": "Camera (and controller) programming interface",
+      "responsible_firmware_project": "camera_node",
+      "responsibility_qualification": "Accountable design owner, not proof of wiring; shared infrastructure reviewed for both projects",
+      "interface_or_driver_class": "external programming accessory; no runtime driver",
+      "raw_observation_or_control_role": "Camera (and controller) programming interface",
+      "relevant_backend_consumer": "No direct measurement/API consumer; supports system safely if reviewed",
+      "required_configuration": [
+        "Exact part/revision/manual",
+        "Approved as-built pin/bus/power mapping; unresolved until supplied",
+        "Logic level and power arrangement must be verified before connecting to ESP32-CAM; 5V vs 3.3V wiring errors can damage boards.",
+        "Programming tool only; not part of the deployed sensor/actuator path."
+      ],
+      "required_evidence": [
+        "Annotated schematic/netlist/photos",
+        "Team datasheet and actual part correspondence",
+        "Qualified review; isolated test logs before commissioning"
+      ],
+      "calibration_requirement": "Approved profile/method/reference/uncertainty for measurements; travel/load/interface characterization for outputs; not applicable as measurement calibration for passive parts",
+      "safe_failure_behavior": "No fabricated healthy state; unavailable observations stay absent/unknown; outputs disabled or approved local safe state; no automatic operation resume",
+      "current_qualification": "INTENDED_INVENTORY",
+      "as_built_status": "OWNER_REPORTED_AS_BUILT",
+      "verified_as_built": false,
+      "source_limitations": [
+        "Logic level and power arrangement must be verified before connecting to ESP32-CAM; 5V vs 3.3V wiring errors can damage boards.",
+        "Programming tool only; not part of the deployed sensor/actuator path."
+      ]
+    },
+    {
+      "hardware_id": "HW-629",
+      "exact_inventory_name": "220 Ω resistor",
+      "quantity": 3,
+      "intended_role": "LED current limiting candidate",
+      "responsible_firmware_project": "main_node",
+      "responsibility_qualification": "Accountable design owner, not proof of wiring; shared infrastructure reviewed for both projects",
+      "interface_or_driver_class": "passive mechanical/electrical accessory; no runtime firmware driver",
+      "raw_observation_or_control_role": "LED current limiting candidate",
+      "relevant_backend_consumer": "No direct measurement/API consumer; supports system safely if reviewed",
+      "required_configuration": [
+        "Exact part/revision/manual",
+        "Approved as-built pin/bus/power mapping; unresolved until supplied",
+        "Value is a candidate only; must be recomputed from actual LED forward voltage and desired current."
+      ],
+      "required_evidence": [
+        "Annotated schematic/netlist/photos",
+        "Team datasheet and actual part correspondence",
+        "Qualified review; isolated test logs before commissioning"
+      ],
+      "calibration_requirement": "Approved profile/method/reference/uncertainty for measurements; travel/load/interface characterization for outputs; not applicable as measurement calibration for passive parts",
+      "safe_failure_behavior": "No fabricated healthy state; unavailable observations stay absent/unknown; outputs disabled or approved local safe state; no automatic operation resume",
+      "current_qualification": "INTENDED_INVENTORY",
+      "as_built_status": "OWNER_REPORTED_AS_BUILT",
+      "verified_as_built": false,
+      "source_limitations": [
+        "Value is a candidate only; must be recomputed from actual LED forward voltage and desired current."
+      ]
+    },
+    {
+      "hardware_id": "HW-630",
+      "exact_inventory_name": "1 kΩ resistor",
+      "quantity": 1,
+      "intended_role": "Transistor base drive candidate",
+      "responsible_firmware_project": "main_node",
+      "responsibility_qualification": "Accountable design owner, not proof of wiring; shared infrastructure reviewed for both projects",
+      "interface_or_driver_class": "passive mechanical/electrical accessory; no runtime firmware driver",
+      "raw_observation_or_control_role": "Transistor base drive candidate",
+      "relevant_backend_consumer": "No direct measurement/API consumer; supports system safely if reviewed",
+      "required_configuration": [
+        "Exact part/revision/manual",
+        "Approved as-built pin/bus/power mapping; unresolved until supplied",
+        "Value is a candidate only; must be verified against buzzer current, transistor gain and MCU logic level."
+      ],
+      "required_evidence": [
+        "Annotated schematic/netlist/photos",
+        "Team datasheet and actual part correspondence",
+        "Qualified review; isolated test logs before commissioning"
+      ],
+      "calibration_requirement": "Approved profile/method/reference/uncertainty for measurements; travel/load/interface characterization for outputs; not applicable as measurement calibration for passive parts",
+      "safe_failure_behavior": "No fabricated healthy state; unavailable observations stay absent/unknown; outputs disabled or approved local safe state; no automatic operation resume",
+      "current_qualification": "INTENDED_INVENTORY",
+      "as_built_status": "OWNER_REPORTED_AS_BUILT",
+      "verified_as_built": false,
+      "source_limitations": [
+        "Value is a candidate only; must be verified against buzzer current, transistor gain and MCU logic level."
+      ]
+    },
+    {
+      "hardware_id": "HW-631",
+      "exact_inventory_name": "Jumper wires",
+      "quantity": 1,
+      "intended_role": "shared physical infrastructure; team must document both board allocations",
+      "responsible_firmware_project": "main_node",
+      "responsibility_qualification": "Accountable design owner, not proof of wiring; shared infrastructure reviewed for both projects",
+      "interface_or_driver_class": "passive mechanical/electrical accessory; no runtime firmware driver",
+      "raw_observation_or_control_role": "Low-current prototyping interconnect",
+      "relevant_backend_consumer": "No direct measurement/API consumer; supports system safely if reviewed",
+      "required_configuration": [
+        "Exact part/revision/manual",
+        "Approved as-built pin/bus/power mapping; unresolved until supplied",
+        "Low-current prototyping ONLY — no high-current loads (pump, servo supply) through breadboard/jumper wiring.",
+        "Not acceptable as permanent field wiring; safe terminals/wiring are an unconfirmed engineering addition."
+      ],
+      "required_evidence": [
+        "Annotated schematic/netlist/photos",
+        "Team datasheet and actual part correspondence",
+        "Qualified review; isolated test logs before commissioning"
+      ],
+      "calibration_requirement": "Approved profile/method/reference/uncertainty for measurements; travel/load/interface characterization for outputs; not applicable as measurement calibration for passive parts",
+      "safe_failure_behavior": "No fabricated healthy state; unavailable observations stay absent/unknown; outputs disabled or approved local safe state; no automatic operation resume",
+      "current_qualification": "INTENDED_INVENTORY",
+      "as_built_status": "OWNER_REPORTED_AS_BUILT",
+      "verified_as_built": false,
+      "source_limitations": [
+        "Low-current prototyping ONLY — no high-current loads (pump, servo supply) through breadboard/jumper wiring.",
+        "Not acceptable as permanent field wiring; safe terminals/wiring are an unconfirmed engineering addition."
+      ]
+    },
+    {
+      "hardware_id": "HW-632",
+      "exact_inventory_name": "Breadboard",
+      "quantity": 1,
+      "intended_role": "shared physical infrastructure; team must document both board allocations",
+      "responsible_firmware_project": "main_node",
+      "responsibility_qualification": "Accountable design owner, not proof of wiring; shared infrastructure reviewed for both projects",
+      "interface_or_driver_class": "passive mechanical/electrical accessory; no runtime firmware driver",
+      "raw_observation_or_control_role": "Low-current prototyping only",
+      "relevant_backend_consumer": "No direct measurement/API consumer; supports system safely if reviewed",
+      "required_configuration": [
+        "Exact part/revision/manual",
+        "Approved as-built pin/bus/power mapping; unresolved until supplied",
+        "No high-current loads through breadboard (pump and servo power must not route through it).",
+        "Not acceptable inside a commissioned enclosure as final wiring."
+      ],
+      "required_evidence": [
+        "Annotated schematic/netlist/photos",
+        "Team datasheet and actual part correspondence",
+        "Qualified review; isolated test logs before commissioning"
+      ],
+      "calibration_requirement": "Approved profile/method/reference/uncertainty for measurements; travel/load/interface characterization for outputs; not applicable as measurement calibration for passive parts",
+      "safe_failure_behavior": "No fabricated healthy state; unavailable observations stay absent/unknown; outputs disabled or approved local safe state; no automatic operation resume",
+      "current_qualification": "INTENDED_INVENTORY",
+      "as_built_status": "OWNER_REPORTED_AS_BUILT",
+      "verified_as_built": false,
+      "source_limitations": [
+        "No high-current loads through breadboard (pump and servo power must not route through it).",
+        "Not acceptable inside a commissioned enclosure as final wiring."
+      ]
+    },
+    {
+      "hardware_id": "HW-633",
+      "exact_inventory_name": "6 mm ID hose",
+      "quantity": 2,
+      "intended_role": "Irrigation water line",
+      "responsible_firmware_project": "main_node",
+      "responsibility_qualification": "Accountable design owner, not proof of wiring; shared infrastructure reviewed for both projects",
+      "interface_or_driver_class": "passive mechanical/electrical accessory; no runtime firmware driver",
+      "raw_observation_or_control_role": "Irrigation water line",
+      "relevant_backend_consumer": "No direct measurement/API consumer; supports system safely if reviewed",
+      "required_configuration": [
+        "Exact part/revision/manual",
+        "Approved as-built pin/bus/power mapping; unresolved until supplied",
+        "Actual inner diameter, fittings and achievable flow must be verified against pump and sensor specs."
+      ],
+      "required_evidence": [
+        "Annotated schematic/netlist/photos",
+        "Team datasheet and actual part correspondence",
+        "Qualified review; isolated test logs before commissioning"
+      ],
+      "calibration_requirement": "Approved profile/method/reference/uncertainty for measurements; travel/load/interface characterization for outputs; not applicable as measurement calibration for passive parts",
+      "safe_failure_behavior": "No fabricated healthy state; unavailable observations stay absent/unknown; outputs disabled or approved local safe state; no automatic operation resume",
+      "current_qualification": "INTENDED_INVENTORY",
+      "as_built_status": "OWNER_REPORTED_AS_BUILT",
+      "verified_as_built": false,
+      "source_limitations": [
+        "Actual inner diameter, fittings and achievable flow must be verified against pump and sensor specs."
+      ]
+    },
+    {
+      "hardware_id": "HW-634",
+      "exact_inventory_name": "Hose connectors",
+      "quantity": 4,
+      "intended_role": "Irrigation line fittings",
+      "responsible_firmware_project": "main_node",
+      "responsibility_qualification": "Accountable design owner, not proof of wiring; shared infrastructure reviewed for both projects",
+      "interface_or_driver_class": "passive mechanical/electrical accessory; no runtime firmware driver",
+      "raw_observation_or_control_role": "Irrigation line fittings",
+      "relevant_backend_consumer": "No direct measurement/API consumer; supports system safely if reviewed",
+      "required_configuration": [
+        "Exact part/revision/manual",
+        "Approved as-built pin/bus/power mapping; unresolved until supplied",
+        "Exact thread/type and leak-free fit with YF-S401 (G1/8) and pump outlets must be verified; no leakage claim is made."
+      ],
+      "required_evidence": [
+        "Annotated schematic/netlist/photos",
+        "Team datasheet and actual part correspondence",
+        "Qualified review; isolated test logs before commissioning"
+      ],
+      "calibration_requirement": "Approved profile/method/reference/uncertainty for measurements; travel/load/interface characterization for outputs; not applicable as measurement calibration for passive parts",
+      "safe_failure_behavior": "No fabricated healthy state; unavailable observations stay absent/unknown; outputs disabled or approved local safe state; no automatic operation resume",
+      "current_qualification": "INTENDED_INVENTORY",
+      "as_built_status": "OWNER_REPORTED_AS_BUILT",
+      "verified_as_built": false,
+      "source_limitations": [
+        "Exact thread/type and leak-free fit with YF-S401 (G1/8) and pump outlets must be verified; no leakage claim is made."
+      ]
+    },
+    {
+      "hardware_id": "HW-635",
+      "exact_inventory_name": "IP65 enclosure",
+      "quantity": 1,
+      "intended_role": "shared physical infrastructure; team must document both board allocations",
+      "responsible_firmware_project": "main_node",
+      "responsibility_qualification": "Accountable design owner, not proof of wiring; shared infrastructure reviewed for both projects",
+      "interface_or_driver_class": "passive mechanical/electrical accessory; no runtime firmware driver",
+      "raw_observation_or_control_role": "Protection for main electronics",
+      "relevant_backend_consumer": "No direct measurement/API consumer; supports system safely if reviewed",
+      "required_configuration": [
+        "Exact part/revision/manual",
+        "Approved as-built pin/bus/power mapping; unresolved until supplied",
+        "Ingress rating and internal heat rise must be validated for the actual assembly; IP65 rating itself is unverified.",
+        "Sensor openings (soil cable gland, camera window, vent paths) can defeat ingress protection if not designed."
+      ],
+      "required_evidence": [
+        "Annotated schematic/netlist/photos",
+        "Team datasheet and actual part correspondence",
+        "Qualified review; isolated test logs before commissioning"
+      ],
+      "calibration_requirement": "Approved profile/method/reference/uncertainty for measurements; travel/load/interface characterization for outputs; not applicable as measurement calibration for passive parts",
+      "safe_failure_behavior": "No fabricated healthy state; unavailable observations stay absent/unknown; outputs disabled or approved local safe state; no automatic operation resume",
+      "current_qualification": "INTENDED_INVENTORY",
+      "as_built_status": "OWNER_REPORTED_AS_BUILT",
+      "verified_as_built": false,
+      "source_limitations": [
+        "Ingress rating and internal heat rise must be validated for the actual assembly; IP65 rating itself is unverified.",
+        "Sensor openings (soil cable gland, camera window, vent paths) can defeat ingress protection if not designed."
+      ]
+    },
+    {
+      "hardware_id": "HW-636",
+      "exact_inventory_name": "Camera mount",
+      "quantity": 1,
+      "intended_role": "Fixed mounting for the ESP32-CAM node",
+      "responsible_firmware_project": "camera_node",
+      "responsibility_qualification": "Accountable design owner, not proof of wiring; shared infrastructure reviewed for both projects",
+      "interface_or_driver_class": "passive mechanical/electrical accessory; no runtime firmware driver",
+      "raw_observation_or_control_role": "Fixed mounting for the ESP32-CAM node",
+      "relevant_backend_consumer": "No direct measurement/API consumer; supports system safely if reviewed",
+      "required_configuration": [
+        "Exact part/revision/manual",
+        "Approved as-built pin/bus/power mapping; unresolved until supplied",
+        "Fixed camera observes only its field of view; framing/focus/lighting affect every downstream inference.",
+        "Framing and focus must be validated during camera setup (gate C03)."
+      ],
+      "required_evidence": [
+        "Annotated schematic/netlist/photos",
+        "Team datasheet and actual part correspondence",
+        "Qualified review; isolated test logs before commissioning"
+      ],
+      "calibration_requirement": "Approved profile/method/reference/uncertainty for measurements; travel/load/interface characterization for outputs; not applicable as measurement calibration for passive parts",
+      "safe_failure_behavior": "No fabricated healthy state; unavailable observations stay absent/unknown; outputs disabled or approved local safe state; no automatic operation resume",
+      "current_qualification": "INTENDED_INVENTORY",
+      "as_built_status": "OWNER_REPORTED_AS_BUILT",
+      "verified_as_built": false,
+      "source_limitations": [
+        "Fixed camera observes only its field of view; framing/focus/lighting affect every downstream inference.",
+        "Framing and focus must be validated during camera setup (gate C03)."
+      ]
+    }
+  ],
+  "unconfirmed_additions": [
+    {
+      "id": "ADD-01",
+      "item": "Independent position feedback for each window (candidate: 4 limit switches)",
+      "status": "NOT_CONFIRMED_PURCHASED",
+      "rationale": "A commanded PWM angle or limit label is not position feedback; confirmed-position automation is blocked without it (gates D5/C04). Two windows need independent feedback each.",
+      "relevant_milestone": "M4-A/M4-C",
+      "classification": "UNCONFIRMED_ENGINEERING_ADDITION",
+      "approved": false
+    },
+    {
+      "id": "ADD-02",
+      "item": "Appropriate white lighting for the camera zone",
+      "status": "NOT_CONFIRMED_PURCHASED",
+      "rationale": "Color JPEG inference quality depends on lighting; indoor/night captures without lighting are not domain-valid.",
+      "relevant_milestone": "M4-C",
+      "classification": "UNCONFIRMED_ENGINEERING_ADDITION",
+      "approved": false
+    },
+    {
+      "id": "ADD-03",
+      "item": "Fuses",
+      "status": "NOT_CONFIRMED_PURCHASED",
+      "rationale": "Overcurrent protection for pump/servo branches; required for electrical safety review.",
+      "relevant_milestone": "M4-A",
+      "classification": "UNCONFIRMED_ENGINEERING_ADDITION",
+      "approved": false
+    },
+    {
+      "id": "ADD-04",
+      "item": "Inductive-load suppression (e.g., flyback diodes for relay/buzzer)",
+      "status": "NOT_CONFIRMED_PURCHASED",
+      "rationale": "Relay coil and motor switching transients can reset or damage the controller.",
+      "relevant_milestone": "M4-A",
+      "classification": "UNCONFIRMED_ENGINEERING_ADDITION",
+      "approved": false
+    },
+    {
+      "id": "ADD-05",
+      "item": "Safe terminals and permanent wiring",
+      "status": "NOT_CONFIRMED_PURCHASED",
+      "rationale": "Breadboard/jumper wiring is prototyping-only; commissioned assemblies need proper terminals and wire gauges.",
+      "relevant_milestone": "M4-A/M4-C",
+      "classification": "UNCONFIRMED_ENGINEERING_ADDITION",
+      "approved": false
+    },
+    {
+      "id": "ADD-06",
+      "item": "Emergency disconnect",
+      "status": "NOT_CONFIRMED_PURCHASED",
+      "rationale": "Manual power isolation independent of software.",
+      "relevant_milestone": "M4-C",
+      "classification": "UNCONFIRMED_ENGINEERING_ADDITION",
+      "approved": false
+    },
+    {
+      "id": "ADD-07",
+      "item": "Mechanical stops for windows",
+      "status": "NOT_CONFIRMED_PURCHASED",
+      "rationale": "Prevents over-travel/mechanical binding independent of servo command.",
+      "relevant_milestone": "M4-C",
+      "classification": "UNCONFIRMED_ENGINEERING_ADDITION",
+      "approved": false
+    },
+    {
+      "id": "ADD-08",
+      "item": "GPIO expander or different actuator (after pin/power/load review)",
+      "status": "NOT_CONFIRMED_PURCHASED_CANDIDATE",
+      "rationale": "May be required if two servos + indicators + buzzer + sensors exceed safe GPIO/power budget; decision gated at A01.",
+      "relevant_milestone": "M4-A",
+      "classification": "UNCONFIRMED_ENGINEERING_ADDITION",
+      "approved": false
+    },
+    {
+      "id": "ADD-09",
+      "item": "True CO2 sensor (if required for a real climate contract)",
+      "status": "NOT_CONFIRMED_PURCHASED_CANDIDATE",
+      "rationale": "MQ-135 raw response is not CO2 ppm; cucumber model CO2 feature and Rule 3 CO2 factor cannot be honestly sourced from MQ-135.",
+      "relevant_milestone": "F01/C02 (D6)",
+      "classification": "UNCONFIRMED_ENGINEERING_ADDITION",
+      "approved": false
+    },
+    {
+      "id": "ADD-10",
+      "item": "External reference measurements (outdoor T/RH, radiation, wind, rain as needed)",
+      "status": "NOT_CONFIRMED_PURCHASED_CANDIDATE",
+      "rationale": "One BME280 cannot observe two locations; weather API freshness/units/location cannot prove local hazards. Needed only if the real climate contract requires it.",
+      "relevant_milestone": "F01/C02 (D6)",
+      "classification": "UNCONFIRMED_ENGINEERING_ADDITION",
+      "approved": false
+    }
+  ],
+  "inventory_differences": [
+    "No verified as-built inventory supplied; no assumed additions purchased",
+    "Independent window-position feedback absent from confirmed BOM",
+    "True CO2/radiation/outdoor measurements cannot be invented from present sensors"
+  ],
+  "verified_as_built_count": 0
+}

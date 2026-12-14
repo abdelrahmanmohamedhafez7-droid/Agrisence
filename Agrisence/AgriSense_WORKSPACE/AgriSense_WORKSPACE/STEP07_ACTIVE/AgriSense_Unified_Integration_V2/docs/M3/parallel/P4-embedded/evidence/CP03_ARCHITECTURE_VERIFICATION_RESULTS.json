@@ -1,0 +1,1283 @@
+{
+  "checkpoint": "P4_CP03_R1_HARDWARE_AND_FIRMWARE_ARCHITECTURE",
+  "verification_class": "STDLIB_HOST_ARCHITECTURE_SEMANTICS_NOT_TARGET_BUILD",
+  "runtime": {
+    "executable": "/usr/bin/python3",
+    "python": "3.11.2 (main, Apr  8 2026, 01:58:00) [GCC 12.2.0]",
+    "dependencies": "standard library only"
+  },
+  "command": "python3 Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/verify_architecture_package.py --results /tmp/cp03-results.json",
+  "executed": 314,
+  "passed": 314,
+  "failed": 0,
+  "skipped": 0,
+  "blocked": 0,
+  "negative_controls": 20,
+  "checks": [
+    {
+      "check": "inventory-26-name-quantity-ownership",
+      "outcome": "passed"
+    },
+    {
+      "check": "measurement-15-binding-and-simulation-vocabulary",
+      "outcome": "passed"
+    },
+    {
+      "check": "module-ownership-dependency-DAG-wire-types",
+      "outcome": "passed"
+    },
+    {
+      "check": "unresolved-template-contracts",
+      "outcome": "passed"
+    },
+    {
+      "check": "source-defined-plan-gates-and-open-dependencies",
+      "outcome": "passed"
+    },
+    {
+      "check": "persistence-fail-closed",
+      "outcome": "passed"
+    },
+    {
+      "check": "climate-exact-input-order-cadence-horizon",
+      "outcome": "passed"
+    },
+    {
+      "check": "accepted-model-feature-counts-and-tolerance",
+      "outcome": "passed"
+    },
+    {
+      "check": "simulation-hardware-associations",
+      "outcome": "passed"
+    },
+    {
+      "check": "trace-module-total-unique",
+      "outcome": "passed"
+    },
+    {
+      "check": "trace-plan-gates-complete",
+      "outcome": "passed"
+    },
+    {
+      "check": "source-pin:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/OWNER_HARDWARE_INVENTORY_V2.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "source-pin:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+      "outcome": "passed"
+    },
+    {
+      "check": "source-pin:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_main_node.py",
+      "outcome": "passed"
+    },
+    {
+      "check": "source-pin:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/config/model_config.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "source-pin:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R4_B_COMMAND_EFFECT_AND_TRUST_CHAIN.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "source-pin:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R6_C_FINAL_CONSUMER_CENSUS.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "source-pin:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R3_JOURNEY_ROUTING_MATRIX.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "source-pin:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R8_A_PLAN_AND_HISTORY_CLOSURE.md",
+      "outcome": "passed"
+    },
+    {
+      "check": "source-pin:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/CONTRACT_MANIFEST.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "source-pin:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/WIRE_MESSAGE_CONTRACT_REFERENCE.md",
+      "outcome": "passed"
+    },
+    {
+      "check": "source-pin:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/COMMAND_AND_RECEIPT_CONTRACTS.md",
+      "outcome": "passed"
+    },
+    {
+      "check": "source-pin:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/IDENTITY_ENROLLMENT_AND_SESSION_CONTRACT.md",
+      "outcome": "passed"
+    },
+    {
+      "check": "source-pin:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/MQTT_TLS_AND_TRANSPORT_PROFILE.md",
+      "outcome": "passed"
+    },
+    {
+      "check": "source-pin:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_INDEPENDENT_CENTRAL_ACCEPTANCE.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "source-pin:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP02_INDEPENDENT_CENTRAL_ACCEPTANCE.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "source-pin:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/OWNER_HARDWARE_INVENTORY_V2.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "source-pin:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_main_node.py",
+      "outcome": "passed"
+    },
+    {
+      "check": "binding-fields:MEAS-temperature",
+      "outcome": "passed"
+    },
+    {
+      "check": "binding-fields:MEAS-humidity",
+      "outcome": "passed"
+    },
+    {
+      "check": "binding-fields:MEAS-pressure",
+      "outcome": "passed"
+    },
+    {
+      "check": "binding-fields:MEAS-soil_moisture",
+      "outcome": "passed"
+    },
+    {
+      "check": "binding-fields:MEAS-soil_temperature",
+      "outcome": "passed"
+    },
+    {
+      "check": "binding-fields:MEAS-soil_ph",
+      "outcome": "passed"
+    },
+    {
+      "check": "binding-fields:MEAS-soil_ec",
+      "outcome": "passed"
+    },
+    {
+      "check": "binding-fields:MEAS-soil_nitrogen",
+      "outcome": "passed"
+    },
+    {
+      "check": "binding-fields:MEAS-soil_phosphorus",
+      "outcome": "passed"
+    },
+    {
+      "check": "binding-fields:MEAS-soil_potassium",
+      "outcome": "passed"
+    },
+    {
+      "check": "binding-fields:MEAS-illuminance",
+      "outcome": "passed"
+    },
+    {
+      "check": "binding-fields:MEAS-raw_adc",
+      "outcome": "passed"
+    },
+    {
+      "check": "binding-fields:MEAS-flow_pulses",
+      "outcome": "passed"
+    },
+    {
+      "check": "binding-fields:MEAS-float_low",
+      "outcome": "passed"
+    },
+    {
+      "check": "binding-fields:MEAS-float_high",
+      "outcome": "passed"
+    },
+    {
+      "check": "json:CONTRACT_MANIFEST.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "json:HANDOFF_MANIFEST.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "json:STATUS.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "json:TOPIC_IDENTITY_AND_MESSAGE_MATRIX.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "json:architecture/ARCHITECTURE_TRACEABILITY.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "json:architecture/FIRMWARE_MODULE_RESPONSIBILITY_MATRIX.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "json:architecture/HARDWARE_AND_FIRMWARE_GATE_REGISTER.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "json:architecture/PERSISTENCE_AND_RECOVERY_MATRIX.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "json:config/camera_node.example.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "json:config/main_node.example.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "json:evidence/CP01_CENTRAL_RECOVERY.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "json:evidence/CP01_HARDWARE_INVENTORY.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "json:evidence/CP01_INDEPENDENT_CENTRAL_ACCEPTANCE.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "json:evidence/CP01_INTERFACE_CENSUS.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "json:evidence/CP01_R2_A4_ARTIFACT_CLASSIFICATION.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "json:evidence/CP01_R2_A4_REFERENCE_RESULTS.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "json:evidence/CP01_R2_ENTRY_VERIFICATION.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "json:evidence/CP01_R2_ENVIRONMENT_RECOVERY.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "json:evidence/CP01_R2_EVIDENCE_PINS.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "json:evidence/CP01_R2_JOURNEY_AND_MODEL_APPLICABILITY.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "json:evidence/CP01_R2_MEASUREMENT_AND_BINDING_CENSUS.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "json:evidence/CP01_R2_PRIOR_NARRATIVE_RECORDS.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "json:evidence/CP01_R2_SCOPE_VERIFICATION.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "json:evidence/CP01_R2_SEMANTIC_FINDINGS.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "json:evidence/CP01_R2_TEST_RESULTS.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "json:evidence/CP01_R3_A4_FINAL_CROSSWALK.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "json:evidence/CP01_R3_CLOSURE_LEDGER.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "json:evidence/CP01_R3_ENTRY_VERIFICATION.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "json:evidence/CP01_R3_F03_F04_CONSUMER_CHAIN.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "json:evidence/CP01_R3_INITIAL_OBLIGATION_LEDGER.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "json:evidence/CP01_R3_JOURNEY_ROUTING_MATRIX.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "json:evidence/CP01_R3_SCIENCE_AND_FRESHNESS_CENSUS.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "json:evidence/CP01_R3_SCOPE_VERIFICATION.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "json:evidence/CP01_R3_TEST_RESULTS.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "json:evidence/CP01_R4_B_COMMAND_EFFECT_AND_TRUST_CHAIN.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "json:evidence/CP01_R4_CHECKPOINT_VERIFICATION.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "json:evidence/CP01_R4_CLOSURE_LEDGER.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "json:evidence/CP01_R4_ENTRY_VERIFICATION.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "json:evidence/CP01_R5_CLOSURE_LEDGER.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "json:evidence/CP01_R5_C_MEASUREMENT_PROJECTION_AND_CONSUMERS.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "json:evidence/CP01_R5_ENTRY_VERIFICATION.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "json:evidence/CP01_R5_SCOPE_VERIFICATION.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "json:evidence/CP01_R6_CLOSURE_LEDGER.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "json:evidence/CP01_R6_C_FINAL_CONSUMER_CENSUS.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "json:evidence/CP01_R7_CLOSURE_LEDGER.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "json:evidence/CP01_R8_CLOSURE_LEDGER.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "json:evidence/CP01_R8_D_A4_FINAL_CROSSWALK.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "json:evidence/CP01_SCOPE_VERIFICATION.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "json:evidence/CP01_SOURCE_INVENTORY.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "json:evidence/CP01_TEST_RESULTS.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "json:evidence/CP02_CONFORMANCE_RESULTS.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "json:evidence/CP02_CONTRACT_SOURCE_TRACEABILITY.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "json:evidence/CP02_ENTRY_AND_ENVIRONMENT.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "json:evidence/CP02_INDEPENDENT_CENTRAL_ACCEPTANCE.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "json:evidence/CP02_PROGRESS.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "json:evidence/CP02_SCOPE_VERIFICATION.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "json:evidence/CP03_ARCHITECTURE_VERIFICATION_RESULTS.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "json:evidence/CP03_ENTRY_AND_ENVIRONMENT.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "json:evidence/CP03_PROGRESS.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "json:evidence/CP03_SCOPE_VERIFICATION.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "json:hardware/AS_BUILT_INVENTORY_TEMPLATE.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "json:hardware/CALIBRATION_RECORD_TEMPLATE.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "json:hardware/HARDWARE_RESPONSIBILITY_MATRIX.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "json:hardware/MEASUREMENT_BINDING_MATRIX.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "json:hardware/PIN_AND_BUS_MAP_TEMPLATE.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "json:hardware/SIMULATION_VOCABULARY_REFERENCE.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "json:schemas/f01/v1/message.schema.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "json:schemas/f01/v2/message.schema.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "json:schemas/f01/v3/message.schema.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "json:vectors/VECTOR_MANIFEST.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "json:vectors/canonicalization/unicode-key-order-probe.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/COMMAND_AND_RECEIPT_CONTRACTS.md",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/CONTRACT_MANIFEST.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/IDENTITY_ENROLLMENT_AND_SESSION_CONTRACT.md",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/MQTT_TLS_AND_TRANSPORT_PROFILE.md",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/TOPIC_IDENTITY_AND_MESSAGE_MATRIX.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/WIRE_MESSAGE_CONTRACT_REFERENCE.md",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/config/README.md",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/config/camera_node.example.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/config/main_node.example.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/README.md",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/requirements.txt",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/verify_wire_package.py",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_A4_RECONCILIATION.md",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_CENTRAL_RECOVERY.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_DEPENDENCIES_AND_GAPS.md",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_ENTRY_AND_SOURCE_CENSUS.md",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_F01_TEST_OUTPUT.txt",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_HARDWARE_INVENTORY.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_INDEPENDENT_CENTRAL_ACCEPTANCE.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_INTERFACE_CENSUS.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R2_A4_ARTIFACT_CLASSIFICATION.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R2_A4_REFERENCE_RESULTS.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R2_ENTRY_VERIFICATION.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R2_ENVIRONMENT_RECOVERY.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R2_EVIDENCE_PINS.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R2_JOURNEY_AND_MODEL_APPLICABILITY.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R2_MEASUREMENT_AND_BINDING_CENSUS.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R2_PRIOR_NARRATIVE_RECORDS.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R2_REMOTE_REFS_AFTER.tsv",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R2_REMOTE_REFS_BEFORE.tsv",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R2_SCOPE_VERIFICATION.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R2_SEMANTIC_FINDINGS.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R2_SEMANTIC_SOURCE_REVIEW.md",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R2_TEST_OUTPUT.txt",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R2_TEST_RESULTS.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R3_A4_FINAL_CROSSWALK.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R3_CLOSURE_LEDGER.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R3_ENTRY_VERIFICATION.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R3_F03_F04_CONSUMER_CHAIN.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R3_INITIAL_OBLIGATION_LEDGER.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R3_JOURNEY_ROUTING_MATRIX.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R3_PLAN_AND_HISTORICAL_RECONCILIATION.md",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R3_REMOTE_REFS_AFTER.tsv",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R3_REMOTE_REFS_BEFORE.tsv",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R3_SCIENCE_AND_FRESHNESS_CENSUS.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R3_SCOPE_VERIFICATION.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R3_TEST_RESULTS.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R4_B_COMMAND_EFFECT_AND_TRUST_CHAIN.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R4_B_SOURCE_REVIEW.md",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R4_CHECKPOINT_VERIFICATION.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R4_CLOSURE_LEDGER.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R4_ENTRY_VERIFICATION.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R4_REMOTE_REFS_BEFORE.tsv",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R5_CLOSURE_LEDGER.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R5_C_MEASUREMENT_PROJECTION_AND_CONSUMERS.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R5_C_SOURCE_REVIEW.md",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R5_ENTRY_VERIFICATION.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R5_REMOTE_REFS_AFTER.tsv",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R5_REMOTE_REFS_BEFORE.tsv",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R5_SCOPE_VERIFICATION.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R6_CLOSURE_LEDGER.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R6_C_CLOSURE.md",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R6_C_FINAL_CONSUMER_CENSUS.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R7_CLOSURE_LEDGER.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R7_D_CLOSURE.md",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R8_A_PLAN_AND_HISTORY_CLOSURE.md",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R8_CLOSURE_LEDGER.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R8_D_A4_FINAL_CROSSWALK.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R8_D_CLOSURE.md",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_REMOTE_REFS_AFTER.tsv",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_REMOTE_REFS_BEFORE.tsv",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_SCOPE_VERIFICATION.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_SOURCE_INVENTORY.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_TEST_RESULTS.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP02_CONFORMANCE_OUTPUT.txt",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP02_CONFORMANCE_RESULTS.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP02_CONTRACT_SOURCE_TRACEABILITY.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP02_DEPENDENCIES_AND_LIMITATIONS.md",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP02_ENTRY_AND_ENVIRONMENT.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP02_INDEPENDENT_CENTRAL_ACCEPTANCE.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP02_PROGRESS.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP02_REMOTE_REFS_AFTER.tsv",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP02_REMOTE_REFS_BEFORE.tsv",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP02_SCOPE_VERIFICATION.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/GENERAL_CENTRAL_SHARED_CONTRACT_DISPOSITION.md",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/schemas/README.md",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/schemas/f01/v1/message.schema.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/schemas/f01/v2/message.schema.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/schemas/f01/v3/message.schema.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/tools/build_cp01_r2_evidence.py",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/tools/build_cp01_r3_checkpoint.py",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/tools/check_cp01_r3_routing.py",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/tools/check_cp01_r4_chain_boundaries.py",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/README.md",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/VECTOR_MANIFEST.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/canonicalization/alternate-session.content.jcs",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/canonicalization/alternate-session.wire",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/canonicalization/boolean-sequence.content.jcs",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/canonicalization/extra-content.content.jcs",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/canonicalization/extra-wrapper.content.jcs",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/canonicalization/finite-fraction.content.jcs",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/canonicalization/finite-fraction.wire",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/canonicalization/invalid-timestamp.content.jcs",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/canonicalization/key-order.content.jcs",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/canonicalization/key-order.wire",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/canonicalization/legacy-operation-kind.content.jcs",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/canonicalization/legacy-pulse-count.content.jcs",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/canonicalization/legacy-servo-degree.content.jcs",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/canonicalization/missing-node.content.jcs",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/canonicalization/negative-zero.content.jcs",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/canonicalization/negative-zero.wire",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/canonicalization/resource-intent.content.jcs",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/canonicalization/safe-integer-limit.content.jcs",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/canonicalization/safe-integer-limit.wire",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/canonicalization/unicode-escaped.content.jcs",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/canonicalization/unicode-escaped.wire",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/canonicalization/unicode-key-order-probe.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/canonicalization/unicode-literal.content.jcs",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/canonicalization/unicode-literal.wire",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/canonicalization/v3-ack.content.jcs",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/canonicalization/v3-ack_window_b.content.jcs",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/canonicalization/v3-capture_request.content.jcs",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/canonicalization/v3-capture_status.content.jcs",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/canonicalization/v3-command_pump.content.jcs",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/canonicalization/v3-command_pump_stop.content.jcs",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/canonicalization/v3-command_window_a.content.jcs",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/canonicalization/v3-command_window_b.content.jcs",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/canonicalization/v3-heartbeat.content.jcs",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/canonicalization/v3-image_receipt.content.jcs",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/canonicalization/v3-image_upload.content.jcs",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/canonicalization/v3-operation_evidence.content.jcs",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/canonicalization/v3-result.content.jcs",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/canonicalization/v3-result_pump.content.jcs",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/canonicalization/v3-result_pump_stop.content.jcs",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/canonicalization/v3-result_window_b.content.jcs",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/canonicalization/v3-telemetry.content.jcs",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/canonicalization/whitespace.content.jcs",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/canonicalization/whitespace.wire",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/canonicalization/wrong-digest.content.jcs",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/canonicalization/wrong-direction.content.jcs",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/canonicalization/wrong-explicit-version.content.jcs",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/canonicalization/wrong-stream.content.jcs",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/invalid/boolean-sequence.wire",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/invalid/content-only.wire",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/invalid/duplicate-key.wire",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/invalid/extra-content.wire",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/invalid/extra-wrapper.wire",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/invalid/invalid-timestamp.wire",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/invalid/invalid-unicode.wire",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/invalid/invalid-utf8.wire",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/invalid/legacy-operation-kind.wire",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/invalid/legacy-pulse-count.wire",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/invalid/legacy-servo-degree.wire",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/invalid/missing-node.wire",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/invalid/nonfinite.wire",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/invalid/oversized.wire",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/invalid/resource-intent.wire",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/invalid/unsafe-int.wire",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/invalid/wrong-digest.wire",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/invalid/wrong-direction.wire",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/invalid/wrong-explicit-version.wire",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/invalid/wrong-stream.wire",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/valid/v3-ack.wire",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/valid/v3-ack_window_b.wire",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/valid/v3-capture_request.wire",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/valid/v3-capture_status.wire",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/valid/v3-command_pump.wire",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/valid/v3-command_pump_stop.wire",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/valid/v3-command_window_a.wire",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/valid/v3-command_window_b.wire",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/valid/v3-heartbeat.wire",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/valid/v3-image_receipt.wire",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/valid/v3-image_upload.wire",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/valid/v3-operation_evidence.wire",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/valid/v3-result.wire",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/valid/v3-result_pump.wire",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/valid/v3-result_pump_stop.wire",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/valid/v3-result_window_b.wire",
+      "outcome": "passed"
+    },
+    {
+      "check": "preserved:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/valid/v3-telemetry.wire",
+      "outcome": "passed"
+    },
+    {
+      "check": "binary-vector-exact",
+      "outcome": "passed"
+    },
+    {
+      "check": "negative-control:inventory-missing",
+      "outcome": "passed"
+    },
+    {
+      "check": "negative-control:quantity",
+      "outcome": "passed"
+    },
+    {
+      "check": "negative-control:physical-claim",
+      "outcome": "passed"
+    },
+    {
+      "check": "negative-control:addition-approval",
+      "outcome": "passed"
+    },
+    {
+      "check": "negative-control:sim-unit",
+      "outcome": "passed"
+    },
+    {
+      "check": "negative-control:physical-channel",
+      "outcome": "passed"
+    },
+    {
+      "check": "negative-control:unknown-hardware",
+      "outcome": "passed"
+    },
+    {
+      "check": "negative-control:valid-but-wrong-sensor-hardware",
+      "outcome": "passed"
+    },
+    {
+      "check": "negative-control:duplicate-module",
+      "outcome": "passed"
+    },
+    {
+      "check": "negative-control:unresolved-module-dep",
+      "outcome": "passed"
+    },
+    {
+      "check": "negative-control:camera-actuator",
+      "outcome": "passed"
+    },
+    {
+      "check": "negative-control:unknown-wire-kind",
+      "outcome": "passed"
+    },
+    {
+      "check": "negative-control:module-cycle",
+      "outcome": "passed"
+    },
+    {
+      "check": "negative-control:numeric-GPIO",
+      "outcome": "passed"
+    },
+    {
+      "check": "negative-control:coefficient",
+      "outcome": "passed"
+    },
+    {
+      "check": "negative-control:template-approved",
+      "outcome": "passed"
+    },
+    {
+      "check": "negative-control:SC01-closed",
+      "outcome": "passed"
+    },
+    {
+      "check": "negative-control:TTL-open-but-not-fail-closed",
+      "outcome": "passed"
+    },
+    {
+      "check": "negative-control:plan-meaning",
+      "outcome": "passed"
+    },
+    {
+      "check": "negative-control:restart-resume",
+      "outcome": "passed"
+    }
+  ],
+  "target_build": "NOT_EXECUTED",
+  "physical_qualification": "NOT_ACCEPTED",
+  "preserved_categories": {
+    "CP01_host": 628,
+    "CP02_Arena_package": 91,
+    "Central_independent_schema": 28
+  },
+  "exit_status": 0,
+  "qualification": "Actual stdlib host architecture semantics and20controlled mutations; no target/native/broker/physical verification; previous accepted campaigns NOT rerun"
+}

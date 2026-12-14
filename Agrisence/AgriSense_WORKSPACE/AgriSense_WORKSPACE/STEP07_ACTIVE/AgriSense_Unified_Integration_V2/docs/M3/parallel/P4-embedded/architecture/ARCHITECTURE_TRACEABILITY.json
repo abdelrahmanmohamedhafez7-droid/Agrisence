@@ -1,0 +1,930 @@
+{
+  "subject_base": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+  "publication_entry": "6e12df64ea821703b0d2c5376fa097082bc54d6e",
+  "sources": [
+    {
+      "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/OWNER_HARDWARE_INVENTORY_V2.json",
+      "blob": "fcd4ba2314a0c6f4c7cea2cb14d1d98d820bb1a3",
+      "sha256": "8c6f3c2cca60fcd2dd66f3256aa98483d47b589431913b806a5c55bcc997adbf"
+    },
+    {
+      "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+      "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+      "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d"
+    },
+    {
+      "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_main_node.py",
+      "blob": "dec25afd880c102a21bb2a54d3616e3d49f79d9d",
+      "sha256": "84adfdad779e56b34f7a856575dc3ff7304a7adfbb638d7ece75033da54dca28"
+    },
+    {
+      "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/config/model_config.json",
+      "blob": "9818ec3049375970a3a593aa3b58fc827fa61f50",
+      "sha256": "9a6546a61b8b485b1a9ffcfa93d05e9693e32ccdc2e41142e0a1b5ad821bf9d0"
+    },
+    {
+      "subject": "6e12df64ea821703b0d2c5376fa097082bc54d6e",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R4_B_COMMAND_EFFECT_AND_TRUST_CHAIN.json",
+      "blob": "33e927942d05d3051f4b0d4e02742415e8c45a52",
+      "sha256": "043ca0474ddf9973020a23904f314df19d2aa6d1ad9027329b14e0e33d4569b7"
+    },
+    {
+      "subject": "6e12df64ea821703b0d2c5376fa097082bc54d6e",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R6_C_FINAL_CONSUMER_CENSUS.json",
+      "blob": "39937338d5955edd1ef874712087f016f955fc6a",
+      "sha256": "0a28a4d3c7fa48a777d142176abc6b79f7952143c9a9e0c1a09e0899a588c844"
+    },
+    {
+      "subject": "6e12df64ea821703b0d2c5376fa097082bc54d6e",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R3_JOURNEY_ROUTING_MATRIX.json",
+      "blob": "f6ff17ad65c5a583b8a2b8d5d901ac2481650e0f",
+      "sha256": "7dec7c494983e42e67b4adac8078900aa7fcd3907f333d774e3aec8b868ee7ae"
+    },
+    {
+      "subject": "6e12df64ea821703b0d2c5376fa097082bc54d6e",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R8_A_PLAN_AND_HISTORY_CLOSURE.md",
+      "blob": "ef8d209f3e67e8aec4332a8f3eadcbb5e3675fba",
+      "sha256": "885a47dff05ee492421518d16b930920d9a7abb2e433ccaa95e89515b958a190"
+    },
+    {
+      "subject": "6e12df64ea821703b0d2c5376fa097082bc54d6e",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/CONTRACT_MANIFEST.json",
+      "blob": "a786d25cb848ef3eda8f86c732097fe6d63310fa",
+      "sha256": "00a18c9c80a1400a61e29346b654ba12bfe48f4affe7dd96b0e705aa45db4abc"
+    },
+    {
+      "subject": "6e12df64ea821703b0d2c5376fa097082bc54d6e",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/WIRE_MESSAGE_CONTRACT_REFERENCE.md",
+      "blob": "7b0a1ac1fef4d6c077a00e1e244cb1de11c0ba45",
+      "sha256": "02ecf1a8ad2fe9dac87c57b8911015d615738ca9956515ae5d7d5e6f4a732c5c"
+    },
+    {
+      "subject": "6e12df64ea821703b0d2c5376fa097082bc54d6e",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/COMMAND_AND_RECEIPT_CONTRACTS.md",
+      "blob": "054233aec4786bd5a30fc84a60fa3d796ac0d334",
+      "sha256": "494638a4c04a2924421e3474af1b65b9a4723f23dccd0505bc92892a909d2d79"
+    },
+    {
+      "subject": "6e12df64ea821703b0d2c5376fa097082bc54d6e",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/IDENTITY_ENROLLMENT_AND_SESSION_CONTRACT.md",
+      "blob": "dd37884f214da1ab741c3f1e3329f073c1e3705d",
+      "sha256": "2b14478c0da5df6b2f734b5ccca511c559c85493ee50b308bd0185b09a080d4b"
+    },
+    {
+      "subject": "6e12df64ea821703b0d2c5376fa097082bc54d6e",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/MQTT_TLS_AND_TRANSPORT_PROFILE.md",
+      "blob": "7c829900373154e48e257d5277abf1701c98c626",
+      "sha256": "ded1e621ddf20664eda1f5ae829b81a0428f23dad9a7ccd60b8773688db5694f"
+    },
+    {
+      "subject": "6e12df64ea821703b0d2c5376fa097082bc54d6e",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_INDEPENDENT_CENTRAL_ACCEPTANCE.json",
+      "blob": "2491bee828a642319f740193b4e27d2f9e04f07a",
+      "sha256": "f42d0dca54737b7c9d9cc1697dfd1e038400937afe895204f1c5c0c997759575"
+    },
+    {
+      "subject": "6e12df64ea821703b0d2c5376fa097082bc54d6e",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP02_INDEPENDENT_CENTRAL_ACCEPTANCE.json",
+      "blob": "8712916966b12d9131dd0b14bea7bd5b4faeef27",
+      "sha256": "d31dba5fd01d3171571aff79d4a835aa22114dcdcfb682ce9b16fb7c65c0e220"
+    }
+  ],
+  "module_trace": [
+    {
+      "module_id": "M_CONFIG",
+      "package_contracts": [
+        "config/main_node.example.json"
+      ],
+      "accepted_evidence": [
+        "evidence/CP01_R4_B_COMMAND_EFFECT_AND_TRUST_CHAIN.json",
+        "evidence/CP01_R6_C_FINAL_CONSUMER_CENSUS.json",
+        "evidence/CP01_R3_JOURNEY_ROUTING_MATRIX.json",
+        "evidence/CP01_R8_A_PLAN_AND_HISTORY_CLOSURE.md"
+      ],
+      "verification_layer": "ARCHITECTURE_HOST_SEMANTIC_CHECK_ONLY; target tests pending",
+      "relevant_plan_gates": [
+        "M4-A01",
+        "M4-A02",
+        "M4-A03",
+        "M4-A05"
+      ],
+      "limitations": [
+        "No target firmware or physical acceptance"
+      ]
+    },
+    {
+      "module_id": "M_HAL",
+      "package_contracts": [
+        "hardware/MEASUREMENT_BINDING_MATRIX.json"
+      ],
+      "accepted_evidence": [
+        "evidence/CP01_R4_B_COMMAND_EFFECT_AND_TRUST_CHAIN.json",
+        "evidence/CP01_R6_C_FINAL_CONSUMER_CENSUS.json",
+        "evidence/CP01_R3_JOURNEY_ROUTING_MATRIX.json",
+        "evidence/CP01_R8_A_PLAN_AND_HISTORY_CLOSURE.md"
+      ],
+      "verification_layer": "ARCHITECTURE_HOST_SEMANTIC_CHECK_ONLY; target tests pending",
+      "relevant_plan_gates": [
+        "M4-A01",
+        "M4-A02",
+        "M4-A03",
+        "M4-A05"
+      ],
+      "limitations": [
+        "No target firmware or physical acceptance"
+      ]
+    },
+    {
+      "module_id": "M_ACQUIRE",
+      "package_contracts": [
+        "hardware/SENSOR_DRIVER_VERIFICATION_MATRIX.md"
+      ],
+      "accepted_evidence": [
+        "evidence/CP01_R4_B_COMMAND_EFFECT_AND_TRUST_CHAIN.json",
+        "evidence/CP01_R6_C_FINAL_CONSUMER_CENSUS.json",
+        "evidence/CP01_R3_JOURNEY_ROUTING_MATRIX.json",
+        "evidence/CP01_R8_A_PLAN_AND_HISTORY_CLOSURE.md"
+      ],
+      "verification_layer": "ARCHITECTURE_HOST_SEMANTIC_CHECK_ONLY; target tests pending",
+      "relevant_plan_gates": [
+        "M4-A01",
+        "M4-A02",
+        "M4-A03",
+        "M4-A05"
+      ],
+      "limitations": [
+        "No target firmware or physical acceptance"
+      ]
+    },
+    {
+      "module_id": "M_TIME",
+      "package_contracts": [
+        "IDENTITY_ENROLLMENT_AND_SESSION_CONTRACT.md"
+      ],
+      "accepted_evidence": [
+        "evidence/CP01_R4_B_COMMAND_EFFECT_AND_TRUST_CHAIN.json",
+        "evidence/CP01_R6_C_FINAL_CONSUMER_CENSUS.json",
+        "evidence/CP01_R3_JOURNEY_ROUTING_MATRIX.json",
+        "evidence/CP01_R8_A_PLAN_AND_HISTORY_CLOSURE.md"
+      ],
+      "verification_layer": "ARCHITECTURE_HOST_SEMANTIC_CHECK_ONLY; target tests pending",
+      "relevant_plan_gates": [
+        "M4-A01",
+        "M4-A02",
+        "M4-A03",
+        "M4-A05"
+      ],
+      "limitations": [
+        "No target firmware or physical acceptance"
+      ]
+    },
+    {
+      "module_id": "M_WIRE",
+      "package_contracts": [
+        "WIRE_MESSAGE_CONTRACT_REFERENCE.md"
+      ],
+      "accepted_evidence": [
+        "evidence/CP01_R4_B_COMMAND_EFFECT_AND_TRUST_CHAIN.json",
+        "evidence/CP01_R6_C_FINAL_CONSUMER_CENSUS.json",
+        "evidence/CP01_R3_JOURNEY_ROUTING_MATRIX.json",
+        "evidence/CP01_R8_A_PLAN_AND_HISTORY_CLOSURE.md"
+      ],
+      "verification_layer": "ARCHITECTURE_HOST_SEMANTIC_CHECK_ONLY; target tests pending",
+      "relevant_plan_gates": [
+        "M4-A01",
+        "M4-A02",
+        "M4-A03",
+        "M4-A05"
+      ],
+      "limitations": [
+        "No target firmware or physical acceptance"
+      ]
+    },
+    {
+      "module_id": "M_TRANSPORT",
+      "package_contracts": [
+        "MQTT_TLS_AND_TRANSPORT_PROFILE.md"
+      ],
+      "accepted_evidence": [
+        "evidence/CP01_R4_B_COMMAND_EFFECT_AND_TRUST_CHAIN.json",
+        "evidence/CP01_R6_C_FINAL_CONSUMER_CENSUS.json",
+        "evidence/CP01_R3_JOURNEY_ROUTING_MATRIX.json",
+        "evidence/CP01_R8_A_PLAN_AND_HISTORY_CLOSURE.md"
+      ],
+      "verification_layer": "ARCHITECTURE_HOST_SEMANTIC_CHECK_ONLY; target tests pending",
+      "relevant_plan_gates": [
+        "M4-A01",
+        "M4-A02",
+        "M4-A03",
+        "M4-A05"
+      ],
+      "limitations": [
+        "No target firmware or physical acceptance"
+      ]
+    },
+    {
+      "module_id": "M_COMMAND",
+      "package_contracts": [
+        "COMMAND_AND_RECEIPT_CONTRACTS.md"
+      ],
+      "accepted_evidence": [
+        "evidence/CP01_R4_B_COMMAND_EFFECT_AND_TRUST_CHAIN.json",
+        "evidence/CP01_R6_C_FINAL_CONSUMER_CENSUS.json",
+        "evidence/CP01_R3_JOURNEY_ROUTING_MATRIX.json",
+        "evidence/CP01_R8_A_PLAN_AND_HISTORY_CLOSURE.md"
+      ],
+      "verification_layer": "ARCHITECTURE_HOST_SEMANTIC_CHECK_ONLY; target tests pending",
+      "relevant_plan_gates": [
+        "M4-A01",
+        "M4-A02",
+        "M4-A03",
+        "M4-A05"
+      ],
+      "limitations": [
+        "No target firmware or physical acceptance"
+      ]
+    },
+    {
+      "module_id": "M_PUMP",
+      "package_contracts": [
+        "COMMAND_AND_RECEIPT_CONTRACTS.md"
+      ],
+      "accepted_evidence": [
+        "evidence/CP01_R4_B_COMMAND_EFFECT_AND_TRUST_CHAIN.json",
+        "evidence/CP01_R6_C_FINAL_CONSUMER_CENSUS.json",
+        "evidence/CP01_R3_JOURNEY_ROUTING_MATRIX.json",
+        "evidence/CP01_R8_A_PLAN_AND_HISTORY_CLOSURE.md"
+      ],
+      "verification_layer": "ARCHITECTURE_HOST_SEMANTIC_CHECK_ONLY; target tests pending",
+      "relevant_plan_gates": [
+        "M4-A01",
+        "M4-A02",
+        "M4-A03",
+        "M4-A05"
+      ],
+      "limitations": [
+        "No target firmware or physical acceptance"
+      ]
+    },
+    {
+      "module_id": "M_WINDOWS",
+      "package_contracts": [
+        "COMMAND_AND_RECEIPT_CONTRACTS.md"
+      ],
+      "accepted_evidence": [
+        "evidence/CP01_R4_B_COMMAND_EFFECT_AND_TRUST_CHAIN.json",
+        "evidence/CP01_R6_C_FINAL_CONSUMER_CENSUS.json",
+        "evidence/CP01_R3_JOURNEY_ROUTING_MATRIX.json",
+        "evidence/CP01_R8_A_PLAN_AND_HISTORY_CLOSURE.md"
+      ],
+      "verification_layer": "ARCHITECTURE_HOST_SEMANTIC_CHECK_ONLY; target tests pending",
+      "relevant_plan_gates": [
+        "M4-A01",
+        "M4-A02",
+        "M4-A03",
+        "M4-A05"
+      ],
+      "limitations": [
+        "No target firmware or physical acceptance"
+      ]
+    },
+    {
+      "module_id": "M_SAFETY",
+      "package_contracts": [
+        "hardware/ELECTRICAL_MECHANICAL_REVIEW_CHECKLIST.md"
+      ],
+      "accepted_evidence": [
+        "evidence/CP01_R4_B_COMMAND_EFFECT_AND_TRUST_CHAIN.json",
+        "evidence/CP01_R6_C_FINAL_CONSUMER_CENSUS.json",
+        "evidence/CP01_R3_JOURNEY_ROUTING_MATRIX.json",
+        "evidence/CP01_R8_A_PLAN_AND_HISTORY_CLOSURE.md"
+      ],
+      "verification_layer": "ARCHITECTURE_HOST_SEMANTIC_CHECK_ONLY; target tests pending",
+      "relevant_plan_gates": [
+        "M4-A01",
+        "M4-A02",
+        "M4-A03",
+        "M4-A05"
+      ],
+      "limitations": [
+        "No target firmware or physical acceptance"
+      ]
+    },
+    {
+      "module_id": "M_PERSIST",
+      "package_contracts": [
+        "architecture/PERSISTENCE_AND_RECOVERY_MATRIX.json"
+      ],
+      "accepted_evidence": [
+        "evidence/CP01_R4_B_COMMAND_EFFECT_AND_TRUST_CHAIN.json",
+        "evidence/CP01_R6_C_FINAL_CONSUMER_CENSUS.json",
+        "evidence/CP01_R3_JOURNEY_ROUTING_MATRIX.json",
+        "evidence/CP01_R8_A_PLAN_AND_HISTORY_CLOSURE.md"
+      ],
+      "verification_layer": "ARCHITECTURE_HOST_SEMANTIC_CHECK_ONLY; target tests pending",
+      "relevant_plan_gates": [
+        "M4-A01",
+        "M4-A02",
+        "M4-A03",
+        "M4-A05"
+      ],
+      "limitations": [
+        "No target firmware or physical acceptance"
+      ]
+    },
+    {
+      "module_id": "M_DIAG",
+      "package_contracts": [
+        "architecture/FIRMWARE_MODULE_INTERFACES.md"
+      ],
+      "accepted_evidence": [
+        "evidence/CP01_R4_B_COMMAND_EFFECT_AND_TRUST_CHAIN.json",
+        "evidence/CP01_R6_C_FINAL_CONSUMER_CENSUS.json",
+        "evidence/CP01_R3_JOURNEY_ROUTING_MATRIX.json",
+        "evidence/CP01_R8_A_PLAN_AND_HISTORY_CLOSURE.md"
+      ],
+      "verification_layer": "ARCHITECTURE_HOST_SEMANTIC_CHECK_ONLY; target tests pending",
+      "relevant_plan_gates": [
+        "M4-A01",
+        "M4-A02",
+        "M4-A03",
+        "M4-A05"
+      ],
+      "limitations": [
+        "No target firmware or physical acceptance"
+      ]
+    },
+    {
+      "module_id": "M_HOST",
+      "package_contracts": [
+        "conformance/README.md"
+      ],
+      "accepted_evidence": [
+        "evidence/CP01_R4_B_COMMAND_EFFECT_AND_TRUST_CHAIN.json",
+        "evidence/CP01_R6_C_FINAL_CONSUMER_CENSUS.json",
+        "evidence/CP01_R3_JOURNEY_ROUTING_MATRIX.json",
+        "evidence/CP01_R8_A_PLAN_AND_HISTORY_CLOSURE.md"
+      ],
+      "verification_layer": "ARCHITECTURE_HOST_SEMANTIC_CHECK_ONLY; target tests pending",
+      "relevant_plan_gates": [
+        "M4-A01",
+        "M4-A02",
+        "M4-A03",
+        "M4-A05"
+      ],
+      "limitations": [
+        "No target firmware or physical acceptance"
+      ]
+    },
+    {
+      "module_id": "C_CONFIG",
+      "package_contracts": [
+        "config/camera_node.example.json"
+      ],
+      "accepted_evidence": [
+        "CONTRACT_MANIFEST.json",
+        "WIRE_MESSAGE_CONTRACT_REFERENCE.md",
+        "COMMAND_AND_RECEIPT_CONTRACTS.md",
+        "IDENTITY_ENROLLMENT_AND_SESSION_CONTRACT.md",
+        "MQTT_TLS_AND_TRANSPORT_PROFILE.md"
+      ],
+      "verification_layer": "ARCHITECTURE_HOST_SEMANTIC_CHECK_ONLY; target tests pending",
+      "relevant_plan_gates": [
+        "M4-A01",
+        "M4-A04",
+        "M4-A05"
+      ],
+      "limitations": [
+        "No target firmware or physical acceptance"
+      ]
+    },
+    {
+      "module_id": "C_HAL",
+      "package_contracts": [
+        "WIRE_MESSAGE_CONTRACT_REFERENCE.md"
+      ],
+      "accepted_evidence": [
+        "CONTRACT_MANIFEST.json",
+        "WIRE_MESSAGE_CONTRACT_REFERENCE.md",
+        "COMMAND_AND_RECEIPT_CONTRACTS.md",
+        "IDENTITY_ENROLLMENT_AND_SESSION_CONTRACT.md",
+        "MQTT_TLS_AND_TRANSPORT_PROFILE.md"
+      ],
+      "verification_layer": "ARCHITECTURE_HOST_SEMANTIC_CHECK_ONLY; target tests pending",
+      "relevant_plan_gates": [
+        "M4-A01",
+        "M4-A04",
+        "M4-A05"
+      ],
+      "limitations": [
+        "No target firmware or physical acceptance"
+      ]
+    },
+    {
+      "module_id": "C_TIME",
+      "package_contracts": [
+        "IDENTITY_ENROLLMENT_AND_SESSION_CONTRACT.md"
+      ],
+      "accepted_evidence": [
+        "CONTRACT_MANIFEST.json",
+        "WIRE_MESSAGE_CONTRACT_REFERENCE.md",
+        "COMMAND_AND_RECEIPT_CONTRACTS.md",
+        "IDENTITY_ENROLLMENT_AND_SESSION_CONTRACT.md",
+        "MQTT_TLS_AND_TRANSPORT_PROFILE.md"
+      ],
+      "verification_layer": "ARCHITECTURE_HOST_SEMANTIC_CHECK_ONLY; target tests pending",
+      "relevant_plan_gates": [
+        "M4-A01",
+        "M4-A04",
+        "M4-A05"
+      ],
+      "limitations": [
+        "No target firmware or physical acceptance"
+      ]
+    },
+    {
+      "module_id": "C_CAPTURE",
+      "package_contracts": [
+        "WIRE_MESSAGE_CONTRACT_REFERENCE.md"
+      ],
+      "accepted_evidence": [
+        "CONTRACT_MANIFEST.json",
+        "WIRE_MESSAGE_CONTRACT_REFERENCE.md",
+        "COMMAND_AND_RECEIPT_CONTRACTS.md",
+        "IDENTITY_ENROLLMENT_AND_SESSION_CONTRACT.md",
+        "MQTT_TLS_AND_TRANSPORT_PROFILE.md"
+      ],
+      "verification_layer": "ARCHITECTURE_HOST_SEMANTIC_CHECK_ONLY; target tests pending",
+      "relevant_plan_gates": [
+        "M4-A01",
+        "M4-A04",
+        "M4-A05"
+      ],
+      "limitations": [
+        "No target firmware or physical acceptance"
+      ]
+    },
+    {
+      "module_id": "C_JPEG",
+      "package_contracts": [
+        "WIRE_MESSAGE_CONTRACT_REFERENCE.md"
+      ],
+      "accepted_evidence": [
+        "CONTRACT_MANIFEST.json",
+        "WIRE_MESSAGE_CONTRACT_REFERENCE.md",
+        "COMMAND_AND_RECEIPT_CONTRACTS.md",
+        "IDENTITY_ENROLLMENT_AND_SESSION_CONTRACT.md",
+        "MQTT_TLS_AND_TRANSPORT_PROFILE.md"
+      ],
+      "verification_layer": "ARCHITECTURE_HOST_SEMANTIC_CHECK_ONLY; target tests pending",
+      "relevant_plan_gates": [
+        "M4-A01",
+        "M4-A04",
+        "M4-A05"
+      ],
+      "limitations": [
+        "No target firmware or physical acceptance"
+      ]
+    },
+    {
+      "module_id": "C_UPLOAD",
+      "package_contracts": [
+        "evidence/CP03_DEPENDENCIES_AND_LIMITATIONS.md"
+      ],
+      "accepted_evidence": [
+        "CONTRACT_MANIFEST.json",
+        "WIRE_MESSAGE_CONTRACT_REFERENCE.md",
+        "COMMAND_AND_RECEIPT_CONTRACTS.md",
+        "IDENTITY_ENROLLMENT_AND_SESSION_CONTRACT.md",
+        "MQTT_TLS_AND_TRANSPORT_PROFILE.md"
+      ],
+      "verification_layer": "ARCHITECTURE_HOST_SEMANTIC_CHECK_ONLY; target tests pending",
+      "relevant_plan_gates": [
+        "M4-A01",
+        "M4-A04",
+        "M4-A05"
+      ],
+      "limitations": [
+        "No target firmware or physical acceptance"
+      ]
+    },
+    {
+      "module_id": "C_TRANSPORT",
+      "package_contracts": [
+        "MQTT_TLS_AND_TRANSPORT_PROFILE.md"
+      ],
+      "accepted_evidence": [
+        "CONTRACT_MANIFEST.json",
+        "WIRE_MESSAGE_CONTRACT_REFERENCE.md",
+        "COMMAND_AND_RECEIPT_CONTRACTS.md",
+        "IDENTITY_ENROLLMENT_AND_SESSION_CONTRACT.md",
+        "MQTT_TLS_AND_TRANSPORT_PROFILE.md"
+      ],
+      "verification_layer": "ARCHITECTURE_HOST_SEMANTIC_CHECK_ONLY; target tests pending",
+      "relevant_plan_gates": [
+        "M4-A01",
+        "M4-A04",
+        "M4-A05"
+      ],
+      "limitations": [
+        "No target firmware or physical acceptance"
+      ]
+    },
+    {
+      "module_id": "C_PERSIST",
+      "package_contracts": [
+        "architecture/PERSISTENCE_AND_RECOVERY_MATRIX.json"
+      ],
+      "accepted_evidence": [
+        "CONTRACT_MANIFEST.json",
+        "WIRE_MESSAGE_CONTRACT_REFERENCE.md",
+        "COMMAND_AND_RECEIPT_CONTRACTS.md",
+        "IDENTITY_ENROLLMENT_AND_SESSION_CONTRACT.md",
+        "MQTT_TLS_AND_TRANSPORT_PROFILE.md"
+      ],
+      "verification_layer": "ARCHITECTURE_HOST_SEMANTIC_CHECK_ONLY; target tests pending",
+      "relevant_plan_gates": [
+        "M4-A01",
+        "M4-A04",
+        "M4-A05"
+      ],
+      "limitations": [
+        "No target firmware or physical acceptance"
+      ]
+    },
+    {
+      "module_id": "C_DIAG",
+      "package_contracts": [
+        "architecture/FIRMWARE_MODULE_INTERFACES.md"
+      ],
+      "accepted_evidence": [
+        "CONTRACT_MANIFEST.json",
+        "WIRE_MESSAGE_CONTRACT_REFERENCE.md",
+        "COMMAND_AND_RECEIPT_CONTRACTS.md",
+        "IDENTITY_ENROLLMENT_AND_SESSION_CONTRACT.md",
+        "MQTT_TLS_AND_TRANSPORT_PROFILE.md"
+      ],
+      "verification_layer": "ARCHITECTURE_HOST_SEMANTIC_CHECK_ONLY; target tests pending",
+      "relevant_plan_gates": [
+        "M4-A01",
+        "M4-A04",
+        "M4-A05"
+      ],
+      "limitations": [
+        "No target firmware or physical acceptance"
+      ]
+    },
+    {
+      "module_id": "S_WIRE",
+      "package_contracts": [
+        "CONTRACT_MANIFEST.json"
+      ],
+      "accepted_evidence": [
+        "CONTRACT_MANIFEST.json",
+        "WIRE_MESSAGE_CONTRACT_REFERENCE.md",
+        "COMMAND_AND_RECEIPT_CONTRACTS.md",
+        "IDENTITY_ENROLLMENT_AND_SESSION_CONTRACT.md",
+        "MQTT_TLS_AND_TRANSPORT_PROFILE.md"
+      ],
+      "verification_layer": "ARCHITECTURE_HOST_SEMANTIC_CHECK_ONLY; target tests pending",
+      "relevant_plan_gates": [
+        "M4-A05",
+        "5.01",
+        "5.04"
+      ],
+      "limitations": [
+        "No target firmware or physical acceptance"
+      ]
+    },
+    {
+      "module_id": "S_CONFIG",
+      "package_contracts": [
+        "config/README.md"
+      ],
+      "accepted_evidence": [
+        "CONTRACT_MANIFEST.json",
+        "WIRE_MESSAGE_CONTRACT_REFERENCE.md",
+        "COMMAND_AND_RECEIPT_CONTRACTS.md",
+        "IDENTITY_ENROLLMENT_AND_SESSION_CONTRACT.md",
+        "MQTT_TLS_AND_TRANSPORT_PROFILE.md"
+      ],
+      "verification_layer": "ARCHITECTURE_HOST_SEMANTIC_CHECK_ONLY; target tests pending",
+      "relevant_plan_gates": [
+        "M4-A05",
+        "5.01",
+        "5.04"
+      ],
+      "limitations": [
+        "No target firmware or physical acceptance"
+      ]
+    },
+    {
+      "module_id": "S_STORAGE",
+      "package_contracts": [
+        "architecture/PERSISTENCE_AND_RECOVERY_MATRIX.json"
+      ],
+      "accepted_evidence": [
+        "CONTRACT_MANIFEST.json",
+        "WIRE_MESSAGE_CONTRACT_REFERENCE.md",
+        "COMMAND_AND_RECEIPT_CONTRACTS.md",
+        "IDENTITY_ENROLLMENT_AND_SESSION_CONTRACT.md",
+        "MQTT_TLS_AND_TRANSPORT_PROFILE.md"
+      ],
+      "verification_layer": "ARCHITECTURE_HOST_SEMANTIC_CHECK_ONLY; target tests pending",
+      "relevant_plan_gates": [
+        "M4-A05",
+        "5.01",
+        "5.04"
+      ],
+      "limitations": [
+        "No target firmware or physical acceptance"
+      ]
+    },
+    {
+      "module_id": "S_TEST",
+      "package_contracts": [
+        "conformance/README.md"
+      ],
+      "accepted_evidence": [
+        "CONTRACT_MANIFEST.json",
+        "WIRE_MESSAGE_CONTRACT_REFERENCE.md",
+        "COMMAND_AND_RECEIPT_CONTRACTS.md",
+        "IDENTITY_ENROLLMENT_AND_SESSION_CONTRACT.md",
+        "MQTT_TLS_AND_TRANSPORT_PROFILE.md"
+      ],
+      "verification_layer": "ARCHITECTURE_HOST_SEMANTIC_CHECK_ONLY; target tests pending",
+      "relevant_plan_gates": [
+        "M4-A05",
+        "5.01",
+        "5.04"
+      ],
+      "limitations": [
+        "No target firmware or physical acceptance"
+      ]
+    }
+  ],
+  "plan_gate_mapping": [
+    {
+      "gate_id": "M4-A01",
+      "source_reference": {
+        "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+        "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+        "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d",
+        "line": 343
+      },
+      "package_deliverable": "AS_BUILT_AND_CALIBRATION_TEMPLATE.md",
+      "team_return": [
+        "Exact team source/build artifacts",
+        "Qualified review and actual targeted evidence"
+      ],
+      "status": "EXTERNAL_GATE_OPEN"
+    },
+    {
+      "gate_id": "M4-A02",
+      "source_reference": {
+        "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+        "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+        "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d",
+        "line": 343
+      },
+      "package_deliverable": "hardware/MEASUREMENT_BINDING_MATRIX.json",
+      "team_return": [
+        "Exact team source/build artifacts",
+        "Qualified review and actual targeted evidence"
+      ],
+      "status": "EXTERNAL_GATE_OPEN"
+    },
+    {
+      "gate_id": "M4-A03",
+      "source_reference": {
+        "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+        "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+        "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d",
+        "line": 343
+      },
+      "package_deliverable": "architecture/MAIN_NODE_ARCHITECTURE.md",
+      "team_return": [
+        "Exact team source/build artifacts",
+        "Qualified review and actual targeted evidence"
+      ],
+      "status": "EXTERNAL_GATE_OPEN"
+    },
+    {
+      "gate_id": "M4-A04",
+      "source_reference": {
+        "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+        "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+        "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d",
+        "line": 343
+      },
+      "package_deliverable": "architecture/CAMERA_NODE_ARCHITECTURE.md",
+      "team_return": [
+        "Exact team source/build artifacts",
+        "Qualified review and actual targeted evidence"
+      ],
+      "status": "EXTERNAL_GATE_OPEN"
+    },
+    {
+      "gate_id": "M4-A05",
+      "source_reference": {
+        "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+        "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+        "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d",
+        "line": 343
+      },
+      "package_deliverable": "architecture/BUILD_PROJECT_METADATA_REQUIREMENTS.md",
+      "team_return": [
+        "Exact team source/build artifacts",
+        "Qualified review and actual targeted evidence"
+      ],
+      "status": "EXTERNAL_GATE_OPEN"
+    },
+    {
+      "gate_id": "M4-C01",
+      "source_reference": {
+        "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+        "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+        "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d",
+        "line": 359
+      },
+      "package_deliverable": "architecture/HARDWARE_AND_FIRMWARE_GATE_REGISTER.json",
+      "team_return": [
+        "Independent measured/signed commissioning record",
+        "Exact firmware/config/calibration and physical test evidence"
+      ],
+      "status": "EXTERNAL_GATE_OPEN"
+    },
+    {
+      "gate_id": "M4-C02",
+      "source_reference": {
+        "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+        "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+        "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d",
+        "line": 360
+      },
+      "package_deliverable": "architecture/HARDWARE_AND_FIRMWARE_GATE_REGISTER.json",
+      "team_return": [
+        "Independent measured/signed commissioning record",
+        "Exact firmware/config/calibration and physical test evidence"
+      ],
+      "status": "EXTERNAL_GATE_OPEN"
+    },
+    {
+      "gate_id": "M4-C03",
+      "source_reference": {
+        "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+        "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+        "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d",
+        "line": 361
+      },
+      "package_deliverable": "architecture/HARDWARE_AND_FIRMWARE_GATE_REGISTER.json",
+      "team_return": [
+        "Independent measured/signed commissioning record",
+        "Exact firmware/config/calibration and physical test evidence"
+      ],
+      "status": "EXTERNAL_GATE_OPEN"
+    },
+    {
+      "gate_id": "M4-C04",
+      "source_reference": {
+        "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+        "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+        "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d",
+        "line": 362
+      },
+      "package_deliverable": "architecture/HARDWARE_AND_FIRMWARE_GATE_REGISTER.json",
+      "team_return": [
+        "Independent measured/signed commissioning record",
+        "Exact firmware/config/calibration and physical test evidence"
+      ],
+      "status": "EXTERNAL_GATE_OPEN"
+    },
+    {
+      "gate_id": "M4-C05",
+      "source_reference": {
+        "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+        "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+        "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d",
+        "line": 363
+      },
+      "package_deliverable": "architecture/HARDWARE_AND_FIRMWARE_GATE_REGISTER.json",
+      "team_return": [
+        "Independent measured/signed commissioning record",
+        "Exact firmware/config/calibration and physical test evidence"
+      ],
+      "status": "EXTERNAL_GATE_OPEN"
+    },
+    {
+      "gate_id": "M4-C06",
+      "source_reference": {
+        "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+        "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+        "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d",
+        "line": 364
+      },
+      "package_deliverable": "architecture/HARDWARE_AND_FIRMWARE_GATE_REGISTER.json",
+      "team_return": [
+        "Independent measured/signed commissioning record",
+        "Exact firmware/config/calibration and physical test evidence"
+      ],
+      "status": "EXTERNAL_GATE_OPEN"
+    },
+    {
+      "gate_id": "5.01",
+      "source_reference": {
+        "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+        "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+        "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d",
+        "line": 372
+      },
+      "package_deliverable": "architecture/HARDWARE_AND_FIRMWARE_GATE_REGISTER.json",
+      "team_return": [
+        "Software delivery proof separately from Exact firmware/client release builds and target compatibility"
+      ],
+      "status": "EXTERNAL_GATE_OPEN"
+    },
+    {
+      "gate_id": "5.02",
+      "source_reference": {
+        "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+        "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+        "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d",
+        "line": 373
+      },
+      "package_deliverable": "architecture/HARDWARE_AND_FIRMWARE_GATE_REGISTER.json",
+      "team_return": [
+        "Software delivery proof separately from Actual reachability/auth from ESP32 and Flutter, commissioned deployment safeguards"
+      ],
+      "status": "EXTERNAL_GATE_OPEN"
+    },
+    {
+      "gate_id": "5.03",
+      "source_reference": {
+        "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+        "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+        "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d",
+        "line": 374
+      },
+      "package_deliverable": "architecture/HARDWARE_AND_FIRMWARE_GATE_REGISTER.json",
+      "team_return": [
+        "Software delivery proof separately from Real devices/app, safe approved physical operations, real feedback and measured results"
+      ],
+      "status": "EXTERNAL_GATE_OPEN"
+    },
+    {
+      "gate_id": "5.04",
+      "source_reference": {
+        "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+        "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+        "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d",
+        "line": 375
+      },
+      "package_deliverable": "architecture/HARDWARE_AND_FIRMWARE_GATE_REGISTER.json",
+      "team_return": [
+        "Software delivery proof separately from Final real integration evidence and dissertation (no unverified claims)"
+      ],
+      "status": "EXTERNAL_GATE_OPEN"
+    },
+    {
+      "gate_id": "5.05",
+      "source_reference": {
+        "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+        "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+        "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d",
+        "line": 376
+      },
+      "package_deliverable": "architecture/HARDWARE_AND_FIRMWARE_GATE_REGISTER.json",
+      "team_return": [
+        "Software delivery proof separately from Final owner release/merge/tag/deployment decision on full verified prototype"
+      ],
+      "status": "EXTERNAL_GATE_OPEN"
+    }
+  ],
+  "boundaries": {
+    "F01": "structural raw validation/JCS/digest; CP02 reference",
+    "F02": "simulation authority/session/replay/durable telemetry/heartbeat,not physical provisioning",
+    "F03": "command/outbox/receipt/domain state,SC01–04 pending",
+    "F04": "transport-bound principal orchestration; TTL-01 open",
+    "E": "all6journeys/rules backend-owned, not local MCU AI; optional fieldRule4 retained"
+  }
+}

@@ -1,0 +1,131 @@
+{
+  "source": {
+    "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+    "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_main_node.py",
+    "blob": "dec25afd880c102a21bb2a54d3616e3d49f79d9d",
+    "sha256": "84adfdad779e56b34f7a856575dc3ff7304a7adfbb638d7ece75033da54dca28"
+  },
+  "classification": "SIMULATION_ONLY_NOT_PHYSICAL_CHANNEL_ASSIGNMENTS",
+  "channels": [
+    {
+      "id": "temperature",
+      "unit": "°C",
+      "inventory_ids": [
+        "HW-611"
+      ],
+      "classification": "SIMULATION_ONLY_NOT_PHYSICALLY_VERIFIED"
+    },
+    {
+      "id": "humidity",
+      "unit": "%",
+      "inventory_ids": [
+        "HW-611"
+      ],
+      "classification": "SIMULATION_ONLY_NOT_PHYSICALLY_VERIFIED"
+    },
+    {
+      "id": "pressure",
+      "unit": "hPa",
+      "inventory_ids": [
+        "HW-611"
+      ],
+      "classification": "SIMULATION_ONLY_NOT_PHYSICALLY_VERIFIED"
+    },
+    {
+      "id": "soil_moisture",
+      "unit": "%VWC",
+      "inventory_ids": [
+        "HW-615"
+      ],
+      "classification": "SIMULATION_ONLY_NOT_PHYSICALLY_VERIFIED"
+    },
+    {
+      "id": "soil_temperature",
+      "unit": "°C",
+      "inventory_ids": [
+        "HW-615"
+      ],
+      "classification": "SIMULATION_ONLY_NOT_PHYSICALLY_VERIFIED"
+    },
+    {
+      "id": "soil_ph",
+      "unit": "pH",
+      "inventory_ids": [
+        "HW-615"
+      ],
+      "classification": "SIMULATION_ONLY_NOT_PHYSICALLY_VERIFIED"
+    },
+    {
+      "id": "soil_ec",
+      "unit": "mS/cm",
+      "inventory_ids": [
+        "HW-615"
+      ],
+      "classification": "SIMULATION_ONLY_NOT_PHYSICALLY_VERIFIED"
+    },
+    {
+      "id": "soil_nitrogen",
+      "unit": "mg/kg",
+      "inventory_ids": [
+        "HW-615"
+      ],
+      "classification": "SIMULATION_ONLY_NOT_PHYSICALLY_VERIFIED"
+    },
+    {
+      "id": "soil_phosphorus",
+      "unit": "mg/kg",
+      "inventory_ids": [
+        "HW-615"
+      ],
+      "classification": "SIMULATION_ONLY_NOT_PHYSICALLY_VERIFIED"
+    },
+    {
+      "id": "soil_potassium",
+      "unit": "mg/kg",
+      "inventory_ids": [
+        "HW-615"
+      ],
+      "classification": "SIMULATION_ONLY_NOT_PHYSICALLY_VERIFIED"
+    },
+    {
+      "id": "illuminance",
+      "unit": "lux",
+      "inventory_ids": [
+        "HW-616"
+      ],
+      "classification": "SIMULATION_ONLY_NOT_PHYSICALLY_VERIFIED"
+    },
+    {
+      "id": "raw_adc",
+      "unit": "count",
+      "inventory_ids": [
+        "HW-614"
+      ],
+      "classification": "SIMULATION_ONLY_NOT_PHYSICALLY_VERIFIED"
+    },
+    {
+      "id": "flow_pulses",
+      "unit": "count",
+      "inventory_ids": [
+        "HW-612"
+      ],
+      "classification": "SIMULATION_ONLY_NOT_PHYSICALLY_VERIFIED"
+    },
+    {
+      "id": "float_low",
+      "unit": "bool",
+      "inventory_ids": [
+        "HW-613"
+      ],
+      "classification": "SIMULATION_ONLY_NOT_PHYSICALLY_VERIFIED"
+    },
+    {
+      "id": "float_high",
+      "unit": "bool",
+      "inventory_ids": [
+        "HW-613"
+      ],
+      "classification": "SIMULATION_ONLY_NOT_PHYSICALLY_VERIFIED"
+    }
+  ]
+}

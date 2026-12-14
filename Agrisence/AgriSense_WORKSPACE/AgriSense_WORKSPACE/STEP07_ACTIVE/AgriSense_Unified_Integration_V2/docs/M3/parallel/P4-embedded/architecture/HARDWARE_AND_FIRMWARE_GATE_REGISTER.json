@@ -1,0 +1,703 @@
+{
+  "classification": "PLAN_GATES_AND_SEPARATE_DEPENDENCIES_NOT_ACCEPTANCE",
+  "plan_gates": [
+    {
+      "gate_id": "M4-A01",
+      "owner": "External embedded team",
+      "required_deliverable": "Board/pin/power/wiring/feedback review",
+      "required_evidence": [
+        "Exact team source/build artifacts",
+        "Qualified review and actual targeted evidence"
+      ],
+      "prerequisites": [
+        "Approved exact board and relevant shared contracts"
+      ],
+      "current_status": "OPEN_NOT_SATISFIED_BY_CP03",
+      "blocked_capabilities": [
+        "Native firmware/physical capability until accepted"
+      ],
+      "acceptance_authority": "Independent Central/owner; physical specialist and team for physical gates",
+      "gate_kind": "PLAN_GATE",
+      "source_meaning": "team supplies exact board/pin/power/wiring review, independent feedback and unconfirmed hardware limitations.",
+      "source_reference": {
+        "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+        "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+        "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d",
+        "line": 343
+      },
+      "source_quote": "M4-A01: team supplies exact board/pin/power/wiring review, independent feedback and unconfirmed hardware limitations. A02: external drivers (BME280, RS485, BH1750, MQ raw, flow, floats), calibration configuration/telemetry. A03: external local pump/window safety and watchdog/state machine, no uncontrolled restart. A04: external ESP32-CAM capture/upload/retry/heartbeat. A05: actual compiled packages and safe flashing/provisioning checklist. Backend provides verified interface package and simulation to these checkpoints. Actual target C/C++/ESP32 build and real board compatibility remain team-dependent acceptance gates, not waived."
+    },
+    {
+      "gate_id": "M4-A02",
+      "owner": "External embedded team",
+      "required_deliverable": "Driver/calibration/binding package",
+      "required_evidence": [
+        "Exact team source/build artifacts",
+        "Qualified review and actual targeted evidence"
+      ],
+      "prerequisites": [
+        "Approved exact board and relevant shared contracts"
+      ],
+      "current_status": "OPEN_NOT_SATISFIED_BY_CP03",
+      "blocked_capabilities": [
+        "Native firmware/physical capability until accepted"
+      ],
+      "acceptance_authority": "Independent Central/owner; physical specialist and team for physical gates",
+      "gate_kind": "PLAN_GATE",
+      "source_meaning": "external drivers (BME280, RS485, BH1750, MQ raw, flow, floats), calibration configuration/telemetry.",
+      "source_reference": {
+        "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+        "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+        "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d",
+        "line": 343
+      },
+      "source_quote": "M4-A01: team supplies exact board/pin/power/wiring review, independent feedback and unconfirmed hardware limitations. A02: external drivers (BME280, RS485, BH1750, MQ raw, flow, floats), calibration configuration/telemetry. A03: external local pump/window safety and watchdog/state machine, no uncontrolled restart. A04: external ESP32-CAM capture/upload/retry/heartbeat. A05: actual compiled packages and safe flashing/provisioning checklist. Backend provides verified interface package and simulation to these checkpoints. Actual target C/C++/ESP32 build and real board compatibility remain team-dependent acceptance gates, not waived."
+    },
+    {
+      "gate_id": "M4-A03",
+      "owner": "External embedded team",
+      "required_deliverable": "Local safety/watchdog/state machine source and tests",
+      "required_evidence": [
+        "Exact team source/build artifacts",
+        "Qualified review and actual targeted evidence"
+      ],
+      "prerequisites": [
+        "Approved exact board and relevant shared contracts"
+      ],
+      "current_status": "OPEN_NOT_SATISFIED_BY_CP03",
+      "blocked_capabilities": [
+        "Native firmware/physical capability until accepted"
+      ],
+      "acceptance_authority": "Independent Central/owner; physical specialist and team for physical gates",
+      "gate_kind": "PLAN_GATE",
+      "source_meaning": "external local pump/window safety and watchdog/state machine, no uncontrolled restart.",
+      "source_reference": {
+        "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+        "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+        "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d",
+        "line": 343
+      },
+      "source_quote": "M4-A01: team supplies exact board/pin/power/wiring review, independent feedback and unconfirmed hardware limitations. A02: external drivers (BME280, RS485, BH1750, MQ raw, flow, floats), calibration configuration/telemetry. A03: external local pump/window safety and watchdog/state machine, no uncontrolled restart. A04: external ESP32-CAM capture/upload/retry/heartbeat. A05: actual compiled packages and safe flashing/provisioning checklist. Backend provides verified interface package and simulation to these checkpoints. Actual target C/C++/ESP32 build and real board compatibility remain team-dependent acceptance gates, not waived."
+    },
+    {
+      "gate_id": "M4-A04",
+      "owner": "External embedded team",
+      "required_deliverable": "Camera capture/upload/retry/heartbeat package",
+      "required_evidence": [
+        "Exact team source/build artifacts",
+        "Qualified review and actual targeted evidence"
+      ],
+      "prerequisites": [
+        "Approved exact board and relevant shared contracts"
+      ],
+      "current_status": "OPEN_NOT_SATISFIED_BY_CP03",
+      "blocked_capabilities": [
+        "Native firmware/physical capability until accepted"
+      ],
+      "acceptance_authority": "Independent Central/owner; physical specialist and team for physical gates",
+      "gate_kind": "PLAN_GATE",
+      "source_meaning": "external ESP32-CAM capture/upload/retry/heartbeat.",
+      "source_reference": {
+        "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+        "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+        "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d",
+        "line": 343
+      },
+      "source_quote": "M4-A01: team supplies exact board/pin/power/wiring review, independent feedback and unconfirmed hardware limitations. A02: external drivers (BME280, RS485, BH1750, MQ raw, flow, floats), calibration configuration/telemetry. A03: external local pump/window safety and watchdog/state machine, no uncontrolled restart. A04: external ESP32-CAM capture/upload/retry/heartbeat. A05: actual compiled packages and safe flashing/provisioning checklist. Backend provides verified interface package and simulation to these checkpoints. Actual target C/C++/ESP32 build and real board compatibility remain team-dependent acceptance gates, not waived."
+    },
+    {
+      "gate_id": "M4-A05",
+      "owner": "External embedded team",
+      "required_deliverable": "Compiled packages and safe flashing/provisioning checklist",
+      "required_evidence": [
+        "Exact team source/build artifacts",
+        "Qualified review and actual targeted evidence"
+      ],
+      "prerequisites": [
+        "Approved exact board and relevant shared contracts"
+      ],
+      "current_status": "OPEN_NOT_SATISFIED_BY_CP03",
+      "blocked_capabilities": [
+        "Native firmware/physical capability until accepted"
+      ],
+      "acceptance_authority": "Independent Central/owner; physical specialist and team for physical gates",
+      "gate_kind": "PLAN_GATE",
+      "source_meaning": "actual compiled packages and safe flashing/provisioning checklist.",
+      "source_reference": {
+        "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+        "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+        "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d",
+        "line": 343
+      },
+      "source_quote": "M4-A01: team supplies exact board/pin/power/wiring review, independent feedback and unconfirmed hardware limitations. A02: external drivers (BME280, RS485, BH1750, MQ raw, flow, floats), calibration configuration/telemetry. A03: external local pump/window safety and watchdog/state machine, no uncontrolled restart. A04: external ESP32-CAM capture/upload/retry/heartbeat. A05: actual compiled packages and safe flashing/provisioning checklist. Backend provides verified interface package and simulation to these checkpoints. Actual target C/C++/ESP32 build and real board compatibility remain team-dependent acceptance gates, not waived."
+    },
+    {
+      "gate_id": "M4-C01",
+      "owner": "Team/owner/qualified hardware specialist",
+      "required_deliverable": "Actual Safe bench power/logic, separate main/camera boot, exact board wiring and provisioning with outputs disconnected/default disabled; reviewed electrical limits and qualified team",
+      "required_evidence": [
+        "Independent measured/signed commissioning record",
+        "Exact firmware/config/calibration and physical test evidence"
+      ],
+      "prerequisites": [
+        "M4-A relevant gates",
+        "Specific safe bench and physical authorization"
+      ],
+      "current_status": "OPEN_NOT_SATISFIED_BY_CP03",
+      "blocked_capabilities": [
+        "Affected physical operations; no energization from architecture"
+      ],
+      "acceptance_authority": "Independent Central/owner; physical specialist and team for physical gates",
+      "gate_kind": "PLAN_GATE",
+      "source_meaning": "Safe bench power/logic, separate main/camera boot, exact board wiring and provisioning with outputs disconnected/default disabled; reviewed electrical limits and qualified team",
+      "source_reference": {
+        "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+        "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+        "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d",
+        "line": 359
+      },
+      "source_quote": "| C01 | Safe bench power/logic, separate main/camera boot, exact board wiring and provisioning with outputs disconnected/default disabled; reviewed electrical limits and qualified team |"
+    },
+    {
+      "gate_id": "M4-C02",
+      "owner": "Team/owner/qualified hardware specialist",
+      "required_deliverable": "Actual Actual sensors, register/method/units/polarity, flow calibration, scope/timestamps/quality and feature compatibility, no invented quantities; dry/no-water interlock",
+      "required_evidence": [
+        "Independent measured/signed commissioning record",
+        "Exact firmware/config/calibration and physical test evidence"
+      ],
+      "prerequisites": [
+        "M4-A relevant gates",
+        "Specific safe bench and physical authorization"
+      ],
+      "current_status": "OPEN_NOT_SATISFIED_BY_CP03",
+      "blocked_capabilities": [
+        "Affected physical operations; no energization from architecture"
+      ],
+      "acceptance_authority": "Independent Central/owner; physical specialist and team for physical gates",
+      "gate_kind": "PLAN_GATE",
+      "source_meaning": "Actual sensors, register/method/units/polarity, flow calibration, scope/timestamps/quality and feature compatibility, no invented quantities; dry/no-water interlock",
+      "source_reference": {
+        "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+        "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+        "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d",
+        "line": 360
+      },
+      "source_quote": "| C02 | Actual sensors, register/method/units/polarity, flow calibration, scope/timestamps/quality and feature compatibility, no invented quantities; dry/no-water interlock |"
+    },
+    {
+      "gate_id": "M4-C03",
+      "owner": "Team/owner/qualified hardware specialist",
+      "required_deliverable": "Actual Independent labeled color camera images, lighting/framing/focus, real capture/upload/inference, model limitations and abstention; no held-out tuning",
+      "required_evidence": [
+        "Independent measured/signed commissioning record",
+        "Exact firmware/config/calibration and physical test evidence"
+      ],
+      "prerequisites": [
+        "M4-A relevant gates",
+        "Specific safe bench and physical authorization"
+      ],
+      "current_status": "OPEN_NOT_SATISFIED_BY_CP03",
+      "blocked_capabilities": [
+        "Affected physical operations; no energization from architecture"
+      ],
+      "acceptance_authority": "Independent Central/owner; physical specialist and team for physical gates",
+      "gate_kind": "PLAN_GATE",
+      "source_meaning": "Independent labeled color camera images, lighting/framing/focus, real capture/upload/inference, model limitations and abstention; no held-out tuning",
+      "source_reference": {
+        "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+        "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+        "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d",
+        "line": 361
+      },
+      "source_quote": "| C03 | Independent labeled color camera images, lighting/framing/focus, real capture/upload/inference, model limitations and abstention; no held-out tuning |"
+    },
+    {
+      "gate_id": "M4-C04",
+      "owner": "Team/owner/qualified hardware specialist",
+      "required_deliverable": "Actual Supervised bounded pump/load test, local cutoff and measured volume, flow/dry tank faults; each window separately, end limits/mechanical evidence, independent position, partial failure and power/disconnect stop evidence",
+      "required_evidence": [
+        "Independent measured/signed commissioning record",
+        "Exact firmware/config/calibration and physical test evidence"
+      ],
+      "prerequisites": [
+        "M4-A relevant gates",
+        "Specific safe bench and physical authorization"
+      ],
+      "current_status": "OPEN_NOT_SATISFIED_BY_CP03",
+      "blocked_capabilities": [
+        "Affected physical operations; no energization from architecture"
+      ],
+      "acceptance_authority": "Independent Central/owner; physical specialist and team for physical gates",
+      "gate_kind": "PLAN_GATE",
+      "source_meaning": "Supervised bounded pump/load test, local cutoff and measured volume, flow/dry tank faults; each window separately, end limits/mechanical evidence, independent position, partial failure and power/disconnect stop evidence",
+      "source_reference": {
+        "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+        "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+        "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d",
+        "line": 362
+      },
+      "source_quote": "| C04 | Supervised bounded pump/load test, local cutoff and measured volume, flow/dry tank faults; each window separately, end limits/mechanical evidence, independent position, partial failure and power/disconnect stop evidence |"
+    },
+    {
+      "gate_id": "M4-C05",
+      "owner": "Team/owner/qualified hardware specialist",
+      "required_deliverable": "Actual Authenticated physical transport and app read-only first; one actuator at a time only after specific approved safety gates; actual command/receipt/result and independent local protection during backend outage",
+      "required_evidence": [
+        "Independent measured/signed commissioning record",
+        "Exact firmware/config/calibration and physical test evidence"
+      ],
+      "prerequisites": [
+        "M4-A relevant gates",
+        "Specific safe bench and physical authorization"
+      ],
+      "current_status": "OPEN_NOT_SATISFIED_BY_CP03",
+      "blocked_capabilities": [
+        "Affected physical operations; no energization from architecture"
+      ],
+      "acceptance_authority": "Independent Central/owner; physical specialist and team for physical gates",
+      "gate_kind": "PLAN_GATE",
+      "source_meaning": "Authenticated physical transport and app read-only first; one actuator at a time only after specific approved safety gates; actual command/receipt/result and independent local protection during backend outage",
+      "source_reference": {
+        "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+        "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+        "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d",
+        "line": 363
+      },
+      "source_quote": "| C05 | Authenticated physical transport and app read-only first; one actuator at a time only after specific approved safety gates; actual command/receipt/result and independent local protection during backend outage |"
+    },
+    {
+      "gate_id": "M4-C06",
+      "owner": "Team/owner/qualified hardware specialist",
+      "required_deliverable": "Actual Integrated prototype acceptance, all applicable journeys, camera, faults/alerts, safe control, restart/recovery and owner/independent/hardware specialist evidence",
+      "required_evidence": [
+        "Independent measured/signed commissioning record",
+        "Exact firmware/config/calibration and physical test evidence"
+      ],
+      "prerequisites": [
+        "M4-A relevant gates",
+        "Specific safe bench and physical authorization"
+      ],
+      "current_status": "OPEN_NOT_SATISFIED_BY_CP03",
+      "blocked_capabilities": [
+        "Affected physical operations; no energization from architecture"
+      ],
+      "acceptance_authority": "Independent Central/owner; physical specialist and team for physical gates",
+      "gate_kind": "PLAN_GATE",
+      "source_meaning": "Integrated prototype acceptance, all applicable journeys, camera, faults/alerts, safe control, restart/recovery and owner/independent/hardware specialist evidence",
+      "source_reference": {
+        "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+        "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+        "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d",
+        "line": 364
+      },
+      "source_quote": "| C06 | Integrated prototype acceptance, all applicable journeys, camera, faults/alerts, safe control, restart/recovery and owner/independent/hardware specialist evidence |"
+    },
+    {
+      "gate_id": "5.01",
+      "owner": "Owner/release team; embedded team returns target artifacts",
+      "required_deliverable": "Reproducible supported clean install, lock and artifact hashes, native libraries, actual real inference/full tests, Windows/Linux integrity where supported, versioned release packages",
+      "required_evidence": [
+        "Software delivery proof separately from Exact firmware/client release builds and target compatibility"
+      ],
+      "prerequisites": [
+        "Applicable SW and FULL integration gates"
+      ],
+      "current_status": "OPEN_NOT_SATISFIED_BY_CP03",
+      "blocked_capabilities": [
+        "Final release/merge/deploy/full prototype acceptance"
+      ],
+      "acceptance_authority": "Independent Central/owner; physical specialist and team for physical gates",
+      "gate_kind": "PLAN_GATE",
+      "source_meaning": "Reproducible supported clean install, lock and artifact hashes, native libraries, actual real inference/full tests, Windows/Linux integrity where supported, versioned release packages | Exact firmware/client release builds and target compatibility",
+      "source_reference": {
+        "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+        "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+        "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d",
+        "line": 372
+      },
+      "source_quote": "| 5.01 | Reproducible supported clean install, lock and artifact hashes, native libraries, actual real inference/full tests, Windows/Linux integrity where supported, versioned release packages | Exact firmware/client release builds and target compatibility |"
+    },
+    {
+      "gate_id": "5.02",
+      "owner": "Owner/release team; embedded team returns target artifacts",
+      "required_deliverable": "Approved local/LAN/hosted deployment, secure auth/TLS/ACL, secrets/provisioning, scoped storage, backup/restore, worker monitoring/restart, staging accessibility",
+      "required_evidence": [
+        "Software delivery proof separately from Actual reachability/auth from ESP32 and Flutter, commissioned deployment safeguards"
+      ],
+      "prerequisites": [
+        "Applicable SW and FULL integration gates"
+      ],
+      "current_status": "OPEN_NOT_SATISFIED_BY_CP03",
+      "blocked_capabilities": [
+        "Final release/merge/deploy/full prototype acceptance"
+      ],
+      "acceptance_authority": "Independent Central/owner; physical specialist and team for physical gates",
+      "gate_kind": "PLAN_GATE",
+      "source_meaning": "Approved local/LAN/hosted deployment, secure auth/TLS/ACL, secrets/provisioning, scoped storage, backup/restore, worker monitoring/restart, staging accessibility | Actual reachability/auth from ESP32 and Flutter, commissioned deployment safeguards",
+      "source_reference": {
+        "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+        "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+        "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d",
+        "line": 373
+      },
+      "source_quote": "| 5.02 | Approved local/LAN/hosted deployment, secure auth/TLS/ACL, secrets/provisioning, scoped storage, backup/restore, worker monitoring/restart, staging accessibility | Actual reachability/auth from ESP32 and Flutter, commissioned deployment safeguards |"
+    },
+    {
+      "gate_id": "5.03",
+      "owner": "Owner/release team; embedded team returns target artifacts",
+      "required_deliverable": "J1–J6, simulated IoT and faults, replacement/rollback, long-run/restart, actual backend performance logs, GUI and REST contract tests",
+      "required_evidence": [
+        "Software delivery proof separately from Real devices/app, safe approved physical operations, real feedback and measured results"
+      ],
+      "prerequisites": [
+        "Applicable SW and FULL integration gates"
+      ],
+      "current_status": "OPEN_NOT_SATISFIED_BY_CP03",
+      "blocked_capabilities": [
+        "Final release/merge/deploy/full prototype acceptance"
+      ],
+      "acceptance_authority": "Independent Central/owner; physical specialist and team for physical gates",
+      "gate_kind": "PLAN_GATE",
+      "source_meaning": "J1–J6, simulated IoT and faults, replacement/rollback, long-run/restart, actual backend performance logs, GUI and REST contract tests | Real devices/app, safe approved physical operations, real feedback and measured results",
+      "source_reference": {
+        "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+        "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+        "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d",
+        "line": 374
+      },
+      "source_quote": "| 5.03 | J1–J6, simulated IoT and faults, replacement/rollback, long-run/restart, actual backend performance logs, GUI and REST contract tests | Real devices/app, safe approved physical operations, real feedback and measured results |"
+    },
+    {
+      "gate_id": "5.04",
+      "owner": "Owner/release team; embedded team returns target artifacts",
+      "required_deliverable": "Install/config/runbook, architecture/ERD/API, inventory, demo instructions, evidence matrix, limits and actual metrics",
+      "required_evidence": [
+        "Software delivery proof separately from Final real integration evidence and dissertation (no unverified claims)"
+      ],
+      "prerequisites": [
+        "Applicable SW and FULL integration gates"
+      ],
+      "current_status": "OPEN_NOT_SATISFIED_BY_CP03",
+      "blocked_capabilities": [
+        "Final release/merge/deploy/full prototype acceptance"
+      ],
+      "acceptance_authority": "Independent Central/owner; physical specialist and team for physical gates",
+      "gate_kind": "PLAN_GATE",
+      "source_meaning": "Install/config/runbook, architecture/ERD/API, inventory, demo instructions, evidence matrix, limits and actual metrics | Final real integration evidence and dissertation (no unverified claims)",
+      "source_reference": {
+        "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+        "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+        "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d",
+        "line": 375
+      },
+      "source_quote": "| 5.04 | Install/config/runbook, architecture/ERD/API, inventory, demo instructions, evidence matrix, limits and actual metrics | Final real integration evidence and dissertation (no unverified claims) |"
+    },
+    {
+      "gate_id": "5.05",
+      "owner": "Owner/release team; embedded team returns target artifacts",
+      "required_deliverable": "Exact backend integration candidate manifest and independent review; owner decides bounded readiness",
+      "required_evidence": [
+        "Software delivery proof separately from Final owner release/merge/tag/deployment decision on full verified prototype"
+      ],
+      "prerequisites": [
+        "Applicable SW and FULL integration gates"
+      ],
+      "current_status": "OPEN_NOT_SATISFIED_BY_CP03",
+      "blocked_capabilities": [
+        "Final release/merge/deploy/full prototype acceptance"
+      ],
+      "acceptance_authority": "Independent Central/owner; physical specialist and team for physical gates",
+      "gate_kind": "PLAN_GATE",
+      "source_meaning": "Exact backend integration candidate manifest and independent review; owner decides bounded readiness | Final owner release/merge/tag/deployment decision on full verified prototype",
+      "source_reference": {
+        "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+        "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+        "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d",
+        "line": 376
+      },
+      "source_quote": "| 5.05 | Exact backend integration candidate manifest and independent review; owner decides bounded readiness | Final owner release/merge/tag/deployment decision on full verified prototype |"
+    }
+  ],
+  "dependencies": [
+    {
+      "gate_id": "SC01",
+      "owner": "General Central",
+      "required_deliverable": "Complete wrapper and broker-observed F01 validation",
+      "required_evidence": [
+        "Exact issued shared source/schema subject",
+        "Permitted actual negative and broker-observed conformance"
+      ],
+      "prerequisites": [
+        "Independent shared-owner review"
+      ],
+      "current_status": "OPEN_COMPLETE_OUTBOUND_WRAPPER",
+      "fail_closed": true,
+      "blocked_capabilities": [
+        "Accepted live command interoperability/firmware contract freeze"
+      ],
+      "acceptance_authority": "General Central followed by independent P4 compatibility review",
+      "source_reference": "evidence/GENERAL_CENTRAL_SHARED_CONTRACT_DISPOSITION.md"
+    },
+    {
+      "gate_id": "SC02",
+      "owner": "General Central",
+      "required_deliverable": "Non-v1 end-to-end projection/issuance evidence",
+      "required_evidence": [
+        "Exact issued shared source/schema subject",
+        "Permitted actual negative and broker-observed conformance"
+      ],
+      "prerequisites": [
+        "Independent shared-owner review"
+      ],
+      "current_status": "OPEN_OPERATION_VERSION_PROJECTION",
+      "fail_closed": true,
+      "blocked_capabilities": [
+        "Accepted live command interoperability/firmware contract freeze"
+      ],
+      "acceptance_authority": "General Central followed by independent P4 compatibility review",
+      "source_reference": "evidence/GENERAL_CENTRAL_SHARED_CONTRACT_DISPOSITION.md"
+    },
+    {
+      "gate_id": "SC03",
+      "owner": "General Central",
+      "required_deliverable": "Independent qualified outcome evidence,not device quality alone",
+      "required_evidence": [
+        "Exact issued shared source/schema subject",
+        "Permitted actual negative and broker-observed conformance"
+      ],
+      "prerequisites": [
+        "Independent shared-owner review"
+      ],
+      "current_status": "OPEN_OUTCOME_AND_EVIDENCE_QUALIFICATION",
+      "fail_closed": true,
+      "blocked_capabilities": [
+        "Accepted live command interoperability/firmware contract freeze"
+      ],
+      "acceptance_authority": "General Central followed by independent P4 compatibility review",
+      "source_reference": "evidence/GENERAL_CENTRAL_SHARED_CONTRACT_DISPOSITION.md"
+    },
+    {
+      "gate_id": "SC04",
+      "owner": "General Central",
+      "required_deliverable": "Durable operation water evidence distinct from pump-state result",
+      "required_evidence": [
+        "Exact issued shared source/schema subject",
+        "Permitted actual negative and broker-observed conformance"
+      ],
+      "prerequisites": [
+        "Independent shared-owner review"
+      ],
+      "current_status": "OPEN_OPERATION_EVIDENCE_INTEGRATION",
+      "fail_closed": true,
+      "blocked_capabilities": [
+        "Accepted live command interoperability/firmware contract freeze"
+      ],
+      "acceptance_authority": "General Central followed by independent P4 compatibility review",
+      "source_reference": "evidence/GENERAL_CENTRAL_SHARED_CONTRACT_DISPOSITION.md"
+    },
+    {
+      "gate_id": "TTL-01",
+      "owner": "General Central",
+      "required_deliverable": "Fail-closed expiry property handling and broker-observed remaining TTL; source finding,not runtime proof",
+      "required_evidence": [
+        "Exact issued shared source/schema subject",
+        "Permitted actual negative and broker-observed conformance"
+      ],
+      "prerequisites": [
+        "Independent shared-owner review"
+      ],
+      "current_status": "OPEN_SHARED_TRANSPORT_REVIEW",
+      "fail_closed": true,
+      "blocked_capabilities": [
+        "Accepted live command interoperability/firmware contract freeze"
+      ],
+      "acceptance_authority": "General Central followed by independent P4 compatibility review",
+      "source_reference": "evidence/CP02_INDEPENDENT_CENTRAL_ACCEPTANCE.json"
+    },
+    {
+      "gate_id": "G03",
+      "owner": "Shared integration/backend owner",
+      "required_deliverable": "Accepted durable capture/JPEG receipt/inference admission",
+      "required_evidence": [
+        "Exact accepted source and scoped integration evidence"
+      ],
+      "prerequisites": [
+        "Applicable shared and safety gates"
+      ],
+      "current_status": "PENDING",
+      "fail_closed": true,
+      "blocked_capabilities": [
+        "Affected live integration"
+      ],
+      "acceptance_authority": "Independent Central/owner",
+      "source_reference": {
+        "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+        "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+        "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d"
+      }
+    },
+    {
+      "gate_id": "G04",
+      "owner": "Shared integration/backend owner",
+      "required_deliverable": "Accepted faults/alerts/local indicator integration",
+      "required_evidence": [
+        "Exact accepted source and scoped integration evidence"
+      ],
+      "prerequisites": [
+        "Applicable shared and safety gates"
+      ],
+      "current_status": "PENDING",
+      "fail_closed": true,
+      "blocked_capabilities": [
+        "Affected live integration"
+      ],
+      "acceptance_authority": "Independent Central/owner",
+      "source_reference": {
+        "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+        "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+        "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d"
+      }
+    },
+    {
+      "gate_id": "F05",
+      "owner": "Shared integration/backend owner",
+      "required_deliverable": "Final IoT integration gate",
+      "required_evidence": [
+        "Exact accepted source and scoped integration evidence"
+      ],
+      "prerequisites": [
+        "Applicable shared and safety gates"
+      ],
+      "current_status": "PENDING",
+      "fail_closed": true,
+      "blocked_capabilities": [
+        "Affected live integration"
+      ],
+      "acceptance_authority": "Independent Central/owner",
+      "source_reference": {
+        "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+        "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+        "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d"
+      }
+    },
+    {
+      "gate_id": "TARGET_COMPILER",
+      "gate_kind": "CP03_EXTERNAL_REQUIREMENT_NOT_NEW_MASTER_PLAN_GATE",
+      "owner": "Embedded team and qualified specialist/owner",
+      "required_deliverable": "Actual team main/camera source, compiler/toolchain/dependency lock and native target conformance",
+      "required_evidence": [
+        "Actual artifacts and independent review,not host design tests"
+      ],
+      "prerequisites": [
+        "Applicable M4-A/M4-C and shared contracts"
+      ],
+      "current_status": "NOT_ACCEPTED",
+      "fail_closed": true,
+      "blocked_capabilities": [
+        "Affected native/physical acceptance"
+      ],
+      "acceptance_authority": "Owner/independent Central/qualified specialist",
+      "source_reference": {
+        "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+        "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+        "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d"
+      }
+    },
+    {
+      "gate_id": "CALIBRATION",
+      "gate_kind": "CP03_EXTERNAL_REQUIREMENT_NOT_NEW_MASTER_PLAN_GATE",
+      "owner": "Embedded team and qualified specialist/owner",
+      "required_deliverable": "Actual approved per-channel method/profile/reference/uncertainty records",
+      "required_evidence": [
+        "Actual artifacts and independent review,not host design tests"
+      ],
+      "prerequisites": [
+        "Applicable M4-A/M4-C and shared contracts"
+      ],
+      "current_status": "NOT_ACCEPTED",
+      "fail_closed": true,
+      "blocked_capabilities": [
+        "Affected native/physical acceptance"
+      ],
+      "acceptance_authority": "Owner/independent Central/qualified specialist",
+      "source_reference": {
+        "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+        "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+        "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d"
+      }
+    },
+    {
+      "gate_id": "ELECTRICAL_MECHANICAL",
+      "gate_kind": "CP03_EXTERNAL_REQUIREMENT_NOT_NEW_MASTER_PLAN_GATE",
+      "owner": "Embedded team and qualified specialist/owner",
+      "required_deliverable": "Qualified as-built circuit/load/travel/feedback review",
+      "required_evidence": [
+        "Actual artifacts and independent review,not host design tests"
+      ],
+      "prerequisites": [
+        "Applicable M4-A/M4-C and shared contracts"
+      ],
+      "current_status": "NOT_ACCEPTED",
+      "fail_closed": true,
+      "blocked_capabilities": [
+        "Affected native/physical acceptance"
+      ],
+      "acceptance_authority": "Owner/independent Central/qualified specialist",
+      "source_reference": {
+        "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+        "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+        "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d"
+      }
+    },
+    {
+      "gate_id": "PHYSICAL_COMMISSIONING",
+      "gate_kind": "CP03_EXTERNAL_REQUIREMENT_NOT_NEW_MASTER_PLAN_GATE",
+      "owner": "Embedded team and qualified specialist/owner",
+      "required_deliverable": "Specific staged M4-C physical measurements and owner approval",
+      "required_evidence": [
+        "Actual artifacts and independent review,not host design tests"
+      ],
+      "prerequisites": [
+        "Applicable M4-A/M4-C and shared contracts"
+      ],
+      "current_status": "NOT_ACCEPTED",
+      "fail_closed": true,
+      "blocked_capabilities": [
+        "Affected native/physical acceptance"
+      ],
+      "acceptance_authority": "Owner/independent Central/qualified specialist",
+      "source_reference": {
+        "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+        "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+        "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d"
+      }
+    }
+  ],
+  "physical_qualification": "NOT_ACCEPTED",
+  "target_build": "NOT_EXECUTED",
+  "CP04_authorized": false
+}

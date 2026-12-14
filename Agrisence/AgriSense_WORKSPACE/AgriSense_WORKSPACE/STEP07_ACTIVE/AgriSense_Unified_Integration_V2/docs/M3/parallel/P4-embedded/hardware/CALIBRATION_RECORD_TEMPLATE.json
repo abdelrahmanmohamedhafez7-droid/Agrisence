@@ -1,0 +1,25 @@
+{
+  "template_class": "UNRESOLVED_NOT_APPROVED",
+  "synthetic": false,
+  "physically_verified": false,
+  "record": {
+    "device_id": null,
+    "hardware_id": null,
+    "channel_id": null,
+    "profile_id": null,
+    "profile_version": null,
+    "measurement_method": null,
+    "reference_instrument": null,
+    "raw_unit": null,
+    "canonical_unit": null,
+    "sample_records": [],
+    "coefficient_or_approved_transformation": null,
+    "uncertainty": null,
+    "measurement_date": null,
+    "operator": null,
+    "approval": null,
+    "limitations": [
+      "No measurements supplied; not a calibration certificate"
+    ]
+  }
+}

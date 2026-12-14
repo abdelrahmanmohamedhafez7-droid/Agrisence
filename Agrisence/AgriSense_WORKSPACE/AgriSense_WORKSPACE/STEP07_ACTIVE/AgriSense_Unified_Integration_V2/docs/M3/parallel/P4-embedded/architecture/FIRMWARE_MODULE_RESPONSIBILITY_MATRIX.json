@@ -1,0 +1,607 @@
+{
+  "classification": "PROPOSED_TEAM_SOURCE_LAYOUT_NOT_FIRMWARE_IMPLEMENTATION",
+  "modules": [
+    {
+      "module_id": "M_CONFIG",
+      "responsible_project": "main_node",
+      "responsibility": "Validate board/provisioning/binding configuration",
+      "inputs": "approved config and secure references",
+      "outputs": "immutable per-boot config snapshot",
+      "owned_state": "config revision",
+      "dependencies": [
+        "S_CONFIG"
+      ],
+      "configuration_requirements": "HW-620 revision,approved pin map,profile/binding/credential references",
+      "failure_contract": "Unresolved pin/identity inhibits drivers/output enable",
+      "verification_strategy": "missing config,revoked refs,revision mismatch tests",
+      "source_contract_reference": [
+        "config/main_node.example.json"
+      ],
+      "hardware_ids": [
+        "HW-620"
+      ],
+      "wire_kinds": [],
+      "qualification": "PROPOSED_TEAM_IMPLEMENTATION_NOT_TARGET_CODE",
+      "physical_acceptance": false
+    },
+    {
+      "module_id": "M_HAL",
+      "responsible_project": "main_node",
+      "responsibility": "Bounded sensor HALs and raw frame evidence",
+      "inputs": "bus/ADC/pulse/switch events",
+      "outputs": "RawSample or DriverFault; never nominal replacement",
+      "owned_state": "driver buffers; boot-scoped pulse counter",
+      "dependencies": [
+        "M_CONFIG"
+      ],
+      "configuration_requirements": "exact manuals/registers/scaling/address/polarity/driver timeouts",
+      "failure_contract": "Timeout invalidates sample; no arbitrary gas/light/volume conversion",
+      "verification_strategy": "manual-based decode fixtures,timeouts,CRC,overflow/reboot fixtures",
+      "source_contract_reference": [
+        "hardware/MEASUREMENT_BINDING_MATRIX.json"
+      ],
+      "hardware_ids": [
+        "HW-611",
+        "HW-615",
+        "HW-616",
+        "HW-614",
+        "HW-612",
+        "HW-613",
+        "HW-618"
+      ],
+      "wire_kinds": [],
+      "qualification": "PROPOSED_TEAM_IMPLEMENTATION_NOT_TARGET_CODE",
+      "physical_acceptance": false
+    },
+    {
+      "module_id": "M_ACQUIRE",
+      "responsible_project": "main_node",
+      "responsibility": "Schedule readings, mark quality/source instant",
+      "inputs": "RawSample and clock snapshot",
+      "outputs": "MeasurementCandidate or omitted channel+diagnostic",
+      "owned_state": "per-channel last observation",
+      "dependencies": [
+        "M_HAL",
+        "M_TIME"
+      ],
+      "configuration_requirements": "approved independent acquisition budgets",
+      "failure_contract": "Missing omitted; stale time not refreshed; conflicting unknown",
+      "verification_strategy": "missing/stale/invalid/conflict tests",
+      "source_contract_reference": [
+        "hardware/SENSOR_DRIVER_VERIFICATION_MATRIX.md"
+      ],
+      "hardware_ids": [],
+      "wire_kinds": [],
+      "qualification": "PROPOSED_TEAM_IMPLEMENTATION_NOT_TARGET_CODE",
+      "physical_acceptance": false
+    },
+    {
+      "module_id": "M_TIME",
+      "responsible_project": "main_node",
+      "responsibility": "Application UTC validity and monotonic deadlines",
+      "inputs": "approved sync and monotonic source",
+      "outputs": "ClockSnapshot{utc?,trust,uncertainty,monotonic}",
+      "owned_state": "sync status",
+      "dependencies": [
+        "M_CONFIG"
+      ],
+      "configuration_requirements": "approved clock source and tolerance; unresolved until team approval",
+      "failure_contract": "No UTC -> no eligible time-sensitive publish/command; safety still runs",
+      "verification_strategy": "clock loss,jump,rollback,deadline tests",
+      "source_contract_reference": [
+        "IDENTITY_ENROLLMENT_AND_SESSION_CONTRACT.md"
+      ],
+      "hardware_ids": [],
+      "wire_kinds": [],
+      "qualification": "PROPOSED_TEAM_IMPLEMENTATION_NOT_TARGET_CODE",
+      "physical_acceptance": false
+    },
+    {
+      "module_id": "M_WIRE",
+      "responsible_project": "main_node",
+      "responsibility": "Complete strict F01 serializer/validator explicitV3",
+      "inputs": "bound measurement/receipt candidates",
+      "outputs": "complete envelope bytes + content and raw SHA256",
+      "owned_state": "no authority state",
+      "dependencies": [
+        "S_WIRE",
+        "M_TIME"
+      ],
+      "configuration_requirements": "explicit protocol/deployment and current binding",
+      "failure_contract": "Refuse oversized/nonfinite/malformed/noncanonical input; no content-only send",
+      "verification_strategy": "accepted CP02 portable vectors on chosen target",
+      "source_contract_reference": [
+        "WIRE_MESSAGE_CONTRACT_REFERENCE.md"
+      ],
+      "hardware_ids": [],
+      "wire_kinds": [
+        "telemetry",
+        "heartbeat",
+        "ack",
+        "result"
+      ],
+      "qualification": "PROPOSED_TEAM_IMPLEMENTATION_NOT_TARGET_CODE",
+      "physical_acceptance": false
+    },
+    {
+      "module_id": "M_TRANSPORT",
+      "responsible_project": "main_node",
+      "responsibility": "Separate MQTT/TLS connection/session and bounded communication",
+      "inputs": "complete bytes,approved CA/key refs",
+      "outputs": "delivery event/transport unknown; no physical completion",
+      "owned_state": "MQTT connection/session-present; network queues",
+      "dependencies": [
+        "M_CONFIG",
+        "M_WIRE",
+        "M_PERSIST"
+      ],
+      "configuration_requirements": "approved own topics,MQTT literal/version,CA+hostname,backoff limits",
+      "failure_contract": "Disconnect no authority; unknown send is not retry-safe; no trusted-prefix publish",
+      "verification_strategy": "TLS failure,QoS duplicate,reconnect/backpressure tests",
+      "source_contract_reference": [
+        "MQTT_TLS_AND_TRANSPORT_PROFILE.md"
+      ],
+      "hardware_ids": [],
+      "wire_kinds": [],
+      "qualification": "PROPOSED_TEAM_IMPLEMENTATION_NOT_TARGET_CODE",
+      "physical_acceptance": false
+    },
+    {
+      "module_id": "M_COMMAND",
+      "responsible_project": "main_node",
+      "responsibility": "Application command admission; no backend authority minting",
+      "inputs": "complete received command,clock/session,binding,execution journal",
+      "outputs": "EligibleCommand ticket or refusal",
+      "owned_state": "no physical driver state",
+      "dependencies": [
+        "S_WIRE",
+        "M_TIME",
+        "M_PERSIST",
+        "M_SAFETY"
+      ],
+      "configuration_requirements": "approved final shared issuance/SC01–04 and TTL-01 gates",
+      "failure_contract": "Verify full wrapper,digest,target,resource,version,expiry,dedup; clock unknown or dependency open -> no live execution",
+      "verification_strategy": "wrongtarget,expired,duplicate/conflict,reboot uncertainty tests; final state transitions CP04",
+      "source_contract_reference": [
+        "COMMAND_AND_RECEIPT_CONTRACTS.md"
+      ],
+      "hardware_ids": [],
+      "wire_kinds": [
+        "command"
+      ],
+      "qualification": "PROPOSED_TEAM_IMPLEMENTATION_NOT_TARGET_CODE",
+      "physical_acceptance": false
+    },
+    {
+      "module_id": "M_PUMP",
+      "responsible_project": "main_node",
+      "responsibility": "Pump resource controller interface only; CP04 owns detailed transitions",
+      "inputs": "EligibleCommand,local safety,current journal",
+      "outputs": "requested safe controller action+truthful state claim",
+      "owned_state": "pump resource state; never shared with windows",
+      "dependencies": [
+        "M_COMMAND",
+        "M_SAFETY",
+        "M_PERSIST"
+      ],
+      "configuration_requirements": "reviewed physical output polarity/load/feedback and authorization",
+      "failure_contract": "Ineligible/uncertain never start/resume; cutoff via approved independent safety",
+      "verification_strategy": "mock HAL expiry,powerloss/cutoff interface tests; no physical operation",
+      "source_contract_reference": [
+        "COMMAND_AND_RECEIPT_CONTRACTS.md"
+      ],
+      "hardware_ids": [
+        "HW-617",
+        "HW-619"
+      ],
+      "wire_kinds": [],
+      "qualification": "PROPOSED_TEAM_IMPLEMENTATION_NOT_TARGET_CODE",
+      "physical_acceptance": false
+    },
+    {
+      "module_id": "M_WINDOWS",
+      "responsible_project": "main_node",
+      "responsibility": "Separate a/b resource controllers, no implicit window",
+      "inputs": "EligibleCommand scoped to a/b,local feedback",
+      "outputs": "separate requested output+reported evidence",
+      "owned_state": "two independent resource states",
+      "dependencies": [
+        "M_COMMAND",
+        "M_SAFETY",
+        "M_PERSIST"
+      ],
+      "configuration_requirements": "approved mechanism/limits/feedback; no guessed PWM angle",
+      "failure_contract": "Unknown physical position stays unknown; no fallback resource; no blind motion",
+      "verification_strategy": "cross-resource,missing feedback,partial failure interfaces; transitions CP04",
+      "source_contract_reference": [
+        "COMMAND_AND_RECEIPT_CONTRACTS.md"
+      ],
+      "hardware_ids": [
+        "HW-623"
+      ],
+      "wire_kinds": [],
+      "qualification": "PROPOSED_TEAM_IMPLEMENTATION_NOT_TARGET_CODE",
+      "physical_acceptance": false
+    },
+    {
+      "module_id": "M_SAFETY",
+      "responsible_project": "main_node",
+      "responsibility": "Independent local inhibit/cutoff and watchdog interface",
+      "inputs": "local hazard inputs,clock health,task health",
+      "outputs": "SafetyPermit or latched inhibit",
+      "owned_state": "reviewed local interlock state",
+      "dependencies": [
+        "M_CONFIG"
+      ],
+      "configuration_requirements": "approved physical safety plan,independent cutoff,watchdog budgets",
+      "failure_contract": "Network not required for protection; unsafe/unavailable safety context inhibits; no universal actuator safe position assumed",
+      "verification_strategy": "disconnect/watchdog/brownout/sensorfault mock fault-injection",
+      "source_contract_reference": [
+        "hardware/ELECTRICAL_MECHANICAL_REVIEW_CHECKLIST.md"
+      ],
+      "hardware_ids": [],
+      "wire_kinds": [],
+      "qualification": "PROPOSED_TEAM_IMPLEMENTATION_NOT_TARGET_CODE",
+      "physical_acceptance": false
+    },
+    {
+      "module_id": "M_PERSIST",
+      "responsible_project": "main_node",
+      "responsibility": "Atomic integrity-checked identity/execution recovery storage",
+      "inputs": "config refs,boot/cursors,operation journal intents",
+      "outputs": "RecoveredState or ExplicitUncertainty",
+      "owned_state": "main-only storage; no camera state",
+      "dependencies": [
+        "S_STORAGE"
+      ],
+      "configuration_requirements": "secure storage and wear policy; schema version",
+      "failure_contract": "Corrupt/ambiguous journal blocks execution; never resume on reboot",
+      "verification_strategy": "write interruption,corruption,rollback/wear-budget tests",
+      "source_contract_reference": [
+        "architecture/PERSISTENCE_AND_RECOVERY_MATRIX.json"
+      ],
+      "hardware_ids": [],
+      "wire_kinds": [],
+      "qualification": "PROPOSED_TEAM_IMPLEMENTATION_NOT_TARGET_CODE",
+      "physical_acceptance": false
+    },
+    {
+      "module_id": "M_DIAG",
+      "responsible_project": "main_node",
+      "responsibility": "Bounded indicators/diagnostics adapter; CP05 lifecycle pending",
+      "inputs": "fault/health events",
+      "outputs": "nonblocking indicator request and sanitized diagnostics",
+      "owned_state": "bounded diagnostic ring",
+      "dependencies": [
+        "M_CONFIG"
+      ],
+      "configuration_requirements": "approved LED/buzzer pin/polarity; diagnostic rate limits",
+      "failure_contract": "No blocking sound/light loop; report failures; no sensitive data",
+      "verification_strategy": "queuepressure/redaction/nonblocking tests; CP05 indicators not completed",
+      "source_contract_reference": [
+        "architecture/FIRMWARE_MODULE_INTERFACES.md"
+      ],
+      "hardware_ids": [
+        "HW-625",
+        "HW-626",
+        "HW-627",
+        "HW-629",
+        "HW-630"
+      ],
+      "wire_kinds": [],
+      "qualification": "PROPOSED_TEAM_IMPLEMENTATION_NOT_TARGET_CODE",
+      "physical_acceptance": false
+    },
+    {
+      "module_id": "M_HOST",
+      "responsible_project": "main_node",
+      "responsibility": "Replace hardware with deterministic host adapters",
+      "inputs": "test vectors,synthetic input,clock/fault injection",
+      "outputs": "logs/assertions,never GPIO",
+      "owned_state": "isolated test context",
+      "dependencies": [
+        "S_TEST",
+        "M_HAL"
+      ],
+      "configuration_requirements": "host-only target; outputs disconnected contract",
+      "failure_contract": "Cannot load production credentials or enable physical HAL",
+      "verification_strategy": "isolation and fail-closed negative tests",
+      "source_contract_reference": [
+        "conformance/README.md"
+      ],
+      "hardware_ids": [],
+      "wire_kinds": [],
+      "qualification": "PROPOSED_TEAM_IMPLEMENTATION_NOT_TARGET_CODE",
+      "physical_acceptance": false
+    },
+    {
+      "module_id": "C_CONFIG",
+      "responsible_project": "camera_node",
+      "responsibility": "Independent camera provisioning and board config",
+      "inputs": "approved camera config",
+      "outputs": "immutable camera-only config",
+      "owned_state": "camera identity/credential refs",
+      "dependencies": [
+        "S_CONFIG"
+      ],
+      "configuration_requirements": "HW-624 revision,camera pin/memory config; no guessed addresses",
+      "failure_contract": "Unresolved config no capture/connect",
+      "verification_strategy": "missing/foreign identity config tests",
+      "source_contract_reference": [
+        "config/camera_node.example.json"
+      ],
+      "hardware_ids": [
+        "HW-624",
+        "HW-628",
+        "HW-636"
+      ],
+      "wire_kinds": [],
+      "qualification": "PROPOSED_TEAM_IMPLEMENTATION_NOT_TARGET_CODE",
+      "physical_acceptance": false
+    },
+    {
+      "module_id": "C_HAL",
+      "responsible_project": "camera_node",
+      "responsibility": "Camera HAL with bounded buffer ownership",
+      "inputs": "locally permitted capture ticket",
+      "outputs": "owned JPEG buffer or camera fault",
+      "owned_state": "capture buffer lease",
+      "dependencies": [
+        "C_CONFIG"
+      ],
+      "configuration_requirements": "approved actual board/PSRAM/driver/buffer budget",
+      "failure_contract": "Allocation/timeout fault frees buffer,never fake JPEG",
+      "verification_strategy": "allocation/timeout/buffer lifecycle tests",
+      "source_contract_reference": [
+        "WIRE_MESSAGE_CONTRACT_REFERENCE.md"
+      ],
+      "hardware_ids": [
+        "HW-624"
+      ],
+      "wire_kinds": [],
+      "qualification": "PROPOSED_TEAM_IMPLEMENTATION_NOT_TARGET_CODE",
+      "physical_acceptance": false
+    },
+    {
+      "module_id": "C_TIME",
+      "responsible_project": "camera_node",
+      "responsibility": "Independent aware clock and monotonic deadlines",
+      "inputs": "approved clock synchronization",
+      "outputs": "ClockSnapshot",
+      "owned_state": "camera-only clock trust",
+      "dependencies": [
+        "C_CONFIG"
+      ],
+      "configuration_requirements": "approved clock settings",
+      "failure_contract": "Unknown time inhibits time-sensitive capture eligibility",
+      "verification_strategy": "clock loss/rollback tests",
+      "source_contract_reference": [
+        "IDENTITY_ENROLLMENT_AND_SESSION_CONTRACT.md"
+      ],
+      "hardware_ids": [],
+      "wire_kinds": [],
+      "qualification": "PROPOSED_TEAM_IMPLEMENTATION_NOT_TARGET_CODE",
+      "physical_acceptance": false
+    },
+    {
+      "module_id": "C_CAPTURE",
+      "responsible_project": "camera_node",
+      "responsibility": "Capture lifecycle interface; full contract CP05/G03 pending",
+      "inputs": "authenticated authorized future capture request",
+      "outputs": "CaptureTicket/status candidate",
+      "owned_state": "bounded active capture identity",
+      "dependencies": [
+        "C_HAL",
+        "C_TIME",
+        "C_PERSIST"
+      ],
+      "configuration_requirements": "final G03 capture authority/lifecycle; CP05",
+      "failure_contract": "No live capture consumer invented; expired/duplicate/foreign request no capture",
+      "verification_strategy": "host pending-adapter tests; no durableG03 claim",
+      "source_contract_reference": [
+        "WIRE_MESSAGE_CONTRACT_REFERENCE.md"
+      ],
+      "hardware_ids": [],
+      "wire_kinds": [
+        "capture_request",
+        "capture_status"
+      ],
+      "qualification": "PROPOSED_TEAM_IMPLEMENTATION_NOT_TARGET_CODE",
+      "physical_acceptance": false
+    },
+    {
+      "module_id": "C_JPEG",
+      "responsible_project": "camera_node",
+      "responsibility": "JPEG byte length and exact bytes SHA256 metadata",
+      "inputs": "owned buffer and capture identity",
+      "outputs": "ImageDescriptor length/hash/type",
+      "owned_state": "buffer lease until adapter releases",
+      "dependencies": [
+        "C_HAL",
+        "S_WIRE"
+      ],
+      "configuration_requirements": "approved byte cap from final consumer contract",
+      "failure_contract": "Invalid length/format/hash mismatch rejected; no buffer in diagnostics",
+      "verification_strategy": "byte-hash/length/memory bound tests",
+      "source_contract_reference": [
+        "WIRE_MESSAGE_CONTRACT_REFERENCE.md"
+      ],
+      "hardware_ids": [],
+      "wire_kinds": [
+        "image_upload",
+        "image_receipt"
+      ],
+      "qualification": "PROPOSED_TEAM_IMPLEMENTATION_NOT_TARGET_CODE",
+      "physical_acceptance": false
+    },
+    {
+      "module_id": "C_UPLOAD",
+      "responsible_project": "camera_node",
+      "responsibility": "Future HTTPS upload adapter interface, NOT an endpoint",
+      "inputs": "ImageDescriptor + approved future upload grant",
+      "outputs": "pending/durable receipt claim/unavailable",
+      "owned_state": "bounded transfer attempt",
+      "dependencies": [
+        "C_JPEG",
+        "C_TRANSPORT",
+        "C_PERSIST"
+      ],
+      "configuration_requirements": "G03 approved endpoint/auth/size/idempotency/receipt contract unresolved",
+      "failure_contract": "Blocked untilG03; buffer released on cancellation/expiry; transport success != durable receipt",
+      "verification_strategy": "mock unavailable,expiry,duplicate/unknown upload tests; lifecycle CP05",
+      "source_contract_reference": [
+        "evidence/CP03_DEPENDENCIES_AND_LIMITATIONS.md"
+      ],
+      "hardware_ids": [],
+      "wire_kinds": [],
+      "qualification": "PROPOSED_TEAM_IMPLEMENTATION_NOT_TARGET_CODE",
+      "physical_acceptance": false
+    },
+    {
+      "module_id": "C_TRANSPORT",
+      "responsible_project": "camera_node",
+      "responsibility": "Own TLS/MQTT identity,heartbeat and network supervision",
+      "inputs": "camera bytes/events",
+      "outputs": "transport classifications and heartbeat",
+      "owned_state": "camera connection/queues/counters",
+      "dependencies": [
+        "C_CONFIG",
+        "C_TIME",
+        "S_WIRE"
+      ],
+      "configuration_requirements": "independent own certificate/node/topic/version",
+      "failure_contract": "No shared main credentials/counters; no actuator path; bounded reconnect",
+      "verification_strategy": "camera identity/reconnect/redaction tests",
+      "source_contract_reference": [
+        "MQTT_TLS_AND_TRANSPORT_PROFILE.md"
+      ],
+      "hardware_ids": [],
+      "wire_kinds": [
+        "heartbeat"
+      ],
+      "qualification": "PROPOSED_TEAM_IMPLEMENTATION_NOT_TARGET_CODE",
+      "physical_acceptance": false
+    },
+    {
+      "module_id": "C_PERSIST",
+      "responsible_project": "camera_node",
+      "responsibility": "Camera recovery references and capture uncertainty",
+      "inputs": "camera config/session/capture journal metadata",
+      "outputs": "RecoveredState with no assumed upload success",
+      "owned_state": "camera-only secure references and bounded journal",
+      "dependencies": [
+        "S_STORAGE"
+      ],
+      "configuration_requirements": "schema/atomic/wear/integrity policy",
+      "failure_contract": "Unknown receipt stays unresolved; no resume/upload success by restart",
+      "verification_strategy": "powerloss/corrupt/unresolved attempt tests",
+      "source_contract_reference": [
+        "architecture/PERSISTENCE_AND_RECOVERY_MATRIX.json"
+      ],
+      "hardware_ids": [],
+      "wire_kinds": [],
+      "qualification": "PROPOSED_TEAM_IMPLEMENTATION_NOT_TARGET_CODE",
+      "physical_acceptance": false
+    },
+    {
+      "module_id": "C_DIAG",
+      "responsible_project": "camera_node",
+      "responsibility": "Camera heartbeat diagnostics; no actuator/indicator lifecycle ownership",
+      "inputs": "camera errors/health",
+      "outputs": "sanitized bounded diagnostics",
+      "owned_state": "diagnostic ring",
+      "dependencies": [
+        "C_CONFIG"
+      ],
+      "configuration_requirements": "rate/budget/redaction settings",
+      "failure_contract": "Never persist JPEG/keys in diagnostics",
+      "verification_strategy": "redaction/backpressure tests",
+      "source_contract_reference": [
+        "architecture/FIRMWARE_MODULE_INTERFACES.md"
+      ],
+      "hardware_ids": [],
+      "wire_kinds": [],
+      "qualification": "PROPOSED_TEAM_IMPLEMENTATION_NOT_TARGET_CODE",
+      "physical_acceptance": false
+    },
+    {
+      "module_id": "S_WIRE",
+      "responsible_project": "shared",
+      "responsibility": "Pure F01 models/strict parse/JCS/SHA helpers",
+      "inputs": "raw bytes or typed candidate",
+      "outputs": "validated claim or refusal",
+      "owned_state": "none",
+      "dependencies": [],
+      "configuration_requirements": "explicit caller protocol and deployment",
+      "failure_contract": "No authority grant from parse success; no payload downgrade",
+      "verification_strategy": "CP02 portable vectors on each toolchain",
+      "source_contract_reference": [
+        "CONTRACT_MANIFEST.json"
+      ],
+      "hardware_ids": [],
+      "wire_kinds": [],
+      "qualification": "PROPOSED_TEAM_IMPLEMENTATION_NOT_TARGET_CODE",
+      "physical_acceptance": false
+    },
+    {
+      "module_id": "S_CONFIG",
+      "responsible_project": "shared",
+      "responsibility": "Pure config contracts; no identity storage",
+      "inputs": "config reference document",
+      "outputs": "validated immutable config or unresolved errors",
+      "owned_state": "none",
+      "dependencies": [],
+      "configuration_requirements": "schema/approved references",
+      "failure_contract": "No credentials copied/shared; unresolved placeholders refused",
+      "verification_strategy": "template schema/negative tests",
+      "source_contract_reference": [
+        "config/README.md"
+      ],
+      "hardware_ids": [],
+      "wire_kinds": [],
+      "qualification": "PROPOSED_TEAM_IMPLEMENTATION_NOT_TARGET_CODE",
+      "physical_acceptance": false
+    },
+    {
+      "module_id": "S_STORAGE",
+      "responsible_project": "shared",
+      "responsibility": "Abstract atomic secure-storage interface, no global mutable instance",
+      "inputs": "namespaced device-owned records",
+      "outputs": "integrity/commit status",
+      "owned_state": "none shared between devices",
+      "dependencies": [],
+      "configuration_requirements": "approved secure provider and journal integrity design",
+      "failure_contract": "Corruption explicit; secrets never plaintext examples",
+      "verification_strategy": "fault-injection adapter tests",
+      "source_contract_reference": [
+        "architecture/PERSISTENCE_AND_RECOVERY_MATRIX.json"
+      ],
+      "hardware_ids": [],
+      "wire_kinds": [],
+      "qualification": "PROPOSED_TEAM_IMPLEMENTATION_NOT_TARGET_CODE",
+      "physical_acceptance": false
+    },
+    {
+      "module_id": "S_TEST",
+      "responsible_project": "shared",
+      "responsibility": "Pure deterministic host test adapters",
+      "inputs": "fixtures/clock/fault events",
+      "outputs": "assertions and logs",
+      "owned_state": "per-test isolated state",
+      "dependencies": [],
+      "configuration_requirements": "no physical backend",
+      "failure_contract": "Cannot connect to production or load keys",
+      "verification_strategy": "isolation/negative controls",
+      "source_contract_reference": [
+        "conformance/README.md"
+      ],
+      "hardware_ids": [],
+      "wire_kinds": [],
+      "qualification": "PROPOSED_TEAM_IMPLEMENTATION_NOT_TARGET_CODE",
+      "physical_acceptance": false
+    }
+  ],
+  "shared_mutable_device_state": false,
+  "actual_target_build": "NOT_EXECUTED",
+  "physical_acceptance": false
+}

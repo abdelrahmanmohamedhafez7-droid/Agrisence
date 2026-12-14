@@ -1,0 +1,118 @@
+{
+  "classification": "PROPOSED_TEAM_STORAGE_CONTRACT",
+  "actual_storage_backend": null,
+  "separate_device_namespaces": true,
+  "resume_old_operation_on_restart": false,
+  "records": [
+    {
+      "state_id": "P_CONFIG",
+      "owner": "per_device",
+      "durability": "PERSISTENT",
+      "contents": "schema version,approved config/binding/profile revisions",
+      "integrity_atomicity": "versioned validated atomic snapshot+integrity and anti-rollback policy",
+      "power_loss_recovery": "unknown schema/corruption refuse configuration, outputs disabled",
+      "secrets_policy": "opaque secure reference only; no plaintext key/JPEG in logs",
+      "flash_wear": "bounded batched diagnostic writes; identity/execution commits require explicit endurance/integrity design, never discard safety record to save writes",
+      "approved": false
+    },
+    {
+      "state_id": "P_IDENTITY",
+      "owner": "per_device",
+      "durability": "PERSISTENT_SECURE",
+      "contents": "node/device enrollment and secure credential storage references",
+      "integrity_atomicity": "approved secure provider; separated main/camera namespaces;revocation authoritative server",
+      "power_loss_recovery": "missing/corrupt history requires supervised reenrollment,not self-authorized reconnect",
+      "secrets_policy": "opaque secure reference only; no plaintext key/JPEG in logs",
+      "flash_wear": "bounded batched diagnostic writes; identity/execution commits require explicit endurance/integrity design, never discard safety record to save writes",
+      "approved": false
+    },
+    {
+      "state_id": "P_BOOT_STREAM",
+      "owner": "per_device",
+      "durability": "BOOT_SCOPED_PERSISTENCE_DESIGN_REQUIRED",
+      "contents": "application boot/session lifecycle and per-stream counter continuity",
+      "integrity_atomicity": "atomic boot identity + stream event construction; no reused event under same boot;MQTTsession separate",
+      "power_loss_recovery": "sameboot reconnect counters continue; actual reboot newboot/newsession counters restart; uncertain identity fails closed",
+      "secrets_policy": "opaque secure reference only; no plaintext key/JPEG in logs",
+      "flash_wear": "bounded batched diagnostic writes; identity/execution commits require explicit endurance/integrity design, never discard safety record to save writes",
+      "approved": false
+    },
+    {
+      "state_id": "P_EXECUTION",
+      "owner": "main_node",
+      "durability": "PERSISTENT_BEFORE_POTENTIAL_ACTION",
+      "contents": "command/operation id+version/resource,issued content digest,execution attempt/uncertainty",
+      "integrity_atomicity": "atomic durable write before handoff; monotonic journal generation/integrity; approved storage provider",
+      "power_loss_recovery": "powerloss ambiguous execution remains unresolved,do not restart/resume/reexecute; reconcile with trusted owner",
+      "secrets_policy": "opaque secure reference only; no plaintext key/JPEG in logs",
+      "flash_wear": "bounded batched diagnostic writes; identity/execution commits require explicit endurance/integrity design, never discard safety record to save writes",
+      "approved": false
+    },
+    {
+      "state_id": "P_CAMERA_CAPTURE",
+      "owner": "camera_node",
+      "durability": "PERSISTENT_METADATA_IF_REQUIRED_BY_FINAL_G03",
+      "contents": "capture identity,attempt/receipt status and expiry only",
+      "integrity_atomicity": "atomic lifecycle metadata; finalG03/CP05 contract determines required durable transitions",
+      "power_loss_recovery": "no assumed durable upload/receipt on boot; reconcile or expire under final policy",
+      "secrets_policy": "opaque secure reference only; no plaintext key/JPEG in logs",
+      "flash_wear": "bounded batched diagnostic writes; identity/execution commits require explicit endurance/integrity design, never discard safety record to save writes",
+      "approved": false
+    },
+    {
+      "state_id": "P_DIAGNOSTICS",
+      "owner": "per_device",
+      "durability": "BOUNDED_OPTIONAL_PERSISTENCE",
+      "contents": "sanitized errors/reset reason/drop counters",
+      "integrity_atomicity": "bounded ring,integrity marker; redact secrets/images",
+      "power_loss_recovery": "diagnostic loss does not fabricate success or erase mandatory execution journal",
+      "secrets_policy": "opaque secure reference only; no plaintext key/JPEG in logs",
+      "flash_wear": "bounded batched diagnostic writes; identity/execution commits require explicit endurance/integrity design, never discard safety record to save writes",
+      "approved": false
+    },
+    {
+      "state_id": "V_CLOCK",
+      "owner": "per_device",
+      "durability": "VOLATILE_WITH_TRUST_REESTABLISHMENT",
+      "contents": "UTC validity+monotonic deadlines",
+      "integrity_atomicity": "independent synchronization quality; no replayed timestamp as live clock",
+      "power_loss_recovery": "clock unavailable blocks time-sensitive commands; local safety still active",
+      "secrets_policy": "opaque secure reference only; no plaintext key/JPEG in logs",
+      "flash_wear": "bounded batched diagnostic writes; identity/execution commits require explicit endurance/integrity design, never discard safety record to save writes",
+      "approved": false
+    },
+    {
+      "state_id": "V_NETWORK",
+      "owner": "per_device",
+      "durability": "VOLATILE_MQTT_SESSION_IS_BROKER_OWNED",
+      "contents": "connection,QoS in-flight queues,broker session-present",
+      "integrity_atomicity": "bounded queue ownership;disconnect classification",
+      "power_loss_recovery": "MQTT resume not app session authority or execution permission",
+      "secrets_policy": "opaque secure reference only; no plaintext key/JPEG in logs",
+      "flash_wear": "bounded batched diagnostic writes; identity/execution commits require explicit endurance/integrity design, never discard safety record to save writes",
+      "approved": false
+    },
+    {
+      "state_id": "V_SAMPLES",
+      "owner": "main_node",
+      "durability": "VOLATILE",
+      "contents": "bounded raw/quality acquisition queue",
+      "integrity_atomicity": "per-sample source time and lineage",
+      "power_loss_recovery": "no last-known replay labeled current",
+      "secrets_policy": "opaque secure reference only; no plaintext key/JPEG in logs",
+      "flash_wear": "bounded batched diagnostic writes; identity/execution commits require explicit endurance/integrity design, never discard safety record to save writes",
+      "approved": false
+    },
+    {
+      "state_id": "V_IMAGE_BUFFER",
+      "owner": "camera_node",
+      "durability": "VOLATILE_NO_DIAGNOSTIC_PERSISTENCE",
+      "contents": "bounded JPEG buffer leases",
+      "integrity_atomicity": "singleowner capacity/lifetime/release guarantees",
+      "power_loss_recovery": "free/reset buffer; do not assume network receipt from bytes once buffered",
+      "secrets_policy": "opaque secure reference only; no plaintext key/JPEG in logs",
+      "flash_wear": "bounded batched diagnostic writes; identity/execution commits require explicit endurance/integrity design, never discard safety record to save writes",
+      "approved": false
+    }
+  ]
+}

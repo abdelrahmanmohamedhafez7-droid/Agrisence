@@ -1,0 +1,25 @@
+{
+  "initial_head": "33b7518a97c426547a8759d2f68d14a4e18d263b",
+  "initial_tree": "8b2a5a321e4e8cc17d4e0005ea1fd32cce409b62",
+  "initial_shallow": false,
+  "case": "B",
+  "entry": "6e12df64ea821703b0d2c5376fa097082bc54d6e",
+  "entry_tree": "32c5609d227bb60e0af8234b0d0b184145ee64f7",
+  "entry_parent": "88dc10396aca047f39d1cda75242d86dbcdad822",
+  "entry_manifest_verified": 185,
+  "binary_vector": "ff preserved",
+  "recovered_paths": [
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/CENTRAL_REVIEW_PACKET.md",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/CHANGELOG.md",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/HANDOFF_MANIFEST.json",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/README.md",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/RECOVERY.md",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/STATUS.json",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/STATUS.md",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP02_INDEPENDENT_CENTRAL_ACCEPTANCE.json"
+  ],
+  "base_ancestry": "PASS",
+  "scope": "P4-only",
+  "python": "3.11.2 stdlib; no dependency install planned",
+  "observed_date_utc": "2026-12-14T04:37:56Z (actual environment date command)"
+}
