@@ -1,0 +1,139 @@
+{
+  "checkpoint": "P4_CP06_R1_CONFORMANCE_AND_INTEGRATION",
+  "selection": "bridge",
+  "runtime": {
+    "executable": "/tmp/cp02-venv/bin/python",
+    "python": "3.11.2 (main, Apr  8 2026, 01:58:00) [GCC 12.2.0]",
+    "validator_file": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f01_contracts.py",
+    "validator_subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+    "validator_blob": "33b3d6330de56f6df14e97790a25e30c21a0f45f",
+    "validator_sha256": "2798037d7aad2626723f629da272a2e69f1ff33de180b95a8661a8f9b0a58452",
+    "rfc8785_version": "0.1.4",
+    "rfc8785_file": "/tmp/cp02-venv/lib/python3.11/site-packages/rfc8785/__init__.py"
+  },
+  "executed": 12,
+  "unique_check_ids": 12,
+  "passed": 12,
+  "failed": 0,
+  "skipped": 0,
+  "blocked": 0,
+  "negative_controls_executed": 0,
+  "negative_controls_passed": 0,
+  "checks": [
+    {
+      "test_id": "BRIDGE-JCS-PROBE",
+      "verification_layer": "L2_STRICT_WIRE_AND_CANONICALIZATION",
+      "outcome": "passed",
+      "causal_assertions": [
+        "actual RFC8785 UTF16 key ordering"
+      ],
+      "error": null
+    },
+    {
+      "test_id": "BRIDGE-REJECT-invalid-utf8",
+      "verification_layer": "L2_STRICT_WIRE_AND_CANONICALIZATION",
+      "outcome": "passed",
+      "causal_assertions": [
+        "rejected raw never reaches mock mapping"
+      ],
+      "error": null
+    },
+    {
+      "test_id": "BRIDGE-REJECT-duplicate-key",
+      "verification_layer": "L2_STRICT_WIRE_AND_CANONICALIZATION",
+      "outcome": "passed",
+      "causal_assertions": [
+        "rejected raw never reaches mock mapping"
+      ],
+      "error": null
+    },
+    {
+      "test_id": "BRIDGE-REJECT-nonfinite",
+      "verification_layer": "L2_STRICT_WIRE_AND_CANONICALIZATION",
+      "outcome": "passed",
+      "causal_assertions": [
+        "rejected raw never reaches mock mapping"
+      ],
+      "error": null
+    },
+    {
+      "test_id": "BRIDGE-REJECT-wrong-explicit-version",
+      "verification_layer": "L2_STRICT_WIRE_AND_CANONICALIZATION",
+      "outcome": "passed",
+      "causal_assertions": [
+        "rejected raw never reaches mock mapping"
+      ],
+      "error": null
+    },
+    {
+      "test_id": "BRIDGE-REJECT-wrong-digest",
+      "verification_layer": "L2_STRICT_WIRE_AND_CANONICALIZATION",
+      "outcome": "passed",
+      "causal_assertions": [
+        "rejected raw never reaches mock mapping"
+      ],
+      "error": null
+    },
+    {
+      "test_id": "BRIDGE-REJECT-content-only",
+      "verification_layer": "L2_STRICT_WIRE_AND_CANONICALIZATION",
+      "outcome": "passed",
+      "causal_assertions": [
+        "rejected raw never reaches mock mapping"
+      ],
+      "error": null
+    },
+    {
+      "test_id": "BRIDGE-REJECT-extra-wrapper",
+      "verification_layer": "L2_STRICT_WIRE_AND_CANONICALIZATION",
+      "outcome": "passed",
+      "causal_assertions": [
+        "rejected raw never reaches mock mapping"
+      ],
+      "error": null
+    },
+    {
+      "test_id": "BRIDGE-REJECT-legacy-pulse-count",
+      "verification_layer": "L2_STRICT_WIRE_AND_CANONICALIZATION",
+      "outcome": "passed",
+      "causal_assertions": [
+        "rejected raw never reaches mock mapping"
+      ],
+      "error": null
+    },
+    {
+      "test_id": "BRIDGE-MAIN-FIELDS",
+      "verification_layer": "L3_PINNED_BASE_COMPONENT_BEHAVIOR",
+      "outcome": "passed",
+      "causal_assertions": [
+        "exact validated fields,absolute expiry not replaced",
+        "strict validated command with explicit synthetic context"
+      ],
+      "error": null
+    },
+    {
+      "test_id": "BRIDGE-CAMERA-MISSING-SEMANTICS",
+      "verification_layer": "L4_SYNTHETIC_HOST_COMPOSITION",
+      "outcome": "passed",
+      "causal_assertions": [
+        "missing semantics explicit",
+        "original camera boot/session not silently aliased"
+      ],
+      "error": null
+    },
+    {
+      "test_id": "BRIDGE-CAMERA-DERIVED",
+      "verification_layer": "L4_SYNTHETIC_HOST_COMPOSITION",
+      "outcome": "passed",
+      "causal_assertions": [
+        "camera setup reservation",
+        "camera setup synthetic bytes",
+        "explicit derived structural camera identity matches reference,absoluteexpiry intact"
+      ],
+      "error": null
+    }
+  ],
+  "prior_campaigns_rerun": false,
+  "real_network_device_or_GPIO": false,
+  "qualification": "Pinned BASE validator + exact accepted inert models;synthetic independent sidecars,not target/shared/live/physical acceptance"
+}

@@ -632,3 +632,24 @@ LANE_ACCEPTED=false
 PROJECT_ACCEPTED=false
 FIRMWARE_CONTRACT_FREEZE=false
 LIVE_INTEROPERABILITY_ACCEPTED=false
+
+
+## CP06 R1 integrated development conformance candidate
+
+CP01–CP05 acceptances and their documented qualifications are preserved. CP06 is a local development candidate only; independent Central review is next, CP07 is unauthorized. See `conformance/README_CP06.md`, master matrix/layer guide, portable original vector kit, finite strict-wire bridge/scenarios, synthetic sequences and target/staged/physical plans. Actual new checks and runtime identity are in `evidence/CP06_VERIFICATION_RESULTS.json` and `CP06_RUNTIME_IDENTITY.json`. Historical campaigns are reused, not rerun or counted as CP06. Missing strict runtime blocks verification.
+
+Readiness: CP06_LOCAL_CANDIDATE_READY_FOR_INDEPENDENT_REVIEW. Next: P4_CP06_INDEPENDENT_CENTRAL_REVIEW. No push/publication, backend/device services, hardware output, contract freeze or lane/project acceptance. SC01–04/final shared source/canonical runtime/G03/G04/F05 pending; TTL-01 supplementary accepted only, device absolute expiry mandatory; target and physical NOT_ESTABLISHED. No accepted model was edited.
+
+
+## CP06 R2 targeted integration correction
+
+R1 is NOT ACCEPTED. P4-INT-01 reproduced with actual pinned validator before edits; corrected with explicit per-node state ownership and restart/recovery. P4-INT-02 source-linked journeys and P4-INT-03 prerequisite classification strengthened. See conformance/integration_reference/README.md R2 section and new evidence/CP06_R2_* records; all original R1 evidence and accepted CP01–05 non-maintenance bytes preserved.
+
+STATUS=CP06_R2_CORRECTED_CANDIDATE_READY_FOR_INDEPENDENT_REVIEW; NEXT_ACTION=P4_CP06_R2_INDEPENDENT_CENTRAL_REVIEW. CP06 acceptance false, CP07 unauthorized. All shared/canonical/target/physical qualifications remain as previously pending/not established. Local candidate only; no remote write or hardware/backend operation.
+
+
+## CP06 R3 finite corrective closure
+
+R1/R2 remain unaccepted; all their evidence is preserved. INT05: actual stale main/camera R2 operations reproduced, then corrected with generation-bound handles/operations, retirement before recovery and failed-transition fail-closed semantics. INT06: actual Git whitespace misclassification reproduced; explicit prerequisites now distinguish BLOCKED from FAILED, retaining stdout/stderr/exit. See conformance/integration_reference/README.md R3 section and new evidence/CP06_R3_* files. Accepted models unchanged.
+
+STATUS=CP06_R3_CORRECTED_CANDIDATE_READY_FOR_INDEPENDENT_REVIEW; NEXT_ACTION=P4_CP06_R3_INDEPENDENT_CENTRAL_REVIEW. CP05 accepted, CP06 not accepted, CP07 unauthorized. No target/shared/physical qualification promotion, remote write, production implementation or device activity.

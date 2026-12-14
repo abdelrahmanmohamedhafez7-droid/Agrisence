@@ -1,0 +1,2 @@
+# Only required third-party dependency for CP06 finite strict boundary.
+rfc8785==0.1.4

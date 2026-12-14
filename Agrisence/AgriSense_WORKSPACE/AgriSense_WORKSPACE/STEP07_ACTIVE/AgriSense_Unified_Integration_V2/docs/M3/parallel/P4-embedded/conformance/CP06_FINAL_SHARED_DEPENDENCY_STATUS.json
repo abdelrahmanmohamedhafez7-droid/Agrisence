@@ -1,0 +1,290 @@
+{
+  "qualification": "SYNTHETIC_REFERENCE_ONLY; no execution authorization",
+  "dependencies": [
+    {
+      "gate_id": "SC01",
+      "owner": "General Central",
+      "required_deliverable": "Complete wrapper and broker-observed F01 validation",
+      "required_evidence": [
+        "Exact issued shared source/schema subject",
+        "Permitted actual negative and broker-observed conformance"
+      ],
+      "prerequisites": [
+        "Independent shared-owner review"
+      ],
+      "current_status": "PENDING",
+      "fail_closed": true,
+      "blocked_capabilities": [
+        "Accepted live command interoperability/firmware contract freeze"
+      ],
+      "acceptance_authority": "General Central followed by independent P4 compatibility review",
+      "source_reference": "evidence/GENERAL_CENTRAL_SHARED_CONTRACT_DISPOSITION.md"
+    },
+    {
+      "gate_id": "SC02",
+      "owner": "General Central",
+      "required_deliverable": "Non-v1 end-to-end projection/issuance evidence",
+      "required_evidence": [
+        "Exact issued shared source/schema subject",
+        "Permitted actual negative and broker-observed conformance"
+      ],
+      "prerequisites": [
+        "Independent shared-owner review"
+      ],
+      "current_status": "PENDING",
+      "fail_closed": true,
+      "blocked_capabilities": [
+        "Accepted live command interoperability/firmware contract freeze"
+      ],
+      "acceptance_authority": "General Central followed by independent P4 compatibility review",
+      "source_reference": "evidence/GENERAL_CENTRAL_SHARED_CONTRACT_DISPOSITION.md"
+    },
+    {
+      "gate_id": "SC03",
+      "owner": "General Central",
+      "required_deliverable": "Independent qualified outcome evidence,not device quality alone",
+      "required_evidence": [
+        "Exact issued shared source/schema subject",
+        "Permitted actual negative and broker-observed conformance"
+      ],
+      "prerequisites": [
+        "Independent shared-owner review"
+      ],
+      "current_status": "PENDING",
+      "fail_closed": true,
+      "blocked_capabilities": [
+        "Accepted live command interoperability/firmware contract freeze"
+      ],
+      "acceptance_authority": "General Central followed by independent P4 compatibility review",
+      "source_reference": "evidence/GENERAL_CENTRAL_SHARED_CONTRACT_DISPOSITION.md"
+    },
+    {
+      "gate_id": "SC04",
+      "owner": "General Central",
+      "required_deliverable": "Durable operation water evidence distinct from pump-state result",
+      "required_evidence": [
+        "Exact issued shared source/schema subject",
+        "Permitted actual negative and broker-observed conformance"
+      ],
+      "prerequisites": [
+        "Independent shared-owner review"
+      ],
+      "current_status": "PENDING",
+      "fail_closed": true,
+      "blocked_capabilities": [
+        "Accepted live command interoperability/firmware contract freeze"
+      ],
+      "acceptance_authority": "General Central followed by independent P4 compatibility review",
+      "source_reference": "evidence/GENERAL_CENTRAL_SHARED_CONTRACT_DISPOSITION.md"
+    },
+    {
+      "gate_id": "TTL-01",
+      "owner": "General Central",
+      "required_deliverable": "Fail-closed expiry property handling and broker-observed remaining TTL; source finding,not runtime proof",
+      "required_evidence": [
+        "Exact issued shared source/schema subject",
+        "Permitted actual negative and broker-observed conformance"
+      ],
+      "prerequisites": [
+        "Independent shared-owner review"
+      ],
+      "current_status": "ACCEPTED_SUPPLEMENTARY_ONLY",
+      "fail_closed": true,
+      "blocked_capabilities": [
+        "Accepted live command interoperability/firmware contract freeze"
+      ],
+      "acceptance_authority": "General Central followed by independent P4 compatibility review",
+      "source_reference": "evidence/CP02_INDEPENDENT_CENTRAL_ACCEPTANCE.json",
+      "acceptance_subject": "1089d60a75bcec7e704f4d038b1e6f0ba131ff06",
+      "qualification": "Source/transport supplementary acceptance does not replace mandatory device absolute expiry or final shared/runtime conformance"
+    },
+    {
+      "gate_id": "G03",
+      "owner": "Shared integration/backend owner",
+      "required_deliverable": "Accepted durable capture/JPEG receipt/inference admission",
+      "required_evidence": [
+        "Exact accepted source and scoped integration evidence"
+      ],
+      "prerequisites": [
+        "Applicable shared and safety gates"
+      ],
+      "current_status": "PENDING",
+      "fail_closed": true,
+      "blocked_capabilities": [
+        "Affected live integration"
+      ],
+      "acceptance_authority": "Independent Central/owner",
+      "source_reference": {
+        "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+        "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+        "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d"
+      }
+    },
+    {
+      "gate_id": "G04",
+      "owner": "Shared integration/backend owner",
+      "required_deliverable": "Accepted faults/alerts/local indicator integration",
+      "required_evidence": [
+        "Exact accepted source and scoped integration evidence"
+      ],
+      "prerequisites": [
+        "Applicable shared and safety gates"
+      ],
+      "current_status": "PENDING",
+      "fail_closed": true,
+      "blocked_capabilities": [
+        "Affected live integration"
+      ],
+      "acceptance_authority": "Independent Central/owner",
+      "source_reference": {
+        "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+        "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+        "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d"
+      }
+    },
+    {
+      "gate_id": "F05",
+      "owner": "Shared integration/backend owner",
+      "required_deliverable": "Final IoT integration gate",
+      "required_evidence": [
+        "Exact accepted source and scoped integration evidence"
+      ],
+      "prerequisites": [
+        "Applicable shared and safety gates"
+      ],
+      "current_status": "PENDING",
+      "fail_closed": true,
+      "blocked_capabilities": [
+        "Affected live integration"
+      ],
+      "acceptance_authority": "Independent Central/owner",
+      "source_reference": {
+        "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+        "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+        "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d"
+      }
+    },
+    {
+      "gate_id": "TARGET_COMPILER",
+      "gate_kind": "CP03_EXTERNAL_REQUIREMENT_NOT_NEW_MASTER_PLAN_GATE",
+      "owner": "Embedded team and qualified specialist/owner",
+      "required_deliverable": "Actual team main/camera source, compiler/toolchain/dependency lock and native target conformance",
+      "required_evidence": [
+        "Actual artifacts and independent review,not host design tests"
+      ],
+      "prerequisites": [
+        "Applicable M4-A/M4-C and shared contracts"
+      ],
+      "current_status": "PENDING",
+      "fail_closed": true,
+      "blocked_capabilities": [
+        "Affected native/physical acceptance"
+      ],
+      "acceptance_authority": "Owner/independent Central/qualified specialist",
+      "source_reference": {
+        "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+        "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+        "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d"
+      }
+    },
+    {
+      "gate_id": "CALIBRATION",
+      "gate_kind": "CP03_EXTERNAL_REQUIREMENT_NOT_NEW_MASTER_PLAN_GATE",
+      "owner": "Embedded team and qualified specialist/owner",
+      "required_deliverable": "Actual approved per-channel method/profile/reference/uncertainty records",
+      "required_evidence": [
+        "Actual artifacts and independent review,not host design tests"
+      ],
+      "prerequisites": [
+        "Applicable M4-A/M4-C and shared contracts"
+      ],
+      "current_status": "PENDING",
+      "fail_closed": true,
+      "blocked_capabilities": [
+        "Affected native/physical acceptance"
+      ],
+      "acceptance_authority": "Owner/independent Central/qualified specialist",
+      "source_reference": {
+        "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+        "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+        "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d"
+      }
+    },
+    {
+      "gate_id": "ELECTRICAL_MECHANICAL",
+      "gate_kind": "CP03_EXTERNAL_REQUIREMENT_NOT_NEW_MASTER_PLAN_GATE",
+      "owner": "Embedded team and qualified specialist/owner",
+      "required_deliverable": "Qualified as-built circuit/load/travel/feedback review",
+      "required_evidence": [
+        "Actual artifacts and independent review,not host design tests"
+      ],
+      "prerequisites": [
+        "Applicable M4-A/M4-C and shared contracts"
+      ],
+      "current_status": "PENDING",
+      "fail_closed": true,
+      "blocked_capabilities": [
+        "Affected native/physical acceptance"
+      ],
+      "acceptance_authority": "Owner/independent Central/qualified specialist",
+      "source_reference": {
+        "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+        "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+        "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d"
+      }
+    },
+    {
+      "gate_id": "PHYSICAL_COMMISSIONING",
+      "gate_kind": "CP03_EXTERNAL_REQUIREMENT_NOT_NEW_MASTER_PLAN_GATE",
+      "owner": "Embedded team and qualified specialist/owner",
+      "required_deliverable": "Specific staged M4-C physical measurements and owner approval",
+      "required_evidence": [
+        "Actual artifacts and independent review,not host design tests"
+      ],
+      "prerequisites": [
+        "Applicable M4-A/M4-C and shared contracts"
+      ],
+      "current_status": "PENDING",
+      "fail_closed": true,
+      "blocked_capabilities": [
+        "Affected native/physical acceptance"
+      ],
+      "acceptance_authority": "Owner/independent Central/qualified specialist",
+      "source_reference": {
+        "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+        "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+        "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d"
+      }
+    },
+    {
+      "gate_id": "FINAL_SHARED_SOURCE",
+      "owner": "General Central/shared owners",
+      "current_status": "PENDING",
+      "required_deliverable": "Exact accepted final shared source/tree plus staged conformance evidence",
+      "blocked_capabilities": [
+        "final firmware contract freeze",
+        "live interoperability"
+      ]
+    },
+    {
+      "gate_id": "CANONICAL_RUNTIME",
+      "owner": "General Central/runtime owner",
+      "current_status": "PENDING",
+      "required_deliverable": "Canonical runtime and exact dependency qualification",
+      "blocked_capabilities": [
+        "canonical runtime qualification"
+      ]
+    }
+  ],
+  "production_contract_freeze": false,
+  "live_interoperability_accepted": false,
+  "target_qualified": false,
+  "physical_qualified": false
+}

@@ -1,0 +1,18 @@
+{
+  "push_executed": false,
+  "remote_commands": [
+    "git ls-remote --heads origin",
+    "git fetch exact accepted publication"
+  ],
+  "remote_ref_changes_observed": {
+    "refs/heads/arena/803721a2-agrisence": [
+      "12778a8f7e48cc88c8ab341e8fd920f5e851bd35",
+      "95147224bd82690436ab7d257767c6afadc78f60"
+    ],
+    "refs/heads/arena/b7904c38-agrisence": [
+      "12778a8f7e48cc88c8ab341e8fd920f5e851bd35",
+      "95147224bd82690436ab7d257767c6afadc78f60"
+    ]
+  },
+  "qualification": "Read-only observations differ on two other branches; no remote write performed by this session. No claim that all remote refs stayed unchanged."
+}

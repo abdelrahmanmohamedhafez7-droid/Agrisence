@@ -1,0 +1,34 @@
+{
+  "entry": "ace3699447c407981b04b54a3f88ece5f962dd09",
+  "base": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+  "branch": "arena/bfee799d-agrisence",
+  "full_local_diff_plus_untracked_P4_only": true,
+  "existing_changed_paths": [
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/CENTRAL_REVIEW_PACKET.md",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/CHANGELOG.md",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/HANDOFF_MANIFEST.json",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/README.md",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/RECOVERY.md",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/STATUS.json",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/STATUS.md"
+  ],
+  "allowed_existing_maintenance_paths": [
+    "CENTRAL_REVIEW_PACKET.md",
+    "CHANGELOG.md",
+    "HANDOFF_MANIFEST.json",
+    "README.md",
+    "RECOVERY.md",
+    "STATUS.json",
+    "STATUS.md"
+  ],
+  "immutable_entry_files_verified": 310,
+  "accepted_models_edited": false,
+  "historical_acceptances_and_three_General_Central_records": "byte-identical among immutable entry population",
+  "new_paths_scanned": 40,
+  "secret_scan": "No private-key/token-shaped findings in changed files; bounded pattern scan, not universal proof",
+  "unexpected_binary_scan": "No NUL-containing changed files",
+  "whitespace": "git diff --check and new UTF8 files trailing-whitespace check PASS",
+  "no_push": true,
+  "target_services_hardware_invoked": false,
+  "qualification": "Commit/tree/clean and binary-safe export verification recorded in external transfer receipt after local commit."
+}

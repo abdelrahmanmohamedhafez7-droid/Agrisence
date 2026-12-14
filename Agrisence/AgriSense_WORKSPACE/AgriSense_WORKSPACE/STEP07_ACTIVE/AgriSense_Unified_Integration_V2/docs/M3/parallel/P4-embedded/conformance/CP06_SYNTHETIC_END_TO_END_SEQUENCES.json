@@ -1,0 +1,238 @@
+{
+  "qualification": "SYNTHETIC_REFERENCE_ONLY; no execution authorization",
+  "sequences": [
+    {
+      "id": "startup_telemetry",
+      "steps": [
+        {
+          "step": 1,
+          "qualification": "pinned_source",
+          "description": "Read exact F01 structure and accepted identity/binding design; no sensor validity inferred",
+          "execution": "not executed / source or proposal"
+        },
+        {
+          "step": 2,
+          "qualification": "synthetic_fixture",
+          "description": "Boot inert main/camera; no recovered output replay",
+          "execution": "finite host only"
+        },
+        {
+          "step": 3,
+          "qualification": "proposed_flow",
+          "description": "Report quality/freshness/calibration provenance distinctly; unavailable values stay unavailable",
+          "execution": "not executed / source or proposal"
+        },
+        {
+          "step": 4,
+          "qualification": "pending_shared",
+          "description": "Authenticate full wrapper and final consuming projection",
+          "execution": "not executed / source or proposal"
+        },
+        {
+          "step": 5,
+          "qualification": "physical_qualification",
+          "description": "Actual channel binding/calibration and watchdog observations required",
+          "execution": "not executed / source or proposal"
+        }
+      ]
+    },
+    {
+      "id": "irrigation_intent_local_admission",
+      "steps": [
+        {
+          "step": 1,
+          "qualification": "pending_shared",
+          "description": "Backend domain authority proposes operation-scoped intent only for eligible existing crop",
+          "execution": "not executed / source or proposal"
+        },
+        {
+          "step": 2,
+          "qualification": "pinned_source",
+          "description": "Strict raw validation copies absolute expiry and correlation",
+          "execution": "not executed / source or proposal"
+        },
+        {
+          "step": 3,
+          "qualification": "synthetic_fixture",
+          "description": "Explicit authority then local safety/resource/identity/clock/storage eligibility",
+          "execution": "finite host only"
+        },
+        {
+          "step": 4,
+          "qualification": "host_result",
+          "description": "ACK is claim; mock handoff does not confirm pump/water delivery",
+          "execution": "finite host only"
+        },
+        {
+          "step": 5,
+          "qualification": "physical_qualification",
+          "description": "Independent calibrated water evidence and actual cutoff remain required",
+          "execution": "not executed / source or proposal"
+        }
+      ]
+    },
+    {
+      "id": "independent_pump_protection_report",
+      "steps": [
+        {
+          "step": 1,
+          "qualification": "synthetic_fixture",
+          "description": "Independent protection latches before new command; restart preserves veto",
+          "execution": "finite host only"
+        },
+        {
+          "step": 2,
+          "qualification": "proposed_flow",
+          "description": "Local emergency must not depend on network, clock, journal success or new stop intent",
+          "execution": "not executed / source or proposal"
+        },
+        {
+          "step": 3,
+          "qualification": "pending_shared",
+          "description": "Report fault separately from operation delivery evidence",
+          "execution": "not executed / source or proposal"
+        },
+        {
+          "step": 4,
+          "qualification": "physical_qualification",
+          "description": "Independent electrical cutoff and safe load response remain unqualified",
+          "execution": "not executed / source or proposal"
+        }
+      ]
+    },
+    {
+      "id": "windows",
+      "steps": [
+        {
+          "step": 1,
+          "qualification": "pinned_source",
+          "description": "A/B bindings and resource-scoped intent remain separate",
+          "execution": "not executed / source or proposal"
+        },
+        {
+          "step": 2,
+          "qualification": "synthetic_fixture",
+          "description": "No blind resume; stale identity/expiry/refusal prevent handoff",
+          "execution": "finite host only"
+        },
+        {
+          "step": 3,
+          "qualification": "proposed_flow",
+          "description": "Do not invent universally safe closure direction or infer position from PWM",
+          "execution": "not executed / source or proposal"
+        },
+        {
+          "step": 4,
+          "qualification": "physical_qualification",
+          "description": "Travel, obstruction, independent feedback and as-built interlocks required",
+          "execution": "not executed / source or proposal"
+        }
+      ]
+    },
+    {
+      "id": "capture_upload",
+      "steps": [
+        {
+          "step": 1,
+          "qualification": "pinned_source",
+          "description": "Strict V3 capture request lacks credential/resource authority",
+          "execution": "not executed / source or proposal"
+        },
+        {
+          "step": 2,
+          "qualification": "synthetic_fixture",
+          "description": "Explicit camera sidecar and derived identity then reserve/capture claim",
+          "execution": "finite host only"
+        },
+        {
+          "step": 3,
+          "qualification": "host_result",
+          "description": "Upload handoff/unknown/refusal are not durable receipt",
+          "execution": "finite host only"
+        },
+        {
+          "step": 4,
+          "qualification": "pending_shared",
+          "description": "G03 actual byte correlation, persistence and admission still pending",
+          "execution": "not executed / source or proposal"
+        },
+        {
+          "step": 5,
+          "qualification": "physical_qualification",
+          "description": "Real camera memory/timing/JPEG behavior not established",
+          "execution": "not executed / source or proposal"
+        }
+      ]
+    },
+    {
+      "id": "receipt_indicator",
+      "steps": [
+        {
+          "step": 1,
+          "qualification": "synthetic_fixture",
+          "description": "Own eligible capture and byte hash/length correlate trusted receipt claim",
+          "execution": "finite host only"
+        },
+        {
+          "step": 2,
+          "qualification": "host_result",
+          "description": "Synthetic durable claim may yield notice, never diagnosis or command",
+          "execution": "finite host only"
+        },
+        {
+          "step": 3,
+          "qualification": "synthetic_fixture",
+          "description": "Critical/unavailable dominates healthy or receipt notice; mute is not fault resolution",
+          "execution": "finite host only"
+        },
+        {
+          "step": 4,
+          "qualification": "pending_shared",
+          "description": "G03/G04 receipt/fault authority and final source required",
+          "execution": "not executed / source or proposal"
+        },
+        {
+          "step": 5,
+          "qualification": "physical_qualification",
+          "description": "Physical LED/buzzer polarity/rating, nonblocking update and safety interactions require qualified evidence",
+          "execution": "not executed / source or proposal"
+        }
+      ]
+    },
+    {
+      "id": "network_restart",
+      "steps": [
+        {
+          "step": 1,
+          "qualification": "synthetic_fixture",
+          "description": "Definite upload refusal remains refused despite reconnect/late contradictory receipt",
+          "execution": "finite host only"
+        },
+        {
+          "step": 2,
+          "qualification": "synthetic_fixture",
+          "description": "Clock rollback cannot renew expiry/health; missing state not safety evidence",
+          "execution": "finite host only"
+        },
+        {
+          "step": 3,
+          "qualification": "host_result",
+          "description": "Separate main execution and camera receipt journals; restart no output replay",
+          "execution": "finite host only"
+        },
+        {
+          "step": 4,
+          "qualification": "pending_shared",
+          "description": "QoS/PUBACK not exactly-once or durable operation evidence",
+          "execution": "not executed / source or proposal"
+        },
+        {
+          "step": 5,
+          "qualification": "physical_qualification",
+          "description": "Actual watchdog, reset/power-loss and storage-fault observations required",
+          "execution": "not executed / source or proposal"
+        }
+      ]
+    }
+  ]
+}

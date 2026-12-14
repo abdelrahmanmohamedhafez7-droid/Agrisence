@@ -1,0 +1,319 @@
+{
+  "retained_R2_prerequisite_controls": {
+    "qualification": "Supplementary process-boundary controls; excluded from unified unique counts. Actual CLI SystemExit captured with machine-readable stdout; CLI missing RFC also separately invoked under system Python.",
+    "controls": [
+      {
+        "control": "missing_rfc",
+        "outcome": "passed",
+        "simulated_condition": "finite in-memory injection; no source/Git edits",
+        "actual_cli_exit_code": 2,
+        "boundary": {
+          "test_id": "BRIDGE-MAIN-FIELDS",
+          "verification_layer": "L3_PINNED_BASE_COMPONENT_BEHAVIOR",
+          "outcome": "blocked",
+          "causal_assertions": [],
+          "actual_observation": {},
+          "error": "PrerequisiteUnavailable: rfc8785 missing; require 0.1.4"
+        },
+        "unique_check_ids": 91,
+        "executed": 10,
+        "passed": 10,
+        "failed": 0,
+        "blocked": 81,
+        "independent_package_checks_passed": [
+          "PACKAGE-MANIFEST",
+          "PACKAGE-JSON",
+          "PACKAGE-SOURCE-PINS",
+          "PACKAGE-HISTORY",
+          "PACKAGE-R1-EVIDENCE",
+          "PACKAGE-PORTABLE-KIT",
+          "PACKAGE-MATRIX",
+          "PACKAGE-SCOPE",
+          "PACKAGE-WHITESPACE",
+          "PACKAGE-GATES"
+        ]
+      },
+      {
+        "control": "wrong_rfc_version",
+        "outcome": "passed",
+        "simulated_condition": "finite in-memory injection; no source/Git edits",
+        "actual_cli_exit_code": 2,
+        "boundary": {
+          "test_id": "BRIDGE-MAIN-FIELDS",
+          "verification_layer": "L3_PINNED_BASE_COMPONENT_BEHAVIOR",
+          "outcome": "blocked",
+          "causal_assertions": [],
+          "actual_observation": {},
+          "error": "PrerequisiteUnavailable: rfc8785 version unsupported: finite-unsupported-version; require 0.1.4"
+        },
+        "unique_check_ids": 91,
+        "executed": 10,
+        "passed": 10,
+        "failed": 0,
+        "blocked": 81,
+        "independent_package_checks_passed": [
+          "PACKAGE-MANIFEST",
+          "PACKAGE-JSON",
+          "PACKAGE-SOURCE-PINS",
+          "PACKAGE-HISTORY",
+          "PACKAGE-R1-EVIDENCE",
+          "PACKAGE-PORTABLE-KIT",
+          "PACKAGE-MATRIX",
+          "PACKAGE-SCOPE",
+          "PACKAGE-WHITESPACE",
+          "PACKAGE-GATES"
+        ]
+      },
+      {
+        "control": "missing_git",
+        "outcome": "passed",
+        "simulated_condition": "finite in-memory injection; no source/Git edits",
+        "actual_cli_exit_code": 2,
+        "boundary": {
+          "test_id": "BRIDGE-MAIN-FIELDS",
+          "verification_layer": "L3_PINNED_BASE_COMPONENT_BEHAVIOR",
+          "outcome": "blocked",
+          "causal_assertions": [],
+          "actual_observation": {},
+          "error": "PrerequisiteUnavailable: Git executable unavailable"
+        },
+        "unique_check_ids": 91,
+        "executed": 5,
+        "passed": 5,
+        "failed": 0,
+        "blocked": 86,
+        "independent_package_checks_passed": [
+          "PACKAGE-MANIFEST",
+          "PACKAGE-JSON",
+          "PACKAGE-PORTABLE-KIT",
+          "PACKAGE-MATRIX",
+          "PACKAGE-GATES"
+        ]
+      },
+      {
+        "control": "invalid_repo",
+        "outcome": "passed",
+        "simulated_condition": "finite in-memory injection; no source/Git edits",
+        "actual_cli_exit_code": 2,
+        "boundary": {
+          "test_id": "BRIDGE-MAIN-FIELDS",
+          "verification_layer": "L3_PINNED_BASE_COMPONENT_BEHAVIOR",
+          "outcome": "blocked",
+          "causal_assertions": [],
+          "actual_observation": {},
+          "error": "PrerequisiteUnavailable: Required Git context/object unavailable: {\"operation\": [\"rev-parse\", \"--show-toplevel\"], \"exit_code\": 128, \"stdout\": \"\", \"stderr\": \"finite missing object/context\"}"
+        },
+        "unique_check_ids": 91,
+        "executed": 5,
+        "passed": 5,
+        "failed": 0,
+        "blocked": 86,
+        "independent_package_checks_passed": [
+          "PACKAGE-MANIFEST",
+          "PACKAGE-JSON",
+          "PACKAGE-PORTABLE-KIT",
+          "PACKAGE-MATRIX",
+          "PACKAGE-GATES"
+        ]
+      },
+      {
+        "control": "missing_base",
+        "outcome": "passed",
+        "simulated_condition": "finite in-memory injection; no source/Git edits",
+        "actual_cli_exit_code": 2,
+        "boundary": {
+          "test_id": "BRIDGE-MAIN-FIELDS",
+          "verification_layer": "L3_PINNED_BASE_COMPONENT_BEHAVIOR",
+          "outcome": "blocked",
+          "causal_assertions": [],
+          "actual_observation": {},
+          "error": "PrerequisiteUnavailable: Required Git context/object unavailable: {\"operation\": [\"cat-file\", \"-e\", \"ad0ee98dfd76346f7e0e341b0558d8a023cf08d3:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f01_contracts.py\"], \"exit_code\": 128, \"stdout\": \"\", \"stderr\": \"finite missing object/context\"}"
+        },
+        "unique_check_ids": 91,
+        "executed": 9,
+        "passed": 9,
+        "failed": 0,
+        "blocked": 82,
+        "independent_package_checks_passed": [
+          "PACKAGE-MANIFEST",
+          "PACKAGE-JSON",
+          "PACKAGE-HISTORY",
+          "PACKAGE-R1-EVIDENCE",
+          "PACKAGE-PORTABLE-KIT",
+          "PACKAGE-MATRIX",
+          "PACKAGE-SCOPE",
+          "PACKAGE-WHITESPACE",
+          "PACKAGE-GATES"
+        ]
+      },
+      {
+        "control": "missing_entry",
+        "outcome": "passed",
+        "simulated_condition": "finite in-memory injection; no source/Git edits",
+        "actual_cli_exit_code": 2,
+        "boundary": {
+          "test_id": "BRIDGE-MAIN-FIELDS",
+          "verification_layer": "L3_PINNED_BASE_COMPONENT_BEHAVIOR",
+          "outcome": "blocked",
+          "causal_assertions": [],
+          "actual_observation": {},
+          "error": "PrerequisiteUnavailable: Required Git context/object unavailable: {\"operation\": [\"cat-file\", \"-e\", \"ace3699447c407981b04b54a3f88ece5f962dd09:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py\"], \"exit_code\": 128, \"stdout\": \"\", \"stderr\": \"finite missing object/context\"}"
+        },
+        "unique_check_ids": 91,
+        "executed": 9,
+        "passed": 9,
+        "failed": 0,
+        "blocked": 82,
+        "independent_package_checks_passed": [
+          "PACKAGE-MANIFEST",
+          "PACKAGE-JSON",
+          "PACKAGE-SOURCE-PINS",
+          "PACKAGE-R1-EVIDENCE",
+          "PACKAGE-PORTABLE-KIT",
+          "PACKAGE-MATRIX",
+          "PACKAGE-SCOPE",
+          "PACKAGE-WHITESPACE",
+          "PACKAGE-GATES"
+        ]
+      },
+      {
+        "control": "missing_source",
+        "outcome": "passed",
+        "simulated_condition": "finite in-memory injection; no source/Git edits",
+        "actual_cli_exit_code": 2,
+        "boundary": {
+          "test_id": "BRIDGE-MAIN-FIELDS",
+          "verification_layer": "L3_PINNED_BASE_COMPONENT_BEHAVIOR",
+          "outcome": "blocked",
+          "causal_assertions": [],
+          "actual_observation": {},
+          "error": "PrerequisiteUnavailable: Required worktree source unavailable: /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f01_contracts.py"
+        },
+        "unique_check_ids": 91,
+        "executed": 10,
+        "passed": 10,
+        "failed": 0,
+        "blocked": 81,
+        "independent_package_checks_passed": [
+          "PACKAGE-MANIFEST",
+          "PACKAGE-JSON",
+          "PACKAGE-SOURCE-PINS",
+          "PACKAGE-HISTORY",
+          "PACKAGE-R1-EVIDENCE",
+          "PACKAGE-PORTABLE-KIT",
+          "PACKAGE-MATRIX",
+          "PACKAGE-SCOPE",
+          "PACKAGE-WHITESPACE",
+          "PACKAGE-GATES"
+        ]
+      },
+      {
+        "control": "source_mismatch",
+        "outcome": "passed",
+        "simulated_condition": "finite in-memory injection; no source/Git edits",
+        "actual_cli_exit_code": 1,
+        "boundary": {
+          "test_id": "BRIDGE-MAIN-FIELDS",
+          "verification_layer": "L3_PINNED_BASE_COMPONENT_BEHAVIOR",
+          "outcome": "failed",
+          "causal_assertions": [],
+          "actual_observation": {},
+          "error": "IntegrityMismatch: pinned validator mismatch"
+        },
+        "unique_check_ids": 91,
+        "executed": 91,
+        "passed": 10,
+        "failed": 81,
+        "blocked": 0,
+        "independent_package_checks_passed": [
+          "PACKAGE-MANIFEST",
+          "PACKAGE-JSON",
+          "PACKAGE-SOURCE-PINS",
+          "PACKAGE-HISTORY",
+          "PACKAGE-R1-EVIDENCE",
+          "PACKAGE-PORTABLE-KIT",
+          "PACKAGE-MATRIX",
+          "PACKAGE-SCOPE",
+          "PACKAGE-WHITESPACE",
+          "PACKAGE-GATES"
+        ]
+      }
+    ],
+    "passed": 8,
+    "failed": 0
+  },
+  "R3_actual_Git_CLI_controls": [
+    {
+      "control": "clean_whitespace",
+      "outcome": "passed",
+      "actual_cli_exit_code": 0,
+      "package_whitespace_result": {
+        "test_id": "PACKAGE-WHITESPACE",
+        "verification_layer": "L1_SOURCE_AND_PACKAGE_INTEGRITY",
+        "outcome": "passed",
+        "actual_observation": "PASS",
+        "error": null
+      },
+      "real_Git_prerequisites": {
+        "repository_available": true,
+        "commit_available": true
+      },
+      "real_Git_exit_code": 0,
+      "real_Git_stdout": "",
+      "real_Git_stderr": "",
+      "unified_passed": 91,
+      "unified_failed": 0,
+      "unified_blocked": 0,
+      "qualification": "Only whitespace subprocess is routed to actual scratch repository; required probes precede check; no mocked nonzero return codes; all other package checks run normally"
+    },
+    {
+      "control": "actual_trailing_whitespace",
+      "outcome": "passed",
+      "actual_cli_exit_code": 1,
+      "package_whitespace_result": {
+        "test_id": "PACKAGE-WHITESPACE",
+        "verification_layer": "L1_SOURCE_AND_PACKAGE_INTEGRITY",
+        "outcome": "failed",
+        "actual_observation": null,
+        "error": "VerificationFinding: Git verification failed: {\"operation\": [\"diff\", \"--check\", \"ace3699447c407981b04b54a3f88ece5f962dd09\"], \"exit_code\": 2, \"stdout\": \"fixture.txt:1: trailing whitespace.\\n+baseline  \\n\", \"stderr\": \"\"}"
+      },
+      "real_Git_prerequisites": {
+        "repository_available": true,
+        "commit_available": true
+      },
+      "real_Git_exit_code": 2,
+      "real_Git_stdout": "fixture.txt:1: trailing whitespace.\n+baseline  \n",
+      "real_Git_stderr": "",
+      "unified_passed": 90,
+      "unified_failed": 1,
+      "unified_blocked": 0,
+      "qualification": "Only whitespace subprocess is routed to actual scratch repository; required probes precede check; no mocked nonzero return codes; all other package checks run normally"
+    },
+    {
+      "control": "missing_whitespace_entry",
+      "outcome": "passed",
+      "actual_cli_exit_code": 2,
+      "package_whitespace_result": {
+        "test_id": "PACKAGE-WHITESPACE",
+        "verification_layer": "L1_SOURCE_AND_PACKAGE_INTEGRITY",
+        "outcome": "blocked",
+        "actual_observation": null,
+        "error": "PrerequisiteUnavailable: Required Git context/object unavailable: {\"operation\": [\"cat-file\", \"-e\", \"ace3699447c407981b04b54a3f88ece5f962dd09^{commit}\"], \"exit_code\": 1, \"stdout\": \"\", \"stderr\": \"\"}"
+      },
+      "real_Git_prerequisites": {
+        "repository_available": true,
+        "commit_available": true
+      },
+      "real_Git_exit_code": 0,
+      "real_Git_stdout": "",
+      "real_Git_stderr": "",
+      "unified_passed": 89,
+      "unified_failed": 0,
+      "unified_blocked": 2,
+      "qualification": "Only whitespace subprocess is routed to actual scratch repository; required probes precede check; no mocked nonzero return codes; all other package checks run normally"
+    }
+  ],
+  "passed": 11,
+  "failed": 0,
+  "qualification": "Supplementary actual CLI invocations excluded from unified unique counts. Scratch Git repos only; no production/source/model changes."
+}

@@ -1,0 +1,144 @@
+{
+  "qualification": "SYNTHETIC_REFERENCE_ONLY; no execution authorization",
+  "invariants": [
+    {
+      "id": 1,
+      "requirement": "Identity/resource isolation",
+      "new_causal_case_ids": [
+        "D1-MAIN-CAMERA-ISOLATION",
+        "D1-CAMERA-MAIN-ISOLATION",
+        "D1-WINDOWS-INDEPENDENT"
+      ],
+      "host_status": "EXECUTED_PASS",
+      "target_status": "BLOCKED",
+      "shared_status": "PENDING",
+      "physical_status": "NOT_ESTABLISHED"
+    },
+    {
+      "id": 2,
+      "requirement": "Structure is not authority",
+      "new_causal_case_ids": [
+        "D2-STRUCTURE-NOT-AUTHORITY"
+      ],
+      "host_status": "EXECUTED_PASS",
+      "target_status": "BLOCKED",
+      "shared_status": "PENDING",
+      "physical_status": "NOT_ESTABLISHED"
+    },
+    {
+      "id": 3,
+      "requirement": "Authority is not safety",
+      "new_causal_case_ids": [
+        "D2-AUTHORITY-NOT-SAFETY",
+        "D2-NO-LIVE-GATE"
+      ],
+      "host_status": "EXECUTED_PASS",
+      "target_status": "BLOCKED",
+      "shared_status": "PENDING",
+      "physical_status": "NOT_ESTABLISHED"
+    },
+    {
+      "id": 4,
+      "requirement": "Transport cannot extend absolute expiry",
+      "new_causal_case_ids": [
+        "D2-ABSOLUTE-EXPIRY"
+      ],
+      "host_status": "EXECUTED_PASS",
+      "target_status": "BLOCKED",
+      "shared_status": "PENDING",
+      "physical_status": "NOT_ESTABLISHED"
+    },
+    {
+      "id": 5,
+      "requirement": "Duplicates/conflicts do not repeat activity",
+      "new_causal_case_ids": [
+        "D2-DUPLICATE-CONFLICT"
+      ],
+      "host_status": "EXECUTED_PASS",
+      "target_status": "BLOCKED",
+      "shared_status": "PENDING",
+      "physical_status": "NOT_ESTABLISHED"
+    },
+    {
+      "id": 6,
+      "requirement": "Independent protection and recovery",
+      "new_causal_case_ids": [
+        "D2-PROTECTION-RESTART"
+      ],
+      "host_status": "EXECUTED_PASS",
+      "target_status": "BLOCKED",
+      "shared_status": "PENDING",
+      "physical_status": "NOT_ESTABLISHED"
+    },
+    {
+      "id": 7,
+      "requirement": "ACK/result not independent/physical evidence",
+      "new_causal_case_ids": [
+        "D2-ACK-RESULT-EVIDENCE"
+      ],
+      "host_status": "EXECUTED_PASS",
+      "target_status": "BLOCKED",
+      "shared_status": "PENDING",
+      "physical_status": "NOT_ESTABLISHED"
+    },
+    {
+      "id": 8,
+      "requirement": "Capture/upload not durability/inference",
+      "new_causal_case_ids": [
+        "D3-CAPTURE-NOT-DURABLE",
+        "D3-REFUSAL-CONTRADICTION"
+      ],
+      "host_status": "EXECUTED_PASS",
+      "target_status": "BLOCKED",
+      "shared_status": "PENDING",
+      "physical_status": "NOT_ESTABLISHED"
+    },
+    {
+      "id": 9,
+      "requirement": "Correlated receipt and safety-prioritized indicator",
+      "new_causal_case_ids": [
+        "D3-CORRELATED-RECEIPT-FAULT"
+      ],
+      "host_status": "EXECUTED_PASS",
+      "target_status": "BLOCKED",
+      "shared_status": "PENDING",
+      "physical_status": "NOT_ESTABLISHED"
+    },
+    {
+      "id": 10,
+      "requirement": "Camera cannot clear main protection",
+      "new_causal_case_ids": [
+        "D3-CP04-PROTECTION-ISOLATION"
+      ],
+      "host_status": "EXECUTED_PASS",
+      "target_status": "BLOCKED",
+      "shared_status": "PENDING",
+      "physical_status": "NOT_ESTABLISHED"
+    },
+    {
+      "id": 11,
+      "requirement": "Rollback/missing/persistence state not renewed authority",
+      "new_causal_case_ids": [
+        "D4-CAMERA-ROLLBACK",
+        "D4-RECOVERY-EVIDENCE",
+        "D4-MISSING-STATE-PERSISTENCE"
+      ],
+      "host_status": "EXECUTED_PASS",
+      "target_status": "BLOCKED",
+      "shared_status": "PENDING",
+      "physical_status": "NOT_ESTABLISHED"
+    },
+    {
+      "id": 12,
+      "requirement": "Six journeys and disease/control separation",
+      "new_causal_case_ids": [
+        "D5-SIX-JOURNEYS",
+        "D5-DISEASE-NOT-COMMAND"
+      ],
+      "host_status": "EXECUTED_PASS",
+      "target_status": "BLOCKED",
+      "shared_status": "PENDING",
+      "physical_status": "NOT_ESTABLISHED"
+    }
+  ]
+}

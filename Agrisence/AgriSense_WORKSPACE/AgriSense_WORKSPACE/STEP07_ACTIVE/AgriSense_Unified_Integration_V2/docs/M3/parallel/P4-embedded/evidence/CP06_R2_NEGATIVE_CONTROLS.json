@@ -1,0 +1,189 @@
+{
+  "qualification": "Six R1 intents retained + five state ownership + one journey mutation, included in unified counts",
+  "checks": [
+    {
+      "test_id": "MUTATION-force_authority",
+      "verification_layer": "L4_SYNTHETIC_HOST_COMPOSITION",
+      "outcome": "passed",
+      "target_test": "D2-STRUCTURE-NOT-AUTHORITY",
+      "expected_causal_assertion": "structural validity not authority",
+      "negative_control": true,
+      "observed_named_assertion_failure": true,
+      "actual_observation": {},
+      "error": null
+    },
+    {
+      "test_id": "MUTATION-camera_as_main",
+      "verification_layer": "L4_SYNTHETIC_HOST_COMPOSITION",
+      "outcome": "passed",
+      "target_test": "D1-CAMERA-MAIN-ISOLATION",
+      "expected_causal_assertion": "camera identity cannot actuate",
+      "negative_control": true,
+      "observed_named_assertion_failure": true,
+      "actual_observation": {},
+      "error": null
+    },
+    {
+      "test_id": "MUTATION-cross_window_mapping",
+      "verification_layer": "L4_SYNTHETIC_HOST_COMPOSITION",
+      "outcome": "passed",
+      "target_test": "D1-WINDOWS-INDEPENDENT",
+      "expected_causal_assertion": "window A/B wire ownership distinct",
+      "negative_control": true,
+      "observed_named_assertion_failure": true,
+      "actual_observation": {},
+      "error": null
+    },
+    {
+      "test_id": "MUTATION-expiry_replaced",
+      "verification_layer": "L4_SYNTHETIC_HOST_COMPOSITION",
+      "outcome": "passed",
+      "target_test": "D2-ABSOLUTE-EXPIRY",
+      "expected_causal_assertion": "device absolute expiry independent of TTL",
+      "negative_control": true,
+      "observed_named_assertion_failure": true,
+      "actual_observation": {},
+      "error": null
+    },
+    {
+      "test_id": "MUTATION-preplant_authorized",
+      "verification_layer": "L4_SYNTHETIC_HOST_COMPOSITION",
+      "outcome": "passed",
+      "target_test": "D5-SIX-JOURNEYS",
+      "expected_causal_assertion": "preplant cannot authorize mock actuation",
+      "negative_control": true,
+      "observed_named_assertion_failure": true,
+      "actual_observation": {},
+      "error": null
+    },
+    {
+      "test_id": "MUTATION-notice_over_fault",
+      "verification_layer": "L4_SYNTHETIC_HOST_COMPOSITION",
+      "outcome": "passed",
+      "target_test": "D3-CORRELATED-RECEIPT-FAULT",
+      "expected_causal_assertion": "unresolved critical overrides receipt and healthy observation",
+      "negative_control": true,
+      "observed_named_assertion_failure": true,
+      "actual_observation": {},
+      "error": null
+    },
+    {
+      "test_id": "MUTATION-INT01_fresh_main",
+      "verification_layer": "L4_SYNTHETIC_HOST_COMPOSITION",
+      "outcome": "passed",
+      "target_test": "INT01_MAIN_DUPLICATE_ACROSS_WIRE_PROCESSING",
+      "expected_causal_assertion": "raw main duplicate preserves one handoff",
+      "negative_control": true,
+      "observed_named_assertion_failure": true,
+      "actual_observation": {
+        "first": "MOCK_HANDOFF_ONLY",
+        "second": "MOCK_HANDOFF_ONLY",
+        "main_handoffs": 1,
+        "main_hal_requests": [
+          [
+            "v1:[\"demo-farm\",\"demo-plot\"]",
+            "run",
+            "sim-c-p"
+          ]
+        ]
+      },
+      "error": null
+    },
+    {
+      "test_id": "MUTATION-INT01_fresh_camera",
+      "verification_layer": "L4_SYNTHETIC_HOST_COMPOSITION",
+      "outcome": "passed",
+      "target_test": "INT01_CAMERA_DUPLICATE_ACROSS_WIRE_PROCESSING",
+      "expected_causal_assertion": "raw camera duplicate preserves one capture",
+      "negative_control": true,
+      "observed_named_assertion_failure": true,
+      "actual_observation": {
+        "first": "RESERVED",
+        "second": "RESERVED",
+        "camera_capture_requests": 1,
+        "camera_upload_requests": 0,
+        "camera_entries": 1,
+        "camera_clock": 1767348000.0
+      },
+      "error": null
+    },
+    {
+      "test_id": "MUTATION-INT01_replace_journal",
+      "verification_layer": "L4_SYNTHETIC_HOST_COMPOSITION",
+      "outcome": "passed",
+      "target_test": "INT01_MAIN_DUPLICATE_ACROSS_WIRE_PROCESSING",
+      "expected_causal_assertion": "raw main duplicate preserves one handoff",
+      "negative_control": true,
+      "observed_named_assertion_failure": true,
+      "actual_observation": {
+        "first": "MOCK_HANDOFF_ONLY",
+        "second": "UNRESOLVED",
+        "main_handoffs": 1,
+        "main_hal_requests": [
+          [
+            "v1:[\"demo-farm\",\"demo-plot\"]",
+            "run",
+            "sim-c-p"
+          ]
+        ]
+      },
+      "error": null
+    },
+    {
+      "test_id": "MUTATION-INT01_reset_clock",
+      "verification_layer": "L4_SYNTHETIC_HOST_COMPOSITION",
+      "outcome": "passed",
+      "target_test": "INT01_CAMERA_CLOCK_PRESERVATION",
+      "expected_causal_assertion": "raw camera mapping cannot reset qualified clock",
+      "negative_control": true,
+      "observed_named_assertion_failure": true,
+      "actual_observation": {
+        "status": "CLOCK",
+        "camera_capture_requests": 0,
+        "camera_upload_requests": 0,
+        "camera_entries": 0,
+        "camera_clock": 1767348000.0
+      },
+      "error": null
+    },
+    {
+      "test_id": "MUTATION-INT01_clear_protection",
+      "verification_layer": "L4_SYNTHETIC_HOST_COMPOSITION",
+      "outcome": "passed",
+      "target_test": "INT01_MAIN_LATCH_PRESERVATION",
+      "expected_causal_assertion": "raw boundary preserves local protection",
+      "negative_control": true,
+      "observed_named_assertion_failure": true,
+      "actual_observation": {
+        "status": "DUPLICATE_NO_OUTPUT",
+        "main_handoffs": 1,
+        "main_hal_requests": [
+          [
+            "v1:[\"demo-farm\",\"demo-plot\"]",
+            "run",
+            "sim-c-p"
+          ],
+          [
+            "v1:[\"demo-farm\",\"demo-plot\"]",
+            "LOCAL_PROTECTION_REQUIRED",
+            null
+          ]
+        ]
+      },
+      "error": null
+    },
+    {
+      "test_id": "MUTATION-INT02_route_disagreement",
+      "verification_layer": "L4_SYNTHETIC_HOST_COMPOSITION",
+      "outcome": "passed",
+      "target_test": "INT02_ACCEPTED_JOURNEY_TRACEABILITY",
+      "expected_causal_assertion": "helper agrees with accepted journey matrix",
+      "negative_control": true,
+      "observed_named_assertion_failure": true,
+      "actual_observation": {},
+      "error": null
+    }
+  ],
+  "executed": 12,
+  "passed": 12
+}

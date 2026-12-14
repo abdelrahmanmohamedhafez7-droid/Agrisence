@@ -1,0 +1,36 @@
+{
+  "checkpoint": "P4_CP06_R3_FINITE_RESTART_AND_VERIFICATION_CLOSURE",
+  "R2_subject": "76012aebc853ca05cfb214b81419173082c93cff",
+  "R1_accepted": false,
+  "R2_accepted": false,
+  "findings": [
+    {
+      "id": "P4-INT-05",
+      "status": "CORRECTED_HOST_SCOPE_PENDING_INDEPENDENT_REVIEW",
+      "reproduction": "CP06_R3_R2_DEFECT_REPRODUCTION.json",
+      "correction": "Generation-bound operation/handle facade; retire before recover; same journal/clock; failed restart inactive; detached snapshots and narrow guarded fixture views",
+      "regressions": "nine INT05 cases",
+      "causal_controls": "five generation/operation/receipt/failure mutations",
+      "qualification": "Synchronous host lifecycle guard, not concurrency/security sandbox or durable storage; accepted model source unchanged"
+    },
+    {
+      "id": "P4-INT-06",
+      "status": "OPERATION_SPECIFIC_PREREQUISITE_VS_FINDING",
+      "reproduction": "CP06_R3_R2_DEFECT_REPRODUCTION.json INT06",
+      "correction": "Explicit repository and object probes precede real verification; actual verification nonzero becomes VerificationFinding with exit/stdout/stderr",
+      "regressions": "PREREQ_INT06_REAL_GIT_CLASSIFICATION + supplementary actual CLI clean0/dirty1/missing-entry2",
+      "qualification": "Real scratch Git trailing whitespace, not mocked nonzero code; missing-source/Git/object remains BLOCKED; tampering FAILED"
+    }
+  ],
+  "retained_prior_unique_checks": 76,
+  "retained_prior_controls": 12,
+  "new_unique_checks": 15,
+  "new_negative_controls": 5,
+  "total_unique_checks": 91,
+  "total_controls": 17,
+  "prior_evidence": "All R1/R2 evidence byte-preserved",
+  "production_or_accepted_model_changes": false,
+  "network_or_physical_services": false,
+  "CP06_ACCEPTED": false,
+  "CP07_AUTHORIZED": false
+}

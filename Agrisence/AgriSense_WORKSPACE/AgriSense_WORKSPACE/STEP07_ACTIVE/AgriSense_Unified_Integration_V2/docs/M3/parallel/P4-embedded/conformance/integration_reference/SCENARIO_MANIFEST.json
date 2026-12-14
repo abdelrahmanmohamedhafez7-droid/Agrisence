@@ -1,0 +1,288 @@
+{
+  "classification": "Development conformance only; no target/live/physical acceptance or CP07 permission.",
+  "cases": [
+    {
+      "test_id": "BRIDGE-JCS-PROBE",
+      "verification_layer": "L2_STRICT_WIRE_AND_CANONICALIZATION",
+      "function": "jcs",
+      "source": "cases.py",
+      "kind": "new_CP06_finite_case"
+    },
+    {
+      "test_id": "BRIDGE-REJECT-invalid-utf8",
+      "verification_layer": "L2_STRICT_WIRE_AND_CANONICALIZATION",
+      "function": "test",
+      "source": "cases.py",
+      "kind": "new_CP06_finite_case"
+    },
+    {
+      "test_id": "BRIDGE-REJECT-duplicate-key",
+      "verification_layer": "L2_STRICT_WIRE_AND_CANONICALIZATION",
+      "function": "test",
+      "source": "cases.py",
+      "kind": "new_CP06_finite_case"
+    },
+    {
+      "test_id": "BRIDGE-REJECT-nonfinite",
+      "verification_layer": "L2_STRICT_WIRE_AND_CANONICALIZATION",
+      "function": "test",
+      "source": "cases.py",
+      "kind": "new_CP06_finite_case"
+    },
+    {
+      "test_id": "BRIDGE-REJECT-wrong-explicit-version",
+      "verification_layer": "L2_STRICT_WIRE_AND_CANONICALIZATION",
+      "function": "test",
+      "source": "cases.py",
+      "kind": "new_CP06_finite_case"
+    },
+    {
+      "test_id": "BRIDGE-REJECT-wrong-digest",
+      "verification_layer": "L2_STRICT_WIRE_AND_CANONICALIZATION",
+      "function": "test",
+      "source": "cases.py",
+      "kind": "new_CP06_finite_case"
+    },
+    {
+      "test_id": "BRIDGE-REJECT-content-only",
+      "verification_layer": "L2_STRICT_WIRE_AND_CANONICALIZATION",
+      "function": "test",
+      "source": "cases.py",
+      "kind": "new_CP06_finite_case"
+    },
+    {
+      "test_id": "BRIDGE-REJECT-extra-wrapper",
+      "verification_layer": "L2_STRICT_WIRE_AND_CANONICALIZATION",
+      "function": "test",
+      "source": "cases.py",
+      "kind": "new_CP06_finite_case"
+    },
+    {
+      "test_id": "BRIDGE-REJECT-legacy-pulse-count",
+      "verification_layer": "L2_STRICT_WIRE_AND_CANONICALIZATION",
+      "function": "test",
+      "source": "cases.py",
+      "kind": "new_CP06_finite_case"
+    },
+    {
+      "test_id": "BRIDGE-MAIN-FIELDS",
+      "verification_layer": "L3_PINNED_BASE_COMPONENT_BEHAVIOR",
+      "function": "fields",
+      "source": "cases.py",
+      "kind": "new_CP06_finite_case"
+    },
+    {
+      "test_id": "BRIDGE-CAMERA-MISSING-SEMANTICS",
+      "verification_layer": "L4_SYNTHETIC_HOST_COMPOSITION",
+      "function": "cam_missing",
+      "source": "cases.py",
+      "kind": "new_CP06_finite_case"
+    },
+    {
+      "test_id": "BRIDGE-CAMERA-DERIVED",
+      "verification_layer": "L4_SYNTHETIC_HOST_COMPOSITION",
+      "function": "cam_derived",
+      "source": "cases.py",
+      "kind": "new_CP06_finite_case"
+    },
+    {
+      "test_id": "D1-MAIN-CAMERA-ISOLATION",
+      "verification_layer": "L4_SYNTHETIC_HOST_COMPOSITION",
+      "function": "main_to_camera",
+      "source": "cases.py",
+      "kind": "new_CP06_finite_case"
+    },
+    {
+      "test_id": "D1-CAMERA-MAIN-ISOLATION",
+      "verification_layer": "L4_SYNTHETIC_HOST_COMPOSITION",
+      "function": "camera_to_main",
+      "source": "cases.py",
+      "kind": "new_CP06_finite_case"
+    },
+    {
+      "test_id": "D1-WINDOWS-INDEPENDENT",
+      "verification_layer": "L4_SYNTHETIC_HOST_COMPOSITION",
+      "function": "windows",
+      "source": "cases.py",
+      "kind": "new_CP06_finite_case"
+    },
+    {
+      "test_id": "D1-RESOURCE-INTENT",
+      "verification_layer": "L2_STRICT_WIRE_AND_CANONICALIZATION",
+      "function": "resource_intent",
+      "source": "cases.py",
+      "kind": "new_CP06_finite_case"
+    },
+    {
+      "test_id": "D1-BINDING-VERSION",
+      "verification_layer": "L4_SYNTHETIC_HOST_COMPOSITION",
+      "function": "binding",
+      "source": "cases.py",
+      "kind": "new_CP06_finite_case"
+    },
+    {
+      "test_id": "D2-STRUCTURE-NOT-AUTHORITY",
+      "verification_layer": "L4_SYNTHETIC_HOST_COMPOSITION",
+      "function": "authority",
+      "source": "cases.py",
+      "kind": "new_CP06_finite_case"
+    },
+    {
+      "test_id": "D2-AUTHORITY-NOT-SAFETY",
+      "verification_layer": "L4_SYNTHETIC_HOST_COMPOSITION",
+      "function": "safety",
+      "source": "cases.py",
+      "kind": "new_CP06_finite_case"
+    },
+    {
+      "test_id": "D2-NO-LIVE-GATE",
+      "verification_layer": "L4_SYNTHETIC_HOST_COMPOSITION",
+      "function": "live",
+      "source": "cases.py",
+      "kind": "new_CP06_finite_case"
+    },
+    {
+      "test_id": "D2-ABSOLUTE-EXPIRY",
+      "verification_layer": "L4_SYNTHETIC_HOST_COMPOSITION",
+      "function": "expiry",
+      "source": "cases.py",
+      "kind": "new_CP06_finite_case"
+    },
+    {
+      "test_id": "D2-DUPLICATE-CONFLICT",
+      "verification_layer": "L4_SYNTHETIC_HOST_COMPOSITION",
+      "function": "dup",
+      "source": "cases.py",
+      "kind": "new_CP06_finite_case"
+    },
+    {
+      "test_id": "D2-PROTECTION-RESTART",
+      "verification_layer": "L4_SYNTHETIC_HOST_COMPOSITION",
+      "function": "protection",
+      "source": "cases.py",
+      "kind": "new_CP06_finite_case"
+    },
+    {
+      "test_id": "D2-ACK-RESULT-EVIDENCE",
+      "verification_layer": "L4_SYNTHETIC_HOST_COMPOSITION",
+      "function": "evidence",
+      "source": "cases.py",
+      "kind": "new_CP06_finite_case"
+    },
+    {
+      "test_id": "D3-CAPTURE-NOT-DURABLE",
+      "verification_layer": "L4_SYNTHETIC_HOST_COMPOSITION",
+      "function": "capture_only",
+      "source": "cases.py",
+      "kind": "new_CP06_finite_case"
+    },
+    {
+      "test_id": "D3-REFUSAL-CONTRADICTION",
+      "verification_layer": "L4_SYNTHETIC_HOST_COMPOSITION",
+      "function": "contradiction",
+      "source": "cases.py",
+      "kind": "new_CP06_finite_case"
+    },
+    {
+      "test_id": "D3-CORRELATED-RECEIPT-FAULT",
+      "verification_layer": "L4_SYNTHETIC_HOST_COMPOSITION",
+      "function": "receipt_fault",
+      "source": "cases.py",
+      "kind": "new_CP06_finite_case"
+    },
+    {
+      "test_id": "D3-CP04-PROTECTION-ISOLATION",
+      "verification_layer": "L4_SYNTHETIC_HOST_COMPOSITION",
+      "function": "isolation",
+      "source": "cases.py",
+      "kind": "new_CP06_finite_case"
+    },
+    {
+      "test_id": "D4-CAMERA-ROLLBACK",
+      "verification_layer": "L4_SYNTHETIC_HOST_COMPOSITION",
+      "function": "rollback",
+      "source": "cases.py",
+      "kind": "new_CP06_finite_case"
+    },
+    {
+      "test_id": "D4-RECOVERY-EVIDENCE",
+      "verification_layer": "L4_SYNTHETIC_HOST_COMPOSITION",
+      "function": "recovery",
+      "source": "cases.py",
+      "kind": "new_CP06_finite_case"
+    },
+    {
+      "test_id": "D4-MISSING-STATE-PERSISTENCE",
+      "verification_layer": "L4_SYNTHETIC_HOST_COMPOSITION",
+      "function": "missing_state",
+      "source": "cases.py",
+      "kind": "new_CP06_finite_case"
+    },
+    {
+      "test_id": "D5-SIX-JOURNEYS",
+      "verification_layer": "L4_SYNTHETIC_HOST_COMPOSITION",
+      "function": "journeys",
+      "source": "cases.py",
+      "kind": "new_CP06_finite_case"
+    },
+    {
+      "test_id": "D5-DISEASE-NOT-COMMAND",
+      "verification_layer": "L4_SYNTHETIC_HOST_COMPOSITION",
+      "function": "disease_branch",
+      "source": "cases.py",
+      "kind": "new_CP06_finite_case"
+    },
+    {
+      "test_id": "L1-PORTABLE-INTEGRITY",
+      "verification_layer": "L1_SOURCE_AND_PACKAGE_INTEGRITY",
+      "function": "integrity",
+      "source": "cases.py",
+      "kind": "new_CP06_finite_case"
+    }
+  ],
+  "negative_controls": "suite.py MUTANTS: six named causal assertions",
+  "fixtures": "Explicit synthetic sidecars and derived frames; original raw vectors unchanged",
+  "R1_status": "UNACCEPTED_HISTORICAL_CANDIDATE",
+  "R2_scenarios": "r2_cases.py register: 11 INT01, 1 INT02, 8 prerequisite controls",
+  "R2_negative_controls": "suite.py: six original intents plus five state-ownership and one journey disagreement",
+  "state_ownership": "Explicit current generation per synthetic node; guarded facade/mapped operations; restart retires before recovery; snapshots detached",
+  "R2_case_ids": [
+    "PREREQ_MISSING_RFC8785",
+    "PREREQ_WRONG_RFC8785_VERSION",
+    "PREREQ_MISSING_GIT_EXECUTABLE",
+    "PREREQ_INVALID_REPOSITORY",
+    "PREREQ_MISSING_BASE_OBJECT",
+    "PREREQ_MISSING_ACCEPTED_ENTRY",
+    "PREREQ_MISSING_WORKTREE_SOURCE",
+    "PREREQ_SOURCE_MISMATCH",
+    "INT01_MAIN_DUPLICATE_ACROSS_WIRE_PROCESSING",
+    "INT01_MAIN_CONFLICT_ACROSS_WIRE_PROCESSING",
+    "INT01_MAIN_LATCH_PRESERVATION",
+    "INT01_MAIN_RESTART_WITH_UNRESOLVED_STATE",
+    "INT01_CAMERA_DUPLICATE_ACROSS_WIRE_PROCESSING",
+    "INT01_CAMERA_REFUSAL_HISTORY",
+    "INT01_CAMERA_CLOCK_PRESERVATION",
+    "INT01_CAMERA_RESTART_WITH_UNRESOLVED_STATE",
+    "INT01_RESOURCE_ISOLATION",
+    "INT01_SESSION_ISOLATION",
+    "INT01_CONTEXT_CHANGE_NO_RESET",
+    "INT02_ACCEPTED_JOURNEY_TRACEABILITY"
+  ],
+  "R2_mutation_ids": [
+    "MUTATION-force_authority",
+    "MUTATION-camera_as_main",
+    "MUTATION-cross_window_mapping",
+    "MUTATION-expiry_replaced",
+    "MUTATION-preplant_authorized",
+    "MUTATION-notice_over_fault",
+    "MUTATION-INT01_fresh_main",
+    "MUTATION-INT01_fresh_camera",
+    "MUTATION-INT01_replace_journal",
+    "MUTATION-INT01_reset_clock",
+    "MUTATION-INT01_clear_protection",
+    "MUTATION-INT02_route_disagreement"
+  ],
+  "R2_status": "UNACCEPTED_HISTORICAL_CANDIDATE",
+  "R3_cases": "r3_cases.py: nine INT05 lifecycle cases and one real Git classification case",
+  "R3_mutations": "five named generation/operation/receipt/failure retirement controls"
+}

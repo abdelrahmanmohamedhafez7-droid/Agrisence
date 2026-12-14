@@ -1,9 +1,9 @@
 {
   "lane": "P4",
-  "checkpoint": "P4_CP05_INDEPENDENT_CENTRAL_ACCEPTANCE",
+  "checkpoint": "P4_CP06_R3_FINITE_RESTART_AND_VERIFICATION_CLOSURE",
   "base_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
   "subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-  "status": "CP05_ACCEPTED_CAMERA_INDICATOR_MOCK_DESIGN_WITH_DOCUMENTED_QUALIFICATIONS",
+  "status": "CP06_R3_CORRECTED_CANDIDATE_READY_FOR_INDEPENDENT_REVIEW",
   "lane_accepted": false,
   "project_accepted": false,
   "completed": [
@@ -45,10 +45,14 @@
     "Independent P4 Central accepted CP04 R3 as mock-only safety design after exact tree/manifest verification, 177 behavioral/mutation checks, 17 negative controls and 20 source blob pin checks; SAF-01 through SAF-05 closed in bounded mock scope.",
     "CP05A–H sourcebackedcamera/indicatorcontracts,inertreference,100uniquechecks/18causalcontrolsPASS;independentreviewpending",
     "CP05R2:threeactualR1defectsreproduced,targetedcorrections,nine-boundaryinvariantreview,152uniquechecks/23causalcontrolsPASS;independentreviewpending",
-    "Independent P4 Central accepted CP05 R2 bounded camera/indicator mock design after exact candidate verification, 151 independently passed behavioral/mutation checks, 40 immutable blob pins and historical preservation checks."
+    "Independent P4 Central accepted CP05 R2 bounded camera/indicator mock design after exact candidate verification, 151 independently passed behavioral/mutation checks, 40 immutable blob pins and historical preservation checks.",
+    "CP06 finite pinned-wire→inert-reference suite, portable original vector kit, layered matrix and pending qualification plans; independent review pending",
+    "CP06R2: actual R1 state-loss reproduction; explicit initialized session/recovery and raw-wire causal regressions, source-linked journeys, structured prerequisites; independent review pending",
+    "CP06R3: before-edit stale operational-owner and whitespace-classification reproduction; finite generation guard and operation-specific verification correction; independent review pending"
   ],
   "remaining": [
-    "CP06 integrated development conformance and test matrix; shared/runtime/target/physical qualification pending."
+    "Independent CP06 Central review; no CP07 authorization",
+    "Pending final shared/canonical runtime/target/physical evidence"
   ],
   "dependency_pins": {
     "A4_FINAL": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
@@ -230,5 +234,48 @@
   },
   "cp05_accepted_candidate_commit": "d4db879122fce7ab5ebe2b5bb8477ec704df30ba",
   "cp05_accepted_candidate_tree": "a82b88d79c61b8d36b0719b78fe339684ece9c72",
-  "cp05_independent_acceptance_record": "evidence/CP05_INDEPENDENT_CENTRAL_ACCEPTANCE.json"
+  "cp05_independent_acceptance_record": "evidence/CP05_INDEPENDENT_CENTRAL_ACCEPTANCE.json",
+  "CP06_ACCEPTED": false,
+  "CP07_AUTHORIZED": false,
+  "next_stage": "P4_CP06_R3_INDEPENDENT_CENTRAL_REVIEW",
+  "cp06_verdict": "P4_CP06_R1_DEVELOPMENT_CONFORMANCE_CANDIDATE_READY",
+  "cp06_results": "evidence/CP06_VERIFICATION_RESULTS.json",
+  "cp06_entry": "ace3699447c407981b04b54a3f88ece5f962dd09",
+  "cp06_checks": {
+    "executed": 49,
+    "unique_check_ids": 49,
+    "passed": 49,
+    "failed": 0,
+    "skipped": 0,
+    "blocked": 0,
+    "negative_controls_executed": 6,
+    "negative_controls_passed": 6
+  },
+  "CP06_R1_ACCEPTED": false,
+  "cp06_r2_verdict": "P4_CP06_R2_CORRECTED_CANDIDATE_READY",
+  "cp06_r2_results": "evidence/CP06_R2_VERIFICATION_RESULTS.json",
+  "cp06_r2_checks": {
+    "unique_check_ids": 76,
+    "executed": 76,
+    "passed": 76,
+    "failed": 0,
+    "blocked": 0,
+    "skipped": 0,
+    "negative_controls_executed": 12,
+    "negative_controls_passed": 12
+  },
+  "cp06_r1_status": "UNACCEPTED_HISTORICAL_CANDIDATE",
+  "CP06_R2_ACCEPTED": false,
+  "cp06_r3_results": "evidence/CP06_R3_VERIFICATION_RESULTS.json",
+  "cp06_r3_verdict": "P4_CP06_R3_CORRECTED_CANDIDATE_READY",
+  "cp06_r3_checks": {
+    "unique_check_ids": 91,
+    "executed": 91,
+    "passed": 91,
+    "failed": 0,
+    "skipped": 0,
+    "blocked": 0,
+    "negative_controls_executed": 17,
+    "negative_controls_passed": 17
+  }
 }

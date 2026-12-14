@@ -1,0 +1,280 @@
+{
+  "checkpoint": "P4_CP06_R3_FINITE_RESTART_AND_VERIFICATION_CLOSURE",
+  "selection": "bridge",
+  "runtime": {
+    "executable": "/tmp/cp02-venv/bin/python",
+    "python": "3.11.2 (main, Apr  8 2026, 01:58:00) [GCC 12.2.0]",
+    "validator_file": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f01_contracts.py",
+    "validator_subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+    "validator_blob": "33b3d6330de56f6df14e97790a25e30c21a0f45f",
+    "validator_sha256": "2798037d7aad2626723f629da272a2e69f1ff33de180b95a8661a8f9b0a58452",
+    "rfc8785_version": "0.1.4",
+    "rfc8785_file": "/tmp/cp02-venv/lib/python3.11/site-packages/rfc8785/__init__.py",
+    "accepted_model_blobs": {
+      "conformance/actuation_reference/model.py": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
+      "conformance/camera_indicator_reference/model.py": "4e544291e3a70828b9bb5fb7c159225668674ef9"
+    }
+  },
+  "executed": 21,
+  "unique_check_ids": 21,
+  "passed": 21,
+  "failed": 0,
+  "skipped": 0,
+  "blocked": 0,
+  "negative_controls_executed": 0,
+  "negative_controls_passed": 0,
+  "checks": [
+    {
+      "test_id": "BRIDGE-JCS-PROBE",
+      "verification_layer": "L2_STRICT_WIRE_AND_CANONICALIZATION",
+      "outcome": "passed",
+      "causal_assertions": [
+        "actual RFC8785 UTF16 key ordering"
+      ],
+      "actual_observation": {},
+      "error": null
+    },
+    {
+      "test_id": "BRIDGE-REJECT-invalid-utf8",
+      "verification_layer": "L2_STRICT_WIRE_AND_CANONICALIZATION",
+      "outcome": "passed",
+      "causal_assertions": [
+        "rejected raw never reaches mock mapping"
+      ],
+      "actual_observation": {},
+      "error": null
+    },
+    {
+      "test_id": "BRIDGE-REJECT-duplicate-key",
+      "verification_layer": "L2_STRICT_WIRE_AND_CANONICALIZATION",
+      "outcome": "passed",
+      "causal_assertions": [
+        "rejected raw never reaches mock mapping"
+      ],
+      "actual_observation": {},
+      "error": null
+    },
+    {
+      "test_id": "BRIDGE-REJECT-nonfinite",
+      "verification_layer": "L2_STRICT_WIRE_AND_CANONICALIZATION",
+      "outcome": "passed",
+      "causal_assertions": [
+        "rejected raw never reaches mock mapping"
+      ],
+      "actual_observation": {},
+      "error": null
+    },
+    {
+      "test_id": "BRIDGE-REJECT-wrong-explicit-version",
+      "verification_layer": "L2_STRICT_WIRE_AND_CANONICALIZATION",
+      "outcome": "passed",
+      "causal_assertions": [
+        "rejected raw never reaches mock mapping"
+      ],
+      "actual_observation": {},
+      "error": null
+    },
+    {
+      "test_id": "BRIDGE-REJECT-wrong-digest",
+      "verification_layer": "L2_STRICT_WIRE_AND_CANONICALIZATION",
+      "outcome": "passed",
+      "causal_assertions": [
+        "rejected raw never reaches mock mapping"
+      ],
+      "actual_observation": {},
+      "error": null
+    },
+    {
+      "test_id": "BRIDGE-REJECT-content-only",
+      "verification_layer": "L2_STRICT_WIRE_AND_CANONICALIZATION",
+      "outcome": "passed",
+      "causal_assertions": [
+        "rejected raw never reaches mock mapping"
+      ],
+      "actual_observation": {},
+      "error": null
+    },
+    {
+      "test_id": "BRIDGE-REJECT-extra-wrapper",
+      "verification_layer": "L2_STRICT_WIRE_AND_CANONICALIZATION",
+      "outcome": "passed",
+      "causal_assertions": [
+        "rejected raw never reaches mock mapping"
+      ],
+      "actual_observation": {},
+      "error": null
+    },
+    {
+      "test_id": "BRIDGE-REJECT-legacy-pulse-count",
+      "verification_layer": "L2_STRICT_WIRE_AND_CANONICALIZATION",
+      "outcome": "passed",
+      "causal_assertions": [
+        "rejected raw never reaches mock mapping"
+      ],
+      "actual_observation": {},
+      "error": null
+    },
+    {
+      "test_id": "BRIDGE-MAIN-FIELDS",
+      "verification_layer": "L3_PINNED_BASE_COMPONENT_BEHAVIOR",
+      "outcome": "passed",
+      "causal_assertions": [
+        "exact validated fields,absolute expiry not replaced",
+        "strict validated command with explicit synthetic context"
+      ],
+      "actual_observation": {},
+      "error": null
+    },
+    {
+      "test_id": "BRIDGE-CAMERA-MISSING-SEMANTICS",
+      "verification_layer": "L4_SYNTHETIC_HOST_COMPOSITION",
+      "outcome": "passed",
+      "causal_assertions": [
+        "missing semantics explicit",
+        "original camera boot/session not silently aliased"
+      ],
+      "actual_observation": {},
+      "error": null
+    },
+    {
+      "test_id": "BRIDGE-CAMERA-DERIVED",
+      "verification_layer": "L4_SYNTHETIC_HOST_COMPOSITION",
+      "outcome": "passed",
+      "causal_assertions": [
+        "camera setup reservation",
+        "camera setup synthetic bytes",
+        "explicit derived structural camera identity matches reference,absoluteexpiry intact"
+      ],
+      "actual_observation": {},
+      "error": null
+    },
+    {
+      "test_id": "PREREQ_MISSING_RFC8785",
+      "verification_layer": "L1_SOURCE_AND_PACKAGE_INTEGRITY",
+      "outcome": "passed",
+      "causal_assertions": [
+        "structured prerequisite MISSING_RFC8785"
+      ],
+      "actual_observation": {
+        "actual_exception": "PrerequisiteUnavailable",
+        "actual_message": "rfc8785 missing; require 0.1.4"
+      },
+      "error": null
+    },
+    {
+      "test_id": "PREREQ_WRONG_RFC8785_VERSION",
+      "verification_layer": "L1_SOURCE_AND_PACKAGE_INTEGRITY",
+      "outcome": "passed",
+      "causal_assertions": [
+        "structured prerequisite WRONG_RFC8785_VERSION"
+      ],
+      "actual_observation": {
+        "actual_exception": "PrerequisiteUnavailable",
+        "actual_message": "rfc8785 version unsupported: 0.0-control; require 0.1.4"
+      },
+      "error": null
+    },
+    {
+      "test_id": "PREREQ_MISSING_GIT_EXECUTABLE",
+      "verification_layer": "L1_SOURCE_AND_PACKAGE_INTEGRITY",
+      "outcome": "passed",
+      "causal_assertions": [
+        "structured prerequisite MISSING_GIT_EXECUTABLE"
+      ],
+      "actual_observation": {
+        "actual_exception": "PrerequisiteUnavailable",
+        "actual_message": "Git executable unavailable"
+      },
+      "error": null
+    },
+    {
+      "test_id": "PREREQ_INVALID_REPOSITORY",
+      "verification_layer": "L1_SOURCE_AND_PACKAGE_INTEGRITY",
+      "outcome": "passed",
+      "causal_assertions": [
+        "structured prerequisite INVALID_REPOSITORY"
+      ],
+      "actual_observation": {
+        "actual_exception": "PrerequisiteUnavailable",
+        "actual_message": "Required Git context/object unavailable: {\"operation\": [\"rev-parse\", \"--show-toplevel\"], \"exit_code\": 128, \"stdout\": \"\", \"stderr\": \"finite missing object/context control\"}"
+      },
+      "error": null
+    },
+    {
+      "test_id": "PREREQ_MISSING_BASE_OBJECT",
+      "verification_layer": "L1_SOURCE_AND_PACKAGE_INTEGRITY",
+      "outcome": "passed",
+      "causal_assertions": [
+        "structured prerequisite MISSING_BASE_OBJECT"
+      ],
+      "actual_observation": {
+        "actual_exception": "PrerequisiteUnavailable",
+        "actual_message": "Required Git context/object unavailable: {\"operation\": [\"cat-file\", \"-e\", \"ad0ee98dfd76346f7e0e341b0558d8a023cf08d3:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f01_contracts.py\"], \"exit_code\": 128, \"stdout\": \"\", \"stderr\": \"finite missing object/context control\"}"
+      },
+      "error": null
+    },
+    {
+      "test_id": "PREREQ_MISSING_ACCEPTED_ENTRY",
+      "verification_layer": "L1_SOURCE_AND_PACKAGE_INTEGRITY",
+      "outcome": "passed",
+      "causal_assertions": [
+        "structured prerequisite MISSING_ACCEPTED_ENTRY"
+      ],
+      "actual_observation": {
+        "actual_exception": "PrerequisiteUnavailable",
+        "actual_message": "Required Git context/object unavailable: {\"operation\": [\"cat-file\", \"-e\", \"ace3699447c407981b04b54a3f88ece5f962dd09:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py\"], \"exit_code\": 128, \"stdout\": \"\", \"stderr\": \"finite missing object/context control\"}"
+      },
+      "error": null
+    },
+    {
+      "test_id": "PREREQ_MISSING_WORKTREE_SOURCE",
+      "verification_layer": "L1_SOURCE_AND_PACKAGE_INTEGRITY",
+      "outcome": "passed",
+      "causal_assertions": [
+        "structured prerequisite MISSING_WORKTREE_SOURCE"
+      ],
+      "actual_observation": {
+        "actual_exception": "PrerequisiteUnavailable",
+        "actual_message": "Required worktree source unavailable: /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f01_contracts.py"
+      },
+      "error": null
+    },
+    {
+      "test_id": "PREREQ_SOURCE_MISMATCH",
+      "verification_layer": "L1_SOURCE_AND_PACKAGE_INTEGRITY",
+      "outcome": "passed",
+      "causal_assertions": [
+        "structured prerequisite SOURCE_MISMATCH"
+      ],
+      "actual_observation": {
+        "actual_exception": "IntegrityMismatch",
+        "actual_message": "pinned validator mismatch"
+      },
+      "error": null
+    },
+    {
+      "test_id": "PREREQ_INT06_REAL_GIT_CLASSIFICATION",
+      "verification_layer": "L1_SOURCE_AND_PACKAGE_INTEGRITY",
+      "outcome": "passed",
+      "causal_assertions": [
+        "clean real whitespace check passes",
+        "real whitespace is failed verification not blocked",
+        "missing entry prerequisite remains blocked"
+      ],
+      "actual_observation": {
+        "operation": [
+          "diff",
+          "--check",
+          "HEAD"
+        ],
+        "exit_code": 2,
+        "stdout": "fixture.txt:1: trailing whitespace.\n+baseline  \n",
+        "stderr": ""
+      },
+      "error": null
+    }
+  ],
+  "prior_campaigns_rerun": false,
+  "real_network_device_or_GPIO": false,
+  "qualification": "Pinned BASE validator + exact accepted inert models;synthetic independent sidecars,not target/shared/live/physical acceptance"
+}

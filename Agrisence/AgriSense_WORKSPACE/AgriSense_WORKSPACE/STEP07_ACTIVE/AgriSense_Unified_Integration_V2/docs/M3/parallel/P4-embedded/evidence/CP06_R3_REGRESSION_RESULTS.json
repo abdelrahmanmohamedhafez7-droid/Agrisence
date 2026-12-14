@@ -1,0 +1,279 @@
+{
+  "qualification": "nine lifecycle regressions are subset of unified, not additive",
+  "checks": [
+    {
+      "test_id": "INT05_MAIN_STALE_HANDLE_AFTER_RESTART",
+      "verification_layer": "L4_SYNTHETIC_HOST_COMPOSITION",
+      "outcome": "passed",
+      "causal_assertions": [
+        "current protection remains effective",
+        "main stale handle rejected before HAL"
+      ],
+      "actual_observation": {
+        "old_generation": 0,
+        "current_generation": 1,
+        "owner_generation": 1,
+        "current_active": true,
+        "same_journal": true,
+        "same_clock": true,
+        "old_hal_requests": [],
+        "current_hal_requests": [
+          [
+            "v1:[\"demo-farm\",\"demo-plot\"]",
+            "LOCAL_PROTECTION_REQUIRED",
+            null
+          ]
+        ],
+        "old_capture_requests": 0,
+        "current_capture_requests": 0,
+        "old_upload_requests": 0,
+        "current_upload_requests": 0,
+        "journal_states": {}
+      },
+      "error": null
+    },
+    {
+      "test_id": "INT05_MAIN_STALE_PREMAPPED_COMMAND",
+      "verification_layer": "L4_SYNTHETIC_HOST_COMPOSITION",
+      "outcome": "passed",
+      "causal_assertions": [
+        "stale premapped operation rejected before admission"
+      ],
+      "actual_observation": {
+        "old_generation": 0,
+        "current_generation": 1,
+        "owner_generation": 1,
+        "current_active": true,
+        "same_journal": true,
+        "same_clock": true,
+        "old_hal_requests": [],
+        "current_hal_requests": [],
+        "old_capture_requests": 0,
+        "current_capture_requests": 0,
+        "old_upload_requests": 0,
+        "current_upload_requests": 0,
+        "journal_states": {}
+      },
+      "error": null
+    },
+    {
+      "test_id": "INT05_CAMERA_STALE_CAPTURE_AFTER_RESTART",
+      "verification_layer": "L4_SYNTHETIC_HOST_COMPOSITION",
+      "outcome": "passed",
+      "causal_assertions": [
+        "setup reserved camera",
+        "recovered unresolved camera refuses capture",
+        "stale camera capture cannot mutate recovered journal"
+      ],
+      "actual_observation": {
+        "old_generation": 0,
+        "current_generation": 1,
+        "owner_generation": 1,
+        "current_active": true,
+        "same_journal": true,
+        "same_clock": true,
+        "old_hal_requests": [],
+        "current_hal_requests": [],
+        "old_capture_requests": 0,
+        "current_capture_requests": 0,
+        "old_upload_requests": 0,
+        "current_upload_requests": 0,
+        "journal_states": {
+          "sim-cap-1": "RESERVED"
+        }
+      },
+      "error": null
+    },
+    {
+      "test_id": "INT05_CAMERA_STALE_UPLOAD_AFTER_RESTART",
+      "verification_layer": "L4_SYNTHETIC_HOST_COMPOSITION",
+      "outcome": "passed",
+      "causal_assertions": [
+        "camera setup reservation",
+        "camera setup synthetic bytes",
+        "stale camera upload rejected before handoff"
+      ],
+      "actual_observation": {
+        "old_generation": 0,
+        "current_generation": 1,
+        "owner_generation": 1,
+        "current_active": true,
+        "same_journal": true,
+        "same_clock": true,
+        "old_hal_requests": [],
+        "current_hal_requests": [],
+        "old_capture_requests": 1,
+        "current_capture_requests": 0,
+        "old_upload_requests": 0,
+        "current_upload_requests": 0,
+        "journal_states": {
+          "sim-cap-1": "UPLOAD_PENDING"
+        }
+      },
+      "error": null
+    },
+    {
+      "test_id": "INT05_CAMERA_STALE_RECEIPT_AFTER_RESTART",
+      "verification_layer": "L4_SYNTHETIC_HOST_COMPOSITION",
+      "outcome": "passed",
+      "causal_assertions": [
+        "camera setup reservation",
+        "camera setup synthetic bytes",
+        "stale receipt cannot mutate recovered journal",
+        "current correlated receipt retains accepted CP05 reconciliation rules"
+      ],
+      "actual_observation": {
+        "old_generation": 0,
+        "current_generation": 1,
+        "owner_generation": 1,
+        "current_active": true,
+        "same_journal": true,
+        "same_clock": true,
+        "old_hal_requests": [],
+        "current_hal_requests": [],
+        "old_capture_requests": 1,
+        "current_capture_requests": 0,
+        "old_upload_requests": 1,
+        "current_upload_requests": 0,
+        "journal_states": {
+          "sim-cap-1": "AWAITING_RECEIPT"
+        },
+        "current_receipt_result": "DURABLE_CLAIM"
+      },
+      "error": null
+    },
+    {
+      "test_id": "INT05_CURRENT_GENERATION_REMAINS_USABLE",
+      "verification_layer": "L4_SYNTHETIC_HOST_COMPOSITION",
+      "outcome": "passed",
+      "causal_assertions": [
+        "recovery obligation cannot be bypassed",
+        "current generation independent main resource usable",
+        "current camera generation usable without clearing recovery"
+      ],
+      "actual_observation": {
+        "old_generation": 0,
+        "current_generation": 1,
+        "owner_generation": 1,
+        "current_active": true,
+        "same_journal": true,
+        "same_clock": true,
+        "old_hal_requests": [],
+        "current_hal_requests": [],
+        "old_capture_requests": 0,
+        "current_capture_requests": 1,
+        "old_upload_requests": 0,
+        "current_upload_requests": 0,
+        "journal_states": {
+          "sim-cap-1": "RESERVED",
+          "r3-new-capture": "UPLOAD_PENDING"
+        },
+        "current_main_handoffs": 1
+      },
+      "error": null
+    },
+    {
+      "test_id": "INT05_NODE_AND_SESSION_ISOLATION",
+      "verification_layer": "L4_SYNTHETIC_HOST_COMPOSITION",
+      "outcome": "passed",
+      "causal_assertions": [
+        "main restart isolates camera and other explicit session",
+        "camera restart does not retire main generation"
+      ],
+      "actual_observation": {
+        "old_generation": 0,
+        "current_generation": 1,
+        "owner_generation": 1,
+        "current_active": true,
+        "same_journal": true,
+        "same_clock": true,
+        "old_hal_requests": [],
+        "current_hal_requests": [
+          [
+            "vent_v1:[\"demo-farm\",\"demo-plot\",\"a\"]",
+            "set_state",
+            "sim-c-a"
+          ]
+        ],
+        "old_capture_requests": 0,
+        "current_capture_requests": 0,
+        "old_upload_requests": 0,
+        "current_upload_requests": 0,
+        "journal_states": {
+          "sim-c-a": "POSSIBLY_HANDED_OFF"
+        },
+        "independent_camera_generation": 0,
+        "other_session_handoffs": 1
+      },
+      "error": null
+    },
+    {
+      "test_id": "INT05_MULTIPLE_RESTART_GENERATIONS",
+      "verification_layer": "L4_SYNTHETIC_HOST_COMPOSITION",
+      "outcome": "passed",
+      "causal_assertions": [
+        "all retired generations remain retired",
+        "only latest generation admits valid independent activity",
+        "all retired camera generations remain retired",
+        "multiple camera recoveries do not replay"
+      ],
+      "actual_observation": {
+        "old_generation": 0,
+        "current_generation": 3,
+        "owner_generation": 3,
+        "current_active": true,
+        "same_journal": true,
+        "same_clock": true,
+        "old_hal_requests": [],
+        "current_hal_requests": [
+          [
+            "v1:[\"demo-farm\",\"demo-plot\"]",
+            "run",
+            "sim-c-p"
+          ]
+        ],
+        "old_capture_requests": 0,
+        "current_capture_requests": 0,
+        "old_upload_requests": 0,
+        "current_upload_requests": 0,
+        "journal_states": {
+          "sim-c-p": "POSSIBLY_HANDED_OFF"
+        },
+        "retired_generations": [
+          0,
+          1,
+          2
+        ],
+        "current_camera_generation": 3
+      },
+      "error": null
+    },
+    {
+      "test_id": "INT05_FAILED_RESTART_FAIL_CLOSED",
+      "verification_layer": "L4_SYNTHETIC_HOST_COMPOSITION",
+      "outcome": "passed",
+      "causal_assertions": [
+        "failed restart cannot reactivate retired generation",
+        "explicit later recovery not implicit reactivation",
+        "failed camera restart keeps old generation retired"
+      ],
+      "actual_observation": {
+        "old_generation": 0,
+        "current_generation": 0,
+        "owner_generation": 1,
+        "current_active": false,
+        "same_journal": true,
+        "same_clock": true,
+        "old_hal_requests": [],
+        "current_hal_requests": [],
+        "old_capture_requests": 0,
+        "current_capture_requests": 0,
+        "old_upload_requests": 0,
+        "current_upload_requests": 0,
+        "journal_states": {}
+      },
+      "error": null
+    }
+  ],
+  "exit_code": 0
+}

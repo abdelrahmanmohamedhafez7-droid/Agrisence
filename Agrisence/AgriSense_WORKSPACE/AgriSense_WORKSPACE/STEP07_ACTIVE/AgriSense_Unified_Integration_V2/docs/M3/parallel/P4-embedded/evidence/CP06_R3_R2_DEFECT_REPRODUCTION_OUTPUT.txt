@@ -1,0 +1,140 @@
+{
+  "checkpoint": "P4_CP06_R3_FINITE_RESTART_AND_VERIFICATION_CLOSURE",
+  "subject": "76012aebc853ca05cfb214b81419173082c93cff",
+  "R2_manifest_verified": 379,
+  "runtime": {
+    "validator_file": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f01_contracts.py",
+    "validator_subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+    "validator_blob": "33b3d6330de56f6df14e97790a25e30c21a0f45f",
+    "validator_sha256": "2798037d7aad2626723f629da272a2e69f1ff33de180b95a8661a8f9b0a58452",
+    "rfc8785_version": "0.1.4",
+    "rfc8785_file": "/tmp/cp02-venv/lib/python3.11/site-packages/rfc8785/__init__.py",
+    "accepted_model_blobs": {
+      "conformance/actuation_reference/model.py": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
+      "conformance/camera_indicator_reference/model.py": "4e544291e3a70828b9bb5fb7c159225668674ef9"
+    }
+  },
+  "main": {
+    "same_reference": false,
+    "same_journal": true,
+    "old_identity": 139832469629840,
+    "current_identity": 139832470434448,
+    "generation": "NOT_PRESENT_IN_R2",
+    "current_admission": "LOCAL_PROTECTION_LATCHED",
+    "stale_admission": "MOCK_HANDOFF_ONLY",
+    "old_hal_requests": [
+      [
+        "v1:[\"demo-farm\",\"demo-plot\"]",
+        "run",
+        "sim-c-p"
+      ]
+    ],
+    "new_hal_requests": [
+      [
+        "v1:[\"demo-farm\",\"demo-plot\"]",
+        "LOCAL_PROTECTION_REQUIRED",
+        null
+      ]
+    ],
+    "current_protection": [
+      "v1:[\"demo-farm\",\"demo-plot\"]"
+    ],
+    "old_protection": []
+  },
+  "camera": {
+    "admission": "RESERVED",
+    "same_reference": false,
+    "same_journal": true,
+    "old_identity": 139832476323280,
+    "current_identity": 139832467923856,
+    "generation": "NOT_PRESENT_IN_R2",
+    "recovered_state": "UNCERTAIN",
+    "current_capture": "UNRESOLVED",
+    "stale_capture": "CAPTURED_CLAIM",
+    "old_capture_requests": 1,
+    "new_capture_requests": 0,
+    "old_upload_requests": 0,
+    "new_upload_requests": 0,
+    "journal_before": {
+      "sim-cap-1": {
+        "claim": {
+          "capture_id": "sim-cap-1",
+          "content_digest": "93302d18d6b661a5b718a6bfa172c38e9ff73f4dcf1015c49b192f2636a040f1",
+          "expires": 1767348060.0,
+          "identity": [
+            "sim-camera-1",
+            "camera-boot-1",
+            "camera-session-1",
+            3,
+            "camera-credential-1",
+            "simulation",
+            "lab-sim"
+          ],
+          "resource": "PROPOSED:camera:plot-1",
+          "prevalidated": true
+        },
+        "state": "RESERVED",
+        "descriptor": null,
+        "attempts": 0,
+        "receipt": null,
+        "upload_outcome": null,
+        "attempt_history": [],
+        "contradictions": [],
+        "reconciliation_required": false
+      }
+    },
+    "journal_after": {
+      "sim-cap-1": {
+        "claim": {
+          "capture_id": "sim-cap-1",
+          "content_digest": "93302d18d6b661a5b718a6bfa172c38e9ff73f4dcf1015c49b192f2636a040f1",
+          "expires": 1767348060.0,
+          "identity": [
+            "sim-camera-1",
+            "camera-boot-1",
+            "camera-session-1",
+            3,
+            "camera-credential-1",
+            "simulation",
+            "lab-sim"
+          ],
+          "resource": "PROPOSED:camera:plot-1",
+          "prevalidated": true
+        },
+        "state": "UPLOAD_PENDING",
+        "descriptor": {
+          "capture_id": "sim-cap-1",
+          "bytes_sha256": "2d48bcfe806d11e083d648692088cc51de550c78e962ce98b53c70139ba6c71f",
+          "byte_length": 37,
+          "media": "image/jpeg",
+          "identity": [
+            "sim-camera-1",
+            "camera-boot-1",
+            "camera-session-1",
+            3,
+            "camera-credential-1",
+            "simulation",
+            "lab-sim"
+          ],
+          "resource": "PROPOSED:camera:plot-1"
+        },
+        "attempts": 0,
+        "receipt": null,
+        "upload_outcome": null,
+        "attempt_history": [],
+        "contradictions": [],
+        "reconciliation_required": false
+      }
+    }
+  },
+  "INT06": {
+    "actual_git_exit": 2,
+    "stdout": "fixture.txt:1: trailing whitespace.\n+baseline  \n",
+    "stderr": "",
+    "R2_classification": {
+      "exception": "PrerequisiteUnavailable",
+      "message": "Required Git context/object unavailable: diff --check HEAD; "
+    }
+  },
+  "qualification": "Actual pinned F01 mapped raw main/derived camera; exact accepted models; synthetic only. Real Git whitespace control in temporary repository; no production/device/network IO"
+}

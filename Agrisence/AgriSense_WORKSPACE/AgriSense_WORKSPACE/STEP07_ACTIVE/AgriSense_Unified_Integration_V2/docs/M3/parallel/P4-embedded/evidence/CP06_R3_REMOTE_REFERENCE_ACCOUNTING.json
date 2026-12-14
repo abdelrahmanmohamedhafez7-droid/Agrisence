@@ -1,0 +1,36 @@
+{
+  "designated_publication": {
+    "ref": "refs/heads/parallel/p4-embedded-handoff",
+    "before": "ace3699447c407981b04b54a3f88ece5f962dd09",
+    "after": "ace3699447c407981b04b54a3f88ece5f962dd09",
+    "expected": "ace3699447c407981b04b54a3f88ece5f962dd09",
+    "unchanged": true
+  },
+  "R3_external_ref_changes": {
+    "refs/heads/arena/b7904c38-agrisence": [
+      "695c4d0a33a2bb757052e6022b2fb527b42d50ba",
+      "f948a4a4f8ed7ccb8878cd12c3979a4fedf3a265"
+    ]
+  },
+  "external_changes_since_R2": {
+    "refs/heads/arena/b7904c38-agrisence": [
+      "b2a03c388c82f120fdb692a92e6206cce42b02c9",
+      "695c4d0a33a2bb757052e6022b2fb527b42d50ba"
+    ],
+    "refs/heads/arena/f4ef7b58-agrisence": [
+      "2432a36da9eeb875887c56a33bc900929a5dcbdd",
+      "ad830a796473485dc0ca9c15db4dd8ba842e5fb4"
+    ],
+    "refs/heads/arena/803721a2-agrisence": [
+      "695c4d0a33a2bb757052e6022b2fb527b42d50ba",
+      "f948a4a4f8ed7ccb8878cd12c3979a4fedf3a265"
+    ]
+  },
+  "operations_performed": [
+    "git ls-remote --heads origin",
+    "git fetch origin refs/heads/parallel/p4-embedded-handoff"
+  ],
+  "session_remote_write": false,
+  "qualification": "Read-only snapshots; no universal unchanged protected-ref claim; no external branch restored or modified",
+  "unexpected_P4_change": false
+}

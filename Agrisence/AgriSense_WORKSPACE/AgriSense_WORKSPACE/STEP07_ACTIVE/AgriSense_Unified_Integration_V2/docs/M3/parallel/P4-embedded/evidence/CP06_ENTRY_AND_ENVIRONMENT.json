@@ -1,0 +1,21 @@
+{
+  "initial_head": "bee0b18ef9a26de9e045b4b5b20fac130475e503",
+  "initial_tree": "a82b88d79c61b8d36b0719b78fe339684ece9c72",
+  "case": "clean exact CP05R2candidate;8verifiedCentralpaths recovered binary-safe",
+  "entry": "ace3699447c407981b04b54a3f88ece5f962dd09",
+  "manifest_entries_verified": 316,
+  "base_ancestry": true,
+  "scope": "FULL_LOCAL_GIT_DIFF_P4_ONLY",
+  "recovery_commit": "876c386166ce044501bc2773821ce2d3b17b753c",
+  "paths": [
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/CENTRAL_REVIEW_PACKET.md",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/CHANGELOG.md",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/HANDOFF_MANIFEST.json",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/README.md",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/RECOVERY.md",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/STATUS.json",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/STATUS.md",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP05_INDEPENDENT_CENTRAL_ACCEPTANCE.json"
+  ],
+  "environment": "git2.39.5;/usr/bin/python3 3.11.2;19GBfree;nonshallow;arena/bfee799d-agrisence;observed UTC2026-12-14T06:49:08"
+}

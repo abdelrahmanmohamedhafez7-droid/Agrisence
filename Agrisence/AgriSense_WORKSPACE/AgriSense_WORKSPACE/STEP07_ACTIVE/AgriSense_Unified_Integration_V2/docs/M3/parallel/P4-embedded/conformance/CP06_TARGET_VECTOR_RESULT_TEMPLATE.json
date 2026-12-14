@@ -1,0 +1,14 @@
+{
+  "status": "NOT_EXECUTED",
+  "projects": [
+    "main",
+    "camera"
+  ],
+  "template": "CP06_TEAM_VECTOR_RESULT_TEMPLATE.json",
+  "target_device_identity": null,
+  "exact_build_artifact_sha256": null,
+  "test_harness_source": null,
+  "disconnected_outputs_evidence": null,
+  "results": null,
+  "independent_review": null
+}

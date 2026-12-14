@@ -1,0 +1,48 @@
+{
+  "targeted_commands": [
+    {
+      "command": [
+        "/tmp/cp02-venv/bin/python",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/verify_wire_to_reference_bridge.py",
+        "--results",
+        "/tmp/cp06r2-bridge-actual.json"
+      ],
+      "exit_code": 0,
+      "unique_check_ids": 20,
+      "executed": 20,
+      "passed": 20,
+      "failed": 0,
+      "blocked": 0,
+      "qualification": "subset of unified; not additive"
+    },
+    {
+      "command": [
+        "/tmp/cp02-venv/bin/python",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/verify_integrated_embedded_package.py",
+        "--results",
+        "/tmp/cp06r2-composition-actual.json"
+      ],
+      "exit_code": 0,
+      "unique_check_ids": 46,
+      "executed": 46,
+      "passed": 46,
+      "failed": 0,
+      "blocked": 0,
+      "qualification": "subset of unified; not additive"
+    }
+  ],
+  "unified_command": [
+    "/tmp/cp02-venv/bin/python",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/verify_p4_development_package.py",
+    "--results",
+    "/tmp/cp06r2-final.json"
+  ],
+  "unified_exit_code": 0,
+  "unified_result": "CP06_R2_VERIFICATION_RESULTS.json",
+  "prerequisite_command": [
+    "/tmp/cp02-venv/bin/python",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/verify_cp06_r2_prerequisite_controls.py"
+  ],
+  "prerequisite_exit_code": 0,
+  "historical_campaigns_rerun": false
+}

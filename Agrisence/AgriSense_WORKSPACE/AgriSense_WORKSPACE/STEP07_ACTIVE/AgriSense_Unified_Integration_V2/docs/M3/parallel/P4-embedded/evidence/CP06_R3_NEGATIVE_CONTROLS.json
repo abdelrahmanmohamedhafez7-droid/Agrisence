@@ -1,0 +1,354 @@
+{
+  "qualification": "12 retained R2 intents + five generation mutations; included in unified count",
+  "checks": [
+    {
+      "test_id": "MUTATION-force_authority",
+      "verification_layer": "L4_SYNTHETIC_HOST_COMPOSITION",
+      "outcome": "passed",
+      "target_test": "D2-STRUCTURE-NOT-AUTHORITY",
+      "expected_causal_assertion": "structural validity not authority",
+      "negative_control": true,
+      "observed_named_assertion_failure": true,
+      "actual_observation": {},
+      "error": null
+    },
+    {
+      "test_id": "MUTATION-camera_as_main",
+      "verification_layer": "L4_SYNTHETIC_HOST_COMPOSITION",
+      "outcome": "passed",
+      "target_test": "D1-CAMERA-MAIN-ISOLATION",
+      "expected_causal_assertion": "camera identity cannot actuate",
+      "negative_control": true,
+      "observed_named_assertion_failure": true,
+      "actual_observation": {},
+      "error": null
+    },
+    {
+      "test_id": "MUTATION-cross_window_mapping",
+      "verification_layer": "L4_SYNTHETIC_HOST_COMPOSITION",
+      "outcome": "passed",
+      "target_test": "D1-WINDOWS-INDEPENDENT",
+      "expected_causal_assertion": "window A/B wire ownership distinct",
+      "negative_control": true,
+      "observed_named_assertion_failure": true,
+      "actual_observation": {},
+      "error": null
+    },
+    {
+      "test_id": "MUTATION-expiry_replaced",
+      "verification_layer": "L4_SYNTHETIC_HOST_COMPOSITION",
+      "outcome": "passed",
+      "target_test": "D2-ABSOLUTE-EXPIRY",
+      "expected_causal_assertion": "device absolute expiry independent of TTL",
+      "negative_control": true,
+      "observed_named_assertion_failure": true,
+      "actual_observation": {},
+      "error": null
+    },
+    {
+      "test_id": "MUTATION-preplant_authorized",
+      "verification_layer": "L4_SYNTHETIC_HOST_COMPOSITION",
+      "outcome": "passed",
+      "target_test": "D5-SIX-JOURNEYS",
+      "expected_causal_assertion": "preplant cannot authorize mock actuation",
+      "negative_control": true,
+      "observed_named_assertion_failure": true,
+      "actual_observation": {},
+      "error": null
+    },
+    {
+      "test_id": "MUTATION-notice_over_fault",
+      "verification_layer": "L4_SYNTHETIC_HOST_COMPOSITION",
+      "outcome": "passed",
+      "target_test": "D3-CORRELATED-RECEIPT-FAULT",
+      "expected_causal_assertion": "unresolved critical overrides receipt and healthy observation",
+      "negative_control": true,
+      "observed_named_assertion_failure": true,
+      "actual_observation": {},
+      "error": null
+    },
+    {
+      "test_id": "MUTATION-INT01_fresh_main",
+      "verification_layer": "L4_SYNTHETIC_HOST_COMPOSITION",
+      "outcome": "passed",
+      "target_test": "INT01_MAIN_DUPLICATE_ACROSS_WIRE_PROCESSING",
+      "expected_causal_assertion": "raw main duplicate preserves one handoff",
+      "negative_control": true,
+      "observed_named_assertion_failure": true,
+      "actual_observation": {
+        "first": "MOCK_HANDOFF_ONLY",
+        "second": "MOCK_HANDOFF_ONLY",
+        "main_handoffs": 1,
+        "main_hal_requests": [
+          [
+            "v1:[\"demo-farm\",\"demo-plot\"]",
+            "run",
+            "sim-c-p"
+          ]
+        ]
+      },
+      "error": null
+    },
+    {
+      "test_id": "MUTATION-INT01_fresh_camera",
+      "verification_layer": "L4_SYNTHETIC_HOST_COMPOSITION",
+      "outcome": "passed",
+      "target_test": "INT01_CAMERA_DUPLICATE_ACROSS_WIRE_PROCESSING",
+      "expected_causal_assertion": "raw camera duplicate preserves one capture",
+      "negative_control": true,
+      "observed_named_assertion_failure": true,
+      "actual_observation": {
+        "first": "RESERVED",
+        "second": "RESERVED",
+        "camera_capture_requests": 1,
+        "camera_upload_requests": 0,
+        "camera_entries": 1,
+        "camera_clock": 1767348000.0
+      },
+      "error": null
+    },
+    {
+      "test_id": "MUTATION-INT01_replace_journal",
+      "verification_layer": "L4_SYNTHETIC_HOST_COMPOSITION",
+      "outcome": "passed",
+      "target_test": "INT01_MAIN_DUPLICATE_ACROSS_WIRE_PROCESSING",
+      "expected_causal_assertion": "raw main duplicate preserves one handoff",
+      "negative_control": true,
+      "observed_named_assertion_failure": true,
+      "actual_observation": {
+        "first": "MOCK_HANDOFF_ONLY",
+        "second": "UNRESOLVED",
+        "main_handoffs": 1,
+        "main_hal_requests": [
+          [
+            "v1:[\"demo-farm\",\"demo-plot\"]",
+            "run",
+            "sim-c-p"
+          ]
+        ]
+      },
+      "error": null
+    },
+    {
+      "test_id": "MUTATION-INT01_reset_clock",
+      "verification_layer": "L4_SYNTHETIC_HOST_COMPOSITION",
+      "outcome": "passed",
+      "target_test": "INT01_CAMERA_CLOCK_PRESERVATION",
+      "expected_causal_assertion": "raw camera mapping cannot reset qualified clock",
+      "negative_control": true,
+      "observed_named_assertion_failure": true,
+      "actual_observation": {
+        "status": "CLOCK",
+        "camera_capture_requests": 0,
+        "camera_upload_requests": 0,
+        "camera_entries": 0,
+        "camera_clock": 1767348000.0
+      },
+      "error": null
+    },
+    {
+      "test_id": "MUTATION-INT01_clear_protection",
+      "verification_layer": "L4_SYNTHETIC_HOST_COMPOSITION",
+      "outcome": "passed",
+      "target_test": "INT01_MAIN_LATCH_PRESERVATION",
+      "expected_causal_assertion": "raw boundary preserves local protection",
+      "negative_control": true,
+      "observed_named_assertion_failure": true,
+      "actual_observation": {
+        "status": "DUPLICATE_NO_OUTPUT",
+        "main_handoffs": 1,
+        "main_hal_requests": [
+          [
+            "v1:[\"demo-farm\",\"demo-plot\"]",
+            "run",
+            "sim-c-p"
+          ],
+          [
+            "v1:[\"demo-farm\",\"demo-plot\"]",
+            "LOCAL_PROTECTION_REQUIRED",
+            null
+          ]
+        ]
+      },
+      "error": null
+    },
+    {
+      "test_id": "MUTATION-INT02_route_disagreement",
+      "verification_layer": "L4_SYNTHETIC_HOST_COMPOSITION",
+      "outcome": "passed",
+      "target_test": "INT02_ACCEPTED_JOURNEY_TRACEABILITY",
+      "expected_causal_assertion": "helper agrees with accepted journey matrix",
+      "negative_control": true,
+      "observed_named_assertion_failure": true,
+      "actual_observation": {},
+      "error": null
+    },
+    {
+      "test_id": "MUTATION-INT05_no_main_retirement",
+      "verification_layer": "L4_SYNTHETIC_HOST_COMPOSITION",
+      "outcome": "passed",
+      "target_test": "INT05_MAIN_STALE_HANDLE_AFTER_RESTART",
+      "expected_causal_assertion": "main stale handle rejected before HAL",
+      "negative_control": true,
+      "observed_named_assertion_failure": true,
+      "actual_observation": {
+        "old_generation": 0,
+        "current_generation": 0,
+        "owner_generation": 0,
+        "current_active": true,
+        "same_journal": true,
+        "same_clock": true,
+        "old_hal_requests": [
+          [
+            "v1:[\"demo-farm\",\"demo-plot\"]",
+            "run",
+            "sim-c-p"
+          ]
+        ],
+        "current_hal_requests": [
+          [
+            "v1:[\"demo-farm\",\"demo-plot\"]",
+            "LOCAL_PROTECTION_REQUIRED",
+            null
+          ]
+        ],
+        "old_capture_requests": 0,
+        "current_capture_requests": 0,
+        "old_upload_requests": 0,
+        "current_upload_requests": 0,
+        "journal_states": {
+          "sim-c-p": "POSSIBLY_HANDED_OFF"
+        }
+      },
+      "error": null
+    },
+    {
+      "test_id": "MUTATION-INT05_no_camera_retirement",
+      "verification_layer": "L4_SYNTHETIC_HOST_COMPOSITION",
+      "outcome": "passed",
+      "target_test": "INT05_CAMERA_STALE_CAPTURE_AFTER_RESTART",
+      "expected_causal_assertion": "stale camera capture cannot mutate recovered journal",
+      "negative_control": true,
+      "observed_named_assertion_failure": true,
+      "actual_observation": {
+        "old_generation": 0,
+        "current_generation": 0,
+        "owner_generation": 0,
+        "current_active": true,
+        "same_journal": true,
+        "same_clock": true,
+        "old_hal_requests": [],
+        "current_hal_requests": [],
+        "old_capture_requests": 1,
+        "current_capture_requests": 0,
+        "old_upload_requests": 0,
+        "current_upload_requests": 0,
+        "journal_states": {
+          "sim-cap-1": "UPLOAD_PENDING"
+        }
+      },
+      "error": null
+    },
+    {
+      "test_id": "MUTATION-INT05_stale_premapped",
+      "verification_layer": "L4_SYNTHETIC_HOST_COMPOSITION",
+      "outcome": "passed",
+      "target_test": "INT05_MAIN_STALE_PREMAPPED_COMMAND",
+      "expected_causal_assertion": "stale premapped operation rejected before admission",
+      "negative_control": true,
+      "observed_named_assertion_failure": true,
+      "actual_observation": {
+        "old_generation": 0,
+        "current_generation": 1,
+        "owner_generation": 1,
+        "current_active": true,
+        "same_journal": true,
+        "same_clock": true,
+        "old_hal_requests": [],
+        "current_hal_requests": [
+          [
+            "v1:[\"demo-farm\",\"demo-plot\"]",
+            "run",
+            "sim-c-p"
+          ]
+        ],
+        "old_capture_requests": 0,
+        "current_capture_requests": 0,
+        "old_upload_requests": 0,
+        "current_upload_requests": 0,
+        "journal_states": {
+          "sim-c-p": "POSSIBLY_HANDED_OFF"
+        }
+      },
+      "error": null
+    },
+    {
+      "test_id": "MUTATION-INT05_stale_receipt",
+      "verification_layer": "L4_SYNTHETIC_HOST_COMPOSITION",
+      "outcome": "passed",
+      "target_test": "INT05_CAMERA_STALE_RECEIPT_AFTER_RESTART",
+      "expected_causal_assertion": "stale receipt cannot mutate recovered journal",
+      "negative_control": true,
+      "observed_named_assertion_failure": true,
+      "actual_observation": {
+        "old_generation": 0,
+        "current_generation": 1,
+        "owner_generation": 1,
+        "current_active": true,
+        "same_journal": true,
+        "same_clock": true,
+        "old_hal_requests": [],
+        "current_hal_requests": [],
+        "old_capture_requests": 1,
+        "current_capture_requests": 0,
+        "old_upload_requests": 1,
+        "current_upload_requests": 0,
+        "journal_states": {
+          "sim-cap-1": "DURABLE_CLAIM"
+        }
+      },
+      "error": null
+    },
+    {
+      "test_id": "MUTATION-INT05_failed_reactivation",
+      "verification_layer": "L4_SYNTHETIC_HOST_COMPOSITION",
+      "outcome": "passed",
+      "target_test": "INT05_FAILED_RESTART_FAIL_CLOSED",
+      "expected_causal_assertion": "failed restart cannot reactivate retired generation",
+      "negative_control": true,
+      "observed_named_assertion_failure": true,
+      "actual_observation": {
+        "old_generation": 0,
+        "current_generation": 0,
+        "owner_generation": 0,
+        "current_active": true,
+        "same_journal": true,
+        "same_clock": true,
+        "old_hal_requests": [
+          [
+            "v1:[\"demo-farm\",\"demo-plot\"]",
+            "run",
+            "sim-c-p"
+          ]
+        ],
+        "current_hal_requests": [
+          [
+            "v1:[\"demo-farm\",\"demo-plot\"]",
+            "run",
+            "sim-c-p"
+          ]
+        ],
+        "old_capture_requests": 0,
+        "current_capture_requests": 0,
+        "old_upload_requests": 0,
+        "current_upload_requests": 0,
+        "journal_states": {
+          "sim-c-p": "POSSIBLY_HANDED_OFF"
+        }
+      },
+      "error": null
+    }
+  ],
+  "executed": 17,
+  "passed": 17
+}

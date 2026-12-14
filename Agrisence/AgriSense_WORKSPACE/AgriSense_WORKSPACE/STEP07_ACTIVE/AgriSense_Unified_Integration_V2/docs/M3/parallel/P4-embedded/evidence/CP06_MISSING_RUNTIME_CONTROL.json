@@ -1,0 +1,18 @@
+{
+  "runtime": {
+    "executable": "/usr/bin/python3",
+    "python": "3.11.2 (main, Apr  8 2026, 01:58:00) [GCC 12.2.0]"
+  },
+  "exit_code": 2,
+  "executed": 9,
+  "blocked": 40,
+  "failed": 0,
+  "qualification": "Deliberate supplementary system-Python missing-rfc8785 invocation, not part of 49 unique CP06 checks. No install performed. Dependency-bound checks block, package integrity checks still execute.",
+  "example_blocked_check": {
+    "test_id": "BRIDGE-JCS-PROBE",
+    "verification_layer": "L2_STRICT_WIRE_AND_CANONICALIZATION",
+    "outcome": "blocked",
+    "causal_assertions": [],
+    "error": "ModuleNotFoundError: No module named 'rfc8785'"
+  }
+}

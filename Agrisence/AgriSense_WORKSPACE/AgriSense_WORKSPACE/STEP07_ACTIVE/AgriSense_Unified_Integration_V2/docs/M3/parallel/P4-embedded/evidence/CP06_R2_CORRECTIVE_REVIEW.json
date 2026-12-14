@@ -1,0 +1,37 @@
+{
+  "checkpoint": "P4_CP06_R2_TARGETED_INTEGRATION_CORRECTION",
+  "R1_subject": "02b357f066d7eaf0fe49b4f5da11033a8f035391",
+  "R1_accepted": false,
+  "findings": [
+    {
+      "id": "P4-INT-01",
+      "status": "CORRECTED_HOST_SCOPE_PENDING_INDEPENDENT_REVIEW",
+      "reproduction": "CP06_R2_R1_DEFECT_REPRODUCTION.json",
+      "implementation": "Explicit initialize_main/camera; owned state; repeated wire returns existing reference; explicit restart shares journal/clock",
+      "causal_regressions": "CP06_R2_REGRESSION_RESULTS.json:11 INT01 tests",
+      "new_state_mutations": 5
+    },
+    {
+      "id": "P4-INT-02",
+      "status": "SOURCE_LINKED_SYNTHETIC_TRACEABILITY",
+      "evidence": "INT02_ACCEPTED_JOURNEY_TRACEABILITY + MUTATION-INT02_route_disagreement",
+      "qualification": "Immutable accepted census/design compared; all six environments/scenarios/plans; independent branches; optional model scope needs explicit fixture evidence, no universal registry or agricultural engine"
+    },
+    {
+      "id": "P4-INT-03",
+      "status": "STRUCTURED_MISSING_VS_MISMATCH",
+      "evidence": "CP06_R2_PREREQUISITE_CONTROLS.json",
+      "qualification": "Missing prerequisites block; integrity mismatch fails; package checks continue; actual CLI exits and machine-readable results captured"
+    },
+    {
+      "id": "P4-INT-04",
+      "status": "READ_ONLY_EXACT_PUBLICATION_VERIFIED",
+      "evidence": "CP06_R2_REMOTE_REFERENCE_ACCOUNTING.json"
+    }
+  ],
+  "original_R1_evidence": "PRESERVED_UNCHANGED_UNACCEPTED",
+  "accepted_models": "UNCHANGED",
+  "production_source_changes": false,
+  "physical_or_network_services": false,
+  "qualification": "Finite targeted development correction only; no CP06 acceptance or CP07 permission"
+}

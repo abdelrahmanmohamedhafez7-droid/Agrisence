@@ -1,0 +1,260 @@
+{
+  "qualification": "Supplementary process-boundary controls; excluded from unified unique counts. Actual CLI SystemExit captured with machine-readable stdout; CLI missing RFC also separately invoked under system Python.",
+  "controls": [
+    {
+      "control": "missing_rfc",
+      "outcome": "passed",
+      "simulated_condition": "finite in-memory injection; no source/Git edits",
+      "actual_cli_exit_code": 2,
+      "boundary": {
+        "test_id": "BRIDGE-MAIN-FIELDS",
+        "verification_layer": "L3_PINNED_BASE_COMPONENT_BEHAVIOR",
+        "outcome": "blocked",
+        "causal_assertions": [],
+        "actual_observation": {},
+        "error": "PrerequisiteUnavailable: rfc8785 missing; require 0.1.4"
+      },
+      "unique_check_ids": 76,
+      "executed": 10,
+      "passed": 10,
+      "failed": 0,
+      "blocked": 66,
+      "independent_package_checks_passed": [
+        "PACKAGE-MANIFEST",
+        "PACKAGE-JSON",
+        "PACKAGE-SOURCE-PINS",
+        "PACKAGE-HISTORY",
+        "PACKAGE-R1-EVIDENCE",
+        "PACKAGE-PORTABLE-KIT",
+        "PACKAGE-MATRIX",
+        "PACKAGE-SCOPE",
+        "PACKAGE-WHITESPACE",
+        "PACKAGE-GATES"
+      ]
+    },
+    {
+      "control": "wrong_rfc_version",
+      "outcome": "passed",
+      "simulated_condition": "finite in-memory injection; no source/Git edits",
+      "actual_cli_exit_code": 2,
+      "boundary": {
+        "test_id": "BRIDGE-MAIN-FIELDS",
+        "verification_layer": "L3_PINNED_BASE_COMPONENT_BEHAVIOR",
+        "outcome": "blocked",
+        "causal_assertions": [],
+        "actual_observation": {},
+        "error": "PrerequisiteUnavailable: rfc8785 version unsupported: finite-unsupported-version; require 0.1.4"
+      },
+      "unique_check_ids": 76,
+      "executed": 10,
+      "passed": 10,
+      "failed": 0,
+      "blocked": 66,
+      "independent_package_checks_passed": [
+        "PACKAGE-MANIFEST",
+        "PACKAGE-JSON",
+        "PACKAGE-SOURCE-PINS",
+        "PACKAGE-HISTORY",
+        "PACKAGE-R1-EVIDENCE",
+        "PACKAGE-PORTABLE-KIT",
+        "PACKAGE-MATRIX",
+        "PACKAGE-SCOPE",
+        "PACKAGE-WHITESPACE",
+        "PACKAGE-GATES"
+      ]
+    },
+    {
+      "control": "missing_git",
+      "outcome": "passed",
+      "simulated_condition": "finite in-memory injection; no source/Git edits",
+      "actual_cli_exit_code": 2,
+      "boundary": {
+        "test_id": "BRIDGE-MAIN-FIELDS",
+        "verification_layer": "L3_PINNED_BASE_COMPONENT_BEHAVIOR",
+        "outcome": "blocked",
+        "causal_assertions": [],
+        "actual_observation": {},
+        "error": "PrerequisiteUnavailable: Git executable unavailable"
+      },
+      "unique_check_ids": 76,
+      "executed": 5,
+      "passed": 5,
+      "failed": 0,
+      "blocked": 71,
+      "independent_package_checks_passed": [
+        "PACKAGE-MANIFEST",
+        "PACKAGE-JSON",
+        "PACKAGE-PORTABLE-KIT",
+        "PACKAGE-MATRIX",
+        "PACKAGE-GATES"
+      ]
+    },
+    {
+      "control": "invalid_repo",
+      "outcome": "passed",
+      "simulated_condition": "finite in-memory injection; no source/Git edits",
+      "actual_cli_exit_code": 2,
+      "boundary": {
+        "test_id": "BRIDGE-MAIN-FIELDS",
+        "verification_layer": "L3_PINNED_BASE_COMPONENT_BEHAVIOR",
+        "outcome": "blocked",
+        "causal_assertions": [],
+        "actual_observation": {},
+        "error": "PrerequisiteUnavailable: Required Git context/object unavailable: rev-parse --show-toplevel; finite missing object/context"
+      },
+      "unique_check_ids": 76,
+      "executed": 10,
+      "passed": 10,
+      "failed": 0,
+      "blocked": 66,
+      "independent_package_checks_passed": [
+        "PACKAGE-MANIFEST",
+        "PACKAGE-JSON",
+        "PACKAGE-SOURCE-PINS",
+        "PACKAGE-HISTORY",
+        "PACKAGE-R1-EVIDENCE",
+        "PACKAGE-PORTABLE-KIT",
+        "PACKAGE-MATRIX",
+        "PACKAGE-SCOPE",
+        "PACKAGE-WHITESPACE",
+        "PACKAGE-GATES"
+      ]
+    },
+    {
+      "control": "missing_base",
+      "outcome": "passed",
+      "simulated_condition": "finite in-memory injection; no source/Git edits",
+      "actual_cli_exit_code": 2,
+      "boundary": {
+        "test_id": "BRIDGE-MAIN-FIELDS",
+        "verification_layer": "L3_PINNED_BASE_COMPONENT_BEHAVIOR",
+        "outcome": "blocked",
+        "causal_assertions": [],
+        "actual_observation": {},
+        "error": "PrerequisiteUnavailable: Required Git context/object unavailable: show ad0ee98dfd76346f7e0e341b0558d8a023cf08d3:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f01_contracts.py; finite missing object/context"
+      },
+      "unique_check_ids": 76,
+      "executed": 9,
+      "passed": 9,
+      "failed": 0,
+      "blocked": 67,
+      "independent_package_checks_passed": [
+        "PACKAGE-MANIFEST",
+        "PACKAGE-JSON",
+        "PACKAGE-HISTORY",
+        "PACKAGE-R1-EVIDENCE",
+        "PACKAGE-PORTABLE-KIT",
+        "PACKAGE-MATRIX",
+        "PACKAGE-SCOPE",
+        "PACKAGE-WHITESPACE",
+        "PACKAGE-GATES"
+      ]
+    },
+    {
+      "control": "missing_entry",
+      "outcome": "passed",
+      "simulated_condition": "finite in-memory injection; no source/Git edits",
+      "actual_cli_exit_code": 2,
+      "boundary": {
+        "test_id": "BRIDGE-MAIN-FIELDS",
+        "verification_layer": "L3_PINNED_BASE_COMPONENT_BEHAVIOR",
+        "outcome": "blocked",
+        "causal_assertions": [],
+        "actual_observation": {},
+        "error": "PrerequisiteUnavailable: Required Git context/object unavailable: show ace3699447c407981b04b54a3f88ece5f962dd09:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py; finite missing object/context"
+      },
+      "unique_check_ids": 76,
+      "executed": 9,
+      "passed": 9,
+      "failed": 0,
+      "blocked": 67,
+      "independent_package_checks_passed": [
+        "PACKAGE-MANIFEST",
+        "PACKAGE-JSON",
+        "PACKAGE-SOURCE-PINS",
+        "PACKAGE-R1-EVIDENCE",
+        "PACKAGE-PORTABLE-KIT",
+        "PACKAGE-MATRIX",
+        "PACKAGE-SCOPE",
+        "PACKAGE-WHITESPACE",
+        "PACKAGE-GATES"
+      ]
+    },
+    {
+      "control": "missing_source",
+      "outcome": "passed",
+      "simulated_condition": "finite in-memory injection; no source/Git edits",
+      "actual_cli_exit_code": 2,
+      "boundary": {
+        "test_id": "BRIDGE-MAIN-FIELDS",
+        "verification_layer": "L3_PINNED_BASE_COMPONENT_BEHAVIOR",
+        "outcome": "blocked",
+        "causal_assertions": [],
+        "actual_observation": {},
+        "error": "PrerequisiteUnavailable: Required worktree source unavailable: /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f01_contracts.py"
+      },
+      "unique_check_ids": 76,
+      "executed": 10,
+      "passed": 10,
+      "failed": 0,
+      "blocked": 66,
+      "independent_package_checks_passed": [
+        "PACKAGE-MANIFEST",
+        "PACKAGE-JSON",
+        "PACKAGE-SOURCE-PINS",
+        "PACKAGE-HISTORY",
+        "PACKAGE-R1-EVIDENCE",
+        "PACKAGE-PORTABLE-KIT",
+        "PACKAGE-MATRIX",
+        "PACKAGE-SCOPE",
+        "PACKAGE-WHITESPACE",
+        "PACKAGE-GATES"
+      ]
+    },
+    {
+      "control": "source_mismatch",
+      "outcome": "passed",
+      "simulated_condition": "finite in-memory injection; no source/Git edits",
+      "actual_cli_exit_code": 1,
+      "boundary": {
+        "test_id": "BRIDGE-MAIN-FIELDS",
+        "verification_layer": "L3_PINNED_BASE_COMPONENT_BEHAVIOR",
+        "outcome": "failed",
+        "causal_assertions": [],
+        "actual_observation": {},
+        "error": "IntegrityMismatch: pinned validator mismatch"
+      },
+      "unique_check_ids": 76,
+      "executed": 76,
+      "passed": 10,
+      "failed": 66,
+      "blocked": 0,
+      "independent_package_checks_passed": [
+        "PACKAGE-MANIFEST",
+        "PACKAGE-JSON",
+        "PACKAGE-SOURCE-PINS",
+        "PACKAGE-HISTORY",
+        "PACKAGE-R1-EVIDENCE",
+        "PACKAGE-PORTABLE-KIT",
+        "PACKAGE-MATRIX",
+        "PACKAGE-SCOPE",
+        "PACKAGE-WHITESPACE",
+        "PACKAGE-GATES"
+      ]
+    }
+  ],
+  "passed": 8,
+  "failed": 0,
+  "actual_missing_rfc_cli": {
+    "command": "/usr/bin/python3 Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/verify_p4_development_package.py --results /tmp/cp06r2-missing-rfc.json",
+    "exit_code": 2,
+    "counts": {
+      "unique_check_ids": 76,
+      "executed": 10,
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "blocked": 66
+    }
+  }
+}

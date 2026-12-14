@@ -1,0 +1,51 @@
+{
+  "targeted_commands": [
+    {
+      "command": [
+        "/tmp/cp02-venv/bin/python",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/verify_wire_to_reference_bridge.py",
+        "--results",
+        "/tmp/cp06r3-bridge-actual.json"
+      ],
+      "exit_code": 0,
+      "unique_check_ids": 21,
+      "executed": 21,
+      "passed": 21,
+      "failed": 0,
+      "blocked": 0,
+      "qualification": "subset of unified, not additive"
+    },
+    {
+      "command": [
+        "/tmp/cp02-venv/bin/python",
+        "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/verify_integrated_embedded_package.py",
+        "--results",
+        "/tmp/cp06r3-composition-actual.json"
+      ],
+      "exit_code": 0,
+      "unique_check_ids": 60,
+      "executed": 60,
+      "passed": 60,
+      "failed": 0,
+      "blocked": 0,
+      "qualification": "subset of unified, not additive"
+    }
+  ],
+  "unified_command": [
+    "/tmp/cp02-venv/bin/python",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/verify_p4_development_package.py",
+    "--results",
+    "/tmp/cp06r3-final.json"
+  ],
+  "precommit_exit_code": 0,
+  "precommit_results": "CP06_R3_VERIFICATION_RESULTS.json",
+  "postcommit_results": "External transfer receipt after commit; same verifier and exact result equality checked",
+  "supplementary_command": [
+    "/tmp/cp02-venv/bin/python",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/verify_cp06_r3_prerequisite_controls.py"
+  ],
+  "supplementary_results": "CP06_R3_PREREQUISITE_CONTROLS.json",
+  "historical_CP01_CP05_campaigns_rerun": false,
+  "supplementary_outer_exit_code": 0,
+  "supplementary_inner_cli_controls_passed": 11
+}

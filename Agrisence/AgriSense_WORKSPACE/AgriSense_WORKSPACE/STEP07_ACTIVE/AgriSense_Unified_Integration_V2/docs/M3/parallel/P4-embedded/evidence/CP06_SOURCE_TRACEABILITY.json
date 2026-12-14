@@ -1,0 +1,27 @@
+{
+  "entry": "ace3699447c407981b04b54a3f88ece5f962dd09",
+  "base": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+  "validator": {
+    "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+    "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f01_contracts.py",
+    "blob": "33b3d6330de56f6df14e97790a25e30c21a0f45f",
+    "sha256": "2798037d7aad2626723f629da272a2e69f1ff33de180b95a8661a8f9b0a58452"
+  },
+  "accepted_models": [
+    {
+      "subject": "ace3699447c407981b04b54a3f88ece5f962dd09",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
+      "sha256": "e574ab588745721b80e1bbadfad208b9f2a0c9c9fb1911adf4829f840d8b7400"
+    },
+    {
+      "subject": "ace3699447c407981b04b54a3f88ece5f962dd09",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/camera_indicator_reference/model.py",
+      "blob": "4e544291e3a70828b9bb5fb7c159225668674ef9",
+      "sha256": "b2217ff1886232f96ccd23062a425ba61fc2ab801a9c3e8486684c77a841e0b1"
+    }
+  ],
+  "source_pins": "CONTRACT_MANIFEST.json source_pins unchanged",
+  "new_adapter": "conformance/integration_reference/bridge.py",
+  "mapping_qualification": "Explicit synthetic missing semantics; no production adapter"
+}

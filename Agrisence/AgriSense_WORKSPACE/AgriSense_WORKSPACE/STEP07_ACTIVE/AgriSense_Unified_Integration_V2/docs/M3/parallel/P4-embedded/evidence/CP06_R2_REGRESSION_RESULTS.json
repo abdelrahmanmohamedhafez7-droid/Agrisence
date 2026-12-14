@@ -1,0 +1,275 @@
+{
+  "qualification": "12 INT regressions are a subset of unified; no additive count",
+  "checks": [
+    {
+      "test_id": "INT01_MAIN_DUPLICATE_ACROSS_WIRE_PROCESSING",
+      "verification_layer": "L4_SYNTHETIC_HOST_COMPOSITION",
+      "outcome": "passed",
+      "causal_assertions": [
+        "raw main duplicate preserves one handoff",
+        "main reference and journal identity retained"
+      ],
+      "actual_observation": {
+        "first": "MOCK_HANDOFF_ONLY",
+        "second": "DUPLICATE_NO_OUTPUT",
+        "main_handoffs": 1,
+        "main_hal_requests": [
+          [
+            "v1:[\"demo-farm\",\"demo-plot\"]",
+            "run",
+            "sim-c-p"
+          ]
+        ]
+      },
+      "error": null
+    },
+    {
+      "test_id": "INT01_MAIN_CONFLICT_ACROSS_WIRE_PROCESSING",
+      "verification_layer": "L4_SYNTHETIC_HOST_COMPOSITION",
+      "outcome": "passed",
+      "causal_assertions": [
+        "actual JCS digest changes conflicting command",
+        "raw main conflict preserves one handoff"
+      ],
+      "actual_observation": {
+        "status": "CONFLICT",
+        "main_handoffs": 1,
+        "main_hal_requests": [
+          [
+            "v1:[\"demo-farm\",\"demo-plot\"]",
+            "run",
+            "sim-c-p"
+          ]
+        ]
+      },
+      "error": null
+    },
+    {
+      "test_id": "INT01_MAIN_LATCH_PRESERVATION",
+      "verification_layer": "L4_SYNTHETIC_HOST_COMPOSITION",
+      "outcome": "passed",
+      "causal_assertions": [
+        "raw boundary preserves local protection"
+      ],
+      "actual_observation": {
+        "status": "LOCAL_PROTECTION_LATCHED",
+        "main_handoffs": 1,
+        "main_hal_requests": [
+          [
+            "v1:[\"demo-farm\",\"demo-plot\"]",
+            "run",
+            "sim-c-p"
+          ],
+          [
+            "v1:[\"demo-farm\",\"demo-plot\"]",
+            "LOCAL_PROTECTION_REQUIRED",
+            null
+          ]
+        ]
+      },
+      "error": null
+    },
+    {
+      "test_id": "INT01_MAIN_RESTART_WITH_UNRESOLVED_STATE",
+      "verification_layer": "L4_SYNTHETIC_HOST_COMPOSITION",
+      "outcome": "passed",
+      "causal_assertions": [
+        "explicit main recovery no replay"
+      ],
+      "actual_observation": {
+        "status": "LOCAL_PROTECTION_LATCHED",
+        "main_handoffs": 0,
+        "main_hal_requests": [
+          [
+            "v1:[\"demo-farm\",\"demo-plot\"]",
+            "LOCAL_PROTECTION_REQUIRED",
+            null
+          ]
+        ]
+      },
+      "error": null
+    },
+    {
+      "test_id": "INT01_CAMERA_DUPLICATE_ACROSS_WIRE_PROCESSING",
+      "verification_layer": "L4_SYNTHETIC_HOST_COMPOSITION",
+      "outcome": "passed",
+      "causal_assertions": [
+        "raw camera duplicate preserves one capture"
+      ],
+      "actual_observation": {
+        "first": "RESERVED",
+        "second": "DUPLICATE_NO_OUTPUT",
+        "camera_capture_requests": 1,
+        "camera_upload_requests": 0,
+        "camera_entries": 1,
+        "camera_clock": 1767348000.0
+      },
+      "error": null
+    },
+    {
+      "test_id": "INT01_CAMERA_REFUSAL_HISTORY",
+      "verification_layer": "L4_SYNTHETIC_HOST_COMPOSITION",
+      "outcome": "passed",
+      "causal_assertions": [
+        "camera setup reservation",
+        "camera setup synthetic bytes",
+        "raw camera refusal survives repeated wire",
+        "refusal attempt history preserved"
+      ],
+      "actual_observation": {
+        "status": "DUPLICATE_NO_OUTPUT",
+        "receipt_status": "CONTRADICTORY_RECEIPT",
+        "camera_capture_requests": 1,
+        "camera_upload_requests": 1,
+        "camera_entries": 1,
+        "camera_clock": 1767348000.0
+      },
+      "error": null
+    },
+    {
+      "test_id": "INT01_CAMERA_CLOCK_PRESERVATION",
+      "verification_layer": "L4_SYNTHETIC_HOST_COMPOSITION",
+      "outcome": "passed",
+      "causal_assertions": [
+        "setup expired camera request",
+        "raw camera mapping cannot reset qualified clock",
+        "raw camera rollback cannot renew eligibility"
+      ],
+      "actual_observation": {
+        "status": "EXPIRED",
+        "camera_capture_requests": 0,
+        "camera_upload_requests": 0,
+        "camera_entries": 0,
+        "camera_clock": 1767348061
+      },
+      "error": null
+    },
+    {
+      "test_id": "INT01_CAMERA_RESTART_WITH_UNRESOLVED_STATE",
+      "verification_layer": "L4_SYNTHETIC_HOST_COMPOSITION",
+      "outcome": "passed",
+      "causal_assertions": [
+        "camera setup reservation",
+        "camera setup synthetic bytes",
+        "explicit camera recovery no replay"
+      ],
+      "actual_observation": {
+        "status": "DUPLICATE_NO_OUTPUT",
+        "camera_capture_requests": 0,
+        "camera_upload_requests": 0,
+        "camera_entries": 1,
+        "camera_clock": 1767348000.0
+      },
+      "error": null
+    },
+    {
+      "test_id": "INT01_RESOURCE_ISOLATION",
+      "verification_layer": "L4_SYNTHETIC_HOST_COMPOSITION",
+      "outcome": "passed",
+      "causal_assertions": [
+        "all resources share main session journal",
+        "pump A B independent state",
+        "main camera journals independent"
+      ],
+      "actual_observation": {
+        "status": "DUPLICATE_NO_OUTPUT",
+        "main_handoffs": 3,
+        "main_hal_requests": [
+          [
+            "v1:[\"demo-farm\",\"demo-plot\"]",
+            "run",
+            "sim-c-p"
+          ],
+          [
+            "vent_v1:[\"demo-farm\",\"demo-plot\",\"a\"]",
+            "set_state",
+            "sim-c-a"
+          ],
+          [
+            "vent_v1:[\"demo-farm\",\"demo-plot\",\"b\"]",
+            "set_state",
+            "sim-c-b"
+          ],
+          [
+            "vent_v1:[\"demo-farm\",\"demo-plot\",\"a\"]",
+            "LOCAL_PROTECTION_REQUIRED",
+            null
+          ]
+        ]
+      },
+      "error": null
+    },
+    {
+      "test_id": "INT01_SESSION_ISOLATION",
+      "verification_layer": "L4_SYNTHETIC_HOST_COMPOSITION",
+      "outcome": "passed",
+      "causal_assertions": [
+        "explicit independent sessions not recovery"
+      ],
+      "actual_observation": {
+        "status": "MOCK_HANDOFF_ONLY",
+        "main_handoffs": 1,
+        "main_hal_requests": [
+          [
+            "v1:[\"demo-farm\",\"demo-plot\"]",
+            "run",
+            "sim-c-p"
+          ]
+        ]
+      },
+      "error": null
+    },
+    {
+      "test_id": "INT01_CONTEXT_CHANGE_NO_RESET",
+      "verification_layer": "L4_SYNTHETIC_HOST_COMPOSITION",
+      "outcome": "passed",
+      "causal_assertions": [
+        "context injection cannot erase obligations",
+        "camera context injection cannot reset history"
+      ],
+      "actual_observation": {
+        "main_handoffs": 1,
+        "main_hal_requests": [
+          [
+            "v1:[\"demo-farm\",\"demo-plot\"]",
+            "run",
+            "sim-c-p"
+          ],
+          [
+            "v1:[\"demo-farm\",\"demo-plot\"]",
+            "LOCAL_PROTECTION_REQUIRED",
+            null
+          ]
+        ],
+        "camera_capture_requests": 0,
+        "camera_upload_requests": 0,
+        "camera_entries": 1,
+        "camera_clock": 1767348000.0
+      },
+      "error": null
+    },
+    {
+      "test_id": "INT02_ACCEPTED_JOURNEY_TRACEABILITY",
+      "verification_layer": "L4_SYNTHETIC_HOST_COMPOSITION",
+      "outcome": "passed",
+      "causal_assertions": [
+        "six accepted journey identities",
+        "all material environment scenario distinctions",
+        "immutable census design agreement",
+        "route agrees with accepted independent rule applicability",
+        "helper agrees with accepted journey matrix",
+        "journey route only synthetic local predicate",
+        "optional disease never grants control",
+        "no universal disease registry inferred",
+        "journey never physical authority",
+        "crop scope tied to immutable model census not universal registry"
+      ],
+      "actual_observation": {
+        "journeys_compared": 6,
+        "independent_branch_combinations": 24
+      },
+      "error": null
+    }
+  ],
+  "exit_code": 0
+}
