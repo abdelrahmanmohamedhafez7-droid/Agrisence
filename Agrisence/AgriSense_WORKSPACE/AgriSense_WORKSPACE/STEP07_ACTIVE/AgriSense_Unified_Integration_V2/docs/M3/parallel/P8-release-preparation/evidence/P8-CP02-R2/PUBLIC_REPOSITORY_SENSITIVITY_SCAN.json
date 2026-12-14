@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "scope": "all regular non-bytecode files in the three active P8 namespaces except this scan report; includes preserved history and current active handoff manifest",
-  "files_scanned": 109,
-  "bytes_scanned": 1479594,
+  "files_scanned": 110,
+  "bytes_scanned": 1485720,
   "pattern_hit_summary": [
     {
       "pattern": "email_address",

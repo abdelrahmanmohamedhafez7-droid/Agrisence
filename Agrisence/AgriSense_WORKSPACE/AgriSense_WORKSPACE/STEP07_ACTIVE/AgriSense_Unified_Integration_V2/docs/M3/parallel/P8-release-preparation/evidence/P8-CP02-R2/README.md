@@ -9,6 +9,7 @@ Expected generated records:
 - `runtime_observations.json` — read-only runtime/allocation/manifest observations; not qualification.
 - `causal_controls.json` — disposable counterfactual guard-bypass assertions.
 - `R2_EVIDENCE_MANIFEST.json` — immutable hashes/lengths of the R2 evidence records.
+- `R2_EXECUTION_RECORD.json` — exact final test commands/results and summarized intermediate diagnostic failure causes.
 - `ACTIVE_MANIFEST_IDENTITY.json` — post-generation active handoff manifest digest and byte length.
 
 Central review remains separate from Arena execution results. No Central review result is inferred by these local artifacts.

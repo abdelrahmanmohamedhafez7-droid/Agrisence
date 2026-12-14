@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "checkpoint": "P8_CP02_R2_FINITE_DEFECT_CLOSURE",
+  "disposition": "CORRECTION_CANDIDATE; FORMAL_ACCEPTANCE_PENDING",
+  "entry_commit": "faddc4e89b0571011ec49597222135b29528f810",
+  "arena_publication_commit": "f0ce9ddf798cd32e4a9865fc59699f384fd42fe2",
+  "tests": {
+    "final_r2_focused": {
+      "interpreter": "/usr/bin/python3 3.11.2",
+      "command": "/usr/bin/python3 /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p8_release_preparation/run_staging_tests.py --tests /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p8_release_preparation --junit /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R2/focused_tests.junit.xml",
+      "exit_code": 0,
+      "collected": 37,
+      "passed": 37,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "node_ids_and_console": "focused_tests.console.log",
+      "junit": "focused_tests.junit.xml"
+    },
+    "cp01_regression": {
+      "interpreter": "/usr/bin/python3 3.11.2",
+      "command": "/usr/bin/python3 /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p8_release_preparation/run_cp01_regression.py --tests /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p8_release_preparation --junit /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R2/cp01_regression.junit.xml",
+      "exit_code": 0,
+      "collected": 28,
+      "passed": 28,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "node_ids_and_console": "cp01_regression.console.log",
+      "junit": "cp01_regression.junit.xml"
+    },
+    "initial_development_diagnostic": {
+      "interpreter": "/usr/bin/python 3.11.2",
+      "command": "python -m unittest discover -s Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p8_release_preparation -p test_staging_preflight.py -v",
+      "exit_code": 1,
+      "collected": 26,
+      "passed": 19,
+      "failures": 6,
+      "errors": 1,
+      "skipped": 0,
+      "junit_created": false,
+      "failure_and_cause_summary": [
+        {"node_id": "IdentityAndConfigurationTests.test_actual_git_and_artifact_identity_are_read_not_caller_claimed", "cause": "test fixture still called the updated bounded identity API without the new expected-byte-length argument; regression fixture was updated"},
+        {"node_id": "IdentityAndConfigurationTests.test_allocation_limits_bound_host_cpu_and_memory", "cause": "legacy test expected invalid memory usage above its limit to be reported as zero capacity; corrected to remain unknown/fail-closed"},
+        {"node_id": "IdentityAndConfigurationTests.test_db_path_must_be_absolute_and_outside_checkout", "cause": "first-pass local profile rejected all DB path authority; semantics were corrected to accept only canonical absolute paths outside the checkout and to bind future-staging paths to the assignment"},
+        {"node_id": "IdentityAndConfigurationTests.test_deterministic_resource_configuration_result_precedence", "cause": "old test expected PASS while omitting required allocation/runtime/distribution/manifest states; updated to require every control explicitly"},
+        {"node_id": "IdentityAndConfigurationTests.test_nonplaceholder_secret_is_not_claimed_as_verified_credential", "cause": "old test expected syntactic token presence to pass; corrected complete profiles to reject credentials the preflight cannot verify"},
+        {"node_id": "IdentityAndConfigurationTests.test_profiles_require_explicit_profile_and_required_guarded_values", "cause": "empty optional CORS value was initially classified as an unresolved placeholder; corrected empty optional semantics"},
+        {"node_id": "IdentityAndConfigurationTests.test_source_ranges_and_guarded_path_relations", "cause": "first-pass local DB policy rejected an otherwise safe direct assignment; profile-specific validation was corrected"}
+      ],
+      "raw_attempt_log": "not preserved; this was an intermediate development diagnostic before R2 test/evidence freeze"
+    }
+  },
+  "causal_negative_controls": "Three disposable in-memory guard-bypass mutations failed their matching regression assertions; summary in causal_controls.json.",
+  "intermediate_published_payload_controls": {
+    "commit": "f0ce9ddf798cd32e4a9865fc59699f384fd42fe2",
+    "active_manifest_audit": {"state": "PASS", "candidate_file_count": 110, "listed_file_count": 108, "exclusions": 2, "manifest_bytes": 29760, "manifest_sha256": "4ffa5183ef98e59a77622934b7f9b0608f70fc76093b9e70202f56955af2565e"},
+    "local_preflight": {"exit_code": 1, "state": "UNAVAILABLE", "cause": "unknown visible cgroup CPU/memory ancestor controls and unexecuted C08 per-wheel measurement; no fallback or qualification was claimed"},
+    "source_artifact_identity": {"state": "PASS", "checkout_clean": true, "actual_commit_and_tree": true, "tracked_regular_contained_artifact": true, "exact_length_and_sha256": true}
+  },
+  "external_review": {
+    "arena_prior_r1": "CP01 28/28 and CP02-R1 26/26; historical and separate from Central",
+    "user_reported_central_r1": "CP01 28 passed; CP02-R1 25 passed and one environment-related FileNotFoundError in a patch-only checkout missing protected backend main.py; not a complete independent pass",
+    "central_r2": "NOT_RECEIVED"
+  },
+  "prohibited_actions": "No full backend regression, install, native recovery, actual staging, production deployment, merge, owner database/secret store access, or physical actuation."
+}

@@ -4,7 +4,7 @@
     "scripts/parallel/p8_release_preparation/**",
     "tests/parallel/p8_release_preparation/**"
   ],
-  "candidate_file_count": 110,
+  "candidate_file_count": 111,
   "central_review": {
     "arena_r1": "26/26 CP02 focused; distinct from Central result",
     "cp02_r1_user_reported": "25 passed; 1 environment-related FileNotFoundError because patch-only checkout lacked protected backend main.py; not a complete independent pass",
@@ -399,19 +399,25 @@
       "bytes": 1654,
       "mode": "0644",
       "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R2/PUBLIC_REPOSITORY_SENSITIVITY_SCAN.json",
-      "sha256": "4721ebaaa65c62f1dc0537073e5a77d28bb19721dae528be1ed5a299a29cbd47"
+      "sha256": "c7c2cac52d522f4b4a8aea18197440ee1272f08659cdc781ffc114100a64817a"
     },
     {
-      "bytes": 2661,
+      "bytes": 2820,
       "mode": "0644",
       "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R2/R2_EVIDENCE_MANIFEST.json",
-      "sha256": "aeff5b233bd5ebd82ab1753851d38c2706648e0c3932645c455c46715a20a14f"
+      "sha256": "2f65cb9029b5e31cdbc16d2cef5a737eaa53da8809ac0acbeb3814545d9d893c"
     },
     {
-      "bytes": 1117,
+      "bytes": 6004,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R2/R2_EXECUTION_RECORD.json",
+      "sha256": "a2a17c9aabd62906cd20c2068fa11cb01a6ce531b157b461a599cf9aa1f064ba"
+    },
+    {
+      "bytes": 1239,
       "mode": "0644",
       "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R2/README.md",
-      "sha256": "fc739e19329bbed2a5437057f6d549e7677562f5a3e2dd6025bd400d8d5ce9ac"
+      "sha256": "1fb03b626319bf5e6a0cd1557291c631f94c73f7a5cc017d66b1c792da2e6556"
     },
     {
       "bytes": 1044,
@@ -684,7 +690,7 @@
       "sha256": "c3b7bfdc48236527ba651abb15d442eb7fe8db86846d8aa03d37cbcc00b4017a"
     }
   ],
-  "listed_file_count": 108,
+  "listed_file_count": 109,
   "manifest_kind": "P8 CP02-R2 finite correction candidate; preparation and read-only observations only; not a final M5 release manifest",
   "official_ref": {
     "advanced": false,

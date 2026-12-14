@@ -4,17 +4,22 @@
     "ACTIVE_MANIFEST_IDENTITY.json": "contains active manifest digest/length and excluded to avoid circular identity",
     "R2_EVIDENCE_MANIFEST.json": "not self-hashed"
   },
-  "file_count": 14,
+  "file_count": 15,
   "files": [
     {
       "bytes": 1654,
       "path": "PUBLIC_REPOSITORY_SENSITIVITY_SCAN.json",
-      "sha256": "4721ebaaa65c62f1dc0537073e5a77d28bb19721dae528be1ed5a299a29cbd47"
+      "sha256": "c7c2cac52d522f4b4a8aea18197440ee1272f08659cdc781ffc114100a64817a"
     },
     {
-      "bytes": 1117,
+      "bytes": 6004,
+      "path": "R2_EXECUTION_RECORD.json",
+      "sha256": "a2a17c9aabd62906cd20c2068fa11cb01a6ce531b157b461a599cf9aa1f064ba"
+    },
+    {
+      "bytes": 1239,
       "path": "README.md",
-      "sha256": "fc739e19329bbed2a5437057f6d549e7677562f5a3e2dd6025bd400d8d5ce9ac"
+      "sha256": "1fb03b626319bf5e6a0cd1557291c631f94c73f7a5cc017d66b1c792da2e6556"
     },
     {
       "bytes": 1044,
