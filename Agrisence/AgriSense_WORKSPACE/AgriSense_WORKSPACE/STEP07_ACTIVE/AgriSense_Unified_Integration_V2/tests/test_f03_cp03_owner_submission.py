@@ -69,3 +69,23 @@ def test_invalid_stop_shape_cannot_mutate_ledger(db):
                 parameters={'stop_operation_id': 'op-atomic'})
     assert _state(db, run) == 'AUTHORIZED'
     assert db.execute('SELECT COUNT(*) FROM f03_command_ledger').fetchone()[0] == 1
+
+
+def test_insert_failure_rolls_back_supersession(db):
+    import sqlite3
+    run = ledger.submit(db, _sub('run-rollback', 1), now_utc=NOW,
+                        command_id='fixed-existing-command').command
+    with pytest.raises(sqlite3.IntegrityError):
+        ledger.submit(db, _sub('new-rollback', 2), now_utc=NOW,
+                      command_id=run.command_id)
+    assert _state(db, run) == 'AUTHORIZED'
+    assert db.execute('SELECT COUNT(*) FROM f03_command_ledger').fetchone()[0] == 1
+
+
+def test_request_identity_conflict_does_not_change_live_run(db):
+    run = ledger.submit(db, _sub('same-request', 1), now_utc=NOW).command
+    outcome = ledger.submit(db, _sub('same-request', 2), now_utc=NOW)
+    assert outcome.outcome == 'refused'
+    assert outcome.reason == 'REQUEST_IDENTITY_CONFLICT'
+    assert _state(db, run) == 'AUTHORIZED'
+    assert db.execute('SELECT COUNT(*) FROM f03_command_ledger').fetchone()[0] == 1
