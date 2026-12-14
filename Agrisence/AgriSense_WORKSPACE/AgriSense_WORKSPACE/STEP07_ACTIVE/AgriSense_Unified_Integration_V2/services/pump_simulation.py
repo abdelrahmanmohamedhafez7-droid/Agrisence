@@ -2116,51 +2116,165 @@ class PumpSimulation:
             conn.execute('INSERT INTO pump_stop_admissions VALUES (?,?)', (auth_id, admission_digest))
             return {'authorization_id': auth_id, 'duplicate': False, 'state': 'authorized'}
 
-    def validate_stop_authorization(self, *, ledger, submission, now=None):
-        """Revalidate owner admission; never create a missing authorization."""
+    def _validate_stop_admission_in_tx(self, conn, *, ledger, submission, now, lineage, allowed_states):
+        """Recheck owner evidence under a caller-owned IMMEDIATE transaction."""
         import hashlib
-        now = self._now(now)
-        lineage = self._stop_lineage(ledger, submission, now)
         key = hashlib.sha256(_fingerprint({'scope': list(submission.scope.key()),
                                           'request_id': submission.request_id}).encode()).hexdigest()
+        if self._stop_lineage(ledger, submission, now) != lineage:
+            raise PumpSimulationError('original run lineage changed during validation')
+        row = conn.execute('SELECT * FROM pump_stop_authorizations WHERE request_key=?', (key,)).fetchone()
+        if row is None:
+            raise PumpSimulationError('stop owner authorization missing')
+        names = ('authorization_id','request_key','run_command_id','device_operation_id',
+                 'domain_operation_id','owner_version','creation_event_id','resource_key',
+                 'deployment_mode','deployment_environment','tenant_id','node_id',
+                 'issuance_session_id','expires_at_utc','request_digest')
+        fields = tuple(row[name] for name in names)
+        run = lineage['run']
+        expected = ('stop-'+key, key, run.command_id, run.operation_id, lineage['target'],
+                    lineage['version'], lineage['creation_event_id'], run.resource_key, run.mode, run.environment,
+                    run.tenant_id, run.node_id, lineage['session'], submission.expires_at_utc,
+                    lineage['request_digest'])
+        marker = conn.execute('SELECT admission_digest FROM pump_stop_admissions WHERE authorization_id=?',
+                              (row['authorization_id'],)).fetchone()
+        digest = hashlib.sha256(_fingerprint(list(expected)).encode()).hexdigest()
+        if fields != expected or marker is None or marker['admission_digest'] != digest or row['state'] not in allowed_states:
+            raise PumpSimulationError('stop admission evidence missing or mismatched')
+        record = self._row(conn, lineage['target'])
+        if record is None:
+            raise PumpSimulationError('original pump operation is missing')
+        self._verify_persisted_authorization(record)
+        record = self._reconcile_one(conn, record, now)
+        if record['status'] in TERMINAL_STATES:
+            conn.commit()
+            raise PumpSimulationError('original pump operation is terminal')
+        self._validate_stop_owner_identity(conn, record, lineage)
+        if (record.get('status') != 'simulated_running' or type(record.get('version')) is not int or
+                record['version'] != lineage['version'] or record.get('resource_key') != run.resource_key or
+                record.get('created_by_event_id') != lineage['creation_event_id'] or
+                (record.get('farm'), record.get('plot')) != (run.farm, run.plot) or
+                record.get('environment') != lineage['owner_environment']):
+            raise PumpSimulationError('owner operation no longer matches authorization')
+        return row
+
+    def validate_stop_authorization(self, *, ledger, submission, now=None):
+        """Revalidate admission; no binding or publication permission is implied."""
+        now = self._now(now)
+        lineage = self._stop_lineage(ledger, submission, now)
         with self.store._lock, self.store._connect() as conn:
             conn.execute('BEGIN IMMEDIATE')
-            if self._stop_lineage(ledger, submission, now) != lineage:
-                raise PumpSimulationError('original run lineage changed during validation')
-            row = conn.execute('SELECT * FROM pump_stop_authorizations WHERE request_key=?', (key,)).fetchone()
-            if row is None:
-                raise PumpSimulationError('stop owner authorization missing')
-            names = ('authorization_id','request_key','run_command_id','device_operation_id',
-                     'domain_operation_id','owner_version','creation_event_id','resource_key',
-                     'deployment_mode','deployment_environment','tenant_id','node_id',
-                     'issuance_session_id','expires_at_utc','request_digest')
-            fields = tuple(row[name] for name in names)
-            run = lineage['run']
-            expected = ('stop-'+key, key, run.command_id, run.operation_id, lineage['target'],
-                        lineage['version'], lineage['creation_event_id'], run.resource_key, run.mode, run.environment,
-                        run.tenant_id, run.node_id, lineage['session'], submission.expires_at_utc,
-                        lineage['request_digest'])
-            marker = conn.execute('SELECT admission_digest FROM pump_stop_admissions WHERE authorization_id=?',
-                                  (row['authorization_id'],)).fetchone()
-            digest = hashlib.sha256(_fingerprint(list(expected)).encode()).hexdigest()
-            if fields != expected or marker is None or marker['admission_digest'] != digest or row['state'] != 'authorized':
-                raise PumpSimulationError('stop admission evidence missing or mismatched')
-            record = self._row(conn, lineage['target'])
-            if record is None:
-                raise PumpSimulationError('original pump operation is missing')
-            self._verify_persisted_authorization(record)
-            record = self._reconcile_one(conn, record, now)
-            if record['status'] in TERMINAL_STATES:
-                conn.commit()
-                raise PumpSimulationError('original pump operation is terminal')
-            self._validate_stop_owner_identity(conn, record, lineage)
-            if (record.get('status') != 'simulated_running' or type(record.get('version')) is not int or
-                    record['version'] != lineage['version'] or record.get('resource_key') != run.resource_key or
-                    record.get('created_by_event_id') != lineage['creation_event_id'] or
-                    (record.get('farm'), record.get('plot')) != (run.farm, run.plot) or
-                    record.get('environment') != lineage['owner_environment']):
-                raise PumpSimulationError('owner operation no longer matches authorization')
+            row = self._validate_stop_admission_in_tx(conn, ledger=ledger, submission=submission,
+                now=now, lineage=lineage, allowed_states=('authorized',))
             return {'authorization_id': row['authorization_id'], 'state': row['state']}
+
+    def _stop_command_binding(self, ledger, submission, command_id):
+        """Read and revalidate exact F03/F01 stop issuance, never caller-supplied bytes."""
+        import re
+        from iot import f01_contracts as F01, f03_connected, f03_ledger, f03_wire
+        if not isinstance(command_id, str) or not command_id or command_id != command_id.strip():
+            raise PumpSimulationError('stop command identity required')
+        command = f03_ledger.get_command(ledger, command_id)
+        if command is None or command.intent != 'pump_stop' or command.disposition != 'AUTHORIZED':
+            raise PumpSimulationError('stop command is missing or not authorized')
+        if (command.request_id != submission.request_id or command.request_digest != submission.request_digest() or
+                (command.mode, command.environment, command.tenant_id, command.farm, command.plot) !=
+                (submission.scope.mode, submission.scope.environment, submission.scope.tenant_id,
+                 submission.scope.farm, submission.scope.plot) or
+                (command.node_id, command.device_id) != (submission.device.node_id, submission.device.device_id) or
+                (command.operation_id, command.operation_version, command.resource_type, command.resource_key) !=
+                (submission.operation.operation_id, submission.operation.operation_version,
+                 submission.resource.resource_type, submission.resource.resource_key) or
+                command.parameters != submission.parameters or command.expires_at_utc != submission.expires_at_utc):
+            raise PumpSimulationError('stop command does not match owner admission request')
+        row = ledger.execute('SELECT wire_sha256,wire_payload,wire_payload_sha256,wire_session_id,'
+                             'wire_device_id,wire_issuer_node,wire_authority_revision '
+                             'FROM f03_command_ledger WHERE command_id=?', (command_id,)).fetchone()
+        current = f03_connected.current_authority(ledger, command.node_id)
+        if (row is None or not isinstance(row[0], str) or re.fullmatch('[0-9a-f]{64}', row[0]) is None or
+                row[1] is None or row[2] != row[0] or
+                tuple(row[3:]) != (current.session_id, current.device_id, current.node_id, current.authority_revision) or
+                current.device_id != command.device_id or type(current.authority_revision) is not int or
+                current.authority_revision < 1):
+            raise PumpSimulationError('stop issued wire or current authority is missing or mismatched')
+        frame = f03_connected._revalidated_command(ledger, {
+            'command_id': command_id, 'node_id': command.node_id,
+            'wire_payload': bytes(row[1]), 'wire_sha256': row[0]})
+        body = frame.body
+        if (not isinstance(body, F01.CommandV2) or not isinstance(body.parameters, F01.PumpStopParameters) or
+                (body.command_id, body.operation_id, body.operation_version, body.resource.resource_type,
+                 body.resource.resource_key, body.intent, body.expires_at) !=
+                (command_id, command.operation_id, command.operation_version, 'pump', command.resource_key,
+                 'stop', command.expires_at_utc) or
+                f03_wire.command_wire_parameters('pump_stop', command.parameters) != {}):
+            raise PumpSimulationError('issued stop wire does not match durable command')
+        return (command_id, row[0], current.authority_revision, current.session_id)
+
+    def bind_stop_command(self, *, ledger, submission, command_id, now=None):
+        """Bind one existing issued stop and queue it; this is NOT permission to publish."""
+        now = self._now(now)
+        lineage = self._stop_lineage(ledger, submission, now)
+        binding = self._stop_command_binding(ledger, submission, command_id)
+        with self.store._lock, self.store._connect() as conn:
+            conn.execute('BEGIN IMMEDIATE')
+            row = self._validate_stop_admission_in_tx(conn, ledger=ledger, submission=submission,
+                now=now, lineage=lineage, allowed_states=('authorized', 'queued'))
+            if self._stop_command_binding(ledger, submission, command_id) != binding:
+                raise PumpSimulationError('stop issued command changed during binding')
+            if conn.execute('SELECT 1 FROM pump_stop_publication_intents WHERE authorization_id=?',
+                            (row['authorization_id'],)).fetchone() is not None:
+                raise PumpSimulationError('stop publication uncertainty already exists; no rebinding or retry')
+            outbox = ledger.execute('SELECT attempt_no,state,reserved_at_utc FROM f03_command_outbox '
+                                    'WHERE command_id=? ORDER BY attempt_no', (command_id,)).fetchall()
+            if len(outbox) != 1 or tuple(outbox[0]) != (1, 'PENDING', None):
+                raise PumpSimulationError('stop command lacks exactly one pending unreserved outbox intent')
+            saved = conn.execute('SELECT * FROM pump_stop_command_bindings WHERE authorization_id=?',
+                                 (row['authorization_id'],)).fetchone()
+            if saved is not None:
+                if row['state'] != 'queued' or tuple(saved)[1:5] != binding:
+                    raise PumpSimulationError('immutable stop command binding conflict')
+                return {'authorization_id': row['authorization_id'], 'state': 'queued', 'duplicate': True}
+            if row['state'] != 'authorized':
+                raise PumpSimulationError('queued stop lacks binding evidence')
+            conn.execute('INSERT INTO pump_stop_command_bindings VALUES (?,?,?,?,?,?)',
+                         (row['authorization_id'], *binding, _utc_iso(now)))
+            conn.execute("UPDATE pump_stop_authorizations SET state='queued' WHERE authorization_id=?",
+                         (row['authorization_id'],))
+            return {'authorization_id': row['authorization_id'], 'state': 'queued', 'duplicate': False}
+
+    def record_stop_publication_intent(self, *, ledger, submission, command_id, attempt_no, owner_token, now=None):
+        """Conservatively record possible send before publication, never perform one.
+
+        This is not integrated with F04 and must not be used as a dispatch permit.
+        A persisted intent is never reverted or retried by this API.
+        """
+        import hashlib
+        if type(attempt_no) is not int or attempt_no < 1 or not isinstance(owner_token, str) or not owner_token:
+            raise PumpSimulationError('an exact claimed attempt and owner token are required')
+        now = self._now(now)
+        lineage = self._stop_lineage(ledger, submission, now)
+        binding = self._stop_command_binding(ledger, submission, command_id)
+        with self.store._lock, self.store._connect() as conn:
+            conn.execute('BEGIN IMMEDIATE')
+            row = self._validate_stop_admission_in_tx(conn, ledger=ledger, submission=submission,
+                now=now, lineage=lineage, allowed_states=('queued',))
+            if self._stop_command_binding(ledger, submission, command_id) != binding:
+                raise PumpSimulationError('stop issued command changed before publication intent')
+            saved = conn.execute('SELECT * FROM pump_stop_command_bindings WHERE authorization_id=?',
+                                 (row['authorization_id'],)).fetchone()
+            if saved is None or tuple(saved)[1:5] != binding:
+                raise PumpSimulationError('stop publication requires exact durable binding')
+            claims = ledger.execute('SELECT attempt_no,state,owner_token,reserved_at_utc FROM f03_command_outbox '
+                                    'WHERE command_id=? ORDER BY attempt_no', (command_id,)).fetchall()
+            if len(claims) != 1 or tuple(claims[0]) != (attempt_no, 'CLAIMED', owner_token, None):
+                raise PumpSimulationError('stop publication requires the unique unreserved owned claim')
+            conn.execute('INSERT INTO pump_stop_publication_intents VALUES (?,?,?,?)',
+                         (row['authorization_id'], attempt_no,
+                          hashlib.sha256(owner_token.encode('utf-8')).hexdigest(), _utc_iso(now)))
+            conn.execute("UPDATE pump_stop_authorizations SET state='possibly_sent' WHERE authorization_id=?",
+                         (row['authorization_id'],))
+            return {'authorization_id': row['authorization_id'], 'state': 'possibly_sent',
+                    'dispatch_authorized': False, 'automatic_retry_allowed': False}
 
     # ---- transitions -----------------------------------------------------
     def transition(self, operation_id, *, event_type, event_id, expected_version,
