@@ -871,3 +871,26 @@ def test_A1_an_incomplete_projection_cannot_prove_correspondence(world, monkeypa
     assert result['charge']['subject'] == 'boot_id_missing_from_projection'
     assert result['retry_eligible'] is False
     assert _inbox(conn) == before
+
+
+def test_sc01_rehashed_foreign_deployment_is_refused_by_durable_expectation(world):
+    """Rehashing edited content cannot make another deployment this command's own."""
+    _, conn = world
+    command, _ = _bound_command(conn)
+    transport = SimulationTransport(environment=ENV)
+    from iot.f04_gateway import _OutboxTransportAdapter
+    adapter = _OutboxTransportAdapter(
+        transport=transport, conn=conn, command_id=command.command_id,
+        attempt_no=1, topic_for=f'agrisense/down/{S.NODE}', gateway=None)
+    row = conn.execute('SELECT wire_payload FROM f03_command_ledger WHERE command_id=?',
+                       (command.command_id,)).fetchone()
+    content = json.loads(bytes(row[0]))
+    content['environment'] = 'other-environment'
+    payload = rfc8785.dumps(content)
+    digest = hashlib.sha256(payload).hexdigest()
+    conn.execute('UPDATE f03_command_ledger SET wire_payload=?, wire_payload_sha256=?, '
+                 'wire_sha256=? WHERE command_id=?',
+                 (payload, digest, digest, command.command_id))
+    with pytest.raises(outbox.DispatchInterrupted, match='does not validate'):
+        adapter.send(command=command, attempt_no=1, now_utc=NOW)
+    assert transport.sent == ()

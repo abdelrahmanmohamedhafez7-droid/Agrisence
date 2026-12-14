@@ -1265,7 +1265,7 @@ class _OutboxTransportAdapter:
 
         row = self._conn.execute(
             "SELECT wire_payload, wire_payload_sha256, wire_sha256, expires_at_utc, "
-            "       wire_session_id "
+            "       wire_session_id, mode, environment "
             "FROM f03_command_ledger WHERE command_id=?", (self._command_id,)).fetchone()
         if row is None or row[0] is None:
             raise outbox.DispatchInterrupted(
@@ -1330,16 +1330,15 @@ class _OutboxTransportAdapter:
             raise outbox.DispatchInterrupted(
                 'the reconstructed wrapper is not canonically encodable') from exc
 
-        # Validate with the SAME F01 validator the receiving device uses, before the
-        # bytes reach the transport. ``expected_deployment`` comes from the issuance
-        # snapshot itself because this is a self-consistency check of the issued
-        # message, not an authorization decision; the outbox's own authority,
-        # disposition and expiry gates have already run.
+        # Deployment comes from the durable command and the configured gateway,
+        # never from the message being checked.  Neither the digest nor the
+        # content's own mode is an independent deployment authorization.
+        if self._gateway is not None and row[6] != self._gateway._environment:
+            raise outbox.DispatchInterrupted('durable deployment differs from gateway')
         try:
             validated = _F01.validate_message(
                 transmitted,
-                expected_deployment=_F01.Deployment(content['mode'],
-                                                     content['environment']),
+                expected_deployment=_F01.Deployment(row[5], row[6]),
                 expected_protocol_version=_F01.PROTOCOL_VERSION_V3)
         except Exception as exc:              # noqa: BLE001
             raise outbox.DispatchInterrupted(

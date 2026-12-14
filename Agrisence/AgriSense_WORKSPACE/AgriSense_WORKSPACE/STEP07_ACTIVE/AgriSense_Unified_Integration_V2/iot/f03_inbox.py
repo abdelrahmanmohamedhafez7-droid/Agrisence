@@ -387,9 +387,14 @@ def _verdict_for(result: ResultEvidenceIdentity) -> str:
     """
     if result.evidence_quality != 'qualified':
         return 'REPORTED_UNKNOWN'
-    if result.outcome == 'succeeded':
+    # Preserve the receipt's raw outcome and identity.  F01 uses 'completed'
+    # where F03's internal vocabulary uses 'succeeded'; interpret the wire
+    # vocabulary only at the verdict boundary, not while storing or hashing it.
+    from iot.f03_wire import RESULT_OUTCOME_FROM_WIRE
+    outcome = RESULT_OUTCOME_FROM_WIRE.get(result.outcome, result.outcome)
+    if outcome == 'succeeded':
         return 'REPORTED_SUCCEEDED'
-    if result.outcome == 'failed':
+    if outcome == 'failed':
         return 'REPORTED_FAILED'
     return 'REPORTED_UNKNOWN'
 
