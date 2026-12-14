@@ -140,3 +140,61 @@ def test_missing_recovery_index_is_additively_provisioned(tmp_path):
         assert ddl == 'CREATE INDEX f04_recovery_inbox_lookup ON f03_operation_inbox(command_id,kind,applied)'
     finally:
         conn.close()
+
+
+def test_large_history_command_cursor_budget_is_not_a_receipt_budget(tmp_path):
+    """Characterize the open limitation; this is NOT bounded-recovery PASS."""
+    from iot import f03_inbox
+
+    conn = _open(tmp_path / 'large.sqlite')
+    try:
+        conn.executescript('''
+            CREATE TABLE f03_domain_link(command_id TEXT PRIMARY KEY, operation_id TEXT,
+                                         resource_key TEXT, resolved INTEGER);
+            CREATE TABLE f03_command_ledger(command_id TEXT PRIMARY KEY, operation_id TEXT,
+                                            resource_key TEXT, intent TEXT);
+            CREATE TABLE f03_operation_inbox(receipt_id TEXT PRIMARY KEY, kind TEXT,
+                command_id TEXT, command_sha256 TEXT, payload_json TEXT,
+                received_at_utc TEXT, applied INTEGER);
+        ''')
+        conn.executemany('INSERT INTO f03_command_ledger VALUES(?,?,?,?)',
+                         ((f'cmd-{i:05d}', f'op-{i}', 'pump', 'pump_run') for i in range(10000)))
+        conn.executemany('INSERT INTO f03_operation_inbox VALUES(?,?,?,?,?,?,?)',
+                         ((f'receipt-{i:05d}', 'result', 'cmd-00000', 'a'*64,
+                           '{}', '2026-01-01T00:00:00Z', 0) for i in range(5000)))
+        assert list(_worker(conn)._unfinished_links(limit=10)) == []
+        assert conn.execute('SELECT command_id FROM f04_recovery_cursor').fetchone()[0] == 'cmd-00009'
+        # The existing recovery consumer invokes this full fetch for one command;
+        # the 10-command scan budget does not limit its 5,000 result rows.
+        receipts=f03_inbox.receipts_for(conn,'cmd-00000')
+        assert len(receipts)==5000
+        print('D34_WORK_CHARACTERIZATION commands=10000 page=10 receipts_one_command=5000 '
+              'receipts_fetched=5000 verdict=unbounded_receipt_work')
+    finally:
+        conn.close()
+
+
+def test_unclean_owned_worker_death_requires_review_not_blind_takeover(tmp_path):
+    """Real process death releases the OS lock but not F03's active record."""
+    import subprocess
+    import sys
+    import f04_lifecycle_support as lifecycle
+    from iot import f03_schema
+
+    holder=lifecycle.admitted_ledger(tmp_path)
+    assignment=holder.assignment
+    holder.close()
+    code = '''
+import os, sys
+from iot import f03_schema
+from iot.f04_domain_reconciliation import DomainReconciliationCoordinator
+assignment=f03_schema.assign(sys.argv[1],environment=sys.argv[2])
+holder=f03_schema.admit_owned(assignment)
+list(DomainReconciliationCoordinator(ledger_conn=holder,domains={},clock=lambda: None)._unfinished_links(limit=1))
+os._exit(0)
+'''
+    child=subprocess.run([sys.executable,'-c',code,str(assignment.root),assignment.environment],
+                         capture_output=True,text=True,timeout=15)
+    assert child.returncode==0,child.stderr
+    with pytest.raises(f03_schema.OwnershipRecordError,match='holder.*ACTIVE|holder.*active|previous holder'):
+        f03_schema.admit_owned(assignment)

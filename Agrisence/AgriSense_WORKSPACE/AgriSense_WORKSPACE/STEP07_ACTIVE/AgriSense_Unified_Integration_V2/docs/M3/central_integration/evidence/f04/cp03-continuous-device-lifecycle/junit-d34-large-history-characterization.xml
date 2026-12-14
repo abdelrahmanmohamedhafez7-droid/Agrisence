@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="0" skipped="0" tests="8" time="14.093" timestamp="2026-12-14T15:41:40.250577+00:00" hostname="e2b.local"><testcase classname="tests.test_f04_recovery_cursor" name="test_recovery_cursor_survives_repeated_reopen_and_wraps" time="0.020"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_recovery_cursor" name="test_recovery_cursor_does_not_skip_interrupted_item" time="0.015"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_recovery_cursor" name="test_recovery_scheduler_does_not_break_owned_f03_reopening" time="0.080"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_recovery_cursor" name="test_scan_budget_counts_ineligible_history_across_restarts" time="0.030"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_recovery_cursor" name="test_incompatible_recovery_schema_fails_closed[f04_recovery_cursor-CREATE TABLE f04_recovery_cursor(singleton INTEGER PRIMARY KEY, command_id TEXT)]" time="0.011"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_recovery_cursor" name="test_incompatible_recovery_schema_fails_closed[f04_recovery_inbox_lookup-CREATE INDEX f04_recovery_inbox_lookup ON f03_operation_inbox(kind)]" time="0.015"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_recovery_cursor" name="test_missing_recovery_index_is_additively_provisioned" time="0.014"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_recovery_cursor" name="test_large_history_command_cursor_budget_is_not_a_receipt_budget" time="13.831"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+D34_WORK_CHARACTERIZATION commands=10000 page=10 receipts_one_command=5000 receipts_fetched=5000 verdict=unbounded_receipt_work
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase></testsuite></testsuites>
