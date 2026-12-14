@@ -11,7 +11,7 @@ from test_f04_pump_connected import _fresh_tank
 import f04_lifecycle_support as L
 
 
-def _normal_run(tmp_path, f04_plugin_path, *, qualified, revoke=False, replay_check=False, stale=False, regress=False, expire=False, owner_fail=False, ordering_probe=False, inflight_probe=False, late_owner_probe=False, provenance_fault=False, credential_mismatch=False, transition_fault=False, late_failure=False, enrollment_bypass=False, version_mismatch=False, tamper_proof=False, correlation_fault=False, measurement=False, measurement_incomplete=False, confirm_fault=None, measurement_credential_fault=False, measurement_source_fault=False, measurement_short=False, measurement_excess=False, measurement_forged=False, measurement_no_source=False, measurement_late_failure=False, measurement_badversion=False, measurement_credential_bypass=False):
+def _normal_run(tmp_path, f04_plugin_path, *, qualified, revoke=False, replay_check=False, stale=False, regress=False, expire=False, owner_fail=False, ordering_probe=False, inflight_probe=False, late_owner_probe=False, provenance_fault=False, credential_mismatch=False, transition_fault=False, late_failure=False, enrollment_bypass=False, version_mismatch=False, tamper_proof=False, correlation_fault=False, measurement=False, measurement_incomplete=False, confirm_fault=None, measurement_credential_fault=False, measurement_source_fault=False, measurement_short=False, measurement_excess=False, measurement_forged=False, measurement_no_source=False, measurement_late_failure=False, measurement_badversion=False, measurement_credential_bypass=False, measurement_missing_duration=False):
     assert f04_plugin_path is not None
     harness=BrokerHarness(directory=tmp_path/'broker',devices=[('d1','device-one')],
         node_for=lambda d:NODE,plugin=f04_plugin_path,
@@ -24,6 +24,7 @@ def _normal_run(tmp_path, f04_plugin_path, *, qualified, revoke=False, replay_ch
         record_f03_authority(ledger,device_id='dev-1')
         pump=_pump_service(tmp_path,name='normal-run-owner.sqlite')
         auth=_prepare(ledger,pump,'normal-run',now=_iso(clock()))
+        reservation=pump.get(auth['operation_id'],now=clock())['reservation_ml']
         node=MainNodeSimulator(NODE,'b1','s1',binding_revision=1)
         receiver=DurablePumpReceiver(path=tmp_path/'normal-device.sqlite',node=node,
             resource_key=auth['resource_key'],create=True,synthetic_flow_ml_per_min=(2000.0 if measurement_excess else 1200.0) if measurement else None)
@@ -471,6 +472,12 @@ def _normal_run(tmp_path, f04_plugin_path, *, qualified, revoke=False, replay_ch
                 changed=json.loads(raw); changed['content']['body']['evidence']['delivered_ml']+=1
                 changed['sha256']=hashlib.sha256(rfc8785.dumps(changed['content'])).hexdigest()
                 raw=json.dumps(changed,separators=(',',':')).encode()
+            if measurement_missing_duration:
+                import hashlib,rfc8785
+                changed=json.loads(raw)
+                del changed['content']['body']['evidence']['execution_duration_s']
+                changed['sha256']=hashlib.sha256(rfc8785.dumps(changed['content'])).hexdigest()
+                raw=json.dumps(changed,separators=(',',':')).encode()
             if measurement_source_fault:
                 import hashlib,rfc8785
                 changed=json.loads(raw); changed['content']['body']['evidence']['source']='unrelated-source'
@@ -482,6 +489,12 @@ def _normal_run(tmp_path, f04_plugin_path, *, qualified, revoke=False, replay_ch
             if measurement_badversion:
                 rejected=recovered.admit_receipt(delivery,source_id='synthetic-flow')
                 assert rejected.get('domain_reconciliation')=='unfinished',rejected
+                assert pump.get(status['operation_id'],now=clock())['status']=='awaiting_confirmation'
+                assert pump.accounting_for_resource(auth['resource_key'],now=clock())['delivered_today_ml']==0
+                return
+            if measurement_missing_duration:
+                rejected=recovered.admit_receipt(delivery,source_id='synthetic-flow')
+                assert rejected.get('domain_reconciliation')!='measurement_confirmed',rejected
                 assert pump.get(status['operation_id'],now=clock())['status']=='awaiting_confirmation'
                 assert pump.accounting_for_resource(auth['resource_key'],now=clock())['delivered_today_ml']==0
                 return
@@ -590,6 +603,7 @@ def _normal_run(tmp_path, f04_plugin_path, *, qualified, revoke=False, replay_ch
             assert replay['domain_reconciliation']=='measurement_confirmed' and replay['domain_reconciled'] is False
             assert pump.get(status['operation_id'],now=clock())['status']=='confirmed'
             assert pump.accounting_for_resource(auth['resource_key'],now=clock())['delivered_today_ml']==expected
+            assert expected != reservation  # sensor is not reservation-derived
             with pump.store._connect() as c:
                 assert c.execute('SELECT state FROM pump_stop_authorizations').fetchone()[0]=='resolved'
                 event=c.execute("SELECT event_id,payload FROM pump_simulation_events WHERE event_type='confirm'").fetchall()
@@ -612,6 +626,29 @@ def _normal_run(tmp_path, f04_plugin_path, *, qualified, revoke=False, replay_ch
             changed=transport.receive(timeout_s=8); assert changed is not None
             conflict=recovered.admit_receipt(changed,source_id='synthetic-flow')
             assert conflict['applied']['outcome']=='conflict' and conflict['domain_reconciliation']=='measurement_conflict',conflict
+            assert pump.accounting_for_resource(auth['resource_key'],now=clock())['delivered_today_ml']==expected
+            # A genuinely later observation is a different logical identity, not
+            # merely a contradiction at the first observation's timestamp.
+            clock.advance(1)
+            later=json.loads(raw)
+            later['content']['event_id']+='-later'
+            later['content']['sequence']+=1
+            later['content']['sent_at']=_iso(clock())
+            later['content']['body']['observed_at']=_iso(clock())
+            later['content']['body']['evidence']['evidence_timestamp']=_iso(clock())
+            later['content']['body']['evidence']['delivered_ml']+=2
+            later['sha256']=hashlib.sha256(rfc8785.dumps(later['content'])).hexdigest()
+            info=device.client.publish(device.up,json.dumps(later,separators=(',',':')).encode(),qos=1,retain=False)
+            info.wait_for_publish(timeout=8); assert info.is_published()
+            delivery=transport.receive(timeout_s=8); assert delivery is not None
+            later_result=recovered.admit_receipt(delivery,source_id='synthetic-flow')
+            assert later_result['reason']=='measurement_provenance_incomplete',later_result
+            assert later_result['receipt_may_be_recorded'] and not later_result['retry_eligible']
+            from iot import f03_inbox
+            historical=[json.loads(row[3]) for row in f03_inbox.receipts_for(ledger,cmd.command_id)
+                        if row[1]=='result' and not row[5] and json.loads(row[3]).get('evidence_kind')=='operation_evidence']
+            assert any(row['delivered_ml']==expected+2 for row in historical)
+            assert pump.get(status['operation_id'],now=clock())['status']=='confirmed'
             assert pump.accounting_for_resource(auth['resource_key'],now=clock())['delivered_today_ml']==expected
     finally:
         if device:device.close()

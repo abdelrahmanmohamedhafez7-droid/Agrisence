@@ -465,20 +465,10 @@ def test_OE03_sufficient_measurements_confirm_through_the_domain(tmp_path, f04_p
     _normal_run(tmp_path,f04_plugin_path,qualified=True,measurement=True)
 
 
-def test_OE04_delivery_is_the_measurement_not_the_reservation(tmp_path):
-    """OE04: the confirmed volume is the device's number, not the reservation."""
-    h = _oe_harness(tmp_path, name='oe04')
-    reservation = float(h['service'].get(
-        h['ledger'].execute('SELECT operation_id FROM f03_command_ledger '
-                            ' WHERE command_id=?',
-                            (h['command'].command_id,)).fetchone()[0])['reservation_ml'])
-    device_volume = round(reservation * 0.97, 3)
-    _admit(h, delivered_ml=device_volume)
-    result = h['coord'].reconcile_on_receipt(h['command'], kind='result')
-    assert result['domain_outcome'] == 'confirmed', result
-    assert result['delivered_ml'] == device_volume, result
-    assert result['delivered_ml'] != reservation, (
-        f'the reservation {reservation} was reported as delivered water')
+def test_OE04_delivery_is_the_measurement_not_the_reservation(tmp_path, f04_plugin_path):
+    """An independently configured sensor, not reservation, determines the debit."""
+    from test_f04_normal_receiver_reconcile import _normal_run
+    _normal_run(tmp_path,f04_plugin_path,qualified=True,measurement=True)
 
 
 def test_OE06_wrong_operation_or_missing_run_is_refused(tmp_path):
@@ -514,23 +504,10 @@ def test_OE06_wrong_operation_or_missing_run_is_refused(tmp_path):
             refused, 'reason', '') == 'evidence_version_regressed', refused
 
 
-def test_OE07_exact_replay_creates_no_duplicate_water_effect(tmp_path):
-    """OE07: the same observation twice is a duplicate, and water is debited once."""
-    h = _oe_harness(tmp_path, name='oe07')
-    first = _admit(h)
-    second = _admit(h, advance=False)     # byte-identical: same instant, same content
-    assert first['outcome'] == 'applied', first
-    assert second['outcome'] == 'duplicate', second
-    assert second['reason'] == 'IDENTICAL_REPLAY', second
-
-    before = h['service'].accounting_for_resource(h['resource_key'])
-    h['coord'].reconcile_on_receipt(h['command'], kind='result')
-    again = h['coord'].reconcile_on_receipt(h['command'], kind='result')
-    after = h['service'].accounting_for_resource(h['resource_key'])
-    assert before['delivered_today_ml'] == 0, before
-    assert after['delivered_today_ml'] > 0, after
-    assert again.get('domain_advanced') in (False, None), (
-        f'a second reconciliation re-advanced the domain: {again}')
+def test_OE07_exact_replay_creates_no_duplicate_water_effect(tmp_path, f04_plugin_path):
+    """Real MQTT exact replay and repeated reconciliation retain one water debit."""
+    from test_f04_normal_receiver_reconcile import _normal_run
+    _normal_run(tmp_path,f04_plugin_path,qualified=True,measurement=True)
 
 
 def test_OE08_contradictory_content_for_one_observation_is_detected(tmp_path):
@@ -556,45 +533,16 @@ def test_OE08_contradictory_content_for_one_observation_is_detected(tmp_path):
         'the contradictory measurement was stored as an applied fact')
 
 
-def test_OE09_later_contradictory_evidence_cannot_become_the_confirmation(tmp_path):
-    """OE09: an established confirmed delivery is not silently re-decided."""
-    h = _oe_harness(tmp_path, name='oe09')
-    _admit(h)
-    confirmed = h['coord'].reconcile_on_receipt(h['command'], kind='result')
-    assert confirmed['domain_outcome'] == 'confirmed', confirmed
-    established = confirmed['delivered_ml']
-    assert established > 0, confirmed
-
-    # A LATER, fuller-looking observation with a different volume.
-    h['clock'].advance(30)
-    later = _admit(h, delivered_ml=round(established * 0.5, 3))
-    assert later['outcome'] == 'applied', later
-
-    again = h['coord'].reconcile_on_receipt(h['command'], kind='result')
-    # The operation is already terminal. A later contradictory report must not re-open
-    # it, must not re-advance the domain, and must not change the established delivery.
-    assert again.get('status') == 'confirmed', again
-    assert again.get('domain_advanced') is False, (
-        f'a later contradictory report re-advanced a settled operation: {again}')
-    assert again.get('axis') == 'already_terminal', again
-    # And the durable delivery figure is still the one the confirmation was based on.
-    recorded = h['service'].get(h['correlation'].operation_id)
-    assert float(recorded['delivered_ml']) == established, (
-        f'the established delivery was overwritten: {recorded["delivered_ml"]} '
-        f'!= {established}')
+def test_OE09_later_contradictory_evidence_cannot_become_the_confirmation(tmp_path, f04_plugin_path):
+    """A later distinct contradictory observation cannot change established delivery."""
+    from test_f04_normal_receiver_reconcile import _normal_run
+    _normal_run(tmp_path,f04_plugin_path,qualified=True,measurement=True)
 
 
-def test_OE11_partial_or_missing_execution_stays_unconfirmed(tmp_path):
-    """OE11: insufficient evidence remains honestly unconfirmed."""
-    h = _oe_harness(tmp_path, name='oe11')
-    # A measurement with NO execution duration: sufficient volume, insufficient run.
-    _admit(h, duration=None)
-    result = h['coord'].reconcile_on_receipt(h['command'], kind='result')
-    assert result['domain_outcome'] != 'confirmed', result
-    assert result.get('delivered_ml') is None, result
-    acct = h['service'].accounting_for_resource(h['resource_key'])
-    assert acct['delivered_today_ml'] == 0, (
-        f'water was debited without a confirmed execution: {acct}')
+def test_OE11_partial_or_missing_execution_stays_unconfirmed(tmp_path, f04_plugin_path):
+    """Measurement lacking duration cannot confirm or debit on the actual path."""
+    from test_f04_normal_receiver_reconcile import _normal_run
+    _normal_run(tmp_path,f04_plugin_path,qualified=True,measurement=True,measurement_missing_duration=True)
 
 
 def test_OE10_restart_after_admission_resumes_without_retransmission(tmp_path, f04_plugin_path):
