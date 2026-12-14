@@ -11,9 +11,9 @@
   "build_tool_candidates_hash_verified": 6,
   "build_tools_freeze_expected_sha256": "60a5bf7f3d0c5bace4d07a23c08c9d21c39782512d821e07b113bc17d6ec8dd2",
   "build_tools_freeze_observed_sha256": "60a5bf7f3d0c5bace4d07a23c08c9d21c39782512d821e07b113bc17d6ec8dd2",
-  "checkpoint": "P1-04-CP06-R7.2C-IDENTITY-OUTPUT-CLOSURE",
+  "checkpoint": "P1-04-CP06-R7.3-DURABLE-EXPORT-AND-READINESS",
   "clean_host_transfer_tested": false,
-  "cold_pipeline_implementation_status": "Private progressive evidence, content-bound C08/C10 environment & size identity, initial INSTALL/BUILD semantic validation, and exact raw subprocess output classification implemented; 125/125 focused synthetic controls passed. No actual recovery/resume or runtime operation authorized or performed. Historical R6 result remains prior-session-reported and raw-evidence-unverifiable.",
+  "cold_pipeline_implementation_status": "Stage boundaries (--stop-after), progressive C08/C10 evidence with content/size identity, exact raw command output classification, durable exact-byte exporter (export_cold_evidence.py), local C01 ancestry resolution, immutable execution-pinning workflow, and finite R7-A..R7-F execution packet implemented; 67/67 R7.3 synthetic controls passed. No actual recovery/resume or runtime operation authorized or performed. Historical R6 result remains prior-session-reported and raw-evidence-unverifiable.",
   "cold_recover_exit": null,
   "cold_resume_exit": null,
   "completed": [
@@ -43,7 +43,8 @@
     "CP06-R7.1 cold stage-boundary (--stop-after C01..C13) implemented with 40/40 synthetic controls passing",
     "CP06-R7.2A private progressive evidence primitive and C08 122-wheel progressive/reuse gates implemented with 104/104 synthetic controls passing",
     "CP06-R7.2B progressive C10 Mosquitto, plugin, and Paho evidence/reuse gates implemented with 79/79 synthetic controls passing",
-    "CP06-R7.2C C08 environment content identity, C10 actual size/provenance/client binding, initial INSTALL/BUILD validation, and exact command output classification implemented with 125/125 synthetic controls passing"
+    "CP06-R7.2C C08 environment content identity, C10 actual size/provenance/client binding, initial INSTALL/BUILD validation, and exact command output classification implemented with 125/125 synthetic controls passing",
+    "CP06-R7.3 durable evidence exporter (export_cold_evidence.py), local C01 ancestry resolution, immutable execution-pinning workflow, and R7-A..R7-F execution packet implemented with 67/67 synthetic controls passing"
   ],
   "completed_cold_stages": [],
   "cp01_development_accepted": true,
@@ -357,7 +358,57 @@
     "production_deployment": false,
     "physical_actuation": false
   },
-  "subject_tree": "89aaffd909eafb79b380bf42026539d32e1fc59a",
+  "subject_tree": "e252346334c7deb1e5518d9b56dd8b597dc44b17",
+  "cp06_r7_3_durable_export_readiness": {
+    "entry_commit": "d9396e75f42a890641e8f74d7393b5de193647ed",
+    "entry_tree": "e252346334c7deb1e5518d9b56dd8b597dc44b17",
+    "entry_parent": "41ecfb2507c0bdf71d76b01634b39b5f017ee697",
+    "execution_branch": "arena/f4ef7b58-agrisence",
+    "post_idle_reentry": "evidence/CP06-R7.3/post-idle-reentry.json",
+    "c01_ancestry_verification": "evidence/CP06-R7.3/c01-ancestry-verification.json",
+    "resource_preflight": "evidence/CP06-R7.3/resource-preflight.json",
+    "immutable_execution_pin": "evidence/CP06-R7.3/immutable-execution-pin.json",
+    "execution_packet_md": "evidence/CP06-R7.3/R7-EXECUTION-PACKET.md",
+    "execution_packet_json": "evidence/CP06-R7.3/R7-EXECUTION-PACKET.json",
+    "controls": {
+      "export_evidence_controls": {
+        "passed": 17,
+        "failed": 0,
+        "exit": 0,
+        "evidence": "evidence/CP06-R7.3/export-evidence-controls.json"
+      },
+      "stage_boundary_controls": {
+        "passed": 10,
+        "failed": 0,
+        "exit": 0,
+        "evidence": "evidence/CP06-R7.3/stage-boundary-controls.json"
+      },
+      "receipt_history_controls": {
+        "passed": 8,
+        "failed": 0,
+        "exit": 0,
+        "evidence": "evidence/CP06-R7.3/receipt-history-controls.json"
+      },
+      "cold_protocol_controls": {
+        "passed": 22,
+        "failed": 0,
+        "exit": 0,
+        "evidence": "evidence/CP06-R7.3/cold-protocol-controls.json"
+      },
+      "recovery_controls": {
+        "passed": 10,
+        "failed": 0,
+        "exit": 0,
+        "evidence": "evidence/CP06-R7.3/recovery-controls.json"
+      },
+      "total_passed": 67,
+      "total_failed": 0
+    },
+    "synthetic_only": true,
+    "historical_d22_reused": false,
+    "r7_3_exporter_implemented": true,
+    "actual_r7_campaign_executed": false
+  },
   "cp06_r7_2c_identity_output_closure": {
     "entry_commit": "41ecfb2507c0bdf71d76b01634b39b5f017ee697",
     "entry_tree": "89aaffd909eafb79b380bf42026539d32e1fc59a",

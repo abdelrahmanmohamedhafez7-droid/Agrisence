@@ -1,0 +1,59 @@
+{
+  "utc_time": "2026-12-14T04:23:10Z",
+  "cpu_affinity": [
+    0,
+    1
+  ],
+  "cpu_affinity_slots": 2,
+  "available_ram_kib": 3718468,
+  "cgroup_limits": {
+    "/proc/self/cgroup": "0::/user",
+    "/sys/fs/cgroup/user/memory.max": "3997061120",
+    "/sys/fs/cgroup/user/memory.current": "788951040",
+    "/sys/fs/cgroup/user/cpu.max": "max 100000",
+    "/sys/fs/cgroup/user/pids.max": "max",
+    "/sys/fs/cgroup/user/cpuset.cpus.effective": "0-1"
+  },
+  "home_disk_usage": {
+    "total": 21834924032,
+    "used": 1525944320,
+    "free": 20023767040
+  },
+  "home_free_inodes": 5688799,
+  "tmp_disk_usage": {
+    "total": 21834924032,
+    "used": 1525944320,
+    "free": 20023767040
+  },
+  "tmp_free_inodes": 5688799,
+  "tools": {
+    "gcc": "/usr/bin/gcc",
+    "cc": "/usr/bin/cc",
+    "make": "/usr/bin/make",
+    "git": "/usr/bin/git",
+    "tar": "/usr/bin/tar",
+    "curl": "/usr/bin/curl",
+    "perl": "/usr/bin/perl",
+    "readelf": "/usr/bin/readelf",
+    "ldd": "/usr/bin/ldd",
+    "bash": "/usr/bin/bash",
+    "dpkg-query": "/usr/bin/dpkg-query",
+    "python3.11": "/usr/bin/python3.11",
+    "python3": "/usr/bin/python3"
+  },
+  "dpkg_versions": {
+    "libffi8": "3.4.4-1",
+    "liblzma5": "5.4.1-1"
+  },
+  "host_libs": {
+    "libffi.so.8": true,
+    "liblzma.so.5": true,
+    "libX11.so.6": true,
+    "libXext.so.6": true
+  },
+  "python3_11_ensurepip": "pip 23.0.1",
+  "python3_11_venv_capable": true,
+  "shared_filesystem_notes": "All three paths (/home/user, /tmp, /home/user/Agrisence) share /dev/vda (ext4). Observed free bytes=20,023,767,040 (~18.65 GiB), free inodes=5,688,799, cgroup memory.max=3,997,061,120 (~3.72 GiB), CPU affinity=[0,1] (2 slots).",
+  "resource_readiness": "PASS_INITIAL_GATES_SHARED_18_65GIB_HEADROOM_NOTED",
+  "resource_blockers": []
+}

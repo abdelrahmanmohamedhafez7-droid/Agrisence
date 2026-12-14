@@ -1,0 +1,16 @@
+{
+  "acquisition_command": "git fetch --deepen=7 origin refs/heads/arena/f4ef7b58-agrisence",
+  "acquisition_exit_code": 0,
+  "c01_base_commit": "0f04da11ac2de0dd74ea87dc9fcfd8ea07b7361f",
+  "c01_base_object_type": "commit",
+  "checked_subject_commit": "d9396e75f42a890641e8f74d7393b5de193647ed",
+  "local_merge_base_exit_code": 0,
+  "local_ancestry_verified": true,
+  "protected_source_diff_exit_code": 0,
+  "protected_source_comparison": "PASS_EXACT_MATCH",
+  "shallow_boundary_commits_after": [
+    "0f04da11ac2de0dd74ea87dc9fcfd8ea07b7361f"
+  ],
+  "branch_unchanged": "arena/f4ef7b58-agrisence",
+  "head_unchanged": "d9396e75f42a890641e8f74d7393b5de193647ed"
+}

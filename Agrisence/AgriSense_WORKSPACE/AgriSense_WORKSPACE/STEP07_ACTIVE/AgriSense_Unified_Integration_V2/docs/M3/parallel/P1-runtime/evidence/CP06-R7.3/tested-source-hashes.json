@@ -1,0 +1,85 @@
+{
+  "recorded_utc": "2026-12-14T04:28:53Z",
+  "python_executable": "/usr/bin/python3",
+  "python_version": "3.11.2",
+  "suites": {
+    "export_evidence_controls.py": {
+      "command": "/usr/bin/python3 -B Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p1-runtime/export_evidence_controls.py",
+      "exit": 0,
+      "passed": 17,
+      "failed": 0
+    },
+    "stage_boundary_controls.py": {
+      "command": "/usr/bin/python3 -B Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p1-runtime/stage_boundary_controls.py",
+      "exit": 0,
+      "passed": 10,
+      "failed": 0
+    },
+    "receipt_history_controls.py": {
+      "command": "/usr/bin/python3 -B Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p1-runtime/receipt_history_controls.py",
+      "exit": 0,
+      "passed": 8,
+      "failed": 0
+    },
+    "cold_controls.py": {
+      "command": "/usr/bin/python3 -B Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p1-runtime/cold_controls.py",
+      "exit": 0,
+      "passed": 22,
+      "failed": 0
+    },
+    "recovery_controls.py": {
+      "command": "/usr/bin/python3 -B Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p1-runtime/recovery_controls.py",
+      "exit": 0,
+      "passed": 10,
+      "failed": 0
+    }
+  },
+  "total_passed": 67,
+  "total_failed": 0,
+  "tested_source_hashes": {
+    "scripts/parallel/p1-runtime/export_cold_evidence.py": {
+      "bytes": 30871,
+      "sha256": "6a48d0a82b4369efdf23a0722c4dd09104b0e02d9fc4d3f9d02641b0ed680880"
+    },
+    "scripts/parallel/p1-runtime/export_evidence_controls.py": {
+      "bytes": 27174,
+      "sha256": "fc1f39b18721fc87f2bfea72a1675083b7e7a2f548a4adc9cbf3db30c7700ce2"
+    },
+    "scripts/parallel/p1-runtime/cold_recovery.py": {
+      "bytes": 81038,
+      "sha256": "1ef44283e24d8b102da0750b8f7eef43b8c8b3b33d52db0d9b04c5be35583f5f"
+    },
+    "scripts/parallel/p1-runtime/progress_records.py": {
+      "bytes": 14709,
+      "sha256": "e89bf3b89729be2588ea8bd76af9e1df9b86125a94f2300f3fa7f04aa1286af8"
+    },
+    "scripts/parallel/p1-runtime/receipt_history.py": {
+      "bytes": 10184,
+      "sha256": "5dd18d396de23873984b8ecc242058ce0ac1442939b7f2d4f89ea76b4a4b4dc5"
+    },
+    "scripts/parallel/p1-runtime/recover_runtime.py": {
+      "bytes": 13136,
+      "sha256": "4241dcf6c0b3b78930ce8cc56bbef01d20d253c2f76e098fa6edcef5b61eafd3"
+    },
+    "scripts/parallel/p1-runtime/verified_wheels.py": {
+      "bytes": 48158,
+      "sha256": "3fb6ad9d17e31d31334d452dc8dcaae693ada1981c9e1cffc62802c4a45f1ff8"
+    },
+    "scripts/parallel/p1-runtime/stage_boundary_controls.py": {
+      "bytes": 20485,
+      "sha256": "1a970518049b453457ddbc54fad76b7064edb383b138fd8495b3b3324d0d7814"
+    },
+    "scripts/parallel/p1-runtime/receipt_history_controls.py": {
+      "bytes": 13100,
+      "sha256": "8508bbdbc4252574f0b7b56d7a1d2d289f673eb920513c1e7384077c9326fff9"
+    },
+    "scripts/parallel/p1-runtime/cold_controls.py": {
+      "bytes": 5235,
+      "sha256": "db647d59df3d5f08fe66e60b8df4dd27ee36a9026db02c4356612d734b028c37"
+    },
+    "scripts/parallel/p1-runtime/recovery_controls.py": {
+      "bytes": 2214,
+      "sha256": "132e9bfbdb4c86f83495c8ab727215fe42d10dcc505013d20721d1afd79d3eea"
+    }
+  }
+}

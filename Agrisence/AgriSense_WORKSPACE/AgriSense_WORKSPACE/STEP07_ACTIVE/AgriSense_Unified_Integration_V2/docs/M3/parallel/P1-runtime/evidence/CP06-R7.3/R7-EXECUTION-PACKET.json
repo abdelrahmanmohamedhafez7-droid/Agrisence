@@ -1,0 +1,100 @@
+{
+  "schema": "p1-r7-execution-packet-v1",
+  "checkpoint": "P1-04-CP06-R7.3",
+  "status": "READY_FOR_CENTRAL_AUTHORIZATION_GATE",
+  "actual_campaign_authorized_now": false,
+  "c01_base_commit": "0f04da11ac2de0dd74ea87dc9fcfd8ea07b7361f",
+  "execution_pin_model": {
+    "A_execution_checkout": "Separate detached local clone (git clone file:///home/user/Agrisence <EXEC_CHECKOUT> && git -C <EXEC_CHECKOUT> checkout --detach <PINNED_COMMIT>)",
+    "B_private_target_roots": "Three fresh non-overlapping 0700 directories (<RUNTIME_ROOT>, <BROKER_ROOT>, <EVIDENCE_ROOT>) outside both <EXEC_CHECKOUT> and /home/user/Agrisence",
+    "C_publication_workspace": "/home/user/Agrisence on arena/f4ef7b58-agrisence receives durable exports from export_cold_evidence.py without altering <EXEC_CHECKOUT>"
+  },
+  "allocation_requirements": {
+    "shared_filesystem": "/dev/vda (ext4) shared across /home/user, /tmp, /home/user/Agrisence",
+    "observed_free_bytes": 20023767040,
+    "observed_free_inodes": 5688799,
+    "observed_available_ram_kib": 3718468,
+    "observed_cgroup_memory_max_bytes": 3997061120,
+    "observed_cpu_affinity": [
+      0,
+      1
+    ],
+    "stage_disk_gates_bytes": {
+      "C02_initial": 16106127360,
+      "C03_archives": 796917760,
+      "C04_build_tools": 268435456,
+      "C05_native": 943718400,
+      "C06_python312": 1468006400,
+      "C07_glvnd": 268435456,
+      "C08_scientific_venv_plus_reserve": "11811160064 gate + 805306368 wheel floor + 2x unpacked reserve",
+      "C09_qualify": 536870912,
+      "C10_broker_paho": 536870912,
+      "C11_transport": 268435456,
+      "C12_smoke": 536870912,
+      "C13_final": 67108864
+    },
+    "survivability_policy": "Complete all batches R7-A..R7-F within one surviving allocation with immediate durable export after every batch. If private target roots are lost after an idle boundary, do not claim same-target resume, do not relocate installed prefixes, and do not silently rebind target.json."
+  },
+  "batches": [
+    {
+      "batch_id": "R7-A",
+      "stages": "C01-C03",
+      "operation": "recover",
+      "stop_after": "C03",
+      "expected_exit_code": 10,
+      "expected_disposition": "PARTIAL_STOPPED_AFTER_C03",
+      "command": "python3 -B <EXEC_CHECKOUT>/.../scripts/parallel/p1-runtime/recover_runtime.py recover --cold --prefix <RUNTIME_ROOT> --broker <BROKER_ROOT> --evidence <EVIDENCE_ROOT> --entry <PINNED_COMMIT> --stop-after C03",
+      "export_command": "python3 -B /home/user/Agrisence/.../scripts/parallel/p1-runtime/export_cold_evidence.py --evidence <EVIDENCE_ROOT> --dest /home/user/Agrisence/.../docs/M3/parallel/P1-runtime/evidence/R7-CAMPAIGN/<RUN_ID>/R7-A --entry <PINNED_COMMIT> --run-id <RUN_ID> --batch-id R7-A"
+    },
+    {
+      "batch_id": "R7-B",
+      "stages": "C04-C07",
+      "operation": "resume",
+      "stop_after": "C07",
+      "expected_exit_code": 10,
+      "expected_disposition": "PARTIAL_STOPPED_AFTER_C07",
+      "command": "python3 -B <EXEC_CHECKOUT>/.../scripts/parallel/p1-runtime/recover_runtime.py resume --cold --prefix <RUNTIME_ROOT> --broker <BROKER_ROOT> --evidence <EVIDENCE_ROOT> --entry <PINNED_COMMIT> --stop-after C07",
+      "export_command": "python3 -B /home/user/Agrisence/.../scripts/parallel/p1-runtime/export_cold_evidence.py --evidence <EVIDENCE_ROOT> --dest /home/user/Agrisence/.../docs/M3/parallel/P1-runtime/evidence/R7-CAMPAIGN/<RUN_ID>/R7-B --entry <PINNED_COMMIT> --run-id <RUN_ID> --batch-id R7-B"
+    },
+    {
+      "batch_id": "R7-C",
+      "stages": "C08",
+      "operation": "resume",
+      "stop_after": "C08",
+      "expected_exit_code": 10,
+      "expected_disposition": "PARTIAL_STOPPED_AFTER_C08",
+      "command": "python3 -B <EXEC_CHECKOUT>/.../scripts/parallel/p1-runtime/recover_runtime.py resume --cold --prefix <RUNTIME_ROOT> --broker <BROKER_ROOT> --evidence <EVIDENCE_ROOT> --entry <PINNED_COMMIT> --stop-after C08",
+      "export_command": "python3 -B /home/user/Agrisence/.../scripts/parallel/p1-runtime/export_cold_evidence.py --evidence <EVIDENCE_ROOT> --dest /home/user/Agrisence/.../docs/M3/parallel/P1-runtime/evidence/R7-CAMPAIGN/<RUN_ID>/R7-C --entry <PINNED_COMMIT> --run-id <RUN_ID> --batch-id R7-C"
+    },
+    {
+      "batch_id": "R7-D",
+      "stages": "C09-C10",
+      "operation": "resume",
+      "stop_after": "C10",
+      "expected_exit_code": 10,
+      "expected_disposition": "PARTIAL_STOPPED_AFTER_C10",
+      "command": "python3 -B <EXEC_CHECKOUT>/.../scripts/parallel/p1-runtime/recover_runtime.py resume --cold --prefix <RUNTIME_ROOT> --broker <BROKER_ROOT> --evidence <EVIDENCE_ROOT> --entry <PINNED_COMMIT> --stop-after C10",
+      "export_command": "python3 -B /home/user/Agrisence/.../scripts/parallel/p1-runtime/export_cold_evidence.py --evidence <EVIDENCE_ROOT> --dest /home/user/Agrisence/.../docs/M3/parallel/P1-runtime/evidence/R7-CAMPAIGN/<RUN_ID>/R7-D --entry <PINNED_COMMIT> --run-id <RUN_ID> --batch-id R7-D"
+    },
+    {
+      "batch_id": "R7-E",
+      "stages": "C11-C13",
+      "operation": "resume",
+      "stop_after": "C13",
+      "expected_exit_code": 0,
+      "expected_disposition": "COLD_RUNTIME_QUALIFIED",
+      "command": "python3 -B <EXEC_CHECKOUT>/.../scripts/parallel/p1-runtime/recover_runtime.py resume --cold --prefix <RUNTIME_ROOT> --broker <BROKER_ROOT> --evidence <EVIDENCE_ROOT> --entry <PINNED_COMMIT> --stop-after C13",
+      "export_command": "python3 -B /home/user/Agrisence/.../scripts/parallel/p1-runtime/export_cold_evidence.py --evidence <EVIDENCE_ROOT> --dest /home/user/Agrisence/.../docs/M3/parallel/P1-runtime/evidence/R7-CAMPAIGN/<RUN_ID>/R7-E --entry <PINNED_COMMIT> --run-id <RUN_ID> --batch-id R7-E"
+    },
+    {
+      "batch_id": "R7-F",
+      "stages": "C01-C13 (same-target full resume & idempotence)",
+      "operation": "resume",
+      "stop_after": null,
+      "expected_exit_code": 0,
+      "expected_disposition": "COLD_RUNTIME_QUALIFIED",
+      "command": "python3 -B <EXEC_CHECKOUT>/.../scripts/parallel/p1-runtime/recover_runtime.py resume --cold --prefix <RUNTIME_ROOT> --broker <BROKER_ROOT> --evidence <EVIDENCE_ROOT> --entry <PINNED_COMMIT>",
+      "export_command": "python3 -B /home/user/Agrisence/.../scripts/parallel/p1-runtime/export_cold_evidence.py --evidence <EVIDENCE_ROOT> --dest /home/user/Agrisence/.../docs/M3/parallel/P1-runtime/evidence/R7-CAMPAIGN/<RUN_ID>/R7-F --entry <PINNED_COMMIT> --run-id <RUN_ID> --batch-id R7-F"
+    }
+  ]
+}

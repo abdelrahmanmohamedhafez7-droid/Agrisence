@@ -1,5 +1,14 @@
 # Changes
 
+## 2026-12-14 — CP06-R7.3 durable evidence export and final execution readiness
+
+- Entry verified on `arena/f4ef7b58-agrisence` and `parallel/p1-runtime-recovery` at `d9396e75f42a890641e8f74d7393b5de193647ed` (tree `e252346334c7deb1e5518d9b56dd8b597dc44b17`, parent `41ecfb2507c0bdf71d76b01634b39b5f017ee697`); all 300 owned P1 files and 298 `HANDOFF_MANIFEST.json` entries validated.
+- Resolved the local `C01` ancestry blocker via read-only `git fetch --deepen=7 origin refs/heads/arena/f4ef7b58-agrisence` (`exit 0`), verifying `0f04da11ac2de0dd74ea87dc9fcfd8ea07b7361f` locally (`git cat-file -t`, `git merge-base --is-ancestor`, and protected-source `git diff --exit-code` all `exit 0`); measured fresh host/CPU/RAM/cgroup/disk/inode preflight.
+- Added `scripts/parallel/p1-runtime/export_cold_evidence.py` implementing fail-closed safe byte-exact evidence export, target/contract binding, history/progress/output-classification validation, secret/binary/symlink screening, exclusive destination creation, `fsync` + independent readback (`export-manifest.json` & `export-verification.json`), and strict partial/failed/synthetic/full-qualified disposition tagging.
+- Added `scripts/parallel/p1-runtime/export_evidence_controls.py` (**17/17 PASS**) and ran affected regression suites (`stage_boundary_controls.py` 10/10, `receipt_history_controls.py` 8/8, `cold_controls.py` 22/22, `recovery_controls.py` 10/10 — **67 passed, 0 failed**).
+- Prepared immutable execution-pinning workflow (`immutable-execution-pin.json`) and finite `R7-A`..`R7-F` execution packet (`R7-EXECUTION-PACKET.md`, `R7-EXECUTION-PACKET.json`) under `docs/M3/parallel/P1-runtime/evidence/CP06-R7.3/`, preserving all prior evidence directories untouched.
+- Synthetic controls only; no actual cold recovery/resume, native build, package install, broker build/start, or model inference ran.
+
 ## 2026-12-14 — CP06-R7.2C C08/C10 identity, size & command output closure
 
 - Post-idle entry verified on `arena/f4ef7b58-agrisence` at `41ecfb2507c0bdf71d76b01634b39b5f017ee697` (tree `89aaffd909eafb79b380bf42026539d32e1fc59a`, parent `be7aa48d9480891b1a51bfe4093eb2467d2b2832`) after sandbox recreation (`previous_workspace_survived=false`, `checkout_restoration_required=true`) and clean same-branch restoration + 284-file / 282-entry manifest revalidation; resource preflight captured in `evidence/CP06-R7.2C/resource-preflight.json`.

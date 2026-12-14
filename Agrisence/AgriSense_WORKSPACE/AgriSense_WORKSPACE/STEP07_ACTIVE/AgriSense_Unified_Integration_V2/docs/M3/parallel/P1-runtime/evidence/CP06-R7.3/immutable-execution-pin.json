@@ -1,0 +1,19 @@
+{
+  "recorded_utc": "2026-12-14T04:28:53Z",
+  "workflow": {
+    "A_execution_checkout": "Separate detached local clone (git clone file:///home/user/Agrisence <EXEC_CHECKOUT> && git -C <EXEC_CHECKOUT> checkout --detach <PINNED_COMMIT>)",
+    "B_private_target_roots": "Three fresh non-overlapping 0700 directories (<RUNTIME_ROOT>, <BROKER_ROOT>, <EVIDENCE_ROOT>) outside both <EXEC_CHECKOUT> and /home/user/Agrisence",
+    "C_publication_workspace": "/home/user/Agrisence on arena/f4ef7b58-agrisence receives durable exports from export_cold_evidence.py without altering <EXEC_CHECKOUT>"
+  },
+  "synthetic_demonstration": {
+    "exec_pin_preserved": true,
+    "pinned_commit": "d9396e75f42a890641e8f74d7393b5de193647ed",
+    "pub_commit_diverged": "f8ce5e232a0fed41ea8b6e4dcb96dc09bbaf93a3"
+  },
+  "c01_requirements_preserved": [
+    "HEAD == <PINNED_COMMIT>",
+    "git merge-base --is-ancestor 0f04da11ac2de0dd74ea87dc9fcfd8ea07b7361f <PINNED_COMMIT> == 0",
+    "git status --porcelain --untracked-files=all == \"\"",
+    "git diff --exit-code 0f04da11ac2de0dd74ea87dc9fcfd8ea07b7361f <PINNED_COMMIT> -- <protected_sources> == 0"
+  ]
+}

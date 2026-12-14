@@ -1,10 +1,10 @@
 {
   "exclusions": {
     "mutable_indexes": [],
-    "post_manifest_validation_report": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.2C/global-manifest-validation.json",
+    "post_manifest_validation_report": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.3/global-manifest-validation.json",
     "self": "docs/M3/parallel/P1-runtime/HANDOFF_MANIFEST.json"
   },
-  "file_count": 298,
+  "file_count": 316,
   "files": [
     {
       "applicable_identity": {
@@ -39,8 +39,8 @@
     },
     {
       "path": "docs/M3/parallel/P1-runtime/CHANGELOG.md",
-      "bytes": 12430,
-      "sha256": "25594681542768bc274a5c3f1a4b5fec0510867196510ed6163f651c115602e2",
+      "bytes": 14300,
+      "sha256": "683688fcf88601e4db5685bcd341e9e6504eeadfddb4bd3cfcc05034dda88e36",
       "applicable_identity": {
         "a3_final": "2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4",
         "a3_tested_candidate": "697f140e8cdc3cb4715f5704aedce6ba84b636c0",
@@ -65,7 +65,8 @@
         "entry_cp06_r7_1": "c61b481dfd6c38845c5317644c9b7785c7fda80d",
         "entry_cp06_r7_2a": "012200a6c0bb417ddbb81e794d4ed50f5dd589dc",
         "entry_cp06_r7_2b": "be7aa48d9480891b1a51bfe4093eb2467d2b2832",
-        "cp06_r7_2c_entry": "41ecfb2507c0bdf71d76b01634b39b5f017ee697"
+        "cp06_r7_2c_entry": "41ecfb2507c0bdf71d76b01634b39b5f017ee697",
+        "cp06_r7_3_entry": "d9396e75f42a890641e8f74d7393b5de193647ed"
       }
     },
     {
@@ -101,8 +102,8 @@
     },
     {
       "path": "docs/M3/parallel/P1-runtime/RECOVERY.md",
-      "bytes": 11276,
-      "sha256": "67781783032756989a0e5ced3edaf0c74c72fefcfe7f1fe76254a60dc0270aba",
+      "bytes": 12260,
+      "sha256": "b885ed0382ce491771b2c5fa8e0355c2023259d08697e7e13f0eacf9206d59cf",
       "applicable_identity": {
         "a3_final": "2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4",
         "a3_tested_candidate": "697f140e8cdc3cb4715f5704aedce6ba84b636c0",
@@ -127,7 +128,8 @@
         "entry_cp06_r7_1": "c61b481dfd6c38845c5317644c9b7785c7fda80d",
         "entry_cp06_r7_2a": "012200a6c0bb417ddbb81e794d4ed50f5dd589dc",
         "entry_cp06_r7_2b": "be7aa48d9480891b1a51bfe4093eb2467d2b2832",
-        "cp06_r7_2c_entry": "41ecfb2507c0bdf71d76b01634b39b5f017ee697"
+        "cp06_r7_2c_entry": "41ecfb2507c0bdf71d76b01634b39b5f017ee697",
+        "cp06_r7_3_entry": "d9396e75f42a890641e8f74d7393b5de193647ed"
       }
     },
     {
@@ -256,8 +258,8 @@
     },
     {
       "path": "docs/M3/parallel/P1-runtime/STATUS.json",
-      "bytes": 26626,
-      "sha256": "a5e4502b1d0991da1642a6d93f9eb5b4da93cf0e766027b03cdb78912a75488f",
+      "bytes": 28804,
+      "sha256": "574a01bb15eed4f415af0b76c79bb19729c3310625d76be613c80b82ed7f1179",
       "applicable_identity": {
         "a3_final": "2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4",
         "a3_tested_candidate": "697f140e8cdc3cb4715f5704aedce6ba84b636c0",
@@ -282,13 +284,14 @@
         "entry_cp06_r7_1": "c61b481dfd6c38845c5317644c9b7785c7fda80d",
         "entry_cp06_r7_2a": "012200a6c0bb417ddbb81e794d4ed50f5dd589dc",
         "entry_cp06_r7_2b": "be7aa48d9480891b1a51bfe4093eb2467d2b2832",
-        "cp06_r7_2c_entry": "41ecfb2507c0bdf71d76b01634b39b5f017ee697"
+        "cp06_r7_2c_entry": "41ecfb2507c0bdf71d76b01634b39b5f017ee697",
+        "cp06_r7_3_entry": "d9396e75f42a890641e8f74d7393b5de193647ed"
       }
     },
     {
       "path": "docs/M3/parallel/P1-runtime/STATUS.md",
-      "bytes": 20690,
-      "sha256": "7dd7f315c11a46cb90b8af462737b4c8563e6688f77522976034ab2df0eb3382",
+      "bytes": 23429,
+      "sha256": "317eeabfaa7557534196bdb6e6e153f3b307cbed4c2ac1f08e70d08a22b5b089",
       "applicable_identity": {
         "a3_final": "2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4",
         "a3_tested_candidate": "697f140e8cdc3cb4715f5704aedce6ba84b636c0",
@@ -313,7 +316,8 @@
         "entry_cp06_r7_1": "c61b481dfd6c38845c5317644c9b7785c7fda80d",
         "entry_cp06_r7_2a": "012200a6c0bb417ddbb81e794d4ed50f5dd589dc",
         "entry_cp06_r7_2b": "be7aa48d9480891b1a51bfe4093eb2467d2b2832",
-        "cp06_r7_2c_entry": "41ecfb2507c0bdf71d76b01634b39b5f017ee697"
+        "cp06_r7_2c_entry": "41ecfb2507c0bdf71d76b01634b39b5f017ee697",
+        "cp06_r7_3_entry": "d9396e75f42a890641e8f74d7393b5de193647ed"
       }
     },
     {
@@ -7942,6 +7946,11 @@
       "sha256": "e1f4313c3e0e61bcc3d6f0aa6734e656d2d04fd396f2e0a2f6c72afebb0252fe"
     },
     {
+      "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.2C/global-manifest-validation.json",
+      "bytes": 1532,
+      "sha256": "3533f423dfd617dd879d9a4fea190c8c8b79747258c7cfc8c071f4053cac6c95"
+    },
+    {
       "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.2C/post-idle-reentry.json",
       "bytes": 1712,
       "sha256": "dec46d51e5e97a9283fc426277c9f108240e64da07397b3a1f9cb6488fe03e42"
@@ -7985,6 +7994,81 @@
       "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.2C/wheel-controls.json",
       "bytes": 6837,
       "sha256": "7ae2d5e35722f224f62fcfaf094b852153440529fd6adbae9723b2115772fa58"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.3/R7-EXECUTION-PACKET.json",
+      "bytes": 6408,
+      "sha256": "5256401e570afdb850ee08611255fccfcb0f5dde873f16d9bcc01cfee709e889"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.3/R7-EXECUTION-PACKET.md",
+      "bytes": 5734,
+      "sha256": "1e8484260b5dc434a1398b1c0e44b83f04331a8afe6a6be5b0457af8d0d53f76"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.3/README.md",
+      "bytes": 1481,
+      "sha256": "c04add5d6337788137af525a763a29ab4cdcd259220772fe3ac3d05c0643591f"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.3/c01-ancestry-verification.json",
+      "bytes": 665,
+      "sha256": "64f3b239e5a8ae110cedeb33e9692e9871fb82762fd001c60ba3a2c67897ebe4"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.3/cold-protocol-controls.json",
+      "bytes": 2460,
+      "sha256": "230d10481daca1da459678b3bc52d1b186d567c67b5b50e48460bfdc3183ed0f"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.3/evidence-manifest.json",
+      "bytes": 3217,
+      "sha256": "cf33e9167e0b0d2d50b465cc011623037f283656a93aea6755468467eca1ac29"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.3/export-evidence-controls.json",
+      "bytes": 3283,
+      "sha256": "e8b2a4b619f763748210986f57afdaca0708fd86b913d95772230815021fef31"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.3/immutable-execution-pin.json",
+      "bytes": 1136,
+      "sha256": "1cbf6c65f8933509dad686c273d58c61f8f04bfce0b1b2aa22f81d2ad23cfb78"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.3/post-idle-reentry.json",
+      "bytes": 1127,
+      "sha256": "bdca285866813e120df60a297f7ff437b6e90b549e9fe973f64700cf6ed50f3e"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.3/receipt-history-controls.json",
+      "bytes": 2536,
+      "sha256": "5ed9c3e91ba10080ae54805c52ec2ac9e090aaa772eb6b575c5a3afd1c9c99a3"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.3/recovery-controls.json",
+      "bytes": 1088,
+      "sha256": "4d5f86ef5dd59443b25e7ebc05b4de6ca910e7a01bb472b93defe0f3dce74f11"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.3/remote-refs-before.tsv",
+      "bytes": 3285,
+      "sha256": "685f571cfa0983c6317c72bba8148f7ea317fa4824b97c4648bab63f143fedad"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.3/resource-preflight.json",
+      "bytes": 1776,
+      "sha256": "3702ce2b84b94470f83d8c09476497803837db849a132c31b463f2a8d70d1dc8"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.3/stage-boundary-controls.json",
+      "bytes": 5006,
+      "sha256": "c52adb449f73c60f680d7680733b057b4d509343093e4ef94b5e29ce4987cbcf"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.3/tested-source-hashes.json",
+      "bytes": 3508,
+      "sha256": "45a1b29af1987f12c807bc487af5597264aec667236c8454f097c7f2f8c8f2d8"
     },
     {
       "applicable_identity": {
@@ -8114,6 +8198,16 @@
       "path": "scripts/parallel/p1-runtime/command_output_controls.py",
       "bytes": 10715,
       "sha256": "70f0c10edd70946885f3c46d5b05b959365af66a4ffeb00f89814a14f92ad10a"
+    },
+    {
+      "path": "scripts/parallel/p1-runtime/export_cold_evidence.py",
+      "bytes": 30871,
+      "sha256": "6a48d0a82b4369efdf23a0722c4dd09104b0e02d9fc4d3f9d02641b0ed680880"
+    },
+    {
+      "path": "scripts/parallel/p1-runtime/export_evidence_controls.py",
+      "bytes": 27174,
+      "sha256": "fc1f39b18721fc87f2bfea72a1675083b7e7a2f548a4adc9cbf3db30c7700ce2"
     },
     {
       "applicable_identity": {

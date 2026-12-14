@@ -1,0 +1,124 @@
+{
+  "controls": {
+    "01_exact_safe_file_export": {
+      "detail": {
+        "exported_files": 17,
+        "origin": "SYNTHETIC_FIXTURE"
+      },
+      "pass": true
+    },
+    "02_correct_source_and_target_binding": {
+      "detail": {
+        "wrong_contract_blocked": true,
+        "wrong_entry_blocked": true
+      },
+      "pass": true
+    },
+    "03_missing_required_evidence_rejected": {
+      "detail": {
+        "missing_stages_blocked": true,
+        "missing_target_blocked": true
+      },
+      "pass": true
+    },
+    "04_changed_receipt_bytes_rejected": {
+      "detail": {
+        "changed_receipt_bytes_blocked": true
+      },
+      "pass": true
+    },
+    "05_wrong_evidence_target_rejected": {
+      "detail": {
+        "wrong_target_blocked": true
+      },
+      "pass": true
+    },
+    "06_unexpected_path_or_symlink_rejected": {
+      "detail": {
+        "symlink_blocked": true,
+        "unexpected_path_blocked": true
+      },
+      "pass": true
+    },
+    "07_credential_like_content_rejected": {
+      "detail": {
+        "credential_rejected_without_mutating_source": true
+      },
+      "pass": true
+    },
+    "08_private_artifact_publication_rejected": {
+      "detail": {
+        "elf_binary_blocked": true,
+        "sqlite_db_blocked": true
+      },
+      "pass": true
+    },
+    "09_existing_export_cannot_be_overwritten": {
+      "detail": {
+        "existing_export_overwrite_blocked": true
+      },
+      "pass": true
+    },
+    "10_historical_receipt_bytes_unchanged": {
+      "detail": {
+        "source_files_preserved": 10
+      },
+      "pass": true
+    },
+    "11_progressive_evidence_correctly_retained": {
+      "detail": {
+        "exported_files": 23,
+        "progressive_attempts_retained": 2
+      },
+      "pass": true
+    },
+    "12_partial_checkpoint_correctly_classified": {
+      "detail": {
+        "disposition": "PARTIAL_CHECKPOINT"
+      },
+      "pass": true
+    },
+    "13_failed_stage_evidence_correctly_classified": {
+      "detail": {
+        "disposition": "FAILED_STAGE_CHECKPOINT",
+        "first_failure_stage": "C04"
+      },
+      "pass": true
+    },
+    "14_no_false_full_qualification_claim": {
+      "detail": {
+        "non_qualified_rejected_full": true,
+        "synthetic_never_claims_full": true
+      },
+      "pass": true
+    },
+    "15_immutable_execution_pin_unchanged": {
+      "detail": {
+        "exec_pin_preserved": true,
+        "pinned_commit": "d9396e75f42a890641e8f74d7393b5de193647ed",
+        "pub_commit_diverged": "f8ce5e232a0fed41ea8b6e4dcb96dc09bbaf93a3"
+      },
+      "pass": true
+    },
+    "16_export_manifest_exact_coverage_verified": {
+      "detail": {
+        "manifest_count": 11,
+        "tamper_detected": true
+      },
+      "pass": true
+    },
+    "17_transformed_output_not_mislabeled_raw": {
+      "detail": {
+        "classifications_verified": 4,
+        "mislabeled_rejected": true
+      },
+      "pass": true
+    }
+  },
+  "failed": 0,
+  "passed": 17,
+  "recorded_utc": "2026-12-14T04:27:55.704267+00:00",
+  "scope": "Disposable-scratch synthetic controls testing durable evidence export, integrity/secret/binary screening, partial/failed classification, and immutable execution pinning.",
+  "status": "PASS",
+  "suite": "CP06-R7.3-SYNTHETIC-DURABLE-EXPORT-CONTROLS"
+}

@@ -1,0 +1,80 @@
+{
+  "checkpoint": "P1-04-CP06-R7.3-DURABLE-EXPORT-AND-READINESS",
+  "recorded_utc": "2026-12-14T04:29:50Z",
+  "entry_commit": "d9396e75f42a890641e8f74d7393b5de193647ed",
+  "entry_tree": "e252346334c7deb1e5518d9b56dd8b597dc44b17",
+  "entry_parent": "41ecfb2507c0bdf71d76b01634b39b5f017ee697",
+  "file_count": 14,
+  "files": [
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.3/R7-EXECUTION-PACKET.json",
+      "bytes": 6408,
+      "sha256": "5256401e570afdb850ee08611255fccfcb0f5dde873f16d9bcc01cfee709e889"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.3/R7-EXECUTION-PACKET.md",
+      "bytes": 5734,
+      "sha256": "1e8484260b5dc434a1398b1c0e44b83f04331a8afe6a6be5b0457af8d0d53f76"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.3/README.md",
+      "bytes": 1481,
+      "sha256": "c04add5d6337788137af525a763a29ab4cdcd259220772fe3ac3d05c0643591f"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.3/c01-ancestry-verification.json",
+      "bytes": 665,
+      "sha256": "64f3b239e5a8ae110cedeb33e9692e9871fb82762fd001c60ba3a2c67897ebe4"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.3/cold-protocol-controls.json",
+      "bytes": 2460,
+      "sha256": "230d10481daca1da459678b3bc52d1b186d567c67b5b50e48460bfdc3183ed0f"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.3/export-evidence-controls.json",
+      "bytes": 3283,
+      "sha256": "e8b2a4b619f763748210986f57afdaca0708fd86b913d95772230815021fef31"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.3/immutable-execution-pin.json",
+      "bytes": 1136,
+      "sha256": "1cbf6c65f8933509dad686c273d58c61f8f04bfce0b1b2aa22f81d2ad23cfb78"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.3/post-idle-reentry.json",
+      "bytes": 1127,
+      "sha256": "bdca285866813e120df60a297f7ff437b6e90b549e9fe973f64700cf6ed50f3e"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.3/receipt-history-controls.json",
+      "bytes": 2536,
+      "sha256": "5ed9c3e91ba10080ae54805c52ec2ac9e090aaa772eb6b575c5a3afd1c9c99a3"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.3/recovery-controls.json",
+      "bytes": 1088,
+      "sha256": "4d5f86ef5dd59443b25e7ebc05b4de6ca910e7a01bb472b93defe0f3dce74f11"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.3/remote-refs-before.tsv",
+      "bytes": 3285,
+      "sha256": "685f571cfa0983c6317c72bba8148f7ea317fa4824b97c4648bab63f143fedad"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.3/resource-preflight.json",
+      "bytes": 1776,
+      "sha256": "3702ce2b84b94470f83d8c09476497803837db849a132c31b463f2a8d70d1dc8"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.3/stage-boundary-controls.json",
+      "bytes": 5006,
+      "sha256": "c52adb449f73c60f680d7680733b057b4d509343093e4ef94b5e29ce4987cbcf"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.3/tested-source-hashes.json",
+      "bytes": 3508,
+      "sha256": "45a1b29af1987f12c807bc487af5597264aec667236c8454f097c7f2f8c8f2d8"
+    }
+  ]
+}

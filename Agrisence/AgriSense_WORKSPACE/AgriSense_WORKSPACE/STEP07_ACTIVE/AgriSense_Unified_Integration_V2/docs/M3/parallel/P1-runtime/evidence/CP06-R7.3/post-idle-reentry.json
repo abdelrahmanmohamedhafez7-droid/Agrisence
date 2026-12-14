@@ -1,0 +1,34 @@
+{
+  "utc_time": "2026-12-14T04:23:07Z",
+  "hostname": "e2b.local",
+  "workspace_path": "/home/user/Agrisence",
+  "workspace_survived": true,
+  "checkout_restoration_required": false,
+  "execution_branch": "arena/f4ef7b58-agrisence",
+  "local_head": "d9396e75f42a890641e8f74d7393b5de193647ed",
+  "local_tree": "e252346334c7deb1e5518d9b56dd8b597dc44b17",
+  "worktree_clean": true,
+  "git_shallow_status": {
+    "is_shallow": true,
+    "boundary_commits": [
+      "c61b481dfd6c38845c5317644c9b7785c7fda80d",
+      "d80f903eb4d980c8e21d64447c31fc904f860a86"
+    ]
+  },
+  "python_executable": "/usr/bin/python3",
+  "python_version": "3.11.2",
+  "os": "Linux-6.1.158+-x86_64-with-glibc2.36",
+  "architecture": "x86_64",
+  "glibc_version": [
+    "glibc",
+    "2.36"
+  ],
+  "remote_refs_verified": {
+    "arena/f4ef7b58-agrisence": "d9396e75f42a890641e8f74d7393b5de193647ed",
+    "parallel/p1-runtime-recovery": "d9396e75f42a890641e8f74d7393b5de193647ed"
+  },
+  "manifest_entries": 298,
+  "manifest_sha256": "2eab74e8045dd895029dc1c30f67c6bbe33867112869e6dc732e3deeb6575768",
+  "p1_owned_files": 300,
+  "manifest_validation": "PASS"
+}
