@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="4" time="0.163" timestamp="2026-12-14T05:10:48.307293+00:00" hostname="e2b.local"><testcase classname="tests.test_f03_cp03_owner_submission" name="test_expired_newer_stop_cannot_supersede_original" time="0.011"><failure message="AssertionError: assert 'SUPERSEDED' == 'AUTHORIZED'&#10;  &#10;  - AUTHORIZED&#10;  + SUPERSEDED">tests/test_f03_cp03_owner_submission.py:35: in test_expired_newer_stop_cannot_supersede_original
+    assert _state(db, run) == 'AUTHORIZED'
+E   AssertionError: assert 'SUPERSEDED' == 'AUTHORIZED'
+E     
+E     - AUTHORIZED
+E     + SUPERSEDED</failure></testcase><testcase classname="tests.test_f03_cp03_owner_submission" name="test_conflict_does_not_supersede_any_earlier_live_record" time="0.009"><failure message="AssertionError: assert 'SUPERSEDED' == 'AUTHORIZED'&#10;  &#10;  - AUTHORIZED&#10;  + SUPERSEDED">tests/test_f03_cp03_owner_submission.py:49: in test_conflict_does_not_supersede_any_earlier_live_record
+    assert _state(db, old) == 'AUTHORIZED'
+E   AssertionError: assert 'SUPERSEDED' == 'AUTHORIZED'
+E     
+E     - AUTHORIZED
+E     + SUPERSEDED</failure></testcase><testcase classname="tests.test_f03_cp03_owner_submission" name="test_valid_newer_supersedes_once_and_exact_replay_is_idempotent" time="0.008" /><testcase classname="tests.test_f03_cp03_owner_submission" name="test_invalid_stop_shape_cannot_mutate_ledger" time="0.007" /></testsuite></testsuites>

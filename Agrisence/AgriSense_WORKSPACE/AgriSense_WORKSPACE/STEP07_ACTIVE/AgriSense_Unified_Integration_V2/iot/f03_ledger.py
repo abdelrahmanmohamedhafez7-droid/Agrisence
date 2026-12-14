@@ -251,13 +251,16 @@ def submit(conn: sqlite3.Connection, submission: CommandSubmission, *,
         # OLDER version of this same operation is marked SUPERSEDED and the new command
         # proceeds. Same-version live commands are a genuine conflict and are handled
         # below by refusing this submission rather than silently replacing one.
+        # Scan first: returning from a transaction commits it, so superseding an
+        # older command during this scan would make a later conflict destructive.
+        live_older = []
         live_same_version = []
         for prior in commands_for_operation(conn, submission.operation.operation_id,
                                             scoped_to=submission.scope):
             if prior.is_terminal:
                 continue
             if prior.operation_version < submission.operation.operation_version:
-                _supersede(conn, prior.command_id, now_utc)
+                live_older.append(prior)
             else:
                 live_same_version.append(prior)
         if live_same_version:
@@ -281,6 +284,12 @@ def submit(conn: sqlite3.Connection, submission: CommandSubmission, *,
 
         expired = compare_instants(now_utc, submission.expires_at_utc) >= 0
         disposition = 'EXPIRED' if expired else 'AUTHORIZED'
+        # An expired command remains a durable EXPIRED record but has no authority
+        # to supersede an existing live operation. Both the decision and any
+        # supersession remain in the one transaction with the new command.
+        if not expired:
+            for prior in live_older:
+                _supersede(conn, prior.command_id, now_utc)
 
         import json
         conn.execute(
