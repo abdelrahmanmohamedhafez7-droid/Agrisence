@@ -1,0 +1,14 @@
+40e6eb71f4ffa1e720a82bcff31dd6ed13ae07dd	refs/heads/parallel/a5-offline-tooling
+d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d	refs/heads/parallel/a6-storage-auth
+d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d	refs/heads/parallel/a7-secure-transport
+41db190a46bd7427c0077035df8d13c0ceb34a22	refs/heads/parallel/central-integration
+d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d	refs/heads/parallel/integration-preparation
+ad830a796473485dc0ca9c15db4dd8ba842e5fb4	refs/heads/parallel/p1-runtime-recovery
+671ed4c3ef2ec709da2245917de54b82f2332293	refs/heads/parallel/p2-flutter-handoff
+e155d5a2b575226762674164532890c95c225ed9	refs/heads/parallel/p3-engineering-gui
+916d80ad08307e345d620b7474284710567bb830	refs/heads/parallel/p4-embedded-handoff
+709eb6767545324c848fb8a0a04c4207d590efe5	refs/heads/parallel/p5-g01-storage-auth
+3649cc69e16ecd49d80ca08a0bf806738a1f888f	refs/heads/parallel/p6-g03-camera-inference
+3649cc69e16ecd49d80ca08a0bf806738a1f888f	refs/heads/parallel/p7-g04-alerts-notifications
+1e7880fb94c1114c6f06cf39a3ba97c8210e618c	refs/heads/parallel/p8-m5-release-preparation
+d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d	refs/heads/parallel/s4-disease-compatibility

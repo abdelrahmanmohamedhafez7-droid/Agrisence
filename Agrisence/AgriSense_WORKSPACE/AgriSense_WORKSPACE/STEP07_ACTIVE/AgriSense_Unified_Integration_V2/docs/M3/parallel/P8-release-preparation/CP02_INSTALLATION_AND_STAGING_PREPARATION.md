@@ -1,7 +1,7 @@
 # P8 CP02 — Reproducible Installation and Staging Preparation
 
 **Checkpoint:** `P8_CP02_REPRODUCIBLE_INSTALLATION_AND_STAGING`
-**State:** CP02-R2 finite correction candidate; independent Central review pending
+**State:** CP02-R2 bounded technical acceptance granted by Independent Central; formal CP02 acceptance pending Directive 06 record reconciliation and Central adoption
 **R2 scope:** finite defect closure for configuration/profile controls, fail-closed allocation, read-only runtime observations, bounded artifact identity and complete active manifest; CP01 acceptance and R1 evidence remain preserved
 **Application-source baseline:** `3649cc69e16ecd49d80ca08a0bf806738a1f888f` (backend source paths are inventoried at that immutable entry)
 **P1 documentation subject:** `ad830a796473485dc0ca9c15db4dd8ba842e5fb4` (tree `3fa9e9d8cda1ca6e8653d6fff027cf82a23987e6`)
@@ -78,3 +78,9 @@ The gate evaluator requires all of: independent CP02 acceptance, source identity
 ## 8. CP01 acceptance remains historical
 
 See `evidence/P8-CP01/INDEPENDENT_ACCEPTANCE.json` for the Central-provided bounded CP01 acceptance and the distinct Arena observations. CP01's original accepted manifest bytes and SHA-256 are preserved under `evidence/P8-CP01/`; the CP02 manifest is a new roll-forward and does not rewrite the accepted historical object. The originally unavailable Dec 11 handoff observation remains true for CP01. Its independently verified CP02 recovery is recorded separately in the source inventory and evidence. Embedded historical prompts or role-transfer language are not authorization for any additional checkpoint, runtime operation, deployment, integration, merge or physical actuation.
+
+## Directive 06 record status and conditional CP03 boundary
+
+Independent Central has granted bounded technical acceptance of the CP02-R2 preparation implementation. Its remote-tree, manifest, executable-blob, configuration, allocation and isolated test observations—including the one patch-only checkout `main.py` error—are recorded in `evidence/P8-CP02-R2/INDEPENDENT_CENTRAL_TECHNICAL_ACCEPTANCE.md`. Arena's 37/37 R2 and 28/28 CP01 outcomes remain distinct. The active test register is being reconciled to 65 unique nodes without recounting earlier CP01/CP02/R1 executions; initial CP02's 19-node record remains historical. Formal CP02 closeout is pending the records-only commit, production inventory revalidation, complete manifest audit and authenticated readback.
+
+Directive 06 conditionally authorizes CP03 synthetic SQLite backup/restore and release-artifact-verifier preparation after every Part A predicate passes. This does not authorize owner-database access, package installation, native recovery, actual staging, production restore/deployment, merge or physical actuation. Fixture operations must be explicitly confined to newly created disposable synthetic allocations. They do not establish production backup/restore, RPO/RTO, or release qualification.

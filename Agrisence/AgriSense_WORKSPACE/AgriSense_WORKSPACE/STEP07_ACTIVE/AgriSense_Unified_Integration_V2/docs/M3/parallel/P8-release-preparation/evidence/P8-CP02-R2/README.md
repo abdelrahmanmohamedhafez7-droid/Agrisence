@@ -10,6 +10,9 @@ Expected generated records:
 - `causal_controls.json` — disposable counterfactual guard-bypass assertions.
 - `R2_EVIDENCE_MANIFEST.json` — immutable hashes/lengths of the R2 evidence records.
 - `R2_EXECUTION_RECORD.json` — exact final test commands/results and summarized intermediate diagnostic failure causes.
+- `INDEPENDENT_CENTRAL_TECHNICAL_ACCEPTANCE.md` — bounded Central technical disposition and review findings supplied under Directive 06; no raw Central logs are fabricated.
+- `CP02_RECORD_RECONCILIATION.json` and `CP02_RECORD_INVENTORY_VALIDATION.log` — current 65-node unique inventory reconciliation and actual production inventory validation.
+- `PROTECTED_REFS_BEFORE_CLOSEOUT.txt` — authenticated entry snapshot of protected parallel refs.
 - `ACTIVE_MANIFEST_IDENTITY.json` — post-generation active handoff manifest digest and byte length.
 
 Central review remains separate from Arena execution results. No Central review result is inferred by these local artifacts.

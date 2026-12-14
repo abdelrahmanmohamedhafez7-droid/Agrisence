@@ -1,6 +1,6 @@
 # P8 CP02-R2 finite correction matrix
 
-**Disposition:** implementation and regression evidence are being assembled on `refs/heads/arena/21be6054-agrisence`. This matrix is not CP02 acceptance, P8 advancement, runtime qualification, staging authorization, or deployment evidence. CP01's accepted manifest and evidence are preserved unchanged; CP02-R1 artifacts remain immutable historical evidence.
+**Disposition:** Independent Central granted bounded technical acceptance of the CP02-R2 implementation. Formal CP02 acceptance remains pending records-only closeout and Central adoption. This matrix is not P8 advancement, runtime qualification, staging authorization, or deployment evidence. CP01's accepted manifest and evidence are preserved unchanged; CP02-R1 artifacts remain immutable historical evidence.
 
 | Defect / acceptance control | R2 correction | Regression / evidence |
 |---|---|---|
@@ -24,5 +24,5 @@
 
 - No full backend regression, package installation, native recovery, actual staging, production deployment, merge, owner database access, or physical actuation was run.
 - Runtime observations are read-only. No secret store, broker, model, database, or network endpoint was accessed.
-- Arena's earlier CP02-R1 focused run was 26/26 and CP01 regression 28/28. User-reported independent Central R1 review was 25 passing and one documentation/source consistency failure because the patch-only checkout lacked protected backend `main.py`; this is not an independent complete pass. These result sets are distinct.
-- The known C08 per-wheel 768 MiB check remains unexecuted and unavailable. No formal acceptance is claimed.
+- Arena's exact R2 focused run was 37/37 and CP01 regression 28/28. Central's R2 patch-derived execution collected 65 controls: CP01 28 pass, CP02-R2 36 pass, one environment-related `FileNotFoundError` because protected backend `main.py` was absent; authenticated GitHub inspection subsequently confirmed five static source assertions. This is not a complete 65/65 independent executable pass. Central granted bounded technical acceptance; formal closeout is reconciled separately. Arena and Central results remain distinct.
+- The known C08 per-wheel 768 MiB check remains unexecuted and unavailable. Runtime and distribution qualification remain unclaimed. No formal M5/final-release acceptance is claimed.

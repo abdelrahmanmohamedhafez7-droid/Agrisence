@@ -29,3 +29,10 @@ CP01 R1 corrected duplicate-node and trusted repository identity validation, rec
 - Bounded artifact identity with tracked regular-file, non-symlink containment, exact byte length, SHA-256, clean checkout and actual Git identity checks.
 - Added an exact active handoff manifest auditor and the CP02-R2 correction matrix/evidence index.
 - CP01 acceptance, R1 evidence, and historical CP02 manifest bytes remain preserved. C08 per-wheel remains unexecuted/unavailable; no staging, install, deployment, merge, or formal acceptance is claimed.
+
+## Directive 06 — CP02 record reconciliation and conditional CP03
+
+- Persisted Independent Central's bounded CP02-R2 technical acceptance without fabricating raw Central logs; recorded the patch-only CP01 28-pass plus CP02-R2 36-pass/one-error execution separately from Arena's CP01 28/28 and CP02-R2 37/37 runs.
+- Reconciled `SOURCE_INVENTORY.json` to 65 unique current test nodes (28 CP01 plus 37 CP02-R2), preserving the initial CP02 19-node inventory and CP02-R1/CP01 run history separately; retained all 15 explicit exclusions.
+- Revalidated 118 immutable source records and corrected current Dec 11 handoff authority while preserving CP01-time unavailability.
+- CP03 is conditionally authorized for synthetic SQLite fixture and release-verifier preparation only after Part A publication/readback predicates; owner/production DB access, live backup/restore, actual staging and deployment remain prohibited.

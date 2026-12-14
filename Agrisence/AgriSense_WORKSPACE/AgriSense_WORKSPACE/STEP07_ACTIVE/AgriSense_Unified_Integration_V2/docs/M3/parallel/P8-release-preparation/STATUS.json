@@ -1,8 +1,8 @@
 {
   "schema_version": 2,
-  "directive": "Directive 05",
-  "checkpoint": "P8_CP02_R2_FINITE_DEFECT_CLOSURE",
-  "disposition": "CP02_R2_CORRECTION_CANDIDATE_PENDING_INDEPENDENT_REVIEW; NOT_FORMALLY_ACCEPTED",
+  "directive": "Directive 06",
+  "checkpoint": "P8_CP02_R2_RECORD_CLOSEOUT",
+  "disposition": "CP02_RECORDS_RECONCILED; TECHNICAL_ACCEPTANCE_GRANTED; FORMAL_ACCEPTANCE_PENDING_CENTRAL_ADOPTION; CP03_CONDITIONALLY_AUTHORIZED",
   "execution_ref": "refs/heads/arena/21be6054-agrisence",
   "entry_subject": {
     "head": "faddc4e89b0571011ec49597222135b29528f810",
@@ -38,7 +38,21 @@
       "failure_cause": "FileNotFoundError in documentation/source consistency test because patch-only checkout lacked protected backend main.py",
       "classification": "environment-related incomplete independent result; not a complete pass"
     },
-    "r2": "NOT_RECEIVED"
+    "r2": {
+      "disposition": "BOUNDED_TECHNICAL_ACCEPTANCE_GRANTED",
+      "reviewed_head": "9f572a1371339c5c632c29ed70fdd93b4cec425e",
+      "reviewed_tree": "cabcc13f954980d7c13e6ab2c3df25b286ba3620",
+      "reviewed_parent": "f0ce9ddf798cd32e4a9865fc59699f384fd42fe2",
+      "central_tests": {
+        "collected": 65,
+        "passed": 64,
+        "failures": 0,
+        "errors": 1,
+        "skipped": 0
+      },
+      "error_cause": "Patch-only checkout lacked protected backend main.py; subsequent authenticated GitHub inspection confirmed five static source assertions. Not a complete 65/65 independent executable pass.",
+      "review_record": "evidence/P8-CP02-R2/INDEPENDENT_CENTRAL_TECHNICAL_ACCEPTANCE.md"
+    }
   },
   "arena_prior_r1_result": {
     "cp01": "28/28 passed",
@@ -64,12 +78,54 @@
     "secret_store_access": true
   },
   "arena_r2_local_results": {
-    "focused_controls": {"collected": 37, "passed": 37, "failures": 0, "errors": 0, "skipped": 0, "junit": "evidence/P8-CP02-R2/focused_tests.junit.xml"},
-    "cp01_regression": {"collected": 28, "passed": 28, "failures": 0, "errors": 0, "skipped": 0, "junit": "evidence/P8-CP02-R2/cp01_regression.junit.xml"},
+    "focused_controls": {
+      "collected": 37,
+      "passed": 37,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit": "evidence/P8-CP02-R2/focused_tests.junit.xml"
+    },
+    "cp01_regression": {
+      "collected": 28,
+      "passed": 28,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit": "evidence/P8-CP02-R2/cp01_regression.junit.xml"
+    },
     "causal_controls": "3 disposable in-memory counterfactual guard-bypass mutations rejected by assertions",
     "full_backend_regression": "NOT_RUN"
   },
   "official_p8_advanced": false,
   "formal_acceptance": false,
-  "qualification_claimed": false
+  "qualification_claimed": false,
+  "cp02_record_reconciliation": {
+    "state": "PASS",
+    "current_unique_nodes": 65,
+    "cp01_nodes": 28,
+    "cp02_r2_nodes": 37,
+    "historical_initial_cp02_nodes": 19,
+    "historical_cp02_r1_arena_nodes": 26,
+    "test_exclusions": 15,
+    "source_records": 118,
+    "production_inventory_validation": "PASS; 118 source records; 65 current unique test nodes; 15 explicit exclusions",
+    "central_r2_technical_acceptance": "GRANTED",
+    "formal_acceptance": "PENDING_CENTRAL_ADOPTION",
+    "entry_manifest_identity": {
+      "bytes": 30001,
+      "sha256": "90db411968a07c03c64b0a9ac097ba25b13aac6d6884b571f01aa8b2a86b0ba9"
+    },
+    "reconciliation_record": "evidence/P8-CP02-R2/CP02_RECORD_RECONCILIATION.json"
+  },
+  "cp03_execution": {
+    "authorization": "CONDITIONALLY_AUTHORIZED_BY_DIRECTIVE_06",
+    "entry_gate": "PART_A_RECORDS_RECONCILED; FINAL_MANIFEST_AND_PUBLICATION_READBACK_PENDING",
+    "scope": "disposable synthetic fixture and release-verifier preparation only",
+    "owner_database_access": false,
+    "package_installation": false,
+    "native_runtime_recovery": false,
+    "actual_staging": false,
+    "production_deployment": false
+  }
 }
