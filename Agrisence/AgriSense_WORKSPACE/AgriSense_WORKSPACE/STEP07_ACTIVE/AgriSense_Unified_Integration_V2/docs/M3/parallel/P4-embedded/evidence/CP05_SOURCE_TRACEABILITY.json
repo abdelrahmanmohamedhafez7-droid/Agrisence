@@ -1,0 +1,5127 @@
+{
+  "BASE": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+  "entry": "295b3b78942cd69bce58da4c5765c262ecb15180",
+  "source_pins": [
+    {
+      "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f01_contracts.py",
+      "blob": "33b3d6330de56f6df14e97790a25e30c21a0f45f",
+      "sha256": "2798037d7aad2626723f629da272a2e69f1ff33de180b95a8661a8f9b0a58452",
+      "symbols": [
+        "_extended_body",
+        "_body_v2",
+        "_body_v3",
+        "_matching_target",
+        "correlate_capture_claims",
+        "correlate_image_claims"
+      ],
+      "reviewed_ranges": [
+        [
+          20,
+          27
+        ],
+        [
+          394,
+          438
+        ],
+        [
+          477,
+          510
+        ],
+        [
+          607,
+          618
+        ],
+        [
+          651,
+          671
+        ]
+      ],
+      "source_symbols_and_ranges": [
+        {
+          "symbol": "_extended_body",
+          "lines": [
+            404,
+            435
+          ]
+        },
+        {
+          "symbol": "_body_v2",
+          "lines": [
+            477,
+            510
+          ]
+        },
+        {
+          "symbol": "_body_v3",
+          "lines": [
+            513,
+            550
+          ]
+        },
+        {
+          "symbol": "_matching_target",
+          "lines": [
+            609,
+            616
+          ]
+        },
+        {
+          "symbol": "correlate_capture_claims",
+          "lines": [
+            651,
+            659
+          ]
+        },
+        {
+          "symbol": "correlate_image_claims",
+          "lines": [
+            662,
+            671
+          ]
+        }
+      ]
+    },
+    {
+      "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_camera_node.py",
+      "blob": "5dd07a894b0df2278c4438da5daa951b49d779db",
+      "sha256": "7d2fc2e7fc277bc4f54e39ba5515c1c21f57094abb4868729c6b949328833e91",
+      "symbols": [
+        "CameraNodeSimulator",
+        "CAPTURE_ADMISSION_BLOCKER"
+      ],
+      "reviewed_ranges": [
+        [
+          1,
+          62
+        ],
+        [
+          75,
+          237
+        ]
+      ],
+      "source_symbols_and_ranges": [
+        {
+          "symbol": "CameraNodeSimulator",
+          "lines": [
+            75,
+            236
+          ]
+        },
+        {
+          "symbol": "CAPTURE_ADMISSION_BLOCKER",
+          "lines": [
+            44,
+            62
+          ]
+        }
+      ]
+    },
+    {
+      "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_transport.py",
+      "blob": "b5697b7f196574902c817e9132558c091d704958",
+      "sha256": "0aee63e1244bed81b720b18a9d243560bf0409c7b33ed251d5c01f6a162d99f0",
+      "symbols": [
+        "INBOUND_DELIVERY_KINDS"
+      ],
+      "reviewed_ranges": [
+        [
+          70,
+          90
+        ]
+      ],
+      "source_symbols_and_ranges": [
+        {
+          "symbol": "INBOUND_DELIVERY_KINDS",
+          "lines": [
+            84,
+            84
+          ]
+        }
+      ]
+    },
+    {
+      "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f03_contracts.py",
+      "blob": "ab9d924024ef977c4ec722ce3d1b76685e2aa7dd",
+      "sha256": "4cb2dabaee2a954be0b35389123eaff85f0faa0c490721609fa23a0635ed7fd7",
+      "symbols": [
+        "INTENTS"
+      ],
+      "reviewed_ranges": [
+        [
+          76,
+          90
+        ]
+      ],
+      "source_symbols_and_ranges": [
+        {
+          "symbol": "INTENTS",
+          "lines": [
+            80,
+            80
+          ]
+        }
+      ]
+    },
+    {
+      "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/agrisense/images.py",
+      "blob": "c8f9461a1f1ee5f4217c3cfd761b1f13c8ba80ed",
+      "sha256": "fdaf1aa3524050a60a1f8ec078d2028d0ec2d35e93717ca07b8bb37ac0e87f3f",
+      "symbols": [
+        "read_upload",
+        "image_guidance"
+      ],
+      "reviewed_ranges": [
+        [
+          1,
+          61
+        ]
+      ],
+      "source_symbols_and_ranges": [
+        {
+          "symbol": "read_upload",
+          "lines": [
+            15,
+            43
+          ]
+        },
+        {
+          "symbol": "image_guidance",
+          "lines": [
+            45,
+            61
+          ]
+        }
+      ]
+    },
+    {
+      "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/agrisense/adapters.py",
+      "blob": "b6fd0b882987e8e1d9912ad3c28a16f5e2ed8ef7",
+      "sha256": "765b8f0edb49e838834d320844d7d98386d3dcde8dde07dc0793d1763af9c9c4",
+      "symbols": [
+        "get_adapter",
+        "predict"
+      ],
+      "reviewed_ranges": [
+        [
+          154,
+          230
+        ]
+      ],
+      "source_symbols_and_ranges": [
+        {
+          "symbol": "get_adapter",
+          "lines": [
+            156,
+            167
+          ]
+        },
+        {
+          "symbol": "predict",
+          "lines": [
+            174,
+            230
+          ]
+        }
+      ]
+    },
+    {
+      "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/unified_workflow.py",
+      "blob": "448f4a6886b82eeddbf38cc2b6f895c36f25c849",
+      "sha256": "21f036b97bb7352347fb691256506f1586dffb750c8446b3cea9d4a5923118ad",
+      "symbols": [
+        "_result"
+      ],
+      "reviewed_ranges": [
+        [
+          1388,
+          1403
+        ]
+      ],
+      "source_symbols_and_ranges": [
+        {
+          "symbol": "_result",
+          "lines": [
+            960,
+            1403
+          ]
+        }
+      ]
+    },
+    {
+      "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+      "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+      "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d",
+      "symbols": [],
+      "reviewed_ranges": [
+        [
+          89,
+          102
+        ],
+        [
+          194,
+          224
+        ],
+        [
+          292,
+          302
+        ],
+        [
+          326,
+          365
+        ]
+      ]
+    },
+    {
+      "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/model_registry.json",
+      "blob": "0b002bfc617017c78a62a191ca0b6881887b97ac",
+      "sha256": "293a96280fc05aacbd3383640ad7ff40878654a10c75a8c222a1ef42f6b2bab8",
+      "symbols": [],
+      "reviewed_ranges": []
+    }
+  ],
+  "accepted_reference_pins": [
+    {
+      "subject": "295b3b78942cd69bce58da4c5765c262ecb15180",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/CONTRACT_MANIFEST.json",
+      "blob": "a786d25cb848ef3eda8f86c732097fe6d63310fa",
+      "sha256": "00a18c9c80a1400a61e29346b654ba12bfe48f4affe7dd96b0e705aa45db4abc"
+    },
+    {
+      "subject": "295b3b78942cd69bce58da4c5765c262ecb15180",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/WIRE_MESSAGE_CONTRACT_REFERENCE.md",
+      "blob": "7b0a1ac1fef4d6c077a00e1e244cb1de11c0ba45",
+      "sha256": "02ecf1a8ad2fe9dac87c57b8911015d615738ca9956515ae5d7d5e6f4a732c5c"
+    },
+    {
+      "subject": "295b3b78942cd69bce58da4c5765c262ecb15180",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/MQTT_TLS_AND_TRANSPORT_PROFILE.md",
+      "blob": "7c829900373154e48e257d5277abf1701c98c626",
+      "sha256": "ded1e621ddf20664eda1f5ae829b81a0428f23dad9a7ccd60b8773688db5694f"
+    },
+    {
+      "subject": "295b3b78942cd69bce58da4c5765c262ecb15180",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/IDENTITY_ENROLLMENT_AND_SESSION_CONTRACT.md",
+      "blob": "dd37884f214da1ab741c3f1e3329f073c1e3705d",
+      "sha256": "2b14478c0da5df6b2f734b5ccca511c559c85493ee50b308bd0185b09a080d4b"
+    },
+    {
+      "subject": "295b3b78942cd69bce58da4c5765c262ecb15180",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/HARDWARE_MEASUREMENT_AND_BINDING_MATRIX.md",
+      "blob": "d3eabd8fde89839ff7db6d1794f041c8576b593f",
+      "sha256": "4a5e59de77ddc09c52d4647ae7235a725987c77b2d77ee1f8c58aaa757fde20b"
+    },
+    {
+      "subject": "295b3b78942cd69bce58da4c5765c262ecb15180",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/architecture/CAMERA_NODE_ARCHITECTURE.md",
+      "blob": "6894bb9ce4fc5bc2faa3cdf645575004cd8e5e76",
+      "sha256": "3d4c17dac2e6acaa61665bea6df9d555ddc1595a8c58bbe564b5ae8f183249de"
+    },
+    {
+      "subject": "295b3b78942cd69bce58da4c5765c262ecb15180",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/architecture/MAIN_NODE_ARCHITECTURE.md",
+      "blob": "c6a8e8e16099063c681917e2bdc545652352a3b1",
+      "sha256": "4c03cce7be167a37d57522647deba39651458773932e2a07348b341ce33ea23d"
+    },
+    {
+      "subject": "295b3b78942cd69bce58da4c5765c262ecb15180",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/architecture/PERSISTENCE_AND_RECOVERY_MATRIX.json",
+      "blob": "b1ff542cab27b69645f04f1d5bf8d38c234a3ef1",
+      "sha256": "3c2aeccabc2d3b73de263eda9f2cda4a8f08d50daf71be7862cac9d1b586cc76"
+    },
+    {
+      "subject": "295b3b78942cd69bce58da4c5765c262ecb15180",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/architecture/HARDWARE_AND_FIRMWARE_GATE_REGISTER.json",
+      "blob": "057ddd8bca7e6ce67994bd44fca669647063a1ab",
+      "sha256": "e77ef07784b674e4916aa6695631582c5902e94de81853f7364fb0047ab26d4f"
+    },
+    {
+      "subject": "295b3b78942cd69bce58da4c5765c262ecb15180",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R4_B_COMMAND_EFFECT_AND_TRUST_CHAIN.json",
+      "blob": "33e927942d05d3051f4b0d4e02742415e8c45a52",
+      "sha256": "043ca0474ddf9973020a23904f314df19d2aa6d1ad9027329b14e0e33d4569b7"
+    },
+    {
+      "subject": "295b3b78942cd69bce58da4c5765c262ecb15180",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R6_C_FINAL_CONSUMER_CENSUS.json",
+      "blob": "39937338d5955edd1ef874712087f016f955fc6a",
+      "sha256": "0a28a4d3c7fa48a777d142176abc6b79f7952143c9a9e0c1a09e0899a588c844"
+    },
+    {
+      "subject": "295b3b78942cd69bce58da4c5765c262ecb15180",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R2_JOURNEY_AND_MODEL_APPLICABILITY.json",
+      "blob": "e723934ce7d72dc44293ecfc524b9c5a9a165736",
+      "sha256": "3bd84e2cdc987dcbf0b6c25c0a4e9801e92e9955b603d2fbfae370e9bec4e9e8"
+    },
+    {
+      "subject": "295b3b78942cd69bce58da4c5765c262ecb15180",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R3_JOURNEY_ROUTING_MATRIX.json",
+      "blob": "f6ff17ad65c5a583b8a2b8d5d901ac2481650e0f",
+      "sha256": "7dec7c494983e42e67b4adac8078900aa7fcd3907f333d774e3aec8b868ee7ae"
+    },
+    {
+      "subject": "295b3b78942cd69bce58da4c5765c262ecb15180",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R3_SCIENCE_AND_FRESHNESS_CENSUS.json",
+      "blob": "c4325875df9939071b76000c72bb4e1af55d6f6a",
+      "sha256": "b8e33aaa9fd043aea1de3b7b73f98c29ff9ffdd2c06b38486a25ff47a4cf7432"
+    },
+    {
+      "subject": "295b3b78942cd69bce58da4c5765c262ecb15180",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R8_A_PLAN_AND_HISTORY_CLOSURE.md",
+      "blob": "ef8d209f3e67e8aec4332a8f3eadcbb5e3675fba",
+      "sha256": "885a47dff05ee492421518d16b930920d9a7abb2e433ccaa95e89515b958a190"
+    },
+    {
+      "subject": "295b3b78942cd69bce58da4c5765c262ecb15180",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/schemas/f01/v1/message.schema.json",
+      "blob": "adc70f2190d9004baa1cab1ea7ca4167abcaa6c8",
+      "sha256": "1883f433b5b75c661b3055b7e9da48c607016983b4b1cea9cad6e6f39c816459"
+    },
+    {
+      "subject": "295b3b78942cd69bce58da4c5765c262ecb15180",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/schemas/f01/v2/message.schema.json",
+      "blob": "009f6eb949fbb264643949e561eaab9aa5a2f9c7",
+      "sha256": "646509361d236a0af0c7c3cbc8c9bd9fc1e99f1588e483b65e91542db0173d38"
+    },
+    {
+      "subject": "295b3b78942cd69bce58da4c5765c262ecb15180",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/schemas/f01/v3/message.schema.json",
+      "blob": "09a0c1ffa40e466f3f9ef117c733260ae7431665",
+      "sha256": "5d3e43e992079c5cd21411bbde31c409578a9abb8a2e184677330332a9ba4648"
+    },
+    {
+      "subject": "295b3b78942cd69bce58da4c5765c262ecb15180",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_INDEPENDENT_CENTRAL_ACCEPTANCE.json",
+      "blob": "2491bee828a642319f740193b4e27d2f9e04f07a",
+      "sha256": "f42d0dca54737b7c9d9cc1697dfd1e038400937afe895204f1c5c0c997759575"
+    },
+    {
+      "subject": "295b3b78942cd69bce58da4c5765c262ecb15180",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP02_INDEPENDENT_CENTRAL_ACCEPTANCE.json",
+      "blob": "8712916966b12d9131dd0b14bea7bd5b4faeef27",
+      "sha256": "d31dba5fd01d3171571aff79d4a835aa22114dcdcfb682ce9b16fb7c65c0e220"
+    },
+    {
+      "subject": "295b3b78942cd69bce58da4c5765c262ecb15180",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP03_INDEPENDENT_CENTRAL_ACCEPTANCE.json",
+      "blob": "b9a141ad0359ab511553ab177aee6d7ec885c81d",
+      "sha256": "28c9b704f7b829220bd844a0ea37a280d89f199d14c03cc77b1fa7caa9996136"
+    },
+    {
+      "subject": "295b3b78942cd69bce58da4c5765c262ecb15180",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP04_INDEPENDENT_CENTRAL_ACCEPTANCE.json",
+      "blob": "ca5732666db7b799ace695cf7a6fee3c7e84927a",
+      "sha256": "32aa6988d069952d436488069e20707f8783440ac2ba3f3c47a4969582e44b69"
+    },
+    {
+      "subject": "295b3b78942cd69bce58da4c5765c262ecb15180",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/GENERAL_CENTRAL_SHARED_CONTRACT_DISPOSITION.md",
+      "blob": "b89237f91100957e90ece3eef726c407fd2b217e",
+      "sha256": "8a5c0f33f050ea6cc466680ce4f4046438b226f0ccade90e0aa9b937907d6e09"
+    },
+    {
+      "subject": "295b3b78942cd69bce58da4c5765c262ecb15180",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/GENERAL_CENTRAL_TTL01_DISPOSITION.md",
+      "blob": "94f2a51cb7508b0b278135b1f996c05c02e45062",
+      "sha256": "1b76a88186aa64527ac016673f71d2e7a49be6daa91494328e77e6f100bfcc7a"
+    },
+    {
+      "subject": "295b3b78942cd69bce58da4c5765c262ecb15180",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/GENERAL_CENTRAL_TTL01_SUPPLEMENTARY_UPDATE.md",
+      "blob": "d7cd284b65534a228cf3c9d0c14c7e0ea1a653e2",
+      "sha256": "ba0ce81aa21f336c1ed533d8da78dc59f30df27e0d8511d6e6f6dbc3902f5138"
+    },
+    {
+      "subject": "295b3b78942cd69bce58da4c5765c262ecb15180",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/valid/v3-capture_request.wire",
+      "blob": "ee8ce48d6eb854ebd3158bfbbac3791a7276f7b1",
+      "sha256": "f149388c6432fe16396504e4268522b39a002410b24e619b091ef62775a8ab93"
+    },
+    {
+      "subject": "295b3b78942cd69bce58da4c5765c262ecb15180",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/valid/v3-capture_status.wire",
+      "blob": "3fad27cc05a43cf5121f0c4dedebe49f292a7a22",
+      "sha256": "91946cffae851065e9629c615cadef579f55a9fcf9b00ae9588fab429c38f775"
+    },
+    {
+      "subject": "295b3b78942cd69bce58da4c5765c262ecb15180",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/valid/v3-image_upload.wire",
+      "blob": "cecdf3b994be7554f6d4c2cd6b6872157417872e",
+      "sha256": "b00ebff1260993a1b0dbbfadf15f0dd37ea3aa99a2612095b8b66e312f6657d3"
+    },
+    {
+      "subject": "295b3b78942cd69bce58da4c5765c262ecb15180",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/valid/v3-image_receipt.wire",
+      "blob": "486ae54bf05f4186f39bbf39a47faa8864c06321",
+      "sha256": "80cbc66261e906d70f0fb217fae8486f6b848c834fe57a0fb24f0fd05dde228b"
+    }
+  ],
+  "requirements": [
+    {
+      "requirement_id": "CP05-A",
+      "requirement": "Exact four F01kinds,independentidentity/authority and BASEconsumer gap",
+      "exact_sources": [
+        {
+          "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f01_contracts.py",
+          "blob": "33b3d6330de56f6df14e97790a25e30c21a0f45f",
+          "sha256": "2798037d7aad2626723f629da272a2e69f1ff33de180b95a8661a8f9b0a58452",
+          "symbols": [
+            "_extended_body",
+            "_body_v2",
+            "_body_v3",
+            "_matching_target",
+            "correlate_capture_claims",
+            "correlate_image_claims"
+          ],
+          "reviewed_ranges": [
+            [
+              20,
+              27
+            ],
+            [
+              394,
+              438
+            ],
+            [
+              477,
+              510
+            ],
+            [
+              607,
+              618
+            ],
+            [
+              651,
+              671
+            ]
+          ],
+          "source_symbols_and_ranges": [
+            {
+              "symbol": "_extended_body",
+              "lines": [
+                404,
+                435
+              ]
+            },
+            {
+              "symbol": "_body_v2",
+              "lines": [
+                477,
+                510
+              ]
+            },
+            {
+              "symbol": "_body_v3",
+              "lines": [
+                513,
+                550
+              ]
+            },
+            {
+              "symbol": "_matching_target",
+              "lines": [
+                609,
+                616
+              ]
+            },
+            {
+              "symbol": "correlate_capture_claims",
+              "lines": [
+                651,
+                659
+              ]
+            },
+            {
+              "symbol": "correlate_image_claims",
+              "lines": [
+                662,
+                671
+              ]
+            }
+          ]
+        },
+        {
+          "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_camera_node.py",
+          "blob": "5dd07a894b0df2278c4438da5daa951b49d779db",
+          "sha256": "7d2fc2e7fc277bc4f54e39ba5515c1c21f57094abb4868729c6b949328833e91",
+          "symbols": [
+            "CameraNodeSimulator",
+            "CAPTURE_ADMISSION_BLOCKER"
+          ],
+          "reviewed_ranges": [
+            [
+              1,
+              62
+            ],
+            [
+              75,
+              237
+            ]
+          ],
+          "source_symbols_and_ranges": [
+            {
+              "symbol": "CameraNodeSimulator",
+              "lines": [
+                75,
+                236
+              ]
+            },
+            {
+              "symbol": "CAPTURE_ADMISSION_BLOCKER",
+              "lines": [
+                44,
+                62
+              ]
+            }
+          ]
+        },
+        {
+          "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_transport.py",
+          "blob": "b5697b7f196574902c817e9132558c091d704958",
+          "sha256": "0aee63e1244bed81b720b18a9d243560bf0409c7b33ed251d5c01f6a162d99f0",
+          "symbols": [
+            "INBOUND_DELIVERY_KINDS"
+          ],
+          "reviewed_ranges": [
+            [
+              70,
+              90
+            ]
+          ],
+          "source_symbols_and_ranges": [
+            {
+              "symbol": "INBOUND_DELIVERY_KINDS",
+              "lines": [
+                84,
+                84
+              ]
+            }
+          ]
+        },
+        {
+          "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f03_contracts.py",
+          "blob": "ab9d924024ef977c4ec722ce3d1b76685e2aa7dd",
+          "sha256": "4cb2dabaee2a954be0b35389123eaff85f0faa0c490721609fa23a0635ed7fd7",
+          "symbols": [
+            "INTENTS"
+          ],
+          "reviewed_ranges": [
+            [
+              76,
+              90
+            ]
+          ],
+          "source_symbols_and_ranges": [
+            {
+              "symbol": "INTENTS",
+              "lines": [
+                80,
+                80
+              ]
+            }
+          ]
+        }
+      ],
+      "local_design_source": {
+        "subject": "LOCAL_CP05_CANDIDATE_CONTENT",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/camera_indicator_reference/model.py",
+        "blob": "a59d1fc25cd7a8b9ea5d621172d3ce146b26c3cf",
+        "sha256": "e14846b4f912ed74cd678f66194d98c7dc7400cc8feb251f7e91bd57d7702d09",
+        "symbol": "Camera.eligible",
+        "lines": [
+          93,
+          105
+        ]
+      },
+      "supporting_scenarios": [
+        "cam_eligible",
+        "cam_wrong_identity",
+        "cam_wrong_binding",
+        "cam_live_gate",
+        "cam_authority",
+        "cam_unvalidated"
+      ],
+      "actual_results": [
+        {
+          "scenario_id": "cam_eligible",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "cam_wrong_identity",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "cam_wrong_binding",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "cam_live_gate",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "cam_authority",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "cam_unvalidated",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "BASEsource/schema review with explicit injected priorvalidation; strictparserNOTexecuted",
+      "pending_owner": "GeneralCentral G03/G04/finalshared/F05;embeddedtarget/physicalteam"
+    },
+    {
+      "requirement_id": "CP05-B",
+      "requirement": "Finite reserve/capture/upload/receipt/recovery ownership",
+      "exact_sources": [
+        {
+          "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f01_contracts.py",
+          "blob": "33b3d6330de56f6df14e97790a25e30c21a0f45f",
+          "sha256": "2798037d7aad2626723f629da272a2e69f1ff33de180b95a8661a8f9b0a58452",
+          "symbols": [
+            "_extended_body",
+            "_body_v2",
+            "_body_v3",
+            "_matching_target",
+            "correlate_capture_claims",
+            "correlate_image_claims"
+          ],
+          "reviewed_ranges": [
+            [
+              20,
+              27
+            ],
+            [
+              394,
+              438
+            ],
+            [
+              477,
+              510
+            ],
+            [
+              607,
+              618
+            ],
+            [
+              651,
+              671
+            ]
+          ],
+          "source_symbols_and_ranges": [
+            {
+              "symbol": "_extended_body",
+              "lines": [
+                404,
+                435
+              ]
+            },
+            {
+              "symbol": "_body_v2",
+              "lines": [
+                477,
+                510
+              ]
+            },
+            {
+              "symbol": "_body_v3",
+              "lines": [
+                513,
+                550
+              ]
+            },
+            {
+              "symbol": "_matching_target",
+              "lines": [
+                609,
+                616
+              ]
+            },
+            {
+              "symbol": "correlate_capture_claims",
+              "lines": [
+                651,
+                659
+              ]
+            },
+            {
+              "symbol": "correlate_image_claims",
+              "lines": [
+                662,
+                671
+              ]
+            }
+          ]
+        },
+        {
+          "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_camera_node.py",
+          "blob": "5dd07a894b0df2278c4438da5daa951b49d779db",
+          "sha256": "7d2fc2e7fc277bc4f54e39ba5515c1c21f57094abb4868729c6b949328833e91",
+          "symbols": [
+            "CameraNodeSimulator",
+            "CAPTURE_ADMISSION_BLOCKER"
+          ],
+          "reviewed_ranges": [
+            [
+              1,
+              62
+            ],
+            [
+              75,
+              237
+            ]
+          ],
+          "source_symbols_and_ranges": [
+            {
+              "symbol": "CameraNodeSimulator",
+              "lines": [
+                75,
+                236
+              ]
+            },
+            {
+              "symbol": "CAPTURE_ADMISSION_BLOCKER",
+              "lines": [
+                44,
+                62
+              ]
+            }
+          ]
+        },
+        {
+          "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+          "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+          "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d",
+          "symbols": [],
+          "reviewed_ranges": [
+            [
+              89,
+              102
+            ],
+            [
+              194,
+              224
+            ],
+            [
+              292,
+              302
+            ],
+            [
+              326,
+              365
+            ]
+          ]
+        }
+      ],
+      "local_design_source": {
+        "subject": "LOCAL_CP05_CANDIDATE_CONTENT",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/camera_indicator_reference/model.py",
+        "blob": "a59d1fc25cd7a8b9ea5d621172d3ce146b26c3cf",
+        "sha256": "e14846b4f912ed74cd678f66194d98c7dc7400cc8feb251f7e91bd57d7702d09",
+        "symbol": "Camera.boot",
+        "lines": [
+          88,
+          92
+        ]
+      },
+      "supporting_scenarios": [
+        "cam_restart",
+        "cam_missing_snapshot",
+        "cam_corrupt_journal",
+        "cam_queue_full",
+        "cam_buffer_full"
+      ],
+      "actual_results": [
+        {
+          "scenario_id": "cam_restart",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "cam_missing_snapshot",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "cam_corrupt_journal",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "cam_queue_full",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "cam_buffer_full",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed inert local behavior;no physical/shared acceptance",
+      "pending_owner": "GeneralCentral G03/G04/finalshared/F05;embeddedtarget/physicalteam"
+    },
+    {
+      "requirement_id": "CP05-C",
+      "requirement": "Exactbytehash/length,syntheticdecodeproof,actualBASEengineeringlimits and futureHTTPS",
+      "exact_sources": [
+        {
+          "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f01_contracts.py",
+          "blob": "33b3d6330de56f6df14e97790a25e30c21a0f45f",
+          "sha256": "2798037d7aad2626723f629da272a2e69f1ff33de180b95a8661a8f9b0a58452",
+          "symbols": [
+            "_extended_body",
+            "_body_v2",
+            "_body_v3",
+            "_matching_target",
+            "correlate_capture_claims",
+            "correlate_image_claims"
+          ],
+          "reviewed_ranges": [
+            [
+              20,
+              27
+            ],
+            [
+              394,
+              438
+            ],
+            [
+              477,
+              510
+            ],
+            [
+              607,
+              618
+            ],
+            [
+              651,
+              671
+            ]
+          ],
+          "source_symbols_and_ranges": [
+            {
+              "symbol": "_extended_body",
+              "lines": [
+                404,
+                435
+              ]
+            },
+            {
+              "symbol": "_body_v2",
+              "lines": [
+                477,
+                510
+              ]
+            },
+            {
+              "symbol": "_body_v3",
+              "lines": [
+                513,
+                550
+              ]
+            },
+            {
+              "symbol": "_matching_target",
+              "lines": [
+                609,
+                616
+              ]
+            },
+            {
+              "symbol": "correlate_capture_claims",
+              "lines": [
+                651,
+                659
+              ]
+            },
+            {
+              "symbol": "correlate_image_claims",
+              "lines": [
+                662,
+                671
+              ]
+            }
+          ]
+        },
+        {
+          "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/agrisense/images.py",
+          "blob": "c8f9461a1f1ee5f4217c3cfd761b1f13c8ba80ed",
+          "sha256": "fdaf1aa3524050a60a1f8ec078d2028d0ec2d35e93717ca07b8bb37ac0e87f3f",
+          "symbols": [
+            "read_upload",
+            "image_guidance"
+          ],
+          "reviewed_ranges": [
+            [
+              1,
+              61
+            ]
+          ],
+          "source_symbols_and_ranges": [
+            {
+              "symbol": "read_upload",
+              "lines": [
+                15,
+                43
+              ]
+            },
+            {
+              "symbol": "image_guidance",
+              "lines": [
+                45,
+                61
+              ]
+            }
+          ]
+        }
+      ],
+      "local_design_source": {
+        "subject": "LOCAL_CP05_CANDIDATE_CONTENT",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/camera_indicator_reference/model.py",
+        "blob": "a59d1fc25cd7a8b9ea5d621172d3ce146b26c3cf",
+        "sha256": "e14846b4f912ed74cd678f66194d98c7dc7400cc8feb251f7e91bd57d7702d09",
+        "symbol": "Camera.capture",
+        "lines": [
+          123,
+          138
+        ]
+      },
+      "supporting_scenarios": [
+        "cam_digest_mismatch",
+        "cam_length_mismatch",
+        "cam_decode_failure",
+        "cam_wrong_mime",
+        "cam_pixel_cap",
+        "cam_upload",
+        "cam_receipt",
+        "cam_late_receipt"
+      ],
+      "actual_results": [
+        {
+          "scenario_id": "cam_digest_mismatch",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "cam_length_mismatch",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "cam_decode_failure",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "cam_wrong_mime",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "cam_pixel_cap",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "cam_upload",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "cam_receipt",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "cam_late_receipt",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "BASElimits statically reviewed;synthetic actualbytes tested,injected decoder outcome NOT actual decode",
+      "pending_owner": "GeneralCentral G03/G04/finalshared/F05;embeddedtarget/physicalteam"
+    },
+    {
+      "requirement_id": "CP05-D",
+      "requirement": "Sixexactjourneys,optionalJ3/J6 supportedtomato/cucumber imagebranch;not command",
+      "exact_sources": [
+        {
+          "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/agrisense/adapters.py",
+          "blob": "b6fd0b882987e8e1d9912ad3c28a16f5e2ed8ef7",
+          "sha256": "765b8f0edb49e838834d320844d7d98386d3dcde8dde07dc0793d1763af9c9c4",
+          "symbols": [
+            "get_adapter",
+            "predict"
+          ],
+          "reviewed_ranges": [
+            [
+              154,
+              250
+            ]
+          ],
+          "source_symbols_and_ranges": [
+            {
+              "symbol": "get_adapter",
+              "lines": [
+                156,
+                167
+              ]
+            },
+            {
+              "symbol": "predict",
+              "lines": [
+                174,
+                230
+              ]
+            }
+          ]
+        },
+        {
+          "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/unified_workflow.py",
+          "blob": "448f4a6886b82eeddbf38cc2b6f895c36f25c849",
+          "sha256": "21f036b97bb7352347fb691256506f1586dffb750c8446b3cea9d4a5923118ad",
+          "symbols": [
+            "_result"
+          ],
+          "reviewed_ranges": [
+            [
+              1388,
+              1403
+            ]
+          ],
+          "source_symbols_and_ranges": [
+            {
+              "symbol": "_result",
+              "lines": [
+                960,
+                1403
+              ]
+            }
+          ]
+        },
+        {
+          "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+          "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+          "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d",
+          "symbols": [],
+          "reviewed_ranges": [
+            [
+              89,
+              102
+            ],
+            [
+              194,
+              224
+            ],
+            [
+              292,
+              302
+            ],
+            [
+              326,
+              365
+            ]
+          ]
+        },
+        {
+          "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/model_registry.json",
+          "blob": "0b002bfc617017c78a62a191ca0b6881887b97ac",
+          "sha256": "293a96280fc05aacbd3383640ad7ff40878654a10c75a8c222a1ef42f6b2bab8",
+          "symbols": [],
+          "reviewed_ranges": []
+        }
+      ],
+      "local_design_source": {
+        "subject": "LOCAL_CP05_CANDIDATE_CONTENT",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/camera_indicator_reference/model.py",
+        "blob": "a59d1fc25cd7a8b9ea5d621172d3ce146b26c3cf",
+        "sha256": "e14846b4f912ed74cd678f66194d98c7dc7400cc8feb251f7e91bd57d7702d09",
+        "symbol": "Camera.notice",
+        "lines": [
+          170,
+          173
+        ]
+      },
+      "supporting_scenarios": [
+        "package_integrity",
+        "cam_missing_receipt",
+        "ind_capture_only"
+      ],
+      "actual_results": [
+        {
+          "scenario_id": "package_integrity",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "cam_missing_receipt",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "ind_capture_only",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "AcceptedCP01routing/sciencereused;static matrix comparison,no newmodel/workflow campaign",
+      "pending_owner": "GeneralCentral G03/G04/finalshared/F05;embeddedtarget/physicalteam"
+    },
+    {
+      "requirement_id": "CP05-E",
+      "requirement": "Planred/green/yellow/buzzer priority,faultlatch/mute/freshness nonblocking",
+      "exact_sources": [
+        {
+          "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+          "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+          "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d",
+          "symbols": [],
+          "reviewed_ranges": [
+            [
+              89,
+              102
+            ],
+            [
+              194,
+              224
+            ],
+            [
+              292,
+              302
+            ],
+            [
+              326,
+              365
+            ]
+          ]
+        }
+      ],
+      "local_design_source": {
+        "subject": "LOCAL_CP05_CANDIDATE_CONTENT",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/camera_indicator_reference/model.py",
+        "blob": "a59d1fc25cd7a8b9ea5d621172d3ce146b26c3cf",
+        "sha256": "e14846b4f912ed74cd678f66194d98c7dc7400cc8feb251f7e91bd57d7702d09",
+        "symbol": "Indicators.choose",
+        "lines": [
+          216,
+          221
+        ]
+      },
+      "supporting_scenarios": [
+        "ind_unknown",
+        "ind_healthy",
+        "ind_critical",
+        "ind_mute",
+        "ind_expiry",
+        "ind_restart",
+        "ind_nonblocking"
+      ],
+      "actual_results": [
+        {
+          "scenario_id": "ind_unknown",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "ind_healthy",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "ind_critical",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "ind_mute",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "ind_expiry",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "ind_restart",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "ind_nonblocking",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed inert local behavior;no physical/shared acceptance",
+      "pending_owner": "GeneralCentral G03/G04/finalshared/F05;embeddedtarget/physicalteam"
+    },
+    {
+      "requirement_id": "CP05-F",
+      "requirement": "FutureG03/G04 interfaces not deployed;G03receipt proof distinct from inference",
+      "exact_sources": [
+        {
+          "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f01_contracts.py",
+          "blob": "33b3d6330de56f6df14e97790a25e30c21a0f45f",
+          "sha256": "2798037d7aad2626723f629da272a2e69f1ff33de180b95a8661a8f9b0a58452",
+          "symbols": [
+            "_extended_body",
+            "_body_v2",
+            "_body_v3",
+            "_matching_target",
+            "correlate_capture_claims",
+            "correlate_image_claims"
+          ],
+          "reviewed_ranges": [
+            [
+              20,
+              27
+            ],
+            [
+              394,
+              438
+            ],
+            [
+              477,
+              510
+            ],
+            [
+              607,
+              618
+            ],
+            [
+              651,
+              671
+            ]
+          ],
+          "source_symbols_and_ranges": [
+            {
+              "symbol": "_extended_body",
+              "lines": [
+                404,
+                435
+              ]
+            },
+            {
+              "symbol": "_body_v2",
+              "lines": [
+                477,
+                510
+              ]
+            },
+            {
+              "symbol": "_body_v3",
+              "lines": [
+                513,
+                550
+              ]
+            },
+            {
+              "symbol": "_matching_target",
+              "lines": [
+                609,
+                616
+              ]
+            },
+            {
+              "symbol": "correlate_capture_claims",
+              "lines": [
+                651,
+                659
+              ]
+            },
+            {
+              "symbol": "correlate_image_claims",
+              "lines": [
+                662,
+                671
+              ]
+            }
+          ]
+        },
+        {
+          "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_camera_node.py",
+          "blob": "5dd07a894b0df2278c4438da5daa951b49d779db",
+          "sha256": "7d2fc2e7fc277bc4f54e39ba5515c1c21f57094abb4868729c6b949328833e91",
+          "symbols": [
+            "CameraNodeSimulator",
+            "CAPTURE_ADMISSION_BLOCKER"
+          ],
+          "reviewed_ranges": [
+            [
+              1,
+              62
+            ],
+            [
+              75,
+              237
+            ]
+          ],
+          "source_symbols_and_ranges": [
+            {
+              "symbol": "CameraNodeSimulator",
+              "lines": [
+                75,
+                236
+              ]
+            },
+            {
+              "symbol": "CAPTURE_ADMISSION_BLOCKER",
+              "lines": [
+                44,
+                62
+              ]
+            }
+          ]
+        },
+        {
+          "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+          "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+          "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d",
+          "symbols": [],
+          "reviewed_ranges": [
+            [
+              89,
+              102
+            ],
+            [
+              194,
+              224
+            ],
+            [
+              292,
+              302
+            ],
+            [
+              326,
+              365
+            ]
+          ]
+        }
+      ],
+      "local_design_source": {
+        "subject": "LOCAL_CP05_CANDIDATE_CONTENT",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/camera_indicator_reference/model.py",
+        "blob": "a59d1fc25cd7a8b9ea5d621172d3ce146b26c3cf",
+        "sha256": "e14846b4f912ed74cd678f66194d98c7dc7400cc8feb251f7e91bd57d7702d09",
+        "symbol": "Camera.receipt",
+        "lines": [
+          158,
+          169
+        ]
+      },
+      "supporting_scenarios": [
+        "cam_receipt_wrong_trusted_g03_fixture",
+        "cam_receipt_conflict",
+        "ind_capture_only"
+      ],
+      "actual_results": [
+        {
+          "scenario_id": "cam_receipt_wrong_trusted_g03_fixture",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "cam_receipt_conflict",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "ind_capture_only",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed inert local behavior;no physical/shared acceptance",
+      "pending_owner": "GeneralCentral G03/G04/finalshared/F05;embeddedtarget/physicalteam"
+    },
+    {
+      "requirement_id": "CP05-G",
+      "requirement": "Inert adapters/defaultlive refusal/noCP04actuation dependency",
+      "exact_sources": [
+        {
+          "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_camera_node.py",
+          "blob": "5dd07a894b0df2278c4438da5daa951b49d779db",
+          "sha256": "7d2fc2e7fc277bc4f54e39ba5515c1c21f57094abb4868729c6b949328833e91",
+          "symbols": [
+            "CameraNodeSimulator",
+            "CAPTURE_ADMISSION_BLOCKER"
+          ],
+          "reviewed_ranges": [
+            [
+              1,
+              62
+            ],
+            [
+              75,
+              237
+            ]
+          ],
+          "source_symbols_and_ranges": [
+            {
+              "symbol": "CameraNodeSimulator",
+              "lines": [
+                75,
+                236
+              ]
+            },
+            {
+              "symbol": "CAPTURE_ADMISSION_BLOCKER",
+              "lines": [
+                44,
+                62
+              ]
+            }
+          ]
+        },
+        {
+          "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+          "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+          "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d",
+          "symbols": [],
+          "reviewed_ranges": [
+            [
+              89,
+              102
+            ],
+            [
+              194,
+              224
+            ],
+            [
+              292,
+              302
+            ],
+            [
+              326,
+              365
+            ]
+          ]
+        }
+      ],
+      "local_design_source": {
+        "subject": "LOCAL_CP05_CANDIDATE_CONTENT",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/camera_indicator_reference/model.py",
+        "blob": "a59d1fc25cd7a8b9ea5d621172d3ce146b26c3cf",
+        "sha256": "e14846b4f912ed74cd678f66194d98c7dc7400cc8feb251f7e91bd57d7702d09",
+        "symbol": "Camera",
+        "lines": [
+          79,
+          178
+        ]
+      },
+      "supporting_scenarios": [
+        "cam_default",
+        "cam_upload",
+        "ind_no_actuation",
+        "package_integrity"
+      ],
+      "actual_results": [
+        {
+          "scenario_id": "cam_default",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "cam_upload",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "ind_no_actuation",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "package_integrity",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed inert local behavior;no physical/shared acceptance",
+      "pending_owner": "GeneralCentral G03/G04/finalshared/F05;embeddedtarget/physicalteam"
+    },
+    {
+      "requirement_id": "CP05-H",
+      "requirement": "Causaladverseboundary/identity/nonfinite/retryverification",
+      "exact_sources": [
+        {
+          "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f01_contracts.py",
+          "blob": "33b3d6330de56f6df14e97790a25e30c21a0f45f",
+          "sha256": "2798037d7aad2626723f629da272a2e69f1ff33de180b95a8661a8f9b0a58452",
+          "symbols": [
+            "_extended_body",
+            "_body_v2",
+            "_body_v3",
+            "_matching_target",
+            "correlate_capture_claims",
+            "correlate_image_claims"
+          ],
+          "reviewed_ranges": [
+            [
+              20,
+              27
+            ],
+            [
+              394,
+              438
+            ],
+            [
+              477,
+              510
+            ],
+            [
+              607,
+              618
+            ],
+            [
+              651,
+              671
+            ]
+          ],
+          "source_symbols_and_ranges": [
+            {
+              "symbol": "_extended_body",
+              "lines": [
+                404,
+                435
+              ]
+            },
+            {
+              "symbol": "_body_v2",
+              "lines": [
+                477,
+                510
+              ]
+            },
+            {
+              "symbol": "_body_v3",
+              "lines": [
+                513,
+                550
+              ]
+            },
+            {
+              "symbol": "_matching_target",
+              "lines": [
+                609,
+                616
+              ]
+            },
+            {
+              "symbol": "correlate_capture_claims",
+              "lines": [
+                651,
+                659
+              ]
+            },
+            {
+              "symbol": "correlate_image_claims",
+              "lines": [
+                662,
+                671
+              ]
+            }
+          ]
+        },
+        {
+          "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/agrisense/images.py",
+          "blob": "c8f9461a1f1ee5f4217c3cfd761b1f13c8ba80ed",
+          "sha256": "fdaf1aa3524050a60a1f8ec078d2028d0ec2d35e93717ca07b8bb37ac0e87f3f",
+          "symbols": [
+            "read_upload",
+            "image_guidance"
+          ],
+          "reviewed_ranges": [
+            [
+              1,
+              61
+            ]
+          ],
+          "source_symbols_and_ranges": [
+            {
+              "symbol": "read_upload",
+              "lines": [
+                15,
+                43
+              ]
+            },
+            {
+              "symbol": "image_guidance",
+              "lines": [
+                45,
+                61
+              ]
+            }
+          ]
+        },
+        {
+          "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+          "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+          "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d",
+          "symbols": [],
+          "reviewed_ranges": [
+            [
+              89,
+              102
+            ],
+            [
+              194,
+              224
+            ],
+            [
+              292,
+              302
+            ],
+            [
+              326,
+              365
+            ]
+          ]
+        }
+      ],
+      "local_design_source": {
+        "subject": "LOCAL_CP05_CANDIDATE_CONTENT",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/camera_indicator_reference/model.py",
+        "blob": "a59d1fc25cd7a8b9ea5d621172d3ce146b26c3cf",
+        "sha256": "e14846b4f912ed74cd678f66194d98c7dc7400cc8feb251f7e91bd57d7702d09",
+        "symbol": "Indicators.update",
+        "lines": [
+          222,
+          226
+        ]
+      },
+      "supporting_scenarios": [
+        "cam_boundary_fault",
+        "cam_upload_boundary_fault",
+        "ind_boundary_fault",
+        "cam_retry",
+        "clock_nan",
+        "clock_rollback"
+      ],
+      "actual_results": [
+        {
+          "scenario_id": "cam_boundary_fault",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "cam_upload_boundary_fault",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "ind_boundary_fault",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "cam_retry",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "clock_nan",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "clock_rollback",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed inert local behavior;no physical/shared acceptance",
+      "pending_owner": "GeneralCentral G03/G04/finalshared/F05;embeddedtarget/physicalteam"
+    },
+    {
+      "requirement_id": "CAM-T01",
+      "requirement": {
+        "transition_id": "CAM-T01",
+        "event": "startup",
+        "current_state": "ANY",
+        "guards": "intact empty synthetic journal",
+        "next_state": "READY or UNCERTAIN",
+        "abstract_request": "none",
+        "durability_boundary": "atomic synthetic metadata before irreversible boundary; write loss -> uncertainty/no blind replay",
+        "verification_scenarios": [
+          "cam_restart"
+        ]
+      },
+      "exact_sources": [
+        {
+          "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f01_contracts.py",
+          "blob": "33b3d6330de56f6df14e97790a25e30c21a0f45f",
+          "sha256": "2798037d7aad2626723f629da272a2e69f1ff33de180b95a8661a8f9b0a58452",
+          "symbols": [
+            "_extended_body",
+            "_body_v2",
+            "_body_v3",
+            "_matching_target",
+            "correlate_capture_claims",
+            "correlate_image_claims"
+          ],
+          "reviewed_ranges": [
+            [
+              20,
+              27
+            ],
+            [
+              394,
+              438
+            ],
+            [
+              477,
+              510
+            ],
+            [
+              607,
+              618
+            ],
+            [
+              651,
+              671
+            ]
+          ],
+          "source_symbols_and_ranges": [
+            {
+              "symbol": "_extended_body",
+              "lines": [
+                404,
+                435
+              ]
+            },
+            {
+              "symbol": "_body_v2",
+              "lines": [
+                477,
+                510
+              ]
+            },
+            {
+              "symbol": "_body_v3",
+              "lines": [
+                513,
+                550
+              ]
+            },
+            {
+              "symbol": "_matching_target",
+              "lines": [
+                609,
+                616
+              ]
+            },
+            {
+              "symbol": "correlate_capture_claims",
+              "lines": [
+                651,
+                659
+              ]
+            },
+            {
+              "symbol": "correlate_image_claims",
+              "lines": [
+                662,
+                671
+              ]
+            }
+          ]
+        },
+        {
+          "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_camera_node.py",
+          "blob": "5dd07a894b0df2278c4438da5daa951b49d779db",
+          "sha256": "7d2fc2e7fc277bc4f54e39ba5515c1c21f57094abb4868729c6b949328833e91",
+          "symbols": [
+            "CameraNodeSimulator",
+            "CAPTURE_ADMISSION_BLOCKER"
+          ],
+          "reviewed_ranges": [
+            [
+              1,
+              62
+            ],
+            [
+              75,
+              237
+            ]
+          ],
+          "source_symbols_and_ranges": [
+            {
+              "symbol": "CameraNodeSimulator",
+              "lines": [
+                75,
+                236
+              ]
+            },
+            {
+              "symbol": "CAPTURE_ADMISSION_BLOCKER",
+              "lines": [
+                44,
+                62
+              ]
+            }
+          ]
+        },
+        {
+          "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+          "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+          "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d",
+          "symbols": [],
+          "reviewed_ranges": [
+            [
+              89,
+              102
+            ],
+            [
+              194,
+              224
+            ],
+            [
+              292,
+              302
+            ],
+            [
+              326,
+              365
+            ]
+          ]
+        }
+      ],
+      "local_design_source": {
+        "subject": "LOCAL_CP05_CANDIDATE_CONTENT",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/camera_indicator_reference/model.py",
+        "blob": "a59d1fc25cd7a8b9ea5d621172d3ce146b26c3cf",
+        "sha256": "e14846b4f912ed74cd678f66194d98c7dc7400cc8feb251f7e91bd57d7702d09",
+        "symbol": "Camera",
+        "lines": [
+          79,
+          178
+        ]
+      },
+      "supporting_scenarios": [
+        "cam_restart"
+      ],
+      "actual_results": [
+        {
+          "scenario_id": "cam_restart",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed inert local behavior;no physical/shared acceptance",
+      "pending_owner": "GeneralCentral G03/G04/finalshared/F05;embeddedtarget/physicalteam"
+    },
+    {
+      "requirement_id": "CAM-T02",
+      "requirement": {
+        "transition_id": "CAM-T02",
+        "event": "admit",
+        "current_state": "READY",
+        "guards": "identity/authority/expiry/capacity;reserve atomically",
+        "next_state": "RESERVED",
+        "abstract_request": "none",
+        "durability_boundary": "atomic synthetic metadata before irreversible boundary; write loss -> uncertainty/no blind replay",
+        "verification_scenarios": [
+          "cam_eligible"
+        ]
+      },
+      "exact_sources": [
+        {
+          "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f01_contracts.py",
+          "blob": "33b3d6330de56f6df14e97790a25e30c21a0f45f",
+          "sha256": "2798037d7aad2626723f629da272a2e69f1ff33de180b95a8661a8f9b0a58452",
+          "symbols": [
+            "_extended_body",
+            "_body_v2",
+            "_body_v3",
+            "_matching_target",
+            "correlate_capture_claims",
+            "correlate_image_claims"
+          ],
+          "reviewed_ranges": [
+            [
+              20,
+              27
+            ],
+            [
+              394,
+              438
+            ],
+            [
+              477,
+              510
+            ],
+            [
+              607,
+              618
+            ],
+            [
+              651,
+              671
+            ]
+          ],
+          "source_symbols_and_ranges": [
+            {
+              "symbol": "_extended_body",
+              "lines": [
+                404,
+                435
+              ]
+            },
+            {
+              "symbol": "_body_v2",
+              "lines": [
+                477,
+                510
+              ]
+            },
+            {
+              "symbol": "_body_v3",
+              "lines": [
+                513,
+                550
+              ]
+            },
+            {
+              "symbol": "_matching_target",
+              "lines": [
+                609,
+                616
+              ]
+            },
+            {
+              "symbol": "correlate_capture_claims",
+              "lines": [
+                651,
+                659
+              ]
+            },
+            {
+              "symbol": "correlate_image_claims",
+              "lines": [
+                662,
+                671
+              ]
+            }
+          ]
+        },
+        {
+          "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_camera_node.py",
+          "blob": "5dd07a894b0df2278c4438da5daa951b49d779db",
+          "sha256": "7d2fc2e7fc277bc4f54e39ba5515c1c21f57094abb4868729c6b949328833e91",
+          "symbols": [
+            "CameraNodeSimulator",
+            "CAPTURE_ADMISSION_BLOCKER"
+          ],
+          "reviewed_ranges": [
+            [
+              1,
+              62
+            ],
+            [
+              75,
+              237
+            ]
+          ],
+          "source_symbols_and_ranges": [
+            {
+              "symbol": "CameraNodeSimulator",
+              "lines": [
+                75,
+                236
+              ]
+            },
+            {
+              "symbol": "CAPTURE_ADMISSION_BLOCKER",
+              "lines": [
+                44,
+                62
+              ]
+            }
+          ]
+        },
+        {
+          "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+          "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+          "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d",
+          "symbols": [],
+          "reviewed_ranges": [
+            [
+              89,
+              102
+            ],
+            [
+              194,
+              224
+            ],
+            [
+              292,
+              302
+            ],
+            [
+              326,
+              365
+            ]
+          ]
+        }
+      ],
+      "local_design_source": {
+        "subject": "LOCAL_CP05_CANDIDATE_CONTENT",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/camera_indicator_reference/model.py",
+        "blob": "a59d1fc25cd7a8b9ea5d621172d3ce146b26c3cf",
+        "sha256": "e14846b4f912ed74cd678f66194d98c7dc7400cc8feb251f7e91bd57d7702d09",
+        "symbol": "Camera",
+        "lines": [
+          79,
+          178
+        ]
+      },
+      "supporting_scenarios": [
+        "cam_eligible"
+      ],
+      "actual_results": [
+        {
+          "scenario_id": "cam_eligible",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed inert local behavior;no physical/shared acceptance",
+      "pending_owner": "GeneralCentral G03/G04/finalshared/F05;embeddedtarget/physicalteam"
+    },
+    {
+      "requirement_id": "CAM-T03",
+      "requirement": {
+        "transition_id": "CAM-T03",
+        "event": "invalid_admission",
+        "current_state": "READY",
+        "guards": "invalid/expired/conflicting request",
+        "next_state": "READY",
+        "abstract_request": "none",
+        "durability_boundary": "atomic synthetic metadata before irreversible boundary; write loss -> uncertainty/no blind replay",
+        "verification_scenarios": [
+          "cam_expired"
+        ]
+      },
+      "exact_sources": [
+        {
+          "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f01_contracts.py",
+          "blob": "33b3d6330de56f6df14e97790a25e30c21a0f45f",
+          "sha256": "2798037d7aad2626723f629da272a2e69f1ff33de180b95a8661a8f9b0a58452",
+          "symbols": [
+            "_extended_body",
+            "_body_v2",
+            "_body_v3",
+            "_matching_target",
+            "correlate_capture_claims",
+            "correlate_image_claims"
+          ],
+          "reviewed_ranges": [
+            [
+              20,
+              27
+            ],
+            [
+              394,
+              438
+            ],
+            [
+              477,
+              510
+            ],
+            [
+              607,
+              618
+            ],
+            [
+              651,
+              671
+            ]
+          ],
+          "source_symbols_and_ranges": [
+            {
+              "symbol": "_extended_body",
+              "lines": [
+                404,
+                435
+              ]
+            },
+            {
+              "symbol": "_body_v2",
+              "lines": [
+                477,
+                510
+              ]
+            },
+            {
+              "symbol": "_body_v3",
+              "lines": [
+                513,
+                550
+              ]
+            },
+            {
+              "symbol": "_matching_target",
+              "lines": [
+                609,
+                616
+              ]
+            },
+            {
+              "symbol": "correlate_capture_claims",
+              "lines": [
+                651,
+                659
+              ]
+            },
+            {
+              "symbol": "correlate_image_claims",
+              "lines": [
+                662,
+                671
+              ]
+            }
+          ]
+        },
+        {
+          "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_camera_node.py",
+          "blob": "5dd07a894b0df2278c4438da5daa951b49d779db",
+          "sha256": "7d2fc2e7fc277bc4f54e39ba5515c1c21f57094abb4868729c6b949328833e91",
+          "symbols": [
+            "CameraNodeSimulator",
+            "CAPTURE_ADMISSION_BLOCKER"
+          ],
+          "reviewed_ranges": [
+            [
+              1,
+              62
+            ],
+            [
+              75,
+              237
+            ]
+          ],
+          "source_symbols_and_ranges": [
+            {
+              "symbol": "CameraNodeSimulator",
+              "lines": [
+                75,
+                236
+              ]
+            },
+            {
+              "symbol": "CAPTURE_ADMISSION_BLOCKER",
+              "lines": [
+                44,
+                62
+              ]
+            }
+          ]
+        },
+        {
+          "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+          "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+          "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d",
+          "symbols": [],
+          "reviewed_ranges": [
+            [
+              89,
+              102
+            ],
+            [
+              194,
+              224
+            ],
+            [
+              292,
+              302
+            ],
+            [
+              326,
+              365
+            ]
+          ]
+        }
+      ],
+      "local_design_source": {
+        "subject": "LOCAL_CP05_CANDIDATE_CONTENT",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/camera_indicator_reference/model.py",
+        "blob": "a59d1fc25cd7a8b9ea5d621172d3ce146b26c3cf",
+        "sha256": "e14846b4f912ed74cd678f66194d98c7dc7400cc8feb251f7e91bd57d7702d09",
+        "symbol": "Camera",
+        "lines": [
+          79,
+          178
+        ]
+      },
+      "supporting_scenarios": [
+        "cam_expired"
+      ],
+      "actual_results": [
+        {
+          "scenario_id": "cam_expired",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed inert local behavior;no physical/shared acceptance",
+      "pending_owner": "GeneralCentral G03/G04/finalshared/F05;embeddedtarget/physicalteam"
+    },
+    {
+      "requirement_id": "CAM-T04",
+      "requirement": {
+        "transition_id": "CAM-T04",
+        "event": "capture_handoff",
+        "current_state": "RESERVED",
+        "guards": "recheck permission;owned buffer lease",
+        "next_state": "CAPTURING",
+        "abstract_request": "FAKE_CAPTURE",
+        "durability_boundary": "atomic synthetic metadata before irreversible boundary; write loss -> uncertainty/no blind replay",
+        "verification_scenarios": [
+          "cam_boundary_fault"
+        ]
+      },
+      "exact_sources": [
+        {
+          "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f01_contracts.py",
+          "blob": "33b3d6330de56f6df14e97790a25e30c21a0f45f",
+          "sha256": "2798037d7aad2626723f629da272a2e69f1ff33de180b95a8661a8f9b0a58452",
+          "symbols": [
+            "_extended_body",
+            "_body_v2",
+            "_body_v3",
+            "_matching_target",
+            "correlate_capture_claims",
+            "correlate_image_claims"
+          ],
+          "reviewed_ranges": [
+            [
+              20,
+              27
+            ],
+            [
+              394,
+              438
+            ],
+            [
+              477,
+              510
+            ],
+            [
+              607,
+              618
+            ],
+            [
+              651,
+              671
+            ]
+          ],
+          "source_symbols_and_ranges": [
+            {
+              "symbol": "_extended_body",
+              "lines": [
+                404,
+                435
+              ]
+            },
+            {
+              "symbol": "_body_v2",
+              "lines": [
+                477,
+                510
+              ]
+            },
+            {
+              "symbol": "_body_v3",
+              "lines": [
+                513,
+                550
+              ]
+            },
+            {
+              "symbol": "_matching_target",
+              "lines": [
+                609,
+                616
+              ]
+            },
+            {
+              "symbol": "correlate_capture_claims",
+              "lines": [
+                651,
+                659
+              ]
+            },
+            {
+              "symbol": "correlate_image_claims",
+              "lines": [
+                662,
+                671
+              ]
+            }
+          ]
+        },
+        {
+          "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_camera_node.py",
+          "blob": "5dd07a894b0df2278c4438da5daa951b49d779db",
+          "sha256": "7d2fc2e7fc277bc4f54e39ba5515c1c21f57094abb4868729c6b949328833e91",
+          "symbols": [
+            "CameraNodeSimulator",
+            "CAPTURE_ADMISSION_BLOCKER"
+          ],
+          "reviewed_ranges": [
+            [
+              1,
+              62
+            ],
+            [
+              75,
+              237
+            ]
+          ],
+          "source_symbols_and_ranges": [
+            {
+              "symbol": "CameraNodeSimulator",
+              "lines": [
+                75,
+                236
+              ]
+            },
+            {
+              "symbol": "CAPTURE_ADMISSION_BLOCKER",
+              "lines": [
+                44,
+                62
+              ]
+            }
+          ]
+        },
+        {
+          "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+          "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+          "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d",
+          "symbols": [],
+          "reviewed_ranges": [
+            [
+              89,
+              102
+            ],
+            [
+              194,
+              224
+            ],
+            [
+              292,
+              302
+            ],
+            [
+              326,
+              365
+            ]
+          ]
+        }
+      ],
+      "local_design_source": {
+        "subject": "LOCAL_CP05_CANDIDATE_CONTENT",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/camera_indicator_reference/model.py",
+        "blob": "a59d1fc25cd7a8b9ea5d621172d3ce146b26c3cf",
+        "sha256": "e14846b4f912ed74cd678f66194d98c7dc7400cc8feb251f7e91bd57d7702d09",
+        "symbol": "Camera",
+        "lines": [
+          79,
+          178
+        ]
+      },
+      "supporting_scenarios": [
+        "cam_boundary_fault"
+      ],
+      "actual_results": [
+        {
+          "scenario_id": "cam_boundary_fault",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed inert local behavior;no physical/shared acceptance",
+      "pending_owner": "GeneralCentral G03/G04/finalshared/F05;embeddedtarget/physicalteam"
+    },
+    {
+      "requirement_id": "CAM-T05",
+      "requirement": {
+        "transition_id": "CAM-T05",
+        "event": "capture_success",
+        "current_state": "CAPTURING",
+        "guards": "actual bytes hash/length + injected decoder result",
+        "next_state": "UPLOAD_PENDING",
+        "abstract_request": "none",
+        "durability_boundary": "atomic synthetic metadata before irreversible boundary; write loss -> uncertainty/no blind replay",
+        "verification_scenarios": [
+          "cam_eligible"
+        ]
+      },
+      "exact_sources": [
+        {
+          "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f01_contracts.py",
+          "blob": "33b3d6330de56f6df14e97790a25e30c21a0f45f",
+          "sha256": "2798037d7aad2626723f629da272a2e69f1ff33de180b95a8661a8f9b0a58452",
+          "symbols": [
+            "_extended_body",
+            "_body_v2",
+            "_body_v3",
+            "_matching_target",
+            "correlate_capture_claims",
+            "correlate_image_claims"
+          ],
+          "reviewed_ranges": [
+            [
+              20,
+              27
+            ],
+            [
+              394,
+              438
+            ],
+            [
+              477,
+              510
+            ],
+            [
+              607,
+              618
+            ],
+            [
+              651,
+              671
+            ]
+          ],
+          "source_symbols_and_ranges": [
+            {
+              "symbol": "_extended_body",
+              "lines": [
+                404,
+                435
+              ]
+            },
+            {
+              "symbol": "_body_v2",
+              "lines": [
+                477,
+                510
+              ]
+            },
+            {
+              "symbol": "_body_v3",
+              "lines": [
+                513,
+                550
+              ]
+            },
+            {
+              "symbol": "_matching_target",
+              "lines": [
+                609,
+                616
+              ]
+            },
+            {
+              "symbol": "correlate_capture_claims",
+              "lines": [
+                651,
+                659
+              ]
+            },
+            {
+              "symbol": "correlate_image_claims",
+              "lines": [
+                662,
+                671
+              ]
+            }
+          ]
+        },
+        {
+          "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_camera_node.py",
+          "blob": "5dd07a894b0df2278c4438da5daa951b49d779db",
+          "sha256": "7d2fc2e7fc277bc4f54e39ba5515c1c21f57094abb4868729c6b949328833e91",
+          "symbols": [
+            "CameraNodeSimulator",
+            "CAPTURE_ADMISSION_BLOCKER"
+          ],
+          "reviewed_ranges": [
+            [
+              1,
+              62
+            ],
+            [
+              75,
+              237
+            ]
+          ],
+          "source_symbols_and_ranges": [
+            {
+              "symbol": "CameraNodeSimulator",
+              "lines": [
+                75,
+                236
+              ]
+            },
+            {
+              "symbol": "CAPTURE_ADMISSION_BLOCKER",
+              "lines": [
+                44,
+                62
+              ]
+            }
+          ]
+        },
+        {
+          "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+          "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+          "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d",
+          "symbols": [],
+          "reviewed_ranges": [
+            [
+              89,
+              102
+            ],
+            [
+              194,
+              224
+            ],
+            [
+              292,
+              302
+            ],
+            [
+              326,
+              365
+            ]
+          ]
+        }
+      ],
+      "local_design_source": {
+        "subject": "LOCAL_CP05_CANDIDATE_CONTENT",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/camera_indicator_reference/model.py",
+        "blob": "a59d1fc25cd7a8b9ea5d621172d3ce146b26c3cf",
+        "sha256": "e14846b4f912ed74cd678f66194d98c7dc7400cc8feb251f7e91bd57d7702d09",
+        "symbol": "Camera",
+        "lines": [
+          79,
+          178
+        ]
+      },
+      "supporting_scenarios": [
+        "cam_eligible"
+      ],
+      "actual_results": [
+        {
+          "scenario_id": "cam_eligible",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed inert local behavior;no physical/shared acceptance",
+      "pending_owner": "GeneralCentral G03/G04/finalshared/F05;embeddedtarget/physicalteam"
+    },
+    {
+      "requirement_id": "CAM-T06",
+      "requirement": {
+        "transition_id": "CAM-T06",
+        "event": "capture_failure",
+        "current_state": "CAPTURING",
+        "guards": "capture/bytes/metadata invalid",
+        "next_state": "FAILED",
+        "abstract_request": "release owned buffer",
+        "durability_boundary": "atomic synthetic metadata before irreversible boundary; write loss -> uncertainty/no blind replay",
+        "verification_scenarios": [
+          "cam_capture_failure"
+        ]
+      },
+      "exact_sources": [
+        {
+          "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f01_contracts.py",
+          "blob": "33b3d6330de56f6df14e97790a25e30c21a0f45f",
+          "sha256": "2798037d7aad2626723f629da272a2e69f1ff33de180b95a8661a8f9b0a58452",
+          "symbols": [
+            "_extended_body",
+            "_body_v2",
+            "_body_v3",
+            "_matching_target",
+            "correlate_capture_claims",
+            "correlate_image_claims"
+          ],
+          "reviewed_ranges": [
+            [
+              20,
+              27
+            ],
+            [
+              394,
+              438
+            ],
+            [
+              477,
+              510
+            ],
+            [
+              607,
+              618
+            ],
+            [
+              651,
+              671
+            ]
+          ],
+          "source_symbols_and_ranges": [
+            {
+              "symbol": "_extended_body",
+              "lines": [
+                404,
+                435
+              ]
+            },
+            {
+              "symbol": "_body_v2",
+              "lines": [
+                477,
+                510
+              ]
+            },
+            {
+              "symbol": "_body_v3",
+              "lines": [
+                513,
+                550
+              ]
+            },
+            {
+              "symbol": "_matching_target",
+              "lines": [
+                609,
+                616
+              ]
+            },
+            {
+              "symbol": "correlate_capture_claims",
+              "lines": [
+                651,
+                659
+              ]
+            },
+            {
+              "symbol": "correlate_image_claims",
+              "lines": [
+                662,
+                671
+              ]
+            }
+          ]
+        },
+        {
+          "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_camera_node.py",
+          "blob": "5dd07a894b0df2278c4438da5daa951b49d779db",
+          "sha256": "7d2fc2e7fc277bc4f54e39ba5515c1c21f57094abb4868729c6b949328833e91",
+          "symbols": [
+            "CameraNodeSimulator",
+            "CAPTURE_ADMISSION_BLOCKER"
+          ],
+          "reviewed_ranges": [
+            [
+              1,
+              62
+            ],
+            [
+              75,
+              237
+            ]
+          ],
+          "source_symbols_and_ranges": [
+            {
+              "symbol": "CameraNodeSimulator",
+              "lines": [
+                75,
+                236
+              ]
+            },
+            {
+              "symbol": "CAPTURE_ADMISSION_BLOCKER",
+              "lines": [
+                44,
+                62
+              ]
+            }
+          ]
+        },
+        {
+          "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+          "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+          "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d",
+          "symbols": [],
+          "reviewed_ranges": [
+            [
+              89,
+              102
+            ],
+            [
+              194,
+              224
+            ],
+            [
+              292,
+              302
+            ],
+            [
+              326,
+              365
+            ]
+          ]
+        }
+      ],
+      "local_design_source": {
+        "subject": "LOCAL_CP05_CANDIDATE_CONTENT",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/camera_indicator_reference/model.py",
+        "blob": "a59d1fc25cd7a8b9ea5d621172d3ce146b26c3cf",
+        "sha256": "e14846b4f912ed74cd678f66194d98c7dc7400cc8feb251f7e91bd57d7702d09",
+        "symbol": "Camera",
+        "lines": [
+          79,
+          178
+        ]
+      },
+      "supporting_scenarios": [
+        "cam_capture_failure"
+      ],
+      "actual_results": [
+        {
+          "scenario_id": "cam_capture_failure",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed inert local behavior;no physical/shared acceptance",
+      "pending_owner": "GeneralCentral G03/G04/finalshared/F05;embeddedtarget/physicalteam"
+    },
+    {
+      "requirement_id": "CAM-T07",
+      "requirement": {
+        "transition_id": "CAM-T07",
+        "event": "upload",
+        "current_state": "UPLOAD_PENDING",
+        "guards": "recheck context/expiry;attempt persisted",
+        "next_state": "UPLOADING",
+        "abstract_request": "FAKE_UPLOAD_METADATA_ONLY",
+        "durability_boundary": "atomic synthetic metadata before irreversible boundary; write loss -> uncertainty/no blind replay",
+        "verification_scenarios": [
+          "cam_upload"
+        ]
+      },
+      "exact_sources": [
+        {
+          "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f01_contracts.py",
+          "blob": "33b3d6330de56f6df14e97790a25e30c21a0f45f",
+          "sha256": "2798037d7aad2626723f629da272a2e69f1ff33de180b95a8661a8f9b0a58452",
+          "symbols": [
+            "_extended_body",
+            "_body_v2",
+            "_body_v3",
+            "_matching_target",
+            "correlate_capture_claims",
+            "correlate_image_claims"
+          ],
+          "reviewed_ranges": [
+            [
+              20,
+              27
+            ],
+            [
+              394,
+              438
+            ],
+            [
+              477,
+              510
+            ],
+            [
+              607,
+              618
+            ],
+            [
+              651,
+              671
+            ]
+          ],
+          "source_symbols_and_ranges": [
+            {
+              "symbol": "_extended_body",
+              "lines": [
+                404,
+                435
+              ]
+            },
+            {
+              "symbol": "_body_v2",
+              "lines": [
+                477,
+                510
+              ]
+            },
+            {
+              "symbol": "_body_v3",
+              "lines": [
+                513,
+                550
+              ]
+            },
+            {
+              "symbol": "_matching_target",
+              "lines": [
+                609,
+                616
+              ]
+            },
+            {
+              "symbol": "correlate_capture_claims",
+              "lines": [
+                651,
+                659
+              ]
+            },
+            {
+              "symbol": "correlate_image_claims",
+              "lines": [
+                662,
+                671
+              ]
+            }
+          ]
+        },
+        {
+          "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_camera_node.py",
+          "blob": "5dd07a894b0df2278c4438da5daa951b49d779db",
+          "sha256": "7d2fc2e7fc277bc4f54e39ba5515c1c21f57094abb4868729c6b949328833e91",
+          "symbols": [
+            "CameraNodeSimulator",
+            "CAPTURE_ADMISSION_BLOCKER"
+          ],
+          "reviewed_ranges": [
+            [
+              1,
+              62
+            ],
+            [
+              75,
+              237
+            ]
+          ],
+          "source_symbols_and_ranges": [
+            {
+              "symbol": "CameraNodeSimulator",
+              "lines": [
+                75,
+                236
+              ]
+            },
+            {
+              "symbol": "CAPTURE_ADMISSION_BLOCKER",
+              "lines": [
+                44,
+                62
+              ]
+            }
+          ]
+        },
+        {
+          "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+          "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+          "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d",
+          "symbols": [],
+          "reviewed_ranges": [
+            [
+              89,
+              102
+            ],
+            [
+              194,
+              224
+            ],
+            [
+              292,
+              302
+            ],
+            [
+              326,
+              365
+            ]
+          ]
+        }
+      ],
+      "local_design_source": {
+        "subject": "LOCAL_CP05_CANDIDATE_CONTENT",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/camera_indicator_reference/model.py",
+        "blob": "a59d1fc25cd7a8b9ea5d621172d3ce146b26c3cf",
+        "sha256": "e14846b4f912ed74cd678f66194d98c7dc7400cc8feb251f7e91bd57d7702d09",
+        "symbol": "Camera",
+        "lines": [
+          79,
+          178
+        ]
+      },
+      "supporting_scenarios": [
+        "cam_upload"
+      ],
+      "actual_results": [
+        {
+          "scenario_id": "cam_upload",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed inert local behavior;no physical/shared acceptance",
+      "pending_owner": "GeneralCentral G03/G04/finalshared/F05;embeddedtarget/physicalteam"
+    },
+    {
+      "requirement_id": "CAM-T08",
+      "requirement": {
+        "transition_id": "CAM-T08",
+        "event": "upload_handed",
+        "current_state": "UPLOADING",
+        "guards": "synthetic handoff only",
+        "next_state": "AWAITING_RECEIPT",
+        "abstract_request": "none",
+        "durability_boundary": "atomic synthetic metadata before irreversible boundary; write loss -> uncertainty/no blind replay",
+        "verification_scenarios": [
+          "cam_missing_receipt"
+        ]
+      },
+      "exact_sources": [
+        {
+          "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f01_contracts.py",
+          "blob": "33b3d6330de56f6df14e97790a25e30c21a0f45f",
+          "sha256": "2798037d7aad2626723f629da272a2e69f1ff33de180b95a8661a8f9b0a58452",
+          "symbols": [
+            "_extended_body",
+            "_body_v2",
+            "_body_v3",
+            "_matching_target",
+            "correlate_capture_claims",
+            "correlate_image_claims"
+          ],
+          "reviewed_ranges": [
+            [
+              20,
+              27
+            ],
+            [
+              394,
+              438
+            ],
+            [
+              477,
+              510
+            ],
+            [
+              607,
+              618
+            ],
+            [
+              651,
+              671
+            ]
+          ],
+          "source_symbols_and_ranges": [
+            {
+              "symbol": "_extended_body",
+              "lines": [
+                404,
+                435
+              ]
+            },
+            {
+              "symbol": "_body_v2",
+              "lines": [
+                477,
+                510
+              ]
+            },
+            {
+              "symbol": "_body_v3",
+              "lines": [
+                513,
+                550
+              ]
+            },
+            {
+              "symbol": "_matching_target",
+              "lines": [
+                609,
+                616
+              ]
+            },
+            {
+              "symbol": "correlate_capture_claims",
+              "lines": [
+                651,
+                659
+              ]
+            },
+            {
+              "symbol": "correlate_image_claims",
+              "lines": [
+                662,
+                671
+              ]
+            }
+          ]
+        },
+        {
+          "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_camera_node.py",
+          "blob": "5dd07a894b0df2278c4438da5daa951b49d779db",
+          "sha256": "7d2fc2e7fc277bc4f54e39ba5515c1c21f57094abb4868729c6b949328833e91",
+          "symbols": [
+            "CameraNodeSimulator",
+            "CAPTURE_ADMISSION_BLOCKER"
+          ],
+          "reviewed_ranges": [
+            [
+              1,
+              62
+            ],
+            [
+              75,
+              237
+            ]
+          ],
+          "source_symbols_and_ranges": [
+            {
+              "symbol": "CameraNodeSimulator",
+              "lines": [
+                75,
+                236
+              ]
+            },
+            {
+              "symbol": "CAPTURE_ADMISSION_BLOCKER",
+              "lines": [
+                44,
+                62
+              ]
+            }
+          ]
+        },
+        {
+          "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+          "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+          "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d",
+          "symbols": [],
+          "reviewed_ranges": [
+            [
+              89,
+              102
+            ],
+            [
+              194,
+              224
+            ],
+            [
+              292,
+              302
+            ],
+            [
+              326,
+              365
+            ]
+          ]
+        }
+      ],
+      "local_design_source": {
+        "subject": "LOCAL_CP05_CANDIDATE_CONTENT",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/camera_indicator_reference/model.py",
+        "blob": "a59d1fc25cd7a8b9ea5d621172d3ce146b26c3cf",
+        "sha256": "e14846b4f912ed74cd678f66194d98c7dc7400cc8feb251f7e91bd57d7702d09",
+        "symbol": "Camera",
+        "lines": [
+          79,
+          178
+        ]
+      },
+      "supporting_scenarios": [
+        "cam_missing_receipt"
+      ],
+      "actual_results": [
+        {
+          "scenario_id": "cam_missing_receipt",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed inert local behavior;no physical/shared acceptance",
+      "pending_owner": "GeneralCentral G03/G04/finalshared/F05;embeddedtarget/physicalteam"
+    },
+    {
+      "requirement_id": "CAM-T09",
+      "requirement": {
+        "transition_id": "CAM-T09",
+        "event": "upload_refused",
+        "current_state": "UPLOADING",
+        "guards": "definitely no handoff",
+        "next_state": "REFUSED",
+        "abstract_request": "retain buffer bounded",
+        "durability_boundary": "atomic synthetic metadata before irreversible boundary; write loss -> uncertainty/no blind replay",
+        "verification_scenarios": [
+          "cam_definite_refusal"
+        ]
+      },
+      "exact_sources": [
+        {
+          "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f01_contracts.py",
+          "blob": "33b3d6330de56f6df14e97790a25e30c21a0f45f",
+          "sha256": "2798037d7aad2626723f629da272a2e69f1ff33de180b95a8661a8f9b0a58452",
+          "symbols": [
+            "_extended_body",
+            "_body_v2",
+            "_body_v3",
+            "_matching_target",
+            "correlate_capture_claims",
+            "correlate_image_claims"
+          ],
+          "reviewed_ranges": [
+            [
+              20,
+              27
+            ],
+            [
+              394,
+              438
+            ],
+            [
+              477,
+              510
+            ],
+            [
+              607,
+              618
+            ],
+            [
+              651,
+              671
+            ]
+          ],
+          "source_symbols_and_ranges": [
+            {
+              "symbol": "_extended_body",
+              "lines": [
+                404,
+                435
+              ]
+            },
+            {
+              "symbol": "_body_v2",
+              "lines": [
+                477,
+                510
+              ]
+            },
+            {
+              "symbol": "_body_v3",
+              "lines": [
+                513,
+                550
+              ]
+            },
+            {
+              "symbol": "_matching_target",
+              "lines": [
+                609,
+                616
+              ]
+            },
+            {
+              "symbol": "correlate_capture_claims",
+              "lines": [
+                651,
+                659
+              ]
+            },
+            {
+              "symbol": "correlate_image_claims",
+              "lines": [
+                662,
+                671
+              ]
+            }
+          ]
+        },
+        {
+          "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_camera_node.py",
+          "blob": "5dd07a894b0df2278c4438da5daa951b49d779db",
+          "sha256": "7d2fc2e7fc277bc4f54e39ba5515c1c21f57094abb4868729c6b949328833e91",
+          "symbols": [
+            "CameraNodeSimulator",
+            "CAPTURE_ADMISSION_BLOCKER"
+          ],
+          "reviewed_ranges": [
+            [
+              1,
+              62
+            ],
+            [
+              75,
+              237
+            ]
+          ],
+          "source_symbols_and_ranges": [
+            {
+              "symbol": "CameraNodeSimulator",
+              "lines": [
+                75,
+                236
+              ]
+            },
+            {
+              "symbol": "CAPTURE_ADMISSION_BLOCKER",
+              "lines": [
+                44,
+                62
+              ]
+            }
+          ]
+        },
+        {
+          "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+          "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+          "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d",
+          "symbols": [],
+          "reviewed_ranges": [
+            [
+              89,
+              102
+            ],
+            [
+              194,
+              224
+            ],
+            [
+              292,
+              302
+            ],
+            [
+              326,
+              365
+            ]
+          ]
+        }
+      ],
+      "local_design_source": {
+        "subject": "LOCAL_CP05_CANDIDATE_CONTENT",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/camera_indicator_reference/model.py",
+        "blob": "a59d1fc25cd7a8b9ea5d621172d3ce146b26c3cf",
+        "sha256": "e14846b4f912ed74cd678f66194d98c7dc7400cc8feb251f7e91bd57d7702d09",
+        "symbol": "Camera",
+        "lines": [
+          79,
+          178
+        ]
+      },
+      "supporting_scenarios": [
+        "cam_definite_refusal"
+      ],
+      "actual_results": [
+        {
+          "scenario_id": "cam_definite_refusal",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed inert local behavior;no physical/shared acceptance",
+      "pending_owner": "GeneralCentral G03/G04/finalshared/F05;embeddedtarget/physicalteam"
+    },
+    {
+      "requirement_id": "CAM-T10",
+      "requirement": {
+        "transition_id": "CAM-T10",
+        "event": "upload_unknown",
+        "current_state": "UPLOADING",
+        "guards": "possibly handed off",
+        "next_state": "UNCERTAIN",
+        "abstract_request": "no automatic retry",
+        "durability_boundary": "atomic synthetic metadata before irreversible boundary; write loss -> uncertainty/no blind replay",
+        "verification_scenarios": [
+          "cam_indeterminate"
+        ]
+      },
+      "exact_sources": [
+        {
+          "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f01_contracts.py",
+          "blob": "33b3d6330de56f6df14e97790a25e30c21a0f45f",
+          "sha256": "2798037d7aad2626723f629da272a2e69f1ff33de180b95a8661a8f9b0a58452",
+          "symbols": [
+            "_extended_body",
+            "_body_v2",
+            "_body_v3",
+            "_matching_target",
+            "correlate_capture_claims",
+            "correlate_image_claims"
+          ],
+          "reviewed_ranges": [
+            [
+              20,
+              27
+            ],
+            [
+              394,
+              438
+            ],
+            [
+              477,
+              510
+            ],
+            [
+              607,
+              618
+            ],
+            [
+              651,
+              671
+            ]
+          ],
+          "source_symbols_and_ranges": [
+            {
+              "symbol": "_extended_body",
+              "lines": [
+                404,
+                435
+              ]
+            },
+            {
+              "symbol": "_body_v2",
+              "lines": [
+                477,
+                510
+              ]
+            },
+            {
+              "symbol": "_body_v3",
+              "lines": [
+                513,
+                550
+              ]
+            },
+            {
+              "symbol": "_matching_target",
+              "lines": [
+                609,
+                616
+              ]
+            },
+            {
+              "symbol": "correlate_capture_claims",
+              "lines": [
+                651,
+                659
+              ]
+            },
+            {
+              "symbol": "correlate_image_claims",
+              "lines": [
+                662,
+                671
+              ]
+            }
+          ]
+        },
+        {
+          "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_camera_node.py",
+          "blob": "5dd07a894b0df2278c4438da5daa951b49d779db",
+          "sha256": "7d2fc2e7fc277bc4f54e39ba5515c1c21f57094abb4868729c6b949328833e91",
+          "symbols": [
+            "CameraNodeSimulator",
+            "CAPTURE_ADMISSION_BLOCKER"
+          ],
+          "reviewed_ranges": [
+            [
+              1,
+              62
+            ],
+            [
+              75,
+              237
+            ]
+          ],
+          "source_symbols_and_ranges": [
+            {
+              "symbol": "CameraNodeSimulator",
+              "lines": [
+                75,
+                236
+              ]
+            },
+            {
+              "symbol": "CAPTURE_ADMISSION_BLOCKER",
+              "lines": [
+                44,
+                62
+              ]
+            }
+          ]
+        },
+        {
+          "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+          "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+          "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d",
+          "symbols": [],
+          "reviewed_ranges": [
+            [
+              89,
+              102
+            ],
+            [
+              194,
+              224
+            ],
+            [
+              292,
+              302
+            ],
+            [
+              326,
+              365
+            ]
+          ]
+        }
+      ],
+      "local_design_source": {
+        "subject": "LOCAL_CP05_CANDIDATE_CONTENT",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/camera_indicator_reference/model.py",
+        "blob": "a59d1fc25cd7a8b9ea5d621172d3ce146b26c3cf",
+        "sha256": "e14846b4f912ed74cd678f66194d98c7dc7400cc8feb251f7e91bd57d7702d09",
+        "symbol": "Camera",
+        "lines": [
+          79,
+          178
+        ]
+      },
+      "supporting_scenarios": [
+        "cam_indeterminate"
+      ],
+      "actual_results": [
+        {
+          "scenario_id": "cam_indeterminate",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed inert local behavior;no physical/shared acceptance",
+      "pending_owner": "GeneralCentral G03/G04/finalshared/F05;embeddedtarget/physicalteam"
+    },
+    {
+      "requirement_id": "CAM-T11",
+      "requirement": {
+        "transition_id": "CAM-T11",
+        "event": "receipt",
+        "current_state": "AWAITING_RECEIPT or UNCERTAIN",
+        "guards": "exact identity/hash/length/type and trusted synthetic authority before expiry",
+        "next_state": "DURABLE_CLAIM",
+        "abstract_request": "release owned buffer;eligible notification token",
+        "durability_boundary": "atomic synthetic metadata before irreversible boundary; write loss -> uncertainty/no blind replay",
+        "verification_scenarios": [
+          "cam_receipt"
+        ]
+      },
+      "exact_sources": [
+        {
+          "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f01_contracts.py",
+          "blob": "33b3d6330de56f6df14e97790a25e30c21a0f45f",
+          "sha256": "2798037d7aad2626723f629da272a2e69f1ff33de180b95a8661a8f9b0a58452",
+          "symbols": [
+            "_extended_body",
+            "_body_v2",
+            "_body_v3",
+            "_matching_target",
+            "correlate_capture_claims",
+            "correlate_image_claims"
+          ],
+          "reviewed_ranges": [
+            [
+              20,
+              27
+            ],
+            [
+              394,
+              438
+            ],
+            [
+              477,
+              510
+            ],
+            [
+              607,
+              618
+            ],
+            [
+              651,
+              671
+            ]
+          ],
+          "source_symbols_and_ranges": [
+            {
+              "symbol": "_extended_body",
+              "lines": [
+                404,
+                435
+              ]
+            },
+            {
+              "symbol": "_body_v2",
+              "lines": [
+                477,
+                510
+              ]
+            },
+            {
+              "symbol": "_body_v3",
+              "lines": [
+                513,
+                550
+              ]
+            },
+            {
+              "symbol": "_matching_target",
+              "lines": [
+                609,
+                616
+              ]
+            },
+            {
+              "symbol": "correlate_capture_claims",
+              "lines": [
+                651,
+                659
+              ]
+            },
+            {
+              "symbol": "correlate_image_claims",
+              "lines": [
+                662,
+                671
+              ]
+            }
+          ]
+        },
+        {
+          "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_camera_node.py",
+          "blob": "5dd07a894b0df2278c4438da5daa951b49d779db",
+          "sha256": "7d2fc2e7fc277bc4f54e39ba5515c1c21f57094abb4868729c6b949328833e91",
+          "symbols": [
+            "CameraNodeSimulator",
+            "CAPTURE_ADMISSION_BLOCKER"
+          ],
+          "reviewed_ranges": [
+            [
+              1,
+              62
+            ],
+            [
+              75,
+              237
+            ]
+          ],
+          "source_symbols_and_ranges": [
+            {
+              "symbol": "CameraNodeSimulator",
+              "lines": [
+                75,
+                236
+              ]
+            },
+            {
+              "symbol": "CAPTURE_ADMISSION_BLOCKER",
+              "lines": [
+                44,
+                62
+              ]
+            }
+          ]
+        },
+        {
+          "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+          "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+          "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d",
+          "symbols": [],
+          "reviewed_ranges": [
+            [
+              89,
+              102
+            ],
+            [
+              194,
+              224
+            ],
+            [
+              292,
+              302
+            ],
+            [
+              326,
+              365
+            ]
+          ]
+        }
+      ],
+      "local_design_source": {
+        "subject": "LOCAL_CP05_CANDIDATE_CONTENT",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/camera_indicator_reference/model.py",
+        "blob": "a59d1fc25cd7a8b9ea5d621172d3ce146b26c3cf",
+        "sha256": "e14846b4f912ed74cd678f66194d98c7dc7400cc8feb251f7e91bd57d7702d09",
+        "symbol": "Camera",
+        "lines": [
+          79,
+          178
+        ]
+      },
+      "supporting_scenarios": [
+        "cam_receipt"
+      ],
+      "actual_results": [
+        {
+          "scenario_id": "cam_receipt",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed inert local behavior;no physical/shared acceptance",
+      "pending_owner": "GeneralCentral G03/G04/finalshared/F05;embeddedtarget/physicalteam"
+    },
+    {
+      "requirement_id": "CAM-T12",
+      "requirement": {
+        "transition_id": "CAM-T12",
+        "event": "receipt_conflict",
+        "current_state": "ANY",
+        "guards": "duplicate or conflict",
+        "next_state": "UNCHANGED",
+        "abstract_request": "no repeated notification",
+        "durability_boundary": "atomic synthetic metadata before irreversible boundary; write loss -> uncertainty/no blind replay",
+        "verification_scenarios": [
+          "cam_receipt_conflict"
+        ]
+      },
+      "exact_sources": [
+        {
+          "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f01_contracts.py",
+          "blob": "33b3d6330de56f6df14e97790a25e30c21a0f45f",
+          "sha256": "2798037d7aad2626723f629da272a2e69f1ff33de180b95a8661a8f9b0a58452",
+          "symbols": [
+            "_extended_body",
+            "_body_v2",
+            "_body_v3",
+            "_matching_target",
+            "correlate_capture_claims",
+            "correlate_image_claims"
+          ],
+          "reviewed_ranges": [
+            [
+              20,
+              27
+            ],
+            [
+              394,
+              438
+            ],
+            [
+              477,
+              510
+            ],
+            [
+              607,
+              618
+            ],
+            [
+              651,
+              671
+            ]
+          ],
+          "source_symbols_and_ranges": [
+            {
+              "symbol": "_extended_body",
+              "lines": [
+                404,
+                435
+              ]
+            },
+            {
+              "symbol": "_body_v2",
+              "lines": [
+                477,
+                510
+              ]
+            },
+            {
+              "symbol": "_body_v3",
+              "lines": [
+                513,
+                550
+              ]
+            },
+            {
+              "symbol": "_matching_target",
+              "lines": [
+                609,
+                616
+              ]
+            },
+            {
+              "symbol": "correlate_capture_claims",
+              "lines": [
+                651,
+                659
+              ]
+            },
+            {
+              "symbol": "correlate_image_claims",
+              "lines": [
+                662,
+                671
+              ]
+            }
+          ]
+        },
+        {
+          "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_camera_node.py",
+          "blob": "5dd07a894b0df2278c4438da5daa951b49d779db",
+          "sha256": "7d2fc2e7fc277bc4f54e39ba5515c1c21f57094abb4868729c6b949328833e91",
+          "symbols": [
+            "CameraNodeSimulator",
+            "CAPTURE_ADMISSION_BLOCKER"
+          ],
+          "reviewed_ranges": [
+            [
+              1,
+              62
+            ],
+            [
+              75,
+              237
+            ]
+          ],
+          "source_symbols_and_ranges": [
+            {
+              "symbol": "CameraNodeSimulator",
+              "lines": [
+                75,
+                236
+              ]
+            },
+            {
+              "symbol": "CAPTURE_ADMISSION_BLOCKER",
+              "lines": [
+                44,
+                62
+              ]
+            }
+          ]
+        },
+        {
+          "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+          "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+          "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d",
+          "symbols": [],
+          "reviewed_ranges": [
+            [
+              89,
+              102
+            ],
+            [
+              194,
+              224
+            ],
+            [
+              292,
+              302
+            ],
+            [
+              326,
+              365
+            ]
+          ]
+        }
+      ],
+      "local_design_source": {
+        "subject": "LOCAL_CP05_CANDIDATE_CONTENT",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/camera_indicator_reference/model.py",
+        "blob": "a59d1fc25cd7a8b9ea5d621172d3ce146b26c3cf",
+        "sha256": "e14846b4f912ed74cd678f66194d98c7dc7400cc8feb251f7e91bd57d7702d09",
+        "symbol": "Camera",
+        "lines": [
+          79,
+          178
+        ]
+      },
+      "supporting_scenarios": [
+        "cam_receipt_conflict"
+      ],
+      "actual_results": [
+        {
+          "scenario_id": "cam_receipt_conflict",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed inert local behavior;no physical/shared acceptance",
+      "pending_owner": "GeneralCentral G03/G04/finalshared/F05;embeddedtarget/physicalteam"
+    },
+    {
+      "requirement_id": "CAM-T13",
+      "requirement": {
+        "transition_id": "CAM-T13",
+        "event": "network_clock_loss",
+        "current_state": "active",
+        "guards": "missing trusted network/time or inhibit",
+        "next_state": "UNCERTAIN",
+        "abstract_request": "no automatic action",
+        "durability_boundary": "atomic synthetic metadata before irreversible boundary; write loss -> uncertainty/no blind replay",
+        "verification_scenarios": [
+          "cam_network_loss"
+        ]
+      },
+      "exact_sources": [
+        {
+          "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f01_contracts.py",
+          "blob": "33b3d6330de56f6df14e97790a25e30c21a0f45f",
+          "sha256": "2798037d7aad2626723f629da272a2e69f1ff33de180b95a8661a8f9b0a58452",
+          "symbols": [
+            "_extended_body",
+            "_body_v2",
+            "_body_v3",
+            "_matching_target",
+            "correlate_capture_claims",
+            "correlate_image_claims"
+          ],
+          "reviewed_ranges": [
+            [
+              20,
+              27
+            ],
+            [
+              394,
+              438
+            ],
+            [
+              477,
+              510
+            ],
+            [
+              607,
+              618
+            ],
+            [
+              651,
+              671
+            ]
+          ],
+          "source_symbols_and_ranges": [
+            {
+              "symbol": "_extended_body",
+              "lines": [
+                404,
+                435
+              ]
+            },
+            {
+              "symbol": "_body_v2",
+              "lines": [
+                477,
+                510
+              ]
+            },
+            {
+              "symbol": "_body_v3",
+              "lines": [
+                513,
+                550
+              ]
+            },
+            {
+              "symbol": "_matching_target",
+              "lines": [
+                609,
+                616
+              ]
+            },
+            {
+              "symbol": "correlate_capture_claims",
+              "lines": [
+                651,
+                659
+              ]
+            },
+            {
+              "symbol": "correlate_image_claims",
+              "lines": [
+                662,
+                671
+              ]
+            }
+          ]
+        },
+        {
+          "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_camera_node.py",
+          "blob": "5dd07a894b0df2278c4438da5daa951b49d779db",
+          "sha256": "7d2fc2e7fc277bc4f54e39ba5515c1c21f57094abb4868729c6b949328833e91",
+          "symbols": [
+            "CameraNodeSimulator",
+            "CAPTURE_ADMISSION_BLOCKER"
+          ],
+          "reviewed_ranges": [
+            [
+              1,
+              62
+            ],
+            [
+              75,
+              237
+            ]
+          ],
+          "source_symbols_and_ranges": [
+            {
+              "symbol": "CameraNodeSimulator",
+              "lines": [
+                75,
+                236
+              ]
+            },
+            {
+              "symbol": "CAPTURE_ADMISSION_BLOCKER",
+              "lines": [
+                44,
+                62
+              ]
+            }
+          ]
+        },
+        {
+          "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+          "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+          "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d",
+          "symbols": [],
+          "reviewed_ranges": [
+            [
+              89,
+              102
+            ],
+            [
+              194,
+              224
+            ],
+            [
+              292,
+              302
+            ],
+            [
+              326,
+              365
+            ]
+          ]
+        }
+      ],
+      "local_design_source": {
+        "subject": "LOCAL_CP05_CANDIDATE_CONTENT",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/camera_indicator_reference/model.py",
+        "blob": "a59d1fc25cd7a8b9ea5d621172d3ce146b26c3cf",
+        "sha256": "e14846b4f912ed74cd678f66194d98c7dc7400cc8feb251f7e91bd57d7702d09",
+        "symbol": "Camera",
+        "lines": [
+          79,
+          178
+        ]
+      },
+      "supporting_scenarios": [
+        "cam_network_loss"
+      ],
+      "actual_results": [
+        {
+          "scenario_id": "cam_network_loss",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed inert local behavior;no physical/shared acceptance",
+      "pending_owner": "GeneralCentral G03/G04/finalshared/F05;embeddedtarget/physicalteam"
+    },
+    {
+      "requirement_id": "CAM-T14",
+      "requirement": {
+        "transition_id": "CAM-T14",
+        "event": "expiry",
+        "current_state": "active",
+        "guards": "absolute expiry reached",
+        "next_state": "EXPIRED",
+        "abstract_request": "release owned buffer,retain metadata",
+        "durability_boundary": "atomic synthetic metadata before irreversible boundary; write loss -> uncertainty/no blind replay",
+        "verification_scenarios": [
+          "cam_late_receipt"
+        ]
+      },
+      "exact_sources": [
+        {
+          "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f01_contracts.py",
+          "blob": "33b3d6330de56f6df14e97790a25e30c21a0f45f",
+          "sha256": "2798037d7aad2626723f629da272a2e69f1ff33de180b95a8661a8f9b0a58452",
+          "symbols": [
+            "_extended_body",
+            "_body_v2",
+            "_body_v3",
+            "_matching_target",
+            "correlate_capture_claims",
+            "correlate_image_claims"
+          ],
+          "reviewed_ranges": [
+            [
+              20,
+              27
+            ],
+            [
+              394,
+              438
+            ],
+            [
+              477,
+              510
+            ],
+            [
+              607,
+              618
+            ],
+            [
+              651,
+              671
+            ]
+          ],
+          "source_symbols_and_ranges": [
+            {
+              "symbol": "_extended_body",
+              "lines": [
+                404,
+                435
+              ]
+            },
+            {
+              "symbol": "_body_v2",
+              "lines": [
+                477,
+                510
+              ]
+            },
+            {
+              "symbol": "_body_v3",
+              "lines": [
+                513,
+                550
+              ]
+            },
+            {
+              "symbol": "_matching_target",
+              "lines": [
+                609,
+                616
+              ]
+            },
+            {
+              "symbol": "correlate_capture_claims",
+              "lines": [
+                651,
+                659
+              ]
+            },
+            {
+              "symbol": "correlate_image_claims",
+              "lines": [
+                662,
+                671
+              ]
+            }
+          ]
+        },
+        {
+          "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_camera_node.py",
+          "blob": "5dd07a894b0df2278c4438da5daa951b49d779db",
+          "sha256": "7d2fc2e7fc277bc4f54e39ba5515c1c21f57094abb4868729c6b949328833e91",
+          "symbols": [
+            "CameraNodeSimulator",
+            "CAPTURE_ADMISSION_BLOCKER"
+          ],
+          "reviewed_ranges": [
+            [
+              1,
+              62
+            ],
+            [
+              75,
+              237
+            ]
+          ],
+          "source_symbols_and_ranges": [
+            {
+              "symbol": "CameraNodeSimulator",
+              "lines": [
+                75,
+                236
+              ]
+            },
+            {
+              "symbol": "CAPTURE_ADMISSION_BLOCKER",
+              "lines": [
+                44,
+                62
+              ]
+            }
+          ]
+        },
+        {
+          "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+          "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+          "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d",
+          "symbols": [],
+          "reviewed_ranges": [
+            [
+              89,
+              102
+            ],
+            [
+              194,
+              224
+            ],
+            [
+              292,
+              302
+            ],
+            [
+              326,
+              365
+            ]
+          ]
+        }
+      ],
+      "local_design_source": {
+        "subject": "LOCAL_CP05_CANDIDATE_CONTENT",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/camera_indicator_reference/model.py",
+        "blob": "a59d1fc25cd7a8b9ea5d621172d3ce146b26c3cf",
+        "sha256": "e14846b4f912ed74cd678f66194d98c7dc7400cc8feb251f7e91bd57d7702d09",
+        "symbol": "Camera",
+        "lines": [
+          79,
+          178
+        ]
+      },
+      "supporting_scenarios": [
+        "cam_late_receipt"
+      ],
+      "actual_results": [
+        {
+          "scenario_id": "cam_late_receipt",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed inert local behavior;no physical/shared acceptance",
+      "pending_owner": "GeneralCentral G03/G04/finalshared/F05;embeddedtarget/physicalteam"
+    },
+    {
+      "requirement_id": "CAM-T15",
+      "requirement": {
+        "transition_id": "CAM-T15",
+        "event": "restart",
+        "current_state": "ANY",
+        "guards": "any recorded unresolved capture",
+        "next_state": "UNCERTAIN",
+        "abstract_request": "no capture/upload replay;lost RAM buffers not success",
+        "durability_boundary": "atomic synthetic metadata before irreversible boundary; write loss -> uncertainty/no blind replay",
+        "verification_scenarios": [
+          "cam_restart"
+        ]
+      },
+      "exact_sources": [
+        {
+          "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f01_contracts.py",
+          "blob": "33b3d6330de56f6df14e97790a25e30c21a0f45f",
+          "sha256": "2798037d7aad2626723f629da272a2e69f1ff33de180b95a8661a8f9b0a58452",
+          "symbols": [
+            "_extended_body",
+            "_body_v2",
+            "_body_v3",
+            "_matching_target",
+            "correlate_capture_claims",
+            "correlate_image_claims"
+          ],
+          "reviewed_ranges": [
+            [
+              20,
+              27
+            ],
+            [
+              394,
+              438
+            ],
+            [
+              477,
+              510
+            ],
+            [
+              607,
+              618
+            ],
+            [
+              651,
+              671
+            ]
+          ],
+          "source_symbols_and_ranges": [
+            {
+              "symbol": "_extended_body",
+              "lines": [
+                404,
+                435
+              ]
+            },
+            {
+              "symbol": "_body_v2",
+              "lines": [
+                477,
+                510
+              ]
+            },
+            {
+              "symbol": "_body_v3",
+              "lines": [
+                513,
+                550
+              ]
+            },
+            {
+              "symbol": "_matching_target",
+              "lines": [
+                609,
+                616
+              ]
+            },
+            {
+              "symbol": "correlate_capture_claims",
+              "lines": [
+                651,
+                659
+              ]
+            },
+            {
+              "symbol": "correlate_image_claims",
+              "lines": [
+                662,
+                671
+              ]
+            }
+          ]
+        },
+        {
+          "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_camera_node.py",
+          "blob": "5dd07a894b0df2278c4438da5daa951b49d779db",
+          "sha256": "7d2fc2e7fc277bc4f54e39ba5515c1c21f57094abb4868729c6b949328833e91",
+          "symbols": [
+            "CameraNodeSimulator",
+            "CAPTURE_ADMISSION_BLOCKER"
+          ],
+          "reviewed_ranges": [
+            [
+              1,
+              62
+            ],
+            [
+              75,
+              237
+            ]
+          ],
+          "source_symbols_and_ranges": [
+            {
+              "symbol": "CameraNodeSimulator",
+              "lines": [
+                75,
+                236
+              ]
+            },
+            {
+              "symbol": "CAPTURE_ADMISSION_BLOCKER",
+              "lines": [
+                44,
+                62
+              ]
+            }
+          ]
+        },
+        {
+          "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+          "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+          "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d",
+          "symbols": [],
+          "reviewed_ranges": [
+            [
+              89,
+              102
+            ],
+            [
+              194,
+              224
+            ],
+            [
+              292,
+              302
+            ],
+            [
+              326,
+              365
+            ]
+          ]
+        }
+      ],
+      "local_design_source": {
+        "subject": "LOCAL_CP05_CANDIDATE_CONTENT",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/camera_indicator_reference/model.py",
+        "blob": "a59d1fc25cd7a8b9ea5d621172d3ce146b26c3cf",
+        "sha256": "e14846b4f912ed74cd678f66194d98c7dc7400cc8feb251f7e91bd57d7702d09",
+        "symbol": "Camera",
+        "lines": [
+          79,
+          178
+        ]
+      },
+      "supporting_scenarios": [
+        "cam_restart"
+      ],
+      "actual_results": [
+        {
+          "scenario_id": "cam_restart",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed inert local behavior;no physical/shared acceptance",
+      "pending_owner": "GeneralCentral G03/G04/finalshared/F05;embeddedtarget/physicalteam"
+    },
+    {
+      "requirement_id": "CAM-T16",
+      "requirement": {
+        "transition_id": "CAM-T16",
+        "event": "retry",
+        "current_state": "REFUSED",
+        "guards": "explicit synthetic retry grant,attempt budget,expiry and identity unchanged",
+        "next_state": "AWAITING_RECEIPT or REFUSED or UNCERTAIN",
+        "abstract_request": "boundedFAKE_UPLOAD",
+        "durability_boundary": "atomic synthetic metadata before irreversible boundary; write loss -> uncertainty/no blind replay",
+        "verification_scenarios": [
+          "cam_retry"
+        ]
+      },
+      "exact_sources": [
+        {
+          "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f01_contracts.py",
+          "blob": "33b3d6330de56f6df14e97790a25e30c21a0f45f",
+          "sha256": "2798037d7aad2626723f629da272a2e69f1ff33de180b95a8661a8f9b0a58452",
+          "symbols": [
+            "_extended_body",
+            "_body_v2",
+            "_body_v3",
+            "_matching_target",
+            "correlate_capture_claims",
+            "correlate_image_claims"
+          ],
+          "reviewed_ranges": [
+            [
+              20,
+              27
+            ],
+            [
+              394,
+              438
+            ],
+            [
+              477,
+              510
+            ],
+            [
+              607,
+              618
+            ],
+            [
+              651,
+              671
+            ]
+          ],
+          "source_symbols_and_ranges": [
+            {
+              "symbol": "_extended_body",
+              "lines": [
+                404,
+                435
+              ]
+            },
+            {
+              "symbol": "_body_v2",
+              "lines": [
+                477,
+                510
+              ]
+            },
+            {
+              "symbol": "_body_v3",
+              "lines": [
+                513,
+                550
+              ]
+            },
+            {
+              "symbol": "_matching_target",
+              "lines": [
+                609,
+                616
+              ]
+            },
+            {
+              "symbol": "correlate_capture_claims",
+              "lines": [
+                651,
+                659
+              ]
+            },
+            {
+              "symbol": "correlate_image_claims",
+              "lines": [
+                662,
+                671
+              ]
+            }
+          ]
+        },
+        {
+          "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_camera_node.py",
+          "blob": "5dd07a894b0df2278c4438da5daa951b49d779db",
+          "sha256": "7d2fc2e7fc277bc4f54e39ba5515c1c21f57094abb4868729c6b949328833e91",
+          "symbols": [
+            "CameraNodeSimulator",
+            "CAPTURE_ADMISSION_BLOCKER"
+          ],
+          "reviewed_ranges": [
+            [
+              1,
+              62
+            ],
+            [
+              75,
+              237
+            ]
+          ],
+          "source_symbols_and_ranges": [
+            {
+              "symbol": "CameraNodeSimulator",
+              "lines": [
+                75,
+                236
+              ]
+            },
+            {
+              "symbol": "CAPTURE_ADMISSION_BLOCKER",
+              "lines": [
+                44,
+                62
+              ]
+            }
+          ]
+        },
+        {
+          "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+          "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+          "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d",
+          "symbols": [],
+          "reviewed_ranges": [
+            [
+              89,
+              102
+            ],
+            [
+              194,
+              224
+            ],
+            [
+              292,
+              302
+            ],
+            [
+              326,
+              365
+            ]
+          ]
+        }
+      ],
+      "local_design_source": {
+        "subject": "LOCAL_CP05_CANDIDATE_CONTENT",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/camera_indicator_reference/model.py",
+        "blob": "a59d1fc25cd7a8b9ea5d621172d3ce146b26c3cf",
+        "sha256": "e14846b4f912ed74cd678f66194d98c7dc7400cc8feb251f7e91bd57d7702d09",
+        "symbol": "Camera",
+        "lines": [
+          79,
+          178
+        ]
+      },
+      "supporting_scenarios": [
+        "cam_retry"
+      ],
+      "actual_results": [
+        {
+          "scenario_id": "cam_retry",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed inert local behavior;no physical/shared acceptance",
+      "pending_owner": "GeneralCentral G03/G04/finalshared/F05;embeddedtarget/physicalteam"
+    },
+    {
+      "requirement_id": "IND-T01",
+      "requirement": {
+        "transition_id": "IND-T01",
+        "event": "critical_fault",
+        "current_state": "ANY",
+        "guards": "latch fault;mute doesnot resolve",
+        "next_state": "RED_CRITICAL",
+        "abstract_request": "record indication requirement only,nonblocking",
+        "verification_scenarios": [
+          "ind_critical"
+        ]
+      },
+      "exact_sources": [
+        {
+          "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+          "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+          "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d",
+          "symbols": [],
+          "reviewed_ranges": [
+            [
+              89,
+              102
+            ],
+            [
+              194,
+              224
+            ],
+            [
+              292,
+              302
+            ],
+            [
+              326,
+              365
+            ]
+          ]
+        }
+      ],
+      "local_design_source": {
+        "subject": "LOCAL_CP05_CANDIDATE_CONTENT",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/camera_indicator_reference/model.py",
+        "blob": "a59d1fc25cd7a8b9ea5d621172d3ce146b26c3cf",
+        "sha256": "e14846b4f912ed74cd678f66194d98c7dc7400cc8feb251f7e91bd57d7702d09",
+        "symbol": "Indicators",
+        "lines": [
+          189,
+          226
+        ]
+      },
+      "supporting_scenarios": [
+        "ind_critical"
+      ],
+      "actual_results": [
+        {
+          "scenario_id": "ind_critical",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed inert local behavior;no physical/shared acceptance",
+      "pending_owner": "GeneralCentral G03/G04/finalshared/F05;embeddedtarget/physicalteam"
+    },
+    {
+      "requirement_id": "IND-T02",
+      "requirement": {
+        "transition_id": "IND-T02",
+        "event": "unknown_health",
+        "current_state": "ANY",
+        "guards": "missing/stale/invalidtime/network",
+        "next_state": "RED_UNAVAILABLE",
+        "abstract_request": "record indication requirement only,nonblocking",
+        "verification_scenarios": [
+          "ind_unknown"
+        ]
+      },
+      "exact_sources": [
+        {
+          "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+          "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+          "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d",
+          "symbols": [],
+          "reviewed_ranges": [
+            [
+              89,
+              102
+            ],
+            [
+              194,
+              224
+            ],
+            [
+              292,
+              302
+            ],
+            [
+              326,
+              365
+            ]
+          ]
+        }
+      ],
+      "local_design_source": {
+        "subject": "LOCAL_CP05_CANDIDATE_CONTENT",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/camera_indicator_reference/model.py",
+        "blob": "a59d1fc25cd7a8b9ea5d621172d3ce146b26c3cf",
+        "sha256": "e14846b4f912ed74cd678f66194d98c7dc7400cc8feb251f7e91bd57d7702d09",
+        "symbol": "Indicators",
+        "lines": [
+          189,
+          226
+        ]
+      },
+      "supporting_scenarios": [
+        "ind_unknown"
+      ],
+      "actual_results": [
+        {
+          "scenario_id": "ind_unknown",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed inert local behavior;no physical/shared acceptance",
+      "pending_owner": "GeneralCentral G03/G04/finalshared/F05;embeddedtarget/physicalteam"
+    },
+    {
+      "requirement_id": "IND-T03",
+      "requirement": {
+        "transition_id": "IND-T03",
+        "event": "fresh_health",
+        "current_state": "RED_UNAVAILABLE",
+        "guards": "explicit fresh context,no unresolvedfault",
+        "next_state": "GREEN_HEALTHY",
+        "abstract_request": "record indication requirement only,nonblocking",
+        "verification_scenarios": [
+          "ind_healthy"
+        ]
+      },
+      "exact_sources": [
+        {
+          "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+          "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+          "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d",
+          "symbols": [],
+          "reviewed_ranges": [
+            [
+              89,
+              102
+            ],
+            [
+              194,
+              224
+            ],
+            [
+              292,
+              302
+            ],
+            [
+              326,
+              365
+            ]
+          ]
+        }
+      ],
+      "local_design_source": {
+        "subject": "LOCAL_CP05_CANDIDATE_CONTENT",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/camera_indicator_reference/model.py",
+        "blob": "a59d1fc25cd7a8b9ea5d621172d3ce146b26c3cf",
+        "sha256": "e14846b4f912ed74cd678f66194d98c7dc7400cc8feb251f7e91bd57d7702d09",
+        "symbol": "Indicators",
+        "lines": [
+          189,
+          226
+        ]
+      },
+      "supporting_scenarios": [
+        "ind_healthy"
+      ],
+      "actual_results": [
+        {
+          "scenario_id": "ind_healthy",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed inert local behavior;no physical/shared acceptance",
+      "pending_owner": "GeneralCentral G03/G04/finalshared/F05;embeddedtarget/physicalteam"
+    },
+    {
+      "requirement_id": "IND-T04",
+      "requirement": {
+        "transition_id": "IND-T04",
+        "event": "durable_notice",
+        "current_state": "GREEN_HEALTHY",
+        "guards": "eligible correlated new receipt only",
+        "next_state": "YELLOW_NOTICE",
+        "abstract_request": "record indication requirement only,nonblocking",
+        "verification_scenarios": [
+          "ind_receipt"
+        ]
+      },
+      "exact_sources": [
+        {
+          "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+          "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+          "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d",
+          "symbols": [],
+          "reviewed_ranges": [
+            [
+              89,
+              102
+            ],
+            [
+              194,
+              224
+            ],
+            [
+              292,
+              302
+            ],
+            [
+              326,
+              365
+            ]
+          ]
+        }
+      ],
+      "local_design_source": {
+        "subject": "LOCAL_CP05_CANDIDATE_CONTENT",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/camera_indicator_reference/model.py",
+        "blob": "a59d1fc25cd7a8b9ea5d621172d3ce146b26c3cf",
+        "sha256": "e14846b4f912ed74cd678f66194d98c7dc7400cc8feb251f7e91bd57d7702d09",
+        "symbol": "Indicators",
+        "lines": [
+          189,
+          226
+        ]
+      },
+      "supporting_scenarios": [
+        "ind_receipt"
+      ],
+      "actual_results": [
+        {
+          "scenario_id": "ind_receipt",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed inert local behavior;no physical/shared acceptance",
+      "pending_owner": "GeneralCentral G03/G04/finalshared/F05;embeddedtarget/physicalteam"
+    },
+    {
+      "requirement_id": "IND-T05",
+      "requirement": {
+        "transition_id": "IND-T05",
+        "event": "notice_expired",
+        "current_state": "YELLOW_NOTICE",
+        "guards": "synthetic notification deadline reached",
+        "next_state": "GREEN_HEALTHY or RED_UNAVAILABLE",
+        "abstract_request": "record indication requirement only,nonblocking",
+        "verification_scenarios": [
+          "ind_expiry"
+        ]
+      },
+      "exact_sources": [
+        {
+          "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+          "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+          "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d",
+          "symbols": [],
+          "reviewed_ranges": [
+            [
+              89,
+              102
+            ],
+            [
+              194,
+              224
+            ],
+            [
+              292,
+              302
+            ],
+            [
+              326,
+              365
+            ]
+          ]
+        }
+      ],
+      "local_design_source": {
+        "subject": "LOCAL_CP05_CANDIDATE_CONTENT",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/camera_indicator_reference/model.py",
+        "blob": "a59d1fc25cd7a8b9ea5d621172d3ce146b26c3cf",
+        "sha256": "e14846b4f912ed74cd678f66194d98c7dc7400cc8feb251f7e91bd57d7702d09",
+        "symbol": "Indicators",
+        "lines": [
+          189,
+          226
+        ]
+      },
+      "supporting_scenarios": [
+        "ind_expiry"
+      ],
+      "actual_results": [
+        {
+          "scenario_id": "ind_expiry",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed inert local behavior;no physical/shared acceptance",
+      "pending_owner": "GeneralCentral G03/G04/finalshared/F05;embeddedtarget/physicalteam"
+    },
+    {
+      "requirement_id": "IND-T06",
+      "requirement": {
+        "transition_id": "IND-T06",
+        "event": "fault_preempts",
+        "current_state": "YELLOW_NOTICE",
+        "guards": "safety priority before output",
+        "next_state": "RED_CRITICAL",
+        "abstract_request": "record indication requirement only,nonblocking",
+        "verification_scenarios": [
+          "ind_boundary_fault"
+        ]
+      },
+      "exact_sources": [
+        {
+          "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+          "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+          "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d",
+          "symbols": [],
+          "reviewed_ranges": [
+            [
+              89,
+              102
+            ],
+            [
+              194,
+              224
+            ],
+            [
+              292,
+              302
+            ],
+            [
+              326,
+              365
+            ]
+          ]
+        }
+      ],
+      "local_design_source": {
+        "subject": "LOCAL_CP05_CANDIDATE_CONTENT",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/camera_indicator_reference/model.py",
+        "blob": "a59d1fc25cd7a8b9ea5d621172d3ce146b26c3cf",
+        "sha256": "e14846b4f912ed74cd678f66194d98c7dc7400cc8feb251f7e91bd57d7702d09",
+        "symbol": "Indicators",
+        "lines": [
+          189,
+          226
+        ]
+      },
+      "supporting_scenarios": [
+        "ind_boundary_fault"
+      ],
+      "actual_results": [
+        {
+          "scenario_id": "ind_boundary_fault",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed inert local behavior;no physical/shared acceptance",
+      "pending_owner": "GeneralCentral G03/G04/finalshared/F05;embeddedtarget/physicalteam"
+    },
+    {
+      "requirement_id": "IND-T07",
+      "requirement": {
+        "transition_id": "IND-T07",
+        "event": "restart",
+        "current_state": "ANY",
+        "guards": "retain fault or unknown if missing snapshot",
+        "next_state": "RED_CRITICAL or RED_UNAVAILABLE",
+        "abstract_request": "record indication requirement only,nonblocking",
+        "verification_scenarios": [
+          "ind_restart"
+        ]
+      },
+      "exact_sources": [
+        {
+          "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+          "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+          "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d",
+          "symbols": [],
+          "reviewed_ranges": [
+            [
+              89,
+              102
+            ],
+            [
+              194,
+              224
+            ],
+            [
+              292,
+              302
+            ],
+            [
+              326,
+              365
+            ]
+          ]
+        }
+      ],
+      "local_design_source": {
+        "subject": "LOCAL_CP05_CANDIDATE_CONTENT",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/camera_indicator_reference/model.py",
+        "blob": "a59d1fc25cd7a8b9ea5d621172d3ce146b26c3cf",
+        "sha256": "e14846b4f912ed74cd678f66194d98c7dc7400cc8feb251f7e91bd57d7702d09",
+        "symbol": "Indicators",
+        "lines": [
+          189,
+          226
+        ]
+      },
+      "supporting_scenarios": [
+        "ind_restart"
+      ],
+      "actual_results": [
+        {
+          "scenario_id": "ind_restart",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed inert local behavior;no physical/shared acceptance",
+      "pending_owner": "GeneralCentral G03/G04/finalshared/F05;embeddedtarget/physicalteam"
+    },
+    {
+      "requirement_id": "IND-T08",
+      "requirement": {
+        "transition_id": "IND-T08",
+        "event": "mute",
+        "current_state": "RED_CRITICAL",
+        "guards": "audible requirement muted,fault unchanged",
+        "next_state": "RED_CRITICAL",
+        "abstract_request": "record indication requirement only,nonblocking",
+        "verification_scenarios": [
+          "ind_mute"
+        ]
+      },
+      "exact_sources": [
+        {
+          "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+          "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+          "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d",
+          "symbols": [],
+          "reviewed_ranges": [
+            [
+              89,
+              102
+            ],
+            [
+              194,
+              224
+            ],
+            [
+              292,
+              302
+            ],
+            [
+              326,
+              365
+            ]
+          ]
+        }
+      ],
+      "local_design_source": {
+        "subject": "LOCAL_CP05_CANDIDATE_CONTENT",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/camera_indicator_reference/model.py",
+        "blob": "a59d1fc25cd7a8b9ea5d621172d3ce146b26c3cf",
+        "sha256": "e14846b4f912ed74cd678f66194d98c7dc7400cc8feb251f7e91bd57d7702d09",
+        "symbol": "Indicators",
+        "lines": [
+          189,
+          226
+        ]
+      },
+      "supporting_scenarios": [
+        "ind_mute"
+      ],
+      "actual_results": [
+        {
+          "scenario_id": "ind_mute",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "Proposed inert local behavior;no physical/shared acceptance",
+      "pending_owner": "GeneralCentral G03/G04/finalshared/F05;embeddedtarget/physicalteam"
+    }
+  ],
+  "qualification": "Pinned source review only; strict parser/backend/image decoder/model runtime not executed",
+  "local_design_source": {
+    "subject": "LOCAL_CP05_CANDIDATE_CONTENT",
+    "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/camera_indicator_reference/model.py",
+    "blob": "a59d1fc25cd7a8b9ea5d621172d3ce146b26c3cf",
+    "sha256": "e14846b4f912ed74cd678f66194d98c7dc7400cc8feb251f7e91bd57d7702d09"
+  },
+  "actual_runtime": "CPython3.11.2,stdlibrary",
+  "command": "python3 Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/verify_camera_indicator_package.py --results /tmp/cp05-results.json",
+  "exit_status": 0
+}

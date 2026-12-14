@@ -1,0 +1,798 @@
+{
+  "qualification": "MOCK_ONLY; injected prevalidated claim/decoder/authority,not parser/JPEG/backend runtime; composition cases overlap other manifest but execute only once",
+  "suite_unique_behavior_scenarios": 81,
+  "manifest_entries": 81,
+  "scenarios": [
+    {
+      "scenario_id": "cam_eligible",
+      "category": "camera",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "capture owns one buffer,not durable",
+        "capture is not upload/durable receipt"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "cam_default",
+      "category": "camera",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "default refuses live"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "cam_wrong_identity",
+      "category": "camera",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "admission:IDENTITY_BINDING"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "cam_wrong_binding",
+      "category": "camera",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "admission:IDENTITY_BINDING"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "cam_wrong_resource",
+      "category": "camera",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "admission:IDENTITY_BINDING"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "cam_unvalidated",
+      "category": "camera",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "admission:WIRE_PRECONDITION"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "cam_expired",
+      "category": "camera",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "admission:EXPIRED"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "cam_authority",
+      "category": "camera",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "context:AUTHORITY"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "cam_recipient",
+      "category": "camera",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "context:AUTHORITY"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "cam_live_gate",
+      "category": "camera",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "context:G03_PENDING"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "cam_network_admission",
+      "category": "camera",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "context:CONTEXT"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "cam_duplicate",
+      "category": "camera",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "duplicate capture no output/evidence change"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "cam_conflict",
+      "category": "camera",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "conflicting capture retains evidence"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "cam_queue_full",
+      "category": "camera",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "queue setup",
+        "bounded capture queue"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "cam_buffer_full",
+      "category": "camera",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "bounded buffer ownership"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "cam_capture_failure",
+      "category": "camera",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "capture failure no fake image"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "cam_missing_bytes",
+      "category": "camera",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "invalid image rejected:data"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "cam_digest_mismatch",
+      "category": "camera",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "invalid image rejected:declared_digest"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "cam_length_mismatch",
+      "category": "camera",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "invalid image rejected:declared_length"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "cam_wrong_mime",
+      "category": "camera",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "invalid image rejected:media"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "cam_wrong_format",
+      "category": "camera",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "invalid image rejected:format"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "cam_decode_failure",
+      "category": "camera",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "invalid image rejected:decoded"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "cam_tiny_dimensions",
+      "category": "camera",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "invalid image rejected:width"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "cam_pixel_cap",
+      "category": "camera",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "invalid image rejected:width"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "cam_memory_cap",
+      "category": "camera",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "invalid image rejected:data"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "cam_upload",
+      "category": "camera",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "upload metadata only,not durable",
+        "transport handoff not durable notice"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "cam_missing_receipt",
+      "category": "camera",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "missing receipt stays pending"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "cam_receipt",
+      "category": "camera",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "correlated synthetic durable receipt",
+        "receipt releases owned buffer only after correlation"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "cam_receipt_wrong_capture_id",
+      "category": "camera",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "receipt correlation:capture_id"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "cam_receipt_wrong_bytes_sha256",
+      "category": "camera",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "receipt correlation:bytes_sha256"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "cam_receipt_wrong_byte_length",
+      "category": "camera",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "receipt correlation:byte_length"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "cam_receipt_wrong_identity",
+      "category": "camera",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "receipt correlation:identity"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "cam_receipt_wrong_resource",
+      "category": "camera",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "receipt correlation:resource"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "cam_receipt_wrong_media",
+      "category": "camera",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "receipt correlation:media"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "cam_receipt_wrong_trusted_g03_fixture",
+      "category": "camera",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "receipt correlation:trusted_g03_fixture"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "cam_receipt_wrong_status",
+      "category": "camera",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "receipt correlation:status"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "cam_receipt_conflict",
+      "category": "camera",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "correlated synthetic durable receipt",
+        "duplicate receipt classified",
+        "conflicting receipt cannot erase evidence"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "cam_definite_refusal",
+      "category": "camera",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "definite refusal distinct from unknown"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "cam_indeterminate",
+      "category": "camera",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "indeterminate not definite refusal",
+        "unknown cannot retry",
+        "trusted receipt can reconcile indeterminate attempt"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "cam_late_receipt",
+      "category": "camera",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "late receipt never success",
+        "expiry releases RAM not evidence"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "cam_restart",
+      "category": "camera",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "restart requires reconciliation",
+        "restart no replay or upload success",
+        "restart evidence intact",
+        "no automatic unresolved resume"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "cam_missing_snapshot",
+      "category": "camera",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "missing snapshot not safe startup"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "cam_corrupt_journal",
+      "category": "camera",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "corrupt journal never repaired"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "cam_retry",
+      "category": "camera",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "no implicit retry authority",
+        "explicit synthetic retry",
+        "bounded retry attempts",
+        "retry preserves image identity"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "cam_network_loss",
+      "category": "camera",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "network loss not upload success"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "cam_boundary_fault",
+      "category": "composition",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "fault before capture blocks handoff"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "cam_upload_boundary_fault",
+      "category": "composition",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "fault before upload blocks handoff"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "cam_storage_failure",
+      "category": "camera",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "storage before capture refuses",
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "storage before upload refuses"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "cam_receipt_storage",
+      "category": "camera",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "receipt persistence before notice/release"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "cam_history_full",
+      "category": "camera",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "history never silently evicts identity"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "ind_wrong_capture",
+      "category": "composition",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "correlated synthetic durable receipt",
+        "different capture cannot consume receipt"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "ind_boundary_fault",
+      "category": "composition",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "fault before indicator handoff rechecked"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "ind_no_actuation",
+      "category": "composition",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "indicator no actuation or safety release interface"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "cam_resource_buffer_isolation",
+      "category": "composition",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "independent bounded buffer ownership",
+        "receipt releases only matching buffer"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "clock_nan",
+      "category": "composition",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "invalid clock refuses capture",
+        "invalid clock never green"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "clock_inf",
+      "category": "composition",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "invalid clock refuses capture",
+        "invalid clock never green"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "clock_neginf",
+      "category": "composition",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "invalid clock refuses capture",
+        "invalid clock never green"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "clock_none",
+      "category": "composition",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "invalid clock refuses capture",
+        "invalid clock never green"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "clock_string",
+      "category": "composition",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "invalid clock refuses capture",
+        "invalid clock never green"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "clock_bool",
+      "category": "composition",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "invalid clock refuses capture",
+        "invalid clock never green"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "clock_negative",
+      "category": "composition",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "invalid clock refuses capture",
+        "invalid clock never green"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "clock_rollback",
+      "category": "composition",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "rollback retains transfer uncertainty"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "cam_retry_expired",
+      "category": "camera",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "retry never extends original expiry"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "cam_buffer_tamper",
+      "category": "camera",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "byte identity rechecked before upload"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "cam_missing_journal_record",
+      "category": "camera",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "missing record cannot handoff"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "cam_clock_loss_pending",
+      "category": "camera",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "clock loss not durable image"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "cam_durable_restart_no_renotify",
+      "category": "composition",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "correlated synthetic durable receipt",
+        "restart no repeated durable notification"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "ind_muted_red_survives_health",
+      "category": "composition",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "fresh health and mute cannot resolve fault"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "mutation:authority_bypass",
+      "category": "negative_control",
+      "actual_result": "passed",
+      "expected_causal_assertions": "context:AUTHORITY",
+      "verification_layer": "CONTROLLED_CAUSAL_MUTATION"
+    },
+    {
+      "scenario_id": "mutation:expiry_bypass",
+      "category": "negative_control",
+      "actual_result": "passed",
+      "expected_causal_assertions": "admission:EXPIRED",
+      "verification_layer": "CONTROLLED_CAUSAL_MUTATION"
+    },
+    {
+      "scenario_id": "mutation:capture_fault_bypass",
+      "category": "negative_control",
+      "actual_result": "passed",
+      "expected_causal_assertions": "fault before capture blocks handoff",
+      "verification_layer": "CONTROLLED_CAUSAL_MUTATION"
+    },
+    {
+      "scenario_id": "mutation:digest_ignored",
+      "category": "negative_control",
+      "actual_result": "passed",
+      "expected_causal_assertions": "invalid image rejected:declared_digest",
+      "verification_layer": "CONTROLLED_CAUSAL_MUTATION"
+    },
+    {
+      "scenario_id": "mutation:receipt_digest_ignored",
+      "category": "negative_control",
+      "actual_result": "passed",
+      "expected_causal_assertions": "receipt correlation:bytes_sha256",
+      "verification_layer": "CONTROLLED_CAUSAL_MUTATION"
+    },
+    {
+      "scenario_id": "mutation:unknown_as_refused",
+      "category": "negative_control",
+      "actual_result": "passed",
+      "expected_causal_assertions": "indeterminate not definite refusal",
+      "verification_layer": "CONTROLLED_CAUSAL_MUTATION"
+    },
+    {
+      "scenario_id": "mutation:restart_success",
+      "category": "negative_control",
+      "actual_result": "passed",
+      "expected_causal_assertions": "restart no replay or upload success",
+      "verification_layer": "CONTROLLED_CAUSAL_MUTATION"
+    },
+    {
+      "scenario_id": "mutation:retry_unbounded",
+      "category": "negative_control",
+      "actual_result": "passed",
+      "expected_causal_assertions": "bounded retry attempts",
+      "verification_layer": "CONTROLLED_CAUSAL_MUTATION"
+    },
+    {
+      "scenario_id": "mutation:indicator_boundary_bypass",
+      "category": "negative_control",
+      "actual_result": "passed",
+      "expected_causal_assertions": "fault before indicator handoff rechecked",
+      "verification_layer": "CONTROLLED_CAUSAL_MUTATION"
+    },
+    {
+      "scenario_id": "mutation:upload_fault_bypass",
+      "category": "negative_control",
+      "actual_result": "passed",
+      "expected_causal_assertions": "fault before upload blocks handoff",
+      "verification_layer": "CONTROLLED_CAUSAL_MUTATION"
+    },
+    {
+      "scenario_id": "mutation:queue_bound_removed",
+      "category": "negative_control",
+      "actual_result": "passed",
+      "expected_causal_assertions": "bounded capture queue",
+      "verification_layer": "CONTROLLED_CAUSAL_MUTATION"
+    },
+    {
+      "scenario_id": "mutation:conflicting_receipt_erased",
+      "category": "negative_control",
+      "actual_result": "passed",
+      "expected_causal_assertions": "conflicting receipt cannot erase evidence",
+      "verification_layer": "CONTROLLED_CAUSAL_MUTATION"
+    },
+    {
+      "scenario_id": "mutation:buffer_identity_ignored",
+      "category": "negative_control",
+      "actual_result": "passed",
+      "expected_causal_assertions": "byte identity rechecked before upload",
+      "verification_layer": "CONTROLLED_CAUSAL_MUTATION"
+    }
+  ]
+}

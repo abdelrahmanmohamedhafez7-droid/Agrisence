@@ -1,0 +1,68 @@
+{
+  "classification": "PLAN_SEMANTICS_WITH_PROPOSED_LOCAL_PRIORITY_NOT_G04_IMPLEMENTATION",
+  "states": [
+    "RED_CRITICAL",
+    "RED_UNAVAILABLE",
+    "YELLOW_NOTICE",
+    "GREEN_HEALTHY"
+  ],
+  "priorities": [
+    {
+      "priority": 1,
+      "state": "RED_CRITICAL",
+      "owner": "main_node diagnostics,never safety release",
+      "buzzer": "critical and not muted only"
+    },
+    {
+      "priority": 2,
+      "state": "RED_UNAVAILABLE",
+      "owner": "main_node diagnostics,never safety release",
+      "buzzer": "critical and not muted only"
+    },
+    {
+      "priority": 3,
+      "state": "YELLOW_NOTICE",
+      "owner": "main_node diagnostics,never safety release",
+      "buzzer": "critical and not muted only"
+    },
+    {
+      "priority": 4,
+      "state": "GREEN_HEALTHY",
+      "owner": "main_node diagnostics,never safety release",
+      "buzzer": "critical and not muted only"
+    }
+  ],
+  "yellow_duration": "approximately2s design,not calibrated",
+  "healthy_requires": [
+    "explicit complete health",
+    "finite fresh timestamp",
+    "trusted clock",
+    "network",
+    "no unresolvedfault/inhibit"
+  ],
+  "source": {
+    "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+    "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/AGRISENSE_MASTER_ENGINEERING_PLAN_V4_BACKEND_INTEGRATION.md",
+    "blob": "dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+    "sha256": "61d2ec028e679c510829ae94fa23d1e3908950b1aa62ece0f74900b754b1309d",
+    "symbols": [],
+    "reviewed_ranges": [
+      [
+        89,
+        102
+      ],
+      [
+        194,
+        224
+      ],
+      [
+        292,
+        302
+      ],
+      [
+        326,
+        365
+      ]
+    ]
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "classification": "PROPOSED_INTERNAL_ONLY",
+  "transitions": [
+    {
+      "transition_id": "IND-T01",
+      "event": "critical_fault",
+      "current_state": "ANY",
+      "guards": "latch fault;mute doesnot resolve",
+      "next_state": "RED_CRITICAL",
+      "abstract_request": "record indication requirement only,nonblocking",
+      "verification_scenarios": [
+        "ind_critical"
+      ]
+    },
+    {
+      "transition_id": "IND-T02",
+      "event": "unknown_health",
+      "current_state": "ANY",
+      "guards": "missing/stale/invalidtime/network",
+      "next_state": "RED_UNAVAILABLE",
+      "abstract_request": "record indication requirement only,nonblocking",
+      "verification_scenarios": [
+        "ind_unknown"
+      ]
+    },
+    {
+      "transition_id": "IND-T03",
+      "event": "fresh_health",
+      "current_state": "RED_UNAVAILABLE",
+      "guards": "explicit fresh context,no unresolvedfault",
+      "next_state": "GREEN_HEALTHY",
+      "abstract_request": "record indication requirement only,nonblocking",
+      "verification_scenarios": [
+        "ind_healthy"
+      ]
+    },
+    {
+      "transition_id": "IND-T04",
+      "event": "durable_notice",
+      "current_state": "GREEN_HEALTHY",
+      "guards": "eligible correlated new receipt only",
+      "next_state": "YELLOW_NOTICE",
+      "abstract_request": "record indication requirement only,nonblocking",
+      "verification_scenarios": [
+        "ind_receipt"
+      ]
+    },
+    {
+      "transition_id": "IND-T05",
+      "event": "notice_expired",
+      "current_state": "YELLOW_NOTICE",
+      "guards": "synthetic notification deadline reached",
+      "next_state": "GREEN_HEALTHY or RED_UNAVAILABLE",
+      "abstract_request": "record indication requirement only,nonblocking",
+      "verification_scenarios": [
+        "ind_expiry"
+      ]
+    },
+    {
+      "transition_id": "IND-T06",
+      "event": "fault_preempts",
+      "current_state": "YELLOW_NOTICE",
+      "guards": "safety priority before output",
+      "next_state": "RED_CRITICAL",
+      "abstract_request": "record indication requirement only,nonblocking",
+      "verification_scenarios": [
+        "ind_boundary_fault"
+      ]
+    },
+    {
+      "transition_id": "IND-T07",
+      "event": "restart",
+      "current_state": "ANY",
+      "guards": "retain fault or unknown if missing snapshot",
+      "next_state": "RED_CRITICAL or RED_UNAVAILABLE",
+      "abstract_request": "record indication requirement only,nonblocking",
+      "verification_scenarios": [
+        "ind_restart"
+      ]
+    },
+    {
+      "transition_id": "IND-T08",
+      "event": "mute",
+      "current_state": "RED_CRITICAL",
+      "guards": "audible requirement muted,fault unchanged",
+      "next_state": "RED_CRITICAL",
+      "abstract_request": "record indication requirement only,nonblocking",
+      "verification_scenarios": [
+        "ind_mute"
+      ]
+    }
+  ]
+}

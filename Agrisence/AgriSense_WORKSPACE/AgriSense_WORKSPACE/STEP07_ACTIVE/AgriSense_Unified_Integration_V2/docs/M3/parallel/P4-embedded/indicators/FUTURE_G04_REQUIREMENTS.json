@@ -1,0 +1,23 @@
+{
+  "namespace": "PROPOSED_NONDEPLOYABLE",
+  "owner": "GENERAL_CENTRAL",
+  "status": "PENDING_NOT_IMPLEMENTED_NOT_ACCEPTED",
+  "requirements": [
+    "fault source/severity/ownership/dedup",
+    "ack/mute distinct from evidence-based resolution",
+    "red/green/yellow+buzzer precedence and health freshness",
+    "nonblocking abstract indication adapter",
+    "notification delivery/revocation/failure visibility"
+  ],
+  "acceptance": [
+    "approved exact versioned sharedsubject",
+    "positive/adverse/restart/identity causal tests",
+    "independentCentralacceptance"
+  ],
+  "embedded_team": [
+    "exactboard/pins/power/config",
+    "nativebuild",
+    "approvedtargetevidence"
+  ],
+  "F05": "PENDING overallintegrationgate"
+}

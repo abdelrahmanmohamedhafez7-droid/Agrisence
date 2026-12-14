@@ -1,0 +1,363 @@
+{
+  "qualification": "MOCK_ONLY; injected prevalidated claim/decoder/authority,not parser/JPEG/backend runtime; composition cases overlap other manifest but execute only once",
+  "suite_unique_behavior_scenarios": 81,
+  "manifest_entries": 37,
+  "scenarios": [
+    {
+      "scenario_id": "cam_boundary_fault",
+      "category": "composition",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "fault before capture blocks handoff"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "cam_upload_boundary_fault",
+      "category": "composition",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "fault before upload blocks handoff"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "ind_unknown",
+      "category": "indicator",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "unknown health never green"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "ind_healthy",
+      "category": "indicator",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "explicit fresh healthy context"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "ind_critical",
+      "category": "indicator",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "correlated synthetic durable receipt",
+        "critical overrides notice"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "ind_mute",
+      "category": "indicator",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "mute does not resolve fault"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "ind_capture_only",
+      "category": "indicator",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "capture not durable notification"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "ind_receipt",
+      "category": "indicator",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "correlated synthetic durable receipt",
+        "eligible durable receipt notice"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "ind_duplicate_receipt",
+      "category": "indicator",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "correlated synthetic durable receipt",
+        "duplicate notice no prolongation"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "ind_wrong_capture",
+      "category": "composition",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "correlated synthetic durable receipt",
+        "different capture cannot consume receipt"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "ind_expiry",
+      "category": "indicator",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "correlated synthetic durable receipt",
+        "notification expires nonblocking"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "ind_stale",
+      "category": "indicator",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "stale health not green"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "ind_network_loss",
+      "category": "indicator",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "network loss not green"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "ind_restart",
+      "category": "indicator",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "restart retains unresolved critical",
+        "new healthy cannot clear unresolved fault",
+        "missing fault snapshot not resolved"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "ind_boundary_fault",
+      "category": "composition",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "fault before indicator handoff rechecked"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "ind_nonblocking",
+      "category": "indicator",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "nonblocking bounded indication updates"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "ind_no_actuation",
+      "category": "composition",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "indicator no actuation or safety release interface"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "cam_resource_buffer_isolation",
+      "category": "composition",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "independent bounded buffer ownership",
+        "receipt releases only matching buffer"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "clock_nan",
+      "category": "composition",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "invalid clock refuses capture",
+        "invalid clock never green"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "clock_inf",
+      "category": "composition",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "invalid clock refuses capture",
+        "invalid clock never green"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "clock_neginf",
+      "category": "composition",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "invalid clock refuses capture",
+        "invalid clock never green"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "clock_none",
+      "category": "composition",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "invalid clock refuses capture",
+        "invalid clock never green"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "clock_string",
+      "category": "composition",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "invalid clock refuses capture",
+        "invalid clock never green"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "clock_bool",
+      "category": "composition",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "invalid clock refuses capture",
+        "invalid clock never green"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "clock_negative",
+      "category": "composition",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "invalid clock refuses capture",
+        "invalid clock never green"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "clock_rollback",
+      "category": "composition",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "rollback retains transfer uncertainty"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "cam_durable_restart_no_renotify",
+      "category": "composition",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "correlated synthetic durable receipt",
+        "restart no repeated durable notification"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "ind_notice_history_bound",
+      "category": "indicator",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "correlated synthetic durable receipt",
+        "bounded notification identity history"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "ind_muted_red_survives_health",
+      "category": "composition",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "fresh health and mute cannot resolve fault"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "mutation:capture_fault_bypass",
+      "category": "negative_control",
+      "actual_result": "passed",
+      "expected_causal_assertions": "fault before capture blocks handoff",
+      "verification_layer": "CONTROLLED_CAUSAL_MUTATION"
+    },
+    {
+      "scenario_id": "mutation:unknown_green",
+      "category": "negative_control",
+      "actual_result": "passed",
+      "expected_causal_assertions": "unknown health never green",
+      "verification_layer": "CONTROLLED_CAUSAL_MUTATION"
+    },
+    {
+      "scenario_id": "mutation:healthy_clears_fault",
+      "category": "negative_control",
+      "actual_result": "passed",
+      "expected_causal_assertions": "new healthy cannot clear unresolved fault",
+      "verification_layer": "CONTROLLED_CAUSAL_MUTATION"
+    },
+    {
+      "scenario_id": "mutation:mute_resolves",
+      "category": "negative_control",
+      "actual_result": "passed",
+      "expected_causal_assertions": "mute does not resolve fault",
+      "verification_layer": "CONTROLLED_CAUSAL_MUTATION"
+    },
+    {
+      "scenario_id": "mutation:duplicate_notice",
+      "category": "negative_control",
+      "actual_result": "passed",
+      "expected_causal_assertions": "duplicate notice no prolongation",
+      "verification_layer": "CONTROLLED_CAUSAL_MUTATION"
+    },
+    {
+      "scenario_id": "mutation:indicator_boundary_bypass",
+      "category": "negative_control",
+      "actual_result": "passed",
+      "expected_causal_assertions": "fault before indicator handoff rechecked",
+      "verification_layer": "CONTROLLED_CAUSAL_MUTATION"
+    },
+    {
+      "scenario_id": "mutation:upload_fault_bypass",
+      "category": "negative_control",
+      "actual_result": "passed",
+      "expected_causal_assertions": "fault before upload blocks handoff",
+      "verification_layer": "CONTROLLED_CAUSAL_MUTATION"
+    },
+    {
+      "scenario_id": "mutation:capture_notice_forged",
+      "category": "negative_control",
+      "actual_result": "passed",
+      "expected_causal_assertions": "capture not durable notification",
+      "verification_layer": "CONTROLLED_CAUSAL_MUTATION"
+    }
+  ]
+}

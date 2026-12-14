@@ -1,0 +1,138 @@
+{
+  "classification": "EXACT_BASE_STRUCTURAL_REFERENCE_NOT_LIVE_CONSUMER",
+  "source": {
+    "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+    "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f01_contracts.py",
+    "blob": "33b3d6330de56f6df14e97790a25e30c21a0f45f",
+    "sha256": "2798037d7aad2626723f629da272a2e69f1ff33de180b95a8661a8f9b0a58452",
+    "symbols": [
+      "_extended_body",
+      "_body_v2",
+      "_body_v3",
+      "_matching_target",
+      "correlate_capture_claims",
+      "correlate_image_claims"
+    ],
+    "reviewed_ranges": [
+      [
+        20,
+        27
+      ],
+      [
+        394,
+        438
+      ],
+      [
+        477,
+        510
+      ],
+      [
+        607,
+        618
+      ],
+      [
+        651,
+        671
+      ]
+    ]
+  },
+  "rows": [
+    {
+      "kind": "capture_request",
+      "direction": "down",
+      "body_fields": {
+        "capture_id": "identifier",
+        "expires_at": "aware timestamp"
+      },
+      "versions": [
+        "f01-msg/1.0",
+        "f01-msg/2.0",
+        "f01-msg/3.0"
+      ],
+      "v1_qualification": "v1 legacy structural reference,not new live issuance; image cap specifically v2/v3",
+      "wrapper": "session_id/content/sha256; digest JCS(content),not actual image hash",
+      "structural_consumer": "F01 validate_message; capture/image correlation helpers compare claims only",
+      "simulation": "CameraNodeSimulator can construct capture_request/status; independent camera heartbeat;not camera hardware",
+      "connected_consumer": "NONE accepted at BASE; transport inbound excludes capture/image;F03 cannot issue capture intent",
+      "future_owner": "GENERAL_CENTRAL G03; final versioned durable admission,storage,receipt and inference job",
+      "physical_qualification": "NOT_ACCEPTED"
+    },
+    {
+      "kind": "capture_status",
+      "direction": "up",
+      "body_fields": {
+        "capture_id": "identifier",
+        "status": [
+          "capturing",
+          "captured",
+          "failed",
+          "unknown"
+        ]
+      },
+      "versions": [
+        "f01-msg/1.0",
+        "f01-msg/2.0",
+        "f01-msg/3.0"
+      ],
+      "v1_qualification": "v1 legacy structural reference,not new live issuance; image cap specifically v2/v3",
+      "wrapper": "session_id/content/sha256; digest JCS(content),not actual image hash",
+      "structural_consumer": "F01 validate_message; capture/image correlation helpers compare claims only",
+      "simulation": "CameraNodeSimulator can construct capture_request/status; independent camera heartbeat;not camera hardware",
+      "connected_consumer": "NONE accepted at BASE; transport inbound excludes capture/image;F03 cannot issue capture intent",
+      "future_owner": "GENERAL_CENTRAL G03; final versioned durable admission,storage,receipt and inference job",
+      "physical_qualification": "NOT_ACCEPTED"
+    },
+    {
+      "kind": "image_upload",
+      "direction": "up",
+      "body_fields": {
+        "capture_id": "identifier",
+        "media_type": [
+          "image/jpeg"
+        ],
+        "byte_length": "positive integer,<=15MiB in v2/v3",
+        "bytes_sha256": "lowercase64hex"
+      },
+      "versions": [
+        "f01-msg/1.0",
+        "f01-msg/2.0",
+        "f01-msg/3.0"
+      ],
+      "v1_qualification": "v1 legacy structural reference,not new live issuance; image cap specifically v2/v3",
+      "wrapper": "session_id/content/sha256; digest JCS(content),not actual image hash",
+      "structural_consumer": "F01 validate_message; capture/image correlation helpers compare claims only",
+      "simulation": "CameraNodeSimulator can construct capture_request/status; independent camera heartbeat;not camera hardware",
+      "connected_consumer": "NONE accepted at BASE; transport inbound excludes capture/image;F03 cannot issue capture intent",
+      "future_owner": "GENERAL_CENTRAL G03; final versioned durable admission,storage,receipt and inference job",
+      "physical_qualification": "NOT_ACCEPTED"
+    },
+    {
+      "kind": "image_receipt",
+      "direction": "down",
+      "body_fields": {
+        "capture_id": "identifier",
+        "receipt_id": "identifier",
+        "media_type": [
+          "image/jpeg"
+        ],
+        "byte_length": "positive integer,<=15MiB in v2/v3",
+        "bytes_sha256": "lowercase64hex",
+        "status": [
+          "durable"
+        ]
+      },
+      "versions": [
+        "f01-msg/1.0",
+        "f01-msg/2.0",
+        "f01-msg/3.0"
+      ],
+      "v1_qualification": "v1 legacy structural reference,not new live issuance; image cap specifically v2/v3",
+      "wrapper": "session_id/content/sha256; digest JCS(content),not actual image hash",
+      "structural_consumer": "F01 validate_message; capture/image correlation helpers compare claims only",
+      "simulation": "CameraNodeSimulator can construct capture_request/status; independent camera heartbeat;not camera hardware",
+      "connected_consumer": "NONE accepted at BASE; transport inbound excludes capture/image;F03 cannot issue capture intent",
+      "future_owner": "GENERAL_CENTRAL G03; final versioned durable admission,storage,receipt and inference job",
+      "physical_qualification": "NOT_ACCEPTED"
+    }
+  ]
+}

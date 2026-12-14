@@ -1,0 +1,23 @@
+{
+  "namespace": "PROPOSED_NONDEPLOYABLE",
+  "owner": "GENERAL_CENTRAL",
+  "status": "PENDING_NOT_IMPLEMENTED_NOT_ACCEPTED",
+  "requirements": [
+    "durable scoped capture identity+authorization+expiry",
+    "bounded streamed JPEG bytes validation+hash+storage",
+    "identity-correlated idempotent durable receipt",
+    "separate inference job and crop/model eligibility",
+    "bounded retry/restart/retention/access policy"
+  ],
+  "acceptance": [
+    "approved exact versioned sharedsubject",
+    "positive/adverse/restart/identity causal tests",
+    "independentCentralacceptance"
+  ],
+  "embedded_team": [
+    "exactboard/pins/power/config",
+    "nativebuild",
+    "approvedtargetevidence"
+  ],
+  "F05": "PENDING overallintegrationgate"
+}

@@ -1,0 +1,1043 @@
+{
+  "checkpoint": "P4_CP05_R1_CAMERA_AND_INDICATORS",
+  "runtime": {
+    "executable": "/usr/bin/python3",
+    "python": "3.11.2 (main, Apr  8 2026, 01:58:00) [GCC 12.2.0]",
+    "dependencies": "standard library only"
+  },
+  "executed": 100,
+  "unique_check_ids": 100,
+  "passed": 100,
+  "failed": 0,
+  "skipped": 0,
+  "blocked": 0,
+  "negative_controls_executed": 18,
+  "negative_controls_passed": 18,
+  "checks": [
+    {
+      "check_id": "cam_eligible",
+      "category": "camera",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "capture owns one buffer,not durable",
+        "capture is not upload/durable receipt"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "cam_default",
+      "category": "camera",
+      "outcome": "passed",
+      "causal_assertions": [
+        "default refuses live"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "cam_wrong_identity",
+      "category": "camera",
+      "outcome": "passed",
+      "causal_assertions": [
+        "admission:IDENTITY_BINDING"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "cam_wrong_binding",
+      "category": "camera",
+      "outcome": "passed",
+      "causal_assertions": [
+        "admission:IDENTITY_BINDING"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "cam_wrong_resource",
+      "category": "camera",
+      "outcome": "passed",
+      "causal_assertions": [
+        "admission:IDENTITY_BINDING"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "cam_unvalidated",
+      "category": "camera",
+      "outcome": "passed",
+      "causal_assertions": [
+        "admission:WIRE_PRECONDITION"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "cam_expired",
+      "category": "camera",
+      "outcome": "passed",
+      "causal_assertions": [
+        "admission:EXPIRED"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "cam_authority",
+      "category": "camera",
+      "outcome": "passed",
+      "causal_assertions": [
+        "context:AUTHORITY"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "cam_recipient",
+      "category": "camera",
+      "outcome": "passed",
+      "causal_assertions": [
+        "context:AUTHORITY"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "cam_live_gate",
+      "category": "camera",
+      "outcome": "passed",
+      "causal_assertions": [
+        "context:G03_PENDING"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "cam_network_admission",
+      "category": "camera",
+      "outcome": "passed",
+      "causal_assertions": [
+        "context:CONTEXT"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "cam_duplicate",
+      "category": "camera",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "duplicate capture no output/evidence change"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "cam_conflict",
+      "category": "camera",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "conflicting capture retains evidence"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "cam_queue_full",
+      "category": "camera",
+      "outcome": "passed",
+      "causal_assertions": [
+        "queue setup",
+        "bounded capture queue"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "cam_buffer_full",
+      "category": "camera",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "bounded buffer ownership"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "cam_capture_failure",
+      "category": "camera",
+      "outcome": "passed",
+      "causal_assertions": [
+        "capture failure no fake image"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "cam_missing_bytes",
+      "category": "camera",
+      "outcome": "passed",
+      "causal_assertions": [
+        "invalid image rejected:data"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "cam_digest_mismatch",
+      "category": "camera",
+      "outcome": "passed",
+      "causal_assertions": [
+        "invalid image rejected:declared_digest"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "cam_length_mismatch",
+      "category": "camera",
+      "outcome": "passed",
+      "causal_assertions": [
+        "invalid image rejected:declared_length"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "cam_wrong_mime",
+      "category": "camera",
+      "outcome": "passed",
+      "causal_assertions": [
+        "invalid image rejected:media"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "cam_wrong_format",
+      "category": "camera",
+      "outcome": "passed",
+      "causal_assertions": [
+        "invalid image rejected:format"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "cam_decode_failure",
+      "category": "camera",
+      "outcome": "passed",
+      "causal_assertions": [
+        "invalid image rejected:decoded"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "cam_tiny_dimensions",
+      "category": "camera",
+      "outcome": "passed",
+      "causal_assertions": [
+        "invalid image rejected:width"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "cam_pixel_cap",
+      "category": "camera",
+      "outcome": "passed",
+      "causal_assertions": [
+        "invalid image rejected:width"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "cam_memory_cap",
+      "category": "camera",
+      "outcome": "passed",
+      "causal_assertions": [
+        "invalid image rejected:data"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "cam_upload",
+      "category": "camera",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "upload metadata only,not durable",
+        "transport handoff not durable notice"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "cam_missing_receipt",
+      "category": "camera",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "missing receipt stays pending"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "cam_receipt",
+      "category": "camera",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "correlated synthetic durable receipt",
+        "receipt releases owned buffer only after correlation"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "cam_receipt_wrong_capture_id",
+      "category": "camera",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "receipt correlation:capture_id"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "cam_receipt_wrong_bytes_sha256",
+      "category": "camera",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "receipt correlation:bytes_sha256"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "cam_receipt_wrong_byte_length",
+      "category": "camera",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "receipt correlation:byte_length"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "cam_receipt_wrong_identity",
+      "category": "camera",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "receipt correlation:identity"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "cam_receipt_wrong_resource",
+      "category": "camera",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "receipt correlation:resource"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "cam_receipt_wrong_media",
+      "category": "camera",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "receipt correlation:media"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "cam_receipt_wrong_trusted_g03_fixture",
+      "category": "camera",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "receipt correlation:trusted_g03_fixture"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "cam_receipt_wrong_status",
+      "category": "camera",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "receipt correlation:status"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "cam_receipt_conflict",
+      "category": "camera",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "correlated synthetic durable receipt",
+        "duplicate receipt classified",
+        "conflicting receipt cannot erase evidence"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "cam_definite_refusal",
+      "category": "camera",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "definite refusal distinct from unknown"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "cam_indeterminate",
+      "category": "camera",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "indeterminate not definite refusal",
+        "unknown cannot retry",
+        "trusted receipt can reconcile indeterminate attempt"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "cam_late_receipt",
+      "category": "camera",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "late receipt never success",
+        "expiry releases RAM not evidence"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "cam_restart",
+      "category": "camera",
+      "outcome": "passed",
+      "causal_assertions": [
+        "restart requires reconciliation",
+        "restart no replay or upload success",
+        "restart evidence intact",
+        "no automatic unresolved resume"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "cam_missing_snapshot",
+      "category": "camera",
+      "outcome": "passed",
+      "causal_assertions": [
+        "missing snapshot not safe startup"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "cam_corrupt_journal",
+      "category": "camera",
+      "outcome": "passed",
+      "causal_assertions": [
+        "corrupt journal never repaired"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "cam_retry",
+      "category": "camera",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "no implicit retry authority",
+        "explicit synthetic retry",
+        "bounded retry attempts",
+        "retry preserves image identity"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "cam_network_loss",
+      "category": "camera",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "network loss not upload success"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "cam_boundary_fault",
+      "category": "composition",
+      "outcome": "passed",
+      "causal_assertions": [
+        "fault before capture blocks handoff"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "cam_upload_boundary_fault",
+      "category": "composition",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "fault before upload blocks handoff"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "cam_storage_failure",
+      "category": "camera",
+      "outcome": "passed",
+      "causal_assertions": [
+        "storage before capture refuses",
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "storage before upload refuses"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "cam_receipt_storage",
+      "category": "camera",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "receipt persistence before notice/release"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "cam_history_full",
+      "category": "camera",
+      "outcome": "passed",
+      "causal_assertions": [
+        "history never silently evicts identity"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "ind_unknown",
+      "category": "indicator",
+      "outcome": "passed",
+      "causal_assertions": [
+        "unknown health never green"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "ind_healthy",
+      "category": "indicator",
+      "outcome": "passed",
+      "causal_assertions": [
+        "explicit fresh healthy context"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "ind_critical",
+      "category": "indicator",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "correlated synthetic durable receipt",
+        "critical overrides notice"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "ind_mute",
+      "category": "indicator",
+      "outcome": "passed",
+      "causal_assertions": [
+        "mute does not resolve fault"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "ind_capture_only",
+      "category": "indicator",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "capture not durable notification"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "ind_receipt",
+      "category": "indicator",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "correlated synthetic durable receipt",
+        "eligible durable receipt notice"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "ind_duplicate_receipt",
+      "category": "indicator",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "correlated synthetic durable receipt",
+        "duplicate notice no prolongation"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "ind_wrong_capture",
+      "category": "composition",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "correlated synthetic durable receipt",
+        "different capture cannot consume receipt"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "ind_expiry",
+      "category": "indicator",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "correlated synthetic durable receipt",
+        "notification expires nonblocking"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "ind_stale",
+      "category": "indicator",
+      "outcome": "passed",
+      "causal_assertions": [
+        "stale health not green"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "ind_network_loss",
+      "category": "indicator",
+      "outcome": "passed",
+      "causal_assertions": [
+        "network loss not green"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "ind_restart",
+      "category": "indicator",
+      "outcome": "passed",
+      "causal_assertions": [
+        "restart retains unresolved critical",
+        "new healthy cannot clear unresolved fault",
+        "missing fault snapshot not resolved"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "ind_boundary_fault",
+      "category": "composition",
+      "outcome": "passed",
+      "causal_assertions": [
+        "fault before indicator handoff rechecked"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "ind_nonblocking",
+      "category": "indicator",
+      "outcome": "passed",
+      "causal_assertions": [
+        "nonblocking bounded indication updates"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "ind_no_actuation",
+      "category": "composition",
+      "outcome": "passed",
+      "causal_assertions": [
+        "indicator no actuation or safety release interface"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "cam_resource_buffer_isolation",
+      "category": "composition",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "independent bounded buffer ownership",
+        "receipt releases only matching buffer"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "clock_nan",
+      "category": "composition",
+      "outcome": "passed",
+      "causal_assertions": [
+        "invalid clock refuses capture",
+        "invalid clock never green"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "clock_inf",
+      "category": "composition",
+      "outcome": "passed",
+      "causal_assertions": [
+        "invalid clock refuses capture",
+        "invalid clock never green"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "clock_neginf",
+      "category": "composition",
+      "outcome": "passed",
+      "causal_assertions": [
+        "invalid clock refuses capture",
+        "invalid clock never green"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "clock_none",
+      "category": "composition",
+      "outcome": "passed",
+      "causal_assertions": [
+        "invalid clock refuses capture",
+        "invalid clock never green"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "clock_string",
+      "category": "composition",
+      "outcome": "passed",
+      "causal_assertions": [
+        "invalid clock refuses capture",
+        "invalid clock never green"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "clock_bool",
+      "category": "composition",
+      "outcome": "passed",
+      "causal_assertions": [
+        "invalid clock refuses capture",
+        "invalid clock never green"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "clock_negative",
+      "category": "composition",
+      "outcome": "passed",
+      "causal_assertions": [
+        "invalid clock refuses capture",
+        "invalid clock never green"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "clock_rollback",
+      "category": "composition",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "rollback retains transfer uncertainty"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "cam_retry_expired",
+      "category": "camera",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "retry never extends original expiry"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "cam_buffer_tamper",
+      "category": "camera",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "byte identity rechecked before upload"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "cam_missing_journal_record",
+      "category": "camera",
+      "outcome": "passed",
+      "causal_assertions": [
+        "missing record cannot handoff"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "cam_clock_loss_pending",
+      "category": "camera",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "clock loss not durable image"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "cam_durable_restart_no_renotify",
+      "category": "composition",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "correlated synthetic durable receipt",
+        "restart no repeated durable notification"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "ind_notice_history_bound",
+      "category": "indicator",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "correlated synthetic durable receipt",
+        "bounded notification identity history"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "ind_muted_red_survives_health",
+      "category": "composition",
+      "outcome": "passed",
+      "causal_assertions": [
+        "fresh health and mute cannot resolve fault"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "package_integrity",
+      "category": "package_integrity",
+      "outcome": "passed",
+      "causal_assertions": [
+        "exact source pin",
+        "all accepted package bytes preserved",
+        "original binary vector",
+        "exact local design source",
+        "unique requirement identities",
+        "requirement causal/source references",
+        "inert imports only",
+        "no live escape",
+        "transition scenario reference",
+        "accepted journey applicability",
+        "exact six journey identities",
+        "physical values unresolved"
+      ],
+      "error": null
+    },
+    {
+      "check_id": "mutation:authority_bypass",
+      "category": "negative_control",
+      "scenario": "cam_authority",
+      "expected_causal_assertion": "context:AUTHORITY",
+      "outcome": "passed",
+      "error": null,
+      "source_replacements": 1
+    },
+    {
+      "check_id": "mutation:expiry_bypass",
+      "category": "negative_control",
+      "scenario": "cam_expired",
+      "expected_causal_assertion": "admission:EXPIRED",
+      "outcome": "passed",
+      "error": null,
+      "source_replacements": 1
+    },
+    {
+      "check_id": "mutation:capture_fault_bypass",
+      "category": "negative_control",
+      "scenario": "cam_boundary_fault",
+      "expected_causal_assertion": "fault before capture blocks handoff",
+      "outcome": "passed",
+      "error": null,
+      "source_replacements": 1
+    },
+    {
+      "check_id": "mutation:digest_ignored",
+      "category": "negative_control",
+      "scenario": "cam_digest_mismatch",
+      "expected_causal_assertion": "invalid image rejected:declared_digest",
+      "outcome": "passed",
+      "error": null,
+      "source_replacements": 1
+    },
+    {
+      "check_id": "mutation:receipt_digest_ignored",
+      "category": "negative_control",
+      "scenario": "cam_receipt_wrong_bytes_sha256",
+      "expected_causal_assertion": "receipt correlation:bytes_sha256",
+      "outcome": "passed",
+      "error": null,
+      "source_replacements": 1
+    },
+    {
+      "check_id": "mutation:unknown_as_refused",
+      "category": "negative_control",
+      "scenario": "cam_indeterminate",
+      "expected_causal_assertion": "indeterminate not definite refusal",
+      "outcome": "passed",
+      "error": null,
+      "source_replacements": 1
+    },
+    {
+      "check_id": "mutation:restart_success",
+      "category": "negative_control",
+      "scenario": "cam_restart",
+      "expected_causal_assertion": "restart no replay or upload success",
+      "outcome": "passed",
+      "error": null,
+      "source_replacements": 1
+    },
+    {
+      "check_id": "mutation:retry_unbounded",
+      "category": "negative_control",
+      "scenario": "cam_retry",
+      "expected_causal_assertion": "bounded retry attempts",
+      "outcome": "passed",
+      "error": null,
+      "source_replacements": 1
+    },
+    {
+      "check_id": "mutation:unknown_green",
+      "category": "negative_control",
+      "scenario": "ind_unknown",
+      "expected_causal_assertion": "unknown health never green",
+      "outcome": "passed",
+      "error": null,
+      "source_replacements": 1
+    },
+    {
+      "check_id": "mutation:healthy_clears_fault",
+      "category": "negative_control",
+      "scenario": "ind_restart",
+      "expected_causal_assertion": "new healthy cannot clear unresolved fault",
+      "outcome": "passed",
+      "error": null,
+      "source_replacements": 1
+    },
+    {
+      "check_id": "mutation:mute_resolves",
+      "category": "negative_control",
+      "scenario": "ind_mute",
+      "expected_causal_assertion": "mute does not resolve fault",
+      "outcome": "passed",
+      "error": null,
+      "source_replacements": 1
+    },
+    {
+      "check_id": "mutation:duplicate_notice",
+      "category": "negative_control",
+      "scenario": "ind_duplicate_receipt",
+      "expected_causal_assertion": "duplicate notice no prolongation",
+      "outcome": "passed",
+      "error": null,
+      "source_replacements": 1
+    },
+    {
+      "check_id": "mutation:indicator_boundary_bypass",
+      "category": "negative_control",
+      "scenario": "ind_boundary_fault",
+      "expected_causal_assertion": "fault before indicator handoff rechecked",
+      "outcome": "passed",
+      "error": null,
+      "source_replacements": 1
+    },
+    {
+      "check_id": "mutation:upload_fault_bypass",
+      "category": "negative_control",
+      "scenario": "cam_upload_boundary_fault",
+      "expected_causal_assertion": "fault before upload blocks handoff",
+      "outcome": "passed",
+      "error": null,
+      "source_replacements": 1
+    },
+    {
+      "check_id": "mutation:queue_bound_removed",
+      "category": "negative_control",
+      "scenario": "cam_queue_full",
+      "expected_causal_assertion": "bounded capture queue",
+      "outcome": "passed",
+      "error": null,
+      "source_replacements": 1
+    },
+    {
+      "check_id": "mutation:capture_notice_forged",
+      "category": "negative_control",
+      "scenario": "ind_capture_only",
+      "expected_causal_assertion": "capture not durable notification",
+      "outcome": "passed",
+      "error": null,
+      "source_replacements": 1
+    },
+    {
+      "check_id": "mutation:conflicting_receipt_erased",
+      "category": "negative_control",
+      "scenario": "cam_receipt_conflict",
+      "expected_causal_assertion": "conflicting receipt cannot erase evidence",
+      "outcome": "passed",
+      "error": null,
+      "source_replacements": 1
+    },
+    {
+      "check_id": "mutation:buffer_identity_ignored",
+      "category": "negative_control",
+      "scenario": "cam_buffer_tamper",
+      "expected_causal_assertion": "byte identity rechecked before upload",
+      "outcome": "passed",
+      "error": null,
+      "source_replacements": 1
+    }
+  ],
+  "strict_BASE_parser_executed": false,
+  "actual_JPEG_decoder_executed": false,
+  "real_camera_network_GPIO_access": false,
+  "prior_campaigns_rerun": false,
+  "qualification": "synthetic prevalidated claims and injected decoder/authority proof; no target/physical/backend runtime qualification"
+}
+
+EXIT_STATUS=0

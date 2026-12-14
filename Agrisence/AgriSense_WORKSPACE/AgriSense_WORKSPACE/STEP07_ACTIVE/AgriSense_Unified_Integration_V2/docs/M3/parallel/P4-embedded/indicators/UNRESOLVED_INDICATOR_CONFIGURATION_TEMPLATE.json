@@ -1,0 +1,14 @@
+{
+  "classification": "UNRESOLVED_NONDEPLOYABLE",
+  "LED_pins": null,
+  "LED_polarity": null,
+  "drive_voltage_current": null,
+  "buzzer_pin": null,
+  "buzzer_polarity": null,
+  "buzzer_pattern": null,
+  "critical_thresholds": null,
+  "health_freshness_seconds": null,
+  "notification_duration_approved": null,
+  "fault_recovery_approval": null,
+  "GPIO_qualification": null
+}

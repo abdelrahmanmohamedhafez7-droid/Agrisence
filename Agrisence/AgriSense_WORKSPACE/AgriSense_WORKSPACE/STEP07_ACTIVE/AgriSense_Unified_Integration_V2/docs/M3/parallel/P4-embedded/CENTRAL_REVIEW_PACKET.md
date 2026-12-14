@@ -481,3 +481,63 @@ LANE_ACCEPTED=false
 PROJECT_ACCEPTED=false
 FIRMWARE_CONTRACT_FREEZE=false
 LIVE_INTEROPERABILITY_ACCEPTED=false
+
+## CP05 R1 — camera and local indicators (current candidate)
+
+STATUS=CP05_LOCAL_CANDIDATE_READY_FOR_INDEPENDENT_REVIEW
+NEXT_ACTION=P4_CP05_INDEPENDENT_CENTRAL_REVIEW
+Exact entry295b3b78942cd69bce58da4c5765c262ecb15180;treef46ce55e376140d215f97d3f1bf576ff5c9cab87;
+parent5d04e9a64a32bb3c5a2898d77b80d001f09f63c4. Clean CP04R3candidate recovered eight
+verifiedCentralpaths byte-exact;273entrymanifesthashes,BASEancestry andP4scope verified.
+All four independent acceptances preserved,CP04accepted onlyboundedmockscope.
+
+A:camera/ exactfourF01kindfields,directions,currentconsumergap,independentidentity.
+B:12proposedlocalcamera states/16transitionrows,reservation,buffers,upload/receipt/recovery.
+C:sourcebacked15MiB/20MP/96pixel backendlimits,separateactualbytes/hash/decoderproof,
+futureHTTPSrequirements;no inventedendpoint/configuration. MQTTimagekinds metadataonly.
+D:sixexactjourneys;optionalJ3/J6diseasebranch,tomato/cucumberonly,neveractuatorauthority.
+E:indicators/ fourprioritystates/eighttransitionrows;redfault,healthyfreshgreen,yellow
+nonblockingpostdurablereceipt,buzzercritical/muteNOTresolution. Physicalvalues unresolved.
+F:FUTURE_CAMERA_ALERT_CONTRACTS.md and G03/G04requirements explicitlyPROPOSED/notimplemented.
+G:smallinertstdlibreference withsyntheticclock/inmemoryjournal,boundedqueues/buffers,
+fakecapture/upload/indicatoronly;defaultnonlive,noI/Oprovider,noCP04modelchanges.
+H:100executed/100uniqueIDs/100passed/0failed/0skipped/0blocked:81behaviorcases,onecombined
+packageidentity/sourceconsistencycheck,18causalnegativecontrols. No countinflation from
+filereads. Camera/indicator scenariomanifests overlapcompositioncases,execute eachonce.
+38exactsource/evidencepins;32requirementtraceabilityrecords. No full priorcampaignrerun.
+
+Fixture extracts acceptedCP02capture_id/sourcecontentdigest then adapts syntheticcamera
+identity/expiry;prevalidatedclaim/decoder/authority flags are injected preconditions,
+NOT a valid new F01wireframe or recomputeddigest. Syntheticbytes deliberatelyNOTJPEG;
+realbytehash/lengthchecked,butnodecoder/model/backendruntimeexecuted. NostrictBASEparser,
+targetbuild,liveinterop,cameraquality orphysicalqualificationclaim.
+
+Historicalcategoriesstayseparate:628CP01host;91CP02Arena;28CP02Central;314CP03Arena
+executions(312uniqueIDs);22CP03CentralSubset;CP04R3Arena178/17controls;Central177subset.
+HistoricalCP04R1/R2evidence remains unchanged,not added asnewcampaigns.
+
+TTL01_SUPPLEMENTARY_SCOPE=ACCEPTED
+FINAL_SHARED_CONTRACT_ACCEPTANCE=PENDING
+CANONICAL_RUNTIME_QUALIFICATION=PENDING
+SC01_SC04_FINAL_ACCEPTANCE=PENDING
+DEVICE_SIDE_ABSOLUTE_EXPIRY_VALIDATION=MANDATORY
+G03_G04_F05=PENDING
+ThreeGeneralCentralrecords preserved exactly;noadoptionofmovingCentralsource.
+Embeddedteam owes exactcamera/pin/power/PSRAM/buffer/quality/provisioning/nativebuild;
+GeneralCentralownsfinalG03/G04/F05andsharedissuance. TargetbuildNOT_EXECUTED;
+physicalqualificationNOT_ACCEPTED. No realcamera/GPIO/serial/broker/networkupload/
+productionDB,firmwareimplementation,actuation,flash,deployment,merge,rebase orpush.
+
+CP01_ACCEPTED=true
+CP02_ACCEPTED=true
+CP03_ACCEPTED=true
+CP04_ACCEPTED=true
+CP05_ACCEPTED=false
+CP06_AUTHORIZED=false
+FIRMWARE_CONTRACT_FREEZE=false
+LIVE_INTEROPERABILITY_ACCEPTED=false
+LANE_ACCEPTED=false
+PROJECT_ACCEPTED=false
+
+Local scoped commits only. Preferincrementalpatch from exactentry;binary-safeZIP protects
+all45rawvectors including originalonebyteff. StopindependentCentralCP05review;noCP06.

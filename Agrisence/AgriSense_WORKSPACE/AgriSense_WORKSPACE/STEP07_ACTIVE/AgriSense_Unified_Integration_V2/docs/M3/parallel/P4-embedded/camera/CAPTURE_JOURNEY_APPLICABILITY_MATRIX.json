@@ -1,0 +1,76 @@
+{
+  "source": {
+    "subject": "295b3b78942cd69bce58da4c5765c262ecb15180",
+    "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R3_JOURNEY_ROUTING_MATRIX.json",
+    "blob": "f6ff17ad65c5a583b8a2b8d5d901ac2481650e0f",
+    "sha256": "7dec7c494983e42e67b4adac8078900aa7fcd3907f333d774e3aec8b868ee7ae"
+  },
+  "rows": [
+    {
+      "journey": "J1",
+      "environment": "open_field",
+      "scenario": "plant_selected_crop",
+      "capture_optional": false,
+      "disease_analysis": "NOT_IN_PREPLANT_BRANCH",
+      "absence": "not required",
+      "capture_is_model_inference": false,
+      "actuator_authority": false
+    },
+    {
+      "journey": "J2",
+      "environment": "open_field",
+      "scenario": "recommend_crop",
+      "capture_optional": false,
+      "disease_analysis": "NOT_IN_PREPLANT_BRANCH",
+      "absence": "not required",
+      "capture_is_model_inference": false,
+      "actuator_authority": false
+    },
+    {
+      "journey": "J3",
+      "environment": "open_field",
+      "scenario": "monitor_existing_crop",
+      "capture_optional": true,
+      "disease_analysis": "OPTIONAL supported tomato/cucumber only;actual uploaded valid image+model availability+R5",
+      "absence": "awaiting_leaf_image",
+      "capture_is_model_inference": false,
+      "actuator_authority": false
+    },
+    {
+      "journey": "J4",
+      "environment": "greenhouse",
+      "scenario": "plant_selected_crop",
+      "capture_optional": false,
+      "disease_analysis": "NOT_IN_PREPLANT_BRANCH",
+      "absence": "not required",
+      "capture_is_model_inference": false,
+      "actuator_authority": false
+    },
+    {
+      "journey": "J5",
+      "environment": "greenhouse",
+      "scenario": "recommend_crop",
+      "capture_optional": false,
+      "disease_analysis": "NOT_IN_PREPLANT_BRANCH",
+      "absence": "not required",
+      "capture_is_model_inference": false,
+      "actuator_authority": false
+    },
+    {
+      "journey": "J6",
+      "environment": "greenhouse",
+      "scenario": "monitor_existing_crop",
+      "capture_optional": true,
+      "disease_analysis": "OPTIONAL supported tomato/cucumber only;actual uploaded valid image+model availability+R5",
+      "absence": "awaiting_leaf_image",
+      "capture_is_model_inference": false,
+      "actuator_authority": false
+    }
+  ],
+  "model_support": [
+    "tomato",
+    "cucumber"
+  ],
+  "other_crops": "UNSUPPORTED;never substitute",
+  "capture_hardware_source": "No physical camera qualification inferred"
+}

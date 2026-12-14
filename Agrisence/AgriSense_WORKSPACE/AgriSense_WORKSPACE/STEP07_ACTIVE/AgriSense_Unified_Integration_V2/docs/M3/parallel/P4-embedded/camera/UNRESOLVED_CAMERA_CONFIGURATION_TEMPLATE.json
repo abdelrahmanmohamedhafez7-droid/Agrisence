@@ -1,0 +1,19 @@
+{
+  "classification": "UNRESOLVED_NONDEPLOYABLE",
+  "camera_pins": null,
+  "board_revision": null,
+  "sensor_configuration": null,
+  "jpeg_quality": null,
+  "capture_resolution": null,
+  "framebuffer_count": null,
+  "PSRAM": null,
+  "RAM_budget_bytes": null,
+  "queue_cap": null,
+  "clock_sync_policy": null,
+  "HTTPS_endpoint": null,
+  "credential_reference": null,
+  "TLS_trust": null,
+  "timeout_retry_policy": null,
+  "retention": null,
+  "physical_qualification": null
+}

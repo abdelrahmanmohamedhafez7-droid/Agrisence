@@ -1,9 +1,9 @@
 {
   "lane": "P4",
-  "checkpoint": "P4_CP04_INDEPENDENT_CENTRAL_ACCEPTANCE",
+  "checkpoint": "P4_CP05_R1_CAMERA_AND_INDICATORS",
   "base_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
   "subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-  "status": "CP04_ACCEPTED_MOCK_DESIGN_WITH_DOCUMENTED_QUALIFICATIONS",
+  "status": "CP05_LOCAL_CANDIDATE_READY_FOR_INDEPENDENT_REVIEW",
   "lane_accepted": false,
   "project_accepted": false,
   "completed": [
@@ -42,15 +42,16 @@
     "CP04:source-backed admission/control/safety/recovery design;independent pump/A/B mock reference;113unique checks and11causalnegativecontrols passed;no parser/physical claim.",
     "CP04R2:four Central defects reproduced on R1;targeted mock corrections;165uniquechecks/15causalnegativecontrols passed;independent review pending",
     "CP04R3:SAF05 reproduced on exact R2 model/allthreefixtures;finite latch+handoff veto and snapshot boundary;178uniquechecks/17causalcontrolsPASS;independentreview pending",
-    "Independent P4 Central accepted CP04 R3 as mock-only safety design after exact tree/manifest verification, 177 behavioral/mutation checks, 17 negative controls and 20 source blob pin checks; SAF-01 through SAF-05 closed in bounded mock scope."
+    "Independent P4 Central accepted CP04 R3 as mock-only safety design after exact tree/manifest verification, 177 behavioral/mutation checks, 17 negative controls and 20 source blob pin checks; SAF-01 through SAF-05 closed in bounded mock scope.",
+    "CP05A–H sourcebackedcamera/indicatorcontracts,inertreference,100uniquechecks/18causalcontrolsPASS;independentreviewpending"
   ],
   "remaining": [
-    "CP05 camera and indicator design/mock verification; final shared, canonical-runtime, target, as-built, calibration and physical gates remain pending."
+    "Independent CP05 review;G03/G04/F05/finalshared/native/physicalgates pending"
   ],
   "dependency_pins": {
     "A4_FINAL": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
     "BASE": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-    "PUBLISHED_ENTRY": "5d04e9a64a32bb3c5a2898d77b80d001f09f63c4"
+    "PUBLISHED_ENTRY": "295b3b78942cd69bce58da4c5765c262ecb15180"
   },
   "test_results": {
     "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R2_TEST_RESULTS.json",
@@ -63,13 +64,13 @@
     "qualification": "Host checks only; no native/canonical runtime, device or hardware qualification."
   },
   "blockers": [],
-  "next_action": "P4_CP05_CAMERA_AND_INDICATORS",
+  "next_action": "P4_CP05_INDEPENDENT_CENTRAL_REVIEW",
   "general_central_review_required": true,
   "owner_action_required": false,
   "next_action_gate": "CP05 design and inert mock verification only. No live upload, production firmware/source modification, flashing, physical output, merge or Arena push.",
   "recovered_archive_sha": "44f494c0453933623e539d6cb31fffcefe84a1ae",
   "publication_authority": "INDEPENDENT_P4_LANE_CENTRAL",
-  "prior_published_entry": "5d04e9a64a32bb3c5a2898d77b80d001f09f63c4",
+  "prior_published_entry": "295b3b78942cd69bce58da4c5765c262ecb15180",
   "cp02_authorized": true,
   "r3_test_results": "evidence/CP01_R3_TEST_RESULTS.json",
   "r4_closure_ledger": "evidence/CP01_R4_CLOSURE_LEDGER.json",
@@ -177,9 +178,7 @@
   "TTL01_SUPPLEMENTARY_SCOPE": "ACCEPTED",
   "FINAL_SHARED_CONTRACT_ACCEPTANCE": "PENDING",
   "DEVICE_SIDE_EXPIRY_VALIDATION": "MANDATORY",
-  "locally_corrected_pending_independent_review": [
-    "P4-SAF-05"
-  ],
+  "locally_corrected_pending_independent_review": [],
   "cp04_r2_independent_review_record": "evidence/CP04_R2_INDEPENDENT_CORRECTIVE_REVIEW.json",
   "cp04_r3_checks": {
     "executed": 178,
@@ -197,5 +196,19 @@
   "G03_G04_F05": "PENDING",
   "cp04_accepted_candidate_commit": "5d04e9a64a32bb3c5a2898d77b80d001f09f63c4",
   "cp04_accepted_candidate_tree": "ce64ceb892c989a89199d355b52969fe03144fe8",
-  "cp04_independent_acceptance_record": "evidence/CP04_INDEPENDENT_CENTRAL_ACCEPTANCE.json"
+  "cp04_independent_acceptance_record": "evidence/CP04_INDEPENDENT_CENTRAL_ACCEPTANCE.json",
+  "CP05_ACCEPTED": false,
+  "CP06_AUTHORIZED": false,
+  "cp05_accepted": false,
+  "cp06_authorized": false,
+  "cp05_new_checks": {
+    "executed": 100,
+    "unique_check_ids": 100,
+    "passed": 100,
+    "failed": 0,
+    "skipped": 0,
+    "blocked": 0,
+    "negative_controls_executed": 18,
+    "negative_controls_passed": 18
+  }
 }

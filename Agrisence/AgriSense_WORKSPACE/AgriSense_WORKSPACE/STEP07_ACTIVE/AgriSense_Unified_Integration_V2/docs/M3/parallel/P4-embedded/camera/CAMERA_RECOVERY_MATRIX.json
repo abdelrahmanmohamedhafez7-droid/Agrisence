@@ -1,0 +1,47 @@
+{
+  "classification": "PROPOSED_MOCK_ONLY",
+  "rows": [
+    {
+      "boundary": "before_reservation",
+      "required": "no output;explicit fresh authorized request only",
+      "replay_allowed": false
+    },
+    {
+      "boundary": "reserved_or_capturing",
+      "required": "UNCERTAIN;image may be missing,do not recapture",
+      "replay_allowed": false
+    },
+    {
+      "boundary": "buffer_or_upload_pending",
+      "required": "UNCERTAIN;lost RAM not transferred",
+      "replay_allowed": false
+    },
+    {
+      "boundary": "attempt_reserved",
+      "required": "possibly handed off;no retry",
+      "replay_allowed": false
+    },
+    {
+      "boundary": "awaiting_receipt",
+      "required": "UNCERTAIN;reconcile trusted receipt externally",
+      "replay_allowed": false
+    },
+    {
+      "boundary": "durable_claim",
+      "required": "retain claim evidence;no notification replay,no inferred diagnosis",
+      "replay_allowed": false
+    },
+    {
+      "boundary": "corrupt_or_missing_snapshot",
+      "required": "inhibit until external requalification;never repair/reset silently",
+      "replay_allowed": false
+    },
+    {
+      "boundary": "journal_write_unavailable",
+      "required": "before output refuse;after boundary uncertain;do not fabricate durable result",
+      "replay_allowed": false
+    }
+  ],
+  "automatic_retry": false,
+  "image_bytes_in_journal": false
+}

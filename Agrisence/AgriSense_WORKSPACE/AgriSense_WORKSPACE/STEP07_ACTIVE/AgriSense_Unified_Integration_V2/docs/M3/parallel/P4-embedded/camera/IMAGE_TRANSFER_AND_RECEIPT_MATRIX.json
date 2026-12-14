@@ -1,0 +1,54 @@
+{
+  "classification": "BASE_FACTS_PLUS_PROPOSED_G03_NOT_IMPLEMENTED",
+  "rows": [
+    {
+      "layer": "capture_buffer",
+      "required": "owned bounded RAM bytes with explicit release",
+      "not_proof_of": "uploaded image"
+    },
+    {
+      "layer": "JPEG_metadata",
+      "required": "F01 capture_id/media_type/byte_length/bytes_sha256",
+      "not_proof_of": "actual bytes or decode"
+    },
+    {
+      "layer": "actual_bytes",
+      "required": "exact length+SHA256,decoder/MIME/pixel validity",
+      "not_proof_of": "crop/model suitability"
+    },
+    {
+      "layer": "upload_request",
+      "required": "future authorized HTTPS contract,separate from MQTT",
+      "not_proof_of": "durable storage"
+    },
+    {
+      "layer": "durable_receipt",
+      "required": "trusted future G03 owner,identity+hash+length+type+receipt_id",
+      "not_proof_of": "inference success"
+    },
+    {
+      "layer": "inference_eligibility",
+      "required": "supported crop,registry version,independent admitted image/job authority",
+      "not_proof_of": "prediction available"
+    },
+    {
+      "layer": "prediction",
+      "required": "actual model+R5 advisory provenance",
+      "not_proof_of": "actuator/chemical permission"
+    }
+  ],
+  "backend_limits": {
+    "max_file_bytes": 15728640,
+    "max_pixels": 20000000,
+    "min_side_pixels": 96,
+    "recommended_short_side": 1024,
+    "guidance_not_camera_setting": true,
+    "backend_formats": [
+      "JPEG",
+      "PNG"
+    ],
+    "F01_media": [
+      "image/jpeg"
+    ]
+  }
+}

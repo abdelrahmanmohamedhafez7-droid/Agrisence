@@ -1,10 +1,10 @@
 {
   "version": "0.1.0-dev.1",
   "subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-  "prior_published_entry": "5d04e9a64a32bb3c5a2898d77b80d001f09f63c4",
+  "prior_published_entry": "295b3b78942cd69bce58da4c5765c262ecb15180",
   "publication_authority": "INDEPENDENT_P4_LANE_CENTRAL",
   "self_hash_excluded": true,
-  "qualification": "CP04 accepted as bounded mock-only design; CP05 design/mock verification authorized. All shared/live/native/physical release gates remain pending.",
+  "qualification": "CP01–04 accepted;CP05 camera/indicator design and inert reference;100uniquechecks/18causalcontrols;independentreview pending;no target/physical qualification",
   "files": [
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/AS_BUILT_AND_CALIBRATION_TEMPLATE.md",
@@ -13,13 +13,13 @@
     },
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/CENTRAL_REVIEW_PACKET.md",
-      "bytes": 33203,
-      "sha256": "40b23bce4ce5c8b55c40dc45e4f4b40ee084501e844f94dbe9b434de88b21e37"
+      "bytes": 36664,
+      "sha256": "2dfabd0475b158e25cb0a0f40ac50a6fa713195b2ef9ddb043e2fded5f952a1f"
     },
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/CHANGELOG.md",
-      "bytes": 33703,
-      "sha256": "5a6be5d57513366f77465f0672c95e299cab206c93a67e817ba4e694d25b2d81"
+      "bytes": 37164,
+      "sha256": "e843d483b501f53e96a611ab37903c981ca5db5d8f0b51e3cb4fc8ed0d0758c8"
     },
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/COMMAND_AND_RECEIPT_CONTRACTS.md",
@@ -42,6 +42,11 @@
       "sha256": "dc4ed8c18df928a13165a75f19a2a7e69b2cab16eee07be6c7e350916f3182e5"
     },
     {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/FUTURE_CAMERA_ALERT_CONTRACTS.md",
+      "bytes": 914,
+      "sha256": "837e0c6fa0cfee2e8ed72318fdae7900e2baa9d635b20c7b8122ef67e72c1138"
+    },
+    {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/HARDWARE_MEASUREMENT_AND_BINDING_MATRIX.md",
       "bytes": 3516,
       "sha256": "4a5e59de77ddc09c52d4647ae7235a725987c77b2d77ee1f8c58aaa757fde20b"
@@ -58,23 +63,23 @@
     },
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/README.md",
-      "bytes": 33682,
-      "sha256": "7e5d36ef0c1ef47d629de5e137678a91b71517a60f95d1117f660cd5978b4c08"
+      "bytes": 37143,
+      "sha256": "08e334ba46404ac53c12ef4a3a05323fcd76d4c43dab1fec72b1bfc8217c905c"
     },
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/RECOVERY.md",
-      "bytes": 34477,
-      "sha256": "ae286c9c42e8b95bdaa73287c85a6feae927b89093bae390c1c176afa65c1fed"
+      "bytes": 37938,
+      "sha256": "0e359e54e96b02a7f37966e530e017ce20692fc12367fcb766c6a06fdbc58f11"
     },
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/STATUS.json",
-      "bytes": 11381,
-      "sha256": "29c93a5cdee3190c70c63d8ad74eb018acc1a1549019cfdf2b9db3f199d4fa10"
+      "bytes": 11744,
+      "sha256": "3521f4b763b3d80e480e0c80acb29cb300bae05f5a1e1386bb5d5fbbd39abdb5"
     },
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/STATUS.md",
-      "bytes": 12910,
-      "sha256": "7176e2b976c572c1f4c1541a61732b36b00f706e1c45313110d4a3108740bac2"
+      "bytes": 16371,
+      "sha256": "acc6428c0bc7f933b2ada6283e64c57bf6cfc41c4f0766fbc2b57329bbbc7396"
     },
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/TOPIC_IDENTITY_AND_MESSAGE_MATRIX.json",
@@ -142,6 +147,66 @@
       "sha256": "b269216397c0fd5baca7a7f1f92dbba620c77990d07dc613be404c3a08451bd3"
     },
     {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/camera/CAMERA_CAPTURE_STATE_MACHINE.md",
+      "bytes": 1386,
+      "sha256": "9f9c97d2fd8658fbc75d8a445d616c80aaa48b58ff6bfbb756f178118e21bbad"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/camera/CAMERA_IDENTITY_AND_CAPTURE_CONTRACT.md",
+      "bytes": 2317,
+      "sha256": "64145c10cb8105e97fc2e760dc227b51b96bcb4014c2deac1fe330aa122a0aa2"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/camera/CAMERA_RECOVERY_MATRIX.json",
+      "bytes": 1392,
+      "sha256": "9118cb6b05e2ee044a408888cfa0eee93caf8fc2345254deb721f9323cf237a5"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/camera/CAMERA_SCENARIO_MANIFEST.json",
+      "bytes": 24592,
+      "sha256": "dc7d82424c8837b3bf1306428cb9254f9477b991e81e80da86d00bfabc12deb6"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/camera/CAMERA_TRANSITION_TABLE.json",
+      "bytes": 7573,
+      "sha256": "7a1bd61eeabebde0fbe8e421421f41288ee5676777d7a9d80cf49b4857c7c9d1"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/camera/CAPTURE_JOURNEY_APPLICABILITY_MATRIX.json",
+      "bytes": 2580,
+      "sha256": "17137f5e94f0dea069874188ed6bf8de87da888df9a1345aaffa907948834f83"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/camera/CAPTURE_MESSAGE_AND_CONSUMER_MATRIX.json",
+      "bytes": 5264,
+      "sha256": "d1c02382b18553528c06fc10c959b5aa077f3d44773aaeb473d5f33eda9e7cde"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/camera/DISEASE_ANALYSIS_APPLICABILITY.md",
+      "bytes": 1094,
+      "sha256": "1f9bb27dacfc7afdf068b0c353f580fc36d7b375980fbe9806a6f188bbc598dc"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/camera/FUTURE_G03_REQUIREMENTS.json",
+      "bytes": 744,
+      "sha256": "63932b6f59d4868b4fb52695fae289988e56b0476be6df6e4f26211efd34896f"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/camera/IMAGE_TRANSFER_AND_RECEIPT_MATRIX.json",
+      "bytes": 1531,
+      "sha256": "b3532c785b90c47cd0850c3b006d218524eb910120bc28b7b5510438030a485f"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/camera/IMAGE_VALIDATION_AND_TRANSFER_REQUIREMENTS.md",
+      "bytes": 1979,
+      "sha256": "7f8132e09367251af72486d74423e4c78924d5e4fbb5438164130bbb8bdc259f"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/camera/UNRESOLVED_CAMERA_CONFIGURATION_TEMPLATE.json",
+      "bytes": 476,
+      "sha256": "42f90eca90a1fa2d904dff00fe9cdc4eb7a924bb732ea608e964be6fae309e64"
+    },
+    {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/config/README.md",
       "bytes": 565,
       "sha256": "f90bb082c1919fb293ae05f9dea8d98dd628866dd74bb15b0f469845662cf280"
@@ -187,6 +252,16 @@
       "sha256": "564ecb1f4f39553fcdafe0775ee3a04e106d9e768afb50201aa82892b1569204"
     },
     {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/camera_indicator_reference/README.md",
+      "bytes": 1173,
+      "sha256": "fd9b127382a4f625a6c4243a85a1dd3dd712083cdd6a339a2f46ea5d2ae6f909"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/camera_indicator_reference/model.py",
+      "bytes": 12688,
+      "sha256": "e14846b4f912ed74cd678f66194d98c7dc7400cc8feb251f7e91bd57d7702d09"
+    },
+    {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/reproduce_r1_safety_defects.py",
       "bytes": 3086,
       "sha256": "0434660a5cd90ea84c06e2f0233e221c850032e3d64e6e3ce2244dbd7a768539"
@@ -205,6 +280,11 @@
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/verify_architecture_package.py",
       "bytes": 18766,
       "sha256": "a33ee4ece6688a7300da95629f591e4f93b5f7a425b6a1663936f22181938624"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/verify_camera_indicator_package.py",
+      "bytes": 26326,
+      "sha256": "05bda206a4c6f8ca8d372ea0033480493d4367179befb91cbe5f90b8174d9022"
     },
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/verify_wire_package.py",
@@ -762,6 +842,51 @@
       "sha256": "b97cffa958b68255bbcf5a3569519806d95ddb4250aca0e0bd78ca966f2382a3"
     },
     {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP05_DEPENDENCIES_AND_LIMITATIONS.md",
+      "bytes": 1296,
+      "sha256": "d414813370c6e1666486f7918e8e4664b9c83a3a412b32145f5876c74548c3e8"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP05_ENTRY_AND_ENVIRONMENT.json",
+      "bytes": 1900,
+      "sha256": "840d5e0d0c61bff937728e6241efa97351addafb888cd79a1ffe28c76c899a87"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP05_PROGRESS.json",
+      "bytes": 529,
+      "sha256": "191ad54f851ad6810c8854c55c8160a42b1ad0b516c7df2c7c478b6114b3932b"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP05_REMOTE_REFS_AFTER.tsv",
+      "bytes": 2497,
+      "sha256": "c10935823617e63c45743323e87c2b2d3963e140b47a83d49c942d1015afaa7a"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP05_REMOTE_REFS_BEFORE.tsv",
+      "bytes": 2497,
+      "sha256": "c10935823617e63c45743323e87c2b2d3963e140b47a83d49c942d1015afaa7a"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP05_SCOPE_VERIFICATION.json",
+      "bytes": 6151,
+      "sha256": "ddc110749aa3cdacd59e8097679973c05d252d12d24df66a3baede03adc37419"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP05_SOURCE_TRACEABILITY.json",
+      "bytes": 156339,
+      "sha256": "dd15e7d7557be15fcd1276ade146cd6243a021fcd6cc8cf30f8ebfa28db08253"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP05_VERIFICATION_OUTPUT.txt",
+      "bytes": 27862,
+      "sha256": "e537adbd7cc91ca46cc09577a08c9d8d7dc48e7d70bcd2c1f13ff5073d95dceb"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP05_VERIFICATION_RESULTS.json",
+      "bytes": 28104,
+      "sha256": "98653537a599a1b37a28a4739f670089dd2eadbd98a81dd67117499f425abafb"
+    },
+    {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/GENERAL_CENTRAL_SHARED_CONTRACT_DISPOSITION.md",
       "bytes": 1991,
       "sha256": "8a5c0f33f050ea6cc466680ce4f4046438b226f0ccade90e0aa9b937907d6e09"
@@ -815,6 +940,36 @@
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/hardware/SIMULATION_VOCABULARY_REFERENCE.json",
       "bytes": 3120,
       "sha256": "7dda3387cb9b29b53aca37d8d86a87b264150656a2cfb960e58ef50d674e6faf"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/indicators/FUTURE_G04_REQUIREMENTS.json",
+      "bytes": 731,
+      "sha256": "d3c45581df7885b13a6a86ea490d6dd7d47f71849f2c19fd35504c24ba5f1540"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/indicators/INDICATOR_SCENARIO_MANIFEST.json",
+      "bytes": 11475,
+      "sha256": "3eb0feac2972b5f771ecedd25eb99d07dd9a377bb377ab20d56964811a7f677b"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/indicators/INDICATOR_STATE_AND_PRIORITY_MATRIX.json",
+      "bytes": 1745,
+      "sha256": "ce5619288e8b14f6609c3f0102314ed2e3299edd2ef8d339af3bb32deba9201b"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/indicators/INDICATOR_TRANSITION_TABLE.json",
+      "bytes": 2894,
+      "sha256": "6737034fc330c284dbb09c4646823e81e35ad568a16c65a7b9c1314e0354c122"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/indicators/LOCAL_INDICATOR_AND_BUZZER_CONTRACT.md",
+      "bytes": 1961,
+      "sha256": "a64eb29f57e566f4e8401ee3375e1fc42990f10359c496fa6b08891a72e5ec08"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/indicators/UNRESOLVED_INDICATOR_CONFIGURATION_TEMPLATE.json",
+      "bytes": 377,
+      "sha256": "55d3166efa6bc740becdbc7f51977f94098ff2ba716670422d359d1daa61cc1f"
     },
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/safety/ACTUATION_SOURCE_TRACEABILITY.json",
@@ -1372,5 +1527,5 @@
       "sha256": "2e2c14f9b5825acd36718a2541162ccb015597ec6b3ff61f2cfc77697f4dad41"
     }
   ],
-  "checkpoint": "P4_CP04_R3_PROTECTION_LATCH_CORRECTION"
+  "checkpoint": "P4_CP05_R1_CAMERA_AND_INDICATORS"
 }
