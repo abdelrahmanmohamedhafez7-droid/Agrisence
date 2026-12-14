@@ -1,9 +1,9 @@
 {
   "lane": "P4",
-  "checkpoint": "P4_CP01_INDEPENDENT_CENTRAL_ACCEPTANCE",
+  "checkpoint": "P4_CP02_R1_PROTOCOL_AND_WIRE_CONTRACTS",
   "base_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
   "subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-  "status": "CP01_ACCEPTED_WITH_DOCUMENTED_QUALIFICATIONS",
+  "status": "CP02_LOCAL_CANDIDATE_READY_FOR_INDEPENDENT_REVIEW",
   "lane_accepted": false,
   "project_accepted": false,
   "completed": [
@@ -18,7 +18,7 @@
     "R2: isolated pinned contract-test environment recovered; actual import/digest probe and package freeze recorded.",
     "R2: 16 material semantic findings, corrected field-level F01 structural census, narrower F04 consuming vocabulary and G03/G04 ownership gaps documented.",
     "R2: 26 BOM components/all additional sections round-trip verified; 15 simulator channel units separated from physical mappings.",
-    "R2: six plan journeys/R1–R5 and disease registry limitations recorded; runtime routing not yet signed off.",
+    "R2: six plan journeys/R1\u2013R5 and disease registry limitations recorded; runtime routing not yet signed off.",
     "R2: 617 focused host tests passed; exact immutable A4 reference runner 108 vector, 69 digest/canonical and 9 probe checks matched.",
     "R3 entry: published 34d01675 tree/ancestry/scope and 34 manifest entries verified; no synchronization needed.",
     "R3-E executable six-journey routing census closed with documented qualification; seven new bounded graph/router host checks passed.",
@@ -34,15 +34,16 @@
     "R8 CaseB recovered exact R7 published tree from reset shallowBASE with69 byte-identical preserved untracked files;68manifest verified; A4 exact object fetched.",
     "R8 D inventory32relevant/29NA routes, transitive structural/vector/fixture records and full768-record crosswalk;421unique relevant reviewed,0unresolved.",
     "R8 A remaining V3/V4 and M3 history plus F04CP02/R2/CP03 G7/G8/later native qualification chain closed with documented qualifications.",
-    "Independent P4 Central accepted the R8 source/interface census with documented qualifications after exact candidate verification, closure ledger/crosswalk checks and selected source-pin spot checks."
+    "Independent P4 Central accepted the R8 source/interface census with documented qualifications after exact candidate verification, closure ledger/crosswalk checks and selected source-pin spot checks.",
+    "CP02 R1: versioned development package A\u2013H produced; all10 structural kinds,45wire vectors and JCS probe;91 focused package checks passed."
   ],
   "remaining": [
-    "CP02 development protocol/wire contract package; SC01-SC04/G03/G04/F05 and native/physical gates remain separately pending."
+    "Independent P4 Central CP02 review; sharedSC01\u201304 and external native/physical gates remain pending"
   ],
   "dependency_pins": {
     "A4_FINAL": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
     "BASE": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-    "PUBLISHED_ENTRY": "ab4131fcc11969a0d65070cfd0473d8ed46a0372"
+    "PUBLISHED_ENTRY": "6042b2ab67ba0958d3bf9edc7509bafa77c3afd2"
   },
   "test_results": {
     "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R2_TEST_RESULTS.json",
@@ -55,13 +56,13 @@
     "qualification": "Host checks only; no native/canonical runtime, device or hardware qualification."
   },
   "blockers": [],
-  "next_action": "P4_CP02_PROTOCOL_AND_WIRE_CONTRACTS",
-  "general_central_review_required": false,
-  "owner_action_required": false,
+  "next_action": "P4_CP02_INDEPENDENT_CENTRAL_REVIEW",
+  "general_central_review_required": true,
+  "owner_action_required": true,
   "next_action_gate": "CP02 development only. No contract freeze, live interoperability, physical actuation, production change, merge or Arena remote push.",
   "recovered_archive_sha": "44f494c0453933623e539d6cb31fffcefe84a1ae",
   "publication_authority": "INDEPENDENT_P4_LANE_CENTRAL",
-  "prior_published_entry": "ab4131fcc11969a0d65070cfd0473d8ed46a0372",
+  "prior_published_entry": "6042b2ab67ba0958d3bf9edc7509bafa77c3afd2",
   "cp02_authorized": true,
   "r3_test_results": "evidence/CP01_R3_TEST_RESULTS.json",
   "r4_closure_ledger": "evidence/CP01_R4_CLOSURE_LEDGER.json",
@@ -93,5 +94,23 @@
   "cp01_accepted": true,
   "accepted_candidate_commit": "ab4131fcc11969a0d65070cfd0473d8ed46a0372",
   "accepted_candidate_tree": "3dede71b95ce447d0eb7819483cbfde7b6b9db02",
-  "independent_acceptance_record": "evidence/CP01_INDEPENDENT_CENTRAL_ACCEPTANCE.json"
+  "independent_acceptance_record": "evidence/CP01_INDEPENDENT_CENTRAL_ACCEPTANCE.json",
+  "package_version": "0.1.0-dev.1",
+  "CP01_ACCEPTED": true,
+  "CP02_ACCEPTED": false,
+  "CP03_AUTHORIZED": false,
+  "LANE_ACCEPTED": false,
+  "PROJECT_ACCEPTED": false,
+  "FIRMWARE_CONTRACT_FREEZE": false,
+  "LIVE_INTEROPERABILITY_ACCEPTED": false,
+  "cp02_conformance": {
+    "executed": 91,
+    "passed": 91,
+    "failed": 0,
+    "skipped": 0,
+    "blocked": 0
+  },
+  "preserved_cp01_host_checks": 628,
+  "cp02_accepted": false,
+  "cp03_authorized": false
 }

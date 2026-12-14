@@ -1,0 +1,122 @@
+{
+  "source_subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+  "qualification": "Host harness patterns only, not deployed ACL or ESP32 certification",
+  "topics": [
+    {
+      "pattern": "agrisense/up/{node}",
+      "producer": "enrolled device owning node",
+      "subscriber": "broker forwarder; gateway uses trusted forwarding",
+      "retain": false,
+      "device_subscribe": false
+    },
+    {
+      "pattern": "agrisense/down/{node}",
+      "producer": "gateway",
+      "subscriber": "owning enrolled device",
+      "retain": false
+    },
+    {
+      "pattern": "f04/trusted/{original_source_topic}",
+      "producer": "broker plugin ONLY",
+      "subscriber": "gateway",
+      "device_publish": "DENIED",
+      "retain": false
+    }
+  ],
+  "message_kinds": [
+    {
+      "kind": "telemetry",
+      "direction": "up",
+      "stream": "telemetry",
+      "base_consumer": "F02 ingress via Gateway.ingest",
+      "node_applicability": "main (heartbeat also camera)",
+      "structural_acceptance_is_authorization": false
+    },
+    {
+      "kind": "heartbeat",
+      "direction": "up",
+      "stream": "heartbeat",
+      "base_consumer": "F02 ingress via Gateway.ingest",
+      "node_applicability": "main (heartbeat also camera)",
+      "structural_acceptance_is_authorization": false
+    },
+    {
+      "kind": "command",
+      "direction": "down",
+      "stream": "command",
+      "base_consumer": "F03 outbound intent pipeline; SC01/SC02 live issuance blocked",
+      "node_applicability": "main (heartbeat also camera)",
+      "structural_acceptance_is_authorization": false
+    },
+    {
+      "kind": "ack",
+      "direction": "up",
+      "stream": "ack",
+      "base_consumer": "F03 receipt correlation via Gateway.admit_receipt; SC03 qualification pending",
+      "node_applicability": "main (heartbeat also camera)",
+      "structural_acceptance_is_authorization": false
+    },
+    {
+      "kind": "result",
+      "direction": "up",
+      "stream": "result",
+      "base_consumer": "F03 receipt correlation via Gateway.admit_receipt; SC03 qualification pending",
+      "node_applicability": "main (heartbeat also camera)",
+      "structural_acceptance_is_authorization": false
+    },
+    {
+      "kind": "capture_request",
+      "direction": "down",
+      "stream": "capture_request",
+      "base_consumer": "STRUCTURAL_ONLY; missing accepted connected consumer; G03",
+      "node_applicability": "camera",
+      "structural_acceptance_is_authorization": false
+    },
+    {
+      "kind": "capture_status",
+      "direction": "up",
+      "stream": "capture_status",
+      "base_consumer": "STRUCTURAL_ONLY; missing accepted connected consumer; G03",
+      "node_applicability": "camera",
+      "structural_acceptance_is_authorization": false
+    },
+    {
+      "kind": "image_upload",
+      "direction": "up",
+      "stream": "image_upload",
+      "base_consumer": "STRUCTURAL_ONLY; missing accepted connected consumer; G03",
+      "node_applicability": "camera",
+      "structural_acceptance_is_authorization": false
+    },
+    {
+      "kind": "image_receipt",
+      "direction": "down",
+      "stream": "image_receipt",
+      "base_consumer": "STRUCTURAL_ONLY; missing accepted connected consumer; G03",
+      "node_applicability": "camera",
+      "structural_acceptance_is_authorization": false
+    },
+    {
+      "kind": "operation_evidence",
+      "direction": "up",
+      "stream": "operation_evidence",
+      "base_consumer": "STRUCTURAL_ONLY; missing accepted connected consumer; SC04",
+      "node_applicability": "main (heartbeat also camera)",
+      "structural_acceptance_is_authorization": false
+    }
+  ],
+  "source_pins": [
+    {
+      "source_subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_transport.py",
+      "blob": "b5697b7f196574902c817e9132558c091d704958",
+      "sha256": "0aee63e1244bed81b720b18a9d243560bf0409c7b33ed251d5c01f6a162d99f0"
+    },
+    {
+      "source_subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_mqtt_adapter.py",
+      "blob": "aafa8f1a1ddae00dd6e5f9ffbb58ac46ccd8443e",
+      "sha256": "4d2a6d18e8d584f77bb74128624e063b0a9c267ab8a8e9daaf1a8bfa0f052fc1"
+    }
+  ]
+}

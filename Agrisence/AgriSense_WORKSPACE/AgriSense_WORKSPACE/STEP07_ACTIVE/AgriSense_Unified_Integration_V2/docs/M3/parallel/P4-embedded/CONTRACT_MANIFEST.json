@@ -1,0 +1,260 @@
+{
+  "package_version": "0.1.0-dev.1",
+  "source_subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+  "base_tree": "2857740bc8733b6db5336f855138c854a476c451",
+  "base_parent": "a3ee12cd525292a9c8678ed53597bb0321155aba",
+  "release_class": "DEVELOPMENT_REFERENCE",
+  "primary_protocol": "f01-msg/3.0",
+  "legacy_policy": "Explicit caller configured v1/v2 only; never select from payload; BASE default v1 MUST be overridden by reference callers",
+  "schemas": [
+    {
+      "source_subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/contracts/f01/v1/message.schema.json",
+      "blob": "adc70f2190d9004baa1cab1ea7ca4167abcaa6c8",
+      "sha256": "1883f433b5b75c661b3055b7e9da48c607016983b4b1cea9cad6e6f39c816459",
+      "package_path": "schemas/f01/v1/message.schema.json",
+      "byte_identity": true
+    },
+    {
+      "source_subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/contracts/f01/v2/message.schema.json",
+      "blob": "009f6eb949fbb264643949e561eaab9aa5a2f9c7",
+      "sha256": "646509361d236a0af0c7c3cbc8c9bd9fc1e99f1588e483b65e91542db0173d38",
+      "package_path": "schemas/f01/v2/message.schema.json",
+      "byte_identity": true
+    },
+    {
+      "source_subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/contracts/f01/v3/message.schema.json",
+      "blob": "09a0c1ffa40e466f3f9ef117c733260ae7431665",
+      "sha256": "5d3e43e992079c5cd21411bbde31c409578a9abb8a2e184677330332a9ba4648",
+      "package_path": "schemas/f01/v3/message.schema.json",
+      "byte_identity": true
+    }
+  ],
+  "source_pins": [
+    {
+      "source_subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f01_contracts.py",
+      "blob": "33b3d6330de56f6df14e97790a25e30c21a0f45f",
+      "sha256": "2798037d7aad2626723f629da272a2e69f1ff33de180b95a8661a8f9b0a58452"
+    },
+    {
+      "source_subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f02_sessions.py",
+      "blob": "bcead1bf72989914e2ec3cb73ac03e0d02223b6f",
+      "sha256": "34aece179adcabbc4a8e5179e12a605fb77fe5148d51d3beb85b3526af09c641"
+    },
+    {
+      "source_subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f02_ingest.py",
+      "blob": "8d42790ced6b202bf4705d02aaa2d951c66239d1",
+      "sha256": "629a4495b4397e1ee3819e242d0ae8eb3e134c2ac5f15d5150cb61d53b40472e"
+    },
+    {
+      "source_subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f02_registry.py",
+      "blob": "844c43acc52f9a2eabd18f9e79a4b569f92e823a",
+      "sha256": "82b544fafa2cc1f11752a9fceba2a5a96ce53b5c1e604b96ca794b1062ae7021"
+    },
+    {
+      "source_subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f02_registry_extension.py",
+      "blob": "2aa19f6342e7fbb3b153567facf6a6ac8fa869ea",
+      "sha256": "b3eb3751f375eb5fa55a022c5cf1e125d1890e79ce8668a6501ef8fd84d50ed4"
+    },
+    {
+      "source_subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f03_contracts.py",
+      "blob": "ab9d924024ef977c4ec722ce3d1b76685e2aa7dd",
+      "sha256": "4cb2dabaee2a954be0b35389123eaff85f0faa0c490721609fa23a0635ed7fd7"
+    },
+    {
+      "source_subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f03_wire.py",
+      "blob": "da9f8d5b80257a49d030e06515fb5ffff43e4cb8",
+      "sha256": "67456db1cd6a1753ecb331f3a171f22d7a3f7cb32d7310dc2b823496d671b6d6"
+    },
+    {
+      "source_subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f03_connected.py",
+      "blob": "5142eea4fbe6e0f22930fa40a75f48bc0f054faa",
+      "sha256": "71f1b469224de69f1bc47238fb59894c6c10b7a9f90adcd9a577b28d70d5ca28"
+    },
+    {
+      "source_subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f03_outbox.py",
+      "blob": "4b8340b90d7ecc807705814898e46f4e46e46a02",
+      "sha256": "2ed533ccd2362a2455889d2e28b9b60103dd0ecd4247081315d58e97d6df4d4d"
+    },
+    {
+      "source_subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f03_inbox.py",
+      "blob": "c486164180236c3b9d767b81fee923723a79a9ae",
+      "sha256": "7e457f4086177b98429dc1d0415e581b477e2ed037a3f7a571752603be1ce390"
+    },
+    {
+      "source_subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f03_reconciliation.py",
+      "blob": "ddda1df977c36723b21cb67ab3182918147b630f",
+      "sha256": "f714a0f1d62993ccaee139216b1cd9a8be0833f82c3d071923f7ff5b9404a6b8"
+    },
+    {
+      "source_subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_gateway.py",
+      "blob": "da3020a45ba24b27d8843bd34ca4c728b8af980e",
+      "sha256": "1a4d46e64ccc083a4cd2c6cbedfb4e0a72aa8f32a20a280c4254c005a8d8830f"
+    },
+    {
+      "source_subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_transport.py",
+      "blob": "b5697b7f196574902c817e9132558c091d704958",
+      "sha256": "0aee63e1244bed81b720b18a9d243560bf0409c7b33ed251d5c01f6a162d99f0"
+    },
+    {
+      "source_subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_mqtt_adapter.py",
+      "blob": "aafa8f1a1ddae00dd6e5f9ffbb58ac46ccd8443e",
+      "sha256": "4d2a6d18e8d584f77bb74128624e063b0a9c267ab8a8e9daaf1a8bfa0f052fc1"
+    },
+    {
+      "source_subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_broker_verifier.py",
+      "blob": "b5579374634c53cd55bf2eb87c617208a594c041",
+      "sha256": "2483724336f52fdf23c89b623a628740b0e51089af5e2f1e4da1126c764be513"
+    },
+    {
+      "source_subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_mqtt_principal.py",
+      "blob": "70f5060f832a15393df1d3f2441a1c87b53fc227",
+      "sha256": "8db5e175b3c3e081d98ee512aa8ba58932ed3277a56b2cf3978a2084101e2c1f"
+    },
+    {
+      "source_subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_tls.py",
+      "blob": "eb4171bccd3bbfb8ebc54f7afd434df0650f2085",
+      "sha256": "ec1e12ccf275e5b2468e842d56312e43e439e6f2390a2bcdc35a320cfbda37ae"
+    },
+    {
+      "source_subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_main_node.py",
+      "blob": "dec25afd880c102a21bb2a54d3616e3d49f79d9d",
+      "sha256": "84adfdad779e56b34f7a856575dc3ff7304a7adfbb638d7ece75033da54dca28"
+    },
+    {
+      "source_subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_camera_node.py",
+      "blob": "5dd07a894b0df2278c4438da5daa951b49d779db",
+      "sha256": "7d2fc2e7fc277bc4f54e39ba5515c1c21f57094abb4868729c6b949328833e91"
+    },
+    {
+      "source_subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f04_broker/broker_harness.py",
+      "blob": "db7e3301a5deeb9e0137607eb68eb51250d97fd8",
+      "sha256": "ee58b1af046d6e9877b471bcaa3ea31f846d7cb1b8e901ef5d2df19084a320a6"
+    },
+    {
+      "source_subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/requirements-contract-tests.txt",
+      "blob": "c027638c0965dd09549b096b8299859568c10913",
+      "sha256": "cf622f25b2dea68e0fb3f87714b90acd9e977da7ea3c7aefb2fdbd2f3137dd4e"
+    },
+    {
+      "source_subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/fixtures/f01_e2r1/positive.json",
+      "blob": "c77b0b094095ad71a545cfb891a10e108b5fd076",
+      "sha256": "116edfbb4aa10d2082e6faf486c20b68cd4aea55565a1cf6a0b9b1e82d12ce48"
+    }
+  ],
+  "structural_kinds": {
+    "f01-msg/1.0": [
+      "telemetry",
+      "heartbeat",
+      "command",
+      "ack",
+      "result",
+      "capture_request",
+      "capture_status",
+      "image_upload",
+      "image_receipt"
+    ],
+    "f01-msg/2.0": [
+      "telemetry",
+      "heartbeat",
+      "command",
+      "ack",
+      "result",
+      "capture_request",
+      "capture_status",
+      "image_upload",
+      "image_receipt"
+    ],
+    "f01-msg/3.0": [
+      "telemetry",
+      "heartbeat",
+      "command",
+      "ack",
+      "result",
+      "capture_request",
+      "capture_status",
+      "image_upload",
+      "image_receipt",
+      "operation_evidence"
+    ]
+  },
+  "directions": {
+    "telemetry": "up",
+    "heartbeat": "up",
+    "command": "down",
+    "ack": "up",
+    "result": "up",
+    "capture_request": "down",
+    "capture_status": "up",
+    "image_upload": "up",
+    "image_receipt": "down",
+    "operation_evidence": "up"
+  },
+  "stream_constraint": "stream == kind",
+  "base_consumer_support": {
+    "telemetry": "F02 ingress via Gateway.ingest",
+    "heartbeat": "F02 ingress via Gateway.ingest",
+    "command": "F03 outbound intent pipeline; SC01/SC02 live issuance blocked",
+    "ack": "F03 receipt correlation via Gateway.admit_receipt; SC03 qualification pending",
+    "result": "F03 receipt correlation via Gateway.admit_receipt; SC03 qualification pending",
+    "capture_request": "STRUCTURAL_ONLY; missing accepted connected consumer; G03",
+    "capture_status": "STRUCTURAL_ONLY; missing accepted connected consumer; G03",
+    "image_upload": "STRUCTURAL_ONLY; missing accepted connected consumer; G03",
+    "image_receipt": "STRUCTURAL_ONLY; missing accepted connected consumer; G03",
+    "operation_evidence": "STRUCTURAL_ONLY; missing accepted connected consumer; SC04"
+  },
+  "ownership": {
+    "F01": "raw structure,digest,claim correlation; not authorization",
+    "F02": "registry,sessions,replay,durable ingress",
+    "F03": "authority,outbox,receipt,domain reconciliation",
+    "F04": "transport-bound principal and orchestration",
+    "P4": "development examples; no shared authority or backend fix"
+  },
+  "A4": {
+    "subject": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+    "reuse": "Accepted CP01 crosswalk only; no pulse-count/pump_a/b/servo-degrees promoted"
+  },
+  "pending": [
+    "SC01",
+    "SC02",
+    "SC03",
+    "SC04",
+    "G03",
+    "G04",
+    "F05"
+  ],
+  "production_contract_freeze": false,
+  "live_interoperability_accepted": false,
+  "physical_qualification": "NOT_QUALIFIED",
+  "target_toolchain": "NOT_QUALIFIED",
+  "base_consuming_scope": "Managed simulation only; not production enrollment/physical admission",
+  "vectors": {
+    "manifest": "vectors/VECTOR_MANIFEST.json",
+    "sha256": "7017dcc5b9a98b12446d8c2cca740ffd4f2a5ae6875f62dd25141ca59e7bf2a3",
+    "byte_count": 58743
+  }
+}

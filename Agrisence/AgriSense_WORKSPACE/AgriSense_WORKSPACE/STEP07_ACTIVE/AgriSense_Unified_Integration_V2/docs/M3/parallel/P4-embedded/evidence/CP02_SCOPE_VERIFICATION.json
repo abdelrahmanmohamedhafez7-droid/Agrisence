@@ -1,0 +1,209 @@
+{
+  "subject_base": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+  "entry": "6042b2ab67ba0958d3bf9edc7509bafa77c3afd2",
+  "scope": "P4-only",
+  "historical_published_files_preserved_except_explicit_seven_package_status_files": 67,
+  "CP01_acceptance_preserved": true,
+  "general_central_disposition_preserved": true,
+  "source_modification": false,
+  "secrets_scan": "PASS",
+  "expected_non_utf8_file": "vectors/invalid/invalid-utf8.wire (intentional UTF8 rejection vector; no executable binary)",
+  "json_syntax": "PASS; malformed wire is deliberately .wire not .json",
+  "protected_refs": [
+    {
+      "ref": "refs/heads/arena/0561e9ea-agrisence",
+      "expected": "be540d36114e81e8694deead5462d06e382aeabc",
+      "before": "be540d36114e81e8694deead5462d06e382aeabc",
+      "after": "be540d36114e81e8694deead5462d06e382aeabc",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/2992a1da-agrisence",
+      "expected": "e6238be926f1ea35b73d4f76ea0bab2b3039a66e",
+      "before": "e6238be926f1ea35b73d4f76ea0bab2b3039a66e",
+      "after": "e6238be926f1ea35b73d4f76ea0bab2b3039a66e",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/2992a1da-agrisense",
+      "expected": "515f0fbefed8ac73712fab764aeb4423a0e54f83",
+      "before": "515f0fbefed8ac73712fab764aeb4423a0e54f83",
+      "after": "515f0fbefed8ac73712fab764aeb4423a0e54f83",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/33eb9825-agrisence",
+      "expected": "73075c2952d1fc4d42a82735e09a883f5443d150",
+      "before": "73075c2952d1fc4d42a82735e09a883f5443d150",
+      "after": "73075c2952d1fc4d42a82735e09a883f5443d150",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/38ada4cb-agrisence",
+      "expected": "a7393fbbf0e1d61daf8b308d69836b8fe2d71b92",
+      "before": "a7393fbbf0e1d61daf8b308d69836b8fe2d71b92",
+      "after": "a7393fbbf0e1d61daf8b308d69836b8fe2d71b92",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/39adb68d-agrisence",
+      "expected": "41db190a46bd7427c0077035df8d13c0ceb34a22",
+      "before": "41db190a46bd7427c0077035df8d13c0ceb34a22",
+      "after": "41db190a46bd7427c0077035df8d13c0ceb34a22",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/4b693cfa-agrisence",
+      "expected": "c47f4a9e3c4d49245865c98ec271d55f19ab5062",
+      "before": "c47f4a9e3c4d49245865c98ec271d55f19ab5062",
+      "after": "c47f4a9e3c4d49245865c98ec271d55f19ab5062",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/797cdd6a-agrisence",
+      "expected": "0b811b56c9562f3ae88758ce0630d3b4ad4f0a7c",
+      "before": "0b811b56c9562f3ae88758ce0630d3b4ad4f0a7c",
+      "after": "0b811b56c9562f3ae88758ce0630d3b4ad4f0a7c",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/ab4efc72-agrisence",
+      "expected": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+      "before": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+      "after": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/b7904c38-agrisense",
+      "expected": "91ff1cf386e38d273f0c7384ac6c4472c480eabb",
+      "before": "91ff1cf386e38d273f0c7384ac6c4472c480eabb",
+      "after": "91ff1cf386e38d273f0c7384ac6c4472c480eabb",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/d047b5b9-agrisence",
+      "expected": "bca1ad5a580492f15c9b2f5df672aeb0fb3bbe0d",
+      "before": "bca1ad5a580492f15c9b2f5df672aeb0fb3bbe0d",
+      "after": "bca1ad5a580492f15c9b2f5df672aeb0fb3bbe0d",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/eb780cb6-agrisence",
+      "expected": "2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4",
+      "before": "2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4",
+      "after": "2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/eb780cb6-agrisense",
+      "expected": "f27007e37a91555530d006f1c78f50c3e5657d0b",
+      "before": "f27007e37a91555530d006f1c78f50c3e5657d0b",
+      "after": "f27007e37a91555530d006f1c78f50c3e5657d0b",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/m3-a-audit",
+      "expected": "22df2cddf82983da3f7cce19b9931f2ebc56031b",
+      "before": "22df2cddf82983da3f7cce19b9931f2ebc56031b",
+      "after": "22df2cddf82983da3f7cce19b9931f2ebc56031b",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/m3-b-ai-integration",
+      "expected": "ce12feb1718cd3b3f0ff87d8527be7682545a18c",
+      "before": "ce12feb1718cd3b3f0ff87d8527be7682545a18c",
+      "after": "ce12feb1718cd3b3f0ff87d8527be7682545a18c",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/m3-c-soil-nutrition",
+      "expected": "687912b4789d5a66ea2ead97ef4d45e2d22942fe",
+      "before": "687912b4789d5a66ea2ead97ef4d45e2d22942fe",
+      "after": "687912b4789d5a66ea2ead97ef4d45e2d22942fe",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/m3-d-irrigation-simulation",
+      "expected": "29defeb7d6d02a73d2b13d209cbf4ec9e5de364f",
+      "before": "29defeb7d6d02a73d2b13d209cbf4ec9e5de364f",
+      "after": "29defeb7d6d02a73d2b13d209cbf4ec9e5de364f",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/m3-e-ventilation-simulation",
+      "expected": "fb77eb64c9ed0a7b7c25fb7b9a27614098ae57bd",
+      "before": "fb77eb64c9ed0a7b7c25fb7b9a27614098ae57bd",
+      "after": "fb77eb64c9ed0a7b7c25fb7b9a27614098ae57bd",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/main",
+      "expected": "d80f903eb4d980c8e21d64447c31fc904f860a86",
+      "before": "d80f903eb4d980c8e21d64447c31fc904f860a86",
+      "after": "d80f903eb4d980c8e21d64447c31fc904f860a86",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/parallel/a5-offline-tooling",
+      "expected": "40e6eb71f4ffa1e720a82bcff31dd6ed13ae07dd",
+      "before": "40e6eb71f4ffa1e720a82bcff31dd6ed13ae07dd",
+      "after": "40e6eb71f4ffa1e720a82bcff31dd6ed13ae07dd",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/parallel/a6-storage-auth",
+      "expected": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+      "before": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+      "after": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/parallel/a7-secure-transport",
+      "expected": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+      "before": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+      "after": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/parallel/central-integration",
+      "expected": "41db190a46bd7427c0077035df8d13c0ceb34a22",
+      "before": "41db190a46bd7427c0077035df8d13c0ceb34a22",
+      "after": "41db190a46bd7427c0077035df8d13c0ceb34a22",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/parallel/integration-preparation",
+      "expected": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+      "before": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+      "after": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/parallel/s4-disease-compatibility",
+      "expected": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+      "before": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+      "after": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+      "unchanged": true
+    }
+  ],
+  "remote_heads_before": 31,
+  "remote_heads_after": 31,
+  "concurrent_external_movements": {
+    "refs/heads/parallel/p1-runtime-recovery": {
+      "before": "012200a6c0bb417ddbb81e794d4ed50f5dd589dc",
+      "after": "d9396e75f42a890641e8f74d7393b5de193647ed"
+    }
+  },
+  "git_diff_check": "PASS",
+  "new_conformance_checks": 91,
+  "new_failed": 0,
+  "new_skipped": 0,
+  "new_blocked": 0,
+  "preserved_host_checks": 628,
+  "qualifications": [
+    "No C/C++/JS or target build execution claimed",
+    "Host contract only, not canonical native runtime",
+    "No broker/real-device/physical execution; no remote write",
+    "SC01\u201304 fail-closed and G03/G04/F05 pending"
+  ]
+}

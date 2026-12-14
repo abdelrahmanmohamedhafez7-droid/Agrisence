@@ -1,0 +1,1 @@
+{"binding_revision":3,"body":{"firmware_version":"Ω😀é","status":"online"},"boot_id":"boot-1","direction":"up","environment":"lab-sim","event_id":"evt-heart-0","kind":"heartbeat","mode":"simulation","node_id":"sim-main-1","protocol_version":"f01-msg/3.0","sent_at":"2026-01-02T10:00:00Z","sequence":0,"stream":"heartbeat"}

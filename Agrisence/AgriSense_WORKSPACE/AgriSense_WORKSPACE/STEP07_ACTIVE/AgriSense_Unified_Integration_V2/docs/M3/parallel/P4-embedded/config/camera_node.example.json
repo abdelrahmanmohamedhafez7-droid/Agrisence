@@ -1,0 +1,23 @@
+{
+  "package_version": "0.1.0-dev.1",
+  "configuration_class": "TEMPLATE_NOT_CONNECTABLE",
+  "role": "camera",
+  "broker_endpoint": "<OWNER_APPROVED_ENDPOINT_REQUIRED>",
+  "node_id": "<SERVER_PROVISIONED_NODE_ID>",
+  "environment": "<APPROVED_ENVIRONMENT>",
+  "protocol_version": "f01-msg/3.0",
+  "mqtt_protocol": "<APPROVED_mqtt5_OR_mqtt311_EXPLICIT>",
+  "ca_reference": "<APPROVED_CA_STORAGE_REFERENCE>",
+  "client_certificate_reference": "<UNIQUE_DEVICE_CERT_REFERENCE>",
+  "private_key_reference": "<SECURE_STORAGE_REFERENCE_NOT_KEY_BYTES>",
+  "binding_revision": "<SERVER_PROVISIONED_REVISION>",
+  "profile_reference": "<SERVER_APPROVED_PROFILE_REFERENCE>",
+  "publish_topic": "<APPROVED_OWN_UP_TOPIC; DEV_PATTERN_agrisense/up/{node}>",
+  "subscribe_topic": "<APPROVED_OWN_DOWN_TOPIC; DEV_PATTERN_agrisense/down/{node}>",
+  "trusted_forwarding_publish_allowed": false,
+  "retain": false,
+  "qos": 1,
+  "clean_start": "<APPROVED_VALUE>",
+  "session_expiry_s": "<APPROVED_VALUE>",
+  "timing_retry_policy": "<APPROVED_BOUNDED_POLICY_NO_RETRY_OF_POSSIBLY_SENT>"
+}

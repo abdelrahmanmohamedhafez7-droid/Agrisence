@@ -1,0 +1,1 @@
+{"binding_revision":3,"body":{"capture_id":"sim-cap-1","expires_at":"2026-01-02T10:01:00Z"},"boot_id":"boot-1","direction":"down","environment":"lab-sim","event_id":"evt-sim-camera-1-capture_request-1","kind":"capture_request","mode":"simulation","node_id":"sim-camera-1","protocol_version":"f01-msg/3.0","sent_at":"2026-01-02T10:00:00Z","sequence":1,"stream":"capture_request"}

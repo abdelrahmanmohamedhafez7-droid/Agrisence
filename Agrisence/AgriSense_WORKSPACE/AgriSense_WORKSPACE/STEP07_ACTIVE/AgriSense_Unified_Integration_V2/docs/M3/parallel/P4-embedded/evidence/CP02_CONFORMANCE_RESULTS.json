@@ -1,0 +1,412 @@
+{
+  "package_version": "0.1.0-dev.1",
+  "source_subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+  "verification_layer": "SUPPLEMENTARY_HOST_CONTRACT_ENVIRONMENT_NOT_CANONICAL_RUNTIME",
+  "runtime": {
+    "executable": "/tmp/cp02-venv/bin/python",
+    "python": "3.11.2 (main, Apr  8 2026, 01:58:00) [GCC 12.2.0]",
+    "validator_import": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f01_contracts.py",
+    "dependencies": {
+      "rfc8785": "0.1.4",
+      "jsonschema": "4.25.1",
+      "pytest": "9.2.0",
+      "openapi-spec-validator": "0.7.2"
+    }
+  },
+  "executed": 91,
+  "passed": 91,
+  "failed": 0,
+  "skipped": 0,
+  "blocked": 0,
+  "target_toolchain_qualification": "NOT_QUALIFIED_NOT_EXECUTED",
+  "consumer_admission_tested": false,
+  "physical_actuation": false,
+  "checks": [
+    {
+      "check": "source-pin:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f01_contracts.py",
+      "outcome": "passed"
+    },
+    {
+      "check": "source-pin:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f02_sessions.py",
+      "outcome": "passed"
+    },
+    {
+      "check": "source-pin:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f02_ingest.py",
+      "outcome": "passed"
+    },
+    {
+      "check": "source-pin:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f02_registry.py",
+      "outcome": "passed"
+    },
+    {
+      "check": "source-pin:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f02_registry_extension.py",
+      "outcome": "passed"
+    },
+    {
+      "check": "source-pin:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f03_contracts.py",
+      "outcome": "passed"
+    },
+    {
+      "check": "source-pin:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f03_wire.py",
+      "outcome": "passed"
+    },
+    {
+      "check": "source-pin:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f03_connected.py",
+      "outcome": "passed"
+    },
+    {
+      "check": "source-pin:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f03_outbox.py",
+      "outcome": "passed"
+    },
+    {
+      "check": "source-pin:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f03_inbox.py",
+      "outcome": "passed"
+    },
+    {
+      "check": "source-pin:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f03_reconciliation.py",
+      "outcome": "passed"
+    },
+    {
+      "check": "source-pin:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_gateway.py",
+      "outcome": "passed"
+    },
+    {
+      "check": "source-pin:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_transport.py",
+      "outcome": "passed"
+    },
+    {
+      "check": "source-pin:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_mqtt_adapter.py",
+      "outcome": "passed"
+    },
+    {
+      "check": "source-pin:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_broker_verifier.py",
+      "outcome": "passed"
+    },
+    {
+      "check": "source-pin:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_mqtt_principal.py",
+      "outcome": "passed"
+    },
+    {
+      "check": "source-pin:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_tls.py",
+      "outcome": "passed"
+    },
+    {
+      "check": "source-pin:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_main_node.py",
+      "outcome": "passed"
+    },
+    {
+      "check": "source-pin:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_camera_node.py",
+      "outcome": "passed"
+    },
+    {
+      "check": "source-pin:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f04_broker/broker_harness.py",
+      "outcome": "passed"
+    },
+    {
+      "check": "source-pin:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/requirements-contract-tests.txt",
+      "outcome": "passed"
+    },
+    {
+      "check": "source-pin:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/fixtures/f01_e2r1/positive.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "source-pin:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/contracts/f01/v1/message.schema.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "source-pin:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/contracts/f01/v2/message.schema.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "source-pin:Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/contracts/f01/v3/message.schema.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "schema-dialect:v1",
+      "outcome": "passed"
+    },
+    {
+      "check": "schema-dialect:v2",
+      "outcome": "passed"
+    },
+    {
+      "check": "schema-dialect:v3",
+      "outcome": "passed"
+    },
+    {
+      "check": "vector-manifest-hash",
+      "outcome": "passed"
+    },
+    {
+      "check": "requirements-exact-copy",
+      "outcome": "passed"
+    },
+    {
+      "check": "wire:v3-command_window_a",
+      "outcome": "passed"
+    },
+    {
+      "check": "wire:v3-command_window_b",
+      "outcome": "passed"
+    },
+    {
+      "check": "wire:v3-command_pump",
+      "outcome": "passed"
+    },
+    {
+      "check": "wire:v3-ack",
+      "outcome": "passed"
+    },
+    {
+      "check": "wire:v3-result",
+      "outcome": "passed"
+    },
+    {
+      "check": "wire:v3-capture_request",
+      "outcome": "passed"
+    },
+    {
+      "check": "wire:v3-capture_status",
+      "outcome": "passed"
+    },
+    {
+      "check": "wire:v3-image_upload",
+      "outcome": "passed"
+    },
+    {
+      "check": "wire:v3-image_receipt",
+      "outcome": "passed"
+    },
+    {
+      "check": "wire:v3-command_pump_stop",
+      "outcome": "passed"
+    },
+    {
+      "check": "wire:v3-result_pump",
+      "outcome": "passed"
+    },
+    {
+      "check": "wire:v3-telemetry",
+      "outcome": "passed"
+    },
+    {
+      "check": "wire:v3-heartbeat",
+      "outcome": "passed"
+    },
+    {
+      "check": "wire:v3-ack_window_b",
+      "outcome": "passed"
+    },
+    {
+      "check": "wire:v3-result_window_b",
+      "outcome": "passed"
+    },
+    {
+      "check": "wire:v3-result_pump_stop",
+      "outcome": "passed"
+    },
+    {
+      "check": "wire:v3-operation_evidence",
+      "outcome": "passed"
+    },
+    {
+      "check": "wire:invalid-utf8",
+      "outcome": "passed"
+    },
+    {
+      "check": "wire:oversized",
+      "outcome": "passed"
+    },
+    {
+      "check": "wire:duplicate-key",
+      "outcome": "passed"
+    },
+    {
+      "check": "wire:invalid-unicode",
+      "outcome": "passed"
+    },
+    {
+      "check": "wire:nonfinite",
+      "outcome": "passed"
+    },
+    {
+      "check": "wire:unsafe-int",
+      "outcome": "passed"
+    },
+    {
+      "check": "wire:wrong-explicit-version",
+      "outcome": "passed"
+    },
+    {
+      "check": "wire:missing-node",
+      "outcome": "passed"
+    },
+    {
+      "check": "wire:extra-content",
+      "outcome": "passed"
+    },
+    {
+      "check": "wire:boolean-sequence",
+      "outcome": "passed"
+    },
+    {
+      "check": "wire:wrong-direction",
+      "outcome": "passed"
+    },
+    {
+      "check": "wire:wrong-stream",
+      "outcome": "passed"
+    },
+    {
+      "check": "wire:invalid-timestamp",
+      "outcome": "passed"
+    },
+    {
+      "check": "wire:wrong-digest",
+      "outcome": "passed"
+    },
+    {
+      "check": "wire:content-only",
+      "outcome": "passed"
+    },
+    {
+      "check": "wire:resource-intent",
+      "outcome": "passed"
+    },
+    {
+      "check": "wire:legacy-pulse-count",
+      "outcome": "passed"
+    },
+    {
+      "check": "wire:legacy-servo-degree",
+      "outcome": "passed"
+    },
+    {
+      "check": "wire:extra-wrapper",
+      "outcome": "passed"
+    },
+    {
+      "check": "wire:legacy-operation-kind",
+      "outcome": "passed"
+    },
+    {
+      "check": "wire:whitespace",
+      "outcome": "passed"
+    },
+    {
+      "check": "wire:key-order",
+      "outcome": "passed"
+    },
+    {
+      "check": "wire:alternate-session",
+      "outcome": "passed"
+    },
+    {
+      "check": "wire:unicode-literal",
+      "outcome": "passed"
+    },
+    {
+      "check": "wire:unicode-escaped",
+      "outcome": "passed"
+    },
+    {
+      "check": "wire:negative-zero",
+      "outcome": "passed"
+    },
+    {
+      "check": "wire:finite-fraction",
+      "outcome": "passed"
+    },
+    {
+      "check": "wire:safe-integer-limit",
+      "outcome": "passed"
+    },
+    {
+      "check": "vector-file-coverage",
+      "outcome": "passed"
+    },
+    {
+      "check": "canonical-file-coverage",
+      "outcome": "passed"
+    },
+    {
+      "check": "canonical-equivalence:0",
+      "outcome": "passed"
+    },
+    {
+      "check": "canonical-equivalence:1",
+      "outcome": "passed"
+    },
+    {
+      "check": "jcs-probe:vectors/canonicalization/unicode-key-order-probe.json",
+      "outcome": "passed"
+    },
+    {
+      "check": "claim-correlation:v3-ack",
+      "outcome": "passed"
+    },
+    {
+      "check": "claim-correlation:v3-result",
+      "outcome": "passed"
+    },
+    {
+      "check": "claim-correlation:v3-result_pump",
+      "outcome": "passed"
+    },
+    {
+      "check": "claim-correlation:v3-ack_window_b",
+      "outcome": "passed"
+    },
+    {
+      "check": "claim-correlation:v3-result_window_b",
+      "outcome": "passed"
+    },
+    {
+      "check": "claim-correlation:v3-result_pump_stop",
+      "outcome": "passed"
+    },
+    {
+      "check": "operation-claim-correlation",
+      "outcome": "passed"
+    },
+    {
+      "check": "non-v1-command-version",
+      "outcome": "passed"
+    },
+    {
+      "check": "ten-structural-kinds",
+      "outcome": "passed"
+    },
+    {
+      "check": "no-contract-promotion",
+      "outcome": "passed"
+    },
+    {
+      "check": "RFC8785-digest-probe",
+      "outcome": "passed"
+    }
+  ],
+  "environment_setup": {
+    "venv": "/tmp/cp02-venv",
+    "created_private_venv": true,
+    "system_python_modified": false,
+    "requirements": {
+      "source_subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/requirements-contract-tests.txt",
+      "blob": "c027638c0965dd09549b096b8299859568c10913",
+      "sha256": "cf622f25b2dea68e0fb3f87714b90acd9e977da7ea3c7aefb2fdbd2f3137dd4e"
+    },
+    "install_command": "/tmp/cp02-venv/bin/pip install -r Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/requirements-contract-tests.txt",
+    "install_exit_status": 0,
+    "runner_command": "/tmp/cp02-venv/bin/python Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/verify_wire_package.py --results /tmp/cp02-results.json",
+    "runner_exit_status": 0,
+    "qualification": "Supplementary Python contract environment, NOT canonical native runtime",
+    "implementation_notes": [
+      "Initial generator stopped on missing output subdirectory; created it and reran successfully. No vector validation was falsely counted from failed attempt.",
+      "Initial new conformance suite84/84 passed. Added provenance/coverage checks; final counts below supersede preliminary count.",
+      "Staged diff-check flagged trailing whitespace in initial oversized whitespace vector and extra doc EOF blank lines; replaced payload with65537 nonspace bytes (same observed rejection), refreshed hashes and reran91/91.",
+      "Final canonicalization review removed diagnostic canonical output for duplicate-key raw JSON; invalid raw documents have no approved canonical content. Runner uses actual strict parser for all remaining canonical comparisons. Final91/91 passed."
+    ]
+  }
+}

@@ -1,0 +1,5 @@
+# Isolated offline contract verification; not production or ML runtime requirements.
+pytest==9.2.0
+rfc8785==0.1.4
+jsonschema==4.25.1
+openapi-spec-validator==0.7.2

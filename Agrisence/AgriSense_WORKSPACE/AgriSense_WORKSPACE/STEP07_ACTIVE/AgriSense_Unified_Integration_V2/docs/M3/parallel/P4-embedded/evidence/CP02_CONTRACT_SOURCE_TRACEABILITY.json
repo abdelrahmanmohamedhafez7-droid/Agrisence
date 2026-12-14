@@ -1,0 +1,784 @@
+{
+  "source_subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+  "assertion_groups": [
+    {
+      "assertion_group": "raw envelope,digest,types,ten kinds",
+      "source": {
+        "source_subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f01_contracts.py",
+        "blob": "33b3d6330de56f6df14e97790a25e30c21a0f45f",
+        "sha256": "2798037d7aad2626723f629da272a2e69f1ff33de180b95a8661a8f9b0a58452"
+      },
+      "symbols_or_ranges": [
+        {
+          "symbols": [
+            "parse_strict_json"
+          ],
+          "lines": [
+            123,
+            143
+          ]
+        },
+        {
+          "symbols": [
+            "_body"
+          ],
+          "lines": [
+            328,
+            357
+          ]
+        },
+        {
+          "symbols": [
+            "_resource"
+          ],
+          "lines": [
+            373,
+            391
+          ]
+        },
+        {
+          "symbols": [
+            "_body_v2"
+          ],
+          "lines": [
+            477,
+            510
+          ]
+        },
+        {
+          "symbols": [
+            "_body_v3"
+          ],
+          "lines": [
+            513,
+            550
+          ]
+        },
+        {
+          "symbols": [
+            "validate_message"
+          ],
+          "lines": [
+            553,
+            606
+          ]
+        }
+      ],
+      "package_files": [
+        "WIRE_MESSAGE_CONTRACT_REFERENCE.md",
+        "schemas/README.md"
+      ],
+      "verification_layer": "F01_STRUCTURE_AND_DIGEST",
+      "supporting_checks_or_prior_evidence": "wire: and canonical-equivalence: checks; schema-dialect; ten-structural-kinds",
+      "qualification": "Structural only, no permission",
+      "pending_dependencies": [
+        "SC01",
+        "SC02",
+        "SC03",
+        "SC04",
+        "G03"
+      ]
+    },
+    {
+      "assertion_group": "identity boot/session/counters",
+      "source": {
+        "source_subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_main_node.py",
+        "blob": "dec25afd880c102a21bb2a54d3616e3d49f79d9d",
+        "sha256": "84adfdad779e56b34f7a856575dc3ff7304a7adfbb638d7ece75033da54dca28"
+      },
+      "symbols_or_ranges": [
+        {
+          "symbols": [
+            "MainNodeSimulator"
+          ],
+          "lines": [
+            331,
+            473
+          ]
+        }
+      ],
+      "package_files": [
+        "IDENTITY_ENROLLMENT_AND_SESSION_CONTRACT.md"
+      ],
+      "verification_layer": "SOURCE_REVIEW_NO_NEW_CONSUMER_TEST",
+      "supporting_checks_or_prior_evidence": "source-pin: only; preserved CP01 accepted findings",
+      "qualification": "Synthetic continuity, no target NVS/provisioning proof",
+      "pending_dependencies": []
+    },
+    {
+      "assertion_group": "camera independence,capture blocker",
+      "source": {
+        "source_subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_camera_node.py",
+        "blob": "5dd07a894b0df2278c4438da5daa951b49d779db",
+        "sha256": "7d2fc2e7fc277bc4f54e39ba5515c1c21f57094abb4868729c6b949328833e91"
+      },
+      "symbols_or_ranges": [
+        {
+          "symbols": [
+            "CameraNodeSimulator"
+          ],
+          "lines": [
+            75,
+            236
+          ]
+        }
+      ],
+      "package_files": [
+        "IDENTITY_ENROLLMENT_AND_SESSION_CONTRACT.md"
+      ],
+      "verification_layer": "SOURCE_REVIEW",
+      "supporting_checks_or_prior_evidence": "source-pin: only",
+      "qualification": "No durable capture/JPEG",
+      "pending_dependencies": [
+        "G03"
+      ]
+    },
+    {
+      "assertion_group": "durable session/cursor/revocation scope",
+      "source": {
+        "source_subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f02_sessions.py",
+        "blob": "bcead1bf72989914e2ec3cb73ac03e0d02223b6f",
+        "sha256": "34aece179adcabbc4a8e5179e12a605fb77fe5148d51d3beb85b3526af09c641"
+      },
+      "symbols_or_ranges": [
+        {
+          "symbols": [
+            "ReplayState"
+          ],
+          "lines": [
+            35,
+            43
+          ]
+        },
+        {
+          "symbols": [
+            "validate_replay"
+          ],
+          "lines": [
+            46,
+            71
+          ]
+        },
+        {
+          "symbols": [
+            "Sessions"
+          ],
+          "lines": [
+            84,
+            218
+          ]
+        }
+      ],
+      "package_files": [
+        "IDENTITY_ENROLLMENT_AND_SESSION_CONTRACT.md"
+      ],
+      "verification_layer": "SOURCE_REVIEW",
+      "supporting_checks_or_prior_evidence": "source-pin: only; accepted CP01 B/C",
+      "qualification": "Simulation telemetry/heartbeat owners, no production enrollment",
+      "pending_dependencies": []
+    },
+    {
+      "assertion_group": "MQTT wire/QoS/TLS/TTL caveat",
+      "source": {
+        "source_subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_mqtt_adapter.py",
+        "blob": "aafa8f1a1ddae00dd6e5f9ffbb58ac46ccd8443e",
+        "sha256": "4d2a6d18e8d584f77bb74128624e063b0a9c267ab8a8e9daaf1a8bfa0f052fc1"
+      },
+      "symbols_or_ranges": [
+        {
+          "symbols": [
+            "BrokerConfig"
+          ],
+          "lines": [
+            91,
+            142
+          ]
+        },
+        {
+          "symbols": [
+            "MqttTransport"
+          ],
+          "lines": [
+            167,
+            733
+          ]
+        }
+      ],
+      "package_files": [
+        "MQTT_TLS_AND_TRANSPORT_PROFILE.md"
+      ],
+      "verification_layer": "SOURCE_REVIEW_NOT_BROKER_EXECUTION",
+      "supporting_checks_or_prior_evidence": "source-pin: only",
+      "qualification": "Host loopback profile not ESP32/deployment; expiry property fallback documented",
+      "pending_dependencies": [
+        "SC01"
+      ]
+    },
+    {
+      "assertion_group": "TLS policy",
+      "source": {
+        "source_subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_tls.py",
+        "blob": "eb4171bccd3bbfb8ebc54f7afd434df0650f2085",
+        "sha256": "ec1e12ccf275e5b2468e842d56312e43e439e6f2390a2bcdc35a320cfbda37ae"
+      },
+      "symbols_or_ranges": [
+        {
+          "symbols": [
+            "MINIMUM_TLS_VERSION"
+          ],
+          "lines": [
+            58,
+            58
+          ]
+        },
+        {
+          "symbols": [
+            "PREFERRED_TLS_VERSION"
+          ],
+          "lines": [
+            59,
+            59
+          ]
+        }
+      ],
+      "package_files": [
+        "MQTT_TLS_AND_TRANSPORT_PROFILE.md"
+      ],
+      "verification_layer": "SOURCE_REVIEW",
+      "supporting_checks_or_prior_evidence": "source-pin: only",
+      "qualification": "No new certificate generation or liveTLS qualification",
+      "pending_dependencies": []
+    },
+    {
+      "assertion_group": "ACL topic ownership",
+      "source": {
+        "source_subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f04_broker/broker_harness.py",
+        "blob": "db7e3301a5deeb9e0137607eb68eb51250d97fd8",
+        "sha256": "ee58b1af046d6e9877b471bcaa3ea31f846d7cb1b8e901ef5d2df19084a320a6"
+      },
+      "symbols_or_ranges": [
+        {
+          "symbols": [],
+          "lines": [
+            1,
+            31
+          ]
+        },
+        {
+          "symbols": [],
+          "lines": [
+            32,
+            32
+          ]
+        },
+        {
+          "symbols": [],
+          "lines": [
+            34,
+            34
+          ]
+        },
+        {
+          "symbols": [],
+          "lines": [
+            35,
+            35
+          ]
+        },
+        {
+          "symbols": [],
+          "lines": [
+            36,
+            36
+          ]
+        },
+        {
+          "symbols": [],
+          "lines": [
+            37,
+            37
+          ]
+        },
+        {
+          "symbols": [],
+          "lines": [
+            38,
+            38
+          ]
+        },
+        {
+          "symbols": [],
+          "lines": [
+            39,
+            39
+          ]
+        },
+        {
+          "symbols": [],
+          "lines": [
+            40,
+            40
+          ]
+        },
+        {
+          "symbols": [],
+          "lines": [
+            41,
+            41
+          ]
+        },
+        {
+          "symbols": [
+            "__all__"
+          ],
+          "lines": [
+            43,
+            43
+          ]
+        },
+        {
+          "symbols": [
+            "MOSQUITTO_CANDIDATES"
+          ],
+          "lines": [
+            45,
+            48
+          ]
+        },
+        {
+          "symbols": [
+            "BrokerStartFailed"
+          ],
+          "lines": [
+            51,
+            52
+          ]
+        },
+        {
+          "symbols": [
+            "find_mosquitto"
+          ],
+          "lines": [
+            55,
+            67
+          ]
+        },
+        {
+          "symbols": [
+            "_free_port"
+          ],
+          "lines": [
+            70,
+            74
+          ]
+        },
+        {
+          "symbols": [
+            "_sha256"
+          ],
+          "lines": [
+            77,
+            81
+          ]
+        },
+        {
+          "symbols": [
+            "BrokerRun"
+          ],
+          "lines": [
+            85,
+            128
+          ]
+        },
+        {
+          "symbols": [
+            "BrokerHarness"
+          ],
+          "lines": [
+            131,
+            353
+          ]
+        },
+        {
+          "symbols": [
+            "_repository_root"
+          ],
+          "lines": [
+            356,
+            362
+          ]
+        }
+      ],
+      "package_files": [
+        "TOPIC_IDENTITY_AND_MESSAGE_MATRIX.json"
+      ],
+      "verification_layer": "SOURCE_REVIEW",
+      "supporting_checks_or_prior_evidence": "source-pin: only",
+      "qualification": "Harness patterns not production policies",
+      "pending_dependencies": []
+    },
+    {
+      "assertion_group": "command intent and outcome mapping",
+      "source": {
+        "source_subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f03_wire.py",
+        "blob": "da9f8d5b80257a49d030e06515fb5ffff43e4cb8",
+        "sha256": "67456db1cd6a1753ecb331f3a171f22d7a3f7cb32d7310dc2b823496d671b6d6"
+      },
+      "symbols_or_ranges": [
+        {
+          "symbols": [
+            "INTENT_TO_WIRE"
+          ],
+          "lines": [
+            60,
+            64
+          ]
+        },
+        {
+          "symbols": [
+            "QUALIFIED_WIRE_QUALITIES"
+          ],
+          "lines": [
+            76,
+            76
+          ]
+        },
+        {
+          "symbols": [
+            "build_wire_command"
+          ],
+          "lines": [
+            99,
+            154
+          ]
+        }
+      ],
+      "package_files": [
+        "COMMAND_AND_RECEIPT_CONTRACTS.md"
+      ],
+      "verification_layer": "SOURCE_REVIEW_AND_F01_CLAIM_CORRELATION",
+      "supporting_checks_or_prior_evidence": "claim-correlation:; non-v1-command-version",
+      "qualification": "No complete outbound/runtime correction claim",
+      "pending_dependencies": [
+        "SC01",
+        "SC02",
+        "SC03"
+      ]
+    },
+    {
+      "assertion_group": "connected command authority and receipt boundary",
+      "source": {
+        "source_subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f03_connected.py",
+        "blob": "5142eea4fbe6e0f22930fa40a75f48bc0f054faa",
+        "sha256": "71f1b469224de69f1bc47238fb59894c6c10b7a9f90adcd9a577b28d70d5ca28"
+      },
+      "symbols_or_ranges": [
+        {
+          "symbols": [],
+          "lines": [
+            1,
+            24
+          ]
+        },
+        {
+          "symbols": [],
+          "lines": [
+            26,
+            26
+          ]
+        },
+        {
+          "symbols": [],
+          "lines": [
+            28,
+            28
+          ]
+        },
+        {
+          "symbols": [],
+          "lines": [
+            30,
+            30
+          ]
+        },
+        {
+          "symbols": [],
+          "lines": [
+            32,
+            32
+          ]
+        },
+        {
+          "symbols": [],
+          "lines": [
+            34,
+            34
+          ]
+        },
+        {
+          "symbols": [],
+          "lines": [
+            36,
+            36
+          ]
+        },
+        {
+          "symbols": [],
+          "lines": [
+            37,
+            37
+          ]
+        },
+        {
+          "symbols": [],
+          "lines": [
+            38,
+            44
+          ]
+        },
+        {
+          "symbols": [
+            "RESULT_KIND_FOR_INTENT"
+          ],
+          "lines": [
+            50,
+            54
+          ]
+        },
+        {
+          "symbols": [
+            "ConnectedAuthorityRefused"
+          ],
+          "lines": [
+            57,
+            58
+          ]
+        },
+        {
+          "symbols": [
+            "build_connected_command"
+          ],
+          "lines": [
+            65,
+            98
+          ]
+        },
+        {
+          "symbols": [
+            "encode_frame"
+          ],
+          "lines": [
+            101,
+            103
+          ]
+        },
+        {
+          "symbols": [
+            "connected_digest"
+          ],
+          "lines": [
+            106,
+            117
+          ]
+        },
+        {
+          "symbols": [
+            "_deployment_of"
+          ],
+          "lines": [
+            120,
+            122
+          ]
+        },
+        {
+          "symbols": [
+            "expected_authority"
+          ],
+          "lines": [
+            129,
+            160
+          ]
+        },
+        {
+          "symbols": [
+            "verify_receipt_against_authority"
+          ],
+          "lines": [
+            163,
+            253
+          ]
+        },
+        {
+          "symbols": [
+            "submit_connected"
+          ],
+          "lines": [
+            260,
+            300
+          ]
+        },
+        {
+          "symbols": [
+            "_check_result_identity_early"
+          ],
+          "lines": [
+            303,
+            321
+          ]
+        },
+        {
+          "symbols": [
+            "admit_connected_receipt"
+          ],
+          "lines": [
+            324,
+            407
+          ]
+        },
+        {
+          "symbols": [
+            "CurrentAuthority"
+          ],
+          "lines": [
+            415,
+            443
+          ]
+        },
+        {
+          "symbols": [
+            "record_current_authority"
+          ],
+          "lines": [
+            446,
+            467
+          ]
+        },
+        {
+          "symbols": [
+            "revoke_current_authority"
+          ],
+          "lines": [
+            470,
+            479
+          ]
+        },
+        {
+          "symbols": [
+            "current_authority"
+          ],
+          "lines": [
+            482,
+            497
+          ]
+        },
+        {
+          "symbols": [
+            "bind_issued_wire"
+          ],
+          "lines": [
+            504,
+            662
+          ]
+        },
+        {
+          "symbols": [
+            "issued_wire_digest"
+          ],
+          "lines": [
+            665,
+            681
+          ]
+        },
+        {
+          "symbols": [
+            "local_digests"
+          ],
+          "lines": [
+            684,
+            691
+          ]
+        },
+        {
+          "symbols": [
+            "stable_receipt_identity"
+          ],
+          "lines": [
+            694,
+            701
+          ]
+        }
+      ],
+      "package_files": [
+        "COMMAND_AND_RECEIPT_CONTRACTS.md"
+      ],
+      "verification_layer": "ACCEPTED_CP01_B_C_REUSE",
+      "supporting_checks_or_prior_evidence": "CP01_R4_B_COMMAND_EFFECT_AND_TRUST_CHAIN.json and CP01_R6_C_FINAL_CONSUMER_CENSUS.json preserved",
+      "qualification": "No backend fix or host result-to-physical promotion",
+      "pending_dependencies": [
+        "SC01",
+        "SC02",
+        "SC03",
+        "SC04"
+      ]
+    },
+    {
+      "assertion_group": "consumer kind support",
+      "source": {
+        "source_subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_transport.py",
+        "blob": "b5697b7f196574902c817e9132558c091d704958",
+        "sha256": "0aee63e1244bed81b720b18a9d243560bf0409c7b33ed251d5c01f6a162d99f0"
+      },
+      "symbols_or_ranges": [
+        {
+          "symbols": [
+            "DELIVERY_KINDS"
+          ],
+          "lines": [
+            78,
+            78
+          ]
+        },
+        {
+          "symbols": [
+            "INBOUND_DELIVERY_KINDS"
+          ],
+          "lines": [
+            84,
+            84
+          ]
+        }
+      ],
+      "package_files": [
+        "CONTRACT_MANIFEST.json",
+        "TOPIC_IDENTITY_AND_MESSAGE_MATRIX.json"
+      ],
+      "verification_layer": "SOURCE_REVIEW",
+      "supporting_checks_or_prior_evidence": "source-pin: only",
+      "qualification": "Delivery type support not durable admission or operation_evidence integration",
+      "pending_dependencies": [
+        "G03",
+        "SC04"
+      ]
+    }
+  ],
+  "schema_field_traceability": "Exact copied schema per version and verbatim body validators in WIRE reference; all fields map directly to those pinned rules",
+  "example_values": "synthetic approved BASE positive fixture; new raw/canonical variants scoped to F01; no production permission",
+  "config": "proposed nonconnectable reference layout, not implemented config API",
+  "vectors_provenance": "per-vector exact source pin and raw/JCS hashes in VECTOR_MANIFEST; values adapted/signed, not byte-copy claims",
+  "requirements": {
+    "source_subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+    "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/requirements-contract-tests.txt",
+    "blob": "c027638c0965dd09549b096b8299859568c10913",
+    "sha256": "cf622f25b2dea68e0fb3f87714b90acd9e977da7ea3c7aefb2fdbd2f3137dd4e"
+  }
+}
