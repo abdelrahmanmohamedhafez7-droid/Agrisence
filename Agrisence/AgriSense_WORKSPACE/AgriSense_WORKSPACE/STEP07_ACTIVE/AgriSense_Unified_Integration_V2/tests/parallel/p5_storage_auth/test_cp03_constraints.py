@@ -165,3 +165,26 @@ def test_cp03_crash_rollback_all_families_byte_identical_and_reopenable():
         assert control['integrity_ok_after_crash'] is True
         assert control['stayed_unmigrated'] is True
         assert control['post_crash_migrate_outcome'] == 'migrated'
+
+
+def test_cp03_competing_identity_insertions_allow_exactly_one():
+    record = controls.competing_identity_insertions_control()
+    assert record['passed'] is True, record
+    assert record['committed_count'] == 1
+    assert record['integrity_refused_count'] == 1
+    assert len(record['final_active_rows']) == 1
+
+
+def test_cp03_concurrent_conflicting_updates_no_lost_update():
+    record = controls.concurrent_conflicting_updates_control()
+    assert record['passed'] is True, record
+    assert record['lost_update'] is False
+    assert record['final'] == record['initial'] + 2
+
+
+def test_cp03_constraint_failure_rolls_back_earlier_valid_writes():
+    record = controls.constraint_failure_rollback_control()
+    assert record['passed'] is True, record
+    assert record['state_unchanged'] is True
+    assert record['earlier_valid_write_rolled_back'] is True
+    assert 'FOREIGN KEY' in record['constraint_error']

@@ -31,6 +31,11 @@ from scripts.parallel.p5_storage_auth import cp03_migration as mig
 from scripts.parallel.p5_storage_auth import cp03_subjects as subj
 
 
+def _state_digest(conn) -> str:
+    tables = dg.table_names(conn)
+    return dg.logical_state(conn, tables=tables)['digest']
+
+
 def _file_sha256(path) -> str:
     digest = hashlib.sha256()
     with open(path, 'rb') as handle:
@@ -290,6 +295,206 @@ def _migrate_once(path):
 
 
 # --------------------------------------------------------------------------- #
+# 3b. Two competing identity insertions (deterministic barrier, no sleep).
+# --------------------------------------------------------------------------- #
+
+
+def competing_identity_insertions_control() -> dict:
+    '''Two threads race to insert the SAME active identity at the same scope
+    level. The partial unique index must let exactly one commit and refuse the
+    other with IntegrityError; the final state has exactly one such row.'''
+    subject = subj.build_subject(iface.SCHEMA_CP02_FIXTURE)
+    try:
+        path = subject['db_path']
+        setup = _open(path)
+        try:
+            mig.migrate(setup)
+        finally:
+            setup.close()
+        barrier = threading.Barrier(2)
+        results = [None, None]
+
+        def inserter(index, membership_id):
+            conn = _open(path)
+            try:
+                barrier.wait(timeout=20)
+                conn.execute('BEGIN IMMEDIATE')
+                try:
+                    conn.execute(
+                        "INSERT INTO c02_membership (membership_id, user_id, tenant_id, "
+                        "farm_id, plot_id, crop_session_id, role, status, updated_tick) "
+                        "VALUES (?, 'ivan', 'p5-ta', 'f1', 'p1', NULL, 'viewer', "
+                        "'active', 90)", (membership_id,))
+                    conn.execute('COMMIT')
+                    results[index] = 'committed'
+                except sqlite3.DatabaseError as exc:
+                    if conn.in_transaction:
+                        conn.execute('ROLLBACK')
+                    results[index] = f'refused:{type(exc).__name__}:'
+            finally:
+                conn.close()
+
+        threads = [
+            threading.Thread(target=inserter, args=(0, 'm-cp03-race-a'), daemon=True),
+            threading.Thread(target=inserter, args=(1, 'm-cp03-race-b'), daemon=True),
+        ]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join(timeout=60)
+        conn = _open(path)
+        try:
+            rows = conn.execute(
+                "SELECT membership_id FROM c02_membership WHERE user_id='ivan' "
+                "AND tenant_id='p5-ta' AND farm_id='f1' AND plot_id='p1' "
+                "AND crop_session_id IS NULL AND status='active'").fetchall()
+        finally:
+            conn.close()
+        outcomes = sorted(results)
+        committed = sum(1 for r in results if r == 'committed')
+        refused = sum(1 for r in results if r and r.startswith('refused:IntegrityError'))
+        return {
+            'outcomes': outcomes,
+            'committed_count': committed,
+            'integrity_refused_count': refused,
+            'final_active_rows': [r[0] for r in rows],
+            'passed': (committed == 1 and refused == 1 and len(rows) == 1
+                       and rows[0][0] in ('m-cp03-race-a', 'm-cp03-race-b')),
+        }
+    finally:
+        subj.dispose_subject(subject)
+
+
+# --------------------------------------------------------------------------- #
+# 3c. Concurrent conflicting updates: no lost update under BEGIN IMMEDIATE.
+# --------------------------------------------------------------------------- #
+
+
+def concurrent_conflicting_updates_control() -> dict:
+    '''Two threads each perform READ-modify-WRITE on the same row inside their
+    own BEGIN IMMEDIATE transaction (increment updated_tick). Because writers
+    serialize, both increments must land: final = initial + 2 (no lost
+    update), and exactly one writer observes the other's committed value.'''
+    subject = subj.build_subject(iface.SCHEMA_CP02_FIXTURE)
+    try:
+        path = subject['db_path']
+        setup = _open(path)
+        try:
+            mig.migrate(setup)
+            initial = setup.execute(
+                "SELECT updated_tick FROM c02_membership "
+                "WHERE membership_id='m-alice'").fetchone()[0]
+        finally:
+            setup.close()
+        barrier = threading.Barrier(2)
+        observed = [None, None]
+        errors = []
+
+        def updater(index):
+            conn = _open(path)
+            try:
+                barrier.wait(timeout=20)
+                conn.execute('BEGIN IMMEDIATE')
+                try:
+                    current = conn.execute(
+                        "SELECT updated_tick FROM c02_membership "
+                        "WHERE membership_id='m-alice'").fetchone()[0]
+                    observed[index] = current
+                    conn.execute(
+                        "UPDATE c02_membership SET updated_tick=? "
+                        "WHERE membership_id='m-alice'", (current + 1,))
+                    conn.execute('COMMIT')
+                except BaseException as exc:  # pragma: no cover - surfaced
+                    if conn.in_transaction:
+                        conn.execute('ROLLBACK')
+                    errors.append(f'{type(exc).__name__}: {exc}')
+            finally:
+                conn.close()
+
+        threads = [threading.Thread(target=updater, args=(i,), daemon=True)
+                   for i in range(2)]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join(timeout=60)
+        conn = _open(path)
+        try:
+            final = conn.execute(
+                "SELECT updated_tick FROM c02_membership "
+                "WHERE membership_id='m-alice'").fetchone()[0]
+        finally:
+            conn.close()
+        return {
+            'initial': initial,
+            'observed_values': sorted(v for v in observed if v is not None),
+            'final': final,
+            'errors': errors,
+            'lost_update': final != initial + 2,
+            'passed': (not errors and final == initial + 2
+                       and sorted(v for v in observed if v is not None)
+                       == [initial, initial + 1]),
+        }
+    finally:
+        subj.dispose_subject(subject)
+
+
+# --------------------------------------------------------------------------- #
+# 3d. Rollback after an injected CONSTRAINT failure inside a transaction.
+# --------------------------------------------------------------------------- #
+
+
+def constraint_failure_rollback_control() -> dict:
+    '''A multi-statement transaction that performs valid writes and then hits
+    a real constraint violation (foreign-key failure) must roll back every
+    earlier write in the transaction: no partial domain state survives.'''
+    subject = subj.build_subject(iface.SCHEMA_CP02_FIXTURE)
+    try:
+        path = subject['db_path']
+        conn = _open(path)
+        try:
+            mig.migrate(conn)
+            before = _state_digest(conn)
+            conn.execute('BEGIN IMMEDIATE')
+            conn.execute(
+                "INSERT INTO c02_record (record_uid, record_id, tenant_id, farm_id, "
+                "plot_id, crop_session_id, kind, value, status, created_tick, "
+                "updated_tick) VALUES ('ruid-cp03-tx','rec-cp03-tx','p5-ta','f1',"
+                "'p1','c1','soil','0.7','active',50,50)")
+            conn.execute(
+                "INSERT INTO c02_record_history (record_uid, record_id, tenant_id, "
+                "farm_id, plot_id, crop_session_id, event, value, tick, actor, "
+                "actor_domain, correlation_id) VALUES ('ruid-cp03-tx','rec-cp03-tx',"
+                "'p5-ta','f1','p1','c1','created','0.7',50,'ivan','human_fixture',"
+                "'cp03-tx')")
+            error = None
+            try:
+                # Real FK violation: crop_session c3 is not in plot p1.
+                conn.execute(
+                    "INSERT INTO c02_record (record_uid, record_id, tenant_id, farm_id, "
+                    "plot_id, crop_session_id, kind, value, status, created_tick, "
+                    "updated_tick) VALUES ('ruid-cp03-tx2','rec-cp03-tx2','p5-ta',"
+                    "'f1','p1','c3','soil','0.8','active',50,50)")
+            except sqlite3.IntegrityError as exc:
+                error = str(exc)
+                conn.execute('ROLLBACK')
+            after = _state_digest(conn)
+            lingering = conn.execute(
+                "SELECT COUNT(*) FROM c02_record WHERE record_id='rec-cp03-tx'"
+            ).fetchone()[0]
+            return {
+                'constraint_error': error,
+                'state_unchanged': before == after,
+                'earlier_valid_write_rolled_back': lingering == 0,
+                'passed': bool(error) and 'FOREIGN KEY' in error
+                          and before == after and lingering == 0,
+            }
+        finally:
+            conn.close()
+    finally:
+        subj.dispose_subject(subject)
+
+
+# --------------------------------------------------------------------------- #
 # 4. Real process crash mid-transaction leaves a byte-identical pre-state.
 # --------------------------------------------------------------------------- #
 
@@ -392,6 +597,9 @@ def run_causal_controls() -> dict:
         'competing_writer_holds_lock': competing_writer_control(),
         'competing_migrators_race': competing_migrators_control(),
         'competing_writer_rollback': competing_writer_rollback_control(),
+        'competing_identity_insertions': competing_identity_insertions_control(),
+        'concurrent_conflicting_updates': concurrent_conflicting_updates_control(),
+        'constraint_failure_rollback': constraint_failure_rollback_control(),
         'crash_rollback_greenhouse': crash_rollback_control(
             iface.SCHEMA_GREENHOUSE_STORE, 'after_reconciliation_copy',
             which='moving', legacy_light=True),
@@ -411,6 +619,7 @@ def run_causal_controls() -> dict:
 
 __all__ = [
     'competing_writer_control', 'competing_migrators_control',
-    'competing_writer_rollback_control', 'crash_rollback_control',
-    'run_causal_controls',
+    'competing_writer_rollback_control', 'competing_identity_insertions_control',
+    'concurrent_conflicting_updates_control', 'constraint_failure_rollback_control',
+    'crash_rollback_control', 'run_causal_controls',
 ]

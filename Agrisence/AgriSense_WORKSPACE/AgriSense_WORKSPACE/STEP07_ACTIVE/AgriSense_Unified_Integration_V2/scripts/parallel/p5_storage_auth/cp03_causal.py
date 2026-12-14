@@ -197,6 +197,45 @@ def test_cp03_m7_cp02_membership_status_check_enforced():
             conn.close()
     finally:
         subj.dispose_subject(subject)
+
+
+def test_cp03_m8_incompatible_future_version_refused():
+    subject = subj.build_subject(iface.SCHEMA_GREENHOUSE_STORE, which='moving',
+                                 legacy_light=True)
+    try:
+        conn = _open(subject['db_path'])
+        try:
+            conn.execute('PRAGMA user_version=3')
+        finally:
+            conn.close()
+        conn = _open(subject['db_path'])
+        try:
+            before = mig.snapshot_state(conn)
+            with pytest.raises(iface.IncompatibleSchemaVersion):
+                mig.migrate(conn)
+            assert mig.snapshot_state(conn) == before
+            assert conn.execute('PRAGMA user_version').fetchone()[0] == 3
+        finally:
+            conn.close()
+    finally:
+        subj.dispose_subject(subject)
+
+
+def test_cp03_m9_cp02_active_device_grant_uniqueness_enforced():
+    subject = subj.build_subject(iface.SCHEMA_CP02_FIXTURE)
+    try:
+        conn = _open(subject['db_path'])
+        try:
+            mig.migrate(conn)
+            with pytest.raises(sqlite3.IntegrityError, match='UNIQUE constraint failed'):
+                conn.execute(
+                    "INSERT INTO c02_device_grant (grant_id, user_id, tenant_id, "
+                    "farm_id, plot_id, device_id, status, updated_tick) VALUES "
+                    "('g-cp03-dup','nina','p5-ta','f1','p1','d1','active',90)")
+        finally:
+            conn.close()
+    finally:
+        subj.dispose_subject(subject)
 '''
 
 #: CP03 mutants: id, description, target, original anchor, mutant, test.
@@ -301,6 +340,36 @@ MUTANTS = (
 """,
         'test_name': 'test_cp03_m7_cp02_membership_status_check_enforced',
         'expected_detection': 'invalid membership status accepted after rebuild',
+    },
+    {
+        'mutant_id': 'M8_FUTURE_VERSION_REFUSAL_REMOVED',
+        'description': ('future-version guard neutered: a GreenhouseStore database '
+                        'declaring user_version=3 is accepted and modified instead '
+                        'of being refused as incompatible'),
+        'target_relative': 'scripts/parallel/p5_storage_auth/cp03_migration.py',
+        'original': r"""        if uv > iface.GREENHOUSE_VENT_SCHEMA_VERSION:
+            raise IncompatibleSchemaVersion(
+                f'greenhouse vent schema version {uv} is newer than the supported '
+                f'{iface.GREENHOUSE_VENT_SCHEMA_VERSION}; refusing to open or modify it')
+""",
+        'mutant': r"""        # CP03 M8: future-version guard removed
+        if False:
+            raise IncompatibleSchemaVersion('unreachable')
+""",
+        'test_name': 'test_cp03_m8_incompatible_future_version_refused',
+        'expected_detection': 'unknown future schema version opened and modified',
+    },
+    {
+        'mutant_id': 'M9_CP02_DEVICE_GRANT_UNIQUENESS_REMOVED',
+        'description': ('partial unique index on active device grant made '
+                        'non-unique: duplicate active device grant accepted'),
+        'target_relative': 'scripts/parallel/p5_storage_auth/cp03_migration.py',
+        'original': r"""    "CREATE UNIQUE INDEX c03_c02_device_grant_active ON c02_device_grant "
+""",
+        'mutant': r"""    "CREATE INDEX c03_c02_device_grant_active ON c02_device_grant "
+""",
+        'test_name': 'test_cp03_m9_cp02_active_device_grant_uniqueness_enforced',
+        'expected_detection': 'duplicate active device grant accepted',
     },
 )
 

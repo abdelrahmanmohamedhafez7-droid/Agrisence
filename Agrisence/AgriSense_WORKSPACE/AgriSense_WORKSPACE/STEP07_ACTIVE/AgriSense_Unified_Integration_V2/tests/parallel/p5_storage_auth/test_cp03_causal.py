@@ -31,13 +31,15 @@ def _repo_root() -> Path:
 
 def test_cp03_causal_campaign_has_at_least_four_mutants():
     assert len(causal.MUTANTS) >= 4
-    assert len(causal.MUTANTS) == 7
+    assert len(causal.MUTANTS) == 9
     ids = [m['mutant_id'] for m in causal.MUTANTS]
     assert len(ids) == len(set(ids))
     categories = ' '.join(m['mutant_id'] for m in causal.MUTANTS)
     assert 'CROP_FK' in categories
     assert 'ACTIVE_LEVEL_UNIQUENESS' in categories
     assert 'STATUS_CHECK' in categories
+    assert 'FUTURE_VERSION' in categories
+    assert 'DEVICE_GRANT_UNIQUENESS' in categories
     assert 'ROLLBACK' in categories
 
 
