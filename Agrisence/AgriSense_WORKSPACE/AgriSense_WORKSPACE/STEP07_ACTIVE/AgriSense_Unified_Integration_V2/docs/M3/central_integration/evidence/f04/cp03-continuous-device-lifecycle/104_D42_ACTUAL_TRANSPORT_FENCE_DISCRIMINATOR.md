@@ -1,0 +1,7 @@
+# D42 actual-broker sender-exclusion discriminator — OPEN
+
+`junit-d42-transport-fence-gap.xml`: one pass, zero skips, on isolated published subject `6eeff8c156a1a3952627b1c562f061c8a2c96969` plus this new test. With one real F03 admitted assignment held, two separately constructed real MQTT transports, each with a different client ID, connected to the qualified local TLS broker and each obtained a PUBACK for distinct inert telemetry bytes. Neither low-level transport received an assignment or F03 handle. The F03 owner remained live throughout. There was no device, command, owner authorization bypass claim, physical actuation or application resend.
+
+This confirms that the existing F03 lock, **by itself**, does not bind or exclude all low-level transport instances in one process. It does not show that either transport can bypass the gateway's STOP and F03 authority checks. SUP03 and SUP15 remain OPEN: a sender capability/fence and a causal bypass mutation against the actual proposed enforcement are still needed. A successful negative characterization is evidence of a gap, not qualification of a remedy.
+
+A whole-gateway solution must keep authority and publication together, ensure all supported effecting transport creation and replacement is assignment-bound, and handle inherited lock handles and all potential sender descendants. The test-only direct-child supervisor and read-only review packet in report 103 do not implement that solution. CP03 and Central promotion remain OPEN.
