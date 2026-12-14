@@ -398,3 +398,17 @@ Publication-only fresh source snapshots built byte-identical complete ZIPs: 219 
 All397 immutable accepted files and all original CP07 R1 evidence remain byte-identical. The accepted CP06 verifier, two model identities, 45 raw vectors, JCS probe and25 source/schema pins are unchanged. R2 evidence is evidence/CP07_R2_*. No accepted engineering campaign, CP06 suite, independent participant usability or target/live/physical execution was repeated or claimed.
 
 Original R1 candidate 64d218301a64270ac02a07e853419cf362759016 remains the local parent. Its recovery tree equals official entry f403a7cc9792388277b1a115dd1da71939e3a851, but local ancestry differs; tree equality never implies ancestry equality. Independent Central alone owns publication. CP06_ACCEPTED=true; CP07_ACCEPTED=false; CP08_AUTHORIZED=false. NEXT_ACTION=P4_CP07_R2_INDEPENDENT_CENTRAL_REVIEW. Pending shared/canonical/SC01–SC04/G03/G04/F05 and hardware/calibration/physical decisions remain pending; TTL01 supplementary accepted and absolute expiry mandatory. No remote write, production change or real I/O.
+
+
+## Independent P4 Central decision — CP07 acceptance
+
+CP07 R2 is ACCEPTED as a complete durable development handoff with documented qualifications. Original tested Arena commit 11d1db1b55494ee785f08594065712ec8abaf8dd; exact published candidate c9a63b1be153917060337f0a6fdaf2a31237e6f0 with identical full tree 292119b012bdec2a2e57f77f3ffbfe87d6cb68b2 and official single parent f403a7cc9792388277b1a115dd1da71939e3a851. See evidence/CP07_INDEPENDENT_CENTRAL_ACCEPTANCE.json. Central independently rebuilt the 219-file complete ZIP twice (1215527 bytes, SHA256 081076191d57119de5077a55ca76d8f56c7435938a3df9fac7d443090668599d), verified 459 manifest entries, 212 JSON files, 397 immutable accepted files, 17 portable checks, 13 package negative controls and 2 transport negative controls. Nine durable Base64 chunks reconstruct exact 799709-byte bundle. Arena recorded isolated BASE-seeded Git import PASS; Central independently verified bundle byte identity but could not reproduce Git import without BASE objects. CP07 package bytes remain frozen; authoritative acceptance is this record, CP08 final audit pending. No target/live/physical qualification or merge authority.
+
+STATUS=CP07_ACCEPTED_COMPLETE_DURABLE_DEVELOPMENT_HANDOFF_WITH_DOCUMENTED_QUALIFICATIONS
+NEXT_ACTION=P4_CP08_INDEPENDENT_FINAL_LANE_ACCEPTANCE
+CP07_ACCEPTED=true
+CP08_AUTHORIZED=true
+LANE_ACCEPTED=false
+PROJECT_ACCEPTED=false
+FIRMWARE_CONTRACT_FREEZE=false
+LIVE_INTEROPERABILITY_ACCEPTED=false

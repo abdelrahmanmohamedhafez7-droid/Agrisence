@@ -1,0 +1,88 @@
+{
+  "decision": "CP07_ACCEPTED_COMPLETE_DURABLE_DEVELOPMENT_HANDOFF_WITH_DOCUMENTED_QUALIFICATIONS",
+  "issuer": "INDEPENDENT_P4_LANE_CENTRAL",
+  "scope": "COMPLETE_DURABLE_DEVELOPMENT_HANDOFF_ONLY",
+  "base_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+  "original_arena_candidate_commit": "11d1db1b55494ee785f08594065712ec8abaf8dd",
+  "original_arena_candidate_parent": "64d218301a64270ac02a07e853419cf362759016",
+  "accepted_candidate_commit": "c9a63b1be153917060337f0a6fdaf2a31237e6f0",
+  "accepted_candidate_tree": "292119b012bdec2a2e57f77f3ffbfe87d6cb68b2",
+  "accepted_candidate_parent": "f403a7cc9792388277b1a115dd1da71939e3a851",
+  "publication_method": "Central reconstructed exact candidate tree from platform cumulative patch and official CP06 parent; 63 scoped paths; non-force single-parent publication and authenticated readback.",
+  "actual_uploaded_patch": {
+    "bytes": 8882991,
+    "sha256": "64c7826e49b8a58dd6aec1f53b315e85ba6723d3845d04578351981df1e6a767",
+    "qualification": "Platform-generated cumulative patch; original accepted ff byte preserved."
+  },
+  "guide": {
+    "chapters": 35,
+    "requirements": 103,
+    "bytes": 103048,
+    "sha256": "b6966664fd0f8d216183b70f38bd3a012b9348b4467f77a7facb556ed0be43c0"
+  },
+  "complete_zip": {
+    "files": 219,
+    "manifest_entries": 218,
+    "bytes": 1215527,
+    "sha256": "081076191d57119de5077a55ca76d8f56c7435938a3df9fac7d443090668599d",
+    "independently_rebuilt_twice_byte_identical": true
+  },
+  "bundle": {
+    "bytes": 799709,
+    "sha256": "82129bd14a2b2d5620faef1005aebda1d165908e49f4990bb4a6825c9c4da9a2",
+    "chunks": 9,
+    "base_prerequisite": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+    "required_objects": [
+      "02b357f066d7eaf0fe49b4f5da11033a8f035391",
+      "76012aebc853ca05cfb214b81419173082c93cff"
+    ],
+    "central_decoded_identity": "PASS",
+    "arena_isolated_git_import": "RECORDED_PASS",
+    "central_actual_git_import": "NOT_REPRODUCED_BASE_OBJECTS_UNAVAILABLE_IN_ISOLATED_PATCH_WORKSPACE"
+  },
+  "verification": {
+    "candidate_files": 460,
+    "manifest_entries": 459,
+    "json_files": 212,
+    "immutable_accepted_entry_files": 397,
+    "original_cp07_r1_evidence_files": 16,
+    "all_original_evidence_preserved": true,
+    "central_portable_checks": {
+      "passed": 17,
+      "total": 17
+    },
+    "central_package_negative_controls": {
+      "passed": 13,
+      "total": 13
+    },
+    "central_transport_negative_controls": {
+      "passed": 2,
+      "total": 2
+    },
+    "remote_exact_tree": "PASS",
+    "publication_changed_paths": 63,
+    "scope": "P4_ONLY_FULL_NONTRUNCATED_TREE_DIFF"
+  },
+  "findings": {
+    "P4-HANDOFF-01": "CLOSED_DURABLE_SOURCE_REBUILD_AND_COMPLETE_ARCHIVE_IDENTITY",
+    "GUIDE_PRESENTATION": "CORRECTED"
+  },
+  "qualifications": [
+    "Standalone PATH A verifies integrity and development coverage; not full CP06 execution, target, live or physical qualification.",
+    "Exact bundle bytes independently reconstructed. Arena recorded actual isolated BASE-seeded bundle import and R1/R2 availability. Central could not reproduce actual import without BASE objects in isolated patch workspace.",
+    "Package version and qualification files describe the exact CP07 candidate; authoritative acceptance is recorded separately to preserve candidate bytes. CP08 final audit and team release disposition pending.",
+    "SC01-SC04, final shared source, canonical runtime and G03/G04/F05 pending; TTL-01 supplementary only; device absolute expiry mandatory.",
+    "No actual independent team participant usability study."
+  ],
+  "cp06_accepted": true,
+  "cp07_accepted": true,
+  "cp08_authorized": true,
+  "cp08_scope": "FINAL_READBACK_RECOVERY_AND_RELEASE_AUDIT_ONLY",
+  "lane_accepted": false,
+  "project_accepted": false,
+  "firmware_contract_freeze": false,
+  "live_interoperability_accepted": false,
+  "physical_qualification": false,
+  "merge_authorized": false,
+  "next_action": "P4_CP08_INDEPENDENT_FINAL_LANE_ACCEPTANCE"
+}

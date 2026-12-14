@@ -1,9 +1,9 @@
 {
   "lane": "P4",
-  "checkpoint": "P4_CP07_R2_DURABLE_HANDOFF_CLOSURE",
+  "checkpoint": "P4_CP07_INDEPENDENT_CENTRAL_ACCEPTANCE",
   "base_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
   "subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-  "status": "CP07_R2_LOCAL_CANDIDATE_READY_FOR_INDEPENDENT_REVIEW",
+  "status": "CP07_ACCEPTED_COMPLETE_DURABLE_DEVELOPMENT_HANDOFF_WITH_DOCUMENTED_QUALIFICATIONS",
   "lane_accepted": false,
   "project_accepted": false,
   "completed": [
@@ -50,10 +50,11 @@
     "CP06R2: actual R1 state-loss reproduction; explicit initialized session/recovery and raw-wire causal regressions, source-linked journeys, structured prerequisites; independent review pending",
     "CP06R3: before-edit stale operational-owner and whitespace-classification reproduction; finite generation guard and operation-specific verification correction; independent review pending",
     "Independent P4 Central accepted CP06 R3 after exact full-tree publication and authenticated readback; finite development scope only.",
-    "CP07 complete English guide, source traceability, portable team package, roadmap/return criteria, original-object provenance bundle and automated fresh-extraction conformance; independent review pending"
+    "CP07 complete English guide, source traceability, portable team package, roadmap/return criteria, original-object provenance bundle and automated fresh-extraction conformance; independent review pending",
+    "Independent P4 Central accepted CP07 R2 after exact publication, independent complete ZIP rebuild, portable and negative-control verification; CP08 authorized."
   ],
   "remaining": [
-    "Independent P4 CP07 R2 Central review and publication; CP08 unauthorized",
+    "CP08 final independent lane audit and release disposition",
     "Existing shared/canonical/target/hardware/physical decisions remain pending"
   ],
   "dependency_pins": {
@@ -72,13 +73,13 @@
     "qualification": "Host checks only; no native/canonical runtime, device or hardware qualification."
   },
   "blockers": [],
-  "next_action": "P4_CP07_R2_INDEPENDENT_CENTRAL_REVIEW",
+  "next_action": "P4_CP08_INDEPENDENT_FINAL_LANE_ACCEPTANCE",
   "general_central_review_required": true,
   "owner_action_required": false,
-  "next_action_gate": "CP07 development handoff documentation and packaging only; no real device, live transport, physical outputs, production changes, deployment, merge or Arena push.",
+  "next_action_gate": "CP08 final readback, recovery and release audit only. No new engineering campaign, production modification, live or physical execution, merge or Arena push.",
   "recovered_archive_sha": "44f494c0453933623e539d6cb31fffcefe84a1ae",
   "publication_authority": "INDEPENDENT_P4_LANE_CENTRAL",
-  "prior_published_entry": "88c47eed98739187139fa3bf178f707df8e50f29",
+  "prior_published_entry": "c9a63b1be153917060337f0a6fdaf2a31237e6f0",
   "cp02_authorized": true,
   "r3_test_results": "evidence/CP01_R3_TEST_RESULTS.json",
   "r4_closure_ledger": "evidence/CP01_R4_CLOSURE_LEDGER.json",
@@ -239,7 +240,7 @@
   "cp05_independent_acceptance_record": "evidence/CP05_INDEPENDENT_CENTRAL_ACCEPTANCE.json",
   "CP06_ACCEPTED": true,
   "CP07_AUTHORIZED": true,
-  "next_stage": "P4_CP07_R2_INDEPENDENT_CENTRAL_REVIEW",
+  "next_stage": "P4_CP08_INDEPENDENT_FINAL_LANE_ACCEPTANCE",
   "cp06_verdict": "P4_CP06_R1_DEVELOPMENT_CONFORMANCE_CANDIDATE_READY",
   "cp06_results": "evidence/CP06_VERIFICATION_RESULTS.json",
   "cp06_entry": "ace3699447c407981b04b54a3f88ece5f962dd09",
@@ -287,9 +288,9 @@
   "cp06_accepted_candidate_tree": "5e9aaeea893cca95a1cc5c8b2a2dfb5b4013863a",
   "cp06_original_arena_candidate": "003a6eadb23c77f359518a2faeb9f3e550653850",
   "cp06_independent_acceptance_record": "evidence/CP06_INDEPENDENT_CENTRAL_ACCEPTANCE.json",
-  "CP07_ACCEPTED": false,
-  "CP08_AUTHORIZED": false,
-  "cp07_verdict": "P4_CP07_R1_COMPLETE_HANDOFF_CANDIDATE_READY",
+  "CP07_ACCEPTED": true,
+  "CP08_AUTHORIZED": true,
+  "cp07_verdict": "CP07_ACCEPTED_COMPLETE_DURABLE_DEVELOPMENT_HANDOFF_WITH_DOCUMENTED_QUALIFICATIONS",
   "cp07_portable_checks": {
     "unique_check_ids": 13,
     "executed": 13,
@@ -323,5 +324,11 @@
   "cp07_r2_transport_controls": {
     "executed": 2,
     "passed": 2
-  }
+  },
+  "cp07_accepted": true,
+  "cp08_authorized": true,
+  "cp07_accepted_candidate_commit": "c9a63b1be153917060337f0a6fdaf2a31237e6f0",
+  "cp07_accepted_candidate_tree": "292119b012bdec2a2e57f77f3ffbfe87d6cb68b2",
+  "cp07_original_arena_candidate": "11d1db1b55494ee785f08594065712ec8abaf8dd",
+  "cp07_independent_acceptance_record": "evidence/CP07_INDEPENDENT_CENTRAL_ACCEPTANCE.json"
 }
