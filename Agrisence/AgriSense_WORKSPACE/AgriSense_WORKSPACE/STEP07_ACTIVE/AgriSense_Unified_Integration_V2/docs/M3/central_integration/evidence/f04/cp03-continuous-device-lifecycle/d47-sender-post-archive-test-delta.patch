@@ -1,0 +1,62 @@
+--- a/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f04_d40_network_owner.py
++++ b/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f04_d40_network_owner.py
+@@ -100,8 +100,13 @@
+         owner.close()
+ 
+ 
+-def test_queued_command_must_not_publish_after_absolute_expiry():
+-    """A stalled owner must not use expiry computed before queue admission."""
++def test_queued_command_must_not_publish_after_absolute_expiry(monkeypatch):
++    """Isolated expiry/rendezvous control; sender authority is separately tested."""
++    # This old unit test does not construct an admitted gateway and therefore
++    # cannot satisfy the newer real-sender fence. Bypass only that fence in
++    # this isolated test; the focused real gateway controls remain mandatory.
++    import iot.f04_sender_fence as sender_fence
++    monkeypatch.setattr(sender_fence, 'authorize', lambda *args: None)
+     from types import SimpleNamespace
+     from tests.f04_broker_support import BrokerClock
+     from test_f04_mqtt_adapter import _verifier
+--- a/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f04_d41_owner_rendezvous.py
++++ b/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f04_d41_owner_rendezvous.py
+@@ -27,7 +27,7 @@
+ def make_transport(mids):
+     client = FakeClient(mids); owner = MqttNetworkOwner(client)
+     clock = BrokerClock()
+-    t = MqttTransport(config=BrokerConfig(ca_cert='/unused'), verifier=_verifier(clock), clock=clock)
++    t = MqttTransport(config=BrokerConfig(ca_cert='/unused', diagnostic_only=True), verifier=_verifier(clock), clock=clock)
+     t._client = client; t._network_owner = owner; owner.start()
+     return t, client, owner
+ 
+@@ -136,7 +136,7 @@
+     def publish(*args, **kwargs):
+         calls.append(args[0]); return SimpleNamespace(rc=0, mid=21)
+     client.publish = publish
+-    frame = OutboundFrame(raw_payload=b'test', topic='topic/x', delivery_kind='telemetry')
++    frame = OutboundFrame(raw_payload=b'test', topic='f04/diagnostic/test', delivery_kind='telemetry')
+     try:
+         with pytest.raises(MqttTransportUnavailable, match='no PUBACK'):
+             t.dispatch(frame, timeout_s=.01)
+@@ -211,7 +211,7 @@
+     def handoff():
+         if not authority['valid']: raise ValueError('authority revoked')
+         yield
+-    frame = OutboundFrame(raw_payload=b'test', topic='topic/x', delivery_kind='telemetry')
++    frame = OutboundFrame(raw_payload=b'test', topic='f04/diagnostic/test', delivery_kind='telemetry')
+     sender, result = spawn(lambda: t.dispatch(frame, handoff_context=handoff()))
+     try:
+         assert queued.wait(2)
+--- a/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f04_d44_supervised_gateway.py
++++ b/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f04_d44_supervised_gateway.py
+@@ -94,6 +94,12 @@
+             assert process.kill_and_wait(5) < 0 and process.death_confirmed
+             with pytest.raises(OwnershipRecordError, match='ACTIVE|active|previous holder'):
+                 admit_owned(assignment)
++            # F02 is owned by a separate durable managed lease in the same
++            # gateway process; confirmed death does not clean its marker.
++            from iot.f02_database import ProvisioningError
++            from iot.f02_managed_database import ManagedSimulation
++            with pytest.raises(ProvisioningError, match='runtime ownership interrupted or malformed'):
++                with ManagedSimulation(root,environment=L.BROKER_ENV): pass
+             conn=sqlite3.connect((assignment.root/'f03_ledger.sqlite3').as_uri()+'?mode=ro',uri=True)
+             try:
+                 row=conn.execute('SELECT state,reserved_at_utc,sent_at_utc FROM f03_command_outbox WHERE command_id=?',

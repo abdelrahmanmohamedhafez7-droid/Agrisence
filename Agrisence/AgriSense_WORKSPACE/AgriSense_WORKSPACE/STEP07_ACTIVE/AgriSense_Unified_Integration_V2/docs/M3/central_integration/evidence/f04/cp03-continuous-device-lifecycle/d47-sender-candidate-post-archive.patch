@@ -1,0 +1,181 @@
+--- a/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_mqtt_adapter.py
++++ b/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_mqtt_adapter.py
+@@ -471,6 +471,13 @@
+         def subscribe_and_register():
+             if self._closed:
+                 raise MqttTransportUnavailable('the MQTT transport is closed')
++            # The owner serializes subscription issuance. Pending waiters may
++            # concurrently time out and move into retired, but their combined
++            # count cannot grow before this call allocates a new MID. A full
++            # ambiguous/in-flight space must not issue another SUBSCRIBE.
++            with self._suback_lock:
++                if len(self._suback_retired) + len(self._suback_waiters) >= 65535:
++                    raise MqttTransportUnavailable('subscription MID space exhausted before subscribe')
+             result, mid = self._client.subscribe(topic, qos=qos)
+             if result != 0:
+                 raise MqttTransportRefused(f'subscribe failed with code {result}')
+@@ -1001,6 +1008,13 @@
+             if effecting:
+                 authorize(self, _sender_adapter, frame)
+             refresh_expiry_at_publish()
++            # The network owner serializes issuance; a previous waiter may move
++            # from active to retired concurrently but cannot increase their sum.
++            # Do not invoke Paho when no MID can be correlated safely. This
++            # conservative check is not a solution for partial MID reuse.
++            with self._publish_ack_lock:
++                if len(self._ack_retired) + len(self._ack_events) >= 65535:
++                    raise MqttPrePublishRefused('publication MID space exhausted before publish')
+             info = self._client.publish(frame.topic, payload=frame.raw_payload,
+                                         qos=1, retain=False, properties=properties)
+             with self._publish_ack_lock:
+@@ -1031,6 +1045,8 @@
+                     if effecting:
+                         authorize(self, _sender_adapter, frame)
+                     refresh_expiry_at_publish()
++                    if len(self._ack_retired) + len(self._ack_events) >= 65535:
++                        raise MqttPrePublishRefused('publication MID space exhausted before publish')
+                     info = self._client.publish(frame.topic, payload=frame.raw_payload,
+                                                 qos=1, retain=False, properties=properties)
+                     register_puback(info)
+--- a/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f04_d40_network_owner.py
++++ b/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f04_d40_network_owner.py
+@@ -100,8 +100,13 @@
+         owner.close()
+ 
+ 
+-def test_queued_command_must_not_publish_after_absolute_expiry():
+-    """A stalled owner must not use expiry computed before queue admission."""
++def test_queued_command_must_not_publish_after_absolute_expiry(monkeypatch):
++    """Isolated expiry/rendezvous control; sender authority is separately tested."""
++    # This old unit test does not construct an admitted gateway and therefore
++    # cannot satisfy the newer real-sender fence. Bypass only that fence in
++    # this isolated test; the focused real gateway controls remain mandatory.
++    import iot.f04_sender_fence as sender_fence
++    monkeypatch.setattr(sender_fence, 'authorize', lambda *args: None)
+     from types import SimpleNamespace
+     from tests.f04_broker_support import BrokerClock
+     from test_f04_mqtt_adapter import _verifier
+--- a/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f04_d41_owner_rendezvous.py
++++ b/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f04_d41_owner_rendezvous.py
+@@ -27,7 +27,7 @@
+ def make_transport(mids):
+     client = FakeClient(mids); owner = MqttNetworkOwner(client)
+     clock = BrokerClock()
+-    t = MqttTransport(config=BrokerConfig(ca_cert='/unused'), verifier=_verifier(clock), clock=clock)
++    t = MqttTransport(config=BrokerConfig(ca_cert='/unused', diagnostic_only=True), verifier=_verifier(clock), clock=clock)
+     t._client = client; t._network_owner = owner; owner.start()
+     return t, client, owner
+ 
+@@ -136,7 +136,7 @@
+     def publish(*args, **kwargs):
+         calls.append(args[0]); return SimpleNamespace(rc=0, mid=21)
+     client.publish = publish
+-    frame = OutboundFrame(raw_payload=b'test', topic='topic/x', delivery_kind='telemetry')
++    frame = OutboundFrame(raw_payload=b'test', topic='f04/diagnostic/test', delivery_kind='telemetry')
+     try:
+         with pytest.raises(MqttTransportUnavailable, match='no PUBACK'):
+             t.dispatch(frame, timeout_s=.01)
+@@ -211,7 +211,7 @@
+     def handoff():
+         if not authority['valid']: raise ValueError('authority revoked')
+         yield
+-    frame = OutboundFrame(raw_payload=b'test', topic='topic/x', delivery_kind='telemetry')
++    frame = OutboundFrame(raw_payload=b'test', topic='f04/diagnostic/test', delivery_kind='telemetry')
+     sender, result = spawn(lambda: t.dispatch(frame, handoff_context=handoff()))
+     try:
+         assert queued.wait(2)
+--- a/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f04_d44_supervised_gateway.py
++++ b/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f04_d44_supervised_gateway.py
+@@ -94,6 +94,12 @@
+             assert process.kill_and_wait(5) < 0 and process.death_confirmed
+             with pytest.raises(OwnershipRecordError, match='ACTIVE|active|previous holder'):
+                 admit_owned(assignment)
++            # F02 is owned by a separate durable managed lease in the same
++            # gateway process; confirmed death does not clean its marker.
++            from iot.f02_database import ProvisioningError
++            from iot.f02_managed_database import ManagedSimulation
++            with pytest.raises(ProvisioningError, match='runtime ownership interrupted or malformed'):
++                with ManagedSimulation(root,environment=L.BROKER_ENV): pass
+             conn=sqlite3.connect((assignment.root/'f03_ledger.sqlite3').as_uri()+'?mode=ro',uri=True)
+             try:
+                 row=conn.execute('SELECT state,reserved_at_utc,sent_at_utc FROM f03_command_outbox WHERE command_id=?',
+--- /dev/null
++++ b/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f04_d47_mid_exhaustion.py
+@@ -0,0 +1,77 @@
++"""Synthetic complete MID-space exhaustion controls; no Paho internals modified.
++
++These exercise adapter state only. They do not stand in for real MQTT wire or
++partial MID-reuse/lost-ACK qualification.
++"""
++import pytest
++from iot.f04_mqtt_adapter import MqttTransportUnavailable, MqttPrePublishRefused
++from iot.f04_transport import OutboundFrame
++from test_f04_d41_owner_rendezvous import make_transport
++
++
++def test_all_publication_mids_retired_refuses_before_publish():
++    transport, client, _ = make_transport([])
++    transport._ack_retired.update(range(1, 65536))
++    calls = []
++    client.publish = lambda *a, **kw: calls.append((a, kw))
++    frame = OutboundFrame(raw_payload=b'inert', topic='f04/diagnostic/probe', delivery_kind='telemetry')
++    try:
++        with pytest.raises(MqttPrePublishRefused, match='MID space exhausted'):
++            transport.dispatch(frame, timeout_s=.05)
++        assert calls == []
++    finally:
++        transport.close()
++
++
++def test_all_subscription_mids_retired_refuses_before_subscribe():
++    transport, client, _ = make_transport([7])
++    transport._suback_retired.update(range(1, 65536))
++    try:
++        with pytest.raises(MqttTransportUnavailable, match='MID space exhausted'):
++            transport.subscribe('f04/diagnostic/probe', timeout_s=.05)
++        assert client.submits.empty()
++        assert client.mids.qsize() == 1
++    finally:
++        transport.close()
++
++
++def test_last_unretired_publication_mid_still_completes():
++    from types import SimpleNamespace
++    from threading import Event
++    from test_f04_d41_owner_rendezvous import spawn
++    transport, client, owner = make_transport([])
++    transport._ack_retired.update(range(1, 65535))
++    invoked = Event()
++    def publish(*args, **kwargs):
++        invoked.set()
++        return SimpleNamespace(rc=0, mid=65535)
++    client.publish = publish
++    frame = OutboundFrame(raw_payload=b'inert', topic='f04/diagnostic/probe', delivery_kind='telemetry')
++    thread, outcome = spawn(lambda: transport.dispatch(frame, timeout_s=3))
++    try:
++        assert invoked.wait(2)
++        owner.call(lambda: transport._on_publish(client, None, 65535, SimpleNamespace(value=0)))
++        thread.join(3)
++        result = outcome.get(timeout=1)
++        assert result[0] == 'ok', result
++        assert result[1].transport_reference == '65535'
++    finally:
++        thread.join(3)
++        transport.close()
++
++
++def test_last_unretired_subscription_mid_still_completes():
++    from test_f04_d41_owner_rendezvous import spawn
++    transport, client, owner = make_transport([65535])
++    transport._suback_retired.update(range(1, 65535))
++    thread, outcome = spawn(lambda: transport.subscribe('f04/diagnostic/probe', timeout_s=3))
++    try:
++        assert client.submits.get(timeout=2) == ('f04/diagnostic/probe', 65535)
++        owner.call(lambda: transport._on_subscribe(client, None, 65535, [1]))
++        thread.join(3)
++        result = outcome.get(timeout=1)
++        assert result[0] == 'ok', result
++        assert result[1]['mid'] == 65535
++    finally:
++        thread.join(3)
++        transport.close()

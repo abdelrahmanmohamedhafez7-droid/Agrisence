@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="0.220" timestamp="2026-12-14T23:02:38.657641+00:00" hostname="e2b.local"><testcase classname="tests.test_f04_d47_mid_exhaustion" name="test_all_publication_mids_retired_refuses_before_publish" time="0.012"><failure message="AttributeError: 'NoneType' object has no attribute 'mid'">tests/test_f04_d47_mid_exhaustion.py:20: in test_all_publication_mids_retired_refuses_before_publish
+    transport.dispatch(frame, timeout_s=.05)
+iot/f04_mqtt_adapter.py:1042: in dispatch
+    info = reservation.call(publish_and_register)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+iot/f04_mqtt_lifecycle.py:88: in call
+    raise self.error
+iot/f04_mqtt_lifecycle.py:80: in call
+    self.value = func()
+                 ^^^^^^
+iot/f04_mqtt_adapter.py:1007: in publish_and_register
+    register_puback(info)
+iot/f04_mqtt_adapter.py:1014: in register_puback
+    mid = info.mid
+          ^^^^^^^^
+E   AttributeError: 'NoneType' object has no attribute 'mid'</failure><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d47_mid_exhaustion" name="test_all_subscription_mids_retired_refuses_before_subscribe" time="0.021"><failure message="AssertionError: Regex pattern did not match.&#10;  Expected regex: 'MID space exhausted'&#10;  Actual message: 'ambiguous reused subscription MID'">tests/test_f04_d47_mid_exhaustion.py:30: in test_all_subscription_mids_retired_refuses_before_subscribe
+    with pytest.raises(MqttTransportUnavailable, match='MID space exhausted'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: Regex pattern did not match.
+E     Expected regex: 'MID space exhausted'
+E     Actual message: 'ambiguous reused subscription MID'</failure><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase></testsuite></testsuites>

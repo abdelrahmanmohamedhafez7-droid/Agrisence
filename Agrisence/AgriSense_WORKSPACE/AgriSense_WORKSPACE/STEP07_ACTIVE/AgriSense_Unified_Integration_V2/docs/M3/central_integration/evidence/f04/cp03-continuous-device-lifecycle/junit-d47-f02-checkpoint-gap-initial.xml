@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.897" timestamp="2026-12-14T22:59:06.507751+00:00" hostname="e2b.local"><testcase classname="tests.test_f02_d47_checkpoint_gap" name="test_f02_checkpoint_transition_excludes_real_domain_writer" time="0.464"><failure message="AssertionError: F02 checkpoint transition admitted independent domain writer; output='domain rows committed: 1\n', stderr=''&#10;assert 0 != 0&#10; +  where 0 = CompletedProcess(args=['/home/user/p1-runtime-d39/venv/bin/python', '-B', '-c', &quot;\nfrom datetime import datetime, time..._checkpoint_transition0/d46-f02/f02-simulation.sqlite3'], returncode=0, stdout='domain rows committed: 1\n', stderr='').returncode">tests/test_f02_d47_checkpoint_gap.py:34: in test_f02_checkpoint_transition_excludes_real_domain_writer
+    assert result.returncode != 0, (
+E   AssertionError: F02 checkpoint transition admitted independent domain writer; output='domain rows committed: 1\n', stderr=''
+E   assert 0 != 0
+E    +  where 0 = CompletedProcess(args=['/home/user/p1-runtime-d39/venv/bin/python', '-B', '-c', "\nfrom datetime import datetime, time..._checkpoint_transition0/d46-f02/f02-simulation.sqlite3'], returncode=0, stdout='domain rows committed: 1\n', stderr='').returncode</failure><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase></testsuite></testsuites>
