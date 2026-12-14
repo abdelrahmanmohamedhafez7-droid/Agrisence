@@ -16,7 +16,7 @@
       "parent": "9f572a1371339c5c632c29ed70fdd93b4cec425e",
       "record": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R2/INDEPENDENT_CENTRAL_FORMAL_ACCEPTANCE.md"
     },
-    "cp03_r1_review": "Correction matrix and exact-candidate evidence supplied for Independent Central review; CP03 remains unaccepted pending that review."
+    "cp03_r1_review": "Correction matrix and exact-candidate evidence published for Independent Central review; CP03 remains unaccepted pending that review."
   },
   "checkpoint": "P8_CP03_R1",
   "classification_note": "CP01 and CP02 are formally accepted in their bounded scopes. CP03-R1 is a published preparation candidate only; no formal CP03 acceptance, M5/final-release acceptance, runtime qualification, owner restore, deployment, staging, merge, or integration authority is claimed.",
@@ -78,8 +78,8 @@
     {
       "path": "docs/M3/parallel/P8-release-preparation/CP03_VALIDATION_REPORT.md",
       "mode": "0644",
-      "bytes": 8569,
-      "sha256": "df8f9c17115b5ec0020ab42805f8d362ea6b4453cdf5e72596a990b38c050d92"
+      "bytes": 9335,
+      "sha256": "bdc869299f74bf249877cb68fa050ccb3e4ae6e248d12b881f1773d0e37be8da"
     },
     {
       "path": "docs/M3/parallel/P8-release-preparation/INTERFACE_REGISTER.md",
@@ -132,14 +132,14 @@
     {
       "path": "docs/M3/parallel/P8-release-preparation/STATUS.json",
       "mode": "0644",
-      "bytes": 7484,
-      "sha256": "39c7bbb0bafb94e2a09e07e7713b2431e01c3b8f9cf93b64b9772d8c2626a120"
+      "bytes": 8050,
+      "sha256": "31c6e2ecf789fa1a4efae0db3f1a2cefaca82d060723fd8b42db73dded7a92c1"
     },
     {
       "path": "docs/M3/parallel/P8-release-preparation/STATUS.md",
       "mode": "0644",
-      "bytes": 3315,
-      "sha256": "5618d0dda5145974db8e5ba4ab9748bf9c99a2a2bd5cf414a1069ca570f27ba5"
+      "bytes": 3526,
+      "sha256": "fe9042813267b6515e4df9a678ae876b3dc1e98caf23a56bbc1208f2ea7de62a"
     },
     {
       "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/causal_controls.json",
@@ -720,8 +720,8 @@
     {
       "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP03-R1/EXECUTION_RECORD.json",
       "mode": "0644",
-      "bytes": 39804,
-      "sha256": "23ae8a02eaf911617cb307bdae23b249d01a34e27fa4e44ce07b0b062b12e6a8"
+      "bytes": 40701,
+      "sha256": "8e458588d7ed652f6e7f11fe69b1ab9be83ddd22c1c0aab65f4fc705fbe1a742"
     },
     {
       "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP03-R1/PROTECTED_REFS_BEFORE_R1.tsv",
@@ -947,7 +947,7 @@
     }
   ],
   "listed_file_count": 150,
-  "manifest_kind": "P8 CP03-R1 finite synthetic-only correction candidate; publication pending Independent Central review; not CP03 acceptance or final release",
+  "manifest_kind": "P8 CP03-R1 finite synthetic-only correction candidate; published pending Independent Central review; not CP03 acceptance or final release",
   "official_ref": {
     "name": "refs/heads/parallel/p8-m5-release-preparation",
     "entry_head": "3940e1e678c112503a020900d9057a44a0edf4ef",

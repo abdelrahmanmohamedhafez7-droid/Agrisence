@@ -2,7 +2,7 @@
   "schema_version": 2,
   "directive": "Directive 07",
   "checkpoint": "P8_CP03_R1",
-  "disposition": "CP01_CP02_FORMALLY_ACCEPTED; CP03_R1_CORRECTIONS_AND_SYNTHETIC_QUALIFICATION_EXECUTED; FINAL_MANIFEST_AND_PUBLICATION_PENDING; CP03_NOT_ACCEPTED; NO_M5_OR_FINAL_RELEASE_ACCEPTANCE",
+  "disposition": "CP01_CP02_FORMALLY_ACCEPTED; CP03_R1_PUBLISHED_PENDING_INDEPENDENT_REVIEW; CP03_NOT_ACCEPTED; NO_M5_OR_FINAL_RELEASE_ACCEPTANCE",
   "execution_ref": "refs/heads/arena/21be6054-agrisence",
   "entry_subject": {
     "head": "6f4e1b071cb82925b56cc2e891b8ff02b7b7d4d5",
@@ -130,7 +130,7 @@
     "native_runtime_recovery": false,
     "actual_staging": false,
     "production_deployment": false,
-    "state": "P8_CP03_R1_EXECUTED_PENDING_PUBLICATION",
+    "state": "P8_CP03_R1_PUBLISHED_PENDING_INDEPENDENT_REVIEW",
     "test_nodes": 62,
     "tests_passed": 62,
     "tests_failed": 0,
@@ -156,7 +156,18 @@
     "official_p8_current_head": "3940e1e678c112503a020900d9057a44a0edf4ef",
     "directive_07_record": "evidence/P8-CP03-R1/CP03_VALIDATION_REPORT.md",
     "new_unique_test_nodes": 50,
-    "execution_record": "evidence/P8-CP03-R1/EXECUTION_RECORD.json"
+    "execution_record": "evidence/P8-CP03-R1/EXECUTION_RECORD.json",
+    "publication_readback": {
+      "ref": "refs/heads/arena/21be6054-agrisence",
+      "commit": "19648040635ee45b4d6f495fb492457848e160aa",
+      "tree": "943ab0a8282f465d98524628917d677f52a24b7f",
+      "parent": "6f4e1b071cb82925b56cc2e891b8ff02b7b7d4d5",
+      "method": "non-force git push followed by authenticated fetch and byte-level remote manifest readback",
+      "manifest_bytes": 42268,
+      "manifest_sha256": "cda3a663f0217ed1da6fdba7635ee96a6d9f372cc68acf4f03c53680c506ab8d",
+      "official_p8_head_unchanged": "3940e1e678c112503a020900d9057a44a0edf4ef",
+      "cp03_accepted": false
+    }
   },
   "cp02_formal_acceptance_record": "evidence/P8-CP02-R2/INDEPENDENT_CENTRAL_FORMAL_ACCEPTANCE.md",
   "directive_07_regression": {

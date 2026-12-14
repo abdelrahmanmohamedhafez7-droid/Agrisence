@@ -54,6 +54,10 @@ The pre-R1 remote-ref snapshot is preserved verbatim in `evidence/P8-CP03-R1/PRO
 - Nine pending decisions: `FINAL_DATABASE_ENGINE`, `BACKUP_STORAGE_LOCATION`, `BACKUP_ENCRYPTION_AND_KEY_CUSTODY`, `BACKUP_RETENTION`, `RPO`, `RTO`, `ACTUAL_BACKUP_SCHEDULE`, `PRODUCTION_RESTORE_AUTHORIZATION`, `DEPLOYMENT_PROFILE`.
 - Not run: full backend regression, real model inference, service/broker startup, package installation, P1 recovery/runtime qualification, protected-image backup, owner/application DB, production restore, migration, staging, deployment, release tag, merge, Central integration or physical actuation. These are outside this directive's authority.
 
+## Publication and authenticated readback
+
+The candidate was published non-force to `refs/heads/arena/21be6054-agrisence`; the push advanced from `6f4e1b071cb82925b56cc2e891b8ff02b7b7d4d5` to `19648040635ee45b4d6f495fb492457848e160aa`. Authenticated fetch/readback confirmed exact commit, tree `943ab0a8282f465d98524628917d677f52a24b7f`, and parent. Readback independently recomputed `HANDOFF_MANIFEST.json` as 42,268 bytes, SHA-256 `cda3a663f0217ed1da6fdba7635ee96a6d9f372cc68acf4f03c53680c506ab8d`; the index-based active manifest audit passed at 152 candidate files, 150 listed, and two declared exclusions. Official P8 remained exactly `3940e1e678c112503a020900d9057a44a0edf4ef`. This is published pending Independent Central review; it is not CP03 acceptance.
+
 ## Failed attempt and correction
 
 An initial direct helper smoke call passed a valid allocation but had not created the explicit `backups/` and `restores/` parent directories. The helper correctly refused the missing destination parent before opening/creating any destination. The runner and tests were corrected to create private campaign subdirectories explicitly before execution; no candidate source was mutated, no user data was touched, and the final commands/results above are from the corrected exact candidate.

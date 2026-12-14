@@ -871,7 +871,23 @@
     "physical_actuation": false
   },
   "protected_refs_before": "PROTECTED_REFS_BEFORE_R1.tsv",
-  "publication": "PENDING",
+  "publication": {
+    "state": "PUBLISHED_PENDING_INDEPENDENT_REVIEW",
+    "ref": "refs/heads/arena/21be6054-agrisence",
+    "method": "non-force git push origin arena/21be6054-agrisence",
+    "authenticated_readback": {
+      "remote_head": "19648040635ee45b4d6f495fb492457848e160aa",
+      "tree": "943ab0a8282f465d98524628917d677f52a24b7f",
+      "parent": "6f4e1b071cb82925b56cc2e891b8ff02b7b7d4d5",
+      "manifest_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P8-release-preparation/HANDOFF_MANIFEST.json",
+      "manifest_bytes": 42268,
+      "manifest_sha256": "cda3a663f0217ed1da6fdba7635ee96a6d9f372cc68acf4f03c53680c506ab8d",
+      "authenticated_fetch_and_readback_passed": true
+    },
+    "official_p8_unchanged": "3940e1e678c112503a020900d9057a44a0edf4ef",
+    "cp03_formal_acceptance": false,
+    "central_review_pending": true
+  },
   "accepted_executable_conservation": {
     "baseline_commit": "3940e1e678c112503a020900d9057a44a0edf4ef",
     "checks": [
