@@ -3,7 +3,7 @@
   "checkpoint": "P6_CP01_CORRECTED_CP02_PROTECTED_UPLOAD_AND_CAPTURE_RECEIPT",
   "generated_from": "git_tree_blobs_not_filesystem_walk",
   "manifest_self_hashed": false,
-  "entry_count": 59,
+  "entry_count": 60,
   "entries": [
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P6-camera-inference/CHANGELOG.md",
@@ -244,6 +244,12 @@
       "blob": "5ca17e5477381b170c38637ee88f92030c667587",
       "bytes": 86,
       "sha256": "7d2a3223d031b01ce841b916b82e2363b434c877d769a435d5d9e20acba688f9"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P6-camera-inference/evidence/CP02/08_AUTHENTICATED_READBACK.txt",
+      "blob": "a8d984f6bf999dc247d8c1bb72597baf8dd9ad3d",
+      "bytes": 2095,
+      "sha256": "c94ff706cf13ce4bcde2dc1ddffa9bec0d1b8776073e20371a0183c39984252f"
     },
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P6-camera-inference/evidence/CP02/CP02_EVIDENCE_SUMMARY.md",
