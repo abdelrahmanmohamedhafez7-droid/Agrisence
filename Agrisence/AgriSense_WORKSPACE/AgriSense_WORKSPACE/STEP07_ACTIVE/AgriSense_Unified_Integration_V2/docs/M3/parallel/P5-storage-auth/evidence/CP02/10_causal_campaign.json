@@ -1,0 +1,78 @@
+{
+  "all_detected": true,
+  "all_restored": true,
+  "campaign": "cp02_causal_authorization_mutations",
+  "mutant_committed": false,
+  "mutant_count": 3,
+  "mutants": [
+    {
+      "description": "missing tenant boundary enforcement: membership lookup drops the tenant predicate so another tenant's membership covers the claim",
+      "discriminating_test": "test_cross_tenant_scope_is_denied",
+      "expected_detection_reason": "cross-tenant claim covered by another tenant's membership (tenant boundary missing)",
+      "mutant_committed": false,
+      "mutant_distinguishable_unrelated_error": false,
+      "mutant_exit": 1,
+      "mutant_id": "M1_TENANT_BOUNDARY_REMOVED",
+      "mutant_output": "),\n                                  context_ref=fx.CTX_DAVE, claims=claims, now_tick=50,\n                                  correlation_id='causal-m1')\n>           assert result.allowed is False\nE           AssertionError: assert True is False\nE            +  where True = OpResult(decision=Decision(allowed=True, reason_class='ALLOW'), audit=AuditContext(audit_id='0e955106b1024a9cbcf769991...ssion_id': 'c1', 'kind': 'soil', 'value': 'moisture=0.31', 'status': 'active', 'created_tick': 15, 'updated_tick': 15}).allowed\n\ntests/parallel/p5_storage_auth/test_cp02_causal_subject.py:34: AssertionError\n=========================== short test summary info ============================\nFAILED tests/parallel/p5_storage_auth/test_cp02_causal_subject.py::test_cross_tenant_scope_is_denied\n1 failed in 0.09s",
+      "mutated_paths": [
+        "scripts/parallel/p5_storage_auth/cp02_authorization.py"
+      ],
+      "pristine_exit": 0,
+      "pristine_output": ".                                                                        [100%]\n1 passed in 0.08s",
+      "rebuilt_exit": 0,
+      "rebuilt_matches_pristine": true,
+      "rebuilt_output": ".                                                                        [100%]\n1 passed in 0.07s",
+      "restored_identity": {
+        "pristine_tree_sha256": "ff1a6460d8177dd054f190fcf3f8e32fdbd40af0ee0f2726e861efafffd00fd0",
+        "rebuilt_matches_pristine": true
+      },
+      "target_relative": "scripts/parallel/p5_storage_auth/cp02_authorization.py"
+    },
+    {
+      "description": "missing current membership/revocation enforcement: revoked counts as active",
+      "discriminating_test": "test_revoked_membership_is_denied",
+      "expected_detection_reason": "revoked membership authorized",
+      "mutant_committed": false,
+      "mutant_distinguishable_unrelated_error": false,
+      "mutant_exit": 1,
+      "mutant_id": "M2_REVOKED_MEMBERSHIP_ACCEPTED",
+      "mutant_output": "),\n                                  context_ref=fx.CTX_ERIN, claims=claims, now_tick=50,\n                                  correlation_id='causal-m2')\n>           assert result.allowed is False\nE           AssertionError: assert True is False\nE            +  where True = OpResult(decision=Decision(allowed=True, reason_class='ALLOW'), audit=AuditContext(audit_id='5f96e22b9e51486b9ca3dcaa7...ssion_id': 'c1', 'kind': 'soil', 'value': 'moisture=0.31', 'status': 'active', 'created_tick': 15, 'updated_tick': 15}).allowed\n\ntests/parallel/p5_storage_auth/test_cp02_causal_subject.py:51: AssertionError\n=========================== short test summary info ============================\nFAILED tests/parallel/p5_storage_auth/test_cp02_causal_subject.py::test_revoked_membership_is_denied\n1 failed in 0.07s",
+      "mutated_paths": [
+        "scripts/parallel/p5_storage_auth/cp02_authorization.py"
+      ],
+      "pristine_exit": 0,
+      "pristine_output": ".                                                                        [100%]\n1 passed in 0.06s",
+      "rebuilt_exit": 0,
+      "rebuilt_matches_pristine": true,
+      "rebuilt_output": ".                                                                        [100%]\n1 passed in 0.07s",
+      "restored_identity": {
+        "pristine_tree_sha256": "ff1a6460d8177dd054f190fcf3f8e32fdbd40af0ee0f2726e861efafffd00fd0",
+        "rebuilt_matches_pristine": true
+      },
+      "target_relative": "scripts/parallel/p5_storage_auth/cp02_authorization.py"
+    },
+    {
+      "description": "wrong principal-domain acceptance: device_fixture session treated as human",
+      "discriminating_test": "test_device_domain_cannot_act_as_human",
+      "expected_detection_reason": "device-domain session accepted as a human principal",
+      "mutant_committed": false,
+      "mutant_distinguishable_unrelated_error": false,
+      "mutant_exit": 1,
+      "mutant_id": "M3_DEVICE_DOMAIN_ACCEPTED_AS_HUMAN",
+      "mutant_output": "                      context_ref=fx.CTX_DEVICE_SESSION, claims=claims,\n                                  now_tick=50, correlation_id='causal-m3')\n>           assert result.allowed is False\nE           AssertionError: assert True is False\nE            +  where True = OpResult(decision=Decision(allowed=True, reason_class='ALLOW'), audit=AuditContext(audit_id='deef2b29dab84e84a0956fb0d...ssion_id': 'c1', 'kind': 'soil', 'value': 'moisture=0.31', 'status': 'active', 'created_tick': 15, 'updated_tick': 15}).allowed\n\ntests/parallel/p5_storage_auth/test_cp02_causal_subject.py:66: AssertionError\n=========================== short test summary info ============================\nFAILED tests/parallel/p5_storage_auth/test_cp02_causal_subject.py::test_device_domain_cannot_act_as_human\n1 failed in 0.08s",
+      "mutated_paths": [
+        "scripts/parallel/p5_storage_auth/cp02_principal.py"
+      ],
+      "pristine_exit": 0,
+      "pristine_output": ".                                                                        [100%]\n1 passed in 0.08s",
+      "rebuilt_exit": 0,
+      "rebuilt_matches_pristine": true,
+      "rebuilt_output": ".                                                                        [100%]\n1 passed in 0.07s",
+      "restored_identity": {
+        "pristine_tree_sha256": "ff1a6460d8177dd054f190fcf3f8e32fdbd40af0ee0f2726e861efafffd00fd0",
+        "rebuilt_matches_pristine": true
+      },
+      "target_relative": "scripts/parallel/p5_storage_auth/cp02_principal.py"
+    }
+  ]
+}

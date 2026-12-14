@@ -1,0 +1,166 @@
+{
+  "a6_int_01_status": "OPEN_BLOCKING_APPLICABLE_REUSE",
+  "actual_cp02_case_reconciliation": {
+    "control": "a6_int_01_reconcile_actual_cp02_case_records",
+    "failed_predicates": [],
+    "group_counts": {
+      "aux": 6,
+      "t01": 10,
+      "t02": 20,
+      "t03": 11,
+      "t04": 13,
+      "t05": 4,
+      "t06": 5,
+      "t07": 6
+    },
+    "notes": [],
+    "passed": true,
+    "population": 75
+  },
+  "applicability_summary": {
+    "P1": {
+      "applicable_kinds": [
+        "cp02_cases_result_records",
+        "cp02_runner_result_json",
+        "cp02_junit_xml",
+        "cp02_causal_campaign_record"
+      ],
+      "not_applicable_kinds": [
+        "cp02_revocation_control_records",
+        "cp02_audit_rows"
+      ],
+      "title": "Authorized test-local exceptions only."
+    },
+    "P2": {
+      "applicable_kinds": [
+        "cp02_cases_result_records",
+        "cp02_runner_result_json",
+        "cp02_junit_xml",
+        "cp02_causal_campaign_record",
+        "cp02_revocation_control_records",
+        "cp02_audit_rows"
+      ],
+      "not_applicable_kinds": [],
+      "title": "Every authoritative open failure fails."
+    },
+    "P3": {
+      "applicable_kinds": [
+        "cp02_cases_result_records",
+        "cp02_runner_result_json",
+        "cp02_junit_xml",
+        "cp02_causal_campaign_record",
+        "cp02_revocation_control_records",
+        "cp02_audit_rows"
+      ],
+      "not_applicable_kinds": [],
+      "title": "Missing authoritative attestations fail."
+    },
+    "P4": {
+      "applicable_kinds": [
+        "cp02_cases_result_records",
+        "cp02_runner_result_json",
+        "cp02_junit_xml",
+        "cp02_causal_campaign_record",
+        "cp02_revocation_control_records",
+        "cp02_audit_rows"
+      ],
+      "not_applicable_kinds": [],
+      "title": "Exact identity and outcome correspondence."
+    },
+    "P5": {
+      "applicable_kinds": [
+        "cp02_cases_result_records",
+        "cp02_runner_result_json",
+        "cp02_junit_xml",
+        "cp02_causal_campaign_record",
+        "cp02_revocation_control_records",
+        "cp02_audit_rows"
+      ],
+      "not_applicable_kinds": [],
+      "title": "Duplicate, contradictory, malformed and unmatched records fail."
+    },
+    "P6": {
+      "applicable_kinds": [
+        "cp02_cases_result_records",
+        "cp02_runner_result_json",
+        "cp02_junit_xml",
+        "cp02_causal_campaign_record",
+        "cp02_revocation_control_records",
+        "cp02_audit_rows"
+      ],
+      "not_applicable_kinds": [],
+      "title": "Every material invalid record affects the verdict."
+    },
+    "P7": {
+      "applicable_kinds": [
+        "cp02_cases_result_records",
+        "cp02_runner_result_json",
+        "cp02_junit_xml",
+        "cp02_causal_campaign_record",
+        "cp02_revocation_control_records",
+        "cp02_audit_rows"
+      ],
+      "not_applicable_kinds": [],
+      "title": "Parent/child attribution and population conservation."
+    }
+  },
+  "b23_specific_negative_cause": "NOT_ESTABLISHED",
+  "global_closure_claimed": false,
+  "predicate_enforcement": {
+    "all_negative_controls_fail": true,
+    "positive_passed": true,
+    "results": {
+      "p1_authorized_exception_honored": {
+        "passed": true
+      },
+      "p2_open_failure_fails": {
+        "failed": [
+          "P2",
+          "P4"
+        ],
+        "passed": false
+      },
+      "p3_missing_attestation_fails": {
+        "failed": [
+          "P3"
+        ],
+        "passed": false
+      },
+      "p4_identity_outcome_fails": {
+        "failed": [
+          "P2",
+          "P4"
+        ],
+        "passed": false
+      },
+      "p5_duplicate_fails": {
+        "failed": [
+          "P5"
+        ],
+        "passed": false
+      },
+      "p6_material_invalid_fails": {
+        "failed": [
+          "P6"
+        ],
+        "passed": false
+      },
+      "p7_parent_attribution_fails": {
+        "failed": [
+          "P7"
+        ],
+        "passed": false
+      },
+      "p7_population_conservation_fails": {
+        "failed": [
+          "P7"
+        ],
+        "passed": false
+      },
+      "positive_clean": {
+        "failed": [],
+        "passed": true
+      }
+    }
+  }
+}

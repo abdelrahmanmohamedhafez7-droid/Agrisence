@@ -1,0 +1,16 @@
+{
+  "disposable_venv": "/tmp/p5venv",
+  "machine": "x86_64",
+  "note": "Disposable /tmp venv only; no repository requirements/lockfile edited. fastapi/pydantic/pillow were added only to run the focused existing A06/F02/F03/contract sanity suites; they are not required by the P5 CP01/CP02 harness.",
+  "packages_added_for_focused_existing_tests": {
+    "fastapi": "0.168.1",
+    "httpx": "0.29.0",
+    "pillow": "13.0.0",
+    "pydantic": "2.14.4",
+    "python-multipart": "0.0.34"
+  },
+  "platform": "Linux-6.1.158+-x86_64-with-glibc2.36",
+  "python_executable": "/tmp/p5venv/bin/python",
+  "python_version": "3.11.2 (main, Apr  8 2026, 01:58:00) [GCC 12.2.0]",
+  "sqlite_version": "3.40.1"
+}

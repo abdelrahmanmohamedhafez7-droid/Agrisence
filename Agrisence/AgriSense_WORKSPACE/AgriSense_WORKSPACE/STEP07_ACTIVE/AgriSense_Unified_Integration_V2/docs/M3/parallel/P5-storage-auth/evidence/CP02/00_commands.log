@@ -1,0 +1,34 @@
+# CP02 command log (tested executable 97954ad38b77f19abf336ec458cab128b3e49405)
+# All commands run from the backend root (ACTIVE_ROOT). Disposable /tmp/p5venv only.
+
+$ /tmp/p5venv/bin/python -B -m pytest tests/parallel/p5_storage_auth/ --collect-only -q
+  -> 134 tests collected (exit 0)   [02_collection.txt]
+
+$ /tmp/p5venv/bin/python -B -m pytest tests/parallel/p5_storage_auth/ -q --junitxml=evidence/CP02/03_junit-cp02-full-lane.xml
+  -> 134 passed (exit 0)   [04_test-results.txt, 03_junit-cp02-full-lane.xml]
+
+$ /tmp/p5venv/bin/python -B scripts/parallel/p5_storage_auth/run_cp01.py --output evidence/CP02/07_cp01_runner_hardened.json
+  -> exit 0; ok=true; causal pristine TYPED / mutant UNEXPECTED_ACCEPTANCE / unrelated-error control NO false pass
+     [07_cp01_runner_hardened.json, 08_cp01_runner_stdout.txt]
+
+$ /tmp/p5venv/bin/python -B scripts/parallel/p5_storage_auth/run_cp02.py --output evidence/CP02/05_cp02_runner_results.json
+  -> exit 0; ok=true; 75/75 cases ok; revocation+audit ok; a6 adoption ok; causal 3 mutants all detected+restored
+     [05_cp02_runner_results.json, 06_cp02_runner_stdout.txt]
+
+# Focused existing suites (sanity only; NOT counted toward CP02):
+$ /tmp/p5venv/bin/python -B -m pytest tests/test_f02_b2_2_registry.py -q            -> 26 passed (exit 0)
+$ /tmp/p5venv/bin/python -B -m pytest tests/test_f02_b2_3_sessions.py -q            -> 60 passed (exit 0)
+$ /tmp/p5venv/bin/python -B -m pytest tests/test_f02_b2_managed_database.py -q      -> 11 passed (exit 0)
+$ /tmp/p5venv/bin/python -B -m pytest tests/test_f03_cp02_isolated.py -q            -> 40 passed (exit 0)
+$ /tmp/p5venv/bin/python -B -m pytest tests/test_f03_b07_matrix.py -q               -> 17 passed (exit 0)
+$ /tmp/p5venv/bin/python -B -m pytest tests/test_f01_d1_contracts.py -q             -> 71 passed (exit 0)
+$ /tmp/p5venv/bin/python -B -m pytest tests/test_f02_b3_2_s3_r18_a06.py -q
+  -> initial collection error: ModuleNotFoundError fastapi  [initial-collection-error.txt]
+  -> after installing fastapi/httpx into /tmp/p5venv: RuntimeError python-multipart [missing-multipart-error.txt]
+  -> after python-multipart: ModuleNotFoundError PIL [missing-PIL-error.txt]
+  -> after pydantic/pillow: 12 passed (exit 0)   [existing-test_f02_b3_2_s3_r18_a06.txt, existing-junit-*.xml]
+  NOTE: these packages were added only to the disposable /tmp venv to run the focused existing
+  A06 sanity suite; no repository requirements/lockfile was edited.
+
+# Venv additions for focused existing tests only (not required by P5 CP01/CP02 harness):
+#   pip install fastapi httpx python-multipart pydantic pillow  (into /tmp/p5venv)

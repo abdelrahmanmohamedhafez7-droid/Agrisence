@@ -1,0 +1,50 @@
+{
+  "before_linearization": {
+    "control": "revocation_before_linearization",
+    "linearization": "revocation_commit_before_operation_write_lock",
+    "operation_allowed": false,
+    "operation_reason": "DENY_MEMBERSHIP_REVOKED",
+    "writer_committed": true,
+    "writer_error": []
+  },
+  "device_grant_revocation": {
+    "after_allowed": false,
+    "after_reason": "DENY_DEVICE_GRANT_REVOKED",
+    "before_allowed": true,
+    "control": "device_grant_revocation"
+  },
+  "in_flight_after_linearization": {
+    "control": "in_flight_revocation_after_linearization",
+    "in_flight_operation_allowed": true,
+    "in_flight_operation_reason": "ALLOW",
+    "in_flight_updated_value": "moisture=0.36",
+    "linearization": "operation_commit_before_revocation_commit",
+    "next_operation_allowed": false,
+    "next_operation_reason": "DENY_MEMBERSHIP_REVOKED",
+    "revoker_completed": true,
+    "revoker_errors": []
+  },
+  "persists_across_restart": {
+    "audit_rows_after_before": 1,
+    "before_revocation_allowed": true,
+    "before_revocation_reason": "ALLOW",
+    "control": "revocation_at_operation_time_and_restart",
+    "revoked_after_restart_allowed": false,
+    "revoked_after_restart_reason": "DENY_MEMBERSHIP_REVOKED",
+    "revoked_immediate_allowed": false,
+    "revoked_immediate_reason": "DENY_MEMBERSHIP_REVOKED"
+  },
+  "role_downgrade": {
+    "after_allowed": false,
+    "after_reason": "DENY_ROLE_LACKS_PERMISSION",
+    "before_allowed": true,
+    "control": "role_downgrade_invalidates"
+  },
+  "unrelated_tenant_unaffected": {
+    "control": "unrelated_tenant_unaffected",
+    "other_tenant_user_allowed": true,
+    "other_tenant_user_reason": "ALLOW",
+    "revoked_user_tenant_a_allowed": false,
+    "revoked_user_tenant_a_reason": "DENY_MEMBERSHIP_REVOKED"
+  }
+}

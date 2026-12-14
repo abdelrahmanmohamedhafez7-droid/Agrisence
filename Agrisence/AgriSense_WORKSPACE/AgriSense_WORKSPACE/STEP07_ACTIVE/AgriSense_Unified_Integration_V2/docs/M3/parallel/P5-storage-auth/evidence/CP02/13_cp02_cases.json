@@ -1,0 +1,677 @@
+{
+  "aux_ambiguous_scope": {
+    "allowed": false,
+    "audit_rows_added": 1,
+    "domain_unchanged": true,
+    "expected_reason": "DENY_AMBIGUOUS_SCOPE",
+    "ok": true,
+    "public_reason": "invalid_request",
+    "reason_class": "DENY_AMBIGUOUS_SCOPE"
+  },
+  "aux_history_empty_for_scope_cross": {
+    "allowed": false,
+    "audit_rows_added": 1,
+    "domain_unchanged": true,
+    "expected_reason": "DENY_MEMBERSHIP_ABSENT",
+    "ok": true,
+    "public_reason": "forbidden",
+    "reason_class": "DENY_MEMBERSHIP_ABSENT"
+  },
+  "aux_missing_correlation_id": {
+    "allowed": false,
+    "audit_rows_added": 1,
+    "domain_unchanged": true,
+    "expected_reason": "DENY_MALFORMED_REQUEST",
+    "ok": true,
+    "public_reason": "invalid_request",
+    "reason_class": "DENY_MALFORMED_REQUEST"
+  },
+  "aux_pagination_bad_limit": {
+    "allowed": false,
+    "audit_rows_added": 1,
+    "domain_unchanged": true,
+    "expected_reason": "DENY_MALFORMED_REQUEST",
+    "ok": true,
+    "public_reason": "invalid_request",
+    "reason_class": "DENY_MALFORMED_REQUEST"
+  },
+  "aux_pagination_default": {
+    "allowed": true,
+    "audit_rows_added": 1,
+    "domain_unchanged": true,
+    "expected_reason": "ALLOW",
+    "ok": true,
+    "public_reason": "allowed",
+    "reason_class": "ALLOW"
+  },
+  "aux_pagination_scope_key_denied": {
+    "allowed": false,
+    "audit_rows_added": 1,
+    "domain_unchanged": true,
+    "expected_reason": "DENY_PAGINATION_SCOPE",
+    "ok": true,
+    "public_reason": "forbidden",
+    "reason_class": "DENY_PAGINATION_SCOPE"
+  },
+  "t01_operator_write": {
+    "allowed": true,
+    "audit_rows_added": 1,
+    "domain_unchanged": false,
+    "expected_reason": "ALLOW",
+    "ok": true,
+    "public_reason": "allowed",
+    "reason_class": "ALLOW"
+  },
+  "t01_owner_delete_disposable": {
+    "allowed": true,
+    "audit_rows_added": 1,
+    "domain_unchanged": false,
+    "expected_reason": "ALLOW",
+    "ok": true,
+    "public_reason": "allowed",
+    "reason_class": "ALLOW"
+  },
+  "t01_owner_download": {
+    "allowed": true,
+    "audit_rows_added": 1,
+    "domain_unchanged": true,
+    "expected_reason": "ALLOW",
+    "ok": true,
+    "public_reason": "allowed",
+    "reason_class": "ALLOW"
+  },
+  "t01_owner_export": {
+    "allowed": true,
+    "audit_rows_added": 1,
+    "domain_unchanged": true,
+    "expected_reason": "ALLOW",
+    "ok": true,
+    "public_reason": "allowed",
+    "reason_class": "ALLOW"
+  },
+  "t01_owner_history": {
+    "allowed": true,
+    "audit_rows_added": 1,
+    "domain_unchanged": true,
+    "expected_reason": "ALLOW",
+    "ok": true,
+    "public_reason": "allowed",
+    "reason_class": "ALLOW"
+  },
+  "t01_owner_list": {
+    "allowed": true,
+    "audit_rows_added": 1,
+    "domain_unchanged": true,
+    "expected_reason": "ALLOW",
+    "ok": true,
+    "public_reason": "allowed",
+    "reason_class": "ALLOW"
+  },
+  "t01_owner_nested_lookup": {
+    "allowed": true,
+    "audit_rows_added": 1,
+    "domain_unchanged": true,
+    "expected_reason": "ALLOW",
+    "ok": true,
+    "public_reason": "allowed",
+    "reason_class": "ALLOW"
+  },
+  "t01_owner_read_detail": {
+    "allowed": true,
+    "audit_rows_added": 1,
+    "domain_unchanged": true,
+    "expected_reason": "ALLOW",
+    "ok": true,
+    "public_reason": "allowed",
+    "reason_class": "ALLOW"
+  },
+  "t01_owner_update": {
+    "allowed": true,
+    "audit_rows_added": 1,
+    "domain_unchanged": false,
+    "expected_reason": "ALLOW",
+    "ok": true,
+    "public_reason": "allowed",
+    "reason_class": "ALLOW"
+  },
+  "t01_viewer_read": {
+    "allowed": true,
+    "audit_rows_added": 1,
+    "domain_unchanged": true,
+    "expected_reason": "ALLOW",
+    "ok": true,
+    "public_reason": "allowed",
+    "reason_class": "ALLOW"
+  },
+  "t02_actor_claim_refused": {
+    "allowed": false,
+    "audit_rows_added": 1,
+    "domain_unchanged": true,
+    "expected_reason": "DENY_REQUEST_AUTHORITY_FIELD",
+    "ok": true,
+    "public_reason": "forbidden",
+    "reason_class": "DENY_REQUEST_AUTHORITY_FIELD"
+  },
+  "t02_disabled_user": {
+    "allowed": false,
+    "audit_rows_added": 1,
+    "domain_unchanged": true,
+    "expected_reason": "DENY_ACCOUNT_INACTIVE",
+    "ok": true,
+    "public_reason": "unauthenticated",
+    "reason_class": "DENY_ACCOUNT_INACTIVE"
+  },
+  "t02_disallowed_device_action": {
+    "allowed": false,
+    "audit_rows_added": 1,
+    "domain_unchanged": true,
+    "expected_reason": "DENY_UNSUPPORTED_ACTION",
+    "ok": true,
+    "public_reason": "invalid_request",
+    "reason_class": "DENY_UNSUPPORTED_ACTION"
+  },
+  "t02_empty_context": {
+    "allowed": false,
+    "audit_rows_added": 1,
+    "domain_unchanged": true,
+    "expected_reason": "DENY_CONTEXT_MISSING",
+    "ok": true,
+    "public_reason": "unauthenticated",
+    "reason_class": "DENY_CONTEXT_MISSING"
+  },
+  "t02_expired_fixture_session": {
+    "allowed": false,
+    "audit_rows_added": 1,
+    "domain_unchanged": true,
+    "expected_reason": "DENY_CONTEXT_EXPIRED_FIXTURE",
+    "ok": true,
+    "public_reason": "unauthenticated",
+    "reason_class": "DENY_CONTEXT_EXPIRED_FIXTURE"
+  },
+  "t02_inactive_auth_session": {
+    "allowed": false,
+    "audit_rows_added": 1,
+    "domain_unchanged": true,
+    "expected_reason": "DENY_CONTEXT_INACTIVE",
+    "ok": true,
+    "public_reason": "unauthenticated",
+    "reason_class": "DENY_CONTEXT_INACTIVE"
+  },
+  "t02_malformed_claim_type": {
+    "allowed": false,
+    "audit_rows_added": 1,
+    "domain_unchanged": true,
+    "expected_reason": "DENY_MALFORMED_CLAIM",
+    "ok": true,
+    "public_reason": "invalid_request",
+    "reason_class": "DENY_MALFORMED_CLAIM"
+  },
+  "t02_malformed_context": {
+    "allowed": false,
+    "audit_rows_added": 1,
+    "domain_unchanged": true,
+    "expected_reason": "DENY_CONTEXT_MALFORMED",
+    "ok": true,
+    "public_reason": "unauthenticated",
+    "reason_class": "DENY_CONTEXT_MALFORMED"
+  },
+  "t02_missing_context": {
+    "allowed": false,
+    "audit_rows_added": 1,
+    "domain_unchanged": true,
+    "expected_reason": "DENY_CONTEXT_MISSING",
+    "ok": true,
+    "public_reason": "unauthenticated",
+    "reason_class": "DENY_CONTEXT_MISSING"
+  },
+  "t02_missing_record_id": {
+    "allowed": false,
+    "audit_rows_added": 1,
+    "domain_unchanged": true,
+    "expected_reason": "DENY_MALFORMED_REQUEST",
+    "ok": true,
+    "public_reason": "invalid_request",
+    "reason_class": "DENY_MALFORMED_REQUEST"
+  },
+  "t02_no_provider": {
+    "allowed": false,
+    "audit_rows_added": 1,
+    "domain_unchanged": true,
+    "expected_reason": "DENY_AUTHORITY_UNAVAILABLE",
+    "ok": true,
+    "public_reason": "unauthenticated",
+    "reason_class": "DENY_AUTHORITY_UNAVAILABLE"
+  },
+  "t02_permission_claim_refused": {
+    "allowed": false,
+    "audit_rows_added": 1,
+    "domain_unchanged": true,
+    "expected_reason": "DENY_REQUEST_AUTHORITY_FIELD",
+    "ok": true,
+    "public_reason": "forbidden",
+    "reason_class": "DENY_REQUEST_AUTHORITY_FIELD"
+  },
+  "t02_revoked_auth_session": {
+    "allowed": false,
+    "audit_rows_added": 1,
+    "domain_unchanged": true,
+    "expected_reason": "DENY_CONTEXT_REVOKED",
+    "ok": true,
+    "public_reason": "unauthenticated",
+    "reason_class": "DENY_CONTEXT_REVOKED"
+  },
+  "t02_role_claim_refused": {
+    "allowed": false,
+    "audit_rows_added": 1,
+    "domain_unchanged": true,
+    "expected_reason": "DENY_REQUEST_AUTHORITY_FIELD",
+    "ok": true,
+    "public_reason": "forbidden",
+    "reason_class": "DENY_REQUEST_AUTHORITY_FIELD"
+  },
+  "t02_scope_claim_refused": {
+    "allowed": false,
+    "audit_rows_added": 1,
+    "domain_unchanged": true,
+    "expected_reason": "DENY_REQUEST_AUTHORITY_FIELD",
+    "ok": true,
+    "public_reason": "forbidden",
+    "reason_class": "DENY_REQUEST_AUTHORITY_FIELD"
+  },
+  "t02_unknown_action": {
+    "allowed": false,
+    "audit_rows_added": 1,
+    "domain_unchanged": true,
+    "expected_reason": "DENY_UNKNOWN_ACTION",
+    "ok": true,
+    "public_reason": "invalid_request",
+    "reason_class": "DENY_UNKNOWN_ACTION"
+  },
+  "t02_unknown_context": {
+    "allowed": false,
+    "audit_rows_added": 1,
+    "domain_unchanged": true,
+    "expected_reason": "DENY_CONTEXT_UNKNOWN",
+    "ok": true,
+    "public_reason": "unauthenticated",
+    "reason_class": "DENY_CONTEXT_UNKNOWN"
+  },
+  "t02_unsupported_provider": {
+    "allowed": false,
+    "audit_rows_added": 1,
+    "domain_unchanged": true,
+    "expected_reason": "DENY_PRINCIPAL_PROVIDER_UNSUPPORTED",
+    "ok": true,
+    "public_reason": "unauthenticated",
+    "reason_class": "DENY_PRINCIPAL_PROVIDER_UNSUPPORTED"
+  },
+  "t02_user_id_claim_refused": {
+    "allowed": false,
+    "audit_rows_added": 1,
+    "domain_unchanged": true,
+    "expected_reason": "DENY_REQUEST_AUTHORITY_FIELD",
+    "ok": true,
+    "public_reason": "forbidden",
+    "reason_class": "DENY_REQUEST_AUTHORITY_FIELD"
+  },
+  "t02_wrong_type_context": {
+    "allowed": false,
+    "audit_rows_added": 1,
+    "domain_unchanged": true,
+    "expected_reason": "DENY_CONTEXT_MISSING",
+    "ok": true,
+    "public_reason": "unauthenticated",
+    "reason_class": "DENY_CONTEXT_MISSING"
+  },
+  "t03_cross_tenant_claim_by_tenant_a_user": {
+    "allowed": false,
+    "audit_rows_added": 1,
+    "domain_unchanged": true,
+    "expected_reason": "DENY_MEMBERSHIP_ABSENT",
+    "ok": true,
+    "public_reason": "forbidden",
+    "reason_class": "DENY_MEMBERSHIP_ABSENT"
+  },
+  "t03_cross_tenant_delete": {
+    "allowed": false,
+    "audit_rows_added": 1,
+    "domain_unchanged": true,
+    "expected_reason": "DENY_MEMBERSHIP_ABSENT",
+    "ok": true,
+    "public_reason": "forbidden",
+    "reason_class": "DENY_MEMBERSHIP_ABSENT"
+  },
+  "t03_cross_tenant_detail": {
+    "allowed": false,
+    "audit_rows_added": 1,
+    "domain_unchanged": true,
+    "expected_reason": "DENY_MEMBERSHIP_ABSENT",
+    "ok": true,
+    "public_reason": "forbidden",
+    "reason_class": "DENY_MEMBERSHIP_ABSENT"
+  },
+  "t03_cross_tenant_download": {
+    "allowed": false,
+    "audit_rows_added": 1,
+    "domain_unchanged": true,
+    "expected_reason": "DENY_MEMBERSHIP_ABSENT",
+    "ok": true,
+    "public_reason": "forbidden",
+    "reason_class": "DENY_MEMBERSHIP_ABSENT"
+  },
+  "t03_cross_tenant_export": {
+    "allowed": false,
+    "audit_rows_added": 1,
+    "domain_unchanged": true,
+    "expected_reason": "DENY_MEMBERSHIP_ABSENT",
+    "ok": true,
+    "public_reason": "forbidden",
+    "reason_class": "DENY_MEMBERSHIP_ABSENT"
+  },
+  "t03_cross_tenant_list": {
+    "allowed": false,
+    "audit_rows_added": 1,
+    "domain_unchanged": true,
+    "expected_reason": "DENY_MEMBERSHIP_ABSENT",
+    "ok": true,
+    "public_reason": "forbidden",
+    "reason_class": "DENY_MEMBERSHIP_ABSENT"
+  },
+  "t03_cross_tenant_update": {
+    "allowed": false,
+    "audit_rows_added": 1,
+    "domain_unchanged": true,
+    "expected_reason": "DENY_MEMBERSHIP_ABSENT",
+    "ok": true,
+    "public_reason": "forbidden",
+    "reason_class": "DENY_MEMBERSHIP_ABSENT"
+  },
+  "t03_overlapping_local_ids_tenant_a_list": {
+    "allowed": true,
+    "audit_rows_added": 1,
+    "domain_unchanged": true,
+    "expected_reason": "ALLOW",
+    "ok": true,
+    "public_reason": "allowed",
+    "reason_class": "ALLOW"
+  },
+  "t03_overlapping_local_ids_tenant_b_list": {
+    "allowed": true,
+    "audit_rows_added": 1,
+    "domain_unchanged": true,
+    "expected_reason": "ALLOW",
+    "ok": true,
+    "public_reason": "allowed",
+    "reason_class": "ALLOW"
+  },
+  "t03_record_from_other_tenant": {
+    "allowed": false,
+    "audit_rows_added": 1,
+    "domain_unchanged": true,
+    "expected_reason": "DENY_NESTED_MISMATCH",
+    "ok": true,
+    "public_reason": "forbidden",
+    "reason_class": "DENY_NESTED_MISMATCH"
+  },
+  "t03_tenant_b_owner_own_scope": {
+    "allowed": true,
+    "audit_rows_added": 1,
+    "domain_unchanged": true,
+    "expected_reason": "ALLOW",
+    "ok": true,
+    "public_reason": "allowed",
+    "reason_class": "ALLOW"
+  },
+  "t04_archived_record_delete_refused": {
+    "allowed": false,
+    "audit_rows_added": 1,
+    "domain_unchanged": true,
+    "expected_reason": "DENY_RESOURCE_INACTIVE",
+    "ok": true,
+    "public_reason": "forbidden",
+    "reason_class": "DENY_RESOURCE_INACTIVE"
+  },
+  "t04_archived_record_detail_allowed": {
+    "allowed": true,
+    "audit_rows_added": 1,
+    "domain_unchanged": true,
+    "expected_reason": "ALLOW",
+    "ok": true,
+    "public_reason": "allowed",
+    "reason_class": "ALLOW"
+  },
+  "t04_archived_record_update_refused": {
+    "allowed": false,
+    "audit_rows_added": 1,
+    "domain_unchanged": true,
+    "expected_reason": "DENY_RESOURCE_INACTIVE",
+    "ok": true,
+    "public_reason": "forbidden",
+    "reason_class": "DENY_RESOURCE_INACTIVE"
+  },
+  "t04_crop_under_wrong_plot": {
+    "allowed": false,
+    "audit_rows_added": 1,
+    "domain_unchanged": true,
+    "expected_reason": "DENY_NESTED_MISMATCH",
+    "ok": true,
+    "public_reason": "forbidden",
+    "reason_class": "DENY_NESTED_MISMATCH"
+  },
+  "t04_device_under_wrong_plot": {
+    "allowed": false,
+    "audit_rows_added": 1,
+    "domain_unchanged": true,
+    "expected_reason": "DENY_NESTED_MISMATCH",
+    "ok": true,
+    "public_reason": "forbidden",
+    "reason_class": "DENY_NESTED_MISMATCH"
+  },
+  "t04_farm_plot_mismatch": {
+    "allowed": false,
+    "audit_rows_added": 1,
+    "domain_unchanged": true,
+    "expected_reason": "DENY_UNRESOLVED_RESOURCE",
+    "ok": true,
+    "public_reason": "forbidden",
+    "reason_class": "DENY_UNRESOLVED_RESOURCE"
+  },
+  "t04_inactive_farm": {
+    "allowed": false,
+    "audit_rows_added": 1,
+    "domain_unchanged": true,
+    "expected_reason": "DENY_RESOURCE_INACTIVE",
+    "ok": true,
+    "public_reason": "forbidden",
+    "reason_class": "DENY_RESOURCE_INACTIVE"
+  },
+  "t04_inactive_plot": {
+    "allowed": false,
+    "audit_rows_added": 1,
+    "domain_unchanged": true,
+    "expected_reason": "DENY_RESOURCE_INACTIVE",
+    "ok": true,
+    "public_reason": "forbidden",
+    "reason_class": "DENY_RESOURCE_INACTIVE"
+  },
+  "t04_plot_under_other_farm": {
+    "allowed": false,
+    "audit_rows_added": 1,
+    "domain_unchanged": true,
+    "expected_reason": "DENY_SCOPE_SUBSTITUTION",
+    "ok": true,
+    "public_reason": "forbidden",
+    "reason_class": "DENY_SCOPE_SUBSTITUTION"
+  },
+  "t04_record_under_wrong_crop": {
+    "allowed": false,
+    "audit_rows_added": 1,
+    "domain_unchanged": true,
+    "expected_reason": "DENY_NESTED_MISMATCH",
+    "ok": true,
+    "public_reason": "forbidden",
+    "reason_class": "DENY_NESTED_MISMATCH"
+  },
+  "t04_record_under_wrong_plot": {
+    "allowed": false,
+    "audit_rows_added": 1,
+    "domain_unchanged": true,
+    "expected_reason": "DENY_NESTED_MISMATCH",
+    "ok": true,
+    "public_reason": "forbidden",
+    "reason_class": "DENY_NESTED_MISMATCH"
+  },
+  "t04_unresolved_crop": {
+    "allowed": false,
+    "audit_rows_added": 1,
+    "domain_unchanged": true,
+    "expected_reason": "DENY_UNRESOLVED_RESOURCE",
+    "ok": true,
+    "public_reason": "forbidden",
+    "reason_class": "DENY_UNRESOLVED_RESOURCE"
+  },
+  "t04_unresolved_farm": {
+    "allowed": false,
+    "audit_rows_added": 1,
+    "domain_unchanged": true,
+    "expected_reason": "DENY_UNRESOLVED_RESOURCE",
+    "ok": true,
+    "public_reason": "forbidden",
+    "reason_class": "DENY_UNRESOLVED_RESOURCE"
+  },
+  "t05_inactive_membership_detail": {
+    "allowed": false,
+    "audit_rows_added": 1,
+    "domain_unchanged": true,
+    "expected_reason": "DENY_MEMBERSHIP_INACTIVE",
+    "ok": true,
+    "public_reason": "forbidden",
+    "reason_class": "DENY_MEMBERSHIP_INACTIVE"
+  },
+  "t05_no_membership_detail": {
+    "allowed": false,
+    "audit_rows_added": 1,
+    "domain_unchanged": true,
+    "expected_reason": "DENY_MEMBERSHIP_ABSENT",
+    "ok": true,
+    "public_reason": "forbidden",
+    "reason_class": "DENY_MEMBERSHIP_ABSENT"
+  },
+  "t05_revoked_device_grant": {
+    "allowed": false,
+    "audit_rows_added": 1,
+    "domain_unchanged": true,
+    "expected_reason": "DENY_DEVICE_GRANT_REVOKED",
+    "ok": true,
+    "public_reason": "forbidden",
+    "reason_class": "DENY_DEVICE_GRANT_REVOKED"
+  },
+  "t05_revoked_membership_detail": {
+    "allowed": false,
+    "audit_rows_added": 1,
+    "domain_unchanged": true,
+    "expected_reason": "DENY_MEMBERSHIP_REVOKED",
+    "ok": true,
+    "public_reason": "forbidden",
+    "reason_class": "DENY_MEMBERSHIP_REVOKED"
+  },
+  "t06_forged_actor_field_refused": {
+    "allowed": false,
+    "audit_rows_added": 1,
+    "domain_unchanged": true,
+    "expected_reason": "DENY_REQUEST_AUTHORITY_FIELD",
+    "ok": true,
+    "public_reason": "forbidden",
+    "reason_class": "DENY_REQUEST_AUTHORITY_FIELD"
+  },
+  "t06_operator_delete_refused": {
+    "allowed": false,
+    "audit_rows_added": 1,
+    "domain_unchanged": true,
+    "expected_reason": "DENY_ROLE_LACKS_PERMISSION",
+    "ok": true,
+    "public_reason": "forbidden",
+    "reason_class": "DENY_ROLE_LACKS_PERMISSION"
+  },
+  "t06_unknown_role_refused": {
+    "allowed": false,
+    "audit_rows_added": 1,
+    "domain_unchanged": true,
+    "expected_reason": "DENY_ROLE_UNKNOWN",
+    "ok": true,
+    "public_reason": "forbidden",
+    "reason_class": "DENY_ROLE_UNKNOWN"
+  },
+  "t06_viewer_delete_refused": {
+    "allowed": false,
+    "audit_rows_added": 1,
+    "domain_unchanged": true,
+    "expected_reason": "DENY_ROLE_LACKS_PERMISSION",
+    "ok": true,
+    "public_reason": "forbidden",
+    "reason_class": "DENY_ROLE_LACKS_PERMISSION"
+  },
+  "t06_viewer_update_refused": {
+    "allowed": false,
+    "audit_rows_added": 1,
+    "domain_unchanged": true,
+    "expected_reason": "DENY_ROLE_LACKS_PERMISSION",
+    "ok": true,
+    "public_reason": "forbidden",
+    "reason_class": "DENY_ROLE_LACKS_PERMISSION"
+  },
+  "t07_device_session_refused_as_human": {
+    "allowed": false,
+    "audit_rows_added": 1,
+    "domain_unchanged": true,
+    "expected_reason": "DENY_PRINCIPAL_DOMAIN_WRONG",
+    "ok": true,
+    "public_reason": "unauthenticated",
+    "reason_class": "DENY_PRINCIPAL_DOMAIN_WRONG"
+  },
+  "t07_human_cannot_use_device_id_as_authority": {
+    "allowed": false,
+    "audit_rows_added": 1,
+    "domain_unchanged": true,
+    "expected_reason": "DENY_PRINCIPAL_DOMAIN_WRONG",
+    "ok": true,
+    "public_reason": "unauthenticated",
+    "reason_class": "DENY_PRINCIPAL_DOMAIN_WRONG"
+  },
+  "t07_human_claiming_device_requires_grant_active": {
+    "allowed": true,
+    "audit_rows_added": 1,
+    "domain_unchanged": true,
+    "expected_reason": "ALLOW",
+    "ok": true,
+    "public_reason": "allowed",
+    "reason_class": "ALLOW"
+  },
+  "t07_human_claiming_device_without_grant": {
+    "allowed": false,
+    "audit_rows_added": 1,
+    "domain_unchanged": true,
+    "expected_reason": "DENY_DEVICE_GRANT_ABSENT",
+    "ok": true,
+    "public_reason": "forbidden",
+    "reason_class": "DENY_DEVICE_GRANT_ABSENT"
+  },
+  "t07_human_claiming_second_device_without_grant": {
+    "allowed": false,
+    "audit_rows_added": 1,
+    "domain_unchanged": true,
+    "expected_reason": "DENY_DEVICE_GRANT_ABSENT",
+    "ok": true,
+    "public_reason": "forbidden",
+    "reason_class": "DENY_DEVICE_GRANT_ABSENT"
+  },
+  "t07_viewer_with_device_grant_still_read_only": {
+    "allowed": true,
+    "audit_rows_added": 1,
+    "domain_unchanged": true,
+    "expected_reason": "ALLOW",
+    "ok": true,
+    "public_reason": "allowed",
+    "reason_class": "ALLOW"
+  }
+}

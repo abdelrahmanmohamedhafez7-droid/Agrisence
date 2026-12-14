@@ -56,14 +56,34 @@ done
 - The historical P1 qualified runtime is **not** reproduced here; see
   `evidence/CP01/10_environment-recovery-record.md`.
 
-## CP02 note
+## CP02 reproduction (tested executable `97954ad38b77f19abf336ec458cab128b3e49405`)
 
-CP02 adds `scripts/parallel/p5_storage_auth/cp02_*` and `tests/parallel/p5_storage_auth/test_cp02_*`.
-Reproduce with:
+CP02 adds `scripts/parallel/p5_storage_auth/cp02_*` and
+`tests/parallel/p5_storage_auth/test_cp02_*`. From the backend root, with the disposable venv:
 
 ```sh
-/tmp/p5venv/bin/python -B -m pytest tests/parallel/p5_storage_auth/ -q
+/tmp/p5venv/bin/python -B -m pytest tests/parallel/p5_storage_auth/ --collect-only -q   # expect 134
+/tmp/p5venv/bin/python -B -m pytest tests/parallel/p5_storage_auth/ -q                   # expect 134 passed
+/tmp/p5venv/bin/python -B scripts/parallel/p5_storage_auth/run_cp01.py --output /tmp/cp01_hardened.json
 /tmp/p5venv/bin/python -B scripts/parallel/p5_storage_auth/run_cp02.py --output /tmp/cp02_results.json
 ```
 
-Exact commands and results are in `evidence/CP02/` and the final CP02 report.
+Expect: `run_cp01.py` ok=true with causal `CAUSAL_REFUSAL_CLASS=TYPED` (pristine) and the
+unrelated-error control `false_security_pass=false`; `run_cp02.py` ok=true with 75/75 cases,
+3/3 causal mutants detected+restored, A6 adoption controls passing. The causal steps re-extract
+the committed HEAD via `git archive` into `/tmp`; the executables must be committed (they are at
+`97954ad3`). Focused existing suites (optional sanity, not counted):
+
+```sh
+for t in tests/test_f02_b2_2_registry.py tests/test_f02_b2_3_sessions.py \
+         tests/test_f02_b2_managed_database.py tests/test_f03_cp02_isolated.py \
+         tests/test_f03_b07_matrix.py tests/test_f01_d1_contracts.py; do
+  /tmp/p5venv/bin/python -B -m pytest "$t" -q
+done
+# A06 needs fastapi/pydantic/pillow/python-multipart in the disposable venv only:
+/tmp/p5venv/bin/pip install fastapi pydantic pillow python-multipart httpx
+/tmp/p5venv/bin/python -B -m pytest tests/test_f02_b3_2_s3_r18_a06.py -q   # expect 12 passed
+```
+
+Exact commands and results are in `evidence/CP02/` (`00_commands.log`, `05_cp02_runner_results.json`,
+`03_junit-cp02-full-lane.xml`) and the final CP02 report.

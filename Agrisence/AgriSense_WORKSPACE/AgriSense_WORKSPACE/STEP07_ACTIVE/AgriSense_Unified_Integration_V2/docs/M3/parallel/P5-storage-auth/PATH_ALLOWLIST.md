@@ -49,9 +49,18 @@ No shared file was modified. Any shared change P5 believes is needed is expresse
 **unapplied** patch proposal inside `docs/M3/parallel/P5-storage-auth/` (see
 `PATCH_PROPOSALS.md`). None are applied or authorised by CP01.
 
-## CP02 correction increment (docs-only)
+## CP02 increment (bounded candidate)
 
 The `authority/` directory and `CP01_CORRECTION_REPORT.md` were added inside the same
 allowlist (`docs/M3/parallel/P5-storage-auth/**`). No path outside the write fence was
 touched by the correction increment; the executable subtree remains byte-identical to
 tested commit `1f196c7a` (subtree OIDs `73b7a48d…`, `d8f8058c…`).
+
+## CP02 changed-path proof
+
+`git diff --name-status b4d1a0c6..97954ad3` (tested executable) touches only lane files inside the
+allowlist (`docs/M3/parallel/P5-storage-auth/**`, `scripts/parallel/p5_storage_auth/**`,
+`tests/parallel/p5_storage_auth/**`). `ALLOWLIST_RESULT=PASS` recorded in
+`evidence/CP02/01_entry-and-scope.txt`. CP02 adds 10 `cp02_*`/`run_cp02.py` script modules,
+4 `test_cp02_*` test modules, and the CP02 packet/authority/evidence documents; no shared path,
+conftest, config, requirements or other-lane change.

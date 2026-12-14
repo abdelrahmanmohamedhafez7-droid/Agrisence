@@ -1,13 +1,15 @@
 # P5 — Versioned interface register for P6 / P7 / G02 consumers
 
-**Checkpoint:** `P5_CP01_SOURCE_AND_CONTRACT_INVENTORY`
+**Checkpoint:** `P5_CP02_AUTHORIZATION_AND_MEMBERSHIP_CORE` (CP01 entries preserved)
 **Status of every entry:** `LANE_REVIEWED_DRAFT_ONLY` — this is a **proposal for review**.
 It is **not** an accepted contract, not implemented by P5, not production-approved, and carries
 no owner signature. No entry here may be consumed as implemented authority until a separately
 authorised checkpoint implements and verifies it.
 
-**Register version:** `p5-interface-register/0.1.0-draft`
-**Subject commit:** `1f196c7a6ac7d980f8934e506a9821d0319b3702` (tree `4d15ae2c2a83c8b6ead77a16c93fca7e1e8fe415`)
+**Register version:** `p5-interface-register/0.2.0-draft`
+**Previous version:** `0.1.0-draft` (CP01) — CP02 adds IR-06 without changing IR-01..IR-05.
+**Subject commit (CP01 executable):** `1f196c7a6ac7d980f8934e506a9821d0319b3702` (tree `4d15ae2c2a83c8b6ead77a16c93fca7e1e8fe415`)
+**Subject commit (CP02 executable):** `97954ad38b77f19abf336ec458cab128b3e49405` (tree `04ae72d0dee1ddc5ee4dc98b57995f4e00c83a56`)
 **Entry:** `parallel/p5-g01-storage-auth` @ `3649cc69e16ecd49d80ca08a0bf806738a1f888f`
 
 Each entry states: the **existing verified seam** a consumer may rely on today (and its exact
@@ -118,6 +120,52 @@ caller-supplied id. These require an authoritative owner/Central requirement (A6
   certificate-subject→node/credential mapping is server-owned; no enrollment endpoint.
 - Any G02 control-intent consumer must submit through the F03 ledger (`pump_run` / `pump_stop` /
   `window_state`), never bypass it.
+
+---
+
+---
+
+## IR-06 — CP02 consumer-facing authorization interface (PROPOSED_BOUNDED_CANDIDATE; importable, isolated)
+
+- **Module:** `scripts/parallel/p5_storage_auth/cp02_interface.py` — `p5-cp02-interface/0.1.0`.
+- **Classification (mandatory tags):** `PROPOSED_BOUNDED_CANDIDATE` /
+  `NOT_PRODUCTION_AUTHENTICATION` / `NOT_SHARED_API_IMPLEMENTATION`.
+- **Import path for a consumer (read-only reference):**
+  `from scripts.parallel.p5_storage_auth.cp02_interface import ...`.
+
+### Consumer-facing types and semantics
+
+| Element | Contract |
+|---|---|
+| `ResolvedPrincipal` | Server-resolved principal with provenance: `user_id`, `principal_domain` (`human_fixture`), `provenance` (`cp02_fixture_auth_session`), `auth_session_ref`, `is_production_authentication` (always `False` in CP02). |
+| `TrustedPrincipalProvider` (Protocol) | The seam a future owner-approved trusted provider implements: `resolve(conn, context_ref, now_tick) -> ResolvedPrincipal`; `provider_kind`; `is_production_authentication`. |
+| `ScopeIds` / `RequestClaims` | Scope ids (tenant/farm/plot + optional crop/device/record) and caller claims. `role/permission/actor/user_id/scope` are CLAIMS and are refused (`DENY_REQUEST_AUTHORITY_FIELD`). |
+| Requested `action` | Closed `ACTION_PERMISSION`: `list/detail/nested_lookup/history/paginate/download/export → read`; `update → write`; `delete → admin`. Device actions refused (`DENY_UNSUPPORTED_ACTION`). |
+| Current `decision` | `Decision(allowed, reason_class)`; `public_view()` returns `{allowed: True}` or `{allowed: False, error: <one of unauthenticated/forbidden/invalid_request>}`. |
+| Membership/revocation semantics | Membership `(user, tenant, farm, plot[, crop])` with role + status; revoked/inactive/absent deny; ambiguous deny; revocation linearized at COMMIT (see CP02_REVOCATION_TRANSACTION_POLICY.md). |
+| Denial taxonomy | Internal `DENY_*` classes (`DENIAL_TAXONOMY`) mapped to 3 non-disclosing public errors via `public_denial(reason_class)`. |
+| Audit context | `AuditContext` recorded in immutable `c02_auth_audit` (trusted actor, requested/resolved scope, action, outcome, reason class, membership/grant state, fixture clock tick, correlation id, provenance). |
+| Failure / unavailable authority | Missing/unsupported provider → `DENY_AUTHORITY_UNAVAILABLE` / `DENY_PRINCIPAL_PROVIDER_UNSUPPORTED` (fail closed); unexpected provider exception → fail closed. |
+| Fixture-only examples | `cp02_interface.EXAMPLES` (classification map + fixture usage string). |
+
+### Discrepancies and unapplied integration proposals (recorded, not applied)
+
+- **DISC-CP02-01** `c02_*` table/`user_id` vocabulary is lane-local synthetic; it does **not**
+  map to P2 `usr-/mem-/ses-` DTOs (see P2 register). No P2 mock contract is promoted.
+- **DISC-CP02-02** CP02 crop-session fixture entity is synthetic; shared source has no
+  crop-session entity (A6-G06). Not a shared schema change.
+- **DISC-CP02-03** Role vocabulary `owner/operator/viewer` follows the A6 isolated model, not
+  P2 `OWNER/MANAGER/OPERATOR/VIEWER`; classification `PROPOSED_BOUNDED_CANDIDATE_NOT_APPROVED_PRODUCTION_POLICY`.
+- **PROPOSAL-CP02-A (unapplied)** Wire CP02 authorization into `api/app.py` protected routes:
+  **not applied**; requires G01 route authorization + owner A6-D03/D04/D06/D07 decisions.
+- **PROPOSAL-CP02-B (unapplied)** Replace `FixturePrincipalProvider` with an owner-approved
+  trusted provider implementing `TrustedPrincipalProvider`: **not applied**; the seam is ready,
+  no approved provider exists.
+- **PROPOSAL-CP02-C (unapplied)** Adopt `c02_*` tables into a shared migration: **not applied**
+  (CP03 storage/migrations; owner migration policy A6-D10).
+
+**Do not** treat IR-06 as a shared API implementation, production authentication, or an
+approved role policy. P6/P7/G02 may import the leaf vocabulary for review only.
 
 ---
 

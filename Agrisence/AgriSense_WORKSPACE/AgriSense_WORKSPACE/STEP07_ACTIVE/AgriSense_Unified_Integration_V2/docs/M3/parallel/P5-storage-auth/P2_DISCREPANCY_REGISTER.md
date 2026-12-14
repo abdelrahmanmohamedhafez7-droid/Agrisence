@@ -69,3 +69,29 @@ not a defect filing against P2 (P2's proposals are explicitly mock-only).
 
 Every `PROPOSAL_REQUIRED` / `BLOCKED_BY_AUTHORITATIVE_SOURCE` row needs an owner or General
 Central decision before any P5 follow-up implements a mapping. P5 CP01 implements none of them.
+
+---
+
+## CP02 update (bounded candidate; no P2 mock contract promoted)
+
+CP02 added a PROPOSED_BOUNDED_CANDIDATE authorization interface (`INTERFACE_REGISTER` IR-06).
+It does **not** promote any P2 mock contract to an actual API contract. CP02 reconciles:
+
+- **P2-D-04 (roles)**: CP02 uses a **provisional** A6-aligned vocabulary
+  `owner/operator/viewer` (`ROLE_POLICY_CLASSIFICATION =
+  PROPOSED_BOUNDED_CANDIDATE_NOT_APPROVED_PRODUCTION_POLICY`). P2 `OWNER/MANAGER/OPERATOR/VIEWER`
+  is still not adopted; the discrepancy remains `PROPOSAL_REQUIRED` pending owner policy.
+- **P2-D-06 / P2-D-05 (session/user identity)**: CP02 introduces synthetic `user_id` and an
+  opaque fixture `auth_session_ref` (`p5-fsess-*`) strictly inside the fixture. It does **not**
+  reuse `iot_session` and does not adopt `ses-/usr-/mem-`. P2-D-06 stays recorded (namespaces
+  remain separate); P2-D-05 remains MISSING for shared source (A6-G01/G02).
+- **P2-D-08 (crop session)**: CP02 adds a synthetic fixture crop-session entity only; shared
+  source still has none (A6-G06). Discrepancy remains.
+- **P2-D-10 (error envelope)**: CP02 public denial is a **non-disclosing** 3-string view for the
+  candidate, not the P2 `error-envelope.json`. Discrepancy remains `PROPOSAL_REQUIRED` for any
+  shared API.
+- **P2-D-11 (nullable farm_id / USER scope)**: CP02 requires explicit tenant/farm/plot claims on
+  every operation; no USER-scope/unscoped fallback. Consistent with F03 requiring resolved scope;
+  discrepancy remains for any P2 USER-scope DTO.
+
+No P2 route (`D-G01-*`) is implemented; IR-03 remains draft-only.

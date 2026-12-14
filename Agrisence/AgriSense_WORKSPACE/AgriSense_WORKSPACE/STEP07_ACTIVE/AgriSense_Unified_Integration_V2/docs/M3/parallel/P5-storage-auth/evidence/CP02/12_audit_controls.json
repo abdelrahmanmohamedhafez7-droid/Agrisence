@@ -1,0 +1,112 @@
+{
+  "completeness_and_immutability": {
+    "allow_outcome": "allowed",
+    "allow_reason_class": "ALLOW",
+    "allow_row": {
+      "action": "detail",
+      "actor": "alice",
+      "actor_domain": "human_fixture",
+      "audit_id": "a265b6f66abd4cd2b9d441c494a88084",
+      "audit_seq": 1,
+      "auth_session_ref": "p5-fsess-alice",
+      "clock_source": "fixture_tick",
+      "clock_value": "fixture-tick:60",
+      "correlation_id": "audit-allow-1",
+      "extra_json": "{}",
+      "grant_state": "none",
+      "membership_state": "active:owner",
+      "outcome": "allowed",
+      "principal_provenance": "cp02_fixture_auth_session",
+      "public_reason": "allowed",
+      "reason_class": "ALLOW",
+      "requested_scope": "p5-ta/f1/p1/c1/None/rec-1",
+      "resolved_scope": "p5-ta/f1/p1/crop:c1/record:rec-1"
+    },
+    "audit_rows": 2,
+    "control": "audit_completeness_and_immutability",
+    "delete_refused_by_trigger": true,
+    "deny_clock_value": "fixture-tick:61",
+    "deny_correlation_id": "audit-deny-1",
+    "deny_membership_state": "active:viewer",
+    "deny_outcome": "denied",
+    "deny_public_reason": "forbidden",
+    "deny_reason_class": "DENY_ROLE_LACKS_PERMISSION",
+    "deny_row": {
+      "action": "update",
+      "actor": "carol",
+      "actor_domain": "human_fixture",
+      "audit_id": "5b129b6bf6da4ad085f2e3ae5a060733",
+      "audit_seq": 2,
+      "auth_session_ref": "p5-fsess-carol",
+      "clock_source": "fixture_tick",
+      "clock_value": "fixture-tick:61",
+      "correlation_id": "audit-deny-1",
+      "extra_json": "{}",
+      "grant_state": "not_evaluated",
+      "membership_state": "active:viewer",
+      "outcome": "denied",
+      "principal_provenance": "cp02_fixture_auth_session",
+      "public_reason": "forbidden",
+      "reason_class": "DENY_ROLE_LACKS_PERMISSION",
+      "requested_scope": "p5-ta/f1/p1/c1/None/rec-2",
+      "resolved_scope": "p5-ta/f1/p1/crop:c1/record:rec-2"
+    },
+    "missing_audit_fields": [],
+    "update_refused_by_trigger": true
+  },
+  "non_disclosure": {
+    "control": "non_disclosure",
+    "cross_tenant_and_nonmember_same_public": true,
+    "existing_internal": "DENY_MEMBERSHIP_ABSENT",
+    "existing_public": {
+      "allowed": false,
+      "error": "forbidden"
+    },
+    "nonexistent_internal": "DENY_UNRESOLVED_RESOURCE",
+    "nonexistent_public": {
+      "allowed": false,
+      "error": "forbidden"
+    },
+    "nonmember_public": {
+      "allowed": false,
+      "error": "forbidden"
+    },
+    "public_view_has_no_internal_reason": true,
+    "public_views_identical_existing_vs_nonexistent": true,
+    "unauth_public": {
+      "allowed": false,
+      "error": "unauthenticated"
+    },
+    "values_never_returned": true
+  },
+  "refused_mutation_no_state_change": {
+    "audit_rows": [
+      {
+        "correlation_id": "refuse-update",
+        "outcome": "denied",
+        "reason_class": "DENY_ROLE_LACKS_PERMISSION"
+      },
+      {
+        "correlation_id": "refuse-delete",
+        "outcome": "denied",
+        "reason_class": "DENY_ROLE_LACKS_PERMISSION"
+      }
+    ],
+    "control": "refused_mutation_no_state_change",
+    "domain_unchanged": true,
+    "history_rows_after": 1,
+    "history_rows_before": 1,
+    "record_value_after": {
+      "updated_tick": 16,
+      "value": "moisture=0.34"
+    },
+    "record_value_before": {
+      "updated_tick": 16,
+      "value": "moisture=0.34"
+    },
+    "refused_delete_allowed": false,
+    "refused_delete_reason": "DENY_ROLE_LACKS_PERMISSION",
+    "refused_update_allowed": false,
+    "refused_update_reason": "DENY_ROLE_LACKS_PERMISSION"
+  }
+}

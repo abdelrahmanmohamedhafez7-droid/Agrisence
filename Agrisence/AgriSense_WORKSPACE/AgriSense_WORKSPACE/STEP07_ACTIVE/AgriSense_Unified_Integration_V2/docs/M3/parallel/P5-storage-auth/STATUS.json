@@ -2,8 +2,11 @@
   "lane": "P5",
   "group": "G01",
   "checkpoint": "P5_CP02_AUTHORIZATION_AND_MEMBERSHIP_CORE",
-  "status": "CP01_CORRECTION_PUBLISHED_CP02_IN_PROGRESS",
+  "status": "CP02_BOUNDED_SYNTHETIC_CANDIDATE_READY_FOR_INDEPENDENT_REVIEW",
   "classification": "PROPOSED_BOUNDED_CANDIDATE",
+  "not_production_authentication": true,
+  "not_shared_api_implementation": true,
+  "interface_version": "p5-cp02-interface/0.1.0",
   "repository": "abdelrahmanmohamedhafez7-droid/Agrisence",
   "official_ref": "parallel/p5-g01-storage-auth",
   "execution_ref": "arena/f5cabea4-agrisence",
@@ -12,6 +15,8 @@
   "cp01_entry_tree": "4f9c1c4d844a5b19133a2426bbf407013a55b826",
   "cp01_tested_executable_commit": "1f196c7a6ac7d980f8934e506a9821d0319b3702",
   "cp01_tested_executable_tree": "4d15ae2c2a83c8b6ead77a16c93fca7e1e8fe415",
+  "cp02_tested_executable_commit": "97954ad38b77f19abf336ec458cab128b3e49405",
+  "cp02_tested_executable_tree": "04ae72d0dee1ddc5ee4dc98b57995f4e00c83a56",
   "control_baseline": {
     "path": "docs/M3/parallel/P5-storage-auth/authority/P5_CONTROL_BASELINE_V1.json",
     "sha256": "a4bb9ab19bbe65ec841981e7ba8c17b2ccb80d84c623635cfed485b2a5ad92ab",
@@ -19,8 +24,8 @@
   },
   "gates": {
     "CP01_EXECUTABLE_EVIDENCE": "ACCEPTED_BOUNDED_SYNTHETIC",
-    "CP01_REQUIREMENT_MAPPING": "CORRECTED_THIS_INCREMENT",
-    "CORRECTION_STATE": "PUBLISHED_BEFORE_CP02_EXECUTABLE_WORK"
+    "CP01_REQUIREMENT_MAPPING": "CORRECTED",
+    "CP02_CLASSIFICATION": "PROPOSED_BOUNDED_CANDIDATE"
   },
   "lane_accepted": false,
   "project_accepted": false,
@@ -28,12 +33,14 @@
   "general_central_approval": false,
   "production_approved": false,
   "merge_authorized": false,
+  "merge_performed": false,
   "flags": {
     "P5_CP01_COMPLETE": true,
     "CP01_CORRECTION_PUBLISHED": true,
-    "P5_CP02_IN_PROGRESS": true,
-    "P5_CP02_COMPLETE": false,
+    "P5_CP02_EXECUTABLE_COMPLETE": true,
     "A5_A6_INT_01_CLOSED": false,
+    "A6_INT_01_STATUS": "OPEN_BLOCKING_APPLICABLE_REUSE",
+    "B23_SPECIFIC_NEGATIVE_CAUSE": "NOT_ESTABLISHED",
     "HISTORICAL_P1_RUNTIME_CLAIMED": false,
     "MERGE_PERFORMED": false,
     "PRODUCTION_APPROVED": false
@@ -50,19 +57,35 @@
     "existing_suites_sanity_passed": 154,
     "note": "Historical CP01 counts; never added to current CP02 run counts."
   },
-  "cp01_corrected_requirement_counts": {
-    "primary_total": 12,
-    "MISSING": 2,
-    "EXISTING_PARTIAL": 10,
-    "BOUNDED_CANDIDATE_PARTIAL": 0,
-    "EXTERNAL_INTEGRATION_PENDING": 0,
-    "PROPOSAL_REQUIRED": 0,
-    "BLOCKED_BY_AUTHORITATIVE_SOURCE": 0,
-    "auxiliary_total": 7
-  },
   "cp02_results": {
-    "state": "IN_PROGRESS",
-    "note": "Live CP02 values are recorded in evidence/CP02/ and the final CP02 report; this file is updated at the end of the checkpoint."
+    "full_lane_tests_collected": 134,
+    "full_lane_tests_passed": 134,
+    "full_lane_tests_failed": 0,
+    "full_lane_tests_skipped": 0,
+    "cp02_candidate_cases": 75,
+    "cp02_candidate_cases_ok": 75,
+    "cp02_causal_mutants": 3,
+    "cp02_causal_all_detected": true,
+    "cp02_causal_all_restored": true,
+    "cp02_causal_mutant_committed": false,
+    "revocation_controls": 6,
+    "audit_controls": 3,
+    "a6_int_01_actual_case_reconciliation_passed": true,
+    "cp01_runner_hardened_ok": true,
+    "cp02_runner_ok": true,
+    "runtime": {
+      "os": "Debian GNU/Linux 12 (bookworm) x86_64",
+      "python": "CPython 3.11.2",
+      "sqlite": "3.40.1",
+      "disposable_venv": "/tmp/p5venv",
+      "note": "Disposable /tmp venv. fastapi/httpx/python-multipart/pydantic/pillow added only for focused existing A06 sanity; no repo lockfile changed."
+    }
+  },
+  "cp02_requirement_counts": {
+    "primary_total": 12,
+    "BOUNDED_CANDIDATE_PARTIAL": 9,
+    "PENDING_CP03": 3,
+    "auxiliary_total": 12
   },
   "not_claimed": [
     "PRODUCTION_AUTHENTICATION",
@@ -72,10 +95,12 @@
     "G01_INTEGRATED_ACCEPTANCE",
     "A6_INT_01_CLOSURE",
     "A5_A6_CLOSURE",
-    "FULL_PASS_OF_ANY_RESTORED_CONTROL_FROM_BOUNDED_EVIDENCE"
+    "FULL_PASS_OF_ANY_RESTORED_CONTROL_FROM_BOUNDED_EVIDENCE",
+    "SHARED_API_IMPLEMENTATION",
+    "APPROVED_PRODUCTION_ROLE_POLICY"
   ],
-  "next_action": "COMPLETE_P5_CP02_EXECUTABLE_AND_REPORT",
+  "next_action": "P5_CP03_STORAGE_AND_MIGRATIONS (not started)",
   "exact_next_cp": "P5_CP03_STORAGE_AND_MIGRATIONS",
-  "generated_at_utc": "2026-12-14T21:40:00Z",
+  "generated_at_utc": "2026-12-14T21:45:00Z",
   "manifest_self_hash_excluded": true
 }
