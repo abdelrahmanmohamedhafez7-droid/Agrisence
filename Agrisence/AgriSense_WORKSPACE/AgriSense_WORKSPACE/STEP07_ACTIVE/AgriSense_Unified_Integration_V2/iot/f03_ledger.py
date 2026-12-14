@@ -82,6 +82,8 @@ _COLUMNS = (
 
 
 def _row_to_record(row: sqlite3.Row) -> CommandRecord:
+    from iot.f04_recovery_work import payload_decode
+    payload_decode()
     import json
     return CommandRecord(
         command_id=row[0], request_id=row[1], request_digest=row[2], mode=row[3],
@@ -201,9 +203,16 @@ class issuance_transaction:
 # --------------------------------------------------------------------------- #
 
 def get_command(conn: sqlite3.Connection, command_id: str) -> CommandRecord | None:
-    row = conn.execute(
-        f'SELECT {_COLUMNS} FROM f03_command_ledger WHERE command_id=?',
-        (command_id,)).fetchone()
+    from iot.f04_recovery_work import CURRENT
+    work = CURRENT.get()
+    if work is not None:
+        cached = work.command(conn, command_id)
+        row = (tuple(cached[name.strip()] for name in _COLUMNS.split(','))
+               if cached is not None else None)
+    else:
+        row = conn.execute(
+            f'SELECT {_COLUMNS} FROM f03_command_ledger WHERE command_id=?',
+            (command_id,)).fetchone()
     return _row_to_record(row) if row else None
 
 

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="0" skipped="0" tests="1" time="23.923" timestamp="2026-12-14T18:00:16.882536+00:00" hostname="e2b.local"><testcase classname="tests.test_f04_d37_connected_stress" name="test_d37_actual_connected_recovery_after_10000_commands_and_5000_receipts_each" time="23.543"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+D37_ACTUAL_WORK {"attempts": 6, "calls": 1001, "commands": 10, "decodes": 32, "lookups": 19, "rows": 18}
+D32_ACCOUNTING_EVIDENCE {"accounting_delta_ml": 140.0, "confirmation_event_id": "f04-authenticated-measurement:result:0367c12b29a69cdff130bf4ffde8e12a5442ca094d8f4df51ec9bcaeb96efafd", "duration_s": 7.0, "measurement_receipt_id": "result:0367c12b29a69cdff130bf4ffde8e12a5442ca094d8f4df51ec9bcaeb96efafd", "operation_id": "sim-f03-4e4813a9f6804f606e7c40c72e2afede", "run_command_id": "cmd-a9bee1d42b73425496f67328c4ace16e", "sensor_flow_ml_per_min": 1200.0, "start": "2026-12-14T18:00:18.123456Z", "stop": "2026-12-14T18:00:25.123456Z", "stop_command_id": "cmd-33b9cd6817ae4919805e42246a9c66bb"}
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase></testsuite></testsuites>

@@ -84,3 +84,57 @@ def test_missing_provenance_never_promotes_a_unique_result(subject):
     result = worker._observe_authenticated_stop(command, None)
     assert result['axis'] == 'stop_observation_unqualified'
     assert result['domain_advanced'] is False
+
+
+def _install_indexed_fixture(ledger):
+    from iot import f04_recovery_index as idx
+    idx.register(ledger)
+    ledger.execute('CREATE TABLE f03_command_ledger(command_id TEXT PRIMARY KEY,operation_id TEXT,intent TEXT)')
+    ledger.execute(idx.INDEX_DDL)
+    ledger.execute(idx.RUN_INDEX_DDL)
+
+
+def test_indexed_stop_conflict_after_large_measurement_population(subject):
+    from iot.f04_recovery_work import CURRENT, RecoveryWork
+    worker, command, add, proof, ledger = subject
+    _install_indexed_fixture(ledger)
+    for i in range(5000):
+        add('a-%05d' % i, payload='{"evidence_kind":"operation_evidence"}')
+    add('b-authoritative')
+    proof('b-authoritative')
+    budget=RecoveryWork()
+    token=CURRENT.set(budget)
+    try:
+        with pytest.raises(DomainReconciliationRefused, match='stop_provenance_integrity'):
+            worker._observe_authenticated_stop(command, None)
+        assert budget.rows <= 3 and budget.decodes <= 3
+        # A later-sorting state result is a conflict, not hidden by 5000 measurements.
+        add('z-conflict',payload='{"outcome":"failed"}')
+        with pytest.raises(DomainReconciliationRefused, match='stop_result_missing_or_conflicting'):
+            worker._observe_authenticated_stop(command, None)
+    finally:
+        CURRENT.reset(token)
+
+
+def test_indexed_missing_stop_provenance_does_not_authorize(subject):
+    worker, command, add, _, ledger = subject
+    _install_indexed_fixture(ledger)
+    add('only-result')
+    result=worker._observe_authenticated_stop(command,None)
+    assert result['axis']=='stop_observation_unqualified'
+    assert result['domain_advanced'] is False
+
+
+def test_mutation_ignoring_second_stop_changes_conflict_to_unqualified(subject, monkeypatch):
+    from iot import f04_recovery_index as idx
+    worker, command, add, _, ledger = subject
+    _install_indexed_fixture(ledger)
+    add('a-result')
+    add('z-competing',payload='{"outcome":"failed"}')
+    with pytest.raises(DomainReconciliationRefused, match='stop_result_missing_or_conflicting'):
+        worker._observe_authenticated_stop(command, None)
+    real=idx.stop_states
+    monkeypatch.setattr(idx, 'stop_states', lambda conn, command_id: real(conn,command_id)[:1])
+    mutant=worker._observe_authenticated_stop(command,None)
+    # A contradictory durable result is falsely described as merely unqualified.
+    assert mutant['axis']=='stop_observation_unqualified'

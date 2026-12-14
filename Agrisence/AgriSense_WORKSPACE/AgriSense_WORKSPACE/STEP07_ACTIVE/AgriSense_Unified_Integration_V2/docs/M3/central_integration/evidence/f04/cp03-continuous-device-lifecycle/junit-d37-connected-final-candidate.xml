@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="6" skipped="0" tests="9" time="56.092" timestamp="2026-12-14T18:12:12.122564+00:00" hostname="e2b.local"><testcase classname="tests.test_f04_d37_connected_stress" name="test_d37_actual_connected_recovery_after_10000_commands_and_5000_receipts_each" time="30.523"><failure message="AssertionError: [{'command_id': 'cmd-2218bf78d91e429d93b831335d6fdaf5', 'kind': 'ack', 'outcome': 'unfinished', 'detail': 'TypeError: ...ion_evidence', 'outcome': 'unfinished', 'detail': 'TypeError: tuple indices must be integers or slices, not str'}, ...]&#10;assert False&#10; +  where False = any(&lt;generator object _normal_run.&lt;locals&gt;.&lt;genexpr&gt; at 0x7f3bedef9630&gt;)">tests/test_f04_d37_connected_stress.py:44: in test_d37_actual_connected_recovery_after_10000_commands_and_5000_receipts_each
+    _normal_run(tmp_path, f04_plugin_path, qualified=True, measurement=True,
+tests/test_f04_normal_receiver_reconcile.py:733: in _normal_run
+    assert any(x.get('outcome')=='measurement_confirmed' for x in recovery),recovery[-10:]
+E   AssertionError: [{'command_id': 'cmd-2218bf78d91e429d93b831335d6fdaf5', 'kind': 'ack', 'outcome': 'unfinished', 'detail': 'TypeError: ...ion_evidence', 'outcome': 'unfinished', 'detail': 'TypeError: tuple indices must be integers or slices, not str'}, ...]
+E   assert False
+E    +  where False = any(&lt;generator object _normal_run.&lt;locals&gt;.&lt;genexpr&gt; at 0x7f3bedef9630&gt;)</failure><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d37_connected_stress" name="test_d37_decode_exhaustion_is_incomplete_then_recovers_without_debit" time="1.862"><failure message="AssertionError: [{'command_id': 'cmd-3fe3aef2c0b6427d82d947d0acfe6881', 'kind': 'ack', 'outcome': 'unfinished', 'detail': 'TypeError: ...'kind': 'ack', 'outcome': 'unfinished', 'detail': 'TypeError: tuple indices must be integers or slices, not str'}, ...]&#10;assert False&#10; +  where False = any(&lt;generator object _normal_run.&lt;locals&gt;.&lt;genexpr&gt; at 0x7f3bedf37d30&gt;)">tests/test_f04_d37_connected_stress.py:49: in test_d37_decode_exhaustion_is_incomplete_then_recovers_without_debit
+    _normal_run(tmp_path, f04_plugin_path, qualified=True, measurement=True,
+tests/test_f04_normal_receiver_reconcile.py:733: in _normal_run
+    assert any(x.get('outcome')=='measurement_confirmed' for x in recovery),recovery[-10:]
+E   AssertionError: [{'command_id': 'cmd-3fe3aef2c0b6427d82d947d0acfe6881', 'kind': 'ack', 'outcome': 'unfinished', 'detail': 'TypeError: ...'kind': 'ack', 'outcome': 'unfinished', 'detail': 'TypeError: tuple indices must be integers or slices, not str'}, ...]
+E   assert False
+E    +  where False = any(&lt;generator object _normal_run.&lt;locals&gt;.&lt;genexpr&gt; at 0x7f3bedf37d30&gt;)</failure><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_normal_run_receiver_result_reconciles_original_owner" time="1.511"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+D32_ACCOUNTING_EVIDENCE {"accounting_delta_ml": 140.0, "confirmation_event_id": "f04-authenticated-measurement:result:828e3d6c182900f6cee0a99a912ba1c923acb812ea413dcd3316bbb2f6adf597", "duration_s": 7.0, "measurement_receipt_id": "result:828e3d6c182900f6cee0a99a912ba1c923acb812ea413dcd3316bbb2f6adf597", "operation_id": "sim-f03-4e4813a9f6804f606e7c40c72e2afede", "run_command_id": "cmd-9035fb1313364f7da7f1d2b0aa892b31", "sensor_flow_ml_per_min": 1200.0, "start": "2026-12-14T18:12:47.123456Z", "stop": "2026-12-14T18:12:54.123456Z", "stop_command_id": "cmd-7da11612cf68450fb98bd96289ac8366"}
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_actual_stop_lost_puback_and_paho_qos1_retransmission" time="12.173"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+D34_QOS_EVIDENCE {"application_publishes": 1, "broker_session_present": true, "device_stop_effects": 1, "initial_expiry_s": 60, "mid": 3, "original_dup": false, "retransmit_dup": true, "retransmit_expiry_s": 60, "topic": "agrisense/down/n"}
+D32_ACCOUNTING_EVIDENCE {"accounting_delta_ml": 140.0, "confirmation_event_id": "f04-authenticated-measurement:result:83261d9f97ea5036c5af3b48047876217ca57be1747952d5b4f9eb02cf3604d6", "duration_s": 7.0, "measurement_receipt_id": "result:83261d9f97ea5036c5af3b48047876217ca57be1747952d5b4f9eb02cf3604d6", "operation_id": "sim-f03-4e4813a9f6804f606e7c40c72e2afede", "run_command_id": "cmd-b4d968b0107f4be1bdc836d4cb8ceb6d", "sensor_flow_ml_per_min": 1200.0, "start": "2026-12-14T18:12:49.123456Z", "stop": "2026-12-14T18:12:56.123456Z", "stop_command_id": "cmd-1a19f64b4ed142b0a4a12b64ba161eaf"}
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_recovery_discovers_stop_receipt_before_link_creation" time="1.880"><failure message="AssertionError: [{'command_id': 'cmd-a3a622f96789400bb089c1e9466e39f1', 'kind': 'ack', 'outcome': 'unfinished', 'detail': 'TypeError: ...nd': 'result', 'outcome': 'unfinished', 'detail': 'TypeError: tuple indices must be integers or slices, not str'}, ...]&#10;assert False&#10; +  where False = any(&lt;generator object _normal_run.&lt;locals&gt;.&lt;genexpr&gt; at 0x7f3bedf727a0&gt;)">tests/test_f04_normal_receiver_reconcile.py:890: in test_recovery_discovers_stop_receipt_before_link_creation
+    _normal_run(tmp_path,f04_plugin_path,qualified=True,correlation_fault=True)
+tests/test_f04_normal_receiver_reconcile.py:447: in _normal_run
+    assert any(r.get('command_id')==issued.command_id and r.get('outcome')=='stop_observed' for r in result),result
+E   AssertionError: [{'command_id': 'cmd-a3a622f96789400bb089c1e9466e39f1', 'kind': 'ack', 'outcome': 'unfinished', 'detail': 'TypeError: ...nd': 'result', 'outcome': 'unfinished', 'detail': 'TypeError: tuple indices must be integers or slices, not str'}, ...]
+E   assert False
+E    +  where False = any(&lt;generator object _normal_run.&lt;locals&gt;.&lt;genexpr&gt; at 0x7f3bedf727a0&gt;)</failure><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_measurement_recovery_before_confirmation" time="1.647"><failure message="AssertionError: [{'command_id': 'cmd-45f5ec2ad2814040a2d9daea6fc15ffd', 'kind': 'ack', 'outcome': 'unfinished', 'detail': 'TypeError: ...'kind': 'ack', 'outcome': 'unfinished', 'detail': 'TypeError: tuple indices must be integers or slices, not str'}, ...]&#10;assert False&#10; +  where False = any(&lt;generator object _normal_run.&lt;locals&gt;.&lt;genexpr&gt; at 0x7f3bedf37850&gt;)">tests/test_f04_normal_receiver_reconcile.py:898: in test_measurement_recovery_before_confirmation
+    _normal_run(tmp_path,f04_plugin_path,qualified=True,measurement=True,confirm_fault='before')
+tests/test_f04_normal_receiver_reconcile.py:733: in _normal_run
+    assert any(x.get('outcome')=='measurement_confirmed' for x in recovery),recovery[-10:]
+E   AssertionError: [{'command_id': 'cmd-45f5ec2ad2814040a2d9daea6fc15ffd', 'kind': 'ack', 'outcome': 'unfinished', 'detail': 'TypeError: ...'kind': 'ack', 'outcome': 'unfinished', 'detail': 'TypeError: tuple indices must be integers or slices, not str'}, ...]
+E   assert False
+E    +  where False = any(&lt;generator object _normal_run.&lt;locals&gt;.&lt;genexpr&gt; at 0x7f3bedf37850&gt;)</failure><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_measurement_recovery_after_confirmation_before_resolution" time="2.174"><failure message="AssertionError: [{'command_id': 'cmd-6483b30241df41c68d7c917bb3f54a3f', 'kind': 'ack', 'outcome': 'unfinished', 'detail': 'TypeError: ...'kind': 'ack', 'outcome': 'unfinished', 'detail': 'TypeError: tuple indices must be integers or slices, not str'}, ...]&#10;assert False&#10; +  where False = any(&lt;generator object _normal_run.&lt;locals&gt;.&lt;genexpr&gt; at 0x7f3bedf34d40&gt;)">tests/test_f04_normal_receiver_reconcile.py:902: in test_measurement_recovery_after_confirmation_before_resolution
+    _normal_run(tmp_path,f04_plugin_path,qualified=True,measurement=True,confirm_fault='after')
+tests/test_f04_normal_receiver_reconcile.py:733: in _normal_run
+    assert any(x.get('outcome')=='measurement_confirmed' for x in recovery),recovery[-10:]
+E   AssertionError: [{'command_id': 'cmd-6483b30241df41c68d7c917bb3f54a3f', 'kind': 'ack', 'outcome': 'unfinished', 'detail': 'TypeError: ...'kind': 'ack', 'outcome': 'unfinished', 'detail': 'TypeError: tuple indices must be integers or slices, not str'}, ...]
+E   assert False
+E    +  where False = any(&lt;generator object _normal_run.&lt;locals&gt;.&lt;genexpr&gt; at 0x7f3bedf34d40&gt;)</failure><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_stop_receipt_provenance_interrupted_never_upgrades_on_replay" time="1.643"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_operation_evidence_connected" name="test_OE10_restart_after_admission_resumes_without_retransmission" time="1.601"><failure message="AssertionError: [{'command_id': 'cmd-79ba5da120cd4706b09e7ed61faef211', 'kind': 'ack', 'outcome': 'unfinished', 'detail': 'TypeError: ...'kind': 'ack', 'outcome': 'unfinished', 'detail': 'TypeError: tuple indices must be integers or slices, not str'}, ...]&#10;assert False&#10; +  where False = any(&lt;generator object _normal_run.&lt;locals&gt;.&lt;genexpr&gt; at 0x7f3beed14fb0&gt;)">tests/test_f04_operation_evidence_connected.py:551: in test_OE10_restart_after_admission_resumes_without_retransmission
+    _normal_run(tmp_path,f04_plugin_path,qualified=True,measurement=True,confirm_fault='before')
+tests/test_f04_normal_receiver_reconcile.py:733: in _normal_run
+    assert any(x.get('outcome')=='measurement_confirmed' for x in recovery),recovery[-10:]
+E   AssertionError: [{'command_id': 'cmd-79ba5da120cd4706b09e7ed61faef211', 'kind': 'ack', 'outcome': 'unfinished', 'detail': 'TypeError: ...'kind': 'ack', 'outcome': 'unfinished', 'detail': 'TypeError: tuple indices must be integers or slices, not str'}, ...]
+E   assert False
+E    +  where False = any(&lt;generator object _normal_run.&lt;locals&gt;.&lt;genexpr&gt; at 0x7f3beed14fb0&gt;)</failure><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase></testsuite></testsuites>

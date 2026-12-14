@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="0" skipped="0" tests="1" time="28.238" timestamp="2026-12-14T18:19:10.259171+00:00" hostname="e2b.local"><testcase classname="tests.test_f04_d37_connected_stress" name="test_d37_mutating_command_enforcement_violates_actual_connected_budget" time="27.750"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+D37_MUTATED_WORK {"attempts": 3, "calls": 1001, "commands": 14, "decodes": 38, "lookups": 9, "rows": 9}
+D32_ACCOUNTING_EVIDENCE {"accounting_delta_ml": 140.0, "confirmation_event_id": "f04-authenticated-measurement:result:5a153c42f9a0aeaa5c7edba2cc03aba1a82709c22ad52db7f551841683f52de4", "duration_s": 7.0, "measurement_receipt_id": "result:5a153c42f9a0aeaa5c7edba2cc03aba1a82709c22ad52db7f551841683f52de4", "operation_id": "sim-f03-4e4813a9f6804f606e7c40c72e2afede", "run_command_id": "cmd-82db82d7bf9a484f940a915d3292e238", "sensor_flow_ml_per_min": 1200.0, "start": "2026-12-14T18:19:13.123456Z", "stop": "2026-12-14T18:19:20.123456Z", "stop_command_id": "cmd-ed94097e05b04bac91e29595857ba1a9"}
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase></testsuite></testsuites>

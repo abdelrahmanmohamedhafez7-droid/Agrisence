@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="4" time="8.125" timestamp="2026-12-14T18:08:04.454217+00:00" hostname="e2b.local"><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_measurement_recovery_before_confirmation" time="2.316"><failure message="AssertionError: [{'command_id': 'cmd-7683bfb9bf6945be9e7d89acc0e30d63', 'kind': 'ack', 'outcome': 'stop_correlated_ack', 'domain_advan...vidence_unavailable', 'domain_advanced': False, ...}, {'outcome': 'budget_exhausted', 'reconciliation_required': True}]&#10;assert False&#10; +  where False = any(&lt;generator object _normal_run.&lt;locals&gt;.&lt;genexpr&gt; at 0x7fd992c1a9b0&gt;)">tests/test_f04_normal_receiver_reconcile.py:889: in test_measurement_recovery_before_confirmation
+    _normal_run(tmp_path,f04_plugin_path,qualified=True,measurement=True,confirm_fault='before')
+tests/test_f04_normal_receiver_reconcile.py:724: in _normal_run
+    assert any(x.get('outcome')=='measurement_confirmed' for x in recovery),recovery[-10:]
+E   AssertionError: [{'command_id': 'cmd-7683bfb9bf6945be9e7d89acc0e30d63', 'kind': 'ack', 'outcome': 'stop_correlated_ack', 'domain_advan...vidence_unavailable', 'domain_advanced': False, ...}, {'outcome': 'budget_exhausted', 'reconciliation_required': True}]
+E   assert False
+E    +  where False = any(&lt;generator object _normal_run.&lt;locals&gt;.&lt;genexpr&gt; at 0x7fd992c1a9b0&gt;)</failure><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_measurement_recovery_after_confirmation_before_resolution" time="1.728"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+D32_ACCOUNTING_EVIDENCE {"accounting_delta_ml": 140.0, "confirmation_event_id": "f04-authenticated-measurement:result:88ee679cae996606f47d977011579bbe1e19dcb9f71fd2893422a1fb31216501", "duration_s": 7.0, "measurement_receipt_id": "result:88ee679cae996606f47d977011579bbe1e19dcb9f71fd2893422a1fb31216501", "operation_id": "sim-f03-4e4813a9f6804f606e7c40c72e2afede", "run_command_id": "cmd-16a05f849a024931838ffb1b8ae061cf", "sensor_flow_ml_per_min": 1200.0, "start": "2026-12-14T18:08:09.123456Z", "stop": "2026-12-14T18:08:16.123456Z", "stop_command_id": "cmd-ae8b2279043c4007bf883d3355a90a02"}
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_recovery_discovers_stop_receipt_before_link_creation" time="1.586"><failure message="KeyError: 'command_id'">tests/test_f04_normal_receiver_reconcile.py:881: in test_recovery_discovers_stop_receipt_before_link_creation
+    _normal_run(tmp_path,f04_plugin_path,qualified=True,correlation_fault=True)
+tests/test_f04_normal_receiver_reconcile.py:445: in _normal_run
+    assert any(r['command_id']==issued.command_id and r.get('outcome')=='stop_observed' for r in result),result
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_f04_normal_receiver_reconcile.py:445: in &lt;genexpr&gt;
+    assert any(r['command_id']==issued.command_id and r.get('outcome')=='stop_observed' for r in result),result
+               ^^^^^^^^^^^^^^^
+E   KeyError: 'command_id'</failure><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_operation_evidence_connected" name="test_OE10_restart_after_admission_resumes_without_retransmission" time="1.718"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+D32_ACCOUNTING_EVIDENCE {"accounting_delta_ml": 140.0, "confirmation_event_id": "f04-authenticated-measurement:result:618960a3116b8fbca1d8e830bdb1b06cce2479df77a3b76120ce246456fc8ca8", "duration_s": 7.0, "measurement_receipt_id": "result:618960a3116b8fbca1d8e830bdb1b06cce2479df77a3b76120ce246456fc8ca8", "operation_id": "sim-f03-4e4813a9f6804f606e7c40c72e2afede", "run_command_id": "cmd-53e65d56efd144d5a6e1311204bb4ccc", "sensor_flow_ml_per_min": 1200.0, "start": "2026-12-14T18:08:12.123456Z", "stop": "2026-12-14T18:08:19.123456Z", "stop_command_id": "cmd-fa1fc742e5fd4eecaa1418bf8ec2caac"}
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase></testsuite></testsuites>

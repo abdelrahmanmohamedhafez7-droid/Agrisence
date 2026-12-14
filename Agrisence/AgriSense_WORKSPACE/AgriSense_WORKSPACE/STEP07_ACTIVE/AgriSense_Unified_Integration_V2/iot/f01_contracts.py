@@ -122,6 +122,8 @@ def _check_unicode(value: Any) -> None:
 
 def parse_strict_json(raw: str | bytes) -> Any:
     """Parse one bounded UTF-8 JSON document, rejecting ambiguity before JCS."""
+    from iot.f04_recovery_work import payload_decode
+    payload_decode()
     try:
         if isinstance(raw, bytes):
             if len(raw) > MAX_DOCUMENT_BYTES:

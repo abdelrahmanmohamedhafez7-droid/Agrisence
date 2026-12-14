@@ -391,12 +391,19 @@ def _durable_run_for_operation(conn: sqlite3.Connection, operation_id: str) -> d
     one would turn an arbitrary choice into an authority. Zero is refused for the same
     reason in the other direction -- an unmatched measurement authorizes nothing.
     """
+    from iot.f04_recovery_work import CURRENT
+    work = CURRENT.get()
+    if work is not None:
+        # Reserve for both rows needed to refuse ambiguous correlation.
+        work.require('commands', 2)
     rows = conn.execute(
         "SELECT command_id, operation_id, operation_version, resource_type, "
         "       resource_key, node_id, device_id, intent, wire_sha256, wire_payload "
         "FROM f03_command_ledger "
-        " WHERE operation_id=? AND intent='pump_run'",
+        " WHERE operation_id=? AND intent='pump_run' LIMIT 2",
         (operation_id,)).fetchall()
+    if work is not None:
+        work.charge('commands', len(rows))
     if not rows:
         raise OperationEvidenceRefused(
             'no_correlated_run',
@@ -436,9 +443,9 @@ def _revalidated_command(conn: sqlite3.Connection, run: dict) -> F01.ValidatedMe
     # The issuance snapshot is IMMUTABLE (E02) and lives in the ledger. It is read for
     # the identities F03 requires the wire to be addressed to -- nothing here is
     # supplied by the caller and nothing is inferred from the evidence message.
-    row = conn.execute(
-        'SELECT wire_session_id, wire_device_id, wire_issuer_node, wire_authority_revision '
-        '  FROM f03_command_ledger WHERE command_id=?', (run['command_id'],)).fetchone()
+    from iot.f04_recovery_work import command_projection
+    row = command_projection(conn, run['command_id'],
+        ('wire_session_id','wire_device_id','wire_issuer_node','wire_authority_revision'))
     if row is None or not row[0]:
         raise OperationEvidenceRefused(
             'dangling_run_no_issue', f'{run["command_id"]} has no issuance snapshot')
@@ -463,10 +470,10 @@ def _revalidated_command(conn: sqlite3.Connection, run: dict) -> F01.ValidatedMe
     import hashlib as _h
     import json as _json
     import rfc8785 as _c
-    deploy = conn.execute(
-        'SELECT mode, environment FROM f03_command_ledger WHERE command_id=?',
-        (run['command_id'],)).fetchone()
+    deploy = command_projection(conn, run['command_id'], ('mode','environment'))
     try:
+        from iot.f04_recovery_work import payload_decode
+        payload_decode()
         content = _json.loads(run['wire_payload'].decode('utf-8'))
         wrapper = {'session_id': session_id, 'content': content,
                    'sha256': _h.sha256(_c.dumps(content)).hexdigest()}

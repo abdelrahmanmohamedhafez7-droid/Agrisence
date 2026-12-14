@@ -11,7 +11,7 @@ from test_f04_pump_connected import _fresh_tank
 import f04_lifecycle_support as L
 
 
-def _normal_run(tmp_path, f04_plugin_path, *, qualified, revoke=False, replay_check=False, stale=False, regress=False, expire=False, owner_fail=False, ordering_probe=False, inflight_probe=False, late_owner_probe=False, provenance_fault=False, credential_mismatch=False, transition_fault=False, late_failure=False, enrollment_bypass=False, version_mismatch=False, tamper_proof=False, correlation_fault=False, measurement=False, measurement_incomplete=False, confirm_fault=None, measurement_credential_fault=False, measurement_source_fault=False, measurement_short=False, measurement_excess=False, measurement_forged=False, measurement_no_source=False, measurement_late_failure=False, measurement_badversion=False, measurement_credential_bypass=False, measurement_missing_duration=False, uncertain_stop=False, lost_puback_stop=False):
+def _normal_run(tmp_path, f04_plugin_path, *, qualified, revoke=False, replay_check=False, stale=False, regress=False, expire=False, owner_fail=False, ordering_probe=False, inflight_probe=False, late_owner_probe=False, provenance_fault=False, credential_mismatch=False, transition_fault=False, late_failure=False, enrollment_bypass=False, version_mismatch=False, tamper_proof=False, correlation_fault=False, measurement=False, measurement_incomplete=False, confirm_fault=None, measurement_credential_fault=False, measurement_source_fault=False, measurement_short=False, measurement_excess=False, measurement_forged=False, measurement_no_source=False, measurement_late_failure=False, measurement_badversion=False, measurement_credential_bypass=False, measurement_missing_duration=False, uncertain_stop=False, lost_puback_stop=False, recovery_hook=None, exhaust_first_recovery=False, expect_budget_violation=False):
     assert f04_plugin_path is not None
     harness=BrokerHarness(directory=tmp_path/'broker',devices=[('d1','device-one')],
         node_for=lambda d:NODE,plugin=f04_plugin_path,
@@ -438,11 +438,13 @@ def _normal_run(tmp_path, f04_plugin_path, *, qualified, revoke=False, replay_ch
             # Every bounded pass reconstructs the worker: cursor progress must
             # survive restarts, even if the resolved RUN sorts before this STOP.
             result=[]
-            for _ in range(2):
+            for _ in range(12):
                 recovered=L.integrated_gateway(executor=executor,environment=L.BROKER_ENV,transport=transport,
                     clock=clock,ledger_conn=ledger,enforce_preflight=False,domain_domains=resumed_domains)
                 result.extend(recovered._domain_coordinator.resume_domain_reconciliation(limit=1))
-            assert any(r['command_id']==issued.command_id and r.get('outcome')=='stop_observed' for r in result),result
+                if any(r.get('command_id')==issued.command_id and r.get('outcome')=='stop_observed' for r in result):
+                    break
+            assert any(r.get('command_id')==issued.command_id and r.get('outcome')=='stop_observed' for r in result),result
             assert reopened.get(status['operation_id'],now=clock())['status']=='awaiting_confirmation'
             assert DomainLinkStore(ledger).get(issued.command_id).resolved
             assert device.process_one(timeout=.3) is None
@@ -708,10 +710,33 @@ def _normal_run(tmp_path, f04_plugin_path, *, qualified, revoke=False, replay_ch
                 outbox_before=[tuple(x) for x in ledger.execute('SELECT command_id,state,attempt_no FROM f03_command_outbox ORDER BY command_id')]
                 restarted_owner=PumpSimulation(GreenhouseStore(pump.store.db_path))
                 restarted_domains=domains_for(pump_domain(service=restarted_owner,farm='farm-1',plot='plot-1',water_source=_fresh_tank))
-                worker=L.integrated_gateway(executor=executor,environment=L.BROKER_ENV,transport=transport,
-                    clock=clock,ledger_conn=ledger,enforce_preflight=False,domain_domains=restarted_domains)
-                recovery=worker._domain_coordinator.resume_domain_reconciliation()
-                assert any(x.get('outcome')=='measurement_confirmed' for x in recovery),recovery
+                if recovery_hook is not None:
+                    recovery_hook(ledger,cmd,issued,auth,clock)
+                recovery=[]
+                observed_work=[]
+                for _ in range(1120 if recovery_hook is not None else 20):
+                    worker=L.integrated_gateway(executor=executor,environment=L.BROKER_ENV,transport=transport,
+                        clock=clock,ledger_conn=ledger,enforce_preflight=False,domain_domains=restarted_domains)
+                    kwargs = {'max_payload_decodes': 1} if exhaust_first_recovery and not observed_work else {}
+                    current = worker._domain_coordinator.resume_domain_reconciliation(**kwargs)
+                    recovery.extend(current)
+                    observed_work.append(worker._domain_coordinator.last_recovery_work)
+                    if kwargs:
+                        assert any(r.get('outcome') == 'budget_exhausted' for r in current), current
+                        assert not any(r.get('outcome') == 'no_receipt' for r in current), current
+                        assert pump.get(status['operation_id'],now=clock())['status']=='awaiting_confirmation'
+                        assert pump.accounting_for_resource(auth['resource_key'],now=clock())['delivered_today_ml']==0
+                    assert all((expect_budget_violation or w['commands']<=10) and
+                               w['rows']<=64 and w['decodes']<=64 and w['attempts']<=10
+                               for w in observed_work)
+                    if any(x.get('outcome')=='measurement_confirmed' for x in recovery):
+                        break
+                assert any(x.get('outcome')=='measurement_confirmed' for x in recovery),recovery[-10:]
+                if expect_budget_violation:
+                    assert max(w['commands'] for w in observed_work)>10,observed_work
+                if recovery_hook is not None:
+                    print('D37_MUTATED_WORK' if expect_budget_violation else 'D37_ACTUAL_WORK',json.dumps({'calls':len(observed_work),
+                        **{k:max(w[k] for w in observed_work) for k in ('commands','rows','decodes','attempts','lookups')}},sort_keys=True))
                 again=worker._domain_coordinator.resume_domain_reconciliation()
                 assert all(not x.get('domain_advanced') for x in again)
                 assert [tuple(x) for x in ledger.execute('SELECT command_id,state,attempt_no FROM f03_command_outbox ORDER BY command_id')]==outbox_before

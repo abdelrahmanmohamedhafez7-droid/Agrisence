@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="0" skipped="0" tests="4" time="9.581" timestamp="2026-12-14T18:08:38.639611+00:00" hostname="e2b.local"><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_measurement_recovery_before_confirmation" time="2.183"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+D32_ACCOUNTING_EVIDENCE {"accounting_delta_ml": 140.0, "confirmation_event_id": "f04-authenticated-measurement:result:c9f5c9c6f21ce93ef1d47f0a445c6d1df954eb4e5ece726d311069f11a51d5b2", "duration_s": 7.0, "measurement_receipt_id": "result:c9f5c9c6f21ce93ef1d47f0a445c6d1df954eb4e5ece726d311069f11a51d5b2", "operation_id": "sim-f03-4e4813a9f6804f606e7c40c72e2afede", "run_command_id": "cmd-99c1f9440cd04f86bbae1f7ec9730991", "sensor_flow_ml_per_min": 1200.0, "start": "2026-12-14T18:08:41.123456Z", "stop": "2026-12-14T18:08:48.123456Z", "stop_command_id": "cmd-f7b46e82e25146a5b5bc1e52b6c23646"}
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_measurement_recovery_after_confirmation_before_resolution" time="2.150"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+D32_ACCOUNTING_EVIDENCE {"accounting_delta_ml": 140.0, "confirmation_event_id": "f04-authenticated-measurement:result:b4e7f7a13cf37bb8e684ce17f6a8dacf975a1dd23803e7a162e110b4c58b30d2", "duration_s": 7.0, "measurement_receipt_id": "result:b4e7f7a13cf37bb8e684ce17f6a8dacf975a1dd23803e7a162e110b4c58b30d2", "operation_id": "sim-f03-4e4813a9f6804f606e7c40c72e2afede", "run_command_id": "cmd-7c35245ff3d14c5e82f5655bb5b35016", "sensor_flow_ml_per_min": 1200.0, "start": "2026-12-14T18:08:43.123456Z", "stop": "2026-12-14T18:08:50.123456Z", "stop_command_id": "cmd-da8ea33ac4e84531bdedee3013e9940c"}
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_recovery_discovers_stop_receipt_before_link_creation" time="2.406"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_operation_evidence_connected" name="test_OE10_restart_after_admission_resumes_without_retransmission" time="2.090"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+D32_ACCOUNTING_EVIDENCE {"accounting_delta_ml": 140.0, "confirmation_event_id": "f04-authenticated-measurement:result:8629f7d31ffaf0471af3659998db3815d9618a8f75de90e7bcc0b098ebf99ece", "duration_s": 7.0, "measurement_receipt_id": "result:8629f7d31ffaf0471af3659998db3815d9618a8f75de90e7bcc0b098ebf99ece", "operation_id": "sim-f03-4e4813a9f6804f606e7c40c72e2afede", "run_command_id": "cmd-60690c2cde944513a6f2c1ac31b15367", "sensor_flow_ml_per_min": 1200.0, "start": "2026-12-14T18:08:48.123456Z", "stop": "2026-12-14T18:08:55.123456Z", "stop_command_id": "cmd-9fd2cf4fd4554494bc09c4860ed328f9"}
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase></testsuite></testsuites>

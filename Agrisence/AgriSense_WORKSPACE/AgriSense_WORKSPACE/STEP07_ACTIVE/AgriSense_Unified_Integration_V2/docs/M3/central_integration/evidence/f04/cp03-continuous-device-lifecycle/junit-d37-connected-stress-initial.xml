@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="27.173" timestamp="2026-12-14T17:59:31.667149+00:00" hostname="e2b.local"><testcase classname="tests.test_f04_d37_connected_stress" name="test_d37_actual_connected_recovery_after_10000_commands_and_5000_receipts_each" time="26.709"><failure message="KeyError: 'delivered_ml'">tests/test_f04_d37_connected_stress.py:44: in test_d37_actual_connected_recovery_after_10000_commands_and_5000_receipts_each
+    _normal_run(tmp_path, f04_plugin_path, qualified=True, measurement=True,
+tests/test_f04_normal_receiver_reconcile.py:795: in _normal_run
+    assert any(row['delivered_ml']==expected+2 for row in historical)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_f04_normal_receiver_reconcile.py:795: in &lt;genexpr&gt;
+    assert any(row['delivered_ml']==expected+2 for row in historical)
+               ^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'delivered_ml'</failure><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+D37_ACTUAL_WORK {"attempts": 6, "calls": 1001, "commands": 10, "decodes": 30, "lookups": 19, "rows": 18}
+D32_ACCOUNTING_EVIDENCE {"accounting_delta_ml": 140.0, "confirmation_event_id": "f04-authenticated-measurement:result:3481d91ddf952ca2ce6da413000276653d09d7923623e5dee3d6ca81e157c783", "duration_s": 7.0, "measurement_receipt_id": "result:3481d91ddf952ca2ce6da413000276653d09d7923623e5dee3d6ca81e157c783", "operation_id": "sim-f03-4e4813a9f6804f606e7c40c72e2afede", "run_command_id": "cmd-780a173941424211895b84cc5d645d0e", "sensor_flow_ml_per_min": 1200.0, "start": "2026-12-14T17:59:33.123456Z", "stop": "2026-12-14T17:59:40.123456Z", "stop_command_id": "cmd-f32f303c7f59440abde036b0f4daf57c"}
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase></testsuite></testsuites>

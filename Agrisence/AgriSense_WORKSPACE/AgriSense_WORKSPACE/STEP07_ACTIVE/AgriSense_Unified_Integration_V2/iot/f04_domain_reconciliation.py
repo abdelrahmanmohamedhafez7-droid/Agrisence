@@ -92,6 +92,8 @@ def _receipt_verdict(kind: str, payload_json):
     A resumed reconciliation must be driven by what the device actually said, which is
     the stored payload -- not by a caller's re-description of it after the restart.
     """
+    from iot.f04_recovery_work import payload_decode
+    payload_decode()
     import json
     try:
         body = json.loads(payload_json) if isinstance(payload_json, (str, bytes)) else {}
@@ -110,6 +112,8 @@ def _receipt_verdict(kind: str, payload_json):
 
 def _receipt_observed_at(payload_json):
     """The device-attested instant, from the durable payload."""
+    from iot.f04_recovery_work import payload_decode
+    payload_decode()
     import json
     try:
         body = json.loads(payload_json) if isinstance(payload_json, (str, bytes)) else {}
@@ -515,6 +519,8 @@ class DomainReconciliationCoordinator:
         This establishes correlation only. It is not an authenticated owner
         observation or water measurement, and never invokes a pump transition.
         """
+        from iot.f04_recovery_work import nested_attempt
+        nested_attempt()
         import hashlib
         import json
         import rfc8785
@@ -526,10 +532,10 @@ class DomainReconciliationCoordinator:
         if f03_ledger.get_command(self._conn, command.command_id) != command:
             raise DomainReconciliationRefused('correlate', 'stop_durable_command_mismatch')
         durable = self._admitted_receipt(command.command_id, kind)
-        wire = self._conn.execute(
-            'SELECT wire_payload,wire_payload_sha256,wire_sha256,wire_session_id,wire_device_id,'
-            'wire_issuer_node,wire_authority_revision FROM f03_command_ledger WHERE command_id=?',
-            (command.command_id,)).fetchone()
+        from iot.f04_recovery_work import command_projection
+        wire = command_projection(self._conn, command.command_id,
+            ('wire_payload','wire_payload_sha256','wire_sha256','wire_session_id',
+             'wire_device_id','wire_issuer_node','wire_authority_revision'))
         if durable is None or wire is None or wire[0] is None:
             raise DomainReconciliationRefused('correlate', 'stop_receipt_or_wire_missing')
         content_bytes = bytes(wire[0]); digest = hashlib.sha256(content_bytes).hexdigest()
@@ -539,6 +545,8 @@ class DomainReconciliationCoordinator:
             raise DomainReconciliationRefused('correlate', 'stop_receipt_wire_mismatch')
         f03_connected._revalidated_command(self._conn, {'command_id':command.command_id,
             'node_id':command.node_id, 'wire_payload':content_bytes, 'wire_sha256':digest})
+        from iot.f04_recovery_work import payload_decode
+        payload_decode()
         content = json.loads(content_bytes)
         wrapper_hash = hashlib.sha256(rfc8785.dumps({'content':content,'session_id':wire[3],
                                                     'sha256':digest})).hexdigest()
@@ -556,9 +564,8 @@ class DomainReconciliationCoordinator:
         if issued['command_id'] != run.command_id:
             raise DomainReconciliationRefused('correlate','stop_original_run_ambiguous')
         f03_connected._revalidated_command(self._conn, issued)
-        run_identity = self._conn.execute(
-            'SELECT wire_session_id,wire_device_id,wire_issuer_node,wire_authority_revision '
-            'FROM f03_command_ledger WHERE command_id=?', (run.command_id,)).fetchone()
+        run_identity = command_projection(self._conn, run.command_id,
+            ('wire_session_id','wire_device_id','wire_issuer_node','wire_authority_revision'))
         if run_identity is None or tuple(run_identity) != tuple(wire[3:7]):
             raise DomainReconciliationRefused('correlate','stop_run_issuance_mismatch')
         prep = self._conn.execute('SELECT environment,resource_key,event_id,domain_operation_id,state,command_id '
@@ -601,7 +608,7 @@ class DomainReconciliationCoordinator:
                 raise DomainReconciliationRefused('correlate','stop_owner_operation_missing')
             owner._validate_stop_owner_identity(c,record,{'run':run,'target':target,'creation_event_id':prep[2]})
             claims = self._conn.execute('SELECT attempt_no,owner_token,reserved_at_utc,reserved_by FROM f03_command_outbox '
-                                        'WHERE command_id=? ORDER BY attempt_no',(command.command_id,)).fetchall()
+                                        'WHERE command_id=? ORDER BY attempt_no LIMIT 2',(command.command_id,)).fetchall()
             if (len(claims)!=1 or claims[0][0] != intent['attempt_no'] or not claims[0][2] or
                 claims[0][2] != admission['reserved_at_utc'] or claims[0][1] != claims[0][3] or
                 hashlib.sha256(claims[0][1].encode()).hexdigest() != intent['owner_token_sha256']):
@@ -620,6 +627,8 @@ class DomainReconciliationCoordinator:
 
     def _observe_authenticated_stop(self, command, link, *, validate_only=False):
         """Apply a simulated stop only from durable gateway provenance and receipt."""
+        from iot.f04_recovery_work import nested_attempt
+        nested_attempt()
         import hashlib, json
         from iot import f01_contracts as F01
         from iot.f03_contracts import content_digest
@@ -637,33 +646,36 @@ class DomainReconciliationCoordinator:
         # the remaining population for competing applied state results.
         receipt = None
         if saved is not None:
-            row = self._conn.execute(
-                'SELECT receipt_id,kind,command_sha256,payload_json,received_at_utc,applied,command_id '
-                'FROM f03_operation_inbox WHERE receipt_id=?', (saved['receipt_id'],)).fetchone()
+            from iot.f04_recovery_work import CURRENT
+            sql = ('SELECT receipt_id,kind,command_sha256,payload_json,received_at_utc,applied,command_id '
+                   'FROM f03_operation_inbox WHERE receipt_id=?')
+            work = CURRENT.get()
+            row = (work.one(self._conn, sql, (saved['receipt_id'],)) if work else
+                   self._conn.execute(sql, (saved['receipt_id'],)).fetchone())
             if (row is not None and row[6] == command.command_id and row[1] == 'result'
                     and row[5] and (_receipt_payload(row[3]) or {}).get('evidence_kind') != 'operation_evidence'):
                 receipt = tuple(row[:6])
 
-        # Preserve the established semantic conflict rule: operation evidence is
-        # not a competing state result, applied=0 is not an admitted state result,
-        # and missing or multiple qualifying results must refuse. Iteration stops
-        # at a second state result, but this loop is NOT YET a bounded recurring
-        # recovery algorithm: arbitrarily many measurement rows may precede it.
-        # Do not treat the exact PK lookup or iterator as proof of absence.
-        count = 0
-        only = None
-        for row in self._conn.execute(
-                "SELECT receipt_id,kind,command_sha256,payload_json,received_at_utc,applied "
-                "FROM f03_operation_inbox WHERE command_id=? AND kind='result' AND applied=1",
-                (command.command_id,)):
-            if (_receipt_payload(row[3]) or {}).get('evidence_kind') == 'operation_evidence':
-                continue
-            count += 1
-            only = tuple(row)
-            if count > 1:
-                break
-        if count != 1:
+        # The qualified expression index represents the complete immutable F03
+        # population, transactionally maintained on every insert. The LIMIT 2
+        # distinguishes zero, exactly one and conflicting results without walking
+        # measurement histories. Non-indexed older callers retain the legacy path.
+        from iot import f04_recovery_index
+        if f04_recovery_index.available(self._conn):
+            applicable = f04_recovery_index.stop_states(self._conn, command.command_id)
+        else:
+            applicable = []
+            for row in self._conn.execute(
+                    "SELECT receipt_id,kind,command_sha256,payload_json,received_at_utc,applied "
+                    "FROM f03_operation_inbox WHERE command_id=? AND kind='result' AND applied=1",
+                    (command.command_id,)):
+                if (_receipt_payload(row[3]) or {}).get('evidence_kind') != 'operation_evidence':
+                    applicable.append(tuple(row))
+                    if len(applicable) > 1:
+                        break
+        if len(applicable) != 1:
             raise DomainReconciliationRefused('reconcile','stop_result_missing_or_conflicting')
+        only = applicable[0]
         if saved is None:
             return {'domain_advanced':False,'axis':'stop_observation_unqualified',
                     'domain_outcome':'unconfirmed','reason':'authenticated receipt provenance missing'}
@@ -675,6 +687,8 @@ class DomainReconciliationCoordinator:
         encoded=saved['evidence_json']
         if hashlib.sha256(encoded.encode()).hexdigest() != saved['evidence_sha256']:
             raise DomainReconciliationRefused('reconcile','stop_provenance_integrity')
+        from iot.f04_recovery_work import payload_decode
+        payload_decode()
         evidence=json.loads(encoded)
         raw=bytes(saved['raw_message'])
         try:
@@ -683,11 +697,12 @@ class DomainReconciliationCoordinator:
         except Exception as exc:
             raise DomainReconciliationRefused('reconcile','stop_provenance_message_invalid') from exc
         payload=_receipt_payload(receipt[3]) or {}
-        issuance=self._conn.execute('SELECT wire_credential_id,wire_session_id,wire_authority_revision '
-                                    'FROM f03_command_ledger WHERE command_id=?',(command.command_id,)).fetchone()
+        from iot.f04_recovery_work import command_projection
+        issuance=command_projection(self._conn, command.command_id,
+                    ('wire_credential_id','wire_session_id','wire_authority_revision'))
         if (issuance is None or saved['version'] != 1 or saved['receipt_id'] != receipt[0] or
             saved['authorization_id'] != auth['authorization_id'] or receipt[2] != evidence.get('issued_sha256') or
-            content_digest(json.loads(receipt[3])) != evidence.get('inbox_payload_sha256') or
+            content_digest(_receipt_payload(receipt[3])) != evidence.get('inbox_payload_sha256') or
             hashlib.sha256(raw).hexdigest() != evidence.get('raw_wrapper_sha256') or
             message.content_sha256 != evidence.get('content_sha256') or
             (message.kind,message.event_id,message.sequence,message.sent_at,message.node_id,message.session_id,
@@ -750,6 +765,8 @@ class DomainReconciliationCoordinator:
 
     def _reconcile_authenticated_measurement(self, command, link):
         """Consume only exact broker-qualified historical measurement of this RUN."""
+        from iot.f04_recovery_work import nested_attempt
+        nested_attempt()
         import hashlib, json
         from iot import f01_contracts as F01, f03_connected, f03_ledger
         from iot.f03_contracts import content_digest
@@ -763,15 +780,22 @@ class DomainReconciliationCoordinator:
         if hashlib.sha256(encoded.encode()).hexdigest()!=proof['evidence_sha256']:
             raise DomainReconciliationRefused('reconcile','measurement_provenance_integrity')
         try:
+            from iot.f04_recovery_work import payload_decode
+            payload_decode()
             evidence=json.loads(encoded)
             message=F01.validate_message(raw,expected_deployment=F01.Deployment(command.mode,command.environment),
                                          expected_protocol_version=F01.PROTOCOL_VERSION_V3)
         except Exception as exc:
             raise DomainReconciliationRefused('reconcile','measurement_provenance_invalid') from exc
-        inbox=self._conn.execute('SELECT kind,command_id,command_sha256,payload_json,payload_sha256,received_at_utc,applied '
-               'FROM f03_operation_inbox WHERE receipt_id=?',(proof['receipt_id'],)).fetchone()
-        issuance=self._conn.execute('SELECT wire_credential_id,wire_session_id,wire_authority_revision,disposition '
-               'FROM f03_command_ledger WHERE command_id=?',(command.command_id,)).fetchone()
+        from iot.f04_recovery_work import CURRENT
+        sql=('SELECT kind,command_id,command_sha256,payload_json,payload_sha256,received_at_utc,applied '
+             'FROM f03_operation_inbox WHERE receipt_id=?')
+        work=CURRENT.get()
+        inbox=(work.one(self._conn,sql,(proof['receipt_id'],)) if work else
+               self._conn.execute(sql,(proof['receipt_id'],)).fetchone())
+        from iot.f04_recovery_work import command_projection
+        issuance=command_projection(self._conn, command.command_id,
+                    ('wire_credential_id','wire_session_id','wire_authority_revision','disposition'))
         if inbox is None or issuance is None:
             raise DomainReconciliationRefused('reconcile','measurement_receipt_missing')
         payload=_receipt_payload(inbox[3]) or {}; body=message.body; ev=getattr(body,'evidence',None)
@@ -824,6 +848,9 @@ class DomainReconciliationCoordinator:
             raise DomainReconciliationRefused('reconcile','measurement_stop_provenance_mismatch')
         with owner.store._lock, owner.store._connect() as c:
             stopproof=c.execute('SELECT evidence_json FROM pump_stop_receipt_provenance WHERE command_id=?',(stop.command_id,)).fetchone()
+            if stopproof:
+                from iot.f04_recovery_work import payload_decode
+                payload_decode()
             stopmeta=json.loads(stopproof[0]) if stopproof else {}
             auth=c.execute('SELECT state,owner_version FROM pump_stop_authorizations WHERE authorization_id=?',(proof['authorization_id'],)).fetchone()
         if (auth is None or auth['state'] not in ('observed','resolved') or
@@ -1026,8 +1053,14 @@ class DomainReconciliationCoordinator:
         resolved here either: the inbox has already recorded both, and this method
         simply applies F03's ordering. Conflict handling stays the inbox's.
         """
-        from iot import f03_inbox
+        from iot import f03_inbox, f04_recovery_index
         from iot.f03_contracts import instant_sort_key
+
+        if f04_recovery_index.available(self._conn):
+            row = f04_recovery_index.admitted(self._conn, command_id, kind)
+            if row is None:
+                return None
+            return (row[0], kind, row[2], row[3], row[4])
 
         candidates = []
         for receipt in f03_inbox.receipts_for(self._conn, command_id):
@@ -1088,81 +1121,98 @@ class DomainReconciliationCoordinator:
             chosen = min(candidates, key=lambda c: (c[0], c[1]))
         return (chosen[1], kind, chosen[3], chosen[4], chosen[5])
 
-    def resume_domain_reconciliation(self, *, limit: int = 100) -> list:
-        """Resume DOMAIN reconciliation from durable receipts, after a crash.
+    def resume_domain_reconciliation(self, *, limit: int = 100,
+                                     max_receipt_rows: int = 64,
+                                     max_payload_decodes: int = 64,
+                                     max_reconciliation_attempts: int = 10) -> list:
+        """Bounded, receipt-driven recovery; never retransmit or invent evidence.
 
-        The failure this exists for: the receipt was admitted and is durable, the
-        process died before the domain advanced. Nothing on the wire needs to happen
-        again -- the device already told us. So this walks the durable links, finds
-        those whose domain operation is not in a terminal state, and replays the
-        receipt-driven reconciliation.
-
-        Three hard limits, each of which is the point:
-
-        * it NEVER transmits. No outbox row is read, claimed or sent here.
-        * it NEVER marks anything retry-eligible. The outbox's own state is untouched.
-        * it is driven by the DURABLE receipt payload, not by a caller's summary of it,
-          so a restart cannot change what the device said.
-
-        Replays are idempotent because the reconciliation event id is derived from the
-        command id and the receipt kind: a second pass resolves the same event.
+        SQLite's transactionally maintained, exact-version expression index is a
+        derived index over immutable F03 receipts, not an independent evidence
+        source. It gives complete semantic selections and detects later inserts,
+        including keys before any scheduling cursor. Index construction is a
+        separate one-time cost and requires the live F03 owned lease.
         """
-        from iot import f03_inbox, f03_ledger as ledger_mod
-
-        resumed = []
-        for row in self._unfinished_links(limit=limit):
-            command_id, operation_id, resource_key = row
-            try:
-                command = ledger_mod.get_command(self._conn, command_id)
-            except Exception as exc:                  # noqa: BLE001
-                resumed.append({'command_id': command_id, 'outcome': 'command_unreadable',
-                                'detail': f'{type(exc).__name__}'})
-                continue
-            if command is None:
-                resumed.append({'command_id': command_id, 'outcome': 'no_durable_command'})
-                continue
-            receipts = f03_inbox.receipts_for(self._conn, command_id)
-            if not receipts:
-                # The link is resolved but no receipt ever arrived. There is nothing to
-                # reconcile FROM: inventing a result would fabricate exactly the physical
-                # fact this module refuses to fabricate.
-                resumed.append({'command_id': command_id, 'outcome': 'no_receipt',
-                                'domain_resumable': False})
-                continue
-            for receipt_id, kind, _sha, payload_json, _received, applied in receipts:
-                payload = _receipt_payload(payload_json) or {}
-                if not applied and not (kind == 'result' and payload.get('evidence_kind') == 'operation_evidence'):
-                    continue
-                if kind == 'result' and payload.get('evidence_kind') == 'operation_evidence':
-                    kind = 'operation_evidence'
-                verdict = _receipt_verdict(kind, payload_json)
-                observed_at = _receipt_observed_at(payload_json)
-                try:
-                    result = self.reconcile_on_receipt(
-                        command, kind=kind, outcome=verdict,
-                        observed_at=observed_at)
-                except DomainReconciliationRefused as exc:
-                    resumed.append({'command_id': command_id, 'kind': kind,
-                                    'outcome': 'refused', 'reason': exc.reason})
-                    continue
-                except Exception as exc:              # noqa: BLE001
-                    resumed.append({'command_id': command_id, 'kind': kind,
-                                    'outcome': 'unfinished',
-                                    'detail': f'{type(exc).__name__}: {str(exc)[:120]}'})
-                    continue
-                resumed.append({'command_id': command_id, 'kind': kind,
-                                'outcome': result.get('axis'),
-                                'domain_advanced': result.get('domain_advanced'),
-                                'status': result.get('status')})
-        return resumed
-
-    def _unfinished_links(self, *, limit: int) -> list:
+        from iot import f03_ledger as ledger_mod, f04_recovery_index as idx
+        from iot.f04_recovery_work import CURRENT, RecoveryWork, RecoveryBudgetExhausted
         if type(limit) is not int or limit < 1:
             raise ValueError('recovery limit must be a positive integer')
-        # Bound work by *visited ledger commands*, not returned candidates. An
-        # ordered keyset page prevents a worker restart from sorting or rescanning
-        # the entire historical link population. All links refer to ledger commands.
-        # The index is created once; it is a scheduling aid, never authority.
+        work = RecoveryWork(max_commands=10, max_rows=max_receipt_rows,
+                            max_decodes=max_payload_decodes,
+                            max_attempts=max_reconciliation_attempts)
+        # The index is provisioned and validated before the recurring budget starts.
+        idx.install_owned(self._conn)
+        self._prepare_recovery_cursor()
+        resumed = []
+        self.last_recovery_work = work.snapshot()
+        token = CURRENT.set(work)
+        try:
+            for command_id, operation_id, resource_key in self._unfinished_links(limit=min(limit, work.max_commands)):
+                try:
+                    command = ledger_mod.get_command(self._conn, command_id)
+                except RecoveryBudgetExhausted:
+                    raise
+                except Exception as exc:  # noqa: BLE001
+                    resumed.append({'command_id': command_id, 'outcome': 'command_unreadable',
+                                    'detail': type(exc).__name__})
+                    continue
+                if command is None:
+                    resumed.append({'command_id': command_id, 'outcome': 'no_durable_command'})
+                    continue
+                state = self._conn.execute('SELECT phase FROM f04_recovery_phase WHERE command_id=?',
+                                           (command_id,)).fetchone()
+                phase = state[0] if state is not None else 0
+                if type(phase) is not int or phase not in (0, 1, 2):
+                    raise RuntimeError('corrupt recovery scheduling phase')
+                kinds = ('ack', 'result', 'operation_evidence')
+                saw_receipt = False
+                for offset in range(3):
+                    n = (phase + offset) % 3
+                    kind = kinds[n]
+                    receipt = idx.candidate(self._conn, command_id, kind)
+                    if receipt is not None:
+                        saw_receipt = True
+                        work.charge('attempts')
+                        verdict = _receipt_verdict(kind, receipt[3])
+                        observed_at = _receipt_observed_at(receipt[3])
+                        try:
+                            result = self.reconcile_on_receipt(command, kind=kind, outcome=verdict,
+                                                               observed_at=observed_at)
+                        except RecoveryBudgetExhausted:
+                            raise
+                        except DomainReconciliationRefused as exc:
+                            if work.exhausted:
+                                raise RecoveryBudgetExhausted('nested budget exhausted') from exc
+                            resumed.append({'command_id': command_id, 'kind': kind,
+                                            'outcome': 'refused', 'reason': exc.reason})
+                        except Exception as exc:  # noqa: BLE001
+                            if work.exhausted:
+                                raise RecoveryBudgetExhausted('nested budget exhausted') from exc
+                            resumed.append({'command_id': command_id, 'kind': kind,
+                                            'outcome': 'unfinished',
+                                            'detail': f'{type(exc).__name__}: {str(exc)[:120]}'})
+                        else:
+                            resumed.append({'command_id': command_id, 'kind': kind,
+                                            'outcome': result.get('axis'),
+                                            'domain_advanced': result.get('domain_advanced'),
+                                            'status': result.get('status')})
+                    # A crash before this write repeats the same idempotent phase.
+                    # Phase is only fairness scheduling, never receipt authority.
+                    self._conn.execute('INSERT INTO f04_recovery_phase(command_id,phase) VALUES(?,?) '
+                        'ON CONFLICT(command_id) DO UPDATE SET phase=excluded.phase',
+                        (command_id, (n + 1) % 3))
+                if not saw_receipt:
+                    resumed.append({'command_id': command_id, 'outcome': 'no_receipt',
+                                    'domain_resumable': False})
+        except RecoveryBudgetExhausted:
+            resumed.append({'outcome': 'budget_exhausted', 'reconciliation_required': True})
+        finally:
+            CURRENT.reset(token)
+            self.last_recovery_work = work.snapshot()
+        return resumed
+
+    def _prepare_recovery_cursor(self):
+        """Validate/install scheduling objects outside the recurring work budget."""
         if self._conn.in_transaction:
             raise RuntimeError('recovery discovery requires its own transaction boundary')
         cursor_ddl = ('CREATE TABLE f04_recovery_cursor '
@@ -1179,6 +1229,11 @@ class DomainReconciliationCoordinator:
                 self._conn.execute(ddl)
             elif tuple(existing) != (kind,ddl):
                 raise RuntimeError('incompatible recovery scheduling schema: '+name)
+
+    def _unfinished_links(self, *, limit: int) -> list:
+        if type(limit) is not int or limit < 1:
+            raise ValueError('recovery limit must be a positive integer')
+        self._prepare_recovery_cursor()
         saved = self._conn.execute('SELECT command_id FROM f04_recovery_cursor WHERE singleton=1').fetchone()
         cursor = saved[0] if saved else None
         query = (
@@ -1187,26 +1242,48 @@ class DomainReconciliationCoordinator:
             "THEN EXISTS(SELECT 1 FROM f03_operation_inbox i WHERE i.command_id=c.command_id "
             "AND i.kind='result' AND i.applied=1) ELSE 0 END "
             "FROM f03_command_ledger c LEFT JOIN f03_domain_link l ON l.command_id=c.command_id ")
-        rows = []
-        if cursor is not None:
-            rows = self._conn.execute(query+'WHERE c.command_id>? ORDER BY c.command_id LIMIT ?',
-                                      (cursor,limit)).fetchall()
-        if len(rows) < limit:
-            if cursor is None:
-                rows = self._conn.execute(query+'ORDER BY c.command_id LIMIT ?', (limit,)).fetchall()
-            else:
-                rows += self._conn.execute(query+'WHERE c.command_id<=? ORDER BY c.command_id LIMIT ?',
-                                           (cursor,limit-len(rows))).fetchall()
+        from iot.f04_recovery_work import CURRENT
+        work = CURRENT.get()
+        # Fetch one ledger row at a time. Fetching a whole outer page before
+        # nested work would consume the budget and starve linked validation.
+        # A yielded candidate is not cursor-advanced until all phases complete.
         def completed_rows():
-            for row in rows:
+            visited = 0
+            lower = cursor
+            wrapped = cursor is None
+            while visited < limit:
+                if work is not None:
+                    work.require('commands')
+                    # The indexed EXISTS may inspect one STOP result row.
+                    work.require('rows')
+                if lower is None:
+                    row = self._conn.execute(query+'ORDER BY c.command_id LIMIT 1').fetchone()
+                else:
+                    upper = ' AND c.command_id<=?' if wrapped and cursor is not None else ''
+                    params = (lower, cursor) if upper else (lower,)
+                    row = self._conn.execute(query+'WHERE c.command_id>?'+upper+
+                                             ' ORDER BY c.command_id LIMIT 1',params).fetchone()
+                if row is None:
+                    if cursor is not None and not wrapped:
+                        lower = None
+                        wrapped = True
+                        # Wrap page is constrained below to avoid a duplicate.
+                        continue
+                    break
+                if wrapped and cursor is not None and row[0] > cursor:
+                    break
+                visited += 1
+                if work is not None:
+                    work.charge('commands')
+                    if row[5]:
+                        work.charge('rows')
                 if row[3] == 1 or row[5]:
-                    # A crash before the caller completes repeats this candidate;
-                    # even non-candidates advance the cursor after examination.
                     yield tuple(row[:3])
                 if self._conn.in_transaction:
                     raise RuntimeError('recovery cursor cannot join an unrelated transaction')
                 self._conn.execute('INSERT INTO f04_recovery_cursor(singleton,command_id) VALUES(1,?) '
                     'ON CONFLICT(singleton) DO UPDATE SET command_id=excluded.command_id', (row[0],))
+                lower = row[0]
         return completed_rows()
 
     def unfinished_reconciliations(self) -> list:
@@ -1767,6 +1844,8 @@ def _as_positive_seconds(value):
 
 def _receipt_payload(payload_json):
     """The DURABLE receipt payload, parsed. The only authoritative receipt record."""
+    from iot.f04_recovery_work import payload_decode
+    payload_decode()
     import json
     if payload_json is None:
         return None

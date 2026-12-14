@@ -929,7 +929,10 @@ def _connect_read_only(path: Path) -> sqlite3.Connection:
     promise about the code path.
     """
     uri = f'{path.as_uri()}?mode=ro'
-    return sqlite3.connect(uri, uri=True, isolation_level=None)
+    conn = sqlite3.connect(uri, uri=True, isolation_level=None)
+    from iot.f04_recovery_index import register
+    register(conn)
+    return conn
 
 
 def _connect_non_creating(path: Path) -> sqlite3.Connection:
@@ -944,7 +947,10 @@ def _connect_non_creating(path: Path) -> sqlite3.Connection:
     is absent, so there is no window in which this function can produce an empty ledger.
     """
     uri = f'{path.as_uri()}?mode=rw'
-    return sqlite3.connect(uri, uri=True, isolation_level=None)
+    conn = sqlite3.connect(uri, uri=True, isolation_level=None)
+    from iot.f04_recovery_index import register
+    register(conn)
+    return conn
 
 
 def ledger_identity(root) -> str:
@@ -1237,6 +1243,8 @@ def provision(root, *, installed_at_utc: str,
         return existing
 
     conn = sqlite3.connect(path, isolation_level=None)
+    from iot.f04_recovery_index import register
+    register(conn)
     try:
         conn.row_factory = sqlite3.Row
         conn.execute('PRAGMA foreign_keys = ON')
