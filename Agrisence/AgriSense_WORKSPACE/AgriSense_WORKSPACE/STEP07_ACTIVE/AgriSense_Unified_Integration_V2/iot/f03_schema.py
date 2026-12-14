@@ -34,6 +34,7 @@ import contextlib
 import os
 import sqlite3
 import stat
+import threading
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -490,6 +491,8 @@ def require_live_owned_handle(conn, *, consumer: str):
             raise OwnershipRecordError(
                 f'{consumer} requires an OWNED admitted handle; a raw connection carries no '
                 'connected authority. Use iot.f03_schema.admit_owned()')
+    if getattr(holder, '_owner_pid', None) != os.getpid():
+        raise OwnershipRecordError(f'{consumer}: inherited owner handle is not usable in this process')
     if getattr(holder, '_closed', True):
         raise OwnershipRecordError(
             f'{consumer} was given a CLOSED admitted handle; a closed handle holds no lease')
@@ -539,7 +542,8 @@ class AdmittedLedger:
     not that admission uses it.
     """
 
-    __slots__ = ('conn', 'root', 'assignment', '_lock', '_closed')
+    __slots__ = ('conn', 'root', 'assignment', '_lock', '_closed', '_owner_pid',
+                 '_consumer_guard', '_bound_consumer')
 
     def __init__(self, conn, root, assignment, lock):
         self.conn = conn
@@ -547,7 +551,42 @@ class AdmittedLedger:
         self.assignment = assignment
         self._lock = lock
         self._closed = False
+        self._owner_pid = os.getpid()
+        self._consumer_guard = threading.RLock()
+        self._bound_consumer = None
         _LIVE_HANDLES[id(conn)] = self
+
+    def bind_lifetime_consumer(self, consumer):
+        """Keep this owner alive for one cooperating effecting consumer.
+
+        The consumer must release only after its own capability has stopped.
+        This is a lifecycle interlock, not authorization or a sandbox.
+        """
+        if consumer is None:
+            raise OwnershipRecordError('a lifetime consumer identity is required')
+        with self._consumer_guard:
+            if self._owner_pid != os.getpid() or self._closed:
+                raise OwnershipRecordError('owner is closed or inherited')
+            if self._bound_consumer is not None and self._bound_consumer is not consumer:
+                raise OwnershipRecordError('another lifetime consumer is bound')
+            self._bound_consumer = consumer
+
+    def release_lifetime_consumer(self, consumer):
+        with self._consumer_guard:
+            if self._owner_pid != os.getpid():
+                raise OwnershipRecordError('inherited owner cannot release a consumer')
+            if self._bound_consumer is not consumer:
+                raise OwnershipRecordError('lifetime consumer identity mismatch')
+            self._bound_consumer = None
+
+    def _begin_close(self):
+        with self._consumer_guard:
+            if self._closed:
+                return False
+            if self._bound_consumer is not None:
+                raise OwnershipRecordError('close effecting transport before releasing F03 ownership')
+            self._closed = True
+            return True
 
     # A usable connection surface: callers pass this straight to the connected APIs.
     def execute(self, *a, **kw):
@@ -586,7 +625,10 @@ class AdmittedLedger:
         """
         if self._closed:
             return
-        self._closed = True
+        if self._owner_pid != os.getpid():
+            raise OwnershipRecordError('an inherited owner handle cannot close the original lease')
+        if not self._begin_close():
+            return
         _LIVE_HANDLES.pop(id(self.conn), None)
 
         # ORDERING IS THE GUARANTEE. The durable record must be published WHILE THE LEASE IS

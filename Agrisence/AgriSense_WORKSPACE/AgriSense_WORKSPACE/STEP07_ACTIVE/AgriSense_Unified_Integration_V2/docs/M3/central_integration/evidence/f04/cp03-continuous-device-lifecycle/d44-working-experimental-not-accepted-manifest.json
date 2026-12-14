@@ -1,0 +1,235 @@
+{
+  "base_commit": "3f811fe4fe59603fa53873c59136b5b9a52e3dfe",
+  "files": [
+    {
+      "bytes": 669,
+      "git_status": "??",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f04/cp03-continuous-device-lifecycle/junit-d43-entry-a06.xml",
+      "sha256": "3fa8fef95138ec0565082150f8f6425b173ba2d160f49267c64830ebfb8a6442"
+    },
+    {
+      "bytes": 32166,
+      "git_status": "??",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f04/cp03-continuous-device-lifecycle/junit-d43-owner-focused.xml",
+      "sha256": "af3abdd91c11d90e9d9c305bfc28609a0f7a88e604395315c2123f1a5b9b9e02"
+    },
+    {
+      "bytes": 3503,
+      "git_status": "??",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f04/cp03-continuous-device-lifecycle/junit-d43-sender-connected-initial.xml",
+      "sha256": "e10a39074e890033f854ccc4fc10574dd1590417dbb9c0565cf4d20254f4b007"
+    },
+    {
+      "bytes": 7377,
+      "git_status": "??",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f04/cp03-continuous-device-lifecycle/junit-d43-sender-connected-retry.xml",
+      "sha256": "80e9bf79f9447d231c868963c0e17d4a46036e2af2754552da1d7541653f9af4"
+    },
+    {
+      "bytes": 1748,
+      "git_status": "??",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f04/cp03-continuous-device-lifecycle/junit-d43-sender-controls-initial.xml",
+      "sha256": "2fa841031d0900fbd10f9402138f7b1e3e8da7665bac0198c59b2cf48975bd6e"
+    },
+    {
+      "bytes": 3090,
+      "git_status": "??",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f04/cp03-continuous-device-lifecycle/junit-d43-sender-diagnostic.xml",
+      "sha256": "c6aef5b4347981072df04aaf9091ff15ddfc964644e6a9f33216a2714b566695"
+    },
+    {
+      "bytes": 15604,
+      "git_status": "??",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f04/cp03-continuous-device-lifecycle/junit-d43-sender-integrated-focused.xml",
+      "sha256": "4172a6474ebf86eae81ff1e2718abf837c3f70c18ac2b86238cf9c1a511e8b54"
+    },
+    {
+      "bytes": 3280,
+      "git_status": "??",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f04/cp03-continuous-device-lifecycle/junit-d43-supervision-prototype-focused.xml",
+      "sha256": "9802e19395a168de5623c6c0ee4e6b96d309771d00764a1551f779008778f806"
+    },
+    {
+      "bytes": 1947,
+      "git_status": "??",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f04/cp03-continuous-device-lifecycle/junit-d43-supervision-prototype-initial.xml",
+      "sha256": "05aabb83e5f302155f99f808f2ce614b76fecee8402a688a98b2b8641f55d400"
+    },
+    {
+      "bytes": 689,
+      "git_status": "??",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f04/cp03-continuous-device-lifecycle/junit-d43-supervision-prototype-retry.xml",
+      "sha256": "f2096762ace06d36604410851ee91c55661a9bb565100f07e07f08c1d5f25e38"
+    },
+    {
+      "bytes": 16944,
+      "git_status": "??",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f04/cp03-continuous-device-lifecycle/junit-d44-actual-gateway-focused.xml",
+      "sha256": "87b61f6ddf2391211b48febf55b6efb4693e3108d3933793f0c2116ffed035f4"
+    },
+    {
+      "bytes": 2096,
+      "git_status": "??",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f04/cp03-continuous-device-lifecycle/junit-d44-actual-gateway-initial.xml",
+      "sha256": "1069202444ccf9f54d512f714a5d2bb434c4029955c87a7c8d9b442903d62af1"
+    },
+    {
+      "bytes": 1585,
+      "git_status": "??",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f04/cp03-continuous-device-lifecycle/junit-d44-actual-gateway-retry.xml",
+      "sha256": "911115bfdc61621022afcf02a694db60c919ba440ee58f03e54aa1cdeec9a3ba"
+    },
+    {
+      "bytes": 398,
+      "git_status": "??",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f04/cp03-continuous-device-lifecycle/junit-d44-broker-environment-retry.xml",
+      "sha256": "c3891c0353cf271dbab45eaa1380baa3f2aad2d74f352b6f9090d67b1ae0508c"
+    },
+    {
+      "bytes": 1326,
+      "git_status": "??",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f04/cp03-continuous-device-lifecycle/junit-d44-broker-environment.xml",
+      "sha256": "bc4f7a61fb9b17ad95cf8ede87ab95fdd278307963b0f3d333695f97935224e6"
+    },
+    {
+      "bytes": 1486,
+      "git_status": "??",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f04/cp03-continuous-device-lifecycle/junit-d44-entry-a06.xml",
+      "sha256": "13b8d897a79a8cd72fb5acec7c4225ef7b8748b0b166c4c322ac3b45fced4486"
+    },
+    {
+      "bytes": 97779,
+      "git_status": "??",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f04/cp03-continuous-device-lifecycle/junit-d44-f03-historical-isolated.xml",
+      "sha256": "02e6dfbb6b5515241e3e77b6209947714fe28acad8ad7114523ff27d4194e847"
+    },
+    {
+      "bytes": 34852,
+      "git_status": "??",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f04/cp03-continuous-device-lifecycle/junit-d44-interlock-isolated.xml",
+      "sha256": "293b16231cbfa31ff618c1dc971716100203b362cefb55c044e3ac16444bcbd9"
+    },
+    {
+      "bytes": 32166,
+      "git_status": "??",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f04/cp03-continuous-device-lifecycle/junit-d44-owner-focused.xml",
+      "sha256": "84ef8d4ec51b13f9b054a43ba805c3b4fdaaf6edb9fc9b0cfea65ae31d910d96"
+    },
+    {
+      "bytes": 65704,
+      "git_status": " M",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f03_schema.py",
+      "sha256": "5ee829ec69cf8470d01661a0ad549df0aae7fcc9d987e18947207e9d51827594"
+    },
+    {
+      "bytes": 114837,
+      "git_status": " M",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_gateway.py",
+      "sha256": "38632ae8eead67533f536474a0effcbf89317f84f8e9d3ccdfc79ffe65e1fd04"
+    },
+    {
+      "bytes": 10192,
+      "git_status": "??",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_gateway_supervision.py",
+      "sha256": "eee647abbca9cd0acf4bd38aaedf1398e72e59f427a543511702196f1de71766"
+    },
+    {
+      "bytes": 57690,
+      "git_status": " M",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_mqtt_adapter.py",
+      "sha256": "50461b2e411d18f4a7d4dc604cdf74364671aae881a4e3faead9d08dcbe30d2d"
+    },
+    {
+      "bytes": 8680,
+      "git_status": "??",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_mqtt_lifecycle.py",
+      "sha256": "c12e164a0e7c5153e53c449c1fdc12bfad6aad40ebf2109a8529a3d68b45f56f"
+    },
+    {
+      "bytes": 3560,
+      "git_status": "??",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_sender_fence.py",
+      "sha256": "bac0cf8359a62adcce4f5e711bec36424a799843b99eb8ece54b696beaa3d090"
+    },
+    {
+      "bytes": 4402,
+      "git_status": "??",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_supervised_gateway.py",
+      "sha256": "11373f8fd61b23769592bee98d008c84e5ce607aa2df8da428d8a8af42561c11"
+    },
+    {
+      "bytes": 1019,
+      "git_status": "??",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/f04_d43_supervised_fixture.py",
+      "sha256": "05d34919b14485a53b1eaea241f746bb8aceafa407b0f974ad3eebad33e57df4"
+    },
+    {
+      "bytes": 512,
+      "git_status": "??",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/f04_d44_connected_support.py",
+      "sha256": "414901187987b761d68ab7c6433dc8aea6bf90c9d816efb78da3d3736cbe15c6"
+    },
+    {
+      "bytes": 2762,
+      "git_status": "??",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f03_d44_owner_interlock.py",
+      "sha256": "208f3956b674577ff8b8a90928b4837aa766ada4586a9511c138f2c32eba9680"
+    },
+    {
+      "bytes": 737,
+      "git_status": "??",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f04_d40_mqtt_wire.py",
+      "sha256": "cdaff8a2e99dca05478de0560b0fce47929542cd25d699738061f9aba72673df"
+    },
+    {
+      "bytes": 5549,
+      "git_status": "??",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f04_d40_network_owner.py",
+      "sha256": "b647051b2b86f596d55be78fb29f5f2fd0caaf098176352d2546d20eda13e9ac"
+    },
+    {
+      "bytes": 11478,
+      "git_status": "??",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f04_d41_owner_rendezvous.py",
+      "sha256": "7f26f875195d22e1de5f96b08f4dd8a781c14e47ec2ecf804c922da7b5a47a48"
+    },
+    {
+      "bytes": 2873,
+      "git_status": "??",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f04_d42_candidate_connect_guard.py",
+      "sha256": "fa9ad01d623922f66be27caef23f21970cc83371267d5b728566d7a6a804f564"
+    },
+    {
+      "bytes": 602,
+      "git_status": "??",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f04_d43_sender_debug.py",
+      "sha256": "b16430b952d772ca29e773df8035f626c2d69e4bf70230dbe8297ef3ac0ebc85"
+    },
+    {
+      "bytes": 2575,
+      "git_status": "??",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f04_d43_sender_fence.py",
+      "sha256": "c052ed3a09c4c28d32b2974b0453bb4959cf5176257257a19625741d5d9579f0"
+    },
+    {
+      "bytes": 2192,
+      "git_status": "??",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f04_d43_supervised_prototype.py",
+      "sha256": "39c653c3edf0f7a97402af39585356d05a135af83f8f19fc9a1cd29c1c4e5927"
+    },
+    {
+      "bytes": 5668,
+      "git_status": "??",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f04_d44_supervised_gateway.py",
+      "sha256": "7c504fbd9b4f4b27d38f48f3b980e6c7a697eb902866296a5ab6fa7f2ad73c23"
+    },
+    {
+      "bytes": 77179,
+      "git_status": " M",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f04_normal_receiver_reconcile.py",
+      "sha256": "ea803cdb30f9cb7a6bd6b5d8fb6999b0ba184d3b3d4f7c18737f3f520a6ee6c2"
+    }
+  ],
+  "format": "D44_WORKING_EXPERIMENTAL_NOT_ACCEPTED/1",
+  "tracked_delta_sha256": "4dfbfa3f2b410ce47a7ea33c51155583ef6f52758336f04f5830fb19abbd7a7e"
+}
