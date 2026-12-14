@@ -598,10 +598,13 @@ class GreenhouseStore:
             raise PersistenceError('pump stop authorization foreign key missing')
         unique_request = False
         for idx in conn.execute('PRAGMA index_list(pump_stop_authorizations)').fetchall():
-            if idx['unique']:
-                cols = conn.execute('SELECT name FROM pragma_index_info(?) ORDER BY seqno',
+            # A partial unique index does not constrain all authorization states.
+            # Require an ordinary, unconditional single-column BINARY key.
+            if idx['unique'] and not idx['partial']:
+                cols = conn.execute('SELECT name, coll, key FROM pragma_index_xinfo(?) ORDER BY seqno',
                                     (idx['name'],)).fetchall()
-                if [r['name'] for r in cols] == ['request_key']:
+                keys = [(r['name'], r['coll']) for r in cols if r['key']]
+                if keys == [('request_key', 'BINARY')]:
                     unique_request = True
         if not unique_request:
             raise PersistenceError('pump stop authorization request uniqueness missing')

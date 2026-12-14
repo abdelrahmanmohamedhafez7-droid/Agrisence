@@ -74,3 +74,24 @@ def test_incompatible_preexisting_table_refused_without_rewrite(tmp_path):
         GreenhouseStore(path)
     with sqlite3.connect(path) as conn:
         assert conn.execute(f'SELECT unexpected FROM {TABLE}').fetchall() == [('preserve',)]
+
+
+def test_partial_request_uniqueness_substitute_is_refused(tmp_path):
+    """OWNER_STORAGE_01: authorized duplicates bypass a resolved-only index."""
+    path = tmp_path / 'partial.sqlite'
+    store = GreenhouseStore(path)
+    operation = _create(PumpSimulation(store), now=datetime.now(timezone.utc))
+    with store._connect() as conn:
+        sql = conn.execute("SELECT sql FROM sqlite_master WHERE name=?", (TABLE,)).fetchone()[0]
+        conn.execute(f'DROP TABLE {TABLE}')
+        conn.execute(sql.replace('request_key TEXT NOT NULL UNIQUE', 'request_key TEXT NOT NULL'))
+        conn.execute(f"CREATE UNIQUE INDEX partial_req ON {TABLE}(request_key) WHERE state='resolved'")
+        _insert(conn, _row(operation['operation_id']))
+        _insert(conn, _row(operation['operation_id'], auth='auth-2'))
+        assert conn.execute(f"SELECT count(*) FROM {TABLE} WHERE state='authorized'").fetchone()[0] == 2
+        conn.commit()
+    with pytest.raises(PersistenceError, match='request uniqueness missing'):
+        GreenhouseStore(path)
+    with sqlite3.connect(path) as conn:
+        assert conn.execute("SELECT sql FROM sqlite_master WHERE name='partial_req'").fetchone() is not None
+        assert conn.execute(f"SELECT count(*) FROM {TABLE} WHERE state='authorized'").fetchone()[0] == 2

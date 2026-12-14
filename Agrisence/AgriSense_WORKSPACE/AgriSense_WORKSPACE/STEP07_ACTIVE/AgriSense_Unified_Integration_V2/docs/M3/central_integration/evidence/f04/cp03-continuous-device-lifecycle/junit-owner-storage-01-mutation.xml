@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.085" timestamp="2026-12-14T05:26:36.296884+00:00" hostname="e2b.local"><testcase classname="tests.test_f04_owner_stop_storage" name="test_partial_request_uniqueness_substitute_is_refused" time="0.043"><failure message="Failed: DID NOT RAISE PersistenceError">tests/test_f04_owner_stop_storage.py:93: in test_partial_request_uniqueness_substitute_is_refused
+    with pytest.raises(PersistenceError, match='request uniqueness missing'):
+E   Failed: DID NOT RAISE PersistenceError</failure></testcase></testsuite></testsuites>
