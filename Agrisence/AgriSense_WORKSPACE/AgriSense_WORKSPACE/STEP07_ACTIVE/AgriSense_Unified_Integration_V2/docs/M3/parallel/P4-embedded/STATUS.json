@@ -1,9 +1,9 @@
 {
   "lane": "P4",
-  "checkpoint": "P4_CP03_R1_HARDWARE_AND_FIRMWARE_ARCHITECTURE",
+  "checkpoint": "P4_CP03_INDEPENDENT_CENTRAL_ACCEPTANCE",
   "base_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
   "subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-  "status": "CP03_LOCAL_CANDIDATE_READY_FOR_INDEPENDENT_REVIEW",
+  "status": "CP03_ACCEPTED_ARCHITECTURE_DESIGN_WITH_DOCUMENTED_QUALIFICATIONS",
   "lane_accepted": false,
   "project_accepted": false,
   "completed": [
@@ -37,15 +37,16 @@
     "Independent P4 Central accepted the R8 source/interface census with documented qualifications after exact candidate verification, closure ledger/crosswalk checks and selected source-pin spot checks.",
     "CP02 R1: versioned development package A–H produced; all10 structural kinds,45wire vectors and JCS probe;91 focused package checks passed.",
     "Independent P4 Central accepted exact CP02 R1 development reference with documented qualifications after byte recovery, full-tree verification, 25 blob pin checks, vector hashes, and 28 independent schema checks.",
-    "CP03:26component ownership/measurement/templates;13main9camera4shared architecture; exact plan-gate mapping; actual stdlib semantic checks and negative controls passed."
+    "CP03:26component ownership/measurement/templates;13main9camera4shared architecture; exact plan-gate mapping; actual stdlib semantic checks and negative controls passed.",
+    "Independent P4 Central accepted CP03 architecture design after exact tree and manifest verification, 15 source pin checks, actual source comparisons and 22 independent subset checks (17 negative)."
   ],
   "remaining": [
-    "Independent P4 Central CP03 review; external shared/native/calibration/asbuilt/physical gates remain OPEN"
+    "CP04 mock-only actuation and local safety contracts; SC01-SC04/TTL-01, G03/G04/F05, native and physical gates remain separately pending."
   ],
   "dependency_pins": {
     "A4_FINAL": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
     "BASE": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-    "PUBLISHED_ENTRY": "6e12df64ea821703b0d2c5376fa097082bc54d6e"
+    "PUBLISHED_ENTRY": "69deaec51a93cb02a1953c3a9ddecd7ae5ddb73f"
   },
   "test_results": {
     "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R2_TEST_RESULTS.json",
@@ -58,13 +59,13 @@
     "qualification": "Host checks only; no native/canonical runtime, device or hardware qualification."
   },
   "blockers": [],
-  "next_action": "P4_CP03_INDEPENDENT_CENTRAL_REVIEW",
+  "next_action": "P4_CP04_ACTUATION_AND_LOCAL_SAFETY",
   "general_central_review_required": true,
   "owner_action_required": false,
-  "next_action_gate": "CP03 architecture review only; no CP04 execution,firmware implementation or physical authorization",
+  "next_action_gate": "CP04 design and mock-only verification. No live execution, physical actuation, flashing, production firmware or backend edits, merge or Arena push.",
   "recovered_archive_sha": "44f494c0453933623e539d6cb31fffcefe84a1ae",
   "publication_authority": "INDEPENDENT_P4_LANE_CENTRAL",
-  "prior_published_entry": "6e12df64ea821703b0d2c5376fa097082bc54d6e",
+  "prior_published_entry": "69deaec51a93cb02a1953c3a9ddecd7ae5ddb73f",
   "cp02_authorized": true,
   "r3_test_results": "evidence/CP01_R3_TEST_RESULTS.json",
   "r4_closure_ledger": "evidence/CP01_R4_CLOSURE_LEDGER.json",
@@ -118,11 +119,11 @@
   "cp02_accepted_candidate_commit": "88dc10396aca047f39d1cda75242d86dbcdad822",
   "cp02_accepted_candidate_tree": "8b2a5a321e4e8cc17d4e0005ea1fd32cce409b62",
   "cp02_independent_acceptance_record": "evidence/CP02_INDEPENDENT_CENTRAL_ACCEPTANCE.json",
-  "shared_transport_review_item": "TTL-01; independent development may continue.",
-  "cp03_accepted": false,
-  "cp04_authorized": false,
-  "CP03_ACCEPTED": false,
-  "CP04_AUTHORIZED": false,
+  "shared_transport_review_item": "TTL-01 OPEN_FAIL_CLOSED; General Central owns closure within F04_CP03_SC01.",
+  "cp03_accepted": true,
+  "cp04_authorized": true,
+  "CP03_ACCEPTED": true,
+  "CP04_AUTHORIZED": true,
   "cp03_new_checks": {
     "executed": 314,
     "passed": 314,
@@ -135,5 +136,9 @@
     "CP01_host": 628,
     "CP02_Arena_package": 91,
     "Central_schema": 28
-  }
+  },
+  "cp03_accepted_candidate_commit": "69deaec51a93cb02a1953c3a9ddecd7ae5ddb73f",
+  "cp03_accepted_candidate_tree": "69e3ca94309bb5c87d11e977b13a98b7c6a805f4",
+  "cp03_independent_acceptance_record": "evidence/CP03_INDEPENDENT_CENTRAL_ACCEPTANCE.json",
+  "ttl01_disposition_record": "evidence/GENERAL_CENTRAL_TTL01_DISPOSITION.md"
 }

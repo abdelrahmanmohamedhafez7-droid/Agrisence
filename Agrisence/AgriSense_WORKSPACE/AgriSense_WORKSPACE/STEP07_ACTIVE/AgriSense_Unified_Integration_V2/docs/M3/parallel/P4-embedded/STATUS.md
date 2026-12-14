@@ -42,3 +42,23 @@ No push/merge/PR,shared production changes,firmware implementation,flash,deploym
 physical operation or A7rerun. STOP for independent Central review; publication/acceptance
 Central-owned. Incremental patch preferred; cumulative recovery artifact and exact ff
 vector exported separately with binary hashes/hex/base64 and verified final trees.
+
+
+## Independent P4 Central decision — CP03 architecture acceptance
+
+CP03 is ACCEPTED for architecture DESIGN ONLY, with documented qualifications. Exact candidate: `69deaec51a93cb02a1953c3a9ddecd7ae5ddb73f`, tree `69e3ca94309bb5c87d11e977b13a98b7c6a805f4`. See `evidence/CP03_INDEPENDENT_CENTRAL_ACCEPTANCE.json`. All 216 candidate manifest entries verified after recovering the original one-byte malformed UTF-8 vector from the accepted CP02 subject. Central verified 15 source pins, actual hardware/simulator/plan/model comparisons, and executed 22 bounded helper/mutation checks (17 negative). Arena's 314 recorded checks (312 unique identifiers) are preserved and were not all independently rerun. No actual target build or as-built qualification. The General Central TTL-01 decision is recorded at `evidence/GENERAL_CENTRAL_TTL01_DISPOSITION.md`; TTL-01 is OPEN within F04_CP03_SC01. SC01–SC04 and G03/G04/F05 remain pending; no contract freeze or live interoperability. CP04 mock-only actuation and local safety contracts and host reference verification are authorized. No physical operation, flashing, production firmware/source modification, rebase, deployment, merge or Arena push.
+
+STATUS=CP03_ACCEPTED_ARCHITECTURE_DESIGN_WITH_DOCUMENTED_QUALIFICATIONS
+NEXT_ACTION=P4_CP04_ACTUATION_AND_LOCAL_SAFETY
+CP01_ACCEPTED=true
+CP02_ACCEPTED=true
+CP03_ACCEPTED=true
+CP04_AUTHORIZED=true
+LANE_ACCEPTED=false
+PROJECT_ACCEPTED=false
+FIRMWARE_CONTRACT_FREEZE=false
+LIVE_INTEROPERABILITY_ACCEPTED=false
+
+<div dir="rtl">
+تم اعتماد تصميم المعمارية فقط بتحفظات موثقة، والمرحلة التالية تصميم عقود التحكم والحماية المحلية واختبارها باستخدام المحاكاة دون تشغيل الأجهزة.
+</div>

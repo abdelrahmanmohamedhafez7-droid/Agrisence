@@ -1,0 +1,88 @@
+{
+  "decision": "CP03_ACCEPTED_ARCHITECTURE_DESIGN_WITH_DOCUMENTED_QUALIFICATIONS",
+  "issuer": "INDEPENDENT_P4_LANE_CENTRAL",
+  "scope": "HARDWARE_MEASUREMENT_AND_TWO_FIRMWARE_ARCHITECTURE_DESIGN_ONLY",
+  "base_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+  "accepted_candidate_commit": "69deaec51a93cb02a1953c3a9ddecd7ae5ddb73f",
+  "accepted_candidate_tree": "69e3ca94309bb5c87d11e977b13a98b7c6a805f4",
+  "accepted_candidate_parent": "6e12df64ea821703b0d2c5376fa097082bc54d6e",
+  "actual_received_patch": {
+    "bytes": 3648605,
+    "sha256": "25dd2833208820ce6c7c0793793c0aa5a574834aa6b1e451e4ce71d6ac028f71",
+    "qualification": "Cumulative platform patch again replaced invalid UTF8 byte ff with U+FFFD. Restored exact accepted one-byte vector in isolated index after checking manifest SHA256; publication reused already accepted remote blob. No vector change."
+  },
+  "independent_checks": {
+    "isolated_patch_application": "PASS_WITH_EXACT_BINARY_VECTOR_RECOVERY",
+    "manifest_entries_verified": 216,
+    "json_files_valid": 71,
+    "git_diff_check": "PASS",
+    "candidate_files": 217,
+    "incremental_changed_paths": 38,
+    "scope": "P4_ONLY",
+    "full_candidate_tree": "EXACT_MATCH",
+    "authenticated_candidate_readback": "PASS",
+    "protected_refs_unchanged": 25,
+    "source_pins_verified": 15,
+    "inventory_names_ids_quantities": 26,
+    "unconfirmed_additions": 10,
+    "simulation_channels": 15,
+    "plan_gate_source_quotes": 16,
+    "climate_input_exact": true,
+    "acceptance_records_and_shared_disposition_preserved": true,
+    "independent_subset": {
+      "executed": 22,
+      "passed": 22,
+      "failed": 0,
+      "negative_controls": 17,
+      "qualification": "Executed exact architecture checker helper functions and selected mutation cases in isolated patch workspace using preserved CP01 inventory/simulation evidence; original BASE inventory, simulator vocabulary and model/plan sources checked separately through authenticated GitHub. Full Git-backed runner not independently rerun in Central's workspace."
+    }
+  },
+  "arena_recorded_checks": {
+    "executed": 314,
+    "passed": 314,
+    "failed": 0,
+    "skipped": 0,
+    "blocked": 0,
+    "negative_controls": 20,
+    "unique_check_ids": 312,
+    "qualification": "Two source-pin identifiers repeated (hardware inventory and simulator source); counts describe executions, not 314 distinct assertions. Host architecture checks only."
+  },
+  "hardware": {
+    "intended_components": 26,
+    "unconfirmed_additions": 10,
+    "verified_as_built": 0,
+    "simulator_channels": 15,
+    "main_modules": 13,
+    "camera_modules": 9,
+    "shared_modules": 4
+  },
+  "preserved_categories": {
+    "CP01_host": 628,
+    "CP02_Arena_package": 91,
+    "Central_independent_schema": 28
+  },
+  "future_dependencies": {
+    "SC01_SC04": "OPEN_FAIL_CLOSED_GENERAL_CENTRAL_OWNED",
+    "TTL_01": "OPEN_FAIL_CLOSED_WITHIN_F04_CP03_SC01",
+    "G03_G04_F05": "PENDING",
+    "target_build": "NOT_EXECUTED",
+    "physical_qualification": "NOT_ACCEPTED"
+  },
+  "ttl_disposition_record": "evidence/GENERAL_CENTRAL_TTL01_DISPOSITION.md",
+  "cp01_accepted": true,
+  "cp02_accepted": true,
+  "cp03_accepted": true,
+  "cp04_authorized": true,
+  "cp04_scope": "MOCK_ONLY_ACTUATION_AND_LOCAL_SAFETY_CONTRACTS_AND_HOST_REFERENCE_VERIFICATION",
+  "lane_accepted": false,
+  "project_accepted": false,
+  "firmware_contract_freeze": false,
+  "live_interoperability_accepted": false,
+  "physical_actuation_authorized": false,
+  "device_flashing_authorized": false,
+  "production_source_change_authorized": false,
+  "production_firmware_implementation_authorized": false,
+  "merge_authorized": false,
+  "arena_remote_push_authorized": false,
+  "next_action": "P4_CP04_ACTUATION_AND_LOCAL_SAFETY"
+}
