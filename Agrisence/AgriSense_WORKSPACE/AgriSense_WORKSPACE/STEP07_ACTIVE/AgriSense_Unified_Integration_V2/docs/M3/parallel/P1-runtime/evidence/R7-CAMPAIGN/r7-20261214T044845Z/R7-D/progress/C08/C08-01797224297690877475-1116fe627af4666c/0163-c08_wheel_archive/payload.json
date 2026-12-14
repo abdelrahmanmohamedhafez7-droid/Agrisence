@@ -1,0 +1,30 @@
+{
+  "actual_bytes": 2264846,
+  "actual_sha256": "470bbc2495367f60d3ca849a8039e4c164701d10637e7743f4427d92651bdb6d",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 5403863,
+  "compatible_tags": [
+    "cp312-cp312-manylinux2014_x86_64",
+    "cp312-cp312-manylinux_2_17_x86_64"
+  ],
+  "declared_bytes": 2264846,
+  "dist_info": "pydantic_core-2.50.5.dist-info",
+  "download_attempts": 1,
+  "expected_bytes": null,
+  "expected_bytes_source": null,
+  "expected_sha256": "470bbc2495367f60d3ca849a8039e4c164701d10637e7743f4427d92651bdb6d",
+  "filename": "pydantic_core-2.50.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+  "final_url": "https://files.pythonhosted.org/packages/be/5b/897bf2e3cc5f65dc01507d90323c13cab659c0432cc3c70b353e5be40f2f/pydantic_core-2.50.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+  "metadata_name": "pydantic_core",
+  "metadata_version": "2.50.5",
+  "pin": "pydantic_core==2.50.5",
+  "redirect_chain": [],
+  "size_source": "HTTPS_Content-Length",
+  "source_url": "https://files.pythonhosted.org/packages/be/5b/897bf2e3cc5f65dc01507d90323c13cab659c0432cc3c70b353e5be40f2f/pydantic_core-2.50.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+  "status": "PASS",
+  "wheel_index": 82,
+  "wheel_tags": [
+    "cp312-cp312-manylinux2014_x86_64",
+    "cp312-cp312-manylinux_2_17_x86_64"
+  ]
+}

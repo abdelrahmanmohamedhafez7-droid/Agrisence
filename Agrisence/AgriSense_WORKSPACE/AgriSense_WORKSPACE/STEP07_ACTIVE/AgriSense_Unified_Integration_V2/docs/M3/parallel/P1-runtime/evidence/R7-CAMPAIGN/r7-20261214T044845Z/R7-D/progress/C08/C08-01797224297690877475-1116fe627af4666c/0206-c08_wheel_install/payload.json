@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 620682547,
+  "archive_payload_sha256": "f7ddf6f697349d2a00a627d8c9f93eee2b26276686f6247ba259d92b533824b8",
+  "archive_record_sha256": "5c0d5eb5c61f8e0fe6137c9b53f8c60b8ae9fc6ed9176a085d37ea5476c35955",
+  "archive_seq": 205,
+  "archive_sha256": "25265b0bc527e0d54b1e9cc60c44a24f44a809fe27666b905f0466471f9c52ec",
+  "filename": "tensorflow-2.20.0-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/home/user/p1-r7-runtime-r7-20261214T044845Z/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/home/user/p1-r7-runtime-r7-20261214T044845Z/.p1-wheel-install-jct29_10/wheelhouse",
+      "-r",
+      "/home/user/p1-r7-runtime-r7-20261214T044845Z/.p1-wheel-install-jct29_10/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 463,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "c4a0e2b07764402a2106d4abc717671ed6d2da372b67e1ab39960a2f90f68957",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 12603478016,
+      "installation_expansion_reserve_bytes": 3648299462,
+      "reserved_free_bytes": 4453605830
+    },
+    "requirement_lines": [
+      "tensorflow==2.20.0 --hash=sha256:25265b0bc527e0d54b1e9cc60c44a24f44a809fe27666b905f0466471f9c52ec"
+    ],
+    "requirements_sha256": "94b2a3cfc92829f6aab100faf468a246d3c90dd022b61fe4d9ec646de89003af",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "tensorflow",
+        "installed_version": "2.20.0",
+        "pin": "tensorflow==2.20.0"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "tensorflow==2.20.0",
+  "status": "PASS",
+  "wheel_index": 103
+}

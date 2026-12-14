@@ -1,0 +1,28 @@
+{
+  "actual_bytes": 10715597,
+  "actual_sha256": "4eb01c08e859bf924d222250d2e8f8b8ff6d3db4721288cf35d14252a4d933c8",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 45233935,
+  "compatible_tags": [
+    "py3-none-manylinux_2_25_x86_64"
+  ],
+  "declared_bytes": 10715597,
+  "dist_info": "nvidia_cuda_cupti-13.0.85.dist-info",
+  "download_attempts": 1,
+  "expected_bytes": null,
+  "expected_bytes_source": null,
+  "expected_sha256": "4eb01c08e859bf924d222250d2e8f8b8ff6d3db4721288cf35d14252a4d933c8",
+  "filename": "nvidia_cuda_cupti-13.0.85-py3-none-manylinux_2_25_x86_64.whl",
+  "final_url": "https://files.pythonhosted.org/packages/33/6d/737d164b4837a9bbd202f5ae3078975f0525a55730fe871d8ed4e3b952b0/nvidia_cuda_cupti-13.0.85-py3-none-manylinux_2_25_x86_64.whl",
+  "metadata_name": "nvidia-cuda-cupti",
+  "metadata_version": "13.0.85",
+  "pin": "nvidia-cuda-cupti==13.0.85",
+  "redirect_chain": [],
+  "size_source": "HTTPS_Content-Length",
+  "source_url": "https://files.pythonhosted.org/packages/33/6d/737d164b4837a9bbd202f5ae3078975f0525a55730fe871d8ed4e3b952b0/nvidia_cuda_cupti-13.0.85-py3-none-manylinux_2_25_x86_64.whl",
+  "status": "PASS",
+  "wheel_index": 51,
+  "wheel_tags": [
+    "py3-none-manylinux_2_25_x86_64"
+  ]
+}

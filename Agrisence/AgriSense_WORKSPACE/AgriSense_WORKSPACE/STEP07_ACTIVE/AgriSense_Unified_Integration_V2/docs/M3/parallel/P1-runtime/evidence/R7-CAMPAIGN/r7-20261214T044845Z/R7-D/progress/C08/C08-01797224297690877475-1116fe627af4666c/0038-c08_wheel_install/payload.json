@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 6740113,
+  "archive_payload_sha256": "c2265f01f3431aefcbc0cabd44ff275af21525d9a15697fcbb4f032d699441da",
+  "archive_record_sha256": "7437a6068d21d0d3ba7ebcd9c8acaf35dc8fc7a8c93c68a6e2c9034eb1978b2d",
+  "archive_seq": 37,
+  "archive_sha256": "b5d90b9fac1989a85661c3e4b2a9d482f98b62b7fdc817178f117a26e7329118",
+  "filename": "fonttools-4.69.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/home/user/p1-r7-runtime-r7-20261214T044845Z/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/home/user/p1-r7-runtime-r7-20261214T044845Z/.p1-wheel-install-iexwac1d/wheelhouse",
+      "-r",
+      "/home/user/p1-r7-runtime-r7-20261214T044845Z/.p1-wheel-install-iexwac1d/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 460,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "b7bfd98f54c549f20cc6524e44a59e4b7d57f9ad4c985047cba37e31771f4889",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 17368334336,
+      "installation_expansion_reserve_bytes": 57476210,
+      "reserved_free_bytes": 862782578
+    },
+    "requirement_lines": [
+      "fonttools==4.69.1 --hash=sha256:b5d90b9fac1989a85661c3e4b2a9d482f98b62b7fdc817178f117a26e7329118"
+    ],
+    "requirements_sha256": "582625731c2439e8513cff2ddf51223ebc040620646994e98e80676a2478a51c",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "fonttools",
+        "installed_version": "4.69.1",
+        "pin": "fonttools==4.69.1"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "fonttools==4.69.1",
+  "status": "PASS",
+  "wheel_index": 19
+}

@@ -11,7 +11,7 @@
   "build_tool_candidates_hash_verified": 6,
   "build_tools_freeze_expected_sha256": "60a5bf7f3d0c5bace4d07a23c08c9d21c39782512d821e07b113bc17d6ec8dd2",
   "build_tools_freeze_observed_sha256": "60a5bf7f3d0c5bace4d07a23c08c9d21c39782512d821e07b113bc17d6ec8dd2",
-  "checkpoint": "P1-04-CP06-R7-C",
+  "checkpoint": "P1-04-CP06-R7-D",
   "clean_host_transfer_tested": false,
   "cold_pipeline_implementation_status": "Stage boundaries (--stop-after), progressive C08/C10 evidence, exact command output classification, and closed durable exporter (export_cold_evidence.py with revalidation FAIL/RUNNING support, UNVALIDATED_FAILURE_DIAGNOSTIC packet, pinned --exec-repo vs publication HEAD separation, and C09/C11/C12/C13 artifact verification; 24/24 export_evidence_controls.py PASS) ready for actual R7 execution upon fresh resource verification.",
   "cold_recover_exit": null,
@@ -54,7 +54,9 @@
     "C05",
     "C06",
     "C07",
-    "C08"
+    "C08",
+    "C09",
+    "C10"
   ],
   "cp01_development_accepted": true,
   "cp06_r2_historical_attempt": {
@@ -696,6 +698,17 @@
         "export_disposition": "PARTIAL_CHECKPOINT",
         "export_manifest_sha256": "14308d7acffb9c79b70cd0242eee02857588a954e8deca2002e4893ee6ba1846",
         "export_dir": "evidence/R7-CAMPAIGN/r7-20261214T044845Z/R7-C",
+        "batch_passed": true
+      },
+      "R7-D": {
+        "exit_code": 10,
+        "disposition": "PARTIAL_STOPPED_AFTER_C10",
+        "elapsed_seconds": 78.011,
+        "export_exit_code": 0,
+        "export_status": "EXPORTED",
+        "export_disposition": "PARTIAL_CHECKPOINT",
+        "export_manifest_sha256": "25609d2d0b19b3bf4ecf24f9267dc7a8e6740100fa36be80a888b2091f034152",
+        "export_dir": "evidence/R7-CAMPAIGN/r7-20261214T044845Z/R7-D",
         "batch_passed": true
       }
     }
