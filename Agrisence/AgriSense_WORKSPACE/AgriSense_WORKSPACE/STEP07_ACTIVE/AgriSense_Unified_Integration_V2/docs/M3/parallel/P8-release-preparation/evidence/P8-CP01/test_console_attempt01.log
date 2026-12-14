@@ -1,0 +1,43 @@
+COMMAND=python3 Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p8_release_preparation/run_inventory_tests.py --tests Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p8_release_preparation --junit Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/junit.xml
+CWD=/home/user/Agrisence
+INTERPRETER=/usr/bin/python3
+test_duplicate_source_id_is_rejected (test_validate_inventory.InventoryValidationTests.test_duplicate_source_id_is_rejected) ... ok
+test_malformed_commit_or_hash_is_rejected (test_validate_inventory.InventoryValidationTests.test_malformed_commit_or_hash_is_rejected) ... ok
+test_malformed_json_is_rejected_by_loader_boundary (test_validate_inventory.InventoryValidationTests.test_malformed_json_is_rejected_by_loader_boundary) ... ok
+test_missing_required_top_level_field_is_rejected (test_validate_inventory.InventoryValidationTests.test_missing_required_top_level_field_is_rejected) ... ok
+test_missing_source_identity_field_is_rejected (test_validate_inventory.InventoryValidationTests.test_missing_source_identity_field_is_rejected) ... ok
+test_missing_source_path_is_rejected (test_validate_inventory.InventoryValidationTests.test_missing_source_path_is_rejected) ... ok
+test_out_of_allowlist_path_is_rejected (test_validate_inventory.InventoryValidationTests.test_out_of_allowlist_path_is_rejected) ... ok
+test_path_traversal_is_rejected (test_validate_inventory.InventoryValidationTests.test_path_traversal_is_rejected) ... ok
+test_protected_path_is_rejected (test_validate_inventory.InventoryValidationTests.test_protected_path_is_rejected) ... ok
+test_test_exclusions_require_explicit_scope_and_reason (test_validate_inventory.InventoryValidationTests.test_test_exclusions_require_explicit_scope_and_reason) ... ok
+test_unknown_assertion_reference_is_rejected (test_validate_inventory.InventoryValidationTests.test_unknown_assertion_reference_is_rejected) ... ok
+test_unknown_status_is_rejected (test_validate_inventory.InventoryValidationTests.test_unknown_status_is_rejected) ... ok
+test_unknown_test_state_is_rejected (test_validate_inventory.InventoryValidationTests.test_unknown_test_state_is_rejected) ... ok
+test_valid_inventory_resolves_exact_immutable_source (test_validate_inventory.InventoryValidationTests.test_valid_inventory_resolves_exact_immutable_source) ... FAIL
+test_write_manifest_cannot_be_silently_narrowed (test_validate_inventory.InventoryValidationTests.test_write_manifest_cannot_be_silently_narrowed) ... ok
+test_wrong_blob_identity_is_rejected (test_validate_inventory.InventoryValidationTests.test_wrong_blob_identity_is_rejected) ... ok
+test_wrong_sha256_is_rejected (test_validate_inventory.InventoryValidationTests.test_wrong_sha256_is_rejected) ... ok
+test_wrong_tree_is_rejected (test_validate_inventory.InventoryValidationTests.test_wrong_tree_is_rejected) ... ok
+
+======================================================================
+FAIL: test_valid_inventory_resolves_exact_immutable_source (test_validate_inventory.InventoryValidationTests.test_valid_inventory_resolves_exact_immutable_source)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p8_release_preparation/test_validate_inventory.py", line 70, in test_valid_inventory_resolves_exact_immutable_source
+    self.assertEqual(counts, {"source_records": 1, "assertions": 1, "requirements": 1, "test_inventory": 1})
+AssertionError: {'sou[32 chars], 'requirements': 1, 'test_inventory': 1, 'test_exclusions': 1} != {'sou[32 chars], 'requirements': 1, 'test_inventory': 1}
++ {'assertions': 1, 'requirements': 1, 'source_records': 1, 'test_inventory': 1}
+- {'assertions': 1,
+-  'requirements': 1,
+-  'source_records': 1,
+-  'test_exclusions': 1,
+-  'test_inventory': 1}
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.444s
+
+FAILED (failures=1)
+JUNIT_XML=Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/junit.xml
+COLLECTED=18 PASSED=17 FAILED=1 SKIPPED=0
+EXIT_CODE=1

@@ -1,0 +1,670 @@
+{
+  "schema_version": 1,
+  "manifest_kind": "P8 CP01-R1 complete evidence handoff inventory; not a final M5 release manifest",
+  "checkpoint": "P8_CP01_SOURCE_AND_CONTRACT_INVENTORY",
+  "repository": {
+    "name": "abdelrahmanmohamedhafez7-droid/Agrisence",
+    "repository_id": 1465939392,
+    "visibility": "public"
+  },
+  "execution_ref": "refs/heads/arena/21be6054-agrisence",
+  "entry_subject": {
+    "head": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+    "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+    "parent": "e9f8ada7969c141a99df2984c30967f60226b2f1"
+  },
+  "classification_note": "Manifest status values classify source/evidence disposition; no entry means M5, P8 lane, Gate SW/Gate FULL, F04/F05, project, production, or owner acceptance.",
+  "test_summary": {
+    "runner": "stdlib unittest with JUnit XML",
+    "tests": 28,
+    "passed": 28,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "junit_path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/junit.xml",
+    "console_path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/test_console.log"
+  },
+  "coverage": [
+    "M5-01",
+    "M5-02",
+    "M5-03",
+    "M5-04",
+    "M5-05",
+    "R1-C01 duplicate test identity enforcement",
+    "R1-C02 trusted repository identity binding",
+    "immutable source-object verification"
+  ],
+  "integration_purpose": "Independent CP01 source/contract inventory and non-invasive inventory-verifier evidence for P8 Central review; no Central integration authorized.",
+  "excluded_paths": {
+    "docs/M3/parallel/P8-release-preparation/HANDOFF_MANIFEST.json": "manifest is intentionally not self-hashed or self-listed",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/manifest_identity.txt": "separate post-generation digest receipt to avoid a circular identity; it records the manifest bytes/hash and is not covered by that manifest"
+  },
+  "files": [
+    {
+      "path": "docs/M3/parallel/P8-release-preparation/CHANGELOG.md",
+      "bytes": 3274,
+      "sha256": "e4a2d347a27094d3bf2b43f9bb2ccd754f18b0c919cb86a6bf6835d1a3a7979d",
+      "mode": "0644",
+      "source_ref": "refs/heads/arena/21be6054-agrisence; CP01 worktree candidate based on entry 3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "status": "SOURCE_VERIFIED",
+      "coverage": [
+        "P8-CP01"
+      ],
+      "integration_purpose": "CP01 change history."
+    },
+    {
+      "path": "docs/M3/parallel/P8-release-preparation/INTERFACE_REGISTER.md",
+      "bytes": 6927,
+      "sha256": "19661a24bf6067a110d57630ed9403d1be024844df8642237ea5ca649edd738c",
+      "mode": "0644",
+      "source_ref": "refs/heads/arena/21be6054-agrisence; CP01 worktree candidate based on entry 3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "status": "INTEGRATION_PENDING",
+      "coverage": [
+        "M5-02",
+        "M5-03",
+        "M5-04"
+      ],
+      "integration_purpose": "Record unapproved interface seams and cross-lane blockers; no interface adoption."
+    },
+    {
+      "path": "docs/M3/parallel/P8-release-preparation/PATH_ALLOWLIST.md",
+      "bytes": 1338,
+      "sha256": "f34085e51c17200859ee6d6b80db02b6270881afc6428d41133fe00b0a5f6ea3",
+      "mode": "0644",
+      "source_ref": "refs/heads/arena/21be6054-agrisence; CP01 worktree candidate based on entry 3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "status": "SOURCE_VERIFIED",
+      "coverage": [
+        "P8-CP01"
+      ],
+      "integration_purpose": "Record exact authorized write boundary and protected paths."
+    },
+    {
+      "path": "docs/M3/parallel/P8-release-preparation/REQUIREMENT_MATRIX.json",
+      "bytes": 9371,
+      "sha256": "369e895bd94958ea1ad7ae2c6f614f24bedad009d51d5540fa19fc9b8e97186d",
+      "mode": "0644",
+      "source_ref": "refs/heads/arena/21be6054-agrisence; CP01 worktree candidate based on entry 3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "status": "SOURCE_VERIFIED",
+      "coverage": [
+        "M5-01",
+        "M5-02",
+        "M5-03",
+        "M5-04",
+        "M5-05"
+      ],
+      "integration_purpose": "Requirement-to-source/evidence/pending-checkpoint inventory; not a gate pass."
+    },
+    {
+      "path": "docs/M3/parallel/P8-release-preparation/SOURCE_INVENTORY.json",
+      "bytes": 115558,
+      "sha256": "fe3357b8ec7e9ff4b5f20b611072c5cc953ec8ec672ebf5991f375ffe24dd3e1",
+      "mode": "0644",
+      "source_ref": "refs/heads/arena/21be6054-agrisence; CP01 worktree candidate based on entry 3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "status": "SOURCE_VERIFIED",
+      "coverage": [
+        "M5-01",
+        "M5-02",
+        "M5-03",
+        "M5-04",
+        "M5-05"
+      ],
+      "integration_purpose": "Immutable source and dependency inventory for independent review."
+    },
+    {
+      "path": "docs/M3/parallel/P8-release-preparation/SOURCE_INVENTORY.md",
+      "bytes": 19939,
+      "sha256": "076f25be59eb85abaf04c5f578ea63e065d4fdfe6a17aee34dde279d0b9d232d",
+      "mode": "0644",
+      "source_ref": "refs/heads/arena/21be6054-agrisence; CP01 worktree candidate based on entry 3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "status": "SOURCE_VERIFIED",
+      "coverage": [
+        "M5-01",
+        "M5-02",
+        "M5-03",
+        "M5-04",
+        "M5-05"
+      ],
+      "integration_purpose": "Immutable source and dependency inventory for independent review."
+    },
+    {
+      "path": "docs/M3/parallel/P8-release-preparation/STATUS.json",
+      "bytes": 6306,
+      "sha256": "d871f47c48b3823998c94dd680070e47c5c8f187bb8e841195456eb9603b9108",
+      "mode": "0644",
+      "source_ref": "refs/heads/arena/21be6054-agrisence; CP01 worktree candidate based on entry 3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "status": "PROPOSED",
+      "coverage": [
+        "P8-CP01"
+      ],
+      "integration_purpose": "Checkpoint disposition, limitations and next-review boundary."
+    },
+    {
+      "path": "docs/M3/parallel/P8-release-preparation/STATUS.md",
+      "bytes": 2838,
+      "sha256": "97f87ed789c2c309ec29849de699f3923ea1f3d6f2e1de073014f376cd15871a",
+      "mode": "0644",
+      "source_ref": "refs/heads/arena/21be6054-agrisence; CP01 worktree candidate based on entry 3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "status": "PROPOSED",
+      "coverage": [
+        "P8-CP01"
+      ],
+      "integration_purpose": "Checkpoint disposition, limitations and next-review boundary."
+    },
+    {
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/causal_controls.json",
+      "bytes": 2163,
+      "sha256": "1ad922a37059dad6a17aa01be870eba1fdffe3261bf056cd41ec9674508dabe9",
+      "mode": "0644",
+      "source_ref": "refs/heads/arena/21be6054-agrisence; CP01-R1 candidate based on immutable P8 entry 3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "status": "SOURCE_VERIFIED",
+      "coverage": [
+        "P8-CP01-R1"
+      ],
+      "integration_purpose": "Bounded validator correction/evidence only; does not establish M5, runtime, or lane acceptance."
+    },
+    {
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/causal_controls_driver.txt",
+      "bytes": 2666,
+      "sha256": "cd38eb624b6839452cbe710681aa17614c00756b1d404bcdc61b04594fdb6727",
+      "mode": "0644",
+      "source_ref": "refs/heads/arena/21be6054-agrisence; CP01-R1 candidate based on immutable P8 entry 3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "status": "SOURCE_VERIFIED",
+      "coverage": [
+        "P8-CP01-R1"
+      ],
+      "integration_purpose": "Bounded validator correction/evidence only; does not establish M5, runtime, or lane acceptance."
+    },
+    {
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/classification_audit.json",
+      "bytes": 1376,
+      "sha256": "25d788f6b0bfa05473035700ce341718cdcdb178f699a7186abbb52e51cb6e82",
+      "mode": "0644",
+      "source_ref": "refs/heads/arena/21be6054-agrisence; CP01-R1 candidate based on immutable P8 entry 3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "status": "SOURCE_VERIFIED",
+      "coverage": [
+        "P8-CP01-R1"
+      ],
+      "integration_purpose": "Bounded validator correction/evidence only; does not establish M5, runtime, or lane acceptance."
+    },
+    {
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/continuation_preflight.json",
+      "bytes": 4684,
+      "sha256": "33f616e09de3e539c629ce61874c6f171bdb9294f1b6fdee9b095f7f8fd82c5f",
+      "mode": "0644",
+      "source_ref": "refs/heads/arena/21be6054-agrisence; CP01-R1 candidate based on immutable P8 entry 3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "status": "SOURCE_VERIFIED",
+      "coverage": [
+        "P8-CP01-R1"
+      ],
+      "integration_purpose": "Bounded validator correction/evidence only; no M5/runtime/lane acceptance."
+    },
+    {
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/failed_attempts.json",
+      "bytes": 3081,
+      "sha256": "e01adb31c9e91135d2f7ef1890c3bc1c9464379efb7f95bd9563aa5449565472",
+      "mode": "0644",
+      "source_ref": "refs/heads/arena/21be6054-agrisence; CP01-R1 candidate based on immutable P8 entry 3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "status": "SOURCE_VERIFIED",
+      "coverage": [
+        "P8-CP01-R1"
+      ],
+      "integration_purpose": "Bounded validator correction/evidence only; does not establish M5, runtime, or lane acceptance."
+    },
+    {
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/junit.xml",
+      "bytes": 5356,
+      "sha256": "852656cff776cca5575369a7f4565c7aa8a41ec9bad6a9f9e4e5113b48407af6",
+      "mode": "0644",
+      "source_ref": "refs/heads/arena/21be6054-agrisence; CP01-R1 candidate based on immutable P8 entry 3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "status": "SOURCE_VERIFIED",
+      "coverage": [
+        "P8-CP01-R1"
+      ],
+      "integration_purpose": "Bounded validator correction/evidence only; does not establish M5, runtime, or lane acceptance."
+    },
+    {
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/pre_r1_candidate_snapshot.json",
+      "bytes": 8016,
+      "sha256": "e7c1176732d14e24bbd70c227646e5edbf031fb57d9d03868cde658510863868",
+      "mode": "0644",
+      "source_ref": "refs/heads/arena/21be6054-agrisence; CP01-R1 candidate based on immutable P8 entry 3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "status": "SOURCE_VERIFIED",
+      "coverage": [
+        "P8-CP01-R1"
+      ],
+      "integration_purpose": "Bounded validator correction/evidence only; does not establish M5, runtime, or lane acceptance."
+    },
+    {
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/pre_r1_candidate_snapshot.tar",
+      "bytes": 348160,
+      "sha256": "8813ab1a980b09c816107c408de306f2810bbbe34566dcf7dd90e1853d9e958e",
+      "mode": "0644",
+      "source_ref": "refs/heads/arena/21be6054-agrisence; CP01-R1 candidate based on immutable P8 entry 3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "status": "SOURCE_VERIFIED",
+      "coverage": [
+        "P8-CP01-R1"
+      ],
+      "integration_purpose": "Bounded validator correction/evidence only; does not establish M5, runtime, or lane acceptance."
+    },
+    {
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/production_inventory_validation.log",
+      "bytes": 681,
+      "sha256": "2ed558d44dc8b38a724169201c19a7d2a749351d9b439ff9331d0ec610dbe014",
+      "mode": "0644",
+      "source_ref": "refs/heads/arena/21be6054-agrisence; CP01-R1 candidate based on immutable P8 entry 3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "status": "SOURCE_VERIFIED",
+      "coverage": [
+        "P8-CP01-R1"
+      ],
+      "integration_purpose": "Bounded validator correction/evidence only; does not establish M5, runtime, or lane acceptance."
+    },
+    {
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/publication_observation.json",
+      "bytes": 413,
+      "sha256": "32705bc89b3f537e40e05a12ba8a8b3bf0f53b0820172cefd654b673617706ab",
+      "mode": "0644",
+      "source_ref": "refs/heads/arena/21be6054-agrisence; CP01-R1 candidate based on immutable P8 entry 3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "status": "SOURCE_VERIFIED",
+      "coverage": [
+        "P8-CP01-R1"
+      ],
+      "integration_purpose": "Bounded validator correction/evidence only; does not establish M5, runtime, or lane acceptance."
+    },
+    {
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/recovered_evidence.json",
+      "bytes": 2628,
+      "sha256": "72c252149b988478e8c7ea9fd0ca3672861bb090d8c2d13918b40c50b7be029c",
+      "mode": "0644",
+      "source_ref": "refs/heads/arena/21be6054-agrisence; CP01-R1 candidate based on immutable P8 entry 3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "status": "SOURCE_VERIFIED",
+      "coverage": [
+        "P8-CP01-R1"
+      ],
+      "integration_purpose": "Bounded validator correction/evidence only; does not establish M5, runtime, or lane acceptance."
+    },
+    {
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/run_identity.json",
+      "bytes": 4437,
+      "sha256": "c670060ec62a302dd5b8f2dcfaf2069a509df94d2ad1f3bdbf6ef950738fa447",
+      "mode": "0644",
+      "source_ref": "refs/heads/arena/21be6054-agrisence; CP01-R1 candidate based on immutable P8 entry 3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "status": "SOURCE_VERIFIED",
+      "coverage": [
+        "P8-CP01-R1"
+      ],
+      "integration_purpose": "Bounded validator correction/evidence only; does not establish M5, runtime, or lane acceptance."
+    },
+    {
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/test_collection.txt",
+      "bytes": 2790,
+      "sha256": "1da5fda2b4cc0b614fc840b3c7fd2594f0465ff53b4c97de140aa58ee6101cb6",
+      "mode": "0644",
+      "source_ref": "refs/heads/arena/21be6054-agrisence; CP01-R1 candidate based on immutable P8 entry 3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "status": "SOURCE_VERIFIED",
+      "coverage": [
+        "P8-CP01-R1"
+      ],
+      "integration_purpose": "Bounded validator correction/evidence only; does not establish M5, runtime, or lane acceptance."
+    },
+    {
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/test_console.log",
+      "bytes": 4304,
+      "sha256": "9128e387383714c11d7af0a35300ad51ce043017955bfd4c463eabd059cd354c",
+      "mode": "0644",
+      "source_ref": "refs/heads/arena/21be6054-agrisence; CP01-R1 candidate based on immutable P8 entry 3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "status": "SOURCE_VERIFIED",
+      "coverage": [
+        "P8-CP01-R1"
+      ],
+      "integration_purpose": "Bounded validator correction/evidence only; does not establish M5, runtime, or lane acceptance."
+    },
+    {
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/dependency_pins.json",
+      "bytes": 49181,
+      "sha256": "3e8e94b49b94cf600abfa9b9c5df7058f0984dfee0e4f408590f67c2b134af9f",
+      "mode": "0644",
+      "source_ref": "refs/heads/arena/21be6054-agrisence; CP01 worktree candidate based on entry 3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "status": "SOURCE_VERIFIED",
+      "coverage": [
+        "P8-CP01",
+        "M5-01"
+      ],
+      "integration_purpose": "Capture observed entry/source/runtime evidence and dependency identities."
+    },
+    {
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/entry_receipt.json",
+      "bytes": 4843,
+      "sha256": "2629dcfddf24bb263e321659aae27ad4751d5cda4416e9e0ee924eec0e96e6ba",
+      "mode": "0644",
+      "source_ref": "refs/heads/arena/21be6054-agrisence; CP01 worktree candidate based on entry 3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "status": "SOURCE_VERIFIED",
+      "coverage": [
+        "P8-CP01",
+        "M5-01"
+      ],
+      "integration_purpose": "Capture observed entry/source/runtime evidence and dependency identities."
+    },
+    {
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/environment.json",
+      "bytes": 3452,
+      "sha256": "ac1cde0409c8effc08dc8824671f5a6af8666acb5f5ca01367c85e585790c8fd",
+      "mode": "0644",
+      "source_ref": "refs/heads/arena/21be6054-agrisence; CP01 worktree candidate based on entry 3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "status": "SOURCE_VERIFIED",
+      "coverage": [
+        "P8-CP01",
+        "M5-01"
+      ],
+      "integration_purpose": "Capture observed entry/source/runtime evidence and dependency identities."
+    },
+    {
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/failed_attempts.json",
+      "bytes": 7419,
+      "sha256": "8debc60e23eda2f3d94a3bce97d69fac69e8e2ed8f455a40b37bccd08c5c9376",
+      "mode": "0644",
+      "source_ref": "refs/heads/arena/21be6054-agrisence; CP01 worktree candidate based on entry 3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "status": "HISTORICAL_EVIDENCE",
+      "coverage": [
+        "P8-CP01",
+        "P8-T02",
+        "P8-T07",
+        "P8-T09"
+      ],
+      "integration_purpose": "Record the actual CP01 inventory-verifier test execution, controls, exclusions and failures."
+    },
+    {
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/inventory_positive.log",
+      "bytes": 570,
+      "sha256": "cc9a1546bf5abecfbf4bda9cb98c8067d003236cb58d7db8884d9aaf2c793a13",
+      "mode": "0644",
+      "source_ref": "refs/heads/arena/21be6054-agrisence; CP01 worktree candidate based on entry 3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "status": "SOURCE_VERIFIED",
+      "coverage": [
+        "P8-CP01",
+        "M5-01"
+      ],
+      "integration_purpose": "Capture observed entry/source/runtime evidence and dependency identities."
+    },
+    {
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/junit-attempt01.xml",
+      "bytes": 4308,
+      "sha256": "0d0456d7d610a47064ff77b6092726008e10c66ac1e59637cfa1bc9eea394b36",
+      "mode": "0644",
+      "source_ref": "refs/heads/arena/21be6054-agrisence; CP01 worktree candidate based on entry 3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "status": "HISTORICAL_EVIDENCE",
+      "coverage": [
+        "P8-CP01",
+        "P8-T02",
+        "P8-T07",
+        "P8-T09"
+      ],
+      "integration_purpose": "Record the actual CP01 inventory-verifier test execution, controls, exclusions and failures."
+    },
+    {
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/junit-attempt02.xml",
+      "bytes": 4827,
+      "sha256": "9a7beeea57df733582c7078855694377b3f673a0eea223e827632b9873465dac",
+      "mode": "0644",
+      "source_ref": "refs/heads/arena/21be6054-agrisence; CP01 worktree candidate based on entry 3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "status": "HISTORICAL_EVIDENCE",
+      "coverage": [
+        "P8-CP01",
+        "P8-T02",
+        "P8-T07",
+        "P8-T09"
+      ],
+      "integration_purpose": "Record the actual CP01 inventory-verifier test execution, controls, exclusions and failures."
+    },
+    {
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/junit.xml",
+      "bytes": 4052,
+      "sha256": "fbf7517e578bbc07495f46b299d33e5c990636daba831bd820328d7deafe3d43",
+      "mode": "0644",
+      "source_ref": "refs/heads/arena/21be6054-agrisence; CP01 worktree candidate based on entry 3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "status": "HISTORICAL_EVIDENCE",
+      "coverage": [
+        "P8-CP01",
+        "P8-T02",
+        "P8-T07",
+        "P8-T09"
+      ],
+      "integration_purpose": "Record the actual CP01 inventory-verifier test execution, controls, exclusions and failures."
+    },
+    {
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/negative_controls.json",
+      "bytes": 5306,
+      "sha256": "f13f2d25d1a0c91aaae33245b2a40df42d2e729976bf5afeca124cf0c03158f4",
+      "mode": "0644",
+      "source_ref": "refs/heads/arena/21be6054-agrisence; CP01 worktree candidate based on entry 3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "status": "HISTORICAL_EVIDENCE",
+      "coverage": [
+        "P8-CP01",
+        "P8-T02",
+        "P8-T07",
+        "P8-T09"
+      ],
+      "integration_purpose": "Record the actual CP01 inventory-verifier test execution, controls, exclusions and failures."
+    },
+    {
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/pinned_lane_identity.log",
+      "bytes": 3444,
+      "sha256": "aefc77879ae7dbc9cfa5eade372f2ccba9b6a571b72c0d454ca9d31cedaac6da",
+      "mode": "0644",
+      "source_ref": "refs/heads/arena/21be6054-agrisence; unpublished CP01 candidate based on entry 3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "status": "SOURCE_VERIFIED",
+      "coverage": [
+        "P8-CP01"
+      ],
+      "integration_purpose": "Pinned lane/source identity evidence; does not establish M5 or runtime acceptance."
+    },
+    {
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/protected_refs_before.txt",
+      "bytes": 956,
+      "sha256": "8b960211f29f6ccaf18797d23cb0d99f204e8381291a7da705c66c14ce960c27",
+      "mode": "0644",
+      "source_ref": "refs/heads/arena/21be6054-agrisence; CP01 worktree candidate based on entry 3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "status": "SOURCE_VERIFIED",
+      "coverage": [
+        "P8-CP01",
+        "M5-01"
+      ],
+      "integration_purpose": "Capture observed entry/source/runtime evidence and dependency identities."
+    },
+    {
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/publication_preflight.json",
+      "bytes": 709,
+      "sha256": "a0131fee4d5629a7eb4b50ca4370143be1773a6813d739a41f16a69897226a20",
+      "mode": "0644",
+      "source_ref": "refs/heads/arena/21be6054-agrisence; CP01 worktree candidate based on entry 3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "status": "HISTORICAL_EVIDENCE",
+      "coverage": [
+        "P8-CP01"
+      ],
+      "integration_purpose": "Record read-only publication capability preflight; not a publication receipt."
+    },
+    {
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/repository_readback.json",
+      "bytes": 135,
+      "sha256": "9356eccbd13d9ea118767b3e3f8daa6d6f7a099d8804a8fe0c074557a72b4a0c",
+      "mode": "0644",
+      "source_ref": "refs/heads/arena/21be6054-agrisence; CP01 worktree candidate based on entry 3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "status": "SOURCE_VERIFIED",
+      "coverage": [
+        "P8-CP01",
+        "M5-01"
+      ],
+      "integration_purpose": "Capture observed entry/source/runtime evidence and dependency identities."
+    },
+    {
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/source_discovery.log",
+      "bytes": 1053,
+      "sha256": "2e7d0aa5621984b1dc43ee9ebbbebab617b0d233c07fba1821165f05189fce44",
+      "mode": "0644",
+      "source_ref": "refs/heads/arena/21be6054-agrisence; CP01 worktree candidate based on entry 3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "status": "SOURCE_VERIFIED",
+      "coverage": [
+        "P8-CP01",
+        "M5-01"
+      ],
+      "integration_purpose": "Capture observed entry/source/runtime evidence and dependency identities."
+    },
+    {
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/source_identity_verification.log",
+      "bytes": 570,
+      "sha256": "cc9a1546bf5abecfbf4bda9cb98c8067d003236cb58d7db8884d9aaf2c793a13",
+      "mode": "0644",
+      "source_ref": "refs/heads/arena/21be6054-agrisence; CP01 worktree candidate based on entry 3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "status": "SOURCE_VERIFIED",
+      "coverage": [
+        "P8-CP01",
+        "M5-01"
+      ],
+      "integration_purpose": "Capture observed entry/source/runtime evidence and dependency identities."
+    },
+    {
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/test_collection.txt",
+      "bytes": 2898,
+      "sha256": "0a5e805c955dcdc99fd1b13907d6331f7fa77aa67d74a31aea4fc2b0f9b9e9cb",
+      "mode": "0644",
+      "source_ref": "refs/heads/arena/21be6054-agrisence; CP01 worktree candidate based on entry 3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "status": "HISTORICAL_EVIDENCE",
+      "coverage": [
+        "P8-CP01",
+        "P8-T02",
+        "P8-T07",
+        "P8-T09"
+      ],
+      "integration_purpose": "Record the actual CP01 inventory-verifier test execution, controls, exclusions and failures."
+    },
+    {
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/test_console.log",
+      "bytes": 3289,
+      "sha256": "cf8221c744b8823ed05453d19bd87dee4a3f740f06322f6c192eb007bf0a4fe3",
+      "mode": "0644",
+      "source_ref": "refs/heads/arena/21be6054-agrisence; CP01 worktree candidate based on entry 3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "status": "HISTORICAL_EVIDENCE",
+      "coverage": [
+        "P8-CP01",
+        "P8-T02",
+        "P8-T07",
+        "P8-T09"
+      ],
+      "integration_purpose": "Record the actual CP01 inventory-verifier test execution, controls, exclusions and failures."
+    },
+    {
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/test_console_attempt01.log",
+      "bytes": 4456,
+      "sha256": "698a95d94d57d567d3ed0bd453afd8ded64ea15a17b84df0c5bed39c6121cee9",
+      "mode": "0644",
+      "source_ref": "refs/heads/arena/21be6054-agrisence; CP01 worktree candidate based on entry 3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "status": "HISTORICAL_EVIDENCE",
+      "coverage": [
+        "P8-CP01",
+        "P8-T02",
+        "P8-T07",
+        "P8-T09"
+      ],
+      "integration_purpose": "Record the actual CP01 inventory-verifier test execution, controls, exclusions and failures."
+    },
+    {
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/test_console_attempt02.log",
+      "bytes": 4834,
+      "sha256": "9825739ebb2033ad7dbf26c8267d547fe9aeb43e04d2d4f182edd85515ae7907",
+      "mode": "0644",
+      "source_ref": "refs/heads/arena/21be6054-agrisence; CP01 worktree candidate based on entry 3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "status": "HISTORICAL_EVIDENCE",
+      "coverage": [
+        "P8-CP01",
+        "P8-T02",
+        "P8-T07",
+        "P8-T09"
+      ],
+      "integration_purpose": "Record the actual CP01 inventory-verifier test execution, controls, exclusions and failures."
+    },
+    {
+      "path": "scripts/parallel/p8_release_preparation/run_inventory_tests.py",
+      "bytes": 2690,
+      "sha256": "0f28f95c8b1c3d51eee10b4acd7f7fab62bda76bf411249aa38a84dd1202eb18",
+      "mode": "0644",
+      "source_ref": "refs/heads/arena/21be6054-agrisence; CP01 worktree candidate based on entry 3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "status": "PROPOSED",
+      "coverage": [
+        "P8-CP01",
+        "P8-T02",
+        "P8-T07",
+        "P8-T09"
+      ],
+      "integration_purpose": "Read-only source inventory validation; no backend/runtime integration."
+    },
+    {
+      "path": "scripts/parallel/p8_release_preparation/validate_inventory.py",
+      "bytes": 20032,
+      "sha256": "4e469d1a4dec2ac4dbdbb6ba981cebd04dabe8fdde5581735755185c241c776c",
+      "mode": "0644",
+      "source_ref": "refs/heads/arena/21be6054-agrisence; CP01 worktree candidate based on entry 3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "status": "PROPOSED",
+      "coverage": [
+        "P8-CP01",
+        "P8-T02",
+        "P8-T07",
+        "P8-T09"
+      ],
+      "integration_purpose": "Read-only source inventory validation; no backend/runtime integration."
+    },
+    {
+      "path": "tests/parallel/p8_release_preparation/__init__.py",
+      "bytes": 41,
+      "sha256": "1c0c30c80d374fdacb10c9c44fbd57e08a43c78748a0795df7214dca2a5e1856",
+      "mode": "0644",
+      "source_ref": "refs/heads/arena/21be6054-agrisence; CP01 worktree candidate based on entry 3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "status": "PROPOSED",
+      "coverage": [
+        "P8-CP01",
+        "P8-T02",
+        "P8-T07",
+        "P8-T09"
+      ],
+      "integration_purpose": "Read-only source inventory validation; no backend/runtime integration."
+    },
+    {
+      "path": "tests/parallel/p8_release_preparation/test_validate_inventory.py",
+      "bytes": 11436,
+      "sha256": "c3b7bfdc48236527ba651abb15d442eb7fe8db86846d8aa03d37cbcc00b4017a",
+      "mode": "0644",
+      "source_ref": "refs/heads/arena/21be6054-agrisence; CP01 worktree candidate based on entry 3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "status": "PROPOSED",
+      "coverage": [
+        "P8-CP01",
+        "P8-T02",
+        "P8-T07",
+        "P8-T09"
+      ],
+      "integration_purpose": "Read-only source inventory validation; no backend/runtime integration."
+    }
+  ],
+  "inventory_summary": {
+    "source_records": 110,
+    "execution_subjects": 15,
+    "reference_bindings": 17,
+    "assertions": 9,
+    "requirements": 5,
+    "test_nodes": 28,
+    "test_exclusions": 5
+  },
+  "publication_state": "NOT_PUBLISHED; publication authorized by Directive 02 but push/readback remains pending",
+  "independent_review": "CP01 prior transfer independently reviewed; independent R1 review pending",
+  "cp01_acceptance": "NOT_GRANTED",
+  "cp02": "NOT_AUTHORIZED",
+  "entry_receipt_caveat": "Historical worktree cleanliness remains UNVERIFIED due contradictory receipt fields; immutable base-tree namespace absence separately verified.",
+  "candidate_file_count": 47,
+  "r1_control_summary": {
+    "duplicate_test_record_id": "PASS",
+    "duplicate_test_node_id": "PASS",
+    "empty_malformed_node_id": "PASS",
+    "wrong_repository_name": "PASS rejected",
+    "wrong_repository_id": "PASS rejected",
+    "missing_expected_identity": "PASS rejected",
+    "valid_trusted_synthetic_fixture": "PASS",
+    "production_inventory": "PASS: 110 source records, exact repository identity, exact M5 rows"
+  }
+}

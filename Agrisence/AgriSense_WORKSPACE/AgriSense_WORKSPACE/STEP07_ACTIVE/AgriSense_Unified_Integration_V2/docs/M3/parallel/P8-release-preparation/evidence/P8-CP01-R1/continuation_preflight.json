@@ -1,0 +1,74 @@
+{
+  "directive": "02",
+  "checkpoint": "P8_CP01_R1",
+  "captured_at_utc": "2026-12-14T21:41:06.322064+00:00",
+  "repository_root": "/home/user/Agrisence",
+  "repository_identity": {
+    "name": "abdelrahmanmohamedhafez7-droid/Agrisence",
+    "id": 1465939392,
+    "visibility": "public",
+    "authenticated_api_readback": "gh api repos/abdelrahmanmohamedhafez7-droid/Agrisence --jq {full_name,id,default_branch,private,visibility}",
+    "api_result": {
+      "full_name": "abdelrahmanmohamedhafez7-droid/Agrisence",
+      "id": 1465939392,
+      "default_branch": "main",
+      "private": false,
+      "visibility": "public"
+    }
+  },
+  "execution_ref": "refs/heads/arena/21be6054-agrisence",
+  "execution_ref_at_preflight": null,
+  "official_ref": "refs/heads/parallel/p8-m5-release-preparation",
+  "remote_refs_before": {
+    "refs/heads/main": "d80f903eb4d980c8e21d64447c31fc904f860a86",
+    "refs/heads/parallel/central-integration": "41db190a46bd7427c0077035df8d13c0ceb34a22",
+    "refs/heads/parallel/p1-runtime-recovery": "ad830a796473485dc0ca9c15db4dd8ba842e5fb4",
+    "refs/heads/parallel/p2-flutter-handoff": "671ed4c3ef2ec709da2245917de54b82f2332293",
+    "refs/heads/parallel/p3-engineering-gui": "e155d5a2b575226762674164532890c95c225ed9",
+    "refs/heads/parallel/p4-embedded-handoff": "916d80ad08307e345d620b7474284710567bb830",
+    "refs/heads/parallel/p5-g01-storage-auth": "a7d496466eb102856a6c176b05efde35463367ef",
+    "refs/heads/parallel/p6-g03-camera-inference": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+    "refs/heads/parallel/p7-g04-alerts-notifications": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+    "refs/heads/parallel/p8-m5-release-preparation": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+    "refs/heads/arena/803721a2-agrisence": "c2d89a9401a83e37560457caaa8369c75953756c",
+    "refs/heads/arena/b7904c38-agrisence": "3649cc69e16ecd49d80ca08a0bf806738a1f888f"
+  },
+  "local_branch": "arena/21be6054-agrisence",
+  "local_head_at_continuation": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+  "local_tree_at_continuation": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+  "local_parent_at_continuation": "e9f8ada7969c141a99df2984c30967f60226b2f1",
+  "ancestry": "entry HEAD is itself the authorized base; base->HEAD PASS",
+  "git_status_at_continuation": {
+    "staged_paths": 0,
+    "tracked_modified_paths": 0,
+    "untracked_candidate_paths": 26,
+    "ignored_candidate_paths": 7,
+    "candidate_boundary_total": 33,
+    "all_untracked_and_ignored_paths_within_authorized_p8_prefixes": true,
+    "ignored_rule": "active backend .gitignore line 12: *.log"
+  },
+  "entry_receipt_caveat": "Original worktree-cleanliness claim remains UNVERIFIED due contradictory fields; this continuation checkout had the listed existing untracked/ignored candidate and was not clean.",
+  "base_tree_namespace_queries": {
+    "base_commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+    "docs/M3/parallel/P8-release-preparation": "ABSENT",
+    "scripts/parallel/p8_release_preparation": "ABSENT",
+    "tests/parallel/p8_release_preparation": "ABSENT",
+    "method": "git ls-tree <base commit> -- <active-root-relative exact namespace>; empty output for each"
+  },
+  "protected_refs_before": {
+    "refs/heads/arena/803721a2-agrisence": "c2d89a9401a83e37560457caaa8369c75953756c",
+    "refs/heads/arena/b7904c38-agrisence": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+    "refs/heads/main": "d80f903eb4d980c8e21d64447c31fc904f860a86",
+    "refs/heads/parallel/central-integration": "41db190a46bd7427c0077035df8d13c0ceb34a22",
+    "refs/heads/parallel/p1-runtime-recovery": "ad830a796473485dc0ca9c15db4dd8ba842e5fb4",
+    "refs/heads/parallel/p2-flutter-handoff": "671ed4c3ef2ec709da2245917de54b82f2332293",
+    "refs/heads/parallel/p3-engineering-gui": "e155d5a2b575226762674164532890c95c225ed9",
+    "refs/heads/parallel/p4-embedded-handoff": "916d80ad08307e345d620b7474284710567bb830",
+    "refs/heads/parallel/p5-g01-storage-auth": "a7d496466eb102856a6c176b05efde35463367ef",
+    "refs/heads/parallel/p6-g03-camera-inference": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+    "refs/heads/parallel/p7-g04-alerts-notifications": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+    "refs/heads/parallel/p8-m5-release-preparation": "3649cc69e16ecd49d80ca08a0bf806738a1f888f"
+  },
+  "publication_fact": "No execution branch ref existed remotely at preflight; no actual push occurred before this continuation.",
+  "protected_ref_drift_note": "arena/803721a2-agrisence currently reads c2d89a9401a83e37560457caaa8369c75953756c, differing from earlier CP01 protected_refs_before.txt (3d06f1c...); concurrent external drift observed, not modified or attributed to this work."
+}

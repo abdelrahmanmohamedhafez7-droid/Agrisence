@@ -1,0 +1,132 @@
+{
+  "captured_by": "P8 CP01 read-only environment probe",
+  "python": {
+    "executable": "/usr/bin/python3",
+    "version": "3.11.2 (main, Apr  8 2026, 01:58:00) [GCC 12.2.0]",
+    "implementation": "CPython",
+    "cache_tag": "cpython-311",
+    "prefix": "/usr",
+    "base_prefix": "/usr",
+    "pip": "not queried for mutating operations"
+  },
+  "os_release": "PRETTY_NAME=\"Debian GNU/Linux 12 (bookworm)\"\nNAME=\"Debian GNU/Linux\"\nVERSION_ID=\"12\"\nVERSION=\"12 (bookworm)\"\nVERSION_CODENAME=bookworm\nID=debian\nHOME_URL=\"https://www.debian.org/\"\nSUPPORT_URL=\"https://www.debian.org/support\"\nBUG_REPORT_URL=\"https://bugs.debian.org/\"",
+  "platform": "Linux-6.1.158+-x86_64-with-glibc2.36",
+  "machine": "x86_64",
+  "architecture": [
+    "64bit",
+    ""
+  ],
+  "glibc": [
+    "glibc",
+    "2.36"
+  ],
+  "gnu_libc_confstr": "glibc 2.36",
+  "sqlite": {
+    "python_module_version": "2.6.0",
+    "linked_sqlite_version": "3.40.1"
+  },
+  "openssl": {
+    "python_ssl": "OpenSSL 3.0.20 7 Apr 2026",
+    "cli": "OpenSSL 3.0.20 7 Apr 2026 (Library: OpenSSL 3.0.20 7 Apr 2026)"
+  },
+  "zlib": {
+    "compile": "1.2.13",
+    "runtime": "1.2.13"
+  },
+  "native_packages": {
+    "libsqlite3-0": "libsqlite3-0=3.40.1-2+deb12u2",
+    "openssl": "openssl=3.0.20-1~deb12u2",
+    "libssl3": "libssl3=3.0.20-1~deb12u2",
+    "zlib1g": "zlib1g=1:1.2.13.dfsg-1",
+    "libglvnd0": "NOT_INSTALLED_OR_UNKNOWN",
+    "mosquitto": "NOT_INSTALLED_OR_UNKNOWN",
+    "libmosquitto1": "NOT_INSTALLED_OR_UNKNOWN"
+  },
+  "relevant_dynamic_libraries": [],
+  "resources": {
+    "cpu_count": 2,
+    "meminfo": {
+      "MemTotal": "4034452 kB",
+      "MemAvailable": "3704608 kB"
+    },
+    "filesystem_bytes": {
+      "total": 21834924032,
+      "used": 1548230656,
+      "free": 20001480704
+    }
+  },
+  "runtime_package_imports": {
+    "pytest": {
+      "available": false,
+      "error": "ModuleNotFoundError"
+    },
+    "fastapi": {
+      "available": false,
+      "error": "ModuleNotFoundError"
+    },
+    "uvicorn": {
+      "available": false,
+      "error": "ModuleNotFoundError"
+    },
+    "pydantic": {
+      "available": false,
+      "error": "ModuleNotFoundError"
+    },
+    "rfc8785": {
+      "available": false,
+      "error": "ModuleNotFoundError"
+    },
+    "numpy": {
+      "available": false,
+      "error": "ModuleNotFoundError"
+    },
+    "pandas": {
+      "available": false,
+      "error": "ModuleNotFoundError"
+    },
+    "catboost": {
+      "available": false,
+      "error": "ModuleNotFoundError"
+    },
+    "xgboost": {
+      "available": false,
+      "error": "ModuleNotFoundError"
+    },
+    "lightgbm": {
+      "available": false,
+      "error": "ModuleNotFoundError"
+    },
+    "tensorflow": {
+      "available": false,
+      "error": "ModuleNotFoundError"
+    },
+    "keras": {
+      "available": false,
+      "error": "ModuleNotFoundError"
+    },
+    "torch": {
+      "available": false,
+      "error": "ModuleNotFoundError"
+    },
+    "torchvision": {
+      "available": false,
+      "error": "ModuleNotFoundError"
+    },
+    "ultralytics": {
+      "available": false,
+      "error": "ModuleNotFoundError"
+    },
+    "paho.mqtt": {
+      "available": false,
+      "error": "ModuleNotFoundError"
+    }
+  },
+  "safety": {
+    "dependencies_installed": false,
+    "services_started": false,
+    "broker_started": false,
+    "production_database_accessed": false,
+    "model_inference_run": false,
+    "external_connections_made": false
+  }
+}

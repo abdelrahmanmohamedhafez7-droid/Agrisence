@@ -1,0 +1,10 @@
+CP01 authoritative-source discovery record (read-only)
+
+Searched exact filename AGRISENSE_NEW_CENTRAL_MASTER_HANDOFF_20261211.md in the full entry Git tree and local filesystem: no match.
+Authenticated GitHub repository code search with exact repository and filename returned total_count=0.
+Connected Google Drive search by exact name/full-text identifier returned 0 matching files. A broader 20261211 predicate returned two unrelated A7 ZIP archives; neither was represented as the governing handoff.
+Expected SHA256 supplied by owner: 3013e429f08edce9bbd54e3af6df6c496fab397c91abd821700dc06fe8219904; unavailable source means digest not verified.
+No historical requirement wording was reconstructed. M5-01..05 descriptions are explicitly sourced to Directive 01.
+
+Entry object checks: official P8 remote HEAD matched expected 3649cc69e16ecd49d80ca08a0bf806738a1f888f; tree f41eca13b8091dca88b2c2395d10127f47ee8036; parent e9f8ada7969c141a99df2984c30967f60226b2f1.
+Authenticated GitHub API visibility readback: public. Repository visibility unchanged.

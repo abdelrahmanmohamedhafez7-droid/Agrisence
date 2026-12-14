@@ -1,0 +1,76 @@
+{
+  "checkpoint": "P8_CP01_SOURCE_AND_CONTRACT_INVENTORY",
+  "repository": {
+    "name": "abdelrahmanmohamedhafez7-droid/Agrisence",
+    "repository_id": 1465939392,
+    "remote": "https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git",
+    "visibility": "public",
+    "visibility_readback_source": "authenticated gh api repository readback",
+    "readback": {
+      "default_branch": "main",
+      "full_name": "abdelrahmanmohamedhafez7-droid/Agrisence",
+      "id": 1465939392,
+      "private": false,
+      "visibility": "public"
+    }
+  },
+  "arena_session_binding": {
+    "execution_ref": "refs/heads/arena/21be6054-agrisence",
+    "session_suffix_from_generated_branch": "21be6054",
+    "separate_session_environment_identifier": "not exposed; only E2B sandbox variable names were present and values omitted"
+  },
+  "official_ref": "refs/heads/parallel/p8-m5-release-preparation",
+  "official_head": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+  "official_tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+  "official_parent": "e9f8ada7969c141a99df2984c30967f60226b2f1",
+  "execution_ref": "refs/heads/arena/21be6054-agrisence",
+  "execution_head": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+  "execution_tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+  "execution_parent": "e9f8ada7969c141a99df2984c30967f60226b2f1",
+  "entry_status_porcelain": "",
+  "ancestry": {
+    "official_at_entry_equals_execution_head": true,
+    "execution_is_ancestor_of_official_at_entry": true,
+    "history_fetched_unshallow": true,
+    "base_head": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+    "base_tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+    "base_parent": "e9f8ada7969c141a99df2984c30967f60226b2f1"
+  },
+  "remote_execution_ref_at_entry": null,
+  "protected_refs_before": {
+    "refs/heads/arena/803721a2-agrisence": "3d06f1c774c658f33410c40f6d8dec44b3fdc655",
+    "refs/heads/arena/b7904c38-agrisence": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+    "refs/heads/main": "d80f903eb4d980c8e21d64447c31fc904f860a86",
+    "refs/heads/parallel/central-integration": "41db190a46bd7427c0077035df8d13c0ceb34a22",
+    "refs/heads/parallel/p1-runtime-recovery": "ad830a796473485dc0ca9c15db4dd8ba842e5fb4",
+    "refs/heads/parallel/p2-flutter-handoff": "671ed4c3ef2ec709da2245917de54b82f2332293",
+    "refs/heads/parallel/p3-engineering-gui": "e155d5a2b575226762674164532890c95c225ed9",
+    "refs/heads/parallel/p4-embedded-handoff": "916d80ad08307e345d620b7474284710567bb830",
+    "refs/heads/parallel/p5-g01-storage-auth": "d94ad1c4413a9632f2188e7263fa96dfda55a605",
+    "refs/heads/parallel/p6-g03-camera-inference": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+    "refs/heads/parallel/p7-g04-alerts-notifications": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+    "refs/heads/parallel/p8-m5-release-preparation": "3649cc69e16ecd49d80ca08a0bf806738a1f888f"
+  },
+  "active_backend_root": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2",
+  "active_root_git_toplevel": "/home/user/Agrisence",
+  "active_root_entry_commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+  "active_root_entry_tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+  "allowlist_paths_absent_at_entry": [
+    false,
+    false,
+    false
+  ],
+  "publication_capabilities": {
+    "authenticated_github_read": "available",
+    "git_ls_remote": "available",
+    "git_push_dry_run": "not yet attempted at entry",
+    "push_permission": "not claimed until publication preflight"
+  },
+  "entry_writer": "single execution branch refs/heads/arena/21be6054-agrisence; no other local writer bound",
+  "entry_local_worktree_status": "UNVERIFIED: original receipt contains conflicting statements; entry_status_porcelain is retained verbatim as an observation, not independently authenticated.",
+  "entry_status_porcelain_interpretation": "An empty porcelain string was recorded in the receipt, but the separately captured entry_local_worktree_status claim and allowlist_paths_absent_at_entry booleans conflict with other entry-check notes. Treat cleanliness and exact entry namespace-absence as UNVERIFIED; do not rely on the earlier clean assertion. No later worktree-clean claim is made.",
+  "allowlist_path_ownership_interpretation": "The initial path-ownership check was recorded as passed in the execution notes, but the receipt array allowlist_paths_absent_at_entry is [false,false,false] and contradicts the textual claim. Exact absent-at-entry status is UNVERIFIED. Current writes are confined to the declared three namespaces and their paths are enumerated in SOURCE_INVENTORY.json.",
+  "publication_state": "NOT_PUBLISHED; push --dry-run was a preflight only; no actual push or candidate-ref readback occurred.",
+  "independent_review": "NOT_PERFORMED",
+  "cp01_acceptance": "NOT_GRANTED"
+}

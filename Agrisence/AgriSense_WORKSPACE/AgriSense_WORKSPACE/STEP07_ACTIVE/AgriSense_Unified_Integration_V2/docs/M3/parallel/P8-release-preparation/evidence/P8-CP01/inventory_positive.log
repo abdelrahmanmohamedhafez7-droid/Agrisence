@@ -1,0 +1,4 @@
+COMMAND=python3 Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p8_release_preparation/validate_inventory.py --inventory Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P8-release-preparation/SOURCE_INVENTORY.json --repo-root .
+CWD=/home/user/Agrisence
+EXIT_CODE=0
+INVENTORY_VALID: {"assertions": 9, "execution_subjects": 15, "reference_bindings": 17, "requirements": 5, "source_records": 110, "test_exclusions": 5, "test_inventory": 21}

@@ -1,0 +1,63 @@
+{
+  "control_kind": "isolated causal mutation verification",
+  "command": "PYTHONDONTWRITEBYTECODE=1 python3 <this-driver> <active-backend-root>",
+  "driver_sha256": "cd38eb624b6839452cbe710681aa17614c00756b1d404bcdc61b04594fdb6727",
+  "python": "3.11.2 (main, Apr  8 2026, 01:58:00) [GCC 12.2.0]",
+  "executable": "/usr/bin/python3",
+  "platform": "Linux-6.1.158+-x86_64-with-glibc2.36",
+  "fixture": "fresh disposable local Git repository; no network",
+  "checks": [
+    {
+      "control": "duplicate node_id with different test record id",
+      "result": "REJECTED",
+      "error": "different-id: duplicate test node_id",
+      "expected": "REJECTED",
+      "assertion": "PASS"
+    },
+    {
+      "control": "wrong self-declared repository name",
+      "result": "REJECTED",
+      "error": "inventory repository name does not match trusted expected repository name",
+      "expected": "REJECTED",
+      "assertion": "PASS"
+    },
+    {
+      "control": "wrong self-declared repository ID",
+      "result": "REJECTED",
+      "error": "inventory repository ID does not match trusted expected repository ID",
+      "expected": "REJECTED",
+      "assertion": "PASS"
+    },
+    {
+      "control": "missing trusted expected name",
+      "result": "REJECTED",
+      "error": "trusted expected repository name is required",
+      "expected": "REJECTED",
+      "assertion": "PASS"
+    },
+    {
+      "control": "missing trusted expected ID",
+      "result": "REJECTED",
+      "error": "trusted expected repository ID is required",
+      "expected": "REJECTED",
+      "assertion": "PASS"
+    },
+    {
+      "control": "valid explicitly bound synthetic fixture",
+      "result": "ACCEPTED",
+      "counts": {
+        "reference_bindings": 1,
+        "source_records": 1,
+        "execution_subjects": 1,
+        "assertions": 1,
+        "requirements": 1,
+        "test_inventory": 1,
+        "test_exclusions": 1
+      },
+      "expected": "ACCEPTED",
+      "assertion": "PASS"
+    }
+  ],
+  "all_passed": true,
+  "limitation": "Offline Git-object validation establishes local object consistency only; it is not authenticated evidence of GitHub repository ownership."
+}

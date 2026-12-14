@@ -1,0 +1,45 @@
+{
+  "note": "R1 attempt ledger. The initial causal-driver import failed because only the tests directory, not the active backend package root, was inserted on sys.path. Exact tool-reported stderr is retained; no source or evidence output was treated as a successful result.",
+  "attempts": [
+    {
+      "attempt": 1,
+      "command": "PYTHONDONTWRITEBYTECODE=1 python3 - \"$ROOT\" > \"$E/causal_controls.json\" <<'PY' (inline causal driver; first attempt omitted sys.path.insert(0, active backend root)",
+      "exit_code": 1,
+      "summary": "ModuleNotFoundError while importing scripts.parallel.p8_release_preparation.validate_inventory",
+      "stderr": "ModuleNotFoundError: No module named 'scripts.parallel'",
+      "raw_log_path": null,
+      "raw_log_retention": "tool stderr in Arena tool result; summarized here, not separately retained as raw log",
+      "correction": "Added the active backend root to sys.path and reran the driver saved as causal_controls_driver.txt; final captured result is causal_controls.json."
+    },
+    {
+      "attempt": 2,
+      "command": "inline manifest regeneration script attempted to read d / HANDOFF_MANIFEST.json where d already denoted the containing directory",
+      "exit_code": 1,
+      "summary": "FileNotFoundError from duplicated relative manifest path; execution aborted before any writes.",
+      "stderr": "FileNotFoundError: .../P8-release-preparation/docs/M3/parallel/P8-release-preparation/HANDOFF_MANIFEST.json",
+      "raw_log_path": null,
+      "raw_log_retention": "tool output only; exact stderr returned by Arena tool",
+      "correction": "Corrected path resolution to root / manifest_relative_path; successful regeneration produced and verified manifest."
+    },
+    {
+      "attempt": 3,
+      "command": "git add --pathspec-from-file=/tmp/p8-r1-stage-files0",
+      "exit_code": 128,
+      "summary": "Pathspec file used backend-root-relative paths, while Git resolves pathspecs from repository root. Nothing was staged; no files were changed.",
+      "stderr": "fatal: pathspec 'docs/M3/parallel/P8-release-preparation/STATUS.md' did not match any files",
+      "raw_log_path": null,
+      "raw_log_retention": "exact Arena tool error preserved in session output and summarized here",
+      "correction": "Prefix each declared path with the active backend root relative to repository root and use NUL-delimited pathspec input."
+    },
+    {
+      "attempt": 4,
+      "command": "git diff --cached --check",
+      "exit_code": 2,
+      "summary": "Found Markdown hard-break trailing spaces in SOURCE_INVENTORY.md and STATUS.md. No files were staged outside the candidate; check stopped before tree creation.",
+      "stderr": "git diff --cached --check reported trailing whitespace at the specified Markdown metadata lines.",
+      "raw_log_path": null,
+      "raw_log_retention": "exact output preserved in Arena tool result",
+      "correction": "Trim trailing whitespace in the two lane-local Markdown files, stage both, then regenerate manifest hashes and repeat the complete closure audit."
+    }
+  ]
+}

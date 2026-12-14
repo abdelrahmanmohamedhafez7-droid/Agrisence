@@ -1,0 +1,32 @@
+import copy, hashlib, json, platform, sys
+from pathlib import Path
+root = Path(sys.argv[1]).resolve()
+sys.path.insert(0, str(root))
+sys.path.insert(0, str(root / "tests/parallel/p8_release_preparation"))
+from test_validate_inventory import make_fixture
+from scripts.parallel.p8_release_preparation.validate_inventory import validate_inventory, InventoryError
+repo, base = make_fixture()
+temp = base.pop("_temporary_directory")
+checks = []
+def run(name, mutate=None, expected_name="synthetic/P8", expected_id=1, expected_error=None):
+    inventory = copy.deepcopy(base)
+    if mutate:
+        mutate(inventory)
+    try:
+        counts = validate_inventory(inventory, repo, expected_repository_name=expected_name, expected_repository_id=expected_id)
+        result = {"control": name, "result": "ACCEPTED", "counts": counts}
+    except InventoryError as exc:
+        result = {"control": name, "result": "REJECTED", "error": str(exc)}
+    wanted = "ACCEPTED" if expected_error is None else "REJECTED"
+    result["expected"] = wanted
+    result["assertion"] = "PASS" if result["result"] == wanted and (expected_error is None or expected_error in result.get("error", "")) else "FAIL"
+    checks.append(result)
+run("duplicate node_id with different test record id", lambda x: x["test_inventory"].append(dict(x["test_inventory"][0], id="different-id")), expected_error="duplicate test node_id")
+run("wrong self-declared repository name", lambda x: x["repository"].__setitem__("name", "unrelated/repo"), expected_error="trusted expected repository name")
+run("wrong self-declared repository ID", lambda x: x["repository"].__setitem__("repository_id", 2), expected_error="trusted expected repository ID")
+run("missing trusted expected name", expected_name=None, expected_error="trusted expected repository name")
+run("missing trusted expected ID", expected_id=None, expected_error="trusted expected repository ID")
+run("valid explicitly bound synthetic fixture", expected_name="synthetic/P8", expected_id=1)
+source = Path(__file__).read_bytes()
+print(json.dumps({"control_kind": "isolated causal mutation verification", "command": "PYTHONDONTWRITEBYTECODE=1 python3 <this-driver> <active-backend-root>", "driver_sha256": hashlib.sha256(source).hexdigest(), "python": sys.version, "executable": sys.executable, "platform": platform.platform(), "fixture": "fresh disposable local Git repository; no network", "checks": checks, "all_passed": all(item["assertion"] == "PASS" for item in checks), "limitation": "Offline Git-object validation establishes local object consistency only; it is not authenticated evidence of GitHub repository ownership."}, indent=2))
+temp.cleanup()

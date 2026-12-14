@@ -1,0 +1,8 @@
+{
+  "state": "NOT_PUBLISHED; precommit baseline",
+  "candidate_ref": "refs/heads/arena/21be6054-agrisence",
+  "execution_ref_at_preflight": null,
+  "official_ref": "refs/heads/parallel/p8-m5-release-preparation",
+  "official_ref_at_preflight": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+  "note": "Populate only after actual non-force publication and authenticated readback; prior dry-run is not publication."
+}

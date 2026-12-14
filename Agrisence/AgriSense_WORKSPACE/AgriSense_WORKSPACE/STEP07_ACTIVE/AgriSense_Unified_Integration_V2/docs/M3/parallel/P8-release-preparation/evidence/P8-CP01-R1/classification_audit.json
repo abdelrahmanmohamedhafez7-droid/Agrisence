@@ -1,0 +1,43 @@
+{
+  "checkpoint": "P8_CP01_R1",
+  "classification_basis": "Inventory-declared evidence classes; not a new runtime judgment. The production validator checks vocabulary, trusted repository identity, exact object identities and M5 rows.",
+  "source_records": {
+    "total": 110,
+    "by_status": {
+      "HISTORICAL_EVIDENCE": 31,
+      "SOURCE_VERIFIED": 79
+    },
+    "SOURCE_VERIFIED_means": "source/object identity verified only; does not mean runtime conformance or acceptance",
+    "HISTORICAL_EVIDENCE_means": "pinned prior evidence only; not current P8 qualification",
+    "PROPOSED_EXTERNAL_PENDING_INTEGRATION_PENDING_BLOCKED_NOT_EXECUTED": "non-accepted/pending classification labels preserved from inventory"
+  },
+  "execution_subjects": {
+    "total": 15,
+    "by_status": {
+      "BLOCKED": 1,
+      "EXTERNAL_PENDING": 2,
+      "HISTORICAL_EVIDENCE": 11,
+      "SOURCE_VERIFIED": 1
+    }
+  },
+  "reference_bindings": {
+    "total": 17,
+    "by_status": {
+      "HISTORICAL_EVIDENCE": 13,
+      "SOURCE_VERIFIED": 4
+    }
+  },
+  "requirements": {
+    "M5-01": "BLOCKED",
+    "M5-02": "INTEGRATION_PENDING",
+    "M5-03": "NOT_EXECUTED",
+    "M5-04": "INTEGRATION_PENDING",
+    "M5-05": "BLOCKED"
+  },
+  "test_inventory": {
+    "count": 28,
+    "unique_record_ids": 28,
+    "unique_node_ids": 28
+  },
+  "original_handoff": "unavailable; supplied SHA256 unverified"
+}

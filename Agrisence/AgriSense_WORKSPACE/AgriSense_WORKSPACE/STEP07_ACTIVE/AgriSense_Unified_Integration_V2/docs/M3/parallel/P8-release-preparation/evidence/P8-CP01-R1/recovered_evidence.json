@@ -1,0 +1,63 @@
+{
+  "directive": "02",
+  "checkpoint": "P8_CP01_R1",
+  "status": "ALL_SEVEN_RECOVERED_EXACTLY; NONE_LOST",
+  "verification": "Actual bytes and SHA256 computed from surviving workspace files.",
+  "ignore_investigation": {
+    "command": "git check-ignore -v <each exact CP01 log path>",
+    "rule": "active backend root .gitignore line 12: *.log",
+    "root_or_shared_ignore_files_modified": false,
+    "decision": "Stage only the seven authorized verified log paths explicitly with git add -f."
+  },
+  "files": [
+    {
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/inventory_positive.log",
+      "bytes": 570,
+      "sha256": "cc9a1546bf5abecfbf4bda9cb98c8067d003236cb58d7db8884d9aaf2c793a13",
+      "result": "RECOVERED_EXACT_MATCH",
+      "ignore_rule": ".gitignore:12: *.log"
+    },
+    {
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/pinned_lane_identity.log",
+      "bytes": 3444,
+      "sha256": "aefc77879ae7dbc9cfa5eade372f2ccba9b6a571b72c0d454ca9d31cedaac6da",
+      "result": "RECOVERED_EXACT_MATCH",
+      "ignore_rule": ".gitignore:12: *.log"
+    },
+    {
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/source_discovery.log",
+      "bytes": 1053,
+      "sha256": "2e7d0aa5621984b1dc43ee9ebbbebab617b0d233c07fba1821165f05189fce44",
+      "result": "RECOVERED_EXACT_MATCH",
+      "ignore_rule": ".gitignore:12: *.log"
+    },
+    {
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/source_identity_verification.log",
+      "bytes": 570,
+      "sha256": "cc9a1546bf5abecfbf4bda9cb98c8067d003236cb58d7db8884d9aaf2c793a13",
+      "result": "RECOVERED_EXACT_MATCH",
+      "ignore_rule": ".gitignore:12: *.log"
+    },
+    {
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/test_console.log",
+      "bytes": 3289,
+      "sha256": "cf8221c744b8823ed05453d19bd87dee4a3f740f06322f6c192eb007bf0a4fe3",
+      "result": "RECOVERED_EXACT_MATCH",
+      "ignore_rule": ".gitignore:12: *.log"
+    },
+    {
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/test_console_attempt01.log",
+      "bytes": 4456,
+      "sha256": "698a95d94d57d567d3ed0bd453afd8ded64ea15a17b84df0c5bed39c6121cee9",
+      "result": "RECOVERED_EXACT_MATCH",
+      "ignore_rule": ".gitignore:12: *.log"
+    },
+    {
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/test_console_attempt02.log",
+      "bytes": 4834,
+      "sha256": "9825739ebb2033ad7dbf26c8267d547fe9aeb43e04d2d4f182edd85515ae7907",
+      "result": "RECOVERED_EXACT_MATCH",
+      "ignore_rule": ".gitignore:12: *.log"
+    }
+  ]
+}

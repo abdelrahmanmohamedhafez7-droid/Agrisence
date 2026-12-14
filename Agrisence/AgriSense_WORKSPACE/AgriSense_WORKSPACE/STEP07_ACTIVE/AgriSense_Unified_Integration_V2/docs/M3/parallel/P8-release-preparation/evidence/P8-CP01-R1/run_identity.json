@@ -1,0 +1,53 @@
+{
+  "directive": "02",
+  "checkpoint": "P8_CP01_R1",
+  "captured_at_utc": "2026-12-14T21:41:32.040372+00:00",
+  "repository_root": "/home/user/Agrisence",
+  "active_backend_root": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2",
+  "branch": "arena/21be6054-agrisence",
+  "base_head": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+  "interpreter": {
+    "executable": "/usr/bin/python3",
+    "version": "3.11.2 (main, Apr  8 2026, 01:58:00) [GCC 12.2.0]",
+    "platform": "Linux-6.1.158+-x86_64-with-glibc2.36"
+  },
+  "commands": [
+    {
+      "purpose": "R1 focused unit suite",
+      "command": "PYTHONDONTWRITEBYTECODE=1 python3 /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p8_release_preparation/run_inventory_tests.py --tests /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p8_release_preparation --junit /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/junit.xml",
+      "result": "final captured run: exit 0; 28 collected, 28 passed, 0 failed, 0 errors, 0 skipped",
+      "console": "evidence/P8-CP01-R1/test_console.log",
+      "junit": "evidence/P8-CP01-R1/junit.xml"
+    },
+    {
+      "purpose": "test collection",
+      "command": "PYTHONDONTWRITEBYTECODE=1 python3 - <test-directory> (unittest.defaultTestLoader.discover, pattern test_*.py)",
+      "result": "28 unique test node IDs; see evidence/P8-CP01-R1/test_collection.txt"
+    },
+    {
+      "purpose": "production inventory identity/object validation",
+      "command": "PYTHONDONTWRITEBYTECODE=1 python3 /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p8_release_preparation/validate_inventory.py --inventory /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P8-release-preparation/SOURCE_INVENTORY.json --repo-root .",
+      "result": "final captured run: exit 0; 110 source records, 15 subjects, 17 ref bindings, exactly M5-01..05, 28 unique test nodes",
+      "console": "evidence/P8-CP01-R1/production_inventory_validation.log"
+    },
+    {
+      "purpose": "isolated causal controls",
+      "command": "PYTHONDONTWRITEBYTECODE=1 python3 /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/causal_controls_driver.txt /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2",
+      "result": "six controls passed: duplicate-node, wrong name, wrong ID, missing expected name, missing expected ID rejected; explicitly bound synthetic fixture accepted",
+      "driver_sha256": "cd38eb624b6839452cbe710681aa17614c00756b1d404bcdc61b04594fdb6727",
+      "result_path": "evidence/P8-CP01-R1/causal_controls.json"
+    },
+    {
+      "purpose": "continuation preservation preflight",
+      "command": "git status --porcelain=v2; git ls-remote origin <execution, official and protected refs>; git ls-tree <immutable base> -- <three exact P8 prefixes>; gh api repos/abdelrahmanmohamedhafez7-droid/Agrisence",
+      "result": "execution ref absent remotely; official ref remains base; three exact base-tree namespaces absent; continuation local base matches expected; current branch had 26 untracked and 7 ignored original candidate files; worktree-cleanliness historical assertion remains unverified; one pre-existing protected arena ref drift observed",
+      "evidence": "evidence/P8-CP01-R1/continuation_preflight.json"
+    }
+  ],
+  "code_hashes_at_test_time": {
+    "validator.py": "4e469d1a4dec2ac4dbdbb6ba981cebd04dabe8fdde5581735755185c241c776c",
+    "test_validate_inventory.py": "c3b7bfdc48236527ba651abb15d442eb7fe8db86846d8aa03d37cbcc00b4017a"
+  },
+  "offline_identity_limit": "Local immutable Git-object verification does not authenticate repository ownership or remote branch publication. Authenticated GitHub API and git ls-remote readback are separate publication controls.",
+  "candidate_file_count_at_final_boundary": 47
+}

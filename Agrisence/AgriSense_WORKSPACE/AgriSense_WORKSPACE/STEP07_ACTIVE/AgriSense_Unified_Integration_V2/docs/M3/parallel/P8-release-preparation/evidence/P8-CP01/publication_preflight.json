@@ -1,0 +1,10 @@
+{
+  "command": "git push --dry-run origin HEAD:refs/heads/arena/21be6054-agrisence",
+  "working_directory": "/home/user/Agrisence",
+  "exit_code": 0,
+  "output": "To https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git\n * [new branch]        HEAD -> arena/21be6054-agrisence",
+  "side_effect": "none; git push --dry-run does not update the remote ref",
+  "candidate_ref": "refs/heads/arena/21be6054-agrisence",
+  "remote_execution_ref_at_entry": null,
+  "interpretation": "Dry-run read/authentication only. A successful dry-run demonstrates transport/auth acceptance for this candidate request, not actual publication; a failed dry-run is preserved and actual push will not be retried blindly."
+}

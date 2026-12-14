@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "directive": "P8 DIRECTIVE 02",
+  "checkpoint": "P8_CP01_R1",
+  "disposition": "P8_CP01_R1_VALIDATED_PENDING_PUBLICATION",
+  "repository": {
+    "name": "abdelrahmanmohamedhafez7-droid/Agrisence",
+    "repository_id": 1465939392,
+    "remote": "https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git",
+    "visibility": "public",
+    "visibility_readback_source": "authenticated gh api repository readback",
+    "readback": {
+      "default_branch": "main",
+      "full_name": "abdelrahmanmohamedhafez7-droid/Agrisence",
+      "id": 1465939392,
+      "private": false,
+      "visibility": "public"
+    }
+  },
+  "official_ref": "refs/heads/parallel/p8-m5-release-preparation",
+  "execution_ref": "refs/heads/arena/21be6054-agrisence",
+  "arena_session_binding": {
+    "execution_ref": "refs/heads/arena/21be6054-agrisence",
+    "session_suffix_from_generated_branch": "21be6054",
+    "separate_session_environment_identifier": "not exposed; only E2B sandbox variable names were present and values omitted"
+  },
+  "entry": {
+    "head": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+    "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+    "parent": "e9f8ada7969c141a99df2984c30967f60226b2f1",
+    "worktree_clean": null,
+    "ancestry_verified": true,
+    "worktree_clean_interpretation": "UNVERIFIED: entry receipt has contradictory status/namespace statements; see evidence/P8-CP01/entry_receipt.json.",
+    "allowlist_namespace_absence_at_entry": "UNVERIFIED: receipt records false,false,false despite a separate textual claim of absence."
+  },
+  "tested_source_basis": {
+    "entry_commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+    "p8_candidate_paths_sha256": {
+      "scripts/parallel/p8_release_preparation/validate_inventory.py": "4e469d1a4dec2ac4dbdbb6ba981cebd04dabe8fdde5581735755185c241c776c",
+      "scripts/parallel/p8_release_preparation/run_inventory_tests.py": "0f28f95c8b1c3d51eee10b4acd7f7fab62bda76bf411249aa38a84dd1202eb18",
+      "tests/parallel/p8_release_preparation/test_validate_inventory.py": "c3b7bfdc48236527ba651abb15d442eb7fe8db86846d8aa03d37cbcc00b4017a",
+      "tests/parallel/p8_release_preparation/__init__.py": "1c0c30c80d374fdacb10c9c44fbd57e08a43c78748a0795df7214dca2a5e1856"
+    },
+    "test_scope": "P8 CP01-R1 isolated stdlib inventory verifier; synthetic fixtures and production inventory object validation only; no backend/runtime/contract suite execution."
+  },
+  "inventory_counts": {
+    "reference_bindings": 17,
+    "source_records": 110,
+    "execution_subjects": 15,
+    "assertions": 9,
+    "requirements": 5,
+    "test_nodes": 28,
+    "test_exclusions": 5
+  },
+  "tests": {
+    "tests": 28,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 28,
+    "source": "evidence/P8-CP01-R1/test_console.log and junit.xml"
+  },
+  "negative_controls": {
+    "passed": 27,
+    "failed": 0,
+    "causal_controls": "PASS: duplicate node, wrong repo name/ID, missing expected identity rejected; explicitly bound synthetic fixture accepted."
+  },
+  "requirement_status": {
+    "M5-01": "BLOCKED",
+    "M5-02": "INTEGRATION_PENDING",
+    "M5-03": "NOT_EXECUTED",
+    "M5-04": "INTEGRATION_PENDING",
+    "M5-05": "BLOCKED"
+  },
+  "runtime_qualification": "BLOCKED/NOT_EXECUTED: current host Python 3.11.2; exact P1 target not present; see environment.json",
+  "master_handoff": "BLOCKED: not found; expected SHA256 unverified; see source_discovery.log",
+  "p8_control_coverage": {
+    "P8-T01": "NOT_EXECUTED",
+    "P8-T02": "PARTIAL: wrong/missing source ref, commit, tree, blob, SHA256, path and allowlist rejected; ABI and unsupported-Windows cases not executed.",
+    "P8-T03": "NOT_EXECUTED",
+    "P8-T04": "NOT_EXECUTED",
+    "P8-T05": "NOT_EXECUTED",
+    "P8-T06": "NOT_EXECUTED",
+    "P8-T07": "PARTIAL: immutable source refs and path inventory checked; hyperlinks and full release artifact consistency not checked.",
+    "P8-T08": "NOT_EXECUTED",
+    "P8-T09": "PARTIAL: CP01 test IDs/exclusions are enumerated and validated; later full test population/exclusion audit not complete.",
+    "P8-T10": "NOT_EXECUTED",
+    "P8-T11": "NOT_EXECUTED"
+  },
+  "manifest": {
+    "path": "docs/M3/parallel/P8-release-preparation/HANDOFF_MANIFEST.json",
+    "manifest_sha256_record_path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/manifest_identity.txt",
+    "manifest_sha256_record_excluded_from_manifest_to_avoid_self_reference": true,
+    "state": "FINAL R1 candidate manifest generated; checksum is in separate digest receipt",
+    "listed_files": 45,
+    "excluded_files": 2
+  },
+  "authorizations": {
+    "central_integration": false,
+    "merge": false,
+    "production_deployment": false,
+    "physical_actuation": false,
+    "native_runtime_recovery": false,
+    "cp02": false,
+    "publication": true,
+    "cp01_acceptance": false
+  },
+  "publication_state": "NOT_PUBLISHED; actual push and authenticated readback pending",
+  "independent_review": "Independent Central reviewed prior CP01 transfer and directed bounded R1 corrections; independent R1 review remains pending.",
+  "cp01_formal_acceptance": "NOT_GRANTED",
+  "trusted_repository_identity": {
+    "name": "abdelrahmanmohamedhafez7-droid/Agrisence",
+    "repository_id": 1465939392,
+    "binding": "hard-coded validator production constants independent of inventory fields",
+    "remote_ownership_proof": "separate authenticated GitHub API readback required; local Git-object checks are not remote ownership evidence"
+  },
+  "candidate_file_count": 47,
+  "r1_control_coverage": {
+    "R1-C01": "PASS: duplicate test record ID and node ID independently rejected; malformed/empty node IDs rejected.",
+    "R1-C02": "PASS: name and ID mismatches plus absent expected identity rejected; production CLI uses fixed trusted constants.",
+    "production_inventory": "PASS: 110 source records, 15 subjects, 17 ref bindings, exact five M5 rows, 28 unique test nodes; offline Git object checks only.",
+    "remote_ownership": "AUTHENTICATED API and git ls-remote readback pending actual publication."
+  },
+  "independent_central_prior_review": "Transfer of CP01 candidate reviewed; 7 manifest-listed log omissions and 2 verifier weaknesses confirmed; R1 corrections and revalidation performed; independent R1 acceptance remains pending."
+}

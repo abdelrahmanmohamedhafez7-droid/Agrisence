@@ -1,0 +1,93 @@
+{
+  "note": "Failure ledger, not reconstructed raw logs. Attempts 1 and 2 and small diagnostic failures were returned in tool outputs but not persisted before retry; they are explicitly summaries, not represented as raw logs. The later test failures retain actual console and JUnit outputs.",
+  "attempts": [
+    {
+      "attempt": 1,
+      "command": "python3 Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p8_release_preparation/run_inventory_tests.py --tests Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p8_release_preparation --junit Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/junit.xml",
+      "exit_code": 1,
+      "summary": "unittest discovery rejected the nested test directory as not importable before a package marker existed.",
+      "raw_log_path": null,
+      "raw_log_retention": "tool output only; not saved before retry",
+      "correction": "Added tests/parallel/p8_release_preparation/__init__.py within the authorized namespace."
+    },
+    {
+      "attempt": 2,
+      "command": "python3 Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p8_release_preparation/run_inventory_tests.py --tests Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p8_release_preparation --junit Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/junit.xml",
+      "exit_code": 1,
+      "summary": "test import failed because active backend root was not on sys.path (ModuleNotFoundError: scripts.parallel).",
+      "raw_log_path": null,
+      "raw_log_retention": "tool output only; not saved before retry",
+      "correction": "Runner inserts active backend root and discovers from the P8 test directory."
+    },
+    {
+      "attempt": 3,
+      "command": "python3 Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p8_release_preparation/run_inventory_tests.py --tests Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p8_release_preparation --junit Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/junit.xml",
+      "exit_code": 1,
+      "summary": "18 tests collected; 17 passed; valid-inventory count assertion omitted the newly counted test-exclusion record.",
+      "raw_log_path": "evidence/P8-CP01/test_console_attempt01.log",
+      "junit_path": "evidence/P8-CP01/junit-attempt01.xml",
+      "correction": "Updated expected count only; no acceptance condition weakened."
+    },
+    {
+      "attempt": 4,
+      "command": "python3 Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p8_release_preparation/run_inventory_tests.py --tests Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p8_release_preparation --junit Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/junit.xml",
+      "exit_code": 0,
+      "summary": "18 collected, 18 passed. This was a prior schema version before immutable ref/subject bindings were added.",
+      "raw_log_path": null,
+      "raw_log_retention": "tool output only; successful preliminary output was not retained",
+      "correction": "Subsequently expanded verifier and test population."
+    },
+    {
+      "attempt": 5,
+      "command": "python3 Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p8_release_preparation/run_inventory_tests.py --tests Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p8_release_preparation --junit Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/junit.xml",
+      "exit_code": 1,
+      "summary": "21 tests collected; 20 passed; malformed-commit negative expected a specific format error but source-ref consistency check ran first. The malformed record was still rejected.",
+      "raw_log_path": "evidence/P8-CP01/test_console_attempt02.log",
+      "junit_path": "evidence/P8-CP01/junit-attempt02.xml",
+      "correction": "Validator now rejects malformed commit syntax before checking ref binding, preserving both validations."
+    },
+    {
+      "attempt": 6,
+      "command": "python3 Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p8_release_preparation/run_inventory_tests.py --tests Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p8_release_preparation --junit Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/junit.xml",
+      "exit_code": 0,
+      "summary": "21 collected, 21 passed, 0 failed/errors/skipped.",
+      "raw_log_path": "evidence/P8-CP01/test_console.log",
+      "junit_path": "evidence/P8-CP01/junit.xml",
+      "correction": "Legitimate retry after validator error precedence was corrected."
+    },
+    {
+      "attempt": "inventory-record-syntax",
+      "command": "python3 inline CP01 evidence-generation here-document",
+      "exit_code": 1,
+      "summary": "SyntaxError from an unquoted hyphenated dict key before script execution; no output files were changed by that failed invocation.",
+      "raw_log_path": null,
+      "raw_log_retention": "tool output only",
+      "correction": "Quoted the key and reran."
+    },
+    {
+      "attempt": "source-record-extension",
+      "command": "python3 inline source-record extension against P8 base for P1 A6 file",
+      "exit_code": 1,
+      "summary": "P1 A6 path was queried against the P8 commit and not found; script aborted before writing.",
+      "raw_log_path": null,
+      "raw_log_retention": "tool output only",
+      "correction": "Queried exact pinned P1 commit and recorded its immutable blob/tree/SHA256."
+    },
+    {
+      "attempt": "diagnostic-git-ref",
+      "command": "git log --oneline --decorate -5 refs/remotes/origin/parallel/p8-m5-release-preparation",
+      "exit_code": 128,
+      "summary": "Fetch populated FETCH_HEAD but not a local remote-tracking ref; treated as missing local name, not divergence. Full history and exact official remote identity were verified directly.",
+      "raw_log_path": null,
+      "raw_log_retention": "tool output only"
+    },
+    {
+      "attempt": "diagnostic-pipeline",
+      "command": "read-only source inventory grep/head pipelines with pipefail",
+      "exit_code": 141,
+      "summary": "SIGPIPE caused by head truncating grep output; rerun using bounded Python iteration completed. No source/test failure.",
+      "raw_log_path": null,
+      "raw_log_retention": "tool output only"
+    }
+  ]
+}
