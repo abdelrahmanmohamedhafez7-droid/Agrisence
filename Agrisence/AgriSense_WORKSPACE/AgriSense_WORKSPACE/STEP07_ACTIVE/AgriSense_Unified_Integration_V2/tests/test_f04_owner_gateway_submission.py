@@ -227,3 +227,37 @@ def test_authority_change_between_issuance_and_binding_leaves_no_owner_binding(w
     with pump.store._connect() as c:
         assert c.execute('SELECT count(*) FROM pump_stop_command_bindings').fetchone()[0]==0
     assert pump.get(op['operation_id'],now=now)['status']=='simulated_running' and not transport.sent
+
+
+def test_gateway_restart_reuses_down_sequence_and_device_refuses_stop(world,tmp_path):
+    """Actual issued wires expose the non-durable gateway sequence boundary.
+
+    No MQTT or owner lifecycle completion is claimed by this control.
+    """
+    import hashlib
+    import json
+    import rfc8785
+    from iot import f01_contracts as F01
+    from iot.f04_main_node import DurablePumpReceiver, MainNodeSimulator, PumpReceiverRefused
+    pump,ledger,stop,now,path,op=world
+    gw,transport=gateway(ledger,pump,now)  # a new Gateway after the fixture issued its run
+    stop_cmd=gw.issue_command(submission=stop).command
+    def wire(command_id):
+        row=ledger.execute('SELECT wire_payload,wire_session_id,wire_sha256 FROM f03_command_ledger WHERE command_id=?',(command_id,)).fetchone()
+        content=json.loads(bytes(row[0]))
+        assert hashlib.sha256(rfc8785.dumps(content)).hexdigest()==row[2]
+        return rfc8785.dumps({'content':content,'session_id':row[1],'sha256':row[2]})
+    raw_run=wire(stop.parameters['stop_run_command_id'])
+    raw_stop=wire(stop_cmd.command_id)
+    deploy=F01.Deployment('simulation',L.BROKER_ENV)
+    run_msg=F01.validate_message(raw_run,expected_deployment=deploy,expected_protocol_version=F01.PROTOCOL_VERSION_V3)
+    stop_msg=F01.validate_message(raw_stop,expected_deployment=deploy,expected_protocol_version=F01.PROTOCOL_VERSION_V3)
+    assert run_msg.sequence==stop_msg.sequence==1
+    node=MainNodeSimulator(run_msg.node_id,run_msg.boot_id,run_msg.session_id,
+        environment=L.BROKER_ENV,binding_revision=run_msg.binding_revision)
+    receiver=DurablePumpReceiver(path=tmp_path/'sequence.sqlite',node=node,resource_key=run_msg.body.resource.resource_key,create=True)
+    node.receive_pump_command(receiver,raw_run,now=now)
+    with pytest.raises(PumpReceiverRefused,match='sequence is stale'):
+        node.receive_pump_command(receiver,raw_stop,now=now)
+    assert receiver.snapshot(node,now=now)['state']=='running'
+    assert not transport.sent  # production stop gates stayed closed
