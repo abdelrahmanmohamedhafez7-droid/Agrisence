@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="p7_alerts_notifications.cp01" tests="22" failures="0" errors="0" skipped="0" time="0.003933">
+  <testcase classname="test_adapter.AdapterTests" name="test_ack_read_and_mute_are_inert_interaction_intents" time="0.000332">
+  </testcase>
+  <testcase classname="test_adapter.AdapterTests" name="test_acknowledged_command_is_not_resolution_evidence" time="0.000204">
+  </testcase>
+  <testcase classname="test_adapter.AdapterTests" name="test_adapter_imports_no_io_provider_or_production_route" time="0.002002">
+  </testcase>
+  <testcase classname="test_adapter.AdapterTests" name="test_bad_optional_candidate_does_not_mutate_an_independent_candidate" time="0.000110">
+  </testcase>
+  <testcase classname="test_adapter.AdapterTests" name="test_candidate_key_matches_contract_vector" time="0.000061">
+  </testcase>
+  <testcase classname="test_adapter.AdapterTests" name="test_command_ack_is_not_measured_flow" time="0.000053">
+  </testcase>
+  <testcase classname="test_adapter.AdapterTests" name="test_conflicting_same_identity_has_same_key_but_distinct_fingerprint" time="0.000067">
+  </testcase>
+  <testcase classname="test_adapter.AdapterTests" name="test_delivery_evidence_stages_remain_distinct" time="0.000057">
+  </testcase>
+  <testcase classname="test_adapter.AdapterTests" name="test_distinct_source_events_are_not_ordered_or_erased_by_the_adapter" time="0.000090">
+  </testcase>
+  <testcase classname="test_adapter.AdapterTests" name="test_each_scope_dimension_is_required_and_unverified" time="0.000170">
+  </testcase>
+  <testcase classname="test_adapter.AdapterTests" name="test_exact_replay_produces_equal_deterministic_candidate" time="0.000073">
+  </testcase>
+  <testcase classname="test_adapter.AdapterTests" name="test_f02c_vocabulary_rejects_unapproved_normal_alias" time="0.000047">
+  </testcase>
+  <testcase classname="test_adapter.AdapterTests" name="test_indicator_colour_is_unavailable_until_p4_reconciliation" time="0.000156">
+  </testcase>
+  <testcase classname="test_adapter.AdapterTests" name="test_interaction_rejects_resolution_and_malformed_actions" time="0.000089">
+  </testcase>
+  <testcase classname="test_adapter.AdapterTests" name="test_offline_liveness_is_not_promoted_to_stopped" time="0.000047">
+  </testcase>
+  <testcase classname="test_adapter.AdapterTests" name="test_provider_error_is_not_delivery" time="0.000028">
+  </testcase>
+  <testcase classname="test_adapter.AdapterTests" name="test_resolution_fails_closed_without_approved_recovery_contract" time="0.000100">
+  </testcase>
+  <testcase classname="test_adapter.AdapterTests" name="test_synthetic_camera_source_stays_unclassified" time="0.000047">
+  </testcase>
+  <testcase classname="test_adapter.AdapterTests" name="test_unknown_and_unavailable_freshness_are_not_normal" time="0.000079">
+  </testcase>
+  <testcase classname="test_adapter.AdapterTests" name="test_unknown_liveness_remains_unknown_and_unclassified" time="0.000044">
+  </testcase>
+  <testcase classname="test_adapter.AdapterTests" name="test_unrecognized_delivery_claim_is_unknown_not_delivered" time="0.000034">
+  </testcase>
+  <testcase classname="test_adapter.AdapterTests" name="test_upload_evidence_is_not_inference_or_diagnosis" time="0.000045">
+  </testcase>
+</testsuite>

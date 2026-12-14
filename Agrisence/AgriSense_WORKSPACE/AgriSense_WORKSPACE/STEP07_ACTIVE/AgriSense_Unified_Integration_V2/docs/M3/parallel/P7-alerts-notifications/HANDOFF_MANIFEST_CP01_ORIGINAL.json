@@ -1,0 +1,381 @@
+{
+  "acceptance_and_scope": {
+    "cp01_bounded_execution_complete": true,
+    "cp02_authorized": false,
+    "dec_11_checksum": "3013e429f08edce9bbd54e3af6df6c496fab397c91abd821700dc06fe8219904",
+    "dec_11_scope_verified": false,
+    "extra_unverified_scope_inferred": false,
+    "full_g04_acceptance": false,
+    "full_p7_lane_acceptance": false,
+    "independent_central_review": "PENDING",
+    "requirement_matrix": "docs/M3/parallel/P7-alerts-notifications/REQUIREMENT_MATRIX.csv",
+    "self_approved": false,
+    "source_inventory": "docs/M3/parallel/P7-alerts-notifications/SOURCE_INVENTORY.md"
+  },
+  "authorizations_and_operations": {
+    "authority_registry": false,
+    "central_integration_authorized": false,
+    "central_integration_performed": false,
+    "cp02_authorized": false,
+    "live_notification_delivery_authorized": false,
+    "live_notification_delivery_performed": false,
+    "live_provider": false,
+    "merge_authorized": false,
+    "official_p7_ref_modified": false,
+    "persistence_engine": false,
+    "physical_actuation_authorized": false,
+    "physical_actuation_performed": false,
+    "production_operation_authorized": false,
+    "production_operation_performed": false,
+    "production_route": false,
+    "worker_or_scheduler": false
+  },
+  "checkpoint": "P7-G04-CP01",
+  "docs_only_publication_identity": {
+    "algorithm": "For each sorted active-root-relative POSIX path: UTF-8 path, NUL, Git mode, NUL, file SHA-256, LF; SHA-256 the concatenated bytes.",
+    "excluded_paths": [
+      "docs/M3/parallel/P7-alerts-notifications/HANDOFF_MANIFEST.json",
+      "docs/M3/parallel/P7-alerts-notifications/evidence/CP01/HANDOFF_MANIFEST_SHA256.txt",
+      "docs/M3/parallel/P7-alerts-notifications/evidence/CP01/PUBLISHED_IDENTITIES.txt"
+    ],
+    "files": [
+      {
+        "git_blob_sha1": "ddea16742504cc3fb55c3520bb8131734fcf1d54",
+        "git_mode": "100644",
+        "path": "docs/M3/parallel/P7-alerts-notifications/CHANGELOG.md",
+        "sha256": "2396d42a87f52d38d6954463020380114e4acc9853381231fe9bf4714aeb2054",
+        "size_bytes": 1446
+      },
+      {
+        "git_blob_sha1": "fe767fc1d3ef4ee97622ef77264d12d64f27712f",
+        "git_mode": "100644",
+        "path": "docs/M3/parallel/P7-alerts-notifications/INTERFACE_REGISTER.md",
+        "sha256": "1fb534b621f4e572dca70f82960959ed302fba520beec6eb1dcd39dc4382af54",
+        "size_bytes": 5284
+      },
+      {
+        "git_blob_sha1": "c14035e344657f1048a857fd2d114a124749d2fc",
+        "git_mode": "100644",
+        "path": "docs/M3/parallel/P7-alerts-notifications/PATH_ALLOWLIST.md",
+        "sha256": "eb559fed06cdf6faab7900a74187774db85230bd23949b1398b3534f2a2fd26f",
+        "size_bytes": 2059
+      },
+      {
+        "git_blob_sha1": "e321f218b065c7d9f928fbb2db06cdab670a44da",
+        "git_mode": "100644",
+        "path": "docs/M3/parallel/P7-alerts-notifications/REQUIREMENT_MATRIX.csv",
+        "sha256": "b408d9f78ad8cf173ff81e4a387169c0a802bbea513c9c613bd4151ee2fda9e5",
+        "size_bytes": 7727
+      },
+      {
+        "git_blob_sha1": "4174b8a9111ee26e2be4123cb4b5d9987ece3238",
+        "git_mode": "100644",
+        "path": "docs/M3/parallel/P7-alerts-notifications/SOURCE_INVENTORY.md",
+        "sha256": "98a59f102b0726f06790f22457931cfe3a54d89101ae49ba49bf5737038e83f7",
+        "size_bytes": 10356
+      },
+      {
+        "git_blob_sha1": "f28888f23d7208a9de1e8df06ad1e0ca18f1e612",
+        "git_mode": "100644",
+        "path": "docs/M3/parallel/P7-alerts-notifications/STATUS.json",
+        "sha256": "e5591167c7545e9990221a2846feafb974f4550dcb70447bafdd441659773d63",
+        "size_bytes": 3823
+      },
+      {
+        "git_blob_sha1": "91fae1c11c42c5d394ca8328af5c1e6c26de8f3f",
+        "git_mode": "100644",
+        "path": "docs/M3/parallel/P7-alerts-notifications/STATUS.md",
+        "sha256": "95d5495fd64ed0c2ac61d51ec6e42c28c3a5e3af5d43311fb28f83c25c9ff55d",
+        "size_bytes": 4446
+      },
+      {
+        "git_blob_sha1": "258070c0d969938c45bdb28dbfe7b1d683e82b2d",
+        "git_mode": "100644",
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP01/ALLOWLIST_CHECK.txt",
+        "sha256": "94b5b4488ec4de5dfbc2edc3e22d77c1947f43bb7c8b77e5e67a889e4acade7a",
+        "size_bytes": 6253
+      },
+      {
+        "git_blob_sha1": "a0efb77ea334515988ddd1a906a7bcca1fe1a8cd",
+        "git_mode": "100644",
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP01/ANCESTRY_AND_REF_REPORT.txt",
+        "sha256": "c5b54de0a1ca946f17b7da488a3fe17aef62971d8761b6a871852eef762075a2",
+        "size_bytes": 2005
+      },
+      {
+        "git_blob_sha1": "f4e11d6635e05b7c515e5f6b0e7a4361077b5dfa",
+        "git_mode": "100644",
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP01/CP01_EXECUTION_RECORD.md",
+        "sha256": "c3c8022675d0cca5cd9ce383f03a5c851bd75c56b1c0375898ec5904929e5c09",
+        "size_bytes": 5275
+      },
+      {
+        "git_blob_sha1": "e339392b0c6c836cbdb99023a877e2089011f98d",
+        "git_mode": "100644",
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP01/DEC_11_SCOPE_CHECK.md",
+        "sha256": "9f5e709a138911477a9cbf4dcf62b369ae395fef0c227a246628de4b679bb7ef",
+        "size_bytes": 1497
+      },
+      {
+        "git_blob_sha1": "b7206b5c23bbb0f550a1272a70e87bd80497ba20",
+        "git_mode": "100644",
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP01/ENTRY_BINDING.txt",
+        "sha256": "f94766c5cface0789c138eb415c0ca4af2ae86a17ea4ca0aade0fff1baf24f97",
+        "size_bytes": 1836
+      },
+      {
+        "git_blob_sha1": "be79a222f09f7df37080269242d879b3d4635e6d",
+        "git_mode": "100644",
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP01/EXECUTABLE_IDENTITY.txt",
+        "sha256": "3a1a7cb56fd6a9ce5d860184267cf5b418d62a2e83cc1fd6c06db6c74e753295",
+        "size_bytes": 2783
+      },
+      {
+        "git_blob_sha1": "ce1f2e8b378480fa5ffc7a8f77eded43fcfc1909",
+        "git_mode": "100644",
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP01/PROTECTED_REFS_AFTER.txt",
+        "sha256": "f82f1dbf782d2a835a88b4122a47beab255a98969fa76aa9a09c0daacf155ddb",
+        "size_bytes": 2993
+      },
+      {
+        "git_blob_sha1": "6e16edf28bec5f349a530b13f5f12593b6fba6d8",
+        "git_mode": "100644",
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP01/PROTECTED_REFS_BEFORE.txt",
+        "sha256": "75454d8c5f5e843ee6ed9f0924d733ad453b90a62dec76f0d8f229c9a342dc8a",
+        "size_bytes": 2993
+      },
+      {
+        "git_blob_sha1": "c51665ae676706d5f2420ec97811500b31bac161",
+        "git_mode": "100644",
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP01/PROTECTED_REF_DIFF.txt",
+        "sha256": "46c492942e810088c8ce06b8b0e3aff697078411052313e0965c554ab7092b10",
+        "size_bytes": 2401
+      },
+      {
+        "git_blob_sha1": "cf5d52bffafbd54338ad5966926b283f752ad11c",
+        "git_mode": "100644",
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP01/RECOVERY_AND_RESTORE_RECORD.md",
+        "sha256": "3d31b97ac10f852a18f1a18c453a0d2841630936cb6008d84f06fc27458d4bf3",
+        "size_bytes": 2582
+      },
+      {
+        "git_blob_sha1": "a247bc6c9fb52af4c6921a11719f7450105b3849",
+        "git_mode": "100644",
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP01/RUNTIME_ENVIRONMENT.txt",
+        "sha256": "d651336f2de17bd7ecac3f320e1a57b06d466736febb859b5866c8c3bd9d6ce7",
+        "size_bytes": 1347
+      },
+      {
+        "git_blob_sha1": "3b1962fa25e97701ffee33e409cb03c2961b07d3",
+        "git_mode": "100644",
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP01/adapter-tests.junit.xml",
+        "sha256": "6c5c4ae463d8bb05dabda15cafe16a05d3c674633dfecf8199794d55fdd315f6",
+        "size_bytes": 3292
+      },
+      {
+        "git_blob_sha1": "e9627071f0b379c787ae30a9b2cdec7f24728fa5",
+        "git_mode": "100644",
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP01/adapter-tests.log",
+        "sha256": "a762075080f66637b967eb8e027d942f36b67710e42515b14cb4f8c3fc1d9cfc",
+        "size_bytes": 3791
+      },
+      {
+        "git_blob_sha1": "ff9350bf65d5adcaa193c31d19cdda03eac75456",
+        "git_mode": "100644",
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP01/mutation-baseline.junit.xml",
+        "sha256": "c18f3e88cf24904c92a33aca2dcd7e40fbe400c9b91e332d556cdbe0f85d93a4",
+        "size_bytes": 293
+      },
+      {
+        "git_blob_sha1": "b1b514a27367686c63ebb512c9f8d01dd7cc5b90",
+        "git_mode": "100644",
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP01/mutation-mutant.junit.xml",
+        "sha256": "f4a20db429aa3f6f1c0cfd015aea1d64e1e3dd284c5e3f5499bd7c4f2943f73b",
+        "size_bytes": 1608
+      },
+      {
+        "git_blob_sha1": "bb742c1e85d1df4fb61585ce20b927c19455b34f",
+        "git_mode": "100644",
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP01/mutation-probe.log",
+        "sha256": "c8976cfc0d0b3dc2e9000b55a267afce0df2c3e252a453254408940c13ab784b",
+        "size_bytes": 5944
+      },
+      {
+        "git_blob_sha1": "78c61c246890eb6247005451e66e7f9134f85bcb",
+        "git_mode": "100644",
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP01/mutation-restored.junit.xml",
+        "sha256": "9f574828806b8381ca81b2c7181b7d3d558eae6ff2ee42fa2d9c2b1ee69b3019",
+        "size_bytes": 293
+      }
+    ],
+    "input_bytes_total": 82327,
+    "input_file_count": 24,
+    "kind": "SHA-256 over canonical sorted records for P7 docs namespace files, excluding the three identity/self-reference files listed below",
+    "manifest_self_hash_included": false,
+    "manifest_sha256_recorded_separately_at": "docs/M3/parallel/P7-alerts-notifications/evidence/CP01/HANDOFF_MANIFEST_SHA256.txt",
+    "published_identity_record": "docs/M3/parallel/P7-alerts-notifications/evidence/CP01/PUBLISHED_IDENTITIES.txt",
+    "sha256": "f1678ffcf2b1f93b602219124e23a52031ed008ddda21266ef42b96c40709349"
+  },
+  "generated_at_utc": "2026-12-14T21:38:48+00:00",
+  "handoff_payload_git_tree_identity": {
+    "algorithm": "Copy the final staged index to a temporary index, remove exactly the listed paths, then run git write-tree.",
+    "excluded_paths": [
+      "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/HANDOFF_MANIFEST.json",
+      "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP01/EXECUTABLE_IDENTITY.txt",
+      "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP01/HANDOFF_MANIFEST_SHA256.txt",
+      "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP01/PUBLISHED_IDENTITIES.txt"
+    ],
+    "git_tree_sha1": "859db2cee14469788788e1276c2513f72b3aa043",
+    "kind": "Full repository Git tree of the final staged payload with the four identity-envelope records excluded to avoid self-reference."
+  },
+  "next_action": "Independent Central review of exact CP01 executable identity, docs-only identity, evidence, blockers, and authorizations. Do not advance to CP02 before that review.",
+  "path_allowlist": {
+    "allowed_roots": [
+      "docs/M3/parallel/P7-alerts-notifications/**",
+      "scripts/parallel/p7_alerts_notifications/**",
+      "tests/parallel/p7_alerts_notifications/**"
+    ],
+    "checked_unique_paths": 31,
+    "out_of_allowlist_paths": 0,
+    "report": "docs/M3/parallel/P7-alerts-notifications/evidence/CP01/ALLOWLIST_CHECK.txt",
+    "result": "PASS"
+  },
+  "protected_ref_snapshots": {
+    "after": {
+      "count": 38,
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP01/PROTECTED_REFS_AFTER.txt",
+      "sha256": "f82f1dbf782d2a835a88b4122a47beab255a98969fa76aa9a09c0daacf155ddb"
+    },
+    "before": {
+      "count": 38,
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP01/PROTECTED_REFS_BEFORE.txt",
+      "sha256": "75454d8c5f5e843ee6ed9f0924d733ad453b90a62dec76f0d8f229c9a342dc8a"
+    },
+    "central_unchanged": true,
+    "changed_refs": [
+      {
+        "after": "f9f80474287a56d1db8db40d6a6e71fe6e554bb4",
+        "before": "3d06f1c774c658f33410c40f6d8dec44b3fdc655",
+        "ref": "refs/heads/arena/803721a2-agrisence"
+      },
+      {
+        "after": "d94ad1c4413a9632f2188e7263fa96dfda55a605",
+        "before": "b4d1a0c6fbc6d946f7c30d6d2e39a6be7f272dd4",
+        "ref": "refs/heads/arena/f5cabea4-agrisence"
+      },
+      {
+        "after": "d94ad1c4413a9632f2188e7263fa96dfda55a605",
+        "before": "b4d1a0c6fbc6d946f7c30d6d2e39a6be7f272dd4",
+        "ref": "refs/heads/parallel/p5-g01-storage-auth"
+      }
+    ],
+    "diff_path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP01/PROTECTED_REF_DIFF.txt",
+    "identical": false,
+    "none_of_observed_moves_were_cp01_changes": true,
+    "p7_unchanged": true
+  },
+  "repository": {
+    "name_with_owner": "abdelrahmanmohamedhafez7-droid/Agrisence",
+    "origin": "https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git",
+    "visibility_observed": "public"
+  },
+  "runtime_and_qualification": {
+    "canonical_p7_runtime_qualified": false,
+    "canonical_runtime_rebuilt": false,
+    "classification": "local substitute development runtime only",
+    "dependencies_installed": false,
+    "live_provider_or_delivery_performed": false,
+    "mqtt_qualified": false,
+    "openssl": "3.0.20",
+    "pytest_available": false,
+    "python": "CPython 3.11.2 at /usr/bin/python",
+    "real_inference_performed": false,
+    "sqlite": "3.40.1",
+    "zlib": "1.2.13"
+  },
+  "schema": "agrisense-p7-g04-cp01-handoff/1",
+  "status": "CP01_BOUNDED_EXECUTION_COMPLETE_PENDING_INDEPENDENT_CENTRAL_REVIEW",
+  "tested_executable_identity": {
+    "files": [
+      {
+        "git_blob_sha1": "614de0827690af0eda05f8be997bf569fd3c8620",
+        "git_mode": "100644",
+        "path": "scripts/parallel/p7_alerts_notifications/adapter.py",
+        "sha256": "3eb90d1ff577ab876171b43838984d0b505b07a2078b93c8b22220aa3ce561bc",
+        "size_bytes": 8757
+      },
+      {
+        "git_blob_sha1": "0d5cbef9c0e3c465231d3242728094e0b9567857",
+        "git_mode": "100644",
+        "path": "scripts/parallel/p7_alerts_notifications/mutation_probe.py",
+        "sha256": "a1bfab58030184c87ab94f0fb9b9e826343046f052fccee379752be9d738702d",
+        "size_bytes": 4089
+      },
+      {
+        "git_blob_sha1": "3ca5ddfeca045678944aff59721e382031795957",
+        "git_mode": "100644",
+        "path": "scripts/parallel/p7_alerts_notifications/run_tests.py",
+        "sha256": "8b69d5f168ccd1c659a7ee865351643f287183e2d3d53cb7791be119e8e57652",
+        "size_bytes": 5497
+      },
+      {
+        "git_blob_sha1": "8311820a3e93c9e896bf05149b1e1d7f3ea497d3",
+        "git_mode": "100644",
+        "path": "tests/parallel/p7_alerts_notifications/test_adapter.py",
+        "sha256": "23f56ae1fc5ae0df3b5f9752f63870232c6834d8d1bed63d2e8d1d261c327ca6",
+        "size_bytes": 11467
+      }
+    ],
+    "identity_kind": "Git subtree tree IDs plus per-file Git blob SHA-1 and file SHA-256; computed from the final staged code and test entries.",
+    "identity_record": "docs/M3/parallel/P7-alerts-notifications/evidence/CP01/EXECUTABLE_IDENTITY.txt",
+    "mutation_restored_adapter_sha256": "3eb90d1ff577ab876171b43838984d0b505b07a2078b93c8b22220aa3ce561bc",
+    "scripts_subtree_git_tree": "21dff23cc173e58f03608a4ab8e01da00fffdc8b",
+    "tests_subtree_git_tree": "2cb91b172ab5dcb17dbab693a93f4ce49a664138"
+  },
+  "verification": {
+    "broader_pytest_suite_run": false,
+    "errors": 0,
+    "exit_code": 0,
+    "failed": 0,
+    "final_full_suite_after_mutation_restore": true,
+    "full_suite_command": "PYTHONDONTWRITEBYTECODE=1 /usr/bin/python scripts/parallel/p7_alerts_notifications/run_tests.py --junit docs/M3/parallel/P7-alerts-notifications/evidence/CP01/adapter-tests.junit.xml",
+    "junit": "docs/M3/parallel/P7-alerts-notifications/evidence/CP01/adapter-tests.junit.xml",
+    "log": "docs/M3/parallel/P7-alerts-notifications/evidence/CP01/adapter-tests.log",
+    "mutation": {
+      "baseline_exit_code": 0,
+      "byte_identity_restored": true,
+      "driver": "scripts/parallel/p7_alerts_notifications/mutation_probe.py",
+      "log": "docs/M3/parallel/P7-alerts-notifications/evidence/CP01/mutation-probe.log",
+      "mutant_exit_code": 1,
+      "mutant_failure": "intended AssertionError at contract vector assertion",
+      "restore_exit_code": 0,
+      "source_sha256_before": "3eb90d1ff577ab876171b43838984d0b505b07a2078b93c8b22220aa3ce561bc",
+      "source_sha256_mutant": "dad4fd9c0724f6d3d042c828cd6219ece17adf5fe3508adaec5b63bc4e9f4c5d",
+      "source_sha256_restored": "3eb90d1ff577ab876171b43838984d0b505b07a2078b93c8b22220aa3ce561bc",
+      "target": "test_adapter.AdapterTests.test_candidate_key_matches_contract_vector"
+    },
+    "node_count": 22,
+    "passed": 22,
+    "runner": "Python standard-library unittest with CP01 JUnit output",
+    "runtime": "docs/M3/parallel/P7-alerts-notifications/evidence/CP01/RUNTIME_ENVIRONMENT.txt",
+    "skipped": 0
+  },
+  "writer_and_entry": {
+    "central_commits_ahead_of_p7_entry": 0,
+    "central_is_ancestor_of_p7_entry": true,
+    "central_ref_at_snapshot": "41db190a46bd7427c0077035df8d13c0ceb34a22",
+    "entry_head": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+    "entry_parent": "e9f8ada7969c141a99df2984c30967f60226b2f1",
+    "entry_tree": "f41eca13b8091dca88b2c2395d10127f47ee8036",
+    "expected_parent_is_ancestor": true,
+    "official_p7_at_entry": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+    "official_p7_at_snapshot": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+    "official_p7_ref": "refs/heads/parallel/p7-g04-alerts-notifications",
+    "p7_entry_commits_ahead_of_central": 366,
+    "remote_push_performed": false,
+    "repository_shallow_after_read_only_history_retrieval": false,
+    "repository_shallow_at_entry": true,
+    "writer_branch": "arena/f1a30657-agrisence",
+    "writer_remote_ref_at_entry": null
+  }
+}

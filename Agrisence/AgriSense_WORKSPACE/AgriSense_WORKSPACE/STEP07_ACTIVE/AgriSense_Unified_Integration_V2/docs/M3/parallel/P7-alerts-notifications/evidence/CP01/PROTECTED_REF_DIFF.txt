@@ -1,0 +1,29 @@
+--- Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP01/PROTECTED_REFS_BEFORE.txt	2026-12-14 21:19:38.669319071 +0000
++++ Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP01/PROTECTED_REFS_AFTER.txt	2026-12-14 21:33:27.068904331 +0000
+@@ -7,7 +7,7 @@
+ 41db190a46bd7427c0077035df8d13c0ceb34a22	refs/heads/arena/39adb68d-agrisence
+ c47f4a9e3c4d49245865c98ec271d55f19ab5062	refs/heads/arena/4b693cfa-agrisence
+ 0b811b56c9562f3ae88758ce0630d3b4ad4f0a7c	refs/heads/arena/797cdd6a-agrisence
+-3d06f1c774c658f33410c40f6d8dec44b3fdc655	refs/heads/arena/803721a2-agrisence
++f9f80474287a56d1db8db40d6a6e71fe6e554bb4	refs/heads/arena/803721a2-agrisence
+ 40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9	refs/heads/arena/ab4efc72-agrisence
+ 3649cc69e16ecd49d80ca08a0bf806738a1f888f	refs/heads/arena/b7904c38-agrisence
+ 91ff1cf386e38d273f0c7384ac6c4472c480eabb	refs/heads/arena/b7904c38-agrisense
+@@ -15,7 +15,7 @@
+ 2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4	refs/heads/arena/eb780cb6-agrisence
+ f27007e37a91555530d006f1c78f50c3e5657d0b	refs/heads/arena/eb780cb6-agrisense
+ ad830a796473485dc0ca9c15db4dd8ba842e5fb4	refs/heads/arena/f4ef7b58-agrisence
+-b4d1a0c6fbc6d946f7c30d6d2e39a6be7f272dd4	refs/heads/arena/f5cabea4-agrisence
++d94ad1c4413a9632f2188e7263fa96dfda55a605	refs/heads/arena/f5cabea4-agrisence
+ 22df2cddf82983da3f7cce19b9931f2ebc56031b	refs/heads/arena/m3-a-audit
+ ce12feb1718cd3b3f0ff87d8527be7682545a18c	refs/heads/arena/m3-b-ai-integration
+ 687912b4789d5a66ea2ead97ef4d45e2d22942fe	refs/heads/arena/m3-c-soil-nutrition
+@@ -31,7 +31,7 @@
+ 671ed4c3ef2ec709da2245917de54b82f2332293	refs/heads/parallel/p2-flutter-handoff
+ e155d5a2b575226762674164532890c95c225ed9	refs/heads/parallel/p3-engineering-gui
+ 916d80ad08307e345d620b7474284710567bb830	refs/heads/parallel/p4-embedded-handoff
+-b4d1a0c6fbc6d946f7c30d6d2e39a6be7f272dd4	refs/heads/parallel/p5-g01-storage-auth
++d94ad1c4413a9632f2188e7263fa96dfda55a605	refs/heads/parallel/p5-g01-storage-auth
+ 3649cc69e16ecd49d80ca08a0bf806738a1f888f	refs/heads/parallel/p6-g03-camera-inference
+ 3649cc69e16ecd49d80ca08a0bf806738a1f888f	refs/heads/parallel/p7-g04-alerts-notifications
+ 3649cc69e16ecd49d80ca08a0bf806738a1f888f	refs/heads/parallel/p8-m5-release-preparation

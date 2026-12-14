@@ -1,0 +1,29 @@
+P7_G04_CP01_RUNTIME_CLASSIFICATION
+CAPTURE_DATE_UTC=2026-12-14
+HOST=Linux e2b.local 6.1.158+ #1 SMP PREEMPT_DYNAMIC Mon May 11 18:48:24 UTC 2026 x86_64 GNU/Linux
+OS=Debian GNU/Linux 12 (bookworm)
+ARCH=x86_64
+PYTHON_COMMAND=/usr/bin/python
+PYTHON_EXECUTABLE=/usr/bin/python
+PYTHON_IMPLEMENTATION=CPython
+PYTHON_VERSION=3.11.2 (main, Apr 8 2026, 01:58:00) [GCC 12.2.0]
+SQLITE_RUNTIME=3.40.1
+OPENSSL=OpenSSL 3.0.20 7 Apr 2026
+ZLIB_RUNTIME=1.2.13
+CPU_COUNT=2
+MEMTOTAL_KB=4034452
+MEMAVAILABLE_KB_AT_CAPTURE=3706736
+SWAP_KB=0
+FILESYSTEM_ROOT_SIZE=21G
+FILESYSTEM_ROOT_AVAILABLE_AT_CAPTURE=19G
+PYTEST_PACKAGE=ABSENT
+RFC8785_PACKAGE=ABSENT
+JSONSCHEMA_PACKAGE=ABSENT
+VIRTUAL_ENV=NONE_ACTIVE
+PROJECT_DEPENDENCIES_INSTALLED=NO
+SYSTEM_LIBRARIES_CHANGED=NO
+CANONICAL_RUNTIME_REBUILT=NO
+QUALIFIED_P7_RUNTIME=NOT_ESTABLISHED
+QUALIFICATION=LOCAL_SUBSTITUTE_DEVELOPMENT_RUNTIME_ONLY
+
+The complete CP01 dedicated suite ran with /usr/bin/python and Python standard-library unittest. The adapter imports only stdlib plus the local existing iot.f02c_contracts vocabulary module. No pytest was installed, no project-wide pytest suite was run, no canonical runtime was cold-built, and no real inference, MQTT, live provider, device, or physical qualification is claimed. A different historical runtime recorded by another lane is not treated as P7 runtime qualification.

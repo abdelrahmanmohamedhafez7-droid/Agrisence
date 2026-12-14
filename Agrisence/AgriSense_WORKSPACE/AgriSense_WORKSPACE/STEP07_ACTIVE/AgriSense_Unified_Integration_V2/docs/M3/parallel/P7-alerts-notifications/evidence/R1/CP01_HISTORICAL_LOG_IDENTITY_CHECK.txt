@@ -1,0 +1,14 @@
+CP01_HISTORICAL_LOG_IDENTITY_CHECK=PASS
+SOURCE_MANIFEST=HANDOFF_MANIFEST_CP01_ORIGINAL.json (preserved byte-identical copy of CP01 HANDOFF_MANIFEST.json)
+CHECK_METHOD=compare each current CP01 historical file size, SHA-256, Git blob SHA-1 and mode with the corresponding original manifest record; do not rewrite or regenerate CP01 logs
+
+active-root-relative path | bytes | expected SHA-256 | actual SHA-256 | expected Git blob | actual Git blob | mode | result
+---|---:|---|---|---|---|---|---
+docs/M3/parallel/P7-alerts-notifications/evidence/CP01/adapter-tests.log | 3791 | a762075080f66637b967eb8e027d942f36b67710e42515b14cb4f8c3fc1d9cfc | a762075080f66637b967eb8e027d942f36b67710e42515b14cb4f8c3fc1d9cfc | e9627071f0b379c787ae30a9b2cdec7f24728fa5 | e9627071f0b379c787ae30a9b2cdec7f24728fa5 | 100644 | PASS
+ docs/M3/parallel/P7-alerts-notifications/evidence/CP01/mutation-probe.log | 5944 | c8976cfc0d0b3dc2e9000b55a267afce0df2c3e252a453254408940c13ab784b | c8976cfc0d0b3dc2e9000b55a267afce0df2c3e252a453254408940c13ab784b | bb742c1e85d1df4fb61585ce20b927c19455b34f | bb742c1e85d1df4fb61585ce20b927c19455b34f | 100644 | PASS
+ docs/M3/parallel/P7-alerts-notifications/evidence/CP01/adapter-tests.junit.xml | 3292 | 6c5c4ae463d8bb05dabda15cafe16a05d3c674633dfecf8199794d55fdd315f6 | 6c5c4ae463d8bb05dabda15cafe16a05d3c674633dfecf8199794d55fdd315f6 | 3b1962fa25e97701ffee33e409cb03c2961b07d3 | 3b1962fa25e97701ffee33e409cb03c2961b07d3 | 100644 | PASS
+ docs/M3/parallel/P7-alerts-notifications/evidence/CP01/mutation-baseline.junit.xml | 293 | c18f3e88cf24904c92a33aca2dcd7e40fbe400c9b91e332d556cdbe0f85d93a4 | c18f3e88cf24904c92a33aca2dcd7e40fbe400c9b91e332d556cdbe0f85d93a4 | ff9350bf65d5adcaa193c31d19cdda03eac75456 | ff9350bf65d5adcaa193c31d19cdda03eac75456 | 100644 | PASS
+ docs/M3/parallel/P7-alerts-notifications/evidence/CP01/mutation-mutant.junit.xml | 1608 | f4a20db429aa3f6f1c0cfd015aea1d64e1e3dd284c5e3f5499bd7c4f2943f73b | f4a20db429aa3f6f1c0cfd015aea1d64e1e3dd284c5e3f5499bd7c4f2943f73b | b1b514a27367686c63ebb512c9f8d01dd7cc5b90 | b1b514a27367686c63ebb512c9f8d01dd7cc5b90 | 100644 | PASS
+ docs/M3/parallel/P7-alerts-notifications/evidence/CP01/mutation-restored.junit.xml | 293 | 9f574828806b8381ca81b2c7181b7d3d558eae6ff2ee42fa2d9c2b1ee69b3019 | 9f574828806b8381ca81b2c7181b7d3d558eae6ff2ee42fa2d9c2b1ee69b3019 | 78c61c246890eb6247005451e66e7f9134f85bcb | 78c61c246890eb6247005451e66e7f9134f85bcb | 100644 | PASS
+
+All six historical CP01 test/mutation artifacts matched their original handoff-manifest SHA-256 and blob identities. They remain in their original paths, unchanged. The original manifest, sidecar, published-identity record, and executable-identity record are also preserved under their `*_CP01_ORIGINAL.*` names before R1 regeneration.

@@ -1,0 +1,28 @@
+DIRECTIVE=04
+CHECKPOINT=P7_CP01_R1_FINAL_QUALIFICATION
+
+INITIAL_CAPTURE_DISCREPANCY=The first functions.bash invocation was reported by the tool with exit_code=1, although its explicit captured TEST_EXIT, runner EXIT_CODE, stdout summary, and JUnit all reported 0. This is a tool/wrapper result discrepancy, not a test failure; it is retained rather than hidden.
+
+INDEPENDENT_DIRECT_RUN_COMMAND=PYTHONDONTWRITEBYTECODE=1 /tmp/p7-r1-final-qualification/venv/bin/python scripts/parallel/p7_alerts_notifications/run_tests.py --junit /tmp/p7-r1-final-qualification/exit-discrepancy-check/verification.junit.xml
+WORKING_DIRECTORY=ACTIVE_ROOT
+DIRECT_RUNNER_PROCESS_EXIT=0
+DIRECT_BASH_COMMAND_EXIT=0
+DIRECT_RUN_COLLECTED=45
+DIRECT_RUN_PASSED=45
+DIRECT_RUN_FAILURES=0
+DIRECT_RUN_ERRORS=0
+DIRECT_RUN_SKIPPED=0
+DIRECT_RUN_JUNIT_COUNTS=tests:45,failures:0,errors:0,skipped:0
+DIRECT_RUN_STDERR_BYTES=0
+DIRECT_RUN_STDOUT_PATH=/tmp/p7-r1-final-qualification/exit-discrepancy-check/verification.stdout.txt
+DIRECT_RUN_STDOUT_BYTES=7187
+DIRECT_RUN_STDOUT_SHA256=3e34b37a3e5c39b8ccac1a6a40dae80bede1c49c700b30daaee0d5e996c652f0
+DIRECT_RUN_STDERR_PATH=/tmp/p7-r1-final-qualification/exit-discrepancy-check/verification.stderr.txt
+DIRECT_RUN_STDERR_SHA256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+DIRECT_RUN_JUNIT_PATH=/tmp/p7-r1-final-qualification/exit-discrepancy-check/verification.junit.xml
+DIRECT_RUN_JUNIT_BYTES=6758
+DIRECT_RUN_JUNIT_SHA256=0bbe97afb0f7e2402cf453d03816b9e60505d9f4876f95ea620eb305e5f69231
+
+INTERPRETATION=The committed CP01-R1 qualification evidence remains the first fresh capture under evidence/R1/r1-final-qualification.directive04.*. A second direct runner invocation independently confirms process exit 0 and the same 45/45 result. The second verification outputs remain outside the repository so the first capture and historical attempts are not overwritten. No test/source was changed between the two runs.
+RUNTIME_CLASS=BOUNDED_P7_PURE_PYTHON_DEVELOPMENT
+CANONICAL_RUNTIME_QUALIFICATION=NOT_CLAIMED

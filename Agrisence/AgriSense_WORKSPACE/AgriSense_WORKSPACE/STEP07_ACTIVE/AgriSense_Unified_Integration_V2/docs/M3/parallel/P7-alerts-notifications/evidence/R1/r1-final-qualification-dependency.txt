@@ -1,0 +1,38 @@
+DIRECTIVE=04
+CHECKPOINT=P7_CP01_R1_FINAL_QUALIFICATION
+AUTHORIZATION=EXACT_PINNED_DEPENDENCY_INSTALL_FOR_BOUNDED_CP01_R1_ONLY
+RUNTIME_CLASS=BOUNDED_P7_PURE_PYTHON_DEVELOPMENT
+
+APPROVED_P1_REF=ad830a796473485dc0ca9c15db4dd8ba842e5fb4
+RECOVERY_WHEELS_REQUIREMENTS_PATH=docs/M3/parallel/P1-runtime/RECOVERY_WHEELS.requirements.txt
+RECOVERY_WHEELS_REQUIREMENTS_GIT_BLOB=045a3b1aab56399344e76caa71e534c878fbfaa8
+RECOVERY_INPUT_LOCK_PATH=docs/M3/parallel/P1-runtime/RECOVERY_INPUT_LOCK.json
+RECOVERY_INPUT_LOCK_GIT_BLOB=b27b68ff024ee29acac44e5f96aaca3e697bad04
+LOCKED_PACKAGE=rfc8785==0.1.4
+LOCKED_WHEEL=rfc8785-0.1.4-py3-none-any.whl
+APPROVED_WHEEL_URL=https://files.pythonhosted.org/packages/4d/78/119878110660b2ad709888c8a1614fce7e2fab39080ab960656dc8605bf6/rfc8785-0.1.4-py3-none-any.whl
+APPROVED_SHA256=520d690b448ecf0703691c76e1a34a24ddcd4fc5bc41d589cb7c58ec651bcd48
+
+SURVIVING_ENVIRONMENT_INSPECTION=No suitable existing interpreter/cache containing rfc8785 0.1.4 was found; /usr/bin/python3 lacked the module; exact wheel absent from inspected pip cache/common paths.
+WHEEL_ACQUISITION_COMMAND=curl --fail --location --silent --show-error --proto '=https' --tlsv1.2 --max-redirs 5 --output /tmp/p7-r1-final-qualification/rfc8785-0.1.4-py3-none-any.whl https://files.pythonhosted.org/packages/4d/78/119878110660b2ad709888c8a1614fce7e2fab39080ab960656dc8605bf6/rfc8785-0.1.4-py3-none-any.whl
+WHEEL_ACQUISITION_EXIT=0
+WHEEL_BYTES=9240
+WHEEL_SHA256=520d690b448ecf0703691c76e1a34a24ddcd4fc5bc41d589cb7c58ec651bcd48
+WHEEL_SHA256_MATCHES_APPROVED_LOCK=YES
+WHEEL_METADATA_NAME=rfc8785
+WHEEL_METADATA_VERSION=0.1.4
+WHEEL_METADATA_REQUIRES_PYTHON=>=3.8
+WHEEL_TAG=py3-none-any
+WHEEL_ROOT_IS_PURELIB=true
+
+PRIVATE_VENV_CREATE_COMMAND=/usr/bin/python3 -m venv /tmp/p7-r1-final-qualification/venv
+PRIVATE_VENV_CREATE_EXIT=0
+ISOLATED_INSTALL_COMMAND=/tmp/p7-r1-final-qualification/venv/bin/python -m pip install --no-index --no-deps /tmp/p7-r1-final-qualification/rfc8785-0.1.4-py3-none-any.whl
+ISOLATED_INSTALL_EXIT=0
+INSTALLED_DISTRIBUTION_VERSION=0.1.4
+INSTALLED_IMPORT_ORIGIN=/tmp/p7-r1-final-qualification/venv/lib/python3.11/site-packages/rfc8785/__init__.py
+GLOBAL_INSTALL=NO
+DEPENDENCY_REPIN=NO
+UNRELATED_PACKAGES_INSTALLED=NO
+CANONICAL_RUNTIME_REBUILT=NO
+CANONICAL_RUNTIME_QUALIFICATION_CLAIMED=NO

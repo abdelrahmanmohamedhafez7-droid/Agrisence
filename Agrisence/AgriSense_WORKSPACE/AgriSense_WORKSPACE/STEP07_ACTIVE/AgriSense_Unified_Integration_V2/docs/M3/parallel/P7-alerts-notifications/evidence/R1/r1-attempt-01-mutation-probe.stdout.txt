@@ -1,0 +1,181 @@
+COMMAND=/usr/bin/python scripts/parallel/p7_alerts_notifications/r1_mutation_probe.py
+--- candidate_identity:BASELINE_PASS_REQUIRED ---
+COMMAND=/usr/bin/python /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p7_alerts_notifications/run_tests.py --test test_adapter.AdapterTests.test_candidate_key_matches_contract_vector --junit /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/R1/r1-candidate_identity-baseline.junit.xml
+CWD=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications
+EXIT_CODE=0
+STDOUT_BEGIN
+P7_CP01_TEST_MODE=single-node:test_adapter.AdapterTests.test_candidate_key_matches_contract_vector
+PYTHON=/usr/bin/python
+PYTHON_VERSION=3.11.2
+TEST_ROOT=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications
+JUNIT=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/R1/r1-candidate_identity-baseline.junit.xml
+test_candidate_key_matches_contract_vector (test_adapter.AdapterTests.test_candidate_key_matches_contract_vector) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK
+NODE_COUNT=1
+FAILURES=0
+ERRORS=0
+SKIPPED=0
+EXIT_CODE=0
+STDOUT_END
+--- candidate_identity:CAUSAL_MUTANT_MUST_FAIL ---
+COMMAND=/usr/bin/python /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p7_alerts_notifications/run_tests.py --test test_adapter.AdapterTests.test_candidate_key_matches_contract_vector --junit /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/R1/r1-candidate_identity-mutant.junit.xml
+CWD=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications
+EXIT_CODE=1
+STDOUT_BEGIN
+P7_CP01_TEST_MODE=single-node:test_adapter.AdapterTests.test_candidate_key_matches_contract_vector
+PYTHON=/usr/bin/python
+PYTHON_VERSION=3.11.2
+TEST_ROOT=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications
+JUNIT=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/R1/r1-candidate_identity-mutant.junit.xml
+test_candidate_key_matches_contract_vector (test_adapter.AdapterTests.test_candidate_key_matches_contract_vector) ... FAIL
+
+======================================================================
+FAIL: test_candidate_key_matches_contract_vector (test_adapter.AdapterTests.test_candidate_key_matches_contract_vector)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications/test_adapter.py", line 59, in test_candidate_key_matches_contract_vector
+    self.assertEqual(
+AssertionError: 'p7e-c9a7b6b42ff4de7f8365fba3552a016eaa70378cb078f8d323750a8e7dbd7c11' != 'p7e-6539968eacb44c4fdba2b5345be9259a2ad024e2f0630a66856d7dc524cbeda2'
+- p7e-c9a7b6b42ff4de7f8365fba3552a016eaa70378cb078f8d323750a8e7dbd7c11
++ p7e-6539968eacb44c4fdba2b5345be9259a2ad024e2f0630a66856d7dc524cbeda2
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+FAILED (failures=1)
+NODE_COUNT=1
+FAILURES=1
+ERRORS=0
+SKIPPED=0
+EXIT_CODE=1
+STDOUT_END
+--- candidate_identity:RESTORE_PASS_REQUIRED ---
+COMMAND=/usr/bin/python /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p7_alerts_notifications/run_tests.py --test test_adapter.AdapterTests.test_candidate_key_matches_contract_vector --junit /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/R1/r1-candidate_identity-restored.junit.xml
+CWD=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications
+EXIT_CODE=0
+STDOUT_BEGIN
+P7_CP01_TEST_MODE=single-node:test_adapter.AdapterTests.test_candidate_key_matches_contract_vector
+PYTHON=/usr/bin/python
+PYTHON_VERSION=3.11.2
+TEST_ROOT=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications
+JUNIT=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/R1/r1-candidate_identity-restored.junit.xml
+test_candidate_key_matches_contract_vector (test_adapter.AdapterTests.test_candidate_key_matches_contract_vector) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK
+NODE_COUNT=1
+FAILURES=0
+ERRORS=0
+SKIPPED=0
+EXIT_CODE=0
+STDOUT_END
+SOURCE=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p7_alerts_notifications/adapter.py
+TARGET=test_adapter.AdapterTests.test_candidate_key_matches_contract_vector
+MUTATION_ANCHOR=b'digest = hashlib.sha256(identity_bytes).hexdigest()'
+MUTATION_REPLACEMENT=b'digest = hashlib.sha256(identity_bytes + b"|P7-R1-IDENTITY-MUTANT").hexdigest()'
+ORIGINAL_SOURCE_SHA256=3eb90d1ff577ab876171b43838984d0b505b07a2078b93c8b22220aa3ce561bc
+MUTANT_SOURCE_SHA256=bbf7b0712400731320992ca04d1fef126c94ca7292d2a330cc27d74de7ecc48e
+RESTORED_SOURCE_SHA256=3eb90d1ff577ab876171b43838984d0b505b07a2078b93c8b22220aa3ce561bc
+RESTORE_ERROR=NONE
+CAUSAL_ASSERTION_FAILURE=TRUE
+RESTORE_BYTE_IDENTITY=TRUE
+RESTORE_TEST_PASS=TRUE
+CAMPAIGN_EXIT_CODE=0
+--- trusted_scope:BASELINE_PASS_REQUIRED ---
+COMMAND=/usr/bin/python /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p7_alerts_notifications/run_tests.py --test test_r1_seams.R1ScopeTests.test_each_scope_dimension_mismatch_is_rejected --junit /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/R1/r1-trusted_scope-baseline.junit.xml
+CWD=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications
+EXIT_CODE=0
+STDOUT_BEGIN
+P7_CP01_TEST_MODE=single-node:test_r1_seams.R1ScopeTests.test_each_scope_dimension_mismatch_is_rejected
+PYTHON=/usr/bin/python
+PYTHON_VERSION=3.11.2
+TEST_ROOT=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications
+JUNIT=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/R1/r1-trusted_scope-baseline.junit.xml
+test_each_scope_dimension_mismatch_is_rejected (test_r1_seams.R1ScopeTests.test_each_scope_dimension_mismatch_is_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK
+NODE_COUNT=1
+FAILURES=0
+ERRORS=0
+SKIPPED=0
+EXIT_CODE=0
+STDOUT_END
+--- trusted_scope:CAUSAL_MUTANT_MUST_FAIL ---
+COMMAND=/usr/bin/python /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p7_alerts_notifications/run_tests.py --test test_r1_seams.R1ScopeTests.test_each_scope_dimension_mismatch_is_rejected --junit /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/R1/r1-trusted_scope-mutant.junit.xml
+CWD=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications
+EXIT_CODE=1
+STDOUT_BEGIN
+P7_CP01_TEST_MODE=single-node:test_r1_seams.R1ScopeTests.test_each_scope_dimension_mismatch_is_rejected
+PYTHON=/usr/bin/python
+PYTHON_VERSION=3.11.2
+TEST_ROOT=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications
+JUNIT=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/R1/r1-trusted_scope-mutant.junit.xml
+test_each_scope_dimension_mismatch_is_rejected (test_r1_seams.R1ScopeTests.test_each_scope_dimension_mismatch_is_rejected) ... 
+  test_each_scope_dimension_mismatch_is_rejected (test_r1_seams.R1ScopeTests.test_each_scope_dimension_mismatch_is_rejected) (dimension='farm_id') ... FAIL
+
+======================================================================
+FAIL: test_each_scope_dimension_mismatch_is_rejected (test_r1_seams.R1ScopeTests.test_each_scope_dimension_mismatch_is_rejected) (dimension='farm_id')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications/test_r1_seams.py", line 65, in test_each_scope_dimension_mismatch_is_rejected
+    with self.assertRaises(ScopeMismatch) as raised:
+AssertionError: ScopeMismatch not raised
+
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+FAILED (failures=1)
+NODE_COUNT=0
+FAILURES=1
+ERRORS=0
+SKIPPED=0
+EXIT_CODE=1
+STDOUT_END
+--- trusted_scope:RESTORE_PASS_REQUIRED ---
+COMMAND=/usr/bin/python /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p7_alerts_notifications/run_tests.py --test test_r1_seams.R1ScopeTests.test_each_scope_dimension_mismatch_is_rejected --junit /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/R1/r1-trusted_scope-restored.junit.xml
+CWD=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications
+EXIT_CODE=0
+STDOUT_BEGIN
+P7_CP01_TEST_MODE=single-node:test_r1_seams.R1ScopeTests.test_each_scope_dimension_mismatch_is_rejected
+PYTHON=/usr/bin/python
+PYTHON_VERSION=3.11.2
+TEST_ROOT=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications
+JUNIT=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/R1/r1-trusted_scope-restored.junit.xml
+test_each_scope_dimension_mismatch_is_rejected (test_r1_seams.R1ScopeTests.test_each_scope_dimension_mismatch_is_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK
+NODE_COUNT=1
+FAILURES=0
+ERRORS=0
+SKIPPED=0
+EXIT_CODE=0
+STDOUT_END
+SOURCE=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p7_alerts_notifications/r1_seams.py
+TARGET=test_r1_seams.R1ScopeTests.test_each_scope_dimension_mismatch_is_rejected
+MUTATION_ANCHOR=b'if supplied_value != authoritative_value:\n            raise ScopeMismatch(dimension)'
+MUTATION_REPLACEMENT=b'if supplied_value != authoritative_value and dimension != "farm_id":\n            raise ScopeMismatch(dimension)'
+ORIGINAL_SOURCE_SHA256=d4b6b3db581c94e5a3168fd4b19dbb6b23b9615501f5aa9c7210479d71fba9cc
+MUTANT_SOURCE_SHA256=9a1fd75a4ab6b2414929f8f292cf589d842445c9c3baec87ef8162db7114e082
+RESTORED_SOURCE_SHA256=d4b6b3db581c94e5a3168fd4b19dbb6b23b9615501f5aa9c7210479d71fba9cc
+RESTORE_ERROR=NONE
+CAUSAL_ASSERTION_FAILURE=TRUE
+RESTORE_BYTE_IDENTITY=TRUE
+RESTORE_TEST_PASS=TRUE
+CAMPAIGN_EXIT_CODE=0
+R1_MUTATION_CAMPAIGNS=2
+R1_MUTATION_CAMPAIGNS_PASSED=2
+R1_MUTATION_CONTROL_EXIT_CODE=0
+SHELL_COMMAND_EXIT_CODE=0

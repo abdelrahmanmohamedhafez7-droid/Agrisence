@@ -1,0 +1,22 @@
+DIRECTIVE=P7_G04_CP01_ENTRY
+ACTUAL_ARENA_SESSION=arena/f1a30657-agrisence
+EXECUTION_REF=refs/heads/arena/f1a30657-agrisence (Arena-provisioned local branch; origin ref absent at entry)
+OFFICIAL_REF=refs/heads/parallel/p7-g04-alerts-notifications
+REPOSITORY=abdelrahmanmohamedhafez7-droid/Agrisence
+ORIGIN=https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git
+ENTRY_WORKTREE_STATUS=clean (mandatory initial porcelain inspection before any write)
+ENTRY_BRANCH=arena/f1a30657-agrisence
+ENTRY_HEAD=3649cc69e16ecd49d80ca08a0bf806738a1f888f
+ENTRY_TREE=f41eca13b8091dca88b2c2395d10127f47ee8036
+ENTRY_PARENT=e9f8ada7969c141a99df2984c30967f60226b2f1
+BASE_PARENT_COMMIT_PARENT=362346dcb9328c56507cecbdd7cf8e973b7bdbc8
+HISTORY_AT_ENTRY=SHALLOW; P7 ancestry was verified after a five-commit deepen. During read-only CP01 discovery, additional history was fetched and the local repository became unshallow; CURRENT_SHALLOW=false. No worktree or ref was changed by history retrieval.
+EXECUTION_EQUALS_EXPECTED_INITIAL_BASE=YES
+OFFICIAL_P7_REMOTE_AT_ENTRY=3649cc69e16ecd49d80ca08a0bf806738a1f888f
+ACTIVE_ROOT=EXISTS /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2
+P7_DOCS_NAMESPACE_BEFORE_FIRST_WRITE=ABSENT
+P7_SCRIPTS_NAMESPACE_BEFORE_FIRST_WRITE=ABSENT
+P7_TESTS_NAMESPACE_BEFORE_FIRST_WRITE=ABSENT
+OFFICIAL_AND_EXECUTION_ANCESTRY=IDENTICAL_AT_ENTRY; expected parent e9f8ada7969c141a99df2984c30967f60226b2f1 is an ancestor after shallow history deepening
+REPOSITORY_VISIBILITY={"isPrivate":false,"nameWithOwner":"abdelrahmanmohamedhafez7-droid/Agrisence","url":"https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence"}
+NOTE=This evidence record was created only after the mandatory clean-worktree inspection. Its own untracked status is expected until publication.

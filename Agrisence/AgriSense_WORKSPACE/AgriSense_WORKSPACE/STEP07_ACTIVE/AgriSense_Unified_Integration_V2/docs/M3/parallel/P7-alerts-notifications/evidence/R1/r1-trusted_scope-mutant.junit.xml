@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="p7_alerts_notifications.cp01" tests="1" failures="1" errors="0" skipped="0" time="0.000695">
+  <testcase classname="test_r1_seams.R1ScopeTests" name="test_each_scope_dimension_mismatch_is_rejected [dimension=&#x27;farm_id&#x27;]" time="0.000695">
+    <failure type="AssertionError" message="Traceback (most recent call last):
+  File &quot;/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications/test_r1_seams.py&quot;, line 65, in test_each_scope_dimension_mismatch_is_rejected
+    with self.assertRaises(ScopeMismatch) as raised:
+AssertionError: ScopeMismatch not raised
+">Traceback (most recent call last):
+  File &quot;/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications/test_r1_seams.py&quot;, line 65, in test_each_scope_dimension_mismatch_is_rejected
+    with self.assertRaises(ScopeMismatch) as raised:
+AssertionError: ScopeMismatch not raised
+</failure>
+  </testcase>
+</testsuite>

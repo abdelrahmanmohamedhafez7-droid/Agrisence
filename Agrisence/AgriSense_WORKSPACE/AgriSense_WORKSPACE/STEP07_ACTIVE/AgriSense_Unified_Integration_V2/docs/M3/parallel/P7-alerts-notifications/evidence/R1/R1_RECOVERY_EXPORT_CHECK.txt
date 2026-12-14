@@ -1,0 +1,105 @@
+R1_RECOVERY_EXPORT_CHECK=PASS
+RECOVERY_DIFF_COMMAND=git diff --cached --binary HEAD (candidate remains staged; no commit made)
+FINAL_QUALIFICATION_RECOVERY_PATCH_PATH=docs/M3/parallel/P7-alerts-notifications/evidence/R1/R1_FINAL_QUALIFICATION_RECOVERY_EXPORT.patch
+FINAL_QUALIFICATION_RECOVERY_PATCH_STATUS=LOCAL_UNTRACKED_SIDECAR_NOT_IN_STAGED_CANDIDATE_OR_MANIFEST
+FINAL_QUALIFICATION_RECOVERY_PATCH_GENERATION=after_final_staged_index_freeze; git diff --cached --binary HEAD
+PRESERVED_PREQUALIFICATION_RECOVERY_PATCH_PATH=docs/M3/parallel/P7-alerts-notifications/evidence/R1/R1_RECOVERY_EXPORT.patch
+PRESERVED_PREQUALIFICATION_RECOVERY_PATCH_BYTES=537018
+PRESERVED_PREQUALIFICATION_RECOVERY_PATCH_SHA256=c3a72514efc55ed55335dacfe360d4a26f36489cb9e11bb7557d1a8ce56d701b
+PRESERVED_PREQUALIFICATION_RECOVERY_TARGET_TREE=c075f14ec80ddc2c239918bc29abceec63604fed
+PRESERVED_PREQUALIFICATION_RECOVERY_PATCH_MUTATED_OR_OVERWRITTEN=NO
+UNTRACKED_RECOVERY_ARTIFACT_COUNT=2
+MANIFESTED_FILE_COUNT=80
+STAGED_CHANGED_PATH_COUNT=83
+MANIFESTED_PATHS_IN_STAGED_DIFF=PASS
+MISSING_MANIFEST_PATHS_COUNT=0
+OUTSIDE_ALLOWLIST_COUNT=0
+EXPLICITLY_STAGED_LOG_IDENTITIES_BEGIN
+  docs/M3/parallel/P7-alerts-notifications/evidence/CP01/adapter-tests.log | 3791 | a762075080f66637b967eb8e027d942f36b67710e42515b14cb4f8c3fc1d9cfc | e9627071f0b379c787ae30a9b2cdec7f24728fa5 | 100644
+  docs/M3/parallel/P7-alerts-notifications/evidence/CP01/mutation-probe.log | 5944 | c8976cfc0d0b3dc2e9000b55a267afce0df2c3e252a453254408940c13ab784b | bb742c1e85d1df4fb61585ce20b927c19455b34f | 100644
+  docs/M3/parallel/P7-alerts-notifications/evidence/R1/r1-dedicated-suite.log | 18944 | a5c1ca25c143fec9cb08d8cc26ccb3ca42f39dd168b75ed71f547a739629ce4c | fd219279287f5912cfad0e35af39839b566f305e | 100644
+  docs/M3/parallel/P7-alerts-notifications/evidence/R1/r1-mutation-probe.log | 12860 | 1c8bd58dd1e1507fcd74e956d0459aeae22ce5b1fd172b248bea1ce6dcd84bb3 | c727263aeb118b47a15bd50f4594a029f0743ab5 | 100644
+EXPLICITLY_STAGED_LOG_IDENTITIES_END
+MANIFESTED_PATHS_BEGIN
+  docs/M3/parallel/P7-alerts-notifications/CHANGELOG.md
+  docs/M3/parallel/P7-alerts-notifications/HANDOFF_MANIFEST_CP01_ORIGINAL.json
+  docs/M3/parallel/P7-alerts-notifications/INTERFACE_REGISTER.md
+  docs/M3/parallel/P7-alerts-notifications/PATH_ALLOWLIST.md
+  docs/M3/parallel/P7-alerts-notifications/REQUIREMENT_MATRIX.csv
+  docs/M3/parallel/P7-alerts-notifications/SOURCE_INVENTORY.md
+  docs/M3/parallel/P7-alerts-notifications/STATUS.json
+  docs/M3/parallel/P7-alerts-notifications/STATUS.md
+  docs/M3/parallel/P7-alerts-notifications/evidence/CP01/ALLOWLIST_CHECK.txt
+  docs/M3/parallel/P7-alerts-notifications/evidence/CP01/ANCESTRY_AND_REF_REPORT.txt
+  docs/M3/parallel/P7-alerts-notifications/evidence/CP01/CP01_EXECUTION_RECORD.md
+  docs/M3/parallel/P7-alerts-notifications/evidence/CP01/DEC_11_SCOPE_CHECK.md
+  docs/M3/parallel/P7-alerts-notifications/evidence/CP01/ENTRY_BINDING.txt
+  docs/M3/parallel/P7-alerts-notifications/evidence/CP01/EXECUTABLE_IDENTITY.txt
+  docs/M3/parallel/P7-alerts-notifications/evidence/CP01/EXECUTABLE_IDENTITY_CP01_ORIGINAL.txt
+  docs/M3/parallel/P7-alerts-notifications/evidence/CP01/HANDOFF_MANIFEST_SHA256_CP01_ORIGINAL.txt
+  docs/M3/parallel/P7-alerts-notifications/evidence/CP01/PROTECTED_REFS_AFTER.txt
+  docs/M3/parallel/P7-alerts-notifications/evidence/CP01/PROTECTED_REFS_BEFORE.txt
+  docs/M3/parallel/P7-alerts-notifications/evidence/CP01/PROTECTED_REF_DIFF.txt
+  docs/M3/parallel/P7-alerts-notifications/evidence/CP01/PUBLISHED_IDENTITIES_CP01_ORIGINAL.txt
+  docs/M3/parallel/P7-alerts-notifications/evidence/CP01/RECOVERY_AND_RESTORE_RECORD.md
+  docs/M3/parallel/P7-alerts-notifications/evidence/CP01/RUNTIME_ENVIRONMENT.txt
+  docs/M3/parallel/P7-alerts-notifications/evidence/CP01/adapter-tests.junit.xml
+  docs/M3/parallel/P7-alerts-notifications/evidence/CP01/adapter-tests.log
+  docs/M3/parallel/P7-alerts-notifications/evidence/CP01/mutation-baseline.junit.xml
+  docs/M3/parallel/P7-alerts-notifications/evidence/CP01/mutation-mutant.junit.xml
+  docs/M3/parallel/P7-alerts-notifications/evidence/CP01/mutation-probe.log
+  docs/M3/parallel/P7-alerts-notifications/evidence/CP01/mutation-restored.junit.xml
+  docs/M3/parallel/P7-alerts-notifications/evidence/R1/CP01_HISTORICAL_LOG_IDENTITY_CHECK.txt
+  docs/M3/parallel/P7-alerts-notifications/evidence/R1/R1_ALLOWLIST_CHECK.txt
+  docs/M3/parallel/P7-alerts-notifications/evidence/R1/R1_EXECUTION_RECORD.md
+  docs/M3/parallel/P7-alerts-notifications/evidence/R1/R1_IDENTITY_RECONCILIATION.md
+  docs/M3/parallel/P7-alerts-notifications/evidence/R1/R1_MANIFEST_VERIFICATION.txt
+  docs/M3/parallel/P7-alerts-notifications/evidence/R1/R1_RECOVERY_EXPORT_CHECK.txt
+  docs/M3/parallel/P7-alerts-notifications/evidence/R1/R1_REMOTE_REF_READBACK.txt
+  docs/M3/parallel/P7-alerts-notifications/evidence/R1/R1_SOURCE_COVERAGE_MATRIX.md
+  docs/M3/parallel/P7-alerts-notifications/evidence/R1/UNEXPECTED_PATHS_RECOVERY.md
+  docs/M3/parallel/P7-alerts-notifications/evidence/R1/r1-attempt-01-candidate_identity-baseline.junit.xml
+  docs/M3/parallel/P7-alerts-notifications/evidence/R1/r1-attempt-01-candidate_identity-mutant.junit.xml
+  docs/M3/parallel/P7-alerts-notifications/evidence/R1/r1-attempt-01-candidate_identity-restored.junit.xml
+  docs/M3/parallel/P7-alerts-notifications/evidence/R1/r1-attempt-01-dedicated-suite.junit.xml
+  docs/M3/parallel/P7-alerts-notifications/evidence/R1/r1-attempt-01-dedicated-suite.stderr.txt
+  docs/M3/parallel/P7-alerts-notifications/evidence/R1/r1-attempt-01-dedicated-suite.stdout.txt
+  docs/M3/parallel/P7-alerts-notifications/evidence/R1/r1-attempt-01-mutation-probe.stderr.txt
+  docs/M3/parallel/P7-alerts-notifications/evidence/R1/r1-attempt-01-mutation-probe.stdout.txt
+  docs/M3/parallel/P7-alerts-notifications/evidence/R1/r1-attempt-01-source-identities.txt
+  docs/M3/parallel/P7-alerts-notifications/evidence/R1/r1-attempt-01-trusted_scope-baseline.junit.xml
+  docs/M3/parallel/P7-alerts-notifications/evidence/R1/r1-attempt-01-trusted_scope-mutant.junit.xml
+  docs/M3/parallel/P7-alerts-notifications/evidence/R1/r1-attempt-01-trusted_scope-restored.junit.xml
+  docs/M3/parallel/P7-alerts-notifications/evidence/R1/r1-candidate_identity-baseline.junit.xml
+  docs/M3/parallel/P7-alerts-notifications/evidence/R1/r1-candidate_identity-mutant.junit.xml
+  docs/M3/parallel/P7-alerts-notifications/evidence/R1/r1-candidate_identity-restored.junit.xml
+  docs/M3/parallel/P7-alerts-notifications/evidence/R1/r1-dedicated-suite.junit.xml
+  docs/M3/parallel/P7-alerts-notifications/evidence/R1/r1-dedicated-suite.log
+  docs/M3/parallel/P7-alerts-notifications/evidence/R1/r1-dedicated-suite.stderr.txt
+  docs/M3/parallel/P7-alerts-notifications/evidence/R1/r1-dedicated-suite.stdout.txt
+  docs/M3/parallel/P7-alerts-notifications/evidence/R1/r1-final-qualification-causal-controls.txt
+  docs/M3/parallel/P7-alerts-notifications/evidence/R1/r1-final-qualification-dependency.txt
+  docs/M3/parallel/P7-alerts-notifications/evidence/R1/r1-final-qualification-execution.txt
+  docs/M3/parallel/P7-alerts-notifications/evidence/R1/r1-final-qualification-exit-reconciliation.txt
+  docs/M3/parallel/P7-alerts-notifications/evidence/R1/r1-final-qualification-p1-dispositions.txt
+  docs/M3/parallel/P7-alerts-notifications/evidence/R1/r1-final-qualification-runtime.txt
+  docs/M3/parallel/P7-alerts-notifications/evidence/R1/r1-final-qualification.directive04.junit.xml
+  docs/M3/parallel/P7-alerts-notifications/evidence/R1/r1-final-qualification.directive04.stderr.txt
+  docs/M3/parallel/P7-alerts-notifications/evidence/R1/r1-final-qualification.directive04.stdout.txt
+  docs/M3/parallel/P7-alerts-notifications/evidence/R1/r1-mutation-probe.log
+  docs/M3/parallel/P7-alerts-notifications/evidence/R1/r1-mutation-probe.stderr.txt
+  docs/M3/parallel/P7-alerts-notifications/evidence/R1/r1-mutation-probe.stdout.txt
+  docs/M3/parallel/P7-alerts-notifications/evidence/R1/r1-restored-source-identities.txt
+  docs/M3/parallel/P7-alerts-notifications/evidence/R1/r1-runtime.txt
+  docs/M3/parallel/P7-alerts-notifications/evidence/R1/r1-trusted_scope-baseline.junit.xml
+  docs/M3/parallel/P7-alerts-notifications/evidence/R1/r1-trusted_scope-mutant.junit.xml
+  docs/M3/parallel/P7-alerts-notifications/evidence/R1/r1-trusted_scope-restored.junit.xml
+  scripts/parallel/p7_alerts_notifications/adapter.py
+  scripts/parallel/p7_alerts_notifications/mutation_probe.py
+  scripts/parallel/p7_alerts_notifications/r1_mutation_probe.py
+  scripts/parallel/p7_alerts_notifications/r1_seams.py
+  scripts/parallel/p7_alerts_notifications/run_tests.py
+  tests/parallel/p7_alerts_notifications/test_adapter.py
+  tests/parallel/p7_alerts_notifications/test_r1_seams.py
+MANIFESTED_PATHS_END
+RESULT=PASS

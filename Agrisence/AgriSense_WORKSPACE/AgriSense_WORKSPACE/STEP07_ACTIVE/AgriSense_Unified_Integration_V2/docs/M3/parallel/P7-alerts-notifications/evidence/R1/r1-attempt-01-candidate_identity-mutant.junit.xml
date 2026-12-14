@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="p7_alerts_notifications.cp01" tests="1" failures="1" errors="0" skipped="0" time="0.000790">
+  <testcase classname="test_adapter.AdapterTests" name="test_candidate_key_matches_contract_vector" time="0.000790">
+    <failure type="AssertionError" message="Traceback (most recent call last):
+  File &quot;/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications/test_adapter.py&quot;, line 59, in test_candidate_key_matches_contract_vector
+    self.assertEqual(
+AssertionError: &#x27;p7e-c9a7b6b42ff4de7f8365fba3552a016eaa70378cb078f8d323750a8e7dbd7c11&#x27; != &#x27;p7e-6539968eacb44c4fdba2b5345be9259a2ad024e2f0630a66856d7dc524cbeda2&#x27;
+- p7e-c9a7b6b42ff4de7f8365fba3552a016eaa70378cb078f8d323750a8e7dbd7c11
++ p7e-6539968eacb44c4fdba2b5345be9259a2ad024e2f0630a66856d7dc524cbeda2
+
+">Traceback (most recent call last):
+  File &quot;/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications/test_adapter.py&quot;, line 59, in test_candidate_key_matches_contract_vector
+    self.assertEqual(
+AssertionError: &#x27;p7e-c9a7b6b42ff4de7f8365fba3552a016eaa70378cb078f8d323750a8e7dbd7c11&#x27; != &#x27;p7e-6539968eacb44c4fdba2b5345be9259a2ad024e2f0630a66856d7dc524cbeda2&#x27;
+- p7e-c9a7b6b42ff4de7f8365fba3552a016eaa70378cb078f8d323750a8e7dbd7c11
++ p7e-6539968eacb44c4fdba2b5345be9259a2ad024e2f0630a66856d7dc524cbeda2
+
+</failure>
+  </testcase>
+</testsuite>

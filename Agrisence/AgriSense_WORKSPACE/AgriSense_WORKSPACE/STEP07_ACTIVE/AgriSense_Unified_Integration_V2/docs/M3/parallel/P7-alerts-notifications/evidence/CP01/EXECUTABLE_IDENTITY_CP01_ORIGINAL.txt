@@ -1,0 +1,20 @@
+P7_G04_CP01_TESTED_EXECUTABLE_IDENTITY_AND_HANDOFF_PAYLOAD_TREE
+ENTRY_BASE=3649cc69e16ecd49d80ca08a0bf806738a1f888f
+TEST_EXECUTABLE_SUBTREE_TREES_ARE_FROM_THE_FINAL_STAGED_CODE_AND_TEST_ENTRIES=YES
+SCRIPTS_SUBTREE_GIT_TREE=21dff23cc173e58f03608a4ab8e01da00fffdc8b
+TESTS_SUBTREE_GIT_TREE=2cb91b172ab5dcb17dbab693a93f4ce49a664138
+SUBTREE_PATHS_ARE_RELATIVE_TO_REPOSITORY_ROOT=Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/{scripts/parallel/p7_alerts_notifications,tests/parallel/p7_alerts_notifications}
+TREE_CAPTURE_METHOD=git write-tree on the staged index; each subtree resolved by full repository-relative path; git ls-files --stage confirms mode 100644
+HANDOFF_PAYLOAD_GIT_TREE_EXCLUDING_IDENTITY_ENVELOPE=36a94bfeff3f0e4084012771b5cdaa9e2df09cae
+HANDOFF_PAYLOAD_TREE_METHOD=copy the staged index to a temporary index; remove only the four identity-envelope paths below; git write-tree
+IDENTITY_ENVELOPE_EXCLUDED_PATHS=Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/HANDOFF_MANIFEST.json; Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP01/HANDOFF_MANIFEST_SHA256.txt; Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP01/PUBLISHED_IDENTITIES.txt; Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP01/EXECUTABLE_IDENTITY.txt
+
+FILE_IDENTITIES (active-root-relative path | Git blob SHA-1 | file SHA-256 | bytes | mode)
+ scripts/parallel/p7_alerts_notifications/adapter.py | 614de0827690af0eda05f8be997bf569fd3c8620 | 3eb90d1ff577ab876171b43838984d0b505b07a2078b93c8b22220aa3ce561bc | 8757 | 100644
+ scripts/parallel/p7_alerts_notifications/mutation_probe.py | 0d5cbef9c0e3c465231d3242728094e0b9567857 | a1bfab58030184c87ab94f0fb9b9e826343046f052fccee379752be9d738702d | 4089 | 100644
+ scripts/parallel/p7_alerts_notifications/run_tests.py | 3ca5ddfeca045678944aff59721e382031795957 | 8b69d5f168ccd1c659a7ee865351643f287183e2d3d53cb7791be119e8e57652 | 5497 | 100644
+ tests/parallel/p7_alerts_notifications/test_adapter.py | 8311820a3e93c9e896bf05149b1e1d7f3ea497d3 | 23f56ae1fc5ae0df3b5f9752f63870232c6834d8d1bed63d2e8d1d261c327ca6 | 11467 | 100644
+
+TEST_RUN=adapter-tests.log and adapter-tests.junit.xml; 22/22 passed, 0 failed/0 errors/0 skipped, exit 0 after mutation restore
+MUTATION_RESTORED_ADAPTER_SHA256=3eb90d1ff577ab876171b43838984d0b505b07a2078b93c8b22220aa3ce561bc
+DOCS_ARE_NOT_INCLUDED_IN_TESTED_EXECUTABLE_SUBTREE_IDENTITY=TRUE

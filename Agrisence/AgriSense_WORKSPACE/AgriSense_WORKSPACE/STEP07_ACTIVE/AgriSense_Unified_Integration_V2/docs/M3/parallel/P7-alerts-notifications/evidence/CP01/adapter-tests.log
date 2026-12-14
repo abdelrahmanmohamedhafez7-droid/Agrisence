@@ -1,0 +1,39 @@
+P7_CP01_TEST_MODE=dedicated-discovery
+PYTHON=/usr/bin/python
+PYTHON_VERSION=3.11.2
+TEST_ROOT=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications
+JUNIT=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP01/adapter-tests.junit.xml
+test_ack_read_and_mute_are_inert_interaction_intents (test_adapter.AdapterTests.test_ack_read_and_mute_are_inert_interaction_intents) ... ok
+test_acknowledged_command_is_not_resolution_evidence (test_adapter.AdapterTests.test_acknowledged_command_is_not_resolution_evidence) ... ok
+test_adapter_imports_no_io_provider_or_production_route (test_adapter.AdapterTests.test_adapter_imports_no_io_provider_or_production_route) ... ok
+test_bad_optional_candidate_does_not_mutate_an_independent_candidate (test_adapter.AdapterTests.test_bad_optional_candidate_does_not_mutate_an_independent_candidate) ... ok
+test_candidate_key_matches_contract_vector (test_adapter.AdapterTests.test_candidate_key_matches_contract_vector) ... ok
+test_command_ack_is_not_measured_flow (test_adapter.AdapterTests.test_command_ack_is_not_measured_flow) ... ok
+test_conflicting_same_identity_has_same_key_but_distinct_fingerprint (test_adapter.AdapterTests.test_conflicting_same_identity_has_same_key_but_distinct_fingerprint) ... ok
+test_delivery_evidence_stages_remain_distinct (test_adapter.AdapterTests.test_delivery_evidence_stages_remain_distinct) ... ok
+test_distinct_source_events_are_not_ordered_or_erased_by_the_adapter (test_adapter.AdapterTests.test_distinct_source_events_are_not_ordered_or_erased_by_the_adapter) ... ok
+test_each_scope_dimension_is_required_and_unverified (test_adapter.AdapterTests.test_each_scope_dimension_is_required_and_unverified) ... ok
+test_exact_replay_produces_equal_deterministic_candidate (test_adapter.AdapterTests.test_exact_replay_produces_equal_deterministic_candidate) ... ok
+test_f02c_vocabulary_rejects_unapproved_normal_alias (test_adapter.AdapterTests.test_f02c_vocabulary_rejects_unapproved_normal_alias) ... ok
+test_indicator_colour_is_unavailable_until_p4_reconciliation (test_adapter.AdapterTests.test_indicator_colour_is_unavailable_until_p4_reconciliation) ... ok
+test_interaction_rejects_resolution_and_malformed_actions (test_adapter.AdapterTests.test_interaction_rejects_resolution_and_malformed_actions) ... ok
+test_offline_liveness_is_not_promoted_to_stopped (test_adapter.AdapterTests.test_offline_liveness_is_not_promoted_to_stopped) ... ok
+test_provider_error_is_not_delivery (test_adapter.AdapterTests.test_provider_error_is_not_delivery) ... ok
+test_resolution_fails_closed_without_approved_recovery_contract (test_adapter.AdapterTests.test_resolution_fails_closed_without_approved_recovery_contract) ... ok
+test_synthetic_camera_source_stays_unclassified (test_adapter.AdapterTests.test_synthetic_camera_source_stays_unclassified) ... ok
+test_unknown_and_unavailable_freshness_are_not_normal (test_adapter.AdapterTests.test_unknown_and_unavailable_freshness_are_not_normal) ... ok
+test_unknown_liveness_remains_unknown_and_unclassified (test_adapter.AdapterTests.test_unknown_liveness_remains_unknown_and_unclassified) ... ok
+test_unrecognized_delivery_claim_is_unknown_not_delivered (test_adapter.AdapterTests.test_unrecognized_delivery_claim_is_unknown_not_delivered) ... ok
+test_upload_evidence_is_not_inference_or_diagnosis (test_adapter.AdapterTests.test_upload_evidence_is_not_inference_or_diagnosis) ... ok
+
+----------------------------------------------------------------------
+Ran 22 tests in 0.004s
+
+OK
+NODE_COUNT=22
+FAILURES=0
+ERRORS=0
+SKIPPED=0
+EXIT_CODE=0
+
+SHELL_COMMAND_EXIT_CODE=0

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="p7_alerts_notifications.cp01" tests="1" failures="0" errors="0" skipped="0" time="0.000333">
+  <testcase classname="test_r1_seams.R1ScopeTests" name="test_each_scope_dimension_mismatch_is_rejected" time="0.000333">
+  </testcase>
+</testsuite>

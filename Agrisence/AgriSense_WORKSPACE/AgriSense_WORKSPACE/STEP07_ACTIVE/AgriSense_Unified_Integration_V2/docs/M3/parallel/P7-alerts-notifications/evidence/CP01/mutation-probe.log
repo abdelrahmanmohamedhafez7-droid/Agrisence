@@ -1,0 +1,88 @@
+--- BASELINE_PASS_REQUIRED ---
+COMMAND=/usr/bin/python /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p7_alerts_notifications/run_tests.py --test test_adapter.AdapterTests.test_candidate_key_matches_contract_vector --junit /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP01/mutation-baseline.junit.xml
+CWD=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications
+EXIT_CODE=0
+STDOUT_BEGIN
+P7_CP01_TEST_MODE=single-node:test_adapter.AdapterTests.test_candidate_key_matches_contract_vector
+PYTHON=/usr/bin/python
+PYTHON_VERSION=3.11.2
+TEST_ROOT=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications
+JUNIT=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP01/mutation-baseline.junit.xml
+test_candidate_key_matches_contract_vector (test_adapter.AdapterTests.test_candidate_key_matches_contract_vector) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK
+NODE_COUNT=1
+FAILURES=0
+ERRORS=0
+SKIPPED=0
+EXIT_CODE=0
+STDOUT_END
+--- CAUSAL_MUTANT_MUST_FAIL ---
+COMMAND=/usr/bin/python /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p7_alerts_notifications/run_tests.py --test test_adapter.AdapterTests.test_candidate_key_matches_contract_vector --junit /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP01/mutation-mutant.junit.xml
+CWD=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications
+EXIT_CODE=1
+STDOUT_BEGIN
+P7_CP01_TEST_MODE=single-node:test_adapter.AdapterTests.test_candidate_key_matches_contract_vector
+PYTHON=/usr/bin/python
+PYTHON_VERSION=3.11.2
+TEST_ROOT=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications
+JUNIT=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP01/mutation-mutant.junit.xml
+test_candidate_key_matches_contract_vector (test_adapter.AdapterTests.test_candidate_key_matches_contract_vector) ... FAIL
+
+======================================================================
+FAIL: test_candidate_key_matches_contract_vector (test_adapter.AdapterTests.test_candidate_key_matches_contract_vector)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications/test_adapter.py", line 59, in test_candidate_key_matches_contract_vector
+    self.assertEqual(
+AssertionError: 'p7e-3f5445dfc0e7128c946300bafa73d4538dc2039ab4d0f6e8458dd244b6c77251' != 'p7e-6539968eacb44c4fdba2b5345be9259a2ad024e2f0630a66856d7dc524cbeda2'
+- p7e-3f5445dfc0e7128c946300bafa73d4538dc2039ab4d0f6e8458dd244b6c77251
++ p7e-6539968eacb44c4fdba2b5345be9259a2ad024e2f0630a66856d7dc524cbeda2
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+FAILED (failures=1)
+NODE_COUNT=1
+FAILURES=1
+ERRORS=0
+SKIPPED=0
+EXIT_CODE=1
+STDOUT_END
+--- RESTORE_PASS_REQUIRED ---
+COMMAND=/usr/bin/python /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p7_alerts_notifications/run_tests.py --test test_adapter.AdapterTests.test_candidate_key_matches_contract_vector --junit /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP01/mutation-restored.junit.xml
+CWD=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications
+EXIT_CODE=0
+STDOUT_BEGIN
+P7_CP01_TEST_MODE=single-node:test_adapter.AdapterTests.test_candidate_key_matches_contract_vector
+PYTHON=/usr/bin/python
+PYTHON_VERSION=3.11.2
+TEST_ROOT=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications
+JUNIT=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP01/mutation-restored.junit.xml
+test_candidate_key_matches_contract_vector (test_adapter.AdapterTests.test_candidate_key_matches_contract_vector) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK
+NODE_COUNT=1
+FAILURES=0
+ERRORS=0
+SKIPPED=0
+EXIT_CODE=0
+STDOUT_END
+MUTATION_ANCHOR=digest = hashlib.sha256(identity_bytes).hexdigest()
+MUTATION_REPLACEMENT=digest = hashlib.sha256(identity_bytes + b"|P7-CP01-CAUSAL-MUTANT").hexdigest()
+ORIGINAL_SOURCE_SHA256=3eb90d1ff577ab876171b43838984d0b505b07a2078b93c8b22220aa3ce561bc
+MUTANT_SOURCE_SHA256=dad4fd9c0724f6d3d042c828cd6219ece17adf5fe3508adaec5b63bc4e9f4c5d
+RESTORED_SOURCE_SHA256=3eb90d1ff577ab876171b43838984d0b505b07a2078b93c8b22220aa3ce561bc
+CAUSAL_ASSERTION_FAILURE=TRUE
+RESTORE_BYTE_IDENTITY=TRUE
+RESTORE_TEST_PASS=TRUE
+MUTATION_CONTROL_EXIT_CODE=0
+
+SHELL_COMMAND_EXIT_CODE=0

@@ -1,0 +1,26 @@
+DIRECTIVE=04
+CHECKPOINT=P7_CP01_R1_FINAL_QUALIFICATION
+WORKING_DIRECTORY=ACTIVE_ROOT
+PYTHONDONTWRITEBYTECODE=1
+ACTUAL_TEST_COMMAND=PYTHONDONTWRITEBYTECODE=1 /tmp/p7-r1-final-qualification/venv/bin/python scripts/parallel/p7_alerts_notifications/run_tests.py --junit docs/M3/parallel/P7-alerts-notifications/evidence/R1/r1-final-qualification.directive04.junit.xml
+RUNNER_PROCESS_EXIT=0
+COLLECTED=45
+PASSED=45
+FAILED=0
+ERRORS=0
+SKIPPED=0
+JUNIT_EXIT_CODE=0
+
+STDOUT_PATH=evidence/R1/r1-final-qualification.directive04.stdout.txt
+STDOUT_BYTES=7326
+STDOUT_SHA256=40a60f6e40938d8b7180311dd3f739394210572f277f0ee6c9e259ad919822dd
+STDERR_PATH=evidence/R1/r1-final-qualification.directive04.stderr.txt
+STDERR_BYTES=0
+STDERR_SHA256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+JUNIT_PATH=evidence/R1/r1-final-qualification.directive04.junit.xml
+JUNIT_BYTES=6758
+JUNIT_SHA256=fb6ade5525fcd0830266e270cc549eb1440c0f29f1d22f03d448a79a248aeed4
+
+PREVIOUS_31_PASS_14_ERROR_CAMPAIGN_PRESERVED=YES
+PREVIOUS_CAMPAIGN_PATHS=r1-dedicated-suite.junit.xml;r1-dedicated-suite.stdout.txt;r1-dedicated-suite.stderr.txt;r1-dedicated-suite.log
+NO_ACCEPTED_F01_OR_F02C_SOURCE_MODIFIED=YES
