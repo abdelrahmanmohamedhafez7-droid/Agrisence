@@ -1,0 +1,69 @@
+{
+  "ACTOR_PROVENANCE": {
+    "actor": "bob",
+    "actor_domain": "human_fixture",
+    "correlation_id": "a2",
+    "crop_session_id": "c1",
+    "farm_id": "f1",
+    "plot_id": "p1",
+    "record_uid": "ruid-rec-2",
+    "tenant_id": "p5-ta"
+  },
+  "AUDIT_ATOMICITY": {
+    "audit_rows": 0,
+    "domain_unchanged": true,
+    "exception_raised": "IntegrityError"
+  },
+  "C02_R1": {
+    "allowed": false,
+    "audit_matches_decision": true,
+    "audit_rows": [
+      {
+        "outcome": "denied",
+        "reason_class": "DENY_MALFORMED_REQUEST"
+      }
+    ],
+    "decision_reason": "DENY_MALFORMED_REQUEST"
+  },
+  "C02_R2": {
+    "allowed": false,
+    "audit_rows": [
+      {
+        "outcome": "denied",
+        "reason_class": "DENY_MALFORMED_REQUEST"
+      }
+    ],
+    "decision_reason": "DENY_MALFORMED_REQUEST",
+    "domain_unchanged": true,
+    "value": null
+  },
+  "C02_R3": {
+    "history_closed_crop_reason": "ALLOW",
+    "history_total": 1,
+    "with_claim_reason": "DENY_RESOURCE_INACTIVE",
+    "without_claim_reason": "DENY_RESOURCE_INACTIVE",
+    "without_claim_value_present": false
+  },
+  "C02_R4_before_linearization": {
+    "audit_rows": [
+      {
+        "outcome": "denied",
+        "reason_class": "DENY_MEMBERSHIP_REVOKED"
+      }
+    ],
+    "protected_data_returned": false,
+    "reason": "DENY_MEMBERSHIP_REVOKED",
+    "returned_decision_allowed": false,
+    "revocation_committed_before_finalize": true
+  },
+  "C02_R4_during_finalize": {
+    "allowed": true,
+    "count": 3,
+    "next_operation_reason": "DENY_MEMBERSHIP_REVOKED",
+    "revoker_errors": []
+  },
+  "HISTORY_IDENTITY": {
+    "history_rows_preserved_after_delete": 2,
+    "reparent_result": "REFUSED: record re-parenting forbidden"
+  }
+}

@@ -1,14 +1,15 @@
 # P5 — G01 storage, identity, authorization, data isolation
 
 **Lane:** P5 — G01 storage, identity, authorization, data isolation
-**Checkpoint:** `P5_CP02_AUTHORIZATION_AND_MEMBERSHIP_CORE` (complete, bounded candidate)
+**Checkpoint:** `P5_CP03_STORAGE_AND_MIGRATIONS` (CP02 targeted correction published; CP03 in progress)
 **Repository:** `abdelrahmanmohamedhafez7-droid/Agrisence` (public)
 **Official ref:** `parallel/p5-g01-storage-auth`
 **Execution ref:** `arena/f5cabea4-agrisence`
 **Initial base:** `3649cc69e16ecd49d80ca08a0bf806738a1f888f`
 **CP01 entry head:** `b4d1a0c6fbc6d946f7c30d6d2e39a6be7f272dd4` (tree `4f9c1c4d844a5b19133a2426bbf407013a55b826`)
 **CP01 tested executable commit:** `1f196c7a6ac7d980f8934e506a9821d0319b3702` (tree `4d15ae2c2a83c8b6ead77a16c93fca7e1e8fe415`)
-**CP02 tested executable commit:** `97954ad38b77f19abf336ec458cab128b3e49405` (tree `04ae72d0dee1ddc5ee4dc98b57995f4e00c83a56`)
+**CP02 tested executable commit (corrected):** `4563769a9d4a3bff8df1ced1526a9cad3483464d` (tree `1c2aad7a385966f901395a4a9ec06ad09eb2eee1`); original `97954ad3` preserved
+**CP02 correction entry head:** `a7d496466eb102856a6c176b05efde35463367ef` (tree `f991f028…`, parent `64e2ac19…`)
 **Control baseline:** `authority/P5_CONTROL_BASELINE_V1.json` (sha256 `a4bb9ab1…`)
 
 ## Gates and flags
@@ -59,6 +60,18 @@ positive control, unrelated-injected-error control (no false security PASS),
 
 No silent exclusions/skip/xfail. Historical CP01 counts (23 harness) are not
 added to current CP02 run counts.
+
+## CP02 targeted correction (Directive 03 Part A) — complete
+
+Findings C02-R1..R4 reproduced on original subject `a7d49646` and corrected at
+`4563769a`; §8 audit atomicity / actor provenance / history identity corrected.
+Evidence `evidence/CP02-correction/` (00–13). Results: correction regression
+**28 passed**; full lane **170 passed** (0 fail/error/skip); correction causal
+campaign 4/4 detected+restored; existing CP02 causal 3/3; CP02 runner ok
+(80 cases, `audit_matches_decision` all true); CP01 runner ok. Interface
+`p5-cp02-interface/0.1.1`, register `p5-interface-register/0.2.1-draft` (IR-07).
+Report: `CP02_TARGETED_CORRECTION_REPORT.md`. CP02 remains
+`PROPOSED_BOUNDED_CANDIDATE` / `NOT_PRODUCTION_AUTHENTICATION`.
 
 ## Requirement status roll-up (CP02)
 

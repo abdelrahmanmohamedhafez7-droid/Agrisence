@@ -1,0 +1,101 @@
+{
+  "all_detected": true,
+  "all_restored": true,
+  "campaign": "cp02_correction_causal_mutations",
+  "mutant_committed": false,
+  "mutant_count": 4,
+  "mutants": [
+    {
+      "description": "operation input check removed from the decision pipeline: invalid pagination no longer denies and would be recorded as an ALLOW audit",
+      "discriminating_test": "test_c02_r1_invalid_pagination_is_denied_without_allow_audit",
+      "expected_detection_reason": "invalid pagination allowed (operation input validation removed)",
+      "mutant_committed": false,
+      "mutant_distinguishable_unrelated_error": false,
+      "mutant_exit": 1,
+      "mutant_id": "M4_OPERATION_INPUT_CHECK_REMOVED",
+      "mutant_output": "ecute(\n                    'SELECT outcome, reason_class FROM c02_auth_audit ORDER BY audit_seq').fetchall()\n>               assert result.allowed is False\nE               AssertionError: assert True is False\nE                +  where True = OpResult(decision=Decision(allowed=True, reason_class='ALLOW'), audit=AuditContext(audit_id='b12fb6ae9785440d8bc488ae8...', 'kind': 'soil', 'value': 'moisture=0.29', 'status': 'active', 'created_tick': 17, 'updated_tick': 17}], 'count': 3}).allowed\n\ntests/parallel/p5_storage_auth/test_cp02dc_causal_subject.py:29: AssertionError\n=========================== short test summary info ============================\nFAILED tests/parallel/p5_storage_auth/test_cp02dc_causal_subject.py::test_c02_r1_invalid_pagination_is_denied_without_allow_audit\n1 failed in 0.08s",
+      "mutated_paths": [
+        "scripts/parallel/p5_storage_auth/cp02_authorization.py"
+      ],
+      "pristine_exit": 0,
+      "pristine_output": ".                                                                        [100%]\n1 passed in 0.07s",
+      "rebuilt_exit": 0,
+      "rebuilt_matches_pristine": true,
+      "rebuilt_output": ".                                                                        [100%]\n1 passed in 0.07s",
+      "restored_identity": {
+        "pristine_tree_sha256": "60572bbf67b22f2cfa054f48b7e2713796065b33eeba1161aebc60767559ddc7",
+        "rebuilt_matches_pristine": true
+      },
+      "target_relative": "scripts/parallel/p5_storage_auth/cp02_authorization.py"
+    },
+    {
+      "description": "effective record-ancestry crop lifecycle check removed: omitting the optional crop claim skips the closed-crop denial",
+      "discriminating_test": "test_c02_r3_closed_crop_is_denied_without_optional_claim",
+      "expected_detection_reason": "closed crop session allowed when the optional crop claim is omitted",
+      "mutant_committed": false,
+      "mutant_distinguishable_unrelated_error": false,
+      "mutant_exit": 1,
+      "mutant_id": "M5_EFFECTIVE_ANCESTRY_CROP_CHECK_REMOVED",
+      "mutant_output": "                     record_id='rec-1'), now_tick=50,\n                                      correlation_id='m5')\n>               assert result.allowed is False\nE               AssertionError: assert True is False\nE                +  where True = OpResult(decision=Decision(allowed=True, reason_class='ALLOW'), audit=AuditContext(audit_id='da37213788654704b6580eec6...ssion_id': 'c1', 'kind': 'soil', 'value': 'moisture=0.31', 'status': 'active', 'created_tick': 15, 'updated_tick': 15}).allowed\n\ntests/parallel/p5_storage_auth/test_cp02dc_causal_subject.py:52: AssertionError\n=========================== short test summary info ============================\nFAILED tests/parallel/p5_storage_auth/test_cp02dc_causal_subject.py::test_c02_r3_closed_crop_is_denied_without_optional_claim\n1 failed in 0.08s",
+      "mutated_paths": [
+        "scripts/parallel/p5_storage_auth/cp02_authorization.py"
+      ],
+      "pristine_exit": 0,
+      "pristine_output": ".                                                                        [100%]\n1 passed in 0.06s",
+      "rebuilt_exit": 0,
+      "rebuilt_matches_pristine": true,
+      "rebuilt_output": ".                                                                        [100%]\n1 passed in 0.08s",
+      "restored_identity": {
+        "pristine_tree_sha256": "60572bbf67b22f2cfa054f48b7e2713796065b33eeba1161aebc60767559ddc7",
+        "rebuilt_matches_pristine": true
+      },
+      "target_relative": "scripts/parallel/p5_storage_auth/cp02_authorization.py"
+    },
+    {
+      "description": "read finalization re-verification removed: the pre-check decision is reused as a permit, so a revocation committed before the finalizing write lock is not respected and protected data is returned",
+      "discriminating_test": "test_c02_r4_revocation_before_finalize_denies_read",
+      "expected_detection_reason": "revocation committed before the read linearization point ignored",
+      "mutant_committed": false,
+      "mutant_distinguishable_unrelated_error": false,
+      "mutant_exit": 1,
+      "mutant_id": "M6_READ_FINALIZE_REVERIFY_REMOVED",
+      "mutant_output": " = conn.execute(\n                    'SELECT outcome, reason_class FROM c02_auth_audit ORDER BY audit_seq').fetchall()\n>               assert result.allowed is False\nE               AssertionError: assert True is False\nE                +  where True = OpResult(decision=Decision(allowed=True, reason_class='ALLOW'), audit=AuditContext(audit_id='2b2c763ac15242acb87fdd402...', 'kind': 'soil', 'value': 'moisture=0.29', 'status': 'active', 'created_tick': 17, 'updated_tick': 17}], 'count': 3}).allowed\n\ntests/parallel/p5_storage_auth/test_cp02dc_causal_subject.py:81: AssertionError\n=========================== short test summary info ============================\nFAILED tests/parallel/p5_storage_auth/test_cp02dc_causal_subject.py::test_c02_r4_revocation_before_finalize_denies_read\n1 failed in 0.08s",
+      "mutated_paths": [
+        "scripts/parallel/p5_storage_auth/cp02_authorization.py"
+      ],
+      "pristine_exit": 0,
+      "pristine_output": ".                                                                        [100%]\n1 passed in 0.08s",
+      "rebuilt_exit": 0,
+      "rebuilt_matches_pristine": true,
+      "rebuilt_output": ".                                                                        [100%]\n1 passed in 0.07s",
+      "restored_identity": {
+        "pristine_tree_sha256": "60572bbf67b22f2cfa054f48b7e2713796065b33eeba1161aebc60767559ddc7",
+        "rebuilt_matches_pristine": true
+      },
+      "target_relative": "scripts/parallel/p5_storage_auth/cp02_authorization.py"
+    },
+    {
+      "description": "mutation committed before the mandatory success audit is appended: an audit-write failure leaves a committed mutation without provenance",
+      "discriminating_test": "test_c02_audit_write_failure_rolls_back_mutation",
+      "expected_detection_reason": "committed mutation without its mandatory audit row",
+      "mutant_committed": false,
+      "mutant_distinguishable_unrelated_error": false,
+      "mutant_exit": 1,
+      "mutant_id": "M7_MUTATION_AUDIT_NOT_ATOMIC",
+      "mutant_output": "              claims=C(**TA, record_id='rec-2'), now_tick=50,\n                                 correlation_id='m7', new_value='moisture=0.91')\n>               assert fx.domain_digest(conn)['digest'] == before\nE               AssertionError: assert 'f9d2d2db57be...2203d5e4c04b5' == '820b2e9ea722...d189c100424ae'\nE                 \nE                 - 820b2e9ea722a6034f989932666baf21586d9eecdb26cfca09fd189c100424ae\nE                 + f9d2d2db57be6d81486fce0ed158a08cec84f3248d105f5b9f32203d5e4c04b5\n\ntests/parallel/p5_storage_auth/test_cp02dc_causal_subject.py:103: AssertionError\n=========================== short test summary info ============================\nFAILED tests/parallel/p5_storage_auth/test_cp02dc_causal_subject.py::test_c02_audit_write_failure_rolls_back_mutation\n1 failed in 0.09s",
+      "mutated_paths": [
+        "scripts/parallel/p5_storage_auth/cp02_authorization.py"
+      ],
+      "pristine_exit": 0,
+      "pristine_output": ".                                                                        [100%]\n1 passed in 0.07s",
+      "rebuilt_exit": 0,
+      "rebuilt_matches_pristine": true,
+      "rebuilt_output": ".                                                                        [100%]\n1 passed in 0.06s",
+      "restored_identity": {
+        "pristine_tree_sha256": "60572bbf67b22f2cfa054f48b7e2713796065b33eeba1161aebc60767559ddc7",
+        "rebuilt_matches_pristine": true
+      },
+      "target_relative": "scripts/parallel/p5_storage_auth/cp02_authorization.py"
+    }
+  ]
+}

@@ -1,8 +1,8 @@
 {
   "lane": "P5",
   "group": "G01",
-  "checkpoint": "P5_CP02_AUTHORIZATION_AND_MEMBERSHIP_CORE",
-  "status": "CP02_BOUNDED_SYNTHETIC_CANDIDATE_READY_FOR_INDEPENDENT_REVIEW",
+  "checkpoint": "P5_CP03_STORAGE_AND_MIGRATIONS",
+  "status": "CP02_TARGETED_CORRECTION_PUBLISHED_CP03_IN_PROGRESS",
   "classification": "PROPOSED_BOUNDED_CANDIDATE",
   "not_production_authentication": true,
   "not_shared_api_implementation": true,
@@ -25,7 +25,8 @@
   "gates": {
     "CP01_EXECUTABLE_EVIDENCE": "ACCEPTED_BOUNDED_SYNTHETIC",
     "CP01_REQUIREMENT_MAPPING": "CORRECTED",
-    "CP02_CLASSIFICATION": "PROPOSED_BOUNDED_CANDIDATE"
+    "CP02_CLASSIFICATION": "PROPOSED_BOUNDED_CANDIDATE",
+    "CP02_TARGETED_CORRECTION": "COMPLETE_BOUNDED"
   },
   "lane_accepted": false,
   "project_accepted": false,
@@ -102,5 +103,26 @@
   "next_action": "P5_CP03_STORAGE_AND_MIGRATIONS (not started)",
   "exact_next_cp": "P5_CP03_STORAGE_AND_MIGRATIONS",
   "generated_at_utc": "2026-12-14T21:45:00Z",
-  "manifest_self_hash_excluded": true
+  "manifest_self_hash_excluded": true,
+  "cp02_correction": {
+    "entry_head": "a7d496466eb102856a6c176b05efde35463367ef",
+    "corrected_executable_commit": "4563769a9d4a3bff8df1ced1526a9cad3483464d",
+    "corrected_executable_tree": "1c2aad7a385966f901395a4a9ec06ad09eb2eee1",
+    "findings_corrected": [
+      "C02-R1",
+      "C02-R2",
+      "C02-R3",
+      "C02-R4",
+      "AUDIT_ATOMICITY",
+      "ACTOR_PROVENANCE",
+      "HISTORY_IDENTITY"
+    ],
+    "regression_tests": 28,
+    "correction_causal_mutants": 4,
+    "full_lane_tests": 170,
+    "interface_version": "p5-cp02-interface/0.1.1",
+    "register_version": "p5-interface-register/0.2.1-draft",
+    "evidence_dir": "evidence/CP02-correction/",
+    "all_corrected": true
+  }
 }

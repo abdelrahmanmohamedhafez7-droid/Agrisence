@@ -1,0 +1,25 @@
+{
+  "C02_R1": {
+    "allowed": false,
+    "audit_outcome": "allowed",
+    "audit_reason": "ALLOW",
+    "decision_reason": "DENY_MALFORMED_REQUEST"
+  },
+  "C02_R2": {
+    "allowed": false,
+    "audit_outcome": "allowed",
+    "audit_reason": "ALLOW",
+    "decision_reason": "DENY_MALFORMED_REQUEST"
+  },
+  "C02_R3": {
+    "with_claim_reason": "DENY_RESOURCE_INACTIVE",
+    "without_claim_reason": "ALLOW",
+    "without_claim_value_present": true
+  },
+  "C02_R4": {
+    "count": 3,
+    "protected_data_returned": true,
+    "returned_decision_allowed": true,
+    "revocation_committed_before_protected_read": true
+  }
+}

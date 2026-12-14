@@ -1,0 +1,32 @@
+# Directive 03 Part A — CP02 correction command log
+# Entry head a7d496466eb102856a6c176b05efde35463367ef; corrected executable 4563769a9d4a3bff8df1ced1526a9cad3483464d
+# All commands from the backend root (ACTIVE_ROOT) with the disposable /tmp/p5venv.
+
+$ git rev-parse HEAD ; git rev-parse HEAD^{tree} ; git rev-parse HEAD^
+  -> a7d49646 / f991f028 / 64e2ac19  (entry verified; worktree clean)   [01_entry-identities.txt]
+
+$ python -B /tmp/repro_orig.py <archive a7d49646>
+  -> C02-R1 audit=allowed/ALLOW vs decision DENY_MALFORMED_REQUEST; C02-R2 same;
+     C02-R3 without claim ALLOW vs with claim DENY_RESOURCE_INACTIVE;
+     C02-R4 revocation committed before read -> allowed=true, data returned
+     [09_reproduction_on_original_subject.json]
+
+# correction executable committed at 4563769a (tree 1c2aad7a), then:
+$ pytest tests/parallel/p5_storage_auth/test_cp02_correction.py -q
+  -> 28 passed
+$ pytest tests/parallel/p5_storage_auth/ --collect-only -q
+  -> 170 tests collected   [02_collection.txt]
+$ pytest tests/parallel/p5_storage_auth/ -q --junitxml=.../03_junit-cp02-correction-lane.xml
+  -> 170 passed (36.66s)   [04_test-results.txt]
+$ pytest tests/parallel/p5_storage_auth/test_cp02_correction_causal.py -q
+  -> 2 passed (4 corrective mutants M4..M7 detected+restored)   [05_correction_causal_campaign.json]
+$ python -B (cp02_causal.run_campaign) -> 3/3 detected+restored   [06_existing_cp02_causal_campaign.json]
+$ python -B scripts/parallel/p5_storage_auth/run_cp02.py --repo-root . --output .../07_cp02_runner_corrected.json
+  -> exit 0; ok=true; 80 cases; audit_matches_decision all true; 3 causal   [08_cp02_runner_stdout.txt]
+$ python -B /tmp/repro_fixed.py .
+  -> R1/R2 single denied audit; R3 identical DENY without claim + history ALLOW total 1;
+     R4 before=DENY no data, during=allowed then next DENY; atomicity rollback;
+     actor bob/human_fixture; history preserved 2; reparent REFUSED
+     [10_correction_behavior_on_corrected_subject.json]
+$ python -B scripts/parallel/p5_storage_auth/run_cp01.py --output .../11_cp01_runner_recheck.json
+  -> exit 0; ok=true; causal_predicate_hardened=true   [12_cp01_runner_recheck_stdout.txt]

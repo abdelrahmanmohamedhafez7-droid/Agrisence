@@ -105,7 +105,8 @@
           "A6-D06, A6-D07; A6-G05-PLOT-SCOPE, A6-G17-API-SCOPE"
         ]
       },
-      "cp02_bounded_evidence": "Cross-tenant object+list isolation (t03_* read/update/delete/download/list/export negatives; overlapping local ids)."
+      "cp02_bounded_evidence": "Cross-tenant object+list isolation (t03_* read/update/delete/download/list/export negatives; overlapping local ids).",
+      "cp02_correction_evidence": "Directive 03 correction: effective record ancestry + pinned record_uid and scope-verified returned rows; read finalization re-verifies under BEGIN IMMEDIATE (revocation before linearization respected). Regression test_cp02_r3_crop_limited_membership_uses_effective_record_crop, test_cp02_r4_*; causal M5, M6."
     },
     {
       "id": "P5-T04",
@@ -127,7 +128,8 @@
           "A6-G06-CROP-SESSION (no source entity), A6-D07"
         ]
       },
-      "cp02_bounded_evidence": "Nested ancestry resolved from stored relationships (t04_*)."
+      "cp02_bounded_evidence": "Nested ancestry resolved from stored relationships (t04_*).",
+      "cp02_correction_evidence": "Directive 03 correction: eager effective-resolution of the stored record crop_session_id; omitting the optional crop claim no longer skips the lifecycle check; explicit mismatch DENY_NESTED_MISMATCH. Regression test_cp02_r3_closed_crop_denies_identical_with_or_without_optional_claim, test_cp02_r3_inactive_ancestry_denied_without_optional_claim; causal M5."
     },
     {
       "id": "P5-T05",
@@ -150,7 +152,8 @@
           "A6-D05 (enrollment & revocation), A6-D07 (membership/role policy)"
         ]
       },
-      "cp02_bounded_evidence": "Revocation at operation time, deterministic before/in-flight ordering, restart, downgrade, unrelated tenant (test_cp02_revocation_controls.py). Does not alter F02 lease epoch or solve F04 ACTIVE recovery."
+      "cp02_bounded_evidence": "Revocation at operation time, deterministic before/in-flight ordering, restart, downgrade, unrelated tenant (test_cp02_revocation_controls.py). Does not alter F02 lease epoch or solve F04 ACTIVE recovery.",
+      "cp02_correction_evidence": "Directive 03 correction: bounded read linearization (read-snapshot pre-check + BEGIN IMMEDIATE finalization re-verify; revocation committed before linearization denies with no data; revocation during finalize ordered after; no reusable permit). Both deterministic orderings in test_cp02_r4_*; causal M6."
     },
     {
       "id": "P5-T06",
@@ -172,7 +175,8 @@
           "A6-D07 (role policy, owner-pending); A6-G03-ROLES"
         ]
       },
-      "cp02_bounded_evidence": "Role over-permission, unknown role, forged actor/role claim refused (t06_*); downgrade control."
+      "cp02_bounded_evidence": "Role over-permission, unknown role, forged actor/role claim refused (t06_*); downgrade control.",
+      "cp02_correction_evidence": "Directive 03 correction: one truthful final decision audit; invalid pagination/update value never carries an ALLOW audit; authorization precedes input validation for unauthorized callers; denied updates leave protected state and history unchanged. test_cp02_r1_*, test_cp02_r2_*; causal M4."
     },
     {
       "id": "P5-T07",
@@ -286,7 +290,8 @@
           "A6-G15-AUDIT-HISTORY"
         ]
       },
-      "cp02_bounded_evidence": "Immutable authorization audit + scoped pagination/history on the candidate (cp02_audit; op_history/op_paginate). Full historical audit across systems still open."
+      "cp02_bounded_evidence": "Immutable authorization audit + scoped pagination/history on the candidate (cp02_audit; op_history/op_paginate). Full historical audit across systems still open.",
+      "cp02_correction_evidence": "Directive 03 correction: history keyed by immutable record_uid with event-time scope; deletion cannot remove history; id reuse cannot expose old history; re-parenting refused by trigger; pagination applied inside scope-filtered query. test_cp02_history_*; §8C."
     },
     {
       "id": "P5-T12",
@@ -307,7 +312,8 @@
         ],
         "7_external_authoritative_decision_dependencies": []
       },
-      "cp02_bounded_evidence": "Causal AUTHORIZATION mutations M1/M2/M3 detected+restored (cp02_causal); causal CONSTRAINT mutations deferred to CP03. CP01 predicate hardened (typed refusal, unrelated-error control)."
+      "cp02_bounded_evidence": "Causal AUTHORIZATION mutations M1/M2/M3 detected+restored (cp02_causal); causal CONSTRAINT mutations deferred to CP03. CP01 predicate hardened (typed refusal, unrelated-error control).",
+      "cp02_correction_evidence": "Directive 03 correction: causal authorization mutants M1..M3 plus correction mutants M4..M7 (operation-input check, effective ancestry, read finalization re-verify, mutation/audit atomicity) detected and restored; never committed."
     }
   ],
   "auxiliary_requirements": [
@@ -483,6 +489,30 @@
     "full_lane_tests_passed": 134,
     "cp02_candidate_cases": 75,
     "cp02_causal_mutants": 3,
-    "evidence_dir": "evidence/CP02/"
+    "evidence_dir": "evidence/CP02/",
+    "full_lane_tests": 170,
+    "corrected_causal_mutants": 4,
+    "correction_evidence": "evidence/CP02-correction/"
+  },
+  "cp02_correction": {
+    "entry_head": "a7d496466eb102856a6c176b05efde35463367ef",
+    "corrected_executable_commit": "4563769a9d4a3bff8df1ced1526a9cad3483464d",
+    "corrected_executable_tree": "1c2aad7a385966f901395a4a9ec06ad09eb2eee1",
+    "findings": [
+      "C02-R1",
+      "C02-R2",
+      "C02-R3",
+      "C02-R4",
+      "AUDIT_ATOMICITY",
+      "ACTOR_PROVENANCE",
+      "HISTORY_IDENTITY"
+    ],
+    "all_corrected": true,
+    "evidence_dir": "evidence/CP02-correction/",
+    "regression_tests": 28,
+    "correction_causal_mutants": 4,
+    "full_lane_tests": 170,
+    "interface_version": "p5-cp02-interface/0.1.1",
+    "classification": "PROPOSED_BOUNDED_CANDIDATE"
   }
 }

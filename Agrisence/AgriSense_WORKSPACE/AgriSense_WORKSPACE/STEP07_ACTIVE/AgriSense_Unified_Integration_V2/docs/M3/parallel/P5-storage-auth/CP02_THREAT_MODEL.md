@@ -41,6 +41,25 @@ recorded, not closed.
 | TH-17 | Authority unavailable → fail open | Missing/unsupported provider → `DENY_AUTHORITY_UNAVAILABLE` / `DENY_PRINCIPAL_PROVIDER_UNSUPPORTED`; unexpected provider exception → fail closed. | — (candidate) |
 | TH-18 | Silent production activation | `UnsupportedTrustedProvider` refuses; `resolve_principal` refuses any production-auth provider; classification is not-production. | production provider not implemented (by design). |
 
+## Directive 03 correction revisions (only affected claims)
+
+The following claims were revised after the independently observed CP02
+defects (C02-R1..R4) and the §8 audit/history review. Supporting evidence:
+`evidence/CP02-correction/`, `CP02_TARGETED_CORRECTION_REPORT.md`.
+
+| ID | Revised claim |
+|---|---|
+| TH-04 | **Effective ancestry** now derives from the actual stored record row. The optional `crop_session_id` claim can only narrow or must match; omitting it never skips the governing crop-session lifecycle check (`DENY_RESOURCE_INACTIVE` identically with/without the claim). `history` is a documented historical read: a CLOSED crop session remains readable for immutable history while current membership is active (`HISTORY_CLOSED_CROP_POLICY`); a revoked membership still denies. Causal M5 proves this check is load-bearing. |
+| TH-07 | Extends to **reads**: `_run_read()` opens a read-snapshot pre-check (`BEGIN`, no audit) then a finalizing `BEGIN IMMEDIATE` (the read linearization point) that re-runs the full decision, selects the protected data and appends the single final audit row before COMMIT. A revocation committed before the finalizing lock is respected (DENY, no data); a revocation attempted during it commits after the read. The pre-check decision is never reused as a permit; the target `record_uid` is pinned against target replacement. Causal M6 proves the finalization re-verify is load-bearing. |
+| TH-13 | Refused operations (including malformed pagination/update value) never carry an ALLOW final audit; the persisted audit row always equals the returned decision (`audit_matches_decision`). §8A: the protected mutation and its mandatory success audit commit inside ONE `BEGIN IMMEDIATE`; an injected audit-write failure rolls the mutation back (no committed mutation without provenance). Causal M7 proves atomicity is load-bearing. |
+| TH-14 | Audit truthfulness is strengthened: exactly ONE truthful final decision audit per completed request; the invalid-pagination/invalid-update paths no longer append a stale ALLOW. Causal M4 proves the truthful-audit path is load-bearing. |
+| TH-08 | Historical rows written by `op_update`/`op_delete` now carry the ACTUAL trusted synthetic actor id, `actor_domain` and the operation `correlation_id` — the constant `human_fixture:authorized` label is removed. Caller actor fields remain refused. |
+| TH-03/TH-11 (history) | `c02_record_history` is keyed by the immutable `c02_record.record_uid` and stamps `tenant_id/farm_id/plot_id/crop_session_id` at event time. Deletion cannot remove history; a reused `record_id` with a new `record_uid` exposes only its own history; re-parenting is refused by trigger; pagination is applied inside the scope-filtered query and cannot widen historical scope; historical authorization uses current membership while preserving original event provenance. |
+
+Unchanged claims: TH-01, TH-02, TH-05, TH-06, TH-09, TH-10, TH-12, TH-15, TH-16,
+TH-17, TH-18 (no production authentication/role policy/credential lifetime; no
+API/DB row-level security; SQLite single-writer scope).
+
 ## Deliberately out of scope
 
 Production authentication strategy, credential issuance/lifetime, migration,

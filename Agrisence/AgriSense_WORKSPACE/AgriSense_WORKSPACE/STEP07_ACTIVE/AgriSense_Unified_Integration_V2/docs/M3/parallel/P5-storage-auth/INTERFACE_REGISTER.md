@@ -6,10 +6,10 @@ It is **not** an accepted contract, not implemented by P5, not production-approv
 no owner signature. No entry here may be consumed as implemented authority until a separately
 authorised checkpoint implements and verifies it.
 
-**Register version:** `p5-interface-register/0.2.0-draft`
-**Previous version:** `0.1.0-draft` (CP01) — CP02 adds IR-06 without changing IR-01..IR-05.
+**Register version:** `p5-interface-register/0.2.1-draft`
+**Previous version:** `0.2.0-draft` (CP02) — Directive 03 correction adds IR-07 (revision notes for IR-06) without changing IR-01..IR-05.
 **Subject commit (CP01 executable):** `1f196c7a6ac7d980f8934e506a9821d0319b3702` (tree `4d15ae2c2a83c8b6ead77a16c93fca7e1e8fe415`)
-**Subject commit (CP02 executable):** `97954ad38b77f19abf336ec458cab128b3e49405` (tree `04ae72d0dee1ddc5ee4dc98b57995f4e00c83a56`)
+**Subject commit (CP02 executable, corrected):** `4563769a9d4a3bff8df1ced1526a9cad3483464d` (tree `1c2aad7a385966f901395a4a9ec06ad09eb2eee1`); original `97954ad3` preserved in evidence.
 **Entry:** `parallel/p5-g01-storage-auth` @ `3649cc69e16ecd49d80ca08a0bf806738a1f888f`
 
 Each entry states: the **existing verified seam** a consumer may rely on today (and its exact
@@ -176,3 +176,31 @@ approved role policy. P6/P7/G02 may import the leaf vocabulary for review only.
 - No entry may be promoted from `LANE_REVIEWED_DRAFT_ONLY` to implemented without an authorised
   implementation checkpoint and its own evidence.
 - This register does not authorise any production route, credential scheme, or storage engine.
+
+
+## IR-07 — CP02 correction semantics for the IR-06 consumer interface (Directive 03)
+
+**Status:** `LANE_REVIEWED_DRAFT_ONLY` · **Interface version:** `p5-cp02-interface/0.1.1`
+**Subject:** corrected executable `4563769a9d4a3bff8df1ced1526a9cad3483464d`.
+
+The IR-06 interface is unchanged in shape; the correction fixes four behavioral
+defects and adds documented policy markers in `cp02_interface.py`:
+
+| Marker | Semantics |
+|---|---|
+| `DECISION_AUDIT_POLICY = 'one_truthful_final_decision_audit_per_completed_request'` | Exactly one audit row per completed request; the persisted `outcome`/`reason_class` equals the returned `Decision`; a denied operation never carries an ALLOW final audit. |
+| `READ_LINEARIZATION_POLICY = 'finalize_write_lock_read_linearization'` | A protected read runs a coherent read-snapshot pre-check, then a finalizing `BEGIN IMMEDIATE` transaction (the linearization point) that re-verifies the decision, selects the data and appends the final audit before COMMIT. A revocation committed before the finalizing lock is respected; a revocation during it is ordered after. |
+| `HISTORY_CLOSED_CROP_POLICY = 'closed_crop_history_readable_current_membership'` | Effective ancestry comes from the stored record row; `history` remains readable for a CLOSED crop session under current membership; ordinary detail/download/update deny `DENY_RESOURCE_INACTIVE`. |
+| `MUTATION_AUDIT_ATOMICITY_POLICY = 'mutation_and_success_audit_single_transaction'` | Protected mutation and its mandatory success audit commit in one transaction; an audit-write failure rolls the mutation back. |
+
+Consumer-visible behavior changes (all within `PROPOSED_BOUNDED_CANDIDATE` /
+`NOT_PRODUCTION_AUTHENTICATION` / `NOT_SHARED_API_IMPLEMENTATION`):
+- The read operations `op_list/op_detail/op_nested_lookup/op_download/op_export/op_history/op_paginate`
+  accept optional deterministic test hooks `after_authorize_hook` and `in_finalize_hook`
+  (used only by the concurrency controls; default `None`).
+- History items now include `record_uid`, `actor_domain`, `correlation_id`; the
+  history query is keyed by the immutable `record_uid`.
+- `OpResult.decision`/`audit` always correspond; callers must not rely on a
+  prior authorization result as a reusable permit.
+- Discrepancies: none new against shared source; the correction is lane-local.
+

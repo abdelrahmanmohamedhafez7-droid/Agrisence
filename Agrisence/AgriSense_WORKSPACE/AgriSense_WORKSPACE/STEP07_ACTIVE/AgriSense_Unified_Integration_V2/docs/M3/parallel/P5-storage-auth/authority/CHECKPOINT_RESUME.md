@@ -56,3 +56,16 @@ verbatim text was **not recovered** and is not fabricated.
 5. `evidence/**/00_commands.log` is gitignored → `git add -f` when touched.
 6. Publication: guarded non-force fast-forward with expected-old check +
    authenticated readback of both refs.
+
+
+## Directive 03 — CP02 targeted correction + CP03 (2026-12-14)
+
+- Entry head `a7d49646` (tree `f991f028`, parent `64e2ac19`); verified identical to remote refs.
+- Part A correction executable `4563769a` (tree `1c2aad7a`), parent `a7d49646`:
+  C02-R1/R2 single truthful audit, C02-R3 effective ancestry, C02-R4 read
+  linearization, §8 audit atomicity / actor / history identity. 170 lane tests pass;
+  4 correction causal mutants detected+restored; evidence `evidence/CP02-correction/`.
+- Part B CP03 (`P5_CP03_STORAGE_AND_MIGRATIONS`): storage/migration candidate work
+  continues on this branch. See `STATUS.md` for live status.
+- Write fence unchanged: `docs/M3/parallel/P5-storage-auth/**`,
+  `scripts/parallel/p5_storage_auth/**`, `tests/parallel/p5_storage_auth/**`.

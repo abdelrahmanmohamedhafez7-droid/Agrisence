@@ -141,3 +141,23 @@ updated `P2_DISCREPANCY_REGISTER.md`, `REQUIREMENT_MATRIX.*`, `STATUS.*`, `READM
 No shared source/config/schema/API/requirements change; no P2 mock promoted; no production auth,
 role policy, migration, backup/restore or causal constraint mutation (deferred to CP03).
 No merge/force-push/history rewrite. A6_INT_01 not closed; A6/A5 untouched.
+
+
+## CP02 targeted correction — Directive 03 Part A (entry `a7d49646`)
+
+**Corrected executable:** `4563769a9d4a3bff8df1ced1526a9cad3483464d` (tree `1c2aad7a385966f901395a4a9ec06ad09eb2eee1`)
+
+- C02-R1/R2: single truthful final decision audit; operation input validated before
+  recording outcome; denied operations never carry an ALLOW audit.
+- C02-R3: effective record ancestry from the stored record row; optional crop claim
+  can only narrow/match; closed-crop history readable for `history` under current
+  membership; `olga` crop-limited fixture user added.
+- C02-R4: bounded read linearization (read-snapshot pre-check + BEGIN IMMEDIATE
+  finalization re-verify; both deterministic orderings; target `record_uid` pin).
+- §8A mutation+success audit atomicity (one transaction); §8B actual actor + correlation
+  in history rows; §8C `record_uid` identity, event-time scope, re-parent refusal,
+  scope-bound history pagination.
+- Interface `p5-cp02-interface/0.1.1`; register `p5-interface-register/0.2.1-draft` (IR-07).
+- Tests: `test_cp02_correction.py` (28), `cp02_correction_causal.py` (4 mutants M4..M7),
+  `cp02_cases` +5 (80), full lane **170 passed**, CP02 runner ok, CP01 runner ok.
+- Evidence: `evidence/CP02-correction/` (00–13). No shared source/config/requirements change.
