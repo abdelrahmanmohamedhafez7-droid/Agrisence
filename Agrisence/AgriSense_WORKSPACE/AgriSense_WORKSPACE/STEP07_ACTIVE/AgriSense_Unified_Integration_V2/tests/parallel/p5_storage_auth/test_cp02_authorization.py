@@ -29,6 +29,10 @@ def test_cp02_case_matches_expected_reason_and_audits(name):
         f"{name}: got {record['reason_class']} expected {record['expected_reason']}")
     assert record['audit_rows_added'] == 1, f"{name}: decision must append exactly one audit row"
     assert record['audit_row'] is not None
+    assert record['audit_matches_decision'] is True, (
+        f"{name}: persisted audit must be the truthful final decision "
+        f"(outcome={record['audit_row']['outcome']}, "
+        f"reason={record['audit_row']['reason_class']})")
     # The public view is non-disclosing and never leaks the internal reason.
     assert set(record['public_view']).issubset({'allowed', 'error', 'value'})
     if record['expected_reason'] != it.ALLOW:

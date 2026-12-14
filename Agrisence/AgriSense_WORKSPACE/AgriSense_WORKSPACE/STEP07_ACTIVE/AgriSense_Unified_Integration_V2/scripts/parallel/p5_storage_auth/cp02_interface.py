@@ -41,7 +41,25 @@ from typing import Any, Protocol, runtime_checkable
 CLASSIFICATION = 'PROPOSED_BOUNDED_CANDIDATE'
 NOT_PRODUCTION_AUTHENTICATION = True
 NOT_SHARED_API_IMPLEMENTATION = True
-INTERFACE_VERSION = 'p5-cp02-interface/0.1.0'
+INTERFACE_VERSION = 'p5-cp02-interface/0.1.1'
+
+#: Directive 03 correction semantics (documented policy markers).
+#: A denied operation never carries an ALLOW final audit; the returned decision
+#: equals the persisted audit row; request shape is validated before the
+#: principal is resolved and operation input is validated after authorization
+#: (unauthorized callers cannot use input validation as an oracle).
+DECISION_AUDIT_POLICY = 'one_truthful_final_decision_audit_per_completed_request'
+#: Protected reads: coherent read-snapshot pre-check followed by a finalizing
+#: BEGIN IMMEDIATE transaction (the read linearization point) in which the
+#: decision is re-verified, data selected and the audit appended before COMMIT.
+READ_LINEARIZATION_POLICY = 'finalize_write_lock_read_linearization'
+#: Effective ancestry comes from the actual stored record row; a CLOSED crop
+#: session remains readable ONLY for the documented immutable-history read
+#: (current membership still required; tenant/farm/plot must stay active).
+HISTORY_CLOSED_CROP_POLICY = 'closed_crop_history_readable_current_membership'
+#: Protected mutations and their mandatory success audit commit atomically in
+#: one BEGIN IMMEDIATE transaction.
+MUTATION_AUDIT_ATOMICITY_POLICY = 'mutation_and_success_audit_single_transaction'
 
 #: The only principal domain accepted by the CP02 candidate. A device-domain
 #: or unknown-domain principal is NOT a human principal.

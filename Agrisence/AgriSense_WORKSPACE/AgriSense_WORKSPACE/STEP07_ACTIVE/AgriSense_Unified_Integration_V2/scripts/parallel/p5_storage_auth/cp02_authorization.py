@@ -8,17 +8,37 @@ scope grammar with an isolated human principal/membership/role candidate. It is
 NOT a competing production auth engine: it is lane-owned, is wired to nothing
 in ``api/`` or ``services/``, and no production role policy is approved.
 
-Core invariants:
+Core invariants (Directive 03 correction increment):
   * A trusted principal is resolved server-side through the ``provider`` seam
     (``cp02_principal``); caller-supplied identifiers are CLAIMS only.
   * Every decision re-reads authoritative stored state (tenant/farm/plot/crop/
     device ancestry, membership status/role, device grant) on the current
     connection inside the operation; there is no cached permission.
+  * Effective ancestry is derived from the ACTUAL authoritative target (the
+    stored record row), never from optional caller claims. A caller claim may
+    narrow the requested scope or must match; omitting an optional claim never
+    weakens enforcement.
   * Default deny: missing principal, unknown action, malformed claim, ambiguity,
     revoked membership/grant, missing membership/grant, inactive resource and
     unavailable authority all deny.
-  * Refused requests never mutate protected domain state; every decision
-    (allowed or refused) appends one immutable internal audit row.
+  * ONE truthful final decision audit per completed request. The entire
+    operation (request shape, authorization, operation input) is validated
+    BEFORE the final outcome is recorded; a denied operation never carries an
+    ALLOW audit and the returned decision always equals the persisted audit.
+  * Refused requests never mutate protected domain state.
+  * Protected mutations and their mandatory success audit commit atomically in
+    ONE ``BEGIN IMMEDIATE`` transaction (no committed mutation without its
+    provenance audit). Historical rows carry the actual trusted synthetic actor
+    and the operation correlation id.
+  * Read linearization policy: a protected read runs a coherent read-snapshot
+    pre-check, then a finalizing ``BEGIN IMMEDIATE`` transaction in which the
+    authorization decision is re-verified against current stored state, the
+    protected data is selected inside the same transaction, and the single
+    final audit is appended before COMMIT. The linearization point of a read is
+    the acquisition of the finalizing write lock: a revocation committed before
+    it is respected (DENY, no data returned); a revocation attempted during it
+    cannot commit until the operation commits (ordered after). A decision is
+    never reused as a permit: every operation re-verifies from stored state.
   * Public denial is non-disclosing (one of three error strings); the internal
     diagnostic reason class lives only in the internal audit/decision record.
 """
@@ -59,6 +79,7 @@ from scripts.parallel.p5_storage_auth.cp02_interface import (
     DENY_UNSUPPORTED_ACTION,
     DISALLOWED_HUMAN_ACTIONS,
     Decision,
+    HUMAN_PRINCIPAL_DOMAIN,
     PrincipalResolutionRefused,
     RequestClaims,
     ResolvedPrincipal,
@@ -73,6 +94,13 @@ _AUTHORITY_CLAIM_FIELDS = ('user_id', 'actor', 'role', 'permission', 'scope')
 _REQUIRED_SCOPE_FIELDS = ('tenant_id', 'farm_id', 'plot_id')
 _OPTIONAL_SCOPE_FIELDS = ('crop_session_id', 'device_id', 'record_id')
 _PAGINATION_KEYS = frozenset({'limit', 'offset'})
+#: Actions that target an actual stored record (the record row defines effective ancestry).
+_RECORD_ACTIONS = frozenset({'detail', 'update', 'delete', 'download', 'history'})
+#: Mutations require the record itself to be active.
+_MUTATION_ACTIONS = frozenset({'update', 'delete'})
+#: Historical reads may read immutable history of a record whose crop session is
+#: closed (documented historical-read policy; membership must still be current).
+_HISTORY_ACTIONS = frozenset({'history'})
 
 
 @dataclass(frozen=True)
@@ -203,8 +231,14 @@ class _Evaluation:
             auth_session_ref=self.auth_session_ref, provenance=self.provenance)
 
 
+def _require_clean_connection(conn) -> None:
+    """Every protected operation owns its transaction; no nested ownership."""
+    if conn.in_transaction:
+        raise sqlite3.OperationalError('transaction ownership required')
+
+
 def _validate_request(ev: _Evaluation) -> str | None:
-    """Validate action/claims/pagination shape. Returns a denial class or None."""
+    """Validate action/claims shape. Returns a denial class or None."""
     action = ev.action
     if isinstance(action, str) and action in DISALLOWED_HUMAN_ACTIONS:
         return DENY_UNSUPPORTED_ACTION
@@ -227,7 +261,7 @@ def _validate_request(ev: _Evaluation) -> str | None:
         value = getattr(claims, field_name, None)
         if value is not None and not _is_valid_id(value):
             return DENY_MALFORMED_CLAIM
-    if action in ('detail', 'update', 'delete', 'download') and claims.record_id is None:
+    if action in _RECORD_ACTIONS and claims.record_id is None:
         return DENY_MALFORMED_REQUEST
     if action in ('nested_lookup',) and claims.crop_session_id is None and claims.device_id is None:
         return DENY_MALFORMED_REQUEST
@@ -252,8 +286,17 @@ def _validate_pagination(pagination: Any) -> tuple[str | None, dict]:
     return None, {'limit': limit, 'offset': offset}
 
 
-def _resolve_hierarchy(conn, claims: RequestClaims) -> tuple[str | None, dict]:
-    """Resolve tenant -> farm -> plot -> crop/device/record ancestry from stored state."""
+def _resolve_hierarchy(conn, claims: RequestClaims, *, action: str) -> tuple[str | None, dict]:
+    """Resolve tenant -> farm -> plot -> crop/device/record ancestry from stored state.
+
+    The EFFECTIVE ancestry of a record-targeted action is derived from the actual
+    stored record row (tenant/farm/plot/crop): optional caller claims can only
+    narrow or must match; omitting ``crop_session_id`` never skips the governing
+    crop-session lifecycle check. ``history`` is a documented historical read: a
+    CLOSED crop session remains readable for immutable history when the caller's
+    membership is current (tenant/farm/plot must still be active).
+    """
+    historical_read = action in _HISTORY_ACTIONS
     tenant_id, farm_id, plot_id = claims.tenant_id, claims.farm_id, claims.plot_id
     scope = {'tenant_id': tenant_id, 'farm_id': farm_id, 'plot_id': plot_id,
              'crop_session_id': claims.crop_session_id, 'device_id': claims.device_id,
@@ -294,7 +337,8 @@ def _resolve_hierarchy(conn, claims: RequestClaims) -> tuple[str | None, dict]:
                 'SELECT 1 FROM c02_crop_session WHERE crop_session_id=? LIMIT 1',
                 (claims.crop_session_id,)).fetchone()
             return (DENY_NESTED_MISMATCH if elsewhere else DENY_UNRESOLVED_RESOURCE), scope
-        if crop['status'] != 'active':
+        if crop['status'] != 'active' and not (
+                historical_read and crop['status'] == 'closed'):
             return DENY_RESOURCE_INACTIVE, scope
     if claims.device_id is not None:
         device = conn.execute(
@@ -310,8 +354,8 @@ def _resolve_hierarchy(conn, claims: RequestClaims) -> tuple[str | None, dict]:
             return DENY_RESOURCE_INACTIVE, scope
     if claims.record_id is not None:
         record = conn.execute(
-            'SELECT tenant_id, farm_id, plot_id, crop_session_id, status FROM c02_record '
-            'WHERE record_id=?', (claims.record_id,)).fetchone()
+            'SELECT record_uid, tenant_id, farm_id, plot_id, crop_session_id, status '
+            'FROM c02_record WHERE record_id=?', (claims.record_id,)).fetchone()
         if record is None:
             return DENY_UNRESOLVED_RESOURCE, scope
         if (record['tenant_id'], record['farm_id'], record['plot_id']) != (
@@ -320,24 +364,40 @@ def _resolve_hierarchy(conn, claims: RequestClaims) -> tuple[str | None, dict]:
         if (claims.crop_session_id is not None
                 and record['crop_session_id'] != claims.crop_session_id):
             return DENY_NESTED_MISMATCH, scope
+        # Effective ancestry comes from the actual stored record row.
+        effective_crop = record['crop_session_id']
+        if claims.crop_session_id is None:
+            crop = conn.execute(
+                'SELECT status FROM c02_crop_session WHERE tenant_id=? AND farm_id=? '
+                'AND plot_id=? AND crop_session_id=?',
+                (tenant_id, farm_id, plot_id, effective_crop)).fetchone()
+            if crop is None:
+                return DENY_UNRESOLVED_RESOURCE, scope
+            if crop['status'] != 'active' and not (
+                    historical_read and crop['status'] == 'closed'):
+                return DENY_RESOURCE_INACTIVE, scope
+            scope['crop_session_id'] = effective_crop
+        scope['record_uid'] = record['record_uid']
         scope['record_status'] = record['status']
-        scope['record_crop_session_id'] = record['crop_session_id']
+        scope['record_crop_session_id'] = effective_crop
     return None, scope
 
 
-def _resolve_membership(conn, ev: _Evaluation, user_id: str) -> tuple[str | None, str | None, dict]:
-    """Resolve the single authoritative active membership for the scope.
+def _resolve_membership(conn, ev: _Evaluation, user_id: str,
+                        scope: dict) -> tuple[str | None, str | None, str]:
+    """Resolve the single authoritative active membership for the EFFECTIVE scope.
 
     Returns ``(denial_class_or_None, role_or_None, membership_state)``.
     """
     claims = ev.claims
+    effective_crop = scope.get('crop_session_id')
     rows = conn.execute(
         'SELECT membership_id, role, status, crop_session_id FROM c02_membership '
         'WHERE user_id=? AND tenant_id=? AND farm_id=? AND plot_id=?',
         (user_id, claims.tenant_id, claims.farm_id, claims.plot_id)).fetchall()
-    if claims.crop_session_id is not None:
+    if effective_crop is not None:
         relevant = [r for r in rows
-                    if r['crop_session_id'] is None or r['crop_session_id'] == claims.crop_session_id]
+                    if r['crop_session_id'] is None or r['crop_session_id'] == effective_crop]
     else:
         relevant = [r for r in rows if r['crop_session_id'] is None]
     active = [r for r in relevant if r['status'] == 'active']
@@ -375,353 +435,472 @@ def _resolve_device_grant(conn, ev: _Evaluation, user_id: str) -> tuple[str | No
     return None, 'active'
 
 
-def evaluate_decision(conn, *, provider, context_ref, claims, action, now_tick,
-                      correlation_id) -> AuthzResult:
-    """Pure authorization decision (no domain read/write). Records one audit row."""
-    ev = _Evaluation(action=action, claims=claims, now_tick=now_tick,
-                     correlation_id=correlation_id)
+def _authorize(conn, ev: _Evaluation, *, provider, context_ref, now_tick,
+               operation_check: Callable[[dict], str | None] | None = None,
+               expected_record_uid: str | None = None) -> tuple[str, dict]:
+    """Run the full decision pipeline WITHOUT recording any audit row.
 
-    def deny(reason_class: str) -> AuthzResult:
-        audit = ev.audit(reason_class, outcome='denied')
-        _append_audit(conn, audit)
-        return AuthzResult(_decision(reason_class), audit)
-
+    Returns ``(reason_class, scope)``. The pipeline validates the request shape,
+    resolves the trusted principal, resolves the effective stored ancestry,
+    resolves the authoritative current membership/role, checks the device grant
+    and finally runs the operation-specific input check -- all before a final
+    outcome may be recorded.
+    """
     shape_error = _validate_request(ev)
     if shape_error is not None:
-        return deny(shape_error)
+        return shape_error, {}
 
-    # Resolve the trusted server-side principal through the seam.
     try:
         principal: ResolvedPrincipal = resolve_principal(
             conn, provider=provider, context_ref=context_ref, now_tick=now_tick)
     except PrincipalResolutionRefused as exc:
-        return deny(exc.reason_class)
+        return exc.reason_class, {}
     except Exception:  # fail-closed on any unexpected/unavailable authority
-        return deny(DENY_AUTHORITY_UNAVAILABLE)
+        return DENY_AUTHORITY_UNAVAILABLE, {}
     if not isinstance(principal, ResolvedPrincipal):
-        return deny(DENY_CONTEXT_MALFORMED)
+        return DENY_CONTEXT_MALFORMED, {}
     ev.actor = principal.user_id
     ev.actor_domain = principal.principal_domain
     ev.auth_session_ref = principal.auth_session_ref or ''
     ev.provenance = principal.provenance
-    if principal.principal_domain != 'human_fixture' or principal.is_production_authentication:
-        return deny(DENY_PRINCIPAL_DOMAIN_WRONG)
+    if principal.principal_domain != HUMAN_PRINCIPAL_DOMAIN or principal.is_production_authentication:
+        return DENY_PRINCIPAL_DOMAIN_WRONG, {}
 
-    hierarchy_error, scope = _resolve_hierarchy(conn, claims)
+    hierarchy_error, scope = _resolve_hierarchy(conn, ev.claims, action=ev.action)
     ev.scope = scope
     ev.resolved_scope = _resolved_scope_str(scope)
     if hierarchy_error is not None:
-        return deny(hierarchy_error)
+        return hierarchy_error, scope
+    if expected_record_uid is not None and scope.get('record_uid') != expected_record_uid:
+        # Target replacement between the pre-check and finalization: fail closed.
+        return DENY_UNRESOLVED_RESOURCE, scope
+    if ev.action in _MUTATION_ACTIONS and scope.get('record_status') != 'active':
+        return DENY_RESOURCE_INACTIVE, scope
 
-    membership_error, role, membership_state = _resolve_membership(conn, ev, principal.user_id)
+    membership_error, role, membership_state = _resolve_membership(conn, ev, principal.user_id, scope)
     ev.membership_state = membership_state
     if membership_error is not None:
-        return deny(membership_error)
+        return membership_error, scope
 
     if role not in ROLE_PERMISSIONS:
         ev.membership_state = f'unknown_role:{role}'
-        return deny(DENY_ROLE_UNKNOWN)
-    required_permission = ACTION_PERMISSION[action]
+        return DENY_ROLE_UNKNOWN, scope
+    required_permission = ACTION_PERMISSION[ev.action]
     if required_permission not in ROLE_PERMISSIONS[role]:
-        return deny(DENY_ROLE_LACKS_PERMISSION)
+        return DENY_ROLE_LACKS_PERMISSION, scope
 
     grant_error, grant_state = _resolve_device_grant(conn, ev, principal.user_id)
     ev.grant_state = grant_state
     if grant_error is not None:
-        return deny(grant_error)
+        return grant_error, scope
 
-    audit = ev.audit(ALLOW, outcome='allowed')
-    _append_audit(conn, audit)
-    return AuthzResult(_decision(ALLOW), audit)
+    if operation_check is not None:
+        op_error = operation_check(scope)
+        if op_error is not None:
+            return op_error, scope
 
-
-# --------------------------------------------------------------------------- #
-# Protected read operations (authorize, then read only in-scope data)
-# --------------------------------------------------------------------------- #
+    return ALLOW, scope
 
 
-def _scoped_records(conn, scope: dict, *, include_archived: bool = False) -> list[dict]:
-    sql = ('SELECT record_id, tenant_id, farm_id, plot_id, crop_session_id, kind, value, '
-           'status, created_tick, updated_tick FROM c02_record '
-           'WHERE tenant_id=? AND farm_id=? AND plot_id=?')
-    params: list[Any] = [scope['tenant_id'], scope['farm_id'], scope['plot_id']]
-    if scope.get('crop_session_id'):
-        sql += ' AND crop_session_id=?'
-        params.append(scope['crop_session_id'])
-    if not include_archived:
-        sql += " AND status='active'"
-    sql += ' ORDER BY record_id'
-    rows = conn.execute(sql, params).fetchall()
-    return [dict(r) for r in rows]
+def evaluate_decision(conn, *, provider, context_ref, claims, action, now_tick,
+                      correlation_id) -> AuthzResult:
+    """Pure authorization decision (no domain read/write). Records one audit row.
 
-
-def op_list(conn, *, provider, context_ref, claims, now_tick, correlation_id,
-            pagination=None) -> OpResult:
-    """List in-scope records (read). Requires a plot/crop claim; never unscoped."""
-    shape = _validate_request(_Evaluation(action='list', claims=claims,
-                                          now_tick=now_tick, correlation_id=correlation_id))
-    if shape is not None:
-        res = evaluate_decision(conn, provider=provider, context_ref=context_ref,
-                                claims=claims, action='list', now_tick=now_tick,
-                                correlation_id=correlation_id)
-        return OpResult(res.decision, res.audit)
-    page_err, page = _validate_pagination(pagination)
-    if page_err is not None:
-        res = evaluate_decision(conn, provider=provider, context_ref=context_ref,
-                                claims=claims, action='list', now_tick=now_tick,
-                                correlation_id=correlation_id)
-        return OpResult(Decision(False, page_err), res.audit)
-    res = evaluate_decision(conn, provider=provider, context_ref=context_ref,
-                            claims=claims, action='list', now_tick=now_tick,
-                            correlation_id=correlation_id)
-    if not res.allowed:
-        return OpResult(res.decision, res.audit)
-    scope = {'tenant_id': claims.tenant_id, 'farm_id': claims.farm_id,
-             'plot_id': claims.plot_id, 'crop_session_id': claims.crop_session_id}
-    rows = _scoped_records(conn, scope)
-    return OpResult(res.decision, res.audit, {'records': rows, 'count': len(rows)})
-
-
-def op_detail(conn, *, provider, context_ref, claims, now_tick, correlation_id) -> OpResult:
-    """Read one in-scope record by its direct identifier (detail)."""
-    res = evaluate_decision(conn, provider=provider, context_ref=context_ref,
-                            claims=claims, action='detail', now_tick=now_tick,
-                            correlation_id=correlation_id)
-    if not res.allowed:
-        return OpResult(res.decision, res.audit)
-    row = conn.execute(
-        'SELECT record_id, tenant_id, farm_id, plot_id, crop_session_id, kind, value, status, '
-        'created_tick, updated_tick FROM c02_record WHERE record_id=?', (claims.record_id,)
-    ).fetchone()
-    return OpResult(res.decision, res.audit, dict(row) if row else None)
-
-
-def op_nested_lookup(conn, *, provider, context_ref, claims, now_tick, correlation_id) -> OpResult:
-    """Resolve a nested crop-session or device inside the claimed ancestry."""
-    res = evaluate_decision(conn, provider=provider, context_ref=context_ref,
-                            claims=claims, action='nested_lookup', now_tick=now_tick,
-                            correlation_id=correlation_id)
-    if not res.allowed:
-        return OpResult(res.decision, res.audit)
-    value: dict = {}
-    if claims.crop_session_id is not None:
-        row = conn.execute(
-            'SELECT * FROM c02_crop_session WHERE tenant_id=? AND farm_id=? AND plot_id=? '
-            'AND crop_session_id=?',
-            (claims.tenant_id, claims.farm_id, claims.plot_id, claims.crop_session_id)).fetchone()
-        value['crop_session'] = dict(row) if row else None
-    if claims.device_id is not None:
-        row = conn.execute(
-            'SELECT * FROM c02_device WHERE tenant_id=? AND farm_id=? AND plot_id=? '
-            'AND device_id=?',
-            (claims.tenant_id, claims.farm_id, claims.plot_id, claims.device_id)).fetchone()
-        value['device'] = dict(row) if row else None
-    return OpResult(res.decision, res.audit, value)
-
-
-def op_download(conn, *, provider, context_ref, claims, now_tick, correlation_id) -> OpResult:
-    """Download one in-scope record's content (download)."""
-    res = evaluate_decision(conn, provider=provider, context_ref=context_ref,
-                            claims=claims, action='download', now_tick=now_tick,
-                            correlation_id=correlation_id)
-    if not res.allowed:
-        return OpResult(res.decision, res.audit)
-    row = conn.execute('SELECT record_id, value FROM c02_record WHERE record_id=?',
-                       (claims.record_id,)).fetchone()
-    content = f"record={row['record_id']}\nvalue={row['value']}\n" if row else ''
-    return OpResult(res.decision, res.audit, {'record_id': claims.record_id, 'content': content})
-
-
-def op_export(conn, *, provider, context_ref, claims, now_tick, correlation_id) -> OpResult:
-    """Export all in-scope records as a bounded payload (export)."""
-    res = evaluate_decision(conn, provider=provider, context_ref=context_ref,
-                            claims=claims, action='export', now_tick=now_tick,
-                            correlation_id=correlation_id)
-    if not res.allowed:
-        return OpResult(res.decision, res.audit)
-    scope = {'tenant_id': claims.tenant_id, 'farm_id': claims.farm_id,
-             'plot_id': claims.plot_id, 'crop_session_id': claims.crop_session_id}
-    rows = _scoped_records(conn, scope)
-    return OpResult(res.decision, res.audit, {'export': rows, 'count': len(rows)})
-
-
-def op_history(conn, *, provider, context_ref, claims, now_tick, correlation_id,
-               pagination=None) -> OpResult:
-    """Read immutable history for one in-scope record, paginated (history)."""
-    if pagination is not None:
-        page_err, page = _validate_pagination(pagination)
-        if page_err is not None:
-            res = evaluate_decision(conn, provider=provider, context_ref=context_ref,
-                                    claims=claims, action='history', now_tick=now_tick,
-                                    correlation_id=correlation_id)
-            return OpResult(Decision(False, page_err), res.audit)
-    else:
-        page = {'limit': 100, 'offset': 0}
-    res = evaluate_decision(conn, provider=provider, context_ref=context_ref,
-                            claims=claims, action='history', now_tick=now_tick,
-                            correlation_id=correlation_id)
-    if not res.allowed:
-        return OpResult(res.decision, res.audit)
-    total = conn.execute('SELECT COUNT(*) FROM c02_record_history WHERE record_id=?',
-                         (claims.record_id,)).fetchone()[0]
-    rows = conn.execute(
-        'SELECT history_id, record_id, event, value, tick, actor FROM c02_record_history '
-        'WHERE record_id=? ORDER BY history_id LIMIT ? OFFSET ?',
-        (claims.record_id, page['limit'], page['offset'])).fetchall()
-    return OpResult(res.decision, res.audit, {
-        'items': [dict(r) for r in rows], 'total': total,
-        'limit': page['limit'], 'offset': page['offset']})
-
-
-def op_paginate(conn, *, provider, context_ref, claims, now_tick, correlation_id,
-                pagination=None) -> OpResult:
-    """Paginated in-scope record listing (paginate)."""
-    page_err, page = _validate_pagination(pagination)
-    res = evaluate_decision(conn, provider=provider, context_ref=context_ref,
-                            claims=claims, action='paginate', now_tick=now_tick,
-                            correlation_id=correlation_id)
-    if page_err is not None:
-        return OpResult(Decision(False, page_err), res.audit)
-    if not res.allowed:
-        return OpResult(res.decision, res.audit)
-    scope = {'tenant_id': claims.tenant_id, 'farm_id': claims.farm_id,
-             'plot_id': claims.plot_id, 'crop_session_id': claims.crop_session_id}
-    rows = _scoped_records(conn, scope)
-    offset, limit = page['offset'], page['limit']
-    return OpResult(res.decision, res.audit, {
-        'items': rows[offset:offset + limit], 'total': len(rows),
-        'limit': limit, 'offset': offset})
-
-
-# --------------------------------------------------------------------------- #
-# Protected mutations: decision and write share one write transaction.
-# --------------------------------------------------------------------------- #
-
-
-def _run_mutation(conn, *, action: str, provider, context_ref, claims, now_tick,
-                  correlation_id, mutation: Callable[[], Any],
-                  after_authorize_hook: Callable[[], None] | None = None) -> OpResult:
-    """Decision + mutation in one BEGIN IMMEDIATE transaction; audit after."""
-    if conn.in_transaction:
-        raise sqlite3.OperationalError('transaction ownership required')
+    The decision is re-verified under the connection's write lock and the audit
+    row is appended in the same transaction as that final verification, so a
+    decision is never a reusable permit and the audit always matches the
+    returned decision.
+    """
+    _require_clean_connection(conn)
     ev = _Evaluation(action=action, claims=claims, now_tick=now_tick,
                      correlation_id=correlation_id)
-
-    def _deny(reason_class: str) -> OpResult:
-        audit = ev.audit(reason_class, outcome='denied')
-        _append_audit(conn, audit)
-        return OpResult(Decision(False, reason_class), audit)
-
-    shape_error = _validate_request(ev)
-    if shape_error is not None:
-        return _deny(shape_error)
-
-    conn.execute('BEGIN IMMEDIATE')
+    conn.execute('BEGIN')
     try:
-        # Inline decision evaluation inside the write transaction so the
-        # authorization re-read and the mutation share one serialized snapshot.
-        try:
-            principal = resolve_principal(conn, provider=provider,
-                                          context_ref=context_ref, now_tick=now_tick)
-        except PrincipalResolutionRefused as exc:
-            conn.execute('ROLLBACK')
-            return _deny(exc.reason_class)
-        except Exception:
-            conn.execute('ROLLBACK')
-            return _deny(DENY_AUTHORITY_UNAVAILABLE)
-        if not isinstance(principal, ResolvedPrincipal):
-            conn.execute('ROLLBACK')
-            return _deny(DENY_CONTEXT_MALFORMED)
-        ev.actor = principal.user_id
-        ev.actor_domain = principal.principal_domain
-        ev.auth_session_ref = principal.auth_session_ref or ''
-        ev.provenance = principal.provenance
-        if principal.principal_domain != 'human_fixture' or principal.is_production_authentication:
-            conn.execute('ROLLBACK')
-            return _deny(DENY_PRINCIPAL_DOMAIN_WRONG)
-
-        hierarchy_error, scope = _resolve_hierarchy(conn, claims)
-        ev.scope = scope
-        ev.resolved_scope = _resolved_scope_str(scope)
-        if hierarchy_error is not None:
-            conn.execute('ROLLBACK')
-            return _deny(hierarchy_error)
-        if action in ('update', 'delete') and scope.get('record_status') != 'active':
-            conn.execute('ROLLBACK')
-            return _deny(DENY_RESOURCE_INACTIVE)
-
-        membership_error, role, membership_state = _resolve_membership(conn, ev, principal.user_id)
-        ev.membership_state = membership_state
-        if membership_error is not None:
-            conn.execute('ROLLBACK')
-            return _deny(membership_error)
-        if role not in ROLE_PERMISSIONS:
-            ev.membership_state = f'unknown_role:{role}'
-            conn.execute('ROLLBACK')
-            return _deny(DENY_ROLE_UNKNOWN)
-        if ACTION_PERMISSION[action] not in ROLE_PERMISSIONS[role]:
-            conn.execute('ROLLBACK')
-            return _deny(DENY_ROLE_LACKS_PERMISSION)
-        grant_error, grant_state = _resolve_device_grant(conn, ev, principal.user_id)
-        ev.grant_state = grant_state
-        if grant_error is not None:
-            conn.execute('ROLLBACK')
-            return _deny(grant_error)
-
-        if after_authorize_hook is not None:
-            # Deterministic concurrency hook (used by the in-flight revocation
-            # control). Runs inside the transaction, before the mutation.
-            after_authorize_hook()
-        value = mutation()
+        pre_reason, _ = _authorize(conn, ev, provider=provider, context_ref=context_ref,
+                                   now_tick=now_tick)
         conn.execute('COMMIT')
     except BaseException:
         if conn.in_transaction:
             conn.execute('ROLLBACK')
         raise
-    audit = ev.audit(ALLOW, outcome='allowed')
-    _append_audit(conn, audit)
-    return OpResult(Decision(True, ALLOW), audit, value)
+    if pre_reason != ALLOW:
+        audit = ev.audit(pre_reason, outcome='denied')
+        _append_audit(conn, audit)
+        return AuthzResult(_decision(pre_reason), audit)
+
+    ev_final = _Evaluation(action=action, claims=claims, now_tick=now_tick,
+                           correlation_id=correlation_id)
+    conn.execute('BEGIN IMMEDIATE')
+    try:
+        reason, _ = _authorize(conn, ev_final, provider=provider, context_ref=context_ref,
+                               now_tick=now_tick)
+        audit = ev_final.audit(reason, outcome='allowed' if reason == ALLOW else 'denied')
+        _append_audit(conn, audit)
+        conn.execute('COMMIT')
+    except BaseException:
+        if conn.in_transaction:
+            conn.execute('ROLLBACK')
+        raise
+    return AuthzResult(_decision(reason), audit)
+
+
+# --------------------------------------------------------------------------- #
+# Protected read operations (shared consistency boundary, one audit row)
+# --------------------------------------------------------------------------- #
+
+
+def _scoped_records(conn, scope: dict, *, include_archived: bool = False) -> list[dict]:
+    """Read records inside the resolved scope, lifecycle-consistent.
+
+    Only records whose ancestry is fully active (record status active unless
+    include_archived, and the governing crop session active) are returned, and
+    every returned row is verified against the resolved scope.
+    """
+    sql = ('SELECT r.record_id, r.record_uid, r.tenant_id, r.farm_id, r.plot_id, '
+           'r.crop_session_id, r.kind, r.value, r.status, r.created_tick, r.updated_tick '
+           'FROM c02_record r JOIN c02_crop_session cs '
+           'ON cs.tenant_id=r.tenant_id AND cs.farm_id=r.farm_id '
+           'AND cs.plot_id=r.plot_id AND cs.crop_session_id=r.crop_session_id '
+           'WHERE r.tenant_id=? AND r.farm_id=? AND r.plot_id=? AND cs.status=?')
+    params: list[Any] = [scope['tenant_id'], scope['farm_id'], scope['plot_id'], 'active']
+    if scope.get('crop_session_id'):
+        sql += ' AND r.crop_session_id=?'
+        params.append(scope['crop_session_id'])
+    if not include_archived:
+        sql += " AND r.status='active'"
+    sql += ' ORDER BY r.record_id'
+    rows = [dict(r) for r in conn.execute(sql, params).fetchall()]
+    for row in rows:
+        if (row['tenant_id'], row['farm_id'], row['plot_id']) != (
+                scope['tenant_id'], scope['farm_id'], scope['plot_id']):
+            raise RuntimeError('scoped read returned an out-of-scope record')
+        if scope.get('crop_session_id') and row['crop_session_id'] != scope['crop_session_id']:
+            raise RuntimeError('scoped read returned an out-of-scope crop record')
+    return rows
+
+
+def _run_read(conn, *, action: str, provider, context_ref, claims, now_tick,
+              correlation_id, reader: Callable[[dict], Any],
+              operation_check: Callable[[dict], str | None] | None = None,
+              after_authorize_hook: Callable[[], None] | None = None,
+              in_finalize_hook: Callable[[], None] | None = None) -> OpResult:
+    """Run a protected read inside the shared consistency boundary.
+
+    Phase A opens a coherent read snapshot, runs the whole decision pipeline and
+    closes the snapshot (no audit yet). If the pre-check denies, that is the
+    final decision: one denied audit row is appended and no data is read.
+    Phase B opens ``BEGIN IMMEDIATE`` (the read's linearization point), re-runs
+    the decision pipeline against current stored state, reads the protected data
+    inside the same transaction, appends the single final audit row and commits.
+    """
+    _require_clean_connection(conn)
+    ev = _Evaluation(action=action, claims=claims, now_tick=now_tick,
+                     correlation_id=correlation_id)
+    conn.execute('BEGIN')
+    try:
+        pre_reason, pre_scope = _authorize(conn, ev, provider=provider,
+                                           context_ref=context_ref, now_tick=now_tick,
+                                           operation_check=operation_check)
+        conn.execute('COMMIT')
+    except BaseException:
+        if conn.in_transaction:
+            conn.execute('ROLLBACK')
+        raise
+    if pre_reason != ALLOW:
+        audit = ev.audit(pre_reason, outcome='denied')
+        _append_audit(conn, audit)
+        return OpResult(_decision(pre_reason), audit)
+    expected_record_uid = pre_scope.get('record_uid')
+    if after_authorize_hook is not None:
+        after_authorize_hook()
+
+    ev_final = _Evaluation(action=action, claims=claims, now_tick=now_tick,
+                           correlation_id=correlation_id)
+    conn.execute('BEGIN IMMEDIATE')
+    try:
+        reason, scope = _authorize(conn, ev_final, provider=provider,
+                                   context_ref=context_ref, now_tick=now_tick,
+                                   operation_check=operation_check,
+                                   expected_record_uid=expected_record_uid)
+        if reason != ALLOW:
+            audit = ev_final.audit(reason, outcome='denied')
+            _append_audit(conn, audit)
+            conn.execute('COMMIT')
+            return OpResult(_decision(reason), audit)
+        if in_finalize_hook is not None:
+            in_finalize_hook()
+        value = reader(scope)
+        audit = ev_final.audit(ALLOW, outcome='allowed')
+        _append_audit(conn, audit)
+        conn.execute('COMMIT')
+        return OpResult(Decision(True, ALLOW), audit, value)
+    except BaseException:
+        if conn.in_transaction:
+            conn.execute('ROLLBACK')
+        raise
+
+
+def op_list(conn, *, provider, context_ref, claims, now_tick, correlation_id,
+            pagination=None, after_authorize_hook=None, in_finalize_hook=None) -> OpResult:
+    """List in-scope records (read). Requires a plot/crop claim; never unscoped."""
+    page_err, page = _validate_pagination(pagination)
+
+    def operation_check(scope):
+        return page_err
+
+    def reader(scope):
+        rows = _scoped_records(conn, scope)
+        return {'records': rows, 'count': len(rows)}
+
+    return _run_read(conn, action='list', provider=provider, context_ref=context_ref,
+                     claims=claims, now_tick=now_tick, correlation_id=correlation_id,
+                     reader=reader, operation_check=operation_check,
+                     after_authorize_hook=after_authorize_hook,
+                     in_finalize_hook=in_finalize_hook)
+
+
+def op_detail(conn, *, provider, context_ref, claims, now_tick, correlation_id,
+              after_authorize_hook=None, in_finalize_hook=None) -> OpResult:
+    """Read one in-scope record by its direct identifier (detail)."""
+
+    def reader(scope):
+        row = conn.execute(
+            'SELECT record_id, record_uid, tenant_id, farm_id, plot_id, crop_session_id, kind, '
+            'value, status, created_tick, updated_tick FROM c02_record '
+            'WHERE record_id=? AND record_uid=? AND tenant_id=? AND farm_id=? AND plot_id=?',
+            (claims.record_id, scope['record_uid'], scope['tenant_id'], scope['farm_id'],
+             scope['plot_id'])).fetchone()
+        return dict(row) if row else None
+
+    return _run_read(conn, action='detail', provider=provider, context_ref=context_ref,
+                     claims=claims, now_tick=now_tick, correlation_id=correlation_id,
+                     reader=reader, after_authorize_hook=after_authorize_hook,
+                     in_finalize_hook=in_finalize_hook)
+
+
+def op_nested_lookup(conn, *, provider, context_ref, claims, now_tick, correlation_id,
+                     after_authorize_hook=None, in_finalize_hook=None) -> OpResult:
+    """Resolve a nested crop-session or device inside the claimed ancestry."""
+
+    def reader(scope):
+        value: dict = {}
+        if claims.crop_session_id is not None:
+            row = conn.execute(
+                'SELECT * FROM c02_crop_session WHERE tenant_id=? AND farm_id=? AND plot_id=? '
+                'AND crop_session_id=?',
+                (claims.tenant_id, claims.farm_id, claims.plot_id,
+                 claims.crop_session_id)).fetchone()
+            value['crop_session'] = dict(row) if row else None
+        if claims.device_id is not None:
+            row = conn.execute(
+                'SELECT * FROM c02_device WHERE tenant_id=? AND farm_id=? AND plot_id=? '
+                'AND device_id=?',
+                (claims.tenant_id, claims.farm_id, claims.plot_id, claims.device_id)).fetchone()
+            value['device'] = dict(row) if row else None
+        return value
+
+    return _run_read(conn, action='nested_lookup', provider=provider, context_ref=context_ref,
+                     claims=claims, now_tick=now_tick, correlation_id=correlation_id,
+                     reader=reader, after_authorize_hook=after_authorize_hook,
+                     in_finalize_hook=in_finalize_hook)
+
+
+def op_download(conn, *, provider, context_ref, claims, now_tick, correlation_id,
+                after_authorize_hook=None, in_finalize_hook=None) -> OpResult:
+    """Download one in-scope record's content (download)."""
+
+    def reader(scope):
+        row = conn.execute(
+            'SELECT record_id, value FROM c02_record WHERE record_id=? AND record_uid=? '
+            'AND tenant_id=? AND farm_id=? AND plot_id=?',
+            (claims.record_id, scope['record_uid'], scope['tenant_id'], scope['farm_id'],
+             scope['plot_id'])).fetchone()
+        content = f"record={row['record_id']}\nvalue={row['value']}\n" if row else ''
+        return {'record_id': claims.record_id, 'content': content}
+
+    return _run_read(conn, action='download', provider=provider, context_ref=context_ref,
+                     claims=claims, now_tick=now_tick, correlation_id=correlation_id,
+                     reader=reader, after_authorize_hook=after_authorize_hook,
+                     in_finalize_hook=in_finalize_hook)
+
+
+def op_export(conn, *, provider, context_ref, claims, now_tick, correlation_id,
+              after_authorize_hook=None, in_finalize_hook=None) -> OpResult:
+    """Export all in-scope records as a bounded payload (export)."""
+
+    def reader(scope):
+        rows = _scoped_records(conn, scope)
+        return {'export': rows, 'count': len(rows)}
+
+    return _run_read(conn, action='export', provider=provider, context_ref=context_ref,
+                     claims=claims, now_tick=now_tick, correlation_id=correlation_id,
+                     reader=reader, after_authorize_hook=after_authorize_hook,
+                     in_finalize_hook=in_finalize_hook)
+
+
+def op_history(conn, *, provider, context_ref, claims, now_tick, correlation_id,
+               pagination=None, after_authorize_hook=None, in_finalize_hook=None) -> OpResult:
+    """Read immutable history for one in-scope record, paginated (history).
+
+    History rows are keyed by the immutable ``record_uid`` and stamped with the
+    original scope at event time; a reused ``record_id`` can never expose the
+    history of a previous record instance, and pagination is applied inside the
+    scope-filtered query.
+    """
+    page_err, page = _validate_pagination(pagination)
+
+    def operation_check(scope):
+        return page_err
+
+    def reader(scope):
+        scope_params = (scope['record_uid'], scope['tenant_id'], scope['farm_id'],
+                        scope['plot_id'], scope['crop_session_id'])
+        base = ('FROM c02_record_history WHERE record_uid=? AND tenant_id=? AND farm_id=? '
+                'AND plot_id=? AND crop_session_id=?')
+        total = conn.execute('SELECT COUNT(*) ' + base, scope_params).fetchone()[0]
+        rows = conn.execute(
+            'SELECT history_id, record_uid, record_id, event, value, tick, actor, actor_domain, '
+            'correlation_id ' + base + ' ORDER BY history_id LIMIT ? OFFSET ?',
+            scope_params + (page['limit'], page['offset'])).fetchall()
+        return {'items': [dict(r) for r in rows], 'total': total,
+                'limit': page['limit'], 'offset': page['offset']}
+
+    return _run_read(conn, action='history', provider=provider, context_ref=context_ref,
+                     claims=claims, now_tick=now_tick, correlation_id=correlation_id,
+                     reader=reader, operation_check=operation_check,
+                     after_authorize_hook=after_authorize_hook,
+                     in_finalize_hook=in_finalize_hook)
+
+
+def op_paginate(conn, *, provider, context_ref, claims, now_tick, correlation_id,
+                pagination=None, after_authorize_hook=None, in_finalize_hook=None) -> OpResult:
+    """Paginated in-scope record listing (paginate)."""
+    page_err, page = _validate_pagination(pagination)
+
+    def operation_check(scope):
+        return page_err
+
+    def reader(scope):
+        rows = _scoped_records(conn, scope)
+        offset, limit = page['offset'], page['limit']
+        return {'items': rows[offset:offset + limit], 'total': len(rows),
+                'limit': limit, 'offset': offset}
+
+    return _run_read(conn, action='paginate', provider=provider, context_ref=context_ref,
+                     claims=claims, now_tick=now_tick, correlation_id=correlation_id,
+                     reader=reader, operation_check=operation_check,
+                     after_authorize_hook=after_authorize_hook,
+                     in_finalize_hook=in_finalize_hook)
+
+
+# --------------------------------------------------------------------------- #
+# Protected mutations: decision, mutation and success audit share one txn.
+# --------------------------------------------------------------------------- #
+
+
+def _run_mutation(conn, *, action: str, provider, context_ref, claims, now_tick,
+                  correlation_id, mutation: Callable[[_Evaluation, dict], Any],
+                  operation_check: Callable[[dict], str | None] | None = None,
+                  after_authorize_hook: Callable[[], None] | None = None) -> OpResult:
+    """Decision + mutation + mandatory success audit in ONE BEGIN IMMEDIATE txn.
+
+    A malformed request shape is refused before the write lock is taken. Any
+    other denial (authorization or operation input) rolls back and appends its
+    one denied audit row. The success audit is appended INSIDE the transaction
+    before COMMIT, so an audit-write failure rolls back the mutation too: there
+    is never a committed mutation without its provenance audit.
+    """
+    _require_clean_connection(conn)
+    ev = _Evaluation(action=action, claims=claims, now_tick=now_tick,
+                     correlation_id=correlation_id)
+    shape_error = _validate_request(ev)
+    if shape_error is not None:
+        audit = ev.audit(shape_error, outcome='denied')
+        _append_audit(conn, audit)
+        return OpResult(Decision(False, shape_error), audit)
+
+    conn.execute('BEGIN IMMEDIATE')
+    try:
+        reason, scope = _authorize(conn, ev, provider=provider, context_ref=context_ref,
+                                   now_tick=now_tick, operation_check=operation_check)
+        if reason != ALLOW:
+            conn.execute('ROLLBACK')
+            audit = ev.audit(reason, outcome='denied')
+            _append_audit(conn, audit)
+            return OpResult(Decision(False, reason), audit)
+        if after_authorize_hook is not None:
+            # Deterministic concurrency hook (used by the in-flight revocation
+            # control). Runs inside the transaction, before the mutation.
+            after_authorize_hook()
+        value = mutation(ev, scope)
+        audit = ev.audit(ALLOW, outcome='allowed')
+        _append_audit(conn, audit)
+        conn.execute('COMMIT')
+        return OpResult(Decision(True, ALLOW), audit, value)
+    except BaseException:
+        if conn.in_transaction:
+            conn.execute('ROLLBACK')
+        raise
+
+
+def _history_insert(conn, scope: dict, *, event: str, value, now_tick: int,
+                    ev: _Evaluation, record_uid: str) -> None:
+    conn.execute(
+        'INSERT INTO c02_record_history (record_uid, record_id, tenant_id, farm_id, plot_id, '
+        'crop_session_id, event, value, tick, actor, actor_domain, correlation_id) '
+        'VALUES (?,?,?,?,?,?,?,?,?,?,?,?)',
+        (record_uid, scope['record_id'], scope['tenant_id'], scope['farm_id'], scope['plot_id'],
+         scope['crop_session_id'], event, value, now_tick, ev.actor, ev.actor_domain,
+         ev.correlation_id))
 
 
 def op_update(conn, *, provider, context_ref, claims, now_tick, correlation_id,
               new_value: str, after_authorize_hook=None) -> OpResult:
-    """Update one in-scope disposable-fixture record (update; requires write)."""
-    if not isinstance(new_value, str) or not new_value.strip() or len(new_value) > 256:
-        res = evaluate_decision(conn, provider=provider, context_ref=context_ref,
-                                claims=claims, action='update', now_tick=now_tick,
-                                correlation_id=correlation_id)
-        return OpResult(Decision(False, DENY_MALFORMED_REQUEST), res.audit)
+    """Update one in-scope disposable-fixture record (update; requires write).
 
-    def mutation():
+    Malformed ``new_value`` is an operation-input defect validated BEFORE any
+    final outcome: an authorized caller receives one DENY_MALFORMED_REQUEST
+    decision with one truthful denied audit row and no state change; an
+    unauthorized caller is denied by authorization first (documented ordering).
+    """
+
+    def operation_check(scope):
+        if not isinstance(new_value, str) or not new_value.strip() or len(new_value) > 256:
+            return DENY_MALFORMED_REQUEST
+        return None
+
+    def mutation(ev, scope):
         cur = conn.execute(
-            'UPDATE c02_record SET value=?, updated_tick=? WHERE record_id=? AND status=?',
-            (new_value, now_tick, claims.record_id, 'active'))
+            'UPDATE c02_record SET value=?, updated_tick=? WHERE record_id=? AND record_uid=? '
+            'AND tenant_id=? AND farm_id=? AND plot_id=? AND crop_session_id=? AND status=?',
+            (new_value, now_tick, claims.record_id, scope['record_uid'], scope['tenant_id'],
+             scope['farm_id'], scope['plot_id'], scope['crop_session_id'], 'active'))
         if cur.rowcount != 1:
             raise RuntimeError('record update did not affect exactly one row')
-        conn.execute(
-            'INSERT INTO c02_record_history (record_id, event, value, tick, actor) '
-            'VALUES (?,?,?,?,?)', (claims.record_id, 'updated', new_value, now_tick,
-                                   'human_fixture:authorized'))
-        row = conn.execute('SELECT * FROM c02_record WHERE record_id=?',
-                           (claims.record_id,)).fetchone()
+        _history_insert(conn, scope, event='updated', value=new_value, now_tick=now_tick,
+                        ev=ev, record_uid=scope['record_uid'])
+        row = conn.execute('SELECT * FROM c02_record WHERE record_uid=?',
+                           (scope['record_uid'],)).fetchone()
         return dict(row)
 
     return _run_mutation(conn, action='update', provider=provider, context_ref=context_ref,
                          claims=claims, now_tick=now_tick, correlation_id=correlation_id,
-                         mutation=mutation, after_authorize_hook=after_authorize_hook)
+                         mutation=mutation, operation_check=operation_check,
+                         after_authorize_hook=after_authorize_hook)
 
 
 def op_delete(conn, *, provider, context_ref, claims, now_tick, correlation_id,
               after_authorize_hook=None) -> OpResult:
     """Delete one in-scope disposable-fixture record (delete; requires admin)."""
 
-    def mutation():
-        conn.execute(
-            'INSERT INTO c02_record_history (record_id, event, value, tick, actor) '
-            'VALUES (?,?,?,?,?)', (claims.record_id, 'deleted', None, now_tick,
-                                   'human_fixture:authorized'))
-        cur = conn.execute('DELETE FROM c02_record WHERE record_id=? AND status=?',
-                           (claims.record_id, 'active'))
+    def mutation(ev, scope):
+        _history_insert(conn, scope, event='deleted', value=None, now_tick=now_tick,
+                        ev=ev, record_uid=scope['record_uid'])
+        cur = conn.execute(
+            'DELETE FROM c02_record WHERE record_id=? AND record_uid=? AND tenant_id=? '
+            'AND farm_id=? AND plot_id=? AND crop_session_id=? AND status=?',
+            (claims.record_id, scope['record_uid'], scope['tenant_id'], scope['farm_id'],
+             scope['plot_id'], scope['crop_session_id'], 'active'))
         if cur.rowcount != 1:
             raise RuntimeError('record delete did not affect exactly one row')
         return {'record_id': claims.record_id, 'deleted': True}

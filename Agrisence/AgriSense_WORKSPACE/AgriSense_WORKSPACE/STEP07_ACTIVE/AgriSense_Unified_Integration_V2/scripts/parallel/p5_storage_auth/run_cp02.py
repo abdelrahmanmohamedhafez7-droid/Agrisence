@@ -91,7 +91,9 @@ def main(argv: list[str] | None = None) -> int:
     try:
         for name in cases.ALL_CASE_NAMES:
             rec = cases.run_case_full(name)
-            ok = rec['reason_class'] == rec['expected_reason'] and rec['audit_rows_added'] == 1
+            ok = (rec['reason_class'] == rec['expected_reason']
+                  and rec['audit_rows_added'] == 1
+                  and rec['audit_matches_decision'] is True)
             if rec['expected_reason'] != 'ALLOW':
                 ok = ok and rec['domain_unchanged'] and rec['allowed'] is False
             result['cases'][name] = {
@@ -101,6 +103,7 @@ def main(argv: list[str] | None = None) -> int:
                 'allowed': rec['allowed'],
                 'domain_unchanged': rec['domain_unchanged'],
                 'audit_rows_added': rec['audit_rows_added'],
+                'audit_matches_decision': rec['audit_matches_decision'],
                 'ok': ok,
             }
             if not ok:

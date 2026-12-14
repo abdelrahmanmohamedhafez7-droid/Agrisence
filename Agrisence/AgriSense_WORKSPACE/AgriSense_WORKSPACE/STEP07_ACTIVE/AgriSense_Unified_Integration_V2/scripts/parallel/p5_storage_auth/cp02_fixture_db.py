@@ -36,7 +36,9 @@ frank(disabled account), grace(owner ta/f1/p1, device grant d1 REVOKED),
 heidi(owner ta/f1/p2), ivan(no membership), judy(two overlapping active
 memberships -> ambiguous), yuki(membership INACTIVE), zoe(owner ta/f1/p1,
 role stored as an unknown role value), nina(owner ta/f1/p1, device grant d1
-active), mona(owner ta/f2/p3, device grant d3 active).
+active), mona(owner ta/f2/p3, device grant d3 active), olga(owner ta/f1/p1
+but CROP-LIMITED to crop session c2 only — exercises effective record ancestry
+and crop-limited membership).
 
 Auth sessions are fixture rows with ``issued_tick``/``expires_tick`` in a
 POSITIVE INTEGER FIXTURE TICK space — NOT wall-clock token lifetime. No token
@@ -76,6 +78,7 @@ CTX_YUKI = 'p5-fsess-yuki'
 CTX_ZOE = 'p5-fsess-zoe'
 CTX_NINA = 'p5-fsess-nina'
 CTX_MONA = 'p5-fsess-mona'
+CTX_OLGA = 'p5-fsess-olga'
 CTX_EXPIRED = 'p5-fsess-expired'
 CTX_REVOKED_SESSION = 'p5-fsess-revoked'
 CTX_INACTIVE_SESSION = 'p5-fsess-inactive'
@@ -100,10 +103,13 @@ SCHEMA_STATEMENTS = (
     "CREATE TABLE c02_auth_session (auth_session_ref TEXT PRIMARY KEY, user_id TEXT NOT NULL, principal_domain TEXT NOT NULL CHECK(principal_domain IN ('human_fixture','device_fixture')), issued_tick INTEGER NOT NULL, expires_tick INTEGER NOT NULL, status TEXT NOT NULL CHECK(status IN ('active','revoked','inactive')), CHECK(expires_tick > issued_tick), FOREIGN KEY(user_id) REFERENCES c02_user(user_id))",
     "CREATE TABLE c02_membership (membership_id TEXT PRIMARY KEY, user_id TEXT NOT NULL, tenant_id TEXT NOT NULL, farm_id TEXT NOT NULL, plot_id TEXT NOT NULL, crop_session_id TEXT, role TEXT NOT NULL, status TEXT NOT NULL CHECK(status IN ('active','revoked','inactive')), updated_tick INTEGER NOT NULL, FOREIGN KEY(user_id) REFERENCES c02_user(user_id), FOREIGN KEY(tenant_id, farm_id, plot_id) REFERENCES c02_plot(tenant_id, farm_id, plot_id))",
     "CREATE TABLE c02_device_grant (grant_id TEXT PRIMARY KEY, user_id TEXT NOT NULL, tenant_id TEXT NOT NULL, farm_id TEXT NOT NULL, plot_id TEXT NOT NULL, device_id TEXT NOT NULL, status TEXT NOT NULL CHECK(status IN ('active','revoked')), updated_tick INTEGER NOT NULL, FOREIGN KEY(user_id) REFERENCES c02_user(user_id), FOREIGN KEY(tenant_id, farm_id, plot_id, device_id) REFERENCES c02_device(tenant_id, farm_id, plot_id, device_id))",
-    "CREATE TABLE c02_record (record_id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, farm_id TEXT NOT NULL, plot_id TEXT NOT NULL, crop_session_id TEXT NOT NULL, kind TEXT NOT NULL, value TEXT NOT NULL, status TEXT NOT NULL CHECK(status IN ('active','archived')), created_tick INTEGER NOT NULL, updated_tick INTEGER NOT NULL, FOREIGN KEY(tenant_id, farm_id, plot_id, crop_session_id) REFERENCES c02_crop_session(tenant_id, farm_id, plot_id, crop_session_id))",
-    "CREATE TABLE c02_record_history (history_id INTEGER PRIMARY KEY AUTOINCREMENT, record_id TEXT NOT NULL, event TEXT NOT NULL, value TEXT, tick INTEGER NOT NULL, actor TEXT NOT NULL)",
+    "CREATE TABLE c02_record (record_uid TEXT NOT NULL UNIQUE, record_id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, farm_id TEXT NOT NULL, plot_id TEXT NOT NULL, crop_session_id TEXT NOT NULL, kind TEXT NOT NULL, value TEXT NOT NULL, status TEXT NOT NULL CHECK(status IN ('active','archived')), created_tick INTEGER NOT NULL, updated_tick INTEGER NOT NULL, FOREIGN KEY(tenant_id, farm_id, plot_id, crop_session_id) REFERENCES c02_crop_session(tenant_id, farm_id, plot_id, crop_session_id))",
+    "CREATE TABLE c02_record_history (history_id INTEGER PRIMARY KEY AUTOINCREMENT, record_uid TEXT NOT NULL, record_id TEXT NOT NULL, tenant_id TEXT NOT NULL, farm_id TEXT NOT NULL, plot_id TEXT NOT NULL, crop_session_id TEXT NOT NULL, event TEXT NOT NULL, value TEXT, tick INTEGER NOT NULL, actor TEXT NOT NULL, actor_domain TEXT NOT NULL, correlation_id TEXT NOT NULL)",
+    "CREATE INDEX c02_record_history_uid_idx ON c02_record_history(record_uid, history_id)",
     "CREATE TRIGGER c02_record_history_no_update BEFORE UPDATE ON c02_record_history BEGIN SELECT RAISE(ABORT,'immutable history'); END",
     "CREATE TRIGGER c02_record_history_no_delete BEFORE DELETE ON c02_record_history BEGIN SELECT RAISE(ABORT,'immutable history'); END",
+    "CREATE TRIGGER c02_record_no_reparent BEFORE UPDATE OF tenant_id, farm_id, plot_id, crop_session_id ON c02_record BEGIN SELECT RAISE(ABORT,'record re-parenting forbidden'); END",
+    "CREATE TRIGGER c02_record_uid_immutable BEFORE UPDATE OF record_uid ON c02_record BEGIN SELECT RAISE(ABORT,'record_uid immutable'); END",
     "CREATE TABLE c02_auth_audit (audit_seq INTEGER PRIMARY KEY AUTOINCREMENT, audit_id TEXT NOT NULL UNIQUE, clock_source TEXT NOT NULL, clock_value TEXT NOT NULL, correlation_id TEXT NOT NULL, actor TEXT NOT NULL, actor_domain TEXT NOT NULL, requested_scope TEXT NOT NULL, resolved_scope TEXT NOT NULL, action TEXT NOT NULL, outcome TEXT NOT NULL, reason_class TEXT NOT NULL, public_reason TEXT NOT NULL, membership_state TEXT NOT NULL, grant_state TEXT NOT NULL, auth_session_ref TEXT NOT NULL, principal_provenance TEXT NOT NULL, extra_json TEXT NOT NULL)",
     "CREATE TRIGGER c02_auth_audit_no_update BEFORE UPDATE ON c02_auth_audit BEGIN SELECT RAISE(ABORT,'immutable audit'); END",
     "CREATE TRIGGER c02_auth_audit_no_delete BEFORE DELETE ON c02_auth_audit BEGIN SELECT RAISE(ABORT,'immutable audit'); END",
@@ -175,6 +181,7 @@ def _seed(conn: sqlite3.Connection) -> None:
             ('ivan', 'Ivan Synthetic', 'active'), ('judy', 'Judy Synthetic', 'active'),
             ('yuki', 'Yuki Synthetic', 'active'), ('zoe', 'Zoe Synthetic', 'active'),
             ('nina', 'Nina Synthetic', 'active'), ('mona', 'Mona Synthetic', 'active'),
+            ('olga', 'Olga Synthetic', 'active'),
         ]
         conn.executemany('INSERT INTO c02_user VALUES (?,?,?)', users)
         sessions = [
@@ -193,6 +200,7 @@ def _seed(conn: sqlite3.Connection) -> None:
             ('p5-fsess-zoe', 'zoe', 'human_fixture', 10, 100, 'active'),
             ('p5-fsess-nina', 'nina', 'human_fixture', 10, 100, 'active'),
             ('p5-fsess-mona', 'mona', 'human_fixture', 10, 100, 'active'),
+            ('p5-fsess-olga', 'olga', 'human_fixture', 10, 100, 'active'),
             ('p5-fsess-expired', 'alice', 'human_fixture', 10, 40, 'active'),
             ('p5-fsess-revoked', 'alice', 'human_fixture', 10, 100, 'revoked'),
             ('p5-fsess-inactive', 'alice', 'human_fixture', 10, 100, 'inactive'),
@@ -218,6 +226,8 @@ def _seed(conn: sqlite3.Connection) -> None:
             ('m-zoe', 'zoe', 'p5-ta', 'f1', 'p1', None, 'supervisor_unknown', 'active', 10),
             ('m-nina', 'nina', 'p5-ta', 'f1', 'p1', None, 'owner', 'active', 10),
             ('m-mona', 'mona', 'p5-ta', 'f2', 'p3', None, 'owner', 'active', 10),
+            # olga: crop-limited membership covering ONLY crop session c2 of p1
+            ('m-olga-c2', 'olga', 'p5-ta', 'f1', 'p1', 'c2', 'owner', 'active', 10),
             # bob also has a crop-specific membership for a different plot, to
             # prove a plot-level claim never picks up a non-covering row
             ('m-bob-other', 'bob', 'p5-ta', 'f1', 'p2', None, 'viewer', 'active', 10),
@@ -234,29 +244,42 @@ def _seed(conn: sqlite3.Connection) -> None:
         ]
         conn.executemany('INSERT INTO c02_device_grant VALUES (?,?,?,?,?,?,?,?)', grants)
         records = [
-            # record_id, tenant, farm, plot, crop, kind, value, status, created, updated
-            ('rec-1', 'p5-ta', 'f1', 'p1', 'c1', 'soil', 'moisture=0.31', 'active', 15, 15),
-            ('rec-2', 'p5-ta', 'f1', 'p1', 'c1', 'soil', 'moisture=0.34', 'active', 16, 16),
-            ('rec-3', 'p5-ta', 'f1', 'p1', 'c1', 'soil', 'moisture=0.29', 'active', 17, 17),
-            ('rec-4', 'p5-ta', 'f1', 'p1', 'c2', 'soil', 'moisture=0.40', 'active', 18, 18),
-            ('rec-5', 'p5-ta', 'f1', 'p2', 'c3', 'soil', 'moisture=0.22', 'active', 19, 19),
-            ('rec-6', 'p5-tb', 'f1', 'p1', 'c1', 'soil', 'moisture=0.55', 'active', 20, 20),
-            ('rec-7', 'p5-ta', 'f1', 'p1', 'c1', 'soil', 'moisture=0.10', 'archived', 21, 21),
-            ('rec-8', 'p5-ta', 'f2', 'p3', 'c4', 'soil', 'moisture=0.44', 'active', 22, 22),
+            # record_uid (immutable instance identity), record_id, tenant, farm, plot, crop,
+            # kind, value, status, created, updated
+            ('ruid-rec-1', 'rec-1', 'p5-ta', 'f1', 'p1', 'c1', 'soil', 'moisture=0.31', 'active', 15, 15),
+            ('ruid-rec-2', 'rec-2', 'p5-ta', 'f1', 'p1', 'c1', 'soil', 'moisture=0.34', 'active', 16, 16),
+            ('ruid-rec-3', 'rec-3', 'p5-ta', 'f1', 'p1', 'c1', 'soil', 'moisture=0.29', 'active', 17, 17),
+            ('ruid-rec-4', 'rec-4', 'p5-ta', 'f1', 'p1', 'c2', 'soil', 'moisture=0.40', 'active', 18, 18),
+            ('ruid-rec-5', 'rec-5', 'p5-ta', 'f1', 'p2', 'c3', 'soil', 'moisture=0.22', 'active', 19, 19),
+            ('ruid-rec-6', 'rec-6', 'p5-tb', 'f1', 'p1', 'c1', 'soil', 'moisture=0.55', 'active', 20, 20),
+            ('ruid-rec-7', 'rec-7', 'p5-ta', 'f1', 'p1', 'c1', 'soil', 'moisture=0.10', 'archived', 21, 21),
+            ('ruid-rec-8', 'rec-8', 'p5-ta', 'f2', 'p3', 'c4', 'soil', 'moisture=0.44', 'active', 22, 22),
         ]
-        conn.executemany('INSERT INTO c02_record VALUES (?,?,?,?,?,?,?,?,?,?)', records)
+        conn.executemany('INSERT INTO c02_record VALUES (?,?,?,?,?,?,?,?,?,?,?)', records)
         history = [
-            ('rec-1', 'created', 'moisture=0.31', 15, 'fixture-seed'),
-            ('rec-2', 'created', 'moisture=0.34', 16, 'fixture-seed'),
-            ('rec-3', 'created', 'moisture=0.29', 17, 'fixture-seed'),
-            ('rec-4', 'created', 'moisture=0.40', 18, 'fixture-seed'),
-            ('rec-5', 'created', 'moisture=0.22', 19, 'fixture-seed'),
-            ('rec-6', 'created', 'moisture=0.55', 20, 'fixture-seed'),
-            ('rec-7', 'created', 'moisture=0.10', 21, 'fixture-seed'),
-            ('rec-8', 'created', 'moisture=0.44', 22, 'fixture-seed'),
+            # record_uid, record_id, tenant, farm, plot, crop, event, value, tick, actor,
+            # actor_domain, correlation_id  (scope is stamped on every history event)
+            ('ruid-rec-1', 'rec-1', 'p5-ta', 'f1', 'p1', 'c1', 'created', 'moisture=0.31', 15,
+             'fixture-seed', 'fixture_seed', 'seed'),
+            ('ruid-rec-2', 'rec-2', 'p5-ta', 'f1', 'p1', 'c1', 'created', 'moisture=0.34', 16,
+             'fixture-seed', 'fixture_seed', 'seed'),
+            ('ruid-rec-3', 'rec-3', 'p5-ta', 'f1', 'p1', 'c1', 'created', 'moisture=0.29', 17,
+             'fixture-seed', 'fixture_seed', 'seed'),
+            ('ruid-rec-4', 'rec-4', 'p5-ta', 'f1', 'p1', 'c2', 'created', 'moisture=0.40', 18,
+             'fixture-seed', 'fixture_seed', 'seed'),
+            ('ruid-rec-5', 'rec-5', 'p5-ta', 'f1', 'p2', 'c3', 'created', 'moisture=0.22', 19,
+             'fixture-seed', 'fixture_seed', 'seed'),
+            ('ruid-rec-6', 'rec-6', 'p5-tb', 'f1', 'p1', 'c1', 'created', 'moisture=0.55', 20,
+             'fixture-seed', 'fixture_seed', 'seed'),
+            ('ruid-rec-7', 'rec-7', 'p5-ta', 'f1', 'p1', 'c1', 'created', 'moisture=0.10', 21,
+             'fixture-seed', 'fixture_seed', 'seed'),
+            ('ruid-rec-8', 'rec-8', 'p5-ta', 'f2', 'p3', 'c4', 'created', 'moisture=0.44', 22,
+             'fixture-seed', 'fixture_seed', 'seed'),
         ]
         conn.executemany(
-            'INSERT INTO c02_record_history (record_id, event, value, tick, actor) VALUES (?,?,?,?,?)',
+            'INSERT INTO c02_record_history (record_uid, record_id, tenant_id, farm_id, plot_id, '
+            'crop_session_id, event, value, tick, actor, actor_domain, correlation_id) '
+            'VALUES (?,?,?,?,?,?,?,?,?,?,?,?)',
             history)
         conn.execute('COMMIT')
     except BaseException:
@@ -332,6 +355,6 @@ __all__ = [
     'open_connection', 'create_fixture', 'digest_tables', 'domain_digest',
     'audit_digest', 'audit_count', 'CTX_ALICE', 'CTX_BOB', 'CTX_CAROL',
     'CTX_DAVE', 'CTX_ERIN', 'CTX_FRANK', 'CTX_GRACE', 'CTX_HEIDI', 'CTX_IVAN',
-    'CTX_JUDY', 'CTX_YUKI', 'CTX_ZOE', 'CTX_NINA', 'CTX_MONA', 'CTX_EXPIRED',
+    'CTX_JUDY', 'CTX_YUKI', 'CTX_ZOE', 'CTX_NINA', 'CTX_MONA', 'CTX_OLGA', 'CTX_EXPIRED',
     'CTX_REVOKED_SESSION', 'CTX_INACTIVE_SESSION', 'CTX_DEVICE_SESSION',
 ]

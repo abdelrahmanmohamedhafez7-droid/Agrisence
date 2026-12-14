@@ -65,6 +65,16 @@ def _summary(value: Any) -> Any:
     return value
 
 
+def _audit_matches(audit_dict: Any, result: Any) -> bool:
+    """The persisted audit row must be the truthful final decision."""
+    if audit_dict is None:
+        return False
+    outcome = 'allowed' if result.allowed else 'denied'
+    return (audit_dict.get('outcome') == outcome
+            and audit_dict.get('reason_class') == result.decision.reason_class
+            and audit_dict.get('action') == result.audit.action)
+
+
 def run_case(name: str) -> dict:
     """Execute one named CP02 control and return its evidence record."""
     spec = CASES[name]
@@ -94,6 +104,7 @@ def run_case(name: str) -> dict:
                 'SELECT * FROM c02_auth_audit ORDER BY audit_seq DESC LIMIT 1').fetchone()
         finally:
             conn.close()
+        audit_dict = dict(audit_row) if audit_row is not None else None
         record = {
             'case': name,
             'op': op_name,
@@ -105,7 +116,8 @@ def run_case(name: str) -> dict:
             'value_summary': _summary(result.value),
             'domain_unchanged': before['digest'] == after['digest'],
             'audit_rows_added': after_audit - before_audit,
-            'audit_row': dict(audit_row) if audit_row is not None else None,
+            'audit_row': audit_dict,
+            'audit_matches_decision': _audit_matches(audit_dict, result),
         }
         return record
     finally:
@@ -387,6 +399,27 @@ CASES: dict[str, dict] = {
         'op': 'detail', 'context_ref': fx.CTX_ALICE,
         'claims': C(**TA_CLAIMS, record_id='rec-1'), 'extra': {'correlation_id': ''},
         'expected_reason': it.DENY_MALFORMED_REQUEST},
+    # ---- Directive 03 correction regressions (case-table surface) -------------
+    'aux_pagination_wrong_type': {
+        'op': 'paginate', 'context_ref': fx.CTX_ALICE,
+        'claims': C(**TA_CLAIMS), 'extra': {'pagination': ['bad']},
+        'expected_reason': it.DENY_MALFORMED_REQUEST},
+    'aux_pagination_string_type': {
+        'op': 'list', 'context_ref': fx.CTX_ALICE,
+        'claims': C(**TA_CLAIMS), 'extra': {'pagination': {'limit': '2', 'offset': 0}},
+        'expected_reason': it.DENY_MALFORMED_REQUEST},
+    'aux_pagination_valid': {
+        'op': 'paginate', 'context_ref': fx.CTX_ALICE,
+        'claims': C(**TA_CLAIMS), 'extra': {'pagination': {'limit': 2, 'offset': 0}},
+        'expected_reason': it.ALLOW},
+    'aux_invalid_update_empty_value': {
+        'op': 'update', 'context_ref': fx.CTX_ALICE,
+        'claims': C(**TA_CLAIMS, record_id='rec-2'), 'extra': {'new_value': '   '},
+        'expected_reason': it.DENY_MALFORMED_REQUEST},
+    'aux_invalid_update_nonstring_value': {
+        'op': 'update', 'context_ref': fx.CTX_ALICE,
+        'claims': C(**TA_CLAIMS, record_id='rec-2'), 'extra': {'new_value': 42},
+        'expected_reason': it.DENY_MALFORMED_REQUEST},
 }
 
 
@@ -421,6 +454,8 @@ def _apply_action_override(name: str) -> dict:
             'domain_unchanged': before['digest'] == after['digest'],
             'audit_rows_added': after_audit - before_audit,
             'audit_row': dict(audit_row) if audit_row is not None else None,
+            'audit_matches_decision': _audit_matches(
+                dict(audit_row) if audit_row is not None else None, result),
         }
     finally:
         fx.dispose_fixture_root(fixture['root'])
