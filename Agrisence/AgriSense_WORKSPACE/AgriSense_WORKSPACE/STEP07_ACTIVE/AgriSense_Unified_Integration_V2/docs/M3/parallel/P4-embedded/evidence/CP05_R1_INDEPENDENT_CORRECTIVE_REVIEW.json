@@ -1,0 +1,71 @@
+{
+  "decision": "CP05_R1_PRESERVED_CORRECTION_REQUIRED_NOT_ACCEPTED",
+  "issuer": "INDEPENDENT_P4_LANE_CENTRAL",
+  "subject_commit": "017a6c07b095a5de9bf83a0a154829c7d9e3ca4b",
+  "subject_tree": "6e1badd7a4dd58fd8d30147351c4b9954644c4d3",
+  "subject_parent": "295b3b78942cd69bce58da4c5765c262ecb15180",
+  "base_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+  "actual_uploaded_patch": {
+    "bytes": 5020717,
+    "sha256": "4b47d84d5be47b4a74dc59e2db8d69ad72e3d0cbea62016080591473f3c99a5e",
+    "qualification": "Historical malformed UTF8 one-byte ff restored from accepted manifest after platform text substitution; all 304 entries and complete candidate tree matched."
+  },
+  "verification": {
+    "candidate_files": 305,
+    "manifest_entries": 304,
+    "json_files": 120,
+    "incremental_changed_paths": 38,
+    "cumulative_changed_paths": 305,
+    "scope": "P4_ONLY",
+    "exact_tree": "PASS",
+    "base_recursive_tree_comparison": "PASS; untruncated trees 4705/5010 leaves; compare endpoint capped at 300 paths",
+    "protected_refs": 25,
+    "git_diff_check": "PASS",
+    "remote_readback": "PASS",
+    "arena_checks": 100,
+    "arena_passed": 100,
+    "independent_checks_attempted": 100,
+    "independent_behavioral_mutation_passed": 99,
+    "independent_negative_controls_passed": 18,
+    "independent_git_backed_check": "NOT_REPRODUCED_MISSING_PINNED_GIT_OBJECTS",
+    "independent_runtime": "CPython 3.13.5 standard library",
+    "source_pin_qualification": "38 pins reported verified by Arena; complete independent pin-by-pin check deferred until corrected candidate.",
+    "strict_parser_rerun": false,
+    "actual_decoder_rerun": false,
+    "physical_output": false
+  },
+  "model_blob": "a59d1fc25cd7a8b9ea5d621172d3ce146b26c3cf",
+  "findings": [
+    {
+      "id": "P4-CAM-01",
+      "ranges": "88-92,139-178",
+      "observed": [
+        "uploaded(m,'refused') -> durable upload_outcome refused; monitor after network=false changes volatile state REFUSED to UNCERTAIN; restore network; exact synthetic receipt -> DURABLE_CLAIM; notice available",
+        "new Camera using same journal; boot maps REFUSED to UNCERTAIN; synthetic receipt -> DURABLE_CLAIM",
+        "at t=100 monitor expires refused attempt; fresh Clock defaults to 0 on restart; synthetic receipt -> DURABLE_CLAIM"
+      ],
+      "required": "Preserve definite refusal, reserved-before-handoff, possibly handed off, indeterminate delivery, and durable receipt evidence independently of volatile readiness. Never promote a definitely refused attempt through disconnect/boot. Contradictory receipts retained for explicit reconciliation, not success or yellow. Explicit eligible retry retains original identity/expiry, distinct causal attempt outcome. Lost reservation or failed post-handoff persistence conservatively unresolved, no fabricated success. Retain expiration/attempt history without replay."
+    },
+    {
+      "id": "P4-CAM-02",
+      "ranges": "14-21,101-102,174-178,216-221",
+      "observed": [
+        "Clock.now=101; admit -> EXPIRED; directly simulate backward time observation now=99; same claim -> RESERVED",
+        "healthy observation at t=0; t=6 update -> RED_UNAVAILABLE; backward observation t=1 update -> GREEN_HEALTHY"
+      ],
+      "required": "Track trusted time validity and monotonic observed high-water in the synthetic model; reject backward observations and invalid/nonfinite/overflow time. No renewed admission/freshness/notification after rollback or unqualified fresh clock on recovery. Make time reconciliation explicit and conservative; no physical clock qualification."
+    },
+    {
+      "id": "P4-CAM-03",
+      "ranges": "139-156",
+      "observed": [
+        "Wrap exact Journal.write; after durable UPLOADING reservation set camera.inhibited=True; upload returns AWAITING_RECEIPT with one fake upload request despite inhibit"
+      ],
+      "required": "Revalidate full eligibility, expiry, inhibit, authority and exact immutable buffer/descriptor immediately after reservation and before fake upload; deterministic fault injection at boundary; no send or success receipt for definitely pre-handoff refusal. Persist conservative evidence if journal unavailable. Cover analogous capture handoff boundary and preserve prior safety rules."
+    }
+  ],
+  "cp04_accepted": true,
+  "cp05_accepted": false,
+  "cp06_authorized": false,
+  "next_action": "P4_CP05_R2_TARGETED_CAMERA_CORRECTION"
+}

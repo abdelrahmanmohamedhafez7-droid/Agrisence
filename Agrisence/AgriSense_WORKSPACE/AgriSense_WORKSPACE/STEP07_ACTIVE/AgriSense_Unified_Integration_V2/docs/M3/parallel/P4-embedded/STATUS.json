@@ -1,9 +1,9 @@
 {
   "lane": "P4",
-  "checkpoint": "P4_CP05_R1_CAMERA_AND_INDICATORS",
+  "checkpoint": "P4_CP05_R1_INDEPENDENT_CORRECTIVE_REVIEW",
   "base_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
   "subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-  "status": "CP05_LOCAL_CANDIDATE_READY_FOR_INDEPENDENT_REVIEW",
+  "status": "CP05_R1_PRESERVED_CORRECTION_REQUIRED_NOT_ACCEPTED",
   "lane_accepted": false,
   "project_accepted": false,
   "completed": [
@@ -46,12 +46,12 @@
     "CP05A–H sourcebackedcamera/indicatorcontracts,inertreference,100uniquechecks/18causalcontrolsPASS;independentreviewpending"
   ],
   "remaining": [
-    "Independent CP05 review;G03/G04/F05/finalshared/native/physicalgates pending"
+    "Targeted corrections P4-CAM-01 through P4-CAM-03, causal tests and independent review; no CP06. Final shared, canonical runtime, native and physical gates remain pending."
   ],
   "dependency_pins": {
     "A4_FINAL": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
     "BASE": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-    "PUBLISHED_ENTRY": "295b3b78942cd69bce58da4c5765c262ecb15180"
+    "PUBLISHED_ENTRY": "017a6c07b095a5de9bf83a0a154829c7d9e3ca4b"
   },
   "test_results": {
     "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R2_TEST_RESULTS.json",
@@ -63,14 +63,18 @@
     "skipped": 0,
     "qualification": "Host checks only; no native/canonical runtime, device or hardware qualification."
   },
-  "blockers": [],
-  "next_action": "P4_CP05_INDEPENDENT_CENTRAL_REVIEW",
+  "blockers": [
+    "P4-CAM-01",
+    "P4-CAM-02",
+    "P4-CAM-03"
+  ],
+  "next_action": "P4_CP05_R2_TARGETED_CAMERA_CORRECTION",
   "general_central_review_required": true,
   "owner_action_required": false,
-  "next_action_gate": "CP05 design and inert mock verification only. No live upload, production firmware/source modification, flashing, physical output, merge or Arena push.",
+  "next_action_gate": "Inert reference correction and host tests only. No production/live/physical execution.",
   "recovered_archive_sha": "44f494c0453933623e539d6cb31fffcefe84a1ae",
   "publication_authority": "INDEPENDENT_P4_LANE_CENTRAL",
-  "prior_published_entry": "295b3b78942cd69bce58da4c5765c262ecb15180",
+  "prior_published_entry": "017a6c07b095a5de9bf83a0a154829c7d9e3ca4b",
   "cp02_authorized": true,
   "r3_test_results": "evidence/CP01_R3_TEST_RESULTS.json",
   "r4_closure_ledger": "evidence/CP01_R4_CLOSURE_LEDGER.json",
@@ -210,5 +214,6 @@
     "blocked": 0,
     "negative_controls_executed": 18,
     "negative_controls_passed": 18
-  }
+  },
+  "cp05_independent_review_record": "evidence/CP05_R1_INDEPENDENT_CORRECTIVE_REVIEW.json"
 }

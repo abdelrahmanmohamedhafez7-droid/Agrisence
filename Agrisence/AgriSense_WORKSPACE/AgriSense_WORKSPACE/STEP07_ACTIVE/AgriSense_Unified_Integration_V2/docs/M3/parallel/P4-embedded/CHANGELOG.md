@@ -548,3 +548,12 @@ PROJECT_ACCEPTED=false
 
 Local scoped commits only. Preferincrementalpatch from exactentry;binary-safeZIP protects
 all45rawvectors including originalonebyteff. StopindependentCentralCP05review;noCP06.
+
+
+## Independent P4 Central CP05 R1 review — corrective gate
+
+Exact R1 candidate 017a6c07b095a5de9bf83a0a154829c7d9e3ca4b, tree 6e1badd7a4dd58fd8d30147351c4b9954644c4d3, preserved. Central independently reproduced 99 behavioral/mutation checks (18 negative controls); Git-backed package check not reproduced locally due to missing pinned objects. Manifest, full untruncated recursive tree scope and protected refs separately verified. See evidence/CP05_R1_INDEPENDENT_CORRECTIVE_REVIEW.json. Three concrete mock defects remain: definite refusal promoted to receipt eligibility after network loss/restart, backward clock observations resurrect expiry/freshness, and fault after upload reservation bypasses final eligibility. CP05 not accepted. Only finite corrections and causal tests authorized. CP01–CP04 preserved. No CP06, final shared contract, live or physical execution.
+
+NEXT_ACTION=P4_CP05_R2_TARGETED_CAMERA_CORRECTION
+CP05_ACCEPTED=false
+CP06_AUTHORIZED=false
