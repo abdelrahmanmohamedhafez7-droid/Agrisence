@@ -71,6 +71,7 @@ def main(argv: list[str] | None = None) -> int:
     git_root = (Path(args.repo_root).resolve() if args.repo_root
                 else _git_root(backend))
 
+    from scripts.parallel.p5_storage_auth import cp03_a6_adoption as a6_adoption
     from scripts.parallel.p5_storage_auth import cp03_cases as cases
     from scripts.parallel.p5_storage_auth import cp03_causal as causal
     from scripts.parallel.p5_storage_auth import cp03_constraints as constraints
@@ -94,6 +95,7 @@ def main(argv: list[str] | None = None) -> int:
         'family_cases': {},
         'constraints': {},
         'controls': {},
+        'a6_adoption': {},
         'causal': None,
         'ok': True,
     }
@@ -153,6 +155,22 @@ def main(argv: list[str] | None = None) -> int:
         result['ok'] = False
         result['controls'] = {'passed': False,
                               'error': f'{type(exc).__name__}: {exc}'}
+
+    try:
+        reconciliation = a6_adoption.reconcile_actual_cp03_artifacts(run_controls=True)
+        result['a6_adoption'] = {
+            'a6_int_01_status': reconciliation['a6_int_01_status'],
+            'b23_specific_negative_cause': reconciliation['b23_specific_negative_cause'],
+            'global_closure_claimed': False,
+            'applicability_summary': a6_adoption.applicability_summary(),
+            'actual_cp03_artifact_reconciliation': reconciliation,
+        }
+        if not (reconciliation['family_passed']
+                and reconciliation.get('constraint_passed')):
+            result['ok'] = False
+    except Exception as exc:
+        result['ok'] = False
+        result['a6_adoption'] = {'error': f'{type(exc).__name__}: {exc}'}
 
     if not args.skip_causal:
         try:
