@@ -1,0 +1,14 @@
+0b811b56c9562f3ae88758ce0630d3b4ad4f0a7c	refs/heads/arena/797cdd6a-agrisence
+3d06f1c774c658f33410c40f6d8dec44b3fdc655	refs/heads/arena/803721a2-agrisence
+3649cc69e16ecd49d80ca08a0bf806738a1f888f	refs/heads/arena/b7904c38-agrisence
+ad830a796473485dc0ca9c15db4dd8ba842e5fb4	refs/heads/arena/f4ef7b58-agrisence
+d80f903eb4d980c8e21d64447c31fc904f860a86	refs/heads/main
+41db190a46bd7427c0077035df8d13c0ceb34a22	refs/heads/parallel/central-integration
+ad830a796473485dc0ca9c15db4dd8ba842e5fb4	refs/heads/parallel/p1-runtime-recovery
+671ed4c3ef2ec709da2245917de54b82f2332293	refs/heads/parallel/p2-flutter-handoff
+e155d5a2b575226762674164532890c95c225ed9	refs/heads/parallel/p3-engineering-gui
+916d80ad08307e345d620b7474284710567bb830	refs/heads/parallel/p4-embedded-handoff
+3649cc69e16ecd49d80ca08a0bf806738a1f888f	refs/heads/parallel/p5-g01-storage-auth
+3649cc69e16ecd49d80ca08a0bf806738a1f888f	refs/heads/parallel/p6-g03-camera-inference
+3649cc69e16ecd49d80ca08a0bf806738a1f888f	refs/heads/parallel/p7-g04-alerts-notifications
+3649cc69e16ecd49d80ca08a0bf806738a1f888f	refs/heads/parallel/p8-m5-release-preparation

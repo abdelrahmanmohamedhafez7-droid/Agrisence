@@ -1,0 +1,47 @@
+{
+  "note": "Harness suite (junit-cp01-harness.xml) is the P5 CP01 executable check; junit-existing-* are focused existing F02/F03 governing suites re-run as environment sanity, NOT additive to CP01 claims and NOT part of P5 test count.",
+  "suites": {
+    "junit-cp01-harness.xml": {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "tests": 23
+    },
+    "junit-existing-test_f02_b2_2_registry.xml": {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "tests": 26
+    },
+    "junit-existing-test_f02_b2_3_sessions.xml": {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "tests": 60
+    },
+    "junit-existing-test_f02_b2_managed_database.xml": {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "tests": 11
+    },
+    "junit-existing-test_f03_b07_matrix.xml": {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "tests": 17
+    },
+    "junit-existing-test_f03_cp02_isolated.xml": {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "tests": 40
+    }
+  },
+  "totals": {
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "tests": 177
+  }
+}

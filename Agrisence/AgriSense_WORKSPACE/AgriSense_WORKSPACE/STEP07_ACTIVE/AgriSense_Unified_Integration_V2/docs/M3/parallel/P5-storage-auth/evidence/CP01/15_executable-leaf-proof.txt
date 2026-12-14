@@ -1,0 +1,22 @@
+EXECUTABLE_LEAF_PROOF (tested commit, before docs/evidence publication)
+CAPTURED_AT_UTC=2026-12-14T20:54:22Z
+TESTED_EXECUTABLE_COMMIT=1f196c7a6ac7d980f8934e506a9821d0319b3702
+TESTED_EXECUTABLE_TREE=4d15ae2c2a83c8b6ead77a16c93fca7e1e8fe415
+Subtree object IDs (git rev-parse HEAD:<path>):
+  73b7a48dd3470d946854ec05f00fd29ce92f08f8  Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p5_storage_auth
+  d8f8058c5cb2baed80091f3a31b3b2591899cbc3  Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p5_storage_auth
+  e5f9c3aafc30746621e6800ea7c9790aa20670b0  Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel
+  d6eb42817ebfbe072e9718353e947e216b700e7f  Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel
+  271df122a464ebafbd8c3e2c7889a24446f9821d  Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts
+  7bcbf3b651a860ccfbd3d701334a930ae626a0f0  Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests
+Executable files (sha256) — same as 14_executable-sha256-manifest.txt; unchanged by docs commit:
+  cebc1b48d2bc9d2a9117ce3cec7ed0e783d11ce7f3a48d4c5b5aad15dad4e880     963  scripts/parallel/p5_storage_auth/__init__.py
+  a5c88d1f9edc8488fe785eeb8a45fd015ea13d377cdc364647623e17cc592793   10297  scripts/parallel/p5_storage_auth/cp01_causal.py
+  123d18c955c86146f199208d744a876b871d022f84bfc956791eda1a36337714   14781  scripts/parallel/p5_storage_auth/cp01_f02_authority.py
+  86b875f946a963ebce43e760c5393b5eb93222d9ba0785a9e12fc585cff0095b    9609  scripts/parallel/p5_storage_auth/cp01_f03_admission.py
+  b9c1d4c8e0c5af145d100dc59ebf4a3969a2d84ff8cd60731b24b87852d82c4c    7376  scripts/parallel/p5_storage_auth/cp01_fixture.py
+  bda42cf8e5d970913b154d03a23d0b7a8f41f6d75ec2097c8ef4423892d695a5    4572  scripts/parallel/p5_storage_auth/run_cp01.py
+  d64ea66072c26e20e426ffbb3c087765a94b984b239c0419a94ae38742172f74     538  tests/parallel/p5_storage_auth/conftest.py
+  0bd695c987283cbdb16500d09c8090e7f0a4058a8b22a31b06b43b12b54fa8e1    1941  tests/parallel/p5_storage_auth/test_cp01_causal_control.py
+  139fd0c17e46c8110d70250f9f0d877cf1041919608b85cd3629430cc8d74a50    2055  tests/parallel/p5_storage_auth/test_cp01_f02_authority.py
+  34c47322e706aa8318a2cc61bfd98297fe464363c87d923a3c1a9976e0087f0e    1959  tests/parallel/p5_storage_auth/test_cp01_f03_admission.py

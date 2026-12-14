@@ -1,0 +1,22 @@
+{
+  "diff_descriptive": "--- a/iot/f02_sessions.py\n+++ b/iot/f02_sessions.py\n@@ synthetic CP01 causal mutant (disposable /tmp copy only) @@\n-        if len(rows)!=1 or (claimed_node is not None and claimed_node!=rows[0][0]):\n+        if len(rows)!=1:  # CP01 causal mutant: claimed-node comparison neutralised\n",
+  "mutant_anchor": "if len(rows)!=1:  # CP01 causal mutant: claimed-node comparison neutralised",
+  "mutant_committed": false,
+  "mutant_detected_exit": 1,
+  "mutant_detected_stderr": "",
+  "mutant_detected_stdout": "CAUSAL_DENIAL_DETECTED=NO",
+  "mutated_paths": [
+    "iot/f02_sessions.py"
+  ],
+  "note": "Mutant is constructed only inside a disposable /tmp copy extracted via git archive; the mutant source is never written to the repository or committed. The diff below is descriptive, not an applicable patch.",
+  "original_anchor": "if len(rows)!=1 or (claimed_node is not None and claimed_node!=rows[0][0]):",
+  "pristine_positive_exit": 0,
+  "pristine_positive_stderr": "",
+  "pristine_positive_stdout": "CAUSAL_DENIAL_DETECTED=YES",
+  "rebuilt_matches_pristine": true,
+  "rebuilt_positive_exit": 0,
+  "rebuilt_positive_stderr": "",
+  "rebuilt_positive_stdout": "CAUSAL_DENIAL_DETECTED=YES",
+  "record_kind": "cp01-causal-control",
+  "target_relative": "iot/f02_sessions.py"
+}

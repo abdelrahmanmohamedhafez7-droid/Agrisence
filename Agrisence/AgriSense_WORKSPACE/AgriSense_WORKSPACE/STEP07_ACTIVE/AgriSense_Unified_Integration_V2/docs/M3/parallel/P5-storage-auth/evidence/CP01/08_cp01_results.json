@@ -1,0 +1,230 @@
+{
+  "causal": {
+    "mutant_anchor": "if len(rows)!=1:  # CP01 causal mutant: claimed-node comparison neutralised",
+    "mutant_committed": false,
+    "mutant_detected_exit": 1,
+    "mutant_detected_stderr": "",
+    "mutant_detected_stdout": "CAUSAL_DENIAL_DETECTED=NO",
+    "mutated_paths": [
+      "iot/f02_sessions.py"
+    ],
+    "original_anchor": "if len(rows)!=1 or (claimed_node is not None and claimed_node!=rows[0][0]):",
+    "pristine_positive_exit": 0,
+    "pristine_positive_stderr": "",
+    "pristine_positive_stdout": "CAUSAL_DENIAL_DETECTED=YES",
+    "rebuilt_matches_pristine": true,
+    "rebuilt_positive_exit": 0,
+    "rebuilt_positive_stderr": "",
+    "rebuilt_positive_stdout": "CAUSAL_DENIAL_DETECTED=YES",
+    "target_relative": "iot/f02_sessions.py"
+  },
+  "checkpoint": "P5_CP01",
+  "classification": "SYNTHETIC_BOUNDED_AUTHORITY_VERIFICATION",
+  "f02": {
+    "denials": [
+      {
+        "case": "unknown_principal",
+        "detail": "synthetic authority unavailable",
+        "exception": "ProvisioningError",
+        "refused": true,
+        "state_unchanged": true
+      },
+      {
+        "case": "wrong_credential_version",
+        "detail": "synthetic authority unavailable",
+        "exception": "ProvisioningError",
+        "refused": true,
+        "state_unchanged": true
+      },
+      {
+        "case": "wrong_environment",
+        "detail": "synthetic authority unavailable",
+        "exception": "ProvisioningError",
+        "refused": true,
+        "state_unchanged": true
+      },
+      {
+        "case": "claimed_node_mismatch",
+        "detail": "synthetic authority unavailable",
+        "exception": "ProvisioningError",
+        "refused": true,
+        "state_unchanged": true
+      },
+      {
+        "case": "missing_administrator_authorization",
+        "detail": "trusted administrator boot authorization required",
+        "exception": "ProvisioningError",
+        "refused": true,
+        "state_unchanged": true
+      },
+      {
+        "case": "wrong_authorization_type",
+        "detail": "trusted administrator boot authorization required",
+        "exception": "ProvisioningError",
+        "refused": true,
+        "state_unchanged": true
+      },
+      {
+        "case": "forged_administrator_actor",
+        "detail": "unknown simulation administrator",
+        "exception": "ProvisioningError",
+        "refused": true,
+        "state_unchanged": true
+      },
+      {
+        "case": "unknown_session",
+        "detail": "session authority unavailable",
+        "exception": "ProvisioningError",
+        "refused": true,
+        "state_unchanged": true
+      },
+      {
+        "case": "non_principal_context",
+        "detail": "synthetic authority unavailable",
+        "exception": "ProvisioningError",
+        "refused": true,
+        "state_unchanged": true
+      }
+    ],
+    "positive": {
+      "audit_actions": [
+        "tenant_created",
+        "plot_registered",
+        "node_enrolled",
+        "credential_registered",
+        "credential_transition",
+        "binding_activated",
+        "node_transition",
+        "boot_started"
+      ],
+      "audit_actor": "synthetic-principal:p5-principal",
+      "authority": {
+        "binding_revision": 1,
+        "boot_id": "p5-boot-1",
+        "credential_version": 1,
+        "node_id": "p5-node",
+        "replay_heartbeat": null,
+        "replay_telemetry": null,
+        "session_id": "p5-session-1"
+      },
+      "boot": {
+        "authorized_by": "simulation-harness-admin",
+        "binding_revision": 1,
+        "credential_version": 1,
+        "new_boot": "p5-boot-1",
+        "new_session": "p5-session-1",
+        "node_id": "p5-node",
+        "old_boot": null
+      },
+      "replay": {
+        "boot_id": "p5-boot-1",
+        "heartbeat": null,
+        "node_id": "p5-node",
+        "telemetry": null
+      }
+    },
+    "revocation_bounded": {
+      "exception_authorize_after_restart": "ProvisioningError",
+      "exception_authorize_before_restart": "ProvisioningError",
+      "exception_reconnect_after_restart": "ProvisioningError",
+      "invalidation_audit_rows": 1,
+      "refused_authorize_after_restart": true,
+      "refused_authorize_before_restart": true,
+      "refused_reconnect_after_restart": true,
+      "session_state_after_revocation": "revoked"
+    }
+  },
+  "f03": {
+    "denials": [
+      {
+        "case": "credential_shaped_token",
+        "detail": "credential-shaped field(s) refused at the F03 boundary: ['token']; F03 does not authenticate callers (G01 does)",
+        "exception": "AdmissionRefused",
+        "refused": true,
+        "state_unchanged": true
+      },
+      {
+        "case": "credential_shaped_password",
+        "detail": "credential-shaped field(s) refused at the F03 boundary: ['password']; F03 does not authenticate callers (G01 does)",
+        "exception": "AdmissionRefused",
+        "refused": true,
+        "state_unchanged": true
+      },
+      {
+        "case": "unresolved_raw_tenant",
+        "detail": "unresolved-authority field(s) refused: F03 accepts resolved scope only, got ['raw_tenant']",
+        "exception": "AdmissionRefused",
+        "refused": true,
+        "state_unchanged": true
+      },
+      {
+        "case": "malformed_scope_dict",
+        "detail": "F03 requires an already-resolved LedgerScope; it does not resolve credentials or derive scope from a caller",
+        "exception": "AdmissionRefused",
+        "refused": true,
+        "state_unchanged": true
+      },
+      {
+        "case": "missing_authorization",
+        "detail": "the only authorisation kind available in CP02 is an explicit simulation fixture; no connected authority type exists",
+        "exception": "AdmissionRefused",
+        "refused": true,
+        "state_unchanged": true
+      },
+      {
+        "case": "wrong_authorization_type",
+        "detail": "the only authorisation kind available in CP02 is an explicit simulation fixture; no connected authority type exists",
+        "exception": "AdmissionRefused",
+        "refused": true,
+        "state_unchanged": true
+      },
+      {
+        "case": "unresolved_claim_field",
+        "detail": "unresolved-authority field(s) refused: F03 accepts resolved scope only, got ['claim']",
+        "exception": "AdmissionRefused",
+        "refused": true,
+        "state_unchanged": true
+      },
+      {
+        "case": "cross_scope_resource",
+        "detail": "F03ScopeError: the resource does not belong to the resolved scope",
+        "exception": "F03ScopeError",
+        "refused": true,
+        "state_unchanged": true
+      }
+    ],
+    "positive": {
+      "admission_note": "admitted in-process; G01 owns authentication and F02-C owns authority resolution",
+      "admitted_scope": [
+        "simulation",
+        "sim",
+        "p5-tenant",
+        "p5-farm",
+        "p5-plot"
+      ],
+      "authorization_provenance": "fixture",
+      "disposition": "AUTHORIZED",
+      "intent": "pump_run",
+      "ledger_rows": 1,
+      "outbox_intents": 1,
+      "outcome": "recorded",
+      "resource_key": "v1:[\"p5-farm\",\"p5-plot\"]"
+    }
+  },
+  "not_claimed": [
+    "P5_T01_AUTHENTICATED_PERMITTED_USER",
+    "PRODUCTION_AUTHENTICATION",
+    "PRODUCTION_AUTHORIZATION",
+    "PRODUCTION_IDENTITY_STORE",
+    "PRODUCTION_MIGRATION",
+    "G01_INTEGRATED_ACCEPTANCE"
+  ],
+  "ok": true,
+  "runtime": {
+    "machine": "x86_64",
+    "platform": "Linux-6.1.158+-x86_64-with-glibc2.36",
+    "python_executable": "/tmp/p5venv/bin/python",
+    "python_version": "3.11.2 (main, Apr  8 2026, 01:58:00) [GCC 12.2.0]",
+    "sqlite_version": "3.40.1"
+  }
+}

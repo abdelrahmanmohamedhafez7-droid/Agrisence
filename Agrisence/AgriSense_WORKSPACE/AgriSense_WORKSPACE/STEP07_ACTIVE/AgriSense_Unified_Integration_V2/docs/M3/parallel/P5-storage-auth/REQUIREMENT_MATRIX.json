@@ -1,0 +1,151 @@
+{
+  "checkpoint": "P5_CP01_SOURCE_AND_CONTRACT_INVENTORY",
+  "lane": "P5",
+  "group": "G01 (storage, identity, authorization, data isolation)",
+  "repository": "abdelrahmanmohamedhafez7-droid/Agrisence",
+  "entry_ref": "parallel/p5-g01-storage-auth",
+  "entry_head": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+  "execution_branch": "arena/f5cabea4-agrisence",
+  "tested_executable_commit": "1f196c7a6ac7d980f8934e506a9821d0319b3702",
+  "tested_executable_tree": "4d15ae2c2a83c8b6ead77a16c93fca7e1e8fe415",
+  "status_vocabulary": [
+    "EXISTING_VERIFIED",
+    "EXISTING_PARTIAL",
+    "MISSING",
+    "PROPOSAL_REQUIRED",
+    "EXTERNAL_INTEGRATION_PENDING",
+    "BLOCKED_BY_AUTHORITATIVE_SOURCE"
+  ],
+  "provenance_note": "Control IDs P5-T01..P5-T12 and the titles/obligations recorded here are a reconstruction: the verbatim Directive 01 text was not persisted to the repository or recoverable in this session. Only P5-T01 ('authenticated permitted user') and P5-T05 ('revocation during operation and after restart') are quoted verbatim by names in the lane harness (scripts/parallel/p5_storage_auth/run_cp01.py L75, cp01_f02_authority.py L247-256). All statuses are grounded in inspected source at the named commits.",
+  "counts": {
+    "by_status": {
+      "MISSING": 2,
+      "EXISTING_PARTIAL": 7,
+      "BLOCKED_BY_AUTHORITATIVE_SOURCE": 1,
+      "EXISTING_VERIFIED": 2
+    },
+    "total": 12
+  },
+  "requirements": [
+    {
+      "id": "P5-T01",
+      "title": "Authenticated permitted user reaches protected resources",
+      "obligation": "An identified human principal is authenticated, holds a membership/role, and is permitted or denied on a protected resource.",
+      "status": "MISSING",
+      "existing_source": "No human user/credential/membership model exists: api/app.py has no auth dependency (only _trusted_adapter L727), F02 SyntheticPrincipal is a device/synthetic principal only, iot/f04_principal.py derives candidates from transport context and refuses outside sim/broker.",
+      "cp01_evidence": "NONE. CP01 runner explicitly lists P5_T01_AUTHENTICATED_PERMITTED_USER under not_claimed. F02 positive control is SYNTHETIC device authority only.",
+      "remaining_gap": "A6-G01-USERS, A6-G02-MEMBERSHIP, A6-G03-ROLES, A6-G08-AUTHN-AUTHZ; owner auth/session strategy decision.",
+      "note": "CP01 must not be read as T01. Label: SYNTHETIC_BOUNDED_AUTHORITY_VERIFICATION only."
+    },
+    {
+      "id": "P5-T02",
+      "title": "Server-side principal resolution (no caller-supplied identity as authority)",
+      "obligation": "Identity/tenant scope is resolved server-side from trusted state; caller-controlled identifiers do not create authority.",
+      "status": "EXISTING_PARTIAL",
+      "existing_source": "iot/f02_sessions.py Sessions._authority (L104) resolves principal_ref/credential_version against durable iot_credential_ref/iot_tenant/iot_deployment/iot_binding_revision; iot/f03_contracts.py LedgerScope accepts resolved scope only; iot/f03_authority.py refuses credential-shaped/unresolved fields; iot/f02c_read.py ReadScope narrow-only.",
+      "cp01_evidence": "CP01 F02 positive+9 denials and F03 positive+8 denials; causal control neutralising the claimed-node comparison in iot/f02_sessions.py is detected.",
+      "remaining_gap": "No human principal resolution; trusted-adapter token is a deployment shared secret, not per-user identity. Farm/plot scope is NOT authentication (services/persistence.py docstring).",
+      "note": "Partial = device/synthetic principal and resolved-scope refusal; NOT human authn."
+    },
+    {
+      "id": "P5-T03",
+      "title": "Role and permission enforcement per resource",
+      "obligation": "Distinct roles (owner/operator/viewer or equivalent) map to permissions and are enforced at a single enforcement point.",
+      "status": "MISSING",
+      "existing_source": "Only device capability grants exist (iot_node_grant, iot_resource_grant, iot_channel_grant). No human role\u2192permission model in backend.",
+      "cp01_evidence": "NONE directly. F03 admission refuses wrong authorization types; that is a boundary check, not role enforcement.",
+      "remaining_gap": "A6-G03-ROLES; P2 proposes wire roles OWNER/MANAGER/OPERATOR/VIEWER (PROPOSED_MOCK_ONLY, lane-reviewed draft only).",
+      "note": "P2 role enum is a proposal, not implemented authority."
+    },
+    {
+      "id": "P5-T04",
+      "title": "Cross-tenant isolation (IDOR/scope substitution denied)",
+      "obligation": "A caller in tenant/scope A cannot read or mutate tenant/scope B resources; scope cannot be widened by a request field.",
+      "status": "EXISTING_PARTIAL",
+      "existing_source": "F02 schema scopes every row by (mode, environment, tenant_id, farm_key, plot_key) with FKs; F03 scope is fixed at LedgerScope and cross_scope_resource is refused at CommandSubmission; f02c_read ReadScope narrow-only; persistence.py uses farm/plot as partition keys only.",
+      "cp01_evidence": "CP01 F03 cross_scope_resource denial (state unchanged); F02 wrong_environment denial; F02 wrong-tenant resolved via JOIN predicates.",
+      "remaining_gap": "Legacy GreenhouseStore (services/persistence.py) has free-text farm/plot with NO FK and NO auth boundary; no tenant row-level security on HTTP routes.",
+      "note": "Scope key is a partition, not authentication. See services/persistence.py docstring."
+    },
+    {
+      "id": "P5-T05",
+      "title": "Revocation takes effect and survives restart",
+      "obligation": "Revoking a credential/membership/session denies further use, including after process restart, with auditable evidence.",
+      "status": "EXISTING_PARTIAL",
+      "existing_source": "iot/f02_registry.py _invalidate_sessions + _credential_transition; iot/f02_sessions.py validate_replay; immutable iot_registry_audit. Device/synthetic credential revocation cascades to active session.",
+      "cp01_evidence": "CP01 bounded revocation observation (run_revocation_bounded): session_state_after_revocation='revoked', 1 audit row 'authority_session_invalidated', authorize and reconnect refused both before and after lease close/reopen.",
+      "remaining_gap": "No human membership revocation; revocation during an in-flight operation across the whole system is NOT demonstrated. Harness explicitly labels this NOT a P5-T05 claim.",
+      "note": "Bounded observation only; see cp01_f02_authority.py L247-260."
+    },
+    {
+      "id": "P5-T06",
+      "title": "Credential lifecycle (issue, rotate, suspend, revoke) with no plaintext secrets stored",
+      "obligation": "Credentials are created/rotated/revoked through a controlled lifecycle; secrets are never stored or logged in plaintext; no invented password-hashing/token semantics.",
+      "status": "EXISTING_PARTIAL",
+      "existing_source": "F02 stores principal_ref + credential_version + status only (iot_credential_ref), no secret material: it is an opaque reference model. Transitions: pending\u2192{active,revoked}, active\u2192{suspended,revoked}, suspended\u2192{active,revoked}.",
+      "cp01_evidence": "CP01 exercises credential register\u2192active\u2192revoked transitions through the accepted Registry API; no secret value is ever created, stored, or logged (synthetic identifiers only).",
+      "remaining_gap": "No real credential issuance, password hashing, or token lifetime exists; that requires authoritative requirement (A6-G07/G08/G09) and must NOT be invented in P5.",
+      "note": "No new credential-lifetime semantics may be introduced without authoritative requirement."
+    },
+    {
+      "id": "P5-T07",
+      "title": "Storage authority: single authoritative store, no second production store",
+      "obligation": "There is one authoritative persisted state per domain; G01 integration must not create a second production authority/domain store.",
+      "status": "BLOCKED_BY_AUTHORITATIVE_SOURCE",
+      "existing_source": "Two existing SQLite authorities exist already (GreenhouseStore in services/persistence.py; F02 ManagedSimulation in iot/f02_database.py; F03 f03_ledger.sqlite3 in iot/f03_schema.py). Consolidation is an unresolved owner/Central decision (A6-G16-STORAGE-ENGINE; A6-G14-TRANSACTIONS).",
+      "cp01_evidence": "CP01 creates ONLY disposable /tmp stores; zero repository/default DB paths; no production store.",
+      "remaining_gap": "Owner/Central decision required on storage topology (SQLite vs PostgreSQL proposal, consolidation vs federation). A6 gap ledger A6-G16.",
+      "note": "P5 will not create a second authority; storage engine decision is BLOCKED_BY_AUTHORITATIVE_SOURCE."
+    },
+    {
+      "id": "P5-T08",
+      "title": "Schema/migration compatibility and version discipline",
+      "obligation": "Schema versioning and migrations are explicit, additive, and fail-closed on future/partial versions; no weakening of exact validators.",
+      "status": "EXISTING_VERIFIED",
+      "existing_source": "Two version domains exist and are validated: PRAGMA user_version=2 (F02/Greenhouse) and iot_schema_meta.version=1 (F02) + f03 schema version; validate_schema exact-DDL compare; future versions rejected (_reject_future_vent_schema, expected_user_version). F03 provision() at L1214 enforces exact schema.",
+      "cp01_evidence": "CP01 provisions F03 ledger via f03_schema.provision and F02 sandbox via ManagedSimulation; schema validation passes inside the accepted primitives for every positive/denial run.",
+      "remaining_gap": "A6-G12-MIGRATION-VERSION notes two version authorities (CONFLICTING); a single coordinated migration sequence is a future owner/Central decision. No production migration performed or claimed.",
+      "note": "Existing primitives verified; integrated migration sequence remains for later CP."
+    },
+    {
+      "id": "P5-T09",
+      "title": "Transaction boundaries and concurrency safety",
+      "obligation": "Mutations are transactional with explicit ownership; concurrent or interrupted writes cannot corrupt authority or leave partial state.",
+      "status": "EXISTING_PARTIAL",
+      "existing_source": "F02 uses BEGIN IMMEDIATE + rollback, ManagedSimulation exclusive lease and commit-uncertainty fail-closed; F03 ledger.transaction/issuance_transaction; SQLite WAL + synchronous=FULL.",
+      "cp01_evidence": "CP01 runs each denial inside a transaction and asserts logical_state_digest unchanged; ledger_digest unchanged for all 8 F03 denials.",
+      "remaining_gap": "A6-G14-TRANSACTIONS: no single cross-domain coordinator; concurrency acceptance under real services is not established. No multi-worker concurrency test in CP01 (single-process).",
+      "note": "Single-process bounded verification only."
+    },
+    {
+      "id": "P5-T10",
+      "title": "Audit trail attribution and immutability",
+      "obligation": "Security-relevant state changes produce attributable, append-only audit records that cannot be rewritten or deleted.",
+      "status": "EXISTING_PARTIAL",
+      "existing_source": "F02 iot_registry_audit with immutability/no-delete triggers, actor_ref 'synthetic-principal:<ref>'; F03 immutable ledger/outbox/dispatch tables; services/persistence.py immutable irrigation_events/vent events.",
+      "cp01_evidence": "CP01 F02 positive records audit actor 'synthetic-principal:p5-principal' and ordered actions tenant_created..boot_started; revocation writes exactly 1 'authority_session_invalidated' row.",
+      "remaining_gap": "No unified human/user audit stream across API/authz; actor is a synthetic device principal, not a verified human.",
+      "note": "Device-side audit verified; human audit is A6-G15."
+    },
+    {
+      "id": "P5-T11",
+      "title": "Data isolation on read paths (scoped internal read only)",
+      "obligation": "Reads are constrained to an already-authorised scope; projections do not confer authority; historical vs current entitlements are separate.",
+      "status": "EXISTING_PARTIAL",
+      "existing_source": "iot/f02c_read.py ReadScope (contract f02c-internal-read/2): tenant_ids authoritative, farm/plot narrow only, node_scope/historical explicit flags; ScopeRefused is non-disclosing; projection revalidated against current authority.",
+      "cp01_evidence": "CP01 does not execute f02c_read read paths; it is cited from existing source. Direct F02/F03 evidence covers write-side isolation.",
+      "remaining_gap": "No HTTP route is defined for f02c read; it is an internal interface. No human-scoped read enforcement on API.",
+      "note": "Read isolation exists only as internal simulation interface; not exercised by CP01."
+    },
+    {
+      "id": "P5-T12",
+      "title": "No caller-controlled ownership / no premature production credential semantics",
+      "obligation": "Ownership is never derived from caller identifiers; P5 must not fabricate production credential, token, password-hashing or lifetime semantics without authoritative requirement.",
+      "status": "EXISTING_VERIFIED",
+      "existing_source": "F03 authority.admit refuses credential-shaped fields (token/password) and unresolved-authority fields (raw_tenant/claim); F04 principal refuses outside sim/broker; services/persistence.py documents farm/plot is not auth.",
+      "cp01_evidence": "CP01 F03 denials: credential_shaped_token, credential_shaped_password, unresolved_raw_tenant, unresolved_claim_field, malformed_scope_dict, missing_authorization, wrong_authorization_type \u2014 all refused with ledger digest unchanged.",
+      "remaining_gap": "No production credential semantics were invented in P5; the constraint is upheld by CP01 negative controls and by the absence of any new auth code in the lane.",
+      "note": "Guardrail control: the lane deliberately created NO new auth/credential code."
+    }
+  ]
+}

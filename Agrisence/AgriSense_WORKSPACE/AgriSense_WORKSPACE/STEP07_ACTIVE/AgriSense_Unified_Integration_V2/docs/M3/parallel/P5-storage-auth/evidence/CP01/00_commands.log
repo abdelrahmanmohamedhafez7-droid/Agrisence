@@ -1,0 +1,32 @@
+$ (cd /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2 && /tmp/p5venv/bin/python -B -m pytest tests/parallel/p5_storage_auth/ --collect-only -q)
+EXIT=0 [05_collection]
+
+$ (cd /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2 && /tmp/p5venv/bin/python -B -m pytest tests/parallel/p5_storage_auth/ --junitxml=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P5-storage-auth/evidence/CP01/06_junit-cp01-harness.xml -q)
+EXIT=0 [06_harness-tests]
+
+$ (cd /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2 && /tmp/p5venv/bin/python -B scripts/parallel/p5_storage_auth/run_cp01.py --output /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P5-storage-auth/evidence/CP01/cp01-runner-result.json)
+EXIT=0 [07_runner]
+
+$ (cd /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2 && /tmp/p5venv/bin/python -B -m pytest tests/test_f02_b2_2_registry.py --junitxml=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P5-storage-auth/evidence/CP01/junit-existing-test_f02_b2_2_registry.xml -q)
+EXIT=0 [existing tests/test_f02_b2_2_registry.py]
+
+$ (cd /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2 && /tmp/p5venv/bin/python -B -m pytest tests/test_f02_b2_3_sessions.py --junitxml=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P5-storage-auth/evidence/CP01/junit-existing-test_f02_b2_3_sessions.xml -q)
+EXIT=0 [existing tests/test_f02_b2_3_sessions.py]
+
+$ (cd /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2 && /tmp/p5venv/bin/python -B -m pytest tests/test_f02_b2_managed_database.py --junitxml=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P5-storage-auth/evidence/CP01/junit-existing-test_f02_b2_managed_database.xml -q)
+EXIT=0 [existing tests/test_f02_b2_managed_database.py]
+
+$ (cd /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2 && /tmp/p5venv/bin/python -B -m pytest tests/test_f03_cp02_isolated.py --junitxml=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P5-storage-auth/evidence/CP01/junit-existing-test_f03_cp02_isolated.xml -q)
+EXIT=0 [existing tests/test_f03_cp02_isolated.py]
+
+$ (cd /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2 && /tmp/p5venv/bin/python -B -m pytest tests/test_f03_b07_matrix.py --junitxml=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P5-storage-auth/evidence/CP01/junit-existing-test_f03_b07_matrix.xml -q)
+EXIT=0 [existing tests/test_f03_b07_matrix.py]
+
+
+# FILENAME_MAPPING (canonical evidence filenames after tidy-up; commands above used temporary names):
+#   06_test-results-harness.txt      -> 06_test-results.txt
+#   06_junit-cp01-harness.xml        -> 07_junit-cp01-harness.xml
+#   cp01-runner-result.json          -> 08_cp01_results.json
+#   08_scope-verification.txt        -> 11_scope-verification.txt
+#   10_a6-predicate-and-gap-recovery.txt -> 09_a6-predicate-and-gap-recovery.txt
+# All evidence was captured at tested executable commit 1f196c7a6ac7d980f8934e506a9821d0319b3702.

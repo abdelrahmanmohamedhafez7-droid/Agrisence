@@ -1,0 +1,50 @@
+# P5 — Write allowlist and fence verification (CP01)
+
+**Checkpoint:** `P5_CP01_SOURCE_AND_CONTRACT_INVENTORY`
+**Backend root (`ACTIVE_ROOT`):** `Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2`
+**Base (entry) commit:** `3649cc69e16ecd49d80ca08a0bf806738a1f888f`
+**Tested executable commit:** `1f196c7a6ac7d980f8934e506a9821d0319b3702`
+
+## Allowed write paths (P5 CP01)
+
+Relative to `ACTIVE_ROOT`:
+
+```
+docs/M3/parallel/P5-storage-auth/**
+scripts/parallel/p5_storage_auth/**
+tests/parallel/p5_storage_auth/**
+```
+
+Everything else is **read-only**: `iot/**`, `services/**`, `api/**`, `agrisense/**`, `config/**`,
+`contracts/**`, `models/**`, `rules/**`, `controllers/**`, shared `tests/conftest.py`, shared DB
+files/migrations, root requirements/locks, CI/deploy config, `docs/M3/central_integration/**`,
+other `docs/M3/parallel/**` directories, and repository-root archives/files.
+
+## Collision check before creating directories (verified at CP01 entry)
+
+- `docs/M3/parallel/` did **not** exist at HEAD (`3649cc69`) → no P5 directory collision.
+- `tests/parallel/` did **not** exist at HEAD → no collision.
+- `scripts/parallel/` did **not** exist at HEAD → no collision.
+
+## Changed-path proof (entry → tested executable commit)
+
+`git diff --name-status 3649cc69...HEAD` (full output in
+`evidence/CP01/11_scope-verification.txt`) lists **10 added files**, all inside the allowlist:
+
+- `scripts/parallel/p5_storage_auth/{__init__,cp01_causal,cp01_f02_authority,cp01_f03_admission,cp01_fixture,run_cp01}.py`
+- `tests/parallel/p5_storage_auth/{conftest,test_cp01_causal_control,test_cp01_f02_authority,test_cp01_f03_admission}.py`
+
+Allowlist validation result in evidence: `ALLOWLIST_RESULT=PASS`.
+
+## Docs/evidence publication
+
+All CP01 packet documents and evidence under `docs/M3/parallel/P5-storage-auth/**` are written by
+later commit(s). Those commits touch **only** the docs/evidence subtree and leave the executable
+subtree (`scripts/**`, `tests/**`) byte-identical. That leaf proof is computed before publication
+and recorded in `HANDOFF_MANIFEST.json` and `STATUS.json`.
+
+## No shared changes applied
+
+No shared file was modified. Any shared change P5 believes is needed is expressed only as an
+**unapplied** patch proposal inside `docs/M3/parallel/P5-storage-auth/` (see
+`PATCH_PROPOSALS.md`). None are applied or authorised by CP01.

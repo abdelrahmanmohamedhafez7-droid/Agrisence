@@ -1,0 +1,104 @@
+# P5 — Backend source inventory relevant to G01 (storage, identity, authorization, data isolation)
+
+**Checkpoint:** `P5_CP01_SOURCE_AND_CONTRACT_INVENTORY`
+**Subject:** backend at `ACTIVE_ROOT`, tested executable commit
+`1f196c7a6ac7d980f8934e506a9821d0319b3702` (tree `4d15ae2c2a83c8b6ead77a16c93fca7e1e8fe415`),
+which adds only the P5 lane harness/tests on top of entry `3649cc69...`.
+
+Every entry below is a **read-only** observation from the pinned working tree. P5 created
+nothing outside `scripts/parallel/p5_storage_auth/**`, `tests/parallel/p5_storage_auth/**`
+and `docs/M3/parallel/P5-storage-auth/**`.
+
+---
+
+## 1. Repository shape (backend root)
+
+| Area | Python files | Role for G01 |
+|---|---|---|
+| `iot/` | 49 | F01–F04 IoT contracts, F02 registry/schema/sessions, F03 ledger/authority, F04 principal/transport |
+| `services/` | 21 | Legacy `GreenhouseStore` persistence, simulation, profile, weather, vent/pump simulation |
+| `api/` | 3 | FastAPI app + unified workflow; `_trusted_adapter` shared-secret boundary |
+| `agrisense/` | 12 | Rule engine bridge, registry, lifecycle, guidance |
+| `rules/` | 13 | Rule backends |
+| `controllers/` | 2 | Controller layer |
+| `models/` | 11 | Model wrappers |
+| `preprocessing/` | 5 | Feature compatibility |
+| `components/` | 2 | Team rule components |
+| `config/` | 2 (+34 files) | Config JSON |
+| `contracts/` | 0 (+11 files) | F01 contract fixtures |
+| `scripts/` | 25 (+32 files) | Existing tooling (untouched) |
+| `tests/` | 270 (+281 files) | Existing test suite (untouched by P5) |
+
+No `User`, `Role`, `Membership`, or `Ownership` class exists anywhere in the backend.
+Confirmed by source read; this is the central G01 gap (A6-G01/G02/G03/G04).
+
+---
+
+## 2. Storage authority and persistence
+
+| File | Key symbols (verified) | Verified facts |
+|---|---|---|
+| `services/persistence.py` (blob `18cba2a3…`) | `GreenhouseStore`; `add_light_samples` L931, `get_light_samples` L965, `irrigation_key` L992, `validate_irrigation_state` L1009, `get_irrigation_state` L1031, `save_irrigation_state` L1102, `record_confirmed_irrigation` L1116; `VENT_SCHEMA_VERSION=2` L79; `VENT_RESOURCE_KEY_PREFIX="vent_v1:"` L94 | SQLite + WAL + `synchronous=FULL`; scope key `(crop, medium, method) + optional farm + optional plot`; **explicit docstring: "a farm/plot scope is *not* an authentication boundary"**; immutable `irrigation_events` with idempotent/conflict ordering; trusted-timezone day boundaries; read-only `get_irrigation_state`. |
+| `iot/f02_schema.py` (blob `6cc8bef3…`) | `install_schema`, `validate_schema`, `TABLES`, `INDEXES`, `TRIGGERS`, `IMMUTABLE_COLUMNS`, `HISTORY` | 22 F02 tables, 9 indexes, 75 triggers, 106 total DDL objects; history tables `iot_event, iot_ingest_attempt, iot_sequence_gap, iot_observation, iot_heartbeat, iot_registry_audit`; every row keyed by `(mode, environment, tenant_id, farm_key, plot_key)`; partial-unique indexes `iot_one_active_binding`, `iot_one_active_boot`, `iot_one_active_session`. |
+| `iot/f02_database.py` (blob `8b72f6ee…`) | `ProvisioningError`, `create_new` L292, `create_synthetic_source` L300, `migrate_copy` L332, `reopen` L406, `_backup` L172, `FIXTURES` | Managed simulation DB `f02-simulation.sqlite3`; exclusive create + fingerprint/record validation; environment validated via `Deployment('simulation', environment)`; backup via `sqlite3.Connection.backup`. |
+| `iot/f02_managed_database.py` (blob `332447ef…`) | `ManagedSimulation` L31 | Exclusive managed lease; commit-uncertain marker fails closed on reopen; `__enter__`/`__exit__` own connection. Used by CP01 fixture. |
+| `iot/f02c_schema.py` (blob `aa5e130f…`) | `SCHEMA_VERSION=4`, `PREFIX='f02c_'`, tables `f02c_projection_meta`, `f02c_node_liveness`, `f02c_channel_freshness`, `f02c_device_claim`, `f02c_evaluation_cycle`, `f02c_policy_registry`; triggers `no_update`/`no_delete` on policy registry | F02-C projection extension; exact-DDL validation; policy identity registry. |
+| `iot/f03_schema.py` (blob `076f9773…`) | `LEDGER_FILENAME='f03_ledger.sqlite3'`, `META_TABLE='f03_ledger_meta'`, `provision` L1214, `validate` L1270, `assign` L1004, `admit` L1016, `open_existing` L1146, `_check_owned_directory` L418, `OWNERSHIP_DIR_MODE=0o700`, `FIXTURE_ENVIRONMENT='fixture'` | F03 command ledger: own private 0700 root owned by euid, non-symlink; meta table pins `environment` + `trusted_high_water_utc`; `authorization_provenance` CHECK-constrained to `'fixture'`; ownership record (`f03-ownership.json`) states provisioned/active/released. Tables: `f03_command_ledger`, `f03_command_outbox`, `f03_dispatch_attempt`, `f03_domain_link`, `f03_operation_inbox`, `f03_preparation_intent`, `f03_command_ledger_identity_immutable`, `f03_dispatch_attempt_immutable`, `f03_operation_inbox_immutable` (+ no-delete triggers). |
+
+---
+
+## 3. Identity, principal and session primitives (existing, device/synthetic)
+
+| File | Key symbols | Verified facts |
+|---|---|---|
+| `iot/f02_registry.py` (blob `844c43ac…`) | `SyntheticAdministrator`, `Registry`, `ChannelBinding`, `ResourceBinding`, `Binding`, `_invalidate_sessions` L239, `_node_transition` L314, `_credential_transition` L331, `_resolve_principal` L347, `_register_binding` L259 | Registry owns tenant/plot/node/credential/binding state inside `BEGIN IMMEDIATE` transactions with rollback; transitions: node `pending→{active,revoked,retired}`, `active→{suspended,revoked,retired}`, `suspended→{active,revoked,retired}`, `revoked→{retired}`; credential `pending→{active,revoked}`, `active→{suspended,revoked}`, `suspended→{active,revoked}`; credential change invalidates active sessions with audit `authority_session_invalidated`. |
+| `iot/f02_registry_extension.py` (blob `2aa19f63…`) | `DDL` (12 entries), `validate_extension` | Adds `f02_registry_extension` marker (`registry_extension` version 1) and audit payload table. |
+| `iot/f02_sessions.py` (blob `bcead1bf…`) | `SyntheticPrincipal` L20, `ReplayState` L34, `validate_replay` L46, `SessionAuthority` L74, `Sessions` L84, `_authority` L104 | `SyntheticPrincipal(environment, principal_ref, credential_version)` — a **trusted harness reference only**, not a password/token/device claim. `_authority` resolves against `iot_credential_ref JOIN iot_node JOIN iot_tenant JOIN iot_deployment JOIN iot_binding_revision` where all statuses are `active`; refuses if `len(rows)!=1` or `claimed_node` mismatches. `start_boot` requires an administrator authorization; audit actor is `synthetic-principal:<principal_ref>`. |
+| `iot/f02_b23_validation.py` (blob `2b903ade…`) | `validate_boundary` | Managed admission boundary used by `Sessions`. |
+| `iot/f04_principal.py` (blob `e2f441f1…`) | `DerivedPrincipal`, `derive_f02_principal` L120, `simulated_context` L209, `broker_context` L227, `ISOLATED_ENVIRONMENT='sim'`, `BROKER_ENVIRONMENT='broker'`, `ATTESTATION_KEY` | Converts an `AuthenticatedPrincipalContext` into an F02 principal; **no authority lookup**; refuses outside the isolated environment; explicitly not an authorization module. |
+| `iot/f04_transport.py` (blob `91ac0906…`) | `AuthenticatedPrincipalContext` L113, `TransportDelivery`, `OutboundFrame`, `TransportPort`, `SimulationTransport` L361, `UnavailableTransport` L433 | Transport-owner claim about *who published*; `is_network_authenticated()` true only for `broker_authenticated_channel`; simulation source explicitly not authenticated. |
+| `iot/f01_contracts.py` (blob `33b3d633…`) | `Deployment`, `_identifier`, `_TOKEN = [A-Za-z0-9][A-Za-z0-9._~-]{0,127}\Z` (re.ASCII) | Identifier grammar; `Deployment(mode∈{simulation,physical}, environment)`. |
+| `iot/f03_authority.py` (blob `15ea5cde…`) | `AdmissionRefused` L55, `Admission` L59, `admit` L79, `_CREDENTIAL_SHAPED` L43 (`token`, `password`, …), `_UNRESOLVED` L50 (`raw_tenant`, `claim`, …), `FixtureOperationAdapter`, `CONNECTED_ADAPTER_REQUIREMENTS` | Caller-authority admission gate: accepts only a resolved `LedgerScope` + explicit `FixtureAuthorization`; refuses credential-shaped and unresolved-authority caller fields; explicitly **not** authentication (G01 owns authn, F02-C owns authority resolution). |
+| `iot/f03_contracts.py` (blob `7276cc8e…`) | `SCHEMA_VERSION=9`, `LEDGER_CONTRACT='f03-command-ledger/1'`, `LedgerScope` L639, `CommandSubmission`, `DeviceIdentity`, `ResourceIdentity`, `OperationIdentity`, `FixtureAuthorization`, `command_resource_key`, `command_digest`, `SIMULATION_MODE='simulation'`, `INTENTS=('pump_run','pump_stop','window_state')` | Resolved scope `(mode=simulation, environment, tenant_id, farm, plot)`; `LedgerScope` normalises farm/plot lower/strip; resource keys `v1:[farm,plot]` (pump) and `vent_v1:[farm,plot,"a"|"b"]` (window). |
+| `iot/f03_ledger.py` (blob `a3feb180…`) | `CommandRecord`, `transaction` L106, `issuance_transaction` L150, `submit` L281, `expire_command`, `cancel_command`, `get_command`, `find_by_request` | Command ledger write path; `submit` records a command with `authorization_provenance='fixture'`; failure records a refusal row without mutating authority. |
+| `iot/f03_clock.py` (blob `9c2bd55f…`) | `HIGH_WATER_COLUMN='trusted_high_water_utc'`, `high_water` L62, `admit` L75, `admit_outside_transaction` L107 | Durable monotonic trusted-time high-water in the ledger meta; regressed clock refused. |
+| `iot/f02c_read.py` (blob `bd49046c…`) | `ReadScope` L32, `ScopeRefused` L27, `INTERNAL_READ_CONTRACT_VERSION='f02c-internal-read/2'`, `node_status` L300, `channel_status` L674, `node_view` L825, `published_http_contract` L893 | Scoped internal read: `tenant_ids` authoritative; farm/plot narrow only; `node_scope`/`historical` explicit flags; projection revalidated against current authority; non-disclosing refusal. No HTTP route defined. |
+
+---
+
+## 4. API surface (read-only observation)
+
+| File | Symbol | Fact |
+|---|---|---|
+| `api/app.py` (blob `3f06c080…`) | `_trusted_adapter` L727 | The **only** auth-like check in the API: `AGRISENSE_TRUSTED_ADAPTER_TOKEN` env + header `x-agrisense-trusted-adapter-token`, `hmac.compare_digest`, fail-closed 403. Protects only `PUT /api/v1/irrigation/state` and `POST /api/v1/irrigation/confirmed-dose`. |
+| `api/app.py` | all other routes | Profiles, pump-simulation, vent-simulation, readings, workflow rely on caller-supplied farm/plot scope with **no user auth**. A6-G17 records this as a documented trust gap. |
+| `api/unified_workflow.py` (blob `448f4a68…`) | `WorkflowRequest.farm/plot` | Farm/plot are free request fields, not authority. |
+| `services/profile_service.py` (blob `4caab980…`) | profile registry | No identity coupling. |
+
+---
+
+## 5. Tests present at entry relevant to CP01 (excluded from P5's own count; run only as environment sanity)
+
+| Suite | Result at CP01 (evidence `existing-*.txt`, `junit-existing-*.xml`) |
+|---|---|
+| `tests/test_f02_b2_2_registry.py` | 26 passed |
+| `tests/test_f02_b2_3_sessions.py` | 60 passed |
+| `tests/test_f02_b2_managed_database.py` | 11 passed |
+| `tests/test_f03_cp02_isolated.py` | 40 passed |
+| `tests/test_f03_b07_matrix.py` | 17 passed |
+
+These prove the existing accepted primitives are intact in this environment. They are
+**not** counted toward P5's CP01 control total (P5 CP01 = 23 collected / 23 passed in
+`tests/parallel/p5_storage_auth/`).
+
+---
+
+## 6. Identity/ownership gaps in source (summary)
+
+- No human user, membership, or role model in the backend (A6-G01/G02/G03).
+- No ownership record on farms/plots; farm/plot is a scope attribute only (A6-G04/G05).
+- No crop-session entity; crop is a string key (A6-G06).
+- No network enrollment endpoint (A6-G07; P4 confirms none is specified).
+- Two SQLite authorities already coexist (`GreenhouseStore`, F02 managed DB, plus F03
+  ledger); consolidation is an owner decision (A6-G16/G14).
+- No production authn/authz, migration sequence, or backup/retention policy (A6-G08/G12/G13).

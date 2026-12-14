@@ -1,0 +1,10 @@
+# CP01 causal control mutant (descriptive only; never committed, never applied to repo)
+# Subject: iot/f02_sessions.py (extracted pivot L104 in disposable /tmp extraction)
+# Property under test: SyntheticPrincipal claimed_node mismatch MUST be refused.
+# Expected observation: pristine = CAUSAL_DENIAL_DETECTED=YES; mutant = CAUSAL_DENIAL_DETECTED=NO.
+
+--- a/iot/f02_sessions.py
++++ b/iot/f02_sessions.py
+@@ synthetic CP01 causal mutant (disposable /tmp copy only) @@
+-        if len(rows)!=1 or (claimed_node is not None and claimed_node!=rows[0][0]):
++        if len(rows)!=1:  # CP01 causal mutant: claimed-node comparison neutralised

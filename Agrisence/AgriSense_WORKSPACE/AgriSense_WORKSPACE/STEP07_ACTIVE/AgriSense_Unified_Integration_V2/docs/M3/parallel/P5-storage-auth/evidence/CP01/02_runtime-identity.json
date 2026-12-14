@@ -1,0 +1,33 @@
+{
+  "cpu_count": 2,
+  "environment_class": "DISPOSABLE_DEVELOPMENT_VENV_OUTSIDE_REPOSITORY",
+  "historical_p1_qualified_identity": {
+    "cpython": "3.12.12",
+    "openssl": "3.0.20",
+    "sqlite": "3.50.4"
+  },
+  "historical_p1_qualified_identity_claimed": false,
+  "machine": "x86_64",
+  "node": "e2b.local",
+  "openssl_version": "OpenSSL 3.0.20 7 Apr 2026",
+  "os_release": {
+    "BUG_REPORT_URL": "https://bugs.debian.org/",
+    "HOME_URL": "https://www.debian.org/",
+    "ID": "debian",
+    "NAME": "Debian GNU/Linux",
+    "PRETTY_NAME": "Debian GNU/Linux 12 (bookworm)",
+    "SUPPORT_URL": "https://www.debian.org/support",
+    "VERSION": "12 (bookworm)",
+    "VERSION_CODENAME": "bookworm",
+    "VERSION_ID": "12"
+  },
+  "platform": "Linux-6.1.158+-x86_64-with-glibc2.36",
+  "pytest_version": "9.2.0",
+  "python_executable": "/tmp/p5venv/bin/python",
+  "python_implementation": "CPython",
+  "python_version": "3.11.2 (main, Apr  8 2026, 01:58:00) [GCC 12.2.0]",
+  "rfc8785_version": "0.1.4",
+  "sqlite_version": "3.40.1",
+  "uid": 1001,
+  "venv_path": "/tmp/p5venv"
+}

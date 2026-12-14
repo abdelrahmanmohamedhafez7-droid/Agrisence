@@ -1,0 +1,66 @@
+{
+  "lane": "P5",
+  "group": "G01",
+  "checkpoint": "P5_CP01_SOURCE_AND_CONTRACT_INVENTORY",
+  "status": "CP01_BOUNDED_SYNTHETIC_CANDIDATE_READY_FOR_INDEPENDENT_REVIEW",
+  "classification": "SYNTHETIC_BOUNDED_AUTHORITY_VERIFICATION",
+  "repository": "abdelrahmanmohamedhafez7-droid/Agrisence",
+  "official_ref": "parallel/p5-g01-storage-auth",
+  "entry_head": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+  "execution_ref": "arena/f5cabea4-agrisence",
+  "tested_executable_commit": "1f196c7a6ac7d980f8934e506a9821d0319b3702",
+  "tested_executable_tree": "4d15ae2c2a83c8b6ead77a16c93fca7e1e8fe415",
+  "executable_subtree_oids": {
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p5_storage_auth": "73b7a48dd3470d946854ec05f00fd29ce92f08f8",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p5_storage_auth": "d8f8058c5cb2baed80091f3a31b3b2591899cbc3",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel": "e5f9c3aafc30746621e6800ea7c9790aa20670b0",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel": "d6eb42817ebfbe072e9718353e947e216b700e7f",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts": "271df122a464ebafbd8c3e2c7889a24446f9821d",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests": "7bcbf3b651a860ccfbd3d701334a930ae626a0f0"
+  },
+  "lane_accepted": false,
+  "project_accepted": false,
+  "g01_integrated_acceptance": false,
+  "general_central_approval": false,
+  "production_approved": false,
+  "merge_authorized": false,
+  "cp02_started": false,
+  "flags": {
+    "P5_CP01_COMPLETE": true,
+    "P5_CP02_AUTHORIZED": false,
+    "A5_A6_INT_01_CLOSED": false,
+    "HISTORICAL_P1_RUNTIME_CLAIMED": false
+  },
+  "cp01_results": {
+    "harness_tests_collected": 23,
+    "harness_tests_passed": 23,
+    "harness_tests_failed": 0,
+    "runner_ok": true,
+    "f02_denials": 9,
+    "f03_denials": 8,
+    "causal_detected": true,
+    "causal_mutant_committed": false,
+    "existing_suites_sanity_passed": 154
+  },
+  "requirement_status_counts": {
+    "EXISTING_VERIFIED": 2,
+    "EXISTING_PARTIAL": 7,
+    "MISSING": 2,
+    "BLOCKED_BY_AUTHORITATIVE_SOURCE": 1,
+    "PROPOSAL_REQUIRED": 0,
+    "EXTERNAL_INTEGRATION_PENDING": 0
+  },
+  "not_claimed": [
+    "P5_T01_AUTHENTICATED_PERMITTED_USER",
+    "PRODUCTION_AUTHENTICATION",
+    "PRODUCTION_AUTHORIZATION",
+    "PRODUCTION_IDENTITY_STORE",
+    "PRODUCTION_MIGRATION",
+    "G01_INTEGRATED_ACCEPTANCE",
+    "A6_INT_01_CLOSURE",
+    "A5_A6_CLOSURE"
+  ],
+  "next_action": "P5_CP02",
+  "generated_at_utc": "2026-12-14T20:54:27Z",
+  "manifest_self_hash_excluded": true
+}
