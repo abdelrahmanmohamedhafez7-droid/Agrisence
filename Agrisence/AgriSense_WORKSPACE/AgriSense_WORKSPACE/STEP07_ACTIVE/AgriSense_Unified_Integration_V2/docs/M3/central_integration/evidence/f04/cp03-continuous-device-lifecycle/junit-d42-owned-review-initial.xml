@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="0" skipped="0" tests="2" time="0.909" timestamp="2026-12-14T21:28:51.921520+00:00" hostname="e2b.local"><testcase classname="tests.test_f04_d42_disposable_review" name="test_populated_possible_send_survives_supervised_child_death_and_review" time="0.345"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+D42_SUPERVISION {"death_confirmed_wait_status": -9, "descendants_tested": false, "elapsed_seconds": 0.0034230370001751, "fault": "blocked_pipe_read_not_paho", "pidfd_used": true}
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d42_disposable_review" name="test_review_refuses_clean_assignment_without_changing_baseline" time="0.054"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase></testsuite></testsuites>
