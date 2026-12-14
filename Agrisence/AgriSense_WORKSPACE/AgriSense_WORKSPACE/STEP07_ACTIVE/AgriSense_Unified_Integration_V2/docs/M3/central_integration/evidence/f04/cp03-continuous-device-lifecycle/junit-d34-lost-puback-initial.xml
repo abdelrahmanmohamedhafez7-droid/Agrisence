@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="12.750" timestamp="2026-12-14T15:37:16.458534+00:00" hostname="e2b.local"><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_actual_stop_lost_puback_and_paho_qos1_retransmission" time="12.304"><failure message="AttributeError: property 'on_disconnect' of 'Client' object has no deleter">tests/test_f04_normal_receiver_reconcile.py:906: in test_actual_stop_lost_puback_and_paho_qos1_retransmission
+    _normal_run(tmp_path,f04_plugin_path,qualified=True,measurement=True,lost_puback_stop=True)
+tests/test_f04_normal_receiver_reconcile.py:363: in _normal_run
+    fault_patches.close()
+/usr/lib/python3.11/contextlib.py:597: in close
+    self.__exit__(None, None, None)
+/usr/lib/python3.11/contextlib.py:589: in __exit__
+    raise exc_details[1]
+/usr/lib/python3.11/contextlib.py:574: in __exit__
+    if cb(*exc_details):
+       ^^^^^^^^^^^^^^^^
+/usr/lib/python3.11/unittest/mock.py:1567: in __exit__
+    delattr(self.target, self.attribute)
+E   AttributeError: property 'on_disconnect' of 'Client' object has no deleter</failure></testcase></testsuite></testsuites>

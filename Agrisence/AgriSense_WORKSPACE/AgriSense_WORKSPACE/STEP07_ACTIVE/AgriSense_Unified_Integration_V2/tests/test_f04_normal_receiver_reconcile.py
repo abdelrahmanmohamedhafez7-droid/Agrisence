@@ -11,12 +11,12 @@ from test_f04_pump_connected import _fresh_tank
 import f04_lifecycle_support as L
 
 
-def _normal_run(tmp_path, f04_plugin_path, *, qualified, revoke=False, replay_check=False, stale=False, regress=False, expire=False, owner_fail=False, ordering_probe=False, inflight_probe=False, late_owner_probe=False, provenance_fault=False, credential_mismatch=False, transition_fault=False, late_failure=False, enrollment_bypass=False, version_mismatch=False, tamper_proof=False, correlation_fault=False, measurement=False, measurement_incomplete=False, confirm_fault=None, measurement_credential_fault=False, measurement_source_fault=False, measurement_short=False, measurement_excess=False, measurement_forged=False, measurement_no_source=False, measurement_late_failure=False, measurement_badversion=False, measurement_credential_bypass=False, measurement_missing_duration=False, uncertain_stop=False):
+def _normal_run(tmp_path, f04_plugin_path, *, qualified, revoke=False, replay_check=False, stale=False, regress=False, expire=False, owner_fail=False, ordering_probe=False, inflight_probe=False, late_owner_probe=False, provenance_fault=False, credential_mismatch=False, transition_fault=False, late_failure=False, enrollment_bypass=False, version_mismatch=False, tamper_proof=False, correlation_fault=False, measurement=False, measurement_incomplete=False, confirm_fault=None, measurement_credential_fault=False, measurement_source_fault=False, measurement_short=False, measurement_excess=False, measurement_forged=False, measurement_no_source=False, measurement_late_failure=False, measurement_badversion=False, measurement_credential_bypass=False, measurement_missing_duration=False, uncertain_stop=False, lost_puback_stop=False):
     assert f04_plugin_path is not None
     harness=BrokerHarness(directory=tmp_path/'broker',devices=[('d1','device-one')],
         node_for=lambda d:NODE,plugin=f04_plugin_path,
         source_patterns=('agrisense/up/+','agrisense/down/+'),device_trusted_downlinks=True)
-    run=harness.start();ledger=None;transport=None;device=None;executor=None;protection=None
+    run=harness.start();ledger=None;transport=None;device=None;executor=None;protection=None;fault_patches=None
     try:
         from f04_broker_support import BrokerClock
         clock=BrokerClock(start=datetime.now(timezone.utc).replace(microsecond=123456)) if measurement and not measurement_incomplete else lambda:datetime.now(timezone.utc)
@@ -249,7 +249,67 @@ def _normal_run(tmp_path, f04_plugin_path, *, qualified, revoke=False, replay_ch
             with receiver._connect() as c:
                 assert c.execute('SELECT state FROM device_pump').fetchone()[0]=='stopped'
             return
-        if uncertain_stop:
+        if lost_puback_stop:
+            # Fault at the decrypted socket read boundary: discard the PUBACK
+            # fixed-header byte before Paho's MQTT parser sees it, then force
+            # connection loss. No exception is injected after a successful ACK.
+            from unittest.mock import patch
+            from threading import Event
+            from contextlib import ExitStack
+            import inspect
+            client=transport._client
+            assert not client._out_messages  # no older QoS1 PUBACK can be mistaken for this one
+            drops=Event(); disconnected=Event(); reconnected=Event()
+            packets=[]; app_publishes=[]
+            recv=client._sock_recv; send=client._send_publish; publish=client.publish
+            on_disconnect=client.on_disconnect; on_connect=client.on_connect
+            dispatch=transport.dispatch
+            def interrupted_read(n):
+                data=recv(n)
+                if not drops.is_set() and n==1 and client._in_packet['command']==0 and data==b'\x40':
+                    drops.set()
+                    raise OSError('injected loss of PUBACK before MQTT parser')
+                return data
+            def record_protocol(*args,**kwargs):
+                bound=inspect.signature(send).bind(*args,**kwargs); bound.apply_defaults()
+                v=bound.arguments
+                packets.append((v['mid'],bytes(v['topic']),bytes(v['payload']),v['qos'],v['dup'],
+                    getattr(v['properties'],'MessageExpiryInterval',None)))
+                return send(*args,**kwargs)
+            def record_application(*args,**kwargs):
+                app_publishes.append((args,kwargs))
+                return publish(*args,**kwargs)
+            def disconnected_callback(*args):
+                on_disconnect(*args); disconnected.set()
+            def connected_callback(*args):
+                on_connect(*args); reconnected.set()
+            def short_wait(frame,**kwargs):
+                return dispatch(frame,timeout_s=2,**kwargs)
+            client._reconnect_on_failure=False
+            fault_patches=ExitStack()
+            fault_patches.enter_context(patch.object(client,'_sock_recv',side_effect=interrupted_read))
+            fault_patches.enter_context(patch.object(client,'_send_publish',side_effect=record_protocol))
+            fault_patches.enter_context(patch.object(client,'publish',side_effect=record_application))
+            client.on_disconnect=disconnected_callback; client.on_connect=connected_callback
+            fault_patches.callback(setattr,client,'on_disconnect',on_disconnect)
+            fault_patches.callback(setattr,client,'on_connect',on_connect)
+            fault_patches.enter_context(patch.object(transport,'dispatch',side_effect=short_wait))
+            stop_verdict=gw.dispatch_claimed(stop_claim,owner_token='stop-worker')
+            assert drops.wait(5) and disconnected.wait(5)
+            assert stop_verdict['wire']=='possibly_sent' and not stop_verdict['retry_eligible'],stop_verdict
+            assert stop_verdict['transport_entered'] and not stop_verdict['transport_reported_dispatched']
+            row=ledger.execute('SELECT state,reserved_at_utc,sent_at_utc FROM f03_command_outbox WHERE command_id=?',(issued.command_id,)).fetchone()
+            assert row[0]=='CLAIMED' and row[1] and row[2] is None
+            assert len(app_publishes)==1 and len(packets)==1 and packets[0][3:5]==(1,False)
+            with pump.store._connect() as c:
+                assert c.execute('SELECT state FROM pump_stop_authorizations').fetchone()[0]=='possibly_sent'
+            from services.persistence import GreenhouseStore
+            from services.pump_simulation import PumpSimulation
+            recovered_owner=PumpSimulation(GreenhouseStore(pump.store.db_path))
+            recovery_domains=domains_for(pump_domain(service=recovered_owner,farm='farm-1',plot='plot-1',water_source=_fresh_tank))
+            gw=L.integrated_gateway(executor=executor,environment=L.BROKER_ENV,transport=transport,
+                clock=clock,ledger_conn=ledger,enforce_preflight=False,domain_domains=recovery_domains)
+        elif uncertain_stop:
             from unittest.mock import patch
             original_record=f03_outbox._record_decision
             def interrupt_sent(*args,**kwargs):
@@ -288,12 +348,36 @@ def _normal_run(tmp_path, f04_plugin_path, *, qualified, revoke=False, replay_ch
             with pump.store._connect() as c:
                 assert c.execute('SELECT count(*) FROM pump_stop_publication_consumptions').fetchone()[0]==0
             return
-        if not uncertain_stop:
+        if not uncertain_stop and not lost_puback_stop:
             assert stop_verdict['wire']=='transmitted', json.dumps(stop_verdict,indent=2,default=str)
         if replay_check:
             assert replay_attempts == [True]
         execution=device.process_one(timeout=8)
         assert execution and receiver.snapshot(node,now=clock())['state']=='stopped'
+        if lost_puback_stop:
+            # The device execution proves broker forwarding before reconnect. The
+            # same Paho client, not the application, now resends its in-flight QoS1.
+            thread=client._thread
+            if thread is not None: thread.join(5)
+            assert client._thread is None
+            assert client.reconnect()==0 and client.loop_start()==0
+            assert reconnected.wait(8) and transport.session_present
+            duplicate_execution=device.process_one(timeout=8)
+            assert duplicate_execution and duplicate_execution['duplicate']
+            assert duplicate_execution['ack']==execution['ack'] and duplicate_execution['result']==execution['result']
+            assert len(app_publishes)==1 and len(packets)==2,packets
+            assert packets[0][:4]==packets[1][:4] and packets[1][4] is True
+            assert packets[0][5] and packets[1][5] and packets[1][5]<=packets[0][5]
+            refused=gw.dispatch_claimed(stop_claim,owner_token='stop-worker')
+            assert refused['wire']=='not_attempted' and len(app_publishes)==1,refused
+            print('D34_QOS_EVIDENCE',json.dumps({'mid':packets[0][0], 'topic':packets[0][1].decode(),
+                'original_dup':packets[0][4], 'retransmit_dup':packets[1][4],
+                'initial_expiry_s':packets[0][5], 'retransmit_expiry_s':packets[1][5],
+                'application_publishes':len(app_publishes), 'device_stop_effects':1,
+                'broker_session_present':transport.session_present},sort_keys=True))
+            with receiver._connect() as c:
+                assert c.execute("SELECT count(*) FROM device_commands WHERE intent='stop'").fetchone()[0]==1
+            fault_patches.close()
         if uncertain_stop:
             replay=receiver.receive(node,sent_frames[0],now=clock())
             assert replay['duplicate'] and replay['result']==execution['result'] and replay['ack']==execution['ack']
@@ -332,6 +416,15 @@ def _normal_run(tmp_path, f04_plugin_path, *, qualified, revoke=False, replay_ch
                     receipts.append(gw.admit_receipt(delivery,source_id='normal-stop'))
             else:
                 receipts.append(gw.admit_receipt(delivery,source_id='normal-stop'))
+        if lost_puback_stop:
+            # Repeated device evidence is delivered over MQTT and must remain
+            # idempotent. No test publishes a replacement STOP.
+            duplicates=[]
+            for _ in range(2):
+                repeat=transport.receive(timeout_s=8); assert repeat is not None
+                duplicates.append(gw.admit_receipt(repeat,source_id='normal-stop'))
+            assert all(item['applied']['outcome']=='duplicate' for item in duplicates),duplicates
+            assert ledger.execute("SELECT count(*) FROM f03_command_ledger WHERE intent='pump_stop'").fetchone()[0]==1
         if correlation_fault:
             assert all(item['domain_reconciliation']=='unfinished' for item in receipts)
             assert DomainLinkStore(ledger).get(issued.command_id) is None
@@ -690,6 +783,7 @@ def _normal_run(tmp_path, f04_plugin_path, *, qualified, revoke=False, replay_ch
             assert pump.get(status['operation_id'],now=clock())['status']=='confirmed'
             assert pump.accounting_for_resource(auth['resource_key'],now=clock())['delivered_today_ml']==expected
     finally:
+        if fault_patches:fault_patches.close()
         if device:device.close()
         if protection:protection.close()
         if transport:transport.close()
@@ -824,3 +918,7 @@ def test_measurement_consumer_independently_rejects_wrong_credential(tmp_path,f0
 
 def test_uncertain_stop_after_broker_acceptance_and_sent_persistence_interruption(tmp_path,f04_plugin_path):
     _normal_run(tmp_path,f04_plugin_path,qualified=True,measurement=True,uncertain_stop=True)
+
+
+def test_actual_stop_lost_puback_and_paho_qos1_retransmission(tmp_path,f04_plugin_path):
+    _normal_run(tmp_path,f04_plugin_path,qualified=True,measurement=True,lost_puback_stop=True)

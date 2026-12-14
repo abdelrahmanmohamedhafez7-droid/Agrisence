@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="0" skipped="0" tests="1" time="12.713" timestamp="2026-12-14T15:38:07.783448+00:00" hostname="e2b.local"><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_actual_stop_lost_puback_and_paho_qos1_retransmission" time="12.400"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+D34_QOS_EVIDENCE {"application_publishes": 1, "broker_session_present": true, "device_stop_effects": 1, "initial_expiry_s": 60, "mid": 3, "original_dup": false, "retransmit_dup": true, "retransmit_expiry_s": 60, "topic": "agrisense/down/n"}
+D32_ACCOUNTING_EVIDENCE {"accounting_delta_ml": 140.0, "confirmation_event_id": "f04-authenticated-measurement:result:af23eee6fbeb8aa13bc8090898331b4a2659b8a5cf2f6857310b11340c55f38e", "duration_s": 7.0, "measurement_receipt_id": "result:af23eee6fbeb8aa13bc8090898331b4a2659b8a5cf2f6857310b11340c55f38e", "operation_id": "sim-f03-4e4813a9f6804f606e7c40c72e2afede", "run_command_id": "cmd-4ae5f926101d4c4885a5327e8801d50b", "sensor_flow_ml_per_min": 1200.0, "start": "2026-12-14T15:38:10.123456Z", "stop": "2026-12-14T15:38:17.123456Z", "stop_command_id": "cmd-98701d77a77f41b5b4c7ed072cdb43e9"}
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase></testsuite></testsuites>
