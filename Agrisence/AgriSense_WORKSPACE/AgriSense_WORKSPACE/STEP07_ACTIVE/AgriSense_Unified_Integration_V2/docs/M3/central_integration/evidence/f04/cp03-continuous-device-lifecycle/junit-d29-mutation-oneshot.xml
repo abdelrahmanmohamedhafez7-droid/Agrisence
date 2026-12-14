@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="2.118" timestamp="2026-12-14T12:38:45.330879+00:00" hostname="e2b.local"><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_normal_stop_admission_cannot_be_consumed_twice" time="1.888"><failure message="Failed: DID NOT RAISE IntegrityError">tests/test_f04_normal_receiver_reconcile.py:267: in test_normal_stop_admission_cannot_be_consumed_twice
+    _normal_run(tmp_path, f04_plugin_path, qualified=True, replay_check=True)
+tests/test_f04_normal_receiver_reconcile.py:213: in _normal_run
+    stop_verdict=gw.dispatch_claimed(stop_claim,owner_token='stop-worker')
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+iot/f04_gateway.py:1155: in dispatch_claimed
+    outcome = outbox.dispatch(self._ledger_conn, claim, adapter,
+iot/f03_outbox.py:515: in dispatch
+    _OutboxTransportAdapter.send(adapter, command=fresh,
+iot/f04_gateway.py:1527: in send
+    consumed = owner.consume_reserved_stop_publication(ledger=self._conn, submission=submission,
+tests/test_f04_normal_receiver_reconcile.py:99: in twice
+    with pytest.raises(sqlite3.IntegrityError, match='stop admission already consumed'):
+E   Failed: DID NOT RAISE IntegrityError</failure></testcase></testsuite></testsuites>

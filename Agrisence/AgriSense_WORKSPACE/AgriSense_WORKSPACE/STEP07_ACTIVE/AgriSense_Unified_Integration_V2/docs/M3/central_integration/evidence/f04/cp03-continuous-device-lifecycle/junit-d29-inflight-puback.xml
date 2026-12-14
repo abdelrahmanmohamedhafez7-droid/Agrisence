@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="1.957" timestamp="2026-12-14T12:38:22.248211+00:00" hostname="e2b.local"><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_handoff_releases_authority_lease_before_puback" time="1.732"><failure message="AttributeError: property 'on_publish' of 'Client' object has no deleter">tests/test_f04_normal_receiver_reconcile.py:288: in test_handoff_releases_authority_lease_before_puback
+    _normal_run(tmp_path, f04_plugin_path, qualified=True, inflight_probe=True)
+tests/test_f04_normal_receiver_reconcile.py:200: in _normal_run
+    with patch.object(transport._client,'publish',side_effect=publish_and_revoke), \
+/usr/lib/python3.11/unittest/mock.py:1567: in __exit__
+    delattr(self.target, self.attribute)
+E   AttributeError: property 'on_publish' of 'Client' object has no deleter</failure></testcase></testsuite></testsuites>

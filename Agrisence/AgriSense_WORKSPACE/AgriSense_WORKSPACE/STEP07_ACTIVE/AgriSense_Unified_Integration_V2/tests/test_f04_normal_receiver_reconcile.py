@@ -11,7 +11,7 @@ from test_f04_pump_connected import _fresh_tank
 import f04_lifecycle_support as L
 
 
-def _normal_run(tmp_path, f04_plugin_path, *, qualified, revoke=False, replay_check=False, stale=False, regress=False, expire=False, owner_fail=False):
+def _normal_run(tmp_path, f04_plugin_path, *, qualified, revoke=False, replay_check=False, stale=False, regress=False, expire=False, owner_fail=False, ordering_probe=False, inflight_probe=False, late_owner_probe=False):
     assert f04_plugin_path is not None
     harness=BrokerHarness(directory=tmp_path/'broker',devices=[('d1','device-one')],
         node_for=lambda d:NODE,plugin=f04_plugin_path,
@@ -131,6 +131,113 @@ def _normal_run(tmp_path, f04_plugin_path, *, qualified, revoke=False, replay_ch
                 record_f03_authority(ledger, device_id='dev-1', session_id='new-session', authority_revision=2)
                 return result
             pump.admit_reserved_stop_publication=supersede
+        if ordering_probe:
+            from unittest.mock import patch
+            from iot.f04_transport import OutboundFrame
+            from iot.f02_sessions import SyntheticPrincipal
+            from iot import f03_connected
+            from threading import Event
+            import pytest
+            called=Event(); revoked=Event(); published=[]
+            original_frame=OutboundFrame.for_command
+            original_publish=transport._client.publish
+            def record_publish(*args, **kwargs):
+                published.append((args,kwargs))
+                return original_publish(*args,**kwargs)
+            def revoke_between(**kwargs):
+                if not called.is_set():
+                    called.set()
+                    assert NODE not in gw._coordinator.leases._owners
+                    with pump.store._connect() as c:
+                        assert c.execute('SELECT count(*) FROM pump_stop_publication_consumptions').fetchone()[0]==1
+                    row=ledger.execute('SELECT state,reserved_at_utc,sent_at_utc FROM f03_command_outbox WHERE command_id=?',(issued.command_id,)).fetchone()
+                    assert row[0]=='CLAIMED' and row[1] and row[2] is None
+                    assert f03_connected.current_authority(ledger,NODE).session_id=='s1'
+                    principal=SyntheticPrincipal(L.BROKER_ENV,'principal',1)
+                    gw._coordinator.revoke_under_lease(node_id=NODE,mutation=lambda:
+                        executor.revoke_session(principal,'s1',claimed_node=NODE).result(timeout=30))
+                    with pytest.raises(Exception):
+                        executor.authorize_session(principal,'s1',claimed_node=NODE).result(timeout=30)
+                    assert not published
+                    revoked.set()
+                return original_frame(**kwargs)
+            with patch.object(OutboundFrame,'for_command',side_effect=revoke_between), \
+                 patch.object(transport._client,'publish',side_effect=record_publish):
+                stop_verdict=gw.dispatch_claimed(stop_claim,owner_token='stop-worker')
+            assert called.is_set() and revoked.is_set()
+            assert stop_verdict['wire']=='not_attempted' and stop_verdict['retry_eligible'] is False
+            assert published==[] and device.process_one(timeout=.3) is None
+            with receiver._connect() as c:
+                assert c.execute("SELECT count(*) FROM device_commands WHERE intent='stop'").fetchone()[0]==0
+                assert c.execute('SELECT state FROM device_pump').fetchone()[0]=='running'
+            with pump.store._connect() as c:
+                assert c.execute('SELECT count(*) FROM pump_stop_publication_consumptions').fetchone()[0]==1
+            return
+        if late_owner_probe:
+            from unittest.mock import patch
+            from iot.f04_transport import OutboundFrame
+            original_frame=OutboundFrame.for_command
+            original_publish=transport._client.publish
+            invoked=[]; failed=[]
+            def fail_before_publish(**kwargs):
+                if not failed:
+                    with pump.store._connect() as c:
+                        assert c.execute('SELECT count(*) FROM pump_stop_publication_consumptions').fetchone()[0]==1
+                    result=pump.transition(status['operation_id'],event_type='fail',event_id='failure-after-consumption',
+                        expected_version=status['version'], farm='farm-1', plot='plot-1', now=clock(),
+                        simulation=True, simulation_confirmed=True, evidence={'reason':'protective fault'})
+                    assert result['status']=='failed'
+                    failed.append(True)
+                return original_frame(**kwargs)
+            def record_publish(*args, **kwargs):
+                invoked.append(True)
+                return original_publish(*args, **kwargs)
+            with patch.object(OutboundFrame,'for_command',side_effect=fail_before_publish), \
+                 patch.object(transport._client,'publish',side_effect=record_publish):
+                stop_verdict=gw.dispatch_claimed(stop_claim,owner_token='stop-worker')
+            assert failed and stop_verdict['wire']=='not_attempted' and not invoked
+            assert device.process_one(timeout=.3) is None
+            with receiver._connect() as c:
+                assert c.execute("SELECT count(*) FROM device_commands WHERE intent='stop'").fetchone()[0]==0
+                assert c.execute('SELECT state FROM device_pump').fetchone()[0]=='running'
+            return
+        if inflight_probe:
+            from unittest.mock import patch
+            from threading import Event, Thread
+            from iot.f02_sessions import SyntheticPrincipal
+            completed=Event(); errors=[]; worker=[]
+            original_publish=transport._client.publish
+            original_callback=transport._client.on_publish
+            def revoke_after_publish():
+                try:
+                    principal=SyntheticPrincipal(L.BROKER_ENV,'principal',1)
+                    gw._coordinator.revoke_under_lease(node_id=NODE,mutation=lambda:
+                        executor.revoke_session(principal,'s1',claimed_node=NODE).result(timeout=30))
+                except Exception as exc:
+                    errors.append(exc)
+                finally:
+                    completed.set()
+            def publish_and_revoke(*args, **kwargs):
+                result=original_publish(*args,**kwargs)
+                thread=Thread(target=revoke_after_publish)
+                worker.append(thread); thread.start()
+                return result
+            def hold_puback(*args):
+                assert completed.wait(8), 'authority lease remained held while waiting for PUBACK'
+                original_callback(*args)
+            transport._client.on_publish=hold_puback
+            try:
+                with patch.object(transport._client,'publish',side_effect=publish_and_revoke):
+                    stop_verdict=gw.dispatch_claimed(stop_claim,owner_token='stop-worker')
+            finally:
+                transport._client.on_publish=original_callback
+            assert completed.is_set() and not errors and len(worker)==1
+            worker[0].join(3)
+            assert stop_verdict['wire']=='transmitted'
+            assert device.process_one(timeout=8)
+            with receiver._connect() as c:
+                assert c.execute('SELECT state FROM device_pump').fetchone()[0]=='stopped'
+            return
         stop_verdict=gw.dispatch_claimed(stop_claim,owner_token='stop-worker')
         if not qualified or revoke or stale or regress or expire or owner_fail:
             assert stop_verdict['wire']=='not_attempted' and stop_verdict['retry_eligible'] is False
@@ -151,7 +258,29 @@ def _normal_run(tmp_path, f04_plugin_path, *, qualified, revoke=False, replay_ch
             receipts.append(gw.admit_receipt(delivery,source_id='normal-stop'))
         assert [item['outcome'] for item in receipts]==['acknowledged','recorded'], receipts
         assert all(item['applied']['command_id']==issued.command_id for item in receipts)
-        assert receipts[1]['domain_reconciliation']=='unfinished'  # stop-owner observation remains open
+        assert receipts[0]['domain_reconciliation']=='stop_correlated_ack'
+        assert receipts[1]['domain_reconciliation']=='stop_observation_unqualified'
+        assert receipts[1]['applied']['reason']=='REPORTED_UNKNOWN'
+        stop_link=DomainLinkStore(ledger).get(issued.command_id)
+        assert stop_link is not None and stop_link.resolved and stop_link.operation_id==status['operation_id']
+        assert DomainLinkStore(ledger).get(cmd.command_id)==link
+        # Reconstruction uses persisted evidence, does not resend or advance owner.
+        recovered=L.integrated_gateway(executor=executor,environment=L.BROKER_ENV,transport=transport,
+             clock=clock,ledger_conn=ledger,enforce_preflight=False,domain_domains=domains)
+        result=recovered._domain_coordinator.reconcile_on_receipt(issued,kind='result')
+        assert result['axis']=='stop_observation_unqualified' and result['domain_advanced'] is False
+        # The inbox does not durably preserve the authenticated transport principal
+        # or F02 session verdict; it cannot alone authorize owner observation.
+        from iot import f03_inbox
+        from iot.f04_domain_reconciliation import DomainReconciliationRefused
+        import pytest
+        result_rows=[json.loads(r[3]) for r in f03_inbox.receipts_for(ledger,issued.command_id) if r[1]=='result']
+        assert len(result_rows)==1 and result_rows[0]['reported_state']=='stopped'
+        assert all(k not in result_rows[0] for k in ('principal_ref','credential_version','session_id','boot_id','binding_revision'))
+        with pytest.raises(DomainReconciliationRefused,match='summary_contradicts_durable_receipt'):
+            recovered._domain_coordinator.reconcile_on_receipt(issued,kind='result',outcome='failed')
+        assert DomainLinkStore(ledger).get(issued.command_id)==stop_link
+        assert pump.get(status['operation_id'],now=clock())['status']=='simulated_running'
         if replay_check:
             again=gw.dispatch_claimed(stop_claim,owner_token='stop-worker')
             assert again['wire']=='not_attempted' and device.process_one(timeout=.3) is None
@@ -202,3 +331,15 @@ def test_normal_stop_expired_at_handoff_cannot_publish(tmp_path,f04_plugin_path)
 
 def test_normal_stop_owner_failure_after_admission_cannot_publish(tmp_path,f04_plugin_path):
     _normal_run(tmp_path, f04_plugin_path, qualified=True, owner_fail=True)
+
+
+def test_revocation_between_consumption_and_handoff(tmp_path,f04_plugin_path):
+    _normal_run(tmp_path, f04_plugin_path, qualified=True, ordering_probe=True)
+
+
+def test_handoff_releases_authority_lease_before_puback(tmp_path,f04_plugin_path):
+    _normal_run(tmp_path, f04_plugin_path, qualified=True, inflight_probe=True)
+
+
+def test_owner_failure_after_consumption_before_handoff_refuses(tmp_path,f04_plugin_path):
+    _normal_run(tmp_path, f04_plugin_path, qualified=True, late_owner_probe=True)

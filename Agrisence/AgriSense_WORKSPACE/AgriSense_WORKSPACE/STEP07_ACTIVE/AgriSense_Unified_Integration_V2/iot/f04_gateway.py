@@ -1539,6 +1539,55 @@ class _OutboxTransportAdapter:
             except Exception as exc:
                 raise outbox.DispatchInterrupted('stop consuming handoff refused') from exc
 
+        handoff_context = None
+        if durable.intent == 'pump_stop':
+            from contextlib import contextmanager
+            from iot.f04_mqtt_adapter import MqttPrePublishRefused
+            from iot import f03_outbox as _outbox, f03_ledger as _ledger, f03_clock as _clock
+            from iot.f03_contracts import compare_instants
+
+            @contextmanager
+            def _ordered_handoff():
+                # Linearization is the call to paho publish while this lease is
+                # held. Consumption alone is not handoff. No DB transaction is
+                # held here, and the lease exits before waiting for PUBACK.
+                with gateway._coordinator.leases.acquire(durable.node_id, purpose='publication') as lease:
+                    try:
+                        latest = f03_connected.current_authority(self._conn, durable.node_id)
+                        state = gateway._coordinator._read_authority(
+                            principal, current.session_id, durable.node_id, generation=lease.generation)
+                        if latest != current or (state.node_id, state.session_id, state.boot_id,
+                                state.binding_revision, state.credential_version) != (
+                                current.node_id, current.session_id, current.boot_id,
+                                current.binding_revision, mapping.credential_version):
+                            raise ValueError('authority changed before handoff')
+                        live = _ledger.get_command(self._conn, self._command_id)
+                        # Observe protective owner transitions again at handoff;
+                        # this is a separate owner transaction, not an atomic
+                        # cross-store or network-held lock.
+                        owner_state = owner.get(durable.operation_id, now=gateway._clock())
+                        claim = self._conn.execute(
+                            'SELECT attempt_no,state,owner_token,reserved_at_utc,reserved_by,sent_at_utc '
+                            'FROM f03_command_outbox WHERE command_id=? ORDER BY attempt_no',
+                            (self._command_id,)).fetchall()
+                        now = gateway._now()
+                        high = _clock.high_water(self._conn)
+                        if (high is None or compare_instants(now, high) < 0 or
+                            compare_instants(now, consumed['consumed_at_utc']) < 0 or
+                            live is None or live.disposition != 'AUTHORIZED' or
+                            owner_state.get('status') != 'simulated_running' or
+                            owner_state.get('version') != submission.operation.operation_version or
+                            owner_state.get('resource_key') != durable.resource_key or
+                            _outbox._authority_refusal(self._conn, live, now) is not None or
+                            compare_instants(now, live.expires_at_utc) >= 0 or len(claim) != 1 or
+                            claim[0][0:3] != (attempt_no, 'CLAIMED', token) or
+                            not claim[0][3] or claim[0][4] != token or claim[0][5] is not None):
+                            raise ValueError('reservation, authority, clock or expiry changed before handoff')
+                    except Exception as exc:
+                        raise MqttPrePublishRefused('stop authority refused before handoff') from exc
+                    yield
+            handoff_context = _ordered_handoff()
+
         payload = transmitted
         digest = _sha256(payload)
 
@@ -1569,13 +1618,15 @@ class _OutboxTransportAdapter:
             if durable.intent == 'pump_stop':
                 # Do not let an instance-level replacement dispatch become the
                 # effecting adapter after the gateway's transport check.
-                result = MqttTransport.dispatch(self._transport, frame)
+                result = MqttTransport.dispatch(self._transport, frame,
+                                                handoff_context=handoff_context)
             else:
                 result = self._transport.dispatch(frame)
         except MqttPrePublishRefused as exc:
             # A consumed stop is never automatically replaced even when the
             # transport knows publication had not begun.
             if durable.intent == 'pump_stop':
+                self.transport_entered = False  # transport proved publish was not invoked
                 raise outbox.DispatchInterrupted('consumed stop pre-publish refusal') from exc
             raise outbox.DispatchFailure(f'pre_publish_refused: {exc}') from exc
         except TransportError as exc:

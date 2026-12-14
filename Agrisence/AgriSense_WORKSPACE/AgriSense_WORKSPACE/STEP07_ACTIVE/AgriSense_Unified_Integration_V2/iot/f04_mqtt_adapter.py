@@ -829,7 +829,7 @@ class MqttTransport(TransportPort):
     # Outbound
     # ------------------------------------------------------------------ #
     def dispatch(self, frame: OutboundFrame, *,
-                 timeout_s: float | None = None) -> DispatchResult:
+                 timeout_s: float | None = None, handoff_context=None) -> DispatchResult:
         """Publish one frame and report what the BROKER did with it."""
         if self._closed:
             raise TransportUnavailable('the MQTT transport is closed')
@@ -873,12 +873,16 @@ class MqttTransport(TransportPort):
                 raise MqttPrePublishRefused('MQTT5 expiry property unavailable') from exc
 
         event = threading.Event()
-        with self._publish_ack_lock:
-            info = self._client.publish(frame.topic, payload=frame.raw_payload,
-                                        qos=1, retain=False, properties=properties)
-            if info.rc != 0:
-                raise MqttTransportRefused(f'publish rejected locally with rc={info.rc}')
-            self._ack_events[info.mid] = event
+        from contextlib import nullcontext
+        # The optional gateway-owned boundary orders authority changes through
+        # the actual publish invocation, not through the potentially long PUBACK wait.
+        with handoff_context if handoff_context is not None else nullcontext():
+            with self._publish_ack_lock:
+                info = self._client.publish(frame.topic, payload=frame.raw_payload,
+                                            qos=1, retain=False, properties=properties)
+                if info.rc != 0:
+                    raise MqttTransportRefused(f'publish rejected locally with rc={info.rc}')
+                self._ack_events[info.mid] = event
 
         wait_for = 10.0 if timeout_s is None else timeout_s
         received = event.wait(wait_for)

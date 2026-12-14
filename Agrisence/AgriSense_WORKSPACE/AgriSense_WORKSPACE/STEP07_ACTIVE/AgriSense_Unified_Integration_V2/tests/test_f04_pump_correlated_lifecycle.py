@@ -379,7 +379,8 @@ def test_C02_2_a_receipt_for_another_command_cannot_advance_this_operation(
     # plot would edit the accepted fixture's contract to suit this test.
     ledger_b = L.admitted_ledger(tmp_path, name='c02-2b-led')
     service_b = _pump_service(tmp_path, 'c02-2b.sqlite')
-    record_f03_authority(ledger_b, device_id='dev-2')
+    # _submission binds dev-1; separate ledgers already make the commands independent.
+    record_f03_authority(ledger_b, device_id='dev-1')
     _auth_a, issued_a = _issue_after_authority(ledger, service, 'req-c02-2a', clock)
     _auth_b, issued_b = _issue_after_authority(ledger_b, service_b, 'req-c02-2b', clock)
     cmd_a, cmd_b = issued_a.command, issued_b.command

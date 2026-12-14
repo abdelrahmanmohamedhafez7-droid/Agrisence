@@ -509,6 +509,115 @@ class DomainReconciliationCoordinator:
         return None
 
     # -- step 4: reconcile (receipt-driven, idempotent) ---------------------- #
+    def _correlate_consumed_stop(self, command, *, kind):
+        """Recover the original operation link from immutable stop evidence.
+
+        This establishes correlation only. It is not an authenticated owner
+        observation or water measurement, and never invokes a pump transition.
+        """
+        import hashlib
+        import json
+        import rfc8785
+        from iot import f03_connected, f03_domain, f03_ledger, f03_prepare
+        from services.pump_simulation import PumpSimulation, _fingerprint
+
+        if kind not in ('ack', 'result') or command.intent != 'pump_stop':
+            raise DomainReconciliationRefused('correlate', 'unsupported_stop_receipt')
+        if f03_ledger.get_command(self._conn, command.command_id) != command:
+            raise DomainReconciliationRefused('correlate', 'stop_durable_command_mismatch')
+        durable = self._admitted_receipt(command.command_id, kind)
+        wire = self._conn.execute(
+            'SELECT wire_payload,wire_payload_sha256,wire_sha256,wire_session_id,wire_device_id,'
+            'wire_issuer_node,wire_authority_revision FROM f03_command_ledger WHERE command_id=?',
+            (command.command_id,)).fetchone()
+        if durable is None or wire is None or wire[0] is None:
+            raise DomainReconciliationRefused('correlate', 'stop_receipt_or_wire_missing')
+        content_bytes = bytes(wire[0]); digest = hashlib.sha256(content_bytes).hexdigest()
+        payload = _receipt_payload(durable[3]) or {}
+        if (digest != wire[1] or digest != wire[2] or durable[2] != digest or
+                payload.get('command_id') != command.command_id or payload.get('command_sha256') != digest):
+            raise DomainReconciliationRefused('correlate', 'stop_receipt_wire_mismatch')
+        f03_connected._revalidated_command(self._conn, {'command_id':command.command_id,
+            'node_id':command.node_id, 'wire_payload':content_bytes, 'wire_sha256':digest})
+        content = json.loads(content_bytes)
+        wrapper_hash = hashlib.sha256(rfc8785.dumps({'content':content,'session_id':wire[3],
+                                                    'sha256':digest})).hexdigest()
+        links = f03_domain.DomainLinkStore(self._conn)
+        origin, target, target_version = f03_domain.validate_original_stop_link(command, links)
+        run = f03_ledger.get_command(self._conn, command.parameters['stop_run_command_id'])
+        if (run is None or run.intent != 'pump_run' or run.operation_id != target or
+                target != command.operation_id or target_version != command.operation_version or
+                (run.mode,run.environment,run.tenant_id,run.farm,run.plot,run.node_id,run.device_id,run.resource_key) !=
+                (command.mode,command.environment,command.tenant_id,command.farm,command.plot,
+                 command.node_id,command.device_id,command.resource_key) or
+                origin.event_id != f03_domain.correlation_event_id(run.command_id)):
+            raise DomainReconciliationRefused('correlate','stop_original_run_mismatch')
+        issued = f03_connected._durable_run_for_operation(self._conn, run.operation_id)
+        if issued['command_id'] != run.command_id:
+            raise DomainReconciliationRefused('correlate','stop_original_run_ambiguous')
+        f03_connected._revalidated_command(self._conn, issued)
+        run_identity = self._conn.execute(
+            'SELECT wire_session_id,wire_device_id,wire_issuer_node,wire_authority_revision '
+            'FROM f03_command_ledger WHERE command_id=?', (run.command_id,)).fetchone()
+        if run_identity is None or tuple(run_identity) != tuple(wire[3:7]):
+            raise DomainReconciliationRefused('correlate','stop_run_issuance_mismatch')
+        prep = self._conn.execute('SELECT environment,resource_key,event_id,domain_operation_id,state,command_id '
+             'FROM f03_preparation_intent WHERE request_id=?',(run.request_id,)).fetchone()
+        if prep is None or tuple(prep)[1:] != (run.resource_key, f03_prepare.preparation_event_id(run.request_id),
+                                                run.operation_id,'linked',run.command_id):
+            raise DomainReconciliationRefused('correlate','stop_original_preparation_mismatch')
+        binding = self._domain_for(command)
+        owner = binding.get('service') if isinstance(binding,dict) else None
+        if not isinstance(owner, PumpSimulation) or (binding.get('farm'),binding.get('plot')) != (run.farm,run.plot):
+            raise DomainReconciliationRefused('correlate','stop_owner_unavailable')
+        with owner.store._lock, owner.store._connect() as c:
+            saved = c.execute('SELECT * FROM pump_stop_command_bindings WHERE command_id=?',(command.command_id,)).fetchone()
+            if saved is None:
+                raise DomainReconciliationRefused('correlate','stop_binding_missing')
+            auth = c.execute('SELECT * FROM pump_stop_authorizations WHERE authorization_id=?',(saved['authorization_id'],)).fetchone()
+            marker = c.execute('SELECT admission_digest FROM pump_stop_admissions WHERE authorization_id=?',(saved['authorization_id'],)).fetchone()
+            intent = c.execute('SELECT * FROM pump_stop_publication_intents WHERE authorization_id=?',(saved['authorization_id'],)).fetchone()
+            admission = c.execute('SELECT * FROM pump_stop_publication_admissions WHERE authorization_id=?',(saved['authorization_id'],)).fetchone()
+            consumption = c.execute('SELECT * FROM pump_stop_publication_consumptions WHERE authorization_id=?',(saved['authorization_id'],)).fetchone()
+            if auth is None or marker is None or intent is None or admission is None or consumption is None:
+                raise DomainReconciliationRefused('correlate','stop_publication_lineage_missing')
+            fields = tuple(auth[name] for name in ('authorization_id','request_key','run_command_id','device_operation_id',
+                'domain_operation_id','owner_version','creation_event_id','resource_key','deployment_mode',
+                'deployment_environment','tenant_id','node_id','issuance_session_id','expires_at_utc','request_digest'))
+            if (marker['admission_digest'] != hashlib.sha256(_fingerprint(list(fields)).encode()).hexdigest() or
+                (auth['run_command_id'],auth['device_operation_id'],auth['domain_operation_id'],auth['owner_version'],
+                 auth['creation_event_id'],auth['resource_key'],auth['deployment_mode'],auth['deployment_environment'],
+                 auth['tenant_id'],auth['node_id'],auth['issuance_session_id'],auth['expires_at_utc'],auth['request_digest']) !=
+                (run.command_id,run.operation_id,target,target_version,prep[2],run.resource_key,run.mode,run.environment,
+                 run.tenant_id,run.node_id,wire[3],command.expires_at_utc,command.request_digest) or
+                (saved['wire_sha256'],saved['authority_revision'],saved['session_id']) != (digest,wire[6],wire[3]) or
+                (wire[4],wire[5]) != (command.device_id,command.node_id) or
+                (admission['command_id'],admission['wire_sha256'],admission['wrapper_sha256'],admission['attempt_no'],admission['owner_token_sha256']) !=
+                (command.command_id,digest,wrapper_hash,intent['attempt_no'],intent['owner_token_sha256']) or
+                consumption['command_id'] != command.command_id):
+                raise DomainReconciliationRefused('correlate','stop_publication_lineage_mismatch')
+            record = owner._row(c,target)
+            if record is None:
+                raise DomainReconciliationRefused('correlate','stop_owner_operation_missing')
+            owner._validate_stop_owner_identity(c,record,{'run':run,'target':target,'creation_event_id':prep[2]})
+            claims = self._conn.execute('SELECT attempt_no,owner_token,reserved_at_utc,reserved_by FROM f03_command_outbox '
+                                        'WHERE command_id=? ORDER BY attempt_no',(command.command_id,)).fetchall()
+            if (len(claims)!=1 or claims[0][0] != intent['attempt_no'] or not claims[0][2] or
+                claims[0][2] != admission['reserved_at_utc'] or claims[0][1] != claims[0][3] or
+                hashlib.sha256(claims[0][1].encode()).hexdigest() != intent['owner_token_sha256']):
+                raise DomainReconciliationRefused('correlate','stop_reservation_mismatch')
+        event = f03_domain.correlation_event_id(command.command_id)
+        existing = links.get(command.command_id)
+        if existing is not None and (existing.resource_key != command.resource_key or
+                existing.event_id != event or (existing.operation_id is not None and existing.operation_id != target)):
+            raise DomainReconciliationRefused('correlate','stop_correlation_conflict')
+        if existing is not None and existing.resolved:
+            return existing
+        links.record_intent(command_id=command.command_id,resource_key=command.resource_key,event_id=event,now_utc=self._now())
+        links.record_resolution(command_id=command.command_id,operation_id=target,duplicate=existing is not None,now_utc=self._now())
+        self._conn.commit()
+        return links.get(command.command_id)
+
     def reconcile_on_receipt(self, command, *, kind: str, outcome: Optional[str] = None,
                              observed_at: Optional[str] = None) -> dict:
         """Advance the domain operation from an ADMITTED DURABLE RECEIPT, never a summary.
@@ -536,6 +645,19 @@ class DomainReconciliationCoordinator:
         from iot import f03_domain
 
         links = f03_domain.DomainLinkStore(self._conn)
+        if getattr(command, 'intent', None) == 'pump_stop':
+            receipt = self._admitted_receipt(command.command_id, kind)
+            if receipt is not None:
+                verdict = _receipt_verdict(kind, receipt[3])
+                instant = _receipt_observed_at(receipt[3])
+                if (outcome is not None and outcome != verdict) or (
+                        observed_at is not None and observed_at != instant):
+                    raise DomainReconciliationRefused('reconcile','summary_contradicts_durable_receipt')
+            link = self._correlate_consumed_stop(command, kind=kind)
+            return {'domain_advanced': False,
+                    'axis': 'stop_correlated_ack' if kind == 'ack' else 'stop_observation_unqualified',
+                    'status': None, 'domain_outcome': 'unconfirmed',
+                    'reason': 'durable transport-principal observation qualification is not yet established'}
         link = links.get(command.command_id)
         if link is None or not link.operation_id:
             raise DomainReconciliationRefused(
