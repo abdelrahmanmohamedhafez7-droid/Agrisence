@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="0" skipped="0" tests="26" time="4.032" timestamp="2026-12-14T22:48:26.740863+00:00" hostname="e2b.local"><testcase classname="tests.test_f03_d45_owner_store_exclusion" name="test_f03_flock_does_not_exclude_separate_owner_writer" time="0.492"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f03_d45_owner_store_exclusion" name="test_recovery_exclusion_blocks_real_owner_writer_then_releases" time="0.824"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f03_d45_owner_store_exclusion" name="test_recovery_lock_failure_releases_both_flocks" time="0.271"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f03_d45_owner_store_exclusion" name="test_state_token_changes_after_protective_owner_mutation" time="0.215"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f03_d45_owner_store_exclusion" name="test_aliased_or_wrong_owner_store_is_refused" time="0.168"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f03_d45_recovery_admission" name="test_absence_preserves_ordinary_admission" time="0.044"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f03_d45_recovery_admission" name="test_incomplete_or_malformed_journal_blocks_ordinary_admission[intent]" time="0.045"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f03_d45_recovery_admission" name="test_incomplete_or_malformed_journal_blocks_ordinary_admission[missing-audit]" time="0.053"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f03_d45_recovery_admission" name="test_incomplete_or_malformed_journal_blocks_ordinary_admission[bad-digest]" time="0.046"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f03_d45_recovery_admission" name="test_incomplete_or_malformed_journal_blocks_ordinary_admission[unknown]" time="0.045"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f03_d45_recovery_admission" name="test_incomplete_or_malformed_journal_blocks_ordinary_admission[duplicate-key]" time="0.043"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f03_d45_recovery_admission" name="test_incomplete_or_malformed_journal_blocks_ordinary_admission[public-mode]" time="0.044"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f03_d45_recovery_admission" name="test_valid_audit_does_not_bypass_active_record" time="0.048"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f03_d45_recovery_admission" name="test_symlink_journal_refused" time="0.039"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f03_d45_recovery_admission" name="test_missing_or_unbound_completed_journal_is_refused" time="0.054"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f03_d45_recovery_admission" name="test_null_binding_is_not_legacy_absence" time="0.056"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f03_d44_owner_interlock" name="test_owner_close_refuses_bound_consumer_until_exact_release" time="0.042"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f03_d44_owner_interlock" name="test_close_and_bind_race_does_not_allow_both" time="0.041"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f03_d44_owner_interlock" name="test_inherited_handle_cannot_admit_bind_or_close" time="0.054"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f03_d43_interrupted_inspection" name="test_live_owner_and_clean_record_are_refused_without_mutation" time="0.053"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f03_d43_interrupted_inspection" name="test_populated_unclean_review_preserves_reserved_state_and_refuses_takeover" time="0.147"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f03_d43_interrupted_inspection" name="test_changed_source_on_final_recheck_refuses_without_updating_record" time="0.129"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d42_disposable_review" name="test_populated_possible_send_survives_supervised_child_death_and_review" time="0.169"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+D42_SUPERVISION {"death_confirmed_wait_status": -9, "descendants_tested": false, "elapsed_seconds": 0.0011632499999905122, "fault": "blocked_pipe_read_not_paho", "pidfd_used": true}
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d42_disposable_review" name="test_review_refuses_clean_assignment_without_changing_baseline" time="0.047"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d42_disposable_review" name="test_live_same_process_f03_owner_excludes_second_admission_and_review" time="0.039"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d42_disposable_review" name="test_inherited_flock_remains_held_after_direct_parent_death" time="0.117"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+D42_INHERITED_FLOCK {"descendant_pidfd_terminated": true, "direct_child_dead": true, "interrupted_admission_refused": true, "lock_survived_parent": true}
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase></testsuite></testsuites>
