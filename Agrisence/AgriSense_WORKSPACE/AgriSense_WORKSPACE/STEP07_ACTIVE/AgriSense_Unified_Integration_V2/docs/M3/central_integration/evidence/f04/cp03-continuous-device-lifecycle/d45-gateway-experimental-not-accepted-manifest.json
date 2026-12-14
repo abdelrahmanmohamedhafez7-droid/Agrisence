@@ -1,0 +1,163 @@
+{
+  "base_commit": "67b3a205797de582a60ae1c418eb463225ee5422",
+  "files": [
+    {
+      "bytes": 17824,
+      "git_status": "??",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f04/cp03-continuous-device-lifecycle/junit-d45-alternative-compat-initial.xml",
+      "sha256": "944384c94bccd1dbb7c4625def3181bdf611498520188d9cb7dbbeae045a900f"
+    },
+    {
+      "bytes": 16881,
+      "git_status": "??",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f04/cp03-continuous-device-lifecycle/junit-d45-alternative-compat-retry.xml",
+      "sha256": "39312e40ea304088d11d4b8846cd9353471eb9cfa6003fe2d816580a4820337c"
+    },
+    {
+      "bytes": 683,
+      "git_status": "??",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f04/cp03-continuous-device-lifecycle/junit-d45-diagnostic-acl-initial.xml",
+      "sha256": "fc2d80783dd9d065dfa8f53620d6fee895218aa0adb5b44103597ec09948fc5f"
+    },
+    {
+      "bytes": 12687,
+      "git_status": "??",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f04/cp03-continuous-device-lifecycle/junit-d45-sender-acl-initial.xml",
+      "sha256": "48b0351e4b954d716c43daf157302b8bc73351e55ddbd4fa3a47e63078cc73ca"
+    },
+    {
+      "bytes": 11843,
+      "git_status": "??",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f04/cp03-continuous-device-lifecycle/junit-d45-sender-acl-retry.xml",
+      "sha256": "1eaf0c3eeee7d7506220f54accaa5df39eac16d28cc5bec868e6e5349408dda9"
+    },
+    {
+      "bytes": 19018,
+      "git_status": "??",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f04/cp03-continuous-device-lifecycle/junit-d45-simulation-compat.xml",
+      "sha256": "e5cec4a468ab94880542b8a161295326f711b2b05b04f844f00ad174f1d2c4d9"
+    },
+    {
+      "bytes": 115655,
+      "git_status": " M",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_gateway.py",
+      "sha256": "4f71c7bacb6446b391c97d9b3cae4ad97d053753d7ab735be4390614f6ddb73b"
+    },
+    {
+      "bytes": 10192,
+      "git_status": "??",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_gateway_supervision.py",
+      "sha256": "eee647abbca9cd0acf4bd38aaedf1398e72e59f427a543511702196f1de71766"
+    },
+    {
+      "bytes": 57690,
+      "git_status": " M",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_mqtt_adapter.py",
+      "sha256": "50461b2e411d18f4a7d4dc604cdf74364671aae881a4e3faead9d08dcbe30d2d"
+    },
+    {
+      "bytes": 8680,
+      "git_status": "??",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_mqtt_lifecycle.py",
+      "sha256": "c12e164a0e7c5153e53c449c1fdc12bfad6aad40ebf2109a8529a3d68b45f56f"
+    },
+    {
+      "bytes": 3560,
+      "git_status": "??",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_sender_fence.py",
+      "sha256": "bac0cf8359a62adcce4f5e711bec36424a799843b99eb8ece54b696beaa3d090"
+    },
+    {
+      "bytes": 4402,
+      "git_status": "??",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_supervised_gateway.py",
+      "sha256": "11373f8fd61b23769592bee98d008c84e5ce607aa2df8da428d8a8af42561c11"
+    },
+    {
+      "bytes": 1019,
+      "git_status": "??",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/f04_d43_supervised_fixture.py",
+      "sha256": "05d34919b14485a53b1eaea241f746bb8aceafa407b0f974ad3eebad33e57df4"
+    },
+    {
+      "bytes": 1161,
+      "git_status": "??",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/f04_d44_connected_support.py",
+      "sha256": "8f492dc62026850be5b26367aff6afc30d78b0bfa0f29d6a82cdb9cfdb37c4cb"
+    },
+    {
+      "bytes": 737,
+      "git_status": "??",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f04_d40_mqtt_wire.py",
+      "sha256": "cdaff8a2e99dca05478de0560b0fce47929542cd25d699738061f9aba72673df"
+    },
+    {
+      "bytes": 5549,
+      "git_status": "??",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f04_d40_network_owner.py",
+      "sha256": "b647051b2b86f596d55be78fb29f5f2fd0caaf098176352d2546d20eda13e9ac"
+    },
+    {
+      "bytes": 11478,
+      "git_status": "??",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f04_d41_owner_rendezvous.py",
+      "sha256": "7f26f875195d22e1de5f96b08f4dd8a781c14e47ec2ecf804c922da7b5a47a48"
+    },
+    {
+      "bytes": 2873,
+      "git_status": "??",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f04_d42_candidate_connect_guard.py",
+      "sha256": "fa9ad01d623922f66be27caef23f21970cc83371267d5b728566d7a6a804f564"
+    },
+    {
+      "bytes": 602,
+      "git_status": "??",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f04_d43_sender_debug.py",
+      "sha256": "b16430b952d772ca29e773df8035f626c2d69e4bf70230dbe8297ef3ac0ebc85"
+    },
+    {
+      "bytes": 2575,
+      "git_status": "??",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f04_d43_sender_fence.py",
+      "sha256": "c052ed3a09c4c28d32b2974b0453bb4959cf5176257257a19625741d5d9579f0"
+    },
+    {
+      "bytes": 2192,
+      "git_status": "??",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f04_d43_supervised_prototype.py",
+      "sha256": "39c653c3edf0f7a97402af39585356d05a135af83f8f19fc9a1cd29c1c4e5927"
+    },
+    {
+      "bytes": 7335,
+      "git_status": "??",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f04_d44_supervised_gateway.py",
+      "sha256": "fc99842a23a0eccd42b4e135e2d5d3cdef48d2997ab7d0c79b47478e36ca0614"
+    },
+    {
+      "bytes": 1711,
+      "git_status": "??",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f04_d45_alternative_sender.py",
+      "sha256": "6ef2c3397f6b91a010edc06f3dabfff53bbbf91fa65610f7fd618f04108b2f94"
+    },
+    {
+      "bytes": 4200,
+      "git_status": "??",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f04_d45_diagnostic_acl.py",
+      "sha256": "41ff28e0837b4e8ccedf3540fb20c1eabf726d0349ee4ea17d7a654498e58d3c"
+    },
+    {
+      "bytes": 77179,
+      "git_status": " M",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f04_normal_receiver_reconcile.py",
+      "sha256": "ea803cdb30f9cb7a6bd6b5d8fb6999b0ba184d3b3d4f7c18737f3f520a6ee6c2"
+    },
+    {
+      "bytes": 13007,
+      "git_status": " M",
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f04_transport_outcome_07.py",
+      "sha256": "34a75df352a79bd123c1089e4bb78d35a4e6647e271c55822ad7b80b6fa44e2d"
+    }
+  ],
+  "format": "D45_GATEWAY_EXPERIMENTAL_NOT_ACCEPTED/1",
+  "tracked_delta_sha256": "38a2159b26934b9be086ff4207fe77e8e97f2c2cf0de6926cf6fe780cfb5c273"
+}

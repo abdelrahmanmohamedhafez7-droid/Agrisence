@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="20" time="13.711" timestamp="2026-12-14T22:30:40.752442+00:00" hostname="e2b.local"><testcase classname="tests.test_f04_d45_alternative_sender" name="test_broker_gateway_refuses_alternative_network_adapter_before_publish" time="1.649"><failure message="AssertionError: Regex pattern did not match.&#10;  Expected regex: 'not_attempted'&#10;  Actual message: &quot;{'outcome': 'failed', 'reason': 'TRANSPORT_REFUSED', 'wire': 'refused', 'domain_correlated': True, ...}\nassert 'refused' == 'transmitted'\n  \n  - transmitted\n  + refused&quot;">tests/test_f04_d45_alternative_sender.py:27: in test_broker_gateway_refuses_alternative_network_adapter_before_publish
+    with pytest.raises(AssertionError,match='not_attempted'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: Regex pattern did not match.
+E     Expected regex: 'not_attempted'
+E     Actual message: "{'outcome': 'failed', 'reason': 'TRANSPORT_REFUSED', 'wire': 'refused', 'domain_correlated': True, ...}\nassert 'refused' == 'transmitted'\n  \n  - transmitted\n  + refused"</failure><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d45_diagnostic_acl" name="test_diagnostic_identity_isolated_by_actual_broker_acl" time="1.972"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d43_sender_fence" name="test_real_independent_transport_cannot_publish_command_or_disguised_downlink" time="1.250"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d43_sender_fence" name="test_real_gateway_sender_owner_close_and_second_transport_are_fenced" time="2.323"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+D32_ACCOUNTING_EVIDENCE {"accounting_delta_ml": 140.0, "confirmation_event_id": "f04-authenticated-measurement:result:4edd775320414efd269fc1a20d9878367a4bb3546960ce06fe9a622cd0f52766", "duration_s": 7.0, "measurement_receipt_id": "result:4edd775320414efd269fc1a20d9878367a4bb3546960ce06fe9a622cd0f52766", "operation_id": "sim-f03-4e4813a9f6804f606e7c40c72e2afede", "run_command_id": "cmd-25dabd5f3a094e20b7688d69c772eeb6", "sensor_flow_ml_per_min": 1200.0, "start": "2026-12-14T22:30:48.123456Z", "stop": "2026-12-14T22:30:55.123456Z", "stop_command_id": "cmd-38c42389a38b48c299dfd74b46a3f0f6"}
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d44_supervised_gateway" name="test_actual_gateway_broker_start_and_command_under_containment[False]" time="2.313"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d44_supervised_gateway" name="test_actual_gateway_broker_start_and_command_under_containment[True]" time="2.390"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+Traceback (most recent call last):
+  File "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f02_b1_preflight.py", line 185, in sandbox_startup_lock
+    fcntl.flock(fd, fcntl.LOCK_EX | (0 if blocking else fcntl.LOCK_NB))
+BlockingIOError: [Errno 11] Resource temporarily unavailable
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "&lt;frozen runpy&gt;", line 198, in _run_module_as_main
+  File "&lt;frozen runpy&gt;", line 88, in _run_code
+  File "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_gateway_supervision.py", line 228, in &lt;module&gt;
+    _child(json.loads(sys.stdin.buffer.read(4097)))
+  File "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_gateway_supervision.py", line 219, in _child
+    with admit_owned(assignment) as holder:
+         ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f03_schema.py", line 799, in admit_owned
+    lock = stack.enter_context(ownership_lock(root))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/p1-runtime-d39/python312/lib/python3.12/contextlib.py", line 526, in enter_context
+    result = _enter(cm)
+             ^^^^^^^^^^
+  File "/home/user/p1-runtime-d39/python312/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f02_b1_preflight.py", line 187, in sandbox_startup_lock
+    raise SnapshotRejected('sandbox ownership already held') from exc
+iot.f02_b1_preflight.SnapshotRejected: sandbox ownership already held
+
+</system-err></testcase><testcase classname="tests.test_f04_stop_publication_fence" name="test_direct_outbox_stop_cannot_reach_transport[False]" time="0.056"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_stop_publication_fence" name="test_direct_outbox_stop_cannot_reach_transport[True]" time="0.054"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_stop_publication_fence" name="test_legacy_f03_simulation_sink_is_not_an_owner_publication_fence" time="0.060"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_stop_publication_fence" name="test_direct_outbox_with_real_gateway_and_forged_context_cannot_publish" time="0.055"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_stop_final_admission" name="test_final_admission_requires_exact_reservation_and_is_immutable_and_single_use" time="0.088"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_stop_final_admission" name="test_owner_failure_after_intent_before_final_admission_refused" time="0.056"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_stop_final_admission" name="test_authority_revocation_before_final_admission_refused" time="0.071"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_stop_final_admission" name="test_incompatible_admission_trigger_refused_on_reopen" time="0.049"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_stop_final_admission" name="test_gateway_owner_fails_after_intent_before_reservation_no_final_admission" time="0.064"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_stop_final_admission" name="test_gateway_retains_one_shot_admission_and_never_automatically_resends" time="0.066"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_stop_final_admission" name="test_gateway_authority_changes_after_intent_before_reservation_no_final_admission" time="0.059"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_stop_final_admission" name="test_protective_failure_remains_available_after_admission_without_network" time="0.063"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_stop_final_admission" name="test_legacy_owner_database_adds_empty_provenance_storage" time="0.055"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_stop_final_admission" name="test_corrupted_provenance_guard_blocks_owner_reopen" time="0.042"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase></testsuite></testsuites>
