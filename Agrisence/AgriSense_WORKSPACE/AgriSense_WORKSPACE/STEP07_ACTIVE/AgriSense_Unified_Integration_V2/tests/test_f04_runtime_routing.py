@@ -557,3 +557,52 @@ def test_C01_7_the_normal_path_runs_the_mandated_startup_preflight(
 def _node():
     return MainNodeSimulator(node_id=NODE, boot_id='b1', session_id='s1',
                              environment=BROKER_ENV)
+
+
+def test_sc05_real_trusted_uplink_rejects_valid_down_command(trusted_broker_world, tmp_path):
+    """An authenticated device cannot send an F01-valid down command as uplink."""
+    import rfc8785
+    from iot import f01_contracts as F01
+    from iot.f04_mqtt_adapter import MqttTransportRefused
+    from test_f04_pump_connected import _issue, _pump_service
+    import iot.f04_broker_verifier as BV
+
+    run = trusted_broker_world['run']
+    clock = L.clock_at_live()
+    verifier = L.verifier_for(run, clock)
+    BV.install(verifier)
+    ledger = L.admitted_ledger(tmp_path, name='sc05-direction-ledger')
+    record_f03_authority(ledger, device_id='dev-1')
+    service = _pump_service(tmp_path, 'sc05-direction.sqlite')
+    clock.advance(5)
+    _, issued = _issue(ledger, service, 'sc05-direction')
+    row = ledger.execute('SELECT wire_payload, wire_sha256, wire_session_id '
+                         'FROM f03_command_ledger WHERE command_id=?',
+                         (issued.command.command_id,)).fetchone()
+    raw = rfc8785.dumps({'content': json.loads(bytes(row[0])),
+                         'sha256': row[1], 'session_id': row[2]})
+    message = F01.validate_message(raw, expected_deployment=F01.Deployment('simulation', BROKER_ENV),
+                                   expected_protocol_version=PROTOCOL_VERSION_V3)
+    assert message.kind == 'command' and message.direction == 'down'
+    transport = L.transport(run, clock, verifier, client_id='sc05-direction-gw')
+    device = _device(run, 'sc05-direction-device')
+    try:
+        transport.connect()
+        transport.subscribe(L.TRUSTED + '#', qos=1)
+        time.sleep(0.4)
+        result = device.publish(f'agrisense/up/{NODE}', payload=raw, qos=1)
+        result.wait_for_publish(timeout=5)
+        assert result.is_published()
+        refused = None
+        for _ in range(40):
+            try:
+                delivery = transport.receive(timeout_s=0.2)
+            except MqttTransportRefused as exc:
+                refused = exc
+                break
+            assert delivery is None, f'wrong-direction frame was delivered: {delivery}'
+        assert refused is not None, 'no forwarded message was observed/refused'
+        assert "direction 'down'" in str(refused), str(refused)
+    finally:
+        device.disconnect()
+        transport.close()

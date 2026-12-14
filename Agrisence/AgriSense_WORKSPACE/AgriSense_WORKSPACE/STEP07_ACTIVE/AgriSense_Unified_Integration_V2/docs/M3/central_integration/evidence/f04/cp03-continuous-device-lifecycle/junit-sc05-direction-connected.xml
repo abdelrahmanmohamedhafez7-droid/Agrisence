@@ -1,0 +1,1 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="0" skipped="0" tests="1" time="1.496" timestamp="2026-12-14T04:38:03.336862+00:00" hostname="e2b.local"><testcase classname="tests.test_f04_runtime_routing" name="test_sc05_real_trusted_uplink_rejects_valid_down_command" time="1.433" /></testsuite></testsuites>
