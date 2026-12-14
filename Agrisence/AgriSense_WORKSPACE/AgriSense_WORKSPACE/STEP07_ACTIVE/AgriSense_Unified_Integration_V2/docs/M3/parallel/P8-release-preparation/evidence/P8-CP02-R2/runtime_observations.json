@@ -1,0 +1,252 @@
+{
+  "allocation_gate": {
+    "cpu_state": "unknown",
+    "error_codes": [
+      "cpu_limit_incomplete",
+      "memory_limit_incomplete"
+    ],
+    "hierarchy_complete": false,
+    "memory_state": "unknown",
+    "state": "UNAVAILABLE"
+  },
+  "available_ram_kib": null,
+  "cgroup_allocation": {
+    "ancestors": [
+      {
+        "cpu_limit": "unlimited",
+        "memory_limit": {
+          "current_bytes": 819757056,
+          "limit_bytes": 3997061120
+        },
+        "path_depth": 1
+      },
+      {
+        "cpu_limit": "unknown",
+        "memory_limit": "unknown",
+        "path_depth": 0
+      }
+    ],
+    "cpu_period_us": null,
+    "cpu_quota_us": null,
+    "cpu_state": "unknown",
+    "effective_memory_available_bytes": null,
+    "error_codes": [
+      "cpu_limit_incomplete",
+      "memory_limit_incomplete"
+    ],
+    "hierarchy_complete": false,
+    "memory_current_bytes": null,
+    "memory_limit_bytes": null,
+    "memory_state": "unknown",
+    "source": "cgroup-v2"
+  },
+  "cpu_affinity_ids": [
+    0,
+    1
+  ],
+  "cpu_affinity_slots": 2,
+  "disk_free_bytes": 19995217920,
+  "distribution_compatibility": {
+    "distribution_id": "debian",
+    "note": "P1 C02 ABI compatibility observation only; not runtime qualification or Debian-version qualification.",
+    "packages": {
+      "libffi8": {
+        "required_prefix": "3.4.4-",
+        "state": "PASS",
+        "version_observed": "3.4.4-1"
+      },
+      "liblzma5": {
+        "required_prefix": "5.4.1-",
+        "state": "PASS",
+        "version_observed": "5.4.1-1"
+      }
+    },
+    "required_shared_libraries": {
+      "libX11.so.6": true,
+      "libXext.so.6": true,
+      "libffi.so.8": true,
+      "liblzma.so.5": true
+    },
+    "state": "PASS"
+  },
+  "effective_cpu_slots": null,
+  "free_inodes": 5686697,
+  "host": {
+    "kernel_release": "6.1.158+",
+    "libc": "glibc",
+    "libc_version": "2.36",
+    "machine": "x86_64",
+    "note": "OS metadata is observational only; no distribution-specific qualification is inferred.",
+    "os_release": {
+      "id": "debian",
+      "pretty_name": "Debian GNU/Linux 12 (bookworm)",
+      "version_id": "12"
+    },
+    "system": "Linux"
+  },
+  "host_mem_available_kib": 3697112,
+  "measured_path": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2",
+  "observation_boundary": {
+    "backend_or_model_imports": false,
+    "c08_per_wheel": "NOT_EXECUTED; UNAVAILABLE",
+    "database_access": false,
+    "installation": false,
+    "network": false,
+    "read_only": true,
+    "runtime_qualification": "NOT_QUALIFIED",
+    "service_start": false
+  },
+  "platform_gate": {
+    "checks": {
+      "glibc_2_36_or_newer": true,
+      "linux": true,
+      "x86_64": true
+    },
+    "note": "P1's documented host profile only; not clean-host or runtime qualification.",
+    "state": "PASS",
+    "unsupported_or_unavailable": []
+  },
+  "python": {
+    "executable": "/usr/bin/python",
+    "version": "3.11.2"
+  },
+  "resource_gates": {
+    "checks": {
+      "available_ram_kib": {
+        "measurement": null,
+        "minimum": 2500000,
+        "requirement": "C02 MemAvailable >= 2,500,000 KiB",
+        "state": "UNAVAILABLE",
+        "unit": "KiB"
+      },
+      "c02_free_bytes": {
+        "measurement": 19995217920,
+        "minimum": 16106127360,
+        "requirement": "C02 initial free disk >= 15 GiB",
+        "state": "PASS",
+        "unit": "bytes"
+      },
+      "c08_start_free_bytes": {
+        "measurement": 19995217920,
+        "minimum": 11811160064,
+        "requirement": "C08 start free disk >= 11 GiB",
+        "state": "PASS",
+        "unit": "bytes"
+      },
+      "c08_wheel_free_bytes": {
+        "measurement": null,
+        "minimum": 805306368,
+        "note": "Must be remeasured immediately before every wheel; a host snapshot is not qualification.",
+        "requirement": "Before each sequential scientific wheel install >= 768 MiB free",
+        "state": "UNAVAILABLE",
+        "unit": "bytes"
+      },
+      "cpu_slots": {
+        "measurement": null,
+        "minimum": 2,
+        "requirement": "C02 CPU affinity slots >= 2",
+        "state": "UNAVAILABLE",
+        "unit": "slots"
+      },
+      "free_inodes": {
+        "measurement": 5686697,
+        "minimum": 100000,
+        "requirement": "C02 free inodes >= 100,000",
+        "state": "PASS",
+        "unit": "inodes"
+      }
+    },
+    "qualification_note": "Read-only host preflight only; does not qualify P1 runtime or a clean install.",
+    "state": "UNAVAILABLE"
+  },
+  "runtime_observations": {
+    "interpreter": {
+      "available": true,
+      "path": "/usr/bin/python",
+      "version": "3.11.2"
+    },
+    "missing_required_executables": [],
+    "note": "Identity observations are read-only; no backend/model imports, package checks, installation, startup, or qualification were performed.",
+    "openssl_runtime": {
+      "available": true,
+      "version": "OpenSSL 3.0.20 7 Apr 2026",
+      "version_info": [
+        3,
+        0,
+        0,
+        20,
+        0
+      ]
+    },
+    "p1_pinned_runtime_tuple_match": false,
+    "required_executables": {
+      "bash": {
+        "available": true,
+        "path": "/usr/bin/bash"
+      },
+      "cc": {
+        "available": true,
+        "path": "/usr/bin/x86_64-linux-gnu-gcc-12"
+      },
+      "curl": {
+        "available": true,
+        "path": "/usr/bin/curl"
+      },
+      "dpkg-query": {
+        "available": true,
+        "path": "/usr/bin/dpkg-query"
+      },
+      "gcc": {
+        "available": true,
+        "path": "/usr/bin/x86_64-linux-gnu-gcc-12"
+      },
+      "git": {
+        "available": true,
+        "path": "/usr/bin/git"
+      },
+      "ldd": {
+        "available": true,
+        "path": "/usr/bin/ldd"
+      },
+      "make": {
+        "available": true,
+        "path": "/usr/bin/make"
+      },
+      "perl": {
+        "available": true,
+        "path": "/usr/bin/perl"
+      },
+      "python3.11": {
+        "available": true,
+        "path": "/usr/bin/python3.11"
+      },
+      "readelf": {
+        "available": true,
+        "path": "/usr/bin/x86_64-linux-gnu-readelf"
+      },
+      "tar": {
+        "available": true,
+        "path": "/usr/bin/tar"
+      }
+    },
+    "runtime_qualification": "NOT_QUALIFIED",
+    "sqlite_runtime": {
+      "available": true,
+      "source_id": "2022-12-28 14:03:47 df5c253c0b3dd24916e4ec7cf77d3db5294cc9fd45ae7b9c5e82ad8197f3alt1",
+      "version": "3.40.1"
+    },
+    "state": "PASS",
+    "zlib_runtime": {
+      "available": true,
+      "compile_version": "1.2.13",
+      "runtime_version": "1.2.13"
+    }
+  },
+  "runtime_qualification": "NOT_QUALIFIED",
+  "side_effects": {
+    "file_creation": false,
+    "network_access": false,
+    "package_install": false,
+    "service_start": false
+  }
+}

@@ -21,3 +21,11 @@
 ## Directive 02 — CP01 R1 (historical)
 
 CP01 R1 corrected duplicate-node and trusted repository identity validation, recovered seven omitted logs, preserved the pre-R1 candidate snapshot, and published the candidate and follow-up receipt only to the execution ref. The bounded suite passed 28 tests. Independent Central later granted bounded CP01 acceptance for subject `1e7880fb94c1114c6f06cf39a3ba97c8210e618c`. Its immutable manifest and digest remain preserved under `evidence/P8-CP01/`; see `INDEPENDENT_ACCEPTANCE.json`. CP01 did not accept runtime, M5, integration, deployment or release.
+
+## CP02-R2 finite defect closure (Directive 05)
+
+- Corrected configuration profiles/register semantics; rejected the six reproduced unsafe values, structured non-mapping input failures, and non-echoing diagnostics.
+- Preserved cgroup unknowns as unavailable rather than borrowing host capacity; added read-only SQLite/OpenSSL/interpreter/P1 executable observations without runtime qualification.
+- Bounded artifact identity with tracked regular-file, non-symlink containment, exact byte length, SHA-256, clean checkout and actual Git identity checks.
+- Added an exact active handoff manifest auditor and the CP02-R2 correction matrix/evidence index.
+- CP01 acceptance, R1 evidence, and historical CP02 manifest bytes remain preserved. C08 per-wheel remains unexecuted/unavailable; no staging, install, deployment, merge, or formal acceptance is claimed.

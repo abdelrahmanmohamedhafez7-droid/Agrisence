@@ -1,1022 +1,741 @@
 {
-  "schema_version": 1,
-  "manifest_kind": "P8 CP02 reproducible-installation/staging preparation candidate; not a final M5 release manifest",
-  "checkpoint": "P8_CP02_REPRODUCIBLE_INSTALLATION_AND_STAGING",
+  "allowed_namespaces": [
+    "docs/M3/parallel/P8-release-preparation/**",
+    "scripts/parallel/p8_release_preparation/**",
+    "tests/parallel/p8_release_preparation/**"
+  ],
+  "candidate_file_count": 110,
+  "central_review": {
+    "arena_r1": "26/26 CP02 focused; distinct from Central result",
+    "cp02_r1_user_reported": "25 passed; 1 environment-related FileNotFoundError because patch-only checkout lacked protected backend main.py; not a complete independent pass",
+    "cp02_r2": "NOT_RECEIVED"
+  },
+  "checkpoint": "P8_CP02_R2_FINITE_DEFECT_CLOSURE",
+  "classification_note": "Finite CP02-R2 candidate; no formal CP02 acceptance, runtime qualification, staging authorization, production deployment, or official P8 advancement is claimed. CP01 acceptance, historical CP02 manifest bytes, and CP02-R1 evidence remain preserved.",
+  "entry_subject": {
+    "head": "faddc4e89b0571011ec49597222135b29528f810",
+    "parent": "c139211ea4979d7cb0ce4c3ff1a1523a76de07ad",
+    "tree": "5f98051a1fa050127b1f0ef7aa348d8576b4c074"
+  },
+  "excluded_paths": {
+    "docs/M3/parallel/P8-release-preparation/HANDOFF_MANIFEST.json": "Self-reference; the separate ACTIVE_MANIFEST_IDENTITY.json carries the digest and byte length.",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R2/ACTIVE_MANIFEST_IDENTITY.json": "Post-generation identity receipt; excluded to avoid a circular digest."
+  },
+  "execution_boundary": {
+    "actual_staging": false,
+    "broker_or_service_start": false,
+    "merge": false,
+    "model_or_backend_imports_for_runtime": false,
+    "native_recovery": false,
+    "owner_database_access": false,
+    "package_installation": false,
+    "physical_actuation": false,
+    "production_deployment": false,
+    "secret_store_access": false
+  },
+  "execution_ref": "refs/heads/arena/21be6054-agrisence",
+  "files": [
+    {
+      "bytes": 3742,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/CHANGELOG.md",
+      "sha256": "451b7aebda528a381c8455a431bd878ba796abaa7aaadf87c596579457de30e5"
+    },
+    {
+      "bytes": 15965,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/CP02_INSTALLATION_AND_STAGING_PREPARATION.md",
+      "sha256": "87072dc4fec9bfbf06ec22b2ee6523f5cf64dd3ce4c5d5cdfe79cdad14779835"
+    },
+    {
+      "bytes": 4328,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/CP02_R2_CORRECTION_MATRIX.md",
+      "sha256": "f0ad69ad62392beb6450ff66f4575a22328f74497cf9489936756b778515e45b"
+    },
+    {
+      "bytes": 9638,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/INTERFACE_REGISTER.md",
+      "sha256": "3da598afa7d9c9c6c596b5f43e06a6aad59d8f8da73a665b1c9a5b39183105cd"
+    },
+    {
+      "bytes": 1369,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/PATH_ALLOWLIST.md",
+      "sha256": "8020a1b5fb119a47926d06bf683546ad6603134568c6007e488fd206dd189294"
+    },
+    {
+      "bytes": 11107,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/REQUIREMENT_MATRIX.json",
+      "sha256": "fb3760f03b9fc270aab6a2877e7f977c47fc875bd5e22b495e5f398ba237a075"
+    },
+    {
+      "bytes": 133115,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/SOURCE_INVENTORY.json",
+      "sha256": "8c1b67e96cf0a799ebd42f7c91262dbbeb42307f16758637bd59f9afc3d9c884"
+    },
+    {
+      "bytes": 7664,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/SOURCE_INVENTORY.md",
+      "sha256": "dafbb74778a4667aa82df0de68b759b468f483360cb4858071e0fade19510206"
+    },
+    {
+      "bytes": 3032,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/STATUS.json",
+      "sha256": "81d7efa624e1d7cbf5de358c5421a7f736d166362233c3005bac194437346aaf"
+    },
+    {
+      "bytes": 1919,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/STATUS.md",
+      "sha256": "8bbf2bb3669f5073bd90e91e9cb7f696a9995fb9c2fb3c0ba825cc0a52555d6e"
+    },
+    {
+      "bytes": 2163,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/causal_controls.json",
+      "sha256": "1ad922a37059dad6a17aa01be870eba1fdffe3261bf056cd41ec9674508dabe9"
+    },
+    {
+      "bytes": 2666,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/causal_controls_driver.txt",
+      "sha256": "cd38eb624b6839452cbe710681aa17614c00756b1d404bcdc61b04594fdb6727"
+    },
+    {
+      "bytes": 1376,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/classification_audit.json",
+      "sha256": "25d788f6b0bfa05473035700ce341718cdcdb178f699a7186abbb52e51cb6e82"
+    },
+    {
+      "bytes": 5411,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/continuation_preflight.json",
+      "sha256": "8f9494630bbfa200c29f93e9eacbc270223a9d663fff3567a625ac03b1314308"
+    },
+    {
+      "bytes": 5390,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/failed_attempts.json",
+      "sha256": "ce6de4bf6ba7aa937e6adad3b07b01dda1340668fb0ecfe05a3c8c10d46ae918"
+    },
+    {
+      "bytes": 5356,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/junit.xml",
+      "sha256": "852656cff776cca5575369a7f4565c7aa8a41ec9bad6a9f9e4e5113b48407af6"
+    },
+    {
+      "bytes": 8016,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/pre_r1_candidate_snapshot.json",
+      "sha256": "e7c1176732d14e24bbd70c227646e5edbf031fb57d9d03868cde658510863868"
+    },
+    {
+      "bytes": 348160,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/pre_r1_candidate_snapshot.tar",
+      "sha256": "8813ab1a980b09c816107c408de306f2810bbbe34566dcf7dd90e1853d9e958e"
+    },
+    {
+      "bytes": 681,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/production_inventory_validation.log",
+      "sha256": "2ed558d44dc8b38a724169201c19a7d2a749351d9b439ff9331d0ec610dbe014"
+    },
+    {
+      "bytes": 3766,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/publication_observation.json",
+      "sha256": "2ec219148ba54b7a474dc15f15696401021247b1c93da604ef1daa6b4aad33e0"
+    },
+    {
+      "bytes": 2628,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/recovered_evidence.json",
+      "sha256": "72c252149b988478e8c7ea9fd0ca3672861bb090d8c2d13918b40c50b7be029c"
+    },
+    {
+      "bytes": 4437,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/run_identity.json",
+      "sha256": "c670060ec62a302dd5b8f2dcfaf2069a509df94d2ad1f3bdbf6ef950738fa447"
+    },
+    {
+      "bytes": 2790,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/test_collection.txt",
+      "sha256": "1da5fda2b4cc0b614fc840b3c7fd2594f0465ff53b4c97de140aa58ee6101cb6"
+    },
+    {
+      "bytes": 4304,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/test_console.log",
+      "sha256": "9128e387383714c11d7af0a35300ad51ce043017955bfd4c463eabd059cd354c"
+    },
+    {
+      "bytes": 29835,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/HANDOFF_MANIFEST_CP01.json",
+      "sha256": "690e4902458ff04259140133258f3ea235ef5df1abb4a8efabe98a89afcfd69e"
+    },
+    {
+      "bytes": 2902,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/INDEPENDENT_ACCEPTANCE.json",
+      "sha256": "3db56bc13f9d370910de5b74b7bfc41f1123f7b027ac72ea769fcbe093f91ed7"
+    },
+    {
+      "bytes": 9371,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/REQUIREMENT_MATRIX_CP01.json",
+      "sha256": "369e895bd94958ea1ad7ae2c6f614f24bedad009d51d5540fa19fc9b8e97186d"
+    },
+    {
+      "bytes": 115558,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/SOURCE_INVENTORY_CP01.json",
+      "sha256": "fe3357b8ec7e9ff4b5f20b611072c5cc953ec8ec672ebf5991f375ffe24dd3e1"
+    },
+    {
+      "bytes": 49181,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/dependency_pins.json",
+      "sha256": "3e8e94b49b94cf600abfa9b9c5df7058f0984dfee0e4f408590f67c2b134af9f"
+    },
+    {
+      "bytes": 4843,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/entry_receipt.json",
+      "sha256": "2629dcfddf24bb263e321659aae27ad4751d5cda4416e9e0ee924eec0e96e6ba"
+    },
+    {
+      "bytes": 3452,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/environment.json",
+      "sha256": "ac1cde0409c8effc08dc8824671f5a6af8666acb5f5ca01367c85e585790c8fd"
+    },
+    {
+      "bytes": 7419,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/failed_attempts.json",
+      "sha256": "8debc60e23eda2f3d94a3bce97d69fac69e8e2ed8f455a40b37bccd08c5c9376"
+    },
+    {
+      "bytes": 570,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/inventory_positive.log",
+      "sha256": "cc9a1546bf5abecfbf4bda9cb98c8067d003236cb58d7db8884d9aaf2c793a13"
+    },
+    {
+      "bytes": 4308,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/junit-attempt01.xml",
+      "sha256": "0d0456d7d610a47064ff77b6092726008e10c66ac1e59637cfa1bc9eea394b36"
+    },
+    {
+      "bytes": 4827,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/junit-attempt02.xml",
+      "sha256": "9a7beeea57df733582c7078855694377b3f673a0eea223e827632b9873465dac"
+    },
+    {
+      "bytes": 4052,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/junit.xml",
+      "sha256": "fbf7517e578bbc07495f46b299d33e5c990636daba831bd820328d7deafe3d43"
+    },
+    {
+      "bytes": 518,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/manifest_identity.txt",
+      "sha256": "1293572ad89e0b1dac7526814a674c79be9eacf92cc022417203abe47792310b"
+    },
+    {
+      "bytes": 5306,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/negative_controls.json",
+      "sha256": "f13f2d25d1a0c91aaae33245b2a40df42d2e729976bf5afeca124cf0c03158f4"
+    },
+    {
+      "bytes": 3444,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/pinned_lane_identity.log",
+      "sha256": "aefc77879ae7dbc9cfa5eade372f2ccba9b6a571b72c0d454ca9d31cedaac6da"
+    },
+    {
+      "bytes": 956,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/protected_refs_before.txt",
+      "sha256": "8b960211f29f6ccaf18797d23cb0d99f204e8381291a7da705c66c14ce960c27"
+    },
+    {
+      "bytes": 709,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/publication_preflight.json",
+      "sha256": "a0131fee4d5629a7eb4b50ca4370143be1773a6813d739a41f16a69897226a20"
+    },
+    {
+      "bytes": 135,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/repository_readback.json",
+      "sha256": "9356eccbd13d9ea118767b3e3f8daa6d6f7a099d8804a8fe0c074557a72b4a0c"
+    },
+    {
+      "bytes": 1053,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/source_discovery.log",
+      "sha256": "2e7d0aa5621984b1dc43ee9ebbbebab617b0d233c07fba1821165f05189fce44"
+    },
+    {
+      "bytes": 570,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/source_identity_verification.log",
+      "sha256": "cc9a1546bf5abecfbf4bda9cb98c8067d003236cb58d7db8884d9aaf2c793a13"
+    },
+    {
+      "bytes": 2898,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/test_collection.txt",
+      "sha256": "0a5e805c955dcdc99fd1b13907d6331f7fa77aa67d74a31aea4fc2b0f9b9e9cb"
+    },
+    {
+      "bytes": 3289,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/test_console.log",
+      "sha256": "cf8221c744b8823ed05453d19bd87dee4a3f740f06322f6c192eb007bf0a4fe3"
+    },
+    {
+      "bytes": 4456,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/test_console_attempt01.log",
+      "sha256": "698a95d94d57d567d3ed0bd453afd8ded64ea15a17b84df0c5bed39c6121cee9"
+    },
+    {
+      "bytes": 4834,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/test_console_attempt02.log",
+      "sha256": "9825739ebb2033ad7dbf26c8267d547fe9aeb43e04d2d4f182edd85515ae7907"
+    },
+    {
+      "bytes": 8597,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R1/CONFIGURATION_SOURCE_REGISTER.json",
+      "sha256": "dc60bffab2a7bc53ee9ef4b01afaee360c1cdb52227c4aea6fc09c4730b0878d"
+    },
+    {
+      "bytes": 1374,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R1/PUBLIC_REPOSITORY_SENSITIVITY_REVIEW.json",
+      "sha256": "a438c40f240254853b15f1040fbfeb5a05103a9a1e356903023ef339d3a33810"
+    },
+    {
+      "bytes": 2023,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R1/R1_EVIDENCE_MANIFEST.json",
+      "sha256": "e0c524a6ce2c0670394f736d2c750ca9918b458c254c4b1706c62af8d64b208f"
+    },
+    {
+      "bytes": 4023,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R1/R1_EXECUTION_RECORD.json",
+      "sha256": "8f7015f71beb2706c5169281b66017aa57f9cb43fea6057e2dd59350efe0cfd1"
+    },
+    {
+      "bytes": 715,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R1/configuration_controls.json",
+      "sha256": "b237dbe48e3ff3af1327c5b03cb810eaaa3fa6c9ba3ca80bb7e6ce9e08792f06"
+    },
+    {
+      "bytes": 6888,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R1/cp01_regression.console.log",
+      "sha256": "3043762158a5f6b79826de49c67cc13efc35eeaa86d75fe8d8451fb7ade8dfce"
+    },
+    {
+      "bytes": 5357,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R1/cp01_regression.junit.xml",
+      "sha256": "fec215a976369ebd8100714a2328e65383accb00e869f1aade014399aaba1afd"
+    },
+    {
+      "bytes": 2,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R1/resource_preflight.exit_code",
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+    },
+    {
+      "bytes": 2997,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R1/resource_preflight.json",
+      "sha256": "f3217cffd79fb1db4d7340e458f10e5cc2bf3683b02de8c5e4b32049e23cad38"
+    },
+    {
+      "bytes": 0,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R1/resource_preflight.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 7368,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R1/staging_tests.console.log",
+      "sha256": "22f48710333c3c85d8fa9abda7dd5641897e749e88839e40b8a0db75db16970e"
+    },
+    {
+      "bytes": 5358,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R1/staging_tests.junit.xml",
+      "sha256": "db9e6cf3d9428b60c076f8886d2419c3c91603bac1f08523a46daa4a95b85e20"
+    },
+    {
+      "bytes": 1654,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R2/PUBLIC_REPOSITORY_SENSITIVITY_SCAN.json",
+      "sha256": "c81f8d24711246e832374be9161e79f822707f657cbe2c6a821ea5c65926d3b6"
+    },
+    {
+      "bytes": 2661,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R2/R2_EVIDENCE_MANIFEST.json",
+      "sha256": "8bcba581abcb14703ca408089f3d58efdebef21f9d706a6e71a65607d1c0bcec"
+    },
+    {
+      "bytes": 1117,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R2/README.md",
+      "sha256": "fc739e19329bbed2a5437057f6d549e7677562f5a3e2dd6025bd400d8d5ce9ac"
+    },
+    {
+      "bytes": 1044,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R2/causal_controls.json",
+      "sha256": "9bc9fca4e6dda98f682e86bd68959233cc4df71bc97620a5fb7e1213e9186bb5"
+    },
+    {
+      "bytes": 26615,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R2/configuration_register.json",
+      "sha256": "61397492695ad5ed882f186ad67b961f4d9c82ae7de30fadde772a3ca0b602fa"
+    },
+    {
+      "bytes": 622,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R2/cp01_regression.command.txt",
+      "sha256": "12b2b4d1b8e0e05f6f8f6784e7657f74c5e34d9a377c1b8e9eab7fbb3481953f"
+    },
+    {
+      "bytes": 6909,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R2/cp01_regression.console.log",
+      "sha256": "03c234a306ac8ba1f7ce70177ea364bad052a50abd6bd849484861d232d14039"
+    },
+    {
+      "bytes": 2,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R2/cp01_regression.exit_code",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "bytes": 5357,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R2/cp01_regression.junit.xml",
+      "sha256": "3e161899bfc9fe0c2a147c86bb5924d1817c7f71fbc0da8d515442e8789d0d36"
+    },
+    {
+      "bytes": 618,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R2/focused_tests.command.txt",
+      "sha256": "a4c57b23891b951c4b97d38efcf722903d2a362c0fabbf5b2b306aa8e49cad8a"
+    },
+    {
+      "bytes": 10403,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R2/focused_tests.console.log",
+      "sha256": "327db4b494b6d4fd7e91eebca603ae8d2df7d58759f3c81f9615c9a04a1b9855"
+    },
+    {
+      "bytes": 2,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R2/focused_tests.exit_code",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "bytes": 7602,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R2/focused_tests.junit.xml",
+      "sha256": "6e06b07007a325e845412f47a105e195d2f7f068586f0abb5b6c6a72dd3f6bd2"
+    },
+    {
+      "bytes": 222,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R2/runtime_observations.command.txt",
+      "sha256": "4563bd581805f27bdd0a8b35a86ee5b59c8d6fd1e575e26a7a3edceb77d9d79d"
+    },
+    {
+      "bytes": 6805,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R2/runtime_observations.json",
+      "sha256": "1c7fdb1b85227d1c9c8eca065eaf92d34e75fdf927a189a91a7adc19e778eba6"
+    },
+    {
+      "bytes": 235553,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/AGRISENSE_NEW_CENTRAL_MASTER_HANDOFF_20261211.md",
+      "sha256": "3013e429f08edce9bbd54e3af6df6c496fab397c91abd821700dc06fe8219904"
+    },
+    {
+      "bytes": 6190,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/P8_CP02_REQUIREMENTS_MATRIX.json",
+      "sha256": "ede9b9d308d2c6c86eae64d3e118013832bef96731736ad613e818498598f770"
+    },
+    {
+      "bytes": 1017,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/SUPPLEMENTAL_HANDOFF_IDENTITY.json",
+      "sha256": "53c41401ff1e384e179752ea33d5419a60fac477ceacdc1d3f5beda07e0421d8"
+    },
+    {
+      "bytes": 6671,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/TEST_EXECUTION_RECORD.json",
+      "sha256": "6dc1d9f0cdb5e5f898228177b8880109f55ffb3eaf76d046c8e4a33c34ccc443"
+    },
+    {
+      "bytes": 1377,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/cp01_regression.console.log",
+      "sha256": "9cefe2542cca853d9369b4346af9dcae547dd62ce2fe67e53dfe2f0c045262fe"
+    },
+    {
+      "bytes": 1086,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/cp01_regression.junit.xml",
+      "sha256": "dcf078e53536748727ceb293e89fa6ab0fc4822e8706a69e985c99b095c2e392"
+    },
+    {
+      "bytes": 6798,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/cp01_regression_attempt02.console.log",
+      "sha256": "348a6d8cc0c8c8d0dce0830fe219067dd81624c25d120cef9416dfda6601ab7f"
+    },
+    {
+      "bytes": 5357,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/cp01_regression_attempt02.junit.xml",
+      "sha256": "ede9812151f5be0815f89c35b30e762b77479653d43ceac9b598206604579e22"
+    },
+    {
+      "bytes": 6794,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/cp01_regression_final.console.log",
+      "sha256": "95e98a83ae09f00fcb6574ddc00ae3d90a90218ff3723148fb1a571866eca081"
+    },
+    {
+      "bytes": 5357,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/cp01_regression_final.junit.xml",
+      "sha256": "051239bbaee36b0472c4bdad0e543cdcdcfa15acd9c5c9604ebc220f6a386305"
+    },
+    {
+      "bytes": 459,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/manifest_identity.txt",
+      "sha256": "9dac67c016f97f4cad476ae121b5e1e2fdf2803c4b909991abddf43eae913189"
+    },
+    {
+      "bytes": 175,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/production_inventory_validation.log",
+      "sha256": "ce94dfdd9c359ea63f0d59583d24ef67de85602190e78d2b03da91d50297f5ac"
+    },
+    {
+      "bytes": 4148,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/publication_preflight.json",
+      "sha256": "3ec78bb36bbf05a7a2213cdea7b71893c87b20f514b4e9dcb61bf5fc98112573"
+    },
+    {
+      "bytes": 958,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/resource_preflight.command.txt",
+      "sha256": "a63ed3d1c3057299c824113e709f02b3c25373dd79703cb6806bc6287f4f1199"
+    },
+    {
+      "bytes": 2507,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/resource_preflight.json",
+      "sha256": "4a52e0e517e01d1bb37f84e3346468369808d4f6d33d40b0751489700bb34652"
+    },
+    {
+      "bytes": 0,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/resource_preflight.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 20406,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/staging_tests.console.log",
+      "sha256": "81bf3cc56c3e0fdd360abf3a0f77569148f4db0eefaf68e853f2a32be6ab1540"
+    },
+    {
+      "bytes": 18605,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/staging_tests.junit.xml",
+      "sha256": "ca04f07636e57eedfa8c43f6b1d861f0c9ea0d14d7865f55c08eb8e1bf679072"
+    },
+    {
+      "bytes": 5246,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/staging_tests_attempt02.console.log",
+      "sha256": "f4fa3b5bc99a9643cea476a9f600a12540be1eb132c12e256eff789eacb19a91"
+    },
+    {
+      "bytes": 3892,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/staging_tests_attempt02.junit.xml",
+      "sha256": "21b5425086a79c700633deaeae66dec54a75390101a1d771e9593b3f88eb8a2b"
+    },
+    {
+      "bytes": 5242,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/staging_tests_final.console.log",
+      "sha256": "3409bfb1ab78e72691094db464381096024f2c4975e963f3f8cdb0f05a473a9c"
+    },
+    {
+      "bytes": 3892,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/staging_tests_final.junit.xml",
+      "sha256": "8967c188aa3ebcaa4d84c77ebe727498ea85440cd4a65db1342544fded262e1f"
+    },
+    {
+      "bytes": 3679,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/template_config_validation.json",
+      "sha256": "aa2dfc477ce863880d5f332231837ff274d6f2fc3237a8b9ae586be02129b5c1"
+    },
+    {
+      "bytes": 0,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/template_config_validation.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 967,
+      "mode": "0644",
+      "path": "docs/M3/parallel/P8-release-preparation/templates/backend-install.env.example",
+      "sha256": "647c4d470b743668a83101df6cb95afd40bfb3c99aa5f62dbc42d3c92bbd6755"
+    },
+    {
+      "bytes": 2901,
+      "mode": "0644",
+      "path": "scripts/parallel/p8_release_preparation/run_cp01_regression.py",
+      "sha256": "34abee00597cfd541a26107e698d9e45a90254250835c6fdbb7d854bc0a4c55f"
+    },
+    {
+      "bytes": 2690,
+      "mode": "0644",
+      "path": "scripts/parallel/p8_release_preparation/run_inventory_tests.py",
+      "sha256": "0f28f95c8b1c3d51eee10b4acd7f7fab62bda76bf411249aa38a84dd1202eb18"
+    },
+    {
+      "bytes": 2819,
+      "mode": "0644",
+      "path": "scripts/parallel/p8_release_preparation/run_staging_tests.py",
+      "sha256": "77086c5a4d5fb234ec2011e0193ce68b3af1eb81b4a32ae54396311dafa3dd8d"
+    },
+    {
+      "bytes": 70509,
+      "mode": "0644",
+      "path": "scripts/parallel/p8_release_preparation/staging_preflight.py",
+      "sha256": "afcb9373b43a6cd3206a49194b74090c3408e06f09a5134569b7bfa0aebb8e05"
+    },
+    {
+      "bytes": 20032,
+      "mode": "0644",
+      "path": "scripts/parallel/p8_release_preparation/validate_inventory.py",
+      "sha256": "4e469d1a4dec2ac4dbdbb6ba981cebd04dabe8fdde5581735755185c241c776c"
+    },
+    {
+      "bytes": 41,
+      "mode": "0644",
+      "path": "tests/parallel/p8_release_preparation/__init__.py",
+      "sha256": "1c0c30c80d374fdacb10c9c44fbd57e08a43c78748a0795df7214dca2a5e1856"
+    },
+    {
+      "bytes": 24447,
+      "mode": "0644",
+      "path": "tests/parallel/p8_release_preparation/test_staging_preflight.py",
+      "sha256": "16a3895f56dc3cf59d70f1aee8e2a3465c9a970b2772c9d001fb1b19d4e03e11"
+    },
+    {
+      "bytes": 11436,
+      "mode": "0644",
+      "path": "tests/parallel/p8_release_preparation/test_validate_inventory.py",
+      "sha256": "c3b7bfdc48236527ba651abb15d442eb7fe8db86846d8aa03d37cbcc00b4017a"
+    }
+  ],
+  "listed_file_count": 108,
+  "manifest_kind": "P8 CP02-R2 finite correction candidate; preparation and read-only observations only; not a final M5 release manifest",
+  "official_ref": {
+    "advanced": false,
+    "entry_head": "1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
+    "name": "refs/heads/parallel/p8-m5-release-preparation"
+  },
+  "preserved_historical_identities": {
+    "cp01_manifest": {
+      "bytes": 29835,
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/HANDOFF_MANIFEST_CP01.json",
+      "sha256": "690e4902458ff04259140133258f3ea235ef5df1abb4a8efabe98a89afcfd69e"
+    },
+    "cp02_r1_evidence": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R1/",
+    "original_cp02_manifest": {
+      "bytes": 47767,
+      "preserved_in_history": true,
+      "sha256": "cd0f28804e587d441b75dbf6ce9dbf270a4f0ecccc7854b55db834fb8e5ae4c1"
+    }
+  },
   "repository": {
     "name": "abdelrahmanmohamedhafez7-droid/Agrisence",
     "repository_id": 1465939392,
     "visibility": "public"
   },
-  "execution_ref": "refs/heads/arena/21be6054-agrisence",
-  "entry_subject": {
-    "head": "1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-    "tree": "ffd2eb8742d01d342e68d797d6a7b5f9e9b4abc8",
-    "parent": "e2887e95fa8d837f8c0a62874bb6c46e3652074f"
+  "runtime_and_resource_boundary": {
+    "c08_per_wheel_768_mib": "NOT_EXECUTED; UNAVAILABLE",
+    "read_only_runtime_observations": "evidence/P8-CP02-R2/runtime_observations.json",
+    "runtime_qualification": "NOT_QUALIFIED",
+    "unknown_cgroup_fallback": "PROHIBITED_AND_TESTED"
   },
-  "classification_note": "File classification does not assert M5, runtime, integration, deployment, owner or final release acceptance. Historical CP01 manifest and acceptance are preserved byte-identically under evidence/P8-CP01/.",
+  "schema_version": 2,
   "test_summary": {
-    "runner": "stdlib unittest; focused CP02 controls plus exact CP01 verifier regression",
-    "cp02_tests": 19,
-    "cp02_passed": 19,
-    "cp02_failures": 0,
-    "cp02_errors": 0,
-    "cp02_skipped": 0,
-    "cp02_junit": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/staging_tests_final.junit.xml",
-    "cp01_regression_tests": 28,
-    "cp01_regression_passed": 28,
-    "cp01_regression_failures": 0,
-    "cp01_regression_errors": 0,
-    "cp01_regression_skipped": 0,
-    "cp01_regression_junit": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/cp01_regression_final.junit.xml"
-  },
-  "coverage": [
-    "M5-01",
-    "M5-02",
-    "M5-03",
-    "M5-04",
-    "M5-05",
-    "P8-CP01-history"
-  ],
-  "integration_purpose": "Prepare source-linked installation and local-only staging/security, config, preflight, storage, monitoring/restart and rollback evidence; actual installation/staging/qualification are not performed.",
-  "supplemental_handoff": {
-    "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/AGRISENSE_NEW_CENTRAL_MASTER_HANDOFF_20261211.md",
-    "bytes": 235553,
-    "sha256": "3013e429f08edce9bbd54e3af6df6c496fab397c91abd821700dc06fe8219904",
-    "historical_cp01_unavailability_preserved": true
-  },
-  "excluded_paths": {
-    "docs/M3/parallel/P8-release-preparation/HANDOFF_MANIFEST.json": "manifest is intentionally not self-hashed or self-listed",
-    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/manifest_identity.txt": "separate post-generation digest receipt excluded to avoid circular identity"
-  },
-  "files": [
-    {
-      "path": "docs/M3/parallel/P8-release-preparation/CHANGELOG.md",
-      "bytes": 1762,
-      "sha256": "1b850feb980f7e1306927abb1c6570f0eacaeccf47033aed26a23942ad966906",
-      "mode": "0644",
-      "source_ref": "P8 execution candidate based on accepted CP01 subject 1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-      "status": "PROPOSED",
-      "coverage": [
-        "P8-CP02"
-      ],
-      "integration_purpose": "Bounded source inventory/preparation/evidence only; not an accepted M5 release artifact."
-    },
-    {
-      "path": "docs/M3/parallel/P8-release-preparation/CP02_INSTALLATION_AND_STAGING_PREPARATION.md",
-      "bytes": 14072,
-      "sha256": "551bbba44a00943a067242f9c1ef226d5f1f4cdd712b3af5555602821910eb7c",
-      "mode": "0644",
-      "source_ref": "P8 execution candidate based on accepted CP01 subject 1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-      "status": "PROPOSED",
-      "coverage": [
-        "P8-CP02"
-      ],
-      "integration_purpose": "Bounded source inventory/preparation/evidence only; not an accepted M5 release artifact."
-    },
-    {
-      "path": "docs/M3/parallel/P8-release-preparation/INTERFACE_REGISTER.md",
-      "bytes": 9264,
-      "sha256": "b3f20c8f45d49feb56ff63650a9efe49a765e387ba42a76c9fcbaceefa010cf4",
-      "mode": "0644",
-      "source_ref": "P8 execution candidate based on accepted CP01 subject 1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-      "status": "PROPOSED",
-      "coverage": [
-        "P8-CP02"
-      ],
-      "integration_purpose": "Bounded source inventory/preparation/evidence only; not an accepted M5 release artifact."
-    },
-    {
-      "path": "docs/M3/parallel/P8-release-preparation/PATH_ALLOWLIST.md",
-      "bytes": 1369,
-      "sha256": "8020a1b5fb119a47926d06bf683546ad6603134568c6007e488fd206dd189294",
-      "mode": "0644",
-      "source_ref": "P8 execution candidate based on accepted CP01 subject 1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-      "status": "PROPOSED",
-      "coverage": [
-        "P8-CP02"
-      ],
-      "integration_purpose": "Bounded source inventory/preparation/evidence only; not an accepted M5 release artifact."
-    },
-    {
-      "path": "docs/M3/parallel/P8-release-preparation/REQUIREMENT_MATRIX.json",
-      "bytes": 11107,
-      "sha256": "fb3760f03b9fc270aab6a2877e7f977c47fc875bd5e22b495e5f398ba237a075",
-      "mode": "0644",
-      "source_ref": "P8 execution candidate based on accepted CP01 subject 1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-      "status": "PROPOSED",
-      "coverage": [
-        "P8-CP02"
-      ],
-      "integration_purpose": "Bounded source inventory/preparation/evidence only; not an accepted M5 release artifact."
-    },
-    {
-      "path": "docs/M3/parallel/P8-release-preparation/SOURCE_INVENTORY.json",
-      "bytes": 133115,
-      "sha256": "8c1b67e96cf0a799ebd42f7c91262dbbeb42307f16758637bd59f9afc3d9c884",
-      "mode": "0644",
-      "source_ref": "P8 execution candidate based on accepted CP01 subject 1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-      "status": "PROPOSED",
-      "coverage": [
-        "P8-CP02"
-      ],
-      "integration_purpose": "Bounded source inventory/preparation/evidence only; not an accepted M5 release artifact."
-    },
-    {
-      "path": "docs/M3/parallel/P8-release-preparation/SOURCE_INVENTORY.md",
-      "bytes": 7664,
-      "sha256": "dafbb74778a4667aa82df0de68b759b468f483360cb4858071e0fade19510206",
-      "mode": "0644",
-      "source_ref": "P8 execution candidate based on accepted CP01 subject 1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-      "status": "PROPOSED",
-      "coverage": [
-        "P8-CP02"
-      ],
-      "integration_purpose": "Bounded source inventory/preparation/evidence only; not an accepted M5 release artifact."
-    },
-    {
-      "path": "docs/M3/parallel/P8-release-preparation/STATUS.json",
-      "bytes": 4718,
-      "sha256": "af2fd6a369d21976873ec36c07a69e0e583dc5fd8adefb0581f55e1aaa834e6c",
-      "mode": "0644",
-      "source_ref": "P8 execution candidate based on accepted CP01 subject 1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-      "status": "PROPOSED",
-      "coverage": [
-        "P8-CP02"
-      ],
-      "integration_purpose": "Bounded source inventory/preparation/evidence only; not an accepted M5 release artifact."
-    },
-    {
-      "path": "docs/M3/parallel/P8-release-preparation/STATUS.md",
-      "bytes": 3186,
-      "sha256": "9c7a90d731abca141311ce04d15ffc9adeb7353e80a5f499b3612d89aa8f0f02",
-      "mode": "0644",
-      "source_ref": "P8 execution candidate based on accepted CP01 subject 1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-      "status": "PROPOSED",
-      "coverage": [
-        "P8-CP02"
-      ],
-      "integration_purpose": "Bounded source inventory/preparation/evidence only; not an accepted M5 release artifact."
-    },
-    {
-      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/HANDOFF_MANIFEST_CP01.json",
-      "bytes": 29835,
-      "sha256": "690e4902458ff04259140133258f3ea235ef5df1abb4a8efabe98a89afcfd69e",
-      "mode": "0644",
-      "source_ref": "P8 execution candidate based on accepted CP01 subject 1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-      "status": "HISTORICAL_EVIDENCE",
-      "coverage": [
-        "P8-CP01"
-      ],
-      "integration_purpose": "Bounded source inventory/preparation/evidence only; not an accepted M5 release artifact."
-    },
-    {
-      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/INDEPENDENT_ACCEPTANCE.json",
-      "bytes": 2902,
-      "sha256": "3db56bc13f9d370910de5b74b7bfc41f1123f7b027ac72ea769fcbe093f91ed7",
-      "mode": "0644",
-      "source_ref": "P8 execution candidate based on accepted CP01 subject 1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-      "status": "HISTORICAL_EVIDENCE",
-      "coverage": [
-        "P8-CP01"
-      ],
-      "integration_purpose": "Bounded source inventory/preparation/evidence only; not an accepted M5 release artifact."
-    },
-    {
-      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/REQUIREMENT_MATRIX_CP01.json",
-      "bytes": 9371,
-      "sha256": "369e895bd94958ea1ad7ae2c6f614f24bedad009d51d5540fa19fc9b8e97186d",
-      "mode": "0644",
-      "source_ref": "P8 execution candidate based on accepted CP01 subject 1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-      "status": "HISTORICAL_EVIDENCE",
-      "coverage": [
-        "P8-CP01"
-      ],
-      "integration_purpose": "Bounded source inventory/preparation/evidence only; not an accepted M5 release artifact."
-    },
-    {
-      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/SOURCE_INVENTORY_CP01.json",
-      "bytes": 115558,
-      "sha256": "fe3357b8ec7e9ff4b5f20b611072c5cc953ec8ec672ebf5991f375ffe24dd3e1",
-      "mode": "0644",
-      "source_ref": "P8 execution candidate based on accepted CP01 subject 1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-      "status": "HISTORICAL_EVIDENCE",
-      "coverage": [
-        "P8-CP01"
-      ],
-      "integration_purpose": "Bounded source inventory/preparation/evidence only; not an accepted M5 release artifact."
-    },
-    {
-      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/dependency_pins.json",
-      "bytes": 49181,
-      "sha256": "3e8e94b49b94cf600abfa9b9c5df7058f0984dfee0e4f408590f67c2b134af9f",
-      "mode": "0644",
-      "source_ref": "P8 execution candidate based on accepted CP01 subject 1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-      "status": "HISTORICAL_EVIDENCE",
-      "coverage": [
-        "P8-CP01"
-      ],
-      "integration_purpose": "Bounded source inventory/preparation/evidence only; not an accepted M5 release artifact."
-    },
-    {
-      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/entry_receipt.json",
-      "bytes": 4843,
-      "sha256": "2629dcfddf24bb263e321659aae27ad4751d5cda4416e9e0ee924eec0e96e6ba",
-      "mode": "0644",
-      "source_ref": "P8 execution candidate based on accepted CP01 subject 1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-      "status": "HISTORICAL_EVIDENCE",
-      "coverage": [
-        "P8-CP01"
-      ],
-      "integration_purpose": "Bounded source inventory/preparation/evidence only; not an accepted M5 release artifact."
-    },
-    {
-      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/environment.json",
-      "bytes": 3452,
-      "sha256": "ac1cde0409c8effc08dc8824671f5a6af8666acb5f5ca01367c85e585790c8fd",
-      "mode": "0644",
-      "source_ref": "P8 execution candidate based on accepted CP01 subject 1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-      "status": "HISTORICAL_EVIDENCE",
-      "coverage": [
-        "P8-CP01"
-      ],
-      "integration_purpose": "Bounded source inventory/preparation/evidence only; not an accepted M5 release artifact."
-    },
-    {
-      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/failed_attempts.json",
-      "bytes": 7419,
-      "sha256": "8debc60e23eda2f3d94a3bce97d69fac69e8e2ed8f455a40b37bccd08c5c9376",
-      "mode": "0644",
-      "source_ref": "P8 execution candidate based on accepted CP01 subject 1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-      "status": "HISTORICAL_EVIDENCE",
-      "coverage": [
-        "P8-CP01"
-      ],
-      "integration_purpose": "Bounded source inventory/preparation/evidence only; not an accepted M5 release artifact."
-    },
-    {
-      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/inventory_positive.log",
-      "bytes": 570,
-      "sha256": "cc9a1546bf5abecfbf4bda9cb98c8067d003236cb58d7db8884d9aaf2c793a13",
-      "mode": "0644",
-      "source_ref": "P8 execution candidate based on accepted CP01 subject 1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-      "status": "HISTORICAL_EVIDENCE",
-      "coverage": [
-        "P8-CP01"
-      ],
-      "integration_purpose": "Bounded source inventory/preparation/evidence only; not an accepted M5 release artifact."
-    },
-    {
-      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/junit-attempt01.xml",
-      "bytes": 4308,
-      "sha256": "0d0456d7d610a47064ff77b6092726008e10c66ac1e59637cfa1bc9eea394b36",
-      "mode": "0644",
-      "source_ref": "P8 execution candidate based on accepted CP01 subject 1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-      "status": "HISTORICAL_EVIDENCE",
-      "coverage": [
-        "P8-CP01"
-      ],
-      "integration_purpose": "Bounded source inventory/preparation/evidence only; not an accepted M5 release artifact."
-    },
-    {
-      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/junit-attempt02.xml",
-      "bytes": 4827,
-      "sha256": "9a7beeea57df733582c7078855694377b3f673a0eea223e827632b9873465dac",
-      "mode": "0644",
-      "source_ref": "P8 execution candidate based on accepted CP01 subject 1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-      "status": "HISTORICAL_EVIDENCE",
-      "coverage": [
-        "P8-CP01"
-      ],
-      "integration_purpose": "Bounded source inventory/preparation/evidence only; not an accepted M5 release artifact."
-    },
-    {
-      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/junit.xml",
-      "bytes": 4052,
-      "sha256": "fbf7517e578bbc07495f46b299d33e5c990636daba831bd820328d7deafe3d43",
-      "mode": "0644",
-      "source_ref": "P8 execution candidate based on accepted CP01 subject 1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-      "status": "HISTORICAL_EVIDENCE",
-      "coverage": [
-        "P8-CP01"
-      ],
-      "integration_purpose": "Bounded source inventory/preparation/evidence only; not an accepted M5 release artifact."
-    },
-    {
-      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/manifest_identity.txt",
-      "bytes": 518,
-      "sha256": "1293572ad89e0b1dac7526814a674c79be9eacf92cc022417203abe47792310b",
-      "mode": "0644",
-      "source_ref": "P8 execution candidate based on accepted CP01 subject 1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-      "status": "HISTORICAL_EVIDENCE",
-      "coverage": [
-        "P8-CP01"
-      ],
-      "integration_purpose": "Bounded source inventory/preparation/evidence only; not an accepted M5 release artifact."
-    },
-    {
-      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/negative_controls.json",
-      "bytes": 5306,
-      "sha256": "f13f2d25d1a0c91aaae33245b2a40df42d2e729976bf5afeca124cf0c03158f4",
-      "mode": "0644",
-      "source_ref": "P8 execution candidate based on accepted CP01 subject 1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-      "status": "HISTORICAL_EVIDENCE",
-      "coverage": [
-        "P8-CP01"
-      ],
-      "integration_purpose": "Bounded source inventory/preparation/evidence only; not an accepted M5 release artifact."
-    },
-    {
-      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/pinned_lane_identity.log",
-      "bytes": 3444,
-      "sha256": "aefc77879ae7dbc9cfa5eade372f2ccba9b6a571b72c0d454ca9d31cedaac6da",
-      "mode": "0644",
-      "source_ref": "P8 execution candidate based on accepted CP01 subject 1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-      "status": "HISTORICAL_EVIDENCE",
-      "coverage": [
-        "P8-CP01"
-      ],
-      "integration_purpose": "Bounded source inventory/preparation/evidence only; not an accepted M5 release artifact."
-    },
-    {
-      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/protected_refs_before.txt",
-      "bytes": 956,
-      "sha256": "8b960211f29f6ccaf18797d23cb0d99f204e8381291a7da705c66c14ce960c27",
-      "mode": "0644",
-      "source_ref": "P8 execution candidate based on accepted CP01 subject 1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-      "status": "HISTORICAL_EVIDENCE",
-      "coverage": [
-        "P8-CP01"
-      ],
-      "integration_purpose": "Bounded source inventory/preparation/evidence only; not an accepted M5 release artifact."
-    },
-    {
-      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/publication_preflight.json",
-      "bytes": 709,
-      "sha256": "a0131fee4d5629a7eb4b50ca4370143be1773a6813d739a41f16a69897226a20",
-      "mode": "0644",
-      "source_ref": "P8 execution candidate based on accepted CP01 subject 1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-      "status": "HISTORICAL_EVIDENCE",
-      "coverage": [
-        "P8-CP01"
-      ],
-      "integration_purpose": "Bounded source inventory/preparation/evidence only; not an accepted M5 release artifact."
-    },
-    {
-      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/repository_readback.json",
-      "bytes": 135,
-      "sha256": "9356eccbd13d9ea118767b3e3f8daa6d6f7a099d8804a8fe0c074557a72b4a0c",
-      "mode": "0644",
-      "source_ref": "P8 execution candidate based on accepted CP01 subject 1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-      "status": "HISTORICAL_EVIDENCE",
-      "coverage": [
-        "P8-CP01"
-      ],
-      "integration_purpose": "Bounded source inventory/preparation/evidence only; not an accepted M5 release artifact."
-    },
-    {
-      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/source_discovery.log",
-      "bytes": 1053,
-      "sha256": "2e7d0aa5621984b1dc43ee9ebbbebab617b0d233c07fba1821165f05189fce44",
-      "mode": "0644",
-      "source_ref": "P8 execution candidate based on accepted CP01 subject 1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-      "status": "HISTORICAL_EVIDENCE",
-      "coverage": [
-        "P8-CP01"
-      ],
-      "integration_purpose": "Bounded source inventory/preparation/evidence only; not an accepted M5 release artifact."
-    },
-    {
-      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/source_identity_verification.log",
-      "bytes": 570,
-      "sha256": "cc9a1546bf5abecfbf4bda9cb98c8067d003236cb58d7db8884d9aaf2c793a13",
-      "mode": "0644",
-      "source_ref": "P8 execution candidate based on accepted CP01 subject 1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-      "status": "HISTORICAL_EVIDENCE",
-      "coverage": [
-        "P8-CP01"
-      ],
-      "integration_purpose": "Bounded source inventory/preparation/evidence only; not an accepted M5 release artifact."
-    },
-    {
-      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/test_collection.txt",
-      "bytes": 2898,
-      "sha256": "0a5e805c955dcdc99fd1b13907d6331f7fa77aa67d74a31aea4fc2b0f9b9e9cb",
-      "mode": "0644",
-      "source_ref": "P8 execution candidate based on accepted CP01 subject 1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-      "status": "HISTORICAL_EVIDENCE",
-      "coverage": [
-        "P8-CP01"
-      ],
-      "integration_purpose": "Bounded source inventory/preparation/evidence only; not an accepted M5 release artifact."
-    },
-    {
-      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/test_console.log",
-      "bytes": 3289,
-      "sha256": "cf8221c744b8823ed05453d19bd87dee4a3f740f06322f6c192eb007bf0a4fe3",
-      "mode": "0644",
-      "source_ref": "P8 execution candidate based on accepted CP01 subject 1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-      "status": "HISTORICAL_EVIDENCE",
-      "coverage": [
-        "P8-CP01"
-      ],
-      "integration_purpose": "Bounded source inventory/preparation/evidence only; not an accepted M5 release artifact."
-    },
-    {
-      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/test_console_attempt01.log",
-      "bytes": 4456,
-      "sha256": "698a95d94d57d567d3ed0bd453afd8ded64ea15a17b84df0c5bed39c6121cee9",
-      "mode": "0644",
-      "source_ref": "P8 execution candidate based on accepted CP01 subject 1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-      "status": "HISTORICAL_EVIDENCE",
-      "coverage": [
-        "P8-CP01"
-      ],
-      "integration_purpose": "Bounded source inventory/preparation/evidence only; not an accepted M5 release artifact."
-    },
-    {
-      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/test_console_attempt02.log",
-      "bytes": 4834,
-      "sha256": "9825739ebb2033ad7dbf26c8267d547fe9aeb43e04d2d4f182edd85515ae7907",
-      "mode": "0644",
-      "source_ref": "P8 execution candidate based on accepted CP01 subject 1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-      "status": "HISTORICAL_EVIDENCE",
-      "coverage": [
-        "P8-CP01"
-      ],
-      "integration_purpose": "Bounded source inventory/preparation/evidence only; not an accepted M5 release artifact."
-    },
-    {
-      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/causal_controls.json",
-      "bytes": 2163,
-      "sha256": "1ad922a37059dad6a17aa01be870eba1fdffe3261bf056cd41ec9674508dabe9",
-      "mode": "0644",
-      "source_ref": "P8 execution candidate based on accepted CP01 subject 1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-      "status": "HISTORICAL_EVIDENCE",
-      "coverage": [
-        "P8-CP02"
-      ],
-      "integration_purpose": "Bounded source inventory/preparation/evidence only; not an accepted M5 release artifact."
-    },
-    {
-      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/causal_controls_driver.txt",
-      "bytes": 2666,
-      "sha256": "cd38eb624b6839452cbe710681aa17614c00756b1d404bcdc61b04594fdb6727",
-      "mode": "0644",
-      "source_ref": "P8 execution candidate based on accepted CP01 subject 1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-      "status": "HISTORICAL_EVIDENCE",
-      "coverage": [
-        "P8-CP02"
-      ],
-      "integration_purpose": "Bounded source inventory/preparation/evidence only; not an accepted M5 release artifact."
-    },
-    {
-      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/classification_audit.json",
-      "bytes": 1376,
-      "sha256": "25d788f6b0bfa05473035700ce341718cdcdb178f699a7186abbb52e51cb6e82",
-      "mode": "0644",
-      "source_ref": "P8 execution candidate based on accepted CP01 subject 1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-      "status": "HISTORICAL_EVIDENCE",
-      "coverage": [
-        "P8-CP02"
-      ],
-      "integration_purpose": "Bounded source inventory/preparation/evidence only; not an accepted M5 release artifact."
-    },
-    {
-      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/continuation_preflight.json",
-      "bytes": 5411,
-      "sha256": "8f9494630bbfa200c29f93e9eacbc270223a9d663fff3567a625ac03b1314308",
-      "mode": "0644",
-      "source_ref": "P8 execution candidate based on accepted CP01 subject 1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-      "status": "HISTORICAL_EVIDENCE",
-      "coverage": [
-        "P8-CP02"
-      ],
-      "integration_purpose": "Bounded source inventory/preparation/evidence only; not an accepted M5 release artifact."
-    },
-    {
-      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/failed_attempts.json",
-      "bytes": 5390,
-      "sha256": "ce6de4bf6ba7aa937e6adad3b07b01dda1340668fb0ecfe05a3c8c10d46ae918",
-      "mode": "0644",
-      "source_ref": "P8 execution candidate based on accepted CP01 subject 1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-      "status": "HISTORICAL_EVIDENCE",
-      "coverage": [
-        "P8-CP02"
-      ],
-      "integration_purpose": "Bounded source inventory/preparation/evidence only; not an accepted M5 release artifact."
-    },
-    {
-      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/junit.xml",
-      "bytes": 5356,
-      "sha256": "852656cff776cca5575369a7f4565c7aa8a41ec9bad6a9f9e4e5113b48407af6",
-      "mode": "0644",
-      "source_ref": "P8 execution candidate based on accepted CP01 subject 1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-      "status": "HISTORICAL_EVIDENCE",
-      "coverage": [
-        "P8-CP02"
-      ],
-      "integration_purpose": "Bounded source inventory/preparation/evidence only; not an accepted M5 release artifact."
-    },
-    {
-      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/pre_r1_candidate_snapshot.json",
-      "bytes": 8016,
-      "sha256": "e7c1176732d14e24bbd70c227646e5edbf031fb57d9d03868cde658510863868",
-      "mode": "0644",
-      "source_ref": "P8 execution candidate based on accepted CP01 subject 1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-      "status": "HISTORICAL_EVIDENCE",
-      "coverage": [
-        "P8-CP02"
-      ],
-      "integration_purpose": "Bounded source inventory/preparation/evidence only; not an accepted M5 release artifact."
-    },
-    {
-      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/pre_r1_candidate_snapshot.tar",
-      "bytes": 348160,
-      "sha256": "8813ab1a980b09c816107c408de306f2810bbbe34566dcf7dd90e1853d9e958e",
-      "mode": "0644",
-      "source_ref": "P8 execution candidate based on accepted CP01 subject 1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-      "status": "HISTORICAL_EVIDENCE",
-      "coverage": [
-        "P8-CP02"
-      ],
-      "integration_purpose": "Bounded source inventory/preparation/evidence only; not an accepted M5 release artifact."
-    },
-    {
-      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/production_inventory_validation.log",
-      "bytes": 681,
-      "sha256": "2ed558d44dc8b38a724169201c19a7d2a749351d9b439ff9331d0ec610dbe014",
-      "mode": "0644",
-      "source_ref": "P8 execution candidate based on accepted CP01 subject 1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-      "status": "HISTORICAL_EVIDENCE",
-      "coverage": [
-        "P8-CP02"
-      ],
-      "integration_purpose": "Bounded source inventory/preparation/evidence only; not an accepted M5 release artifact."
-    },
-    {
-      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/publication_observation.json",
-      "bytes": 3766,
-      "sha256": "2ec219148ba54b7a474dc15f15696401021247b1c93da604ef1daa6b4aad33e0",
-      "mode": "0644",
-      "source_ref": "P8 execution candidate based on accepted CP01 subject 1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-      "status": "HISTORICAL_EVIDENCE",
-      "coverage": [
-        "P8-CP02"
-      ],
-      "integration_purpose": "Bounded source inventory/preparation/evidence only; not an accepted M5 release artifact."
-    },
-    {
-      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/recovered_evidence.json",
-      "bytes": 2628,
-      "sha256": "72c252149b988478e8c7ea9fd0ca3672861bb090d8c2d13918b40c50b7be029c",
-      "mode": "0644",
-      "source_ref": "P8 execution candidate based on accepted CP01 subject 1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-      "status": "HISTORICAL_EVIDENCE",
-      "coverage": [
-        "P8-CP02"
-      ],
-      "integration_purpose": "Bounded source inventory/preparation/evidence only; not an accepted M5 release artifact."
-    },
-    {
-      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/run_identity.json",
-      "bytes": 4437,
-      "sha256": "c670060ec62a302dd5b8f2dcfaf2069a509df94d2ad1f3bdbf6ef950738fa447",
-      "mode": "0644",
-      "source_ref": "P8 execution candidate based on accepted CP01 subject 1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-      "status": "HISTORICAL_EVIDENCE",
-      "coverage": [
-        "P8-CP02"
-      ],
-      "integration_purpose": "Bounded source inventory/preparation/evidence only; not an accepted M5 release artifact."
-    },
-    {
-      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/test_collection.txt",
-      "bytes": 2790,
-      "sha256": "1da5fda2b4cc0b614fc840b3c7fd2594f0465ff53b4c97de140aa58ee6101cb6",
-      "mode": "0644",
-      "source_ref": "P8 execution candidate based on accepted CP01 subject 1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-      "status": "HISTORICAL_EVIDENCE",
-      "coverage": [
-        "P8-CP02"
-      ],
-      "integration_purpose": "Bounded source inventory/preparation/evidence only; not an accepted M5 release artifact."
-    },
-    {
-      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/test_console.log",
-      "bytes": 4304,
-      "sha256": "9128e387383714c11d7af0a35300ad51ce043017955bfd4c463eabd059cd354c",
-      "mode": "0644",
-      "source_ref": "P8 execution candidate based on accepted CP01 subject 1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-      "status": "HISTORICAL_EVIDENCE",
-      "coverage": [
-        "P8-CP02"
-      ],
-      "integration_purpose": "Bounded source inventory/preparation/evidence only; not an accepted M5 release artifact."
-    },
-    {
-      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/AGRISENSE_NEW_CENTRAL_MASTER_HANDOFF_20261211.md",
-      "bytes": 235553,
-      "sha256": "3013e429f08edce9bbd54e3af6df6c496fab397c91abd821700dc06fe8219904",
-      "mode": "0644",
-      "source_ref": "P8 execution candidate based on accepted CP01 subject 1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-      "status": "HISTORICAL_EVIDENCE",
-      "coverage": [
-        "P8-CP02"
-      ],
-      "integration_purpose": "Bounded source inventory/preparation/evidence only; not an accepted M5 release artifact."
-    },
-    {
-      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/P8_CP02_REQUIREMENTS_MATRIX.json",
-      "bytes": 6190,
-      "sha256": "ede9b9d308d2c6c86eae64d3e118013832bef96731736ad613e818498598f770",
-      "mode": "0644",
-      "source_ref": "P8 execution candidate based on accepted CP01 subject 1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-      "status": "HISTORICAL_EVIDENCE",
-      "coverage": [
-        "P8-CP02"
-      ],
-      "integration_purpose": "Bounded source inventory/preparation/evidence only; not an accepted M5 release artifact."
-    },
-    {
-      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/SUPPLEMENTAL_HANDOFF_IDENTITY.json",
-      "bytes": 1017,
-      "sha256": "53c41401ff1e384e179752ea33d5419a60fac477ceacdc1d3f5beda07e0421d8",
-      "mode": "0644",
-      "source_ref": "P8 execution candidate based on accepted CP01 subject 1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-      "status": "HISTORICAL_EVIDENCE",
-      "coverage": [
-        "P8-CP02"
-      ],
-      "integration_purpose": "Bounded source inventory/preparation/evidence only; not an accepted M5 release artifact."
-    },
-    {
-      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/TEST_EXECUTION_RECORD.json",
-      "bytes": 6671,
-      "sha256": "6dc1d9f0cdb5e5f898228177b8880109f55ffb3eaf76d046c8e4a33c34ccc443",
-      "mode": "0644",
-      "source_ref": "P8 execution candidate based on accepted CP01 subject 1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-      "status": "HISTORICAL_EVIDENCE",
-      "coverage": [
-        "P8-CP02"
-      ],
-      "integration_purpose": "Bounded source inventory/preparation/evidence only; not an accepted M5 release artifact."
-    },
-    {
-      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/cp01_regression.console.log",
-      "bytes": 1377,
-      "sha256": "9cefe2542cca853d9369b4346af9dcae547dd62ce2fe67e53dfe2f0c045262fe",
-      "mode": "0644",
-      "source_ref": "P8 execution candidate based on accepted CP01 subject 1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-      "status": "HISTORICAL_EVIDENCE",
-      "coverage": [
-        "P8-CP02"
-      ],
-      "integration_purpose": "Bounded source inventory/preparation/evidence only; not an accepted M5 release artifact."
-    },
-    {
-      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/cp01_regression.junit.xml",
-      "bytes": 1086,
-      "sha256": "dcf078e53536748727ceb293e89fa6ab0fc4822e8706a69e985c99b095c2e392",
-      "mode": "0644",
-      "source_ref": "P8 execution candidate based on accepted CP01 subject 1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-      "status": "HISTORICAL_EVIDENCE",
-      "coverage": [
-        "P8-CP02"
-      ],
-      "integration_purpose": "Bounded source inventory/preparation/evidence only; not an accepted M5 release artifact."
-    },
-    {
-      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/cp01_regression_attempt02.console.log",
-      "bytes": 6798,
-      "sha256": "348a6d8cc0c8c8d0dce0830fe219067dd81624c25d120cef9416dfda6601ab7f",
-      "mode": "0644",
-      "source_ref": "P8 execution candidate based on accepted CP01 subject 1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-      "status": "HISTORICAL_EVIDENCE",
-      "coverage": [
-        "P8-CP02"
-      ],
-      "integration_purpose": "Bounded source inventory/preparation/evidence only; not an accepted M5 release artifact."
-    },
-    {
-      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/cp01_regression_attempt02.junit.xml",
-      "bytes": 5357,
-      "sha256": "ede9812151f5be0815f89c35b30e762b77479653d43ceac9b598206604579e22",
-      "mode": "0644",
-      "source_ref": "P8 execution candidate based on accepted CP01 subject 1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-      "status": "HISTORICAL_EVIDENCE",
-      "coverage": [
-        "P8-CP02"
-      ],
-      "integration_purpose": "Bounded source inventory/preparation/evidence only; not an accepted M5 release artifact."
-    },
-    {
-      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/cp01_regression_final.console.log",
-      "bytes": 6794,
-      "sha256": "95e98a83ae09f00fcb6574ddc00ae3d90a90218ff3723148fb1a571866eca081",
-      "mode": "0644",
-      "source_ref": "P8 execution candidate based on accepted CP01 subject 1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-      "status": "HISTORICAL_EVIDENCE",
-      "coverage": [
-        "P8-CP02"
-      ],
-      "integration_purpose": "Bounded source inventory/preparation/evidence only; not an accepted M5 release artifact."
-    },
-    {
-      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/cp01_regression_final.junit.xml",
-      "bytes": 5357,
-      "sha256": "051239bbaee36b0472c4bdad0e543cdcdcfa15acd9c5c9604ebc220f6a386305",
-      "mode": "0644",
-      "source_ref": "P8 execution candidate based on accepted CP01 subject 1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-      "status": "HISTORICAL_EVIDENCE",
-      "coverage": [
-        "P8-CP02"
-      ],
-      "integration_purpose": "Bounded source inventory/preparation/evidence only; not an accepted M5 release artifact."
-    },
-    {
-      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/production_inventory_validation.log",
-      "bytes": 175,
-      "sha256": "ce94dfdd9c359ea63f0d59583d24ef67de85602190e78d2b03da91d50297f5ac",
-      "mode": "0644",
-      "source_ref": "P8 execution candidate based on accepted CP01 subject 1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-      "status": "HISTORICAL_EVIDENCE",
-      "coverage": [
-        "P8-CP02"
-      ],
-      "integration_purpose": "Bounded source inventory/preparation/evidence only; not an accepted M5 release artifact."
-    },
-    {
-      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/publication_preflight.json",
-      "bytes": 4148,
-      "sha256": "3ec78bb36bbf05a7a2213cdea7b71893c87b20f514b4e9dcb61bf5fc98112573",
-      "mode": "0644",
-      "source_ref": "P8 execution candidate based on accepted CP01 subject 1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-      "status": "HISTORICAL_EVIDENCE",
-      "coverage": [
-        "P8-CP02"
-      ],
-      "integration_purpose": "CP02 preparation evidence only; not runtime/staging/release qualification."
-    },
-    {
-      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/resource_preflight.command.txt",
-      "bytes": 958,
-      "sha256": "a63ed3d1c3057299c824113e709f02b3c25373dd79703cb6806bc6287f4f1199",
-      "mode": "0644",
-      "source_ref": "P8 execution candidate based on accepted CP01 subject 1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-      "status": "HISTORICAL_EVIDENCE",
-      "coverage": [
-        "P8-CP02"
-      ],
-      "integration_purpose": "Bounded source inventory/preparation/evidence only; not an accepted M5 release artifact."
-    },
-    {
-      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/resource_preflight.json",
-      "bytes": 2507,
-      "sha256": "4a52e0e517e01d1bb37f84e3346468369808d4f6d33d40b0751489700bb34652",
-      "mode": "0644",
-      "source_ref": "P8 execution candidate based on accepted CP01 subject 1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-      "status": "HISTORICAL_EVIDENCE",
-      "coverage": [
-        "P8-CP02"
-      ],
-      "integration_purpose": "Bounded source inventory/preparation/evidence only; not an accepted M5 release artifact."
-    },
-    {
-      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/resource_preflight.stderr.log",
-      "bytes": 0,
-      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "mode": "0644",
-      "source_ref": "P8 execution candidate based on accepted CP01 subject 1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-      "status": "HISTORICAL_EVIDENCE",
-      "coverage": [
-        "P8-CP02"
-      ],
-      "integration_purpose": "Bounded source inventory/preparation/evidence only; not an accepted M5 release artifact."
-    },
-    {
-      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/staging_tests.console.log",
-      "bytes": 20406,
-      "sha256": "81bf3cc56c3e0fdd360abf3a0f77569148f4db0eefaf68e853f2a32be6ab1540",
-      "mode": "0644",
-      "source_ref": "P8 execution candidate based on accepted CP01 subject 1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-      "status": "HISTORICAL_EVIDENCE",
-      "coverage": [
-        "P8-CP02"
-      ],
-      "integration_purpose": "Bounded source inventory/preparation/evidence only; not an accepted M5 release artifact."
-    },
-    {
-      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/staging_tests.junit.xml",
-      "bytes": 18605,
-      "sha256": "ca04f07636e57eedfa8c43f6b1d861f0c9ea0d14d7865f55c08eb8e1bf679072",
-      "mode": "0644",
-      "source_ref": "P8 execution candidate based on accepted CP01 subject 1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-      "status": "HISTORICAL_EVIDENCE",
-      "coverage": [
-        "P8-CP02"
-      ],
-      "integration_purpose": "Bounded source inventory/preparation/evidence only; not an accepted M5 release artifact."
-    },
-    {
-      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/staging_tests_attempt02.console.log",
-      "bytes": 5246,
-      "sha256": "f4fa3b5bc99a9643cea476a9f600a12540be1eb132c12e256eff789eacb19a91",
-      "mode": "0644",
-      "source_ref": "P8 execution candidate based on accepted CP01 subject 1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-      "status": "HISTORICAL_EVIDENCE",
-      "coverage": [
-        "P8-CP02"
-      ],
-      "integration_purpose": "Bounded source inventory/preparation/evidence only; not an accepted M5 release artifact."
-    },
-    {
-      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/staging_tests_attempt02.junit.xml",
-      "bytes": 3892,
-      "sha256": "21b5425086a79c700633deaeae66dec54a75390101a1d771e9593b3f88eb8a2b",
-      "mode": "0644",
-      "source_ref": "P8 execution candidate based on accepted CP01 subject 1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-      "status": "HISTORICAL_EVIDENCE",
-      "coverage": [
-        "P8-CP02"
-      ],
-      "integration_purpose": "Bounded source inventory/preparation/evidence only; not an accepted M5 release artifact."
-    },
-    {
-      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/staging_tests_final.console.log",
-      "bytes": 5242,
-      "sha256": "3409bfb1ab78e72691094db464381096024f2c4975e963f3f8cdb0f05a473a9c",
-      "mode": "0644",
-      "source_ref": "P8 execution candidate based on accepted CP01 subject 1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-      "status": "HISTORICAL_EVIDENCE",
-      "coverage": [
-        "P8-CP02"
-      ],
-      "integration_purpose": "Bounded source inventory/preparation/evidence only; not an accepted M5 release artifact."
-    },
-    {
-      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/staging_tests_final.junit.xml",
-      "bytes": 3892,
-      "sha256": "8967c188aa3ebcaa4d84c77ebe727498ea85440cd4a65db1342544fded262e1f",
-      "mode": "0644",
-      "source_ref": "P8 execution candidate based on accepted CP01 subject 1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-      "status": "HISTORICAL_EVIDENCE",
-      "coverage": [
-        "P8-CP02"
-      ],
-      "integration_purpose": "Bounded source inventory/preparation/evidence only; not an accepted M5 release artifact."
-    },
-    {
-      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/template_config_validation.json",
-      "bytes": 3679,
-      "sha256": "aa2dfc477ce863880d5f332231837ff274d6f2fc3237a8b9ae586be02129b5c1",
-      "mode": "0644",
-      "source_ref": "P8 execution candidate based on accepted CP01 subject 1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-      "status": "HISTORICAL_EVIDENCE",
-      "coverage": [
-        "P8-CP02"
-      ],
-      "integration_purpose": "Bounded source inventory/preparation/evidence only; not an accepted M5 release artifact."
-    },
-    {
-      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/template_config_validation.stderr.log",
-      "bytes": 0,
-      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "mode": "0644",
-      "source_ref": "P8 execution candidate based on accepted CP01 subject 1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-      "status": "HISTORICAL_EVIDENCE",
-      "coverage": [
-        "P8-CP02"
-      ],
-      "integration_purpose": "Bounded source inventory/preparation/evidence only; not an accepted M5 release artifact."
-    },
-    {
-      "path": "docs/M3/parallel/P8-release-preparation/templates/backend-install.env.example",
-      "bytes": 967,
-      "sha256": "647c4d470b743668a83101df6cb95afd40bfb3c99aa5f62dbc42d3c92bbd6755",
-      "mode": "0644",
-      "source_ref": "P8 execution candidate based on accepted CP01 subject 1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-      "status": "PROPOSED",
-      "coverage": [
-        "P8-CP02"
-      ],
-      "integration_purpose": "Bounded source inventory/preparation/evidence only; not an accepted M5 release artifact."
-    },
-    {
-      "path": "scripts/parallel/p8_release_preparation/run_cp01_regression.py",
-      "bytes": 2901,
-      "sha256": "34abee00597cfd541a26107e698d9e45a90254250835c6fdbb7d854bc0a4c55f",
-      "mode": "0644",
-      "source_ref": "P8 execution candidate based on accepted CP01 subject 1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-      "status": "PROPOSED",
-      "coverage": [
-        "P8-CP02"
-      ],
-      "integration_purpose": "Bounded source inventory/preparation/evidence only; not an accepted M5 release artifact."
-    },
-    {
-      "path": "scripts/parallel/p8_release_preparation/run_inventory_tests.py",
-      "bytes": 2690,
-      "sha256": "0f28f95c8b1c3d51eee10b4acd7f7fab62bda76bf411249aa38a84dd1202eb18",
-      "mode": "0644",
-      "source_ref": "P8 execution candidate based on accepted CP01 subject 1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-      "status": "PROPOSED",
-      "coverage": [
-        "P8-CP02"
-      ],
-      "integration_purpose": "Bounded source inventory/preparation/evidence only; not an accepted M5 release artifact."
-    },
-    {
-      "path": "scripts/parallel/p8_release_preparation/run_staging_tests.py",
-      "bytes": 2819,
-      "sha256": "77086c5a4d5fb234ec2011e0193ce68b3af1eb81b4a32ae54396311dafa3dd8d",
-      "mode": "0644",
-      "source_ref": "P8 execution candidate based on accepted CP01 subject 1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-      "status": "PROPOSED",
-      "coverage": [
-        "P8-CP02"
-      ],
-      "integration_purpose": "Bounded source inventory/preparation/evidence only; not an accepted M5 release artifact."
-    },
-    {
-      "path": "scripts/parallel/p8_release_preparation/staging_preflight.py",
-      "bytes": 17880,
-      "sha256": "77ffcad2c14e1694de9102bd78b0f756d63a8152e44b3d04a768c5f86fafb2d4",
-      "mode": "0644",
-      "source_ref": "P8 execution candidate based on accepted CP01 subject 1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-      "status": "PROPOSED",
-      "coverage": [
-        "P8-CP02"
-      ],
-      "integration_purpose": "Bounded source inventory/preparation/evidence only; not an accepted M5 release artifact."
-    },
-    {
-      "path": "scripts/parallel/p8_release_preparation/validate_inventory.py",
-      "bytes": 20032,
-      "sha256": "4e469d1a4dec2ac4dbdbb6ba981cebd04dabe8fdde5581735755185c241c776c",
-      "mode": "0644",
-      "source_ref": "P8 execution candidate based on accepted CP01 subject 1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-      "status": "PROPOSED",
-      "coverage": [
-        "P8-CP02"
-      ],
-      "integration_purpose": "Bounded source inventory/preparation/evidence only; not an accepted M5 release artifact."
-    },
-    {
-      "path": "tests/parallel/p8_release_preparation/__init__.py",
-      "bytes": 41,
-      "sha256": "1c0c30c80d374fdacb10c9c44fbd57e08a43c78748a0795df7214dca2a5e1856",
-      "mode": "0644",
-      "source_ref": "P8 execution candidate based on accepted CP01 subject 1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-      "status": "PROPOSED",
-      "coverage": [
-        "P8-CP02"
-      ],
-      "integration_purpose": "Bounded source inventory/preparation/evidence only; not an accepted M5 release artifact."
-    },
-    {
-      "path": "tests/parallel/p8_release_preparation/test_staging_preflight.py",
-      "bytes": 10895,
-      "sha256": "b1173e96027103600e05392c339c604e6c46a4ce3d4bcb00578c7cfadc312ac7",
-      "mode": "0644",
-      "source_ref": "P8 execution candidate based on accepted CP01 subject 1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-      "status": "PROPOSED",
-      "coverage": [
-        "P8-CP02"
-      ],
-      "integration_purpose": "Bounded source inventory/preparation/evidence only; not an accepted M5 release artifact."
-    },
-    {
-      "path": "tests/parallel/p8_release_preparation/test_validate_inventory.py",
-      "bytes": 11436,
-      "sha256": "c3b7bfdc48236527ba651abb15d442eb7fe8db86846d8aa03d37cbcc00b4017a",
-      "mode": "0644",
-      "source_ref": "P8 execution candidate based on accepted CP01 subject 1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-      "status": "PROPOSED",
-      "coverage": [
-        "P8-CP02"
-      ],
-      "integration_purpose": "Bounded source inventory/preparation/evidence only; not an accepted M5 release artifact."
-    }
-  ],
-  "inventory_summary": {
-    "source_records": 118,
-    "execution_subjects": 15,
-    "reference_bindings": 17,
-    "assertions": 11,
-    "requirements": 5,
-    "test_nodes": 47,
-    "test_exclusions": 15
-  },
-  "publication_state": "Pre-publication refs recorded in evidence/P8-CP02/publication_preflight.json; any update must be a normal fast-forward to the execution ref only. Official P8 ref is not an authorized target.",
-  "independent_review": "Pending Independent Central review of exact CP02 candidate.",
-  "cp01_acceptance": "ACCEPTED_BOUNDED_CP01; historical evidence in evidence/P8-CP01/INDEPENDENT_ACCEPTANCE.json.",
-  "cp02": "PREPARATION_CANDIDATE_ONLY; independent review pending; no installation, recovery, staging, deployment, integration, merge or physical actuation.",
-  "candidate_file_count": 81,
-  "entry_receipt_caveat": "CP01 historical worktree-clean status remains UNVERIFIED; this candidate does not revise that observation.",
-  "r1_control_summary": {
-    "cp01_regression": "28/28 passed in this checkpoint; original CP01 acceptance remains historical.",
-    "cp02_controls": "19/19 focused tests pass. Initial failures are retained in P8-CP02 evidence.",
-    "runtime_qualification": "NOT_RUN",
-    "installation_or_staging": "NOT_RUN"
+    "causal_negative_controls": "Three disposable in-memory guard-bypass mutants were rejected by their regression assertions.",
+    "cp01_regression": {
+      "collected": 28,
+      "errors": 0,
+      "failures": 0,
+      "passed": 28,
+      "skipped": 0
+    },
+    "cp01_regression_junit": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R2/cp01_regression.junit.xml",
+    "full_backend_regression": "NOT_RUN",
+    "interpreter": "/usr/bin/python3 3.11.2",
+    "r2_focused": {
+      "collected": 37,
+      "errors": 0,
+      "failures": 0,
+      "passed": 37,
+      "skipped": 0
+    },
+    "r2_focused_command": "/usr/bin/python3 scripts/parallel/p8_release_preparation/run_staging_tests.py --tests tests/parallel/p8_release_preparation --junit docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R2/focused_tests.junit.xml",
+    "r2_focused_junit": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R2/focused_tests.junit.xml"
   }
 }

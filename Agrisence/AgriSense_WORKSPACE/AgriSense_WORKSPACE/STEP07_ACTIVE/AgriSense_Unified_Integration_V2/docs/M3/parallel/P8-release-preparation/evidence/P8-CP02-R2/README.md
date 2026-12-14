@@ -1,0 +1,14 @@
+# CP02-R2 evidence index
+
+This directory contains only R2-local correction and validation evidence. The accepted CP01 record and the CP02-R1 raw evidence are preserved in their historical directories, byte-identically. No R2 formal acceptance is claimed.
+
+Expected generated records:
+- `configuration_register.json` — source/default/unknown/profile/rule index.
+- `focused_tests.junit.xml`, `focused_tests.console.log`, and `focused_tests.command.txt` — exact Arena R2 focused run.
+- `cp01_regression.junit.xml`, `cp01_regression.console.log`, and `cp01_regression.command.txt` — exact regression runner result.
+- `runtime_observations.json` — read-only runtime/allocation/manifest observations; not qualification.
+- `causal_controls.json` — disposable counterfactual guard-bypass assertions.
+- `R2_EVIDENCE_MANIFEST.json` — immutable hashes/lengths of the R2 evidence records.
+- `ACTIVE_MANIFEST_IDENTITY.json` — post-generation active handoff manifest digest and byte length.
+
+Central review remains separate from Arena execution results. No Central review result is inferred by these local artifacts.

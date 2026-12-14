@@ -1,0 +1,441 @@
+{
+  "entries": {
+    "A3_CONTROLLED_RESTART": {
+      "actual_default_or_unknown": "wrapper-generated only",
+      "failure_behavior": "profile-required missing value or invalid syntax fails; unknown semantics are not promoted to verified",
+      "profiles": {
+        "documentation-template": "optional-if-source-validated",
+        "future-staging": "optional-if-source-validated",
+        "local-preparation": "optional-if-source-validated",
+        "partial-syntax": "optional-if-source-validated"
+      },
+      "source": "P1 executable f2b79f4580686f2c9b71614b335bb06bd35d9e1f:scripts/f02_b3_2_runtime/parallel_a3/a3_db_guard.py",
+      "validation_rule": "Exact source reference recorded; only explicit source-backed constraints are enforced; otherwise UNKNOWN and rejected if security-critical."
+    },
+    "A3_DB_ASSIGNMENT_ROOT": {
+      "actual_default_or_unknown": "UNKNOWN_NOT_ESTABLISHED",
+      "failure_behavior": "profile-required missing value or invalid syntax fails; unknown semantics are not promoted to verified",
+      "profiles": {
+        "documentation-template": "optional-if-source-validated",
+        "future-staging": "required",
+        "local-preparation": "optional-if-source-validated",
+        "partial-syntax": "optional-if-source-validated"
+      },
+      "source": "P1 executable f2b79f4580686f2c9b71614b335bb06bd35d9e1f:scripts/f02_b3_2_runtime/parallel_a3/a3_db_guard.py",
+      "validation_rule": "Exact source reference recorded; only explicit source-backed constraints are enforced; otherwise UNKNOWN and rejected if security-critical."
+    },
+    "A3_LANE_PROCESS_DIR": {
+      "actual_default_or_unknown": "UNKNOWN_NOT_ESTABLISHED",
+      "failure_behavior": "profile-required missing value or invalid syntax fails; unknown semantics are not promoted to verified",
+      "profiles": {
+        "documentation-template": "optional-if-source-validated",
+        "future-staging": "required",
+        "local-preparation": "optional-if-source-validated",
+        "partial-syntax": "optional-if-source-validated"
+      },
+      "source": "P1 executable f2b79f4580686f2c9b71614b335bb06bd35d9e1f:scripts/f02_b3_2_runtime/parallel_a3/a3_db_guard.py",
+      "validation_rule": "Exact source reference recorded; only explicit source-backed constraints are enforced; otherwise UNKNOWN and rejected if security-critical."
+    },
+    "A3_POST_STATE_PATH": {
+      "actual_default_or_unknown": "UNKNOWN_NOT_ESTABLISHED",
+      "failure_behavior": "profile-required missing value or invalid syntax fails; unknown semantics are not promoted to verified",
+      "profiles": {
+        "documentation-template": "optional-if-source-validated",
+        "future-staging": "required",
+        "local-preparation": "optional-if-source-validated",
+        "partial-syntax": "optional-if-source-validated"
+      },
+      "source": "P1 executable f2b79f4580686f2c9b71614b335bb06bd35d9e1f:scripts/f02_b3_2_runtime/parallel_a3/a3_serve.py",
+      "validation_rule": "Exact source reference recorded; only explicit source-backed constraints are enforced; otherwise UNKNOWN and rejected if security-critical."
+    },
+    "A3_REQUIRE_APP_ATTEST": {
+      "actual_default_or_unknown": "1",
+      "failure_behavior": "profile-required missing value or invalid syntax fails; unknown semantics are not promoted to verified",
+      "profiles": {
+        "documentation-template": "optional-if-source-validated",
+        "future-staging": "required",
+        "local-preparation": "required",
+        "partial-syntax": "optional-if-source-validated"
+      },
+      "source": "P1 executable f2b79f4580686f2c9b71614b335bb06bd35d9e1f:scripts/f02_b3_2_runtime/parallel_a3/a3_pytest_plugin.py",
+      "validation_rule": "Exact source reference recorded; only explicit source-backed constraints are enforced; otherwise UNKNOWN and rejected if security-critical."
+    },
+    "A3_ROOT": {
+      "actual_default_or_unknown": "UNKNOWN_NOT_ESTABLISHED",
+      "failure_behavior": "profile-required missing value or invalid syntax fails; unknown semantics are not promoted to verified",
+      "profiles": {
+        "documentation-template": "optional-if-source-validated",
+        "future-staging": "optional-if-source-validated",
+        "local-preparation": "optional-if-source-validated",
+        "partial-syntax": "optional-if-source-validated"
+      },
+      "source": "P1 executable f2b79f4580686f2c9b71614b335bb06bd35d9e1f:scripts/parallel/p1-runtime/cold_recovery.py",
+      "validation_rule": "Exact source reference recorded; only explicit source-backed constraints are enforced; otherwise UNKNOWN and rejected if security-critical."
+    },
+    "A3_RUN_ID": {
+      "actual_default_or_unknown": "UNKNOWN_NOT_ESTABLISHED",
+      "failure_behavior": "invalid identifier fails",
+      "profiles": {
+        "documentation-template": "optional-if-source-validated",
+        "future-staging": "required",
+        "local-preparation": "optional-if-source-validated",
+        "partial-syntax": "optional-if-source-validated"
+      },
+      "source": "P1 executable f2b79f4580686f2c9b71614b335bb06bd35d9e1f:scripts/f02_b3_2_runtime/parallel_a3/a3_db_guard.py",
+      "validation_rule": "ASCII identifier 1-64 chars [A-Za-z0-9][A-Za-z0-9_-]*; no separators/traversal."
+    },
+    "A3_SERVER_ATTESTATION_PATH": {
+      "actual_default_or_unknown": "UNKNOWN_NOT_ESTABLISHED",
+      "failure_behavior": "profile-required missing value or invalid syntax fails; unknown semantics are not promoted to verified",
+      "profiles": {
+        "documentation-template": "optional-if-source-validated",
+        "future-staging": "required",
+        "local-preparation": "optional-if-source-validated",
+        "partial-syntax": "optional-if-source-validated"
+      },
+      "source": "P1 executable f2b79f4580686f2c9b71614b335bb06bd35d9e1f:scripts/f02_b3_2_runtime/parallel_a3/a3_launch.py",
+      "validation_rule": "Exact source reference recorded; only explicit source-backed constraints are enforced; otherwise UNKNOWN and rejected if security-critical."
+    },
+    "A3_SERVER_BIND": {
+      "actual_default_or_unknown": "127.0.0.1",
+      "failure_behavior": "profile-required missing value or invalid syntax fails; unknown semantics are not promoted to verified",
+      "profiles": {
+        "documentation-template": "optional-if-source-validated",
+        "future-staging": "required",
+        "local-preparation": "required",
+        "partial-syntax": "optional-if-source-validated"
+      },
+      "source": "P1 executable f2b79f4580686f2c9b71614b335bb06bd35d9e1f:scripts/f02_b3_2_runtime/parallel_a3/a3_serve.py",
+      "validation_rule": "Exact source reference recorded; only explicit source-backed constraints are enforced; otherwise UNKNOWN and rejected if security-critical."
+    },
+    "A3_TRIPWIRE_PATH": {
+      "actual_default_or_unknown": "UNKNOWN_NOT_ESTABLISHED",
+      "failure_behavior": "profile-required missing value or invalid syntax fails; unknown semantics are not promoted to verified",
+      "profiles": {
+        "documentation-template": "optional-if-source-validated",
+        "future-staging": "required",
+        "local-preparation": "optional-if-source-validated",
+        "partial-syntax": "optional-if-source-validated"
+      },
+      "source": "P1 executable f2b79f4580686f2c9b71614b335bb06bd35d9e1f:scripts/f02_b3_2_runtime/parallel_a3/a3_bootstrap.py",
+      "validation_rule": "Exact source reference recorded; only explicit source-backed constraints are enforced; otherwise UNKNOWN and rejected if security-critical."
+    },
+    "A3_TRUSTED_ADAPTER_TOKEN": {
+      "actual_default_or_unknown": "UNKNOWN_NOT_ESTABLISHED",
+      "failure_behavior": "complete profiles reject this unverified security-critical value",
+      "profiles": {
+        "documentation-template": "optional-if-source-validated",
+        "future-staging": "optional-if-source-validated",
+        "local-preparation": "optional-if-source-validated",
+        "partial-syntax": "optional-if-source-validated"
+      },
+      "source": "P1 executable f2b79f4580686f2c9b71614b335bb06bd35d9e1f:scripts/f02_b3_2_runtime/parallel_a3/a3_db_guard.py",
+      "validation_rule": "Secret is never read from a store or emitted; this preflight cannot verify issuance, strength, custody, rotation, or authorization."
+    },
+    "AGRISENCE_DB_PATH": {
+      "actual_default_or_unknown": "must be absent",
+      "failure_behavior": "profile-required missing value or invalid syntax fails; unknown semantics are not promoted to verified",
+      "profiles": {
+        "documentation-template": "optional-if-source-validated",
+        "future-staging": "optional-if-source-validated",
+        "local-preparation": "optional-if-source-validated",
+        "partial-syntax": "optional-if-source-validated"
+      },
+      "source": "P1 executable f2b79f4580686f2c9b71614b335bb06bd35d9e1f:scripts/f02_b3_2_runtime/parallel_a3/a3_db_guard.py",
+      "validation_rule": "Exact source reference recorded; only explicit source-backed constraints are enforced; otherwise UNKNOWN and rejected if security-critical."
+    },
+    "AGRISENCE_FARM_LOCATIONS": {
+      "actual_default_or_unknown": "config/farm_locations.json",
+      "failure_behavior": "profile-required missing value or invalid syntax fails; unknown semantics are not promoted to verified",
+      "profiles": {
+        "documentation-template": "optional-if-source-validated",
+        "future-staging": "optional-if-source-validated",
+        "local-preparation": "optional-if-source-validated",
+        "partial-syntax": "optional-if-source-validated"
+      },
+      "source": "backend source 3649cc69e16ecd49d80ca08a0bf806738a1f888f:services/preplanting_service.py",
+      "validation_rule": "Exact source reference recorded; only explicit source-backed constraints are enforced; otherwise UNKNOWN and rejected if security-critical."
+    },
+    "AGRISENCE_RUNTIME_ROOT": {
+      "actual_default_or_unknown": "UNKNOWN_NOT_ESTABLISHED",
+      "failure_behavior": "complete profiles reject when supplied; template/partial report non-complete",
+      "profiles": {
+        "documentation-template": "optional-if-source-validated",
+        "future-staging": "optional-if-source-validated",
+        "local-preparation": "optional-if-source-validated",
+        "partial-syntax": "optional-if-source-validated"
+      },
+      "source": "P1 deployment record ad830a796473485dc0ca9c15db4dd8ba842e5fb4: runtime-root contract",
+      "validation_rule": "External runtime/transport path trust is not established by this preparation tool."
+    },
+    "AGRISENCE_TRUSTED_ADAPTER_TOKEN": {
+      "actual_default_or_unknown": "UNKNOWN_NOT_ESTABLISHED",
+      "failure_behavior": "complete profiles reject this unverified security-critical value",
+      "profiles": {
+        "documentation-template": "optional-if-source-validated",
+        "future-staging": "optional-if-source-validated",
+        "local-preparation": "optional-if-source-validated",
+        "partial-syntax": "optional-if-source-validated"
+      },
+      "source": "backend source 3649cc69e16ecd49d80ca08a0bf806738a1f888f:api/app.py; agrisense/adapters.py",
+      "validation_rule": "Secret is never read from a store or emitted; this preflight cannot verify issuance, strength, custody, rotation, or authorization."
+    },
+    "AGRISENCE_WEATHER_FIXTURES": {
+      "actual_default_or_unknown": "UNKNOWN_NOT_ESTABLISHED",
+      "failure_behavior": "profile-required missing value or invalid syntax fails; unknown semantics are not promoted to verified",
+      "profiles": {
+        "documentation-template": "optional-if-source-validated",
+        "future-staging": "optional-if-source-validated",
+        "local-preparation": "optional-if-source-validated",
+        "partial-syntax": "optional-if-source-validated"
+      },
+      "source": "backend source 3649cc69e16ecd49d80ca08a0bf806738a1f888f:services/weather_config.py",
+      "validation_rule": "Exact source reference recorded; only explicit source-backed constraints are enforced; otherwise UNKNOWN and rejected if security-critical."
+    },
+    "AGRISENCE_WEATHER_LATITUDE": {
+      "actual_default_or_unknown": "UNKNOWN_NOT_ESTABLISHED",
+      "failure_behavior": "malformed/out-of-range value fails",
+      "profiles": {
+        "documentation-template": "optional-if-source-validated",
+        "future-staging": "optional-if-source-validated",
+        "local-preparation": "optional-if-source-validated",
+        "partial-syntax": "optional-if-source-validated"
+      },
+      "source": "backend source 3649cc69e16ecd49d80ca08a0bf806738a1f888f:services/weather_config.py",
+      "validation_rule": "Source-backed type/range validation (weather coordinate pair/ranges, timeout 0.1-120; Torch threads 1-64)."
+    },
+    "AGRISENCE_WEATHER_LONGITUDE": {
+      "actual_default_or_unknown": "UNKNOWN_NOT_ESTABLISHED",
+      "failure_behavior": "malformed/out-of-range value fails",
+      "profiles": {
+        "documentation-template": "optional-if-source-validated",
+        "future-staging": "optional-if-source-validated",
+        "local-preparation": "optional-if-source-validated",
+        "partial-syntax": "optional-if-source-validated"
+      },
+      "source": "backend source 3649cc69e16ecd49d80ca08a0bf806738a1f888f:services/weather_config.py",
+      "validation_rule": "Source-backed type/range validation (weather coordinate pair/ranges, timeout 0.1-120; Torch threads 1-64)."
+    },
+    "AGRISENCE_WEATHER_PROVIDER": {
+      "actual_default_or_unknown": "none",
+      "failure_behavior": "profile-required missing value or invalid syntax fails; unknown semantics are not promoted to verified",
+      "profiles": {
+        "documentation-template": "optional-if-source-validated",
+        "future-staging": "required",
+        "local-preparation": "required",
+        "partial-syntax": "optional-if-source-validated"
+      },
+      "source": "backend source 3649cc69e16ecd49d80ca08a0bf806738a1f888f:services/weather_config.py",
+      "validation_rule": "Exact source reference recorded; only explicit source-backed constraints are enforced; otherwise UNKNOWN and rejected if security-critical."
+    },
+    "AGRISENCE_WEATHER_REGION": {
+      "actual_default_or_unknown": "UNKNOWN_NOT_ESTABLISHED",
+      "failure_behavior": "profile-required missing value or invalid syntax fails; unknown semantics are not promoted to verified",
+      "profiles": {
+        "documentation-template": "optional-if-source-validated",
+        "future-staging": "optional-if-source-validated",
+        "local-preparation": "optional-if-source-validated",
+        "partial-syntax": "optional-if-source-validated"
+      },
+      "source": "backend source 3649cc69e16ecd49d80ca08a0bf806738a1f888f:services/weather_config.py",
+      "validation_rule": "Exact source reference recorded; only explicit source-backed constraints are enforced; otherwise UNKNOWN and rejected if security-critical."
+    },
+    "AGRISENCE_WEATHER_TIMEOUT_S": {
+      "actual_default_or_unknown": "10",
+      "failure_behavior": "malformed/out-of-range value fails",
+      "profiles": {
+        "documentation-template": "optional-if-source-validated",
+        "future-staging": "optional-if-source-validated",
+        "local-preparation": "optional-if-source-validated",
+        "partial-syntax": "optional-if-source-validated"
+      },
+      "source": "backend source 3649cc69e16ecd49d80ca08a0bf806738a1f888f:services/weather_config.py",
+      "validation_rule": "Source-backed type/range validation (weather coordinate pair/ranges, timeout 0.1-120; Torch threads 1-64)."
+    },
+    "AGRISENSE_CORS_ORIGINS": {
+      "actual_default_or_unknown": "UNKNOWN_NOT_ESTABLISHED",
+      "failure_behavior": "profile-required missing value or invalid syntax fails; unknown semantics are not promoted to verified",
+      "profiles": {
+        "documentation-template": "optional-if-source-validated",
+        "future-staging": "optional-if-source-validated",
+        "local-preparation": "optional-if-source-validated",
+        "partial-syntax": "optional-if-source-validated"
+      },
+      "source": "backend source 3649cc69e16ecd49d80ca08a0bf806738a1f888f:api/app.py",
+      "validation_rule": "Exact source reference recorded; only explicit source-backed constraints are enforced; otherwise UNKNOWN and rejected if security-critical."
+    },
+    "AGRISENSE_DB_PATH": {
+      "actual_default_or_unknown": "backend default under api/app.py; unsafe for guarded A3",
+      "failure_behavior": "profile-required missing value or invalid syntax fails; unknown semantics are not promoted to verified",
+      "profiles": {
+        "documentation-template": "optional-if-source-validated",
+        "future-staging": "required",
+        "local-preparation": "optional-if-source-validated",
+        "partial-syntax": "optional-if-source-validated"
+      },
+      "source": "P1 executable f2b79f4580686f2c9b71614b335bb06bd35d9e1f:scripts/f02_b3_2_runtime/parallel_a3/a3_db_guard.py",
+      "validation_rule": "Exact source reference recorded; only explicit source-backed constraints are enforced; otherwise UNKNOWN and rejected if security-critical."
+    },
+    "AGRISENSE_IRRIGATION_TZ": {
+      "actual_default_or_unknown": "unset/empty means system default",
+      "failure_behavior": "invalid zone fails; missing zone database is UNAVAILABLE",
+      "profiles": {
+        "documentation-template": "optional-if-source-validated",
+        "future-staging": "optional-if-source-validated",
+        "local-preparation": "optional-if-source-validated",
+        "partial-syntax": "optional-if-source-validated"
+      },
+      "source": "backend source 3649cc69e16ecd49d80ca08a0bf806738a1f888f:api/app.py",
+      "validation_rule": "Optional IANA timezone; validated with zoneinfo and unavailable timezone database fails closed."
+    },
+    "AGRISENSE_TORCH_THREADS": {
+      "actual_default_or_unknown": "2",
+      "failure_behavior": "malformed/out-of-range value fails",
+      "profiles": {
+        "documentation-template": "optional-if-source-validated",
+        "future-staging": "optional-if-source-validated",
+        "local-preparation": "optional-if-source-validated",
+        "partial-syntax": "optional-if-source-validated"
+      },
+      "source": "backend source 3649cc69e16ecd49d80ca08a0bf806738a1f888f:agrisense/adapters.py",
+      "validation_rule": "Source-backed type/range validation (weather coordinate pair/ranges, timeout 0.1-120; Torch threads 1-64)."
+    },
+    "CUDA_VISIBLE_DEVICES": {
+      "actual_default_or_unknown": "UNKNOWN_NOT_ESTABLISHED",
+      "failure_behavior": "profile-required missing value or invalid syntax fails; unknown semantics are not promoted to verified",
+      "profiles": {
+        "documentation-template": "optional-if-source-validated",
+        "future-staging": "optional-if-source-validated",
+        "local-preparation": "optional-if-source-validated",
+        "partial-syntax": "optional-if-source-validated"
+      },
+      "source": "P1 cold_recovery.py environment and backend CP06 runtime records",
+      "validation_rule": "Exact source reference recorded; only explicit source-backed constraints are enforced; otherwise UNKNOWN and rejected if security-critical."
+    },
+    "F04_MOSQUITTO": {
+      "actual_default_or_unknown": "UNKNOWN_NOT_ESTABLISHED",
+      "failure_behavior": "complete profiles reject when supplied; template/partial report non-complete",
+      "profiles": {
+        "documentation-template": "optional-if-source-validated",
+        "future-staging": "optional-if-source-validated",
+        "local-preparation": "optional-if-source-validated",
+        "partial-syntax": "optional-if-source-validated"
+      },
+      "source": "backend source 3649cc69e16ecd49d80ca08a0bf806738a1f888f:tests/f04_broker_support.py",
+      "validation_rule": "External runtime/transport path trust is not established by this preparation tool."
+    },
+    "F04_PLUGIN_DIR": {
+      "actual_default_or_unknown": "UNKNOWN_NOT_ESTABLISHED",
+      "failure_behavior": "complete profiles reject when supplied; template/partial report non-complete",
+      "profiles": {
+        "documentation-template": "optional-if-source-validated",
+        "future-staging": "optional-if-source-validated",
+        "local-preparation": "optional-if-source-validated",
+        "partial-syntax": "optional-if-source-validated"
+      },
+      "source": "backend source 3649cc69e16ecd49d80ca08a0bf806738a1f888f:tests/conftest.py",
+      "validation_rule": "External runtime/transport path trust is not established by this preparation tool."
+    },
+    "LD_LIBRARY_PATH": {
+      "actual_default_or_unknown": "UNKNOWN_NOT_ESTABLISHED",
+      "failure_behavior": "complete profiles reject when supplied; template/partial report non-complete",
+      "profiles": {
+        "documentation-template": "optional-if-source-validated",
+        "future-staging": "optional-if-source-validated",
+        "local-preparation": "optional-if-source-validated",
+        "partial-syntax": "optional-if-source-validated"
+      },
+      "source": "P1 deployment record ad830a796473485dc0ca9c15db4dd8ba842e5fb4: runtime library search path",
+      "validation_rule": "Runtime-specific trusted roots are not derivable from syntax; arbitrary paths are not accepted in complete profiles."
+    },
+    "OMP_NUM_THREADS": {
+      "actual_default_or_unknown": "UNKNOWN_NOT_ESTABLISHED",
+      "failure_behavior": "profile-required missing value or invalid syntax fails; unknown semantics are not promoted to verified",
+      "profiles": {
+        "documentation-template": "optional-if-source-validated",
+        "future-staging": "optional-if-source-validated",
+        "local-preparation": "optional-if-source-validated",
+        "partial-syntax": "optional-if-source-validated"
+      },
+      "source": "P1 cold_recovery.py environment and backend CP06 runtime records",
+      "validation_rule": "Exact source reference recorded; only explicit source-backed constraints are enforced; otherwise UNKNOWN and rejected if security-critical."
+    },
+    "OPENBLAS_NUM_THREADS": {
+      "actual_default_or_unknown": "UNKNOWN_NOT_ESTABLISHED",
+      "failure_behavior": "profile-required missing value or invalid syntax fails; unknown semantics are not promoted to verified",
+      "profiles": {
+        "documentation-template": "optional-if-source-validated",
+        "future-staging": "optional-if-source-validated",
+        "local-preparation": "optional-if-source-validated",
+        "partial-syntax": "optional-if-source-validated"
+      },
+      "source": "P1 cold_recovery.py environment and backend CP06 runtime records",
+      "validation_rule": "Exact source reference recorded; only explicit source-backed constraints are enforced; otherwise UNKNOWN and rejected if security-critical."
+    },
+    "OPENSSL_CONF": {
+      "actual_default_or_unknown": "UNKNOWN_NOT_ESTABLISHED",
+      "failure_behavior": "complete profiles reject when supplied; template/partial report non-complete",
+      "profiles": {
+        "documentation-template": "optional-if-source-validated",
+        "future-staging": "optional-if-source-validated",
+        "local-preparation": "optional-if-source-validated",
+        "partial-syntax": "optional-if-source-validated"
+      },
+      "source": "P1 executable f2b79f4580686f2c9b71614b335bb06bd35d9e1f:scripts/f02_b3_2_runtime/parallel_a3/a3_run.py",
+      "validation_rule": "External runtime/transport path trust is not established by this preparation tool."
+    },
+    "TF_CPP_MIN_LOG_LEVEL": {
+      "actual_default_or_unknown": "UNKNOWN_NOT_ESTABLISHED",
+      "failure_behavior": "out-of-domain value fails",
+      "profiles": {
+        "documentation-template": "optional-if-source-validated",
+        "future-staging": "optional-if-source-validated",
+        "local-preparation": "optional-if-source-validated",
+        "partial-syntax": "optional-if-source-validated"
+      },
+      "source": "P1 cold_recovery.py environment and backend CP06 runtime records",
+      "validation_rule": "Decimal level 0, 1, 2, or 3."
+    },
+    "TF_NUM_INTEROP_THREADS": {
+      "actual_default_or_unknown": "UNKNOWN_NOT_ESTABLISHED",
+      "failure_behavior": "profile-required missing value or invalid syntax fails; unknown semantics are not promoted to verified",
+      "profiles": {
+        "documentation-template": "optional-if-source-validated",
+        "future-staging": "optional-if-source-validated",
+        "local-preparation": "optional-if-source-validated",
+        "partial-syntax": "optional-if-source-validated"
+      },
+      "source": "P1 cold_recovery.py environment and backend CP06 runtime records",
+      "validation_rule": "Exact source reference recorded; only explicit source-backed constraints are enforced; otherwise UNKNOWN and rejected if security-critical."
+    },
+    "TF_NUM_INTRAOP_THREADS": {
+      "actual_default_or_unknown": "UNKNOWN_NOT_ESTABLISHED",
+      "failure_behavior": "profile-required missing value or invalid syntax fails; unknown semantics are not promoted to verified",
+      "profiles": {
+        "documentation-template": "optional-if-source-validated",
+        "future-staging": "optional-if-source-validated",
+        "local-preparation": "optional-if-source-validated",
+        "partial-syntax": "optional-if-source-validated"
+      },
+      "source": "P1 cold_recovery.py environment and backend CP06 runtime records",
+      "validation_rule": "Exact source reference recorded; only explicit source-backed constraints are enforced; otherwise UNKNOWN and rejected if security-critical."
+    },
+    "YOLO_AUTOINSTALL": {
+      "actual_default_or_unknown": "UNKNOWN_NOT_ESTABLISHED",
+      "failure_behavior": "profile-required missing value or invalid syntax fails; unknown semantics are not promoted to verified",
+      "profiles": {
+        "documentation-template": "optional-if-source-validated",
+        "future-staging": "required",
+        "local-preparation": "required",
+        "partial-syntax": "optional-if-source-validated"
+      },
+      "source": "P1 executable f2b79f4580686f2c9b71614b335bb06bd35d9e1f:scripts/f02_b3_2_runtime/parallel_a3/a3_run.py",
+      "validation_rule": "Exact source reference recorded; only explicit source-backed constraints are enforced; otherwise UNKNOWN and rejected if security-critical."
+    }
+  },
+  "entry_count": 36,
+  "register_version": "configuration-register-2026-12-r2",
+  "schema_version": 1,
+  "secret_values_included": false,
+  "source_commit_reference": "P1 f2b79f4580686f2c9b71614b335bb06bd35d9e1f plus pinned backend baseline 3649cc69e16ecd49d80ca08a0bf806738a1f888f"
+}

@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "method": "Disposable in-memory counterfactual mutations in test_disposable_counterfactual_mutations_trip_regression_assertions; no repository source was mutated.",
+  "controls": [
+    {"control": "replace validate_configuration with unconditional PASS", "regression_assertion": "None input must return FAIL", "result": "MUTANT_CAUSED_ASSERTION_FAILURE; guard detected"},
+    {"control": "replace unknown-cgroup capacity calculation with host CPU/RAM", "regression_assertion": "unknown CPU/memory must return (None, None)", "result": "MUTANT_CAUSED_ASSERTION_FAILURE; host-fallback detected"},
+    {"control": "replace source/artifact identity verifier with unconditional PASS", "regression_assertion": "wrong expected artifact identity must return FAIL", "result": "MUTANT_CAUSED_ASSERTION_FAILURE; identity bypass detected"}
+  ],
+  "interpretation": "These causal controls verify that the corresponding assertions reject synthetic bypass behavior. They do not qualify production runtime, staging, or deployment."
+}

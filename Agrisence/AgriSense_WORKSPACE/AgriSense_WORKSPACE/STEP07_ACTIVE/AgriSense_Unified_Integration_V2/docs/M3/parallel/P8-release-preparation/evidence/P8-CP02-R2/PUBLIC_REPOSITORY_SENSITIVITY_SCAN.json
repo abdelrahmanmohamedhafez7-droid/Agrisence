@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "scope": "all regular non-bytecode files in the three active P8 namespaces except this scan report; includes preserved history and current active handoff manifest",
+  "files_scanned": 109,
+  "bytes_scanned": 1479596,
+  "pattern_hit_summary": [
+    {
+      "pattern": "email_address",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/pre_r1_candidate_snapshot.tar",
+      "count": 1
+    },
+    {
+      "pattern": "email_address",
+      "path": "tests/parallel/p8_release_preparation/test_validate_inventory.py",
+      "count": 1
+    },
+    {
+      "pattern": "generic_secret_assignment",
+      "path": "tests/parallel/p8_release_preparation/test_staging_preflight.py",
+      "count": 1
+    },
+    {
+      "pattern": "email_address",
+      "path": "tests/parallel/p8_release_preparation/test_staging_preflight.py",
+      "count": 2
+    }
+  ],
+  "manual_classifications": [
+    {
+      "indicator": "email_address",
+      "classification": "synthetic test-only example.invalid address in historical CP01 snapshot and test fixtures; not a real contact address",
+      "source_edited": false
+    },
+    {
+      "indicator": "generic_secret_assignment",
+      "classification": "synthetic placeholder fixture in regression test; not a credential and not read from a store",
+      "source_edited": false
+    }
+  ],
+  "matched_content_emitted": false,
+  "private_key_indicators": 0,
+  "provider_token_indicators": 0,
+  "credential_url_indicators": 0,
+  "review_disposition": "NO_REAL_CREDENTIAL_OR_CONTACT_INDICATORS_FOUND; benign synthetic test fixtures classified; historical raw evidence left unchanged"
+}

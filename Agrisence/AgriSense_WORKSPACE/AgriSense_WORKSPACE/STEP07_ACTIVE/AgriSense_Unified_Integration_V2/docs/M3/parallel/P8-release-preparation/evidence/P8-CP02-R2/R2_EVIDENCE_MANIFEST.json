@@ -1,0 +1,83 @@
+{
+  "directory": "evidence/P8-CP02-R2/",
+  "excluded_paths": {
+    "ACTIVE_MANIFEST_IDENTITY.json": "contains active manifest digest/length and excluded to avoid circular identity",
+    "R2_EVIDENCE_MANIFEST.json": "not self-hashed"
+  },
+  "file_count": 14,
+  "files": [
+    {
+      "bytes": 1654,
+      "path": "PUBLIC_REPOSITORY_SENSITIVITY_SCAN.json",
+      "sha256": "c81f8d24711246e832374be9161e79f822707f657cbe2c6a821ea5c65926d3b6"
+    },
+    {
+      "bytes": 1117,
+      "path": "README.md",
+      "sha256": "fc739e19329bbed2a5437057f6d549e7677562f5a3e2dd6025bd400d8d5ce9ac"
+    },
+    {
+      "bytes": 1044,
+      "path": "causal_controls.json",
+      "sha256": "9bc9fca4e6dda98f682e86bd68959233cc4df71bc97620a5fb7e1213e9186bb5"
+    },
+    {
+      "bytes": 26615,
+      "path": "configuration_register.json",
+      "sha256": "61397492695ad5ed882f186ad67b961f4d9c82ae7de30fadde772a3ca0b602fa"
+    },
+    {
+      "bytes": 622,
+      "path": "cp01_regression.command.txt",
+      "sha256": "12b2b4d1b8e0e05f6f8f6784e7657f74c5e34d9a377c1b8e9eab7fbb3481953f"
+    },
+    {
+      "bytes": 6909,
+      "path": "cp01_regression.console.log",
+      "sha256": "03c234a306ac8ba1f7ce70177ea364bad052a50abd6bd849484861d232d14039"
+    },
+    {
+      "bytes": 2,
+      "path": "cp01_regression.exit_code",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "bytes": 5357,
+      "path": "cp01_regression.junit.xml",
+      "sha256": "3e161899bfc9fe0c2a147c86bb5924d1817c7f71fbc0da8d515442e8789d0d36"
+    },
+    {
+      "bytes": 618,
+      "path": "focused_tests.command.txt",
+      "sha256": "a4c57b23891b951c4b97d38efcf722903d2a362c0fabbf5b2b306aa8e49cad8a"
+    },
+    {
+      "bytes": 10403,
+      "path": "focused_tests.console.log",
+      "sha256": "327db4b494b6d4fd7e91eebca603ae8d2df7d58759f3c81f9615c9a04a1b9855"
+    },
+    {
+      "bytes": 2,
+      "path": "focused_tests.exit_code",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "bytes": 7602,
+      "path": "focused_tests.junit.xml",
+      "sha256": "6e06b07007a325e845412f47a105e195d2f7f068586f0abb5b6c6a72dd3f6bd2"
+    },
+    {
+      "bytes": 222,
+      "path": "runtime_observations.command.txt",
+      "sha256": "4563bd581805f27bdd0a8b35a86ee5b59c8d6fd1e575e26a7a3edceb77d9d79d"
+    },
+    {
+      "bytes": 6805,
+      "path": "runtime_observations.json",
+      "sha256": "1c7fdb1b85227d1c9c8eca065eaf92d34e75fdf927a189a91a7adc19e778eba6"
+    }
+  ],
+  "manifest_excludes_itself": true,
+  "note": "R2 evidence inventory; every listed path is a regular file in this directory.",
+  "schema_version": 1
+}

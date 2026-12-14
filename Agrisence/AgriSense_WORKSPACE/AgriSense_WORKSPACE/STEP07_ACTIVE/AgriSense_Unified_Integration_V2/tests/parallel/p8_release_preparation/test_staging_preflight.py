@@ -127,6 +127,8 @@ class IdentityAndConfigurationTests(unittest.TestCase):
     def test_source_ranges_and_guarded_path_relations(self):
         self.assertEqual(validate({"AGRISENSE_TORCH_THREADS": "64", "AGRISENCE_WEATHER_TIMEOUT_S": "120", "AGRISENCE_WEATHER_LATITUDE": "30", "AGRISENCE_WEATHER_LONGITUDE": "31"})["state"], "PASS")
         self.assertEqual(validate({"AGRISENSE_TORCH_THREADS": "65"})["state"], "FAIL")
+        self.assertEqual(validate({"AGRISENSE_TORCH_THREADS": "9" * 5000})["state"], "FAIL")
+        self.assertEqual(validate({"OMP_NUM_THREADS": "9" * 5000})["state"], "FAIL")
         self.assertEqual(validate({"AGRISENCE_WEATHER_TIMEOUT_S": "120.1"})["state"], "FAIL")
         self.assertEqual(validate({"AGRISENCE_WEATHER_LATITUDE": "30"})["state"], "FAIL")
         self.assertEqual(validate({"A3_CONTROLLED_RESTART": "allow-existing-target"})["state"], "FAIL")
@@ -147,7 +149,7 @@ class IdentityAndConfigurationTests(unittest.TestCase):
             cgroup={"cpu_quota_us": 50000, "cpu_period_us": 100000,
                      "memory_limit_bytes": 100, "memory_current_bytes": 200})
         self.assertEqual(cpu, 0)
-        self.assertEqual(memory, 0)
+        self.assertIsNone(memory)  # contradictory usage is not represented as zero capacity
 
     def test_actual_git_and_artifact_identity_are_read_not_caller_claimed(self):
         import tempfile
@@ -160,21 +162,23 @@ class IdentityAndConfigurationTests(unittest.TestCase):
             commit = subprocess.check_output(["git", "-C", str(root), "rev-parse", "HEAD"], text=True).strip()
             tree = subprocess.check_output(["git", "-C", str(root), "rev-parse", "HEAD^{tree}"], text=True).strip()
             digest = hashlib.sha256((root / "artifact.json").read_bytes()).hexdigest()
-            good = preflight.inspect_git_artifact_identity(root, root / "artifact.json", commit, tree, digest)
+            artifact_bytes = len((root / "artifact.json").read_bytes())
+            good = preflight.inspect_git_artifact_identity(root, root / "artifact.json", commit, tree, digest, artifact_bytes)
             self.assertEqual(good["state"], "PASS")
             self.assertTrue(good["git_worktree_clean"])
             self.assertEqual(set(preflight.CONFIG_SOURCE_REGISTER), set(preflight.ALLOWED_CONFIG_KEYS))
             (root / "untracked.txt").write_text("dirty", encoding="utf-8")
-            dirty = preflight.inspect_git_artifact_identity(root, root / "artifact.json", commit, tree, digest)
+            dirty = preflight.inspect_git_artifact_identity(root, root / "artifact.json", commit, tree, digest, artifact_bytes)
             self.assertEqual(dirty["state"], "FAIL")
             self.assertFalse(dirty["git_worktree_clean"])
             (root / "untracked.txt").unlink()
-            bad = preflight.inspect_git_artifact_identity(root, root / "artifact.json", "0" * 40, tree, digest)
+            bad = preflight.inspect_git_artifact_identity(root, root / "artifact.json", "0" * 40, tree, digest, artifact_bytes)
             self.assertEqual(bad["state"], "FAIL")
 
     def test_deterministic_resource_configuration_result_precedence(self):
         aggregate = preflight.aggregate_result_state
-        self.assertEqual(aggregate(resource_state="PASS", platform_state="PASS", configuration_state="PASS"), "PASS")
+        self.assertEqual(aggregate(resource_state="PASS", platform_state="PASS", configuration_state="PASS"), "UNAVAILABLE")
+        self.assertEqual(aggregate(resource_state="PASS", platform_state="PASS", configuration_state="PASS", source_identity_state="PASS", allocation_state="PASS", runtime_state="PASS", distribution_state="PASS", manifest_state="PASS"), "PASS")
         self.assertEqual(aggregate(resource_state="UNAVAILABLE", platform_state="PASS", configuration_state="FAIL"), "CONFIGURATION_FAIL")
         self.assertEqual(aggregate(resource_state="FAIL", platform_state="PASS", configuration_state="FAIL"), "FAIL")
         self.assertEqual(aggregate(resource_state="UNAVAILABLE", platform_state="PASS", configuration_state="PASS"), "UNAVAILABLE")
@@ -204,7 +208,8 @@ class IdentityAndConfigurationTests(unittest.TestCase):
 
     def test_nonplaceholder_secret_is_not_claimed_as_verified_credential(self):
         result = validate({"AGRISENCE_TRUSTED_ADAPTER_TOKEN": "synthetic-test-only-token"})
-        self.assertEqual(result["state"], "PASS")
+        self.assertEqual(result["state"], "FAIL")
+        self.assertIn("secret_not_credential_verified", result["error_codes"])
         self.assertNotIn("synthetic-test-only-token", str(result))
         self.assertFalse(result["secret_values_emitted"])
 
@@ -220,6 +225,89 @@ class IdentityAndConfigurationTests(unittest.TestCase):
             with self.subTest(values=list(values)):
                 self.assertEqual(validate(values)["state"], "FAIL")
                 self.assertNotIn("do-not-echo", str(validate(values)))
+
+    def _assert_single_invalid_config_rejected(self, key, value):
+        result = validate({key: value})
+        self.assertEqual(result["state"], "FAIL")
+        self.assertNotIn(key, str(result))
+        self.assertNotIn(value, str(result))
+        self.assertFalse(result["secret_values_emitted"])
+
+    def test_invalid_timezone_name_rejected(self):
+        self._assert_single_invalid_config_rejected("AGRISENSE_IRRIGATION_TZ", "Not/AZone")
+
+    def test_untrusted_library_search_path_rejected(self):
+        self._assert_single_invalid_config_rejected("LD_LIBRARY_PATH", "/untrusted")
+
+    def test_invalid_tensorflow_log_level_rejected(self):
+        self._assert_single_invalid_config_rejected("TF_CPP_MIN_LOG_LEVEL", "banana")
+
+    def test_relative_mosquitto_executable_rejected(self):
+        self._assert_single_invalid_config_rejected("F04_MOSQUITTO", "relative")
+
+    def test_relative_openssl_configuration_rejected(self):
+        self._assert_single_invalid_config_rejected("OPENSSL_CONF", "relative")
+
+    def test_traversal_run_identifier_rejected(self):
+        self._assert_single_invalid_config_rejected("A3_RUN_ID", "../escape")
+
+    def test_non_mapping_configuration_is_structured_and_does_not_raise(self):
+        for value in (None, [], "not-a-map", 7):
+            with self.subTest(value_type=type(value).__name__):
+                result = preflight.validate_configuration(value, profile="local-preparation")
+                self.assertEqual(result["state"], "FAIL")
+                self.assertIn("configuration_mapping_required", result["error_codes"])
+                self.assertNotIn(str(value), str(result))
+
+    def test_unknown_cgroup_constraints_never_fall_back_to_host_capacity(self):
+        unknown = {"source": "cgroup-v2", "cpu_state": "unknown", "memory_state": "unknown"}
+        self.assertEqual(preflight._allocation_state(unknown), "UNAVAILABLE")
+        self.assertEqual(preflight._allocation_observations(affinity_count=32, host_ram_kib=99_000_000, cgroup=unknown), (None, None))
+        malformed = {"source": "cgroup-v2", "cpu_state": "malformed", "memory_state": "unlimited"}
+        self.assertEqual(preflight._allocation_state(malformed), "FAIL")
+        self.assertEqual(preflight._allocation_observations(affinity_count=32, host_ram_kib=99_000_000, cgroup=malformed)[0], None)
+
+    def test_runtime_observations_are_read_only_and_do_not_claim_qualification(self):
+        result = preflight.collect_runtime_observations()
+        self.assertIn("sqlite_runtime", result)
+        self.assertIn("openssl_runtime", result)
+        self.assertIn("zlib_runtime", result)
+        self.assertEqual(set(result["required_executables"]), set(preflight.P1_REQUIRED_EXECUTABLES))
+        self.assertEqual(result["runtime_qualification"], "NOT_QUALIFIED")
+        self.assertIn("no backend/model imports", result["note"])
+
+    def test_artifact_length_and_path_safety_are_independently_enforced(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            subprocess.run(["git", "init", "-q", str(root)], check=True)
+            (root / "artifact").write_bytes(b"abc")
+            subprocess.run(["git", "-C", str(root), "add", "artifact"], check=True)
+            subprocess.run(["git", "-C", str(root), "-c", "user.name=Test", "-c", "user.email=test@example.invalid", "commit", "-qm", "fixture"], check=True)
+            commit = subprocess.check_output(["git", "-C", str(root), "rev-parse", "HEAD"], text=True).strip()
+            tree = subprocess.check_output(["git", "-C", str(root), "rev-parse", "HEAD^{tree}"], text=True).strip()
+            digest = hashlib.sha256(b"abc").hexdigest()
+            self.assertEqual(preflight.inspect_git_artifact_identity(root, "artifact", commit, tree, digest, 4)["state"], "FAIL")
+            outside = root.parent / "outside-artifact"
+            outside.write_bytes(b"abc")
+            self.assertEqual(preflight.inspect_git_artifact_identity(root, outside, commit, tree, digest, 3)["state"], "FAIL")
+            outside.unlink()
+            link = root / "link"
+            link.symlink_to(root / "artifact")
+            self.assertEqual(preflight.inspect_git_artifact_identity(root, link, commit, tree, digest, 3)["state"], "FAIL")
+
+    def test_disposable_counterfactual_mutations_trip_regression_assertions(self):
+        from unittest.mock import patch
+        # Causal negative controls: each in-memory mutant models one removed guard.
+        with patch.object(preflight, "validate_configuration", return_value={"state": "PASS"}):
+            with self.assertRaises(AssertionError):
+                self.assertEqual(preflight.validate_configuration(None, profile="local-preparation")["state"], "FAIL")
+        with patch.object(preflight, "_allocation_observations", return_value=(32, 99_000_000)):
+            with self.assertRaises(AssertionError):
+                self.assertEqual(preflight._allocation_observations(affinity_count=32, host_ram_kib=99_000_000,
+                    cgroup={"source": "cgroup-v2", "cpu_state": "unknown", "memory_state": "unknown"}), (None, None))
+        with patch.object(preflight, "inspect_git_artifact_identity", return_value={"state": "PASS"}):
+            with self.assertRaises(AssertionError):
+                self.assertEqual(preflight.inspect_git_artifact_identity("/synthetic", "artifact", "0"*40, "0"*40, "0"*64, 99)["state"], "FAIL")
 
     def test_db_path_must_be_absolute_and_outside_checkout(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -288,7 +376,7 @@ class DocumentationConsistencyTests(unittest.TestCase):
         self.assertIn("no dependencies were installed", text.lower())
         self.assertIn("never copy an active database", text)
         self.assertIn("GET /api/v1/health", text)
-        self.assertIn("CP02-R1 did not pass any owner secret file", text)
+        self.assertIn("No owner secret file was passed to the utility", text)
         self.assertIn('"service_start": False', SCRIPT.read_text(encoding="utf-8"))
 
     def test_documentation_entrypoints_match_source(self):

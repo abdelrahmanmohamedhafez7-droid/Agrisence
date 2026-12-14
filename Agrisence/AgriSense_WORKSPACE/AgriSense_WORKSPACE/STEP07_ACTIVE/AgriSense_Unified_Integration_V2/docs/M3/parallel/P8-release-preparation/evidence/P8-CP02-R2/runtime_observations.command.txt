@@ -1,0 +1,2 @@
+Interpreter: /usr/bin/python (3.11.2)
+Command: read-only import of staging_preflight.collect_measurements(active existing workspace directory); no backend/model import, install, network, service start, or owner DB access.

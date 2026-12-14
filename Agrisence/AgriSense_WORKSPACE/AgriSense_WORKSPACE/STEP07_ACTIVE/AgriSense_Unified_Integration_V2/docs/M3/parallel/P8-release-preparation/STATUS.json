@@ -1,177 +1,75 @@
 {
-  "schema_version": 1,
-  "directive": "Directive 04",
-  "checkpoint": "P8_CP02_R1_CONFIGURATION_RESOURCE_AND_IDENTITY_CORRECTION",
-  "disposition": "CP02_R1_CORRECTION_CANDIDATE_PENDING_INDEPENDENT_CENTRAL_REVIEW",
-  "repository": {
-    "name": "abdelrahmanmohamedhafez7-droid/Agrisence",
-    "repository_id": 1465939392,
-    "execution_ref": "refs/heads/arena/21be6054-agrisence",
-    "official_ref": "refs/heads/parallel/p8-m5-release-preparation",
-    "official_ref_advanced": false
+  "schema_version": 2,
+  "directive": "Directive 05",
+  "checkpoint": "P8_CP02_R2_FINITE_DEFECT_CLOSURE",
+  "disposition": "CP02_R2_CORRECTION_CANDIDATE_PENDING_INDEPENDENT_REVIEW; NOT_FORMALLY_ACCEPTED",
+  "execution_ref": "refs/heads/arena/21be6054-agrisence",
+  "entry_subject": {
+    "head": "faddc4e89b0571011ec49597222135b29528f810",
+    "tree": "5f98051a1fa050127b1f0ef7aa348d8576b4c074",
+    "parent": "c139211ea4979d7cb0ce4c3ff1a1523a76de07ad"
   },
-  "cp01_historical_acceptance": {
-    "disposition": "ACCEPTED_BOUNDED_CP01",
-    "subject": "1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-    "tree": "ffd2eb8742d01d342e68d797d6a7b5f9e9b4abc8",
-    "parent": "e2887e95fa8d837f8c0a62874bb6c46e3652074f",
-    "original_manifest_path": "HANDOFF_MANIFEST.json",
-    "preserved_manifest": "evidence/P8-CP01/HANDOFF_MANIFEST_CP01.json",
-    "manifest_bytes": 29835,
-    "manifest_sha256": "690e4902458ff04259140133258f3ea235ef5df1abb4a8efabe98a89afcfd69e",
-    "acceptance_record": "evidence/P8-CP01/INDEPENDENT_ACCEPTANCE.json"
+  "official_ref": {
+    "name": "refs/heads/parallel/p8-m5-release-preparation",
+    "entry_head": "1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
+    "advanced": false
   },
-  "supplemental_handoff": {
-    "path": "evidence/P8-CP02/AGRISENSE_NEW_CENTRAL_MASTER_HANDOFF_20261211.md",
-    "bytes": 235553,
-    "sha256": "3013e429f08edce9bbd54e3af6df6c496fab397c91abd821700dc06fe8219904",
-    "cp01_unavailable_observation_preserved": true,
-    "cp02_source_identity": "evidence/P8-CP02/SUPPLEMENTAL_HANDOFF_IDENTITY.json",
-    "requirement_matrix": "evidence/P8-CP02/P8_CP02_REQUIREMENTS_MATRIX.json"
+  "preservation": {
+    "cp01_acceptance": "evidence/P8-CP01/INDEPENDENT_ACCEPTANCE.json",
+    "cp01_original_manifest": {
+      "path": "evidence/P8-CP01/HANDOFF_MANIFEST_CP01.json",
+      "bytes": 29835,
+      "sha256": "690e4902458ff04259140133258f3ea235ef5df1abb4a8efabe98a89afcfd69e"
+    },
+    "cp02_original_manifest_identity": {
+      "historical_bytes": 47767,
+      "historical_sha256": "cd0f28804e587d441b75dbf6ce9dbf270a4f0ecccc7854b55db834fb8e5ae4c1",
+      "preserved_in_git_history": true
+    },
+    "cp02_r1_evidence": "evidence/P8-CP02-R1/"
   },
-  "p1_pins": {
-    "documentation_subject": {
-      "commit": "ad830a796473485dc0ca9c15db4dd8ba842e5fb4",
-      "tree": "3fa9e9d8cda1ca6e8653d6fff027cf82a23987e6"
+  "correction_matrix": "CP02_R2_CORRECTION_MATRIX.md",
+  "r2_evidence_directory": "evidence/P8-CP02-R2/",
+  "central_review": {
+    "r1_user_reported": {
+      "cp01_passed": 28,
+      "cp02_r1_passed": 25,
+      "cp02_r1_failures": 1,
+      "failure_cause": "FileNotFoundError in documentation/source consistency test because patch-only checkout lacked protected backend main.py",
+      "classification": "environment-related incomplete independent result; not a complete pass"
     },
-    "qualified_executable": {
-      "commit": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
-      "tree": "00fbfa908edb1cc0da76b8ddca8ef21e2c68f1d7",
-      "c01_ancestor": "0f04da11ac2de0dd74ea87dc9fcfd8ea07b7361f",
-      "executed_in_cp02": false
-    }
+    "r2": "NOT_RECEIVED"
   },
-  "deliverables": [
-    "CP02_INSTALLATION_AND_STAGING_PREPARATION.md",
-    "templates/backend-install.env.example",
-    "scripts/parallel/p8_release_preparation/staging_preflight.py",
-    "scripts/parallel/p8_release_preparation/run_staging_tests.py",
-    "scripts/parallel/p8_release_preparation/run_cp01_regression.py",
-    "tests/parallel/p8_release_preparation/test_staging_preflight.py",
-    "evidence/P8-CP02/TEST_EXECUTION_RECORD.json"
-  ],
-  "current_allocation": {
-    "python": {
-      "executable": "/usr/bin/python",
-      "version": "3.11.2"
-    },
-    "os_release": {
-      "id": "debian",
-      "pretty_name": "Debian GNU/Linux 12 (bookworm)",
-      "version_id": "12"
-    },
-    "kernel_release": "6.1.158+",
-    "libc": "glibc 2.36",
-    "cgroup_allocation": {
-      "cpu_period_us": 100000,
-      "cpu_quota_us": null,
-      "memory_current_bytes": 818688000,
-      "memory_limit_bytes": 3997061120,
-      "source": "cgroup-v2"
-    },
-    "effective_cpu_slots": 2,
-    "effective_available_ram_kib": 3103880,
-    "free_disk_bytes": 19996164096,
-    "free_inodes": 5686818,
-    "c02_floor_state": "PASS",
-    "c08_start_disk_state": "PASS",
-    "c08_per_wheel_768_mib": "UNAVAILABLE; NOT_EXECUTED",
-    "overall_state": "UNAVAILABLE",
-    "observation": "evidence/P8-CP02-R1/resource_preflight.json",
-    "qualification": "none; observational only; no distribution-specific or runtime qualification inferred"
+  "arena_prior_r1_result": {
+    "cp01": "28/28 passed",
+    "cp02_r1": "26/26 passed",
+    "distinct_from_central": true
   },
-  "publication_preflight": "evidence/P8-CP02/publication_preflight.json; execution and official P8 refs were observed at accepted CP01 subject before any CP02 publication.",
-  "manifest": {
-    "path": "HANDOFF_MANIFEST.json",
-    "kind": "CP02 preparation candidate, not final M5 release manifest",
-    "listed_files": 79,
-    "excluded_paths": 2,
-    "digest_receipt": "evidence/P8-CP02/manifest_identity.txt"
+  "resource_and_runtime_boundary": {
+    "c08_per_wheel_768_mib": "NOT_EXECUTED; UNAVAILABLE",
+    "host_readings_are_allocation": false,
+    "cgroup_unknown_fallback": false,
+    "runtime_qualification": "NOT_QUALIFIED",
+    "distribution_qualification": "NOT_CLAIMED"
   },
-  "tests": {
-    "cp02_focused": {
-      "collected": 19,
-      "passed": 19,
-      "failures": 0,
-      "errors": 0,
-      "skipped": 0,
-      "junit": "evidence/P8-CP02/staging_tests_final.junit.xml"
-    },
-    "cp01_regression": {
-      "collected": 28,
-      "passed": 28,
-      "failures": 0,
-      "errors": 0,
-      "skipped": 0,
-      "junit": "evidence/P8-CP02/cp01_regression_final.junit.xml"
-    },
-    "initial_failed_attempts_preserved": true,
+  "prohibited_actions_not_performed": {
+    "full_backend_regression": true,
+    "package_installation": true,
+    "native_recovery": true,
+    "actual_staging": true,
+    "production_deployment": true,
+    "merge": true,
+    "owner_database_access": true,
+    "physical_actuation": true,
+    "secret_store_access": true
+  },
+  "arena_r2_local_results": {
+    "focused_controls": {"collected": 37, "passed": 37, "failures": 0, "errors": 0, "skipped": 0, "junit": "evidence/P8-CP02-R2/focused_tests.junit.xml"},
+    "cp01_regression": {"collected": 28, "passed": 28, "failures": 0, "errors": 0, "skipped": 0, "junit": "evidence/P8-CP02-R2/cp01_regression.junit.xml"},
+    "causal_controls": "3 disposable in-memory counterfactual guard-bypass mutations rejected by assertions",
     "full_backend_regression": "NOT_RUN"
   },
-  "requirement_status": {
-    "M5-01": "BLOCKED; preparation only, no resolved backend lock/install/model/full tests/clean-host qualification",
-    "M5-02": "INTEGRATION_PENDING; local-only design only, owner decisions and actual staging open",
-    "M5-03": "NOT_EXECUTED",
-    "M5-04": "INTEGRATION_PENDING",
-    "M5-05": "BLOCKED"
-  },
-  "execution_boundary": {
-    "package_install": false,
-    "native_recovery": false,
-    "runtime_qualification": false,
-    "model_inference": false,
-    "api_worker_broker_start": false,
-    "secret_store_read": false,
-    "database_open_or_restore": false,
-    "network_connection": false,
-    "staging_or_deployment": false,
-    "central_integration": false,
-    "merge": false,
-    "physical_actuation": false
-  },
-  "next_review": "Independent Central review of exact CP02-R1 candidate. No CP02 acceptance, CP03, runtime qualification, staging/deployment or official P8 update is implied.",
-  "r1_correction": {
-    "scope": [
-      "configuration profiles and source-linked key register",
-      "fail-closed validation and secret non-disclosure",
-      "host/cgroup allocation-aware observations",
-      "actual local Git/artifact identity",
-      "deterministic CLI aggregation",
-      "source-consistent docs"
-    ],
-    "evidence_directory": "evidence/P8-CP02-R1/",
-    "focused_controls": {
-      "collected": 26,
-      "passed": 26,
-      "failures": 0,
-      "errors": 0,
-      "skipped": 0,
-      "junit": "evidence/P8-CP02-R1/staging_tests.junit.xml"
-    },
-    "cp01_regression": {
-      "collected": 28,
-      "passed": 28,
-      "failures": 0,
-      "errors": 0,
-      "skipped": 0,
-      "junit": "evidence/P8-CP02-R1/cp01_regression.junit.xml"
-    },
-    "resource_state": "UNAVAILABLE; C08 per-wheel 768 MiB measurement remains unavailable and NOT_EXECUTED",
-    "central_review": "PENDING; no formal CP02 acceptance or runtime qualification",
-    "official_p8_advanced": false,
-    "cp02_manifest_bytes_or_digest_changed": false
-  },
-  "cp02_historical_allocation": {
-    "python": "/usr/bin/python3 3.11.2",
-    "os": "Linux x86_64 glibc 2.36",
-    "c02_disk": "PASS at observed reading",
-    "c02_cpu": "PASS at observed reading",
-    "c02_available_ram": "PASS at observed reading",
-    "c02_inodes": "PASS at observed reading",
-    "c08_start_disk": "PASS at observed reading",
-    "c08_per_wheel_768_mib": "UNAVAILABLE; no wheel install executed",
-    "overall_resource_preflight": "UNAVAILABLE; not a runtime qualification",
-    "raw_observation": "evidence/P8-CP02/resource_preflight.json",
-    "observation_scope": "historical CP02 resource observation; preserved unchanged"
-  }
+  "official_p8_advanced": false,
+  "formal_acceptance": false,
+  "qualification_claimed": false
 }
