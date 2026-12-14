@@ -1,0 +1,109 @@
+{
+  "utc_time": "2026-12-14T04:48:09Z",
+  "cpu_affinity_slots": 2,
+  "cpu_affinity": [
+    0,
+    1
+  ],
+  "mem_total_kib": 4034452,
+  "available_ram_kib": 3723436,
+  "cgroup": {
+    "/sys/fs/cgroup": {
+      "memory.max": null,
+      "memory.current": null,
+      "memory.swap.max": null,
+      "cpu.max": null,
+      "pids.max": null,
+      "pids.current": null
+    },
+    "/sys/fs/cgroup/user": {
+      "memory.max": "3997061120",
+      "memory.current": "792997888",
+      "memory.swap.max": "max",
+      "cpu.max": "max 100000",
+      "pids.max": "max",
+      "pids.current": "2"
+    }
+  },
+  "mounts": {
+    "/home/user": {
+      "fs_source": "/dev/root",
+      "fs_type": "ext4",
+      "mountpoint": "/",
+      "total_bytes": 21834924032,
+      "used_bytes": 1527087104,
+      "free_bytes": 20022624256,
+      "free_gib": 18.648,
+      "free_inodes": 5688650,
+      "total_inodes": 5714800
+    },
+    "/tmp": {
+      "fs_source": "/dev/root",
+      "fs_type": "ext4",
+      "mountpoint": "/",
+      "total_bytes": 21834924032,
+      "used_bytes": 1527087104,
+      "free_bytes": 20022624256,
+      "free_gib": 18.648,
+      "free_inodes": 5688650,
+      "total_inodes": 5714800
+    }
+  },
+  "host_abi": {
+    "system": "Linux",
+    "machine": "x86_64",
+    "libc": [
+      "glibc",
+      "2.36"
+    ],
+    "kernel": "6.1.158+"
+  },
+  "tools": {
+    "gcc": "/usr/bin/gcc",
+    "cc": "/usr/bin/cc",
+    "make": "/usr/bin/make",
+    "git": "/usr/bin/git",
+    "tar": "/usr/bin/tar",
+    "curl": "/usr/bin/curl",
+    "perl": "/usr/bin/perl",
+    "readelf": "/usr/bin/readelf",
+    "ldd": "/usr/bin/ldd",
+    "bash": "/usr/bin/bash",
+    "dpkg-query": "/usr/bin/dpkg-query",
+    "python3.11": "/usr/bin/python3.11"
+  },
+  "dpkg_pkgs": {
+    "libffi8": "3.4.4-1",
+    "liblzma5": "5.4.1-1",
+    "libssl3": "3.0.20-1~deb12u2",
+    "zlib1g": "1:1.2.13.dfsg-1",
+    "libx11-6": "2:1.8.4-2+deb12u2",
+    "libxext6": "2:1.3.4-1+b1"
+  },
+  "shared_libs_present": {
+    "libffi.so.8": true,
+    "liblzma.so.5": true,
+    "libX11.so.6": true,
+    "libXext.so.6": true,
+    "libssl.so.3": true,
+    "libz.so.1": true
+  },
+  "python311_ensurepip_rc": 0,
+  "python311_ensurepip_out": "pip 23.0.1",
+  "python311_venv_rc": 0,
+  "locked_input_sizes": {
+    "native_archives_11_bytes": 499252644,
+    "build_tool_wheels_6_bytes": 4616183,
+    "scientific_wheels_122_bytes": 0,
+    "repo_total_bytes": 661665218,
+    "repo_git_bytes": 249076663,
+    "repo_worktree_bytes": 412588555
+  },
+  "gates": {
+    "cpu_affinity_slots_ge_2": true,
+    "available_ram_kib_ge_2500000": true,
+    "available_inodes_ge_100000": true,
+    "initial_runtime_free_bytes_ge_16106127360": true,
+    "tmp_same_filesystem": true
+  }
+}

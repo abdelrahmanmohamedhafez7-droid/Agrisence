@@ -1,5 +1,12 @@
 # Changes
 
+## 2026-12-14 — Actual R7 Batch R7-A (BLOCKED)
+
+- `RUN_ID=r7-20261214T044845Z`, pinned subject `f2b79f4580686f2c9b71614b335bb06bd35d9e1f` (`tree 00fbfa908edb1cc0da76b8ddca8ef21e2c68f1d7`).
+- Controller exit `2`, disposition `None`, elapsed `0.043s`.
+- Exporter status `BLOCKED`, export disposition `None`, evidence under `evidence/R7-CAMPAIGN/r7-20261214T044845Z/R7-A/`.
+- Post-batch free disk `19350749184` B (`18.022 GiB`), available RAM `3680632` KiB.
+
 ## 2026-12-14 — CP06-R7.3-CLOSURE bounded exporter & execution-subject closure
 
 - Entry verified on `arena/f4ef7b58-agrisence` at `ed9b80dd94066646b336b89f673a3c353ff6c119` (tree `d47058adb2372c35961aee1bd1c0dd44bc7446ae`, parent `d9396e75f42a890641e8f74d7393b5de193647ed`); 318 owned files and 316 `HANDOFF_MANIFEST.json` entries validated; local `C01` shallow boundary (`0f04da11...`) present.

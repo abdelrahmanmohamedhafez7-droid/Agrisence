@@ -1,0 +1,17 @@
+{
+  "batch_id": "R7-A-FAIL",
+  "classification": "UNVALIDATED_FAILURE_DIAGNOSTIC",
+  "exec_repo_head": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+  "exec_repo_tree": "00fbfa908edb1cc0da76b8ddca8ef21e2c68f1d7",
+  "expected_entry": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+  "exported_utc": "2026-12-14T04:49:35Z",
+  "full_qualification_claimed": false,
+  "publication_repo_head": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+  "publication_repo_tree": "00fbfa908edb1cc0da76b8ddca8ef21e2c68f1d7",
+  "run_id": "r7-20261214T044845Z",
+  "safe_files_preserved": [],
+  "schema": "p1-cold-unvalidated-diagnostic-v1",
+  "unsafe_or_unreadable_entries": [],
+  "validated_qualification_export": false,
+  "validation_rejection_reason": "missing evidence file: target.json"
+}

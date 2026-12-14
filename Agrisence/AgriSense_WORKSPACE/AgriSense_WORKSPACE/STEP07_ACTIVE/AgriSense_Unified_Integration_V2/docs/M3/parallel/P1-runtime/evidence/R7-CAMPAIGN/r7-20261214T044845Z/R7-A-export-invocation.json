@@ -1,0 +1,26 @@
+{
+  "command": [
+    "python3",
+    "-B",
+    "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p1-runtime/export_cold_evidence.py",
+    "--evidence",
+    "/home/user/p1-r7-evidence-r7-20261214T044845Z",
+    "--dest",
+    "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P1-runtime/evidence/R7-CAMPAIGN/r7-20261214T044845Z/R7-A",
+    "--entry",
+    "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+    "--exec-repo",
+    "/home/user/p1-r7-exec-r7-20261214T044845Z",
+    "--pub-repo",
+    "/home/user/Agrisence",
+    "--diagnostic-dest",
+    "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P1-runtime/evidence/R7-CAMPAIGN/r7-20261214T044845Z/R7-A-DIAGNOSTIC",
+    "--run-id",
+    "r7-20261214T044845Z",
+    "--batch-id",
+    "R7-A-FAIL"
+  ],
+  "exit_code": 20,
+  "stdout": "{\n  \"status\": \"BLOCKED\",\n  \"error\": \"missing evidence file: target.json\",\n  \"diagnostic_packet\": {\n    \"status\": \"UNVALIDATED_FAILURE_DIAGNOSTIC\",\n    \"validated_qualification_export\": false,\n    \"full_qualification_claimed\": false,\n    \"diag_dir\": \"/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P1-runtime/evidence/R7-CAMPAIGN/r7-20261214T044845Z/R7-A-DIAGNOSTIC\",\n    \"safe_file_count\": 0,\n    \"unsafe_entry_count\": 0,\n    \"manifest_sha256\": \"3135dc3f70f4a1148f5811c86eda3bbc8b711ebd3d7a38aa629a7bf1be4d3711\"\n  }\n}\n",
+  "stderr": ""
+}

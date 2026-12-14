@@ -1,0 +1,10 @@
+{
+  "classification": "R7-A_GLOBAL_HANDOFF_MANIFEST_VALIDATION",
+  "status": "PASS",
+  "recorded_utc": "2026-12-14T04:49:35Z",
+  "entry_head": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+  "pinned_execution_commit": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+  "handoff_manifest_sha256": "de52e36279d52f4e21cff5bcfe2505d0d77e28e4a442d5ba4141af57a6a933ab",
+  "file_count": 331,
+  "post_manifest_validation_report": "docs/M3/parallel/P1-runtime/evidence/R7-CAMPAIGN/r7-20261214T044845Z/R7-A-global-manifest-validation.json"
+}

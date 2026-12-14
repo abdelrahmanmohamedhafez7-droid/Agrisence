@@ -1,6 +1,6 @@
-# P1 runtime recovery — CP06-R7.3-CLOSURE bounded exporter closure
+# P1 runtime recovery — Actual R7 Campaign (r7-20261214T044845Z / R7-A)
 
-**Current disposition: Bounded exporter closure (`export_cold_evidence.py` revalidation failure/interruption handling, `UNVALIDATED_FAILURE_DIAGNOSTIC` safe fallback, explicit pinned execution commit/tree vs. publication HEAD separation, and actual C09/C11/C12/C13 qualification artifact checks) completed and verified with 24/24 synthetic controls (`export_evidence_controls.py`) on branch `arena/f4ef7b58-agrisence`.** Actual R7 campaign (`R7-A`..`R7-F`) is conditionally authorized pending fresh resource readiness checks and closure publication. P1-04 independent Central acceptance is not claimed; P1-05 is not started.
+**Current disposition: Batch `R7-A` finished with exit `2` (`None`) and durable export `BLOCKED` (`None`) on branch `arena/f4ef7b58-agrisence` from pinned execution commit `f2b79f4580686f2c9b71614b335bb06bd35d9e1f`.** P1-04 independent Central acceptance is not claimed; P1-05 is not started.
 
 ## CP06-R7.3-CLOSURE bounded exporter closure
 

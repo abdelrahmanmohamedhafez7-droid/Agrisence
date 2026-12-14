@@ -1,0 +1,15 @@
+{
+  "classification": "UNVALIDATED_FAILURE_DIAGNOSTIC",
+  "file_count": 1,
+  "files": [
+    {
+      "bytes": 765,
+      "path": "diagnostic-summary.json",
+      "sha256": "11ff173acdcf510ca4d31f5024be83a32511f5d5474fe817d26c9d7db2afc096"
+    }
+  ],
+  "full_qualification_claimed": false,
+  "run_id": "r7-20261214T044845Z",
+  "schema": "p1-cold-diagnostic-manifest-v1",
+  "validated_qualification_export": false
+}
