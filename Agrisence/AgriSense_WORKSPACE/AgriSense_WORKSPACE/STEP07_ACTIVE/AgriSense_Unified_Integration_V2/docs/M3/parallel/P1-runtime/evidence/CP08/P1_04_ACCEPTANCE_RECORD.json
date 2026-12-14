@@ -1,0 +1,70 @@
+{
+  "record_id": "P1_04_ACCEPTANCE_RECORD",
+  "recorded_utc": "2026-12-14T07:02:22Z",
+  "adjudication_id": "P1_REFERENCE_ADJUDICATION_01",
+  "reference_adjudication": "ACCEPTED",
+  "p1_04_final_disposition": "ACCEPTED",
+  "approval_scope": "PROSPECTIVE_CURRENT_STATE_ONLY",
+  "historical_promotion_actor": "UNESTABLISHED",
+  "historical_promotion_authorization": "UNESTABLISHED",
+  "historical_owner_approval": "UNESTABLISHED",
+  "historical_authorization_retroactively_asserted": false,
+  "accepted_entry_commit": "2df3a056fa09b2c91a0ad437ab1b492c401cecc9",
+  "accepted_entry_tree": "bd05202e525c580214cfe69fa6e879ed2ae876c5",
+  "official_p1_ref_at_entry": "refs/heads/parallel/p1-runtime-recovery",
+  "execution_branch": "refs/heads/arena/f4ef7b58-agrisence",
+  "qualified_execution_subject": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+  "qualified_execution_tree": "00fbfa908edb1cc0da76b8ddca8ef21e2c68f1d7",
+  "accepted_campaign_id": "r7-20261214T044845Z",
+  "accepted_campaign_summary": {
+    "batches": [
+      "R7-A",
+      "R7-B",
+      "R7-C",
+      "R7-D",
+      "R7-E",
+      "R7-F"
+    ],
+    "stages_passed": [
+      "C01",
+      "C02",
+      "C03",
+      "C04",
+      "C05",
+      "C06",
+      "C07",
+      "C08",
+      "C09",
+      "C10",
+      "C11",
+      "C12",
+      "C13"
+    ],
+    "r7_e_disposition": "FULL_COLD_RUNTIME_QUALIFIED",
+    "r7_f_disposition": "FULL_COLD_RUNTIME_QUALIFIED",
+    "r7_f_reuse_verified": true,
+    "c13_final_fingerprint_sha256": "7bf42743bab50d3e659bf7bd063dee952b4765ad58171f583291763e54453cfb",
+    "r7_f_exported_file_count": 1052,
+    "r7_f_export_manifest_sha256": "47a3b94c04ed01d0a6d034cfb10dcf9f9bac2cf664334e749332b31abdef8680",
+    "accepted_handoff_manifest_sha256": "4f1b2781fcc3ea39e4b37bdbe5b4f41189a2e7c754328bae1787d58bbb1d0645",
+    "accepted_handoff_manifest_entries": 4149,
+    "evidence_root": "docs/M3/parallel/P1-runtime/evidence/R7-CAMPAIGN/r7-20261214T044845Z/"
+  },
+  "sandbox_rehydration_limitation": {
+    "external_r7_dirs_survived": false,
+    "absent_external_dirs": [
+      "/home/user/p1-r7-exec-r7-20261214T044845Z",
+      "/home/user/p1-r7-runtime-r7-20261214T044845Z",
+      "/home/user/p1-r7-broker-r7-20261214T044845Z",
+      "/home/user/p1-r7-evidence-r7-20261214T044845Z"
+    ],
+    "repository_evidence_preserved_byte_identical": true
+  },
+  "open_obligations_retained": [
+    "Independent P1-05 final acceptance",
+    "Consuming-allocation cold qualification",
+    "RT02 clean-host / cross-host qualification",
+    "A6_INT_01_STRICT_RECONCILIATION_BEFORE_REUSE (OPEN_BLOCKING_APPLICABLE_REUSE)",
+    "Provisional G01/G02 and F04/F05 downstream interfaces"
+  ]
+}

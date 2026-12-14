@@ -1,5 +1,13 @@
 # Changes
 
+## 2026-12-14 — P1-05-CP08 Deployment Preparation and Final Handoff Candidate
+
+- Verified Directive 32 Entry Gate on `arena/f4ef7b58-agrisence` matching `parallel/p1-runtime-recovery` at `2df3a056fa09b2c91a0ad437ab1b492c401cecc9` (`tree bd05202e525c580214cfe69fa6e879ed2ae876c5`), descending from qualified `r7-20261214T044845Z` execution subject `f2b79f4580686f2c9b71614b335bb06bd35d9e1f` (`tree 00fbfa908edb1cc0da76b8ddca8ef21e2c68f1d7`), and recorded `evidence/CP08/PROTECTED_REFS_BEFORE.json`.
+- Incorporated `P1_REFERENCE_ADJUDICATION_01` (`REFERENCE_ADJUDICATION=ACCEPTED`, `P1_04_FINAL_DISPOSITION=ACCEPTED`, prospective current-state approval only; historical promotion actor/authorization/owner approval `UNESTABLISHED`, `HISTORICAL_AUTHORIZATION_RETROACTIVELY_ASSERTED=false`).
+- Authored `DEPLOYMENT_PREPARATION.md` (Sections A–I grounded in committed source, with positional `prefix` guardrail, placeholder-only env template, SQLite/WAL boundaries, provisional `G01`/`G02`/`F04`/`F05`/`A6` labeling, and rollback procedures), `P1_FINAL_HANDOFF.md`, and `CENTRAL_REVIEW_PACKET.md`.
+- Updated `STATUS.md`, `STATUS.json`, `CHANGELOG.md`, `RECOVERY.md`, `RUNTIME_RECOVERY_AND_QUALIFICATION.md`, `RUNTIME_TRANSFER_CONTRACT.md`, `CANONICAL_IDENTITY.json`, `VERIFIED_INPUTS.json`; generated `evidence/CP08/{P1_04_ACCEPTANCE_RECORD.json,P1_05_REQUIREMENTS_MATRIX.json,P1_05_VALIDATION.json}`; and regenerated `HANDOFF_MANIFEST.json`.
+- Preserved `scripts/parallel/p1-runtime/**`, backend code, `RECOVERY_INPUT_LOCK.json`, `RECOVERY_WHEELS.requirements.txt`, `evidence/R7-CAMPAIGN/**`, and `evidence/CP01..CP07/**` byte-identical. Static validation only (`P1_05_COMPLETE_PENDING_INDEPENDENT_FINAL_ACCEPTANCE`); no live deployment, repeat cold recovery, or actuation occurred.
+
 ## 2026-12-14 — Actual R7 Batch R7-F (PASS)
 
 - `RUN_ID=r7-20261214T044845Z`, pinned subject `f2b79f4580686f2c9b71614b335bb06bd35d9e1f` (`tree 00fbfa908edb1cc0da76b8ddca8ef21e2c68f1d7`).

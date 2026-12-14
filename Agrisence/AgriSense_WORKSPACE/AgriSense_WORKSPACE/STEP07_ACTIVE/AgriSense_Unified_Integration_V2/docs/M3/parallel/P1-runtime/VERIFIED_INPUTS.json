@@ -767,5 +767,24 @@
       "actual_acquisition_or_installation": "NOT_VERIFIED"
     },
     "interpretation": "Previously published input identities remain immutable expected values. They are not substituted for missing R6 run receipts, archive bytes, installed RECORDs, or binary measurements."
+  },
+  "p1_04_r7_actual_campaign": {
+    "campaign_id": "r7-20261214T044845Z",
+    "pinned_execution_commit": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+    "pinned_execution_tree": "00fbfa908edb1cc0da76b8ddca8ef21e2c68f1d7",
+    "accepted_entry_commit": "2df3a056fa09b2c91a0ad437ab1b492c401cecc9",
+    "adjudication": "P1_REFERENCE_ADJUDICATION_01 (ACCEPTED prospective)",
+    "external_r7_dirs_survived_rehydration": false,
+    "evidence_path": "docs/M3/parallel/P1-runtime/evidence/R7-CAMPAIGN/r7-20261214T044845Z/"
+  },
+  "p1_05_cp08_handoff": {
+    "recorded_utc": "2026-12-14T07:02:22Z",
+    "entry_commit": "2df3a056fa09b2c91a0ad437ab1b492c401cecc9",
+    "entry_tree": "bd05202e525c580214cfe69fa6e879ed2ae876c5",
+    "lock_files_preserved_byte_identical": [
+      "docs/M3/parallel/P1-runtime/RECOVERY_INPUT_LOCK.json",
+      "docs/M3/parallel/P1-runtime/RECOVERY_WHEELS.requirements.txt"
+    ],
+    "cp08_evidence_path": "docs/M3/parallel/P1-runtime/evidence/CP08/"
   }
 }

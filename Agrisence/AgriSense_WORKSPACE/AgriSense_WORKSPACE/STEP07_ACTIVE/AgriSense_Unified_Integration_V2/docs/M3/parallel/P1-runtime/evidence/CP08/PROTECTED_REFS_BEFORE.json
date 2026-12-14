@@ -1,0 +1,90 @@
+{
+  "recorded_utc": "2026-12-14T06:57:53Z",
+  "repository": "abdelrahmanmohamedhafez7-droid/Agrisence",
+  "entry_gate_verdict": "PASS",
+  "execution_branch": "refs/heads/arena/f4ef7b58-agrisence",
+  "official_p1_ref": "refs/heads/parallel/p1-runtime-recovery",
+  "expected_entry_head": "2df3a056fa09b2c91a0ad437ab1b492c401cecc9",
+  "expected_entry_tree": "bd05202e525c580214cfe69fa6e879ed2ae876c5",
+  "observed_remote_execution_head": "2df3a056fa09b2c91a0ad437ab1b492c401cecc9",
+  "observed_remote_official_p1_head": "2df3a056fa09b2c91a0ad437ab1b492c401cecc9",
+  "observed_local_head": "2df3a056fa09b2c91a0ad437ab1b492c401cecc9",
+  "observed_local_tree": "bd05202e525c580214cfe69fa6e879ed2ae876c5",
+  "observed_local_parent": "2aabb1f999b369cc8f25d76d6af2ce7eb7e6fa44",
+  "local_worktree_clean_before_cp08_writes": true,
+  "ancestry_checks": {
+    "cp06_0f04da11_is_ancestor_rc": 0,
+    "r7_1_c61b481d_is_ancestor_rc": 0,
+    "qualified_execution_subject_f2b79f45_is_ancestor_rc": 0
+  },
+  "qualified_execution_subject": {
+    "commit": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+    "tree": "00fbfa908edb1cc0da76b8ddca8ef21e2c68f1d7",
+    "campaign_id": "r7-20261214T044845Z"
+  },
+  "remote_heads_count": 32,
+  "remote_heads": {
+    "refs/heads/arena/0561e9ea-agrisence": "be540d36114e81e8694deead5462d06e382aeabc",
+    "refs/heads/arena/2992a1da-agrisence": "e6238be926f1ea35b73d4f76ea0bab2b3039a66e",
+    "refs/heads/arena/2992a1da-agrisense": "515f0fbefed8ac73712fab764aeb4423a0e54f83",
+    "refs/heads/arena/33eb9825-agrisence": "73075c2952d1fc4d42a82735e09a883f5443d150",
+    "refs/heads/arena/38ada4cb-agrisence": "a7393fbbf0e1d61daf8b308d69836b8fe2d71b92",
+    "refs/heads/arena/39adb68d-agrisence": "41db190a46bd7427c0077035df8d13c0ceb34a22",
+    "refs/heads/arena/4b693cfa-agrisence": "c47f4a9e3c4d49245865c98ec271d55f19ab5062",
+    "refs/heads/arena/797cdd6a-agrisence": "0b811b56c9562f3ae88758ce0630d3b4ad4f0a7c",
+    "refs/heads/arena/803721a2-agrisence": "95147224bd82690436ab7d257767c6afadc78f60",
+    "refs/heads/arena/ab4efc72-agrisence": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+    "refs/heads/arena/b7904c38-agrisence": "95147224bd82690436ab7d257767c6afadc78f60",
+    "refs/heads/arena/b7904c38-agrisense": "91ff1cf386e38d273f0c7384ac6c4472c480eabb",
+    "refs/heads/arena/d047b5b9-agrisence": "bca1ad5a580492f15c9b2f5df672aeb0fb3bbe0d",
+    "refs/heads/arena/eb780cb6-agrisence": "2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4",
+    "refs/heads/arena/eb780cb6-agrisense": "f27007e37a91555530d006f1c78f50c3e5657d0b",
+    "refs/heads/arena/f4ef7b58-agrisence": "2df3a056fa09b2c91a0ad437ab1b492c401cecc9",
+    "refs/heads/arena/m3-a-audit": "22df2cddf82983da3f7cce19b9931f2ebc56031b",
+    "refs/heads/arena/m3-b-ai-integration": "ce12feb1718cd3b3f0ff87d8527be7682545a18c",
+    "refs/heads/arena/m3-c-soil-nutrition": "687912b4789d5a66ea2ead97ef4d45e2d22942fe",
+    "refs/heads/arena/m3-d-irrigation-simulation": "29defeb7d6d02a73d2b13d209cbf4ec9e5de364f",
+    "refs/heads/arena/m3-e-ventilation-simulation": "fb77eb64c9ed0a7b7c25fb7b9a27614098ae57bd",
+    "refs/heads/main": "d80f903eb4d980c8e21d64447c31fc904f860a86",
+    "refs/heads/parallel/a5-offline-tooling": "40e6eb71f4ffa1e720a82bcff31dd6ed13ae07dd",
+    "refs/heads/parallel/a6-storage-auth": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+    "refs/heads/parallel/a7-secure-transport": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+    "refs/heads/parallel/central-integration": "41db190a46bd7427c0077035df8d13c0ceb34a22",
+    "refs/heads/parallel/integration-preparation": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+    "refs/heads/parallel/p1-runtime-recovery": "2df3a056fa09b2c91a0ad437ab1b492c401cecc9",
+    "refs/heads/parallel/p2-flutter-handoff": "671ed4c3ef2ec709da2245917de54b82f2332293",
+    "refs/heads/parallel/p3-engineering-gui": "e155d5a2b575226762674164532890c95c225ed9",
+    "refs/heads/parallel/p4-embedded-handoff": "ace3699447c407981b04b54a3f88ece5f962dd09",
+    "refs/heads/parallel/s4-disease-compatibility": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+  },
+  "changes_since_cp06_r7_3_snapshot": [
+    {
+      "ref": "refs/heads/arena/803721a2-agrisence",
+      "cp06_r7_3_sha": null,
+      "cp08_entry_sha": "95147224bd82690436ab7d257767c6afadc78f60"
+    },
+    {
+      "ref": "refs/heads/arena/b7904c38-agrisence",
+      "cp06_r7_3_sha": "c23027570194bfbb853ee40bd17310ae8d78a2ce",
+      "cp08_entry_sha": "95147224bd82690436ab7d257767c6afadc78f60"
+    },
+    {
+      "ref": "refs/heads/arena/f4ef7b58-agrisence",
+      "cp06_r7_3_sha": "d9396e75f42a890641e8f74d7393b5de193647ed",
+      "cp08_entry_sha": "2df3a056fa09b2c91a0ad437ab1b492c401cecc9"
+    },
+    {
+      "ref": "refs/heads/parallel/p1-runtime-recovery",
+      "cp06_r7_3_sha": "d9396e75f42a890641e8f74d7393b5de193647ed",
+      "cp08_entry_sha": "2df3a056fa09b2c91a0ad437ab1b492c401cecc9"
+    },
+    {
+      "ref": "refs/heads/parallel/p4-embedded-handoff",
+      "cp06_r7_3_sha": "6042b2ab67ba0958d3bf9edc7509bafa77c3afd2",
+      "cp08_entry_sha": "ace3699447c407981b04b54a3f88ece5f962dd09"
+    }
+  ],
+  "note": "Authenticated GitHub API readback at Directive 32 Entry Gate; non-P1 refs outside P1 scope remain untouched by P1.",
+  "non_p1_heads_untouched_by_p1": true,
+  "non_p1_external_changes_observed_since_cp06_r7_3": 3
+}

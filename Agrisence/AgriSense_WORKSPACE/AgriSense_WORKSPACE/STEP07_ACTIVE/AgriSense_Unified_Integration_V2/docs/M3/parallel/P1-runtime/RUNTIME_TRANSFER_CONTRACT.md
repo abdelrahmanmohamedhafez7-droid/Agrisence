@@ -1,3 +1,12 @@
+# P1-04 / P1-05 consuming-allocation transfer contract
+
+**P1-05-CP08 Update (`arena/f4ef7b58-agrisence`, entry `2df3a056fa09b2c91a0ad437ab1b492c401cecc9`, tree `bd05202e525c580214cfe69fa6e879ed2ae876c5`):**
+- `P1_REFERENCE_ADJUDICATION_01` (`REFERENCE_ADJUDICATION=ACCEPTED`, `P1_04_FINAL_DISPOSITION=ACCEPTED`, prospective current-state approval only; historical promotion actor/authorization/owner approval `UNESTABLISHED`, `HISTORICAL_AUTHORIZATION_RETROACTIVELY_ASSERTED=false`) accepted the `r7-20261214T044845Z` cold qualification on `f2b79f4580686f2c9b71614b335bb06bd35d9e1f` (`C01`–`C13` PASS, `R7-F` `REUSE`).
+- Consuming allocations **must** transfer reviewed source commits (`f2b79f45...` / `2df3a056...` / `CP08`), `RECOVERY_INPUT_LOCK.json`, and `CANONICAL_IDENTITY.json` — **never** copied venvs — and execute `recover_runtime.py recover <prefix> --cold ...` (positional `<prefix>`, never `--prefix`) followed by `qualify_packages.py --new-runtime`. See [`DEPLOYMENT_PREPARATION.md`](DEPLOYMENT_PREPARATION.md) Section H for the full transfer summary.
+- `RT02` (clean-host/cross-host), Windows, and actual consuming-allocation cold qualification remain **open / unestablished** (`PRODUCTION_DEPLOYMENT_AUTHORIZED=FALSE`, `REPEAT_COLD_RECOVERY_AUTHORIZED=FALSE`). External `/home/user/p1-r7-*` runtime dirs did not survive sandbox rehydration.
+
+---
+
 # P1-04 consuming-allocation transfer contract
 
 Base publication `2af1351f6b2c531c3d72e5ab03acec81e13722e6` (tree `d365c203fef1b0eeb566b1a323290c41d9dc28dc`). Transfer the reviewed source patch, not a copied venv. No dependency on Arena temporary files and no claim that a consumer already possesses the runtime. Keep the original qualified installation untouched.

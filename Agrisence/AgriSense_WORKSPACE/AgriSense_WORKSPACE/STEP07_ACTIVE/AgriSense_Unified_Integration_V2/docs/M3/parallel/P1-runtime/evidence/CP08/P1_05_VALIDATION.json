@@ -1,0 +1,81 @@
+{
+  "validation_id": "P1_05_VALIDATION",
+  "recorded_utc": "2026-12-14T07:03:25Z",
+  "entry_commit": "2df3a056fa09b2c91a0ad437ab1b492c401cecc9",
+  "entry_tree": "bd05202e525c580214cfe69fa6e879ed2ae876c5",
+  "status": "PASS",
+  "static_documentation_and_manifest_validation_only": true,
+  "live_deployment_test_claimed": false,
+  "repeat_cold_recovery_executed": false,
+  "checks": {
+    "json_parse": {
+      "status": "PASS",
+      "files": {
+        "STATUS.json": {
+          "parsed": true,
+          "top_type": "dict"
+        },
+        "CANONICAL_IDENTITY.json": {
+          "parsed": true,
+          "top_type": "dict"
+        },
+        "VERIFIED_INPUTS.json": {
+          "parsed": true,
+          "top_type": "dict"
+        },
+        "HANDOFF_MANIFEST.json": {
+          "parsed": true,
+          "top_type": "dict"
+        },
+        "evidence/CP08/P1_04_ACCEPTANCE_RECORD.json": {
+          "parsed": true,
+          "top_type": "dict"
+        },
+        "evidence/CP08/P1_05_REQUIREMENTS_MATRIX.json": {
+          "parsed": true,
+          "top_type": "dict"
+        },
+        "evidence/CP08/PROTECTED_REFS_BEFORE.json": {
+          "parsed": true,
+          "top_type": "dict"
+        }
+      }
+    },
+    "markdown_links": {
+      "status": "PASS",
+      "failures": []
+    },
+    "referenced_source_paths": {
+      "status": "PASS",
+      "checked_count": 23,
+      "missing": []
+    },
+    "cli_syntax_guardrail": {
+      "status": "PASS",
+      "recover_runtime_help_exit": 0,
+      "unqualified_prefix_flag_lines": []
+    },
+    "secret_placeholder_scan": {
+      "status": "PASS",
+      "hits": []
+    },
+    "scope_and_byte_identity": {
+      "status": "PASS",
+      "changed_or_untracked_count": 16,
+      "out_of_scope_paths": [],
+      "forbidden_p1_mutations": []
+    },
+    "handoff_manifest": {
+      "path": "docs/M3/parallel/P1-runtime/HANDOFF_MANIFEST.json",
+      "sha256": "fa21bb9897638f98d48b7558b3d06d6fed59c93f300292bac266982ae591e1e4",
+      "bytes": 1693692,
+      "file_count": 4156,
+      "docs_files": 4126,
+      "script_files": 30,
+      "coverage_exact": true,
+      "mismatches": [],
+      "self_excluded": true,
+      "post_manifest_validation_report_excluded": true
+    }
+  }
+}

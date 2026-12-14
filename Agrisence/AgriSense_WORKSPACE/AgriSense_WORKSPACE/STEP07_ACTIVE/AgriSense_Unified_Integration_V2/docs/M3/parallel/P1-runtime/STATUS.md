@@ -1,6 +1,16 @@
+# P1 runtime recovery — `P1-05-CP08` Deployment Preparation & Final Handoff Candidate
+
+**Current disposition: `P1_05_COMPLETE_PENDING_INDEPENDENT_FINAL_ACCEPTANCE` on branch `arena/f4ef7b58-agrisence` from entry `2df3a056fa09b2c91a0ad437ab1b492c401cecc9` (`tree bd05202e525c580214cfe69fa6e879ed2ae876c5`, matching `parallel/p1-runtime-recovery` at entry).**
+
+- **Incorporated Adjudication (`P1_REFERENCE_ADJUDICATION_01`):** `REFERENCE_ADJUDICATION=ACCEPTED`, `P1_04_FINAL_DISPOSITION=ACCEPTED` as **prospective current-state approval** for `r7-20261214T044845Z` (`R7-A`..`R7-F`, pinned execution subject `f2b79f4580686f2c9b71614b335bb06bd35d9e1f`, `C13` fingerprint `7bf42743bab50d3e659bf7bd063dee952b4765ad58171f583291763e54453cfb`, `HANDOFF_MANIFEST.json` `4f1b2781...` / `4,149` entries). Historical promotion actor, historical promotion authorization, and historical owner approval remain `UNESTABLISHED` (`HISTORICAL_AUTHORIZATION_RETROACTIVELY_ASSERTED=false`).
+- **P1-05 Deliverables (`docs/M3/parallel/P1-runtime/**` only):** Added [`DEPLOYMENT_PREPARATION.md`](DEPLOYMENT_PREPARATION.md) (Sections A–I grounded in committed source), [`P1_FINAL_HANDOFF.md`](P1_FINAL_HANDOFF.md), [`CENTRAL_REVIEW_PACKET.md`](CENTRAL_REVIEW_PACKET.md), updated inventory/status files, regenerated `HANDOFF_MANIFEST.json`, and wrote `evidence/CP08/{P1_04_ACCEPTANCE_RECORD.json,P1_05_REQUIREMENTS_MATRIX.json,P1_05_VALIDATION.json,PROTECTED_REFS_BEFORE.json}`.
+- **Preservation & Non-Live-Deployment Boundaries:** `scripts/parallel/p1-runtime/**`, backend code, `RECOVERY_INPUT_LOCK.json`, `RECOVERY_WHEELS.requirements.txt`, `evidence/R7-CAMPAIGN/**`, and `evidence/CP01..CP07/**` are byte-identical. External `/home/user/p1-r7-*` runtime/broker/evidence/exec directories did not survive sandbox rehydration. No repeat cold recovery, live server launch, production deployment (`PRODUCTION_DEPLOYMENT_AUTHORIZED=FALSE`), or hardware actuation (`actuation_enabled=false`) ran; `RT02`, `A6_INT_01`, `G01`/`G02`, `F04`/`F05`, consuming-allocation qualification, and independent P1-05 final acceptance remain open.
+
+---
+
 # P1 runtime recovery — Actual R7 Campaign (r7-20261214T044845Z / R7-F)
 
-**Current disposition: Batch `R7-F` finished with exit `0` (`COLD_RUNTIME_QUALIFIED`) and durable export `EXPORTED` (`FULL_COLD_RUNTIME_QUALIFIED`) on branch `arena/f4ef7b58-agrisence` from pinned execution commit `f2b79f4580686f2c9b71614b335bb06bd35d9e1f`.** P1-04 independent Central acceptance is not claimed; P1-05 is not started.
+**Historical R7-F disposition: Batch `R7-F` finished with exit `0` (`COLD_RUNTIME_QUALIFIED`) and durable export `EXPORTED` (`FULL_COLD_RUNTIME_QUALIFIED`) on branch `arena/f4ef7b58-agrisence` from pinned execution commit `f2b79f4580686f2c9b71614b335bb06bd35d9e1f`.** (Subsequently adjudicated `ACCEPTED` prospectively under `P1_REFERENCE_ADJUDICATION_01`.)
 
 ## CP06-R7.3-CLOSURE bounded exporter closure
 

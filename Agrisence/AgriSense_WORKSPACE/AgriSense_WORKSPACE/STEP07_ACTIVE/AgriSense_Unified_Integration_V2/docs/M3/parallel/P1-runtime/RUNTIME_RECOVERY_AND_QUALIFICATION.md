@@ -1,3 +1,12 @@
+# P1-04 / P1-05 runtime recovery, qualification, and deployment handoff
+
+**P1-05-CP08 Update (`arena/f4ef7b58-agrisence`, entry `2df3a056fa09b2c91a0ad437ab1b492c401cecc9`, tree `bd05202e525c580214cfe69fa6e879ed2ae876c5`):**
+- `P1_REFERENCE_ADJUDICATION_01` accepted `P1-04` prospectively (`REFERENCE_ADJUDICATION=ACCEPTED`, `P1_04_FINAL_DISPOSITION=ACCEPTED`) based on `r7-20261214T044845Z` (`R7-A`..`R7-F`, pinned subject `f2b79f4580686f2c9b71614b335bb06bd35d9e1f`, `C01`–`C13` PASS, `R7-F` `REUSE`, `C13` fingerprint `7bf42743bab50d3e659bf7bd063dee952b4765ad58171f583291763e54453cfb`, `1,052` exported files in `evidence/R7-CAMPAIGN/r7-20261214T044845Z/R7-F/`). Historical promotion actor, historical promotion authorization, and historical owner approval remain `UNESTABLISHED` (`HISTORICAL_AUTHORIZATION_RETROACTIVELY_ASSERTED=false`).
+- External `/home/user/p1-r7-*` runtime/broker/evidence/exec directories did not survive sandbox rehydration. For exact deployment preparation, guarded server startup, persistence boundaries, and rollback steps, see [`DEPLOYMENT_PREPARATION.md`](DEPLOYMENT_PREPARATION.md), [`P1_FINAL_HANDOFF.md`](P1_FINAL_HANDOFF.md), and [`CENTRAL_REVIEW_PACKET.md`](CENTRAL_REVIEW_PACKET.md).
+- `REPEAT_COLD_RECOVERY_AUTHORIZED=FALSE` and `PRODUCTION_DEPLOYMENT_AUTHORIZED=FALSE` in `P1-05-CP08`; `RT02` (clean-host/cross-host), Windows, consuming-allocation cold qualification, `G01`/`G02`, `F04`/`F05`, `A6_INT_01`, and independent P1-05 final acceptance remain open.
+
+---
+
 # P1-04 runtime recovery and qualification
 
 Repository: `abdelrahmanmohamedhafez7-droid/Agrisence`. Entry: `2af1351f6b2c531c3d72e5ab03acec81e13722e6`, tree `d365c203fef1b0eeb566b1a323290c41d9dc28dc`, parent `97fb1fc032cedd9f61a6fdaa930bf86de45d74a7`. Independent P1 Central technically accepted the bounded CP05-R1 transport/startup results. This checkpoint does not establish complete cold recovery or clean-host transfer.

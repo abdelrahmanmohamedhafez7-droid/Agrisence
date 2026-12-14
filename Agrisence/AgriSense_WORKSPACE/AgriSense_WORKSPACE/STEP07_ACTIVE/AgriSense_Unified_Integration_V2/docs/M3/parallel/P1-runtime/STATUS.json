@@ -2,16 +2,16 @@
   "actual_execution_branch": "arena/f4ef7b58-agrisence",
   "base_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
   "blockers": [
-    "The reported R6 evidence root /tmp/p1-cp06-r6-evidence and exact C01-C13 stage/attempt receipts are absent; prior session PASS output cannot be independently verified from raw bytes.",
-    "R6 target.json is absent, so the immutable target-bound runtime and broker paths cannot be recovered from surviving evidence. The previously named CP06-R4 runtime and broker paths were separately checked and are absent; no live R6 identity/version check is possible.",
-    "The original C11 failure receipt is absent; its full SHA-256 is not recalculated, and the suspected CONNACK race remains unconfirmed.",
-    "Detailed successful R6 C08 and C10 receipts/install provenance were not recovered in bounded alternate locations; repository lock entries are expected inputs only.",
-    "No independent P1-04 acceptance adjudication; A6, RT02, final integration, and consuming-allocation obligations remain General Central residuals."
+    "Independent P1-05 final acceptance adjudication is pending Central review.",
+    "Consuming-allocation cold qualification and clean-host / cross-host transfer (RT02) remain open / unestablished.",
+    "Windows cold execution is unestablished.",
+    "A6_INT_01_STRICT_RECONCILIATION_BEFORE_REUSE remains OPEN_BLOCKING_APPLICABLE_REUSE; G01/G02 and F04/F05 downstream interfaces remain provisional.",
+    "External /home/user/p1-r7-* runtime, broker, evidence, and exec directories did not survive sandbox rehydration (committed evidence under evidence/R7-CAMPAIGN/r7-20261214T044845Z/ remains intact)."
   ],
   "build_tool_candidates_hash_verified": 6,
   "build_tools_freeze_expected_sha256": "60a5bf7f3d0c5bace4d07a23c08c9d21c39782512d821e07b113bc17d6ec8dd2",
   "build_tools_freeze_observed_sha256": "60a5bf7f3d0c5bace4d07a23c08c9d21c39782512d821e07b113bc17d6ec8dd2",
-  "checkpoint": "P1-04-CP06-R7-ACTUAL-QUALIFICATION",
+  "checkpoint": "P1-05-CP08",
   "clean_host_transfer_tested": false,
   "cold_pipeline_implementation_status": "Stage boundaries (--stop-after), progressive C08/C10 evidence, exact command output classification, and closed durable exporter (export_cold_evidence.py with revalidation FAIL/RUNNING support, UNVALIDATED_FAILURE_DIAGNOSTIC packet, pinned --exec-repo vs publication HEAD separation, and C09/C11/C12/C13 artifact verification; 24/24 export_evidence_controls.py PASS) ready for actual R7 execution upon fresh resource verification.",
   "cold_recover_exit": 10,
@@ -44,7 +44,10 @@
     "CP06-R7.2A private progressive evidence primitive and C08 122-wheel progressive/reuse gates implemented with 104/104 synthetic controls passing",
     "CP06-R7.2B progressive C10 Mosquitto, plugin, and Paho evidence/reuse gates implemented with 79/79 synthetic controls passing",
     "CP06-R7.2C C08 environment content identity, C10 actual size/provenance/client binding, initial INSTALL/BUILD validation, and exact command output classification implemented with 125/125 synthetic controls passing",
-    "CP06-R7.3 durable evidence exporter (export_cold_evidence.py), local C01 ancestry resolution, immutable execution-pinning workflow, and R7-A..R7-F execution packet implemented with 67/67 synthetic controls passing"
+    "CP06-R7.3 durable evidence exporter (export_cold_evidence.py), local C01 ancestry resolution, immutable execution-pinning workflow, and R7-A..R7-F execution packet implemented with 67/67 synthetic controls passing",
+    "R7 actual cold recovery & idempotence campaign r7-20261214T044845Z (R7-A..R7-F, C01-C13 PASS, R7-F REUSE, 1,052 exported files)",
+    "P1_REFERENCE_ADJUDICATION_01 incorporated (REFERENCE_ADJUDICATION=ACCEPTED, P1_04_FINAL_DISPOSITION=ACCEPTED, prospective current-state approval)",
+    "P1-05-CP08 deployment preparation guide (DEPLOYMENT_PREPARATION.md Sections A-I), final handoff (P1_FINAL_HANDOFF.md), central review packet (CENTRAL_REVIEW_PACKET.md), inventory updates, CP08 evidence, and manifest regeneration"
   ],
   "completed_cold_stages": [
     "C01",
@@ -208,7 +211,7 @@
     "published_cp06_r4_tree": "716d093bdcf3e8644e6ad538e3c4e1c9d7ab9dec"
   },
   "evidence_scope_note": "CP06-R6 raw evidence and target-bound runtime/broker roots did not survive into finalization. Prior successful cold-resume/idempotence details remain narrative-only; R5 focused install/test evidence is distinct and cannot replace R6 provenance. Current receipt-retention controls are synthetic-only.",
-  "first_incomplete_stage": "UNVERIFIABLE_RAW_R6_RECEIPTS_ABSENT",
+  "first_incomplete_stage": "NONE_P1_04_C01_TO_C13_QUALIFIED",
   "fresh_allocation_reproducibility": false,
   "full_cold_recovery_tested": true,
   "general_central_review_required": true,
@@ -229,11 +232,11 @@
   "lane_accepted": false,
   "local_execution_branch": "arena/f4ef7b58-agrisence",
   "merge_performed": false,
-  "next_action": "INDEPENDENT_CENTRAL_ACTUAL_EVIDENCE_REVIEW",
+  "next_action": "INDEPENDENT_CENTRAL_P1_05_FINAL_ACCEPTANCE_REVIEW",
   "owner_action_required": false,
   "p1_03_technical_candidate_ready": true,
   "p1_03_technical_qualification_accepted": true,
-  "p1_04_technical_candidate_ready": false,
+  "p1_04_technical_candidate_ready": true,
   "physical_actuation_performed": false,
   "portable_recovery_scope": "No portable/full recovery qualification is established by this finalization: R6 raw receipts and the target mapping needed to identify target-bound runtime/broker paths are absent. CP06-R5 LightGBM results remain historical focused supporting evidence only.",
   "previous_runtime_used": false,
@@ -260,18 +263,16 @@
   "published_cp06_tree": "aef9ec698ee82850f9b94290d31e310d659dc6ee",
   "pytest_central_disposition": "Preserve pytest==9.2.0 as canonical; no extra test distributions",
   "remaining": [
-    "Independent Central review of the current local source, evidence, exact-scope manifest, and checkpoint is still required; P1-04 acceptance is not claimed.",
-    "R6 C01-C13 receipts, C08/C10 installation provenance, the original C11 failure bytes, C12 case receipts, C13 fingerprint receipt, successful exit logs, and REUSE journals were not recovered.",
-    "No recovery or resume rerun is authorized by this checkpoint. The new receipt-retention code has only synthetic controls, not runtime qualification.",
-    "A6, RT02, final integrated regression, and consuming-allocation qualification remain General Central residuals.",
-    "P1-05 remains unopened and requires separate authorization."
+    "Independent Central review and final acceptance adjudication of P1-05-CP08.",
+    "General Central obligations: RT02, A6_INT_01, G01/G02, F04/F05, final integrated regression, and consuming-allocation cold qualification.",
+    "Owner agronomic verification (0/18 crops verified) and hardware commissioning (DisabledESP32Adapter active) remain outside P1 authorization."
   ],
   "remote_write_performed": false,
   "runtime_qualified": true,
   "scientific_wheels_verified": 122,
-  "status": "R7_ACTUAL_QUALIFICATION_AND_RESUME_CANDIDATE_PUBLISHED",
-  "subject_role": "R7.1 stage-boundary candidate on replacement branch arena/f4ef7b58-agrisence, descending from entry c61b481dfd6c38845c5317644c9b7785c7fda80d. Synthetic controls only; no P1-04 acceptance.",
-  "subject_sha": "c61b481dfd6c38845c5317644c9b7785c7fda80d",
+  "status": "P1_05_COMPLETE_PENDING_INDEPENDENT_FINAL_ACCEPTANCE",
+  "subject_role": "P1-05-CP08 deployment preparation and final handoff candidate on arena/f4ef7b58-agrisence from accepted P1-04 entry 2df3a056fa09b2c91a0ad437ab1b492c401cecc9 (qualified execution subject f2b79f4580686f2c9b71614b335bb06bd35d9e1f, campaign r7-20261214T044845Z).",
+  "subject_sha": "2df3a056fa09b2c91a0ad437ab1b492c401cecc9",
   "test_results": "evidence/CP06-R7.1/stage-boundary-controls.json",
   "cp06_r5_historical_handoff_manifest_validation": {
     "evidence": "evidence/CP06-R5/handoff-manifest-validation.json",
@@ -282,7 +283,7 @@
     "subject_sha": "3ce20934f233f597e012716e7cbadc412b8ae3c3",
     "validation_report_excluded_from_both_manifests": true
   },
-  "recorded_utc": "2026-12-13T17:23:20Z",
+  "recorded_utc": "2026-12-14T07:02:22Z",
   "recovery_execution_subject": "bf8be024da552d4455674273b5379ebc194d198a",
   "published_entry_head": "249cd4a698a706a62ee83fa8f823cf4054ac2a93",
   "published_entry_tree": "664edad2cd35e9156dcdb6cf864114bb3438e4d6",
@@ -355,7 +356,7 @@
   "c11_failure_sha256": "NOT_RECALCULABLE_RECEIPT_ABSENT",
   "c11_root_cause": "UNCONFIRMED",
   "c12_actual_model_results": "NOT_VERIFIABLE_RAW_CASE_RECEIPTS_ABSENT",
-  "p1_05_started": false,
+  "p1_05_started": true,
   "general_central_residuals": [
     "A6",
     "RT02",
@@ -372,7 +373,7 @@
     "production_deployment": false,
     "physical_actuation": false
   },
-  "subject_tree": "d47058adb2372c35961aee1bd1c0dd44bc7446ae",
+  "subject_tree": "bd05202e525c580214cfe69fa6e879ed2ae876c5",
   "cp06_r7_3_closure": {
     "entry_commit": "ed9b80dd94066646b336b89f673a3c353ff6c119",
     "entry_tree": "d47058adb2372c35961aee1bd1c0dd44bc7446ae",
@@ -737,5 +738,51 @@
         "batch_passed": true
       }
     }
+  },
+  "p1_04_final_disposition": "ACCEPTED",
+  "p1_05_complete_pending_independent_final_acceptance": true,
+  "p1_reference_adjudication_01": {
+    "reference_adjudication": "ACCEPTED",
+    "p1_04_final_disposition": "ACCEPTED",
+    "approval_scope": "PROSPECTIVE_CURRENT_STATE_ONLY",
+    "historical_promotion_actor": "UNESTABLISHED",
+    "historical_promotion_authorization": "UNESTABLISHED",
+    "historical_owner_approval": "UNESTABLISHED",
+    "historical_authorization_retroactively_asserted": false,
+    "accepted_entry_commit": "2df3a056fa09b2c91a0ad437ab1b492c401cecc9",
+    "accepted_entry_tree": "bd05202e525c580214cfe69fa6e879ed2ae876c5",
+    "qualified_execution_subject": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+    "qualified_execution_tree": "00fbfa908edb1cc0da76b8ddca8ef21e2c68f1d7",
+    "accepted_campaign_id": "r7-20261214T044845Z",
+    "accepted_manifest_sha256": "4f1b2781fcc3ea39e4b37bdbe5b4f41189a2e7c754328bae1787d58bbb1d0645",
+    "accepted_manifest_entries": 4149
+  },
+  "p1_05_cp08": {
+    "entry_commit": "2df3a056fa09b2c91a0ad437ab1b492c401cecc9",
+    "entry_tree": "bd05202e525c580214cfe69fa6e879ed2ae876c5",
+    "execution_branch": "arena/f4ef7b58-agrisence",
+    "official_p1_ref_at_entry": "refs/heads/parallel/p1-runtime-recovery",
+    "disposition": "P1_05_COMPLETE_PENDING_INDEPENDENT_FINAL_ACCEPTANCE",
+    "deliverables": [
+      "DEPLOYMENT_PREPARATION.md",
+      "P1_FINAL_HANDOFF.md",
+      "CENTRAL_REVIEW_PACKET.md",
+      "STATUS.md",
+      "STATUS.json",
+      "CHANGELOG.md",
+      "RECOVERY.md",
+      "RUNTIME_RECOVERY_AND_QUALIFICATION.md",
+      "RUNTIME_TRANSFER_CONTRACT.md",
+      "CANONICAL_IDENTITY.json",
+      "VERIFIED_INPUTS.json",
+      "HANDOFF_MANIFEST.json",
+      "evidence/CP08/P1_04_ACCEPTANCE_RECORD.json",
+      "evidence/CP08/P1_05_REQUIREMENTS_MATRIX.json",
+      "evidence/CP08/P1_05_VALIDATION.json",
+      "evidence/CP08/PROTECTED_REFS_BEFORE.json"
+    ],
+    "sandbox_rehydration_external_r7_dirs_present": false,
+    "live_deployment_executed": false,
+    "repeat_cold_recovery_executed": false
   }
 }
