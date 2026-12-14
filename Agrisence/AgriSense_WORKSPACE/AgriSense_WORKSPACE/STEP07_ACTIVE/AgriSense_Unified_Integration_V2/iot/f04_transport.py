@@ -237,6 +237,7 @@ class OutboundFrame:
     delivery_kind: str
     message_expiry_s: Optional[int] = None
     correlation_data: Optional[bytes] = None
+    expires_at_utc: Optional[str] = None
 
     def __post_init__(self):
         if type(self.raw_payload) is not bytes or len(self.raw_payload) < 1:
@@ -287,11 +288,15 @@ class OutboundFrame:
                 f'the command expired at {expires_at_utc!r}; no positive remaining '
                 f'lifetime exists and an expired command must not be framed for '
                 f'carriage')
-        # Ceil so a sub-second remainder is not truncated to a zero expiry that the
-        # carrier would read as "no lifetime at all".
-        expiry_s = max(1, int(-(-remaining // 1)))
+        # MQTT expiry is whole seconds. Rounding up would let the broker retain
+        # a command beyond its absolute authorization expiry. Refuse a remainder
+        # shorter than one second rather than emit zero or extend the lifetime.
+        expiry_s = int(remaining)
+        if expiry_s < 1:
+            raise TransportRefused('remaining lifetime is less than one MQTT second')
         return cls(raw_payload=raw_payload, topic=topic, delivery_kind='command',
-                   message_expiry_s=expiry_s, correlation_data=correlation_data)
+                   message_expiry_s=expiry_s, correlation_data=correlation_data,
+                   expires_at_utc=expires_at_utc)
 
 
 @dataclass(frozen=True)

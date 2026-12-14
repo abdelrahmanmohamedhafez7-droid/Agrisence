@@ -98,6 +98,10 @@ class MqttTransportRefused(TransportRefused):
     """The adapter declined before or instead of carrying a message."""
 
 
+class MqttPrePublishRefused(MqttTransportRefused):
+    """A definite refusal before any publish call was attempted."""
+
+
 @dataclass(frozen=True)
 class BrokerConfig:
     """Everything needed to reach a broker, and nothing device-supplied."""
@@ -832,22 +836,38 @@ class MqttTransport(TransportPort):
             raise MqttTransportRefused('dispatch requires an OutboundFrame')
 
         properties = None
-        if frame.message_expiry_s is not None:
+        expiry = frame.message_expiry_s
+        if frame.delivery_kind == 'command' and (expiry is None or not frame.expires_at_utc):
+            raise MqttPrePublishRefused('command requires relative and absolute expiry')
+        if expiry is not None:
             if self._config.protocol != MQTT_VERSION_5:
-                # Refusing is the honest option: MQTT 3.1.1 has no expiry property,
-                # so accepting the frame would silently drop a guarantee the caller
-                # believes it has.
-                raise MqttTransportRefused(
+                raise MqttPrePublishRefused(
                     'this adapter is speaking MQTT 3.1.1, which has no message '
-                    'expiry property; a frame carrying an expiry cannot be carried '
-                    'with that guarantee and will not be sent without it')
+                    'expiry property; the frame will not be sent without it')
+            if frame.expires_at_utc is not None:
+                # Recompute at the last pre-publication boundary and never increase
+                # the lifetime originally supplied by the issuing gateway.
+                try:
+                    refreshed = OutboundFrame.for_command(
+                        raw_payload=frame.raw_payload, topic=frame.topic,
+                        expires_at_utc=frame.expires_at_utc, now_utc=self._now_iso())
+                    expiry = min(expiry, refreshed.message_expiry_s)
+                except Exception as exc:
+                    raise MqttPrePublishRefused('absolute expiry is invalid or expired') from exc
+            if type(expiry) is not int or not 1 <= expiry <= 0xffffffff:
+                raise MqttPrePublishRefused('MQTT5 expiry must fit a positive four-byte integer')
             try:
                 from paho.mqtt.properties import Properties
                 from paho.mqtt.packettypes import PacketTypes
                 properties = Properties(PacketTypes.PUBLISH)
-                properties.MessageExpiryInterval = int(frame.message_expiry_s)
-            except Exception:                         # noqa: BLE001
-                properties = None
+                properties.MessageExpiryInterval = expiry
+                if properties.MessageExpiryInterval != expiry:
+                    raise ValueError('expiry property did not retain its value')
+                # Exercise the same encoder before publish, so property encoding
+                # failures are provably before the network invocation.
+                properties.pack()
+            except Exception as exc:
+                raise MqttPrePublishRefused('MQTT5 expiry property unavailable') from exc
 
         event = threading.Event()
         info = self._client.publish(frame.topic, payload=frame.raw_payload,
@@ -864,7 +884,7 @@ class MqttTransport(TransportPort):
                 'no PUBACK arrived before the timeout; transmission is indeterminate')
 
         self._sent.append({'topic': frame.topic, 'delivery_kind': frame.delivery_kind,
-                           'message_expiry_s': frame.message_expiry_s,
+                           'message_expiry_s': expiry,
                            'wire_sha256': _sha256(frame.raw_payload),
                            'mid': info.mid,
                            'protocol': self._config.protocol})

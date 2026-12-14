@@ -1,0 +1,1 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="0" skipped="0" tests="1" time="0.222" timestamp="2026-12-14T04:48:23.022425+00:00" hostname="e2b.local"><testcase classname="tests.test_f04_connected_lifecycle" name="test_ttl01_only_proven_prepublication_refusal_is_definite" time="0.121" /></testsuite></testsuites>

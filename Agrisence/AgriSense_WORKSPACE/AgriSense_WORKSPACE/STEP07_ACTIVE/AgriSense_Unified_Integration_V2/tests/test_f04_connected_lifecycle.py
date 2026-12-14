@@ -484,10 +484,16 @@ def test_C2_P_real_claim_reaches_the_transport_exactly_once(world):
 
     assert result['outcome'] == 'dispatched', result
     assert len(t.sent) == 1
-    # The bytes transmitted are the PERSISTED issued wire, not a caller argument.
-    assert t.sent[0].raw_payload == bytes(conn.execute(
-        'SELECT wire_payload FROM f03_command_ledger WHERE command_id=?',
-        (command.command_id,)).fetchone()[0])
+    # The ledger persists canonical content; the transmitted bytes must be its
+    # complete F01 wrapper with the immutable issuance session and content digest.
+    content_bytes, digest, session = conn.execute(
+        'SELECT wire_payload, wire_sha256, wire_session_id FROM f03_command_ledger '
+        'WHERE command_id=?', (command.command_id,)).fetchone()
+    expected = rfc8785.dumps({'session_id': session, 'content': json.loads(bytes(content_bytes)),
+                              'sha256': digest})
+    assert t.sent[0].raw_payload == expected
+    F01.validate_message(expected, expected_deployment=F01.Deployment('simulation', ENV),
+                         expected_protocol_version=F01.PROTOCOL_VERSION_V3)
     assert t.sent[0].topic == f'agrisense/down/{S.NODE}'
     # The durable disposition advanced through the outbox, not around it.
     state = conn.execute('SELECT state FROM f03_command_outbox WHERE command_id=?',
@@ -894,3 +900,26 @@ def test_sc01_rehashed_foreign_deployment_is_refused_by_durable_expectation(worl
     with pytest.raises(outbox.DispatchInterrupted, match='does not validate'):
         adapter.send(command=command, attempt_no=1, now_utc=NOW)
     assert transport.sent == ()
+
+
+def test_ttl01_only_proven_prepublication_refusal_is_definite(world):
+    """An arbitrary transport error still means possibly sent, not definite refusal."""
+    _, conn = world
+    command, _ = _bound_command(conn)
+    from iot.f04_gateway import _OutboxTransportAdapter
+    from iot.f04_mqtt_adapter import MqttPrePublishRefused
+    from iot.f04_transport import TransportRefused
+    class Refusing:
+        def __init__(self, error):
+            self.error = error
+        def dispatch(self, frame):
+            raise self.error
+    def send(error):
+        adapter = _OutboxTransportAdapter(transport=Refusing(error), conn=conn,
+            command_id=command.command_id, attempt_no=1,
+            topic_for=f'agrisense/down/{S.NODE}', gateway=None)
+        adapter.send(command=command, attempt_no=1, now_utc=NOW)
+    with pytest.raises(outbox.DispatchFailure, match='pre_publish_refused'):
+        send(MqttPrePublishRefused('property failed before publish'))
+    with pytest.raises(outbox.DispatchInterrupted, match='definite verdict'):
+        send(TransportRefused('unknown point of failure'))

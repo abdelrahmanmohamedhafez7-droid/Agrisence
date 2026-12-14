@@ -1371,8 +1371,12 @@ class _OutboxTransportAdapter:
             raise outbox.DispatchFailure(
                 f'command_expired_before_dispatch: {exc}') from exc
 
+        from iot.f04_mqtt_adapter import MqttPrePublishRefused
         try:
             result = self._transport.dispatch(frame)
+        except MqttPrePublishRefused as exc:
+            # This dedicated exception is raised only before publish is invoked.
+            raise outbox.DispatchFailure(f'pre_publish_refused: {exc}') from exc
         except TransportError as exc:
             # The adapter raised before establishing whether anything left. Treated as
             # UNKNOWN, not as a clean refusal.

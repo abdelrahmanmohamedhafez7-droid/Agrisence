@@ -266,13 +266,13 @@ def test_an_expired_command_cannot_be_framed_for_carriage():
 
 
 def test_a_sub_second_remainder_is_not_truncated_to_zero():
-    """Ceiling, not floor: a 0.4s remainder is 1s, because 0 means 'no lifetime'."""
+    """A sub-second remainder cannot safely become one full MQTT second."""
     from iot.f04_transport import OutboundFrame
-    frame = OutboundFrame.for_command(
-        raw_payload=RAW, topic='agrisense/down/n',
-        expires_at_utc='2026-12-06T00:00:00.400000Z',
-        now_utc='2026-12-06T00:00:00.000000Z')
-    assert frame.message_expiry_s == 1
+    with pytest.raises(TransportRefused, match='less than one MQTT second'):
+        OutboundFrame.for_command(
+            raw_payload=RAW, topic='agrisense/down/n',
+            expires_at_utc='2026-12-06T00:00:00.400000Z',
+            now_utc='2026-12-06T00:00:00.000000Z')
 
 
 def test_an_outbound_expiry_must_be_positive_when_present():
