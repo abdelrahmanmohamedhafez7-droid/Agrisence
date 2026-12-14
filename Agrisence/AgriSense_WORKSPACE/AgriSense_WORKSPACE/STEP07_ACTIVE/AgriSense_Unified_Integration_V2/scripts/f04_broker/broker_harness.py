@@ -140,7 +140,7 @@ class BrokerHarness:
                  environment: str = 'broker', node_for=None,
                  upstream_topic=None, allow_retained_upstream: bool = False,
                  plugin: str | None = None, trusted_prefix: str | None = None,
-                 source_patterns=None):
+                 source_patterns=None, device_trusted_downlinks: bool = False):
         self._directory = Path(directory)
         self._devices = list(devices)
         if not self._devices:
@@ -157,6 +157,7 @@ class BrokerHarness:
         self._plugin = plugin
         self._trusted_prefix = trusted_prefix or 'f04/trusted/'
         self._source_patterns = tuple(source_patterns or ('agrisense/up/+',))
+        self._device_trusted_downlinks = device_trusted_downlinks
         self._upstream_topic = upstream_topic
         self._allow_retained = allow_retained_upstream
         self._proc: subprocess.Popen | None = None
@@ -207,8 +208,13 @@ class BrokerHarness:
                 mapping = materials.devices[device_id]
                 acl_lines.extend([
                     f'user {mapping.common_name}',
-                    f'topic deny {self._trusted_prefix}#',
+                    f'topic deny write {self._trusted_prefix}#',
                 ])
+                if self._device_trusted_downlinks:
+                    node = self._node_for(device_id)
+                    acl_lines.append(f'topic read {self._trusted_prefix}agrisense/down/{node}')
+                else:
+                    acl_lines.append(f'topic deny read {self._trusted_prefix}#')
             acl_lines.extend([
                 'user f04-gateway',
                 f'topic read {self._trusted_prefix}#',
