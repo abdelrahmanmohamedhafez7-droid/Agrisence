@@ -112,3 +112,31 @@ def test_scan_budget_counts_ineligible_history_across_restarts(tmp_path):
         assert not any('TEMP B-TREE' in row for row in detail), plan
     finally:
         conn.close()
+
+
+@pytest.mark.parametrize('name,ddl', [
+    ('f04_recovery_cursor', 'CREATE TABLE f04_recovery_cursor(singleton INTEGER PRIMARY KEY, command_id TEXT)'),
+    ('f04_recovery_inbox_lookup', 'CREATE INDEX f04_recovery_inbox_lookup ON f03_operation_inbox(kind)')])
+def test_incompatible_recovery_schema_fails_closed(tmp_path, name, ddl):
+    conn = _open(tmp_path / 'ledger.sqlite')
+    try:
+        _seed(conn)
+        conn.execute(ddl)
+        with pytest.raises(RuntimeError, match='incompatible recovery scheduling schema: '+name):
+            list(_worker(conn)._unfinished_links(limit=1))
+    finally:
+        conn.close()
+
+
+def test_missing_recovery_index_is_additively_provisioned(tmp_path):
+    conn = _open(tmp_path / 'ledger.sqlite')
+    try:
+        _seed(conn)
+        conn.execute('CREATE TABLE f04_recovery_cursor '
+                     '(singleton INTEGER PRIMARY KEY CHECK(singleton=1), command_id TEXT NOT NULL)')
+        conn.execute("INSERT INTO f04_recovery_cursor VALUES(1,'b')")
+        assert [row[0] for row in _worker(conn)._unfinished_links(limit=1)] == ['c']
+        ddl = conn.execute("SELECT sql FROM sqlite_master WHERE name='f04_recovery_inbox_lookup'").fetchone()[0]
+        assert ddl == 'CREATE INDEX f04_recovery_inbox_lookup ON f03_operation_inbox(command_id,kind,applied)'
+    finally:
+        conn.close()

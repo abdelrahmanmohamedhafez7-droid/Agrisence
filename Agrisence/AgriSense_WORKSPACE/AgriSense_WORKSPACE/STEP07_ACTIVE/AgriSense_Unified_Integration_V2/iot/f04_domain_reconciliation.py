@@ -1136,10 +1136,20 @@ class DomainReconciliationCoordinator:
         # The index is created once; it is a scheduling aid, never authority.
         if self._conn.in_transaction:
             raise RuntimeError('recovery discovery requires its own transaction boundary')
-        self._conn.execute('CREATE TABLE IF NOT EXISTS f04_recovery_cursor '
-                           '(singleton INTEGER PRIMARY KEY CHECK(singleton=1), command_id TEXT NOT NULL)')
-        self._conn.execute('CREATE INDEX IF NOT EXISTS f04_recovery_inbox_lookup '
-                           'ON f03_operation_inbox(command_id,kind,applied)')
+        cursor_ddl = ('CREATE TABLE f04_recovery_cursor '
+                      '(singleton INTEGER PRIMARY KEY CHECK(singleton=1), command_id TEXT NOT NULL)')
+        index_ddl = ('CREATE INDEX f04_recovery_inbox_lookup '
+                     'ON f03_operation_inbox(command_id,kind,applied)')
+        for name, kind, ddl in (('f04_recovery_cursor','table',cursor_ddl),
+                                ('f04_recovery_inbox_lookup','index',index_ddl)):
+            existing = self._conn.execute('SELECT type,sql FROM sqlite_master WHERE name=?', (name,)).fetchone()
+            if existing is None:
+                # Additive one-time provisioning for existing owned ledgers. An
+                # index build may scan historical receipts once; page limits do
+                # not claim to bound this setup step.
+                self._conn.execute(ddl)
+            elif tuple(existing) != (kind,ddl):
+                raise RuntimeError('incompatible recovery scheduling schema: '+name)
         saved = self._conn.execute('SELECT command_id FROM f04_recovery_cursor WHERE singleton=1').fetchone()
         cursor = saved[0] if saved else None
         query = (
