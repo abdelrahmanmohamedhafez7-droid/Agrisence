@@ -17,7 +17,8 @@ HERE = Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
-from cold_recovery import IDS, validate_c08_install_evidence, validate_c10_build_evidence  # noqa: E402
+from cold_recovery import BASE, IDS, validate_c08_install_evidence, validate_c10_build_evidence  # noqa: E402
+from model_smoke import NODES as MODEL_SMOKE_NODES  # noqa: E402
 from progress_records import validate_progress_store  # noqa: E402
 from receipt_history import validate_history  # noqa: E402
 from recover_runtime import Blocked, DOC, ROOT, private  # noqa: E402
@@ -271,11 +272,197 @@ def _source_repo_commit_tree(repo: Path) -> tuple[str | None, str | None]:
         return None, None
 
 
+def _commit_tree_for_sha(repo: Path, sha_str: str) -> str | None:
+    try:
+        obj_type = subprocess.check_output(['git', 'cat-file', '-t', sha_str], cwd=repo, text=True).strip()
+        if obj_type != 'commit':
+            return None
+        tree = subprocess.check_output(['git', 'rev-parse', f'{sha_str}^{{tree}}'], cwd=repo, text=True).strip()
+        return tree if _HEX40.fullmatch(tree) else None
+    except Exception:
+        return None
+
+
+def _verify_pinned_execution_checkout(exec_repo: Path, entry_sha: str, pub_repo: Path) -> dict:
+    if not exec_repo.is_absolute() or exec_repo.resolve() != exec_repo or not exec_repo.is_dir():
+        raise Blocked(f'pinned execution checkout is missing or unsafe: {exec_repo}')
+    obj = subprocess.run(['git', '-C', str(exec_repo), 'cat-file', '-t', entry_sha],
+                         capture_output=True, text=True)
+    if obj.returncode != 0 or obj.stdout.strip() != 'commit':
+        raise Blocked(f'target entry {entry_sha} is not a Git commit object in {exec_repo}')
+    head_res = subprocess.run(['git', '-C', str(exec_repo), 'rev-parse', 'HEAD'],
+                              capture_output=True, text=True)
+    if head_res.returncode != 0 or head_res.stdout.strip() != entry_sha:
+        raise Blocked(f'execution checkout HEAD disagrees with expected immutable entry {entry_sha}')
+    entry_tree_res = subprocess.run(['git', '-C', str(exec_repo), 'rev-parse', f'{entry_sha}^{{tree}}'],
+                                    capture_output=True, text=True)
+    head_tree_res = subprocess.run(['git', '-C', str(exec_repo), 'rev-parse', 'HEAD^{tree}'],
+                                   capture_output=True, text=True)
+    if (entry_tree_res.returncode != 0 or head_tree_res.returncode != 0
+            or not _HEX40.fullmatch(entry_tree_res.stdout.strip())
+            or entry_tree_res.stdout.strip() != head_tree_res.stdout.strip()):
+        raise Blocked(f'execution checkout tree mismatch for {entry_sha}')
+    exec_tree = entry_tree_res.stdout.strip()
+    status_res = subprocess.run(['git', '-C', str(exec_repo), 'status', '--porcelain', '--untracked-files=all'],
+                                capture_output=True, text=True)
+    if status_res.returncode != 0 or status_res.stdout.strip():
+        raise Blocked(f'execution checkout is not clean: {exec_repo}')
+    anc_res = subprocess.run(['git', '-C', str(exec_repo), 'merge-base', '--is-ancestor', BASE, entry_sha],
+                             capture_output=True, text=True)
+    if anc_res.returncode != 0:
+        raise Blocked(f'execution checkout entry {entry_sha} does not descend from C01 base {BASE}')
+
+    # If publication workspace also holds entry_sha, its tree must agree.
+    pub_entry_tree = _commit_tree_for_sha(pub_repo, entry_sha)
+    if pub_entry_tree is not None and pub_entry_tree != exec_tree:
+        raise Blocked(f'publication repo tree for {entry_sha} disagrees with execution checkout tree')
+
+    return {
+        'immutable_execution_commit': entry_sha,
+        'immutable_execution_tree': exec_tree,
+        'execution_checkout_verified': True,
+    }
+
+
+def _validate_prior_pass_history(stage: str, sdoc: dict, sdoc_raw: bytes,
+                                 history_records: list[dict],
+                                 evidence_root: Path) -> dict:
+    stage_sha = _sha(sdoc_raw)
+    stage_matches = [
+        r for r in history_records
+        if r.get('stage') == stage and r.get('role') == 'stage'
+        and r.get('receipt_status') == 'PASS'
+        and r.get('receipt_sha256') == stage_sha
+    ]
+    if not stage_matches:
+        raise Blocked(f'{stage}: prior PASS stage receipt lacks exact archived history record')
+
+    attempt_matches = []
+    for r in history_records:
+        if r.get('stage') != stage or r.get('role') != 'attempt' or r.get('receipt_status') != 'PASS':
+            continue
+        ver_dir = evidence_root / 'history' / stage / f"attempt.{r['created_ns']:020d}-{r['receipt_sha256']}"
+        raw_attempt = _read_safe_regular(ver_dir / 'receipt.raw', evidence_root)
+        try:
+            archived_att = json.loads(raw_attempt.decode('utf-8'))
+        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+            raise Blocked(f'{stage}: archived PASS attempt receipt is malformed') from exc
+        if (isinstance(archived_att, dict)
+                and archived_att.get('attempt_id') == sdoc.get('attempt_id')
+                and archived_att.get('stage') == stage
+                and archived_att.get('contract') == sdoc.get('contract')
+                and archived_att.get('status') == 'PASS'
+                and archived_att.get('data') == sdoc.get('data')):
+            attempt_matches.append(r)
+
+    if not attempt_matches:
+        raise Blocked(f'{stage}: prior PASS stage receipt lacks matching archived PASS attempt history')
+    return {
+        'archived_stage_sha256': stage_matches[-1]['receipt_sha256'],
+        'archived_stage_created_ns': stage_matches[-1]['created_ns'],
+        'archived_attempt_sha256': attempt_matches[-1]['receipt_sha256'],
+        'archived_attempt_created_ns': attempt_matches[-1]['created_ns'],
+        'prior_attempt_id': sdoc.get('attempt_id'),
+    }
+
+
+def _validate_actual_qualification_artifacts(stage_receipts: dict[str, dict],
+                                             raw_files: dict[str, bytes],
+                                             target: dict) -> None:
+    if 'C09' in stage_receipts and stage_receipts['C09']['status'] == 'PASS':
+        c09_data = stage_receipts['C09'].get('data')
+        if not isinstance(c09_data, dict):
+            raise Blocked('C09: missing data payload')
+        qual_rel = c09_data.get('qualification')
+        if not isinstance(qual_rel, str) or not _QUAL_DIR.fullmatch(qual_rel):
+            raise Blocked('C09: PASS receipt lacks valid qualification directory reference')
+        result_rel = f'{qual_rel}/result.json'
+        if result_rel not in raw_files:
+            raise Blocked(f'C09: missing retained qualification result artifact {result_rel}')
+        try:
+            qdoc = json.loads(raw_files[result_rel].decode('utf-8'))
+        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+            raise Blocked(f'C09: malformed qualification {result_rel}') from exc
+        canon = json.loads((DOC / 'CANONICAL_IDENTITY.json').read_bytes())
+        measured_bins = qdoc.get('measured_native_binaries')
+        if (not isinstance(qdoc, dict)
+                or qdoc.get('qualified') is not True
+                or qdoc.get('mode') != 'new-runtime'
+                or qdoc.get('freeze_entries') != 123
+                or qdoc.get('freeze_byte_comparison') is not True
+                or qdoc.get('final_freeze_preserved') is not True
+                or qdoc.get('pth_ok') is not True
+                or qdoc.get('critical_linkage') is not True
+                or qdoc.get('native_identity') is not True
+                or qdoc.get('freeze_sha256') != canon['package_freeze_sha256']
+                or qdoc.get('build_tools_sha256') != canon['build_tools_freeze_sha256']
+                or not isinstance(measured_bins, dict) or not measured_bins
+                or measured_bins != c09_data.get('native_binaries')):
+            raise Blocked('C09: retained qualification result.json failed integrity/consistency checks')
+        for freeze_rel in (f'{qual_rel}/actual-freeze.txt', f'{qual_rel}/final-freeze.txt'):
+            if freeze_rel not in raw_files or _sha(raw_files[freeze_rel]) != canon['package_freeze_sha256']:
+                raise Blocked(f'C09: missing or mismatched freeze artifact {freeze_rel}')
+
+    if 'C11' in stage_receipts and stage_receipts['C11']['status'] == 'PASS':
+        c11_data = stage_receipts['C11'].get('data')
+        if not isinstance(c11_data, dict):
+            raise Blocked('C11: missing data payload')
+        fp11 = c11_data.get('fingerprint')
+        flog = c11_data.get('forwarding_log')
+        mqtt = c11_data.get('mqtt')
+        startup = c11_data.get('startup')
+        if (not isinstance(fp11, str) or not _HEX64.fullmatch(fp11)
+                or not isinstance(flog, str) or '5 passed' not in flog or 'skipped' in flog
+                or not isinstance(mqtt, dict) or mqtt.get('disposition') != 'PASS'
+                or not isinstance(startup, dict) or startup.get('disposition') != 'PASS'):
+            raise Blocked('C11: missing required forwarding, MQTT, startup, or fingerprint evidence')
+
+    if 'C12' in stage_receipts and stage_receipts['C12']['status'] == 'PASS':
+        c12_data = stage_receipts['C12'].get('data')
+        if not isinstance(c12_data, dict):
+            raise Blocked('C12: missing data payload')
+        fp12 = c12_data.get('fingerprint')
+        if not isinstance(fp12, str) or not _HEX64.fullmatch(fp12):
+            raise Blocked('C12: missing or invalid runtime fingerprint')
+        if 'C11' in stage_receipts and fp12 != stage_receipts['C11']['data']['fingerprint']:
+            raise Blocked('C12: runtime fingerprint disagrees with C11')
+        cases = c12_data.get('model_cases')
+        if not isinstance(cases, list) or len(cases) != 10:
+            raise Blocked('C12: PASS receipt must retain all 10 model/control case results')
+        for idx, (row, expected_node) in enumerate(zip(cases, MODEL_SMOKE_NODES), start=1):
+            if (not isinstance(row, dict)
+                    or row.get('node') != expected_node
+                    or row.get('exit') != 0
+                    or not isinstance(row.get('resolved'), str) or not row['resolved'].startswith('/')):
+                raise Blocked(f'C12: model case {idx} ({expected_node}) failed result contract')
+            if idx <= 4 and (not isinstance(row.get('outputs'), list) or len(row['outputs']) == 0):
+                raise Blocked(f'C12: real model case {idx} ({expected_node}) lacks model outputs')
+
+    if 'C13' in stage_receipts and stage_receipts['C13']['status'] == 'PASS':
+        c13_data = stage_receipts['C13'].get('data')
+        if not isinstance(c13_data, dict):
+            raise Blocked('C13: missing data payload')
+        fp13 = c13_data.get('fingerprint')
+        if (c13_data.get('disposition') != 'COLD_RUNTIME_QUALIFIED'
+                or c13_data.get('subject') != target['entry']
+                or not isinstance(fp13, str) or not _HEX64.fullmatch(fp13)):
+            raise Blocked('C13: missing required final qualification disposition, subject, or fingerprint')
+        for dep in ('C08', 'C09', 'C10', 'C11', 'C12'):
+            if dep not in stage_receipts or stage_receipts[dep].get('status') != 'PASS':
+                raise Blocked(f'C13: missing prerequisite PASS stage receipt for {dep}')
+        if fp13 != stage_receipts['C11']['data']['fingerprint'] or fp13 != stage_receipts['C12']['data']['fingerprint']:
+            raise Blocked('C13: final fingerprint disagrees with C11/C12')
+
+
 def _collect_validated_source(evidence_root: Path, expected_entry: str | None,
-                              repo: Path) -> dict:
+                              repo: Path, *, allow_synthetic: bool = False) -> dict:
     if not evidence_root.is_absolute() or evidence_root.resolve() != evidence_root:
         raise Blocked('evidence root must be a real absolute path')
     private(evidence_root, repo)
+
+    if not allow_synthetic:
+        if not isinstance(expected_entry, str) or not _HEX40.fullmatch(expected_entry):
+            raise Blocked('actual export requires explicit 40-hex expected execution commit SHA')
 
     target_raw = _read_safe_regular(evidence_root / 'target.json', evidence_root)
     target_text = _screen_file_safety('target.json', target_raw)
@@ -360,6 +547,10 @@ def _collect_validated_source(evidence_root: Path, expected_entry: str | None,
                 or doc.get('contract') != target['contract']
                 or doc.get('status') not in ('RUNNING', 'PASS', 'FAIL')):
             raise Blocked(f'stage receipt binding mismatch in {rel}')
+        if not isinstance(doc.get('attempt_id'), str) or not doc['attempt_id']:
+            raise Blocked(f'stage receipt missing valid attempt_id in {rel}')
+        if doc.get('attempt_started') is not True:
+            raise Blocked(f'stage receipt missing attempt_started=true in {rel}')
         for idx, cmd_rec in enumerate(doc.get('commands') or []):
             output_classifications.append(
                 classify_command_output_record(cmd_rec, f'{rel}:commands[{idx}]'))
@@ -367,6 +558,8 @@ def _collect_validated_source(evidence_root: Path, expected_entry: str | None,
         if rel.endswith('.attempt.json'):
             attempt_receipts[stage] = doc
         else:
+            if doc['status'] != 'PASS':
+                raise Blocked(f'stage receipt {rel} has non-PASS status {doc["status"]}')
             stage_receipts[stage] = doc
 
     if not stage_receipts and not attempt_receipts:
@@ -383,12 +576,46 @@ def _collect_validated_source(evidence_root: Path, expected_entry: str | None,
                         classify_command_output_record(
                             icr, f"progress/{stage}/{att['attempt_id']}/{rec['seq']}.install_command_result"))
 
-    # Require matching attempt receipts for PASS stage receipts and progressive validation for C08/C10
-    for stage, sdoc in stage_receipts.items():
-        if sdoc['status'] == 'PASS':
-            adoc = attempt_receipts.get(stage)
-            if not adoc or adoc.get('status') != 'PASS':
-                raise Blocked(f'{stage}: PASS stage receipt lacks matching PASS attempt receipt')
+    # Validate stage receipt vs attempt journal relationships (Cases A, B, C, D)
+    current_validated_pass_stages: list[str] = []
+    revalidation_failed_stages: dict[str, dict] = {}
+    revalidation_running_stages: dict[str, dict] = {}
+
+    for stage, adoc in attempt_receipts.items():
+        if adoc['status'] == 'PASS' and stage not in stage_receipts:
+            raise Blocked(f'{stage}: PASS attempt journal lacks matching PASS stage receipt')
+
+    for stage in IDS:
+        sdoc = stage_receipts.get(stage)
+        if not sdoc:
+            continue
+        adoc = attempt_receipts.get(stage)
+        if not adoc:
+            raise Blocked(f'{stage}: PASS stage receipt lacks attempt journal')
+        if adoc['status'] == 'PASS':
+            # Case A: current matching PASS receipt & PASS attempt journal
+            if adoc.get('attempt_id') != sdoc.get('attempt_id') or adoc != sdoc:
+                raise Blocked(f'{stage}: contradictory PASS stage receipt and PASS attempt journal')
+            current_validated_pass_stages.append(stage)
+        elif adoc['status'] in ('FAIL', 'RUNNING'):
+            # Cases B & C: subsequent FAIL or RUNNING revalidation preserving prior PASS stage receipt
+            if adoc.get('attempt_id') == sdoc.get('attempt_id'):
+                raise Blocked(f'{stage}: subsequent {adoc["status"]} attempt reuses prior PASS attempt_id')
+            hist_info = _validate_prior_pass_history(
+                stage, sdoc, raw_files[f'{stage}.json'], history_records, evidence_root)
+            detail = {
+                'prior_pass_attempt_id': sdoc['attempt_id'],
+                'current_attempt_id': adoc['attempt_id'],
+                'current_attempt_status': adoc['status'],
+                'prior_history': hist_info,
+            }
+            if adoc['status'] == 'FAIL':
+                detail['first_failure'] = adoc.get('first_failure')
+                revalidation_failed_stages[stage] = detail
+            else:
+                revalidation_running_stages[stage] = detail
+        else:
+            raise Blocked(f'{stage}: unsupported attempt status {adoc["status"]}')
 
     c08_summary = None
     if 'C08' in stage_receipts and stage_receipts['C08']['status'] == 'PASS':
@@ -412,12 +639,18 @@ def _collect_validated_source(evidence_root: Path, expected_entry: str | None,
             evidence_root, ev['original_attempt_id'], lock_doc['broker'],
             ev.get('live_identity'), target_raw, repo, expected_evidence=ev)
 
+    if not allow_synthetic:
+        _validate_actual_qualification_artifacts(stage_receipts, raw_files, target)
+
     return {
         'target_raw': target_raw,
         'target': target,
         'raw_files': raw_files,
         'stage_receipts': stage_receipts,
         'attempt_receipts': attempt_receipts,
+        'current_validated_pass_stages': current_validated_pass_stages,
+        'revalidation_failed_stages': revalidation_failed_stages,
+        'revalidation_running_stages': revalidation_running_stages,
         'history_records': history_records,
         'progress_by_stage': progress_by_stage,
         'qual_files': qual_files,
@@ -471,13 +704,135 @@ def _verify_exported_bytes(dest_dir: Path, expected_exports: dict[str, bytes],
     }
 
 
+def export_unvalidated_diagnostic(evidence_root: Path, diag_dest: Path, *,
+                                  rejection_reason: str,
+                                  expected_entry: str | None = None,
+                                  exec_repo: Path | None = None,
+                                  pub_repo: Path | None = None,
+                                  run_id: str | None = None,
+                                  batch_id: str | None = None) -> dict:
+    """Preserve only safety-screened failure evidence into an explicit UNVALIDATED_FAILURE_DIAGNOSTIC packet."""
+    pub_checkout = pub_repo or next(p for p in ROOT.parents if (p / '.git').exists())
+    if not diag_dest.is_absolute():
+        raise Blocked('diagnostic destination must be an absolute path')
+    if diag_dest.is_symlink() or diag_dest.exists():
+        raise Blocked(f'diagnostic destination already exists or is unsafe: {diag_dest}')
+    if not diag_dest.parent.is_dir():
+        raise Blocked(f'diagnostic destination parent directory does not exist: {diag_dest.parent}')
+    if not evidence_root.is_absolute() or evidence_root.is_symlink() or not evidence_root.is_dir():
+        raise Blocked(f'evidence root missing or unsafe for diagnostic capture: {evidence_root}')
+
+    safe_bytes: dict[str, bytes] = {}
+    unsafe_entries: list[dict] = []
+
+    def _scan_dir(cur: Path) -> None:
+        for child in sorted(cur.iterdir()):
+            rel = str(child.relative_to(evidence_root))
+            if rel == 'lock':
+                continue
+            if child.is_symlink():
+                unsafe_entries.append({'path': rel, 'reason': 'symlink_refused'})
+                continue
+            resolved = child.resolve()
+            if not resolved.is_relative_to(evidence_root.resolve()):
+                unsafe_entries.append({'path': rel, 'reason': 'path_escape_refused'})
+                continue
+            if child.is_dir():
+                st = child.lstat()
+                if st.st_uid != os.getuid() or (stat.S_IMODE(st.st_mode) & 0o077):
+                    unsafe_entries.append({'path': rel, 'reason': 'unsafe_dir_permissions_or_owner'})
+                    continue
+                _scan_dir(child)
+                continue
+            try:
+                raw = _read_safe_regular(child, evidence_root.resolve(), allow_empty=False)
+                _screen_file_safety(rel, raw)
+                safe_bytes[f'safe_files/{rel}'] = raw
+            except Blocked as exc:
+                # Never include raw content or secret tokens in the rejection reason
+                unsafe_entries.append({'path': rel, 'reason': str(exc)})
+
+    _scan_dir(evidence_root)
+
+    effective_run_id = run_id or f"r7-diag-{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}-{os.urandom(4).hex()}"
+    pub_head, pub_tree = _source_repo_commit_tree(pub_checkout)
+    exec_head, exec_tree = _source_repo_commit_tree(exec_repo) if exec_repo else (None, None)
+    diag_summary = {
+        'schema': 'p1-cold-unvalidated-diagnostic-v1',
+        'exported_utc': datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
+        'classification': 'UNVALIDATED_FAILURE_DIAGNOSTIC',
+        'validated_qualification_export': False,
+        'full_qualification_claimed': False,
+        'run_id': effective_run_id,
+        'batch_id': batch_id,
+        'expected_entry': expected_entry,
+        'exec_repo_head': exec_head,
+        'exec_repo_tree': exec_tree,
+        'publication_repo_head': pub_head,
+        'publication_repo_tree': pub_tree,
+        'validation_rejection_reason': rejection_reason,
+        'safe_files_preserved': sorted(safe_bytes),
+        'unsafe_or_unreadable_entries': unsafe_entries,
+    }
+    _screen_value_tree(diag_summary, 'diagnostic-summary.json')
+    export_bytes = dict(safe_bytes)
+    export_bytes['diagnostic-summary.json'] = _canonical_json_bytes(diag_summary)
+
+    _mkdir_exclusive(diag_dest)
+    created_dirs = {diag_dest}
+    for dest_rel, raw in sorted(export_bytes.items()):
+        out_path = diag_dest / dest_rel
+        parents_to_create = []
+        curr = out_path.parent
+        while curr != diag_dest:
+            parents_to_create.append(curr)
+            curr = curr.parent
+        for d in reversed(parents_to_create):
+            _mkdir_private(d)
+            created_dirs.add(d)
+        _write_new_bytes(out_path, raw)
+
+    manifest_files = [
+        {'path': dest_rel, 'bytes': len(raw), 'sha256': _sha(raw)}
+        for dest_rel, raw in sorted(export_bytes.items())
+    ]
+    manifest_doc = {
+        'schema': 'p1-cold-diagnostic-manifest-v1',
+        'classification': 'UNVALIDATED_FAILURE_DIAGNOSTIC',
+        'validated_qualification_export': False,
+        'full_qualification_claimed': False,
+        'run_id': effective_run_id,
+        'file_count': len(manifest_files),
+        'files': manifest_files,
+    }
+    _write_new_bytes(diag_dest / 'export-manifest.json', _canonical_json_bytes(manifest_doc))
+    for d in sorted(created_dirs, key=lambda p: len(p.parts), reverse=True):
+        _fsync_dir(d)
+    verification = _verify_exported_bytes(diag_dest, export_bytes, manifest_doc)
+    _write_new_bytes(diag_dest / 'export-verification.json', _canonical_json_bytes(verification))
+    _fsync_dir(diag_dest)
+
+    return {
+        'status': 'UNVALIDATED_FAILURE_DIAGNOSTIC',
+        'validated_qualification_export': False,
+        'full_qualification_claimed': False,
+        'diag_dir': str(diag_dest),
+        'safe_file_count': len(safe_bytes),
+        'unsafe_entry_count': len(unsafe_entries),
+        'manifest_sha256': _sha(_canonical_json_bytes(manifest_doc)),
+    }
+
+
 def export_cold_evidence(evidence_root: Path, dest_dir: Path, *,
                          expected_entry: str | None = None,
                          repo: Path | None = None,
+                         exec_repo: Path | None = None,
+                         pub_repo: Path | None = None,
                          run_id: str | None = None,
                          batch_id: str | None = None,
                          allow_synthetic: bool = False) -> dict:
-    repo = repo or next(p for p in ROOT.parents if (p / '.git').exists())
+    pub_checkout = pub_repo or next(p for p in ROOT.parents if (p / '.git').exists())
+    exec_checkout = exec_repo or repo or pub_checkout
     if not dest_dir.is_absolute():
         raise Blocked('export destination must be an absolute path')
     if dest_dir.is_symlink() or dest_dir.exists():
@@ -485,14 +840,30 @@ def export_cold_evidence(evidence_root: Path, dest_dir: Path, *,
     if not dest_dir.parent.is_dir():
         raise Blocked(f'export destination parent directory does not exist: {dest_dir.parent}')
 
-    collected = _collect_validated_source(evidence_root, expected_entry, repo)
+    collected = _collect_validated_source(
+        evidence_root, expected_entry, exec_checkout, allow_synthetic=allow_synthetic)
+    if pub_checkout != exec_checkout:
+        private(evidence_root, pub_checkout)
     target = collected['target']
     target_raw = collected['target_raw']
     stage_receipts = collected['stage_receipts']
     attempt_receipts = collected['attempt_receipts']
     raw_files = collected['raw_files']
 
-    passed_stages = [s for s in IDS if stage_receipts.get(s, {}).get('status') == 'PASS']
+    if not allow_synthetic:
+        exec_pin = _verify_pinned_execution_checkout(exec_checkout, target['entry'], pub_checkout)
+    else:
+        resolved_tree = _commit_tree_for_sha(exec_checkout, target['entry'])
+        exec_pin = {
+            'immutable_execution_commit': target['entry'],
+            'immutable_execution_tree': resolved_tree,
+            'execution_checkout_verified': resolved_tree is not None,
+        }
+
+    current_pass_stages = collected['current_validated_pass_stages']
+    reval_failed = collected['revalidation_failed_stages']
+    reval_running = collected['revalidation_running_stages']
+
     failed_attempts = [s for s in IDS if attempt_receipts.get(s, {}).get('status') == 'FAIL']
     running_attempts = [s for s in IDS if attempt_receipts.get(s, {}).get('status') == 'RUNNING']
 
@@ -512,13 +883,18 @@ def export_cold_evidence(evidence_root: Path, dest_dir: Path, *,
         c13_doc
         and c13_doc.get('status') == 'PASS'
         and c13_doc.get('data', {}).get('disposition') == 'COLD_RUNTIME_QUALIFIED'
-        and len(passed_stages) == len(IDS)
+        and len(current_pass_stages) == len(IDS)
         and not failed_attempts
         and not running_attempts
+        and not reval_failed
+        and not reval_running
     )
 
-    if failed_attempts or running_attempts:
-        campaign_disposition = 'FAILED_STAGE_CHECKPOINT' if failed_attempts else 'INTERRUPTED_STAGE_CHECKPOINT'
+    if failed_attempts or reval_failed:
+        campaign_disposition = 'FAILED_STAGE_CHECKPOINT'
+        full_qualified = False
+    elif running_attempts or reval_running:
+        campaign_disposition = 'INTERRUPTED_STAGE_CHECKPOINT'
         full_qualified = False
     elif c13_qualified and not allow_synthetic:
         campaign_disposition = 'FULL_COLD_RUNTIME_QUALIFIED'
@@ -530,7 +906,7 @@ def export_cold_evidence(evidence_root: Path, dest_dir: Path, *,
         campaign_disposition = 'PARTIAL_CHECKPOINT'
         full_qualified = False
 
-    commit_head, tree_sha = _source_repo_commit_tree(repo)
+    pub_head, pub_tree = _source_repo_commit_tree(pub_checkout)
     effective_run_id = run_id or f"r7-export-{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}-{os.urandom(4).hex()}"
 
     # Qualification summary (C09-C13)
@@ -584,9 +960,13 @@ def export_cold_evidence(evidence_root: Path, dest_dir: Path, *,
         'campaign_disposition': campaign_disposition,
         'full_qualification_claimed': full_qualified,
         'campaign_identity': {
-            'immutable_execution_commit': target['entry'],
-            'exporter_repo_head': commit_head,
-            'exporter_repo_tree': tree_sha,
+            'immutable_execution_commit': exec_pin['immutable_execution_commit'],
+            'immutable_execution_tree': exec_pin['immutable_execution_tree'],
+            'execution_checkout_verified': exec_pin['execution_checkout_verified'],
+            'publication_repo_head': pub_head,
+            'publication_repo_tree': pub_tree,
+            'exporter_repo_head': pub_head,
+            'exporter_repo_tree': pub_tree,
             'input_contract_sha256': target['contract'],
             'target_bytes': len(target_raw),
             'target_sha256': _sha(target_raw),
@@ -595,7 +975,9 @@ def export_cold_evidence(evidence_root: Path, dest_dir: Path, *,
         'stage_summary': {
             'present_stage_receipts': sorted(stage_receipts),
             'present_attempt_journals': sorted(attempt_receipts),
-            'passed_stages': passed_stages,
+            'passed_stages': current_pass_stages,
+            'prior_pass_stages_with_later_failed_attempt': reval_failed,
+            'prior_pass_stages_with_later_running_attempt': reval_running,
             'failed_stages': failed_attempts,
             'running_stages': running_attempts,
             'first_failure': first_failure,
@@ -632,7 +1014,6 @@ def export_cold_evidence(evidence_root: Path, dest_dir: Path, *,
     created_dirs = {dest_dir}
     for dest_rel, raw in sorted(export_bytes.items()):
         out_path = dest_dir / dest_rel
-        # Ensure all parent directories are created owner-private 0700
         parents_to_create = []
         curr = out_path.parent
         while curr != dest_dir:
@@ -676,6 +1057,10 @@ def export_cold_evidence(evidence_root: Path, dest_dir: Path, *,
         'evidence_origin': summary['evidence_origin'],
         'campaign_disposition': campaign_disposition,
         'full_qualification_claimed': full_qualified,
+        'immutable_execution_commit': exec_pin['immutable_execution_commit'],
+        'immutable_execution_tree': exec_pin['immutable_execution_tree'],
+        'publication_repo_head': pub_head,
+        'publication_repo_tree': pub_tree,
         'exported_file_count': len(manifest_files),
         'manifest_sha256': _sha(_canonical_json_bytes(manifest_doc)),
         'verification': verification,
@@ -687,21 +1072,43 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument('--evidence', type=Path, required=True)
     ap.add_argument('--dest', type=Path, required=True)
     ap.add_argument('--entry', default=None)
+    ap.add_argument('--exec-repo', type=Path, default=None)
+    ap.add_argument('--pub-repo', type=Path, default=None)
+    ap.add_argument('--diagnostic-dest', type=Path, default=None)
     ap.add_argument('--run-id', default=None)
     ap.add_argument('--batch-id', default=None)
     ap.add_argument('--allow-synthetic', action='store_true')
     args = ap.parse_args(argv)
     try:
+        if not args.allow_synthetic and args.exec_repo is None:
+            raise Blocked('actual export requires explicit --exec-repo pinned execution checkout')
         res = export_cold_evidence(
             args.evidence,
             args.dest,
             expected_entry=args.entry,
+            exec_repo=args.exec_repo,
+            pub_repo=args.pub_repo,
             run_id=args.run_id,
             batch_id=args.batch_id,
             allow_synthetic=args.allow_synthetic,
         )
     except Blocked as exc:
-        print(json.dumps({'status': 'BLOCKED', 'error': str(exc)}, indent=2))
+        out = {'status': 'BLOCKED', 'error': str(exc)}
+        if args.diagnostic_dest is not None:
+            try:
+                out['diagnostic_packet'] = export_unvalidated_diagnostic(
+                    args.evidence,
+                    args.diagnostic_dest,
+                    rejection_reason=str(exc),
+                    expected_entry=args.entry,
+                    exec_repo=args.exec_repo,
+                    pub_repo=args.pub_repo,
+                    run_id=args.run_id,
+                    batch_id=args.batch_id,
+                )
+            except Blocked as diag_exc:
+                out['diagnostic_error'] = str(diag_exc)
+        print(json.dumps(out, indent=2))
         return 20
     print(json.dumps(res, indent=2, sort_keys=True))
     return 0

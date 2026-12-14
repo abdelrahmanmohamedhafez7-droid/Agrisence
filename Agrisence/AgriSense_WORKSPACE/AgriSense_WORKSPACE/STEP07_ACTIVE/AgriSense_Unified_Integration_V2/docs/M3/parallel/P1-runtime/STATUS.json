@@ -11,9 +11,9 @@
   "build_tool_candidates_hash_verified": 6,
   "build_tools_freeze_expected_sha256": "60a5bf7f3d0c5bace4d07a23c08c9d21c39782512d821e07b113bc17d6ec8dd2",
   "build_tools_freeze_observed_sha256": "60a5bf7f3d0c5bace4d07a23c08c9d21c39782512d821e07b113bc17d6ec8dd2",
-  "checkpoint": "P1-04-CP06-R7.3-DURABLE-EXPORT-AND-READINESS",
+  "checkpoint": "P1-04-CP06-R7.3-CLOSURE",
   "clean_host_transfer_tested": false,
-  "cold_pipeline_implementation_status": "Stage boundaries (--stop-after), progressive C08/C10 evidence with content/size identity, exact raw command output classification, durable exact-byte exporter (export_cold_evidence.py), local C01 ancestry resolution, immutable execution-pinning workflow, and finite R7-A..R7-F execution packet implemented; 67/67 R7.3 synthetic controls passed. No actual recovery/resume or runtime operation authorized or performed. Historical R6 result remains prior-session-reported and raw-evidence-unverifiable.",
+  "cold_pipeline_implementation_status": "Stage boundaries (--stop-after), progressive C08/C10 evidence, exact command output classification, and closed durable exporter (export_cold_evidence.py with revalidation FAIL/RUNNING support, UNVALIDATED_FAILURE_DIAGNOSTIC packet, pinned --exec-repo vs publication HEAD separation, and C09/C11/C12/C13 artifact verification; 24/24 export_evidence_controls.py PASS) ready for actual R7 execution upon fresh resource verification.",
   "cold_recover_exit": null,
   "cold_resume_exit": null,
   "completed": [
@@ -358,7 +358,26 @@
     "production_deployment": false,
     "physical_actuation": false
   },
-  "subject_tree": "e252346334c7deb1e5518d9b56dd8b597dc44b17",
+  "subject_tree": "d47058adb2372c35961aee1bd1c0dd44bc7446ae",
+  "cp06_r7_3_closure": {
+    "entry_commit": "ed9b80dd94066646b336b89f673a3c353ff6c119",
+    "entry_tree": "d47058adb2372c35961aee1bd1c0dd44bc7446ae",
+    "entry_parent": "d9396e75f42a890641e8f74d7393b5de193647ed",
+    "execution_branch": "arena/f4ef7b58-agrisence",
+    "post_idle_reentry": "evidence/CP06-R7.3-CLOSURE/post-idle-reentry.json",
+    "controls": {
+      "export_evidence_controls": {
+        "passed": 24,
+        "failed": 0,
+        "exit": 0,
+        "evidence": "evidence/CP06-R7.3-CLOSURE/export-evidence-controls.json"
+      },
+      "total_passed": 24,
+      "total_failed": 0
+    },
+    "synthetic_only": true,
+    "actual_r7_campaign_executed": false
+  },
   "cp06_r7_3_durable_export_readiness": {
     "entry_commit": "d9396e75f42a890641e8f74d7393b5de193647ed",
     "entry_tree": "e252346334c7deb1e5518d9b56dd8b597dc44b17",

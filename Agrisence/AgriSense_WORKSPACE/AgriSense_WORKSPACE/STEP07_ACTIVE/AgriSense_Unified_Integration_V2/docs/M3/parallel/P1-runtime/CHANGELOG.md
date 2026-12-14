@@ -1,5 +1,14 @@
 # Changes
 
+## 2026-12-14 — CP06-R7.3-CLOSURE bounded exporter & execution-subject closure
+
+- Entry verified on `arena/f4ef7b58-agrisence` at `ed9b80dd94066646b336b89f673a3c353ff6c119` (tree `d47058adb2372c35961aee1bd1c0dd44bc7446ae`, parent `d9396e75f42a890641e8f74d7393b5de193647ed`); 318 owned files and 316 `HANDOFF_MANIFEST.json` entries validated; local `C01` shallow boundary (`0f04da11...`) present.
+- Closed the exporter revalidation and execution-attribution blocker in `scripts/parallel/p1-runtime/export_cold_evidence.py`:
+  - Supports legitimate subsequent `FAIL` and `RUNNING` revalidation attempts alongside historical `PASS` stage receipts by validating prior `PASS` provenance in `history/` without counting historical `PASS` as current revalidation or full qualification.
+  - Added fail-closed `UNVALIDATED_FAILURE_DIAGNOSTIC` packet export (`--diagnostic-dest`) preserving only safety-screened files and rejection reasons without bypassing symlink/escape/binary/secret checks.
+  - Enforced explicit `--entry` and `--exec-repo` binding for actual exports, recording `immutable_execution_commit`/`immutable_execution_tree` separately from advancing `publication_repo_head`/`publication_repo_tree`, and validating retained C09/C11/C12/C13 qualification artifacts.
+- Extended `scripts/parallel/p1-runtime/export_evidence_controls.py` with 7 new causal closure controls (**24/24 PASS**, 0 failed) preserved under `docs/M3/parallel/P1-runtime/evidence/CP06-R7.3-CLOSURE/`.
+
 ## 2026-12-14 — CP06-R7.3 durable evidence export and final execution readiness
 
 - Entry verified on `arena/f4ef7b58-agrisence` and `parallel/p1-runtime-recovery` at `d9396e75f42a890641e8f74d7393b5de193647ed` (tree `e252346334c7deb1e5518d9b56dd8b597dc44b17`, parent `41ecfb2507c0bdf71d76b01634b39b5f017ee697`); all 300 owned P1 files and 298 `HANDOFF_MANIFEST.json` entries validated.

@@ -1,10 +1,10 @@
 {
   "exclusions": {
     "mutable_indexes": [],
-    "post_manifest_validation_report": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.3/global-manifest-validation.json",
+    "post_manifest_validation_report": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.3-CLOSURE/global-manifest-validation.json",
     "self": "docs/M3/parallel/P1-runtime/HANDOFF_MANIFEST.json"
   },
-  "file_count": 316,
+  "file_count": 323,
   "files": [
     {
       "applicable_identity": {
@@ -39,8 +39,8 @@
     },
     {
       "path": "docs/M3/parallel/P1-runtime/CHANGELOG.md",
-      "bytes": 14300,
-      "sha256": "683688fcf88601e4db5685bcd341e9e6504eeadfddb4bd3cfcc05034dda88e36",
+      "bytes": 15777,
+      "sha256": "e8d73128f7b0695d69e80975a2f54b5bb7f9ba03df4a0b71d48b424c43126e76",
       "applicable_identity": {
         "a3_final": "2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4",
         "a3_tested_candidate": "697f140e8cdc3cb4715f5704aedce6ba84b636c0",
@@ -66,7 +66,8 @@
         "entry_cp06_r7_2a": "012200a6c0bb417ddbb81e794d4ed50f5dd589dc",
         "entry_cp06_r7_2b": "be7aa48d9480891b1a51bfe4093eb2467d2b2832",
         "cp06_r7_2c_entry": "41ecfb2507c0bdf71d76b01634b39b5f017ee697",
-        "cp06_r7_3_entry": "d9396e75f42a890641e8f74d7393b5de193647ed"
+        "cp06_r7_3_entry": "d9396e75f42a890641e8f74d7393b5de193647ed",
+        "cp06_r7_3_closure_entry": "ed9b80dd94066646b336b89f673a3c353ff6c119"
       }
     },
     {
@@ -102,8 +103,8 @@
     },
     {
       "path": "docs/M3/parallel/P1-runtime/RECOVERY.md",
-      "bytes": 12260,
-      "sha256": "b885ed0382ce491771b2c5fa8e0355c2023259d08697e7e13f0eacf9206d59cf",
+      "bytes": 13046,
+      "sha256": "3f4d7bd8d874aece12efc5a4d6696efa359959ce78c4a145d1078410a0011330",
       "applicable_identity": {
         "a3_final": "2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4",
         "a3_tested_candidate": "697f140e8cdc3cb4715f5704aedce6ba84b636c0",
@@ -129,7 +130,8 @@
         "entry_cp06_r7_2a": "012200a6c0bb417ddbb81e794d4ed50f5dd589dc",
         "entry_cp06_r7_2b": "be7aa48d9480891b1a51bfe4093eb2467d2b2832",
         "cp06_r7_2c_entry": "41ecfb2507c0bdf71d76b01634b39b5f017ee697",
-        "cp06_r7_3_entry": "d9396e75f42a890641e8f74d7393b5de193647ed"
+        "cp06_r7_3_entry": "d9396e75f42a890641e8f74d7393b5de193647ed",
+        "cp06_r7_3_closure_entry": "ed9b80dd94066646b336b89f673a3c353ff6c119"
       }
     },
     {
@@ -258,8 +260,8 @@
     },
     {
       "path": "docs/M3/parallel/P1-runtime/STATUS.json",
-      "bytes": 28804,
-      "sha256": "574a01bb15eed4f415af0b76c79bb19729c3310625d76be613c80b82ed7f1179",
+      "bytes": 29393,
+      "sha256": "98ee9347830cef5a10734c0ac94df5db95e1cfc9d5a9806d91a125c4ea38a129",
       "applicable_identity": {
         "a3_final": "2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4",
         "a3_tested_candidate": "697f140e8cdc3cb4715f5704aedce6ba84b636c0",
@@ -285,13 +287,14 @@
         "entry_cp06_r7_2a": "012200a6c0bb417ddbb81e794d4ed50f5dd589dc",
         "entry_cp06_r7_2b": "be7aa48d9480891b1a51bfe4093eb2467d2b2832",
         "cp06_r7_2c_entry": "41ecfb2507c0bdf71d76b01634b39b5f017ee697",
-        "cp06_r7_3_entry": "d9396e75f42a890641e8f74d7393b5de193647ed"
+        "cp06_r7_3_entry": "d9396e75f42a890641e8f74d7393b5de193647ed",
+        "cp06_r7_3_closure_entry": "ed9b80dd94066646b336b89f673a3c353ff6c119"
       }
     },
     {
       "path": "docs/M3/parallel/P1-runtime/STATUS.md",
-      "bytes": 23429,
-      "sha256": "317eeabfaa7557534196bdb6e6e153f3b307cbed4c2ac1f08e70d08a22b5b089",
+      "bytes": 25208,
+      "sha256": "03e792d488edc36876ca67f2a492f349eb11bd3d9b206aaceb2e9e1f8c5e3722",
       "applicable_identity": {
         "a3_final": "2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4",
         "a3_tested_candidate": "697f140e8cdc3cb4715f5704aedce6ba84b636c0",
@@ -317,7 +320,8 @@
         "entry_cp06_r7_2a": "012200a6c0bb417ddbb81e794d4ed50f5dd589dc",
         "entry_cp06_r7_2b": "be7aa48d9480891b1a51bfe4093eb2467d2b2832",
         "cp06_r7_2c_entry": "41ecfb2507c0bdf71d76b01634b39b5f017ee697",
-        "cp06_r7_3_entry": "d9396e75f42a890641e8f74d7393b5de193647ed"
+        "cp06_r7_3_entry": "d9396e75f42a890641e8f74d7393b5de193647ed",
+        "cp06_r7_3_closure_entry": "ed9b80dd94066646b336b89f673a3c353ff6c119"
       }
     },
     {
@@ -7996,6 +8000,36 @@
       "sha256": "7ae2d5e35722f224f62fcfaf094b852153440529fd6adbae9723b2115772fa58"
     },
     {
+      "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.3-CLOSURE/README.md",
+      "bytes": 888,
+      "sha256": "86d449b1f14702485abc3f385a85c0e2ed0081c9625f9257b85ebde47902ff94"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.3-CLOSURE/evidence-manifest.json",
+      "bytes": 1380,
+      "sha256": "3dad1288733f0c75a8757134c6b3c7e0d67cfbe5f5eb96cfc3c6606a0cba098a"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.3-CLOSURE/export-evidence-controls-invocation.json",
+      "bytes": 349,
+      "sha256": "3110deb588706c2ca41375f2a32f762fb3e7379de9714bca518c62884b582a88"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.3-CLOSURE/export-evidence-controls.json",
+      "bytes": 4638,
+      "sha256": "394463009661b3fef461dedcf53ef6ad1ebe1af1f20b8e0c6b197396c31a0613"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.3-CLOSURE/post-idle-reentry.json",
+      "bytes": 966,
+      "sha256": "f35b010dc1afa05022a71a941e9901fea27792680fc894062e61b66e7d0032a4"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.3-CLOSURE/tested-source-hashes.json",
+      "bytes": 4890,
+      "sha256": "2edbb5107ca813e37005dae091fa518586a4c767cedffa85a1c434955db45f3a"
+    },
+    {
       "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.3/R7-EXECUTION-PACKET.json",
       "bytes": 6408,
       "sha256": "5256401e570afdb850ee08611255fccfcb0f5dde873f16d9bcc01cfee709e889"
@@ -8029,6 +8063,11 @@
       "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.3/export-evidence-controls.json",
       "bytes": 3283,
       "sha256": "e8b2a4b619f763748210986f57afdaca0708fd86b913d95772230815021fef31"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.3/global-manifest-validation.json",
+      "bytes": 1528,
+      "sha256": "a8304aed06e0908d0faf46cacbcc676992bd097fc4e939fde53c2f25e28c032c"
     },
     {
       "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.3/immutable-execution-pin.json",
@@ -8201,13 +8240,13 @@
     },
     {
       "path": "scripts/parallel/p1-runtime/export_cold_evidence.py",
-      "bytes": 30871,
-      "sha256": "6a48d0a82b4369efdf23a0722c4dd09104b0e02d9fc4d3f9d02641b0ed680880"
+      "bytes": 52780,
+      "sha256": "84084a6e2b0eb402da87468cc34d094d8ab8855e9b7dd60e0dc7395fa78db3bb"
     },
     {
       "path": "scripts/parallel/p1-runtime/export_evidence_controls.py",
-      "bytes": 27174,
-      "sha256": "fc1f39b18721fc87f2bfea72a1675083b7e7a2f548a4adc9cbf3db30c7700ce2"
+      "bytes": 41968,
+      "sha256": "d1c69a2821d8da4f77ad26c697ce6c27066c6ad7a30e758dc2735e2834e2589f"
     },
     {
       "applicable_identity": {

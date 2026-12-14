@@ -1,0 +1,174 @@
+{
+  "controls": {
+    "01_exact_safe_file_export": {
+      "detail": {
+        "exported_files": 17,
+        "origin": "SYNTHETIC_FIXTURE"
+      },
+      "pass": true
+    },
+    "02_correct_source_and_target_binding": {
+      "detail": {
+        "wrong_contract_blocked": true,
+        "wrong_entry_blocked": true
+      },
+      "pass": true
+    },
+    "03_missing_required_evidence_rejected": {
+      "detail": {
+        "missing_stages_blocked": true,
+        "missing_target_blocked": true
+      },
+      "pass": true
+    },
+    "04_changed_receipt_bytes_rejected": {
+      "detail": {
+        "changed_receipt_bytes_blocked": true
+      },
+      "pass": true
+    },
+    "05_wrong_evidence_target_rejected": {
+      "detail": {
+        "wrong_target_blocked": true
+      },
+      "pass": true
+    },
+    "06_unexpected_path_or_symlink_rejected": {
+      "detail": {
+        "symlink_blocked": true,
+        "unexpected_path_blocked": true
+      },
+      "pass": true
+    },
+    "07_credential_like_content_rejected": {
+      "detail": {
+        "credential_rejected_without_mutating_source": true
+      },
+      "pass": true
+    },
+    "08_private_artifact_publication_rejected": {
+      "detail": {
+        "elf_binary_blocked": true,
+        "sqlite_db_blocked": true
+      },
+      "pass": true
+    },
+    "09_existing_export_cannot_be_overwritten": {
+      "detail": {
+        "existing_export_overwrite_blocked": true
+      },
+      "pass": true
+    },
+    "10_historical_receipt_bytes_unchanged": {
+      "detail": {
+        "source_files_preserved": 10
+      },
+      "pass": true
+    },
+    "11_progressive_evidence_correctly_retained": {
+      "detail": {
+        "exported_files": 23,
+        "progressive_attempts_retained": 2
+      },
+      "pass": true
+    },
+    "12_partial_checkpoint_correctly_classified": {
+      "detail": {
+        "disposition": "PARTIAL_CHECKPOINT"
+      },
+      "pass": true
+    },
+    "13_failed_stage_evidence_correctly_classified": {
+      "detail": {
+        "disposition": "FAILED_STAGE_CHECKPOINT",
+        "first_failure_stage": "C04"
+      },
+      "pass": true
+    },
+    "14_no_false_full_qualification_claim": {
+      "detail": {
+        "non_qualified_rejected_full": true,
+        "synthetic_never_claims_full": true
+      },
+      "pass": true
+    },
+    "15_immutable_execution_pin_unchanged": {
+      "detail": {
+        "exec_pin_preserved": true,
+        "pinned_commit": "ed9b80dd94066646b336b89f673a3c353ff6c119",
+        "pub_commit_diverged": "74b8164714796dd98226da15019528f786325edd"
+      },
+      "pass": true
+    },
+    "16_export_manifest_exact_coverage_verified": {
+      "detail": {
+        "manifest_count": 11,
+        "tamper_detected": true
+      },
+      "pass": true
+    },
+    "17_transformed_output_not_mislabeled_raw": {
+      "detail": {
+        "classifications_verified": 4,
+        "mislabeled_rejected": true
+      },
+      "pass": true
+    },
+    "18_normal_matching_pass_exports": {
+      "detail": {
+        "passed_stages": [
+          "C01",
+          "C02",
+          "C03"
+        ]
+      },
+      "pass": true
+    },
+    "19_prior_pass_then_failed_revalidation_exports_both": {
+      "detail": {
+        "diagnostic_unsafe_blocked": 1,
+        "disposition": "FAILED_STAGE_CHECKPOINT"
+      },
+      "pass": true
+    },
+    "20_prior_pass_then_interrupted_revalidation_exports_both": {
+      "detail": {
+        "disposition": "INTERRUPTED_STAGE_CHECKPOINT"
+      },
+      "pass": true
+    },
+    "21_contradictory_successful_attempt_identities_rejected": {
+      "detail": {
+        "pass_id_mismatch_blocked": true,
+        "reused_pass_id_blocked": true
+      },
+      "pass": true
+    },
+    "22_missing_or_tampered_prior_history_rejected": {
+      "detail": {
+        "missing_prior_history_blocked": true
+      },
+      "pass": true
+    },
+    "23_immutable_execution_tree_bound_after_pub_advances": {
+      "detail": {
+        "pinned_tree_preserved": true,
+        "pub_head_distinct": true
+      },
+      "pass": true
+    },
+    "24_missing_required_qualification_artifact_blocks_full_qual": {
+      "detail": {
+        "c09_missing_artifact_blocked": true,
+        "c12_incomplete_cases_blocked": true
+      },
+      "pass": true
+    }
+  },
+  "failed": 0,
+  "passed": 24,
+  "recorded_utc": "2026-12-14T04:46:38.946633+00:00",
+  "scope": "Disposable-scratch synthetic controls testing durable evidence export closure, revalidation failure/interruption handling, execution-vs-publication commit separation, and qualification artifact validation.",
+  "status": "PASS",
+  "suite": "CP06-R7.3-CLOSURE-SYNTHETIC-DURABLE-EXPORT-CONTROLS"
+}

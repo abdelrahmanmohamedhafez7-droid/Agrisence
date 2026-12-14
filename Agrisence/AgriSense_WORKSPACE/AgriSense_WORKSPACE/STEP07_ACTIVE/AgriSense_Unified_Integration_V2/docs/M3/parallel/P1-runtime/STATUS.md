@@ -1,8 +1,16 @@
-# P1 runtime recovery — CP06-R7.3 durable evidence export & final execution readiness
+# P1 runtime recovery — CP06-R7.3-CLOSURE bounded exporter closure
 
-**Current disposition: R7.1 (`--stop-after`), R7.2A/B/C (progressive C08/C10 evidence & command output classification), and R7.3 (`export_cold_evidence.py`, local C01 ancestry resolution, immutable execution-pinning workflow, and R7-A..R7-F execution packet) implemented and verified on branch `arena/f4ef7b58-agrisence`.** Actual cold recovery/resume, native build, package install, broker build/start, and model inference remain unauthorized and unexecuted; historical R6 raw evidence remains absent; P1-04 acceptance is not claimed.
+**Current disposition: Bounded exporter closure (`export_cold_evidence.py` revalidation failure/interruption handling, `UNVALIDATED_FAILURE_DIAGNOSTIC` safe fallback, explicit pinned execution commit/tree vs. publication HEAD separation, and actual C09/C11/C12/C13 qualification artifact checks) completed and verified with 24/24 synthetic controls (`export_evidence_controls.py`) on branch `arena/f4ef7b58-agrisence`.** Actual R7 campaign (`R7-A`..`R7-F`) is conditionally authorized pending fresh resource readiness checks and closure publication. P1-04 independent Central acceptance is not claimed; P1-05 is not started.
 
-## CP06-R7.3 durable evidence export & execution readiness
+## CP06-R7.3-CLOSURE bounded exporter closure
+
+- Entry verified at `ed9b80dd94066646b336b89f673a3c353ff6c119` (tree `d47058adb2372c35961aee1bd1c0dd44bc7446ae`, parent `d9396e75f42a890641e8f74d7393b5de193647ed`) with `arena/f4ef7b58-agrisence` at `ed9b80dd...` and `parallel/p1-runtime-recovery` at `d9396e75...`; all 318 owned files / 316 `HANDOFF_MANIFEST.json` entries validated and local `C01` ancestry (`0f04da11...`) present.
+- **Exporter closure (`scripts/parallel/p1-runtime/export_cold_evidence.py`):**
+  - Handles normal matching PASS receipts (`Case A`), prior `PASS` `Cxx.json` + subsequent `FAIL` `Cxx.attempt.json` (`Case B`, classified `FAILED_STAGE_CHECKPOINT` with prior provenance validated against immutable `history/` and excluded from current `passed_stages`), prior `PASS` `Cxx.json` + subsequent `RUNNING` `Cxx.attempt.json` (`Case C`, classified `INTERRUPTED_STAGE_CHECKPOINT`), and fail-closed rejection on missing/tampered history or contradictory attempt identities (`Case D`), plus safety-screened `UNVALIDATED_FAILURE_DIAGNOSTIC` packet export (`--diagnostic-dest`).
+  - Separates explicit pinned `--exec-repo` / `--entry` (`immutable_execution_commit`, `immutable_execution_tree`) from advancing publication checkout (`publication_repo_head`, `publication_repo_tree`), and validates retained C09 `qualification-*/result.json` + freezes, C11 forwarding/MQTT/startup, C12 10 cases (including 4 real model outputs), and C13 final fingerprint before allowing actual full qualification.
+- Focused synthetic controls (`python3 -B`): `export_evidence_controls.py` **24/24 PASS** (`0` failed). Evidence: [`evidence/CP06-R7.3-CLOSURE/`](evidence/CP06-R7.3-CLOSURE/README.md).
+
+## CP06-R7.3 durable evidence export & execution readiness (preserved)
 
 - Entry verified at `d9396e75f42a890641e8f74d7393b5de193647ed` (tree `e252346334c7deb1e5518d9b56dd8b597dc44b17`, parent `41ecfb2507c0bdf71d76b01634b39b5f017ee697`) with both `arena/f4ef7b58-agrisence` and `parallel/p1-runtime-recovery` verified at `d9396e75f42a890641e8f74d7393b5de193647ed` (`workspace_survived=true`, `checkout_restoration_required=false`); all 300 owned P1 files and 298 `HANDOFF_MANIFEST.json` entries validated.
 - **Resolved local C01 ancestry blocker:** Read-only `git fetch --deepen=7 origin refs/heads/arena/f4ef7b58-agrisence` (`exit 0`) acquired the exact missing 7 commits down to `0f04da11ac2de0dd74ea87dc9fcfd8ea07b7361f`; local `git cat-file -t`, `git merge-base --is-ancestor`, and protected-source `git diff --exit-code` all passed (`exit 0`).

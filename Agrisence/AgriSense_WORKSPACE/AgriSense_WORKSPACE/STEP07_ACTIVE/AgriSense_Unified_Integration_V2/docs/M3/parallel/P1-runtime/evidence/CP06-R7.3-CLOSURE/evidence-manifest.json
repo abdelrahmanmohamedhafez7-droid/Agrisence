@@ -1,0 +1,35 @@
+{
+  "checkpoint": "P1-04-CP06-R7.3-CLOSURE",
+  "recorded_utc": "2026-12-14T04:47:46Z",
+  "entry_commit": "ed9b80dd94066646b336b89f673a3c353ff6c119",
+  "entry_tree": "d47058adb2372c35961aee1bd1c0dd44bc7446ae",
+  "entry_parent": "d9396e75f42a890641e8f74d7393b5de193647ed",
+  "file_count": 5,
+  "files": [
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.3-CLOSURE/README.md",
+      "bytes": 888,
+      "sha256": "86d449b1f14702485abc3f385a85c0e2ed0081c9625f9257b85ebde47902ff94"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.3-CLOSURE/export-evidence-controls-invocation.json",
+      "bytes": 349,
+      "sha256": "3110deb588706c2ca41375f2a32f762fb3e7379de9714bca518c62884b582a88"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.3-CLOSURE/export-evidence-controls.json",
+      "bytes": 4638,
+      "sha256": "394463009661b3fef461dedcf53ef6ad1ebe1af1f20b8e0c6b197396c31a0613"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.3-CLOSURE/post-idle-reentry.json",
+      "bytes": 966,
+      "sha256": "f35b010dc1afa05022a71a941e9901fea27792680fc894062e61b66e7d0032a4"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.3-CLOSURE/tested-source-hashes.json",
+      "bytes": 4890,
+      "sha256": "2edbb5107ca813e37005dae091fa518586a4c767cedffa85a1c434955db45f3a"
+    }
+  ]
+}
