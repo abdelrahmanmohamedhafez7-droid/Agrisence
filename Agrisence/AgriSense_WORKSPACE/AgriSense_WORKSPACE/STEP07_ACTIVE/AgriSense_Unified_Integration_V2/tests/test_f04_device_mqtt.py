@@ -88,7 +88,7 @@ def test_unauthorized_publisher_and_wrong_topic_have_no_effect(connected):
     payload=json.dumps({'f04_authenticated':True,'f04_publisher':'device-two',
         'f04_source_topic':adapter.down,'f04_payload_b64':base64.b64encode(raw).decode(),
         'f04_payload_len':len(raw),'f04_retain':False}).encode()
-    adapter.queue.put((adapter.trusted_topic,payload,False))
+    adapter.queue.put((adapter._generation,adapter.trusted_topic,payload,False))
     with pytest.raises(DeviceMqttRefused,match='publisher'):
         adapter.process_one(timeout=1)
     assert r.snapshot(node,now=datetime.now(timezone.utc))['state']=='idle'
@@ -155,14 +155,21 @@ def test_supervised_timeout_after_device_broker_disconnect(connected):
 
 
 @requires_broker
-def test_committed_effect_survives_lost_uplink_and_history_is_recoverable(connected):
+def test_committed_effect_survives_lost_uplink_and_history_is_recoverable(connected, monkeypatch):
     run,node,r,adapter,gateway,attacker,received,key=connected
     now=datetime.now(timezone.utc)
     send(gateway,adapter.down,command(now,key))
     until=time.monotonic()+8
     while adapter.queue.empty() and time.monotonic()<until: time.sleep(.01)
     assert not adapter.queue.empty()
-    adapter.close()  # disconnect before receiver execution / evidence publication
+    # Drop the real MQTT connection only after the receiver has committed, at
+    # the first evidence publication. This preserves the lost-uplink obligation
+    # without asking the receiver to effect a known-disconnected queued command.
+    original_publish=adapter.client.publish
+    def drop_after_commit(*args,**kwargs):
+        adapter.close()
+        return original_publish(*args,**kwargs)
+    monkeypatch.setattr(adapter.client,'publish',drop_after_commit)
     with pytest.raises(DeviceMqttRefused,match='publication unavailable'):
         adapter.process_one(timeout=1)
     saved=r.historical_evidence(node,command_id='cmd-a')
@@ -170,4 +177,70 @@ def test_committed_effect_survives_lost_uplink_and_history_is_recoverable(connec
     with r._connect() as conn:
         assert conn.execute('SELECT state FROM device_pump').fetchone()[0]=='running'
         assert conn.execute('SELECT count(*) FROM device_commands').fetchone()[0]==1
+    assert received.empty()
+
+
+@requires_broker
+def test_reconnect_requires_new_subscription_and_rejects_old_queued_command(connected):
+    """Real broker and reconnect: old queued downlink cannot become an effect."""
+    run,node,r,adapter,gateway,attacker,received,key=connected
+    raw=command(datetime.now(timezone.utc),key)
+    send(gateway,adapter.down,raw)
+    until=time.monotonic()+8
+    while adapter.queue.empty() and time.monotonic()<until: time.sleep(.01)
+    assert not adapter.queue.empty()
+    old_generation=adapter._generation
+    adapter.client.disconnect()
+    until=time.monotonic()+8
+    while adapter._connected.is_set() and time.monotonic()<until: time.sleep(.01)
+    assert not adapter._connected.is_set() and not adapter._subscribed.is_set()
+    adapter.client.loop_stop()
+    assert adapter.client.reconnect()==adapter._mqtt.MQTT_ERR_SUCCESS
+    adapter.client.loop_start()
+    assert adapter._connected.wait(8) and adapter._subscribed.wait(8)
+    assert adapter._generation>old_generation
+    with pytest.raises(DeviceMqttRefused,match='stale or unready'):
+        adapter.process_one(timeout=1)
+    assert r.snapshot(node,now=datetime.now(timezone.utc))['state']=='idle'
+    send(gateway,adapter.down,raw)
+    result=adapter.process_one(timeout=8)
+    assert result and not result['duplicate']
+    assert r.snapshot(node,now=datetime.now(timezone.utc))['state']=='running'
+    assert received.get(timeout=8) and received.get(timeout=8)
+
+
+@requires_broker
+def test_duplicate_stop_delivery_reuses_device_history_without_second_effect(connected):
+    run,node,r,adapter,gateway,attacker,received,key=connected
+    now=datetime.now(timezone.utc)
+    send(gateway,adapter.down,command(now,key))
+    assert adapter.process_one(timeout=8)
+    received.get(timeout=8);received.get(timeout=8)
+    raw=command(now,key,version=2,intent='pump_stop',command_id='stop-repeat',sequence=2)
+    send(gateway,adapter.down,raw);first=adapter.process_one(timeout=8)
+    received.get(timeout=8);received.get(timeout=8)
+    with r._connect() as conn:
+        before=tuple(conn.execute('SELECT state,ended_at FROM device_operations WHERE operation_id=?',('op-a',)).fetchone())
+    send(gateway,adapter.down,raw);second=adapter.process_one(timeout=8)
+    received.get(timeout=8);received.get(timeout=8)
+    with r._connect() as conn:
+        after=tuple(conn.execute('SELECT state,ended_at FROM device_operations WHERE operation_id=?',('op-a',)).fetchone())
+        assert conn.execute('SELECT count(*) FROM device_commands WHERE command_id=?',('stop-repeat',)).fetchone()[0]==1
+    assert not first['duplicate'] and second['duplicate'] and first['result']==second['result']
+    assert before==after and after[0]=='stopped'
+
+
+@requires_broker
+def test_known_disconnected_receiver_does_not_execute_queued_command(connected):
+    run,node,r,adapter,gateway,attacker,received,key=connected
+    send(gateway,adapter.down,command(datetime.now(timezone.utc),key))
+    until=time.monotonic()+8
+    while adapter.queue.empty() and time.monotonic()<until: time.sleep(.01)
+    assert not adapter.queue.empty()
+    adapter.close()
+    with pytest.raises(DeviceMqttRefused,match='stale or unready'):
+        adapter.process_one(timeout=1)
+    assert r.snapshot(node,now=datetime.now(timezone.utc))['state']=='idle'
+    with r._connect() as conn:
+        assert conn.execute('SELECT count(*) FROM device_commands').fetchone()[0]==0
     assert received.empty()

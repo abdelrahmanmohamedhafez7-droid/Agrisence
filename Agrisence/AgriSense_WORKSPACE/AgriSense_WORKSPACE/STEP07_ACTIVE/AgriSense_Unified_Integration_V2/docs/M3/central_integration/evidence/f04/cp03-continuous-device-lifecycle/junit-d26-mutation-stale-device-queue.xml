@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="1.860" timestamp="2026-12-14T11:30:08.920623+00:00" hostname="e2b.local"><testcase classname="tests.test_f04_device_mqtt" name="test_reconnect_requires_new_subscription_and_rejects_old_queued_command" time="1.507"><failure message="Failed: DID NOT RAISE DeviceMqttRefused">tests/test_f04_device_mqtt.py:202: in test_reconnect_requires_new_subscription_and_rejects_old_queued_command
+    with pytest.raises(DeviceMqttRefused,match='stale or unready'):
+E   Failed: DID NOT RAISE DeviceMqttRefused</failure></testcase></testsuite></testsuites>
