@@ -923,3 +923,30 @@ def test_ttl01_only_proven_prepublication_refusal_is_definite(world):
         send(MqttPrePublishRefused('property failed before publish'))
     with pytest.raises(outbox.DispatchInterrupted, match='definite verdict'):
         send(TransportRefused('unknown point of failure'))
+
+
+@pytest.mark.parametrize(('field', 'value'), [
+    ('command_id', 'other-command'), ('operation_id', 'other-operation'),
+    ('operation_version', 2), ('resource_key', 'v1:["farm-1","other"]'),
+    ('expires_at', '2026-12-06T02:00:00Z'),
+])
+def test_sc01_rehashed_issued_body_must_correspond_to_durable_owner(world, field, value):
+    """Valid F01 and matching stored hashes do not replace command correspondence."""
+    _, conn = world
+    command, _ = _bound_command(conn)
+    t = SimulationTransport(environment=ENV)
+    from iot.f04_gateway import _OutboxTransportAdapter
+    adapter = _OutboxTransportAdapter(transport=t, conn=conn,
+        command_id=command.command_id, attempt_no=1,
+        topic_for=f'agrisense/down/{S.NODE}', gateway=None)
+    (raw,) = conn.execute('SELECT wire_payload FROM f03_command_ledger WHERE command_id=?',
+                          (command.command_id,)).fetchone()
+    content = json.loads(bytes(raw))
+    content['body'][field] = value
+    payload = rfc8785.dumps(content)
+    digest = hashlib.sha256(payload).hexdigest()
+    conn.execute('UPDATE f03_command_ledger SET wire_payload=?, wire_payload_sha256=?, '
+                 'wire_sha256=? WHERE command_id=?', (payload, digest, digest, command.command_id))
+    with pytest.raises(outbox.DispatchInterrupted, match='durable command identity'):
+        adapter.send(command=command, attempt_no=1, now_utc=NOW)
+    assert t.sent == ()

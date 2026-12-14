@@ -1265,7 +1265,7 @@ class _OutboxTransportAdapter:
 
         row = self._conn.execute(
             "SELECT wire_payload, wire_payload_sha256, wire_sha256, expires_at_utc, "
-            "       wire_session_id, mode, environment "
+            "       wire_session_id, mode, environment, wire_issuer_node "
             "FROM f03_command_ledger WHERE command_id=?", (self._command_id,)).fetchone()
         if row is None or row[0] is None:
             raise outbox.DispatchInterrupted(
@@ -1348,6 +1348,25 @@ class _OutboxTransportAdapter:
         if validated.kind != 'command' or validated.content_sha256 != recomputed:
             raise outbox.DispatchInterrupted(
                 'the validated wrapper is not this command\'s F01 v3 command message')
+
+        # Re-read the independent durable command owner: digest agreement alone
+        # cannot establish that a rehashed body still names the issued operation.
+        from iot import f03_ledger as _ledger
+        durable = _ledger.get_command(self._conn, self._command_id)
+        body = content.get('body', {})
+        expected_intent = _wire.INTENT_TO_WIRE.get(durable.intent, (None, None))[1] if durable else None
+        if durable is None or (
+                validated.node_id != durable.node_id or row[7] != durable.node_id
+                or body.get('command_id') != durable.command_id
+                or body.get('operation_id') != durable.operation_id
+                or body.get('operation_version') != durable.operation_version
+                or body.get('resource_type') != durable.resource_type
+                or body.get('resource_key') != durable.resource_key
+                or body.get('intent') != expected_intent
+                or body.get('parameters') != durable.parameters
+                or body.get('expires_at') != durable.expires_at_utc):
+            raise outbox.DispatchInterrupted(
+                'issued wrapper contradicts the durable command identity')
 
         payload = transmitted
         digest = _sha256(payload)
