@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="0" skipped="0" tests="18" time="2.137" timestamp="2026-12-14T21:52:07.215719+00:00" hostname="e2b.local"><testcase classname="tests.test_f03_d43_interrupted_inspection" name="test_live_owner_and_clean_record_are_refused_without_mutation" time="0.200"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f03_d43_interrupted_inspection" name="test_populated_unclean_review_preserves_reserved_state_and_refuses_takeover" time="0.155"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f03_d43_interrupted_inspection" name="test_changed_source_on_final_recheck_refuses_without_updating_record" time="0.135"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d42_disposable_review" name="test_populated_possible_send_survives_supervised_child_death_and_review" time="0.178"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+D42_SUPERVISION {"death_confirmed_wait_status": -9, "descendants_tested": false, "elapsed_seconds": 0.0012033590001010452, "fault": "blocked_pipe_read_not_paho", "pidfd_used": true}
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d42_disposable_review" name="test_review_refuses_clean_assignment_without_changing_baseline" time="0.053"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d42_disposable_review" name="test_live_same_process_f03_owner_excludes_second_admission_and_review" time="0.050"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d42_disposable_review" name="test_inherited_flock_remains_held_after_direct_parent_death" time="0.122"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+D42_INHERITED_FLOCK {"descendant_pidfd_terminated": true, "direct_child_dead": true, "interrupted_admission_refused": true, "lock_survived_parent": true}
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d42_test_authorization" name="test_valid_test_signature_one_use_across_restart" time="0.028"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d42_test_authorization" name="test_invalid_review_permission_is_refused_without_consuming_token[wrong_key]" time="0.033"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d42_test_authorization" name="test_invalid_review_permission_is_refused_without_consuming_token[wrong_packet]" time="0.023"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d42_test_authorization" name="test_invalid_review_permission_is_refused_without_consuming_token[forged]" time="0.027"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d42_test_authorization" name="test_invalid_review_permission_is_refused_without_consuming_token[expired]" time="0.021"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d42_test_authorization" name="test_invalid_review_permission_is_refused_without_consuming_token[future]" time="0.026"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d42_test_authorization" name="test_invalid_review_permission_is_refused_without_consuming_token[malformed]" time="0.023"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d42_test_authorization" name="test_invalid_review_permission_is_refused_without_consuming_token[missing]" time="0.022"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d42_test_authorization" name="test_concurrent_test_token_consumption_has_one_winner" time="0.042"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d42_signed_review_integration" name="test_signed_real_disposable_packet_does_not_authorize_takeover" time="0.168"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d36_readonly_inspection" name="test_unclean_assignment_can_be_copied_for_readonly_inspection_without_takeover" time="0.097"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase></testsuite></testsuites>

@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="7" time="1.366" timestamp="2026-12-14T21:51:13.210981+00:00" hostname="e2b.local"><testcase classname="tests.test_f03_d43_interrupted_inspection" name="test_live_owner_and_clean_record_are_refused_without_mutation" time="0.173"><failure message="AssertionError: Regex pattern did not match.&#10;  Expected regex: 'not marked interrupted'&#10;  Actual message: 'inspection file is not private and regular: f03-ownership.json'">tests/test_f03_d43_interrupted_inspection.py:23: in test_live_owner_and_clean_record_are_refused_without_mutation
+    with pytest.raises(RecoveryInspectionRefused, match='not marked interrupted'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: Regex pattern did not match.
+E     Expected regex: 'not marked interrupted'
+E     Actual message: 'inspection file is not private and regular: f03-ownership.json'</failure><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f03_d43_interrupted_inspection" name="test_populated_unclean_review_preserves_reserved_state_and_refuses_takeover" time="0.140"><failure message="iot.f03_owned_recovery_inspection.RecoveryInspectionRefused: inspection file is not private and regular: f03-ownership.json">tests/test_f03_d43_interrupted_inspection.py:46: in test_populated_unclean_review_preserves_reserved_state_and_refuses_takeover
+    result = inspect_interrupted(assignment)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+iot/f03_owned_recovery_inspection.py:112: in inspect_interrupted
+    metadata, data = _read_source(dirfd, name, required=i &lt; 2,
+iot/f03_owned_recovery_inspection.py:51: in _read_source
+    raise RecoveryInspectionRefused(f'inspection file is not private and regular: {name}')
+E   iot.f03_owned_recovery_inspection.RecoveryInspectionRefused: inspection file is not private and regular: f03-ownership.json</failure><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d42_disposable_review" name="test_populated_possible_send_survives_supervised_child_death_and_review" time="0.155"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+D42_SUPERVISION {"death_confirmed_wait_status": -9, "descendants_tested": false, "elapsed_seconds": 0.0011352120000083232, "fault": "blocked_pipe_read_not_paho", "pidfd_used": true}
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d42_disposable_review" name="test_review_refuses_clean_assignment_without_changing_baseline" time="0.045"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d42_disposable_review" name="test_live_same_process_f03_owner_excludes_second_admission_and_review" time="0.045"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d42_disposable_review" name="test_inherited_flock_remains_held_after_direct_parent_death" time="0.112"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+D42_INHERITED_FLOCK {"descendant_pidfd_terminated": true, "direct_child_dead": true, "interrupted_admission_refused": true, "lock_survived_parent": true}
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_d36_readonly_inspection" name="test_unclean_assignment_can_be_copied_for_readonly_inspection_without_takeover" time="0.087"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase></testsuite></testsuites>
