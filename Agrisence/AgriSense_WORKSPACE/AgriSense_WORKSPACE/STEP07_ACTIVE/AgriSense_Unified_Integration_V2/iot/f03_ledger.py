@@ -108,15 +108,20 @@ class transaction:
     command and its outbox intent are one durable fact.
     """
 
-    def __init__(self, conn: sqlite3.Connection, *, immediate: bool = True):
+    def __init__(self, conn: sqlite3.Connection, *, immediate: bool = True, _join_issuance: bool = False):
         self._conn = conn
         self._immediate = immediate
+        self._join_issuance = _join_issuance
         self._opened = False
 
     def __enter__(self):
         if self._conn.in_transaction:
+            if self._join_issuance:
+                return self._conn
             raise sqlite3.ProgrammingError(
                 'F03 refuses to join a caller-owned transaction')
+        if self._join_issuance:
+            raise sqlite3.ProgrammingError('issuance transaction must already be owned')
         self._conn.execute('BEGIN IMMEDIATE' if self._immediate else 'BEGIN')
         self._opened = True
         return self._conn
@@ -217,7 +222,8 @@ class SubmissionResult:
 
 
 def submit(conn: sqlite3.Connection, submission: CommandSubmission, *,
-           now_utc: str, command_id: str | None = None
+           now_utc: str, command_id: str | None = None,
+           _join_issuance: bool = False
            ) -> SubmissionResult:
     """Record a command and its initial outbox intent in one transaction.
 
@@ -229,7 +235,7 @@ def submit(conn: sqlite3.Connection, submission: CommandSubmission, *,
     """
     digest = submission.request_digest()
 
-    with transaction(conn):
+    with transaction(conn, _join_issuance=_join_issuance):
         # A02: submission admits the instant before anything is recorded against it, so a
         # regressed clock is refused here rather than silently becoming the basis for an
         # expiry comparison. Inside the transaction, so the high-water moves atomically

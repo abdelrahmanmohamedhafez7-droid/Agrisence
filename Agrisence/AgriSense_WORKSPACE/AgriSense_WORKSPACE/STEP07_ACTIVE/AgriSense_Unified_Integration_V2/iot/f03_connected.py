@@ -830,7 +830,7 @@ def current_authority(conn: sqlite3.Connection, node_id: str) -> CurrentAuthorit
 # --------------------------------------------------------------------------- #
 
 def bind_issued_wire(conn: sqlite3.Connection, *, command_id: str, frame: dict,
-                     now_utc: str) -> str:
+                     now_utc: str, _join_issuance: bool = False) -> str:
     """Persist the exact issued F01 v3 message digest alongside the durable command.
 
     ``wire`` is the structure :func:`iot.f03_wire.build_wire_command` returns, before
@@ -938,7 +938,7 @@ def bind_issued_wire(conn: sqlite3.Connection, *, command_id: str, frame: dict,
             'issued wire message names a session that is not the current durable authority; '
             'the binding would describe an issuance that did not happen')
     authority_revision = int(snapshot['authority_revision'])
-    with transaction(conn):
+    with transaction(conn, _join_issuance=_join_issuance):
         row = conn.execute(
             'SELECT wire_sha256, wire_payload_sha256, wire_session_id, '
             '       wire_credential_id, wire_device_id, wire_issuer_node, '
@@ -1027,3 +1027,56 @@ def stable_receipt_identity(message: F01.ValidatedMessage, *, source_id: str) ->
         'command_id': message.body.command_id,
         'source': source_id,
     })
+
+
+def next_durable_command_sequence(conn, *, node_id, boot_id, mode, environment):
+    """Derive a safe per-node/boot down-command high-water from all issued history.
+
+    Called only inside an owned IMMEDIATE issuance transaction. Existing incomplete,
+    malformed or ambiguous issuance is refused, not guessed or silently migrated.
+    Session changes do not reset the sequence. No new schema or counter is needed:
+    serialized immutable issued content is the authoritative high-water.
+    """
+    import hashlib
+    import json
+    import rfc8785
+    from iot import f01_contracts as F01, f03_ledger, f03_wire
+    from iot.f03_schema import require_live_owned_handle
+    require_live_owned_handle(conn, consumer='next_durable_command_sequence')
+    if not conn.in_transaction:
+        raise ConnectedAuthorityRefused('durable issuance requires an owned transaction')
+    rows = conn.execute('SELECT command_id,wire_payload,wire_payload_sha256,wire_sha256,wire_session_id,wire_device_id,wire_issuer_node,wire_authority_revision,wire_credential_id '
+                        'FROM f03_command_ledger WHERE node_id=? AND mode=? AND environment=?',
+                        (node_id,mode,environment)).fetchall()
+    seen = set()
+    high = -1
+    for command_id,payload,payload_sha,wire_sha,session,device,issuer,revision,credential in rows:
+        if (payload is None or not session or not wire_sha or payload_sha != wire_sha or
+                not device or issuer != node_id or type(revision) is not int or revision < 1 or not credential):
+            raise ConnectedAuthorityRefused('legacy incomplete issuance prevents safe sequence allocation')
+        try:
+            raw = bytes(payload)
+            content = json.loads(raw)
+            if rfc8785.dumps(content) != raw or hashlib.sha256(raw).hexdigest() != wire_sha:
+                raise ValueError('noncanonical or mismatched content')
+            wrapper = rfc8785.dumps({'content':content, 'session_id':session, 'sha256':wire_sha})
+            msg = F01.validate_message(wrapper,expected_deployment=F01.Deployment(mode,environment),
+                                       expected_protocol_version=F01.PROTOCOL_VERSION_V3)
+            cmd = f03_ledger.get_command(conn, command_id)
+            body = msg.body
+            if (msg.kind != 'command' or msg.node_id != node_id or cmd is None or cmd.device_id != device or
+                    (body.command_id,body.operation_id,body.operation_version,body.resource.resource_type,
+                     body.resource.resource_key,body.intent,body.expires_at) !=
+                    (cmd.command_id,cmd.operation_id,cmd.operation_version,cmd.resource_type,
+                     cmd.resource_key,f03_wire.INTENT_TO_WIRE[cmd.intent][1],cmd.expires_at_utc) or
+                    content['body']['parameters'] != f03_wire.command_wire_parameters(cmd.intent,cmd.parameters)):
+                raise ValueError('wire and durable command differ')
+        except Exception as exc:
+            raise ConnectedAuthorityRefused('malformed historical issuance prevents sequence allocation') from exc
+        key = (msg.boot_id, msg.sequence)
+        if key in seen:
+            raise ConnectedAuthorityRefused('ambiguous historical issuance sequence')
+        seen.add(key)
+        if msg.boot_id == boot_id:
+            high = max(high,msg.sequence)
+    return high + 1 if high >= 1 else 1

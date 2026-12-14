@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="6" time="0.792" timestamp="2026-12-14T07:58:59.760200+00:00" hostname="e2b.local"><testcase classname="tests.test_f04_durable_issuance" name="test_restart_sequences_progress_and_exact_replay_is_immutable" time="0.157" /><testcase classname="tests.test_f04_durable_issuance" name="test_request_conflict_is_refused_without_new_sequence" time="0.053" /><testcase classname="tests.test_f04_durable_issuance" name="test_historical_highwater_is_used_from_real_wire_record" time="0.047"><failure message="iot.f03_prepare.PreparationRefused: the domain refused to prepare an operation: an incompatible active simulated operation 'sim-f03-091a77c4a0e8023103d44c54351e25b1' already exists for this resource (status='simulated_running'); fail or cancel it first">iot/f03_prepare.py:111: in prepare_pump_request
+    created = pump.create_operation(
+services/pump_simulation.py:1558: in create_operation
+    raise PumpSimulationError(
+E   services.pump_simulation.PumpSimulationError: an incompatible active simulated operation 'sim-f03-091a77c4a0e8023103d44c54351e25b1' already exists for this resource (status='simulated_running'); fail or cancel it first
+
+The above exception was the direct cause of the following exception:
+tests/test_f04_durable_issuance.py:49: in test_historical_highwater_is_used_from_real_wire_record
+    authority=_prepare(ledger,pump,'next-sequence',now=ts)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_f04_pump_connected.py:178: in _prepare
+    return prepare_pump_request(
+iot/f03_prepare.py:116: in prepare_pump_request
+    raise PreparationRefused(
+E   iot.f03_prepare.PreparationRefused: the domain refused to prepare an operation: an incompatible active simulated operation 'sim-f03-091a77c4a0e8023103d44c54351e25b1' already exists for this resource (status='simulated_running'); fail or cancel it first</failure></testcase><testcase classname="tests.test_f04_durable_issuance" name="test_legacy_incomplete_stop_is_not_fabricated_or_reissued" time="0.052" /><testcase classname="tests.test_f04_durable_issuance" name="test_malformed_historical_issuance_blocks_new_allocation" time="0.042" /><testcase classname="tests.test_f04_durable_issuance" name="test_only_owned_transaction_can_allocate_sequence" time="0.043" /></testsuite></testsuites>

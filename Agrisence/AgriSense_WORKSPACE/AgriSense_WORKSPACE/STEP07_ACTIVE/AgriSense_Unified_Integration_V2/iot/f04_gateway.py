@@ -241,10 +241,6 @@ class Gateway:
         self._received = 0
         self._refused = 0
         self._stage_counts: dict[str, int] = {}
-        # CP02 A3: monotonic per-gateway issue sequence, so two commands issued in
-        # the same instant still carry distinct F01 sequence numbers. In memory on
-        # purpose: it is not durable state and must not become a second ledger.
-        self._issue_sequence = 0
 
     # -- introspection for evidence ------------------------------------------ #
     @property
@@ -943,118 +939,80 @@ class Gateway:
             raise GatewayRefused(GatewayRefusal(
                 'bridge', 'submission_names_no_node', boundary='f03_connected'))
 
-        # 3. Current authority, from durable state. Never a caller argument, and
-        #    the optional ``authority=`` parameter exists only for backwards
-        #    compatibility and is ignored in favour of the durable read.
-        try:
-            current = connected.current_authority(self._ledger_conn, node_id)
-        except Exception as exc:              # noqa: BLE001
-            raise GatewayRefused(GatewayRefusal(
-                'authority', 'no_current_authority_for_issue',
-                boundary='f03_connected',
-                detail=f'{type(exc).__name__}: {str(exc)[:180]}',
-                side_effect_attempted=False)) from exc
-        if authority is not None and getattr(authority, 'authority_revision', None) \
-                != current.authority_revision:
-            raise GatewayRefused(GatewayRefusal(
-                'authority', 'caller_authority_is_not_current', boundary='f03_connected',
-                detail='the supplied authority differs from the durable current '
-                       'authority; the durable one is used and the disagreement is '
-                       'reported rather than silently preferred either way'))
-
+        # One F03 IMMEDIATE transaction serializes history validation, exact
+        # request identity, submission/supersession, F01 construction and binding.
+        # Owner admission/binding remains in its separate store outside this lock.
         now = self._now()
         command_id = 'cmd-' + uuid.uuid4().hex
-
-        # 4. The frame is derived from the submission and the identity we minted.
         try:
-            frame = connected.build_connected_command(
-                command=_FrameCommand(command_id=command_id,
-                                      operation_id=getattr(
-                                          getattr(submission, 'operation', None),
-                                          'operation_id', ''),
-                                      # SC02. ``OperationIdentity`` names the field
-                                      # ``operation_version``; CP03 read ``version``,
-                                      # which does not exist, so every operation was
-                                      # silently issued at version 1. A silently
-                                      # defaulted version is indistiguishable from a
-                                      # genuine v1, so the field is now read by name
-                                      # and an absent or non-positive version is
-                                      # refused rather than guessed.
-                                      operation_version=_require_operation_version(
-                                          getattr(submission, 'operation', None)),
-                                      resource_type=submission.resource.resource_type,
-                                      resource_key=submission.resource.resource_key,
-                                      intent=submission.intent,
-                                      parameters=dict(submission.parameters or {}),
-                                      expires_at_utc=submission.expires_at_utc,
-                                      node_id=node_id),
-                command_boot_id=current.boot_id,
-                session_id=current.session_id,
-                sequence=int(getattr(self, '_issue_sequence', 0)) + 1,
-                event_id=f'ev-out-{command_id}',
-                binding_revision=current.binding_revision,
-                mode='simulation',
-                environment=self._environment,
-                sent_at_utc=now)
-        except Exception as exc:              # noqa: BLE001
+            with ledger.transaction(self._ledger_conn):
+                current = connected.current_authority(self._ledger_conn, node_id)
+                if (current.device_id != submission.device.device_id or
+                        submission.scope.mode != 'simulation' or submission.scope.environment != self._environment):
+                    raise ValueError('submission does not match current issuance authority or deployment')
+                if authority is not None and getattr(authority, 'authority_revision', None) != current.authority_revision:
+                    raise ValueError('caller authority is not current')
+                existing = ledger.find_by_request(self._ledger_conn, submission.scope, submission.request_id)
+                # Validate every persisted issuance, including immutable snapshots,
+                # before allocating or claiming an idempotent replay is qualified.
+                seq = connected.next_durable_command_sequence(self._ledger_conn, node_id=node_id,
+                    boot_id=current.boot_id, mode=submission.scope.mode, environment=self._environment)
+                if existing is not None:
+                    result = ledger.submit(self._ledger_conn, submission, now_utc=now,
+                                           command_id=command_id, _join_issuance=True)
+                    if result.outcome == 'idempotent_replay':
+                        # A legacy missing-wire record is not reconstructible. Never
+                        # mint a replacement or report an incomplete issuance as success.
+                        row = self._ledger_conn.execute(
+                            'SELECT wire_payload,wire_sha256,wire_session_id FROM f03_command_ledger WHERE command_id=?',
+                            (existing.command_id,)).fetchone()
+                        if row is None or row[0] is None or not row[1] or not row[2]:
+                            raise ValueError('legacy incomplete issuance cannot be recovered')
+                        snapshot = self._ledger_conn.execute(
+                            'SELECT wire_session_id,wire_credential_id,wire_device_id,wire_issuer_node,wire_authority_revision '
+                            'FROM f03_command_ledger WHERE command_id=?',(existing.command_id,)).fetchone()
+                        if tuple(snapshot) != (current.session_id,current.credential_id,current.device_id,
+                                                current.node_id,current.authority_revision):
+                            raise ValueError('issued authority no longer current')
+                        replay_wire = connected._revalidated_command(self._ledger_conn, {'command_id':existing.command_id,
+                            'node_id':existing.node_id,'wire_payload':bytes(row[0]),'wire_sha256':row[1]})
+                        if replay_wire.binding_revision != current.binding_revision:
+                            raise ValueError('issued binding revision is no longer current')
+                else:
+                    frame = connected.build_connected_command(
+                        command=_FrameCommand(command_id=command_id,
+                            operation_id=submission.operation.operation_id,
+                            operation_version=_require_operation_version(submission.operation),
+                            resource_type=submission.resource.resource_type,
+                            resource_key=submission.resource.resource_key,intent=submission.intent,
+                            parameters=dict(submission.parameters or {}),expires_at_utc=submission.expires_at_utc,
+                            node_id=node_id), command_boot_id=current.boot_id,session_id=current.session_id,
+                        sequence=seq,event_id=f'ev-out-{command_id}',binding_revision=current.binding_revision,
+                        mode='simulation',environment=self._environment,sent_at_utc=now)
+                    result = ledger.submit(self._ledger_conn,submission,now_utc=now,command_id=command_id,
+                                           _join_issuance=True)
+                    if result.command is not None and result.command.command_id == command_id:
+                        digest = connected.bind_issued_wire(self._ledger_conn,command_id=command_id,
+                                                           frame=frame,now_utc=now,_join_issuance=True)
+                        if connected.current_authority(self._ledger_conn,node_id) != current:
+                            raise ValueError('authority changed during issuance')
+                        if connected.issued_wire_digest(self._ledger_conn,command_id) != digest:
+                            raise ValueError('issued wire binding is not durable')
+        except Exception as exc:                  # noqa: BLE001
             raise GatewayRefused(GatewayRefusal(
-                'bridge', 'issued_frame_not_buildable', boundary='f03_wire',
-                detail=f'{type(exc).__name__}: {str(exc)[:180]}',
-                side_effect_attempted=False)) from exc
+                'domain','durable_issuance_refused',boundary='f03_connected',
+                detail=f'{type(exc).__name__}: {str(exc)[:180]}',side_effect_attempted=False)) from exc
 
-        # 5. Submit with the explicit id, so the frame and the row name one command.
-        try:
-            result = ledger.submit(self._ledger_conn, submission, now_utc=now,
-                                   command_id=command_id)
-        except Exception as exc:              # noqa: BLE001
-            raise GatewayRefused(GatewayRefusal(
-                'domain', 'submit_refused', boundary='f03_ledger',
-                detail=f'{type(exc).__name__}: {str(exc)[:180]}',
-                side_effect_attempted=True)) from exc
-
-        # A replay resolves to the EXISTING command. Its frame was issued for that
-        # command; rebuilding for the minted id would be a second issue, which is not
-        # what a retry means.
-        if result.command is None or result.command.command_id != command_id:
-            if stop_owner is not None and result.outcome == 'idempotent_replay':
-                try:
-                    stop_owner.bind_stop_command(ledger=self._ledger_conn, submission=submission,
-                                                 command_id=result.command.command_id, now=self._clock())
-                except Exception as exc:          # noqa: BLE001
-                    raise GatewayRefused(GatewayRefusal(
-                        'domain', 'stop_owner_binding_refused', boundary='pump_simulation',
-                        detail=f'{type(exc).__name__}: {str(exc)[:180]}',
-                        side_effect_attempted=True)) from exc
-            return result
-
-        # 6. Bind the exact bytes and verify the binding is what was built.
-        try:
-            digest = connected.bind_issued_wire(
-                self._ledger_conn, command_id=command_id, frame=frame, now_utc=now)
-        except Exception as exc:              # noqa: BLE001
-            raise GatewayRefused(GatewayRefusal(
-                'domain', 'issued_wire_binding_refused', boundary='f03_connected',
-                detail=f'{type(exc).__name__}: {str(exc)[:180]}',
-                side_effect_attempted=True)) from exc
-        durable = connected.issued_wire_digest(self._ledger_conn, command_id)
-        if durable is None or durable != digest:
-            raise GatewayRefused(GatewayRefusal(
-                'domain', 'issued_wire_binding_not_durable', boundary='f03_ledger',
-                detail='the issued wire digest was not durably recorded; the command '
-                       'must not be dispatchable',
-                side_effect_attempted=True))
-        self._issue_sequence = getattr(self, '_issue_sequence', 0) + 1
-        if stop_owner is not None:
+        if stop_owner is not None and result.command is not None and result.outcome in ('recorded','idempotent_replay'):
             try:
                 stop_owner.bind_stop_command(ledger=self._ledger_conn, submission=submission,
-                                             command_id=command_id, now=self._clock())
+                                             command_id=result.command.command_id, now=self._clock())
             except Exception as exc:              # noqa: BLE001
-                # F03 is already committed; leave its residue non-effecting behind
-                # both stop dispatch guards, never pretend cross-DB atomicity.
+                # Owner binding remains a separate transaction. An issued F03
+                # residue cannot reach transport while the stop guards stay closed.
                 raise GatewayRefused(GatewayRefusal(
                     'domain', 'stop_owner_binding_refused', boundary='pump_simulation',
-                    detail=f'{type(exc).__name__}: {str(exc)[:180]}',
-                    side_effect_attempted=True)) from exc
+                    detail=f'{type(exc).__name__}: {str(exc)[:180]}',side_effect_attempted=True)) from exc
         return result
 
     def dispatch_claimed(self, claim, *, owner_token: str):

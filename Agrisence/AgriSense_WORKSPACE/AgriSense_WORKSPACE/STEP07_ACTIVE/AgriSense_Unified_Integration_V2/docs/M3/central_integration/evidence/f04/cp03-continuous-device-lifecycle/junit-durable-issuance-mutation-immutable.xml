@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.649" timestamp="2026-12-14T07:59:47.435011+00:00" hostname="e2b.local"><testcase classname="tests.test_f03_cp03_connected" name="test_FINAL_F02_same_content_rebind_under_replacement_authority_is_refused" time="0.140"><failure message="Failed: DID NOT RAISE ConnectedAuthorityRefused">tests/test_f03_cp03_connected.py:2658: in test_FINAL_F02_same_content_rebind_under_replacement_authority_is_refused
+    with pytest.raises(connected.ConnectedAuthorityRefused, match='different authority'):
+E   Failed: DID NOT RAISE ConnectedAuthorityRefused</failure></testcase></testsuite></testsuites>

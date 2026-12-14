@@ -82,7 +82,7 @@ def test_interruption_after_admission_before_f03_can_resume_exact_request(world,
     original=f03_ledger.submit
     def interrupt(*args,**kwargs): raise RuntimeError('injected before F03 commit')
     monkeypatch.setattr(f03_ledger,'submit',interrupt)
-    with pytest.raises(GatewayRefused,match='submit_refused'):
+    with pytest.raises(GatewayRefused,match='durable_issuance_refused'):
         gw.issue_command(submission=stop)
     assert f03_ledger.find_by_request(ledger,stop.scope,stop.request_id) is None
     with pump.store._connect() as c:
@@ -185,6 +185,7 @@ def test_dispatch_claim_check_rejects_prior_reservation(world):
 
 
 def test_missing_issued_wire_remains_unbound_without_replacement_and_original_lineage_survives(world,monkeypatch):
+    # New issuance interruption rolls F03 submit and supersession back atomically.
     from iot import f03_connected
     pump,ledger,stop,now,path,op=world
     gw,transport=gateway(ledger,pump,now)
@@ -192,47 +193,39 @@ def test_missing_issued_wire_remains_unbound_without_replacement_and_original_li
     original=f03_connected.bind_issued_wire
     def interrupt(*args,**kwargs): raise RuntimeError('injected issued-wire binding failure')
     monkeypatch.setattr(f03_connected,'bind_issued_wire',interrupt)
-    with pytest.raises(GatewayRefused,match='issued_wire_binding_refused'):
+    with pytest.raises(GatewayRefused,match='durable_issuance_refused'):
         gw.issue_command(submission=stop)
-    prior=f03_ledger.find_by_request(ledger,stop.scope,stop.request_id)
-    assert prior is not None
-    assert ledger.execute('SELECT wire_payload FROM f03_command_ledger WHERE command_id=?',(prior.command_id,)).fetchone()[0] is None
-    run=f03_ledger.get_command(ledger,run_id)
-    assert run is not None and run.disposition=='SUPERSEDED'
+    assert f03_ledger.find_by_request(ledger,stop.scope,stop.request_id) is None
+    assert f03_ledger.get_command(ledger,run_id).disposition=='AUTHORIZED'
     assert ledger.execute('SELECT resolved FROM f03_domain_link WHERE command_id=?',(run_id,)).fetchone()[0]
     monkeypatch.setattr(f03_connected,'bind_issued_wire',original)
-    with pytest.raises(GatewayRefused,match='stop_owner_binding_refused'):
-        gw.issue_command(submission=stop)
-    assert f03_ledger.find_by_request(ledger,stop.scope,stop.request_id).command_id==prior.command_id
-    assert len(f03_ledger.commands_for_operation(ledger,op['operation_id'],scoped_to=stop.scope))==2
-    assert pump.get(op['operation_id'],now=now)['status']=='simulated_running'
+    replay=gw.issue_command(submission=stop)
+    assert replay.outcome=='recorded' and replay.command.command_id
     assert not transport.sent
 
 
 def test_authority_change_between_issuance_and_binding_leaves_no_owner_binding(world,monkeypatch):
     from iot import f03_connected
-    from f04_test_support import record_f03_authority
     pump,ledger,stop,now,path,op=world
     gw,transport=gateway(ledger,pump,now)
     original=f03_connected.bind_issued_wire
     def replacement(*args,**kwargs):
         result=original(*args,**kwargs)
-        record_f03_authority(ledger,device_id='dev-1',session_id='new-session',authority_revision=2)
+        ledger.execute("UPDATE f03_current_authority SET session_id='new-session' WHERE node_id=?",(stop.device.node_id,))
         return result
     monkeypatch.setattr(f03_connected,'bind_issued_wire',replacement)
-    with pytest.raises(GatewayRefused,match='stop_owner_binding_refused'):
+    with pytest.raises(GatewayRefused,match='durable_issuance_refused'):
         gw.issue_command(submission=stop)
-    prior=f03_ledger.find_by_request(ledger,stop.scope,stop.request_id)
-    assert prior is not None
+    assert f03_ledger.find_by_request(ledger,stop.scope,stop.request_id) is None
     with pump.store._connect() as c:
         assert c.execute('SELECT count(*) FROM pump_stop_command_bindings').fetchone()[0]==0
     assert pump.get(op['operation_id'],now=now)['status']=='simulated_running' and not transport.sent
 
 
 def test_gateway_restart_reuses_down_sequence_and_device_refuses_stop(world,tmp_path):
-    """Actual issued wires expose the non-durable gateway sequence boundary.
+    """Previously failing restart node: durable issued wires must now progress.
 
-    No MQTT or owner lifecycle completion is claimed by this control.
+    The original blocker receipt is preserved. No MQTT lifecycle is claimed here.
     """
     import hashlib
     import json
@@ -252,12 +245,11 @@ def test_gateway_restart_reuses_down_sequence_and_device_refuses_stop(world,tmp_
     deploy=F01.Deployment('simulation',L.BROKER_ENV)
     run_msg=F01.validate_message(raw_run,expected_deployment=deploy,expected_protocol_version=F01.PROTOCOL_VERSION_V3)
     stop_msg=F01.validate_message(raw_stop,expected_deployment=deploy,expected_protocol_version=F01.PROTOCOL_VERSION_V3)
-    assert run_msg.sequence==stop_msg.sequence==1
+    assert run_msg.sequence==1 and stop_msg.sequence==2
     node=MainNodeSimulator(run_msg.node_id,run_msg.boot_id,run_msg.session_id,
         environment=L.BROKER_ENV,binding_revision=run_msg.binding_revision)
     receiver=DurablePumpReceiver(path=tmp_path/'sequence.sqlite',node=node,resource_key=run_msg.body.resource.resource_key,create=True)
     node.receive_pump_command(receiver,raw_run,now=now)
-    with pytest.raises(PumpReceiverRefused,match='sequence is stale'):
-        node.receive_pump_command(receiver,raw_stop,now=now)
-    assert receiver.snapshot(node,now=now)['state']=='running'
+    node.receive_pump_command(receiver,raw_stop,now=now)
+    assert receiver.snapshot(node,now=now)['state']=='stopped'
     assert not transport.sent  # production stop gates stayed closed
