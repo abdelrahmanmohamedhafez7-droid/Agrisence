@@ -653,3 +653,17 @@ STATUS=CP06_R2_CORRECTED_CANDIDATE_READY_FOR_INDEPENDENT_REVIEW; NEXT_ACTION=P4_
 R1/R2 remain unaccepted; all their evidence is preserved. INT05: actual stale main/camera R2 operations reproduced, then corrected with generation-bound handles/operations, retirement before recovery and failed-transition fail-closed semantics. INT06: actual Git whitespace misclassification reproduced; explicit prerequisites now distinguish BLOCKED from FAILED, retaining stdout/stderr/exit. See conformance/integration_reference/README.md R3 section and new evidence/CP06_R3_* files. Accepted models unchanged.
 
 STATUS=CP06_R3_CORRECTED_CANDIDATE_READY_FOR_INDEPENDENT_REVIEW; NEXT_ACTION=P4_CP06_R3_INDEPENDENT_CENTRAL_REVIEW. CP05 accepted, CP06 not accepted, CP07 unauthorized. No target/shared/physical qualification promotion, remote write, production implementation or device activity.
+
+
+## Independent P4 Central decision — CP06 acceptance
+
+CP06 R3 is ACCEPTED for finite inert host development conformance and the team test kit with documented qualifications. Original tested Arena candidate 003a6eadb23c77f359518a2faeb9f3e550653850; exact published candidate 88c47eed98739187139fa3bf178f707df8e50f29 with identical full tree 5e9aaeea893cca95a1cc5c8b2a2dfb5b4013863a and single parent ace3699447c407981b04b54a3f88ece5f962dd09. See evidence/CP06_INDEPENDENT_CENTRAL_ACCEPTANCE.json. All 93 publication-delta paths are within P4; 403 files, 402 manifest entries, and 176 JSON files verified in the candidate. Arena recorded 91/91 unified checks, 17 causal controls, and 11 supplementary CLI controls. Central prior independent checks used synthetic prevalidated claims (20 assertions) and the isolated unified run was 5 passed, 86 blocked, exit 2; no independent full pinned F01 execution claimed. Original local commit identities and evidence are retained; historical Git-object checks can block in a fresh clone. CP07 must document team-side reproducibility. No target, live, physical, canonical runtime or final shared qualification. TTL-01 is supplementary only; device absolute expiry mandatory.
+
+STATUS=CP06_ACCEPTED_BOUNDED_DEVELOPMENT_CONFORMANCE_WITH_DOCUMENTED_QUALIFICATIONS
+NEXT_ACTION=P4_CP07_COMPLETE_EMBEDDED_TEAM_GUIDE
+CP06_ACCEPTED=true
+CP07_AUTHORIZED=true
+FIRMWARE_CONTRACT_FREEZE=false
+LIVE_INTEROPERABILITY_ACCEPTED=false
+LANE_ACCEPTED=false
+PROJECT_ACCEPTED=false

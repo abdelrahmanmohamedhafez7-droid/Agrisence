@@ -1,0 +1,77 @@
+{
+  "decision": "CP06_ACCEPTED_BOUNDED_DEVELOPMENT_CONFORMANCE_WITH_DOCUMENTED_QUALIFICATIONS",
+  "issuer": "INDEPENDENT_P4_LANE_CENTRAL",
+  "scope": "FINITE_INERT_HOST_DEVELOPMENT_CONFORMANCE_AND_TEAM_TEST_KIT_ONLY",
+  "base_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+  "original_arena_candidate_commit": "003a6eadb23c77f359518a2faeb9f3e550653850",
+  "original_arena_candidate_parent": "76012aebc853ca05cfb214b81419173082c93cff",
+  "accepted_candidate_commit": "88c47eed98739187139fa3bf178f707df8e50f29",
+  "accepted_candidate_tree": "5e9aaeea893cca95a1cc5c8b2a2dfb5b4013863a",
+  "accepted_candidate_parent": "ace3699447c407981b04b54a3f88ece5f962dd09",
+  "publication_method": "Central reconstructed exact full tree from uploaded cumulative patch and accepted CP05 remote tree; verified full tree SHA before normal single-parent ref update; no Arena push, rebase, force or merge.",
+  "actual_uploaded_patch": {
+    "bytes": 6515303,
+    "sha256": "20d406c318ae94078f3295826f77dc1b0d0219c0fcb7fc72ebbc65f7e7d9542a",
+    "qualification": "Platform-generated cumulative patch; original ff vector preserved by reuse of existing accepted Git blob."
+  },
+  "verification": {
+    "remote_full_tree_match": true,
+    "remote_readback": "PASS",
+    "candidate_files": 403,
+    "manifest_entries": 402,
+    "json_files": 176,
+    "publication_changed_paths": 93,
+    "scope": "P4_ONLY; complete nontruncated recursive Git trees",
+    "immutable_cp05_files": 310,
+    "r1_evidence_preserved": 17,
+    "r2_evidence_preserved": 21,
+    "raw_vectors_preserved": 45,
+    "accepted_model_blobs": [
+      "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
+      "4e544291e3a70828b9bb5fb7c159225668674ef9"
+    ],
+    "arena_recorded": {
+      "unified_passed": 91,
+      "unified_total": 91,
+      "negative_controls": 17,
+      "supplementary_cli_controls": 11,
+      "runtime": "CPython 3.11.2; rfc8785 0.1.4 supplementary only"
+    },
+    "central_prior_independent": {
+      "synthetic_assertions_passed": 20,
+      "unified_passed": 5,
+      "unified_blocked": 86,
+      "unified_failed": 0,
+      "exit_code": 2,
+      "qualification": "Synthetic prevalidated lifecycle and scratch Git controls; missing pinned Git objects and RFC8785 in isolated workspace. Full pinned F01 run not independently reproduced."
+    }
+  },
+  "findings": {
+    "P4-INT-01": "CLOSED_IN_BOUNDED_HOST_SCOPE",
+    "P4-INT-02": "CLOSED_IN_BOUNDED_HOST_SCOPE",
+    "P4-INT-03": "CLOSED_IN_BOUNDED_HOST_SCOPE",
+    "P4-INT-04": "ACCOUNTED",
+    "P4-INT-05": "CLOSED_IN_BOUNDED_HOST_SCOPE",
+    "P4-INT-06": "CLOSED_IN_BOUNDED_HOST_SCOPE"
+  },
+  "qualifications": [
+    "Original R1/R2/R3 Arena commit objects are not established as remotely available; local original history diverged from publication ancestry. Original IDs and byte-identical evidence retained. The pinned historical Git-object checks may block in a fresh clone; CP07 must explicitly document and address team-side evidence reproducibility without misrepresenting the accepted verifier.",
+    "No native target firmware, live broker, backend interoperability, physical actuation or final shared contract qualification established.",
+    "SC01-SC04, final shared source, canonical runtime and G03/G04/F05 pending; TTL-01 supplementary only; device absolute expiry mandatory."
+  ],
+  "cp01_accepted": true,
+  "cp02_accepted": true,
+  "cp03_accepted": true,
+  "cp04_accepted": true,
+  "cp05_accepted": true,
+  "cp06_accepted": true,
+  "cp07_authorized": true,
+  "cp07_scope": "COMPLETE_DEVELOPMENT_HANDOFF_GUIDE_AND_PACKAGE_ONLY",
+  "firmware_contract_freeze": false,
+  "live_interoperability_accepted": false,
+  "physical_qualification": false,
+  "lane_accepted": false,
+  "project_accepted": false,
+  "merge_authorized": false,
+  "next_action": "P4_CP07_COMPLETE_EMBEDDED_TEAM_GUIDE"
+}
