@@ -29,6 +29,16 @@
   "entry_manifest_blob": "9ff4662f56743b608ce3a911a9193e14d193f65d",
   "entry_manifest_sha256": "da183bf71d4db1d0e58e62c1069f5a2082c1e04d8e9ee086afc3bcd132bfa001",
   "entry_manifest_entries": 60,
+  "published_subject_head": "de534d4a33cf159ed073528ace7aca7496ad2aaf",
+  "published_subject_tree": "9ac3de525aa52f27e6b75cc79f73e2765a0b5570",
+  "published_manifest_sha256_subject": "089cbd2d38b0b191776cda1f96387649ba28cf1c9d5e26aa962dc55b8fc64713",
+  "published_manifest_entries_subject": 82,
+  "readback_head": "9540eb0d4a3780c11e8ae7c1eb626c8eed9489c6",
+  "manifest_refresh_head": "be5ba554f407591e41cdd66e555017de87004831",
+  "manifest_refresh_tree": "acb08f07629046387ee539fa35b08b0f783decfc",
+  "manifest_refresh_sha256": "42952b4c3947df48c3f9fea012eaec0c4fb61ccc81e8088e08d7079d45de035d",
+  "manifest_refresh_entries": 83,
+  "authenticated_readback": "evidence/CP02_CORRECTIVE/10_AUTHENTICATED_READBACK.txt",
   "base_ancestor_of_entry": true,
   "previous_tested_ancestor_of_entry": true,
   "official_p6_advanced": false,
@@ -105,7 +115,11 @@
     "approval_decoder": {
       "package": "Pillow",
       "version": "13.0.0",
-      "discovered_from": ["models/cucumber/v1/requirements.txt", "models/cucumber/v1/environment.json", "requirements-unified.txt"],
+      "discovered_from": [
+        "models/cucumber/v1/requirements.txt",
+        "models/cucumber/v1/environment.json",
+        "requirements-unified.txt"
+      ],
       "wheel_sha256": "a625df9a2a5597fa5e5266e01aefc82604bb85d291e3547981e863560d75da6c",
       "install_scope": "disposable venv only (no global, no repo pin change)",
       "bundled_libjpeg": "pillow.libs/libjpeg-6dc8d115.so.62.4.0 (libjpeg-turbo 3.2.0) sha256 cc04bc42fd6296e81d24d13955fb95bd829624f6c74105eaf4a7fcf2ce42e048",
@@ -142,7 +156,13 @@
     "os": "Debian 12 (bookworm) x86_64",
     "system_python": "CPython 3.11.2 (/usr/bin/python3) - lacks pytest/rfc8785/jsonschema/Pillow/torch/numpy",
     "disposable_venv": "/tmp/agrisense_p6_cp01_venv (CPython 3.11.2, not committed)",
-    "pinned_packages": ["pytest==9.2.0", "rfc8785==0.1.4", "jsonschema==4.25.1", "openapi-spec-validator==0.7.2", "Pillow==13.0.0"],
+    "pinned_packages": [
+      "pytest==9.2.0",
+      "rfc8785==0.1.4",
+      "jsonschema==4.25.1",
+      "openapi-spec-validator==0.7.2",
+      "Pillow==13.0.0"
+    ],
     "sqlite3": "3.40.1",
     "p1_qualified_runtime_present": false,
     "cold_recovery_launched": false,
@@ -159,7 +179,11 @@
       "failed": 0,
       "skipped": 0,
       "errors": 0,
-      "evidence_label": ["ACTUAL_CONTRACT_EXECUTION", "SYNTHETIC_FIXTURE_CONTROL", "ACTUAL_ISOLATED_IMPLEMENTATION"]
+      "evidence_label": [
+        "ACTUAL_CONTRACT_EXECUTION",
+        "SYNTHETIC_FIXTURE_CONTROL",
+        "ACTUAL_ISOLATED_IMPLEMENTATION"
+      ]
     },
     "by_file": {
       "test_p6_cp01_contract_seam.py": 62,
@@ -177,9 +201,19 @@
       "test_p6_cp02_corrective_process_crash_consistency.py": 7,
       "test_p6_cp02_corrective_mutants.py": 5
     },
-    "prior_acceptance": {"collected": 149, "passed": 149, "failed": 0, "skipped": 0, "errors": 0},
+    "prior_acceptance": {
+      "collected": 149,
+      "passed": 149,
+      "failed": 0,
+      "skipped": 0,
+      "errors": 0
+    },
     "corrective_additions": 66,
-    "accepted_f01_suites_recheck": {"collected": 601, "passed": 601, "failed": 0},
+    "accepted_f01_suites_recheck": {
+      "collected": 601,
+      "passed": 601,
+      "failed": 0
+    },
     "existing_f04_camera_node": {
       "collected": 10,
       "passed": 9,

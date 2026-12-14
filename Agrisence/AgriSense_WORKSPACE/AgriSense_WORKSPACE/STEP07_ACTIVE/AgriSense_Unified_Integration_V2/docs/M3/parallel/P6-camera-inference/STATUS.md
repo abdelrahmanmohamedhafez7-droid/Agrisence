@@ -21,6 +21,9 @@
 | Base ancestry | `3649cc69…` is ancestor of entry (YES); `c4a80c63…` is ancestor of entry (YES) |
 | Accepted F01 source blob | `33b3d6330de56f6df14e97790a25e30c21a0f45f` (file SHA-256 `2798037d7aad2626723f629da272a2e69f1ff33de180b95a8661a8f9b0a58452`) — UNCHANGED |
 | Entry manifest (blob / sha) | blob `9ff4662f…`, sha256 `da183bf71d4db1d0e58e62c1069f5a2082c1e04d8e9ee086afc3bcd132bfa001` (60 entries, valid 60/60) |
+| Published subject commit (Directive 03) | `de534d4a33cf159ed073528ace7aca7496ad2aaf` (tree `9ac3de525aa52f27e6b75cc79f73e2765a0b5570`, parent `3e64ed1d…`) — corrective code, tests, evidence, packet docs, manifest (82 entries, sha256 `089cbd2d…`) |
+| Readback commit | `9540eb0d4a3780c11e8ae7c1eb626c8eed9489c6` (evidence-only: `10_AUTHENTICATED_READBACK.txt`) |
+| Manifest refresh commit(s) | `be5ba554f407591e41cdd66e555017de87004831` (83 entries, sha256 `42952b4c3947df48c3f9fea012eaec0c4fb61ccc81e8088e08d7079d45de035d`, valid 83/83) and any later manifest-only refresh |
 
 Entry binding evidence: `evidence/CP02_CORRECTIVE/01_ENTRY_BINDING.txt`. Original failures reproduced before any fix: `evidence/CP02_CORRECTIVE/02_ORIGINAL_FAILURE_REPRODUCERS.txt`; post-fix transition on the same inputs: `evidence/CP02_CORRECTIVE/03_POST_FIX_TRANSITION.txt`.
 
@@ -101,7 +104,7 @@ See `INTERFACE_REGISTER.md`: P5/G01 (trusted principal/scope, protected storage,
 
 ## 10. Publication record
 
-Execution branch `arena/05177125-agrisence`; non-force ancestry-preserving push to this ref only. Official `parallel/p6-g03-camera-inference` left at base `3649cc69…` (not advanced). `HANDOFF_MANIFEST.json` regenerated from the staged Git index (Git-tree blobs, no filesystem walk, manifest not self-hashed) and verified against the published commit by `p6_manifest_tool.py verify`. Exact HEAD/tree/parent and manifest SHA-256 returned in the Directive 03 final report; authenticated readback recorded in `evidence/CP02_CORRECTIVE/10_AUTHENTICATED_READBACK.txt`.
+Execution branch `arena/05177125-agrisence`; non-force ancestry-preserving push to this ref only. Official `parallel/p6-g03-camera-inference` left at base `3649cc69…` (not advanced). `HANDOFF_MANIFEST.json` regenerated from the staged Git index (Git-tree blobs, no filesystem walk, manifest not self-hashed) and verified against the published commit by `p6_manifest_tool.py verify`. Exact HEAD/tree/parent and manifest SHA-256 returned in the Directive 03 final report; authenticated readback recorded in `evidence/CP02_CORRECTIVE/10_AUTHENTICATED_READBACK.txt` (readback of subject commit `de534d4a…`, tree `9ac3de52…`: remote tree match YES, all three P6 namespace subtree hashes match remote, manifest sha256 `089cbd2d…` local=remote, ancestors base/previous-tested/entry all YES, frozen subject 26/26 unchanged, F01 blob `33b3d633…`, official ref `3649cc69…` NOT advanced). Subsequent commits `9540eb0d…` (readback evidence) and `be5ba554…` (manifest refresh to 83 entries, sha256 `42952b4c…`) are evidence/manifest-only; the executable subject is unchanged since `de534d4a…`.
 
 `NO_MERGE=true NO_PRODUCTION=true NO_PHYSICAL_ACTUATION=true NO_OTHER_LANE_MODIFICATION=true NO_CP03_IMPLEMENTATION=true NO_DEPENDENCY_REPIN=true`
 
