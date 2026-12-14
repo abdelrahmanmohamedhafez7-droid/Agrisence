@@ -1,3 +1,7 @@
+# P1-05-CP09 final runbook errata — status & guidance
+
+Directive 34 errata applied on `arena/f4ef7b58-agrisence` from `2432a36da9eeb875887c56a33bc900929a5dcbdd`: `transport_controls.sh "$R" "$Q"` two-argument invocation, `set -euo pipefail` staged recovery exit-`10`/`0` checks (`run_expect`), `model_smoke.py` nonzero exit propagation with diagnostic preservation, and `startup_probe.py` (`observe_owned.py`) as the sole supported guarded-startup path (`evidence/CP09-ERRATA/P1_05_CP09_ERRATA_VALIDATION.json`).
+
 # P1-05-CP09 final documentation closure — status & guidance
 
 On `arena/f4ef7b58-agrisence` (entry `ce4864d0b7b10a98d0245ec24b17d6194c6a4716`, parent `2df3a056fa09b2c91a0ad437ab1b492c401cecc9` matching `parallel/p1-runtime-recovery`), [`DEPLOYMENT_PREPARATION.md`](DEPLOYMENT_PREPARATION.md) incorporates bounded Corrections A–F (`P1_FINAL_CANDIDATE_READY_FOR_INDEPENDENT_ACCEPTANCE`):

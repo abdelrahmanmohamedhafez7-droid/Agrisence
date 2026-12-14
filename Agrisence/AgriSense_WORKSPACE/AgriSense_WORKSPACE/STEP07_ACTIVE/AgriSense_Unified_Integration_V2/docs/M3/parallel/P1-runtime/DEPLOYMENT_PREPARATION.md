@@ -116,18 +116,33 @@ usage: recover_runtime.py [-h] [--broker BROKER] [--seed-from SEED_FROM]
 - **VALID:** `python3 -B scripts/parallel/p1-runtime/recover_runtime.py recover "$R" --cold --broker "$Q" --evidence "$E" --entry "$QUALIFIED_SUBJECT"`
 
 ### B.4 Staged Boundary (`--stop-after`), Resume, and Utility Commands
+Under `set -euo pipefail`, bounded `--stop-after C03|C07|C08|C10` runs return exit code **`10`** (`PARTIAL_STOPPED_AFTER_Cxx`), while `--stop-after C13` and full-prefix `resume` return exit code **`0`** (`COLD_RUNTIME_QUALIFIED`). Unexpected exit codes (such as `20` `BLOCKED` or `2` CLI error) **must** abort the sequence immediately without executing subsequent stages, preserving the same `$R`/`$Q`/`$E` roots and immutable `--entry`:
+
 ```bash
+set -euo pipefail
 S=scripts/parallel/p1-runtime
+ENTRY="f2b79f4580686f2c9b71614b335bb06bd35d9e1f"
+
+run_expect() {
+  local expected_rc="$1"
+  shift
+  local rc=0
+  "$@" || rc=$?
+  if [ "$rc" -ne "$expected_rc" ]; then
+    echo "ERROR: expected exit $expected_rc, got $rc for: $*" >&2
+    return 1
+  fi
+}
 
 # Bounded staged execution against qualified subject f2b79f4580686f2c9b71614b335bb06bd35d9e1f (R7-A..R7-E pattern):
-python3 -B "$S/recover_runtime.py" recover "$R" --cold --broker "$Q" --evidence "$E" --entry f2b79f4580686f2c9b71614b335bb06bd35d9e1f --stop-after C03
-python3 -B "$S/recover_runtime.py" resume  "$R" --cold --broker "$Q" --evidence "$E" --entry f2b79f4580686f2c9b71614b335bb06bd35d9e1f --stop-after C07
-python3 -B "$S/recover_runtime.py" resume  "$R" --cold --broker "$Q" --evidence "$E" --entry f2b79f4580686f2c9b71614b335bb06bd35d9e1f --stop-after C08
-python3 -B "$S/recover_runtime.py" resume  "$R" --cold --broker "$Q" --evidence "$E" --entry f2b79f4580686f2c9b71614b335bb06bd35d9e1f --stop-after C10
-python3 -B "$S/recover_runtime.py" resume  "$R" --cold --broker "$Q" --evidence "$E" --entry f2b79f4580686f2c9b71614b335bb06bd35d9e1f --stop-after C13
+run_expect 10 python3 -B "$S/recover_runtime.py" recover "$R" --cold --broker "$Q" --evidence "$E" --entry "$ENTRY" --stop-after C03
+run_expect 10 python3 -B "$S/recover_runtime.py" resume  "$R" --cold --broker "$Q" --evidence "$E" --entry "$ENTRY" --stop-after C07
+run_expect 10 python3 -B "$S/recover_runtime.py" resume  "$R" --cold --broker "$Q" --evidence "$E" --entry "$ENTRY" --stop-after C08
+run_expect 10 python3 -B "$S/recover_runtime.py" resume  "$R" --cold --broker "$Q" --evidence "$E" --entry "$ENTRY" --stop-after C10
+run_expect  0 python3 -B "$S/recover_runtime.py" resume  "$R" --cold --broker "$Q" --evidence "$E" --entry "$ENTRY" --stop-after C13
 
 # Idempotent full-prefix reuse verification (R7-F pattern):
-python3 -B "$S/recover_runtime.py" resume "$R" --cold --broker "$Q" --evidence "$E" --entry f2b79f4580686f2c9b71614b335bb06bd35d9e1f
+run_expect  0 python3 -B "$S/recover_runtime.py" resume  "$R" --cold --broker "$Q" --evidence "$E" --entry "$ENTRY"
 
 # Inspect inventory / verify locked inputs / plan:
 python3 -B "$S/recover_runtime.py" inventory "$R"
@@ -144,7 +159,7 @@ python3 -B "$S/qualify_packages.py" --new-runtime "$R" "<OUTPUT_EVIDENCE_DIR>"
 python3 -B "$S/export_cold_evidence.py" \
   --evidence "$E" \
   --dest "<DEST_DIR>" \
-  --entry f2b79f4580686f2c9b71614b335bb06bd35d9e1f \
+  --entry "$ENTRY" \
   --exec-repo "$EXEC_REPO" \
   --pub-repo "<PUBLICATION_REPO>" \
   --diagnostic-dest "<DIAG_DEST_DIR>" \
@@ -309,122 +324,29 @@ Every runtime/operational component lives in a distinct owner-owned directory (`
 > **Packaging Non-Implementation Notice:** As documented in `REMAINING_GAPS_AND_DEPENDENCIES.md` §C, **no `systemd` units, Dockerfiles, Kubernetes manifests, or external TLS reverse-proxy configs are implemented or shipped** in this release candidate. Do not assume an unimplemented service manager exists.
 
 ### F.2 Supported Guarded Startup Harness (`startup_probe.py`)
-The accepted loopback server probe is invoked directly with the qualified `$R/venv/bin/python`:
-```bash
-"$R/venv/bin/python" -B scripts/parallel/p1-runtime/startup_probe.py "$R"
-```
-This was executed live in `r7-20261214T044845Z` `C11` (`health_status: 200`, `guard_pass: true`, `listener: true`, `database_descriptors_pass: true`, `cleanup.pass_: true`).
-
-### F.3 Complete Bounded Loopback Guarded Startup Operational Sequence (`a3_launch.py`)
-When invoking `a3_launch.py --mode server` directly as a bounded non-root loopback probe (matching `startup_probe.py` / `a3_serve.py` / `a3_db_guard.py`), every binding below is mandatory (**illustrative bounded operational sequence; do not treat disposable `$ASSIGNED_DIR/state.sqlite3` as a production persistent store**):
-
+The **only** supported operational guarded-startup verification path is `scripts/parallel/p1-runtime/startup_probe.py`, invoked directly with the qualified `$R/venv/bin/python` against an owner-private `0700` non-symlink prefix outside the repository:
 ```bash
 set -euo pipefail
-umask 0077
-
-# 1. Qualified interpreter identity check
-R="/absolute/private/runtime-root"
-BACKEND="/absolute/immutable/source/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2"
-PY="$R/venv/bin/python"
-test "$(readlink -f "$PY")" = "$R/python312/bin/python3.12"
-
-# 2. Private directory creation (owner-private 0700, outside Git repo)
-A3_SCRATCH=$(mktemp -d /tmp/agrisence-a3-loopback.XXXXXXXX)
-ASSIGNMENTS="$A3_SCRATCH/assignments"
-ASSIGNED="$ASSIGNMENTS/proc-verify-01"
-install -d -m 0700 "$A3_SCRATCH" "$ASSIGNMENTS" "$ASSIGNED"
-DB_FILE="$ASSIGNED/state.sqlite3"
-test ! -e "$DB_FILE"
-
-# 3. Select free loopback-only port (127.0.0.1)
-PORT=$("$PY" -B -c "import socket; s=socket.socket(); s.bind(('127.0.0.1',0)); print(s.getsockname()[1]); s.close()")
-
-# 4. Launch guarded server in background with isolated env & A3 bindings
-#    (Ensure forbidden AGRISENCE_DB_PATH is unset; only AGRISENSE_DB_PATH is set)
-env -i \
-  PATH="/usr/bin:/bin" \
-  HOME="$A3_SCRATCH" \
-  XDG_CACHE_HOME="$A3_SCRATCH" \
-  TMPDIR="$A3_SCRATCH" \
-  AGRISENCE_RUNTIME_ROOT="$R" \
-  LD_LIBRARY_PATH="$R/deps/lib:$R/deps/lib64" \
-  AGRISENSE_DB_PATH="$DB_FILE" \
-  AGRISENCE_WEATHER_PROVIDER="none" \
-  A3_ROOT="$A3_SCRATCH" \
-  A3_DB_ASSIGNMENT_ROOT="$ASSIGNMENTS" \
-  A3_LANE_PROCESS_DIR="$ASSIGNED" \
-  A3_RUN_ID="cp09-verify" \
-  A3_POST_STATE_PATH="$A3_SCRATCH/post.json" \
-  A3_TRIPWIRE_PATH="$A3_SCRATCH/tripwire" \
-  A3_SERVER_ATTESTATION_PATH="$A3_SCRATCH/server.json" \
-  A3_REQUIRE_APP_ATTEST="1" \
-  A3_SERVER_BIND="127.0.0.1" \
-  YOLO_AUTOINSTALL="False" \
-  CUDA_VISIBLE_DEVICES="-1" \
-  OMP_NUM_THREADS="1" \
-  OPENBLAS_NUM_THREADS="1" \
-  TF_NUM_INTRAOP_THREADS="1" \
-  TF_NUM_INTEROP_THREADS="1" \
-  TF_CPP_MIN_LOG_LEVEL="2" \
-  "$PY" -E -s -S -B "$BACKEND/scripts/f02_b3_2_runtime/parallel_a3/a3_launch.py" \
-    --mode server --port "$PORT" \
-    >"$A3_SCRATCH/startup.log" 2>&1 &
-SERVER_PID=$!
-
-# 5. Cleanup trap: owned-process SIGTERM -> SIGKILL fallback & scratch removal
-cleanup_probe() {
-  if kill -0 "$SERVER_PID" 2>/dev/null; then
-    kill -TERM "$SERVER_PID" 2>/dev/null || true
-    for _ in $(seq 1 16); do
-      kill -0 "$SERVER_PID" 2>/dev/null || break
-      sleep 0.5
-    done
-    kill -0 "$SERVER_PID" 2>/dev/null && kill -KILL "$SERVER_PID" 2>/dev/null || true
-    wait "$SERVER_PID" 2>/dev/null || true
-  fi
-  rm -rf -- "$A3_SCRATCH"
-}
-trap cleanup_probe EXIT
-
-# 6. Readiness check (loopback 127.0.0.1 only, no proxy)
-READY=0
-for _ in $(seq 1 60); do
-  if ! kill -0 "$SERVER_PID" 2>/dev/null; then
-    echo "FAIL: server exited early" >&2; tail -n 50 "$A3_SCRATCH/startup.log" >&2; exit 1
-  fi
-  if "$PY" -IB -c "import urllib.request,json; r=urllib.request.urlopen('http://127.0.0.1:$PORT/api/v1/health',timeout=2); d=json.loads(r.read()); assert r.status==200 and d['actuation_enabled'] is False" 2>/dev/null; then
-    READY=1; break
-  fi
-  sleep 0.5
-done
-test "$READY" = "1"
-
-# 7. Database ownership and mandatory safety attestation verification (a3-server-db-attestation-v1)
-"$PY" -IB - "$A3_SCRATCH/server.json" "$SERVER_PID" "$DB_FILE" <<'PY'
-import json, os, sys
-from pathlib import Path
-rec = json.loads(Path(sys.argv[1]).read_text())
-pid, db = int(sys.argv[2]), Path(sys.argv[3])
-assert rec['schema'] == 'a3-server-db-attestation-v1'
-assert rec['SERVER_PID'] == pid
-assert rec['FORBIDDEN_DB_VARIABLE_ABSENT'] is True
-assert rec['DB_ENV_NAME'] == 'AGRISENSE_DB_PATH'
-assert rec['MANDATORY_SERVER_SAFETY']['verdict'] == 'PASS'
-for k in ('DB_ENV_VALUE', 'APP_DB_PATH', 'STORE_DB_PATH', 'EXPECTED_DISPOSABLE_DB'):
-    assert rec[k] == str(db)
-st = db.stat()
-assert st.st_uid == os.getuid()
-assert (rec['DATABASE_FILE_IDENTITY']['dev'], rec['DATABASE_FILE_IDENTITY']['ino']) == (st.st_dev, st.st_ino)
-print('ATTESTATION_VERIFIED=PASS')
-PY
+test -d "$R" && test "$(stat -c %a "$R")" = "700"
+test "$(readlink -f "$R/venv/bin/python")" = "$R/python312/bin/python3.12"
+"$R/venv/bin/python" -B scripts/parallel/p1-runtime/startup_probe.py "$R"
 ```
+This harness was executed live in `r7-20261214T044845Z` `C11` (`exit 0`, `health_status: 200`, `guard_pass: true`, `listener: true`, `database_descriptors_pass: true`, `cleanup.pass_: true`, `disposition: "PASS"`). It exits `0` on `PASS` and `16` on `FAIL` (supports `--fail` only as a negative listener control).
+
+### F.3 Enforced Guarded Startup, Identity, Attestation, and Diagnostic Preservation Controls
+`startup_probe.py` (backed by `observe_owned.py`, `a3_launch.py --mode server`, `a3_db_guard.py`, and `a3_serve.py`) enforces all of the following controls atomically and must **never** be replaced with an ad-hoc shell wrapper using `kill -0` PID checks:
+- **Runtime & Prefix Validation:** Verifies `$R` is a real non-symlink `0700` directory owned by `os.getuid()` outside the Git repository, and `$R/venv/bin/python` resolves strictly to `$R/python312/bin/python3.12`.
+- **Isolated Environment & Interpreter Flags:** Launches `a3_launch.py --mode server --port <ephemeral_loopback>` with `umask 0077`, `-E -s -S -B`, `PATH=/usr/bin:/bin`, `AGRISENCE_RUNTIME_ROOT=$R`, `LD_LIBRARY_PATH=$R/deps/lib:$R/deps/lib64`, `AGRISENSE_DB_PATH=<assigned>/state.sqlite3` (absent before start; forbidden `AGRISENCE_DB_PATH` absent), private `0700` `HOME`/`XDG_CACHE_HOME`/`TMPDIR`/`A3_ROOT`/`A3_DB_ASSIGNMENT_ROOT`/`A3_LANE_PROCESS_DIR`, `A3_POST_STATE_PATH`, `A3_TRIPWIRE_PATH`, `A3_SERVER_ATTESTATION_PATH`, `A3_REQUIRE_APP_ATTEST=1`, `A3_SERVER_BIND=127.0.0.1`, and CPU-masked single-thread variables (`YOLO_AUTOINSTALL=False`, `CUDA_VISIBLE_DEVICES=-1`, `OMP_NUM_THREADS=1`, `OPENBLAS_NUM_THREADS=1`, `TF_NUM_INTRAOP_THREADS=1`, `TF_NUM_INTEROP_THREADS=1`).
+- **Process Identity & Process-Group Ownership:** Spawns the controller in its own process group (`start_new_session=True`) and records `observe_owned.identity(child.pid)` (`pid`, kernel `start_ticks`, `exe`, `cmdline`) before polling — avoiding PID-reuse ambiguity inherent in bare `kill -0`.
+- **Loopback Readiness, Listener, and FD Verification:** Polls `GET http://127.0.0.1:<port>/api/v1/health` with `urllib.request.ProxyHandler({})` (`HTTP 200`), validates `server.json` (`schema == "a3-server-db-attestation-v1"`, `SERVER_PID == child.pid`, `MANDATORY_SERVER_SAFETY.verdict == "PASS"`, `DB_ENV_VALUE == APP_DB_PATH == STORE_DB_PATH == EXPECTED_DISPOSABLE_DB`, `SQLITE_PRAGMA_MAIN`, `(st_dev, st_ino)`), verifies `/proc` socket-inode listener binding (`observe_owned.listener`), and verifies `/proc/<pid>/fd` database descriptor confinement (`observe_owned.database_guard`).
+- **Diagnostic Preservation & Process-Group Cleanup:** On either success or failure (`first_failure`), `startup_probe.py` terminates the entire owned process group (`os.killpg(child.pid, SIGTERM)` -> `8s` wait -> `SIGKILL`), captures `startup_log_tail` (up to `4,500` chars) and `exit` into the JSON output **before** scratch teardown, verifies zero surviving PIDs/listeners/descriptors (`observe_owned.cleanup`), and verifies all repository database `(dev, ino, mode, size, mtime_ns, ctime_ns)` tuples remain unchanged.
 
 ### F.4 Non-Root Startup Order, Logs, Ownership, Restart, and Failure Stop Conditions
-- **Non-Root Startup Order:** (1) Verify `$R`/`$Q`/secrets ownership (`uid == service_uid`, mode `0700`); (2) if MQTT transport is used, start Mosquitto `2.0.23` on `127.0.0.1` and confirm listener socket/TLS; (3) launch backend via `a3_launch.py --mode server`; (4) verify `/api/v1/health` HTTP `200` and `a3-server-db-attestation-v1`.
-- **Log Handling:** Redirect stdout/stderr to private `0600` logs inside `0700` directories (`startup.log`, `mosquitto.log`); never emit secrets/tokens in logs (`cold_recovery.py` redacts secret CLI args).
-- **Process Ownership & Shutdown:** Single non-root UID owns controller, uvicorn worker, and Mosquitto processes; shut down via `SIGTERM` to the process group with bounded wait (`8`–`30` s) before `SIGKILL`, verifying zero surviving listeners/descriptors.
+- **Non-Root Startup Order:** (1) Verify `$R`/`$Q`/secrets ownership (`uid == service_uid`, mode `0700`); (2) if MQTT transport is used, start Mosquitto `2.0.23` on `127.0.0.1` and confirm listener socket/TLS; (3) run `startup_probe.py "$R"` (or Stage `C11`) to verify guarded server readiness, `a3-server-db-attestation-v1`, `/proc` socket/FD confinement, and cleanup; (4) verify `/api/v1/health` HTTP `200` (`actuation_enabled: false`).
+- **Log Handling:** Capture stdout/stderr (`startup.log` / `startup_log_tail`, `mosquitto.log`) inside private `0700` dirs **before** any scratch teardown so failure diagnostics are preserved; never emit secrets/tokens in logs (`cold_recovery.py` redacts secret CLI args).
+- **Process Ownership & Shutdown:** Single non-root UID owns controller, uvicorn worker, and Mosquitto processes in dedicated process groups (`start_new_session=True`); verify process identity via `(pid, start_ticks, exe)` and shut down via `killpg(..., SIGTERM)` with bounded wait (`8`–`30` s) before `SIGKILL`, confirming zero surviving listeners/descriptors.
 - **Restart Conditions:** A3 guarded processes fail closed if `AGRISENSE_DB_PATH` already exists unless an authority-written single-use restart token (`$A3_ROOT/tmp/restart-tokens/<assignment_id>`) matches `A3_CONTROLLED_RESTART=allow-existing-target`.
-- **Stop / Failure Conditions:** Abort immediately if `.pth` baseline check exits `3`, `FORBIDDEN_ENV_PRESENT` (`AGRISENCE_DB_PATH` set), `A3_SERVER_BIND != 127.0.0.1`, `a3-server-db-attestation-v1` is absent/mismatched, or `tripwire_hits` is non-empty.
+- **Stop / Failure Conditions:** Abort immediately if `.pth` baseline check exits `3`, `FORBIDDEN_ENV_PRESENT` (`AGRISENCE_DB_PATH` set), `A3_SERVER_BIND != 127.0.0.1`, `a3-server-db-attestation-v1` is absent/mismatched, `/proc` listener or FD guard fails, or `tripwire_hits` is non-empty.
 - **Unguarded Dev Note:** `api/app.py` docstring mentions `python -m uvicorn api.app:app --host 127.0.0.1 --port 8000` for unguarded local dev; it lacks `-E -s -S -B` suppression, `.pth` verification, and `a3_db_guard` attestation.
 
 ---
@@ -439,31 +361,44 @@ Run these checks sequentially against an authorized, qualified `$R` / `$Q` insta
    ```
    Verifies CPython `3.12.12`, SQLite `3.50.4`, OpenSSL `3.0.20`, zlib `1.3.1`, ELF `RUNPATH` linkage into `$R/deps/lib{,64}`, headless GLX, `123`-entry canonical freeze (`75d305cf...`), `build-tools` freeze (`60a5bf7f...`), `.pth` SHA-256 (`2638ce9e...`), `pip check`, all 12 ML imports (CPU-only `cuda.is_available() == False`, `ultralytics.utils.AUTOINSTALL == False`), and `runtime.sh --preflight` (`LOCAL_RUNTIME_PREFLIGHT=PASS`).
 2. **10-Case Isolated Model Smoke (`C12` `model_smoke.py` Orchestration):**
-   Prerequisites: qualified `$R` interpreter (`$R/venv/bin/python` -> `$R/python312/bin/python3.12`), unmodified committed model artifacts (`evidence/CP06-E/artifacts.json`), `>= 1.3 GiB` available RAM (measured peak RSS `1,265,548` KiB), and private per-case scratch `$T`. Each process installs a Python `sys.addaudithook` denying `socket.*`, `subprocess.Popen`, and `os.system`, and sets `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1`, `CUDA_VISIBLE_DEVICES=-1`:
+   Prerequisites: qualified `$R` interpreter (`$R/venv/bin/python` -> `$R/python312/bin/python3.12`), unmodified committed model artifacts (`evidence/CP06-E/artifacts.json`), `>= 1.3 GiB` available RAM (measured peak RSS `1,265,548` KiB), and private per-case scratch `$T`. Each process installs a Python `sys.addaudithook` denying `socket.*`, `subprocess.Popen`, and `os.system`, and sets `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1`, `CUDA_VISIBLE_DEVICES=-1`. Failure of any case handles `errexit` explicitly, preserves the first failure case/exit code and its scratch directory `$T` for diagnostics, and exits nonzero:
    ```bash
+   set -euo pipefail
    S=scripts/parallel/p1-runtime
+   failed_case=0
+   failed_rc=0
    for n in $(seq 1 10); do
      T=$(mktemp -d /tmp/p1-model.XXXXXXXX)
+     rc=0
      env -i PATH=/usr/bin:/bin HOME="$T" TMPDIR="$T" XDG_CACHE_HOME="$T" \
         XDG_CONFIG_HOME="$T" TORCH_HOME="$T" KERAS_HOME="$T" YOLO_CONFIG_DIR="$T" \
         AGRISENSE_DB_PATH="$T/smoke.sqlite3" LD_LIBRARY_PATH="$R/deps/lib:$R/deps/lib64" \
         YOLO_AUTOINSTALL=False CUDA_VISIBLE_DEVICES=-1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 \
         TF_NUM_INTRAOP_THREADS=1 TF_NUM_INTEROP_THREADS=1 TF_CPP_MIN_LOG_LEVEL=2 \
-        PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 timeout -k 5 100 "$R/venv/bin/python" -IB "$S/model_smoke.py" "$n"
-     rc=$?; rm -rf -- "$T"; [ "$rc" -eq 0 ] || break
+        PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 timeout -k 5 100 "$R/venv/bin/python" -IB "$S/model_smoke.py" "$n" || rc=$?
+     if [ "$rc" -ne 0 ]; then
+       failed_case="$n"
+       failed_rc="$rc"
+       echo "FAIL: model_smoke.py case=$n exit=$rc diagnostics_preserved=$T" >&2
+       break
+     fi
+     rm -rf -- "$T"
    done
+   if [ "$failed_rc" -ne 0 ]; then
+     exit "$failed_rc"
+   fi
    ```
    Expected: `10/10` cases exit `0` (`4` positive real-model cases `1`–`4` + `6` fail-closed/boundary/endpoint cases `5`–`10`).
-3. **Guarded Loopback Startup & Read-Only API Probes (`startup_probe.py` / Section F.3):**
-   - `GET /api/v1/health` -> `status: "ok"`, `actuation_enabled: false`, `esp32_connected: false`.
-   - `GET /health` -> `status: "api_running"`, `real_device_commands_enabled: false`.
-   - `GET /api/v1/iot/status` -> read-only `DisabledESP32Adapter` status.
-   - `GET /api/v1/components` -> active component lifecycle registry (`rule2`, rollback intact).
+3. **Guarded Loopback Startup & Read-Only API Probes (`startup_probe.py` / Section F.2–F.3):**
+   Run `"$R/venv/bin/python" -B scripts/parallel/p1-runtime/startup_probe.py "$R"` (expected `exit 0`, `disposition: "PASS"`), verifying:
+   - `GET /api/v1/health` -> `HTTP 200` (`status: "ok"`, `actuation_enabled: false`, `esp32_connected: false`).
+   - `/proc` socket-inode listener binding (`127.0.0.1`), `a3-server-db-attestation-v1` (`PASS`), `/proc/<pid>/fd` database descriptor confinement, and zero surviving listeners/PIDs after `SIGTERM`->`SIGKILL` process-group cleanup.
+   - Read-only API surface boundaries (`GET /health` -> `real_device_commands_enabled: false`, `GET /api/v1/iot/status` -> `DisabledESP32Adapter`, `GET /api/v1/components` -> `rule2` registry).
 4. **Loopback mTLS/ACL Broker Controls (`transport_controls.sh`):**
    ```bash
-   bash scripts/parallel/p1-runtime/transport_controls.sh "$Q"
+   bash scripts/parallel/p1-runtime/transport_controls.sh "$R" "$Q"
    ```
-   Verify TLS `>= 1.2` (`TLSv1.3` negotiated in `C11`), `allow_anonymous false`, `f04/trusted/#` device/gateway write denial, and clean process/socket/PKI cleanup in disposable scratch.
+   Requires both owner-private `0700` non-symlink directories (`$R` runtime prefix and `$Q` broker prefix, both outside the Git repo). Verifies TLS `>= 1.2` (`TLSv1.3` negotiated in `C11`), `allow_anonymous false`, `f04/trusted/#` device/gateway write denial, and clean process/socket/PKI cleanup in disposable scratch.
 
 ---
 
@@ -498,9 +433,9 @@ Per `RUNTIME_TRANSFER_CONTRACT.md`:
 | `P1-05-REQ-01` | Installation prerequisites (Linux `x86_64` `glibc 2.36`, tools, shared libs, `>=15 GiB` disk / `>=11 GiB` C08, RAM/CPU, Windows unestablished) | Section A (`resource-preflight.json`, `recover_runtime.py`, `cold_recovery.py`) | **MET** (static doc) |
 | `P1-05-REQ-02` | Exact checkout & recovery identity (4 commit classes, copy-ready detached checkout & `C01` ancestry sequence, positional `prefix` guardrail) | Section B.1–B.5 (`recover_runtime.py`, `cold_recovery.py`) | **MET** (static doc) |
 | `P1-05-REQ-03` | Native & package verification (`C04` 6 pins, `C05`–`C07` native/GLVND, `C08` 123 pins, `C09` `qualify_packages.py --new-runtime`, `runtime.sh --preflight`) | Section C & G.1 (`CANONICAL_IDENTITY.json`, `qualify_packages.py`) | **MET** (static doc) |
-| `P1-05-REQ-04` | Guarded startup & attestation (`startup_probe.py`, complete bounded `a3_launch.py --mode server` sequence, `a3-server-db-attestation-v1`) | Section F.2–F.4 (`startup_probe.py`, `a3_launch.py`, `a3_db_guard.py`, `a3_serve.py`) | **MET** (static doc) |
+| `P1-05-REQ-04` | Guarded startup & attestation (`startup_probe.py`, `observe_owned.py`, `a3_launch.py --mode server`, `a3-server-db-attestation-v1`, diagnostic preservation) | Section F.2–F.4 (`startup_probe.py`, `observe_owned.py`, `a3_launch.py`, `a3_db_guard.py`, `a3_serve.py`) | **MET** (static doc) |
 | `P1-05-REQ-05` | Broker transport & identity forwarding (Mosquitto `2.0.23`, `f04_identity_forward.so`, TLS >= 1.2 policy vs. actual `C11` TLS 1.3 MQTT 5 mTLS/ACL proof) | Section D.3 & G.4 (`iot/f04_tls.py`, `broker_harness.py`, `C11.json`) | **MET** (static doc) |
-| `P1-05-REQ-06` | Model smoke & artifact integrity (`C12` `model_smoke.py` 1..10 prerequisites, CPU-masked, peak RSS `1,265,548` KiB, socket/subprocess audit hook) | Section G.2 (`model_smoke.py`, `R7-E/stages/C12.json`) | **MET** (static doc) |
+| `P1-05-REQ-06` | Model smoke & artifact integrity (`C12` `model_smoke.py` 1..10 exit propagation, diagnostic preservation, CPU-masked, peak RSS `1,265,548` KiB, audit hook) | Section G.2 (`model_smoke.py`, `R7-E/stages/C12.json`) | **MET** (static doc) |
 | `P1-05-REQ-07` | Database, persistence & backup/restore boundaries (`GreenhouseStore` SQLite WAL, Online Backup only, `AGRISENSE_DB_PATH` vs disposable A3 DB, Path D fail-closed) | Section E.1–E.3 (`services/persistence.py`, `M3_F_F02_B2_SUPPORTED_MIGRATION_POLICY.md`) | **MET** (static doc) |
 | `P1-05-REQ-08` | Owned process cleanup & release layout (7 separated directories, non-root startup/shutdown, `cleanup.pass_`, service-manager packaging labeled unimplemented) | Section F.1–F.4 (`startup_probe.py`, `REMAINING_GAPS_AND_DEPENDENCIES.md`) | **MET** (static doc) |
 | `P1-05-REQ-09` | Release rollback (`rule2` registry rollback, disjoint new prefix allocation, DB snapshot restore, Git commit rollback) | Section I.2 (`services/core_component_registry.py`, `receipt_history.py`) | **MET** (static doc) |

@@ -56,16 +56,15 @@ This final handoff preserves `P1-04` accepted status and incorporates `P1_REFERE
 ## 4. P1-05 Deliverables Inventory
 
 All deliverables are scoped strictly inside `docs/M3/parallel/P1-runtime/**`:
-- `DEPLOYMENT_PREPARATION.md` (Sections A–I + Corrections A–F: copy-ready checkout & recovery sequence, 4-commit distinction, complete guarded `a3_launch.py` / `startup_probe.py` / `model_smoke.py` operational procedures, 7-tier release layout, source-exact `AGRISENCE_*` / `AGRISENSE_*` env parity, TLS 1.2 min vs TLS 1.3 MQTT 5 `C11` qualification precision, SQLite WAL boundaries, provisional `G01`/`G02`/`F04`/`F05`/`A6` labeling, rollback procedures, and 11-row individual requirement checklist)
+- `DEPLOYMENT_PREPARATION.md` (Sections A–I + Corrections A–F & Directive 34 final runbook errata: copy-ready checkout & `set -euo pipefail` exit-`10`/`0` staged recovery sequence, 4-commit distinction, supported `startup_probe.py` / `observe_owned.py` guarded startup path, nonzero `model_smoke.py` exit propagation with diagnostic preservation, two-argument `transport_controls.sh "$R" "$Q"`, 7-tier release layout, source-exact `AGRISENCE_*` / `AGRISENSE_*` env parity, TLS 1.2 min vs TLS 1.3 MQTT 5 `C11` qualification precision, SQLite WAL boundaries, provisional `G01`/`G02`/`F04`/`F05`/`A6` labeling, rollback procedures, and 11-row individual requirement checklist)
 - `P1_FINAL_HANDOFF.md` (this document)
 - `CENTRAL_REVIEW_PACKET.md` (Independent & General Central review packet)
 - Updated status/inventory docs: `STATUS.md`, `STATUS.json`, `CHANGELOG.md`, `RECOVERY.md`, `RUNTIME_RECOVERY_AND_QUALIFICATION.md`, `RUNTIME_TRANSFER_CONTRACT.md`, `CANONICAL_IDENTITY.json`, `VERIFIED_INPUTS.json`
-- Regenerated `HANDOFF_MANIFEST.json` (covering `docs/M3/parallel/P1-runtime/**` and `scripts/parallel/p1-runtime/**`, excluding self and `evidence/CP09/P1_05_VALIDATION.json`; `evidence/CP08/P1_05_VALIDATION.json` is preserved and now included in the manifest)
-- Preserved `evidence/CP08/*` (`P1_04_ACCEPTANCE_RECORD.json`, `P1_05_REQUIREMENTS_MATRIX.json`, `P1_05_VALIDATION.json`, `PROTECTED_REFS_BEFORE.json`)
-- New `evidence/CP09/*`:
-  - `evidence/CP09/P1_05_REQUIREMENTS_MATRIX.json` (individual closure of `P1-05-REQ-01`..`P1-05-REQ-11`)
-  - `evidence/CP09/P1_05_VALIDATION.json` (CP09 lightweight static, `bash -n`, parser, env-spelling, and manifest verification)
-  - `evidence/CP09/PROTECTED_REFS_BEFORE.json` (authenticated `gh api` entry ledger at `ce4864d0...`)
+- Regenerated `HANDOFF_MANIFEST.json` (covering `docs/M3/parallel/P1-runtime/**` and `scripts/parallel/p1-runtime/**`, excluding self and the post-manifest errata validation report `evidence/CP09-ERRATA/P1_05_CP09_ERRATA_VALIDATION.json`; `evidence/CP08/*` and `evidence/CP09/*` remain byte-identical)
+- Preserved `evidence/CP08/*` and `evidence/CP09/*` byte-identical
+- New `evidence/CP09-ERRATA/*`:
+  - `evidence/CP09-ERRATA/P1_05_CP09_ERRATA_VALIDATION.json` (Directive 34 bash syntax checks, synthetic exit-code controls, errata verification, scope preservation, and manifest verification)
+  - `evidence/CP09-ERRATA/PROTECTED_REFS_BEFORE.json` (authenticated `gh api` entry snapshot at `2432a36da9eeb875887c56a33bc900929a5dcbdd`)
 
 ---
 

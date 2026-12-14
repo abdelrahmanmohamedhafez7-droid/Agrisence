@@ -1,10 +1,10 @@
 {
   "exclusions": {
     "mutable_indexes": [],
-    "post_manifest_validation_report": "docs/M3/parallel/P1-runtime/evidence/CP09/P1_05_VALIDATION.json",
+    "post_manifest_validation_report": "docs/M3/parallel/P1-runtime/evidence/CP09-ERRATA/P1_05_CP09_ERRATA_VALIDATION.json",
     "self": "docs/M3/parallel/P1-runtime/HANDOFF_MANIFEST.json"
   },
-  "file_count": 4159,
+  "file_count": 4161,
   "files": [
     {
       "applicable_identity": {
@@ -38,15 +38,15 @@
       "sha256": "591de0c1a9c691edcaae3da1adeeaef00ea1c074bf4583fdc11e07c1fd0fa5c2"
     },
     {
-      "bytes": 6331,
+      "bytes": 6808,
       "path": "docs/M3/parallel/P1-runtime/CENTRAL_REVIEW_PACKET.md",
       "purpose": "P1_05_HANDOFF_DOC",
-      "sha256": "07377ec9c159a332228a30d17f8ad7aabad16865af5986680a5a76ab3e69b153"
+      "sha256": "c17efd6a9466d6a2067e6e4ae2b744baa4b95c0a252f24864ffb942d4c76fcb3"
     },
     {
       "path": "docs/M3/parallel/P1-runtime/CHANGELOG.md",
-      "bytes": 23401,
-      "sha256": "f808a39ce8b5215034df2cf9ba20f6c7a600cd881cdd95f9266fd0435f02eea6"
+      "bytes": 25174,
+      "sha256": "e83d618cf4d8724a121e5a6b3ad381b090c6a9f8da95359eca8b36b9a8ec408a"
     },
     {
       "applicable_identity": {
@@ -80,21 +80,21 @@
       "sha256": "eaf86b4f893630c7e483b4d4d1010ba985c13bcabfe6113762c78d44458b97d1"
     },
     {
-      "bytes": 45310,
+      "bytes": 46095,
       "path": "docs/M3/parallel/P1-runtime/DEPLOYMENT_PREPARATION.md",
       "purpose": "P1_05_HANDOFF_DOC",
-      "sha256": "49c36e6b960775c0e61bbdc6e8b5c3044d6a5821d0bca25edd39ec0a7fd86e2b"
+      "sha256": "5cf5cddb212809da5af199e1a58f4c0dd6e9b9c46cf7df76a70b4fbeb9910f61"
     },
     {
-      "bytes": 10386,
+      "bytes": 10518,
       "path": "docs/M3/parallel/P1-runtime/P1_FINAL_HANDOFF.md",
       "purpose": "P1_05_HANDOFF_DOC",
-      "sha256": "4b9a62be9e1c239bcfc0b6393ba0583ba56fa0b0cb3dcb28a4fe355ef0372f38"
+      "sha256": "ea6771bc07c6ba27dbde9f628d8a39a9f15826944de01be6e50c634723de85e1"
     },
     {
       "path": "docs/M3/parallel/P1-runtime/RECOVERY.md",
-      "bytes": 16035,
-      "sha256": "62e130c554eda1195c84f7cc1c4bf6116678ec32e04bec745e5015228a683603",
+      "bytes": 16551,
+      "sha256": "ac6013b4c6097a98b087ab26cc3fe8f3153983c8ff1fd358cf959fb00cf7d128",
       "applicable_identity": {
         "a3_final": "2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4",
         "a3_tested_candidate": "697f140e8cdc3cb4715f5704aedce6ba84b636c0",
@@ -250,13 +250,13 @@
     },
     {
       "path": "docs/M3/parallel/P1-runtime/STATUS.json",
-      "bytes": 36330,
-      "sha256": "222d9e5e5c9b276004ccb37266acffbdb42cb12b0aa1d1da20721b7642585a88"
+      "bytes": 37227,
+      "sha256": "737ca72fb8028acb29e4bce3bd4147ad3b0c37611ebaf2f24483009c0e26c80f"
     },
     {
       "path": "docs/M3/parallel/P1-runtime/STATUS.md",
-      "bytes": 29156,
-      "sha256": "29a7a7007299e6ff9329be660511806a510fc3f54e04ebb0450e24cd5d66b4cc"
+      "bytes": 30095,
+      "sha256": "496f4f7aa4177c05aa4b97d98a8922450314a4d9f178c45645010c2ebb9e8351"
     },
     {
       "applicable_identity": {
@@ -8073,10 +8073,22 @@
       "sha256": "1728d799a21b5c822b834ce839d5a82c5ffbe465286c47912955d82835ad7834"
     },
     {
+      "bytes": 4441,
+      "path": "docs/M3/parallel/P1-runtime/evidence/CP09-ERRATA/PROTECTED_REFS_BEFORE.json",
+      "purpose": "P1_05_CP09_ERRATA_EVIDENCE",
+      "sha256": "bd965acce58de0552ddd91b5222c50c596863552bdf303e3679b08300b25e684"
+    },
+    {
       "bytes": 5937,
       "path": "docs/M3/parallel/P1-runtime/evidence/CP09/P1_05_REQUIREMENTS_MATRIX.json",
       "purpose": "P1_05_CP09_EVIDENCE",
       "sha256": "e8d412d4f23542112feab6cb268f75170bff1de5d91deabea093b14515e2328c"
+    },
+    {
+      "bytes": 4016,
+      "path": "docs/M3/parallel/P1-runtime/evidence/CP09/P1_05_VALIDATION.json",
+      "purpose": "P1_05_CP09_VALIDATION_REPORT",
+      "sha256": "d6ec8cab9f121d6b4331e9668baf90244ac3e2742274d267e8c3e17dedd4048e"
     },
     {
       "bytes": 4403,

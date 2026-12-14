@@ -33,22 +33,21 @@ Central reviewers can verify via `git diff --name-status 2df3a056fa09b2c91a0ad43
 
 | Artifact (`docs/M3/parallel/P1-runtime/...`) | Role |
 |---|---|
-| `DEPLOYMENT_PREPARATION.md` | Sections A–I + Corrections A–F: copy-ready Linux checkout & recovery sequence, 4-commit distinction, complete guarded `a3_launch.py` / `startup_probe.py` / `model_smoke.py` operational procedures, 7-tier versioned release layout, `AGRISENCE_*` / `AGRISENSE_*` source-exact env parity, TLS 1.2 min vs. `C11` TLS 1.3 MQTT 5 precision, SQLite WAL boundaries, provisional `G01`/`G02`/`F04`/`F05`/`A6` labels, rollback, and 11-row individual requirement checklist. |
+| `DEPLOYMENT_PREPARATION.md` | Sections A–I + Corrections A–F & Directive 34 runbook errata: copy-ready Linux checkout & `set -euo pipefail` exit-`10`/`0` staged recovery sequence, 4-commit distinction, supported `startup_probe.py` / `observe_owned.py` guarded startup path, nonzero `model_smoke.py` exit propagation with diagnostic preservation, two-argument `transport_controls.sh "$R" "$Q"`, 7-tier versioned release layout, `AGRISENCE_*` / `AGRISENSE_*` source-exact env parity, TLS 1.2 min vs. `C11` TLS 1.3 MQTT 5 precision, SQLite WAL boundaries, provisional `G01`/`G02`/`F04`/`F05`/`A6` labels, rollback, and 11-row individual requirement checklist. |
 | `P1_FINAL_HANDOFF.md` | Full P1-01..P1-05 handoff record, `P1_REFERENCE_ADJUDICATION_01`, 4-subject distinction, `r7-20261214T044845Z` summary, sandbox rehydration limitation, and General Central residual ledger. |
 | `CENTRAL_REVIEW_PACKET.md` | This review index and Central decision checklist. |
 | `STATUS.md`, `STATUS.json`, `CHANGELOG.md`, `RECOVERY.md`, `RUNTIME_RECOVERY_AND_QUALIFICATION.md`, `RUNTIME_TRANSFER_CONTRACT.md`, `CANONICAL_IDENTITY.json`, `VERIFIED_INPUTS.json` | Updated `P1-05-CP09` records preserving all historical checkpoint narrative and immutable pins. |
-| `HANDOFF_MANIFEST.json` | Regenerated exact-scope manifest covering `docs/M3/parallel/P1-runtime/**` and `scripts/parallel/p1-runtime/**` (excluding self and `evidence/CP09/P1_05_VALIDATION.json`; `evidence/CP08/P1_05_VALIDATION.json` is preserved and included). |
-| `evidence/CP08/*` | Preserved byte-identical (`P1_04_ACCEPTANCE_RECORD.json`, `P1_05_REQUIREMENTS_MATRIX.json`, `P1_05_VALIDATION.json`, `PROTECTED_REFS_BEFORE.json`). |
-| `evidence/CP09/P1_05_REQUIREMENTS_MATRIX.json` | Individual requirement closure (`P1-05-REQ-01`..`P1-05-REQ-11`, `11/11` MET, `0` failed, `0` blocked). |
-| `evidence/CP09/P1_05_VALIDATION.json` | Lightweight static, `bash -n`, parser, env-spelling, secret-scan, preserved-scope, and manifest coverage validation (`PASS`). |
-| `evidence/CP09/PROTECTED_REFS_BEFORE.json` | Authenticated `gh api` snapshot of all `32` remote heads and `ce4864d0...` entry gate verification before `CP09` edits. |
+| `HANDOFF_MANIFEST.json` | Regenerated exact-scope manifest covering `docs/M3/parallel/P1-runtime/**` and `scripts/parallel/p1-runtime/**` (excluding self and `evidence/CP09-ERRATA/P1_05_CP09_ERRATA_VALIDATION.json`; `evidence/CP08/*` and `evidence/CP09/*` preserved byte-identical). |
+| `evidence/CP08/*` & `evidence/CP09/*` | Preserved byte-identical (`P1_04_ACCEPTANCE_RECORD.json`, `P1_05_REQUIREMENTS_MATRIX.json`, `P1_05_VALIDATION.json`, `PROTECTED_REFS_BEFORE.json`). |
+| `evidence/CP09-ERRATA/P1_05_CP09_ERRATA_VALIDATION.json` | Directive 34 bash syntax checks, synthetic exit-code controls (`recover_runtime.py` `10`/`0`/`20`, `model_smoke.py` nonzero exit + diagnostic preservation), `transport_controls.sh "$R" "$Q"` check, `startup_probe.py` single supported startup path check, preserved-scope check, and manifest verification (`PASS`). |
+| `evidence/CP09-ERRATA/PROTECTED_REFS_BEFORE.json` | Authenticated `gh api` snapshot of all `32` remote heads and `2432a36da9eeb875887c56a33bc900929a5dcbdd` entry verification before errata edits. |
 
 ---
 
 ## 4. Static Validation & Non-Overclaim Statement
 
-- All validations in `evidence/CP09/P1_05_VALIDATION.json` are **lightweight static documentation, parser, shell-syntax (`bash -n`), and manifest integrity checks**.
-- `bash -n` verifies shell syntax only and is **never** claimed to establish live deployment or execution.
+- All validations in `evidence/CP09/P1_05_VALIDATION.json` and `evidence/CP09-ERRATA/P1_05_CP09_ERRATA_VALIDATION.json` are **lightweight static documentation, parser, shell-syntax (`bash -n`), synthetic exit-code control, and manifest integrity checks**.
+- `bash -n` and synthetic exit-code controls verify shell syntax and script exit propagation only and are **never** claimed to establish live recovery, model inference, broker qualification, or deployment.
 - `COLD_RECOVERY_REPEATED = false`, `ACTUAL_DEPLOYMENT_PERFORMED = false`, `BACKEND_MODIFIED = false`, `CROSS_LANE_MODIFIED = false`, `MERGED = false`.
 - External `/home/user/p1-r7-*` runtime/broker/evidence/exec directories from `r7-20261214T044845Z` did not survive sandbox rehydration and remain absent.
 

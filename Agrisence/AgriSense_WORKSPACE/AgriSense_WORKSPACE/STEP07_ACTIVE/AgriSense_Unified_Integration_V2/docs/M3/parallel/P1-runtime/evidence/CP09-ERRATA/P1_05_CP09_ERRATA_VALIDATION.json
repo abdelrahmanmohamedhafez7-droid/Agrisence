@@ -1,0 +1,126 @@
+{
+  "validation_id": "P1_05_CP09_ERRATA_VALIDATION",
+  "directive": "Directive 34",
+  "recorded_utc": "2026-12-14T07:27:28Z",
+  "overall_status": "PASS",
+  "entry_commit": "2432a36da9eeb875887c56a33bc900929a5dcbdd",
+  "entry_tree": "c8b8cfad320d197a4bd57f5766ab147aecd2ec51",
+  "execution_branch": "arena/f4ef7b58-agrisence",
+  "disposition": "P1_FINAL_CANDIDATE_READY_FOR_INDEPENDENT_ACCEPTANCE",
+  "validation_scope": "BASH_SYNTAX_AND_LIGHTWEIGHT_SYNTHETIC_EXIT_CODE_CONTROLS_ONLY",
+  "cold_recovery_repeated": false,
+  "actual_model_inference_executed": false,
+  "actual_broker_qualification_executed": false,
+  "actual_deployment_performed": false,
+  "checks": [
+    {
+      "name": "markdown_bash_syntax_checks",
+      "status": "PASS",
+      "details": {
+        "block_count": 6,
+        "blocks": [
+          {
+            "block": 1,
+            "lines": 39,
+            "exit": 0,
+            "stderr": ""
+          },
+          {
+            "block": 2,
+            "lines": 46,
+            "exit": 0,
+            "stderr": ""
+          },
+          {
+            "block": 3,
+            "lines": 4,
+            "exit": 0,
+            "stderr": ""
+          },
+          {
+            "block": 4,
+            "lines": 2,
+            "exit": 0,
+            "stderr": ""
+          },
+          {
+            "block": 5,
+            "lines": 25,
+            "exit": 0,
+            "stderr": ""
+          },
+          {
+            "block": 6,
+            "lines": 2,
+            "exit": 0,
+            "stderr": ""
+          }
+        ]
+      }
+    },
+    {
+      "name": "erratum_1_transport_controls_two_args",
+      "status": "PASS",
+      "details": {
+        "two_arg_present_in_deployment_prep": true,
+        "one_arg_hits": []
+      }
+    },
+    {
+      "name": "erratum_2_staged_recovery_synthetic_exit_control",
+      "status": "PASS",
+      "details": {
+        "happy_rc": 0,
+        "happy_stages_executed": 6,
+        "blocked_20_at_C07_rc": 1,
+        "blocked_stages_executed": 2,
+        "unexpected_0_at_C08_rc": 1,
+        "unexpected_0_stages_executed": 3
+      }
+    },
+    {
+      "name": "erratum_3_model_smoke_synthetic_exit_propagation",
+      "status": "PASS",
+      "details": {
+        "happy_rc": 0,
+        "happy_cases": 10,
+        "happy_scratch_cleaned": true,
+        "fail_case_4_rc": 7,
+        "fail_cases_executed": 4,
+        "first_failure_diag_preserved": true,
+        "stderr_sample": "FAIL: model_smoke.py case=4 exit=7 diagnostics_preserved=/tmp/p1-model.Ry5pOdAL"
+      }
+    },
+    {
+      "name": "erratum_4_guarded_startup_safety",
+      "status": "PASS",
+      "details": {
+        "no_kill_0_in_code_blocks": true,
+        "kill_0_prose_only_prohibition": true,
+        "redundant_direct_shell_launcher_removed": true,
+        "uses_startup_probe_and_observe_owned": true,
+        "diagnostics_preserved_before_teardown": true
+      }
+    },
+    {
+      "name": "strict_scope_and_previous_evidence_preserved",
+      "status": "PASS",
+      "details": {
+        "changed_paths_count": 10,
+        "in_scope_only": true,
+        "forbidden_touched": []
+      }
+    },
+    {
+      "name": "handoff_manifest_full_verification",
+      "status": "PASS",
+      "details": {
+        "file_count": 4161,
+        "mismatch_count": 0,
+        "cp09_validation_included": true,
+        "self_excluded": true,
+        "errata_validation_excluded": true
+      }
+    }
+  ]
+}

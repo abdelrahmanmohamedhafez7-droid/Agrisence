@@ -1,0 +1,141 @@
+{
+  "recorded_utc": "2026-12-14T07:25:58Z",
+  "directive": "Directive 34 (CP09 FINAL RUNBOOK ERRATA ONLY)",
+  "repository": "abdelrahmanmohamedhafez7-droid/Agrisence",
+  "execution_branch": "arena/f4ef7b58-agrisence",
+  "expected_head": "2432a36da9eeb875887c56a33bc900929a5dcbdd",
+  "expected_tree": "c8b8cfad320d197a4bd57f5766ab147aecd2ec51",
+  "official_p1_ref": "refs/heads/parallel/p1-runtime-recovery",
+  "expected_official_ref_sha": "2df3a056fa09b2c91a0ad437ab1b492c401cecc9",
+  "remote_heads_count": 32,
+  "remote_heads": [
+    {
+      "ref": "refs/heads/arena/0561e9ea-agrisence",
+      "sha": "be540d36114e81e8694deead5462d06e382aeabc"
+    },
+    {
+      "ref": "refs/heads/arena/2992a1da-agrisence",
+      "sha": "e6238be926f1ea35b73d4f76ea0bab2b3039a66e"
+    },
+    {
+      "ref": "refs/heads/arena/2992a1da-agrisense",
+      "sha": "515f0fbefed8ac73712fab764aeb4423a0e54f83"
+    },
+    {
+      "ref": "refs/heads/arena/33eb9825-agrisence",
+      "sha": "73075c2952d1fc4d42a82735e09a883f5443d150"
+    },
+    {
+      "ref": "refs/heads/arena/38ada4cb-agrisence",
+      "sha": "a7393fbbf0e1d61daf8b308d69836b8fe2d71b92"
+    },
+    {
+      "ref": "refs/heads/arena/39adb68d-agrisence",
+      "sha": "41db190a46bd7427c0077035df8d13c0ceb34a22"
+    },
+    {
+      "ref": "refs/heads/arena/4b693cfa-agrisence",
+      "sha": "c47f4a9e3c4d49245865c98ec271d55f19ab5062"
+    },
+    {
+      "ref": "refs/heads/arena/797cdd6a-agrisence",
+      "sha": "0b811b56c9562f3ae88758ce0630d3b4ad4f0a7c"
+    },
+    {
+      "ref": "refs/heads/arena/803721a2-agrisence",
+      "sha": "695c4d0a33a2bb757052e6022b2fb527b42d50ba"
+    },
+    {
+      "ref": "refs/heads/arena/ab4efc72-agrisence",
+      "sha": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9"
+    },
+    {
+      "ref": "refs/heads/arena/b7904c38-agrisence",
+      "sha": "695c4d0a33a2bb757052e6022b2fb527b42d50ba"
+    },
+    {
+      "ref": "refs/heads/arena/b7904c38-agrisense",
+      "sha": "91ff1cf386e38d273f0c7384ac6c4472c480eabb"
+    },
+    {
+      "ref": "refs/heads/arena/d047b5b9-agrisence",
+      "sha": "bca1ad5a580492f15c9b2f5df672aeb0fb3bbe0d"
+    },
+    {
+      "ref": "refs/heads/arena/eb780cb6-agrisence",
+      "sha": "2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4"
+    },
+    {
+      "ref": "refs/heads/arena/eb780cb6-agrisense",
+      "sha": "f27007e37a91555530d006f1c78f50c3e5657d0b"
+    },
+    {
+      "ref": "refs/heads/arena/f4ef7b58-agrisence",
+      "sha": "2432a36da9eeb875887c56a33bc900929a5dcbdd"
+    },
+    {
+      "ref": "refs/heads/arena/m3-a-audit",
+      "sha": "22df2cddf82983da3f7cce19b9931f2ebc56031b"
+    },
+    {
+      "ref": "refs/heads/arena/m3-b-ai-integration",
+      "sha": "ce12feb1718cd3b3f0ff87d8527be7682545a18c"
+    },
+    {
+      "ref": "refs/heads/arena/m3-c-soil-nutrition",
+      "sha": "687912b4789d5a66ea2ead97ef4d45e2d22942fe"
+    },
+    {
+      "ref": "refs/heads/arena/m3-d-irrigation-simulation",
+      "sha": "29defeb7d6d02a73d2b13d209cbf4ec9e5de364f"
+    },
+    {
+      "ref": "refs/heads/arena/m3-e-ventilation-simulation",
+      "sha": "fb77eb64c9ed0a7b7c25fb7b9a27614098ae57bd"
+    },
+    {
+      "ref": "refs/heads/main",
+      "sha": "d80f903eb4d980c8e21d64447c31fc904f860a86"
+    },
+    {
+      "ref": "refs/heads/parallel/a5-offline-tooling",
+      "sha": "40e6eb71f4ffa1e720a82bcff31dd6ed13ae07dd"
+    },
+    {
+      "ref": "refs/heads/parallel/a6-storage-auth",
+      "sha": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "ref": "refs/heads/parallel/a7-secure-transport",
+      "sha": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "ref": "refs/heads/parallel/central-integration",
+      "sha": "41db190a46bd7427c0077035df8d13c0ceb34a22"
+    },
+    {
+      "ref": "refs/heads/parallel/integration-preparation",
+      "sha": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    },
+    {
+      "ref": "refs/heads/parallel/p1-runtime-recovery",
+      "sha": "2df3a056fa09b2c91a0ad437ab1b492c401cecc9"
+    },
+    {
+      "ref": "refs/heads/parallel/p2-flutter-handoff",
+      "sha": "671ed4c3ef2ec709da2245917de54b82f2332293"
+    },
+    {
+      "ref": "refs/heads/parallel/p3-engineering-gui",
+      "sha": "e155d5a2b575226762674164532890c95c225ed9"
+    },
+    {
+      "ref": "refs/heads/parallel/p4-embedded-handoff",
+      "sha": "ace3699447c407981b04b54a3f88ece5f962dd09"
+    },
+    {
+      "ref": "refs/heads/parallel/s4-disease-compatibility",
+      "sha": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d"
+    }
+  ]
+}

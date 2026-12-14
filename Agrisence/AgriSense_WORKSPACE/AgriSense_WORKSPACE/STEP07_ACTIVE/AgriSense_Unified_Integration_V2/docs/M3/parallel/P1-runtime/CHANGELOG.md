@@ -1,5 +1,15 @@
 # Changes
 
+## 2026-12-14 — P1-05-CP09 Final Runbook Errata (Directive 34)
+
+- Verified Directive 34 entry identity (`2432a36da9eeb875887c56a33bc900929a5dcbdd`, tree `c8b8cfad320d197a4bd57f5766ab147aecd2ec51`, `parallel/p1-runtime-recovery` untouched at `2df3a056fa09b2c91a0ad437ab1b492c401cecc9`) and recorded `evidence/CP09-ERRATA/PROTECTED_REFS_BEFORE.json`.
+- Corrected bounded operational runbook errata in `DEPLOYMENT_PREPARATION.md` and companion docs:
+  1. Replaced `bash scripts/parallel/p1-runtime/transport_controls.sh "$Q"` with the two-argument invocation `bash scripts/parallel/p1-runtime/transport_controls.sh "$R" "$Q"` (`R` private runtime prefix, `Q` private broker prefix).
+  2. Updated `B.4` staged recovery commands for `set -euo pipefail` with `run_expect` handling `exit 10` (`--stop-after C03|C07|C08|C10`), `exit 0` (`--stop-after C13` and full `resume`), and fail-closed abort on unexpected exit codes.
+  3. Updated `G.2` `model_smoke.py` 1..10 loop with explicit `errexit` handling (`|| rc=$?`), nonzero failure exit propagation, and diagnostic scratch preservation on first failure.
+  4. Removed the redundant direct-shell `a3_launch.py` launcher snippet (`kill -0` + scratch deletion) and standardized `startup_probe.py` (`observe_owned.py` process-group identity, `/proc` listener/FD checks, `a3-server-db-attestation-v1`, diagnostic capture prior to teardown) as the sole supported operational guarded-startup verification path.
+- Preserved `evidence/CP08/*`, `evidence/CP09/*`, `evidence/R7-CAMPAIGN/**`, `scripts/parallel/p1-runtime/**`, backend source, and input locks byte-identical; regenerated `HANDOFF_MANIFEST.json`; validated in `evidence/CP09-ERRATA/P1_05_CP09_ERRATA_VALIDATION.json` (`P1_FINAL_CANDIDATE_READY_FOR_INDEPENDENT_ACCEPTANCE`).
+
 ## 2026-12-14 — P1-05-CP09 Bounded Final Documentation Correction and Closure
 
 - Verified Directive 33 Entry Gate on `arena/f4ef7b58-agrisence` (`ce4864d0b7b10a98d0245ec24b17d6194c6a4716`, tree `304a19609c40ece682cc4e0165ec153c6a73e7a2`, parent `2df3a056fa09b2c91a0ad437ab1b492c401cecc9` matching `parallel/p1-runtime-recovery`) and `4,156`-entry manifest (`fa21bb9897638f98d48b7558b3d06d6fed59c93f300292bac266982ae591e1e4`), recording `evidence/CP09/PROTECTED_REFS_BEFORE.json`.

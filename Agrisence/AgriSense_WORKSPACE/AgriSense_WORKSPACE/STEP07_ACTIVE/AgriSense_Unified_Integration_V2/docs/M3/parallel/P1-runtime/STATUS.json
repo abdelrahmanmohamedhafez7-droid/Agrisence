@@ -11,7 +11,7 @@
   "build_tool_candidates_hash_verified": 6,
   "build_tools_freeze_expected_sha256": "60a5bf7f3d0c5bace4d07a23c08c9d21c39782512d821e07b113bc17d6ec8dd2",
   "build_tools_freeze_observed_sha256": "60a5bf7f3d0c5bace4d07a23c08c9d21c39782512d821e07b113bc17d6ec8dd2",
-  "checkpoint": "P1-05-CP09-FINAL-CLOSURE",
+  "checkpoint": "P1-05-CP09-FINAL-ERRATA",
   "clean_host_transfer_tested": false,
   "cold_pipeline_implementation_status": "Stage boundaries (--stop-after), progressive C08/C10 evidence, exact command output classification, and closed durable exporter (export_cold_evidence.py with revalidation FAIL/RUNNING support, UNVALIDATED_FAILURE_DIAGNOSTIC packet, pinned --exec-repo vs publication HEAD separation, and C09/C11/C12/C13 artifact verification; 24/24 export_evidence_controls.py PASS) ready for actual R7 execution upon fresh resource verification.",
   "cold_recover_exit": 10,
@@ -273,7 +273,7 @@
   "scientific_wheels_verified": 122,
   "status": "P1_FINAL_CANDIDATE_READY_FOR_INDEPENDENT_ACCEPTANCE",
   "subject_role": "P1-05-CP09 bounded final documentation closure on arena/f4ef7b58-agrisence descending from CP08 ce4864d0b7b10a98d0245ec24b17d6194c6a4716 and accepted P1-04 subject 2df3a056fa09b2c91a0ad437ab1b492c401cecc9 (qualified executable subject f2b79f4580686f2c9b71614b335bb06bd35d9e1f, campaign r7-20261214T044845Z).",
-  "subject_sha": "ce4864d0b7b10a98d0245ec24b17d6194c6a4716",
+  "subject_sha": "2432a36da9eeb875887c56a33bc900929a5dcbdd",
   "test_results": "evidence/CP06-R7.1/stage-boundary-controls.json",
   "cp06_r5_historical_handoff_manifest_validation": {
     "evidence": "evidence/CP06-R5/handoff-manifest-validation.json",
@@ -284,7 +284,7 @@
     "subject_sha": "3ce20934f233f597e012716e7cbadc412b8ae3c3",
     "validation_report_excluded_from_both_manifests": true
   },
-  "recorded_utc": "2026-12-14T07:15:34Z",
+  "recorded_utc": "2026-12-14T07:25:58Z",
   "recovery_execution_subject": "bf8be024da552d4455674273b5379ebc194d198a",
   "published_entry_head": "249cd4a698a706a62ee83fa8f823cf4054ac2a93",
   "published_entry_tree": "664edad2cd35e9156dcdb6cf864114bb3438e4d6",
@@ -378,7 +378,7 @@
     "production_deployment": false,
     "physical_actuation": false
   },
-  "subject_tree": "304a19609c40ece682cc4e0165ec153c6a73e7a2",
+  "subject_tree": "c8b8cfad320d197a4bd57f5766ab147aecd2ec51",
   "cp06_r7_3_closure": {
     "entry_commit": "ed9b80dd94066646b336b89f673a3c353ff6c119",
     "entry_tree": "d47058adb2372c35961aee1bd1c0dd44bc7446ae",
@@ -815,5 +815,23 @@
     ],
     "cold_recovery_repeated": false,
     "actual_deployment_performed": false
+  },
+  "p1_05_cp09_errata": {
+    "directive": "Directive 34",
+    "entry_commit": "2432a36da9eeb875887c56a33bc900929a5dcbdd",
+    "entry_tree": "c8b8cfad320d197a4bd57f5766ab147aecd2ec51",
+    "official_p1_sha": "2df3a056fa09b2c91a0ad437ab1b492c401cecc9",
+    "errata_applied": [
+      "transport_controls.sh two-argument invocation (\"$R\" \"$Q\")",
+      "staged recovery exit 10/0 handling with set -euo pipefail (run_expect)",
+      "model_smoke.py nonzero exit propagation and first-failure diagnostic preservation",
+      "startup_probe.py sole supported guarded-startup path (redundant direct-shell launcher removed)"
+    ],
+    "previous_evidence_preserved": true,
+    "errata_evidence": [
+      "evidence/CP09-ERRATA/PROTECTED_REFS_BEFORE.json",
+      "evidence/CP09-ERRATA/P1_05_CP09_ERRATA_VALIDATION.json"
+    ],
+    "disposition": "P1_FINAL_CANDIDATE_READY_FOR_INDEPENDENT_ACCEPTANCE"
   }
 }

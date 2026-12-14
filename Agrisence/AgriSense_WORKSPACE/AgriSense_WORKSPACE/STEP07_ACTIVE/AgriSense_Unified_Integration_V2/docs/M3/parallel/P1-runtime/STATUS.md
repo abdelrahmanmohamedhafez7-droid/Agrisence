@@ -1,3 +1,11 @@
+# P1 runtime recovery — `P1-05-CP09` Final Runbook Errata & Closure
+
+**Current disposition: `P1_FINAL_CANDIDATE_READY_FOR_INDEPENDENT_ACCEPTANCE` on branch `arena/f4ef7b58-agrisence` (Directive 34 errata from `2432a36da9eeb875887c56a33bc900929a5dcbdd`, `tree c8b8cfad320d197a4bd57f5766ab147aecd2ec51`, `parallel/p1-runtime-recovery` untouched at `2df3a056fa09b2c91a0ad437ab1b492c401cecc9`).**
+
+- **Directive 34 Runbook Errata Applied:** Fixed `transport_controls.sh "$R" "$Q"`, `set -euo pipefail` staged recovery exit-`10`/`0` handling (`run_expect`), `model_smoke.py` nonzero failure propagation with diagnostic preservation, and `startup_probe.py` as the sole supported guarded-startup path (removing the redundant direct-shell `kill -0` launcher snippet), recorded in `evidence/CP09-ERRATA/{PROTECTED_REFS_BEFORE.json,P1_05_CP09_ERRATA_VALIDATION.json}` while preserving `evidence/CP08/*` and `evidence/CP09/*` byte-identical.
+
+---
+
 # P1 runtime recovery — `P1-05-CP09` Final Documentation Closure
 
 **Current disposition: `P1_FINAL_CANDIDATE_READY_FOR_INDEPENDENT_ACCEPTANCE` on branch `arena/f4ef7b58-agrisence` from entry `ce4864d0b7b10a98d0245ec24b17d6194c6a4716` (`tree 304a19609c40ece682cc4e0165ec153c6a73e7a2`, parent `2df3a056fa09b2c91a0ad437ab1b492c401cecc9`).**
