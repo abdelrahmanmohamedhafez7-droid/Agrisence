@@ -207,8 +207,12 @@ def _extract_subject(repo_root: Path, destination: Path) -> Path:
 
 def _run_test(subject: Path, test_name: str) -> tuple[int, str, str]:
     env_path = str(subject)
+    # ``--noconftest`` avoids loading the shared F04 tests/conftest.py in the
+    # disposable copy (it transitively imports services/rules/models, which are
+    # not part of this causal subject and are unrelated to the CP02 candidate).
+    # The discriminating test is self-contained and imports via PYTHONPATH.
     proc = subprocess.run(
-        [sys.executable, '-B', '-m', 'pytest',
+        [sys.executable, '-B', '-m', 'pytest', '--noconftest',
          f'tests/parallel/p5_storage_auth/test_cp02_causal_subject.py::{test_name}', '-q',
          '-p', 'no:cacheprovider'],
         cwd=str(subject), capture_output=True, text=True,
