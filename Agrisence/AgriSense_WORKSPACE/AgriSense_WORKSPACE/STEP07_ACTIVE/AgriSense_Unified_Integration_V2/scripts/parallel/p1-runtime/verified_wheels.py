@@ -837,15 +837,40 @@ def install_named_wheels(python, candidates, target_root, runner, *, min_free_by
         argv = build_install_argv(python, wheelhouse, req_path, reinstall=reinstall)
         validate_install_policy(argv, req_bytes, wheelhouse)
         output = None
+        output_meta = None
         try:
             output = runner(argv, INSTALL_TIMEOUT_SECONDS)
-            if isinstance(output, str):
-                output = output.encode('utf-8')
-            if not isinstance(output, bytes):
-                raise WheelError('pip runner did not return bytes or text output')
+            if isinstance(output, dict) and 'raw_output_sha256' in output:
+                output_meta = output
+            elif isinstance(output, str):
+                raw_out = output.encode('utf-8')
+                output_meta = {
+                    'raw_output_bytes': len(raw_out),
+                    'raw_output_sha256': hashlib.sha256(raw_out).hexdigest(),
+                    'tail_truncated': False,
+                    'preview_truncated_8mib': False,
+                    'decoded_with_replacement': False,
+                    'redacted': False,
+                    'classification': 'EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES',
+                    'exit': 0,
+                }
+            elif isinstance(output, bytes):
+                output_meta = {
+                    'raw_output_bytes': len(output),
+                    'raw_output_sha256': hashlib.sha256(output).hexdigest(),
+                    'tail_truncated': False,
+                    'preview_truncated_8mib': False,
+                    'decoded_with_replacement': False,
+                    'redacted': False,
+                    'classification': 'EXACT_COMPLETE_RAW_BYTES',
+                    'exit': 0,
+                }
+            else:
+                raise WheelError('pip runner did not return bytes, text, or output metadata')
             inventory = _target_inventory(python, runner)
             installed = validate_installed_pins(inventory, normalized)
         except BaseException as exc:
+            err_meta = output_meta or getattr(exc, 'output_meta', None)
             if observer is not None:
                 observer('wheel_install', {
                     'candidates': receipts,
@@ -858,8 +883,13 @@ def install_named_wheels(python, candidates, target_root, runner, *, min_free_by
                         'installation_expansion_reserve_bytes': install_reserve_bytes,
                         'expansion_reserve_multiplier': 2,
                     },
-                    'pip_output_bytes': len(output) if isinstance(output, bytes) else None,
-                    'pip_output_sha256': hashlib.sha256(output).hexdigest() if isinstance(output, bytes) else None,
+                    'pip_output_bytes': err_meta['raw_output_bytes'] if err_meta else None,
+                    'pip_output_sha256': err_meta['raw_output_sha256'] if err_meta else None,
+                    'pip_output_classification': err_meta['classification'] if err_meta else None,
+                    'pip_output_truncated': bool(err_meta['tail_truncated'] or err_meta.get('preview_truncated_8mib')) if err_meta else None,
+                    'pip_output_decoded_with_replacement': err_meta.get('decoded_with_replacement') if err_meta else None,
+                    'pip_output_redacted': err_meta.get('redacted') if err_meta else None,
+                    'pip_exit_code': err_meta.get('exit') if err_meta else None,
                     'status': 'FAIL',
                     'error': f'{type(exc).__name__}: {exc}',
                 })
@@ -873,8 +903,13 @@ def install_named_wheels(python, candidates, target_root, runner, *, min_free_by
             'requirement_lines': validate_requirement_text(req_bytes),
             'requirements_sha256': hashlib.sha256(req_bytes).hexdigest(),
             'install_arguments': argv,
-            'pip_output_bytes': len(output),
-            'pip_output_sha256': hashlib.sha256(output).hexdigest(),
+            'pip_output_bytes': output_meta['raw_output_bytes'],
+            'pip_output_sha256': output_meta['raw_output_sha256'],
+            'pip_output_classification': output_meta['classification'],
+            'pip_output_truncated': bool(output_meta['tail_truncated'] or output_meta.get('preview_truncated_8mib')),
+            'pip_output_decoded_with_replacement': bool(output_meta.get('decoded_with_replacement')),
+            'pip_output_redacted': bool(output_meta.get('redacted')),
+            'pip_exit_code': output_meta.get('exit', 0),
             'candidate_count': len(normalized), 'candidates': receipts,
             'archive_unpacked_bytes_total': total_unpacked_bytes,
             'pre_install_space_check': {

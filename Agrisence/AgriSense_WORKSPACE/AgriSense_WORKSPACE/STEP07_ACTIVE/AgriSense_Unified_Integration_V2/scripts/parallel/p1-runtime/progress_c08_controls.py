@@ -855,6 +855,69 @@ def run_controls() -> dict:
                     assert marker not in raw
             return {'install_records_checked': len(inst_recs), 'auth_leaks': 0}
 
+    # 16. C08 fresh INSTALL binds interpreter + venv content SHA-256 before returning
+    def c16():
+        with tempfile.TemporaryDirectory(prefix='p1-r72c-') as td:
+            c, cand_list, runtime, evidence, _, _ = setup_cold_fixture(Path(td))
+            pkg_file = runtime / 'venv/lib/python3.12/site-packages/demo_pkg/__init__.py'
+            pkg_file.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+            pkg_file.write_text('VERSION = "1.0"\n', encoding='utf-8')
+            install_cold_call_stub(c, cand_list)
+            with patched_122_wheels(cand_list):
+                res = c.execute('C08', None, {'attempt_id': progress_records.new_attempt_id('C08')})
+            vi = res['venv_identity']
+            assert vi['venv_content']['exclusions'] == []
+            assert re.fullmatch(r'[0-9a-f]{64}', vi['python_sha256'])
+            assert type(vi['python_bytes']) is int and vi['python_bytes'] > 0
+            assert re.fullmatch(r'[0-9a-f]{64}', vi['venv_content']['content_sha256'])
+            assert vi['venv_content']['file_count'] >= 2
+            return {'content_sha256': vi['venv_content']['content_sha256'], 'file_count': vi['venv_content']['file_count']}
+
+    # 17. Modifying an installed package file inside venv with unchanged freeze/PTH/version rejects C08 REUSE
+    def c17():
+        with tempfile.TemporaryDirectory(prefix='p1-r72c-') as td:
+            c, cand_list, runtime, evidence, _, _ = setup_cold_fixture(Path(td))
+            pkg_file = runtime / 'venv/lib/python3.12/site-packages/demo_pkg/__init__.py'
+            pkg_file.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+            pkg_file.write_text('def f(): return 1\n', encoding='utf-8')
+            install_cold_call_stub(c, cand_list)
+            aid_orig = progress_records.new_attempt_id('C08')
+            with patched_122_wheels(cand_list):
+                res1 = c.execute('C08', None, {'attempt_id': aid_orig})
+                write_stage_receipt(evidence, 'C08', 'PASS', res1, aid_orig, c.contract)
+                # Mutate package file contents without changing freeze, prefix, PTH, or version metadata
+                pkg_file.write_text('def f(): return 2\n', encoding='utf-8')
+                blocked = False
+                err_msg = ''
+                try:
+                    c.execute('C08', {'stage': 'C08', 'status': 'PASS'}, {'attempt_id': progress_records.new_attempt_id('C08')})
+                except cold_recovery.Blocked as exc:
+                    blocked = True
+                    err_msg = str(exc)
+            assert blocked and 'disagrees with recorded installation evidence' in err_msg
+            return {'mutated_package_file_blocked_reuse': True}
+
+    # 18. Symlink escaping permitted target roots inside venv rejects C08 validation/REUSE
+    def c18():
+        with tempfile.TemporaryDirectory(prefix='p1-r72c-') as td:
+            c, cand_list, runtime, evidence, _, _ = setup_cold_fixture(Path(td))
+            install_cold_call_stub(c, cand_list)
+            aid_orig = progress_records.new_attempt_id('C08')
+            with patched_122_wheels(cand_list):
+                res1 = c.execute('C08', None, {'attempt_id': aid_orig})
+                write_stage_receipt(evidence, 'C08', 'PASS', res1, aid_orig, c.contract)
+                escape = runtime / 'venv/lib/python3.12/site-packages/escape.py'
+                escape.symlink_to('/etc/hosts')
+                blocked = False
+                err_msg = ''
+                try:
+                    c.execute('C08', {'stage': 'C08', 'status': 'PASS'}, {'attempt_id': progress_records.new_attempt_id('C08')})
+                except cold_recovery.Blocked as exc:
+                    blocked = True
+                    err_msg = str(exc)
+            assert blocked and 'escapes permitted roots' in err_msg
+            return {'escaping_venv_symlink_blocked': True}
+
     for name, fn in [
         ('01_fresh_c08_122_ordered_records', c01),
         ('02_interrupt_after_k_preserves_1_to_k', c02),
@@ -871,13 +934,16 @@ def run_controls() -> dict:
         ('13_valid_pass_plus_evidence_plus_live_grants_reuse_preserving_binding', c13),
         ('14_122_identities_urls_digests_pip_separation_and_lightgbm_preserved', c14),
         ('15_no_truncated_log_claim_and_no_auth_material_persisted', c15),
+        ('16_fresh_c08_binds_interpreter_and_venv_content_identity', c16),
+        ('17_mutated_package_file_with_unchanged_freeze_blocks_reuse', c17),
+        ('18_escaping_venv_symlink_blocks_validation_and_reuse', c18),
     ]:
         record(name, fn)
 
     return {
-        'suite': 'CP06-R7.2A-SYNTHETIC-PROGRESSIVE-C08-CONTROLS',
+        'suite': 'CP06-R7.2C-SYNTHETIC-PROGRESSIVE-C08-CONTROLS',
         'recorded_utc': datetime.now(timezone.utc).isoformat(),
-        'scope': 'Disposable-scratch synthetic controls testing progress_records.py, verified_wheels.py observer seam, and cold_recovery.py C08 progressive/reuse gates.',
+        'scope': 'Disposable-scratch synthetic controls testing progress_records.py, verified_wheels.py observer seam, and cold_recovery.py C08 progressive/reuse/content-identity gates.',
         'passed': len(results),
         'failed': 0,
         'status': 'PASS',

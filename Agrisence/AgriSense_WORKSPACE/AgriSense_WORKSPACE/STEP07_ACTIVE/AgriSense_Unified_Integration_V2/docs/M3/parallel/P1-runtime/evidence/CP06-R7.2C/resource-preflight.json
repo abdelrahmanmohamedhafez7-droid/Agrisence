@@ -1,0 +1,90 @@
+{
+  "utc_time": "2026-12-14T03:56:58Z",
+  "cpu_affinity": [
+    0,
+    1
+  ],
+  "cpu_affinity_slots": 2,
+  "available_ram_kib": 3745420,
+  "home_disk_usage": {
+    "total": 21834924032,
+    "used": 1524146176,
+    "free": 20025565184
+  },
+  "home_free_inodes": 5688901,
+  "tmp_disk_usage": {
+    "total": 21834924032,
+    "used": 1524146176,
+    "free": 20025565184
+  },
+  "tmp_free_inodes": 5688901,
+  "df_output": [
+    "Filesystem     Type 1024-blocks    Used Available Capacity Mounted on",
+    "/dev/root      ext4    21323168 1488424  19556216       8% /",
+    "/dev/root      ext4    21323168 1488424  19556216       8% /",
+    "/dev/root      ext4    21323168 1488424  19556216       8% /"
+  ],
+  "findmnt_home": [
+    "TARGET SOURCE   FSTYPE OPTIONS",
+    "/      /dev/vda ext4   rw,relatime,discard"
+  ],
+  "tools": {
+    "gcc": "/usr/bin/gcc",
+    "cc": "/usr/bin/cc",
+    "make": "/usr/bin/make",
+    "git": "/usr/bin/git",
+    "tar": "/usr/bin/tar",
+    "curl": "/usr/bin/curl",
+    "perl": "/usr/bin/perl",
+    "readelf": "/usr/bin/readelf",
+    "ldd": "/usr/bin/ldd",
+    "bash": "/usr/bin/bash",
+    "dpkg-query": "/usr/bin/dpkg-query",
+    "python3.11": "/usr/bin/python3.11",
+    "python3": "/usr/bin/python3"
+  },
+  "dpkg_versions": {
+    "libffi8": "3.4.4-1",
+    "liblzma5": "5.4.1-1"
+  },
+  "host_libs": {
+    "libffi.so.8": true,
+    "liblzma.so.5": true,
+    "libX11.so.6": true,
+    "libXext.so.6": true
+  },
+  "python3_11_ensurepip": "pip 23.0.1",
+  "python3_11_venv_capable": true,
+  "cold_recovery_disk_gates_bytes": {
+    "C01": 0,
+    "C02": 16106127360,
+    "C03": 796917760,
+    "C04": 268435456,
+    "C05": 943718400,
+    "C06": 1468006400,
+    "C07": 268435456,
+    "C08": 11811160064,
+    "C09": 536870912,
+    "C10": 536870912,
+    "C11": 268435456,
+    "C12": 536870912,
+    "C13": 67108864
+  },
+  "scientific_wheel_min_free_bytes": 805306368,
+  "c01_base_commit": "0f04da11ac2de0dd74ea87dc9fcfd8ea07b7361f",
+  "c01_ancestry_local_ready": false,
+  "c01_ancestry_status": "LOCAL_SHALLOW_BOUNDARY_MISSING_BASE_0f04da11",
+  "surviving_verified_caches": {
+    "/home/user/p1-runtime/candidate-p102": false,
+    "/home/user/p1-broker-cp05": false,
+    "/home/user/p1-cp06-r2-runtime.587XKmx3": false,
+    "/home/user/p1-cp06-r2-broker.vsZRsOTf": false,
+    "/home/user/p1-cp06-r2-evidence.H2sLRfyY": false,
+    "/tmp/p1-cp06-r6-evidence": false
+  },
+  "private_persistent_root_candidate": "/home/user (same filesystem as /home/user/Agrisence)",
+  "blockers": [
+    "SHALLOW_CLONE_OMITS_C01_BASE_0f04da11ac2de0dd74ea87dc9fcfd8ea07b7361f"
+  ],
+  "ready_for_actual_cold_execution": false
+}

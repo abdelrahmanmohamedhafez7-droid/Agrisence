@@ -512,6 +512,121 @@ def run_controls() -> dict:
                     assert marker not in raw
             return {'paho_isolated_in_client_venv': True, 'auth_leaks': 0}
 
+    # 11. Fresh C10 BUILD records exact archive/binary sizes, plugin source identity, locked Paho size/provenance, and client venv content
+    def c11():
+        with tempfile.TemporaryDirectory(prefix='p1-r72c-') as td:
+            c, paho_bytes, paho_sha, mosq_bytes, _, _, broker, evidence, target_bytes, repo = setup_c10_fixture(Path(td))
+            install_c10_call_stub(c, mosq_bytes)
+            with patched_c10_environment(paho_bytes, paho_sha, mosq_bytes):
+                res = c.execute('C10', None, {'attempt_id': progress_records.new_attempt_id('C10')})
+            li = res['build_evidence']['live_identity']
+            assert li['mosquitto_archive_bytes'] == len(mosq_bytes)
+            assert li['binary_sizes']['mosquitto-2.0.23/src/mosquitto'] == len(b'synthetic-mosquitto-binary')
+            assert li['binary_sizes']['mosquitto-2.0.23/lib/libmosquitto.so.1'] == len(b'synthetic-libmosquitto-so-1')
+            assert li['binary_sizes']['f04_identity_forward.so'] == len(b'synthetic-f04-plugin-so')
+            assert re.fullmatch(r'[0-9a-f]{64}', li['client_python_sha256'])
+            assert li['client_content']['exclusions'] == []
+            assert re.fullmatch(r'[0-9a-f]{64}', li['client_content']['content_sha256'])
+            recs = progress_records.validate_progress_store(evidence, target_bytes, repo)['C10'][0]['records']
+            parch = [r['payload'] for r in recs if r['operation'] == 'c10_paho_wheel_archive'][0]
+            assert parch['expected_bytes'] == len(paho_bytes)
+            assert parch['actual_bytes'] == len(paho_bytes)
+            assert parch['expected_bytes_source'] == 'CP06-R1/evidence/broker-input-check.txt'
+            return {'client_content_sha256': li['client_content']['content_sha256'], 'mosquitto_archive_bytes': li['mosquitto_archive_bytes']}
+
+    # 12. Modifying a file inside private client venv with unchanged paho-mqtt==2.1.0 version rejects C10 REUSE
+    def c12():
+        with tempfile.TemporaryDirectory(prefix='p1-r72c-') as td:
+            c, paho_bytes, paho_sha, mosq_bytes, _, _, broker, evidence, _, _ = setup_c10_fixture(Path(td))
+            install_c10_call_stub(c, mosq_bytes)
+            aid_orig = progress_records.new_attempt_id('C10')
+            with patched_c10_environment(paho_bytes, paho_sha, mosq_bytes):
+                res = c.execute('C10', None, {'attempt_id': aid_orig})
+                write_stage_receipt(evidence, 'C10', 'PASS', res, aid_orig, c.contract)
+            client_pkg = broker / 'client/lib/python3.12/site-packages/paho/mqtt/client.py'
+            client_pkg.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+            client_pkg.write_text('TAMPERED = True\n', encoding='utf-8')
+            blocked = False
+            err_msg = ''
+            with patched_c10_environment(paho_bytes, paho_sha, mosq_bytes):
+                try:
+                    c.execute('C10', {'stage': 'C10', 'status': 'PASS'}, {'attempt_id': progress_records.new_attempt_id('C10')})
+                except cold_recovery.Blocked as exc:
+                    blocked = True
+                    err_msg = str(exc)
+            assert blocked and 'disagrees with live broker/Paho state' in err_msg
+            return {'mutated_client_venv_blocked_reuse': True}
+
+    # 13. Modifying mosquitto-2.0.23.tar.gz or binary size/content rejects C10 REUSE
+    def c13():
+        with tempfile.TemporaryDirectory(prefix='p1-r72c-') as td:
+            c, paho_bytes, paho_sha, mosq_bytes, _, _, broker, evidence, _, _ = setup_c10_fixture(Path(td))
+            install_c10_call_stub(c, mosq_bytes)
+            aid_orig = progress_records.new_attempt_id('C10')
+            with patched_c10_environment(paho_bytes, paho_sha, mosq_bytes):
+                res = c.execute('C10', None, {'attempt_id': aid_orig})
+                write_stage_receipt(evidence, 'C10', 'PASS', res, aid_orig, c.contract)
+            # Case A: altered archive size/bytes
+            arch = broker / 'mosquitto-2.0.23.tar.gz'
+            orig_arch = arch.read_bytes()
+            arch.write_bytes(orig_arch + b'-altered')
+            arch_blocked = False
+            with patched_c10_environment(paho_bytes, paho_sha, mosq_bytes):
+                try:
+                    c.execute('C10', {'stage': 'C10', 'status': 'PASS'}, {'attempt_id': progress_records.new_attempt_id('C10')})
+                except cold_recovery.Blocked:
+                    arch_blocked = True
+            arch.write_bytes(orig_arch)
+            # Case B: altered libmosquitto binary
+            lib = broker / 'mosquitto-2.0.23/lib/libmosquitto.so.1'
+            lib.write_bytes(lib.read_bytes() + b'-extra')
+            bin_blocked = False
+            with patched_c10_environment(paho_bytes, paho_sha, mosq_bytes):
+                try:
+                    c.execute('C10', {'stage': 'C10', 'status': 'PASS'}, {'attempt_id': progress_records.new_attempt_id('C10')})
+                except cold_recovery.Blocked:
+                    bin_blocked = True
+            assert arch_blocked and bin_blocked
+            return {'altered_archive_blocked_reuse': True, 'altered_binary_blocked_reuse': True}
+
+    # 14. Mismatched Paho archive size against locked provenance fails acquisition and evidence validation
+    def c14():
+        with tempfile.TemporaryDirectory(prefix='p1-r72c-') as td:
+            c, paho_bytes, paho_sha, mosq_bytes, _, _, _, evidence, _, _ = setup_c10_fixture(Path(td))
+            install_c10_call_stub(c, mosq_bytes)
+            orig_fetch = verified_wheels.fetch_wheel
+            orig_locked = cold_recovery.locked_paho_candidate
+
+            def mismatched_locked_paho(broker_lock):
+                dl = broker_lock['paho']['download_info']
+                return {
+                    'pin': 'paho-mqtt==2.1.0',
+                    'url': dl['url'],
+                    'filename': 'paho_mqtt-2.1.0-py3-none-any.whl',
+                    'sha256': paho_sha,
+                    'bytes': len(paho_bytes) + 99,
+                    'expected_bytes_source': 'CP06-R1/evidence/broker-input-check.txt',
+                }
+
+            def regular_fetch(candidate, wheelhouse, target_root, *, min_free_bytes=0):
+                dest = wheelhouse / candidate['filename']
+                dest.write_bytes(paho_bytes)
+                dest.chmod(0o600)
+                return {'declared_bytes': len(paho_bytes), 'size_source': 'CP06-R1/evidence/broker-input-check.txt'}
+
+            blocked = False
+            try:
+                verified_wheels.fetch_wheel = regular_fetch
+                cold_recovery.locked_paho_candidate = mismatched_locked_paho
+                c.execute('C10', None, {'attempt_id': progress_records.new_attempt_id('C10')})
+            except cold_recovery.Blocked:
+                blocked = True
+            finally:
+                verified_wheels.fetch_wheel = orig_fetch
+                cold_recovery.locked_paho_candidate = orig_locked
+            assert blocked
+            return {'mismatched_paho_size_blocked': True}
+
     for name, fn in [
         ('01_fresh_c10_10_ordered_records', c01),
         ('02_mosquitto_tag_commit_failure_records_fail', c02),
@@ -523,13 +638,17 @@ def run_controls() -> dict:
         ('08_tampered_binary_blocks_reuse', c08),
         ('09_valid_pass_plus_evidence_plus_live_grants_reuse_preserving_binding', c09),
         ('10_paho_isolated_no_truncated_log_claim_no_auth_persisted', c10),
+        ('11_fresh_c10_binds_archive_binary_plugin_paho_and_client_venv_identity', c11),
+        ('12_mutated_client_venv_with_unchanged_paho_version_blocks_reuse', c12),
+        ('13_altered_mosquitto_archive_or_binary_blocks_reuse', c13),
+        ('14_mismatched_paho_size_against_locked_provenance_fails', c14),
     ]:
         record(name, fn)
 
     return {
-        'suite': 'CP06-R7.2B-SYNTHETIC-PROGRESSIVE-C10-CONTROLS',
+        'suite': 'CP06-R7.2C-SYNTHETIC-PROGRESSIVE-C10-CONTROLS',
         'recorded_utc': datetime.now(timezone.utc).isoformat(),
-        'scope': 'Disposable-scratch synthetic controls testing progressive C10 Mosquitto/plugin/Paho evidence and reuse gates.',
+        'scope': 'Disposable-scratch synthetic controls testing progressive C10 Mosquitto/plugin/Paho evidence, exact size/content binding, and reuse gates.',
         'passed': len(results),
         'failed': 0,
         'status': 'PASS',

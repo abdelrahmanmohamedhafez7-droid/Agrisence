@@ -1,0 +1,42 @@
+{
+  "utc_time": "2026-12-14T03:56:55Z",
+  "hostname": "e2b.local",
+  "workspace_path": "/home/user/Agrisence",
+  "previous_workspace_survived": false,
+  "checkout_restoration_required": true,
+  "restoration_note": "Sandbox recreated on c61b481dfd6c38845c5317644c9b7785c7fda80d with turn-end patchset matching 89aaffd909eafb79b380bf42026539d32e1fc59a; same-branch HEAD and index aligned to 41ecfb2507c0bdf71d76b01634b39b5f017ee697 after ancestry and exact tree verification.",
+  "execution_branch": "arena/f4ef7b58-agrisence",
+  "local_head": "41ecfb2507c0bdf71d76b01634b39b5f017ee697",
+  "local_tree": "89aaffd909eafb79b380bf42026539d32e1fc59a",
+  "worktree_clean": true,
+  "git_shallow_status": {
+    "is_shallow": true,
+    "boundary_commits": [
+      "c61b481dfd6c38845c5317644c9b7785c7fda80d",
+      "d80f903eb4d980c8e21d64447c31fc904f860a86"
+    ]
+  },
+  "python_executable": "/usr/bin/python3",
+  "python_version": "3.11.2",
+  "os": "Linux-6.1.158+-x86_64-with-glibc2.36",
+  "architecture": "x86_64",
+  "glibc_version": [
+    "glibc",
+    "2.36"
+  ],
+  "remote_refs_verified": {
+    "arena/f4ef7b58-agrisence": "41ecfb2507c0bdf71d76b01634b39b5f017ee697",
+    "parallel/p1-runtime-recovery": "012200a6c0bb417ddbb81e794d4ed50f5dd589dc"
+  },
+  "manifest_entries": 282,
+  "manifest_sha256": "0a1891cd0a136a1937825d9eadf57ff7861968b2e667a4d5f40f9ac7d3d350e6",
+  "p1_owned_files": 284,
+  "surviving_external_paths": {
+    "/home/user/p1-runtime/candidate-p102": false,
+    "/home/user/p1-broker-cp05": false,
+    "/home/user/p1-cp06-r2-runtime.587XKmx3": false,
+    "/home/user/p1-cp06-r2-broker.vsZRsOTf": false,
+    "/home/user/p1-cp06-r2-evidence.H2sLRfyY": false,
+    "/tmp/p1-cp06-r6-evidence": false
+  }
+}

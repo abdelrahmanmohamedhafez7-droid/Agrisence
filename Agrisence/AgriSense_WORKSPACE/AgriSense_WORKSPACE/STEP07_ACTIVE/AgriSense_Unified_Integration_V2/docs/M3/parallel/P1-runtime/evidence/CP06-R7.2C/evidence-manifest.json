@@ -1,0 +1,75 @@
+{
+  "checkpoint": "P1-04-CP06-R7.2C-IDENTITY-OUTPUT-CLOSURE",
+  "recorded_utc": "2026-12-14T04:13:48Z",
+  "entry_commit": "41ecfb2507c0bdf71d76b01634b39b5f017ee697",
+  "entry_tree": "89aaffd909eafb79b380bf42026539d32e1fc59a",
+  "entry_parent": "be7aa48d9480891b1a51bfe4093eb2467d2b2832",
+  "file_count": 13,
+  "files": [
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.2C/README.md",
+      "bytes": 2608,
+      "sha256": "9ab44a403c2bad1883e01deb5c968a76b6064a99b574882c541e73a56ce15e29"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.2C/cold-protocol-controls.json",
+      "bytes": 2460,
+      "sha256": "2461adbce3cfb0bf7187e651a2770920e433991ae4168e219fa211689aec34e3"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.2C/cold-wheel-path-controls.json",
+      "bytes": 3489,
+      "sha256": "182d02c9f8ac5b7f5ba20c202461c679154f8cdd54e26d2e37371de4eb66bc9b"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.2C/command-output-controls.json",
+      "bytes": 1191,
+      "sha256": "e14311d58009976a945ecf80792c34a3a31dc588015ea86a41507a1636834a35"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.2C/post-idle-reentry.json",
+      "bytes": 1712,
+      "sha256": "dec46d51e5e97a9283fc426277c9f108240e64da07397b3a1f9cb6488fe03e42"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.2C/progress-c08-controls.json",
+      "bytes": 4430,
+      "sha256": "eeaf45f99c05f40e2f7abb8aadd341c824a377bc9365799e3fc617a4d6506bfb"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.2C/progress-c10-controls.json",
+      "bytes": 3666,
+      "sha256": "b856997fab63086909c1874e86a4a4dad92eaa0ee16a3e719ec87f071a31bd8e"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.2C/receipt-history-controls.json",
+      "bytes": 2536,
+      "sha256": "d013ee2f9e179de8f3916c074b74db8d69c97ef21013c3f0acdfb233363087a5"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.2C/recovery-controls.json",
+      "bytes": 1088,
+      "sha256": "1b2911c6ca068a66e4bbc57b24b1a7844f669557d491ec507335815753679897"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.2C/remote-refs-before.tsv",
+      "bytes": 3285,
+      "sha256": "7834d8876bad720724b43a71c4b7de8914d765ff1274e8c22203b17b50a59ecd"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.2C/resource-preflight.json",
+      "bytes": 2619,
+      "sha256": "53bbc58216878f536c50852af574d63d389aeb19fe27369852733bf7bea2f28b"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.2C/stage-boundary-controls.json",
+      "bytes": 5006,
+      "sha256": "4ac657f7af81ab0e3fec2f6817ccc50012e58bb1effe8a6a01f731108c75eeab"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/CP06-R7.2C/wheel-controls.json",
+      "bytes": 6837,
+      "sha256": "7ae2d5e35722f224f62fcfaf094b852153440529fd6adbae9723b2115772fa58"
+    }
+  ]
+}

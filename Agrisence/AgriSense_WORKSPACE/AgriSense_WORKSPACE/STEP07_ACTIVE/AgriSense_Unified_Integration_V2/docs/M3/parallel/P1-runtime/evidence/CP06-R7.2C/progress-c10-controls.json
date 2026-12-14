@@ -1,0 +1,121 @@
+{
+  "controls": {
+    "01_fresh_c10_10_ordered_records": {
+      "detail": {
+        "attempt_id": "C10-01797221625762677745-6da4b5743fb4a349",
+        "mosq_archive_sha256": "c37ab1405a57f45761255c9b32233130af94eefe2738028c758c1cef69a7f4a4",
+        "record_count": 10
+      },
+      "status": "PASS",
+      "synthetic": true
+    },
+    "02_mosquitto_tag_commit_failure_records_fail": {
+      "detail": {
+        "failed_operation": "c10_mosquitto_archive",
+        "records_saved": 1
+      },
+      "status": "PASS",
+      "synthetic": true
+    },
+    "03_plugin_check_failure_preserves_prior_and_records_fail": {
+      "detail": {
+        "failed_operation": "c10_plugin_source_check",
+        "preserved_pass_count": 4
+      },
+      "status": "PASS",
+      "synthetic": true
+    },
+    "04_paho_install_failure_preserves_archive_and_prior": {
+      "detail": {
+        "preserved_paho_archive_seq": 8
+      },
+      "status": "PASS",
+      "synthetic": true
+    },
+    "05_final_live_validation_failure_preserves_prior_and_records_fail": {
+      "detail": {
+        "failed_operation": "c10_final_validation",
+        "preserved_pass_count": 9
+      },
+      "status": "PASS",
+      "synthetic": true
+    },
+    "06_interrupted_c10_never_reused_quarantines_and_rebuilds": {
+      "detail": {
+        "attempts_preserved": [
+          "C10-01797221625898865587-c9d774cbf738e6d9",
+          "C10-01797221625898870918-d7eafe1417df8fc8"
+        ],
+        "quarantined_and_rebuilt": true
+      },
+      "status": "PASS",
+      "synthetic": true
+    },
+    "07_incomplete_or_unbound_pass_blocks_reuse": {
+      "detail": {
+        "incomplete_attempt_blocked": true,
+        "missing_binding_blocked": true
+      },
+      "status": "PASS",
+      "synthetic": true
+    },
+    "08_tampered_binary_blocks_reuse": {
+      "detail": {
+        "tampered_live_binary_blocked_reuse": true
+      },
+      "status": "PASS",
+      "synthetic": true
+    },
+    "09_valid_pass_plus_evidence_plus_live_grants_reuse_preserving_binding": {
+      "detail": {
+        "original_attempt_id_preserved": "C10-01797221626052651102-a0198fc0069f5846"
+      },
+      "status": "PASS",
+      "synthetic": true
+    },
+    "10_paho_isolated_no_truncated_log_claim_no_auth_persisted": {
+      "detail": {
+        "auth_leaks": 0,
+        "paho_isolated_in_client_venv": true
+      },
+      "status": "PASS",
+      "synthetic": true
+    },
+    "11_fresh_c10_binds_archive_binary_plugin_paho_and_client_venv_identity": {
+      "detail": {
+        "client_content_sha256": "9487e9c51f22a461e105a77605fe3186c02c384126c9945926131a9b32e78d72",
+        "mosquitto_archive_bytes": 41
+      },
+      "status": "PASS",
+      "synthetic": true
+    },
+    "12_mutated_client_venv_with_unchanged_paho_version_blocks_reuse": {
+      "detail": {
+        "mutated_client_venv_blocked_reuse": true
+      },
+      "status": "PASS",
+      "synthetic": true
+    },
+    "13_altered_mosquitto_archive_or_binary_blocks_reuse": {
+      "detail": {
+        "altered_archive_blocked_reuse": true,
+        "altered_binary_blocked_reuse": true
+      },
+      "status": "PASS",
+      "synthetic": true
+    },
+    "14_mismatched_paho_size_against_locked_provenance_fails": {
+      "detail": {
+        "mismatched_paho_size_blocked": true
+      },
+      "status": "PASS",
+      "synthetic": true
+    }
+  },
+  "failed": 0,
+  "passed": 14,
+  "recorded_utc": "2026-12-14T04:13:46.302053+00:00",
+  "scope": "Disposable-scratch synthetic controls testing progressive C10 Mosquitto/plugin/Paho evidence, exact size/content binding, and reuse gates.",
+  "status": "PASS",
+  "suite": "CP06-R7.2C-SYNTHETIC-PROGRESSIVE-C10-CONTROLS"
+}

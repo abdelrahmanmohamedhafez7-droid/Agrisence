@@ -1,0 +1,103 @@
+{
+  "Paho_installs": 0,
+  "broker_builds": 0,
+  "classification": "MOCKED_C08_C10_IMPLEMENTATION_PATH_VALIDATION_NOT_STAGE_EXECUTION_OR_QUALIFICATION",
+  "control_count": 4,
+  "controls": {
+    "C08_locked_candidate_population": {
+      "detail": {
+        "P1_bundled_pip_25_0_1_preserved": true,
+        "locked_external_candidates": 122,
+        "requirements_report_cross_checked": true,
+        "scientific_wheels_downloaded_or_installed": 0
+      },
+      "pass": true,
+      "synthetic": true
+    },
+    "C08_sequential_install_adapter": {
+      "detail": {
+        "full_C08_executed": false,
+        "pip_calls": [
+          {
+            "batch": [
+              "absl-py==2.5.1"
+            ],
+            "minimum_free_bytes": 0,
+            "python": "/tmp/p1-c08-path-control-6867mmtv/runtime/venv/bin/python",
+            "root": "/tmp/p1-c08-path-control-6867mmtv/runtime"
+          },
+          {
+            "batch": [
+              "annotated-doc==0.0.7"
+            ],
+            "minimum_free_bytes": 0,
+            "python": "/tmp/p1-c08-path-control-6867mmtv/runtime/venv/bin/python",
+            "root": "/tmp/p1-c08-path-control-6867mmtv/runtime"
+          },
+          {
+            "batch": [
+              "annotated-types==0.8.0"
+            ],
+            "minimum_free_bytes": 0,
+            "python": "/tmp/p1-c08-path-control-6867mmtv/runtime/venv/bin/python",
+            "root": "/tmp/p1-c08-path-control-6867mmtv/runtime"
+          }
+        ],
+        "sampled_candidates": [
+          "absl-py==2.5.1",
+          "annotated-doc==0.0.7",
+          "annotated-types==0.8.0"
+        ],
+        "wheel_downloads_or_installs": 0
+      },
+      "pass": true,
+      "synthetic": true
+    },
+    "C10_paho_locked_candidate_and_historical_size": {
+      "detail": {
+        "canonical_scientific_venv_modified": false,
+        "expected_bytes": 67219,
+        "filename": "paho_mqtt-2.1.0-py3-none-any.whl",
+        "pin": "paho-mqtt==2.1.0",
+        "sha256": "6db9ba9b34ed5bc6b6e3812718c7e06e2fd7444540df2455d2c51bd58808feee",
+        "size_source": "CP06-R1/evidence/broker-input-check.txt"
+      },
+      "pass": true,
+      "synthetic": true
+    },
+    "C10_separate_paho_client_adapter": {
+      "detail": {
+        "Paho_install_executed": false,
+        "broker_build_commands_intercepted": 5,
+        "broker_build_executed": false,
+        "full_C10_executed": false,
+        "pip_calls": [
+          {
+            "batch": [
+              {
+                "bytes": 67219,
+                "expected_bytes_source": "CP06-R1/evidence/broker-input-check.txt",
+                "filename": "paho_mqtt-2.1.0-py3-none-any.whl",
+                "pin": "paho-mqtt==2.1.0",
+                "sha256": "6db9ba9b34ed5bc6b6e3812718c7e06e2fd7444540df2455d2c51bd58808feee",
+                "url": "https://files.pythonhosted.org/packages/c4/cb/00451c3cf31790287768bb12c6bec834f5d292eaf3022afc88e14b8afc94/paho_mqtt-2.1.0-py3-none-any.whl"
+              }
+            ],
+            "min_free_bytes": 536870912,
+            "python": "/tmp/p1-c10-path-control-psdo555v/broker/client/bin/python",
+            "reinstall": false,
+            "root": "/tmp/p1-c10-path-control-psdo555v/broker"
+          }
+        ],
+        "scientific_venv_used_for_Paho": false
+      },
+      "pass": true,
+      "synthetic": true
+    }
+  },
+  "failed": 0,
+  "passed": 4,
+  "recorded_utc": "2026-12-14T04:13:46.759722+00:00",
+  "scientific_wheel_downloads": 0,
+  "status": "PASS"
+}

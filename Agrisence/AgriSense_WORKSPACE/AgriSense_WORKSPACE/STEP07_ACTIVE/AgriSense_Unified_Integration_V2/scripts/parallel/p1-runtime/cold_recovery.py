@@ -4,6 +4,7 @@ A receipt authorizes only recovery of work started by this driver; completion
 always requires live probes and, for expensive campaigns, matching input digests.
 """
 from contextlib import ExitStack
+import codecs
 import fcntl
 import hashlib
 import json
@@ -140,6 +141,11 @@ def install_scientific_sequential(cold, candidates, root, *, min_free_bytes=SCIE
                         'install_arguments': ir['install_arguments'],
                         'pip_output_bytes': ir['pip_output_bytes'],
                         'pip_output_sha256': ir['pip_output_sha256'],
+                        'pip_output_classification': ir.get('pip_output_classification'),
+                        'pip_output_truncated': ir.get('pip_output_truncated'),
+                        'pip_output_decoded_with_replacement': ir.get('pip_output_decoded_with_replacement'),
+                        'pip_output_redacted': ir.get('pip_output_redacted'),
+                        'pip_exit_code': ir.get('pip_exit_code'),
                         'pre_install_space_check': ir['pre_install_space_check'],
                         'wheelhouse_removed_after_install': ir['wheelhouse_removed_after_install'],
                         'console_tail_substituted': False,
@@ -158,6 +164,11 @@ def install_scientific_sequential(cold, candidates, root, *, min_free_bytes=SCIE
                         'pre_install_space_check': data.get('pre_install_space_check'),
                         'pip_output_bytes': data.get('pip_output_bytes'),
                         'pip_output_sha256': data.get('pip_output_sha256'),
+                        'pip_output_classification': data.get('pip_output_classification'),
+                        'pip_output_truncated': data.get('pip_output_truncated'),
+                        'pip_output_decoded_with_replacement': data.get('pip_output_decoded_with_replacement'),
+                        'pip_output_redacted': data.get('pip_output_redacted'),
+                        'pip_exit_code': data.get('pip_exit_code'),
                         'console_tail_substituted': False,
                         'auth_material_persisted': False,
                     }
@@ -168,6 +179,69 @@ def install_scientific_sequential(cold, candidates, root, *, min_free_bytes=SCIE
                                       min_free_bytes=min_free_bytes,
                                       observer=observe))
     return installations
+
+
+_REDACT_PATTERNS = (
+    (re.compile(r'(?i)(authorization\s*:\s*bearer\s+)[^\s\'"]+'), r'\1[REDACTED]'),
+    (re.compile(r'(?i)(bearer\s+)[A-Za-z0-9._\-=/+]{8,}'), r'\1[REDACTED]'),
+    (re.compile(r'\b' + 'gh' + r'[pousr]_[A-Za-z0-9_]{8,}\b'), '[REDACTED]'),
+    (re.compile(r'\b' + 'github_' + 'pat_' + r'[A-Za-z0-9_]{8,}\b'), '[REDACTED]'),
+    (re.compile(r'(?s)-----BEGIN [A-Z ]*PRIVATE KEY-----.*?-----END [A-Z ]*PRIVATE KEY-----'), '[REDACTED_PRIVATE_KEY]'),
+)
+
+
+def _redact_preview(text):
+    redacted_text = text
+    for pattern, repl in _REDACT_PATTERNS:
+        redacted_text = pattern.sub(repl, redacted_text)
+    return redacted_text, (redacted_text != text)
+
+
+def measure_env_content_identity(env_root, *, allowed_symlink_roots):
+    """Measure deterministic file/symlink content identity of an isolated environment."""
+    env_root = Path(env_root)
+    if env_root.is_symlink() or env_root.resolve() != env_root or not env_root.is_dir():
+        raise Blocked(f'environment root is missing or unsafe: {env_root}')
+    allowed = tuple(Path(r) for r in allowed_symlink_roots)
+    entries = {}
+    file_count = 0
+    symlink_count = 0
+    total_bytes = 0
+    for p in sorted(env_root.rglob('*')):
+        rel = str(p.relative_to(env_root))
+        if p.is_symlink():
+            target = p.resolve()
+            if not any(target.is_relative_to(root) for root in allowed):
+                raise Blocked(f'environment symlink escapes permitted roots: {rel}')
+            raw_link = os.readlink(p)
+            if p.is_file():
+                entries[rel] = ['link', raw_link, target.stat().st_size, sha(target)]
+            elif p.is_dir():
+                entries[rel] = ['linkdir', raw_link]
+            else:
+                raise Blocked(f'environment symlink points to non-file/dir target: {rel}')
+            symlink_count += 1
+        elif p.is_file():
+            st = p.lstat()
+            if st.st_nlink != 1:
+                raise Blocked(f'unexpected hardlink count in environment: {rel}')
+            entries[rel] = ['file', st.st_size, sha(p)]
+            file_count += 1
+            total_bytes += st.st_size
+        elif not p.is_dir():
+            raise Blocked(f'unsupported special file in environment: {rel}')
+    manifest_bytes = json.dumps(entries, sort_keys=True, separators=(',', ':')).encode('utf-8')
+    return {
+        'content_sha256': hashlib.sha256(manifest_bytes).hexdigest(),
+        'file_count': file_count,
+        'symlink_count': symlink_count,
+        'total_bytes': total_bytes,
+        'exclusions': [],
+    }
+
+
+def _is_sha256(val):
+    return isinstance(val, str) and len(val) == 64 and all(ch in '0123456789abcdef' for ch in val)
 
 
 def validate_c08_install_evidence(evidence_dir, attempt_id, expected_candidates,
@@ -208,6 +282,7 @@ def validate_c08_install_evidence(evidence_dir, attempt_id, expected_candidates,
                 or not ap.get('metadata_version')):
             raise Blocked(f'C08: wheel {idx} archive evidence does not match locked candidate')
         installed_pins = ip.get('install_verification', {}).get('installed_pins', [])
+        icr = ip.get('install_command_result', {})
         if (ip.get('wheel_index') != idx
                 or ip.get('pin') != candidate['pin']
                 or ip.get('filename') != candidate['filename']
@@ -216,6 +291,11 @@ def validate_c08_install_evidence(evidence_dir, attempt_id, expected_candidates,
                 or ip.get('archive_payload_sha256') != arch['payload_sha256']
                 or ip.get('archive_sha256') != candidate['sha256']
                 or ip.get('archive_bytes') != ap['actual_bytes']
+                or type(icr.get('pip_output_bytes')) is not int or icr['pip_output_bytes'] < 0
+                or not _is_sha256(icr.get('pip_output_sha256'))
+                or not icr.get('pip_output_classification')
+                or icr.get('console_tail_substituted') is not False
+                or icr.get('auth_material_persisted') is not False
                 or len(installed_pins) != 1
                 or installed_pins[0].get('pin') != candidate['pin']
                 or installed_pins[0].get('direct_url_json_present') is not False):
@@ -224,6 +304,15 @@ def validate_c08_install_evidence(evidence_dir, attempt_id, expected_candidates,
     final_rec = records[-1]
     if final_rec['operation'] != 'c08_environment_identity' or final_rec['status'] != 'PASS':
         raise Blocked('C08: missing verified final environment identity progress record')
+    venv_content = live_identity.get('venv_content') if isinstance(live_identity, dict) else None
+    if (not _is_sha256(live_identity.get('python_sha256'))
+            or type(live_identity.get('python_bytes')) is not int or live_identity['python_bytes'] <= 0
+            or not isinstance(venv_content, dict)
+            or not _is_sha256(venv_content.get('content_sha256'))
+            or type(venv_content.get('file_count')) is not int or venv_content['file_count'] <= 0
+            or type(venv_content.get('total_bytes')) is not int or venv_content['total_bytes'] <= 0
+            or venv_content.get('exclusions') != []):
+        raise Blocked('C08: live environment content identity is incomplete')
     if final_rec['payload'].get('venv_identity') != live_identity:
         raise Blocked('C08: live scientific environment identity disagrees with recorded installation evidence')
 
@@ -245,9 +334,27 @@ def validate_c08_install_evidence(evidence_dir, attempt_id, expected_candidates,
 
 
 def validate_c10_build_evidence(evidence_dir, attempt_id, broker_lock,
-                                live_binaries, target_raw, repo, *,
+                                live_identity, target_raw, repo, *,
                                 expected_evidence=None):
     """Validate complete single-attempt C10 Mosquitto/plugin/Paho build evidence."""
+    if not isinstance(live_identity, dict) or not isinstance(live_identity.get('binaries'), dict):
+        raise Blocked('C10: live build identity metadata missing')
+    live_binaries = live_identity['binaries']
+    live_sizes = live_identity.get('binary_sizes', {})
+    client_content = live_identity.get('client_content')
+    if (not isinstance(live_sizes, dict)
+            or type(live_identity.get('mosquitto_archive_bytes')) is not int
+            or live_identity['mosquitto_archive_bytes'] <= 0
+            or live_identity.get('mosquitto_archive_sha256') != broker_lock['archive_sha256']
+            or not _is_sha256(live_identity.get('client_python_sha256'))
+            or type(live_identity.get('client_python_bytes')) is not int
+            or live_identity['client_python_bytes'] <= 0
+            or not isinstance(client_content, dict)
+            or not _is_sha256(client_content.get('content_sha256'))
+            or type(client_content.get('file_count')) is not int or client_content['file_count'] < 0
+            or client_content.get('exclusions') != []):
+        raise Blocked('C10: live broker/client identity is incomplete')
+
     by_stage = validate_progress_store(evidence_dir, target_raw, repo)
     attempts = [a for a in by_stage.get('C10', []) if a['attempt_id'] == attempt_id]
     if len(attempts) != 1:
@@ -278,72 +385,100 @@ def validate_c10_build_evidence(evidence_dir, attempt_id, broker_lock,
             or pa.get('annotated_tag') != broker_lock['annotated_tag']
             or pa.get('peeled_commit') != broker_lock['commit']
             or pa.get('archive_sha256') != broker_lock['archive_sha256']
-            or type(pa.get('archive_bytes')) is not int
-            or pa['archive_bytes'] <= 0):
-        raise Blocked('C10: Mosquitto archive progressive record does not match broker lock')
+            or pa.get('archive_bytes') != live_identity['mosquitto_archive_bytes']):
+        raise Blocked('C10: Mosquitto archive progressive record does not match broker lock/size')
 
     pe = r_ext['payload']
-    if pe.get('extracted_dir') != 'mosquitto-2.0.23' or pe.get('archive_sha256') != broker_lock['archive_sha256']:
+    if (pe.get('extracted_dir') != 'mosquitto-2.0.23'
+            or pe.get('archive_sha256') != broker_lock['archive_sha256']
+            or pe.get('archive_bytes') != live_identity['mosquitto_archive_bytes']):
         raise Blocked('C10: Mosquitto extraction record mismatch')
 
     pl = r_lib['payload']
-    if (pl.get('output_rel') != 'mosquitto-2.0.23/lib/libmosquitto.so.1'
-            or pl.get('output_sha256') != live_binaries.get('mosquitto-2.0.23/lib/libmosquitto.so.1')
+    lib_rel = 'mosquitto-2.0.23/lib/libmosquitto.so.1'
+    if (pl.get('output_rel') != lib_rel
+            or pl.get('output_sha256') != live_binaries.get(lib_rel)
+            or pl.get('output_bytes') != live_sizes.get(lib_rel)
             or type(pl.get('output_bytes')) is not int or pl['output_bytes'] <= 0):
         raise Blocked('C10: libmosquitto build record disagrees with live binary')
 
     ps = r_src['payload']
-    if (ps.get('output_rel') != 'mosquitto-2.0.23/src/mosquitto'
-            or ps.get('output_sha256') != live_binaries.get('mosquitto-2.0.23/src/mosquitto')
+    src_rel = 'mosquitto-2.0.23/src/mosquitto'
+    if (ps.get('output_rel') != src_rel
+            or ps.get('output_sha256') != live_binaries.get(src_rel)
+            or ps.get('output_bytes') != live_sizes.get(src_rel)
             or type(ps.get('output_bytes')) is not int or ps['output_bytes'] <= 0):
         raise Blocked('C10: mosquitto broker build record disagrees with live binary')
 
     pps = r_psrc['payload']
+    plug_src = ROOT / 'scripts/f04_broker/f04_identity_forward.c'
     if (pps.get('plugin_source_blob') != broker_lock['plugin_source_blob']
-            or type(pps.get('source_bytes')) is not int or pps['source_bytes'] <= 0):
+            or type(pps.get('source_bytes')) is not int or pps['source_bytes'] <= 0
+            or not _is_sha256(pps.get('source_sha256'))):
         raise Blocked('C10: immutable plugin source identity mismatch')
+    if plug_src.exists():
+        if pps.get('source_bytes') != plug_src.stat().st_size or pps.get('source_sha256') != sha(plug_src):
+            raise Blocked('C10: plugin source bytes or SHA-256 disagrees with repository source')
 
     pp = r_plug['payload']
-    if (pp.get('output_rel') != 'f04_identity_forward.so'
+    plug_rel = 'f04_identity_forward.so'
+    if (pp.get('output_rel') != plug_rel
             or pp.get('plugin_source_blob') != broker_lock['plugin_source_blob']
-            or pp.get('output_sha256') != live_binaries.get('f04_identity_forward.so')
+            or pp.get('output_sha256') != live_binaries.get(plug_rel)
+            or pp.get('output_bytes') != live_sizes.get(plug_rel)
             or type(pp.get('output_bytes')) is not int or pp['output_bytes'] <= 0):
         raise Blocked('C10: plugin build record disagrees with live plugin binary')
 
     pv = r_venv['payload']
-    if pv.get('client_venv') != 'client' or pv.get('client_python') != 'client/bin/python':
+    if (pv.get('client_venv') != 'client'
+            or pv.get('client_python') != 'client/bin/python'
+            or pv.get('resolved_python_sha256') != live_identity['client_python_sha256']
+            or pv.get('resolved_python_bytes') != live_identity['client_python_bytes']):
         raise Blocked('C10: separate client venv record mismatch')
 
-    paho_sha = broker_lock['paho']['download_info']['archive_info']['hashes']['sha256']
+    expected_paho = locked_paho_candidate(broker_lock)
     ppa = r_parch['payload']
-    if (ppa.get('pin') != 'paho-mqtt==2.1.0'
-            or ppa.get('filename') != 'paho_mqtt-2.1.0-py3-none-any.whl'
-            or ppa.get('expected_sha256') != paho_sha
-            or ppa.get('actual_sha256') != paho_sha
+    if (ppa.get('pin') != expected_paho['pin']
+            or ppa.get('filename') != expected_paho['filename']
+            or ppa.get('source_url') != expected_paho['url']
+            or ppa.get('expected_sha256') != expected_paho['sha256']
+            or ppa.get('actual_sha256') != expected_paho['sha256']
+            or ppa.get('expected_bytes') != expected_paho['bytes']
+            or ppa.get('actual_bytes') != expected_paho['bytes']
+            or ppa.get('expected_bytes_source') != expected_paho['expected_bytes_source']
+            or ppa.get('size_source') != expected_paho['expected_bytes_source']
             or ppa.get('archive_status') != 'HASH_AND_SIZE_VERIFIED'
-            or type(ppa.get('actual_bytes')) is not int or ppa['actual_bytes'] <= 0
             or not ppa.get('compatible_tags')
             or not ppa.get('metadata_name')
             or not ppa.get('metadata_version')):
-        raise Blocked('C10: Paho wheel archive record mismatch')
+        raise Blocked('C10: Paho wheel archive record disagrees with locked provenance/size')
 
     ppi = r_pinst['payload']
+    icr = ppi.get('install_command_result', {})
     installed_pins = ppi.get('install_verification', {}).get('installed_pins', [])
-    if (ppi.get('pin') != 'paho-mqtt==2.1.0'
+    if (ppi.get('pin') != expected_paho['pin']
+            or ppi.get('filename') != expected_paho['filename']
             or ppi.get('archive_seq') != r_parch['seq']
             or ppi.get('archive_record_sha256') != r_parch['record_sha256']
             or ppi.get('archive_payload_sha256') != r_parch['payload_sha256']
-            or ppi.get('archive_sha256') != paho_sha
-            or ppi.get('archive_bytes') != ppa['actual_bytes']
+            or ppi.get('archive_sha256') != expected_paho['sha256']
+            or ppi.get('archive_bytes') != expected_paho['bytes']
+            or type(icr.get('pip_output_bytes')) is not int or icr['pip_output_bytes'] < 0
+            or not _is_sha256(icr.get('pip_output_sha256'))
+            or not icr.get('pip_output_classification')
+            or icr.get('console_tail_substituted') is not False
+            or icr.get('auth_material_persisted') is not False
             or len(installed_pins) != 1
-            or installed_pins[0].get('pin') != 'paho-mqtt==2.1.0'
+            or installed_pins[0].get('pin') != expected_paho['pin']
             or installed_pins[0].get('direct_url_json_present') is not False):
         raise Blocked('C10: Paho wheel installation record does not bind archive/pin')
 
     pf = r_final['payload']
     if (pf.get('binaries') != live_binaries
+            or pf.get('live_identity') != live_identity
             or pf.get('mosquitto_archive_sha256') != broker_lock['archive_sha256']
-            or pf.get('paho_pin') != 'paho-mqtt==2.1.0'
+            or pf.get('mosquitto_archive_bytes') != live_identity['mosquitto_archive_bytes']
+            or pf.get('paho_pin') != expected_paho['pin']
             or pf.get('scientific_venv_excludes_paho') is not True):
         raise Blocked('C10: final validation progress record disagrees with live broker/Paho state')
 
@@ -353,11 +488,12 @@ def validate_c10_build_evidence(evidence_dir, attempt_id, broker_lock,
         'progress_dir': rel_dir,
         'record_count': len(records),
         'binaries': live_binaries,
+        'live_identity': live_identity,
         'last_record_sha256': r_final['record_sha256'],
     }
     if expected_evidence is not None:
         for key in ('original_attempt_id', 'progress_dir', 'record_count',
-                    'binaries', 'last_record_sha256'):
+                    'binaries', 'live_identity', 'last_record_sha256'):
             if expected_evidence.get(key) != verified_summary[key]:
                 raise Blocked(f'C10: prior PASS receipt {key} disagrees with verified build evidence')
     return verified_summary
@@ -450,6 +586,7 @@ class Cold:
             raise Blocked('unsafe evidence lock')
         self.lock=json.loads((DOC/'RECOVERY_INPUT_LOCK.json').read_bytes())
         self.p=None; self.stage='C01'; self.complete=[]; self.logs=None; self._target_bytes=None
+        self._last_output_meta=None
         self.stop_after=getattr(a,'stop_after',None)
         if self.stop_after is not None:
             if getattr(a,'operation',None) not in ('recover','resume'):
@@ -458,11 +595,12 @@ class Cold:
                 raise Blocked(f'invalid --stop-after stage identifier: {self.stop_after!r}; expected one of C01..C13')
         self.contract=hashlib.sha256((DOC/'RECOVERY_INPUT_LOCK.json').read_bytes()+(DOC/'RECOVERY_WHEELS.requirements.txt').read_bytes()).hexdigest()
 
-    def call(self,*argv,cwd=ROOT,stdin=None,limit=None,env=None):
+    def _exec_subprocess(self,*argv,cwd=ROOT,stdin=None,limit=None,env=None):
         left=self.deadline-time.monotonic()
         if left<=0:
             raise Blocked(f'{self.stage} deadline exceeded')
         argv=list(map(str,argv)); start=time.monotonic(); code=None
+        meta=None; text=''; raw_bytes=None
         with tempfile.TemporaryFile() as output:
             child=subprocess.Popen(argv,cwd=cwd,env=env or self.env,stdin=stdin,stdout=output,stderr=subprocess.STDOUT,start_new_session=True)
             try:
@@ -474,10 +612,74 @@ class Cold:
                 raise
             finally:
                 size=output.seek(0,os.SEEK_END)
-                output.seek(max(0,size-8*1024**2)); text=output.read().decode(errors='replace')
-                self.logs.append(dict(argv=argv,exit=code,seconds=round(time.monotonic()-start,3),tail=text[-5000:]))
+                output.seek(0)
+                hasher=hashlib.sha256()
+                decoder=codecs.getincrementaldecoder('utf-8')('strict')
+                decoded_with_replacement=False
+                while True:
+                    chunk=output.read(1024*1024)
+                    if not chunk:
+                        break
+                    hasher.update(chunk)
+                    if not decoded_with_replacement:
+                        try:
+                            decoder.decode(chunk,False)
+                        except UnicodeDecodeError:
+                            decoded_with_replacement=True
+                if not decoded_with_replacement:
+                    try:
+                        decoder.decode(b'',True)
+                    except UnicodeDecodeError:
+                        decoded_with_replacement=True
+                raw_sha256=hasher.hexdigest()
+                preview_truncated_8mib=size>8*1024**2
+                if size<=8*1024**2:
+                    output.seek(0)
+                    raw_bytes=output.read()
+                    text=raw_bytes.decode('utf-8',errors='replace')
+                else:
+                    output.seek(size-8*1024**2)
+                    text=output.read().decode('utf-8',errors='replace')
+                raw_tail=text[-5000:]
+                safe_tail,tail_redacted=_redact_preview(raw_tail)
+                safe_argv=[]
+                argv_redacted=False
+                for a in argv:
+                    sa,ar=_redact_preview(a)
+                    safe_argv.append(sa)
+                    argv_redacted=argv_redacted or ar
+                redacted=tail_redacted or argv_redacted
+                tail_truncated=preview_truncated_8mib or (len(raw_tail.encode('utf-8'))<size)
+                if tail_truncated or decoded_with_replacement or redacted:
+                    classification='TRUNCATED_OR_TRANSFORMED_PREVIEW_NOT_RAW_COMPLETE'
+                else:
+                    classification='EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES'
+                meta={
+                    'argv':safe_argv,
+                    'exit':code,
+                    'seconds':round(time.monotonic()-start,3),
+                    'raw_output_bytes':size,
+                    'raw_output_sha256':raw_sha256,
+                    'tail':safe_tail,
+                    'tail_bytes':len(safe_tail.encode('utf-8')),
+                    'tail_truncated':tail_truncated,
+                    'preview_truncated_8mib':preview_truncated_8mib,
+                    'decoded_with_replacement':decoded_with_replacement,
+                    'redacted':redacted,
+                    'classification':classification,
+                }
+                self._last_output_meta=meta
+                if self.logs is not None:
+                    self.logs.append(meta)
         if code:
-            raise Blocked(f'{self.stage}: {Path(argv[0]).name} exit {code}: {text[-600:]}')
+            err_tail,_=_redact_preview(text[-600:])
+            err=Blocked(f'{self.stage}: {Path(argv[0]).name} exit {code}: {err_tail}')
+            err.output_meta=meta
+            raise err
+        return raw_bytes,text,meta
+
+    def call(self,*argv,cwd=ROOT,stdin=None,limit=None,env=None):
+        _,text,_=self._exec_subprocess(*argv,cwd=cwd,stdin=stdin,limit=limit,env=env)
         return text
 
     def rscript(self,path,*args):
@@ -519,13 +721,25 @@ class Cold:
     def pip(self,p,candidates,*,root,reinstall=False,min_free_bytes=0,observer=None):
         """Install exact named pins through the shared verified private wheelhouse."""
         def run_target(argv,timeout):
-            return self.call(*argv,limit=timeout).encode('utf-8')
+            if 'call' in self.__dict__:
+                out=self.call(*argv,limit=timeout)
+                if isinstance(out,dict) and 'raw_output_sha256' in out:
+                    return out
+                if isinstance(out,bytes):
+                    return out
+                return out.encode('utf-8')
+            raw_bytes,text,meta=self._exec_subprocess(*argv,limit=timeout)
+            if len(argv)>=4 and argv[1:4]==['-IB','-m','pip'] and 'install' in argv:
+                return meta
+            return raw_bytes if raw_bytes is not None else text.encode('utf-8')
         try:
             return install_named_wheels(p,candidates,root,run_target,
                                         min_free_bytes=min_free_bytes,reinstall=reinstall,
                                         observer=observer)
         except WheelError as exc:
-            raise Blocked(f'verified named-wheel installation failed: {exc}') from exc
+            err=Blocked(f'verified named-wheel installation failed: {exc}')
+            err.output_meta=getattr(exc,'output_meta',self._last_output_meta)
+            raise err from exc
 
     def python_live(self, *, base_only=False):
         if base_only:
@@ -550,12 +764,20 @@ print(sys.executable,sys.prefix,sys.base_prefix)
         if set(pth.parent.glob('*.pth'))!={pth}:
             raise Blocked('unexpected PTH files')
         self.call(self.p,'-IB','-m','pip','check')
+        resolved_py=self.p.resolve()
+        venv_content=measure_env_content_identity(
+            self.r/'venv',
+            allowed_symlink_roots=(self.r/'venv',self.r/'python312'),
+        )
         return {
-            'resolved_python': str(self.p.resolve()),
+            'resolved_python': str(resolved_py),
+            'python_sha256': sha(resolved_py),
+            'python_bytes': resolved_py.stat().st_size,
             'venv_prefix': str(self.r / 'venv'),
             'freeze_sha256': hashlib.sha256(freeze_bytes).hexdigest(),
             'pth_sha256': sha(pth),
             'external_wheel_count': 122,
+            'venv_content': venv_content,
         }
 
     def build_tools_live(self):
@@ -614,6 +836,28 @@ print(sys.executable,sys.prefix,sys.base_prefix)
         self.call(p,'-IB','-c','import sys,importlib.metadata as m; assert sys.prefix==sys.argv[1]; assert m.version("paho-mqtt")=="2.1.0"',self.q/'client')
         self.call(self.p,'-IB','-c','import importlib.util as u; assert u.find_spec("paho") is None')
         return {str(p.relative_to(self.q)):sha(p) for p in self.broker_paths()}
+
+    def c10_live_identity(self):
+        binaries=self.broker_live()
+        binary_sizes={str(p.relative_to(self.q)):file_at(self.q,p.relative_to(self.q)).stat().st_size for p in self.broker_paths()}
+        arch_path=verified(self.q,'mosquitto-2.0.23.tar.gz',self.lock['broker']['archive_sha256'])
+        client_py=self.q/'client/bin/python'
+        resolved_client_py=client_py.resolve()
+        client_content=measure_env_content_identity(
+            self.q/'client',
+            allowed_symlink_roots=(self.q/'client',self.r/'python312'),
+        )
+        return {
+            'binaries': binaries,
+            'binary_sizes': binary_sizes,
+            'mosquitto_archive_sha256': sha(arch_path),
+            'mosquitto_archive_bytes': arch_path.stat().st_size,
+            'client_python_sha256': sha(resolved_client_py),
+            'client_python_bytes': resolved_client_py.stat().st_size,
+            'client_content': client_content,
+            'paho_pin': 'paho-mqtt==2.1.0',
+            'scientific_venv_excludes_paho': True,
+        }
 
     def build_broker(self,prior,*,progress=None):
         b=self.lock['broker']; archive=self.q/'mosquitto-2.0.23.tar.gz'
@@ -684,6 +928,7 @@ print(sys.executable,sys.prefix,sys.base_prefix)
         emit('c10_mosquitto_extract','PASS',{
             'archive_rel':archive.name,
             'archive_sha256':arch_sha,
+            'archive_bytes':arch_bytes,
             'extracted_dir':'mosquitto-2.0.23',
             'quarantined':quarantined,
         })
@@ -779,10 +1024,12 @@ print(sys.executable,sys.prefix,sys.base_prefix)
         # 7. Separate private Paho client venv
         try:
             self.call(self.p,'-IB','-m','venv',self.q/'client')
+            resolved_cpy=None
             if progress is not None:
                 cpy=self.q/'client/bin/python'
                 if cpy.resolve()!=(self.r/'python312/bin/python3.12'):
                     raise Blocked('wrong private Paho interpreter')
+                resolved_cpy=cpy.resolve()
         except BaseException as exc:
             emit('c10_client_venv','FAIL',{
                 'client_venv':'client',
@@ -793,7 +1040,9 @@ print(sys.executable,sys.prefix,sys.base_prefix)
         emit('c10_client_venv','PASS',{
             'client_venv':'client',
             'client_python':'client/bin/python',
-            'resolved_python':str((self.q/'client/bin/python').resolve()) if (self.q/'client/bin/python').exists() else None,
+            'resolved_python':str(resolved_cpy) if resolved_cpy else None,
+            'resolved_python_sha256':sha(resolved_cpy) if resolved_cpy and resolved_cpy.exists() else None,
+            'resolved_python_bytes':resolved_cpy.stat().st_size if resolved_cpy and resolved_cpy.exists() else None,
         })
 
         # 8 & 9. Paho 2.1.0 verified-wheel acquisition and installation into separate client venv
@@ -859,6 +1108,11 @@ print(sys.executable,sys.prefix,sys.base_prefix)
                         'install_arguments':ir['install_arguments'],
                         'pip_output_bytes':ir['pip_output_bytes'],
                         'pip_output_sha256':ir['pip_output_sha256'],
+                        'pip_output_classification':ir.get('pip_output_classification'),
+                        'pip_output_truncated':ir.get('pip_output_truncated'),
+                        'pip_output_decoded_with_replacement':ir.get('pip_output_decoded_with_replacement'),
+                        'pip_output_redacted':ir.get('pip_output_redacted'),
+                        'pip_exit_code':ir.get('pip_exit_code'),
                         'pre_install_space_check':ir['pre_install_space_check'],
                         'wheelhouse_removed_after_install':ir['wheelhouse_removed_after_install'],
                         'console_tail_substituted':False,
@@ -877,6 +1131,11 @@ print(sys.executable,sys.prefix,sys.base_prefix)
                         'pre_install_space_check':data.get('pre_install_space_check'),
                         'pip_output_bytes':data.get('pip_output_bytes'),
                         'pip_output_sha256':data.get('pip_output_sha256'),
+                        'pip_output_classification':data.get('pip_output_classification'),
+                        'pip_output_truncated':data.get('pip_output_truncated'),
+                        'pip_output_decoded_with_replacement':data.get('pip_output_decoded_with_replacement'),
+                        'pip_output_redacted':data.get('pip_output_redacted'),
+                        'pip_exit_code':data.get('pip_exit_code'),
                         'console_tail_substituted':False,
                         'auth_material_persisted':False,
                     }
@@ -1048,6 +1307,9 @@ print(sys.executable,sys.prefix,sys.base_prefix)
                 'venv_identity':live_identity,
                 'last_record_sha256':writer.records[-1]['record_sha256'],
             }
+            validate_c08_install_evidence(
+                self.e,attempt_id,candidates,live_identity,target_bytes,
+                self.repo,expected_evidence=install_evidence)
             return {'action':'INSTALL','external_wheels':len(installations),
                     'wheel_installations':installations,
                     'install_evidence':install_evidence,
@@ -1061,13 +1323,13 @@ print(sys.executable,sys.prefix,sys.base_prefix)
                 build_ev=stage_pass.get('data',{}).get('build_evidence')
                 if not isinstance(build_ev,dict) or not build_ev.get('original_attempt_id'):
                     raise Blocked('C10: prior PASS receipt lacks original build evidence binding')
-                measured=self.broker_live()
+                live_identity=self.c10_live_identity()
+                measured=live_identity['binaries']
                 if measured!=stage_pass.get('data',{}).get('binaries'):
                     raise Blocked('new broker binary changed since qualification')
-                verified(self.q,'mosquitto-2.0.23.tar.gz',self.lock['broker']['archive_sha256'])
                 verified_ev=validate_c10_build_evidence(
                     self.e,build_ev['original_attempt_id'],self.lock['broker'],
-                    measured,target_bytes,self.repo,expected_evidence=build_ev)
+                    live_identity,target_bytes,self.repo,expected_evidence=build_ev)
                 return {'action':'REUSE','binaries':measured,'build_evidence':verified_ev}
             require_storage(self.q,DISK[stage])
             attempt_id=record.get('attempt_id') or new_attempt_id('C10')
@@ -1075,7 +1337,8 @@ print(sys.executable,sys.prefix,sys.base_prefix)
             writer=ProgressWriter(self.e,'C10',attempt_id,target_bytes,self.repo)
             paho_install=self.build_broker(prior,progress=writer)
             try:
-                binaries=self.broker_live()
+                live_identity=self.c10_live_identity()
+                binaries=live_identity['binaries']
             except BaseException as exc:
                 writer.append('c10_final_validation','FAIL',{
                     'error':f'{type(exc).__name__}: {exc}',
@@ -1083,7 +1346,9 @@ print(sys.executable,sys.prefix,sys.base_prefix)
                 raise
             writer.append('c10_final_validation','PASS',{
                 'binaries':binaries,
-                'mosquitto_archive_sha256':self.lock['broker']['archive_sha256'],
+                'live_identity':live_identity,
+                'mosquitto_archive_sha256':live_identity['mosquitto_archive_sha256'],
+                'mosquitto_archive_bytes':live_identity['mosquitto_archive_bytes'],
                 'paho_pin':'paho-mqtt==2.1.0',
                 'scientific_venv_excludes_paho':True,
             })
@@ -1092,8 +1357,12 @@ print(sys.executable,sys.prefix,sys.base_prefix)
                 'progress_dir':str(writer.attempt_dir.relative_to(self.e)),
                 'record_count':len(writer.records),
                 'binaries':binaries,
+                'live_identity':live_identity,
                 'last_record_sha256':writer.records[-1]['record_sha256'],
             }
+            validate_c10_build_evidence(
+                self.e,attempt_id,self.lock['broker'],live_identity,
+                target_bytes,self.repo,expected_evidence=build_evidence)
             return {'action':'BUILD','binaries':binaries,
                     'paho_wheel_installation':paho_install,
                     'build_evidence':build_evidence}

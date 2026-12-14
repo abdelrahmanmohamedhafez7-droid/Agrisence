@@ -1,0 +1,39 @@
+{
+  "controls": {
+    "01_exact_short_output_non_truncated_raw_digest": {
+      "detail": {
+        "classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+        "raw_output_bytes": 23
+      },
+      "pass": true
+    },
+    "02_large_and_8mib_output_truncated_preview_with_full_raw_digest": {
+      "detail": {
+        "12k_bytes": 12000,
+        "8mib_plus_bytes": 8388865
+      },
+      "pass": true
+    },
+    "03_non_utf8_output_hashes_original_bytes_in_call_and_pip": {
+      "detail": {
+        "exact_raw_sha256_matched": true,
+        "pip_output_bytes": 6012
+      },
+      "pass": true
+    },
+    "04_failed_exit_propagates_records_metrics_and_redacts_secrets": {
+      "detail": {
+        "exit_recorded": 7,
+        "redacted": true,
+        "secret_leaked": false
+      },
+      "pass": true
+    }
+  },
+  "failed": 0,
+  "passed": 4,
+  "recorded_utc": "2026-12-14T04:13:46.640813+00:00",
+  "scope": "Disposable-scratch synthetic controls testing Cold.call / Cold.pip exact raw subprocess output bytes, SHA-256, truncation, non-UTF-8 decoding, failure exit propagation, and secret redaction.",
+  "status": "PASS",
+  "suite": "CP06-R7.2C-SYNTHETIC-COMMAND-OUTPUT-CONTROLS"
+}

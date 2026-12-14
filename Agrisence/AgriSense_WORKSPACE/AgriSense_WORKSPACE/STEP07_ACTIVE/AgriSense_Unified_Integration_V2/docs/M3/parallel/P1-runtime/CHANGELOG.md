@@ -1,5 +1,15 @@
 # Changes
 
+## 2026-12-14 — CP06-R7.2C C08/C10 identity, size & command output closure
+
+- Post-idle entry verified on `arena/f4ef7b58-agrisence` at `41ecfb2507c0bdf71d76b01634b39b5f017ee697` (tree `89aaffd909eafb79b380bf42026539d32e1fc59a`, parent `be7aa48d9480891b1a51bfe4093eb2467d2b2832`) after sandbox recreation (`previous_workspace_survived=false`, `checkout_restoration_required=true`) and clean same-branch restoration + 284-file / 282-entry manifest revalidation; resource preflight captured in `evidence/CP06-R7.2C/resource-preflight.json`.
+- Updated `cold_recovery.py` and `verified_wheels.py`:
+  - Added `measure_env_content_identity()` and strengthened `packages_live()` / `validate_c08_install_evidence()` / `Cold.execute('C08', ...)` to bind interpreter and full `venv` file/symlink contents (`exclusions=[]`), validate before initial `INSTALL` return, and remeasure on `REUSE`.
+  - Added `c10_live_identity()` and strengthened `build_broker()` / `validate_c10_build_evidence()` / `Cold.execute('C10', ...)` to bind exact measured archive/binary/plugin-source bytes & SHA-256s, `locked_paho_candidate()` provenance/expected bytes, and isolated `client` venv content identity before initial `BUILD` return and on `REUSE`.
+  - Updated `Cold._exec_subprocess()` / `Cold.call()` / `Cold.pip()` / `install_named_wheels()` to measure `raw_output_bytes` and `raw_output_sha256` from complete original bytes and explicitly classify truncation, non-UTF-8 replacement decoding, and secret redaction across `argv`/`tail` without persisting secrets.
+- Extended `progress_c08_controls.py` (**18/18 PASS**) and `progress_c10_controls.py` (**14/14 PASS**), added `command_output_controls.py` (**4/4 PASS**), and ran all regressions (`cold_wheel_path_controls.py` 4/4, `wheel_controls.py` 35/35, `receipt_history_controls.py` 8/8, `stage_boundary_controls.py` 10/10, `cold_controls.py` 22/22, `recovery_controls.py` 10/10 — **125 passed, 0 failed**). Evidence preserved under `docs/M3/parallel/P1-runtime/evidence/CP06-R7.2C/` with `CP06-R7.2A/` and `CP06-R7.2B/` unchanged.
+- Synthetic controls only; no actual cold recovery/resume, native build, package install, broker build/start, or model inference ran; R7.3 remains unimplemented.
+
 ## 2026-12-13 — CP06-R7.2B progressive C10 Mosquitto, plugin & Paho evidence
 
 - Entry verified on `arena/f4ef7b58-agrisence` at `be7aa48d9480891b1a51bfe4093eb2467d2b2832` (tree `23f3f67b4cd9e891c5b4e5c7691d45e40e770a1c`, parent `012200a6c0bb417ddbb81e794d4ed50f5dd589dc`).

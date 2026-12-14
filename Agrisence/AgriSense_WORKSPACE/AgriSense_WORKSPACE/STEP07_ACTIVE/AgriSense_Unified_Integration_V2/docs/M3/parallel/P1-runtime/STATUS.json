@@ -11,9 +11,9 @@
   "build_tool_candidates_hash_verified": 6,
   "build_tools_freeze_expected_sha256": "60a5bf7f3d0c5bace4d07a23c08c9d21c39782512d821e07b113bc17d6ec8dd2",
   "build_tools_freeze_observed_sha256": "60a5bf7f3d0c5bace4d07a23c08c9d21c39782512d821e07b113bc17d6ec8dd2",
-  "checkpoint": "P1-04-CP06-R7.2B-PROGRESSIVE-C10",
+  "checkpoint": "P1-04-CP06-R7.2C-IDENTITY-OUTPUT-CLOSURE",
   "clean_host_transfer_tested": false,
-  "cold_pipeline_implementation_status": "Private progressive evidence implemented for both C08 (122 sequential wheels) and C10 (Mosquitto, plugin, Paho); 104/104 R7.2A and 79/79 R7.2B synthetic controls passed. No actual recovery/resume or runtime operation authorized or performed. Historical R6 result remains prior-session-reported and raw-evidence-unverifiable.",
+  "cold_pipeline_implementation_status": "Private progressive evidence, content-bound C08/C10 environment & size identity, initial INSTALL/BUILD semantic validation, and exact raw subprocess output classification implemented; 125/125 focused synthetic controls passed. No actual recovery/resume or runtime operation authorized or performed. Historical R6 result remains prior-session-reported and raw-evidence-unverifiable.",
   "cold_recover_exit": null,
   "cold_resume_exit": null,
   "completed": [
@@ -42,7 +42,8 @@
     "Future-only exact-byte receipt-history correction added with 8/8 synthetic controls; historical runtime not reused to claim new-source qualification.",
     "CP06-R7.1 cold stage-boundary (--stop-after C01..C13) implemented with 40/40 synthetic controls passing",
     "CP06-R7.2A private progressive evidence primitive and C08 122-wheel progressive/reuse gates implemented with 104/104 synthetic controls passing",
-    "CP06-R7.2B progressive C10 Mosquitto, plugin, and Paho evidence/reuse gates implemented with 79/79 synthetic controls passing"
+    "CP06-R7.2B progressive C10 Mosquitto, plugin, and Paho evidence/reuse gates implemented with 79/79 synthetic controls passing",
+    "CP06-R7.2C C08 environment content identity, C10 actual size/provenance/client binding, initial INSTALL/BUILD validation, and exact command output classification implemented with 125/125 synthetic controls passing"
   ],
   "completed_cold_stages": [],
   "cp01_development_accepted": true,
@@ -356,7 +357,76 @@
     "production_deployment": false,
     "physical_actuation": false
   },
-  "subject_tree": "23f3f67b4cd9e891c5b4e5c7691d45e40e770a1c",
+  "subject_tree": "89aaffd909eafb79b380bf42026539d32e1fc59a",
+  "cp06_r7_2c_identity_output_closure": {
+    "entry_commit": "41ecfb2507c0bdf71d76b01634b39b5f017ee697",
+    "entry_tree": "89aaffd909eafb79b380bf42026539d32e1fc59a",
+    "entry_parent": "be7aa48d9480891b1a51bfe4093eb2467d2b2832",
+    "execution_branch": "arena/f4ef7b58-agrisence",
+    "post_idle_reentry": "evidence/CP06-R7.2C/post-idle-reentry.json",
+    "resource_preflight": "evidence/CP06-R7.2C/resource-preflight.json",
+    "controls": {
+      "progress_c08_controls": {
+        "passed": 18,
+        "failed": 0,
+        "exit": 0,
+        "evidence": "evidence/CP06-R7.2C/progress-c08-controls.json"
+      },
+      "progress_c10_controls": {
+        "passed": 14,
+        "failed": 0,
+        "exit": 0,
+        "evidence": "evidence/CP06-R7.2C/progress-c10-controls.json"
+      },
+      "command_output_controls": {
+        "passed": 4,
+        "failed": 0,
+        "exit": 0,
+        "evidence": "evidence/CP06-R7.2C/command-output-controls.json"
+      },
+      "cold_wheel_path_controls": {
+        "passed": 4,
+        "failed": 0,
+        "exit": 0,
+        "evidence": "evidence/CP06-R7.2C/cold-wheel-path-controls.json"
+      },
+      "wheel_controls": {
+        "passed": 35,
+        "failed": 0,
+        "exit": 0,
+        "evidence": "evidence/CP06-R7.2C/wheel-controls.json"
+      },
+      "receipt_history_controls": {
+        "passed": 8,
+        "failed": 0,
+        "exit": 0,
+        "evidence": "evidence/CP06-R7.2C/receipt-history-controls.json"
+      },
+      "stage_boundary_controls": {
+        "passed": 10,
+        "failed": 0,
+        "exit": 0,
+        "evidence": "evidence/CP06-R7.2C/stage-boundary-controls.json"
+      },
+      "cold_protocol_controls": {
+        "passed": 22,
+        "failed": 0,
+        "exit": 0,
+        "evidence": "evidence/CP06-R7.2C/cold-protocol-controls.json"
+      },
+      "recovery_controls": {
+        "passed": 10,
+        "failed": 0,
+        "exit": 0,
+        "evidence": "evidence/CP06-R7.2C/recovery-controls.json"
+      },
+      "total_passed": 125,
+      "total_failed": 0
+    },
+    "synthetic_only": true,
+    "historical_d22_reused": false,
+    "r7_3_exporter_implemented": false
+  },
   "cp06_r7_2b_progressive_c10": {
     "entry_commit": "be7aa48d9480891b1a51bfe4093eb2467d2b2832",
     "entry_tree": "23f3f67b4cd9e891c5b4e5c7691d45e40e770a1c",

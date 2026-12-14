@@ -1,3 +1,9 @@
+# CP06-R7.2C identity, size & command output closure — evidence and authorization status
+
+On `arena/f4ef7b58-agrisence` (post-idle verified entry `41ecfb2507c0bdf71d76b01634b39b5f017ee697`, tree `89aaffd909eafb79b380bf42026539d32e1fc59a`), `cold_recovery.py` and `verified_wheels.py` now bind full `venv` and `client` content SHA-256s/sizes/symlink containment (`exclusions=[]`), exact C10 archive/binary/plugin/Paho sizes & provenance, initial `INSTALL`/`BUILD` semantic validation before return, strict `REUSE` remeasurement, and exact raw subprocess byte/SHA-256 measurement with truncation/decoding/redaction classification without persisting secrets.
+
+125/125 focused synthetic controls passed (`progress_c08_controls.py` 18/18, `progress_c10_controls.py` 14/14, `command_output_controls.py` 4/4, `cold_wheel_path_controls.py` 4/4, `wheel_controls.py` 35/35, `receipt_history_controls.py` 8/8, `stage_boundary_controls.py` 10/10, `cold_controls.py` 22/22, `recovery_controls.py` 10/10); see `evidence/CP06-R7.2C/`. **Recovery, resume, rebuild, package install, broker build/start, and model inference remain unauthorized and unexecuted; R7.3 is not started.**
+
 # CP06-R7.2B progressive C10 broker & Paho evidence — evidence and authorization status
 
 On `arena/f4ef7b58-agrisence` (entry `be7aa48d9480891b1a51bfe4093eb2467d2b2832`, tree `23f3f67b4cd9e891c5b4e5c7691d45e40e770a1c`), `cold_recovery.py` now records progressive C10 evidence (`evidence/progress/C10/<attempt_id>/`) across Mosquitto tag/commit/archive, extraction, library/broker builds, immutable plugin check/build, separate `client` venv, Paho 2.1.0 archive/install, and final `broker_live()` verification, requiring complete single-attempt evidence plus live checks before granting `REUSE`.
