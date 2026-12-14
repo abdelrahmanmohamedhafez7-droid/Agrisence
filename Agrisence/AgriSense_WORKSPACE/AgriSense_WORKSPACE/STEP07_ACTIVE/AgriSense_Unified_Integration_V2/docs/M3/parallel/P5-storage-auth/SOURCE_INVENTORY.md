@@ -102,3 +102,44 @@ These prove the existing accepted primitives are intact in this environment. The
 - Two SQLite authorities already coexist (`GreenhouseStore`, F02 managed DB, plus F03
   ledger); consolidation is an owner decision (A6-G16/G14).
 - No production authn/authz, migration sequence, or backup/retention policy (A6-G08/G12/G13).
+
+---
+
+## CP03 source-schema reconciliation (Directive 03 §11–§12; pins at tested executable `9a357490`)
+
+Pinned source blobs recorded in `evidence/CP03/10_source_pins.txt` (source read
+from the tested executable commit `9a357490`):
+
+| Source | Blob |
+|---|---|
+| `services/persistence.py` | `18cba2a37597fe061242392793b1277768287f76` |
+| `iot/f02_database.py` | `8b72f6ee983b6c0a7baaf34632127228e80717f3` |
+| `iot/f02_schema.py` | `6cc8bef382b91b583f295f1449488cb0dea3a45c` |
+| `iot/f02_managed_database.py` | `332447ef5b4af022474c04e4da261301982efcda` |
+| `iot/f02_registry_extension.py` | `2aa19f6342e7fbb3b153567facf6a6ac8fa869ea` |
+| `iot/f02_sessions.py` | `bcead1bf72989914e2ec3cb73ac03e0d02223b6f` |
+| `iot/f02_b23_validation.py` | `2b903ade4d8c38eb22248600f7573d428f75543c` |
+| `iot/f02c_schema.py` | `aa5e130f…` |
+| `iot/f02c_repository.py` | `f180e993…` |
+| `iot/f03_schema.py` | `076f9773…` |
+
+Source-owned version authorities (distinct, not conflated):
+
+- `greenhouse_store`: `PRAGMA user_version ≤ 2` (legacy 10-table shape; current
+  21-table/34-index/18-trigger shape on `GreenhouseStore` reopen).
+- `f02_iot`: `iot_schema_meta` `f02_iot/1`, `PRAGMA user_version=2`, exact v1
+  + `registry_extension/1` + `b23_boundary/1` (+ optional `f02c_projection/4`).
+  Representative isolated subject 49 tables / 16 non-autoindex indexes / 111
+  triggers.
+- `f03_command_ledger`: `f03_ledger_meta` `f03_command_ledger/9`
+  (`iot.f03_contracts.SCHEMA_VERSION=9`). 8 tables / 1 index / 6 triggers.
+  Documented source fact: `f03_current_authority_live` is a non-unique partial
+  index (one-live-authority rule applied in `f03_connected`, not a unique index).
+- `cp02_candidate_fixture`: corrected CP02 fixture schema `PRAGMA user_version=0`
+  (12 tables / 1 index / 6 triggers).
+
+Accepted source validators reused unchanged by CP03 (`validate_schema`,
+`validate_extension`, `validate_boundary`, `validate_replay`,
+`f02c_schema.validate_extension`, `f03_schema.validate`, `GreenhouseStore`
+reopen). No shared source file was modified by CP03. Full schema inventory in
+`CP03_SOURCE_SCHEMA_INVENTORY.md`.

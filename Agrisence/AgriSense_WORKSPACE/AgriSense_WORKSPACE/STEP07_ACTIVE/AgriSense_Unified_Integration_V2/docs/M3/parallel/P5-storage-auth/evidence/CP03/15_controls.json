@@ -1,0 +1,156 @@
+{
+  "controls": {
+    "competing_identity_insertions": {
+      "committed_count": 1,
+      "final_active_rows": [
+        "m-cp03-race-b"
+      ],
+      "integrity_refused_count": 1,
+      "outcomes": [
+        "committed",
+        "refused:IntegrityError:"
+      ],
+      "passed": true
+    },
+    "competing_migrators_race": {
+      "errors": [],
+      "migration_needed": false,
+      "outcomes": [
+        "already_applied",
+        "migrated"
+      ],
+      "passed": true,
+      "reconciliation_rows": 1,
+      "user_version": 2,
+      "wrote_flags": [
+        false,
+        true
+      ]
+    },
+    "competing_writer_holds_lock": {
+      "blocked_on_writer_lock": true,
+      "candidate_objects_present": true,
+      "competing_row_conserved": true,
+      "error": null,
+      "outcome": "migrated",
+      "passed": true
+    },
+    "competing_writer_rollback": {
+      "outcome": "migrated",
+      "passed": true,
+      "rolled_back_row_absent": true
+    },
+    "concurrent_conflicting_updates": {
+      "errors": [],
+      "final": 12,
+      "initial": 10,
+      "lost_update": false,
+      "observed_values": [
+        10,
+        11
+      ],
+      "passed": true
+    },
+    "constraint_failure_rollback": {
+      "constraint_error": "FOREIGN KEY constraint failed",
+      "earlier_valid_write_rolled_back": true,
+      "passed": true,
+      "state_unchanged": true
+    },
+    "crash_rollback_cp02": {
+      "bytes_identical_after_recovery": true,
+      "child_returncode": 77,
+      "fail_at": "after_unique_indexes",
+      "family": "cp02_candidate_fixture",
+      "files_after_crash": [
+        "cp02-fixture.sqlite3",
+        "cp02-fixture.sqlite3-shm",
+        "cp02-fixture.sqlite3-wal"
+      ],
+      "injected_fault_observed": true,
+      "integrity_ok_after_crash": true,
+      "journal_mode": "wal",
+      "logical_state_identical": true,
+      "passed": true,
+      "post_crash_migrate_outcome": "migrated",
+      "post_recovery_db_sha256": "57570d1b3839f74b",
+      "pre_migration_db_sha256": "57570d1b3839f74b",
+      "stayed_unmigrated": true
+    },
+    "crash_rollback_f02": {
+      "bytes_identical_after_recovery": true,
+      "child_returncode": 77,
+      "fail_at": "after_marker",
+      "family": "f02_iot",
+      "files_after_crash": [
+        "f02.sqlite3",
+        "f02.sqlite3-shm",
+        "f02.sqlite3-wal"
+      ],
+      "injected_fault_observed": true,
+      "integrity_ok_after_crash": true,
+      "journal_mode": "wal",
+      "logical_state_identical": true,
+      "passed": true,
+      "post_crash_migrate_outcome": "migrated",
+      "post_recovery_db_sha256": "64990268bd9a8859",
+      "pre_migration_db_sha256": "64990268bd9a8859",
+      "stayed_unmigrated": true
+    },
+    "crash_rollback_f03": {
+      "bytes_identical_after_recovery": true,
+      "child_returncode": 77,
+      "fail_at": "after_views",
+      "family": "f03_command_ledger",
+      "files_after_crash": [
+        ".f02-b1-startup.lock",
+        "f03-ownership.json",
+        "f03_ledger.sqlite3",
+        "f03_ledger.sqlite3-shm",
+        "f03_ledger.sqlite3-wal"
+      ],
+      "injected_fault_observed": true,
+      "integrity_ok_after_crash": true,
+      "journal_mode": "wal",
+      "logical_state_identical": true,
+      "passed": true,
+      "post_crash_migrate_outcome": "migrated",
+      "post_recovery_db_sha256": "d973e149dd826325",
+      "pre_migration_db_sha256": "d973e149dd826325",
+      "stayed_unmigrated": true
+    },
+    "crash_rollback_greenhouse": {
+      "bytes_identical_after_recovery": true,
+      "child_returncode": 77,
+      "fail_at": "after_reconciliation_copy",
+      "family": "greenhouse_store",
+      "files_after_crash": [
+        "greenhouse.sqlite3",
+        "greenhouse.sqlite3-shm",
+        "greenhouse.sqlite3-wal"
+      ],
+      "injected_fault_observed": true,
+      "integrity_ok_after_crash": true,
+      "journal_mode": "wal",
+      "logical_state_identical": true,
+      "passed": true,
+      "post_crash_migrate_outcome": "migrated",
+      "post_recovery_db_sha256": "6bbc8ce7e414e7f0",
+      "pre_migration_db_sha256": "6bbc8ce7e414e7f0",
+      "stayed_unmigrated": true
+    }
+  },
+  "passed": true,
+  "summary": {
+    "competing_identity_insertions": true,
+    "competing_migrators_race": true,
+    "competing_writer_holds_lock": true,
+    "competing_writer_rollback": true,
+    "concurrent_conflicting_updates": true,
+    "constraint_failure_rollback": true,
+    "crash_rollback_cp02": true,
+    "crash_rollback_f02": true,
+    "crash_rollback_f03": true,
+    "crash_rollback_greenhouse": true
+  }
+}

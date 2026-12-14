@@ -65,7 +65,26 @@ verbatim text was **not recovered** and is not fabricated.
   C02-R1/R2 single truthful audit, C02-R3 effective ancestry, C02-R4 read
   linearization, §8 audit atomicity / actor / history identity. 170 lane tests pass;
   4 correction causal mutants detected+restored; evidence `evidence/CP02-correction/`.
-- Part B CP03 (`P5_CP03_STORAGE_AND_MIGRATIONS`): storage/migration candidate work
-  continues on this branch. See `STATUS.md` for live status.
+- Part B CP03 (`P5_CP03_STORAGE_AND_MIGRATIONS`) — **executable COMPLETE, bounded
+  candidate.** Executable increments `432bb3b0` → `a3d50ed3` → **tested
+  executable `9a357490`** (tree `95f3f059`, parent `a3d50ed3`), published to both
+  refs by guarded non-force fast-forward with authenticated readback. Evidence
+  `evidence/CP03/` (00–18). Bounded results: lane **220/220 passed**, dedicated
+  CP03 **50** (27 migration + 15 constraints + 2 causal + 6 A6), 4 nonempty
+  migrations, constraint checks 58 (+dangling FK), 10 concurrency/rollback
+  controls, 9/9 causal mutants detected+restored, A6 reconciliation passed
+  (same 7 predicates). Classification `PROPOSED_BOUNDED_CANDIDATE` /
+  `NOT_PRODUCTION_MIGRATION` / `NOT_SHARED_API_IMPLEMENTATION` /
+  `NOT_LANE_ACCEPTANCE`.
+- CP03 packet (docs-only commit on top of `9a357490`): CP03_*.md (8 docs),
+  STATUS/SOURCE_INVENTORY/REQUIREMENT_MATRIX/INTERFACE_REGISTER (IR-08,
+  `0.2.2-draft`)/P2_DISCREPANCY_REGISTER/PATH_ALLOWLIST/CHANGELOG/
+  A6_ADOPTION_APPLICABILITY_MATRIX/HANDOFF_MANIFEST/CHECKPOINT_RESUME.
+- `A6_INT_01` stays `OPEN_BLOCKING_APPLICABLE_REUSE`; `B23_SPECIFIC_NEGATIVE_CAUSE`
+  `NOT_ESTABLISHED`. Pre-existing unrelated failure
+  `tests/test_m3_e_vent_cp03cb_review.py::test_b_r3_…` reproduces at base
+  `709eb676` (outside fence) — recorded, not fixed.
+- `EXACT_NEXT_CP = P5_CP04_BACKUP_RESTORE_HISTORY_AND_AUDIT` (not started; do not
+  advance without independent Central review of CP03).
 - Write fence unchanged: `docs/M3/parallel/P5-storage-auth/**`,
   `scripts/parallel/p5_storage_auth/**`, `tests/parallel/p5_storage_auth/**`.

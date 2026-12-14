@@ -1,0 +1,758 @@
+{
+  "dangling_fk": {
+    "check": "dangling_fk_detected_and_refused_fail_closed",
+    "foreign_key_check_violations": [
+      [
+        "iot_channel",
+        2,
+        "iot_node",
+        0
+      ]
+    ],
+    "passed": true,
+    "validator_message": "foreign key violations",
+    "validator_refused": true
+  },
+  "families": {
+    "cp02_candidate_fixture": {
+      "checks_passed": true,
+      "family": "cp02_candidate_fixture",
+      "index_checks": {
+        "device_grant": true,
+        "membership": true,
+        "record": true
+      },
+      "migrated": true,
+      "passed": true,
+      "query_plans": {
+        "device_grant": [
+          "SEARCH c02_device_grant USING INDEX c03_c02_device_grant_scope_idx (user_id=? AND tenant_id=? AND farm_id=? AND plot_id=? AND device_id=?)"
+        ],
+        "membership": [
+          "SEARCH c02_membership USING INDEX c03_c02_membership_scope_idx (user_id=? AND tenant_id=? AND farm_id=? AND plot_id=?)"
+        ],
+        "record": [
+          "SEARCH c02_record USING INDEX c03_c02_record_scope_idx (tenant_id=? AND farm_id=? AND plot_id=? AND crop_session_id=?)",
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      },
+      "refusal_checks": [
+        {
+          "accepted": true,
+          "check": "valid_nested_membership_accepted",
+          "error": null,
+          "passed": true,
+          "sql": "INSERT INTO c02_membership (membership_id, user_id, tenant_id, farm_id, plot_id, crop_session_id, role, status, updated_tick) VALUES ('m-cp03-ok','ivan','p5-ta','f1','p1','c1','viewer','active',90)"
+        },
+        {
+          "accepted": true,
+          "check": "valid_plot_level_membership_accepted",
+          "error": null,
+          "passed": true,
+          "sql": "INSERT INTO c02_membership (membership_id, user_id, tenant_id, farm_id, plot_id, crop_session_id, role, status, updated_tick) VALUES ('m-cp03-ok2','ivan','p5-ta','f1','p2',NULL,'viewer','active',90)"
+        },
+        {
+          "accepted": true,
+          "check": "valid_device_grant_accepted",
+          "error": null,
+          "passed": true,
+          "sql": "INSERT INTO c02_device_grant VALUES ('g-cp03-ok','ivan','p5-ta','f1','p1','d1','active',90)"
+        },
+        {
+          "actual_error_class": "IntegrityError",
+          "check": "nested_membership_wrong_plot_crop_refused",
+          "expected_error_class": "IntegrityError",
+          "expected_message_fragment": "FOREIGN KEY",
+          "message": "FOREIGN KEY constraint failed",
+          "passed": true,
+          "sql": "INSERT INTO c02_membership (membership_id, user_id, tenant_id, farm_id, plot_id, crop_session_id, role, status, updated_tick) VALUES ('m-cp03-bad','ivan','p5-ta','f1','p1','c3','viewer','active',90)",
+          "state_unchanged": true
+        },
+        {
+          "actual_error_class": "IntegrityError",
+          "check": "cross_tenant_membership_crop_refused",
+          "expected_error_class": "IntegrityError",
+          "expected_message_fragment": "FOREIGN KEY",
+          "message": "FOREIGN KEY constraint failed",
+          "passed": true,
+          "sql": "INSERT INTO c02_membership (membership_id, user_id, tenant_id, farm_id, plot_id, crop_session_id, role, status, updated_tick) VALUES ('m-cp03-x','ivan','p5-ta','f1','p1','c4','viewer','active',90)",
+          "state_unchanged": true
+        },
+        {
+          "actual_error_class": "IntegrityError",
+          "check": "cross_tenant_membership_plot_refused",
+          "expected_error_class": "IntegrityError",
+          "expected_message_fragment": "FOREIGN KEY",
+          "message": "FOREIGN KEY constraint failed",
+          "passed": true,
+          "sql": "INSERT INTO c02_membership (membership_id, user_id, tenant_id, farm_id, plot_id, crop_session_id, role, status, updated_tick) VALUES ('m-cp03-y','ivan','p5-tb','f1','p9',NULL,'viewer','active',90)",
+          "state_unchanged": true
+        },
+        {
+          "actual_error_class": "IntegrityError",
+          "check": "orphan_child_record_refused",
+          "expected_error_class": "IntegrityError",
+          "expected_message_fragment": "FOREIGN KEY",
+          "message": "FOREIGN KEY constraint failed",
+          "passed": true,
+          "sql": "INSERT INTO c02_record (record_uid, record_id, tenant_id, farm_id, plot_id, crop_session_id, kind, value, status, created_tick, updated_tick) VALUES ('ruid-cp03-bad','rec-cp03-bad','p5-ta','f1','p1','c9','soil','x','active',90,90)",
+          "state_unchanged": true
+        },
+        {
+          "actual_error_class": "IntegrityError",
+          "check": "cross_tenant_device_grant_refused",
+          "expected_error_class": "IntegrityError",
+          "expected_message_fragment": "FOREIGN KEY",
+          "message": "FOREIGN KEY constraint failed",
+          "passed": true,
+          "sql": "INSERT INTO c02_device_grant VALUES ('g-cp03-x','ivan','p5-ta','f1','p1','d3','active',90)",
+          "state_unchanged": true
+        },
+        {
+          "actual_error_class": "IntegrityError",
+          "check": "orphan_user_membership_refused",
+          "expected_error_class": "IntegrityError",
+          "expected_message_fragment": "FOREIGN KEY",
+          "message": "FOREIGN KEY constraint failed",
+          "passed": true,
+          "sql": "INSERT INTO c02_membership (membership_id, user_id, tenant_id, farm_id, plot_id, crop_session_id, role, status, updated_tick) VALUES ('m-cp03-u','ghost-user','p5-ta','f1','p1',NULL,'viewer','active',90)",
+          "state_unchanged": true
+        },
+        {
+          "actual_error_class": "IntegrityError",
+          "check": "duplicate_active_membership_same_level_refused",
+          "expected_error_class": "IntegrityError",
+          "expected_message_fragment": "UNIQUE constraint failed",
+          "message": "UNIQUE constraint failed: index 'c03_c02_membership_active_level'",
+          "passed": true,
+          "sql": "INSERT INTO c02_membership (membership_id, user_id, tenant_id, farm_id, plot_id, crop_session_id, role, status, updated_tick) VALUES ('m-cp03-dup','alice','p5-ta','f1','p1',NULL,'viewer','active',90)",
+          "state_unchanged": true
+        },
+        {
+          "actual_error_class": "IntegrityError",
+          "check": "duplicate_active_crop_membership_refused",
+          "expected_error_class": "IntegrityError",
+          "expected_message_fragment": "UNIQUE constraint failed",
+          "message": "UNIQUE constraint failed: index 'c03_c02_membership_active_level'",
+          "passed": true,
+          "sql": "INSERT INTO c02_membership (membership_id, user_id, tenant_id, farm_id, plot_id, crop_session_id, role, status, updated_tick) VALUES ('m-cp03-dup2','olga','p5-ta','f1','p1','c2','viewer','active',90)",
+          "state_unchanged": true
+        },
+        {
+          "actual_error_class": "IntegrityError",
+          "check": "duplicate_active_device_grant_refused",
+          "expected_error_class": "IntegrityError",
+          "expected_message_fragment": "UNIQUE constraint failed",
+          "message": "UNIQUE constraint failed: c02_device_grant.user_id, c02_device_grant.tenant_id, c02_device_grant.farm_id, c02_device_grant.plot_id, c02_device_grant.device_id",
+          "passed": true,
+          "sql": "INSERT INTO c02_device_grant VALUES ('g-cp03-dup','nina','p5-ta','f1','p1','d1','active',90)",
+          "state_unchanged": true
+        },
+        {
+          "actual_error_class": "IntegrityError",
+          "check": "update_to_duplicate_active_level_refused",
+          "expected_error_class": "IntegrityError",
+          "message": "IntegrityError: UNIQUE constraint failed: index 'c03_c02_membership_active_level'",
+          "passed": true,
+          "state_unchanged": true
+        },
+        {
+          "actual_error_class": "IntegrityError",
+          "check": "membership_role_null_refused",
+          "expected_error_class": "IntegrityError",
+          "expected_message_fragment": "NOT NULL",
+          "message": "NOT NULL constraint failed: c02_membership.role",
+          "passed": true,
+          "sql": "INSERT INTO c02_membership (membership_id, user_id, tenant_id, farm_id, plot_id, crop_session_id, role, status, updated_tick) VALUES ('m-cp03-nn','ivan','p5-ta','f1','p1',NULL,NULL,'active',90)",
+          "state_unchanged": true
+        },
+        {
+          "actual_error_class": "IntegrityError",
+          "check": "membership_status_check_refused",
+          "expected_error_class": "IntegrityError",
+          "expected_message_fragment": "CHECK constraint failed",
+          "message": "CHECK constraint failed: status IN ('active','revoked','inactive')",
+          "passed": true,
+          "sql": "INSERT INTO c02_membership (membership_id, user_id, tenant_id, farm_id, plot_id, crop_session_id, role, status, updated_tick) VALUES ('m-cp03-ck','ivan','p5-ta','f1','p1',NULL,'viewer','bogus',90)",
+          "state_unchanged": true
+        },
+        {
+          "actual_error_class": "IntegrityError",
+          "check": "crop_session_status_check_refused",
+          "expected_error_class": "IntegrityError",
+          "expected_message_fragment": "CHECK constraint failed",
+          "message": "CHECK constraint failed: status IN ('active','closed')",
+          "passed": true,
+          "sql": "INSERT INTO c02_crop_session VALUES ('p5-ta','f1','p1','c99','bogus')",
+          "state_unchanged": true
+        },
+        {
+          "actual_error_class": "IntegrityError",
+          "check": "audit_update_refused_by_trigger",
+          "expected_error_class": "IntegrityError",
+          "expected_message_fragment": "immutable audit",
+          "message": "immutable audit",
+          "passed": true,
+          "sql": "UPDATE c02_auth_audit SET outcome='tampered' WHERE audit_id='cp03-audit-1'",
+          "state_unchanged": true
+        },
+        {
+          "actual_error_class": "IntegrityError",
+          "check": "audit_delete_refused_by_trigger",
+          "expected_error_class": "IntegrityError",
+          "expected_message_fragment": "immutable audit",
+          "message": "immutable audit",
+          "passed": true,
+          "sql": "DELETE FROM c02_auth_audit WHERE audit_id='cp03-audit-1'",
+          "state_unchanged": true
+        },
+        {
+          "actual_error_class": "IntegrityError",
+          "check": "history_update_refused_by_trigger",
+          "expected_error_class": "IntegrityError",
+          "expected_message_fragment": "immutable history",
+          "message": "immutable history",
+          "passed": true,
+          "sql": "UPDATE c02_record_history SET value='tampered'",
+          "state_unchanged": true
+        },
+        {
+          "actual_error_class": "IntegrityError",
+          "check": "history_delete_refused_by_trigger",
+          "expected_error_class": "IntegrityError",
+          "expected_message_fragment": "immutable history",
+          "message": "immutable history",
+          "passed": true,
+          "sql": "DELETE FROM c02_record_history WHERE record_id='rec-1'",
+          "state_unchanged": true
+        },
+        {
+          "actual_error_class": "IntegrityError",
+          "check": "record_reparent_refused_by_trigger",
+          "expected_error_class": "IntegrityError",
+          "expected_message_fragment": "record re-parenting forbidden",
+          "message": "record re-parenting forbidden",
+          "passed": true,
+          "sql": "UPDATE c02_record SET plot_id='p2' WHERE record_id='rec-2'",
+          "state_unchanged": true
+        },
+        {
+          "actual_error_class": "IntegrityError",
+          "check": "record_uid_change_refused_by_trigger",
+          "expected_error_class": "IntegrityError",
+          "expected_message_fragment": "record_uid immutable",
+          "message": "record_uid immutable",
+          "passed": true,
+          "sql": "UPDATE c02_record SET record_uid='ruid-other' WHERE record_id='rec-2'",
+          "state_unchanged": true
+        },
+        {
+          "actual_error_class": "IntegrityError",
+          "check": "ambiguous_same_level_authority_refused",
+          "expected_error_class": "IntegrityError",
+          "expected_message_fragment": "UNIQUE constraint failed",
+          "message": "UNIQUE constraint failed: index 'c03_c02_membership_active_level'",
+          "passed": true,
+          "sql": "INSERT INTO c02_membership (membership_id, user_id, tenant_id, farm_id, plot_id, crop_session_id, role, status, updated_tick) VALUES ('m-judy-dup','judy','p5-ta','f1','p1',NULL,'owner','active',90)",
+          "state_unchanged": true
+        },
+        {
+          "accepted": true,
+          "check": "revoked_duplicate_membership_allowed",
+          "error": null,
+          "passed": true,
+          "sql": "INSERT INTO c02_membership (membership_id, user_id, tenant_id, farm_id, plot_id, crop_session_id, role, status, updated_tick) VALUES ('m-alice-rev','alice','p5-ta','f1','p1',NULL,'viewer','revoked',90)"
+        }
+      ],
+      "scope_containment": {
+        "all_in_scope": true,
+        "overlap": true,
+        "tenant_a_crop_c1_records": [
+          "rec-1",
+          "rec-2",
+          "rec-3",
+          "rec-7"
+        ],
+        "tenant_b_nonempty": true,
+        "tenant_b_records": [
+          "rec-6"
+        ]
+      },
+      "scope_passed": true
+    },
+    "dangling_fk": {
+      "check": "dangling_fk_detected_and_refused_fail_closed",
+      "foreign_key_check_violations": [
+        [
+          "iot_channel",
+          2,
+          "iot_node",
+          0
+        ]
+      ],
+      "passed": true,
+      "validator_message": "foreign key violations",
+      "validator_refused": true
+    },
+    "f02_iot": {
+      "accepted_validators_envelope": {
+        "error": null,
+        "ok": true
+      },
+      "checks_passed": true,
+      "family": "f02_iot",
+      "index_checks": {
+        "node_scope": true
+      },
+      "migrated": true,
+      "passed": true,
+      "query_plans": {
+        "node_scope": [
+          "SEARCH iot_node USING INDEX iot_node_tenant_lifecycle (mode=? AND environment=? AND tenant_id=? AND lifecycle=?)"
+        ]
+      },
+      "refusal_checks": [
+        {
+          "actual_error_class": "IntegrityError",
+          "check": "orphan_node_unknown_tenant_refused",
+          "expected_error_class": "IntegrityError",
+          "expected_message_fragment": "FOREIGN KEY",
+          "message": "FOREIGN KEY constraint failed",
+          "passed": true,
+          "sql": "INSERT INTO iot_node (mode,environment,node_id,tenant_id,node_role,lifecycle,created_at_utc) VALUES ('simulation','sim','p5-node-orphan','p5-tenant-missing','main','pending','2026-12-14T00:00:00Z')",
+          "state_unchanged": true
+        },
+        {
+          "actual_error_class": "IntegrityError",
+          "check": "cross_tenant_composite_binding_refused",
+          "expected_error_class": "IntegrityError",
+          "expected_message_fragment": "FOREIGN KEY",
+          "message": "FOREIGN KEY constraint failed",
+          "passed": true,
+          "sql": "INSERT INTO iot_binding_revision (mode,environment,node_id,binding_revision,tenant_id,status,created_at_utc) VALUES ('simulation','sim','p5-node-old',2,'p5-tenant-b','active','2026-12-14T00:00:00Z')",
+          "state_unchanged": true
+        },
+        {
+          "actual_error_class": "IntegrityError",
+          "check": "nested_session_binding_mismatch_refused",
+          "expected_error_class": "IntegrityError",
+          "expected_message_fragment": "FOREIGN KEY",
+          "message": "FOREIGN KEY constraint failed",
+          "passed": true,
+          "sql": "INSERT INTO iot_session (mode,environment,node_id,session_id,boot_id,credential_version,binding_revision,state,created_at_utc) VALUES ('simulation','sim','p5-node','p5-session-bad','p5-boot-1',1,9,'revoked','2026-12-14T00:00:00Z')",
+          "state_unchanged": true
+        },
+        {
+          "actual_error_class": "IntegrityError",
+          "check": "duplicate_tenancy_identity_refused",
+          "expected_error_class": "IntegrityError",
+          "expected_message_fragment": "identity reuse forbidden",
+          "message": "identity reuse forbidden",
+          "passed": true,
+          "sql": "INSERT INTO iot_tenant (mode,environment,tenant_id,status) VALUES ('simulation','sim','p5-tenant','active')",
+          "state_unchanged": true
+        },
+        {
+          "actual_error_class": "IntegrityError",
+          "check": "duplicate_plot_scope_refused",
+          "expected_error_class": "IntegrityError",
+          "expected_message_fragment": "identity reuse forbidden",
+          "message": "identity reuse forbidden",
+          "passed": true,
+          "sql": "INSERT INTO iot_plot (mode,environment,tenant_id,farm_key,plot_key,status) VALUES ('simulation','sim','p5-tenant-b','p5-farm','p5-plot','active')",
+          "state_unchanged": true
+        },
+        {
+          "actual_error_class": "IntegrityError",
+          "check": "second_active_binding_refused",
+          "expected_error_class": "IntegrityError",
+          "expected_message_fragment": "active identity exists",
+          "message": "active identity exists",
+          "passed": true,
+          "sql": "INSERT INTO iot_binding_revision (mode,environment,node_id,binding_revision,tenant_id,status,created_at_utc) VALUES ('simulation','sim','p5-node',98,'p5-tenant','active','2026-12-14T00:00:00Z')",
+          "state_unchanged": true
+        },
+        {
+          "actual_error_class": "IntegrityError",
+          "check": "not_null_tenant_status_refused",
+          "expected_error_class": "IntegrityError",
+          "expected_message_fragment": "NOT NULL",
+          "message": "NOT NULL constraint failed: iot_plot.status",
+          "passed": true,
+          "sql": "INSERT INTO iot_plot (mode,environment,tenant_id,farm_key,plot_key,status) VALUES ('simulation','sim','p5-tenant','p5-farm-x','p5-plot-x',NULL)",
+          "state_unchanged": true
+        },
+        {
+          "actual_error_class": "IntegrityError",
+          "check": "lifecycle_enum_check_refused",
+          "expected_error_class": "IntegrityError",
+          "expected_message_fragment": "CHECK constraint failed",
+          "message": "CHECK constraint failed: lifecycle IN ('pending','active','suspended','revoked','retired')",
+          "passed": true,
+          "sql": "INSERT INTO iot_node (mode,environment,node_id,tenant_id,node_role,lifecycle,created_at_utc) VALUES ('simulation','sim','p5-node-ck','p5-tenant','main','bogus','2026-12-14T00:00:00Z')",
+          "state_unchanged": true
+        },
+        {
+          "actual_error_class": "IntegrityError",
+          "check": "registry_audit_delete_refused_by_trigger",
+          "expected_error_class": "IntegrityError",
+          "expected_message_fragment": "historical deletion forbidden",
+          "message": "historical deletion forbidden",
+          "passed": true,
+          "sql": "DELETE FROM iot_registry_audit WHERE action='tenant_created'",
+          "state_unchanged": true
+        },
+        {
+          "actual_error_class": "IntegrityError",
+          "check": "registry_audit_update_refused_by_trigger",
+          "expected_error_class": "IntegrityError",
+          "expected_message_fragment": "immutable history",
+          "message": "immutable history",
+          "passed": true,
+          "sql": "UPDATE iot_registry_audit SET action='tampered' WHERE action='tenant_created'",
+          "state_unchanged": true
+        },
+        {
+          "actual_error_class": "IntegrityError",
+          "check": "credential_identity_immutable_refused_by_trigger",
+          "expected_error_class": "IntegrityError",
+          "expected_message_fragment": "immutable identity",
+          "message": "immutable identity",
+          "passed": true,
+          "sql": "UPDATE iot_credential_ref SET principal_ref='tampered' WHERE node_id='p5-node' AND credential_version=1",
+          "state_unchanged": true
+        },
+        {
+          "actual_error_class": "IntegrityError",
+          "check": "active_session_uniqueness_refused",
+          "expected_error_class": "IntegrityError",
+          "expected_message_fragment": "active identity exists",
+          "message": "active identity exists",
+          "passed": true,
+          "sql": "INSERT INTO iot_session (mode,environment,node_id,session_id,boot_id,credential_version,binding_revision,state,created_at_utc) VALUES ('simulation','sim','p5-node','p5-session-extra','p5-boot-1',1,1,'active','2026-12-14T00:00:00Z')",
+          "state_unchanged": true
+        },
+        {
+          "accepted": true,
+          "check": "valid_new_plot_accepted",
+          "error": null,
+          "passed": true,
+          "sql": "INSERT INTO iot_plot (mode,environment,tenant_id,farm_key,plot_key,status) VALUES ('simulation','sim','p5-tenant-b','p5-farm-b','p5-plot-b2','active')"
+        }
+      ],
+      "scope_containment": {
+        "all_in_scope": true,
+        "other_tenant_node_present": true,
+        "tenant_nodes": [
+          "p5-node",
+          "p5-node-cam",
+          "p5-node-old"
+        ]
+      },
+      "scope_passed": true
+    },
+    "f03_command_ledger": {
+      "accepted_validator_envelope": {
+        "error": null,
+        "ok": true
+      },
+      "checks_passed": true,
+      "family": "f03_command_ledger",
+      "index_checks": {
+        "ledger_request_scope": true
+      },
+      "migrated": true,
+      "passed": true,
+      "query_plans": {
+        "ledger_request_scope": [
+          "SEARCH f03_command_ledger USING INDEX sqlite_autoindex_f03_command_ledger_2 (mode=? AND environment=? AND tenant_id=? AND farm=? AND plot=? AND request_id=?)"
+        ]
+      },
+      "refusal_checks": [
+        {
+          "actual_error_class": "IntegrityError",
+          "check": "duplicate_request_identity_refused",
+          "expected_error_class": "IntegrityError",
+          "expected_message_fragment": "UNIQUE constraint failed",
+          "message": "UNIQUE constraint failed: f03_command_ledger.mode, f03_command_ledger.environment, f03_command_ledger.tenant_id, f03_command_ledger.farm, f03_command_ledger.plot, f03_command_ledger.request_id",
+          "passed": true,
+          "sql": "INSERT INTO f03_command_ledger SELECT 'cmd-cp03-dup', request_id, request_digest, mode, environment, tenant_id, farm, plot, node_id, device_id, resource_type, resource_key, window_id, intent, parameters_json, operation_id, operation_version, command_sha256, wire_sha256, wire_payload, wire_payload_sha256, wire_bound_at_utc, wire_authority_revision, wire_session_id, wire_credential_id, wire_device_id, wire_issuer_node, wire_scope, expires_at_utc, authorized_at_utc, authorization_provenance, authorization_reference, disposition, created_at_utc FROM f03_command_ledger WHERE request_id='p5-req-1'",
+          "state_unchanged": true
+        },
+        {
+          "actual_error_class": "IntegrityError",
+          "check": "orphan_outbox_command_refused",
+          "expected_error_class": "IntegrityError",
+          "expected_message_fragment": "FOREIGN KEY",
+          "message": "FOREIGN KEY constraint failed",
+          "passed": true,
+          "sql": "INSERT INTO f03_command_outbox (command_id, attempt_no, state) VALUES ('cmd-cp03-ghost', 1, 'PENDING')",
+          "state_unchanged": true
+        },
+        {
+          "actual_error_class": "IntegrityError",
+          "check": "invalid_receipt_kind_check_refused",
+          "expected_error_class": "IntegrityError",
+          "expected_message_fragment": "CHECK constraint failed",
+          "message": "CHECK constraint failed: kind IN ('ack','result')",
+          "passed": true,
+          "sql": "INSERT INTO f03_operation_inbox (receipt_id, kind, command_id, command_sha256, payload_json, payload_sha256, received_at_utc, applied) VALUES ('rcpt-cp03-1','bogus',?,'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa','{}','bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb','2026-12-14T00:00:00Z',1)",
+          "state_unchanged": true
+        },
+        {
+          "actual_error_class": "IntegrityError",
+          "check": "invalid_receipt_applied_check_refused",
+          "expected_error_class": "IntegrityError",
+          "expected_message_fragment": "CHECK constraint failed",
+          "message": "CHECK constraint failed: applied IN (0,1)",
+          "passed": true,
+          "sql": "INSERT INTO f03_operation_inbox (receipt_id, kind, command_id, command_sha256, payload_json, payload_sha256, received_at_utc, applied) VALUES ('rcpt-cp03-2','ack',?,'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa','{}','bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb','2026-12-14T00:00:00Z',9)",
+          "state_unchanged": true
+        },
+        {
+          "actual_error_class": "IntegrityError",
+          "check": "command_identity_update_refused_by_trigger",
+          "expected_error_class": "IntegrityError",
+          "expected_message_fragment": "immutable",
+          "message": "f03 command identity is immutable",
+          "passed": true,
+          "sql": "UPDATE f03_command_ledger SET tenant_id='p5-tenant-x' WHERE request_id='p5-req-1'",
+          "state_unchanged": true
+        },
+        {
+          "actual_error_class": "IntegrityError",
+          "check": "command_delete_refused_by_trigger",
+          "expected_error_class": "IntegrityError",
+          "expected_message_fragment": "immutable",
+          "message": "f03 command history is immutable",
+          "passed": true,
+          "sql": "DELETE FROM f03_command_ledger WHERE request_id='p5-req-1'",
+          "state_unchanged": true
+        },
+        {
+          "accepted": true,
+          "check": "second_live_authority_structurally_accepted_scope_fact",
+          "error": null,
+          "passed": true,
+          "sql": "INSERT INTO f03_current_authority (node_id, device_id, boot_id, session_id, credential_id, binding_revision, authority_revision, effective_at_utc, superseded_at_utc) VALUES ('p5-node','p5-dev-1','p5-boot-1','p5-sess-2','p5-cred-2',1,2,'2026-12-14T00:00:01Z',NULL)"
+        },
+        {
+          "actual_error_class": "IntegrityError",
+          "check": "duplicate_authority_revision_refused",
+          "expected_error_class": "IntegrityError",
+          "expected_message_fragment": "UNIQUE constraint failed",
+          "message": "UNIQUE constraint failed: f03_current_authority.node_id, f03_current_authority.authority_revision",
+          "passed": true,
+          "sql": "INSERT INTO f03_current_authority (node_id, device_id, boot_id, session_id, credential_id, binding_revision, authority_revision, effective_at_utc, superseded_at_utc) VALUES ('p5-node','p5-dev-1','p5-boot-1','p5-sess-1','p5-cred-1',1,1,'2026-12-14T00:00:00Z','2026-12-14T01:00:00Z')",
+          "state_unchanged": true
+        },
+        {
+          "accepted": true,
+          "check": "superseded_second_authority_accepted",
+          "error": null,
+          "passed": true,
+          "sql": "INSERT INTO f03_current_authority (node_id, device_id, boot_id, session_id, credential_id, binding_revision, authority_revision, effective_at_utc, superseded_at_utc) VALUES ('p5-node','p5-dev-1','p5-boot-1','p5-sess-2','p5-cred-2',1,2,'2026-12-14T00:00:01Z','2026-12-14T00:01:00Z')"
+        },
+        {
+          "actual_error_class": "IntegrityError",
+          "check": "authority_revision_below_one_refused",
+          "expected_error_class": "IntegrityError",
+          "expected_message_fragment": "CHECK constraint failed",
+          "message": "CHECK constraint failed: typeof(authority_revision)='integer'\n                                            AND authority_revision >= 1",
+          "passed": true,
+          "sql": "INSERT INTO f03_current_authority (node_id, device_id, boot_id, session_id, credential_id, binding_revision, authority_revision, effective_at_utc, superseded_at_utc) VALUES ('p5-node','p5-dev-1','p5-boot-1','p5-sess-3','p5-cred-3',1,0,'2026-12-14T00:00:02Z','2026-12-14T00:02:00Z')",
+          "state_unchanged": true
+        }
+      ],
+      "scope_containment": {
+        "all_in_scope": true,
+        "tenant_rows": 2
+      },
+      "scope_passed": true
+    },
+    "greenhouse_store": {
+      "checks_passed": true,
+      "family": "greenhouse_store",
+      "index_checks": {
+        "vent_ops_by_resource": true
+      },
+      "legacy_reconciliation": {
+        "blocked_all_reconciled": true,
+        "blocked_operation_ids": [
+          "vent-op-fx-c3"
+        ],
+        "reconciled_operation_ids": [
+          "vent-op-fx-c3"
+        ],
+        "reconciliation_reason": "active operation present at dual-window migration; advancing it requires explicit legacy reconciliation",
+        "status_preserved": true,
+        "terminal_operations_untouched": true,
+        "user_version": 2
+      },
+      "migrated": true,
+      "passed": true,
+      "query_plans": {
+        "vent_ops_by_resource": [
+          "SEARCH vent_simulation_operations USING INDEX idx_vent_ops_resource (resource_key=? AND status=?)"
+        ]
+      },
+      "refusal_checks": [
+        {
+          "actual_error_class": "IntegrityError",
+          "check": "orphan_irrigation_event_refused",
+          "expected_error_class": "IntegrityError",
+          "expected_message_fragment": "FOREIGN KEY",
+          "message": "FOREIGN KEY constraint failed",
+          "passed": true,
+          "sql": "INSERT INTO irrigation_events (event_id, state_key, timestamp_utc, payload) VALUES ('ev-cp03-orphan','no-such-state','2026-12-14T00:00:00Z','{}')",
+          "state_unchanged": true
+        },
+        {
+          "actual_error_class": "IntegrityError",
+          "check": "orphan_pump_event_refused",
+          "expected_error_class": "IntegrityError",
+          "expected_message_fragment": "FOREIGN KEY",
+          "message": "FOREIGN KEY constraint failed",
+          "passed": true,
+          "sql": "INSERT INTO pump_simulation_events (event_id, operation_id, resource_key, event_type, expected_version, timestamp_utc, outcome, payload) VALUES ('pev-cp03-orphan','no-such-op','k','x',1,'2026-12-14T00:00:00Z','x','{}')",
+          "state_unchanged": true
+        },
+        {
+          "actual_error_class": "IntegrityError",
+          "check": "duplicate_light_sample_refused",
+          "expected_error_class": "IntegrityError",
+          "expected_message_fragment": "UNIQUE constraint failed",
+          "message": "UNIQUE constraint failed: light_samples.kind, light_samples.timestamp_utc, light_samples.farm, light_samples.plot",
+          "passed": true,
+          "sql": "INSERT INTO light_samples (kind, timestamp_utc, farm, plot, payload, created_at) VALUES ('ppfd','2026-01-01T00:00:00Z','','','{}','x')",
+          "state_unchanged": true
+        },
+        {
+          "actual_error_class": "IntegrityError",
+          "check": "light_kind_check_refused",
+          "expected_error_class": "IntegrityError",
+          "expected_message_fragment": "CHECK constraint failed",
+          "message": "CHECK constraint failed: kind IN ('ppfd','lux')",
+          "passed": true,
+          "sql": "INSERT INTO light_samples (kind, timestamp_utc, farm, plot, payload, created_at) VALUES ('bogus','2026-01-01T00:00:00Z','','','{}','x')",
+          "state_unchanged": true
+        },
+        {
+          "actual_error_class": "IntegrityError",
+          "check": "duplicate_reconciliation_identity_refused",
+          "expected_error_class": "IntegrityError",
+          "expected_message_fragment": "UNIQUE constraint failed",
+          "message": "UNIQUE constraint failed: vent_legacy_reconciliation.operation_id",
+          "passed": true,
+          "sql": "INSERT INTO vent_legacy_reconciliation (operation_id, blocked_at, reason) VALUES ('vent-op-fx-c3','2026-12-14T00:00:00Z','duplicate')",
+          "state_unchanged": true
+        },
+        {
+          "actual_error_class": "IntegrityError",
+          "check": "reconciliation_reason_not_null_refused",
+          "expected_error_class": "IntegrityError",
+          "expected_message_fragment": "NOT NULL",
+          "message": "NOT NULL constraint failed: vent_legacy_reconciliation.reason",
+          "passed": true,
+          "sql": "INSERT INTO vent_legacy_reconciliation (operation_id, blocked_at, reason) VALUES ('vent-op-cp03-x','2026-12-14T00:00:00Z',NULL)",
+          "state_unchanged": true
+        }
+      ],
+      "scope_passed": true
+    },
+    "greenhouse_store:reopen": {
+      "family": "greenhouse_store:reopen",
+      "passed": true,
+      "projection": {
+        "digest_before_first_reopen_differs_from_after": true,
+        "light_rows": 2,
+        "objects": {
+          "index": 7,
+          "table": 21,
+          "trigger": 18
+        },
+        "reconciliation_rows": 1,
+        "reopen_completed_current_shape": true,
+        "second_reopen_idempotent": true,
+        "user_version": 2,
+        "vent_operation_rows": 3
+      },
+      "refusal_checks": [
+        {
+          "accepted": true,
+          "check": "valid_stop_authorization_accepted",
+          "error": null,
+          "passed": true,
+          "sql": "INSERT INTO pump_stop_authorizations (authorization_id, request_key, run_command_id, device_operation_id, domain_operation_id, owner_version, creation_event_id, resource_key, deployment_mode, deployment_environment, tenant_id, node_id, issuance_session_id, expires_at_utc, request_digest, state, created_at_utc) VALUES ('auth-cp03','req-cp03','cmd-1','dev-op-1','sim-fx-pump-1',1,'ev-1','k','simulation','sim','t','n','s','2026-12-14T00:00:00Z','d','authorized','2026-12-14T00:00:00Z')"
+        },
+        {
+          "actual_error_class": "IntegrityError",
+          "check": "immutable_stop_evidence_update_refused",
+          "expected_error_class": "IntegrityError",
+          "expected_message_fragment": "immutable stop evidence",
+          "message": "immutable stop evidence",
+          "passed": true,
+          "sql": "UPDATE pump_stop_command_bindings SET session_id='x' WHERE authorization_id='auth-cp03'",
+          "state_unchanged": true
+        },
+        {
+          "actual_error_class": "IntegrityError",
+          "check": "immutable_stop_evidence_delete_refused",
+          "expected_error_class": "IntegrityError",
+          "expected_message_fragment": "immutable stop evidence",
+          "message": "immutable stop evidence",
+          "passed": true,
+          "sql": "DELETE FROM pump_stop_command_bindings WHERE authorization_id='auth-cp03'",
+          "state_unchanged": true
+        },
+        {
+          "actual_error_class": "IntegrityError",
+          "check": "immutable_stop_evidence_replace_refused",
+          "expected_error_class": "IntegrityError",
+          "expected_message_fragment": "immutable stop evidence",
+          "message": "immutable stop evidence",
+          "passed": true,
+          "sql": "INSERT INTO pump_stop_command_bindings (authorization_id, command_id, wire_sha256, authority_revision, session_id, bound_at_utc) VALUES ('auth-cp03','cmd-cp03b',?,1,'s','2026-12-14T00:00:00Z')",
+          "state_unchanged": true
+        },
+        {
+          "actual_error_class": "IntegrityError",
+          "check": "pump_check_owner_version_refused",
+          "expected_error_class": "IntegrityError",
+          "expected_message_fragment": "CHECK constraint failed",
+          "message": "CHECK constraint failed: owner_version > 0",
+          "passed": true,
+          "sql": "INSERT INTO pump_stop_authorizations (authorization_id, request_key, run_command_id, device_operation_id, domain_operation_id, owner_version, creation_event_id, resource_key, deployment_mode, deployment_environment, tenant_id, node_id, issuance_session_id, expires_at_utc, request_digest, state, created_at_utc) VALUES ('auth-cp03b','req-cp03b','cmd-1','dev-op-2','sim-fx-pump-1',0,'ev-2','k','simulation','sim','t','n','s','2026-12-14T00:00:00Z','d','authorized','2026-12-14T00:00:00Z')",
+          "state_unchanged": true
+        }
+      ]
+    }
+  },
+  "passed": true,
+  "summary": {
+    "cp02_candidate_fixture": {
+      "passed": true,
+      "refusal_checks": 24,
+      "refusal_checks_passed": 24,
+      "scope_passed": true
+    },
+    "f02_iot": {
+      "passed": true,
+      "refusal_checks": 13,
+      "refusal_checks_passed": 13,
+      "scope_passed": true
+    },
+    "f03_command_ledger": {
+      "passed": true,
+      "refusal_checks": 10,
+      "refusal_checks_passed": 10,
+      "scope_passed": true
+    },
+    "greenhouse_store": {
+      "passed": true,
+      "refusal_checks": 6,
+      "refusal_checks_passed": 6,
+      "scope_passed": true
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "a6_int_01_status": "OPEN_BLOCKING_APPLICABLE_REUSE",
+  "artifact_kinds": [
+    "cp03_family_case_records",
+    "cp03_constraint_control_records",
+    "cp03_concurrency_crash_control_records",
+    "cp03_causal_campaign_record",
+    "cp03_runner_result_json",
+    "cp03_junit_xml"
+  ],
+  "b23_specific_negative_cause": "NOT_ESTABLISHED",
+  "constraint_failed_predicates": [],
+  "constraint_group_counts": {
+    "cp02_candidate_fixture": 24,
+    "f02_iot": 13,
+    "f03_command_ledger": 10,
+    "greenhouse_store": 6
+  },
+  "constraint_notes": [],
+  "constraint_passed": true,
+  "constraint_population": 53,
+  "control": "a6_int_01_reconcile_actual_cp03_artifacts",
+  "family_failed_predicates": [],
+  "family_group_counts": {
+    "family": 4
+  },
+  "family_notes": [],
+  "family_passed": true,
+  "family_population": 4,
+  "global_closure_claimed": false
+}

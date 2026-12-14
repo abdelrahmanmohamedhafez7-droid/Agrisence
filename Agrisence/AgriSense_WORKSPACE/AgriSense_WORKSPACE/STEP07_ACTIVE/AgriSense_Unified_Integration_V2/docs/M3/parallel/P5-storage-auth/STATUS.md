@@ -1,7 +1,7 @@
 # P5 — G01 storage, identity, authorization, data isolation
 
 **Lane:** P5 — G01 storage, identity, authorization, data isolation
-**Checkpoint:** `P5_CP03_STORAGE_AND_MIGRATIONS` (CP02 targeted correction published; CP03 in progress)
+**Checkpoint:** `P5_CP03_STORAGE_AND_MIGRATIONS` (CP03 executable complete — bounded candidate; CP02 correction published)
 **Repository:** `abdelrahmanmohamedhafez7-droid/Agrisence` (public)
 **Official ref:** `parallel/p5-g01-storage-auth`
 **Execution ref:** `arena/f5cabea4-agrisence`
@@ -9,6 +9,7 @@
 **CP01 entry head:** `b4d1a0c6fbc6d946f7c30d6d2e39a6be7f272dd4` (tree `4f9c1c4d844a5b19133a2426bbf407013a55b826`)
 **CP01 tested executable commit:** `1f196c7a6ac7d980f8934e506a9821d0319b3702` (tree `4d15ae2c2a83c8b6ead77a16c93fca7e1e8fe415`)
 **CP02 tested executable commit (corrected):** `4563769a9d4a3bff8df1ced1526a9cad3483464d` (tree `1c2aad7a385966f901395a4a9ec06ad09eb2eee1`); original `97954ad3` preserved
+**CP03 tested executable commit:** `9a3574907d6f5fbda2b65970f023cbfa4ec754b6` (tree `95f3f059d37357d9da7cc6c2de8ebb1f422481c1`, parent `a3d50ed3…`); interface `p5-cp03-interface/0.1.0`
 **CP02 correction entry head:** `a7d496466eb102856a6c176b05efde35463367ef` (tree `f991f028…`, parent `64e2ac19…`)
 **Control baseline:** `authority/P5_CONTROL_BASELINE_V1.json` (sha256 `a4bb9ab1…`)
 
@@ -73,6 +74,43 @@ campaign 4/4 detected+restored; existing CP02 causal 3/3; CP02 runner ok
 Report: `CP02_TARGETED_CORRECTION_REPORT.md`. CP02 remains
 `PROPOSED_BOUNDED_CANDIDATE` / `NOT_PRODUCTION_AUTHENTICATION`.
 
+## CP03 executable results (bounded synthetic; authoritative = `evidence/CP03/`)
+
+Tested executable `9a357490` (tree `95f3f059`, parent `a3d50ed3`); classification
+`PROPOSED_BOUNDED_CANDIDATE` / `NOT_PRODUCTION_MIGRATION` /
+`NOT_SHARED_API_IMPLEMENTATION` / `NOT_LANE_ACCEPTANCE`.
+
+| Check | Result | Evidence |
+|---|---|---|
+| Full P5 lane | **220 collected / 220 passed** (0 fail/error/skip, 56.51s) | `02_collection.txt`, `04_test-results.txt`, `03_junit-cp03-full-lane.xml` |
+| Dedicated CP03 | **50** = 27 migration + 15 constraints + 2 causal + 6 A6 | `05_cp03_dedicated_collection.txt` |
+| Representative nonempty migrations | 4/4 families `migrated`, conservation `[]`, second run `already_applied` | `13_migration_cases.json`, `18_conservation_and_idempotence.json` |
+| Constraint controls | cp02 24/24, f02 13/13, f03 10/10, greenhouse 6/6, reopen 5/5, dangling-FK pass | `14_constraints.json` |
+| Concurrency/rollback controls | **10/10** deterministic (barriers, no sleep) incl. 4 crash-rollback | `15_controls.json` |
+| Constraint causal mutants | **9/9** detected + restored; never committed | `16_causal_campaign.json` |
+| A6 strict adoption | same 7 predicates over 6 CP03 artifact kinds; actual family (4) + constraint (53) reconcile passed | `09_cp03_a6_applicability.json` |
+| CP03 runner | `ok=true` | `07_cp03_runner.json` |
+| Focused existing storage/migration/authority suites | **266 passed** (sanity only, NOT counted toward CP03) | `06_focused_existing_regression.txt` |
+
+Explicit non-claim: pre-existing unrelated existing test
+`tests/test_m3_e_vent_cp03cb_review.py::test_b_r3_concurrent_store_initialization_is_safe_and_preserves_history`
+fails identically at published base `709eb676` (outside P5 write fence); recorded, not fixed.
+See `CP03_STORAGE_ARCHITECTURE.md`, `CP03_SOURCE_SCHEMA_INVENTORY.md`,
+`CP03_MIGRATION_CONTRACT.md`, `CP03_DATA_CONSERVATION.md`,
+`CP03_TRANSACTION_AND_ROLLBACK_POLICY.md`, `CP03_CONSTRAINT_MATRIX.md`,
+`CP03_CENTRAL_ADOPTION_PROPOSAL.md`, `CP03_FINAL_REPORT.md`.
+
+## Requirement status roll-up (CP03)
+
+Primary (restored controls), 12 total:
+- `BOUNDED_CANDIDATE_PARTIAL` (11): T01–T09, T11, T12.
+- `EXISTING_PARTIAL` (1): T10 (CP04-primary backup/restore; CP03 proves
+  crash-rollback/WAL recovery only).
+- `PENDING_CP03` (0).
+
+Auxiliary: 12 (`P5-A01..A12`) unchanged. Authoritative per-control status is
+`REQUIREMENT_MATRIX.json` (`status_cp03`).
+
 ## Requirement status roll-up (CP02)
 
 Primary (restored controls), 12 total:
@@ -104,7 +142,7 @@ Auxiliary: 12 (`P5-A01..A12`).
 
 ## Next
 
-`EXACT_NEXT_CP = P5_CP03_STORAGE_AND_MIGRATIONS` (not started).
+`EXACT_NEXT_CP = P5_CP04_BACKUP_RESTORE_HISTORY_AND_AUDIT` (not started). Do not advance to CP04 without independent Central review of CP03.
 
 ## Publication notes
 

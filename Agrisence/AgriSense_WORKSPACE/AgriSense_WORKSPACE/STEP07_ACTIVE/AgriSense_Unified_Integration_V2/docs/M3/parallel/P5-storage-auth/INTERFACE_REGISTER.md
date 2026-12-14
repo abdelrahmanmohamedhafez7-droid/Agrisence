@@ -6,8 +6,8 @@ It is **not** an accepted contract, not implemented by P5, not production-approv
 no owner signature. No entry here may be consumed as implemented authority until a separately
 authorised checkpoint implements and verifies it.
 
-**Register version:** `p5-interface-register/0.2.1-draft`
-**Previous version:** `0.2.0-draft` (CP02) — Directive 03 correction adds IR-07 (revision notes for IR-06) without changing IR-01..IR-05.
+**Register version:** `p5-interface-register/0.2.2-draft`
+**Previous version:** `0.2.1-draft` (CP02 correction) — CP03 adds IR-08 (storage/migration interface, `p5-cp03-interface/0.1.0`) without changing IR-01..IR-07.
 **Subject commit (CP01 executable):** `1f196c7a6ac7d980f8934e506a9821d0319b3702` (tree `4d15ae2c2a83c8b6ead77a16c93fca7e1e8fe415`)
 **Subject commit (CP02 executable, corrected):** `4563769a9d4a3bff8df1ced1526a9cad3483464d` (tree `1c2aad7a385966f901395a4a9ec06ad09eb2eee1`); original `97954ad3` preserved in evidence.
 **Entry:** `parallel/p5-g01-storage-auth` @ `3649cc69e16ecd49d80ca08a0bf806738a1f888f`
@@ -204,3 +204,42 @@ Consumer-visible behavior changes (all within `PROPOSED_BOUNDED_CANDIDATE` /
   prior authorization result as a reusable permit.
 - Discrepancies: none new against shared source; the correction is lane-local.
 
+
+
+---
+
+## IR-08 — CP03 storage/migration interface (PROPOSED_BOUNDED_CANDIDATE; lane-local, not shared)
+
+**Status:** `LANE_REVIEWED_DRAFT_ONLY` · **Interface version:** `p5-cp03-interface/0.1.0`
+**Subject:** tested executable `9a3574907d6f5fbda2b65970f023cbfa4ec754b6` (tree `95f3f059…`).
+**Classification:** `PROPOSED_BOUNDED_CANDIDATE` / `NOT_PRODUCTION_MIGRATION` /
+`NOT_SHARED_API_IMPLEMENTATION` / `NOT_LANE_ACCEPTANCE`.
+
+CP03 adds an **isolated, namespaced** versioned migration candidate
+(`cp03_*` modules, `c03_*` objects) over four actual source families. It is
+**not** a shared storage engine, **not** a production migration, and promotes no
+P2 mock contract. It reuses the accepted source validators unchanged.
+
+| Family | Source identity | Candidate plan | Candidate objects (`c03_*`) |
+|---|---|---|---|
+| `greenhouse_store` | `PRAGMA user_version ≤ 2` | `greenhouse_vent_v2` | none (source marker is completion); additive `vent_legacy_reconciliation` |
+| `f02_iot` | `f02_iot/1`, `user_version=2` | `f02_iot_v1_candidate` | `c03_schema_meta` (+immutable triggers), `c03_iot_node_scope`, `c03_iot_plot_scope` |
+| `f03_command_ledger` | `f03_command_ledger/9` | `f03_command_ledger_v9_candidate` | `c03_schema_meta`, `c03_f03_ledger_scope` |
+| `cp02_candidate_fixture` | corrected fixture | `cp02_fixture_candidate` | rebuilt `c02_membership` composite crop FK + 5 `c03_c02_*` indexes + marker |
+
+Consumer-visible contract:
+
+- `migrate(conn, applied_at_utc=, fail_at=, verify_conservation=True)` returns an
+  outcome `migrated | already_applied` (idempotent), single transaction, fail
+  closed, no destructive repair; requires `PRAGMA foreign_keys=ON` and an
+  explicit UTC `applied_at_utc`.
+- Refuses unknown/incompatible/future schema before any write
+  (`UnknownSchemaError`, `IncompatibleSchemaVersion`, `SchemaShapeError` with
+  preserved source-validator cause).
+- Marker namespace `c03_schema_meta` component `p5_cp03_storage_candidate` v1.
+- No default/production DB path; disposable `/tmp` subjects only.
+
+**Do not** treat IR-08 as a shared migration or production storage authority.
+Future shared adoption is only the **unapplied** proposal
+`CP03_CENTRAL_ADOPTION_PROPOSAL.md` (P5-ADOPT-03). No P2 route (`D-G01-*`) or
+IR-03 is implemented; discrepancies P2-D-04/05/06/08/10/11 remain.

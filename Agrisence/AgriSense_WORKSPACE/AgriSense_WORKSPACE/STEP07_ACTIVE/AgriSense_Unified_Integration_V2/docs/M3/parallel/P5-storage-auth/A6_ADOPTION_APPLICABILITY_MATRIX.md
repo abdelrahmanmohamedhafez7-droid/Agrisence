@@ -71,3 +71,80 @@ verdict and reports `P4`.
   (`NOT_ESTABLISHED`).
 - No production evidence; CP02 applicability is bounded to the candidate
   artifacts/runners/evidence.
+
+---
+
+## CP03 reconciliation (Directive 03 §19 — SAME seven predicates over CP03 artifacts)
+
+`cp03_a6_adoption.py` **reuses** the CP02 predicate evaluator
+(`cp02_a6_adoption.reconcile` / `Attestation` / `A6_INT_01_PREDICATES`); it does
+not reimplement or replace the predicates. The seven verbatim predicates and
+`A6_INT_01_STATUS = 'OPEN_BLOCKING_APPLICABLE_REUSE'`,
+`B23_SPECIFIC_NEGATIVE_CAUSE = 'NOT_ESTABLISHED'` are preserved unchanged.
+
+### CP03 artifact kinds (6)
+
+`cp03_family_case_records`, `cp03_constraint_control_records`,
+`cp03_concurrency_crash_control_records`, `cp03_causal_campaign_record`,
+`cp03_runner_result_json`, `cp03_junit_xml`.
+
+### CP03 applicability matrix
+
+| Predicate | family cases | constraint controls | concurrency/crash | causal campaign | runner JSON | JUnit XML |
+|---|---|---|---|---|---|---|
+| P1 | applicable | applicable | applicable | applicable | applicable | applicable |
+| P2 | applicable | applicable | applicable | applicable | applicable | applicable |
+| P3 | applicable | applicable | applicable | applicable | applicable | applicable |
+| P4 | applicable | applicable | applicable | applicable | applicable | applicable |
+| P5 | applicable | applicable | applicable | applicable | applicable | applicable |
+| P6 | applicable | applicable | applicable | applicable | applicable | applicable |
+| P7 | applicable | applicable | applicable | applicable | applicable | applicable |
+
+Every predicate applies to every CP03 artifact kind (each kind has an explicit
+reason in `cp03_a6_adoption.APPLICABILITY_MATRIX`). No CP03 artifact kind is
+claimed `not_applicable` without a recorded reason.
+
+### Enforcement controls (`cp03_a6_adoption.run_enforcement_controls`)
+
+Reuses the CP02 enforcement controls verbatim: positive clean set passes all
+seven; P1..P7 negative controls all fail the verdict; `global_closure_claimed =
+false`. Verified by `test_cp03_a6_adoption.py`
+(`test_cp03_a6_predicate_enforcement_controls_pass`,
+`test_cp03_a6_reuses_cp02_predicate_vocabulary_and_status`).
+
+### Reconciliation of actual CP03 artifacts
+
+`cp03_a6_adoption.reconcile_actual_cp03_artifacts(run_controls=True)` maps the
+**actual** executed CP03 records to attestations and reconciles them against the
+seven predicates:
+
+- **Family-case records**: population 4 (`greenhouse_store`, `f02_iot`,
+  `f03_command_ledger`, `cp02_candidate_fixture`), all `passed`; result
+  **passed**, `family_failed_predicates = []`.
+- **Constraint-control records**: population **53** refusal/acceptance checks
+  across the four migrated families (cp02 24, f02 13, f03 10, greenhouse 6);
+  rejection checks use expected/actual `refused`, acceptance checks use
+  `accepted`; result **passed**, `constraint_failed_predicates = []`.
+- Runner JSON `a6_adoption` block records the summary and the bounded result
+  (`evidence/CP03/07_cp03_runner.json`, `09_cp03_a6_applicability.json`).
+
+Tampering a family outcome flips the verdict and reports `P4`
+(`test_cp03_a6_reconcile_detects_a_tampered_family_record`).
+
+### Causal campaign structural predicate (P7)
+
+`test_cp03_a6_causal_campaign_structure_matches_predicates` verifies the
+9-mutant campaign is structurally well-formed (unique mutant ids, each targets a
+`scripts/parallel/p5_storage_auth/` path with one `test_cp03_*` discriminating
+test and a declared expected detection) — a structural predicate check, not a
+re-run.
+
+### Not closed by CP03
+
+- `A6_INT_01` remains `OPEN_BLOCKING_APPLICABLE_REUSE` (Central determination).
+- A6 `A6-D03..D07`, `A6-D09`, `A6-D10` and `A6-G01..G17` identities preserved;
+  owner production decisions remain pending.
+- B23-specific negative worker-cause probe stays distinct and unchanged
+  (`NOT_ESTABLISHED`).
+- CP03 applicability is bounded to the candidate artifacts/runners/evidence; no
+  production evidence and no global closure.

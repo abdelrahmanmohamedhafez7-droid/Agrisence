@@ -1,0 +1,727 @@
+{
+  "cases": {
+    "cp02_candidate_fixture": {
+      "after_row_total": 98,
+      "before_row_total": 97,
+      "candidate_objects": {
+        "index": [
+          "c03_c02_device_grant_active",
+          "c03_c02_device_grant_scope_idx",
+          "c03_c02_membership_active_level",
+          "c03_c02_membership_scope_idx",
+          "c03_c02_record_scope_idx"
+        ],
+        "table": [
+          "c03_schema_meta"
+        ],
+        "trigger": [
+          "c03_meta_no_delete",
+          "c03_meta_no_update"
+        ],
+        "view": []
+      },
+      "checks": {
+        "conservation_passed": true,
+        "migrated": true,
+        "migration_needed_after_false": true,
+        "migration_needed_before": true,
+        "post_foreign_keys_clean": true,
+        "post_integrity_ok": true,
+        "reopen_ok": "n/a",
+        "second_destination_validated": true,
+        "second_outcome_already_applied": true,
+        "second_wrote_false": true
+      },
+      "conservation_problems": [],
+      "conservation_summary": {
+        "introduced_schema_objects": [
+          [
+            "index",
+            "c03_c02_device_grant_active"
+          ],
+          [
+            "index",
+            "c03_c02_device_grant_scope_idx"
+          ],
+          [
+            "index",
+            "c03_c02_membership_active_level"
+          ],
+          [
+            "index",
+            "c03_c02_membership_scope_idx"
+          ],
+          [
+            "index",
+            "c03_c02_record_scope_idx"
+          ],
+          [
+            "table",
+            "c03_schema_meta"
+          ],
+          [
+            "trigger",
+            "c03_meta_no_delete"
+          ],
+          [
+            "trigger",
+            "c03_meta_no_update"
+          ]
+        ],
+        "passed": true,
+        "row_counts": {
+          "after": {
+            "c02_auth_audit": 0,
+            "c02_auth_session": 19,
+            "c02_crop_session": 7,
+            "c02_device": 5,
+            "c02_device_grant": 6,
+            "c02_farm": 5,
+            "c02_membership": 16,
+            "c02_plot": 6,
+            "c02_record": 8,
+            "c02_record_history": 8,
+            "c02_tenant": 2,
+            "c02_user": 15,
+            "c03_schema_meta": 1
+          },
+          "before": {
+            "c02_auth_audit": 0,
+            "c02_auth_session": 19,
+            "c02_crop_session": 7,
+            "c02_device": 5,
+            "c02_device_grant": 6,
+            "c02_farm": 5,
+            "c02_membership": 16,
+            "c02_plot": 6,
+            "c02_record": 8,
+            "c02_record_history": 8,
+            "c02_tenant": 2,
+            "c02_user": 15
+          },
+          "total_after": 98,
+          "total_before": 97
+        },
+        "transformed_tables": {
+          "c02_membership": {
+            "columns_identical": true,
+            "kind": "constraint_rebuild_preserving_identity",
+            "rows_after": 16,
+            "rows_before": 16,
+            "rows_identical": true,
+            "schema_delta": "composite crop foreign key added (tenant_id,farm_id,plot_id,crop_session_id)"
+          },
+          "c03_schema_meta": {
+            "kind": "candidate_marker_introduced",
+            "row": [
+              "p5_cp03_storage_candidate",
+              1,
+              "cp02_fixture_candidate",
+              "cp02_candidate_fixture",
+              "cp02_candidate_fixture/1",
+              "2026-12-14T00:00:00Z"
+            ]
+          }
+        },
+        "unchanged_tables_verified_identical": [
+          "c02_auth_audit",
+          "c02_auth_session",
+          "c02_crop_session",
+          "c02_device",
+          "c02_device_grant",
+          "c02_farm",
+          "c02_plot",
+          "c02_record",
+          "c02_record_history",
+          "c02_tenant",
+          "c02_user"
+        ]
+      },
+      "describe_after": {
+        "candidate_state": {
+          "plan": "cp02_fixture_candidate",
+          "source_family": "cp02_candidate_fixture",
+          "state": "complete",
+          "version": 1
+        },
+        "migration_needed": false
+      },
+      "error": null,
+      "label": "cp02_candidate_fixture/corrected",
+      "marker_rows": [
+        [
+          "p5_cp03_storage_candidate",
+          1,
+          "cp02_fixture_candidate",
+          "cp02_candidate_fixture",
+          "cp02_candidate_fixture/1",
+          "2026-12-14T00:00:00Z"
+        ]
+      ],
+      "outcome": "migrated",
+      "passed": true,
+      "plan_result": {
+        "family": "cp02_candidate_fixture",
+        "indexes_created": 5,
+        "membership_rebuilt": true
+      },
+      "reopen_ok": null,
+      "second_run": {
+        "destination_validated": true,
+        "outcome": "already_applied",
+        "wrote": false
+      },
+      "source": {
+        "family": "cp02_candidate_fixture",
+        "plan": "cp02_fixture_candidate",
+        "user_version": 0,
+        "version_label": "cp02_candidate_fixture/1"
+      },
+      "version_after": 0,
+      "wrote": true
+    },
+    "f02_iot": {
+      "after_row_total": 96,
+      "before_row_total": 95,
+      "candidate_objects": {
+        "index": [],
+        "table": [
+          "c03_schema_meta"
+        ],
+        "trigger": [
+          "c03_meta_no_delete",
+          "c03_meta_no_update"
+        ],
+        "view": [
+          "c03_iot_node_scope",
+          "c03_iot_plot_scope"
+        ]
+      },
+      "checks": {
+        "conservation_passed": true,
+        "migrated": true,
+        "migration_needed_after_false": true,
+        "migration_needed_before": true,
+        "post_foreign_keys_clean": true,
+        "post_integrity_ok": true,
+        "reopen_ok": "n/a",
+        "second_destination_validated": true,
+        "second_outcome_already_applied": true,
+        "second_wrote_false": true
+      },
+      "conservation_problems": [],
+      "conservation_summary": {
+        "introduced_schema_objects": [
+          [
+            "table",
+            "c03_schema_meta"
+          ],
+          [
+            "trigger",
+            "c03_meta_no_delete"
+          ],
+          [
+            "trigger",
+            "c03_meta_no_update"
+          ],
+          [
+            "view",
+            "c03_iot_node_scope"
+          ],
+          [
+            "view",
+            "c03_iot_plot_scope"
+          ]
+        ],
+        "passed": true,
+        "row_counts": {
+          "after": {
+            "c03_schema_meta": 1,
+            "f02_b23_legacy_audit": 0,
+            "f02_b23_legacy_channel": 0,
+            "f02_b23_meta": 1,
+            "f02_registry_audit_payload": 27,
+            "f02_registry_channel_metadata": 1,
+            "f02_registry_ext_meta": 1,
+            "iot_binding_revision": 3,
+            "iot_boot": 2,
+            "iot_channel": 1,
+            "iot_channel_grant": 1,
+            "iot_channel_revision": 1,
+            "iot_credential_ref": 4,
+            "iot_deployment": 1,
+            "iot_event": 0,
+            "iot_heartbeat": 0,
+            "iot_ingest_attempt": 0,
+            "iot_node": 3,
+            "iot_node_grant": 4,
+            "iot_observation": 0,
+            "iot_plot": 2,
+            "iot_registry_audit": 27,
+            "iot_resource_binding": 3,
+            "iot_resource_grant": 4,
+            "iot_schema_meta": 1,
+            "iot_sequence_gap": 0,
+            "iot_session": 2,
+            "iot_stream_cursor": 4,
+            "iot_tenant": 2,
+            "irrigation_events": 0,
+            "irrigation_states": 0,
+            "light_samples": 0,
+            "pump_measurement_provenance": 0,
+            "pump_simulation_cycles": 0,
+            "pump_simulation_events": 0,
+            "pump_simulation_operations": 0,
+            "pump_simulation_policies": 0,
+            "pump_stop_admissions": 0,
+            "pump_stop_authorizations": 0,
+            "pump_stop_command_bindings": 0,
+            "pump_stop_publication_admissions": 0,
+            "pump_stop_publication_consumptions": 0,
+            "pump_stop_publication_intents": 0,
+            "pump_stop_receipt_provenance": 0,
+            "vent_legacy_reconciliation": 0,
+            "vent_override_events": 0,
+            "vent_overrides": 0,
+            "vent_simulation_events": 0,
+            "vent_simulation_operations": 0,
+            "vent_simulation_states": 0
+          },
+          "before": {
+            "f02_b23_legacy_audit": 0,
+            "f02_b23_legacy_channel": 0,
+            "f02_b23_meta": 1,
+            "f02_registry_audit_payload": 27,
+            "f02_registry_channel_metadata": 1,
+            "f02_registry_ext_meta": 1,
+            "iot_binding_revision": 3,
+            "iot_boot": 2,
+            "iot_channel": 1,
+            "iot_channel_grant": 1,
+            "iot_channel_revision": 1,
+            "iot_credential_ref": 4,
+            "iot_deployment": 1,
+            "iot_event": 0,
+            "iot_heartbeat": 0,
+            "iot_ingest_attempt": 0,
+            "iot_node": 3,
+            "iot_node_grant": 4,
+            "iot_observation": 0,
+            "iot_plot": 2,
+            "iot_registry_audit": 27,
+            "iot_resource_binding": 3,
+            "iot_resource_grant": 4,
+            "iot_schema_meta": 1,
+            "iot_sequence_gap": 0,
+            "iot_session": 2,
+            "iot_stream_cursor": 4,
+            "iot_tenant": 2,
+            "irrigation_events": 0,
+            "irrigation_states": 0,
+            "light_samples": 0,
+            "pump_measurement_provenance": 0,
+            "pump_simulation_cycles": 0,
+            "pump_simulation_events": 0,
+            "pump_simulation_operations": 0,
+            "pump_simulation_policies": 0,
+            "pump_stop_admissions": 0,
+            "pump_stop_authorizations": 0,
+            "pump_stop_command_bindings": 0,
+            "pump_stop_publication_admissions": 0,
+            "pump_stop_publication_consumptions": 0,
+            "pump_stop_publication_intents": 0,
+            "pump_stop_receipt_provenance": 0,
+            "vent_legacy_reconciliation": 0,
+            "vent_override_events": 0,
+            "vent_overrides": 0,
+            "vent_simulation_events": 0,
+            "vent_simulation_operations": 0,
+            "vent_simulation_states": 0
+          },
+          "total_after": 96,
+          "total_before": 95
+        },
+        "transformed_tables": {
+          "c03_schema_meta": {
+            "kind": "candidate_marker_introduced",
+            "row": [
+              "p5_cp03_storage_candidate",
+              1,
+              "f02_iot_v1_candidate",
+              "f02_iot",
+              "f02_iot/1",
+              "2026-12-14T00:00:00Z"
+            ]
+          }
+        },
+        "unchanged_tables_verified_identical": [
+          "f02_b23_legacy_audit",
+          "f02_b23_legacy_channel",
+          "f02_b23_meta",
+          "f02_registry_audit_payload",
+          "f02_registry_channel_metadata",
+          "f02_registry_ext_meta",
+          "iot_binding_revision",
+          "iot_boot",
+          "iot_channel",
+          "iot_channel_grant",
+          "iot_channel_revision",
+          "iot_credential_ref",
+          "iot_deployment",
+          "iot_event",
+          "iot_heartbeat",
+          "iot_ingest_attempt",
+          "iot_node",
+          "iot_node_grant",
+          "iot_observation",
+          "iot_plot",
+          "iot_registry_audit",
+          "iot_resource_binding",
+          "iot_resource_grant",
+          "iot_schema_meta",
+          "iot_sequence_gap",
+          "iot_session",
+          "iot_stream_cursor",
+          "iot_tenant",
+          "irrigation_events",
+          "irrigation_states",
+          "light_samples",
+          "pump_measurement_provenance",
+          "pump_simulation_cycles",
+          "pump_simulation_events",
+          "pump_simulation_operations",
+          "pump_simulation_policies",
+          "pump_stop_admissions",
+          "pump_stop_authorizations",
+          "pump_stop_command_bindings",
+          "pump_stop_publication_admissions",
+          "pump_stop_publication_consumptions",
+          "pump_stop_publication_intents",
+          "pump_stop_receipt_provenance",
+          "vent_legacy_reconciliation",
+          "vent_override_events",
+          "vent_overrides",
+          "vent_simulation_events",
+          "vent_simulation_operations",
+          "vent_simulation_states"
+        ]
+      },
+      "describe_after": {
+        "candidate_state": {
+          "plan": "f02_iot_v1_candidate",
+          "source_family": "f02_iot",
+          "state": "complete",
+          "version": 1
+        },
+        "migration_needed": false
+      },
+      "error": null,
+      "label": "f02_iot/enriched",
+      "marker_rows": [
+        [
+          "p5_cp03_storage_candidate",
+          1,
+          "f02_iot_v1_candidate",
+          "f02_iot",
+          "f02_iot/1",
+          "2026-12-14T00:00:00Z"
+        ]
+      ],
+      "outcome": "migrated",
+      "passed": true,
+      "plan_result": {
+        "family": "f02_iot",
+        "views_created": 2
+      },
+      "reopen_ok": null,
+      "second_run": {
+        "destination_validated": true,
+        "outcome": "already_applied",
+        "wrote": false
+      },
+      "source": {
+        "family": "f02_iot",
+        "plan": "f02_iot_v1_candidate",
+        "user_version": 2,
+        "version_label": "f02_iot/1"
+      },
+      "version_after": 2,
+      "wrote": true
+    },
+    "f03_command_ledger": {
+      "after_row_total": 6,
+      "before_row_total": 5,
+      "candidate_objects": {
+        "index": [],
+        "table": [
+          "c03_schema_meta"
+        ],
+        "trigger": [
+          "c03_meta_no_delete",
+          "c03_meta_no_update"
+        ],
+        "view": [
+          "c03_f03_ledger_scope"
+        ]
+      },
+      "checks": {
+        "conservation_passed": true,
+        "migrated": true,
+        "migration_needed_after_false": true,
+        "migration_needed_before": true,
+        "post_foreign_keys_clean": true,
+        "post_integrity_ok": true,
+        "reopen_ok": "n/a",
+        "second_destination_validated": true,
+        "second_outcome_already_applied": true,
+        "second_wrote_false": true
+      },
+      "conservation_problems": [],
+      "conservation_summary": {
+        "introduced_schema_objects": [
+          [
+            "table",
+            "c03_schema_meta"
+          ],
+          [
+            "trigger",
+            "c03_meta_no_delete"
+          ],
+          [
+            "trigger",
+            "c03_meta_no_update"
+          ],
+          [
+            "view",
+            "c03_f03_ledger_scope"
+          ]
+        ],
+        "passed": true,
+        "row_counts": {
+          "after": {
+            "c03_schema_meta": 1,
+            "f03_command_ledger": 2,
+            "f03_command_outbox": 2,
+            "f03_current_authority": 0,
+            "f03_dispatch_attempt": 0,
+            "f03_domain_link": 0,
+            "f03_ledger_meta": 1,
+            "f03_operation_inbox": 0,
+            "f03_preparation_intent": 0
+          },
+          "before": {
+            "f03_command_ledger": 2,
+            "f03_command_outbox": 2,
+            "f03_current_authority": 0,
+            "f03_dispatch_attempt": 0,
+            "f03_domain_link": 0,
+            "f03_ledger_meta": 1,
+            "f03_operation_inbox": 0,
+            "f03_preparation_intent": 0
+          },
+          "total_after": 6,
+          "total_before": 5
+        },
+        "transformed_tables": {
+          "c03_schema_meta": {
+            "kind": "candidate_marker_introduced",
+            "row": [
+              "p5_cp03_storage_candidate",
+              1,
+              "f03_command_ledger_v9_candidate",
+              "f03_command_ledger",
+              "f03_command_ledger/9",
+              "2026-12-14T00:00:00Z"
+            ]
+          }
+        },
+        "unchanged_tables_verified_identical": [
+          "f03_command_ledger",
+          "f03_command_outbox",
+          "f03_current_authority",
+          "f03_dispatch_attempt",
+          "f03_domain_link",
+          "f03_ledger_meta",
+          "f03_operation_inbox",
+          "f03_preparation_intent"
+        ]
+      },
+      "describe_after": {
+        "candidate_state": {
+          "plan": "f03_command_ledger_v9_candidate",
+          "source_family": "f03_command_ledger",
+          "state": "complete",
+          "version": 1
+        },
+        "migration_needed": false
+      },
+      "error": null,
+      "label": "f03_command_ledger/two_commands",
+      "marker_rows": [
+        [
+          "p5_cp03_storage_candidate",
+          1,
+          "f03_command_ledger_v9_candidate",
+          "f03_command_ledger",
+          "f03_command_ledger/9",
+          "2026-12-14T00:00:00Z"
+        ]
+      ],
+      "outcome": "migrated",
+      "passed": true,
+      "plan_result": {
+        "family": "f03_command_ledger",
+        "views_created": 1
+      },
+      "reopen_ok": null,
+      "second_run": {
+        "destination_validated": true,
+        "outcome": "already_applied",
+        "wrote": false
+      },
+      "source": {
+        "family": "f03_command_ledger",
+        "plan": "f03_command_ledger_v9_candidate",
+        "user_version": 0,
+        "version_label": "f03_command_ledger/9"
+      },
+      "version_after": 0,
+      "wrote": true
+    },
+    "greenhouse_store": {
+      "after_row_total": 24,
+      "before_row_total": 23,
+      "candidate_objects": {
+        "index": [],
+        "table": [],
+        "trigger": [],
+        "view": []
+      },
+      "checks": {
+        "conservation_passed": true,
+        "migrated": true,
+        "migration_needed_after_false": true,
+        "migration_needed_before": true,
+        "post_foreign_keys_clean": true,
+        "post_integrity_ok": true,
+        "reopen_ok": true,
+        "second_destination_validated": true,
+        "second_outcome_already_applied": true,
+        "second_wrote_false": true
+      },
+      "conservation_problems": [],
+      "conservation_summary": {
+        "introduced_schema_objects": [
+          [
+            "table",
+            "vent_legacy_reconciliation"
+          ]
+        ],
+        "passed": true,
+        "row_counts": {
+          "after": {
+            "irrigation_events": 0,
+            "irrigation_states": 1,
+            "light_samples": 2,
+            "pump_simulation_cycles": 1,
+            "pump_simulation_events": 1,
+            "pump_simulation_operations": 1,
+            "pump_simulation_policies": 1,
+            "vent_legacy_reconciliation": 1,
+            "vent_simulation_events": 12,
+            "vent_simulation_operations": 3,
+            "vent_simulation_states": 1
+          },
+          "before": {
+            "irrigation_events": 0,
+            "irrigation_states": 1,
+            "light_samples": 2,
+            "pump_simulation_cycles": 1,
+            "pump_simulation_events": 1,
+            "pump_simulation_operations": 1,
+            "pump_simulation_policies": 1,
+            "vent_simulation_events": 12,
+            "vent_simulation_operations": 3,
+            "vent_simulation_states": 1
+          },
+          "total_after": 24,
+          "total_before": 23
+        },
+        "transformed_tables": {
+          "light_samples": {
+            "expected_transformed_fields": {
+              "farm": "''",
+              "plot": "''"
+            },
+            "identity_mapping": "(kind, timestamp_utc) -> (kind, timestamp_utc, '', '')",
+            "kind": "legacy_unscoped_to_scoped_rebuild",
+            "preserved_fields": [
+              "kind",
+              "timestamp_utc",
+              "payload",
+              "created_at"
+            ],
+            "rows_after": 2,
+            "rows_before": 2
+          },
+          "vent_legacy_reconciliation": {
+            "blocked_operation_ids": [
+              "vent-op-fx-c3"
+            ],
+            "kind": "introduced_additive_ledger",
+            "non_terminal_legacy_only": true
+          }
+        },
+        "unchanged_tables_verified_identical": [
+          "irrigation_events",
+          "irrigation_states",
+          "pump_simulation_cycles",
+          "pump_simulation_events",
+          "pump_simulation_operations",
+          "pump_simulation_policies",
+          "vent_simulation_events",
+          "vent_simulation_operations",
+          "vent_simulation_states"
+        ]
+      },
+      "describe_after": {
+        "candidate_state": {
+          "marker": "PRAGMA user_version=2",
+          "state": "complete"
+        },
+        "migration_needed": false
+      },
+      "error": null,
+      "label": "greenhouse_store/legacy_light/moving",
+      "marker_rows": [],
+      "outcome": "migrated",
+      "passed": true,
+      "plan_result": {
+        "light_migrated": true,
+        "reconciliation_seeded": 1,
+        "version": 2
+      },
+      "reopen_ok": true,
+      "second_run": {
+        "destination_validated": true,
+        "outcome": "already_applied",
+        "wrote": false
+      },
+      "source": {
+        "family": "greenhouse_store",
+        "plan": "greenhouse_vent_v2",
+        "user_version": 0,
+        "version_label": "greenhouse_store/user_version=0"
+      },
+      "version_after": 2,
+      "wrote": true
+    }
+  },
+  "passed": true,
+  "summary": {
+    "cp02_candidate_fixture": true,
+    "f02_iot": true,
+    "f03_command_ledger": true,
+    "greenhouse_store": true
+  }
+}

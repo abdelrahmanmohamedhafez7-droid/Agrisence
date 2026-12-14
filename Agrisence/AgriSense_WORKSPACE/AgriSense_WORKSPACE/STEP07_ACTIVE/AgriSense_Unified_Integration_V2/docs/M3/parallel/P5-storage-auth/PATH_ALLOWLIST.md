@@ -64,3 +64,25 @@ allowlist (`docs/M3/parallel/P5-storage-auth/**`, `scripts/parallel/p5_storage_a
 `evidence/CP02/01_entry-and-scope.txt`. CP02 adds 10 `cp02_*`/`run_cp02.py` script modules,
 4 `test_cp02_*` test modules, and the CP02 packet/authority/evidence documents; no shared path,
 conftest, config, requirements or other-lane change.
+
+## CP03 increment (bounded candidate; Directive 03 Part B)
+
+Checkpoint `P5_CP03_STORAGE_AND_MIGRATIONS`. Tested executable
+`9a3574907d6f5fbda2b65970f023cbfa4ec754b6` (tree `95f3f059`, parent `a3d50ed3`).
+
+- `git diff --name-status 709eb6767545324c848fb8a0a04c4207d590efe5..9a357490`
+  = **15 files**, all inside the write fence: 11 CP03 modules
+  (`scripts/parallel/p5_storage_auth/cp03_*.py`, `run_cp03.py`) + 4 CP03 test
+  modules (`tests/parallel/p5_storage_auth/test_cp03_*.py`).
+  `ALLOWLIST_RESULT=PASS`, 0 disallowed (`evidence/CP03/11_scope_and_allowlist.txt`).
+- Executable subtree OIDs at tested commit: `scripts/parallel/p5_storage_auth`
+  `393e69fc…`, `tests/parallel/p5_storage_auth` `253fbc09…`.
+- CP03 packet docs (`CP03_*.md`, updated `STATUS/SOURCE_INVENTORY/
+  REQUIREMENT_MATRIX/INTERFACE_REGISTER/P2_DISCREPANCY_REGISTER/PATH_ALLOWLIST/
+  CHANGELOG/CHECKPOINT_RESUME/HANDOFF_MANIFEST`, `A6_ADOPTION_APPLICABILITY_MATRIX.md`)
+  and `evidence/CP03/**` are published by a following **docs-only** commit that
+  leaves the executable subtree byte-identical to `9a357490`.
+- No path outside `docs/M3/parallel/P5-storage-auth/**`,
+  `scripts/parallel/p5_storage_auth/**`, `tests/parallel/p5_storage_auth/**`
+  was touched; no shared file, config, requirements/lock, conftest or other-lane
+  path modified. `evidence/**/00_commands.log` is gitignored (`git add -f`).

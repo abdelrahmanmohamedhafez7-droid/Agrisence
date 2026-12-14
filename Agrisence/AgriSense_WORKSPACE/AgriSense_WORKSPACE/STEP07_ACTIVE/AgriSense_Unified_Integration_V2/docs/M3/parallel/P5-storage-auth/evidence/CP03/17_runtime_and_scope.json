@@ -1,0 +1,20 @@
+{
+  "classification": "PROPOSED_BOUNDED_CANDIDATE",
+  "interface_version": "p5-cp03-interface/0.1.0",
+  "not_claimed": [
+    "PRODUCTION_MIGRATION",
+    "PRODUCTION_BACKUP_RESTORE_POLICY",
+    "INTEGRATED_WORKER_SAFETY",
+    "G01_INTEGRATED_ACCEPTANCE",
+    "LANE_ACCEPTANCE"
+  ],
+  "not_lane_acceptance": true,
+  "not_production_migration": true,
+  "runtime": {
+    "machine": "x86_64",
+    "platform": "Linux-6.1.158+-x86_64-with-glibc2.36",
+    "python_executable": "/tmp/p5venv/bin/python",
+    "python_version": "3.11.2 (main, Apr  8 2026, 01:58:00) [GCC 12.2.0]",
+    "sqlite_version": "3.40.1"
+  }
+}

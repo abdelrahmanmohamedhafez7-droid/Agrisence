@@ -161,3 +161,60 @@ No merge/force-push/history rewrite. A6_INT_01 not closed; A6/A5 untouched.
 - Tests: `test_cp02_correction.py` (28), `cp02_correction_causal.py` (4 mutants M4..M7),
   `cp02_cases` +5 (80), full lane **170 passed**, CP02 runner ok, CP01 runner ok.
 - Evidence: `evidence/CP02-correction/` (00–13). No shared source/config/requirements change.
+
+## CP03 — Directive 03 Part B (`P5_CP03_STORAGE_AND_MIGRATIONS`, bounded candidate)
+
+**Entry (CP02-correction published head):** `709eb6767545324c848fb8a0a04c4207d590efe5`
+**Executable increments:** `432bb3b0` (candidate core: 4 families, conservation,
+constraints, controls, 7-mutant causal) → `a3d50ed3` (typed F02/F03 validator
+translation, M8/M9, 3 concurrency/rollback controls) → **`9a357490`** (A6 strict
+adoption + runner `a6_adoption`, M1..M9) = **tested executable** (tree
+`95f3f059`, parent `a3d50ed3`).
+
+### Added — CP03 modules (`scripts/parallel/p5_storage_auth/`)
+
+- `cp03_interface.py` (`p5-cp03-interface/0.1.0`), `cp03_digest.py`,
+  `cp03_subjects.py`, `cp03_migration.py` (17 fault points, idempotent,
+  single-transaction), `cp03_conservation.py`, `cp03_constraints.py`,
+  `cp03_controls.py` (10 controls), `cp03_causal.py` (9 mutants),
+  `cp03_cases.py`, `cp03_a6_adoption.py`, `run_cp03.py`.
+
+### Added — CP03 tests (`tests/parallel/p5_storage_auth/`)
+
+- `test_cp03_migration.py` (27), `test_cp03_constraints.py` (15),
+  `test_cp03_causal.py` (2), `test_cp03_a6_adoption.py` (6) = **50 dedicated**.
+
+### Results
+
+- Full P5 lane **220/220 passed** (0 fail/error/skip); dedicated CP03 50;
+  focused existing storage/migration/authority sanity **266 passed** (not
+  counted toward CP03). CP03 runner `ok=true`.
+- 4 representative nonempty migrations; conservation by canonical digests;
+  constraint checks (cp02 24, f02 13, f03 10, greenhouse 6, reopen 5, dangling
+  FK 1); 10 concurrency/transaction/crash controls; 9/9 causal mutants
+  detected+restored; A6 reconciliation passed (same 7 predicates).
+- Pre-existing unrelated failing existing test
+  `tests/test_m3_e_vent_cp03cb_review.py::test_b_r3_…` reproduces at base
+  `709eb676` (outside fence) — recorded, not fixed.
+
+### Added — CP03 packet documents
+
+`CP03_STORAGE_ARCHITECTURE.md`, `CP03_SOURCE_SCHEMA_INVENTORY.md`,
+`CP03_MIGRATION_CONTRACT.md`, `CP03_DATA_CONSERVATION.md`,
+`CP03_TRANSACTION_AND_ROLLBACK_POLICY.md`, `CP03_CONSTRAINT_MATRIX.md`,
+`CP03_CENTRAL_ADOPTION_PROPOSAL.md`, `CP03_FINAL_REPORT.md`; updated
+`STATUS.md/.json`, `SOURCE_INVENTORY.md`, `REQUIREMENT_MATRIX.json/.csv`
+(`status_cp03`; T08/T09/T12 → `BOUNDED_CANDIDATE_PARTIAL`, T10 stays
+`EXISTING_PARTIAL`), `INTERFACE_REGISTER.md` (`0.2.2-draft`, IR-08),
+`P2_DISCREPANCY_REGISTER.md`, `PATH_ALLOWLIST.md`, `CHANGELOG.md`,
+`A6_ADOPTION_APPLICABILITY_MATRIX.md`, `authority/CHECKPOINT_RESUME.md`,
+`HANDOFF_MANIFEST.json`; `evidence/CP03/**` (00–18).
+
+### Classification / non-claims
+
+`PROPOSED_BOUNDED_CANDIDATE` / `NOT_PRODUCTION_MIGRATION` /
+`NOT_SHARED_API_IMPLEMENTATION` / `NOT_LANE_ACCEPTANCE`. No shared path patched;
+no storage-engine change; no G01 acceptance / Central approval / merge;
+`A6_INT_01` stays `OPEN_BLOCKING_APPLICABLE_REUSE`; `B23_SPECIFIC_NEGATIVE_CAUSE`
+`NOT_ESTABLISHED`. Next: `P5_CP04_BACKUP_RESTORE_HISTORY_AND_AUDIT` (not started,
+pending independent Central review).

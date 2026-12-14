@@ -1,0 +1,38 @@
+# Directive 03 Part B — CP03 storage and migrations command log
+# Entry (published CP02-correction) head 709eb6767545324c848fb8a0a04c4207d590efe5
+# Executable increments: 432bb3b0 (candidate core), a3d50ed3 (typed validator
+# translation, M8/M9, 3 controls), 9a357490 (A6 adoption + runner report) = TESTED EXECUTABLE.
+# All commands from the backend root (ACTIVE_ROOT) with the disposable /tmp/p5venv.
+
+$ git rev-parse HEAD ; git rev-parse HEAD^{tree} ; git rev-parse HEAD^
+  -> 9a3574907d6f5fbda2b65970f023cbfa4ec754b6 / 95f3f059d37357d9da7cc6c2de8ebb1f422481c1 / a3d50ed320278805ba46cbc6e39251aae98b539d   [01_entry-identities.txt]
+
+$ python -B -m pytest tests/parallel/p5_storage_auth --collect-only -q
+  -> 220 tests collected   [02_collection.txt]
+
+$ python -B -m pytest tests/parallel/p5_storage_auth -q --junitxml=.../03_junit-cp03-full-lane.xml
+  -> 220 passed (56.51s)   [03_junit-cp03-full-lane.xml, 04_test-results.txt]
+
+$ python -B -m pytest tests/parallel/p5_storage_auth/test_cp03_{migration,constraints,causal,a6_adoption}.py --collect-only -q
+  -> 50 dedicated CP03 tests collected (27 migration + 15 constraints + 2 causal + 6 A6)   [05_cp03_dedicated_collection.txt]
+
+$ python -B -m pytest tests/test_m3_e_vent_dual_window_migration.py tests/test_m3_e_vent_dual_window.py tests/test_m3_e_vent_persistence.py tests/test_f03_cp02_isolated.py tests/test_f02_b2_2_registry.py tests/test_f02_b2_3_sessions.py tests/test_f02_b2_managed_database.py tests/test_f01_d1_contracts.py tests/test_f03_b07_matrix.py -q
+  -> 266 passed, 1 warning   [06_focused_existing_regression.txt]
+  NOTE: focused existing suites are sanity only (NOT counted toward CP03).
+  NOTE: tests/test_m3_e_vent_cp03cb_review.py::test_b_r3_concurrent_store_initialization_is_safe_and_preserves_history
+        fails identically at the published base 709eb676 (pre-existing, unrelated to CP03; services/ untouched).
+
+$ python -B scripts/parallel/p5_storage_auth/run_cp03.py --repo-root . --output .../07_cp03_runner.json
+  -> exit 0; ok=true; 4 family cases pass; constraints pass (53 refusal/acceptance checks + reopen + dangling-FK);
+     10 concurrency/crash controls pass; A6 reconciliation passes; 9/9 causal mutants detected+restored
+     [07_cp03_runner.json, 08_cp03_runner_stdout.txt]
+
+$ python -B (cp03_a6_adoption.reconcile_actual_cp03_artifacts(run_controls=True))
+  -> family_passed=true (4), constraint_passed=true (53); A6_INT_01 still OPEN_BLOCKING_APPLICABLE_REUSE
+     [09_cp03_a6_applicability.json]
+
+$ (source pins at 9a357490: persistence 18cba2a3, f02_* 8b72f6ee/6cc8bef3/332447ef/2aa19f63/bcead1bf/2b903ade/aa5e130f/f180e993, f03_schema 076f9773)
+  -> [10_source_pins.txt]
+
+$ git diff --name-status 709eb676..9a357490  ->  15 files, all inside the write fence; ALLOWLIST_RESULT=PASS
+  -> [11_scope_and_allowlist.txt]

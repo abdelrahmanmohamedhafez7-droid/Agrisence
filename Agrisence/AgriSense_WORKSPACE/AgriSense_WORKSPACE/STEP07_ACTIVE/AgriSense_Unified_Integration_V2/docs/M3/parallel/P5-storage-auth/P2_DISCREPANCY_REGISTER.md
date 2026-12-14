@@ -95,3 +95,27 @@ It does **not** promote any P2 mock contract to an actual API contract. CP02 rec
   discrepancy remains for any P2 USER-scope DTO.
 
 No P2 route (`D-G01-*`) is implemented; IR-03 remains draft-only.
+
+
+---
+
+## CP03 update (bounded candidate; no P2 mock contract promoted)
+
+CP03 adds an isolated storage/migration candidate (`INTERFACE_REGISTER` IR-08,
+`p5-cp03-interface/0.1.0`) over four actual source families. It does **not**
+promote or resolve any P2 contract:
+
+- **P2-D-04 (roles)** remains `PROPOSAL_REQUIRED` (owner policy; CP03 does not
+  define a role policy).
+- **P2-D-05/06 (session/user identity namespaces)** remain recorded: CP03 leaves
+  `iot_session`/`iot_credential_ref` (nonsecret refs) and the CP02 synthetic
+  fixture namespaces separate; no `ses-/usr-/mem-` adoption.
+- **P2-D-08 (crop session)** remains: CP03 preserves the CP02 fixture crop
+  session and adds its composite FK on membership; shared source still has none.
+- **P2-D-10 (error envelope)** remains `PROPOSAL_REQUIRED`: CP03 typed migration
+  errors (`SchemaShapeError`, `IncompatibleSchemaVersion`, `UnknownSchemaError`)
+  are internal, not the P2 error envelope.
+- **P2-D-11 (nullable farm_id / USER scope)** remains: CP03 migration requires
+  explicit resolved scope columns and does not add an unscoped fallback.
+- No P2 route (`D-G01-*`) is implemented; IR-03 remains draft-only. CP03 does
+  not claim a production DB path or storage-engine change.

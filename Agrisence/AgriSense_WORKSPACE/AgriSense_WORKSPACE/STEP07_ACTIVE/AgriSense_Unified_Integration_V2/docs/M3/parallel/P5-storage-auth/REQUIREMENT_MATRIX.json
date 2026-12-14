@@ -1,518 +1,575 @@
 {
-  "schema": "p5-storage-auth/requirement-matrix/v2",
-  "checkpoint": "P5_CP02_AUTHORIZATION_AND_MEMBERSHIP_CORE",
-  "correction_of_checkpoint": "P5_CP01_SOURCE_AND_CONTRACT_INVENTORY",
-  "lane": "P5",
-  "group": "G01 (storage, identity, authorization, data isolation)",
-  "repository": "abdelrahmanmohamedhafez7-droid/Agrisence",
-  "entry_ref": "parallel/p5-g01-storage-auth",
-  "entry_head_at_cp01": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
-  "execution_branch": "arena/f5cabea4-agrisence",
-  "tested_executable_commit": "97954ad38b77f19abf336ec458cab128b3e49405",
-  "tested_executable_tree": "04ae72d0dee1ddc5ee4dc98b57995f4e00c83a56",
-  "control_baseline": {
-    "path": "docs/M3/parallel/P5-storage-auth/authority/P5_CONTROL_BASELINE_V1.json",
-    "sha256": "a4bb9ab19bbe65ec841981e7ba8c17b2ccb80d84c623635cfed485b2a5ad92ab",
-    "authority": "Directive 02 (2026-12-14) §4 restored control baseline — verbatim; never renumbered, reinterpreted, replaced or summarized"
-  },
-  "correction_record": "docs/M3/parallel/P5-storage-auth/CP01_CORRECTION_REPORT.md",
-  "provenance_note": "The P5-T01..P5-T12 titles in this file are the RESTORED ORIGINAL titles supplied authoritatively by Directive 02 §4. The earlier CP01 matrix contained RECONSTRUCTED titles (recorded as wrong in CP01_CORRECTION_REPORT.md) because Directive 01 verbatim text had not been persisted; that reconstruction was rejected. Directive 01 verbatim wording remains NOT_RECOVERED and is not fabricated. Other discovered obligations are preserved only under separate auxiliary IDs (P5-Axx) and never substitute for the restored controls.",
-  "status_vocabulary": [
-    "MISSING",
-    "EXISTING_PARTIAL",
-    "BOUNDED_CANDIDATE_PARTIAL",
-    "EXTERNAL_INTEGRATION_PENDING",
-    "PROPOSAL_REQUIRED",
-    "BLOCKED_BY_AUTHORITATIVE_SOURCE"
-  ],
-  "status_vocabulary_note": "BOUNDED_CANDIDATE_PARTIAL = a P5 candidate exists and is verified only at the bounded synthetic fixture level; production/integration verification is absent. No control may be marked complete from bounded/synthetic evidence. EXISTING_VERIFIED is deliberately absent from v2: no restored control has P5 production/integration verification.",
-  "dimension_keys": [
-    "1_existing_source_capability",
-    "2_actual_existing_test_evidence",
-    "3_actual_new_p5_test_evidence",
-    "4_bounded_fixture_verification",
-    "5_actual_production_integration_verification",
-    "6_remaining_gaps",
-    "7_external_authoritative_decision_dependencies"
-  ],
-  "baseline_date": "2026-12-14",
-  "requirements": [
-    {
-      "id": "P5-T01",
-      "title": "Authenticated permitted user",
-      "authority": "DIRECTIVE_02_RESTORED_CONTROL_BASELINE",
-      "status_cp01_corrected": "MISSING",
-      "status_cp02": "BOUNDED_CANDIDATE_PARTIAL",
-      "dimensions": {
-        "1_existing_source_capability": "NO human user/credential/membership model exists in the backend. api/app.py has no user authentication dependency (only the deployment shared-secret _trusted_adapter L727). iot/f02_sessions.py SyntheticPrincipal is a device/synthetic harness principal only. iot/f04_principal.py derives candidates from transport context and refuses outside sim/broker. services/persistence.py scopes by farm/plot partitions only and is not authentication.",
-        "2_actual_existing_test_evidence": "Existing F02/F03 suites cover synthetic device principals and resolved-scope admission only; no existing test authenticates a human user.",
-        "3_actual_new_p5_test_evidence": "NONE qualifying. CP01 explicitly lists P5_T01_AUTHENTICATED_PERMITTED_USER under not_claimed (run_cp01.py); CP01 F02 positive control is SYNTHETIC DEVICE authority (SyntheticPrincipal), not an authenticated permitted human user.",
-        "4_bounded_fixture_verification": "CP01 bounded synthetic device authority (positive + 9 denials) is recorded under auxiliary P5-A06; it is NOT T01 verification.",
-        "5_actual_production_integration_verification": "NONE.",
-        "6_remaining_gaps": [
-          "No human principal resolution seam, no membership/role model, no API enforcement.",
-          "A6-G01-USERS, A6-G02-MEMBERSHIP, A6-G03-ROLES, A6-G08-AUTHN-AUTHZ."
-        ],
-        "7_external_authoritative_decision_dependencies": [
-          "A6-D03 (human authentication & session strategy) — owner-pending",
-          "A6-D04 (human vs device credential model) — owner-pending",
-          "A6-D06 (transport principal propagation) — owner/Central + F04",
-          "A6-D07 (tenant membership & role policy) — owner-pending"
-        ]
-      },
-      "cp02_bounded_evidence": "Trusted fixture human principal reaches protected resources (t01_*), cp02_principal.FixturePrincipalProvider. Production authentication remains UNVERIFIED."
-    },
-    {
-      "id": "P5-T02",
-      "title": "Unauthenticated and default deny",
-      "authority": "DIRECTIVE_02_RESTORED_CONTROL_BASELINE",
-      "status_cp01_corrected": "EXISTING_PARTIAL",
-      "status_cp02": "BOUNDED_CANDIDATE_PARTIAL",
-      "dimensions": {
-        "1_existing_source_capability": "Partial default-deny seams: iot/f02_sessions.py Sessions._authority refuses a non-SyntheticPrincipal / unknown / inactive principal (ProvisioningError 'synthetic authority unavailable'); iot/f03_authority.py admit refuses missing LedgerScope, wrong authorization type, credential-shaped and unresolved-authority caller fields. There is no general unauthenticated default-deny for any HTTP/protected resource.",
-        "2_actual_existing_test_evidence": "Existing F02/F03 suites exercise refusal of unknown principals and wrong authorization types at those seams.",
-        "3_actual_new_p5_test_evidence": "CP01 F02 denials: unknown_principal, wrong_environment, non_principal_context, missing/wrong administrator authorization; CP01 F03 denials: missing_authorization, wrong_authorization_type, credential_shaped_token, credential_shaped_password, unresolved_raw_tenant, unresolved_claim_field, malformed_scope_dict — all refused with unchanged state.",
-        "4_bounded_fixture_verification": "Bounded denial controls executed on disposable /tmp fixtures (evidence/CP01/08_cp01_results.json); partial only.",
-        "5_actual_production_integration_verification": "NONE.",
-        "6_remaining_gaps": [
-          "No unauthenticated/default-deny enforcement over a protected resource surface; no human request context.",
-          "Existing denials are primitive-level seam refusals, not resource authorization decisions."
-        ],
-        "7_external_authoritative_decision_dependencies": [
-          "A6-D03, A6-D06 (authentication and principal propagation)"
-        ]
-      },
-      "cp02_bounded_evidence": "Default deny over the candidate surface (t02_* 24 denials)."
-    },
-    {
-      "id": "P5-T03",
-      "title": "Cross-tenant object and list isolation",
-      "authority": "DIRECTIVE_02_RESTORED_CONTROL_BASELINE",
-      "status_cp01_corrected": "EXISTING_PARTIAL",
-      "status_cp02": "BOUNDED_CANDIDATE_PARTIAL",
-      "dimensions": {
-        "1_existing_source_capability": "F02 schema scopes every row by (mode, environment, tenant_id, farm_key, plot_key) with composite FKs; F03 scope fixed at LedgerScope with cross_scope_resource refusal; f02c_read ReadScope is narrow-only. There is NO tenant-scoped list/object authorization for callers and NO HTTP row-level tenant enforcement. Legacy GreenhouseStore has free-text farm/plot with no FK and no auth boundary.",
-        "2_actual_existing_test_evidence": "Existing F02/F03 scope tests cover write-side scope keys at the primitive level; no cross-tenant caller object/list isolation test exists.",
-        "3_actual_new_p5_test_evidence": "CP01 F03 cross_scope_resource denial (state unchanged) and F02 wrong_environment denial — write-side bounded scope refusal only. No list isolation, no read/update/delete/download negatives.",
-        "4_bounded_fixture_verification": "Partial: CP01 F03 cross-scope denial on disposable fixture.",
-        "5_actual_production_integration_verification": "NONE. No tenant row-level security on any API route.",
-        "6_remaining_gaps": [
-          "No cross-tenant object or list isolation for a caller.",
-          "No scoped list/export/read authorization; no existence-disclosure policy.",
-          "Legacy store has no tenant boundary."
-        ],
-        "7_external_authoritative_decision_dependencies": [
-          "A6-D06, A6-D07; A6-G05-PLOT-SCOPE, A6-G17-API-SCOPE"
-        ]
-      },
-      "cp02_bounded_evidence": "Cross-tenant object+list isolation (t03_* read/update/delete/download/list/export negatives; overlapping local ids).",
-      "cp02_correction_evidence": "Directive 03 correction: effective record ancestry + pinned record_uid and scope-verified returned rows; read finalization re-verifies under BEGIN IMMEDIATE (revocation before linearization respected). Regression test_cp02_r3_crop_limited_membership_uses_effective_record_crop, test_cp02_r4_*; causal M5, M6."
-    },
-    {
-      "id": "P5-T04",
-      "title": "Nested farm/plot/crop/device mismatch",
-      "authority": "DIRECTIVE_02_RESTORED_CONTROL_BASELINE",
-      "status_cp01_corrected": "EXISTING_PARTIAL",
-      "status_cp02": "BOUNDED_CANDIDATE_PARTIAL",
-      "dimensions": {
-        "1_existing_source_capability": "F02 plot scope is (tenant, farm, plot); F03 CommandSubmission refuses a resource outside the fixed LedgerScope; F02 session claimed_node is compared with authoritative node. NO crop-session entity exists anywhere in the backend (grep crop_session: zero matches in iot/, services/, api/). Device nesting is tenant->node and plot-level resource bindings.",
-        "2_actual_existing_test_evidence": "Existing F02/F03 suites test plot-scope and resource-key mismatches at the primitive level.",
-        "3_actual_new_p5_test_evidence": "CP01 F02 claimed_node_mismatch denial; CP01 F03 cross_scope_resource denial (plot mismatch). No crop-session or nested-device ancestry control.",
-        "4_bounded_fixture_verification": "Partial bounded denials only (claimed node mismatch + cross-scope plot).",
-        "5_actual_production_integration_verification": "NONE.",
-        "6_remaining_gaps": [
-          "No crop-session entity in source; no nested ancestry resolution from stored relationships.",
-          "No nested farm/plot/crop/device mismatch refusal for callers."
-        ],
-        "7_external_authoritative_decision_dependencies": [
-          "A6-G06-CROP-SESSION (no source entity), A6-D07"
-        ]
-      },
-      "cp02_bounded_evidence": "Nested ancestry resolved from stored relationships (t04_*).",
-      "cp02_correction_evidence": "Directive 03 correction: eager effective-resolution of the stored record crop_session_id; omitting the optional crop claim no longer skips the lifecycle check; explicit mismatch DENY_NESTED_MISMATCH. Regression test_cp02_r3_closed_crop_denies_identical_with_or_without_optional_claim, test_cp02_r3_inactive_ancestry_denied_without_optional_claim; causal M5."
-    },
-    {
-      "id": "P5-T05",
-      "title": "Revocation during operation and after restart",
-      "authority": "DIRECTIVE_02_RESTORED_CONTROL_BASELINE",
-      "status_cp01_corrected": "EXISTING_PARTIAL",
-      "status_cp02": "BOUNDED_CANDIDATE_PARTIAL",
-      "dimensions": {
-        "1_existing_source_capability": "Device/synthetic only: iot/f02_registry.py credential transition revoked atomically invalidates the active session (authority_session_invalidated audit row); validate_replay refuses inconsistent active sessions. No membership/role/device-grant revocation exists for human callers; no in-flight operation-time revocation control.",
-        "2_actual_existing_test_evidence": "Existing F02 registry/session suites cover credential revocation cascading to session state.",
-        "3_actual_new_p5_test_evidence": "CP01 bounded device-credential revocation observation (run_revocation_bounded): session state revoked, 1 invalidation audit row, authorize/reconnect refused before and after lease close/reopen. Explicitly NOT full P5-T05.",
-        "4_bounded_fixture_verification": "Bounded: device credential revocation + restart persistence on disposable fixture. NOT a P5-T05 claim (cp01_f02_authority.py L247-260).",
-        "5_actual_production_integration_verification": "NONE.",
-        "6_remaining_gaps": [
-          "No revocation during an in-flight operation; no deterministic concurrent ordering control.",
-          "No membership or role-downgrade revocation.",
-          "CP01 bounded credential revocation is NOT P5-T05."
-        ],
-        "7_external_authoritative_decision_dependencies": [
-          "A6-D05 (enrollment & revocation), A6-D07 (membership/role policy)"
-        ]
-      },
-      "cp02_bounded_evidence": "Revocation at operation time, deterministic before/in-flight ordering, restart, downgrade, unrelated tenant (test_cp02_revocation_controls.py). Does not alter F02 lease epoch or solve F04 ACTIVE recovery.",
-      "cp02_correction_evidence": "Directive 03 correction: bounded read linearization (read-snapshot pre-check + BEGIN IMMEDIATE finalization re-verify; revocation committed before linearization denies with no data; revocation during finalize ordered after; no reusable permit). Both deterministic orderings in test_cp02_r4_*; causal M6."
-    },
-    {
-      "id": "P5-T06",
-      "title": "Role escalation and forged actor refusal",
-      "authority": "DIRECTIVE_02_RESTORED_CONTROL_BASELINE",
-      "status_cp01_corrected": "EXISTING_PARTIAL",
-      "status_cp02": "BOUNDED_CANDIDATE_PARTIAL",
-      "dimensions": {
-        "1_existing_source_capability": "No human role model exists. Device capability grants exist (iot_node_grant, iot_resource_grant, iot_channel_grant). A forged-actor guard exists at the F02 boot gate: SyntheticAdministrator(actor_ref) must equal 'simulation-harness-admin'.",
-        "2_actual_existing_test_evidence": "Existing F02 suites exercise the administrator authorization check and capability grant constraints.",
-        "3_actual_new_p5_test_evidence": "CP01 F02 forged_administrator_actor denial (state unchanged) and wrong_authorization_type denial. No role escalation control (no roles exist).",
-        "4_bounded_fixture_verification": "Bounded forged synthetic-administrator refusal only.",
-        "5_actual_production_integration_verification": "NONE.",
-        "6_remaining_gaps": [
-          "No role/permission model to escalate.",
-          "No caller-supplied role/permission-field escalation refusal."
-        ],
-        "7_external_authoritative_decision_dependencies": [
-          "A6-D07 (role policy, owner-pending); A6-G03-ROLES"
-        ]
-      },
-      "cp02_bounded_evidence": "Role over-permission, unknown role, forged actor/role claim refused (t06_*); downgrade control.",
-      "cp02_correction_evidence": "Directive 03 correction: one truthful final decision audit; invalid pagination/update value never carries an ALLOW audit; authorization precedes input validation for unauthorized callers; denied updates leave protected state and history unchanged. test_cp02_r1_*, test_cp02_r2_*; causal M4."
-    },
-    {
-      "id": "P5-T07",
-      "title": "Device principal versus human principal confusion",
-      "authority": "DIRECTIVE_02_RESTORED_CONTROL_BASELINE",
-      "status_cp01_corrected": "EXISTING_PARTIAL",
-      "status_cp02": "BOUNDED_CANDIDATE_PARTIAL",
-      "dimensions": {
-        "1_existing_source_capability": "Device/synthetic domain only: SyntheticPrincipal is a harness device principal; F02 refuses any non-SyntheticPrincipal type; F03 FixtureAuthorization is explicitly not device authority; F04 refuses principal derivation outside sim/broker. No human principal domain exists, so cross-domain confusion cannot yet be exercised.",
-        "2_actual_existing_test_evidence": "Existing F02/F03 suites cover synthetic device principal refusal of wrong types.",
-        "3_actual_new_p5_test_evidence": "CP01 F02 non_principal_context denial (passing a raw string principal_ref is refused); CP01 F03 wrong_authorization_type denial. One-sided (device domain only).",
-        "4_bounded_fixture_verification": "Partial bounded: wrong-type principal context refusal on device seam.",
-        "5_actual_production_integration_verification": "NONE.",
-        "6_remaining_gaps": [
-          "No human principal domain to contrast with the device domain.",
-          "No control that a human cannot acquire device authority by claiming a device id."
-        ],
-        "7_external_authoritative_decision_dependencies": [
-          "A6-D04 (human vs device credential model, owner-pending)",
-          "A6-D06"
-        ]
-      },
-      "cp02_bounded_evidence": "Device-domain session refused as human; human device access requires active grant (t07_*)."
-    },
-    {
-      "id": "P5-T08",
-      "title": "Constraint and transaction rollback",
-      "authority": "DIRECTIVE_02_RESTORED_CONTROL_BASELINE",
-      "status_cp01_corrected": "EXISTING_PARTIAL",
-      "status_cp02": "PENDING_CP03",
-      "dimensions": {
-        "1_existing_source_capability": "Existing F02/F03 primitives enforce schema constraints, immutable/no-delete triggers, BEGIN IMMEDIATE transaction ownership and rollback on failure (iot/f02_database.py, iot/f02_registry.py, iot/f02_schema.py triggers, iot/f03_ledger.py transaction).",
-        "2_actual_existing_test_evidence": "Existing F02/F03 governing suites exercise constraint and rollback behaviour at the primitive level (re-run in CP01 as sanity, 154 tests, not P5 evidence).",
-        "3_actual_new_p5_test_evidence": "NONE dedicated. CP01 asserts logical-state digest unchanged after refused operations (a no-mutation control, not a constraint/rollback control).",
-        "4_bounded_fixture_verification": "NOT_EXECUTED for this control. Previous CP01 status 'EXISTING_VERIFIED' for this control was INSUFFICIENT and is withdrawn.",
-        "5_actual_production_integration_verification": "NONE.",
-        "6_remaining_gaps": [
-          "No P5 constraint and transaction-rollback controls have been executed against the P5 scope; deferred to CP03 (storage and migrations).",
-          "Existing primitive tests are not a P5 control result."
-        ],
-        "7_external_authoritative_decision_dependencies": [
-          "A6-G14-TRANSACTIONS (future decision on cross-domain coordination)"
-        ]
-      },
-      "cp02_bounded_evidence": "NOT exercised in CP02; deferred to CP03."
-    },
-    {
-      "id": "P5-T09",
-      "title": "Representative nonempty migration",
-      "authority": "DIRECTIVE_02_RESTORED_CONTROL_BASELINE",
-      "status_cp01_corrected": "MISSING",
-      "status_cp02": "PENDING_CP03",
-      "dimensions": {
-        "1_existing_source_capability": "Migration primitives exist in services/persistence.py (additive/versioned migrations) and iot/f02_database.py (provisioning/quarantine); A6-CP01 isolated feasibility studied nonempty legacy migration (A6 evidence, not backend implementation and not P5).",
-        "2_actual_existing_test_evidence": "Existing persistence/F02 schema tests cover version handling; A6 feasibility tests are A6-owned isolated probes (not P5, not production).",
-        "3_actual_new_p5_test_evidence": "NONE.",
-        "4_bounded_fixture_verification": "NOT_EXECUTED. CP01 provisioned empty disposable F02/F03 fixtures only; no nonempty migration.",
-        "5_actual_production_integration_verification": "NONE.",
-        "6_remaining_gaps": [
-          "A representative nonempty migration control is required and has not been executed; deferred to CP03 (storage and migrations).",
-          "Two version authorities coexist (PRAGMA user_version=2; iot_schema_meta.version=1; f03 SCHEMA_VERSION=9)."
-        ],
-        "7_external_authoritative_decision_dependencies": [
-          "A6-D10 (migration maintenance & rollback policy)",
-          "A6-G12-MIGRATION-VERSION"
-        ]
-      },
-      "cp02_bounded_evidence": "NOT exercised in CP02; deferred to CP03 (nonempty migration)."
-    },
-    {
-      "id": "P5-T10",
-      "title": "WAL-consistent backup/restore and corrupt input rejection",
-      "authority": "DIRECTIVE_02_RESTORED_CONTROL_BASELINE",
-      "status_cp01_corrected": "EXISTING_PARTIAL",
-      "status_cp02": "PENDING_CP03",
-      "dimensions": {
-        "1_existing_source_capability": "iot/f02_database.py provides online backup into a validated private destination plus fingerprint/integrity validation; existing tests cover it. No P5 backup/restore or corrupt-input control exists.",
-        "2_actual_existing_test_evidence": "Existing F02 database/managed-database suites and A6 B5 feasibility cover online backup/restore at the primitive/isolated level.",
-        "3_actual_new_p5_test_evidence": "NONE.",
-        "4_bounded_fixture_verification": "NOT_EXECUTED for this control; deferred to CP03 (storage and migrations).",
-        "5_actual_production_integration_verification": "NONE.",
-        "6_remaining_gaps": [
-          "WAL-consistent backup/restore and corrupt-input rejection controls not executed by P5; deferred to CP03.",
-          "No approved RPO/RTO or backup policy."
-        ],
-        "7_external_authoritative_decision_dependencies": [
-          "A6-D09 (backup strategy & RPO/RTO)",
-          "A6-G13-BACKUP-RESTORE"
-        ]
-      },
-      "cp02_bounded_evidence": "NOT exercised in CP02; deferred to CP03 (WAL-consistent backup/restore)."
-    },
-    {
-      "id": "P5-T11",
-      "title": "Historical audit and pagination scope",
-      "authority": "DIRECTIVE_02_RESTORED_CONTROL_BASELINE",
-      "status_cp01_corrected": "EXISTING_PARTIAL",
-      "status_cp02": "BOUNDED_CANDIDATE_PARTIAL",
-      "dimensions": {
-        "1_existing_source_capability": "Immutable audit/history tables exist: F02 iot_registry_audit (+ f02_registry_audit_payload) with no-delete/immutability triggers; F03 immutable ledger/outbox tables; services/persistence.py immutable irrigation/vent events. No scoped history read or pagination scope enforcement exists for callers.",
-        "2_actual_existing_test_evidence": "Existing F02/F03 suites cover audit/history immutability at the primitive level; no pagination-scope test exists.",
-        "3_actual_new_p5_test_evidence": "CP01 F02 positive observes ordered audit actions with actor 'synthetic-principal:<ref>'; revocation writes exactly one 'authority_session_invalidated' row. Device-side audit observation only.",
-        "4_bounded_fixture_verification": "Partial bounded observation of existing audit rows; no history/pagination scope control.",
-        "5_actual_production_integration_verification": "NONE.",
-        "6_remaining_gaps": [
-          "No caller-scoped history read or pagination scope enforcement.",
-          "No unified human/action audit stream across authorization decisions (immutable authorization audit is delivered in CP02 as a bounded candidate, see status_cp02)."
-        ],
-        "7_external_authoritative_decision_dependencies": [
-          "A6-D08 (retention & deletion policy)",
-          "A6-G15-AUDIT-HISTORY"
-        ]
-      },
-      "cp02_bounded_evidence": "Immutable authorization audit + scoped pagination/history on the candidate (cp02_audit; op_history/op_paginate). Full historical audit across systems still open.",
-      "cp02_correction_evidence": "Directive 03 correction: history keyed by immutable record_uid with event-time scope; deletion cannot remove history; id reuse cannot expose old history; re-parenting refused by trigger; pagination applied inside scope-filtered query. test_cp02_history_*; §8C."
-    },
-    {
-      "id": "P5-T12",
-      "title": "Causal authorization and constraint mutations",
-      "authority": "DIRECTIVE_02_RESTORED_CONTROL_BASELINE",
-      "status_cp01_corrected": "EXISTING_PARTIAL",
-      "status_cp02": "BOUNDED_CANDIDATE_PARTIAL",
-      "dimensions": {
-        "1_existing_source_capability": "One enforcement anchor is causally testable in existing source: the claimed-node comparison in iot/f02_sessions.py Sessions._authority.",
-        "2_actual_existing_test_evidence": "Existing suites test the behaviour, not causal mutation of the enforcement.",
-        "3_actual_new_p5_test_evidence": "CP01 causal control: neutralising the claimed-node comparison in a disposable copy makes the denial predicate fail (pristine YES / mutant NO / rebuilt YES); mutant never committed.",
-        "4_bounded_fixture_verification": "One bounded causal authorization mutation on an EXISTING F02 primitive. No constraint mutation control exists, and the CP01 causal predicate's bare 'except Exception' cannot distinguish an unrelated runtime error from a real security refusal (Directive 02 §5 hardening required).",
-        "5_actual_production_integration_verification": "NONE.",
-        "6_remaining_gaps": [
-          "CP01 causal predicate must be hardened (typed refusal class + stable expected reason; unrelated exception must FAIL).",
-          "Causal authorization mutations for the P5 authorization core and causal CONSTRAINT mutations are deferred to CP02 authorization core / CP03.",
-          "Previous CP01 status 'EXISTING_VERIFIED' for this control was INSUFFICIENT and is withdrawn."
-        ],
-        "7_external_authoritative_decision_dependencies": []
-      },
-      "cp02_bounded_evidence": "Causal AUTHORIZATION mutations M1/M2/M3 detected+restored (cp02_causal); causal CONSTRAINT mutations deferred to CP03. CP01 predicate hardened (typed refusal, unrelated-error control).",
-      "cp02_correction_evidence": "Directive 03 correction: causal authorization mutants M1..M3 plus correction mutants M4..M7 (operation-input check, effective ancestry, read finalization re-verify, mutation/audit atomicity) detected and restored; never committed."
-    }
-  ],
-  "auxiliary_requirements": [
-    {
-      "id": "P5-A01",
-      "title": "F03 caller-authority admission boundary (resolved scope only; credential-shaped and unresolved fields refused)",
-      "note": "Auxiliary obligation discovered in CP01; not a restored control and never a substitute for one.",
-      "status_cp01_corrected": "EXISTING_PARTIAL",
-      "evidence": "CP01 F03 positive + 8 denials with unchanged ledger digest (evidence/CP01/08_cp01_results.json).",
-      "related_primary_controls": [
-        "P5-T02",
-        "P5-T03"
-      ],
-      "status_cp02": "EXISTING_PARTIAL"
-    },
-    {
-      "id": "P5-A02",
-      "title": "Opaque device/synthetic credential-reference lifecycle (register, activate, suspend, revoke; no plaintext secret material)",
-      "note": "Auxiliary obligation discovered in CP01. Credential lifecycle is NOT the restored P5-T06.",
-      "status_cp01_corrected": "EXISTING_PARTIAL",
-      "evidence": "CP01 exercises register->active->revoked transitions via Registry with no secret values.",
-      "related_primary_controls": [
-        "P5-T05",
-        "P5-T07"
-      ],
-      "status_cp02": "EXISTING_PARTIAL"
-    },
-    {
-      "id": "P5-A03",
-      "title": "Single authoritative store / no second production store (storage engine consolidation)",
-      "note": "Auxiliary obligation discovered in CP01. Legacy GreenhouseStore, F02 ManagedSimulation and F03 ledger are separate authorities.",
-      "status_cp01_corrected": "BLOCKED_BY_AUTHORITATIVE_SOURCE",
-      "evidence": "CP01 creates only disposable /tmp stores; zero production stores.",
-      "related_primary_controls": [],
-      "status_cp02": "BLOCKED_BY_AUTHORITATIVE_SOURCE"
-    },
-    {
-      "id": "P5-A04",
-      "title": "Schema/version discipline across F02/F03 version domains",
-      "note": "Auxiliary obligation discovered in CP01; two version authorities coexist (A6-G12).",
-      "status_cp01_corrected": "EXISTING_PARTIAL",
-      "evidence": "CP01 provisions through f03_schema.provision and ManagedSimulation; exact schema validation inside the primitives.",
-      "related_primary_controls": [],
-      "status_cp02": "EXISTING_PARTIAL"
-    },
-    {
-      "id": "P5-A05",
-      "title": "Scoped internal read interface (f02c-internal-read/2 narrow-only ReadScope)",
-      "note": "Auxiliary obligation discovered in CP01; not exercised by CP01.",
-      "status_cp01_corrected": "EXISTING_PARTIAL",
-      "evidence": "Cited from existing source only; not executed in CP01.",
-      "related_primary_controls": [
-        "P5-T03"
-      ],
-      "status_cp02": "EXISTING_PARTIAL"
-    },
-    {
-      "id": "P5-A06",
-      "title": "F02 managed synthetic principal/session authority seam (device/synthetic bounded verification)",
-      "note": "Auxiliary obligation discovered in CP01. Synthetic device authority is NOT P5-T01.",
-      "status_cp01_corrected": "EXISTING_PARTIAL",
-      "evidence": "CP01 F02 positive + 9 denials + bounded revocation observation.",
-      "related_primary_controls": [
-        "P5-T01",
-        "P5-T05",
-        "P5-T07"
-      ],
-      "status_cp02": "EXISTING_PARTIAL"
-    },
-    {
-      "id": "P5-A07",
-      "title": "Guardrail: no caller-controlled ownership / no invented production credential semantics",
-      "note": "Auxiliary guardrail obligation; the lane deliberately created no production credential code.",
-      "status_cp01_corrected": "EXISTING_PARTIAL",
-      "evidence": "CP01 F03 credential-shaped/unresolved field refusals; absence of any new production auth code in the lane.",
-      "related_primary_controls": [
-        "P5-T06",
-        "P5-T07"
-      ],
-      "status_cp02": "EXISTING_PARTIAL"
-    },
-    {
-      "id": "P5-A08",
-      "title": "Non-disclosing denial / public-private separation",
-      "note": "Auxiliary CP02 obligation; not a restored control.",
-      "status_cp01_corrected": "NOT_APPLICABLE_CP01",
-      "status_cp02": "BOUNDED_CANDIDATE_PARTIAL",
-      "evidence": "cp02_audit.control_non_disclosure",
-      "related_primary_controls": [
-        "P5-T02",
-        "P5-T03"
-      ]
-    },
-    {
-      "id": "P5-A09",
-      "title": "Immutable audit context completeness",
-      "note": "Auxiliary CP02 obligation.",
-      "status_cp01_corrected": "NOT_APPLICABLE_CP01",
-      "status_cp02": "BOUNDED_CANDIDATE_PARTIAL",
-      "evidence": "cp02_audit.control_audit_completeness_and_immutability",
-      "related_primary_controls": [
-        "P5-T11"
-      ]
-    },
-    {
-      "id": "P5-A10",
-      "title": "Refused mutations leave protected domain state unchanged",
-      "note": "Auxiliary CP02 obligation.",
-      "status_cp01_corrected": "NOT_APPLICABLE_CP01",
-      "status_cp02": "BOUNDED_CANDIDATE_PARTIAL",
-      "evidence": "every denial case domain_unchanged + control_refused_mutation_leaves_state_and_audit_consistent",
-      "related_primary_controls": [
-        "P5-T03",
-        "P5-T04",
-        "P5-T06"
-      ]
-    },
-    {
-      "id": "P5-A11",
-      "title": "A6_INT_01 predicate applicability + enforcement over CP02 artifacts",
-      "note": "Auxiliary CP02 obligation; A6_INT_01 NOT globally closed.",
-      "status_cp01_corrected": "NOT_APPLICABLE_CP01",
-      "status_cp02": "BOUNDED_CANDIDATE_PARTIAL",
-      "evidence": "cp02_a6_adoption.run_enforcement_controls + reconcile_actual_cp02_case_records",
-      "related_primary_controls": []
-    },
-    {
-      "id": "P5-A12",
-      "title": "Ambiguous scope and pagination-scope refusal",
-      "note": "Auxiliary CP02 obligation.",
-      "status_cp01_corrected": "NOT_APPLICABLE_CP01",
-      "status_cp02": "BOUNDED_CANDIDATE_PARTIAL",
-      "evidence": "aux_ambiguous_scope, aux_pagination_* cases",
-      "related_primary_controls": [
-        "P5-T03",
-        "P5-T11"
-      ]
-    }
-  ],
-  "counts_cp01_corrected": {
-    "primary_total": 12,
-    "by_status": {
-      "MISSING": 2,
-      "EXISTING_PARTIAL": 10,
-      "BOUNDED_CANDIDATE_PARTIAL": 0,
-      "EXTERNAL_INTEGRATION_PENDING": 0,
-      "PROPOSAL_REQUIRED": 0,
-      "BLOCKED_BY_AUTHORITATIVE_SOURCE": 0
-    },
-    "auxiliary_total": 7,
-    "auxiliary_by_status": {
-      "EXISTING_PARTIAL": 6,
-      "MISSING": 0,
-      "BLOCKED_BY_AUTHORITATIVE_SOURCE": 1
-    }
-  },
-  "withdrawn_claims": [
-    "P5-T08 'EXISTING_VERIFIED' withdrawn (insufficient; no P5 constraint/rollback controls executed).",
-    "P5-T12 'EXISTING_VERIFIED' withdrawn (insufficient; one existing-primitive causal control and an unhardened predicate).",
-    "Reconstructed non-authoritative titles for all 12 controls withdrawn (see CP01_CORRECTION_REPORT.md)."
-  ],
-  "cp02_status_note": "CP02 status is bounded-synthetic only; BOUNDED_CANDIDATE_PARTIAL means a P5 candidate is verified at the bounded fixture level with NO production/integration verification. PENDING_CP03 means the control was not exercised in CP02.",
-  "counts_cp02": {
-    "primary_total": 12,
-    "by_status": {
-      "BOUNDED_CANDIDATE_PARTIAL": 9,
-      "PENDING_CP03": 3
-    },
-    "auxiliary_total": 12
-  },
-  "cp02_test_evidence": {
-    "full_lane_tests_collected": 134,
-    "full_lane_tests_passed": 134,
-    "cp02_candidate_cases": 75,
-    "cp02_causal_mutants": 3,
-    "evidence_dir": "evidence/CP02/",
-    "full_lane_tests": 170,
-    "corrected_causal_mutants": 4,
-    "correction_evidence": "evidence/CP02-correction/"
-  },
-  "cp02_correction": {
-    "entry_head": "a7d496466eb102856a6c176b05efde35463367ef",
-    "corrected_executable_commit": "4563769a9d4a3bff8df1ced1526a9cad3483464d",
-    "corrected_executable_tree": "1c2aad7a385966f901395a4a9ec06ad09eb2eee1",
-    "findings": [
-      "C02-R1",
-      "C02-R2",
-      "C02-R3",
-      "C02-R4",
-      "AUDIT_ATOMICITY",
-      "ACTOR_PROVENANCE",
-      "HISTORY_IDENTITY"
+ "schema": "p5-storage-auth/requirement-matrix/v3",
+ "checkpoint": "P5_CP03_STORAGE_AND_MIGRATIONS",
+ "correction_of_checkpoint": "P5_CP02_AUTHORIZATION_AND_MEMBERSHIP_CORE",
+ "lane": "P5",
+ "group": "G01 (storage, identity, authorization, data isolation)",
+ "repository": "abdelrahmanmohamedhafez7-droid/Agrisence",
+ "entry_ref": "parallel/p5-g01-storage-auth",
+ "entry_head_at_cp01": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+ "execution_branch": "arena/f5cabea4-agrisence",
+ "tested_executable_commit": "9a3574907d6f5fbda2b65970f023cbfa4ec754b6",
+ "tested_executable_tree": "95f3f059d37357d9da7cc6c2de8ebb1f422481c1",
+ "control_baseline": {
+  "path": "docs/M3/parallel/P5-storage-auth/authority/P5_CONTROL_BASELINE_V1.json",
+  "sha256": "a4bb9ab19bbe65ec841981e7ba8c17b2ccb80d84c623635cfed485b2a5ad92ab",
+  "authority": "Directive 02 (2026-12-14) §4 restored control baseline — verbatim; never renumbered, reinterpreted, replaced or summarized"
+ },
+ "correction_record": "docs/M3/parallel/P5-storage-auth/CP01_CORRECTION_REPORT.md",
+ "provenance_note": "The P5-T01..P5-T12 titles in this file are the RESTORED ORIGINAL titles supplied authoritatively by Directive 02 §4. The earlier CP01 matrix contained RECONSTRUCTED titles (recorded as wrong in CP01_CORRECTION_REPORT.md) because Directive 01 verbatim text had not been persisted; that reconstruction was rejected. Directive 01 verbatim wording remains NOT_RECOVERED and is not fabricated. Other discovered obligations are preserved only under separate auxiliary IDs (P5-Axx) and never substitute for the restored controls.",
+ "status_vocabulary": [
+  "MISSING",
+  "EXISTING_PARTIAL",
+  "BOUNDED_CANDIDATE_PARTIAL",
+  "EXTERNAL_INTEGRATION_PENDING",
+  "PROPOSAL_REQUIRED",
+  "BLOCKED_BY_AUTHORITATIVE_SOURCE"
+ ],
+ "status_vocabulary_note": "BOUNDED_CANDIDATE_PARTIAL = a P5 candidate exists and is verified only at the bounded synthetic fixture level; production/integration verification is absent. No control may be marked complete from bounded/synthetic evidence. EXISTING_VERIFIED is deliberately absent from v2: no restored control has P5 production/integration verification.",
+ "dimension_keys": [
+  "1_existing_source_capability",
+  "2_actual_existing_test_evidence",
+  "3_actual_new_p5_test_evidence",
+  "4_bounded_fixture_verification",
+  "5_actual_production_integration_verification",
+  "6_remaining_gaps",
+  "7_external_authoritative_decision_dependencies"
+ ],
+ "baseline_date": "2026-12-14",
+ "requirements": [
+  {
+   "id": "P5-T01",
+   "title": "Authenticated permitted user",
+   "authority": "DIRECTIVE_02_RESTORED_CONTROL_BASELINE",
+   "status_cp01_corrected": "MISSING",
+   "status_cp02": "BOUNDED_CANDIDATE_PARTIAL",
+   "dimensions": {
+    "1_existing_source_capability": "NO human user/credential/membership model exists in the backend. api/app.py has no user authentication dependency (only the deployment shared-secret _trusted_adapter L727). iot/f02_sessions.py SyntheticPrincipal is a device/synthetic harness principal only. iot/f04_principal.py derives candidates from transport context and refuses outside sim/broker. services/persistence.py scopes by farm/plot partitions only and is not authentication.",
+    "2_actual_existing_test_evidence": "Existing F02/F03 suites cover synthetic device principals and resolved-scope admission only; no existing test authenticates a human user.",
+    "3_actual_new_p5_test_evidence": "NONE qualifying. CP01 explicitly lists P5_T01_AUTHENTICATED_PERMITTED_USER under not_claimed (run_cp01.py); CP01 F02 positive control is SYNTHETIC DEVICE authority (SyntheticPrincipal), not an authenticated permitted human user.",
+    "4_bounded_fixture_verification": "CP01 bounded synthetic device authority (positive + 9 denials) is recorded under auxiliary P5-A06; it is NOT T01 verification.",
+    "5_actual_production_integration_verification": "NONE.",
+    "6_remaining_gaps": [
+     "No human principal resolution seam, no membership/role model, no API enforcement.",
+     "A6-G01-USERS, A6-G02-MEMBERSHIP, A6-G03-ROLES, A6-G08-AUTHN-AUTHZ."
     ],
-    "all_corrected": true,
-    "evidence_dir": "evidence/CP02-correction/",
-    "regression_tests": 28,
-    "correction_causal_mutants": 4,
-    "full_lane_tests": 170,
-    "interface_version": "p5-cp02-interface/0.1.1",
-    "classification": "PROPOSED_BOUNDED_CANDIDATE"
+    "7_external_authoritative_decision_dependencies": [
+     "A6-D03 (human authentication & session strategy) — owner-pending",
+     "A6-D04 (human vs device credential model) — owner-pending",
+     "A6-D06 (transport principal propagation) — owner/Central + F04",
+     "A6-D07 (tenant membership & role policy) — owner-pending"
+    ]
+   },
+   "cp02_bounded_evidence": "Trusted fixture human principal reaches protected resources (t01_*), cp02_principal.FixturePrincipalProvider. Production authentication remains UNVERIFIED.",
+   "status_cp03": "BOUNDED_CANDIDATE_PARTIAL",
+   "cp03_bounded_evidence": ""
+  },
+  {
+   "id": "P5-T02",
+   "title": "Unauthenticated and default deny",
+   "authority": "DIRECTIVE_02_RESTORED_CONTROL_BASELINE",
+   "status_cp01_corrected": "EXISTING_PARTIAL",
+   "status_cp02": "BOUNDED_CANDIDATE_PARTIAL",
+   "dimensions": {
+    "1_existing_source_capability": "Partial default-deny seams: iot/f02_sessions.py Sessions._authority refuses a non-SyntheticPrincipal / unknown / inactive principal (ProvisioningError 'synthetic authority unavailable'); iot/f03_authority.py admit refuses missing LedgerScope, wrong authorization type, credential-shaped and unresolved-authority caller fields. There is no general unauthenticated default-deny for any HTTP/protected resource.",
+    "2_actual_existing_test_evidence": "Existing F02/F03 suites exercise refusal of unknown principals and wrong authorization types at those seams.",
+    "3_actual_new_p5_test_evidence": "CP01 F02 denials: unknown_principal, wrong_environment, non_principal_context, missing/wrong administrator authorization; CP01 F03 denials: missing_authorization, wrong_authorization_type, credential_shaped_token, credential_shaped_password, unresolved_raw_tenant, unresolved_claim_field, malformed_scope_dict — all refused with unchanged state.",
+    "4_bounded_fixture_verification": "Bounded denial controls executed on disposable /tmp fixtures (evidence/CP01/08_cp01_results.json); partial only.",
+    "5_actual_production_integration_verification": "NONE.",
+    "6_remaining_gaps": [
+     "No unauthenticated/default-deny enforcement over a protected resource surface; no human request context.",
+     "Existing denials are primitive-level seam refusals, not resource authorization decisions."
+    ],
+    "7_external_authoritative_decision_dependencies": [
+     "A6-D03, A6-D06 (authentication and principal propagation)"
+    ]
+   },
+   "cp02_bounded_evidence": "Default deny over the candidate surface (t02_* 24 denials).",
+   "status_cp03": "BOUNDED_CANDIDATE_PARTIAL",
+   "cp03_bounded_evidence": "Unaffected by CP03 (storage/migration lane-local); CP02 bounded evidence carries forward."
+  },
+  {
+   "id": "P5-T03",
+   "title": "Cross-tenant object and list isolation",
+   "authority": "DIRECTIVE_02_RESTORED_CONTROL_BASELINE",
+   "status_cp01_corrected": "EXISTING_PARTIAL",
+   "status_cp02": "BOUNDED_CANDIDATE_PARTIAL",
+   "dimensions": {
+    "1_existing_source_capability": "F02 schema scopes every row by (mode, environment, tenant_id, farm_key, plot_key) with composite FKs; F03 scope fixed at LedgerScope with cross_scope_resource refusal; f02c_read ReadScope is narrow-only. There is NO tenant-scoped list/object authorization for callers and NO HTTP row-level tenant enforcement. Legacy GreenhouseStore has free-text farm/plot with no FK and no auth boundary.",
+    "2_actual_existing_test_evidence": "Existing F02/F03 scope tests cover write-side scope keys at the primitive level; no cross-tenant caller object/list isolation test exists.",
+    "3_actual_new_p5_test_evidence": "CP01 F03 cross_scope_resource denial (state unchanged) and F02 wrong_environment denial — write-side bounded scope refusal only. No list isolation, no read/update/delete/download negatives.",
+    "4_bounded_fixture_verification": "Partial: CP01 F03 cross-scope denial on disposable fixture.",
+    "5_actual_production_integration_verification": "NONE. No tenant row-level security on any API route.",
+    "6_remaining_gaps": [
+     "No cross-tenant object or list isolation for a caller.",
+     "No scoped list/export/read authorization; no existence-disclosure policy.",
+     "Legacy store has no tenant boundary."
+    ],
+    "7_external_authoritative_decision_dependencies": [
+     "A6-D06, A6-D07; A6-G05-PLOT-SCOPE, A6-G17-API-SCOPE"
+    ]
+   },
+   "cp02_bounded_evidence": "Cross-tenant object+list isolation (t03_* read/update/delete/download/list/export negatives; overlapping local ids).",
+   "cp02_correction_evidence": "Directive 03 correction: effective record ancestry + pinned record_uid and scope-verified returned rows; read finalization re-verifies under BEGIN IMMEDIATE (revocation before linearization respected). Regression test_cp02_r3_crop_limited_membership_uses_effective_record_crop, test_cp02_r4_*; causal M5, M6.",
+   "status_cp03": "BOUNDED_CANDIDATE_PARTIAL",
+   "cp03_bounded_evidence": "Unaffected by CP03 (storage/migration lane-local); CP02 bounded evidence carries forward."
+  },
+  {
+   "id": "P5-T04",
+   "title": "Nested farm/plot/crop/device mismatch",
+   "authority": "DIRECTIVE_02_RESTORED_CONTROL_BASELINE",
+   "status_cp01_corrected": "EXISTING_PARTIAL",
+   "status_cp02": "BOUNDED_CANDIDATE_PARTIAL",
+   "dimensions": {
+    "1_existing_source_capability": "F02 plot scope is (tenant, farm, plot); F03 CommandSubmission refuses a resource outside the fixed LedgerScope; F02 session claimed_node is compared with authoritative node. NO crop-session entity exists anywhere in the backend (grep crop_session: zero matches in iot/, services/, api/). Device nesting is tenant->node and plot-level resource bindings.",
+    "2_actual_existing_test_evidence": "Existing F02/F03 suites test plot-scope and resource-key mismatches at the primitive level.",
+    "3_actual_new_p5_test_evidence": "CP01 F02 claimed_node_mismatch denial; CP01 F03 cross_scope_resource denial (plot mismatch). No crop-session or nested-device ancestry control.",
+    "4_bounded_fixture_verification": "Partial bounded denials only (claimed node mismatch + cross-scope plot).",
+    "5_actual_production_integration_verification": "NONE.",
+    "6_remaining_gaps": [
+     "No crop-session entity in source; no nested ancestry resolution from stored relationships.",
+     "No nested farm/plot/crop/device mismatch refusal for callers."
+    ],
+    "7_external_authoritative_decision_dependencies": [
+     "A6-G06-CROP-SESSION (no source entity), A6-D07"
+    ]
+   },
+   "cp02_bounded_evidence": "Nested ancestry resolved from stored relationships (t04_*).",
+   "cp02_correction_evidence": "Directive 03 correction: eager effective-resolution of the stored record crop_session_id; omitting the optional crop claim no longer skips the lifecycle check; explicit mismatch DENY_NESTED_MISMATCH. Regression test_cp02_r3_closed_crop_denies_identical_with_or_without_optional_claim, test_cp02_r3_inactive_ancestry_denied_without_optional_claim; causal M5.",
+   "status_cp03": "BOUNDED_CANDIDATE_PARTIAL",
+   "cp03_bounded_evidence": "Unaffected by CP03 (storage/migration lane-local); CP02 bounded evidence carries forward."
+  },
+  {
+   "id": "P5-T05",
+   "title": "Revocation during operation and after restart",
+   "authority": "DIRECTIVE_02_RESTORED_CONTROL_BASELINE",
+   "status_cp01_corrected": "EXISTING_PARTIAL",
+   "status_cp02": "BOUNDED_CANDIDATE_PARTIAL",
+   "dimensions": {
+    "1_existing_source_capability": "Device/synthetic only: iot/f02_registry.py credential transition revoked atomically invalidates the active session (authority_session_invalidated audit row); validate_replay refuses inconsistent active sessions. No membership/role/device-grant revocation exists for human callers; no in-flight operation-time revocation control.",
+    "2_actual_existing_test_evidence": "Existing F02 registry/session suites cover credential revocation cascading to session state.",
+    "3_actual_new_p5_test_evidence": "CP01 bounded device-credential revocation observation (run_revocation_bounded): session state revoked, 1 invalidation audit row, authorize/reconnect refused before and after lease close/reopen. Explicitly NOT full P5-T05.",
+    "4_bounded_fixture_verification": "Bounded: device credential revocation + restart persistence on disposable fixture. NOT a P5-T05 claim (cp01_f02_authority.py L247-260).",
+    "5_actual_production_integration_verification": "NONE.",
+    "6_remaining_gaps": [
+     "No revocation during an in-flight operation; no deterministic concurrent ordering control.",
+     "No membership or role-downgrade revocation.",
+     "CP01 bounded credential revocation is NOT P5-T05."
+    ],
+    "7_external_authoritative_decision_dependencies": [
+     "A6-D05 (enrollment & revocation), A6-D07 (membership/role policy)"
+    ]
+   },
+   "cp02_bounded_evidence": "Revocation at operation time, deterministic before/in-flight ordering, restart, downgrade, unrelated tenant (test_cp02_revocation_controls.py). Does not alter F02 lease epoch or solve F04 ACTIVE recovery.",
+   "cp02_correction_evidence": "Directive 03 correction: bounded read linearization (read-snapshot pre-check + BEGIN IMMEDIATE finalization re-verify; revocation committed before linearization denies with no data; revocation during finalize ordered after; no reusable permit). Both deterministic orderings in test_cp02_r4_*; causal M6.",
+   "status_cp03": "BOUNDED_CANDIDATE_PARTIAL",
+   "cp03_bounded_evidence": "Unaffected by CP03 (storage/migration lane-local); CP02 bounded evidence carries forward."
+  },
+  {
+   "id": "P5-T06",
+   "title": "Role escalation and forged actor refusal",
+   "authority": "DIRECTIVE_02_RESTORED_CONTROL_BASELINE",
+   "status_cp01_corrected": "EXISTING_PARTIAL",
+   "status_cp02": "BOUNDED_CANDIDATE_PARTIAL",
+   "dimensions": {
+    "1_existing_source_capability": "No human role model exists. Device capability grants exist (iot_node_grant, iot_resource_grant, iot_channel_grant). A forged-actor guard exists at the F02 boot gate: SyntheticAdministrator(actor_ref) must equal 'simulation-harness-admin'.",
+    "2_actual_existing_test_evidence": "Existing F02 suites exercise the administrator authorization check and capability grant constraints.",
+    "3_actual_new_p5_test_evidence": "CP01 F02 forged_administrator_actor denial (state unchanged) and wrong_authorization_type denial. No role escalation control (no roles exist).",
+    "4_bounded_fixture_verification": "Bounded forged synthetic-administrator refusal only.",
+    "5_actual_production_integration_verification": "NONE.",
+    "6_remaining_gaps": [
+     "No role/permission model to escalate.",
+     "No caller-supplied role/permission-field escalation refusal."
+    ],
+    "7_external_authoritative_decision_dependencies": [
+     "A6-D07 (role policy, owner-pending); A6-G03-ROLES"
+    ]
+   },
+   "cp02_bounded_evidence": "Role over-permission, unknown role, forged actor/role claim refused (t06_*); downgrade control.",
+   "cp02_correction_evidence": "Directive 03 correction: one truthful final decision audit; invalid pagination/update value never carries an ALLOW audit; authorization precedes input validation for unauthorized callers; denied updates leave protected state and history unchanged. test_cp02_r1_*, test_cp02_r2_*; causal M4.",
+   "status_cp03": "BOUNDED_CANDIDATE_PARTIAL",
+   "cp03_bounded_evidence": "Unaffected by CP03 (storage/migration lane-local); CP02 bounded evidence carries forward."
+  },
+  {
+   "id": "P5-T07",
+   "title": "Device principal versus human principal confusion",
+   "authority": "DIRECTIVE_02_RESTORED_CONTROL_BASELINE",
+   "status_cp01_corrected": "EXISTING_PARTIAL",
+   "status_cp02": "BOUNDED_CANDIDATE_PARTIAL",
+   "dimensions": {
+    "1_existing_source_capability": "Device/synthetic domain only: SyntheticPrincipal is a harness device principal; F02 refuses any non-SyntheticPrincipal type; F03 FixtureAuthorization is explicitly not device authority; F04 refuses principal derivation outside sim/broker. No human principal domain exists, so cross-domain confusion cannot yet be exercised.",
+    "2_actual_existing_test_evidence": "Existing F02/F03 suites cover synthetic device principal refusal of wrong types.",
+    "3_actual_new_p5_test_evidence": "CP01 F02 non_principal_context denial (passing a raw string principal_ref is refused); CP01 F03 wrong_authorization_type denial. One-sided (device domain only).",
+    "4_bounded_fixture_verification": "Partial bounded: wrong-type principal context refusal on device seam.",
+    "5_actual_production_integration_verification": "NONE.",
+    "6_remaining_gaps": [
+     "No human principal domain to contrast with the device domain.",
+     "No control that a human cannot acquire device authority by claiming a device id."
+    ],
+    "7_external_authoritative_decision_dependencies": [
+     "A6-D04 (human vs device credential model, owner-pending)",
+     "A6-D06"
+    ]
+   },
+   "cp02_bounded_evidence": "Device-domain session refused as human; human device access requires active grant (t07_*).",
+   "status_cp03": "BOUNDED_CANDIDATE_PARTIAL",
+   "cp03_bounded_evidence": "Unaffected by CP03 (storage/migration lane-local); CP02 bounded evidence carries forward."
+  },
+  {
+   "id": "P5-T08",
+   "title": "Constraint and transaction rollback",
+   "authority": "DIRECTIVE_02_RESTORED_CONTROL_BASELINE",
+   "status_cp01_corrected": "EXISTING_PARTIAL",
+   "status_cp02": "PENDING_CP03",
+   "dimensions": {
+    "1_existing_source_capability": "Existing F02/F03 primitives enforce schema constraints, immutable/no-delete triggers, BEGIN IMMEDIATE transaction ownership and rollback on failure (iot/f02_database.py, iot/f02_registry.py, iot/f02_schema.py triggers, iot/f03_ledger.py transaction).",
+    "2_actual_existing_test_evidence": "Existing F02/F03 governing suites exercise constraint and rollback behaviour at the primitive level (re-run in CP01 as sanity, 154 tests, not P5 evidence).",
+    "3_actual_new_p5_test_evidence": "CP03: test_cp03_constraints.py (15, incl. competing identity insertions, concurrent conflicting updates, constraint-failure rollback); cp03_constraints (58 refusal/acceptance checks); cp03_controls (10 controls).",
+    "4_bounded_fixture_verification": "EXECUTED at bounded fixture level (CP03): database-enforced constraint refusals + transaction rollback on disposable subjects; first migrating controlled crash/competing-writer/competing-migrator. NOT production.",
+    "5_actual_production_integration_verification": "NONE.",
+    "6_remaining_gaps": [
+     "No production constraint/rollback integration (bounded synthetic only).",
+     "Cross-database coordination remains an owner decision (A6-G14)."
+    ],
+    "7_external_authoritative_decision_dependencies": [
+     "A6-G14-TRANSACTIONS (future decision on cross-domain coordination)"
+    ]
+   },
+   "cp02_bounded_evidence": "NOT exercised in CP02; deferred to CP03.",
+   "status_cp03": "BOUNDED_CANDIDATE_PARTIAL",
+   "cp03_bounded_evidence": "CP03 database-level constraint controls over 4 migrated families (cp02 24/24, f02 13/13, f03 10/10, greenhouse 6/6, reopen 5/5, dangling-FK pass); 10 deterministic concurrency/transaction-ownership/crash controls pass (no lost update, constraint-failure rollback, 4 crash-rollback); constraint causal mutants M1..M9 detected+restored. Still NOT production. Evidence evidence/CP03/14_constraints.json, 15_controls.json, 16_causal_campaign.json."
+  },
+  {
+   "id": "P5-T09",
+   "title": "Representative nonempty migration",
+   "authority": "DIRECTIVE_02_RESTORED_CONTROL_BASELINE",
+   "status_cp01_corrected": "MISSING",
+   "status_cp02": "PENDING_CP03",
+   "dimensions": {
+    "1_existing_source_capability": "Migration primitives exist in services/persistence.py (additive/versioned migrations) and iot/f02_database.py (provisioning/quarantine); A6-CP01 isolated feasibility studied nonempty legacy migration (A6 evidence, not backend implementation and not P5).",
+    "2_actual_existing_test_evidence": "Existing persistence/F02 schema tests cover version handling; A6 feasibility tests are A6-owned isolated probes (not P5, not production).",
+    "3_actual_new_p5_test_evidence": "CP03: test_cp03_migration.py (27); cp03_cases 4 family cases; cp03_conservation verify_migration.",
+    "4_bounded_fixture_verification": "EXECUTED (CP03): 4 representative nonempty migrations with before/after schema/version identity, row counts, canonical logical digests, FK/integrity checks, idempotence; not counts alone. NOT production.",
+    "5_actual_production_integration_verification": "NONE.",
+    "6_remaining_gaps": [
+     "No production migration sequence or approved rollback/maintenance policy (A6-D10, A6-G12).",
+     "Two/three version authorities still coexist; consolidation is an owner decision."
+    ],
+    "7_external_authoritative_decision_dependencies": [
+     "A6-D10 (migration maintenance & rollback policy)",
+     "A6-G12-MIGRATION-VERSION"
+    ]
+   },
+   "cp02_bounded_evidence": "NOT exercised in CP02; deferred to CP03 (nonempty migration).",
+   "status_cp03": "BOUNDED_CANDIDATE_PARTIAL",
+   "cp03_bounded_evidence": "4 representative nonempty migrations (greenhouse_store legacy 23 rows, f02 95, f03 5, cp02 fixture 97) migrate, conserve by canonical digests (not counts alone), validate destination, idempotent second run; future/unknown/incompatible schema refused before write. Still NOT production migration. Evidence evidence/CP03/13_migration_cases.json, 18_conservation_and_idempotence.json."
+  },
+  {
+   "id": "P5-T10",
+   "title": "WAL-consistent backup/restore and corrupt input rejection",
+   "authority": "DIRECTIVE_02_RESTORED_CONTROL_BASELINE",
+   "status_cp01_corrected": "EXISTING_PARTIAL",
+   "status_cp02": "PENDING_CP03",
+   "dimensions": {
+    "1_existing_source_capability": "iot/f02_database.py provides online backup into a validated private destination plus fingerprint/integrity validation; existing tests cover it. No P5 backup/restore or corrupt-input control exists.",
+    "2_actual_existing_test_evidence": "Existing F02 database/managed-database suites and A6 B5 feasibility cover online backup/restore at the primitive/isolated level.",
+    "3_actual_new_p5_test_evidence": "CP03 crash-rollback controls (4, abortive child close) prove crash recovery but not backup/restore; backup/restore and corrupt-input backup rejection remain CP04.",
+    "4_bounded_fixture_verification": "NOT_EXECUTED for this control; deferred to CP03 (storage and migrations).",
+    "5_actual_production_integration_verification": "NONE.",
+    "6_remaining_gaps": [
+     "WAL-consistent backup/restore and corrupt-input backup rejection controls remain CP04-primary; no approved RPO/RTO.",
+     "No approved RPO/RTO or backup policy."
+    ],
+    "7_external_authoritative_decision_dependencies": [
+     "A6-D09 (backup strategy & RPO/RTO)",
+     "A6-G13-BACKUP-RESTORE"
+    ]
+   },
+   "cp02_bounded_evidence": "NOT exercised in CP02; deferred to CP03 (WAL-consistent backup/restore).",
+   "status_cp03": "EXISTING_PARTIAL",
+   "cp03_bounded_evidence": "CP03 proves crash-rollback / WAL recovery in its concurrency controls (byte-identical DB sha256, stay unmigrated, safe subsequent migrate) but does NOT claim WAL-consistent backup/restore or corrupt-input backup rejection; P5-T10 remains primarily CP04 scope (EXISTING_PARTIAL)."
+  },
+  {
+   "id": "P5-T11",
+   "title": "Historical audit and pagination scope",
+   "authority": "DIRECTIVE_02_RESTORED_CONTROL_BASELINE",
+   "status_cp01_corrected": "EXISTING_PARTIAL",
+   "status_cp02": "BOUNDED_CANDIDATE_PARTIAL",
+   "dimensions": {
+    "1_existing_source_capability": "Immutable audit/history tables exist: F02 iot_registry_audit (+ f02_registry_audit_payload) with no-delete/immutability triggers; F03 immutable ledger/outbox tables; services/persistence.py immutable irrigation/vent events. No scoped history read or pagination scope enforcement exists for callers.",
+    "2_actual_existing_test_evidence": "Existing F02/F03 suites cover audit/history immutability at the primitive level; no pagination-scope test exists.",
+    "3_actual_new_p5_test_evidence": "CP01 F02 positive observes ordered audit actions with actor 'synthetic-principal:<ref>'; revocation writes exactly one 'authority_session_invalidated' row. Device-side audit observation only.",
+    "4_bounded_fixture_verification": "Partial bounded observation of existing audit rows; no history/pagination scope control.",
+    "5_actual_production_integration_verification": "NONE.",
+    "6_remaining_gaps": [
+     "No caller-scoped history read or pagination scope enforcement.",
+     "No unified human/action audit stream across authorization decisions (immutable authorization audit is delivered in CP02 as a bounded candidate, see status_cp02)."
+    ],
+    "7_external_authoritative_decision_dependencies": [
+     "A6-D08 (retention & deletion policy)",
+     "A6-G15-AUDIT-HISTORY"
+    ]
+   },
+   "cp02_bounded_evidence": "Immutable authorization audit + scoped pagination/history on the candidate (cp02_audit; op_history/op_paginate). Full historical audit across systems still open.",
+   "cp02_correction_evidence": "Directive 03 correction: history keyed by immutable record_uid with event-time scope; deletion cannot remove history; id reuse cannot expose old history; re-parenting refused by trigger; pagination applied inside scope-filtered query. test_cp02_history_*; §8C.",
+   "status_cp03": "BOUNDED_CANDIDATE_PARTIAL",
+   "cp03_bounded_evidence": "Unaffected by CP03 (storage/migration lane-local); CP02 bounded evidence carries forward."
+  },
+  {
+   "id": "P5-T12",
+   "title": "Causal authorization and constraint mutations",
+   "authority": "DIRECTIVE_02_RESTORED_CONTROL_BASELINE",
+   "status_cp01_corrected": "EXISTING_PARTIAL",
+   "status_cp02": "BOUNDED_CANDIDATE_PARTIAL",
+   "dimensions": {
+    "1_existing_source_capability": "One enforcement anchor is causally testable in existing source: the claimed-node comparison in iot/f02_sessions.py Sessions._authority.",
+    "2_actual_existing_test_evidence": "Existing suites test the behaviour, not causal mutation of the enforcement.",
+    "3_actual_new_p5_test_evidence": "CP03: test_cp03_causal.py (2) + cp03_causal 9 mutants M1..M9; CP02 authorization mutants M1..M7 preserved.",
+    "4_bounded_fixture_verification": "EXECUTED (CP03): 9 constraint/migration causal mutants detected behaviorally + restored; never committed. NOT production.",
+    "5_actual_production_integration_verification": "NONE.",
+    "6_remaining_gaps": [
+     "Causal constraint coverage bounded to the explicitly exercised cases; not a full production constraint proof."
+    ],
+    "7_external_authoritative_decision_dependencies": []
+   },
+   "cp02_bounded_evidence": "Causal AUTHORIZATION mutations M1/M2/M3 detected+restored (cp02_causal); causal CONSTRAINT mutations deferred to CP03. CP01 predicate hardened (typed refusal, unrelated-error control).",
+   "cp02_correction_evidence": "Directive 03 correction: causal authorization mutants M1..M3 plus correction mutants M4..M7 (operation-input check, effective ancestry, read finalization re-verify, mutation/audit atomicity) detected and restored; never committed.",
+   "status_cp03": "BOUNDED_CANDIDATE_PARTIAL",
+   "cp03_bounded_evidence": "9 genuine constraint/migration causal mutants detected behaviorally + restored on disposable copies; never committed (composite FK fence, unique identity, rollback/atomicity, incompatible-version refusal). CP02 authorization causal mutants M1..M7 preserved. Still NOT production. Evidence evidence/CP03/16_causal_campaign.json."
   }
+ ],
+ "auxiliary_requirements": [
+  {
+   "id": "P5-A01",
+   "title": "F03 caller-authority admission boundary (resolved scope only; credential-shaped and unresolved fields refused)",
+   "note": "Auxiliary obligation discovered in CP01; not a restored control and never a substitute for one.",
+   "status_cp01_corrected": "EXISTING_PARTIAL",
+   "evidence": "CP01 F03 positive + 8 denials with unchanged ledger digest (evidence/CP01/08_cp01_results.json).",
+   "related_primary_controls": [
+    "P5-T02",
+    "P5-T03"
+   ],
+   "status_cp02": "EXISTING_PARTIAL",
+   "status_cp03": "EXISTING_PARTIAL"
+  },
+  {
+   "id": "P5-A02",
+   "title": "Opaque device/synthetic credential-reference lifecycle (register, activate, suspend, revoke; no plaintext secret material)",
+   "note": "Auxiliary obligation discovered in CP01. Credential lifecycle is NOT the restored P5-T06.",
+   "status_cp01_corrected": "EXISTING_PARTIAL",
+   "evidence": "CP01 exercises register->active->revoked transitions via Registry with no secret values.",
+   "related_primary_controls": [
+    "P5-T05",
+    "P5-T07"
+   ],
+   "status_cp02": "EXISTING_PARTIAL",
+   "status_cp03": "EXISTING_PARTIAL"
+  },
+  {
+   "id": "P5-A03",
+   "title": "Single authoritative store / no second production store (storage engine consolidation)",
+   "note": "Auxiliary obligation discovered in CP01. Legacy GreenhouseStore, F02 ManagedSimulation and F03 ledger are separate authorities.",
+   "status_cp01_corrected": "BLOCKED_BY_AUTHORITATIVE_SOURCE",
+   "evidence": "CP01 creates only disposable /tmp stores; zero production stores.",
+   "related_primary_controls": [],
+   "status_cp02": "BLOCKED_BY_AUTHORITATIVE_SOURCE",
+   "status_cp03": "BLOCKED_BY_AUTHORITATIVE_SOURCE"
+  },
+  {
+   "id": "P5-A04",
+   "title": "Schema/version discipline across F02/F03 version domains",
+   "note": "Auxiliary obligation discovered in CP01; two version authorities coexist (A6-G12).",
+   "status_cp01_corrected": "EXISTING_PARTIAL",
+   "evidence": "CP01 provisions through f03_schema.provision and ManagedSimulation; exact schema validation inside the primitives.",
+   "related_primary_controls": [],
+   "status_cp02": "EXISTING_PARTIAL",
+   "status_cp03": "EXISTING_PARTIAL"
+  },
+  {
+   "id": "P5-A05",
+   "title": "Scoped internal read interface (f02c-internal-read/2 narrow-only ReadScope)",
+   "note": "Auxiliary obligation discovered in CP01; not exercised by CP01.",
+   "status_cp01_corrected": "EXISTING_PARTIAL",
+   "evidence": "Cited from existing source only; not executed in CP01.",
+   "related_primary_controls": [
+    "P5-T03"
+   ],
+   "status_cp02": "EXISTING_PARTIAL",
+   "status_cp03": "EXISTING_PARTIAL"
+  },
+  {
+   "id": "P5-A06",
+   "title": "F02 managed synthetic principal/session authority seam (device/synthetic bounded verification)",
+   "note": "Auxiliary obligation discovered in CP01. Synthetic device authority is NOT P5-T01.",
+   "status_cp01_corrected": "EXISTING_PARTIAL",
+   "evidence": "CP01 F02 positive + 9 denials + bounded revocation observation.",
+   "related_primary_controls": [
+    "P5-T01",
+    "P5-T05",
+    "P5-T07"
+   ],
+   "status_cp02": "EXISTING_PARTIAL",
+   "status_cp03": "EXISTING_PARTIAL"
+  },
+  {
+   "id": "P5-A07",
+   "title": "Guardrail: no caller-controlled ownership / no invented production credential semantics",
+   "note": "Auxiliary guardrail obligation; the lane deliberately created no production credential code.",
+   "status_cp01_corrected": "EXISTING_PARTIAL",
+   "evidence": "CP01 F03 credential-shaped/unresolved field refusals; absence of any new production auth code in the lane.",
+   "related_primary_controls": [
+    "P5-T06",
+    "P5-T07"
+   ],
+   "status_cp02": "EXISTING_PARTIAL",
+   "status_cp03": "EXISTING_PARTIAL"
+  },
+  {
+   "id": "P5-A08",
+   "title": "Non-disclosing denial / public-private separation",
+   "note": "Auxiliary CP02 obligation; not a restored control.",
+   "status_cp01_corrected": "NOT_APPLICABLE_CP01",
+   "status_cp02": "BOUNDED_CANDIDATE_PARTIAL",
+   "evidence": "cp02_audit.control_non_disclosure",
+   "related_primary_controls": [
+    "P5-T02",
+    "P5-T03"
+   ],
+   "status_cp03": "BOUNDED_CANDIDATE_PARTIAL"
+  },
+  {
+   "id": "P5-A09",
+   "title": "Immutable audit context completeness",
+   "note": "Auxiliary CP02 obligation.",
+   "status_cp01_corrected": "NOT_APPLICABLE_CP01",
+   "status_cp02": "BOUNDED_CANDIDATE_PARTIAL",
+   "evidence": "cp02_audit.control_audit_completeness_and_immutability",
+   "related_primary_controls": [
+    "P5-T11"
+   ],
+   "status_cp03": "BOUNDED_CANDIDATE_PARTIAL"
+  },
+  {
+   "id": "P5-A10",
+   "title": "Refused mutations leave protected domain state unchanged",
+   "note": "Auxiliary CP02 obligation.",
+   "status_cp01_corrected": "NOT_APPLICABLE_CP01",
+   "status_cp02": "BOUNDED_CANDIDATE_PARTIAL",
+   "evidence": "every denial case domain_unchanged + control_refused_mutation_leaves_state_and_audit_consistent",
+   "related_primary_controls": [
+    "P5-T03",
+    "P5-T04",
+    "P5-T06"
+   ],
+   "status_cp03": "BOUNDED_CANDIDATE_PARTIAL"
+  },
+  {
+   "id": "P5-A11",
+   "title": "A6_INT_01 predicate applicability + enforcement over CP02 artifacts",
+   "note": "Auxiliary CP02 obligation; A6_INT_01 NOT globally closed.",
+   "status_cp01_corrected": "NOT_APPLICABLE_CP01",
+   "status_cp02": "BOUNDED_CANDIDATE_PARTIAL",
+   "evidence": "cp02_a6_adoption.run_enforcement_controls + reconcile_actual_cp02_case_records",
+   "related_primary_controls": [],
+   "status_cp03": "BOUNDED_CANDIDATE_PARTIAL"
+  },
+  {
+   "id": "P5-A12",
+   "title": "Ambiguous scope and pagination-scope refusal",
+   "note": "Auxiliary CP02 obligation.",
+   "status_cp01_corrected": "NOT_APPLICABLE_CP01",
+   "status_cp02": "BOUNDED_CANDIDATE_PARTIAL",
+   "evidence": "aux_ambiguous_scope, aux_pagination_* cases",
+   "related_primary_controls": [
+    "P5-T03",
+    "P5-T11"
+   ],
+   "status_cp03": "BOUNDED_CANDIDATE_PARTIAL"
+  }
+ ],
+ "counts_cp01_corrected": {
+  "primary_total": 12,
+  "by_status": {
+   "MISSING": 2,
+   "EXISTING_PARTIAL": 10,
+   "BOUNDED_CANDIDATE_PARTIAL": 0,
+   "EXTERNAL_INTEGRATION_PENDING": 0,
+   "PROPOSAL_REQUIRED": 0,
+   "BLOCKED_BY_AUTHORITATIVE_SOURCE": 0
+  },
+  "auxiliary_total": 7,
+  "auxiliary_by_status": {
+   "EXISTING_PARTIAL": 6,
+   "MISSING": 0,
+   "BLOCKED_BY_AUTHORITATIVE_SOURCE": 1
+  }
+ },
+ "withdrawn_claims": [
+  "P5-T08 'EXISTING_VERIFIED' withdrawn (insufficient; no P5 constraint/rollback controls executed).",
+  "P5-T12 'EXISTING_VERIFIED' withdrawn (insufficient; one existing-primitive causal control and an unhardened predicate).",
+  "Reconstructed non-authoritative titles for all 12 controls withdrawn (see CP01_CORRECTION_REPORT.md)."
+ ],
+ "cp02_status_note": "CP02 status is bounded-synthetic only; BOUNDED_CANDIDATE_PARTIAL means a P5 candidate is verified at the bounded fixture level with NO production/integration verification. PENDING_CP03 means the control was not exercised in CP02.",
+ "counts_cp02": {
+  "primary_total": 12,
+  "by_status": {
+   "BOUNDED_CANDIDATE_PARTIAL": 9,
+   "PENDING_CP03": 3
+  },
+  "auxiliary_total": 12
+ },
+ "cp02_test_evidence": {
+  "full_lane_tests_collected": 134,
+  "full_lane_tests_passed": 134,
+  "cp02_candidate_cases": 75,
+  "cp02_causal_mutants": 3,
+  "evidence_dir": "evidence/CP02/",
+  "full_lane_tests": 170,
+  "corrected_causal_mutants": 4,
+  "correction_evidence": "evidence/CP02-correction/"
+ },
+ "cp02_correction": {
+  "entry_head": "a7d496466eb102856a6c176b05efde35463367ef",
+  "corrected_executable_commit": "4563769a9d4a3bff8df1ced1526a9cad3483464d",
+  "corrected_executable_tree": "1c2aad7a385966f901395a4a9ec06ad09eb2eee1",
+  "findings": [
+   "C02-R1",
+   "C02-R2",
+   "C02-R3",
+   "C02-R4",
+   "AUDIT_ATOMICITY",
+   "ACTOR_PROVENANCE",
+   "HISTORY_IDENTITY"
+  ],
+  "all_corrected": true,
+  "evidence_dir": "evidence/CP02-correction/",
+  "regression_tests": 28,
+  "correction_causal_mutants": 4,
+  "full_lane_tests": 170,
+  "interface_version": "p5-cp02-interface/0.1.1",
+  "classification": "PROPOSED_BOUNDED_CANDIDATE"
+ },
+ "cp03_interface_version": "p5-cp03-interface/0.1.0",
+ "cp03_status_note": "CP03 status is bounded-synthetic only. BOUNDED_CANDIDATE_PARTIAL means a P5 bounded candidate control is verified at the bounded fixture level with NO production/integration verification. EXISTING_PARTIAL means not exercised by P5 beyond bounded corroboration (CP04-primary).",
+ "cp03_test_evidence": {
+  "full_lane_tests_collected": 220,
+  "full_lane_tests_passed": 220,
+  "cp03_dedicated_tests": 50,
+  "cp03_runner_ok": true,
+  "representative_nonempty_migrations": 4,
+  "constraint_checks": 58,
+  "concurrency_controls": 10,
+  "constraint_causal_mutants": 9,
+  "a6_reconciliation_passed": true,
+  "evidence_dir": "evidence/CP03/",
+  "constraint_checks_note": "24 cp02 + 13 f02 + 10 f03 + 6 greenhouse + 5 reopen refusal/acceptance checks, plus 1 separate dangling-FK fail-closed control."
+ },
+ "counts_cp03": {
+  "primary_total": 12,
+  "by_status": {
+   "BOUNDED_CANDIDATE_PARTIAL": 11,
+   "EXISTING_PARTIAL": 1
+  },
+  "auxiliary_total": 12
+ }
 }
