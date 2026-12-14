@@ -101,6 +101,10 @@ def _receipt_verdict(kind: str, payload_json):
         return None
     if kind == 'ack':
         return body.get('status')
+    # Legacy v3 operation-evidence rows used 'completed' as internal
+    # bookkeeping. F01 operation_evidence contains no device outcome.
+    if body.get('evidence_kind') == 'operation_evidence':
+        return None
     return body.get('outcome')
 
 
@@ -543,6 +547,17 @@ class DomainReconciliationCoordinator:
                 'reconcile', 'receipt_command_mismatch',
                 f'the durable receipt names command {payload.get("command_id")!r}, not '
                 f'{command.command_id!r}')
+        if payload.get('evidence_kind') == 'operation_evidence':
+            # A durable measurement is not an outcome or independent authority.
+            # Until owner-version and conflict qualification are enforced, retain
+            # it for reconciliation without advancing or confirming the domain.
+            if outcome is not None:
+                raise DomainReconciliationRefused(
+                    'reconcile', 'measurement_has_no_device_outcome',
+                    'operation evidence does not report an outcome')
+            return {'domain_advanced': False, 'axis': 'measurement_unqualified',
+                    'domain_outcome': 'unconfirmed', 'device_outcome': None,
+                    'reason': 'owner-version and conflict qualification remain required'}
         # The durable verdict is the device's own statement.
         authoritative_outcome = _receipt_verdict(kind, payload_json)
         authoritative_observed = _receipt_observed_at(payload_json)
@@ -633,11 +648,16 @@ class DomainReconciliationCoordinator:
         candidates = []
         for receipt in f03_inbox.receipts_for(self._conn, command_id):
             receipt_id, receipt_kind, sha, payload_json, received_at, applied = receipt
-            if receipt_kind != kind:
+            if receipt_kind != ('result' if kind == 'operation_evidence' else kind):
                 continue
             if not applied:
                 continue
             payload = _receipt_payload(payload_json) or {}
+            measurement = payload.get('evidence_kind') == 'operation_evidence'
+            if kind == 'operation_evidence' and not measurement:
+                continue
+            if kind == 'result' and measurement:
+                continue
             observed = payload.get('observed_at_utc') or received_at
             try:
                 instant = instant_sort_key(observed)
@@ -682,7 +702,7 @@ class DomainReconciliationCoordinator:
             chosen = min(measuring, key=lambda c: (c[0], c[1]))
         else:
             chosen = min(candidates, key=lambda c: (c[0], c[1]))
-        return chosen[1:6]
+        return (chosen[1], kind, chosen[3], chosen[4], chosen[5])
 
     def resume_domain_reconciliation(self, *, limit: int = 100) -> list:
         """Resume DOMAIN reconciliation from durable receipts, after a crash.
@@ -728,6 +748,9 @@ class DomainReconciliationCoordinator:
             for receipt_id, kind, _sha, payload_json, _received, applied in receipts:
                 if not applied:
                     continue
+                payload = _receipt_payload(payload_json) or {}
+                if kind == 'result' and payload.get('evidence_kind') == 'operation_evidence':
+                    kind = 'operation_evidence'
                 verdict = _receipt_verdict(kind, payload_json)
                 observed_at = _receipt_observed_at(payload_json)
                 try:

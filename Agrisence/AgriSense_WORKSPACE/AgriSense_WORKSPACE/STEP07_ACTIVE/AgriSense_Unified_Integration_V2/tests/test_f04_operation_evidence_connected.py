@@ -221,6 +221,17 @@ def test_OE01_operation_evidence_travels_the_real_authenticated_path(
     assert payload['evidence_kind'] == 'operation_evidence', payload
     # It arrived through the runtime, so the receipt counters must show it.
     assert result['counters'].receipts_processed >= 1, result['counters'].as_dict()
+    # A legacy bookkeeping placeholder is not a device-reported completion. The
+    # same applied row must be selected after restart without creating a domain effect.
+    from iot.f04_domain_reconciliation import DomainReconciliationCoordinator, _receipt_verdict
+    assert _receipt_verdict('operation_evidence', oe[0][3]) is None
+    coord = DomainReconciliationCoordinator(ledger_conn=result['ledger'],
+        domains=_pump_bindings(result['service']), clock=result['clock'])
+    resumed = coord.resume_domain_reconciliation()
+    measurements = [x for x in resumed if x.get('kind') == 'operation_evidence']
+    assert measurements and measurements[0]['outcome'] == 'measurement_unqualified', resumed
+    assert measurements[0]['domain_advanced'] is False
+    assert result['service'].get(result['link'].operation_id)['status'] != 'confirmed'
 
 
 def test_OE05_state_only_result_cannot_confirm_delivery(

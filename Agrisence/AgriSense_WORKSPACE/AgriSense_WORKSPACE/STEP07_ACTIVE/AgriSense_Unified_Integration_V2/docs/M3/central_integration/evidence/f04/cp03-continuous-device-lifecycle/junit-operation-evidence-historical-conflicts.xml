@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="0.242" timestamp="2026-12-14T05:05:12.363157+00:00" hostname="e2b.local"><testcase classname="tests.test_f04_operation_evidence_connected" name="test_OE03_sufficient_measurements_confirm_through_the_domain" time="0.096"><failure message="iot.f04_domain_reconciliation.DomainReconciliationRefused: reconcile:no_admitted_durable_receipt (command 'cmd-46ae87e8251c4725a0849dc761214ad4' has no APPLIED 'result' receipt in the durable owner; a caller summary cannot authorize a domain transition)">tests/test_f04_operation_evidence_connected.py:463: in test_OE03_sufficient_measurements_confirm_through_the_domain
+    result = h['coord'].reconcile_on_receipt(h['command'], kind='result')
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+iot/f04_domain_reconciliation.py:534: in reconcile_on_receipt
+    raise DomainReconciliationRefused(
+E   iot.f04_domain_reconciliation.DomainReconciliationRefused: reconcile:no_admitted_durable_receipt (command 'cmd-46ae87e8251c4725a0849dc761214ad4' has no APPLIED 'result' receipt in the durable owner; a caller summary cannot authorize a domain transition)</failure></testcase><testcase classname="tests.test_f04_operation_evidence_connected" name="test_OE10_restart_after_admission_resumes_without_retransmission" time="0.041"><failure message="AssertionError: awaiting_confirmation&#10;assert 'awaiting_confirmation' == 'confirmed'&#10;  &#10;  - confirmed&#10;  + awaiting_confirmation">tests/test_f04_operation_evidence_connected.py:628: in test_OE10_restart_after_admission_resumes_without_retransmission
+    assert after['status'] == 'confirmed', after['status']
+E   AssertionError: awaiting_confirmation
+E   assert 'awaiting_confirmation' == 'confirmed'
+E     
+E     - confirmed
+E     + awaiting_confirmation</failure></testcase></testsuite></testsuites>
