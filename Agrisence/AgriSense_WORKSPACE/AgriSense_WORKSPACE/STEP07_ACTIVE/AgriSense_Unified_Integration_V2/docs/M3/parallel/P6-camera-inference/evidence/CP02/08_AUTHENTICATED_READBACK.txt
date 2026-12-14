@@ -1,0 +1,51 @@
+P6 CP01-CORRECTIVE + CP02 authenticated readback
+date_utc=2026-12-14T21:05:42Z
+
+== git ls-remote refs ==
+c4a80c63fea21d534bed9a0cb115bc8ec90f235f	refs/heads/arena/05177125-agrisence
+d80f903eb4d980c8e21d64447c31fc904f860a86	refs/heads/main
+41db190a46bd7427c0077035df8d13c0ceb34a22	refs/heads/parallel/central-integration
+3649cc69e16ecd49d80ca08a0bf806738a1f888f	refs/heads/parallel/p6-g03-camera-inference
+
+== local commit ==
+head=c4a80c63fea21d534bed9a0cb115bc8ec90f235f
+tree=854f21e44329c6b2b01a0d15c50065f6fb0cbdf6
+parent=051c8124ca84a79101fea4ac4606e64b49eb38f1
+
+== remote fetch and compare ==
+remote_arena_sha=c4a80c63fea21d534bed9a0cb115bc8ec90f235f
+remote_tree=854f21e44329c6b2b01a0d15c50065f6fb0cbdf6
+local_tree=854f21e44329c6b2b01a0d15c50065f6fb0cbdf6
+tree_match=YES
+
+== subtree hash comparison (P6 namespaces) ==
+docs/M3/parallel/P6-camera-inference local=6bdebd2aed9602744ce9261d897343c93a53e6ec remote=6bdebd2aed9602744ce9261d897343c93a53e6ec match=YES
+scripts/parallel/p6_camera_inference local=6810396b8455fde377b1cbff9a15648f30e4a252 remote=6810396b8455fde377b1cbff9a15648f30e4a252 match=YES
+tests/parallel/p6_camera_inference local=6a2d96e18d2c50f9166f81ee28abde2e3d7caa4c remote=6a2d96e18d2c50f9166f81ee28abde2e3d7caa4c match=YES
+
+== manifest blob + sha at published commit ==
+manifest_blob=9c2f054f1752ee33bf2d9be63afd7b6f394249f5
+manifest_sha256_local=247bdcab371d7685393b3b8104a49c17d3692e34d19fb954b85ef11588b1e5ad
+manifest_sha256_remote_blob=247bdcab371d7685393b3b8104a49c17d3692e34d19fb954b85ef11588b1e5ad
+
+== verify manifest against published tree (ref=commit) ==
+{
+  "valid": true,
+  "listed_paths": 59,
+  "expected_paths": 59,
+  "missing_paths": [],
+  "unexpected_paths": [],
+  "forbidden_paths": [],
+  "mismatches": [],
+  "hash_match_count": 59,
+  "byte_match_count": 59,
+  "entry_count_declared": 59,
+  "entry_count_actual": 59
+}
+
+== F01 unchanged at published commit ==
+f01_blob_at_remote=33b3d6330de56f6df14e97790a25e30c21a0f45f
+f01_sha256_at_remote=2798037d7aad2626723f629da272a2e69f1ff33de180b95a8661a8f9b0a58452
+
+== working tree clean ==
+status_porcelain_lines=1
