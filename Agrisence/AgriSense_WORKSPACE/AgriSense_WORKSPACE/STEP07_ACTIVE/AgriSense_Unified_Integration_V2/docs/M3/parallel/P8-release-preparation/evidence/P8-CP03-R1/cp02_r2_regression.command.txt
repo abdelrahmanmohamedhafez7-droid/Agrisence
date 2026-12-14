@@ -1,0 +1,4 @@
+Working directory: /home/user/Agrisence
+D=Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2
+PYTHONWARNINGS=error::ResourceWarning python "$D/scripts/parallel/p8_release_preparation/run_staging_tests.py" --tests "$D/tests/parallel/p8_release_preparation" --junit "$D/docs/M3/parallel/P8-release-preparation/evidence/P8-CP03-R1/cp02_r2_regression.junit.xml"
+Exit code: 0

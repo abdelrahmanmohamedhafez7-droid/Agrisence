@@ -1,0 +1,110 @@
+{
+  "authority": {
+    "deployment_authorized": false,
+    "migration": false,
+    "network_access": false,
+    "owner_database_access": false,
+    "package_installation": false,
+    "production_write": false,
+    "release_authorized": false,
+    "release_qualified": false
+  },
+  "backup": {
+    "artifact_bytes": 45056,
+    "artifact_sha256": "6185c9ab6e6143cf1c4cd7e2295b053c6878c58e0840b3144e55440d8b613d17",
+    "foreign_key_check": [],
+    "integrity_check": "ok",
+    "logical_sha256": "72e6fa150884426635038c5efd2def5523ce2c6cddb7c60a9495faa1d1636eb5",
+    "method": "sqlite3.Connection.backup",
+    "trusted_metadata": {
+      "application_id": 1345864497,
+      "artifact_bytes": 45056,
+      "artifact_sha256": "6185c9ab6e6143cf1c4cd7e2295b053c6878c58e0840b3144e55440d8b613d17",
+      "backup_format": "p8-synthetic-sqlite-online-backup-v1",
+      "fixture_schema_version": 1,
+      "logical_inventory": {
+        "synthetic_audit_history": {
+          "row_count": 3,
+          "rows_sha256": "83e21fa431d123110d9367c2ef4747c2867a0dd01cfd48d5f5471f2f45543d1b"
+        },
+        "synthetic_child": {
+          "row_count": 3,
+          "rows_sha256": "da89ba52d7e84b19b075ecd738df260ae7c345de99421d1eb38013412534717f"
+        },
+        "synthetic_parent": {
+          "row_count": 2,
+          "rows_sha256": "84c634423cb242fda15a44e69f0cebee02a92c329caf7ee9d603f80cf9594226"
+        },
+        "synthetic_session_history": {
+          "row_count": 2,
+          "rows_sha256": "84a9812f209ea714e37f0b80c2ba123cfe0f909e67d679bb18042afd36f80cc5"
+        }
+      },
+      "logical_sha256": "72e6fa150884426635038c5efd2def5523ce2c6cddb7c60a9495faa1d1636eb5",
+      "metadata_schema_version": 1,
+      "schema_sha256": "c8dfde7ff76b9e786fec8c43723e42489297c28344a07ac1744297a3c5690bb4",
+      "user_version": 1
+    }
+  },
+  "cleanup": "private TemporaryDirectory allocation removed after report construction",
+  "fixture": {
+    "application_id": 1345864497,
+    "schema_version": 1,
+    "source_logical_state_preserved": true,
+    "table_row_inventory": {
+      "synthetic_audit_history": {
+        "row_count": 3,
+        "rows_sha256": "83e21fa431d123110d9367c2ef4747c2867a0dd01cfd48d5f5471f2f45543d1b"
+      },
+      "synthetic_child": {
+        "row_count": 3,
+        "rows_sha256": "da89ba52d7e84b19b075ecd738df260ae7c345de99421d1eb38013412534717f"
+      },
+      "synthetic_parent": {
+        "row_count": 2,
+        "rows_sha256": "84c634423cb242fda15a44e69f0cebee02a92c329caf7ee9d603f80cf9594226"
+      },
+      "synthetic_session_history": {
+        "row_count": 2,
+        "rows_sha256": "84a9812f209ea714e37f0b80c2ba123cfe0f909e67d679bb18042afd36f80cc5"
+      }
+    },
+    "uncommitted_rows_in_backup": 0,
+    "wal_bytes_at_backup_start": 107152
+  },
+  "raw_main_file_only_control": {
+    "equivalent_to_wal_snapshot": false,
+    "result": "rejected-by-schema-or-integrity-check:RehearsalError"
+  },
+  "restore": {
+    "backup_source_conserved": true,
+    "foreign_key_check": [],
+    "integrity_check": "ok",
+    "logical_sha256": "72e6fa150884426635038c5efd2def5523ce2c6cddb7c60a9495faa1d1636eb5",
+    "matches_trusted_source": true
+  },
+  "runtime": {
+    "python": "3.11.2",
+    "sqlite": "3.40.1"
+  },
+  "schema_version": 2,
+  "scope": "private disposable CP03-R1 synthetic fixtures only",
+  "state": "PASS",
+  "trusted_release_content_check": {
+    "classification": "TRUSTED_EXPECTED_IDENTITY_AND_CONTENT_VERIFIED",
+    "deployment_authorized": false,
+    "merge_authorized": false,
+    "network_access": false,
+    "note": "identity and bytes verified against separate expected input; no owner/release/deployment decision is made",
+    "qualification_evidence_classified_as_acceptance": false,
+    "read_only": true,
+    "release_authorized": false,
+    "release_id": "synthetic-p8-cp03-r1-fixture",
+    "release_qualified": false,
+    "release_version": "0.1.0-synthetic",
+    "state": "PASS",
+    "verified_artifacts": 3,
+    "verified_bytes": 140,
+    "verified_qualification_evidence": 1
+  }
+}

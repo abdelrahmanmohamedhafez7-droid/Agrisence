@@ -1,0 +1,5 @@
+Python: 3.11.2 (main, Apr 8 2026, 01:58:00) [GCC 12.2.0]
+SQLite runtime: 3.40.1
+Platform: Linux-6.1.158+-x86_64-with-glibc2.36
+Working directory: /home/user/Agrisence
+Resource warning policy for all three test runners and standalone rehearsal: PYTHONWARNINGS=error::ResourceWarning

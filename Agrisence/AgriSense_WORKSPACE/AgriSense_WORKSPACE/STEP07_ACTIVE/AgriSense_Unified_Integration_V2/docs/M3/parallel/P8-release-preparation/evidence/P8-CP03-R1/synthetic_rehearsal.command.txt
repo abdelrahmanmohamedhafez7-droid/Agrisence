@@ -1,0 +1,4 @@
+Working directory: /home/user/Agrisence
+D=Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2
+PYTHONWARNINGS=error::ResourceWarning python "$D/scripts/parallel/p8_release_preparation/run_synthetic_rehearsal.py"
+Exit code: 0

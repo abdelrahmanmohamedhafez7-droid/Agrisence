@@ -1,0 +1,923 @@
+{
+  "schema_version": 1,
+  "directive": "07",
+  "checkpoint": "P8_CP03_R1",
+  "disposition": "EXECUTED_SYNTHETIC_ONLY_PENDING_PUBLICATION; CP03_NOT_ACCEPTED",
+  "execution_entry": {
+    "head": "6f4e1b071cb82925b56cc2e891b8ff02b7b7d4d5",
+    "tree": "483d5d20a1f07c3891857884c65f2bcaff79a87d",
+    "parent": "3940e1e678c112503a020900d9057a44a0edf4ef",
+    "manifest_bytes": 34101,
+    "manifest_sha256": "75c1b0f86020b8f07e4d9c472fd2164c59eff835e0b064ec8cfe81a7ea0b456c"
+  },
+  "formal_cp02_acceptance": {
+    "state": "GRANTED_BY_INDEPENDENT_CENTRAL",
+    "record": "../P8-CP02-R2/INDEPENDENT_CENTRAL_FORMAL_ACCEPTANCE.md",
+    "official_ref": "refs/heads/parallel/p8-m5-release-preparation",
+    "official_head": "3940e1e678c112503a020900d9057a44a0edf4ef"
+  },
+  "runtime": {
+    "python": "3.11.2",
+    "sqlite": "3.40.1",
+    "platform": "Linux x86_64; glibc 2.36",
+    "working_directory": "/home/user/Agrisence",
+    "warnings_policy": "PYTHONWARNINGS=error::ResourceWarning"
+  },
+  "commands": {
+    "cp01": "PYTHONWARNINGS=error::ResourceWarning python scripts/parallel/p8_release_preparation/run_cp01_regression.py --tests tests/parallel/p8_release_preparation --junit docs/M3/parallel/P8-release-preparation/evidence/P8-CP03-R1/cp01_regression.junit.xml",
+    "cp02_r2": "PYTHONWARNINGS=error::ResourceWarning python scripts/parallel/p8_release_preparation/run_staging_tests.py --tests tests/parallel/p8_release_preparation --junit docs/M3/parallel/P8-release-preparation/evidence/P8-CP03-R1/cp02_r2_regression.junit.xml",
+    "cp03_r1": "PYTHONWARNINGS=error::ResourceWarning python scripts/parallel/p8_release_preparation/run_cp03_synthetic_tests.py --project-root Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2 --junit docs/M3/parallel/P8-release-preparation/evidence/P8-CP03-R1/cp03_r1.junit.xml",
+    "synthetic_rehearsal": "PYTHONWARNINGS=error::ResourceWarning python scripts/parallel/p8_release_preparation/run_synthetic_rehearsal.py",
+    "production_inventory": "python scripts/parallel/p8_release_preparation/validate_inventory.py --inventory docs/M3/parallel/P8-release-preparation/SOURCE_INVENTORY.json --repo-root /home/user/Agrisence"
+  },
+  "test_suites": {
+    "cp01_regression": {
+      "collected": 28,
+      "passed": 28,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "nodes": [
+        {
+          "node_id": "test_validate_inventory.InventoryValidationTests.test_duplicate_source_id_is_rejected",
+          "status": "PASS",
+          "inventory_id": "P8-CP01-T01"
+        },
+        {
+          "node_id": "test_validate_inventory.InventoryValidationTests.test_duplicate_test_node_id_is_rejected",
+          "status": "PASS",
+          "inventory_id": "P8-CP01-R1-T02"
+        },
+        {
+          "node_id": "test_validate_inventory.InventoryValidationTests.test_duplicate_test_record_id_is_rejected",
+          "status": "PASS",
+          "inventory_id": "P8-CP01-R1-T01"
+        },
+        {
+          "node_id": "test_validate_inventory.InventoryValidationTests.test_empty_test_node_id_is_rejected",
+          "status": "PASS",
+          "inventory_id": "P8-CP01-R1-T03"
+        },
+        {
+          "node_id": "test_validate_inventory.InventoryValidationTests.test_malformed_commit_or_hash_is_rejected",
+          "status": "PASS",
+          "inventory_id": "P8-CP01-T02"
+        },
+        {
+          "node_id": "test_validate_inventory.InventoryValidationTests.test_malformed_json_is_rejected_by_loader_boundary",
+          "status": "PASS",
+          "inventory_id": "P8-CP01-T03"
+        },
+        {
+          "node_id": "test_validate_inventory.InventoryValidationTests.test_malformed_test_node_id_is_rejected",
+          "status": "PASS",
+          "inventory_id": "P8-CP01-R1-T04"
+        },
+        {
+          "node_id": "test_validate_inventory.InventoryValidationTests.test_missing_required_top_level_field_is_rejected",
+          "status": "PASS",
+          "inventory_id": "P8-CP01-T04"
+        },
+        {
+          "node_id": "test_validate_inventory.InventoryValidationTests.test_missing_source_identity_field_is_rejected",
+          "status": "PASS",
+          "inventory_id": "P8-CP01-T05"
+        },
+        {
+          "node_id": "test_validate_inventory.InventoryValidationTests.test_missing_source_path_is_rejected",
+          "status": "PASS",
+          "inventory_id": "P8-CP01-T06"
+        },
+        {
+          "node_id": "test_validate_inventory.InventoryValidationTests.test_missing_trusted_repository_identity_is_rejected",
+          "status": "PASS",
+          "inventory_id": "P8-CP01-R1-T07"
+        },
+        {
+          "node_id": "test_validate_inventory.InventoryValidationTests.test_out_of_allowlist_path_is_rejected",
+          "status": "PASS",
+          "inventory_id": "P8-CP01-T07"
+        },
+        {
+          "node_id": "test_validate_inventory.InventoryValidationTests.test_path_traversal_is_rejected",
+          "status": "PASS",
+          "inventory_id": "P8-CP01-T08"
+        },
+        {
+          "node_id": "test_validate_inventory.InventoryValidationTests.test_protected_path_is_rejected",
+          "status": "PASS",
+          "inventory_id": "P8-CP01-T09"
+        },
+        {
+          "node_id": "test_validate_inventory.InventoryValidationTests.test_test_exclusions_require_explicit_scope_and_reason",
+          "status": "PASS",
+          "inventory_id": "P8-CP01-T10"
+        },
+        {
+          "node_id": "test_validate_inventory.InventoryValidationTests.test_unknown_assertion_reference_is_rejected",
+          "status": "PASS",
+          "inventory_id": "P8-CP01-T11"
+        },
+        {
+          "node_id": "test_validate_inventory.InventoryValidationTests.test_unknown_status_is_rejected",
+          "status": "PASS",
+          "inventory_id": "P8-CP01-T12"
+        },
+        {
+          "node_id": "test_validate_inventory.InventoryValidationTests.test_unknown_test_state_is_rejected",
+          "status": "PASS",
+          "inventory_id": "P8-CP01-T13"
+        },
+        {
+          "node_id": "test_validate_inventory.InventoryValidationTests.test_valid_inventory_resolves_exact_immutable_source",
+          "status": "PASS",
+          "inventory_id": "P8-CP01-T14"
+        },
+        {
+          "node_id": "test_validate_inventory.InventoryValidationTests.test_write_manifest_cannot_be_silently_narrowed",
+          "status": "PASS",
+          "inventory_id": "P8-CP01-T15"
+        },
+        {
+          "node_id": "test_validate_inventory.InventoryValidationTests.test_wrong_blob_identity_is_rejected",
+          "status": "PASS",
+          "inventory_id": "P8-CP01-T16"
+        },
+        {
+          "node_id": "test_validate_inventory.InventoryValidationTests.test_wrong_execution_subject_parent_is_rejected",
+          "status": "PASS",
+          "inventory_id": "P8-CP01-T17"
+        },
+        {
+          "node_id": "test_validate_inventory.InventoryValidationTests.test_wrong_execution_subject_tree_is_rejected",
+          "status": "PASS",
+          "inventory_id": "P8-CP01-T18"
+        },
+        {
+          "node_id": "test_validate_inventory.InventoryValidationTests.test_wrong_sha256_is_rejected",
+          "status": "PASS",
+          "inventory_id": "P8-CP01-T19"
+        },
+        {
+          "node_id": "test_validate_inventory.InventoryValidationTests.test_wrong_source_ref_binding_is_rejected",
+          "status": "PASS",
+          "inventory_id": "P8-CP01-T20"
+        },
+        {
+          "node_id": "test_validate_inventory.InventoryValidationTests.test_wrong_tree_is_rejected",
+          "status": "PASS",
+          "inventory_id": "P8-CP01-T21"
+        },
+        {
+          "node_id": "test_validate_inventory.InventoryValidationTests.test_wrong_trusted_repository_id_is_rejected",
+          "status": "PASS",
+          "inventory_id": "P8-CP01-R1-T06"
+        },
+        {
+          "node_id": "test_validate_inventory.InventoryValidationTests.test_wrong_trusted_repository_name_is_rejected",
+          "status": "PASS",
+          "inventory_id": "P8-CP01-R1-T05"
+        }
+      ]
+    },
+    "cp02_r2_regression": {
+      "collected": 37,
+      "passed": 37,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "nodes": [
+        {
+          "node_id": "test_staging_preflight.DocumentationConsistencyTests.test_docs_and_entrypoint_are_linked_and_no_execution_claim",
+          "status": "PASS",
+          "inventory_id": "P8-CP02-R2-T01"
+        },
+        {
+          "node_id": "test_staging_preflight.DocumentationConsistencyTests.test_documentation_entrypoints_match_source",
+          "status": "PASS",
+          "inventory_id": "P8-CP02-R2-T02"
+        },
+        {
+          "node_id": "test_staging_preflight.IdentityAndConfigurationTests.test_actual_git_and_artifact_identity_are_read_not_caller_claimed",
+          "status": "PASS",
+          "inventory_id": "P8-CP02-R2-T03"
+        },
+        {
+          "node_id": "test_staging_preflight.IdentityAndConfigurationTests.test_allocation_limits_bound_host_cpu_and_memory",
+          "status": "PASS",
+          "inventory_id": "P8-CP02-R2-T04"
+        },
+        {
+          "node_id": "test_staging_preflight.IdentityAndConfigurationTests.test_artifact_length_and_path_safety_are_independently_enforced",
+          "status": "PASS",
+          "inventory_id": "P8-CP02-R2-T05"
+        },
+        {
+          "node_id": "test_staging_preflight.IdentityAndConfigurationTests.test_cli_configuration_failure_not_masked_by_unavailable_resources",
+          "status": "PASS",
+          "inventory_id": "P8-CP02-R2-T06"
+        },
+        {
+          "node_id": "test_staging_preflight.IdentityAndConfigurationTests.test_db_path_must_be_absolute_and_outside_checkout",
+          "status": "PASS",
+          "inventory_id": "P8-CP02-R2-T07"
+        },
+        {
+          "node_id": "test_staging_preflight.IdentityAndConfigurationTests.test_deterministic_resource_configuration_result_precedence",
+          "status": "PASS",
+          "inventory_id": "P8-CP02-R2-T08"
+        },
+        {
+          "node_id": "test_staging_preflight.IdentityAndConfigurationTests.test_disposable_counterfactual_mutations_trip_regression_assertions",
+          "status": "PASS",
+          "inventory_id": "P8-CP02-R2-T09"
+        },
+        {
+          "node_id": "test_staging_preflight.IdentityAndConfigurationTests.test_docs_head_and_wrong_tree_are_rejected",
+          "status": "PASS",
+          "inventory_id": "P8-CP02-R2-T10"
+        },
+        {
+          "node_id": "test_staging_preflight.IdentityAndConfigurationTests.test_dotenv_rejects_duplicate_and_unquoted_value_not_interpolated",
+          "status": "PASS",
+          "inventory_id": "P8-CP02-R2-T11"
+        },
+        {
+          "node_id": "test_staging_preflight.IdentityAndConfigurationTests.test_exact_p1_executable_identity_passes",
+          "status": "PASS",
+          "inventory_id": "P8-CP02-R2-T12"
+        },
+        {
+          "node_id": "test_staging_preflight.IdentityAndConfigurationTests.test_invalid_tensorflow_log_level_rejected",
+          "status": "PASS",
+          "inventory_id": "P8-CP02-R2-T13"
+        },
+        {
+          "node_id": "test_staging_preflight.IdentityAndConfigurationTests.test_invalid_timezone_name_rejected",
+          "status": "PASS",
+          "inventory_id": "P8-CP02-R2-T14"
+        },
+        {
+          "node_id": "test_staging_preflight.IdentityAndConfigurationTests.test_non_mapping_configuration_is_structured_and_does_not_raise",
+          "status": "PASS",
+          "inventory_id": "P8-CP02-R2-T15"
+        },
+        {
+          "node_id": "test_staging_preflight.IdentityAndConfigurationTests.test_nonplaceholder_secret_is_not_claimed_as_verified_credential",
+          "status": "PASS",
+          "inventory_id": "P8-CP02-R2-T16"
+        },
+        {
+          "node_id": "test_staging_preflight.IdentityAndConfigurationTests.test_placeholder_secret_rejected_without_echoing_value",
+          "status": "PASS",
+          "inventory_id": "P8-CP02-R2-T17"
+        },
+        {
+          "node_id": "test_staging_preflight.IdentityAndConfigurationTests.test_profiles_require_explicit_profile_and_required_guarded_values",
+          "status": "PASS",
+          "inventory_id": "P8-CP02-R2-T18"
+        },
+        {
+          "node_id": "test_staging_preflight.IdentityAndConfigurationTests.test_relative_mosquitto_executable_rejected",
+          "status": "PASS",
+          "inventory_id": "P8-CP02-R2-T19"
+        },
+        {
+          "node_id": "test_staging_preflight.IdentityAndConfigurationTests.test_relative_openssl_configuration_rejected",
+          "status": "PASS",
+          "inventory_id": "P8-CP02-R2-T20"
+        },
+        {
+          "node_id": "test_staging_preflight.IdentityAndConfigurationTests.test_runtime_observations_are_read_only_and_do_not_claim_qualification",
+          "status": "PASS",
+          "inventory_id": "P8-CP02-R2-T21"
+        },
+        {
+          "node_id": "test_staging_preflight.IdentityAndConfigurationTests.test_source_commit_and_tree_must_both_match_reviewed_release",
+          "status": "PASS",
+          "inventory_id": "P8-CP02-R2-T22"
+        },
+        {
+          "node_id": "test_staging_preflight.IdentityAndConfigurationTests.test_source_ranges_and_guarded_path_relations",
+          "status": "PASS",
+          "inventory_id": "P8-CP02-R2-T23"
+        },
+        {
+          "node_id": "test_staging_preflight.IdentityAndConfigurationTests.test_traversal_run_identifier_rejected",
+          "status": "PASS",
+          "inventory_id": "P8-CP02-R2-T24"
+        },
+        {
+          "node_id": "test_staging_preflight.IdentityAndConfigurationTests.test_typed_numeric_and_placeholder_values_fail_closed",
+          "status": "PASS",
+          "inventory_id": "P8-CP02-R2-T25"
+        },
+        {
+          "node_id": "test_staging_preflight.IdentityAndConfigurationTests.test_unknown_cgroup_constraints_never_fall_back_to_host_capacity",
+          "status": "PASS",
+          "inventory_id": "P8-CP02-R2-T26"
+        },
+        {
+          "node_id": "test_staging_preflight.IdentityAndConfigurationTests.test_unsafe_bind_weather_cors_and_forbidden_db_alias_rejected",
+          "status": "PASS",
+          "inventory_id": "P8-CP02-R2-T27"
+        },
+        {
+          "node_id": "test_staging_preflight.IdentityAndConfigurationTests.test_untrusted_library_search_path_rejected",
+          "status": "PASS",
+          "inventory_id": "P8-CP02-R2-T28"
+        },
+        {
+          "node_id": "test_staging_preflight.ResourceGateTests.test_each_floor_fails_just_below_exact_value",
+          "status": "PASS",
+          "inventory_id": "P8-CP02-R2-T29"
+        },
+        {
+          "node_id": "test_staging_preflight.ResourceGateTests.test_exact_thresholds_pass_except_per_wheel_not_measured",
+          "status": "PASS",
+          "inventory_id": "P8-CP02-R2-T30"
+        },
+        {
+          "node_id": "test_staging_preflight.ResourceGateTests.test_measurement_path_must_already_exist",
+          "status": "PASS",
+          "inventory_id": "P8-CP02-R2-T31"
+        },
+        {
+          "node_id": "test_staging_preflight.ResourceGateTests.test_unknown_is_unavailable_not_zero",
+          "status": "PASS",
+          "inventory_id": "P8-CP02-R2-T32"
+        },
+        {
+          "node_id": "test_staging_preflight.ResourceGateTests.test_wrong_platform_and_glibc_fail",
+          "status": "PASS",
+          "inventory_id": "P8-CP02-R2-T33"
+        },
+        {
+          "node_id": "test_staging_preflight.StagingAndRollbackGateTests.test_all_explicit_staging_evidence_passes_design_gate_only",
+          "status": "PASS",
+          "inventory_id": "P8-CP02-R2-T34"
+        },
+        {
+          "node_id": "test_staging_preflight.StagingAndRollbackGateTests.test_all_future_staging_gates_required",
+          "status": "PASS",
+          "inventory_id": "P8-CP02-R2-T35"
+        },
+        {
+          "node_id": "test_staging_preflight.StagingAndRollbackGateTests.test_rollback_is_blocked_without_each_prerequisite",
+          "status": "PASS",
+          "inventory_id": "P8-CP02-R2-T36"
+        },
+        {
+          "node_id": "test_staging_preflight.StagingAndRollbackGateTests.test_rollback_prerequisites_are_explicit_and_nonexecuting",
+          "status": "PASS",
+          "inventory_id": "P8-CP02-R2-T37"
+        }
+      ]
+    },
+    "cp03_r1": {
+      "collected": 62,
+      "passed": 62,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "nodes": [
+        {
+          "node_id": "test_cp03_synthetic.BackupNegativeControlTests.test_causal_destination_containment_and_no_overwrite_gate",
+          "status": "PASS",
+          "inventory_id": "P8-CP03-R1-T001"
+        },
+        {
+          "node_id": "test_cp03_synthetic.BackupNegativeControlTests.test_causal_expected_artifact_set_gate_detects_manifest_reduction",
+          "status": "PASS",
+          "inventory_id": "P8-CP03-R1-T002"
+        },
+        {
+          "node_id": "test_cp03_synthetic.BackupNegativeControlTests.test_causal_relational_logical_verification_rejects_valid_outer_hash_orphan",
+          "status": "PASS",
+          "inventory_id": "P8-CP03-R1-T003"
+        },
+        {
+          "node_id": "test_cp03_synthetic.BackupNegativeControlTests.test_causal_schema_contract_version_gate_detects_mutated_identity",
+          "status": "PASS",
+          "inventory_id": "P8-CP03-R1-T004"
+        },
+        {
+          "node_id": "test_cp03_synthetic.BackupNegativeControlTests.test_causal_trusted_artifact_digest_gate_detects_mutated_expectation",
+          "status": "PASS",
+          "inventory_id": "P8-CP03-R1-T005"
+        },
+        {
+          "node_id": "test_cp03_synthetic.BackupNegativeControlTests.test_causal_trusted_byte_length_gate_detects_mutated_expectation",
+          "status": "PASS",
+          "inventory_id": "P8-CP03-R1-T006"
+        },
+        {
+          "node_id": "test_cp03_synthetic.BackupNegativeControlTests.test_causal_wal_snapshot_gate_differs_from_raw_main_copy",
+          "status": "PASS",
+          "inventory_id": "P8-CP03-R1-T007"
+        },
+        {
+          "node_id": "test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_absolute_artifact_path_is_rejected",
+          "status": "PASS",
+          "inventory_id": "P8-CP03-R1-T008"
+        },
+        {
+          "node_id": "test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_boolean_repository_id_is_rejected_even_when_equal_to_integer",
+          "status": "PASS",
+          "inventory_id": "P8-CP03-R1-T009"
+        },
+        {
+          "node_id": "test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_boolean_schema_version_is_not_accepted_as_integer",
+          "status": "PASS",
+          "inventory_id": "P8-CP03-R1-T010"
+        },
+        {
+          "node_id": "test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_caller_authorization_flag_cannot_promote_release_or_deployment",
+          "status": "PASS",
+          "inventory_id": "P8-CP03-R1-T011"
+        },
+        {
+          "node_id": "test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_duplicate_json_keys_are_rejected",
+          "status": "PASS",
+          "inventory_id": "P8-CP03-R1-T012"
+        },
+        {
+          "node_id": "test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_duplicate_manifest_entries_are_rejected",
+          "status": "PASS",
+          "inventory_id": "P8-CP03-SYN-T01"
+        },
+        {
+          "node_id": "test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_exact_manifest_and_artifact_are_accepted_read_only",
+          "status": "PASS",
+          "inventory_id": "P8-CP03-SYN-T02"
+        },
+        {
+          "node_id": "test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_incomplete_trusted_expectations_fail_closed",
+          "status": "PASS",
+          "inventory_id": "P8-CP03-R1-T013"
+        },
+        {
+          "node_id": "test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_manifest_self_declared_reduced_artifact_set_is_rejected",
+          "status": "PASS",
+          "inventory_id": "P8-CP03-R1-T014"
+        },
+        {
+          "node_id": "test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_missing_qualification_evidence_prevents_verified_release_identity",
+          "status": "PASS",
+          "inventory_id": "P8-CP03-R1-T015"
+        },
+        {
+          "node_id": "test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_missing_required_artifact_is_rejected",
+          "status": "PASS",
+          "inventory_id": "P8-CP03-R1-T016"
+        },
+        {
+          "node_id": "test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_modified_file_fails_digest_check",
+          "status": "PASS",
+          "inventory_id": "P8-CP03-SYN-T03"
+        },
+        {
+          "node_id": "test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_noncanonical_path_alias_is_rejected",
+          "status": "PASS",
+          "inventory_id": "P8-CP03-SYN-T12"
+        },
+        {
+          "node_id": "test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_symlink_anywhere_in_artifact_tree_is_rejected",
+          "status": "PASS",
+          "inventory_id": "P8-CP03-SYN-T04"
+        },
+        {
+          "node_id": "test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_total_byte_bound_is_enforced",
+          "status": "PASS",
+          "inventory_id": "P8-CP03-SYN-T05"
+        },
+        {
+          "node_id": "test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_traversal_path_is_rejected",
+          "status": "PASS",
+          "inventory_id": "P8-CP03-SYN-T06"
+        },
+        {
+          "node_id": "test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_unexpected_artifact_is_rejected",
+          "status": "PASS",
+          "inventory_id": "P8-CP03-R1-T017"
+        },
+        {
+          "node_id": "test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_unlisted_file_fails_exact_membership",
+          "status": "PASS",
+          "inventory_id": "P8-CP03-SYN-T07"
+        },
+        {
+          "node_id": "test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_unsafe_relative_path_is_rejected",
+          "status": "PASS",
+          "inventory_id": "P8-CP03-R1-T018"
+        },
+        {
+          "node_id": "test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_valid_explicitly_bound_synthetic_release_identity_is_verified",
+          "status": "PASS",
+          "inventory_id": "P8-CP03-R1-T019"
+        },
+        {
+          "node_id": "test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_valid_file_hashes_and_synthetic_evidence_do_not_qualify_release",
+          "status": "PASS",
+          "inventory_id": "P8-CP03-R1-T020"
+        },
+        {
+          "node_id": "test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_wrong_artifact_length_is_rejected",
+          "status": "PASS",
+          "inventory_id": "P8-CP03-R1-T021"
+        },
+        {
+          "node_id": "test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_wrong_artifact_mode_or_type_is_rejected",
+          "status": "PASS",
+          "inventory_id": "P8-CP03-R1-T022"
+        },
+        {
+          "node_id": "test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_wrong_artifact_sha256_is_rejected",
+          "status": "PASS",
+          "inventory_id": "P8-CP03-R1-T023"
+        },
+        {
+          "node_id": "test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_wrong_contract_or_registry_identity_is_rejected",
+          "status": "PASS",
+          "inventory_id": "P8-CP03-R1-T024"
+        },
+        {
+          "node_id": "test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_wrong_release_identifier_is_rejected",
+          "status": "PASS",
+          "inventory_id": "P8-CP03-R1-T025"
+        },
+        {
+          "node_id": "test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_wrong_release_manifest_schema_version_is_rejected",
+          "status": "PASS",
+          "inventory_id": "P8-CP03-R1-T026"
+        },
+        {
+          "node_id": "test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_wrong_release_version_is_rejected",
+          "status": "PASS",
+          "inventory_id": "P8-CP03-R1-T027"
+        },
+        {
+          "node_id": "test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_wrong_repository_identity_is_rejected",
+          "status": "PASS",
+          "inventory_id": "P8-CP03-R1-T028"
+        },
+        {
+          "node_id": "test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_wrong_source_commit_or_tree_is_rejected",
+          "status": "PASS",
+          "inventory_id": "P8-CP03-R1-T029"
+        },
+        {
+          "node_id": "test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_arbitrary_existing_root_is_not_an_authorized_campaign_allocation",
+          "status": "PASS",
+          "inventory_id": "P8-CP03-R1-T030"
+        },
+        {
+          "node_id": "test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_committed_wal_is_captured_uncommitted_record_is_excluded_and_source_preserved",
+          "status": "PASS",
+          "inventory_id": "P8-CP03-R1-T031"
+        },
+        {
+          "node_id": "test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_controlled_restore_interruption_cleans_only_owned_stage",
+          "status": "PASS",
+          "inventory_id": "P8-CP03-R1-T032"
+        },
+        {
+          "node_id": "test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_corruption_truncation_fails_from_trusted_length_and_hash",
+          "status": "PASS",
+          "inventory_id": "P8-CP03-R1-T033"
+        },
+        {
+          "node_id": "test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_existing_destination_is_never_overwritten",
+          "status": "PASS",
+          "inventory_id": "P8-CP03-SYN-T08"
+        },
+        {
+          "node_id": "test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_existing_restore_destination_is_unchanged",
+          "status": "PASS",
+          "inventory_id": "P8-CP03-R1-T034"
+        },
+        {
+          "node_id": "test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_foreign_key_inconsistency_fails_even_when_integrity_and_outer_hash_are_valid",
+          "status": "PASS",
+          "inventory_id": "P8-CP03-R1-T035"
+        },
+        {
+          "node_id": "test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_malformed_trusted_backup_metadata_is_refused",
+          "status": "PASS",
+          "inventory_id": "P8-CP03-R1-T036"
+        },
+        {
+          "node_id": "test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_missing_backup_is_refused_without_creating_restore_destination",
+          "status": "PASS",
+          "inventory_id": "P8-CP03-R1-T037"
+        },
+        {
+          "node_id": "test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_missing_trusted_backup_metadata_is_refused",
+          "status": "PASS",
+          "inventory_id": "P8-CP03-R1-T038"
+        },
+        {
+          "node_id": "test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_non_sqlite_input_leaves_no_failed_destination_or_stage",
+          "status": "PASS",
+          "inventory_id": "P8-CP03-R1-T039"
+        },
+        {
+          "node_id": "test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_online_backup_captures_committed_wal_content_without_copying_sidecars",
+          "status": "PASS",
+          "inventory_id": "P8-CP03-SYN-T09"
+        },
+        {
+          "node_id": "test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_outside_root_restore_destination_is_rejected",
+          "status": "PASS",
+          "inventory_id": "P8-CP03-R1-T040"
+        },
+        {
+          "node_id": "test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_raw_main_file_only_copy_is_not_equivalent_to_wal_aware_snapshot",
+          "status": "PASS",
+          "inventory_id": "P8-CP03-R1-T041"
+        },
+        {
+          "node_id": "test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_recomputed_outer_hash_does_not_hide_logical_corruption",
+          "status": "PASS",
+          "inventory_id": "P8-CP03-R1-T042"
+        },
+        {
+          "node_id": "test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_restore_creates_new_database_with_matching_logical_digest",
+          "status": "PASS",
+          "inventory_id": "P8-CP03-SYN-T10"
+        },
+        {
+          "node_id": "test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_source_and_backup_files_are_conserved_across_restore",
+          "status": "PASS",
+          "inventory_id": "P8-CP03-R1-T043"
+        },
+        {
+          "node_id": "test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_supported_fixture_has_related_constraints_and_expected_inventory",
+          "status": "PASS",
+          "inventory_id": "P8-CP03-R1-T044"
+        },
+        {
+          "node_id": "test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_symlinked_destination_and_traversal_are_rejected",
+          "status": "PASS",
+          "inventory_id": "P8-CP03-R1-T045"
+        },
+        {
+          "node_id": "test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_traversal_and_outside_root_sources_are_rejected",
+          "status": "PASS",
+          "inventory_id": "P8-CP03-SYN-T11"
+        },
+        {
+          "node_id": "test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_trusted_logical_inventory_mismatch_is_rejected",
+          "status": "PASS",
+          "inventory_id": "P8-CP03-R1-T046"
+        },
+        {
+          "node_id": "test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_unsupported_schema_version_is_rejected_before_restore_publication",
+          "status": "PASS",
+          "inventory_id": "P8-CP03-R1-T047"
+        },
+        {
+          "node_id": "test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_wrong_expected_backup_byte_length_fails_before_sqlite_or_destination",
+          "status": "PASS",
+          "inventory_id": "P8-CP03-R1-T048"
+        },
+        {
+          "node_id": "test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_wrong_expected_backup_sha256_fails_before_sqlite_or_destination",
+          "status": "PASS",
+          "inventory_id": "P8-CP03-R1-T049"
+        },
+        {
+          "node_id": "test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_wrong_fixture_schema_version_is_rejected_before_backup_destination",
+          "status": "PASS",
+          "inventory_id": "P8-CP03-R1-T050"
+        }
+      ]
+    }
+  },
+  "totals": {
+    "unique_collected": 127,
+    "passed": 127,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "new_cp03_r1_unique_nodes": 50
+  },
+  "inventory_validation": {
+    "state": "INVENTORY_VALID",
+    "source_records": 118,
+    "test_inventory_records": 127,
+    "exclusions": 15,
+    "log": "inventory_validation.log"
+  },
+  "actual_rehearsal": {
+    "authority": {
+      "deployment_authorized": false,
+      "migration": false,
+      "network_access": false,
+      "owner_database_access": false,
+      "package_installation": false,
+      "production_write": false,
+      "release_authorized": false,
+      "release_qualified": false
+    },
+    "backup": {
+      "artifact_bytes": 45056,
+      "artifact_sha256": "6185c9ab6e6143cf1c4cd7e2295b053c6878c58e0840b3144e55440d8b613d17",
+      "foreign_key_check": [],
+      "integrity_check": "ok",
+      "logical_sha256": "72e6fa150884426635038c5efd2def5523ce2c6cddb7c60a9495faa1d1636eb5",
+      "method": "sqlite3.Connection.backup",
+      "trusted_metadata": {
+        "application_id": 1345864497,
+        "artifact_bytes": 45056,
+        "artifact_sha256": "6185c9ab6e6143cf1c4cd7e2295b053c6878c58e0840b3144e55440d8b613d17",
+        "backup_format": "p8-synthetic-sqlite-online-backup-v1",
+        "fixture_schema_version": 1,
+        "logical_inventory": {
+          "synthetic_audit_history": {
+            "row_count": 3,
+            "rows_sha256": "83e21fa431d123110d9367c2ef4747c2867a0dd01cfd48d5f5471f2f45543d1b"
+          },
+          "synthetic_child": {
+            "row_count": 3,
+            "rows_sha256": "da89ba52d7e84b19b075ecd738df260ae7c345de99421d1eb38013412534717f"
+          },
+          "synthetic_parent": {
+            "row_count": 2,
+            "rows_sha256": "84c634423cb242fda15a44e69f0cebee02a92c329caf7ee9d603f80cf9594226"
+          },
+          "synthetic_session_history": {
+            "row_count": 2,
+            "rows_sha256": "84a9812f209ea714e37f0b80c2ba123cfe0f909e67d679bb18042afd36f80cc5"
+          }
+        },
+        "logical_sha256": "72e6fa150884426635038c5efd2def5523ce2c6cddb7c60a9495faa1d1636eb5",
+        "metadata_schema_version": 1,
+        "schema_sha256": "c8dfde7ff76b9e786fec8c43723e42489297c28344a07ac1744297a3c5690bb4",
+        "user_version": 1
+      }
+    },
+    "cleanup": "private TemporaryDirectory allocation removed after report construction",
+    "fixture": {
+      "application_id": 1345864497,
+      "schema_version": 1,
+      "source_logical_state_preserved": true,
+      "table_row_inventory": {
+        "synthetic_audit_history": {
+          "row_count": 3,
+          "rows_sha256": "83e21fa431d123110d9367c2ef4747c2867a0dd01cfd48d5f5471f2f45543d1b"
+        },
+        "synthetic_child": {
+          "row_count": 3,
+          "rows_sha256": "da89ba52d7e84b19b075ecd738df260ae7c345de99421d1eb38013412534717f"
+        },
+        "synthetic_parent": {
+          "row_count": 2,
+          "rows_sha256": "84c634423cb242fda15a44e69f0cebee02a92c329caf7ee9d603f80cf9594226"
+        },
+        "synthetic_session_history": {
+          "row_count": 2,
+          "rows_sha256": "84a9812f209ea714e37f0b80c2ba123cfe0f909e67d679bb18042afd36f80cc5"
+        }
+      },
+      "uncommitted_rows_in_backup": 0,
+      "wal_bytes_at_backup_start": 107152
+    },
+    "raw_main_file_only_control": {
+      "equivalent_to_wal_snapshot": false,
+      "result": "rejected-by-schema-or-integrity-check:RehearsalError"
+    },
+    "restore": {
+      "backup_source_conserved": true,
+      "foreign_key_check": [],
+      "integrity_check": "ok",
+      "logical_sha256": "72e6fa150884426635038c5efd2def5523ce2c6cddb7c60a9495faa1d1636eb5",
+      "matches_trusted_source": true
+    },
+    "runtime": {
+      "python": "3.11.2",
+      "sqlite": "3.40.1"
+    },
+    "schema_version": 2,
+    "scope": "private disposable CP03-R1 synthetic fixtures only",
+    "state": "PASS",
+    "trusted_release_content_check": {
+      "classification": "TRUSTED_EXPECTED_IDENTITY_AND_CONTENT_VERIFIED",
+      "deployment_authorized": false,
+      "merge_authorized": false,
+      "network_access": false,
+      "note": "identity and bytes verified against separate expected input; no owner/release/deployment decision is made",
+      "qualification_evidence_classified_as_acceptance": false,
+      "read_only": true,
+      "release_authorized": false,
+      "release_id": "synthetic-p8-cp03-r1-fixture",
+      "release_qualified": false,
+      "release_version": "0.1.0-synthetic",
+      "state": "PASS",
+      "verified_artifacts": 3,
+      "verified_bytes": 140,
+      "verified_qualification_evidence": 1
+    }
+  },
+  "independent_central_cp03_entry_observation": {
+    "collected": 77,
+    "passed": 76,
+    "errors": 1,
+    "error": "patch-only checkout did not contain protected main.py for existing backend documentation consistency test",
+    "classification": "environment-related; not a complete 77/77 run; attributed Central observation, not included in local counts"
+  },
+  "failed_attempts_and_corrections": [
+    {
+      "attempt": "Initial direct smoke helper call omitted the explicit private backups/restores parent folders.",
+      "result": "Rejected safely before SQLite destination creation.",
+      "correction": "Runner/tests explicitly create private subdirectories before requesting fixture destinations."
+    }
+  ],
+  "unrun_populations": [
+    "Full backend regression",
+    "Real model inference",
+    "Service or broker startup",
+    "Package installation",
+    "P1 native/runtime recovery or qualification",
+    "Protected image/model backup integration",
+    "Any owner/application database",
+    "Production restore/migration",
+    "Actual staging/deployment",
+    "Release tag/merge/Central integration/physical actuation"
+  ],
+  "owner_decisions_pending": [
+    "FINAL_DATABASE_ENGINE",
+    "BACKUP_STORAGE_LOCATION",
+    "BACKUP_ENCRYPTION_AND_KEY_CUSTODY",
+    "BACKUP_RETENTION",
+    "RPO",
+    "RTO",
+    "ACTUAL_BACKUP_SCHEDULE",
+    "PRODUCTION_RESTORE_AUTHORIZATION",
+    "DEPLOYMENT_PROFILE"
+  ],
+  "authority": {
+    "cp03_accepted": false,
+    "release_qualified": false,
+    "release_authorized": false,
+    "deployment_authorized": false,
+    "m5_complete": false,
+    "official_p8_advanced": false,
+    "owner_database_accessed": false,
+    "package_installation": false,
+    "native_recovery": false,
+    "merge": false,
+    "production": false,
+    "physical_actuation": false
+  },
+  "protected_refs_before": "PROTECTED_REFS_BEFORE_R1.tsv",
+  "publication": "PENDING",
+  "accepted_executable_conservation": {
+    "baseline_commit": "3940e1e678c112503a020900d9057a44a0edf4ef",
+    "checks": [
+      {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p8_release_preparation/run_cp01_regression.py",
+        "accepted_cp02_blob": "b51d46ad92c192665c2f7819535903cfb839e6b9",
+        "sha256": "34abee00597cfd541a26107e698d9e45a90254250835c6fdbb7d854bc0a4c55f",
+        "unchanged_byte_for_byte": true
+      },
+      {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p8_release_preparation/run_staging_tests.py",
+        "accepted_cp02_blob": "8951e71180bf0a67c46e49cd859865923b5d2bd4",
+        "sha256": "77086c5a4d5fb234ec2011e0193ce68b3af1eb81b4a32ae54396311dafa3dd8d",
+        "unchanged_byte_for_byte": true
+      },
+      {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p8_release_preparation/staging_preflight.py",
+        "accepted_cp02_blob": "758228b69561df9f9fa8f026dfb14100c048e1da",
+        "sha256": "ded87c6715af373e7c69b2d0c508177efde0ae53b310e936b9c30b4fc9ce7c55",
+        "unchanged_byte_for_byte": true
+      }
+    ],
+    "scope_diff_observation": "Relative to official CP02, only the prior CP03-specific helpers/verifier/tests differ in the P8 executable/test namespaces; accepted CP01/CP02 runners and CP02 staging preflight remain byte-identical. No file outside the three authorized P8 namespaces is modified."
+  },
+  "protected_ref_reconciliation": {
+    "before_snapshot": "PROTECTED_REFS_BEFORE_R1.tsv",
+    "before_snapshot_sha256": "02edada7d3b2bc5f172863c2b91b87c48be82041d4257ca3f32b6f09af046624",
+    "observed_refs": 40,
+    "unchanged_refs": 39,
+    "out_of_band_concurrent_update": {
+      "ref": "refs/heads/arena/803721a2-agrisence",
+      "before": "92db303f22dd012dcada5654212e24fb635568b8",
+      "after": "2c67de5721e836dca81f85412daa5548d8a50786",
+      "before_commit_date": "2026-12-14T23:29:33Z",
+      "after_commit_date": "2026-12-14T23:45:57Z",
+      "after_is_descendant": true,
+      "attribution": "independent out-of-band advance observed; not modified or pushed by this work",
+      "action": "left unchanged; no reset"
+    },
+    "execution_ref_at_observation": "6f4e1b071cb82925b56cc2e891b8ff02b7b7d4d5",
+    "official_ref_at_observation": "3940e1e678c112503a020900d9057a44a0edf4ef"
+  },
+  "console_records": {
+    "cp01": "cp01_regression.console.txt",
+    "cp02_r2": "cp02_r2_regression.console.txt",
+    "cp03_r1": "cp03_r1.console.txt",
+    "inventory_validation": "inventory_validation.txt"
+  }
+}

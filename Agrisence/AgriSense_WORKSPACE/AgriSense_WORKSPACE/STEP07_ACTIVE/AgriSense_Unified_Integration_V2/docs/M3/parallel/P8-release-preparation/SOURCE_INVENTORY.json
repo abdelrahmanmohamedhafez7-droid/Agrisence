@@ -5,7 +5,7 @@
     "repository_id": 1465939392,
     "visibility": "public"
   },
-  "inventory_scope": "Directive 06 CP02 records reconciliation and conditionally authorized CP03 synthetic fixture rehearsal; CP02 formal acceptance remains pending Central adoption; CP03 is published pending Independent Central review; no final M5/release acceptance.",
+  "inventory_scope": "Directive 07: CP02 formal adoption recorded by Independent Central; finite CP03-R1 defect closure and synthetic-only validation; no CP03 formal acceptance or M5/final release acceptance.",
   "allowed_paths": [
     "docs/M3/parallel/P8-release-preparation/",
     "scripts/parallel/p8_release_preparation/",
@@ -1936,9 +1936,9 @@
       "scope": "CP01 stdlib-only inventory verifier; disposable synthetic Git fixture; no protected-source mutation.",
       "evidence": "evidence/P8-CP01/junit.xml",
       "latest_execution": {
-        "checkpoint": "CP02-R2",
+        "checkpoint": "CP03-R1",
         "outcome": "PASS",
-        "evidence": "evidence/P8-CP02-R2/cp01_regression.junit.xml",
+        "evidence": "evidence/P8-CP03-R1/cp01_regression.junit.xml",
         "counted_as_new_unique_node": false
       }
     },
@@ -1950,9 +1950,9 @@
       "scope": "CP01 stdlib-only inventory verifier; disposable synthetic Git fixture; no protected-source mutation.",
       "evidence": "evidence/P8-CP01/junit.xml",
       "latest_execution": {
-        "checkpoint": "CP02-R2",
+        "checkpoint": "CP03-R1",
         "outcome": "PASS",
-        "evidence": "evidence/P8-CP02-R2/cp01_regression.junit.xml",
+        "evidence": "evidence/P8-CP03-R1/cp01_regression.junit.xml",
         "counted_as_new_unique_node": false
       }
     },
@@ -1964,9 +1964,9 @@
       "scope": "CP01 stdlib-only inventory verifier; disposable synthetic Git fixture; no protected-source mutation.",
       "evidence": "evidence/P8-CP01/junit.xml",
       "latest_execution": {
-        "checkpoint": "CP02-R2",
+        "checkpoint": "CP03-R1",
         "outcome": "PASS",
-        "evidence": "evidence/P8-CP02-R2/cp01_regression.junit.xml",
+        "evidence": "evidence/P8-CP03-R1/cp01_regression.junit.xml",
         "counted_as_new_unique_node": false
       }
     },
@@ -1978,9 +1978,9 @@
       "scope": "CP01 stdlib-only inventory verifier; disposable synthetic Git fixture; no protected-source mutation.",
       "evidence": "evidence/P8-CP01/junit.xml",
       "latest_execution": {
-        "checkpoint": "CP02-R2",
+        "checkpoint": "CP03-R1",
         "outcome": "PASS",
-        "evidence": "evidence/P8-CP02-R2/cp01_regression.junit.xml",
+        "evidence": "evidence/P8-CP03-R1/cp01_regression.junit.xml",
         "counted_as_new_unique_node": false
       }
     },
@@ -1992,9 +1992,9 @@
       "scope": "CP01 stdlib-only inventory verifier; disposable synthetic Git fixture; no protected-source mutation.",
       "evidence": "evidence/P8-CP01/junit.xml",
       "latest_execution": {
-        "checkpoint": "CP02-R2",
+        "checkpoint": "CP03-R1",
         "outcome": "PASS",
-        "evidence": "evidence/P8-CP02-R2/cp01_regression.junit.xml",
+        "evidence": "evidence/P8-CP03-R1/cp01_regression.junit.xml",
         "counted_as_new_unique_node": false
       }
     },
@@ -2006,9 +2006,9 @@
       "scope": "CP01 stdlib-only inventory verifier; disposable synthetic Git fixture; no protected-source mutation.",
       "evidence": "evidence/P8-CP01/junit.xml",
       "latest_execution": {
-        "checkpoint": "CP02-R2",
+        "checkpoint": "CP03-R1",
         "outcome": "PASS",
-        "evidence": "evidence/P8-CP02-R2/cp01_regression.junit.xml",
+        "evidence": "evidence/P8-CP03-R1/cp01_regression.junit.xml",
         "counted_as_new_unique_node": false
       }
     },
@@ -2020,9 +2020,9 @@
       "scope": "CP01 stdlib-only inventory verifier; disposable synthetic Git fixture; no protected-source mutation.",
       "evidence": "evidence/P8-CP01/junit.xml",
       "latest_execution": {
-        "checkpoint": "CP02-R2",
+        "checkpoint": "CP03-R1",
         "outcome": "PASS",
-        "evidence": "evidence/P8-CP02-R2/cp01_regression.junit.xml",
+        "evidence": "evidence/P8-CP03-R1/cp01_regression.junit.xml",
         "counted_as_new_unique_node": false
       }
     },
@@ -2034,9 +2034,9 @@
       "scope": "CP01 stdlib-only inventory verifier; disposable synthetic Git fixture; no protected-source mutation.",
       "evidence": "evidence/P8-CP01/junit.xml",
       "latest_execution": {
-        "checkpoint": "CP02-R2",
+        "checkpoint": "CP03-R1",
         "outcome": "PASS",
-        "evidence": "evidence/P8-CP02-R2/cp01_regression.junit.xml",
+        "evidence": "evidence/P8-CP03-R1/cp01_regression.junit.xml",
         "counted_as_new_unique_node": false
       }
     },
@@ -2048,9 +2048,9 @@
       "scope": "CP01 stdlib-only inventory verifier; disposable synthetic Git fixture; no protected-source mutation.",
       "evidence": "evidence/P8-CP01/junit.xml",
       "latest_execution": {
-        "checkpoint": "CP02-R2",
+        "checkpoint": "CP03-R1",
         "outcome": "PASS",
-        "evidence": "evidence/P8-CP02-R2/cp01_regression.junit.xml",
+        "evidence": "evidence/P8-CP03-R1/cp01_regression.junit.xml",
         "counted_as_new_unique_node": false
       }
     },
@@ -2062,9 +2062,9 @@
       "scope": "CP01 stdlib-only inventory verifier; disposable synthetic Git fixture; no protected-source mutation.",
       "evidence": "evidence/P8-CP01/junit.xml",
       "latest_execution": {
-        "checkpoint": "CP02-R2",
+        "checkpoint": "CP03-R1",
         "outcome": "PASS",
-        "evidence": "evidence/P8-CP02-R2/cp01_regression.junit.xml",
+        "evidence": "evidence/P8-CP03-R1/cp01_regression.junit.xml",
         "counted_as_new_unique_node": false
       }
     },
@@ -2076,9 +2076,9 @@
       "scope": "CP01 stdlib-only inventory verifier; disposable synthetic Git fixture; no protected-source mutation.",
       "evidence": "evidence/P8-CP01/junit.xml",
       "latest_execution": {
-        "checkpoint": "CP02-R2",
+        "checkpoint": "CP03-R1",
         "outcome": "PASS",
-        "evidence": "evidence/P8-CP02-R2/cp01_regression.junit.xml",
+        "evidence": "evidence/P8-CP03-R1/cp01_regression.junit.xml",
         "counted_as_new_unique_node": false
       }
     },
@@ -2090,9 +2090,9 @@
       "scope": "CP01 stdlib-only inventory verifier; disposable synthetic Git fixture; no protected-source mutation.",
       "evidence": "evidence/P8-CP01/junit.xml",
       "latest_execution": {
-        "checkpoint": "CP02-R2",
+        "checkpoint": "CP03-R1",
         "outcome": "PASS",
-        "evidence": "evidence/P8-CP02-R2/cp01_regression.junit.xml",
+        "evidence": "evidence/P8-CP03-R1/cp01_regression.junit.xml",
         "counted_as_new_unique_node": false
       }
     },
@@ -2104,9 +2104,9 @@
       "scope": "CP01 stdlib-only inventory verifier; disposable synthetic Git fixture; no protected-source mutation.",
       "evidence": "evidence/P8-CP01/junit.xml",
       "latest_execution": {
-        "checkpoint": "CP02-R2",
+        "checkpoint": "CP03-R1",
         "outcome": "PASS",
-        "evidence": "evidence/P8-CP02-R2/cp01_regression.junit.xml",
+        "evidence": "evidence/P8-CP03-R1/cp01_regression.junit.xml",
         "counted_as_new_unique_node": false
       }
     },
@@ -2118,9 +2118,9 @@
       "scope": "CP01 stdlib-only inventory verifier; disposable synthetic Git fixture; no protected-source mutation.",
       "evidence": "evidence/P8-CP01/junit.xml",
       "latest_execution": {
-        "checkpoint": "CP02-R2",
+        "checkpoint": "CP03-R1",
         "outcome": "PASS",
-        "evidence": "evidence/P8-CP02-R2/cp01_regression.junit.xml",
+        "evidence": "evidence/P8-CP03-R1/cp01_regression.junit.xml",
         "counted_as_new_unique_node": false
       }
     },
@@ -2132,9 +2132,9 @@
       "scope": "CP01 stdlib-only inventory verifier; disposable synthetic Git fixture; no protected-source mutation.",
       "evidence": "evidence/P8-CP01/junit.xml",
       "latest_execution": {
-        "checkpoint": "CP02-R2",
+        "checkpoint": "CP03-R1",
         "outcome": "PASS",
-        "evidence": "evidence/P8-CP02-R2/cp01_regression.junit.xml",
+        "evidence": "evidence/P8-CP03-R1/cp01_regression.junit.xml",
         "counted_as_new_unique_node": false
       }
     },
@@ -2146,9 +2146,9 @@
       "scope": "CP01 stdlib-only inventory verifier; disposable synthetic Git fixture; no protected-source mutation.",
       "evidence": "evidence/P8-CP01/junit.xml",
       "latest_execution": {
-        "checkpoint": "CP02-R2",
+        "checkpoint": "CP03-R1",
         "outcome": "PASS",
-        "evidence": "evidence/P8-CP02-R2/cp01_regression.junit.xml",
+        "evidence": "evidence/P8-CP03-R1/cp01_regression.junit.xml",
         "counted_as_new_unique_node": false
       }
     },
@@ -2160,9 +2160,9 @@
       "scope": "CP01 stdlib-only inventory verifier; disposable synthetic Git fixture; no protected-source mutation.",
       "evidence": "evidence/P8-CP01/junit.xml",
       "latest_execution": {
-        "checkpoint": "CP02-R2",
+        "checkpoint": "CP03-R1",
         "outcome": "PASS",
-        "evidence": "evidence/P8-CP02-R2/cp01_regression.junit.xml",
+        "evidence": "evidence/P8-CP03-R1/cp01_regression.junit.xml",
         "counted_as_new_unique_node": false
       }
     },
@@ -2174,9 +2174,9 @@
       "scope": "CP01 stdlib-only inventory verifier; disposable synthetic Git fixture; no protected-source mutation.",
       "evidence": "evidence/P8-CP01/junit.xml",
       "latest_execution": {
-        "checkpoint": "CP02-R2",
+        "checkpoint": "CP03-R1",
         "outcome": "PASS",
-        "evidence": "evidence/P8-CP02-R2/cp01_regression.junit.xml",
+        "evidence": "evidence/P8-CP03-R1/cp01_regression.junit.xml",
         "counted_as_new_unique_node": false
       }
     },
@@ -2188,9 +2188,9 @@
       "scope": "CP01 stdlib-only inventory verifier; disposable synthetic Git fixture; no protected-source mutation.",
       "evidence": "evidence/P8-CP01/junit.xml",
       "latest_execution": {
-        "checkpoint": "CP02-R2",
+        "checkpoint": "CP03-R1",
         "outcome": "PASS",
-        "evidence": "evidence/P8-CP02-R2/cp01_regression.junit.xml",
+        "evidence": "evidence/P8-CP03-R1/cp01_regression.junit.xml",
         "counted_as_new_unique_node": false
       }
     },
@@ -2202,9 +2202,9 @@
       "scope": "CP01 stdlib-only inventory verifier; disposable synthetic Git fixture; no protected-source mutation.",
       "evidence": "evidence/P8-CP01/junit.xml",
       "latest_execution": {
-        "checkpoint": "CP02-R2",
+        "checkpoint": "CP03-R1",
         "outcome": "PASS",
-        "evidence": "evidence/P8-CP02-R2/cp01_regression.junit.xml",
+        "evidence": "evidence/P8-CP03-R1/cp01_regression.junit.xml",
         "counted_as_new_unique_node": false
       }
     },
@@ -2216,9 +2216,9 @@
       "scope": "CP01 stdlib-only inventory verifier; disposable synthetic Git fixture; no protected-source mutation.",
       "evidence": "evidence/P8-CP01/junit.xml",
       "latest_execution": {
-        "checkpoint": "CP02-R2",
+        "checkpoint": "CP03-R1",
         "outcome": "PASS",
-        "evidence": "evidence/P8-CP02-R2/cp01_regression.junit.xml",
+        "evidence": "evidence/P8-CP03-R1/cp01_regression.junit.xml",
         "counted_as_new_unique_node": false
       }
     },
@@ -2229,9 +2229,9 @@
       "scope": "P8 CP01-R1 validator regression; disposable synthetic Git fixture; exact expected trusted identity passed explicitly.",
       "evidence": "evidence/P8-CP01-R1/junit.xml",
       "latest_execution": {
-        "checkpoint": "CP02-R2",
+        "checkpoint": "CP03-R1",
         "outcome": "PASS",
-        "evidence": "evidence/P8-CP02-R2/cp01_regression.junit.xml",
+        "evidence": "evidence/P8-CP03-R1/cp01_regression.junit.xml",
         "counted_as_new_unique_node": false
       }
     },
@@ -2242,9 +2242,9 @@
       "scope": "P8 CP01-R1 validator regression; disposable synthetic Git fixture; exact expected trusted identity passed explicitly.",
       "evidence": "evidence/P8-CP01-R1/junit.xml",
       "latest_execution": {
-        "checkpoint": "CP02-R2",
+        "checkpoint": "CP03-R1",
         "outcome": "PASS",
-        "evidence": "evidence/P8-CP02-R2/cp01_regression.junit.xml",
+        "evidence": "evidence/P8-CP03-R1/cp01_regression.junit.xml",
         "counted_as_new_unique_node": false
       }
     },
@@ -2255,9 +2255,9 @@
       "scope": "P8 CP01-R1 validator regression; disposable synthetic Git fixture; exact expected trusted identity passed explicitly.",
       "evidence": "evidence/P8-CP01-R1/junit.xml",
       "latest_execution": {
-        "checkpoint": "CP02-R2",
+        "checkpoint": "CP03-R1",
         "outcome": "PASS",
-        "evidence": "evidence/P8-CP02-R2/cp01_regression.junit.xml",
+        "evidence": "evidence/P8-CP03-R1/cp01_regression.junit.xml",
         "counted_as_new_unique_node": false
       }
     },
@@ -2268,9 +2268,9 @@
       "scope": "P8 CP01-R1 validator regression; disposable synthetic Git fixture; exact expected trusted identity passed explicitly.",
       "evidence": "evidence/P8-CP01-R1/junit.xml",
       "latest_execution": {
-        "checkpoint": "CP02-R2",
+        "checkpoint": "CP03-R1",
         "outcome": "PASS",
-        "evidence": "evidence/P8-CP02-R2/cp01_regression.junit.xml",
+        "evidence": "evidence/P8-CP03-R1/cp01_regression.junit.xml",
         "counted_as_new_unique_node": false
       }
     },
@@ -2281,9 +2281,9 @@
       "scope": "P8 CP01-R1 validator regression; disposable synthetic Git fixture; exact expected trusted identity passed explicitly.",
       "evidence": "evidence/P8-CP01-R1/junit.xml",
       "latest_execution": {
-        "checkpoint": "CP02-R2",
+        "checkpoint": "CP03-R1",
         "outcome": "PASS",
-        "evidence": "evidence/P8-CP02-R2/cp01_regression.junit.xml",
+        "evidence": "evidence/P8-CP03-R1/cp01_regression.junit.xml",
         "counted_as_new_unique_node": false
       }
     },
@@ -2294,9 +2294,9 @@
       "scope": "P8 CP01-R1 validator regression; disposable synthetic Git fixture; exact expected trusted identity passed explicitly.",
       "evidence": "evidence/P8-CP01-R1/junit.xml",
       "latest_execution": {
-        "checkpoint": "CP02-R2",
+        "checkpoint": "CP03-R1",
         "outcome": "PASS",
-        "evidence": "evidence/P8-CP02-R2/cp01_regression.junit.xml",
+        "evidence": "evidence/P8-CP03-R1/cp01_regression.junit.xml",
         "counted_as_new_unique_node": false
       }
     },
@@ -2307,9 +2307,9 @@
       "scope": "P8 CP01-R1 validator regression; disposable synthetic Git fixture; exact expected trusted identity passed explicitly.",
       "evidence": "evidence/P8-CP01-R1/junit.xml",
       "latest_execution": {
-        "checkpoint": "CP02-R2",
+        "checkpoint": "CP03-R1",
         "outcome": "PASS",
-        "evidence": "evidence/P8-CP02-R2/cp01_regression.junit.xml",
+        "evidence": "evidence/P8-CP03-R1/cp01_regression.junit.xml",
         "counted_as_new_unique_node": false
       }
     },
@@ -2319,7 +2319,13 @@
       "status": "EXECUTED",
       "outcome": "PASS",
       "scope": "Arena focused CP02-R2 preparation controls; stdlib unit/synthetic fixtures only; no backend-wide regression, installation, runtime qualification, staging, or production action.",
-      "evidence": "evidence/P8-CP02-R2/focused_tests.junit.xml"
+      "evidence": "evidence/P8-CP02-R2/focused_tests.junit.xml",
+      "latest_execution": {
+        "checkpoint": "CP03-R1",
+        "outcome": "PASS",
+        "evidence": "evidence/P8-CP03-R1/cp02_r2_regression.junit.xml",
+        "counted_as_new_unique_node": false
+      }
     },
     {
       "id": "P8-CP02-R2-T02",
@@ -2327,7 +2333,13 @@
       "status": "EXECUTED",
       "outcome": "PASS",
       "scope": "Arena focused CP02-R2 preparation controls; stdlib unit/synthetic fixtures only; no backend-wide regression, installation, runtime qualification, staging, or production action.",
-      "evidence": "evidence/P8-CP02-R2/focused_tests.junit.xml"
+      "evidence": "evidence/P8-CP02-R2/focused_tests.junit.xml",
+      "latest_execution": {
+        "checkpoint": "CP03-R1",
+        "outcome": "PASS",
+        "evidence": "evidence/P8-CP03-R1/cp02_r2_regression.junit.xml",
+        "counted_as_new_unique_node": false
+      }
     },
     {
       "id": "P8-CP02-R2-T03",
@@ -2335,7 +2347,13 @@
       "status": "EXECUTED",
       "outcome": "PASS",
       "scope": "Arena focused CP02-R2 preparation controls; stdlib unit/synthetic fixtures only; no backend-wide regression, installation, runtime qualification, staging, or production action.",
-      "evidence": "evidence/P8-CP02-R2/focused_tests.junit.xml"
+      "evidence": "evidence/P8-CP02-R2/focused_tests.junit.xml",
+      "latest_execution": {
+        "checkpoint": "CP03-R1",
+        "outcome": "PASS",
+        "evidence": "evidence/P8-CP03-R1/cp02_r2_regression.junit.xml",
+        "counted_as_new_unique_node": false
+      }
     },
     {
       "id": "P8-CP02-R2-T04",
@@ -2343,7 +2361,13 @@
       "status": "EXECUTED",
       "outcome": "PASS",
       "scope": "Arena focused CP02-R2 preparation controls; stdlib unit/synthetic fixtures only; no backend-wide regression, installation, runtime qualification, staging, or production action.",
-      "evidence": "evidence/P8-CP02-R2/focused_tests.junit.xml"
+      "evidence": "evidence/P8-CP02-R2/focused_tests.junit.xml",
+      "latest_execution": {
+        "checkpoint": "CP03-R1",
+        "outcome": "PASS",
+        "evidence": "evidence/P8-CP03-R1/cp02_r2_regression.junit.xml",
+        "counted_as_new_unique_node": false
+      }
     },
     {
       "id": "P8-CP02-R2-T05",
@@ -2351,7 +2375,13 @@
       "status": "EXECUTED",
       "outcome": "PASS",
       "scope": "Arena focused CP02-R2 preparation controls; stdlib unit/synthetic fixtures only; no backend-wide regression, installation, runtime qualification, staging, or production action.",
-      "evidence": "evidence/P8-CP02-R2/focused_tests.junit.xml"
+      "evidence": "evidence/P8-CP02-R2/focused_tests.junit.xml",
+      "latest_execution": {
+        "checkpoint": "CP03-R1",
+        "outcome": "PASS",
+        "evidence": "evidence/P8-CP03-R1/cp02_r2_regression.junit.xml",
+        "counted_as_new_unique_node": false
+      }
     },
     {
       "id": "P8-CP02-R2-T06",
@@ -2359,7 +2389,13 @@
       "status": "EXECUTED",
       "outcome": "PASS",
       "scope": "Arena focused CP02-R2 preparation controls; stdlib unit/synthetic fixtures only; no backend-wide regression, installation, runtime qualification, staging, or production action.",
-      "evidence": "evidence/P8-CP02-R2/focused_tests.junit.xml"
+      "evidence": "evidence/P8-CP02-R2/focused_tests.junit.xml",
+      "latest_execution": {
+        "checkpoint": "CP03-R1",
+        "outcome": "PASS",
+        "evidence": "evidence/P8-CP03-R1/cp02_r2_regression.junit.xml",
+        "counted_as_new_unique_node": false
+      }
     },
     {
       "id": "P8-CP02-R2-T07",
@@ -2367,7 +2403,13 @@
       "status": "EXECUTED",
       "outcome": "PASS",
       "scope": "Arena focused CP02-R2 preparation controls; stdlib unit/synthetic fixtures only; no backend-wide regression, installation, runtime qualification, staging, or production action.",
-      "evidence": "evidence/P8-CP02-R2/focused_tests.junit.xml"
+      "evidence": "evidence/P8-CP02-R2/focused_tests.junit.xml",
+      "latest_execution": {
+        "checkpoint": "CP03-R1",
+        "outcome": "PASS",
+        "evidence": "evidence/P8-CP03-R1/cp02_r2_regression.junit.xml",
+        "counted_as_new_unique_node": false
+      }
     },
     {
       "id": "P8-CP02-R2-T08",
@@ -2375,7 +2417,13 @@
       "status": "EXECUTED",
       "outcome": "PASS",
       "scope": "Arena focused CP02-R2 preparation controls; stdlib unit/synthetic fixtures only; no backend-wide regression, installation, runtime qualification, staging, or production action.",
-      "evidence": "evidence/P8-CP02-R2/focused_tests.junit.xml"
+      "evidence": "evidence/P8-CP02-R2/focused_tests.junit.xml",
+      "latest_execution": {
+        "checkpoint": "CP03-R1",
+        "outcome": "PASS",
+        "evidence": "evidence/P8-CP03-R1/cp02_r2_regression.junit.xml",
+        "counted_as_new_unique_node": false
+      }
     },
     {
       "id": "P8-CP02-R2-T09",
@@ -2383,7 +2431,13 @@
       "status": "EXECUTED",
       "outcome": "PASS",
       "scope": "Arena focused CP02-R2 preparation controls; stdlib unit/synthetic fixtures only; no backend-wide regression, installation, runtime qualification, staging, or production action.",
-      "evidence": "evidence/P8-CP02-R2/focused_tests.junit.xml"
+      "evidence": "evidence/P8-CP02-R2/focused_tests.junit.xml",
+      "latest_execution": {
+        "checkpoint": "CP03-R1",
+        "outcome": "PASS",
+        "evidence": "evidence/P8-CP03-R1/cp02_r2_regression.junit.xml",
+        "counted_as_new_unique_node": false
+      }
     },
     {
       "id": "P8-CP02-R2-T10",
@@ -2391,7 +2445,13 @@
       "status": "EXECUTED",
       "outcome": "PASS",
       "scope": "Arena focused CP02-R2 preparation controls; stdlib unit/synthetic fixtures only; no backend-wide regression, installation, runtime qualification, staging, or production action.",
-      "evidence": "evidence/P8-CP02-R2/focused_tests.junit.xml"
+      "evidence": "evidence/P8-CP02-R2/focused_tests.junit.xml",
+      "latest_execution": {
+        "checkpoint": "CP03-R1",
+        "outcome": "PASS",
+        "evidence": "evidence/P8-CP03-R1/cp02_r2_regression.junit.xml",
+        "counted_as_new_unique_node": false
+      }
     },
     {
       "id": "P8-CP02-R2-T11",
@@ -2399,7 +2459,13 @@
       "status": "EXECUTED",
       "outcome": "PASS",
       "scope": "Arena focused CP02-R2 preparation controls; stdlib unit/synthetic fixtures only; no backend-wide regression, installation, runtime qualification, staging, or production action.",
-      "evidence": "evidence/P8-CP02-R2/focused_tests.junit.xml"
+      "evidence": "evidence/P8-CP02-R2/focused_tests.junit.xml",
+      "latest_execution": {
+        "checkpoint": "CP03-R1",
+        "outcome": "PASS",
+        "evidence": "evidence/P8-CP03-R1/cp02_r2_regression.junit.xml",
+        "counted_as_new_unique_node": false
+      }
     },
     {
       "id": "P8-CP02-R2-T12",
@@ -2407,7 +2473,13 @@
       "status": "EXECUTED",
       "outcome": "PASS",
       "scope": "Arena focused CP02-R2 preparation controls; stdlib unit/synthetic fixtures only; no backend-wide regression, installation, runtime qualification, staging, or production action.",
-      "evidence": "evidence/P8-CP02-R2/focused_tests.junit.xml"
+      "evidence": "evidence/P8-CP02-R2/focused_tests.junit.xml",
+      "latest_execution": {
+        "checkpoint": "CP03-R1",
+        "outcome": "PASS",
+        "evidence": "evidence/P8-CP03-R1/cp02_r2_regression.junit.xml",
+        "counted_as_new_unique_node": false
+      }
     },
     {
       "id": "P8-CP02-R2-T13",
@@ -2415,7 +2487,13 @@
       "status": "EXECUTED",
       "outcome": "PASS",
       "scope": "Arena focused CP02-R2 preparation controls; stdlib unit/synthetic fixtures only; no backend-wide regression, installation, runtime qualification, staging, or production action.",
-      "evidence": "evidence/P8-CP02-R2/focused_tests.junit.xml"
+      "evidence": "evidence/P8-CP02-R2/focused_tests.junit.xml",
+      "latest_execution": {
+        "checkpoint": "CP03-R1",
+        "outcome": "PASS",
+        "evidence": "evidence/P8-CP03-R1/cp02_r2_regression.junit.xml",
+        "counted_as_new_unique_node": false
+      }
     },
     {
       "id": "P8-CP02-R2-T14",
@@ -2423,7 +2501,13 @@
       "status": "EXECUTED",
       "outcome": "PASS",
       "scope": "Arena focused CP02-R2 preparation controls; stdlib unit/synthetic fixtures only; no backend-wide regression, installation, runtime qualification, staging, or production action.",
-      "evidence": "evidence/P8-CP02-R2/focused_tests.junit.xml"
+      "evidence": "evidence/P8-CP02-R2/focused_tests.junit.xml",
+      "latest_execution": {
+        "checkpoint": "CP03-R1",
+        "outcome": "PASS",
+        "evidence": "evidence/P8-CP03-R1/cp02_r2_regression.junit.xml",
+        "counted_as_new_unique_node": false
+      }
     },
     {
       "id": "P8-CP02-R2-T15",
@@ -2431,7 +2515,13 @@
       "status": "EXECUTED",
       "outcome": "PASS",
       "scope": "Arena focused CP02-R2 preparation controls; stdlib unit/synthetic fixtures only; no backend-wide regression, installation, runtime qualification, staging, or production action.",
-      "evidence": "evidence/P8-CP02-R2/focused_tests.junit.xml"
+      "evidence": "evidence/P8-CP02-R2/focused_tests.junit.xml",
+      "latest_execution": {
+        "checkpoint": "CP03-R1",
+        "outcome": "PASS",
+        "evidence": "evidence/P8-CP03-R1/cp02_r2_regression.junit.xml",
+        "counted_as_new_unique_node": false
+      }
     },
     {
       "id": "P8-CP02-R2-T16",
@@ -2439,7 +2529,13 @@
       "status": "EXECUTED",
       "outcome": "PASS",
       "scope": "Arena focused CP02-R2 preparation controls; stdlib unit/synthetic fixtures only; no backend-wide regression, installation, runtime qualification, staging, or production action.",
-      "evidence": "evidence/P8-CP02-R2/focused_tests.junit.xml"
+      "evidence": "evidence/P8-CP02-R2/focused_tests.junit.xml",
+      "latest_execution": {
+        "checkpoint": "CP03-R1",
+        "outcome": "PASS",
+        "evidence": "evidence/P8-CP03-R1/cp02_r2_regression.junit.xml",
+        "counted_as_new_unique_node": false
+      }
     },
     {
       "id": "P8-CP02-R2-T17",
@@ -2447,7 +2543,13 @@
       "status": "EXECUTED",
       "outcome": "PASS",
       "scope": "Arena focused CP02-R2 preparation controls; stdlib unit/synthetic fixtures only; no backend-wide regression, installation, runtime qualification, staging, or production action.",
-      "evidence": "evidence/P8-CP02-R2/focused_tests.junit.xml"
+      "evidence": "evidence/P8-CP02-R2/focused_tests.junit.xml",
+      "latest_execution": {
+        "checkpoint": "CP03-R1",
+        "outcome": "PASS",
+        "evidence": "evidence/P8-CP03-R1/cp02_r2_regression.junit.xml",
+        "counted_as_new_unique_node": false
+      }
     },
     {
       "id": "P8-CP02-R2-T18",
@@ -2455,7 +2557,13 @@
       "status": "EXECUTED",
       "outcome": "PASS",
       "scope": "Arena focused CP02-R2 preparation controls; stdlib unit/synthetic fixtures only; no backend-wide regression, installation, runtime qualification, staging, or production action.",
-      "evidence": "evidence/P8-CP02-R2/focused_tests.junit.xml"
+      "evidence": "evidence/P8-CP02-R2/focused_tests.junit.xml",
+      "latest_execution": {
+        "checkpoint": "CP03-R1",
+        "outcome": "PASS",
+        "evidence": "evidence/P8-CP03-R1/cp02_r2_regression.junit.xml",
+        "counted_as_new_unique_node": false
+      }
     },
     {
       "id": "P8-CP02-R2-T19",
@@ -2463,7 +2571,13 @@
       "status": "EXECUTED",
       "outcome": "PASS",
       "scope": "Arena focused CP02-R2 preparation controls; stdlib unit/synthetic fixtures only; no backend-wide regression, installation, runtime qualification, staging, or production action.",
-      "evidence": "evidence/P8-CP02-R2/focused_tests.junit.xml"
+      "evidence": "evidence/P8-CP02-R2/focused_tests.junit.xml",
+      "latest_execution": {
+        "checkpoint": "CP03-R1",
+        "outcome": "PASS",
+        "evidence": "evidence/P8-CP03-R1/cp02_r2_regression.junit.xml",
+        "counted_as_new_unique_node": false
+      }
     },
     {
       "id": "P8-CP02-R2-T20",
@@ -2471,7 +2585,13 @@
       "status": "EXECUTED",
       "outcome": "PASS",
       "scope": "Arena focused CP02-R2 preparation controls; stdlib unit/synthetic fixtures only; no backend-wide regression, installation, runtime qualification, staging, or production action.",
-      "evidence": "evidence/P8-CP02-R2/focused_tests.junit.xml"
+      "evidence": "evidence/P8-CP02-R2/focused_tests.junit.xml",
+      "latest_execution": {
+        "checkpoint": "CP03-R1",
+        "outcome": "PASS",
+        "evidence": "evidence/P8-CP03-R1/cp02_r2_regression.junit.xml",
+        "counted_as_new_unique_node": false
+      }
     },
     {
       "id": "P8-CP02-R2-T21",
@@ -2479,7 +2599,13 @@
       "status": "EXECUTED",
       "outcome": "PASS",
       "scope": "Arena focused CP02-R2 preparation controls; stdlib unit/synthetic fixtures only; no backend-wide regression, installation, runtime qualification, staging, or production action.",
-      "evidence": "evidence/P8-CP02-R2/focused_tests.junit.xml"
+      "evidence": "evidence/P8-CP02-R2/focused_tests.junit.xml",
+      "latest_execution": {
+        "checkpoint": "CP03-R1",
+        "outcome": "PASS",
+        "evidence": "evidence/P8-CP03-R1/cp02_r2_regression.junit.xml",
+        "counted_as_new_unique_node": false
+      }
     },
     {
       "id": "P8-CP02-R2-T22",
@@ -2487,7 +2613,13 @@
       "status": "EXECUTED",
       "outcome": "PASS",
       "scope": "Arena focused CP02-R2 preparation controls; stdlib unit/synthetic fixtures only; no backend-wide regression, installation, runtime qualification, staging, or production action.",
-      "evidence": "evidence/P8-CP02-R2/focused_tests.junit.xml"
+      "evidence": "evidence/P8-CP02-R2/focused_tests.junit.xml",
+      "latest_execution": {
+        "checkpoint": "CP03-R1",
+        "outcome": "PASS",
+        "evidence": "evidence/P8-CP03-R1/cp02_r2_regression.junit.xml",
+        "counted_as_new_unique_node": false
+      }
     },
     {
       "id": "P8-CP02-R2-T23",
@@ -2495,7 +2627,13 @@
       "status": "EXECUTED",
       "outcome": "PASS",
       "scope": "Arena focused CP02-R2 preparation controls; stdlib unit/synthetic fixtures only; no backend-wide regression, installation, runtime qualification, staging, or production action.",
-      "evidence": "evidence/P8-CP02-R2/focused_tests.junit.xml"
+      "evidence": "evidence/P8-CP02-R2/focused_tests.junit.xml",
+      "latest_execution": {
+        "checkpoint": "CP03-R1",
+        "outcome": "PASS",
+        "evidence": "evidence/P8-CP03-R1/cp02_r2_regression.junit.xml",
+        "counted_as_new_unique_node": false
+      }
     },
     {
       "id": "P8-CP02-R2-T24",
@@ -2503,7 +2641,13 @@
       "status": "EXECUTED",
       "outcome": "PASS",
       "scope": "Arena focused CP02-R2 preparation controls; stdlib unit/synthetic fixtures only; no backend-wide regression, installation, runtime qualification, staging, or production action.",
-      "evidence": "evidence/P8-CP02-R2/focused_tests.junit.xml"
+      "evidence": "evidence/P8-CP02-R2/focused_tests.junit.xml",
+      "latest_execution": {
+        "checkpoint": "CP03-R1",
+        "outcome": "PASS",
+        "evidence": "evidence/P8-CP03-R1/cp02_r2_regression.junit.xml",
+        "counted_as_new_unique_node": false
+      }
     },
     {
       "id": "P8-CP02-R2-T25",
@@ -2511,7 +2655,13 @@
       "status": "EXECUTED",
       "outcome": "PASS",
       "scope": "Arena focused CP02-R2 preparation controls; stdlib unit/synthetic fixtures only; no backend-wide regression, installation, runtime qualification, staging, or production action.",
-      "evidence": "evidence/P8-CP02-R2/focused_tests.junit.xml"
+      "evidence": "evidence/P8-CP02-R2/focused_tests.junit.xml",
+      "latest_execution": {
+        "checkpoint": "CP03-R1",
+        "outcome": "PASS",
+        "evidence": "evidence/P8-CP03-R1/cp02_r2_regression.junit.xml",
+        "counted_as_new_unique_node": false
+      }
     },
     {
       "id": "P8-CP02-R2-T26",
@@ -2519,7 +2669,13 @@
       "status": "EXECUTED",
       "outcome": "PASS",
       "scope": "Arena focused CP02-R2 preparation controls; stdlib unit/synthetic fixtures only; no backend-wide regression, installation, runtime qualification, staging, or production action.",
-      "evidence": "evidence/P8-CP02-R2/focused_tests.junit.xml"
+      "evidence": "evidence/P8-CP02-R2/focused_tests.junit.xml",
+      "latest_execution": {
+        "checkpoint": "CP03-R1",
+        "outcome": "PASS",
+        "evidence": "evidence/P8-CP03-R1/cp02_r2_regression.junit.xml",
+        "counted_as_new_unique_node": false
+      }
     },
     {
       "id": "P8-CP02-R2-T27",
@@ -2527,7 +2683,13 @@
       "status": "EXECUTED",
       "outcome": "PASS",
       "scope": "Arena focused CP02-R2 preparation controls; stdlib unit/synthetic fixtures only; no backend-wide regression, installation, runtime qualification, staging, or production action.",
-      "evidence": "evidence/P8-CP02-R2/focused_tests.junit.xml"
+      "evidence": "evidence/P8-CP02-R2/focused_tests.junit.xml",
+      "latest_execution": {
+        "checkpoint": "CP03-R1",
+        "outcome": "PASS",
+        "evidence": "evidence/P8-CP03-R1/cp02_r2_regression.junit.xml",
+        "counted_as_new_unique_node": false
+      }
     },
     {
       "id": "P8-CP02-R2-T28",
@@ -2535,7 +2697,13 @@
       "status": "EXECUTED",
       "outcome": "PASS",
       "scope": "Arena focused CP02-R2 preparation controls; stdlib unit/synthetic fixtures only; no backend-wide regression, installation, runtime qualification, staging, or production action.",
-      "evidence": "evidence/P8-CP02-R2/focused_tests.junit.xml"
+      "evidence": "evidence/P8-CP02-R2/focused_tests.junit.xml",
+      "latest_execution": {
+        "checkpoint": "CP03-R1",
+        "outcome": "PASS",
+        "evidence": "evidence/P8-CP03-R1/cp02_r2_regression.junit.xml",
+        "counted_as_new_unique_node": false
+      }
     },
     {
       "id": "P8-CP02-R2-T29",
@@ -2543,7 +2711,13 @@
       "status": "EXECUTED",
       "outcome": "PASS",
       "scope": "Arena focused CP02-R2 preparation controls; stdlib unit/synthetic fixtures only; no backend-wide regression, installation, runtime qualification, staging, or production action.",
-      "evidence": "evidence/P8-CP02-R2/focused_tests.junit.xml"
+      "evidence": "evidence/P8-CP02-R2/focused_tests.junit.xml",
+      "latest_execution": {
+        "checkpoint": "CP03-R1",
+        "outcome": "PASS",
+        "evidence": "evidence/P8-CP03-R1/cp02_r2_regression.junit.xml",
+        "counted_as_new_unique_node": false
+      }
     },
     {
       "id": "P8-CP02-R2-T30",
@@ -2551,7 +2725,13 @@
       "status": "EXECUTED",
       "outcome": "PASS",
       "scope": "Arena focused CP02-R2 preparation controls; stdlib unit/synthetic fixtures only; no backend-wide regression, installation, runtime qualification, staging, or production action.",
-      "evidence": "evidence/P8-CP02-R2/focused_tests.junit.xml"
+      "evidence": "evidence/P8-CP02-R2/focused_tests.junit.xml",
+      "latest_execution": {
+        "checkpoint": "CP03-R1",
+        "outcome": "PASS",
+        "evidence": "evidence/P8-CP03-R1/cp02_r2_regression.junit.xml",
+        "counted_as_new_unique_node": false
+      }
     },
     {
       "id": "P8-CP02-R2-T31",
@@ -2559,7 +2739,13 @@
       "status": "EXECUTED",
       "outcome": "PASS",
       "scope": "Arena focused CP02-R2 preparation controls; stdlib unit/synthetic fixtures only; no backend-wide regression, installation, runtime qualification, staging, or production action.",
-      "evidence": "evidence/P8-CP02-R2/focused_tests.junit.xml"
+      "evidence": "evidence/P8-CP02-R2/focused_tests.junit.xml",
+      "latest_execution": {
+        "checkpoint": "CP03-R1",
+        "outcome": "PASS",
+        "evidence": "evidence/P8-CP03-R1/cp02_r2_regression.junit.xml",
+        "counted_as_new_unique_node": false
+      }
     },
     {
       "id": "P8-CP02-R2-T32",
@@ -2567,7 +2753,13 @@
       "status": "EXECUTED",
       "outcome": "PASS",
       "scope": "Arena focused CP02-R2 preparation controls; stdlib unit/synthetic fixtures only; no backend-wide regression, installation, runtime qualification, staging, or production action.",
-      "evidence": "evidence/P8-CP02-R2/focused_tests.junit.xml"
+      "evidence": "evidence/P8-CP02-R2/focused_tests.junit.xml",
+      "latest_execution": {
+        "checkpoint": "CP03-R1",
+        "outcome": "PASS",
+        "evidence": "evidence/P8-CP03-R1/cp02_r2_regression.junit.xml",
+        "counted_as_new_unique_node": false
+      }
     },
     {
       "id": "P8-CP02-R2-T33",
@@ -2575,7 +2767,13 @@
       "status": "EXECUTED",
       "outcome": "PASS",
       "scope": "Arena focused CP02-R2 preparation controls; stdlib unit/synthetic fixtures only; no backend-wide regression, installation, runtime qualification, staging, or production action.",
-      "evidence": "evidence/P8-CP02-R2/focused_tests.junit.xml"
+      "evidence": "evidence/P8-CP02-R2/focused_tests.junit.xml",
+      "latest_execution": {
+        "checkpoint": "CP03-R1",
+        "outcome": "PASS",
+        "evidence": "evidence/P8-CP03-R1/cp02_r2_regression.junit.xml",
+        "counted_as_new_unique_node": false
+      }
     },
     {
       "id": "P8-CP02-R2-T34",
@@ -2583,7 +2781,13 @@
       "status": "EXECUTED",
       "outcome": "PASS",
       "scope": "Arena focused CP02-R2 preparation controls; stdlib unit/synthetic fixtures only; no backend-wide regression, installation, runtime qualification, staging, or production action.",
-      "evidence": "evidence/P8-CP02-R2/focused_tests.junit.xml"
+      "evidence": "evidence/P8-CP02-R2/focused_tests.junit.xml",
+      "latest_execution": {
+        "checkpoint": "CP03-R1",
+        "outcome": "PASS",
+        "evidence": "evidence/P8-CP03-R1/cp02_r2_regression.junit.xml",
+        "counted_as_new_unique_node": false
+      }
     },
     {
       "id": "P8-CP02-R2-T35",
@@ -2591,7 +2795,13 @@
       "status": "EXECUTED",
       "outcome": "PASS",
       "scope": "Arena focused CP02-R2 preparation controls; stdlib unit/synthetic fixtures only; no backend-wide regression, installation, runtime qualification, staging, or production action.",
-      "evidence": "evidence/P8-CP02-R2/focused_tests.junit.xml"
+      "evidence": "evidence/P8-CP02-R2/focused_tests.junit.xml",
+      "latest_execution": {
+        "checkpoint": "CP03-R1",
+        "outcome": "PASS",
+        "evidence": "evidence/P8-CP03-R1/cp02_r2_regression.junit.xml",
+        "counted_as_new_unique_node": false
+      }
     },
     {
       "id": "P8-CP02-R2-T36",
@@ -2599,7 +2809,13 @@
       "status": "EXECUTED",
       "outcome": "PASS",
       "scope": "Arena focused CP02-R2 preparation controls; stdlib unit/synthetic fixtures only; no backend-wide regression, installation, runtime qualification, staging, or production action.",
-      "evidence": "evidence/P8-CP02-R2/focused_tests.junit.xml"
+      "evidence": "evidence/P8-CP02-R2/focused_tests.junit.xml",
+      "latest_execution": {
+        "checkpoint": "CP03-R1",
+        "outcome": "PASS",
+        "evidence": "evidence/P8-CP03-R1/cp02_r2_regression.junit.xml",
+        "counted_as_new_unique_node": false
+      }
     },
     {
       "id": "P8-CP02-R2-T37",
@@ -2607,7 +2823,13 @@
       "status": "EXECUTED",
       "outcome": "PASS",
       "scope": "Arena focused CP02-R2 preparation controls; stdlib unit/synthetic fixtures only; no backend-wide regression, installation, runtime qualification, staging, or production action.",
-      "evidence": "evidence/P8-CP02-R2/focused_tests.junit.xml"
+      "evidence": "evidence/P8-CP02-R2/focused_tests.junit.xml",
+      "latest_execution": {
+        "checkpoint": "CP03-R1",
+        "outcome": "PASS",
+        "evidence": "evidence/P8-CP03-R1/cp02_r2_regression.junit.xml",
+        "counted_as_new_unique_node": false
+      }
     },
     {
       "id": "P8-CP03-SYN-T01",
@@ -2615,7 +2837,13 @@
       "status": "EXECUTED",
       "outcome": "PASS",
       "scope": "Directive 06 CP03 synthetic-only controls; isolated TemporaryDirectory fixtures; no application or production database, credentials, network, install, staging, or deployment. Specific control: exact membership and duplicate rejection.",
-      "evidence": "evidence/P8-CP03-SYNTHETIC/cp03_synthetic.junit.xml"
+      "evidence": "evidence/P8-CP03-SYNTHETIC/cp03_synthetic.junit.xml",
+      "latest_execution": {
+        "checkpoint": "CP03-R1",
+        "outcome": "PASS",
+        "evidence": "evidence/P8-CP03-R1/cp03_r1.junit.xml",
+        "counted_as_new_unique_node": false
+      }
     },
     {
       "id": "P8-CP03-SYN-T02",
@@ -2623,7 +2851,13 @@
       "status": "EXECUTED",
       "outcome": "PASS",
       "scope": "Directive 06 CP03 synthetic-only controls; isolated TemporaryDirectory fixtures; no application or production database, credentials, network, install, staging, or deployment. Specific control: bounded exact-membership success path.",
-      "evidence": "evidence/P8-CP03-SYNTHETIC/cp03_synthetic.junit.xml"
+      "evidence": "evidence/P8-CP03-SYNTHETIC/cp03_synthetic.junit.xml",
+      "latest_execution": {
+        "checkpoint": "CP03-R1",
+        "outcome": "PASS",
+        "evidence": "evidence/P8-CP03-R1/cp03_r1.junit.xml",
+        "counted_as_new_unique_node": false
+      }
     },
     {
       "id": "P8-CP03-SYN-T03",
@@ -2631,7 +2865,13 @@
       "status": "EXECUTED",
       "outcome": "PASS",
       "scope": "Directive 06 CP03 synthetic-only controls; isolated TemporaryDirectory fixtures; no application or production database, credentials, network, install, staging, or deployment. Specific control: tampered artifact rejection.",
-      "evidence": "evidence/P8-CP03-SYNTHETIC/cp03_synthetic.junit.xml"
+      "evidence": "evidence/P8-CP03-SYNTHETIC/cp03_synthetic.junit.xml",
+      "latest_execution": {
+        "checkpoint": "CP03-R1",
+        "outcome": "PASS",
+        "evidence": "evidence/P8-CP03-R1/cp03_r1.junit.xml",
+        "counted_as_new_unique_node": false
+      }
     },
     {
       "id": "P8-CP03-SYN-T04",
@@ -2639,7 +2879,13 @@
       "status": "EXECUTED",
       "outcome": "PASS",
       "scope": "Directive 06 CP03 synthetic-only controls; isolated TemporaryDirectory fixtures; no application or production database, credentials, network, install, staging, or deployment. Specific control: symlink rejection.",
-      "evidence": "evidence/P8-CP03-SYNTHETIC/cp03_synthetic.junit.xml"
+      "evidence": "evidence/P8-CP03-SYNTHETIC/cp03_synthetic.junit.xml",
+      "latest_execution": {
+        "checkpoint": "CP03-R1",
+        "outcome": "PASS",
+        "evidence": "evidence/P8-CP03-R1/cp03_r1.junit.xml",
+        "counted_as_new_unique_node": false
+      }
     },
     {
       "id": "P8-CP03-SYN-T05",
@@ -2647,7 +2893,13 @@
       "status": "EXECUTED",
       "outcome": "PASS",
       "scope": "Directive 06 CP03 synthetic-only controls; isolated TemporaryDirectory fixtures; no application or production database, credentials, network, install, staging, or deployment. Specific control: total byte ceiling.",
-      "evidence": "evidence/P8-CP03-SYNTHETIC/cp03_synthetic.junit.xml"
+      "evidence": "evidence/P8-CP03-SYNTHETIC/cp03_synthetic.junit.xml",
+      "latest_execution": {
+        "checkpoint": "CP03-R1",
+        "outcome": "PASS",
+        "evidence": "evidence/P8-CP03-R1/cp03_r1.junit.xml",
+        "counted_as_new_unique_node": false
+      }
     },
     {
       "id": "P8-CP03-SYN-T06",
@@ -2655,7 +2907,13 @@
       "status": "EXECUTED",
       "outcome": "PASS",
       "scope": "Directive 06 CP03 synthetic-only controls; isolated TemporaryDirectory fixtures; no application or production database, credentials, network, install, staging, or deployment. Specific control: path traversal rejection.",
-      "evidence": "evidence/P8-CP03-SYNTHETIC/cp03_synthetic.junit.xml"
+      "evidence": "evidence/P8-CP03-SYNTHETIC/cp03_synthetic.junit.xml",
+      "latest_execution": {
+        "checkpoint": "CP03-R1",
+        "outcome": "PASS",
+        "evidence": "evidence/P8-CP03-R1/cp03_r1.junit.xml",
+        "counted_as_new_unique_node": false
+      }
     },
     {
       "id": "P8-CP03-SYN-T07",
@@ -2663,7 +2921,13 @@
       "status": "EXECUTED",
       "outcome": "PASS",
       "scope": "Directive 06 CP03 synthetic-only controls; isolated TemporaryDirectory fixtures; no application or production database, credentials, network, install, staging, or deployment. Specific control: unlisted file rejection.",
-      "evidence": "evidence/P8-CP03-SYNTHETIC/cp03_synthetic.junit.xml"
+      "evidence": "evidence/P8-CP03-SYNTHETIC/cp03_synthetic.junit.xml",
+      "latest_execution": {
+        "checkpoint": "CP03-R1",
+        "outcome": "PASS",
+        "evidence": "evidence/P8-CP03-R1/cp03_r1.junit.xml",
+        "counted_as_new_unique_node": false
+      }
     },
     {
       "id": "P8-CP03-SYN-T08",
@@ -2671,7 +2935,13 @@
       "status": "EXECUTED",
       "outcome": "PASS",
       "scope": "Directive 06 CP03 synthetic-only controls; isolated TemporaryDirectory fixtures; no application or production database, credentials, network, install, staging, or deployment. Specific control: non-overwrite destination control.",
-      "evidence": "evidence/P8-CP03-SYNTHETIC/cp03_synthetic.junit.xml"
+      "evidence": "evidence/P8-CP03-SYNTHETIC/cp03_synthetic.junit.xml",
+      "latest_execution": {
+        "checkpoint": "CP03-R1",
+        "outcome": "PASS",
+        "evidence": "evidence/P8-CP03-R1/cp03_r1.junit.xml",
+        "counted_as_new_unique_node": false
+      }
     },
     {
       "id": "P8-CP03-SYN-T09",
@@ -2679,7 +2949,13 @@
       "status": "EXECUTED",
       "outcome": "PASS",
       "scope": "Directive 06 CP03 synthetic-only controls; isolated TemporaryDirectory fixtures; no application or production database, credentials, network, install, staging, or deployment. Specific control: read-only online backup captures committed WAL content.",
-      "evidence": "evidence/P8-CP03-SYNTHETIC/cp03_synthetic.junit.xml"
+      "evidence": "evidence/P8-CP03-SYNTHETIC/cp03_synthetic.junit.xml",
+      "latest_execution": {
+        "checkpoint": "CP03-R1",
+        "outcome": "PASS",
+        "evidence": "evidence/P8-CP03-R1/cp03_r1.junit.xml",
+        "counted_as_new_unique_node": false
+      }
     },
     {
       "id": "P8-CP03-SYN-T10",
@@ -2687,7 +2963,13 @@
       "status": "EXECUTED",
       "outcome": "PASS",
       "scope": "Directive 06 CP03 synthetic-only controls; isolated TemporaryDirectory fixtures; no application or production database, credentials, network, install, staging, or deployment. Specific control: restore integrity and logical digest match.",
-      "evidence": "evidence/P8-CP03-SYNTHETIC/cp03_synthetic.junit.xml"
+      "evidence": "evidence/P8-CP03-SYNTHETIC/cp03_synthetic.junit.xml",
+      "latest_execution": {
+        "checkpoint": "CP03-R1",
+        "outcome": "PASS",
+        "evidence": "evidence/P8-CP03-R1/cp03_r1.junit.xml",
+        "counted_as_new_unique_node": false
+      }
     },
     {
       "id": "P8-CP03-SYN-T11",
@@ -2695,7 +2977,13 @@
       "status": "EXECUTED",
       "outcome": "PASS",
       "scope": "Directive 06 CP03 synthetic-only controls; isolated TemporaryDirectory fixtures; no application or production database, credentials, network, install, staging, or deployment. Specific control: scratch-root path boundary.",
-      "evidence": "evidence/P8-CP03-SYNTHETIC/cp03_synthetic.junit.xml"
+      "evidence": "evidence/P8-CP03-SYNTHETIC/cp03_synthetic.junit.xml",
+      "latest_execution": {
+        "checkpoint": "CP03-R1",
+        "outcome": "PASS",
+        "evidence": "evidence/P8-CP03-R1/cp03_r1.junit.xml",
+        "counted_as_new_unique_node": false
+      }
     },
     {
       "id": "P8-CP03-SYN-T12",
@@ -2703,7 +2991,413 @@
       "status": "EXECUTED",
       "outcome": "PASS",
       "scope": "Directive 06 CP03 synthetic-only controls; isolated TemporaryDirectory fixtures; rejects noncanonical path aliases.",
-      "evidence": "evidence/P8-CP03-SYNTHETIC/cp03_synthetic.junit.xml"
+      "evidence": "evidence/P8-CP03-SYNTHETIC/cp03_synthetic.junit.xml",
+      "latest_execution": {
+        "checkpoint": "CP03-R1",
+        "outcome": "PASS",
+        "evidence": "evidence/P8-CP03-R1/cp03_r1.junit.xml",
+        "counted_as_new_unique_node": false
+      }
+    },
+    {
+      "id": "P8-CP03-R1-T001",
+      "node_id": "test_cp03_synthetic.BackupNegativeControlTests.test_causal_destination_containment_and_no_overwrite_gate",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "Directive 07 finite CP03-R1 synthetic-only control. Private campaign-owned temporary fixture; no application/owner DB, credentials, package installation, service, network, staging, or deployment.",
+      "evidence": "evidence/P8-CP03-R1/cp03_r1.junit.xml"
+    },
+    {
+      "id": "P8-CP03-R1-T002",
+      "node_id": "test_cp03_synthetic.BackupNegativeControlTests.test_causal_expected_artifact_set_gate_detects_manifest_reduction",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "Directive 07 finite CP03-R1 synthetic-only control. Private campaign-owned temporary fixture; no application/owner DB, credentials, package installation, service, network, staging, or deployment.",
+      "evidence": "evidence/P8-CP03-R1/cp03_r1.junit.xml"
+    },
+    {
+      "id": "P8-CP03-R1-T003",
+      "node_id": "test_cp03_synthetic.BackupNegativeControlTests.test_causal_relational_logical_verification_rejects_valid_outer_hash_orphan",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "Directive 07 finite CP03-R1 synthetic-only control. Private campaign-owned temporary fixture; no application/owner DB, credentials, package installation, service, network, staging, or deployment.",
+      "evidence": "evidence/P8-CP03-R1/cp03_r1.junit.xml"
+    },
+    {
+      "id": "P8-CP03-R1-T004",
+      "node_id": "test_cp03_synthetic.BackupNegativeControlTests.test_causal_schema_contract_version_gate_detects_mutated_identity",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "Directive 07 finite CP03-R1 synthetic-only control. Private campaign-owned temporary fixture; no application/owner DB, credentials, package installation, service, network, staging, or deployment.",
+      "evidence": "evidence/P8-CP03-R1/cp03_r1.junit.xml"
+    },
+    {
+      "id": "P8-CP03-R1-T005",
+      "node_id": "test_cp03_synthetic.BackupNegativeControlTests.test_causal_trusted_artifact_digest_gate_detects_mutated_expectation",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "Directive 07 finite CP03-R1 synthetic-only control. Private campaign-owned temporary fixture; no application/owner DB, credentials, package installation, service, network, staging, or deployment.",
+      "evidence": "evidence/P8-CP03-R1/cp03_r1.junit.xml"
+    },
+    {
+      "id": "P8-CP03-R1-T006",
+      "node_id": "test_cp03_synthetic.BackupNegativeControlTests.test_causal_trusted_byte_length_gate_detects_mutated_expectation",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "Directive 07 finite CP03-R1 synthetic-only control. Private campaign-owned temporary fixture; no application/owner DB, credentials, package installation, service, network, staging, or deployment.",
+      "evidence": "evidence/P8-CP03-R1/cp03_r1.junit.xml"
+    },
+    {
+      "id": "P8-CP03-R1-T007",
+      "node_id": "test_cp03_synthetic.BackupNegativeControlTests.test_causal_wal_snapshot_gate_differs_from_raw_main_copy",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "Directive 07 finite CP03-R1 synthetic-only control. Private campaign-owned temporary fixture; no application/owner DB, credentials, package installation, service, network, staging, or deployment.",
+      "evidence": "evidence/P8-CP03-R1/cp03_r1.junit.xml"
+    },
+    {
+      "id": "P8-CP03-R1-T008",
+      "node_id": "test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_absolute_artifact_path_is_rejected",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "Directive 07 finite CP03-R1 synthetic-only control. Private campaign-owned temporary fixture; no application/owner DB, credentials, package installation, service, network, staging, or deployment.",
+      "evidence": "evidence/P8-CP03-R1/cp03_r1.junit.xml"
+    },
+    {
+      "id": "P8-CP03-R1-T009",
+      "node_id": "test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_boolean_repository_id_is_rejected_even_when_equal_to_integer",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "Directive 07 finite CP03-R1 synthetic-only control. Private campaign-owned temporary fixture; no application/owner DB, credentials, package installation, service, network, staging, or deployment.",
+      "evidence": "evidence/P8-CP03-R1/cp03_r1.junit.xml"
+    },
+    {
+      "id": "P8-CP03-R1-T010",
+      "node_id": "test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_boolean_schema_version_is_not_accepted_as_integer",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "Directive 07 finite CP03-R1 synthetic-only control. Private campaign-owned temporary fixture; no application/owner DB, credentials, package installation, service, network, staging, or deployment.",
+      "evidence": "evidence/P8-CP03-R1/cp03_r1.junit.xml"
+    },
+    {
+      "id": "P8-CP03-R1-T011",
+      "node_id": "test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_caller_authorization_flag_cannot_promote_release_or_deployment",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "Directive 07 finite CP03-R1 synthetic-only control. Private campaign-owned temporary fixture; no application/owner DB, credentials, package installation, service, network, staging, or deployment.",
+      "evidence": "evidence/P8-CP03-R1/cp03_r1.junit.xml"
+    },
+    {
+      "id": "P8-CP03-R1-T012",
+      "node_id": "test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_duplicate_json_keys_are_rejected",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "Directive 07 finite CP03-R1 synthetic-only control. Private campaign-owned temporary fixture; no application/owner DB, credentials, package installation, service, network, staging, or deployment.",
+      "evidence": "evidence/P8-CP03-R1/cp03_r1.junit.xml"
+    },
+    {
+      "id": "P8-CP03-R1-T013",
+      "node_id": "test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_incomplete_trusted_expectations_fail_closed",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "Directive 07 finite CP03-R1 synthetic-only control. Private campaign-owned temporary fixture; no application/owner DB, credentials, package installation, service, network, staging, or deployment.",
+      "evidence": "evidence/P8-CP03-R1/cp03_r1.junit.xml"
+    },
+    {
+      "id": "P8-CP03-R1-T014",
+      "node_id": "test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_manifest_self_declared_reduced_artifact_set_is_rejected",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "Directive 07 finite CP03-R1 synthetic-only control. Private campaign-owned temporary fixture; no application/owner DB, credentials, package installation, service, network, staging, or deployment.",
+      "evidence": "evidence/P8-CP03-R1/cp03_r1.junit.xml"
+    },
+    {
+      "id": "P8-CP03-R1-T015",
+      "node_id": "test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_missing_qualification_evidence_prevents_verified_release_identity",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "Directive 07 finite CP03-R1 synthetic-only control. Private campaign-owned temporary fixture; no application/owner DB, credentials, package installation, service, network, staging, or deployment.",
+      "evidence": "evidence/P8-CP03-R1/cp03_r1.junit.xml"
+    },
+    {
+      "id": "P8-CP03-R1-T016",
+      "node_id": "test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_missing_required_artifact_is_rejected",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "Directive 07 finite CP03-R1 synthetic-only control. Private campaign-owned temporary fixture; no application/owner DB, credentials, package installation, service, network, staging, or deployment.",
+      "evidence": "evidence/P8-CP03-R1/cp03_r1.junit.xml"
+    },
+    {
+      "id": "P8-CP03-R1-T017",
+      "node_id": "test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_unexpected_artifact_is_rejected",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "Directive 07 finite CP03-R1 synthetic-only control. Private campaign-owned temporary fixture; no application/owner DB, credentials, package installation, service, network, staging, or deployment.",
+      "evidence": "evidence/P8-CP03-R1/cp03_r1.junit.xml"
+    },
+    {
+      "id": "P8-CP03-R1-T018",
+      "node_id": "test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_unsafe_relative_path_is_rejected",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "Directive 07 finite CP03-R1 synthetic-only control. Private campaign-owned temporary fixture; no application/owner DB, credentials, package installation, service, network, staging, or deployment.",
+      "evidence": "evidence/P8-CP03-R1/cp03_r1.junit.xml"
+    },
+    {
+      "id": "P8-CP03-R1-T019",
+      "node_id": "test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_valid_explicitly_bound_synthetic_release_identity_is_verified",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "Directive 07 finite CP03-R1 synthetic-only control. Private campaign-owned temporary fixture; no application/owner DB, credentials, package installation, service, network, staging, or deployment.",
+      "evidence": "evidence/P8-CP03-R1/cp03_r1.junit.xml"
+    },
+    {
+      "id": "P8-CP03-R1-T020",
+      "node_id": "test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_valid_file_hashes_and_synthetic_evidence_do_not_qualify_release",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "Directive 07 finite CP03-R1 synthetic-only control. Private campaign-owned temporary fixture; no application/owner DB, credentials, package installation, service, network, staging, or deployment.",
+      "evidence": "evidence/P8-CP03-R1/cp03_r1.junit.xml"
+    },
+    {
+      "id": "P8-CP03-R1-T021",
+      "node_id": "test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_wrong_artifact_length_is_rejected",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "Directive 07 finite CP03-R1 synthetic-only control. Private campaign-owned temporary fixture; no application/owner DB, credentials, package installation, service, network, staging, or deployment.",
+      "evidence": "evidence/P8-CP03-R1/cp03_r1.junit.xml"
+    },
+    {
+      "id": "P8-CP03-R1-T022",
+      "node_id": "test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_wrong_artifact_mode_or_type_is_rejected",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "Directive 07 finite CP03-R1 synthetic-only control. Private campaign-owned temporary fixture; no application/owner DB, credentials, package installation, service, network, staging, or deployment.",
+      "evidence": "evidence/P8-CP03-R1/cp03_r1.junit.xml"
+    },
+    {
+      "id": "P8-CP03-R1-T023",
+      "node_id": "test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_wrong_artifact_sha256_is_rejected",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "Directive 07 finite CP03-R1 synthetic-only control. Private campaign-owned temporary fixture; no application/owner DB, credentials, package installation, service, network, staging, or deployment.",
+      "evidence": "evidence/P8-CP03-R1/cp03_r1.junit.xml"
+    },
+    {
+      "id": "P8-CP03-R1-T024",
+      "node_id": "test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_wrong_contract_or_registry_identity_is_rejected",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "Directive 07 finite CP03-R1 synthetic-only control. Private campaign-owned temporary fixture; no application/owner DB, credentials, package installation, service, network, staging, or deployment.",
+      "evidence": "evidence/P8-CP03-R1/cp03_r1.junit.xml"
+    },
+    {
+      "id": "P8-CP03-R1-T025",
+      "node_id": "test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_wrong_release_identifier_is_rejected",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "Directive 07 finite CP03-R1 synthetic-only control. Private campaign-owned temporary fixture; no application/owner DB, credentials, package installation, service, network, staging, or deployment.",
+      "evidence": "evidence/P8-CP03-R1/cp03_r1.junit.xml"
+    },
+    {
+      "id": "P8-CP03-R1-T026",
+      "node_id": "test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_wrong_release_manifest_schema_version_is_rejected",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "Directive 07 finite CP03-R1 synthetic-only control. Private campaign-owned temporary fixture; no application/owner DB, credentials, package installation, service, network, staging, or deployment.",
+      "evidence": "evidence/P8-CP03-R1/cp03_r1.junit.xml"
+    },
+    {
+      "id": "P8-CP03-R1-T027",
+      "node_id": "test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_wrong_release_version_is_rejected",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "Directive 07 finite CP03-R1 synthetic-only control. Private campaign-owned temporary fixture; no application/owner DB, credentials, package installation, service, network, staging, or deployment.",
+      "evidence": "evidence/P8-CP03-R1/cp03_r1.junit.xml"
+    },
+    {
+      "id": "P8-CP03-R1-T028",
+      "node_id": "test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_wrong_repository_identity_is_rejected",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "Directive 07 finite CP03-R1 synthetic-only control. Private campaign-owned temporary fixture; no application/owner DB, credentials, package installation, service, network, staging, or deployment.",
+      "evidence": "evidence/P8-CP03-R1/cp03_r1.junit.xml"
+    },
+    {
+      "id": "P8-CP03-R1-T029",
+      "node_id": "test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_wrong_source_commit_or_tree_is_rejected",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "Directive 07 finite CP03-R1 synthetic-only control. Private campaign-owned temporary fixture; no application/owner DB, credentials, package installation, service, network, staging, or deployment.",
+      "evidence": "evidence/P8-CP03-R1/cp03_r1.junit.xml"
+    },
+    {
+      "id": "P8-CP03-R1-T030",
+      "node_id": "test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_arbitrary_existing_root_is_not_an_authorized_campaign_allocation",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "Directive 07 finite CP03-R1 synthetic-only control. Private campaign-owned temporary fixture; no application/owner DB, credentials, package installation, service, network, staging, or deployment.",
+      "evidence": "evidence/P8-CP03-R1/cp03_r1.junit.xml"
+    },
+    {
+      "id": "P8-CP03-R1-T031",
+      "node_id": "test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_committed_wal_is_captured_uncommitted_record_is_excluded_and_source_preserved",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "Directive 07 finite CP03-R1 synthetic-only control. Private campaign-owned temporary fixture; no application/owner DB, credentials, package installation, service, network, staging, or deployment.",
+      "evidence": "evidence/P8-CP03-R1/cp03_r1.junit.xml"
+    },
+    {
+      "id": "P8-CP03-R1-T032",
+      "node_id": "test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_controlled_restore_interruption_cleans_only_owned_stage",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "Directive 07 finite CP03-R1 synthetic-only control. Private campaign-owned temporary fixture; no application/owner DB, credentials, package installation, service, network, staging, or deployment.",
+      "evidence": "evidence/P8-CP03-R1/cp03_r1.junit.xml"
+    },
+    {
+      "id": "P8-CP03-R1-T033",
+      "node_id": "test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_corruption_truncation_fails_from_trusted_length_and_hash",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "Directive 07 finite CP03-R1 synthetic-only control. Private campaign-owned temporary fixture; no application/owner DB, credentials, package installation, service, network, staging, or deployment.",
+      "evidence": "evidence/P8-CP03-R1/cp03_r1.junit.xml"
+    },
+    {
+      "id": "P8-CP03-R1-T034",
+      "node_id": "test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_existing_restore_destination_is_unchanged",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "Directive 07 finite CP03-R1 synthetic-only control. Private campaign-owned temporary fixture; no application/owner DB, credentials, package installation, service, network, staging, or deployment.",
+      "evidence": "evidence/P8-CP03-R1/cp03_r1.junit.xml"
+    },
+    {
+      "id": "P8-CP03-R1-T035",
+      "node_id": "test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_foreign_key_inconsistency_fails_even_when_integrity_and_outer_hash_are_valid",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "Directive 07 finite CP03-R1 synthetic-only control. Private campaign-owned temporary fixture; no application/owner DB, credentials, package installation, service, network, staging, or deployment.",
+      "evidence": "evidence/P8-CP03-R1/cp03_r1.junit.xml"
+    },
+    {
+      "id": "P8-CP03-R1-T036",
+      "node_id": "test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_malformed_trusted_backup_metadata_is_refused",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "Directive 07 finite CP03-R1 synthetic-only control. Private campaign-owned temporary fixture; no application/owner DB, credentials, package installation, service, network, staging, or deployment.",
+      "evidence": "evidence/P8-CP03-R1/cp03_r1.junit.xml"
+    },
+    {
+      "id": "P8-CP03-R1-T037",
+      "node_id": "test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_missing_backup_is_refused_without_creating_restore_destination",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "Directive 07 finite CP03-R1 synthetic-only control. Private campaign-owned temporary fixture; no application/owner DB, credentials, package installation, service, network, staging, or deployment.",
+      "evidence": "evidence/P8-CP03-R1/cp03_r1.junit.xml"
+    },
+    {
+      "id": "P8-CP03-R1-T038",
+      "node_id": "test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_missing_trusted_backup_metadata_is_refused",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "Directive 07 finite CP03-R1 synthetic-only control. Private campaign-owned temporary fixture; no application/owner DB, credentials, package installation, service, network, staging, or deployment.",
+      "evidence": "evidence/P8-CP03-R1/cp03_r1.junit.xml"
+    },
+    {
+      "id": "P8-CP03-R1-T039",
+      "node_id": "test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_non_sqlite_input_leaves_no_failed_destination_or_stage",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "Directive 07 finite CP03-R1 synthetic-only control. Private campaign-owned temporary fixture; no application/owner DB, credentials, package installation, service, network, staging, or deployment.",
+      "evidence": "evidence/P8-CP03-R1/cp03_r1.junit.xml"
+    },
+    {
+      "id": "P8-CP03-R1-T040",
+      "node_id": "test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_outside_root_restore_destination_is_rejected",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "Directive 07 finite CP03-R1 synthetic-only control. Private campaign-owned temporary fixture; no application/owner DB, credentials, package installation, service, network, staging, or deployment.",
+      "evidence": "evidence/P8-CP03-R1/cp03_r1.junit.xml"
+    },
+    {
+      "id": "P8-CP03-R1-T041",
+      "node_id": "test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_raw_main_file_only_copy_is_not_equivalent_to_wal_aware_snapshot",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "Directive 07 finite CP03-R1 synthetic-only control. Private campaign-owned temporary fixture; no application/owner DB, credentials, package installation, service, network, staging, or deployment.",
+      "evidence": "evidence/P8-CP03-R1/cp03_r1.junit.xml"
+    },
+    {
+      "id": "P8-CP03-R1-T042",
+      "node_id": "test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_recomputed_outer_hash_does_not_hide_logical_corruption",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "Directive 07 finite CP03-R1 synthetic-only control. Private campaign-owned temporary fixture; no application/owner DB, credentials, package installation, service, network, staging, or deployment.",
+      "evidence": "evidence/P8-CP03-R1/cp03_r1.junit.xml"
+    },
+    {
+      "id": "P8-CP03-R1-T043",
+      "node_id": "test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_source_and_backup_files_are_conserved_across_restore",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "Directive 07 finite CP03-R1 synthetic-only control. Private campaign-owned temporary fixture; no application/owner DB, credentials, package installation, service, network, staging, or deployment.",
+      "evidence": "evidence/P8-CP03-R1/cp03_r1.junit.xml"
+    },
+    {
+      "id": "P8-CP03-R1-T044",
+      "node_id": "test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_supported_fixture_has_related_constraints_and_expected_inventory",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "Directive 07 finite CP03-R1 synthetic-only control. Private campaign-owned temporary fixture; no application/owner DB, credentials, package installation, service, network, staging, or deployment.",
+      "evidence": "evidence/P8-CP03-R1/cp03_r1.junit.xml"
+    },
+    {
+      "id": "P8-CP03-R1-T045",
+      "node_id": "test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_symlinked_destination_and_traversal_are_rejected",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "Directive 07 finite CP03-R1 synthetic-only control. Private campaign-owned temporary fixture; no application/owner DB, credentials, package installation, service, network, staging, or deployment.",
+      "evidence": "evidence/P8-CP03-R1/cp03_r1.junit.xml"
+    },
+    {
+      "id": "P8-CP03-R1-T046",
+      "node_id": "test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_trusted_logical_inventory_mismatch_is_rejected",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "Directive 07 finite CP03-R1 synthetic-only control. Private campaign-owned temporary fixture; no application/owner DB, credentials, package installation, service, network, staging, or deployment.",
+      "evidence": "evidence/P8-CP03-R1/cp03_r1.junit.xml"
+    },
+    {
+      "id": "P8-CP03-R1-T047",
+      "node_id": "test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_unsupported_schema_version_is_rejected_before_restore_publication",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "Directive 07 finite CP03-R1 synthetic-only control. Private campaign-owned temporary fixture; no application/owner DB, credentials, package installation, service, network, staging, or deployment.",
+      "evidence": "evidence/P8-CP03-R1/cp03_r1.junit.xml"
+    },
+    {
+      "id": "P8-CP03-R1-T048",
+      "node_id": "test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_wrong_expected_backup_byte_length_fails_before_sqlite_or_destination",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "Directive 07 finite CP03-R1 synthetic-only control. Private campaign-owned temporary fixture; no application/owner DB, credentials, package installation, service, network, staging, or deployment.",
+      "evidence": "evidence/P8-CP03-R1/cp03_r1.junit.xml"
+    },
+    {
+      "id": "P8-CP03-R1-T049",
+      "node_id": "test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_wrong_expected_backup_sha256_fails_before_sqlite_or_destination",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "Directive 07 finite CP03-R1 synthetic-only control. Private campaign-owned temporary fixture; no application/owner DB, credentials, package installation, service, network, staging, or deployment.",
+      "evidence": "evidence/P8-CP03-R1/cp03_r1.junit.xml"
+    },
+    {
+      "id": "P8-CP03-R1-T050",
+      "node_id": "test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_wrong_fixture_schema_version_is_rejected_before_backup_destination",
+      "status": "EXECUTED",
+      "outcome": "PASS",
+      "scope": "Directive 07 finite CP03-R1 synthetic-only control. Private campaign-owned temporary fixture; no application/owner DB, credentials, package installation, service, network, staging, or deployment.",
+      "evidence": "evidence/P8-CP03-R1/cp03_r1.junit.xml"
     }
   ],
   "test_exclusions": [
@@ -3283,7 +3977,7 @@
     }
   },
   "current_test_population": {
-    "unique_node_count": 77,
+    "unique_node_count": 127,
     "cp01_regression_nodes": 28,
     "cp02_r2_focused_nodes": 37,
     "overlap_deduplicated": true,
@@ -3295,7 +3989,18 @@
     "errors": 0,
     "skipped": 0,
     "cp03_synthetic_nodes": 12,
-    "cp03_synthetic_evidence": "evidence/P8-CP03-SYNTHETIC/cp03_synthetic.junit.xml"
+    "cp03_synthetic_evidence": "evidence/P8-CP03-SYNTHETIC/cp03_synthetic.junit.xml",
+    "cp03_original_nodes": 12,
+    "cp03_r1_run_nodes": 62,
+    "cp03_r1_new_unique_nodes": 50,
+    "cp03_r1_evidence": "evidence/P8-CP03-R1/cp03_r1.junit.xml",
+    "cp03_r1_runtime": {
+      "python": "3.11.2",
+      "sqlite": "3.40.1"
+    },
+    "cp03_r1_failures": 0,
+    "cp03_r1_errors": 0,
+    "cp03_r1_skipped": 0
   },
   "cp02_authority_reconciliation": {
     "cp01_dec11_handoff_unavailable_at_cp01": true,
@@ -3305,10 +4010,12 @@
       "sha256": "3013e429f08edce9bbd54e3af6df6c496fab397c91abd821700dc06fe8219904"
     },
     "cp02_r2_technical_acceptance": "GRANTED_BY_INDEPENDENT_CENTRAL",
-    "cp02_formal_acceptance": "PENDING_CENTRAL_ADOPTION_AFTER_PART_A_RECORD_RECONCILIATION",
-    "cp03": "P8_CP03_PUBLISHED_PENDING_INDEPENDENT_REVIEW; SYNTHETIC_FIXTURE_QUALIFICATION_ONLY",
+    "cp02_formal_acceptance": "GRANTED_BY_INDEPENDENT_CENTRAL_AFTER_PART_A_PUBLICATION",
+    "cp03": "UNACCEPTED_CANDIDATE; DIRECTIVE_07_R1_EXECUTED_PENDING_PUBLICATION",
     "m5_or_final_release_acceptance": false,
     "part_a_closeout_commit": "3940e1e678c112503a020900d9057a44a0edf4ef",
-    "part_a_authenticated_remote_readback": "PASS"
+    "part_a_authenticated_remote_readback": "PASS",
+    "cp02_formal_acceptance_record": "evidence/P8-CP02-R2/INDEPENDENT_CENTRAL_FORMAL_ACCEPTANCE.md",
+    "official_p8_current_head": "3940e1e678c112503a020900d9057a44a0edf4ef"
   }
 }

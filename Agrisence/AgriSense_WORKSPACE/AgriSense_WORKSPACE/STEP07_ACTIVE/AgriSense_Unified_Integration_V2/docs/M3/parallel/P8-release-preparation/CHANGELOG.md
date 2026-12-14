@@ -1,5 +1,14 @@
 # P8 release-preparation changelog
 
+## Directive 07 — CP02 formal adoption record and CP03-R1 finite correction
+
+- Persisted Independent Central's subsequent formal CP02 acceptance and actual official-ref publication in a separate attributed record. Prior pending statements remain historical and unchanged; active status now reflects formal CP02 acceptance. Official P8 is `3940e1e678c112503a020900d9057a44a0edf4ef`.
+- Corrected synthetic restore to require detached trusted metadata (format, bytes, SHA-256, fixed schema/app identity, schema hash, logical digest and table inventory), verify before SQLite open/final destination, enforce FK and integrity checks, stage privately, and publish only a fully verified new destination.
+- Expanded fixture with constrained related tables, audit/session history, explicit schema identity, committed WAL, uncommitted exclusion, source conservation and raw-main-copy counterfactual.
+- Added separate expected-identity release-candidate verification; preserved clearly labeled content-only inspection. Caller flags cannot authorize release/deployment; missing trusted identity/evidence fails closed.
+- Added source-linked backup, fixture, verification, rollback/retention, schema and validation documentation plus R1-C01..C06 correction map. Full exact-candidate execution and publication remain pending in this increment.
+
+
 ## Directive 06 — CP02 records closeout and CP03 synthetic publication
 
 - Reconciled current test population to 65 unique CP02-closeout nodes (28 CP01 plus 37 CP02-R2), retained earlier CP02/R1 executions as historical observations, preserved all 15 explicit exclusions, and recorded the recovered Dec 11 handoff without rewriting CP01 history.

@@ -1,18 +1,21 @@
 {
   "schema_version": 2,
-  "directive": "Directive 06",
-  "checkpoint": "P8_CP03_PUBLISHED_PENDING_INDEPENDENT_REVIEW",
-  "disposition": "CP02_RECORDS_RECONCILED; BOUNDED_CP02_TECHNICAL_ACCEPTANCE_GRANTED; FORMAL_CP02_ACCEPTANCE_PENDING_CENTRAL_ADOPTION; CP03_SYNTHETIC_FIXTURE_QUALIFICATION_PUBLISHED_PENDING_INDEPENDENT_REVIEW; NO_M5_OR_FINAL_RELEASE_ACCEPTANCE",
+  "directive": "Directive 07",
+  "checkpoint": "P8_CP03_R1",
+  "disposition": "CP01_CP02_FORMALLY_ACCEPTED; CP03_R1_CORRECTIONS_AND_SYNTHETIC_QUALIFICATION_EXECUTED; FINAL_MANIFEST_AND_PUBLICATION_PENDING; CP03_NOT_ACCEPTED; NO_M5_OR_FINAL_RELEASE_ACCEPTANCE",
   "execution_ref": "refs/heads/arena/21be6054-agrisence",
   "entry_subject": {
-    "head": "faddc4e89b0571011ec49597222135b29528f810",
-    "tree": "5f98051a1fa050127b1f0ef7aa348d8576b4c074",
-    "parent": "c139211ea4979d7cb0ce4c3ff1a1523a76de07ad"
+    "head": "6f4e1b071cb82925b56cc2e891b8ff02b7b7d4d5",
+    "tree": "483d5d20a1f07c3891857884c65f2bcaff79a87d",
+    "parent": "3940e1e678c112503a020900d9057a44a0edf4ef"
   },
   "official_ref": {
     "name": "refs/heads/parallel/p8-m5-release-preparation",
-    "entry_head": "1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
-    "advanced": false
+    "entry_head": "3940e1e678c112503a020900d9057a44a0edf4ef",
+    "entry_tree": "ca117aa63636412dfbf5b823b8f76a64f9e067c7",
+    "entry_parent": "9f572a1371339c5c632c29ed70fdd93b4cec425e",
+    "advanced_to_cp02_by_independent_central": true,
+    "further_advance_authorized": false
   },
   "preservation": {
     "cp01_acceptance": "evidence/P8-CP01/INDEPENDENT_ACCEPTANCE.json",
@@ -111,7 +114,7 @@
     "source_records": 118,
     "production_inventory_validation": "PASS; 118 source records; 65 current unique test nodes; 15 explicit exclusions",
     "central_r2_technical_acceptance": "GRANTED",
-    "formal_acceptance": "PENDING_CENTRAL_ADOPTION",
+    "formal_acceptance": "GRANTED_BY_INDEPENDENT_CENTRAL",
     "entry_manifest_identity": {
       "bytes": 30001,
       "sha256": "90db411968a07c03c64b0a9ac097ba25b13aac6d6884b571f01aa8b2a86b0ba9"
@@ -119,7 +122,7 @@
     "reconciliation_record": "evidence/P8-CP02-R2/CP02_RECORD_RECONCILIATION.json"
   },
   "cp03_execution": {
-    "authorization": "CONDITIONALLY_AUTHORIZED_BY_DIRECTIVE_06",
+    "authorization": "CONDITIONALLY_AUTHORIZED_BY_DIRECTIVE_07",
     "entry_gate": "PART_A_ALL_PREDICATES_PASSED_AND_AUTHENTICATED_READBACK_COMPLETED",
     "scope": "executed disposable synthetic SQLite WAL backup/restore and bounded artifact verifier only",
     "owner_database_access": false,
@@ -127,14 +130,14 @@
     "native_runtime_recovery": false,
     "actual_staging": false,
     "production_deployment": false,
-    "state": "P8_CP03_PUBLISHED_PENDING_INDEPENDENT_REVIEW",
-    "test_nodes": 12,
-    "tests_passed": 12,
+    "state": "P8_CP03_R1_EXECUTED_PENDING_PUBLICATION",
+    "test_nodes": 62,
+    "tests_passed": 62,
     "tests_failed": 0,
     "tests_errored": 0,
     "tests_skipped": 0,
-    "junit": "evidence/P8-CP03-SYNTHETIC/cp03_synthetic.junit.xml",
-    "rehearsal_record": "evidence/P8-CP03-SYNTHETIC/synthetic_rehearsal.json",
+    "junit": "evidence/P8-CP03-R1/cp03_r1.junit.xml",
+    "rehearsal_record": "evidence/P8-CP03-R1/synthetic_rehearsal.json",
     "formal_cp03_acceptance": false,
     "m5_completion": false,
     "final_release_acceptance": false,
@@ -149,6 +152,49 @@
       "ACTUAL_BACKUP_SCHEDULE",
       "PRODUCTION_RESTORE_AUTHORIZATION",
       "DEPLOYMENT_PROFILE"
-    ]
+    ],
+    "official_p8_current_head": "3940e1e678c112503a020900d9057a44a0edf4ef",
+    "directive_07_record": "evidence/P8-CP03-R1/CP03_VALIDATION_REPORT.md",
+    "new_unique_test_nodes": 50,
+    "execution_record": "evidence/P8-CP03-R1/EXECUTION_RECORD.json"
+  },
+  "cp02_formal_acceptance_record": "evidence/P8-CP02-R2/INDEPENDENT_CENTRAL_FORMAL_ACCEPTANCE.md",
+  "directive_07_regression": {
+    "cp01": {
+      "collected": 28,
+      "passed": 28,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit": "evidence/P8-CP03-R1/cp01_regression.junit.xml"
+    },
+    "cp02_r2": {
+      "collected": 37,
+      "passed": 37,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit": "evidence/P8-CP03-R1/cp02_r2_regression.junit.xml"
+    },
+    "cp03_r1_suite": {
+      "collected": 62,
+      "passed": 62,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "new_unique_nodes": 50,
+      "junit": "evidence/P8-CP03-R1/cp03_r1.junit.xml"
+    },
+    "total_unique_collected": 127,
+    "total_passed": 127,
+    "total_failed": 0,
+    "total_errors": 0,
+    "total_skipped": 0,
+    "python": "3.11.2",
+    "sqlite": "3.40.1",
+    "resource_warning_policy": "PYTHONWARNINGS=error::ResourceWarning",
+    "unique_current_nodes": 127,
+    "source_inventory_validation": "PASS; 118 sources; 127 test nodes; 15 exclusions",
+    "synthetic_rehearsal": "PASS; private synthetic SQLite WAL fixture only; release qualification false"
   }
 }

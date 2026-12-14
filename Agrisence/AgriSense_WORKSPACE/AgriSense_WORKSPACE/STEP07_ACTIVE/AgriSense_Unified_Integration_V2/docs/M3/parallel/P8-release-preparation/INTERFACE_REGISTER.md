@@ -1,6 +1,6 @@
-# P8 release/interface register — CP01 discovery, CP02-R2 technical acceptance, CP03 preparation
+# P8 release/interface register — CP02 formally accepted; CP03-R1 finite correction
 
-This register is a source-linked inventory, not an approved interface design. Existing contract sources remain authoritative; P8 adds no API, transport, identity, storage, or runtime contract. R2 configuration validation remains a bounded local preparation control. Directive 06 conditionally authorizes isolated synthetic SQLite backup/restore and release-verifier preparation after Part A; it does not authorize owner-database operations or actual deployment.
+This register is a source-linked inventory, not an approved interface design. Existing contract sources remain authoritative; P8 adds no API, transport, identity, storage, or runtime contract. R2 configuration validation remains a bounded local preparation control. Independent Central formally accepted CP02 after Part A. Directive 07 confines current CP03-R1 work to synthetic backup/restore and trusted expected-identity verification; it does not authorize owner-database operations, actual deployment, release acceptance, or M5 completion.
 
 | Seam | Current source / identity | CP01 finding | State / prerequisite |
 |---|---|---|---|
@@ -39,3 +39,9 @@ The CP02 preparation record adds source-based observations without modifying or 
 | Staging | P1 F04 transport controls and backend F04 sources | Local-only/loopback is the conservative design default; owner decisions and General Central interfaces remain open. | No TLS/ACL provisioning, broker connection, public/LAN exposure, staging or deployment. |
 
 For exact pins, current-allocation preflight, configuration behavior, evidence and open decisions, see `CP02_INSTALLATION_AND_STAGING_PREPARATION.md` and `evidence/P8-CP02/`. This addendum is preparation evidence only and does not alter the CP01 acceptance boundary.
+
+## Directive 07 adoption and finite backup/verifier boundary
+
+Independent Central's subsequent formal CP02 adoption and official-ref publication are recorded at `evidence/P8-CP02-R2/INDEPENDENT_CENTRAL_FORMAL_ACCEPTANCE.md`. The active official P8 subject is CP02 closeout commit `3940e1e678c112503a020900d9057a44a0edf4ef`; no runtime/M5 acceptance is implied.
+
+The only new CP03-R1 boundary is a private synthetic fixture helper and a read-only trusted-expected-identity verifier. The storage source pins are the accepted CP02 blobs `services/persistence.py=18cba2a37597fe061242392793b1277768287f76`, `iot/f02_database.py=8b72f6ee983b6c0a7baaf34632127228e80717f3`, `iot/f02_schema.py=6cc8bef382b91b583f295f1449488cb0dea3a45c`, and `scripts/f02_b3_2_runtime/database_isolation.py=40348bf4774e82020d126a53ecd3aa10b6d68a63`. These are source references, not newly approved production interfaces. CP03-R1 does not modify them or establish protected image/model backup integration, a production DB engine, restore owner, retention, RPO/RTO, key custody, or release authority. CP03 remains unaccepted.
