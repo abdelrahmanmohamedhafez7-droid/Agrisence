@@ -541,7 +541,7 @@ class DurablePumpReceiver:
         "CREATE TABLE device_commands (command_id TEXT PRIMARY KEY NOT NULL, digest TEXT NOT NULL, operation_id TEXT NOT NULL, intent TEXT NOT NULL, executed_at TEXT NOT NULL, ack BLOB NOT NULL, result BLOB NOT NULL)",
     )
 
-    def __init__(self, *, path, node, resource_key, create=False):
+    def __init__(self, *, path, node, resource_key, create=False, synthetic_flow_ml_per_min=None):
         import os
         import sqlite3
         from pathlib import Path
@@ -549,6 +549,11 @@ class DurablePumpReceiver:
             raise PumpReceiverRefused('a simulation node and exact pump resource are required')
         if type(node.binding_revision) is not int or node.binding_revision < 1:
             raise PumpReceiverRefused('binding revision must be a positive integer')
+        if synthetic_flow_ml_per_min is not None:
+            import math
+            if (not create or type(synthetic_flow_ml_per_min) not in (int,float) or
+                    not math.isfinite(synthetic_flow_ml_per_min) or not 0 < synthetic_flow_ml_per_min <= 1000000):
+                raise PumpReceiverRefused('synthetic flow must be finite, positive and provisioned at creation')
         self.path = Path(path)
         self.identity = (node.node_id, node.boot_id, node.session_id, node.binding_revision,
                          node.environment, resource_key)
@@ -564,6 +569,17 @@ class DurablePumpReceiver:
                     conn.execute(ddl)
                 conn.execute('INSERT INTO device_meta VALUES (1,?,?,?,?,?,?,NULL,-1,0,0)', self.identity)
                 conn.execute("INSERT INTO device_pump VALUES (1,NULL,NULL,'idle',NULL,NULL)")
+                if synthetic_flow_ml_per_min is not None:
+                    rate=synthetic_flow_ml_per_min
+                    conn.execute('CREATE TABLE synthetic_flow_config (singleton INTEGER PRIMARY KEY CHECK(singleton=1), rate REAL NOT NULL)')
+                    conn.execute('CREATE TABLE synthetic_flow_samples (command_id TEXT PRIMARY KEY, operation_id TEXT NOT NULL, boundary TEXT NOT NULL, observed_at TEXT NOT NULL, rate REAL NOT NULL)')
+                    conn.execute('CREATE TABLE synthetic_flow_frames (operation_id TEXT PRIMARY KEY, run_command_id TEXT NOT NULL, stop_command_id TEXT NOT NULL, owner_version INTEGER NOT NULL, frame BLOB NOT NULL)')
+                    conn.execute('INSERT INTO synthetic_flow_config VALUES (1,?)',(float(rate),))
+                    for table in ('synthetic_flow_config','synthetic_flow_samples','synthetic_flow_frames'):
+                        for action in ('UPDATE','DELETE'):
+                            conn.execute(f"CREATE TRIGGER {table}_no_{action.lower()} BEFORE {action} ON {table} BEGIN SELECT RAISE(ABORT,'synthetic flow history immutable'); END")
+        elif synthetic_flow_ml_per_min is not None:
+            raise PumpReceiverRefused('synthetic flow configuration is fixed at provisioning')
         elif not self.path.is_file():
             raise PumpReceiverRefused('device store absent; recovery is not automatic')
         with self._connect() as conn:
@@ -730,6 +746,21 @@ class DurablePumpReceiver:
                              (ts, body.operation_id))
             else:
                 refuse('unsupported simulated pump intent')
+            # A separate optional synthetic sensor observes the execution boundary.
+            # Sensor faults cannot prevent an otherwise-authorized STOP; incomplete
+            # samples make subsequent measurement unavailable instead.
+            conn.execute('SAVEPOINT synthetic_sensor')
+            try:
+                present=conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='synthetic_flow_config'").fetchone()
+                if present:
+                    configured=conn.execute('SELECT rate FROM synthetic_flow_config WHERE singleton=1').fetchone()
+                    if configured is not None:
+                        conn.execute('INSERT INTO synthetic_flow_samples VALUES (?,?,?,?,?)',
+                            (body.command_id,body.operation_id,body.intent,ts,configured['rate']))
+                conn.execute('RELEASE synthetic_sensor')
+            except sqlite3.Error:
+                conn.execute('ROLLBACK TO synthetic_sensor')
+                conn.execute('RELEASE synthetic_sensor')
             ack = self._result_frame(node, command, kind='ack', seq=meta['ack_sequence'], at=ts)
             result = self._result_frame(node, command, kind='result', seq=meta['result_sequence'], at=ts)
             conn.execute('INSERT INTO device_commands VALUES (?,?,?,?,?,?,?)',
@@ -737,6 +768,87 @@ class DurablePumpReceiver:
             conn.execute('UPDATE device_meta SET last_sequence=?,ack_sequence=ack_sequence+1,result_sequence=result_sequence+1 WHERE singleton=1',
                          (command.sequence,))
             return {'duplicate':False, 'ack':ack, 'result':result, 'executed_at':ts}
+
+    def synthetic_operation_evidence(self, node, *, run_command_id, stop_command_id, operation_version):
+        """Return a durable F01 measurement from the separately configured synthetic sensor.
+
+        Samples are committed with actual receiver execution boundaries. They are a
+        simulated constant-rate model, not physical sensor or calibration evidence.
+        This producer does not authorize or perform any owner accounting.
+        """
+        import math
+        import rfc8785
+        if type(operation_version) is not int or operation_version < 1:
+            raise PumpReceiverRefused('operation version required')
+        with self._connect() as conn:
+            conn.execute('BEGIN IMMEDIATE')
+            self._check(conn,node)
+            try:
+                run=conn.execute('SELECT * FROM device_commands WHERE command_id=?',(run_command_id,)).fetchone()
+                stop=conn.execute('SELECT * FROM device_commands WHERE command_id=?',(stop_command_id,)).fetchone()
+                samples=conn.execute('SELECT * FROM synthetic_flow_samples WHERE command_id IN (?,?)',
+                                     (run_command_id,stop_command_id)).fetchall()
+                config=conn.execute('SELECT rate FROM synthetic_flow_config WHERE singleton=1').fetchone()
+            except Exception as exc:
+                raise PumpReceiverRefused('synthetic measurement history unavailable') from exc
+            if run is None or stop is None or config is None or len(samples)!=2:
+                raise PumpReceiverRefused('synthetic measurement history incomplete')
+            by_command={r['command_id']:r for r in samples}
+            a,b=by_command.get(run_command_id),by_command.get(stop_command_id)
+            op=conn.execute('SELECT * FROM device_operations WHERE operation_id=?',(run['operation_id'],)).fetchone()
+            if (a is None or b is None or op is None or run['intent']!='run' or stop['intent']!='stop' or
+                run['operation_id']!=stop['operation_id'] or op['state']!='stopped' or
+                (a['boundary'],b['boundary'])!=('run','stop') or
+                (a['operation_id'],b['operation_id'])!=(run['operation_id'],run['operation_id']) or
+                (a['observed_at'],b['observed_at'])!=(run['executed_at'],stop['executed_at']) or
+                (op['started_at'],op['ended_at'])!=(run['executed_at'],stop['executed_at']) or
+                a['rate']!=config['rate'] or b['rate']!=config['rate'] or
+                not math.isfinite(config['rate']) or config['rate']<=0):
+                raise PumpReceiverRefused('synthetic measurement history contradicts execution')
+            # Revalidate the exact committed evidence, not only mutable metadata.
+            for row in (run,stop):
+                msg=F01.validate_message(bytes(row['result']),expected_deployment=F01.Deployment('simulation',node.environment),
+                                         expected_protocol_version=F01.PROTOCOL_VERSION_V3)
+                if (msg.body.command_id,msg.body.command_sha256,msg.body.observed_at,msg.body.evidence.reported_state)!=                   (row['command_id'],row['digest'],row['executed_at'],'running' if row['intent']=='run' else 'stopped'):
+                    raise PumpReceiverRefused('receiver evidence inconsistent')
+            start=datetime.fromisoformat(run['executed_at'].replace('Z','+00:00'))
+            end=datetime.fromisoformat(stop['executed_at'].replace('Z','+00:00'))
+            duration=(end-start).total_seconds()
+            if duration<=0: raise PumpReceiverRefused('synthetic measurement interval is empty')
+            existing=conn.execute('SELECT * FROM synthetic_flow_frames WHERE operation_id=?',(run['operation_id'],)).fetchone()
+            if existing is not None:
+                if (existing['run_command_id'],existing['stop_command_id'],existing['owner_version']) != (run_command_id,stop_command_id,operation_version):
+                    raise PumpReceiverRefused('synthetic measurement identity conflicts')
+                saved=bytes(existing['frame'])
+                previous=F01.validate_message(saved,expected_deployment=F01.Deployment('simulation',node.environment),
+                                              expected_protocol_version=F01.PROTOCOL_VERSION_V3)
+                measured=previous.body.evidence
+                if (previous.kind!='operation_evidence' or previous.body.operation_id!=run['operation_id'] or
+                    previous.body.operation_version!=operation_version or previous.body.observed_at!=stop['executed_at'] or
+                    measured.delivered_ml!=config['rate']*duration/60.0 or measured.flow_ml_per_min!=config['rate'] or
+                    measured.execution_duration_s!=duration or measured.synthetic is not True):
+                    raise PumpReceiverRefused('stored synthetic measurement conflicts with history')
+                return saved
+            # Constant configured flow is integrated over the two observed
+            # boundaries; no dose, reservation, ACK, or network time is read.
+            volume=config['rate'] * duration / 60.0
+            event='synthetic-flow-'+hashlib.sha256((run_command_id+':'+stop_command_id).encode()).hexdigest()[:32]
+            content={'protocol_version':F01.PROTOCOL_VERSION_V3,'mode':'simulation','environment':node.environment,
+                'node_id':node.node_id,'boot_id':node.boot_id,'direction':'up','stream':'operation_evidence',
+                'sequence':conn.execute('SELECT count(*) FROM synthetic_flow_frames').fetchone()[0],'event_id':event,'kind':'operation_evidence','binding_revision':node.binding_revision,
+                'sent_at':stop['executed_at'],'body':{'operation_id':run['operation_id'],
+                'operation_version':operation_version,'resource_type':'pump','resource_key':self.identity[-1],
+                'observed_at':stop['executed_at'],'evidence':{'source':'synthetic-flow-'+node.node_id,
+                'quality':'ok','delivered_ml':volume,'flow_ml_per_min':config['rate'],
+                'execution_duration_s':duration,'evidence_timestamp':stop['executed_at'],
+                'calibration_provenance':'synthetic_fixture','synthetic':True}}}
+            raw=json.dumps({'session_id':node.session_id,'content':content,
+                'sha256':hashlib.sha256(rfc8785.dumps(content)).hexdigest()},separators=(',',':')).encode()
+            F01.validate_message(raw,expected_deployment=F01.Deployment('simulation',node.environment),
+                                 expected_protocol_version=F01.PROTOCOL_VERSION_V3)
+            conn.execute('INSERT INTO synthetic_flow_frames VALUES (?,?,?,?,?)',
+                         (run['operation_id'],run_command_id,stop_command_id,operation_version,raw))
+            return raw
 
     def historical_evidence(self, node, *, command_id):
         """Read committed evidence without accepting or replaying a command.

@@ -266,3 +266,55 @@ def test_expired_command_is_not_replayed_but_committed_history_remains_readable(
     with reopened._connect() as conn:
         assert conn.execute('SELECT count(*) FROM device_operations').fetchone()[0]==1
         assert conn.execute('SELECT count(*) FROM device_commands').fetchone()[0]==1
+
+
+def test_synthetic_flow_history_uses_execution_and_is_replayable(tmp_path):
+    import json
+    node=MainNodeSimulator('node-1','boot-1','session-1',binding_revision=2)
+    key=resource_key('farm-1','plot-1')
+    path=tmp_path/'model.sqlite'
+    r=DurablePumpReceiver(path=path,node=node,resource_key=key,create=True,synthetic_flow_ml_per_min=120.0)
+    now=datetime(2026,12,14,12,tzinfo=timezone.utc)
+    receive(node,r,command(now,key),now)
+    receive(node,r,command(now,key,version=2,intent='pump_stop',command_id='stop-a',sequence=2),now+timedelta(seconds=7))
+    wire=r.synthetic_operation_evidence(node,run_command_id='cmd-a',stop_command_id='stop-a',operation_version=3)
+    payload=json.loads(wire)['content']['body']['evidence']
+    assert (payload['delivered_ml'],payload['flow_ml_per_min'],payload['execution_duration_s'])==(14.0,120.0,7.0)
+    resumed=DurablePumpReceiver(path=path,node=node,resource_key=key)
+    assert resumed.synthetic_operation_evidence(node,run_command_id='cmd-a',stop_command_id='stop-a',operation_version=3)==wire
+    with pytest.raises(PumpReceiverRefused,match='conflicts'):
+        resumed.synthetic_operation_evidence(node,run_command_id='cmd-a',stop_command_id='stop-a',operation_version=4)
+    import sqlite3
+    with resumed._connect() as c:
+        with pytest.raises(sqlite3.IntegrityError,match='immutable'):
+            c.execute('UPDATE synthetic_flow_samples SET rate=999')
+
+
+def test_broken_synthetic_sensor_does_not_block_stop(tmp_path):
+    node=MainNodeSimulator('node-1','boot-1','session-1',binding_revision=2)
+    key=resource_key('farm-1','plot-1')
+    r=DurablePumpReceiver(path=tmp_path/'model.sqlite',node=node,resource_key=key,create=True,synthetic_flow_ml_per_min=120.0)
+    now=datetime(2026,12,14,12,tzinfo=timezone.utc)
+    receive(node,r,command(now,key),now)
+    with r._connect() as c:
+        c.execute('DROP TABLE synthetic_flow_samples')
+    receive(node,r,command(now,key,version=2,intent='pump_stop',command_id='stop-a',sequence=2),now+timedelta(seconds=7))
+    assert r.snapshot(node,now=now+timedelta(seconds=7))['state']=='stopped'
+    with pytest.raises(PumpReceiverRefused,match='history unavailable'):
+        r.synthetic_operation_evidence(node,run_command_id='cmd-a',stop_command_id='stop-a',operation_version=3)
+
+
+def test_synthetic_flow_rejects_missing_and_contradictory_history(tmp_path):
+    node=MainNodeSimulator('node-1','boot-1','session-1',binding_revision=2)
+    key=resource_key('farm-1','plot-1')
+    r=DurablePumpReceiver(path=tmp_path/'model.sqlite',node=node,resource_key=key,create=True,synthetic_flow_ml_per_min=120.0)
+    now=datetime(2026,12,14,12,tzinfo=timezone.utc)
+    receive(node,r,command(now,key),now)
+    with pytest.raises(PumpReceiverRefused,match='incomplete'):
+        r.synthetic_operation_evidence(node,run_command_id='cmd-a',stop_command_id='missing',operation_version=3)
+    receive(node,r,command(now,key,version=2,intent='pump_stop',command_id='stop-a',sequence=2),now+timedelta(seconds=7))
+    with r._connect() as c:
+        c.execute('DROP TRIGGER synthetic_flow_samples_no_update')
+        c.execute("UPDATE synthetic_flow_samples SET rate=121.0 WHERE command_id='stop-a'")
+    with pytest.raises(PumpReceiverRefused,match='contradicts execution'):
+        r.synthetic_operation_evidence(node,run_command_id='cmd-a',stop_command_id='stop-a',operation_version=3)

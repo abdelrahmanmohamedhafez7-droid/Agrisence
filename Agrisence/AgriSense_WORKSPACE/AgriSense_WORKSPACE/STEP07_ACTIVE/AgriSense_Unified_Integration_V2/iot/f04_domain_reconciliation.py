@@ -251,6 +251,9 @@ class DomainReconciliationCoordinator:
         self._conn = ledger_conn
         self._domains = dict(domains or {})
         self._clock = clock
+        # A live worker rotates its bounded scan rather than repeatedly returning
+        # the first completed or unqualified command forever.
+        self._recovery_cursor = None
 
     # -- capability --------------------------------------------------------- #
     @property
@@ -1018,9 +1021,31 @@ class DomainReconciliationCoordinator:
         return resumed
 
     def _unfinished_links(self, *, limit: int) -> list:
-        rows = self._conn.execute(
-            'SELECT command_id, operation_id, resource_key FROM f03_domain_link '
-            ' WHERE resolved=1 ORDER BY command_id LIMIT ?', (limit,)).fetchall()
+        if type(limit) is not int or limit < 1:
+            raise ValueError('recovery limit must be a positive integer')
+        # Missing or incomplete STOP links are discovery candidates, not authority.
+        # The ordinary correlation and provenance predicates still have to pass.
+        # Require an applied result so an unrelated issued STOP cannot fill the scan.
+        query = (
+            "SELECT command_id, operation_id, resource_key FROM ("
+            "SELECT l.command_id,l.operation_id,l.resource_key FROM f03_domain_link l WHERE l.resolved=1 "
+            "UNION ALL SELECT c.command_id,c.operation_id,c.resource_key FROM f03_command_ledger c "
+            "LEFT JOIN f03_domain_link l ON l.command_id=c.command_id "
+            "WHERE c.intent='pump_stop' AND (l.command_id IS NULL OR l.resolved=0) "
+            "AND EXISTS (SELECT 1 FROM f03_operation_inbox i WHERE i.command_id=c.command_id "
+            "AND i.kind='result' AND i.applied=1)) ")
+        rows = []
+        if self._recovery_cursor is not None:
+            rows = self._conn.execute(query + 'WHERE command_id>? ORDER BY command_id LIMIT ?',
+                                      (self._recovery_cursor,limit)).fetchall()
+        if len(rows) < limit:
+            if self._recovery_cursor is None:
+                rows = self._conn.execute(query+'ORDER BY command_id LIMIT ?', (limit,)).fetchall()
+            else:
+                rows += self._conn.execute(query+'WHERE command_id<=? ORDER BY command_id LIMIT ?',
+                    (self._recovery_cursor,limit-len(rows))).fetchall()
+        if rows:
+            self._recovery_cursor = rows[-1][0]
         return [tuple(r) for r in rows]
 
     def unfinished_reconciliations(self) -> list:

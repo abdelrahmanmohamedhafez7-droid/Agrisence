@@ -11,7 +11,7 @@ from test_f04_pump_connected import _fresh_tank
 import f04_lifecycle_support as L
 
 
-def _normal_run(tmp_path, f04_plugin_path, *, qualified, revoke=False, replay_check=False, stale=False, regress=False, expire=False, owner_fail=False, ordering_probe=False, inflight_probe=False, late_owner_probe=False, provenance_fault=False, credential_mismatch=False, transition_fault=False, late_failure=False, enrollment_bypass=False, version_mismatch=False, tamper_proof=False):
+def _normal_run(tmp_path, f04_plugin_path, *, qualified, revoke=False, replay_check=False, stale=False, regress=False, expire=False, owner_fail=False, ordering_probe=False, inflight_probe=False, late_owner_probe=False, provenance_fault=False, credential_mismatch=False, transition_fault=False, late_failure=False, enrollment_bypass=False, version_mismatch=False, tamper_proof=False, correlation_fault=False, measurement=False):
     assert f04_plugin_path is not None
     harness=BrokerHarness(directory=tmp_path/'broker',devices=[('d1','device-one')],
         node_for=lambda d:NODE,plugin=f04_plugin_path,
@@ -25,7 +25,7 @@ def _normal_run(tmp_path, f04_plugin_path, *, qualified, revoke=False, replay_ch
         auth=_prepare(ledger,pump,'normal-run',now=_iso(clock()))
         node=MainNodeSimulator(NODE,'b1','s1',binding_revision=1)
         receiver=DurablePumpReceiver(path=tmp_path/'normal-device.sqlite',node=node,
-            resource_key=auth['resource_key'],create=True)
+            resource_key=auth['resource_key'],create=True,synthetic_flow_ml_per_min=120.0 if measurement else None)
         from iot.f04_device_protection import SimulationProtectionLoop
         protection=SimulationProtectionLoop(receiver=receiver,node=node,clock=clock).start()
         device=DeviceMqttReceiver(node=node,receiver=receiver,host=run.host,port=run.port,supervisor=protection,
@@ -264,7 +264,11 @@ def _normal_run(tmp_path, f04_plugin_path, *, qualified, revoke=False, replay_ch
                     expected_version=status['version'], farm='farm-1',plot='plot-1',now=clock(),
                     simulation=True,simulation_confirmed=True,evidence={'reason':'protective fault'})
                 assert failed['status']=='failed'
-            if enrollment_bypass and n==1:
+            if correlation_fault:
+                from unittest.mock import patch
+                with patch.object(gw._domain_coordinator,'_correlate_consumed_stop',side_effect=RuntimeError('injected pre-correlation interruption')):
+                    receipts.append(gw.admit_receipt(delivery,source_id='normal-stop'))
+            elif enrollment_bypass and n==1:
                 from unittest.mock import patch
                 with patch.object(gw,'_stop_receipt_enrollment',return_value=verifier._mappings['device-one']):
                     receipts.append(gw.admit_receipt(delivery,source_id='normal-stop'))
@@ -278,6 +282,30 @@ def _normal_run(tmp_path, f04_plugin_path, *, qualified, revoke=False, replay_ch
                     receipts.append(gw.admit_receipt(delivery,source_id='normal-stop'))
             else:
                 receipts.append(gw.admit_receipt(delivery,source_id='normal-stop'))
+        if correlation_fault:
+            assert all(item['domain_reconciliation']=='unfinished' for item in receipts)
+            assert DomainLinkStore(ledger).get(issued.command_id) is None
+            with pump.store._connect() as c:
+                assert c.execute('SELECT count(*) FROM pump_stop_receipt_provenance').fetchone()[0]==1
+            assert pump.get(status['operation_id'],now=clock())['status']=='simulated_running'
+            from services.persistence import GreenhouseStore
+            from services.pump_simulation import PumpSimulation
+            reopened=PumpSimulation(GreenhouseStore(pump.store.db_path))
+            resumed_domains=domains_for(pump_domain(service=reopened,farm='farm-1',plot='plot-1',water_source=_fresh_tank))
+            recovered=L.integrated_gateway(executor=executor,environment=L.BROKER_ENV,transport=transport,
+                clock=clock,ledger_conn=ledger,enforce_preflight=False,domain_domains=resumed_domains)
+            # Limit one deliberately: the resolved RUN cannot indefinitely starve
+            # a missing STOP link, irrespective of command-id ordering.
+            result=[]
+            for _ in range(2):
+                result.extend(recovered._domain_coordinator.resume_domain_reconciliation(limit=1))
+            assert any(r['command_id']==issued.command_id and r.get('outcome')=='stop_observed' for r in result),result
+            assert reopened.get(status['operation_id'],now=clock())['status']=='awaiting_confirmation'
+            assert DomainLinkStore(ledger).get(issued.command_id).resolved
+            assert device.process_one(timeout=.3) is None
+            with receiver._connect() as c:
+                assert c.execute("SELECT count(*) FROM device_commands WHERE intent='stop'").fetchone()[0]==1
+            return
         if version_mismatch:
             assert all(item['reason']=='f02_receipt_authority_refused' for item in receipts)
             assert pump.get(status['operation_id'],now=clock())['status']=='simulated_running'
@@ -407,6 +435,36 @@ def _normal_run(tmp_path, f04_plugin_path, *, qualified, revoke=False, replay_ch
         started=_datetime.fromisoformat(run_history['executed_at'].replace('Z','+00:00'))
         stopped=_datetime.fromisoformat(stop_history['executed_at'].replace('Z','+00:00'))
         assert stopped>started  # device journal instants, not network timing or delivered water
+        if measurement:
+            # The flow model is provisioned independently of owner dose/reservation.
+            # Both sample timestamps are committed with the receiver's execution.
+            current=pump.get(status['operation_id'],now=clock())
+            raw=receiver.synthetic_operation_evidence(node,run_command_id=cmd.command_id,
+                stop_command_id=issued.command_id,operation_version=current['version'])
+            body=json.loads(raw)['content']['body']
+            expected=120.0*(stopped-started).total_seconds()/60.0
+            assert body['evidence']['delivered_ml']==expected and expected>0
+            assert raw==receiver.synthetic_operation_evidence(node,run_command_id=cmd.command_id,
+                stop_command_id=issued.command_id,operation_version=current['version'])
+            info=device.client.publish(device.up,raw,qos=1,retain=False)
+            info.wait_for_publish(timeout=8); assert info.is_published()
+            delivery=transport.receive(timeout_s=8); assert delivery is not None
+            result=recovered.admit_receipt(delivery,source_id='synthetic-flow')
+            assert result['outcome']=='recorded',result
+            assert result['applied']['command_id']==cmd.command_id
+            assert result['applied']['outcome']=='recorded_historical',result
+            assert result['domain_reconciliation']=='unfinished',result
+            stored=ledger.execute('SELECT command_id,applied FROM f03_operation_inbox WHERE receipt_id=?',
+                                  (result['applied']['receipt_id'],)).fetchone()
+            assert tuple(stored)==(cmd.command_id,0)
+            info=device.client.publish(device.up,raw,qos=1,retain=False)
+            info.wait_for_publish(timeout=8); assert info.is_published()
+            repeat=transport.receive(timeout_s=8); assert repeat is not None
+            replay=recovered.admit_receipt(repeat,source_id='synthetic-flow')
+            assert replay['applied']['outcome']=='duplicate' and replay['applied']['receipt_id']==result['applied']['receipt_id']
+            assert replay['domain_reconciliation']=='unfinished'
+            assert pump.get(status['operation_id'],now=clock())['status']=='awaiting_confirmation'
+            assert pump.accounting_for_resource(auth['resource_key'],now=clock())['delivered_today_ml']==0
     finally:
         if device:device.close()
         if protection:protection.close()
@@ -417,7 +475,7 @@ def _normal_run(tmp_path, f04_plugin_path, *, qualified, revoke=False, replay_ch
 
 
 def test_normal_run_receiver_result_reconciles_original_owner(tmp_path,f04_plugin_path):
-    _normal_run(tmp_path, f04_plugin_path, qualified=True)
+    _normal_run(tmp_path, f04_plugin_path, qualified=True, measurement=True)
 
 
 def test_normal_run_stop_without_credential_correspondence_remains_closed(tmp_path,f04_plugin_path):
@@ -486,3 +544,7 @@ def test_stop_receipt_wrong_credential_version_refused(tmp_path,f04_plugin_path)
 
 def test_rehashed_wrong_credential_provenance_refused_on_recovery(tmp_path,f04_plugin_path):
     _normal_run(tmp_path,f04_plugin_path,qualified=True,transition_fault=True,tamper_proof=True)
+
+
+def test_recovery_discovers_stop_receipt_before_link_creation(tmp_path,f04_plugin_path):
+    _normal_run(tmp_path,f04_plugin_path,qualified=True,correlation_fault=True)
