@@ -1,10 +1,10 @@
 {
   "exclusions": {
     "mutable_indexes": [],
-    "post_manifest_validation_report": "docs/M3/parallel/P1-runtime/evidence/R7-CAMPAIGN/r7-20261214T044845Z/R7-A-retry-global-manifest-validation.json",
+    "post_manifest_validation_report": "docs/M3/parallel/P1-runtime/evidence/R7-CAMPAIGN/r7-20261214T044845Z/R7-B-global-manifest-validation.json",
     "self": "docs/M3/parallel/P1-runtime/HANDOFF_MANIFEST.json"
   },
-  "file_count": 345,
+  "file_count": 385,
   "files": [
     {
       "applicable_identity": {
@@ -39,8 +39,8 @@
     },
     {
       "path": "docs/M3/parallel/P1-runtime/CHANGELOG.md",
-      "bytes": 16729,
-      "sha256": "ae836809e39278fd8f8ec057f1a2301caeda6aaa91725568c191fa97cfcd497a"
+      "bytes": 17223,
+      "sha256": "184dcdcdcaee83e50dfc1f7d2a7319ff734af67508771e6189451006715fd148"
     },
     {
       "applicable_identity": {
@@ -232,13 +232,13 @@
     },
     {
       "path": "docs/M3/parallel/P1-runtime/STATUS.json",
-      "bytes": 30335,
-      "sha256": "d5fa9d4f0a789931df388a792bd933842a7946f44a94154f3e299f4910ef340b"
+      "bytes": 30839,
+      "sha256": "21c127e0f7692c69ec89f360c8508463210d4cdf07c2603ac726496d7b5329b6"
     },
     {
       "path": "docs/M3/parallel/P1-runtime/STATUS.md",
       "bytes": 24918,
-      "sha256": "d2115ff4cf6ffdc2923cc2860b6afea3453803d5943a770d9d1e2de60385f6fb"
+      "sha256": "33564cde3988b2c1717073052ce2f3de4db4fa643b9b4c28590349b6d3a7b1f5"
     },
     {
       "applicable_identity": {
@@ -8076,6 +8076,11 @@
       "sha256": "4a2de5ba504089d9039417cd64a55b253ab8c20e739444e69add81d0eebd6e73"
     },
     {
+      "path": "docs/M3/parallel/P1-runtime/evidence/R7-CAMPAIGN/r7-20261214T044845Z/R7-A-retry-global-manifest-validation.json",
+      "bytes": 531,
+      "sha256": "ee92729934a1cc27f6625b7084171620c8992b53d34768976196d1ebef67c6ab"
+    },
+    {
       "path": "docs/M3/parallel/P1-runtime/evidence/R7-CAMPAIGN/r7-20261214T044845Z/R7-A-retry-resources.json",
       "bytes": 217,
       "sha256": "bb026db3d4c145c749534b0551f1e4c967da4d388fa1f96e131a43b4472aa666"
@@ -8127,6 +8132,201 @@
     },
     {
       "path": "docs/M3/parallel/P1-runtime/evidence/R7-CAMPAIGN/r7-20261214T044845Z/R7-A/target.json",
+      "bytes": 260,
+      "sha256": "44302031cd18c7f0254a6683332c48959815eaf65e1f7e78270aee2ca627250d"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/R7-CAMPAIGN/r7-20261214T044845Z/R7-B-controller.json",
+      "bytes": 1655,
+      "sha256": "0e303d36a3886f7a4923364e4e23047c6ca452bc6ec0b36208dab586c221a8b6"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/R7-CAMPAIGN/r7-20261214T044845Z/R7-B-export-invocation.json",
+      "bytes": 2140,
+      "sha256": "183fa894ce8f8c8e828de49cdb46ce0f1c09832cc84c446fa86a28644994fefa"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/R7-CAMPAIGN/r7-20261214T044845Z/R7-B-resources.json",
+      "bytes": 217,
+      "sha256": "b725b79e46d96c73eb07380bff0d866377c00905e6ab3a8ca452624183e55088"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/R7-CAMPAIGN/r7-20261214T044845Z/R7-B/campaign-summary.json",
+      "bytes": 34203,
+      "sha256": "7ca29bc23e63abd90f8fb5659429c81f21c62a22a7eb10376749db8519a36a62"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/R7-CAMPAIGN/r7-20261214T044845Z/R7-B/export-manifest.json",
+      "bytes": 10678,
+      "sha256": "9b5957afd06a826bcad7e428f42d52de72e2d9c3221f7e8bc8527da575435c54"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/R7-CAMPAIGN/r7-20261214T044845Z/R7-B/export-verification.json",
+      "bytes": 169,
+      "sha256": "2ddd382931cc0a8111946d41b2856350ad1aa0177c95fafb5c4c8ade16d66e06"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/R7-CAMPAIGN/r7-20261214T044845Z/R7-B/history/C01/attempt.01797223918243187691-df2b2c4961424685cfacf5de6d3a30a23256f166e3b491a62ff08f723ccf8bf9/receipt.raw",
+      "bytes": 3344,
+      "sha256": "df2b2c4961424685cfacf5de6d3a30a23256f166e3b491a62ff08f723ccf8bf9"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/R7-CAMPAIGN/r7-20261214T044845Z/R7-B/history/C01/attempt.01797223918243187691-df2b2c4961424685cfacf5de6d3a30a23256f166e3b491a62ff08f723ccf8bf9/record.json",
+      "bytes": 872,
+      "sha256": "51374ec74803c512e14cf7a520d706eb4c230804d4c689982a7e46bc7d517683"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/R7-CAMPAIGN/r7-20261214T044845Z/R7-B/history/C01/attempt.01797223918243187691-df2b2c4961424685cfacf5de6d3a30a23256f166e3b491a62ff08f723ccf8bf9/target.json",
+      "bytes": 260,
+      "sha256": "44302031cd18c7f0254a6683332c48959815eaf65e1f7e78270aee2ca627250d"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/R7-CAMPAIGN/r7-20261214T044845Z/R7-B/history/C01/stage.01797223918240534152-df2b2c4961424685cfacf5de6d3a30a23256f166e3b491a62ff08f723ccf8bf9/receipt.raw",
+      "bytes": 3344,
+      "sha256": "df2b2c4961424685cfacf5de6d3a30a23256f166e3b491a62ff08f723ccf8bf9"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/R7-CAMPAIGN/r7-20261214T044845Z/R7-B/history/C01/stage.01797223918240534152-df2b2c4961424685cfacf5de6d3a30a23256f166e3b491a62ff08f723ccf8bf9/record.json",
+      "bytes": 862,
+      "sha256": "0ec7dbdacea1f9c1dbfd99ccbf72bc6b6ad3de4022d8590f81b48b9a843cc94f"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/R7-CAMPAIGN/r7-20261214T044845Z/R7-B/history/C01/stage.01797223918240534152-df2b2c4961424685cfacf5de6d3a30a23256f166e3b491a62ff08f723ccf8bf9/target.json",
+      "bytes": 260,
+      "sha256": "44302031cd18c7f0254a6683332c48959815eaf65e1f7e78270aee2ca627250d"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/R7-CAMPAIGN/r7-20261214T044845Z/R7-B/history/C02/attempt.01797223918298092218-87444eb2f421ad4c428a78ca98037c7377910033ddfec9dec9006c09b20bd401/receipt.raw",
+      "bytes": 2580,
+      "sha256": "87444eb2f421ad4c428a78ca98037c7377910033ddfec9dec9006c09b20bd401"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/R7-CAMPAIGN/r7-20261214T044845Z/R7-B/history/C02/attempt.01797223918298092218-87444eb2f421ad4c428a78ca98037c7377910033ddfec9dec9006c09b20bd401/record.json",
+      "bytes": 872,
+      "sha256": "68468bf892b2f3506842887121e6d4200ed00943dfa7b1ea6fc53821976cdce6"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/R7-CAMPAIGN/r7-20261214T044845Z/R7-B/history/C02/attempt.01797223918298092218-87444eb2f421ad4c428a78ca98037c7377910033ddfec9dec9006c09b20bd401/target.json",
+      "bytes": 260,
+      "sha256": "44302031cd18c7f0254a6683332c48959815eaf65e1f7e78270aee2ca627250d"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/R7-CAMPAIGN/r7-20261214T044845Z/R7-B/history/C02/stage.01797223918295344637-87444eb2f421ad4c428a78ca98037c7377910033ddfec9dec9006c09b20bd401/receipt.raw",
+      "bytes": 2580,
+      "sha256": "87444eb2f421ad4c428a78ca98037c7377910033ddfec9dec9006c09b20bd401"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/R7-CAMPAIGN/r7-20261214T044845Z/R7-B/history/C02/stage.01797223918295344637-87444eb2f421ad4c428a78ca98037c7377910033ddfec9dec9006c09b20bd401/record.json",
+      "bytes": 862,
+      "sha256": "3da66e4d9bb1a071a95a056406b73d78a5dd52d66e8775d60e12120387b76627"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/R7-CAMPAIGN/r7-20261214T044845Z/R7-B/history/C02/stage.01797223918295344637-87444eb2f421ad4c428a78ca98037c7377910033ddfec9dec9006c09b20bd401/target.json",
+      "bytes": 260,
+      "sha256": "44302031cd18c7f0254a6683332c48959815eaf65e1f7e78270aee2ca627250d"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/R7-CAMPAIGN/r7-20261214T044845Z/R7-B/history/C03/attempt.01797223921362933102-eafc77813a6b2c874995487c6c7cc3932a3567b74830e4daa6f92225594c78db/receipt.raw",
+      "bytes": 12318,
+      "sha256": "eafc77813a6b2c874995487c6c7cc3932a3567b74830e4daa6f92225594c78db"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/R7-CAMPAIGN/r7-20261214T044845Z/R7-B/history/C03/attempt.01797223921362933102-eafc77813a6b2c874995487c6c7cc3932a3567b74830e4daa6f92225594c78db/record.json",
+      "bytes": 873,
+      "sha256": "be9275925e2d7ae091388e5db4c5db6044cea920451c9f6197b616c35ef45945"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/R7-CAMPAIGN/r7-20261214T044845Z/R7-B/history/C03/attempt.01797223921362933102-eafc77813a6b2c874995487c6c7cc3932a3567b74830e4daa6f92225594c78db/target.json",
+      "bytes": 260,
+      "sha256": "44302031cd18c7f0254a6683332c48959815eaf65e1f7e78270aee2ca627250d"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/R7-CAMPAIGN/r7-20261214T044845Z/R7-B/history/C03/stage.01797223921359882651-eafc77813a6b2c874995487c6c7cc3932a3567b74830e4daa6f92225594c78db/receipt.raw",
+      "bytes": 12318,
+      "sha256": "eafc77813a6b2c874995487c6c7cc3932a3567b74830e4daa6f92225594c78db"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/R7-CAMPAIGN/r7-20261214T044845Z/R7-B/history/C03/stage.01797223921359882651-eafc77813a6b2c874995487c6c7cc3932a3567b74830e4daa6f92225594c78db/record.json",
+      "bytes": 863,
+      "sha256": "241052ba59059bbd39be78312c3ba4f96f50fd02d09afdf88e5eb7b099e56a65"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/R7-CAMPAIGN/r7-20261214T044845Z/R7-B/history/C03/stage.01797223921359882651-eafc77813a6b2c874995487c6c7cc3932a3567b74830e4daa6f92225594c78db/target.json",
+      "bytes": 260,
+      "sha256": "44302031cd18c7f0254a6683332c48959815eaf65e1f7e78270aee2ca627250d"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/R7-CAMPAIGN/r7-20261214T044845Z/R7-B/stages/C01.attempt.json",
+      "bytes": 3346,
+      "sha256": "c304a464973218b9ab889457ba030beece9da6856eff90a610e4f31bb66290fe"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/R7-CAMPAIGN/r7-20261214T044845Z/R7-B/stages/C01.json",
+      "bytes": 3346,
+      "sha256": "c304a464973218b9ab889457ba030beece9da6856eff90a610e4f31bb66290fe"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/R7-CAMPAIGN/r7-20261214T044845Z/R7-B/stages/C02.attempt.json",
+      "bytes": 2553,
+      "sha256": "aa8b12edd07118e6c07e303bb23657579b23cf3728845921feeff1db0e9325ed"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/R7-CAMPAIGN/r7-20261214T044845Z/R7-B/stages/C02.json",
+      "bytes": 2553,
+      "sha256": "aa8b12edd07118e6c07e303bb23657579b23cf3728845921feeff1db0e9325ed"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/R7-CAMPAIGN/r7-20261214T044845Z/R7-B/stages/C03.attempt.json",
+      "bytes": 998,
+      "sha256": "c4fcab20e7940a584f49cffd08f2a9c6a5b65fd657424ba1497fe5f0e270cc9f"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/R7-CAMPAIGN/r7-20261214T044845Z/R7-B/stages/C03.json",
+      "bytes": 998,
+      "sha256": "c4fcab20e7940a584f49cffd08f2a9c6a5b65fd657424ba1497fe5f0e270cc9f"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/R7-CAMPAIGN/r7-20261214T044845Z/R7-B/stages/C04.attempt.json",
+      "bytes": 29511,
+      "sha256": "9036888a5758d83a4ed97ad4c10d0fe104d9bab5f8b1aef272f2bb6b8dec334d"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/R7-CAMPAIGN/r7-20261214T044845Z/R7-B/stages/C04.json",
+      "bytes": 29511,
+      "sha256": "9036888a5758d83a4ed97ad4c10d0fe104d9bab5f8b1aef272f2bb6b8dec334d"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/R7-CAMPAIGN/r7-20261214T044845Z/R7-B/stages/C05.attempt.json",
+      "bytes": 9007,
+      "sha256": "dab32e7576d0ad228fce8554c45b90a834b01cfe6ec57584cc9363e99704368c"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/R7-CAMPAIGN/r7-20261214T044845Z/R7-B/stages/C05.json",
+      "bytes": 9007,
+      "sha256": "dab32e7576d0ad228fce8554c45b90a834b01cfe6ec57584cc9363e99704368c"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/R7-CAMPAIGN/r7-20261214T044845Z/R7-B/stages/C06.attempt.json",
+      "bytes": 13401,
+      "sha256": "f4294824ae78dbdb965767a5d30bde41b1c8c29863a39b84603dd33f50650fc2"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/R7-CAMPAIGN/r7-20261214T044845Z/R7-B/stages/C06.json",
+      "bytes": 13401,
+      "sha256": "f4294824ae78dbdb965767a5d30bde41b1c8c29863a39b84603dd33f50650fc2"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/R7-CAMPAIGN/r7-20261214T044845Z/R7-B/stages/C07.attempt.json",
+      "bytes": 11654,
+      "sha256": "f36989f7fe1f0d22bf9c278c3b55438219112305bc569d4b5f879e6f3324a6b0"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/R7-CAMPAIGN/r7-20261214T044845Z/R7-B/stages/C07.json",
+      "bytes": 11654,
+      "sha256": "f36989f7fe1f0d22bf9c278c3b55438219112305bc569d4b5f879e6f3324a6b0"
+    },
+    {
+      "path": "docs/M3/parallel/P1-runtime/evidence/R7-CAMPAIGN/r7-20261214T044845Z/R7-B/target.json",
       "bytes": 260,
       "sha256": "44302031cd18c7f0254a6683332c48959815eaf65e1f7e78270aee2ca627250d"
     },

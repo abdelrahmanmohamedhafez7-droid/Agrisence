@@ -1,5 +1,12 @@
 # Changes
 
+## 2026-12-14 — Actual R7 Batch R7-B (PASS)
+
+- `RUN_ID=r7-20261214T044845Z`, pinned subject `f2b79f4580686f2c9b71614b335bb06bd35d9e1f` (`tree 00fbfa908edb1cc0da76b8ddca8ef21e2c68f1d7`).
+- Controller exit `10`, disposition `PARTIAL_STOPPED_AFTER_C07`, elapsed `363.369s`.
+- Exporter status `EXPORTED`, export disposition `PARTIAL_CHECKPOINT`, evidence under `evidence/R7-CAMPAIGN/r7-20261214T044845Z/R7-B/`.
+- Post-batch free disk `17755832320` B (`16.536 GiB`), available RAM `3641968` KiB.
+
 ## 2026-12-14 — Actual R7 Batch R7-A (PASS)
 
 - `RUN_ID=r7-20261214T044845Z`, pinned subject `f2b79f4580686f2c9b71614b335bb06bd35d9e1f` (`tree 00fbfa908edb1cc0da76b8ddca8ef21e2c68f1d7`).

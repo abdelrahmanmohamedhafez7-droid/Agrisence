@@ -1,0 +1,33 @@
+{
+  "batch_id": "R7-B",
+  "run_id": "r7-20261214T044845Z",
+  "recorded_utc": "2026-12-14T04:58:01Z",
+  "command": [
+    "python3",
+    "-B",
+    "/home/user/p1-r7-exec-r7-20261214T044845Z/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p1-runtime/recover_runtime.py",
+    "resume",
+    "--cold",
+    "/home/user/p1-r7-runtime-r7-20261214T044845Z",
+    "--broker",
+    "/home/user/p1-r7-broker-r7-20261214T044845Z",
+    "--evidence",
+    "/home/user/p1-r7-evidence-r7-20261214T044845Z",
+    "--entry",
+    "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+    "--stop-after",
+    "C07"
+  ],
+  "cwd": "/home/user/p1-r7-exec-r7-20261214T044845Z",
+  "exit_code": 10,
+  "expected_exit_code": 10,
+  "disposition": "PARTIAL_STOPPED_AFTER_C07",
+  "expected_disposition": "PARTIAL_STOPPED_AFTER_C07",
+  "elapsed_seconds": 363.369,
+  "stdout_bytes": 444,
+  "stdout_sha256": "d002ce3a12b2f02331445defb262660f947cae186cc6697eb1f761c092ea09cc",
+  "stdout_text": "{\n  \"operation\": \"resume\",\n  \"subject\": \"f2b79f4580686f2c9b71614b335bb06bd35d9e1f\",\n  \"prefix\": \"/home/user/p1-r7-runtime-r7-20261214T044845Z\",\n  \"disposition\": \"PARTIAL_STOPPED_AFTER_C07\",\n  \"partial\": true,\n  \"stopped_after\": \"C07\",\n  \"next_stage\": \"C08\",\n  \"stages\": [\n    \"C01\",\n    \"C02\",\n    \"C03\",\n    \"C04\",\n    \"C05\",\n    \"C06\",\n    \"C07\"\n  ],\n  \"evidence\": \"/home/user/p1-r7-evidence-r7-20261214T044845Z\",\n  \"scratch_removed\": true\n}\n",
+  "stderr_bytes": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_text": ""
+}
