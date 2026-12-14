@@ -1,9 +1,9 @@
 {
   "lane": "P4",
-  "checkpoint": "P4_CP01_R7_FINAL_TWO_OBLIGATIONS",
+  "checkpoint": "P4_CP01_R8_RECOVERY_AND_FINAL_CLOSURE",
   "base_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
   "subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-  "status": "PARTIAL_RECOVERABLE_CHECKPOINT",
+  "status": "CP01_LOCAL_CANDIDATE_READY_FOR_INDEPENDENT_REVIEW",
   "lane_accepted": false,
   "project_accepted": false,
   "completed": [
@@ -30,17 +30,18 @@
     "R5: all remaining catalog, sensor-math, projection-contract and worker ranges reviewed nontruncated; validator tail completed. Read/model consumers still essential gaps.",
     "R6 exact publication/tree/parent/BASE ancestry and 63-entry manifest verified; two exact Central additions recovered.",
     "R6 C closed with documented qualifications: all missing read-side ranges; repository/schema/context/compatibility material consumers and actual climate/R1-R5 eligibility reviewed.",
-    "R7: verified d67eb publication identical tree; partially reviewed A4 package/matrix/conformance sources. B/C/E unchanged; D/A remain open."
+    "R7: verified d67eb publication identical tree; partially reviewed A4 package/matrix/conformance sources. B/C/E unchanged; D/A remain open.",
+    "R8 CaseB recovered exact R7 published tree from reset shallowBASE with69 byte-identical preserved untracked files;68manifest verified; A4 exact object fetched.",
+    "R8 D inventory32relevant/29NA routes, transitive structural/vector/fixture records and full768-record crosswalk;421unique relevant reviewed,0unresolved.",
+    "R8 A remaining V3/V4 and M3 history plus F04CP02/R2/CP03 G7/G8/later native qualification chain closed with documented qualifications."
   ],
   "remaining": [
-    "D per-entry A4 compatibility crosswalk and transitive evidence review",
-    "A mandatory plan/historical closure after D",
-    "Independent P4 Central CP01 review; CP02 prohibited"
+    "Independent P4 Central exact candidate review; no further checkpoint authorized"
   ],
   "dependency_pins": {
     "A4_FINAL": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
     "BASE": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-    "PUBLISHED_ENTRY": "d67eb59abe0e355d5deedc4e76e1dee3d2f1c63a"
+    "PUBLISHED_ENTRY": "a193652e3a7708bb57041d23c05246ddb5025562"
   },
   "test_results": {
     "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R2_TEST_RESULTS.json",
@@ -53,13 +54,13 @@
     "qualification": "Host checks only; no native/canonical runtime, device or hardware qualification."
   },
   "blockers": [],
-  "next_action": "P4_CP01_R7_FINISH_D_THEN_A",
+  "next_action": "P4_CP01_INDEPENDENT_CENTRAL_REVIEW",
   "general_central_review_required": false,
   "owner_action_required": false,
-  "next_action_gate": "CP01 incomplete; no CP02 execution. Independent P4 Central publication/review pending, not General Central escalation.",
+  "next_action_gate": "All five source-census obligations qualified closed; independent review only, not CP01 acceptance or CP02 authorization",
   "recovered_archive_sha": "44f494c0453933623e539d6cb31fffcefe84a1ae",
   "publication_authority": "INDEPENDENT_P4_LANE_CENTRAL",
-  "prior_published_entry": "d67eb59abe0e355d5deedc4e76e1dee3d2f1c63a",
+  "prior_published_entry": "a193652e3a7708bb57041d23c05246ddb5025562",
   "cp02_authorized": false,
   "r3_test_results": "evidence/CP01_R3_TEST_RESULTS.json",
   "r4_closure_ledger": "evidence/CP01_R4_CLOSURE_LEDGER.json",
@@ -81,5 +82,11 @@
     "failed": 0
   },
   "r7_closure_ledger": "evidence/CP01_R7_CLOSURE_LEDGER.json",
-  "r7_new_tests": 0
+  "r7_new_tests": 0,
+  "r8_closure_ledger": "evidence/CP01_R8_CLOSURE_LEDGER.json",
+  "r8_new_tests": 0,
+  "closed_obligations": 5,
+  "open_essential_obligations": 0,
+  "firmware_contract_freeze": false,
+  "live_interoperability_accepted": false
 }

@@ -117,3 +117,52 @@ not substitutes for the actual missing census review. No remote push, new
 branch/tag/PR, merge, source adoption, physical outputs or A7 campaign.
 Next: finish exact D boundaries above, then A; independent Central review only
 AFTER actual closure. CP01 remains unaccepted and CP02 prohibited.
+
+## R8 authoritative closure candidate — supersedes R7/R6 progress cursors
+
+`P4_CP01_R8_RECOVERY_AND_FINAL_CLOSURE`: CASE B reset recovery. Initial local
+HEAD `ad0ee98dfd76346f7e0e341b0558d8a023cf08d3`, tree
+`2857740bc8733b6db5336f855138c854a476c451`, shallow=true. Authenticated publication
+`a193652e3a7708bb57041d23c05246ddb5025562`, parent
+`d67eb59abe0e355d5deedc4e76e1dee3d2f1c63a`, tree
+`eed4648909c137009e5b5331be7c50e9b43f0152` verified. All69 preserved files exactly
+matched publication,68manifest entries validated. Scoped local recovery commit
+`e908cdc84089c5515cc4c2ae7c4de7a542f50484` reproduced that full tree; no reset/clean/
+switch/rebase or overwrites. Missing A4 pinned object fetched, not moving substitute.
+Central accepted R7 partial preservation only, not CP01. Actual received968265B /
+SHA256 c9cd9307dc88e0286d28c6cb25385a46951d5ba8e58d6d4d068edf9c837fbc0e
+is recorded separately from Arena's earlier export bytes; no historical evidence edited.
+
+D is now CLOSED_WITH_DOCUMENTED_QUALIFICATION:32 relevant route-field records,
+29 explicit NA; transitive schemas/108vectors/69digest+canonical/9probes reconciled
+with preserved R2 (not rerun), REST13/16 mocks and37 relevant Flutter fixtures/11schemas;
+all package structured groups,89matrix aliases and unrelated tooling scope resolved.
+`evidence/CP01_R8_D_A4_FINAL_CROSSWALK.json`:768records,673relevant including aliases,
+421unique relevant excluding aliases,421reviewed,0unresolved. Counts per artifact
+include explicit split-group summaries: don't sum parent/subgroup or matrix duplicates.
+`CP01_R8_D_CLOSURE.md` retains pump_a/b,pulse_count,servo degrees,ACK/quality,replay/
+gap,image durability and simulation-vs-physical incompatibilities. No A4 example
+promoted to accepted wire; actual BASE B/C/E consuming boundaries remain controlling.
+
+A is now CLOSED_WITH_DOCUMENTED_QUALIFICATION: remaining V3/V4 plan sections and
+historical M3-A/C/E plus preserved B/D/F, F04CP02→R2→CP03 G1/G2/G4–G8 and later
+qualified native recovery/result records reconciled by exact blob/range in
+`CP01_R8_A_PLAN_AND_HISTORY_CLOSURE.md`. Old field Rule4-not-wired statement explicitly
+superseded by optional independent BASE route. G8 partial runtime remains partial;
+later successful canonical build evidence is separate, not current allocation proof.
+No model/scientific/physical acceptance inferred or historical stages reopened.
+
+Authoritative ledger `CP01_R8_CLOSURE_LEDGER.json`:5qualified closed,0open essential,
+0blocked, mandatory unread empty. B/C/E and all historical evidence preserved.
+SC01–SC04 General Central-owned OPEN fail-closed bytes unchanged. G03/G04/F05,
+external M4-A firmware/native targets, M4-C calibrated physical/electrical/mechanical
+commissioning and M5 exact secure deployment/release are future qualifications,
+not invented implementation or unresolved census review.628host checks and A4
+108/69/69/9 retained;0new tests,0dependency installation,0campaign reruns.
+
+STATUS=CP01_LOCAL_CANDIDATE_READY_FOR_INDEPENDENT_REVIEW
+NEXT_ACTION=P4_CP01_INDEPENDENT_CENTRAL_REVIEW
+LANE_ACCEPTED=false; PROJECT_ACCEPTED=false; CP02_AUTHORIZED=false;
+FIRMWARE_CONTRACT_FREEZE=false; LIVE_INTEROPERABILITY_ACCEPTED=false.
+No push, new branch/tag/PR, merge, production source change, deployment, physical
+output or A7 rerun. Central owns publication and independent acceptance. STOP here.
