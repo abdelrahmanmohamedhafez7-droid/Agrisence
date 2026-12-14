@@ -168,6 +168,8 @@ class EnrollmentMapping:
     # Explicit server-owned correspondence for outbound publication; legacy
     # receipt-only enrollments intentionally leave this unset.
     credential_id: str | None = None
+    # Optional server-provisioned simulation measurement source, not wire input.
+    synthetic_measurement_source: object | None = None
 
     def __post_init__(self):
         if not self.tls_subject:

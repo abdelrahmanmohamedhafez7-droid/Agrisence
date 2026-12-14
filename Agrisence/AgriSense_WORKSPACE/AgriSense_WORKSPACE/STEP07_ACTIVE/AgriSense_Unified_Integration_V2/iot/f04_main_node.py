@@ -523,6 +523,45 @@ class PumpReceiverRefused(NodeRefused):
     """A simulated device command failed an identity or safety predicate."""
 
 
+class SyntheticMeasurementSource:
+    """Server-provisioned reader for one local simulation sensor journal.
+
+    This is not F02 authority or a physical sensor. The broker enrollment must
+    explicitly bind this reader; a wire claim cannot configure or choose it.
+    """
+    def __init__(self, *, receiver, node):
+        if type(receiver) is not DurablePumpReceiver or type(node) is not MainNodeSimulator:
+            raise PumpReceiverRefused('a provisioned simulation receiver is required')
+        self._receiver=receiver
+        self._node=node
+        with receiver._connect() as c:
+            receiver._check(c,node)
+            try:
+                row=c.execute('SELECT rate FROM synthetic_flow_config WHERE singleton=1').fetchone()
+            except Exception as exc:
+                raise PumpReceiverRefused('synthetic source is not provisioned') from exc
+            if row is None: raise PumpReceiverRefused('synthetic source is not provisioned')
+            self._identity=hashlib.sha256(json.dumps([*receiver.identity,row['rate']],separators=(',',':')).encode()).hexdigest()
+
+    def verify(self, *, node_id, environment, resource_key, operation_id, run_command_id, stop_command_id, version, raw):
+        r=self._receiver; node=self._node
+        if (node_id,environment,resource_key)!=(node.node_id,node.environment,r.identity[-1]):
+            raise PumpReceiverRefused('enrolled synthetic source identity mismatch')
+        with r._connect() as c:
+            r._check(c,node)
+            record=c.execute('SELECT * FROM synthetic_flow_frames WHERE operation_id=?',(operation_id,)).fetchone()
+            config=c.execute('SELECT rate FROM synthetic_flow_config WHERE singleton=1').fetchone()
+            if record is None or config is None or (record['run_command_id'],record['stop_command_id'],record['owner_version']) != (run_command_id,stop_command_id,version):
+                raise PumpReceiverRefused('synthetic source frame or lineage unavailable')
+            identity=hashlib.sha256(json.dumps([*r.identity,config['rate']],separators=(',',':')).encode()).hexdigest()
+            if identity!=self._identity or bytes(record['frame'])!=raw:
+                raise PumpReceiverRefused('synthetic source frame or configuration mismatch')
+        exact=r.synthetic_operation_evidence(node,run_command_id=run_command_id,stop_command_id=stop_command_id,operation_version=version)
+        if exact!=raw:
+            raise PumpReceiverRefused('synthetic source history does not match frame')
+        return self._identity
+
+
 class DurablePumpReceiver:
     """SQLite-backed, simulation-only command executor for ONE configured pump.
 

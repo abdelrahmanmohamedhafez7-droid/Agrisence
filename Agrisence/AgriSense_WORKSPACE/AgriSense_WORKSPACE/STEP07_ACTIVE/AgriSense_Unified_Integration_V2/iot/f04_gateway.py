@@ -704,6 +704,68 @@ class Gateway:
                 (applied['receipt_id'],command.command_id,1,delivery.raw_payload,encoded,
                  hashlib.sha256(encoded.encode()).hexdigest(),binding[0]))
 
+    def _persist_measurement_provenance(self, *, owner, command, applied, message,
+                                        delivery, projection, authority, mapping, stop, source_identity):
+        """Bind the actual broker enrollment and exact historical receipt, fail closed."""
+        import hashlib, json
+        from iot.f03_contracts import content_digest
+        from iot import f03_schema
+        f03_schema.require_live_owned_handle(self._ledger_conn, consumer='measurement provenance')
+        if (authority.node_id,authority.session_id,authority.boot_id,authority.binding_revision,
+            authority.principal_ref,authority.credential_version) != (
+            projection['node_id'],projection['session_id'],projection['boot_id'],projection['binding_revision'],
+            mapping.principal_ref,mapping.credential_version):
+            raise ValueError('in-lease authority does not match authenticated enrollment')
+        row=self._ledger_conn.execute('SELECT kind,command_id,command_sha256,payload_json,payload_sha256,received_at_utc,applied '
+              'FROM f03_operation_inbox WHERE receipt_id=?',(applied['receipt_id'],)).fetchone()
+        if (row is None or row[0]!='result' or row[1]!=command.command_id or row[2]!=applied['wire_sha256'] or
+            row[6]!=0 or content_digest(json.loads(row[3]))!=row[4] or
+            json.loads(row[3]).get('evidence_kind')!='operation_evidence'):
+            raise ValueError('historical measurement receipt mismatch')
+        body=message.body; ev=body.evidence
+        with owner.store._lock, owner.store._connect() as conn:
+            conn.execute('BEGIN IMMEDIATE')
+            current=conn.execute('SELECT state FROM pump_stop_authorizations WHERE authorization_id=?',(stop['authorization_id'],)).fetchone()
+            proof=conn.execute('SELECT receipt_id FROM pump_stop_receipt_provenance WHERE command_id=? AND authorization_id=?',
+                               (stop['command_id'],stop['authorization_id'])).fetchone()
+            if current is None or current[0] not in ('observed','resolved') or proof is None:
+                raise ValueError('observed authenticated stop lineage missing')
+            existing=conn.execute('SELECT * FROM pump_measurement_provenance WHERE run_command_id=?',(command.command_id,)).fetchone()
+            if existing is not None:
+                saved=json.loads(existing['evidence_json'])
+                if (existing['receipt_id']!=applied['receipt_id'] or bytes(existing['raw_message'])!=delivery.raw_payload or
+                    existing['stop_command_id']!=stop['command_id'] or existing['authorization_id']!=stop['authorization_id'] or
+                    hashlib.sha256(existing['evidence_json'].encode()).hexdigest()!=existing['evidence_sha256'] or
+                    saved.get('inbox_payload_sha256')!=row[4] or saved.get('principal_ref')!=mapping.principal_ref or
+                    saved.get('credential_id')!=mapping.credential_id or saved.get('credential_version')!=mapping.credential_version):
+                    raise ValueError('conflicting measurement provenance')
+                return
+            if applied['outcome']!='recorded_historical' or not source_identity:
+                raise ValueError('previously admitted measurement lacks authenticated provenance')
+            evidence={'version':1,'receipt_id':applied['receipt_id'],'kind':'operation_evidence',
+                'run_command_id':command.command_id,'issued_sha256':applied['wire_sha256'],
+                'stop_command_id':stop['command_id'],'stop_receipt_id':proof[0],'authorization_id':stop['authorization_id'],
+                'inbox_payload_sha256':row[4],'raw_wrapper_sha256':hashlib.sha256(delivery.raw_payload).hexdigest(),
+                'content_sha256':message.content_sha256,'event_id':message.event_id,'sequence':message.sequence,
+                'sent_at':message.sent_at,'principal_ref':mapping.principal_ref,'credential_id':mapping.credential_id,
+                'credential_version':mapping.credential_version,'broker_subject':mapping.tls_subject,
+                'node_id':command.node_id,'device_id':command.device_id,'session_id':authority.session_id,
+                'boot_id':authority.boot_id,'binding_revision':authority.binding_revision,
+                'authority_revision':projection['authority_revision'],'mode':command.mode,'environment':command.environment,
+                'tenant_id':command.tenant_id,'farm':command.farm,'plot':command.plot,'resource_type':command.resource_type,
+                'source_topic':delivery.observed_topic,'transport_received_at':delivery.delivered_at_utc,
+                'resource_key':command.resource_key,'operation_id':command.operation_id,'operation_version':body.operation_version,
+                'observed_at':body.observed_at,'source':ev.source,'quality':ev.quality,'synthetic':ev.synthetic,
+                'calibration_provenance':ev.calibration_provenance,'evidence_timestamp':ev.evidence_timestamp,
+                'synthetic_source_identity':source_identity,
+                'delivered_ml':ev.delivered_ml,'flow_ml_per_min':ev.flow_ml_per_min,
+                'execution_duration_s':ev.execution_duration_s,'admitted_at':row[5],
+                'ordering':'f02-exclusive-lease-at-f03-receipt-admission','lease_generation':authority.generation}
+            encoded=json.dumps(evidence,sort_keys=True,separators=(',',':'),allow_nan=False)
+            conn.execute('INSERT INTO pump_measurement_provenance VALUES (?,?,?,?,?,?,?,?)',
+                (applied['receipt_id'],command.command_id,stop['command_id'],stop['authorization_id'],1,
+                 delivery.raw_payload,encoded,hashlib.sha256(encoded.encode()).hexdigest()))
+
     def _admit_receipt_ordered(self, *, derived, message, delivery, projection,
                                source_id):
         """The ordered admission body. Runs entirely inside the node's lease."""
@@ -725,6 +787,44 @@ class Gateway:
             stop_result = command is not None and command.intent == 'pump_stop' and message.kind == 'result'
             mapping = None
             owner = None
+            measurement_stop = None
+            measurement_source_identity = None
+            if message.kind == 'operation_evidence' and command is not None and command.intent == 'pump_run':
+                from services.pump_simulation import PumpSimulation
+                binding = self._domain_coordinator._domains.get('pump')
+                if isinstance(binding,dict) and isinstance(binding.get('service'),PumpSimulation) and (binding.get('farm'),binding.get('plot')) == (command.farm,command.plot):
+                    candidate=binding['service']
+                    with candidate.store._lock, candidate.store._connect() as c:
+                        matches=c.execute("SELECT a.authorization_id,b.command_id FROM pump_stop_authorizations a "
+                            "JOIN pump_stop_command_bindings b ON b.authorization_id=a.authorization_id "
+                            "WHERE a.run_command_id=? AND a.state IN ('observed','resolved')",(command.command_id,)).fetchall()
+                    if len(matches)>1:
+                        raise _ConsumptionRefused(GatewayRefusal('authority','measurement_stop_ambiguous',boundary='pump_simulation'))
+                    if matches:
+                        measurement_stop=dict(matches[0]); owner=candidate
+                        try:
+                            mapping=self._stop_receipt_enrollment(derived=derived,projection=projection)
+                        except Exception as exc:
+                            raise _ConsumptionRefused(GatewayRefusal('authority','measurement_inbound_credential_refused',
+                                boundary='f04_broker_verifier',detail=f'{type(exc).__name__}: {str(exc)[:180]}')) from exc
+                        try:
+                            from iot.f04_main_node import SyntheticMeasurementSource
+                            source=mapping.synthetic_measurement_source
+                            if type(source) is not SyntheticMeasurementSource:
+                                raise ValueError('enrolled synthetic measurement source required')
+                            # An established identity may receive a conflicting later
+                            # report; F03 must classify that conflict without re-debit.
+                            with owner.store._lock, owner.store._connect() as c:
+                                established=c.execute('SELECT raw_message FROM pump_measurement_provenance WHERE run_command_id=?',
+                                                      (command.command_id,)).fetchone()
+                            if established is None or bytes(established[0]) == delivery.raw_payload:
+                                measurement_source_identity=source.verify(node_id=command.node_id,environment=command.environment,
+                                    resource_key=command.resource_key,operation_id=command.operation_id,
+                                    run_command_id=command.command_id,stop_command_id=measurement_stop['command_id'],
+                                    version=message.body.operation_version,raw=delivery.raw_payload)
+                        except Exception as exc:
+                            raise _ConsumptionRefused(GatewayRefusal('authority','measurement_source_unverified',
+                                boundary='synthetic_measurement_source',detail=f'{type(exc).__name__}: {str(exc)[:180]}')) from exc
             if stop_result:
                 try:
                     mapping = self._stop_receipt_enrollment(derived=derived, projection=projection)
@@ -770,6 +870,14 @@ class Gateway:
                     raise _ConsumptionRefused(GatewayRefusal('domain','stop_provenance_incomplete',
                         boundary='pump_simulation',detail=f'{type(exc).__name__}: {str(exc)[:180]}',
                         side_effect_attempted=True)) from exc
+            if measurement_stop is not None and applied['outcome'] in ('recorded_historical','duplicate'):
+                try:
+                    self._persist_measurement_provenance(owner=owner,command=command,applied=applied,message=message,
+                        delivery=delivery,projection=projection,authority=authority_state,mapping=mapping,stop=measurement_stop,source_identity=measurement_source_identity)
+                except Exception as exc:
+                    raise _ConsumptionRefused(GatewayRefusal('domain','measurement_provenance_incomplete',
+                        boundary='pump_simulation',detail=f'{type(exc).__name__}: {str(exc)[:180]}',
+                        side_effect_attempted=True)) from exc
             # Re-read inside the lease: the receipt must be seen to be a fact before
             # the authority that permitted it can move.
             return applied
@@ -781,7 +889,7 @@ class Gateway:
                 message=message, consume=_consume)
         except _ConsumptionRefused as exc:
             result = self._refusal(exc.refusal)
-            if exc.refusal.reason == 'stop_provenance_incomplete':
+            if exc.refusal.reason in ('stop_provenance_incomplete','measurement_provenance_incomplete'):
                 result.update({'receipt_may_be_recorded': True,
                                'reconciliation_required': True, 'retry_eligible': False})
             return result
@@ -808,7 +916,10 @@ class Gateway:
         # outstanding rather than rolled back.
         # ------------------------------------------------------------------ #
         domain = {'domain_reconciled': False, 'domain_reconciliation': 'not_configured'}
-        if self._domain_correlation_required:
+        if message.kind == 'operation_evidence' and ordered['applied'].get('outcome') == 'conflict':
+            domain = {'domain_reconciled':False,'domain_reconciliation':'measurement_conflict',
+                      'domain_retry_eligible':False}
+        elif self._domain_correlation_required:
             domain = self._reconcile_receipt_effect(
                 message=message, applied=ordered['applied'])
 

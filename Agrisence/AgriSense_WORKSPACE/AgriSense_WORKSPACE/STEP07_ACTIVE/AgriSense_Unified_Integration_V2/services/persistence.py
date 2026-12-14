@@ -543,6 +543,7 @@ class GreenhouseStore:
         self._ensure_pump_stop_publication_admissions(conn)
         self._ensure_pump_stop_publication_consumptions(conn)
         self._ensure_pump_stop_receipt_provenance(conn)
+        self._ensure_pump_measurement_provenance(conn)
         # M3-D irrigation-cycle lifecycle (P0-5): one persisted record per
         # (resource, cycle_number). The cycle is the coherent accounting unit
         # distinguishing lifetime quantities from the current cycle budget:
@@ -708,6 +709,37 @@ class GreenhouseStore:
                 raise PersistenceError(f'missing stop receipt provenance schema {name}')
             if existing is not None and existing['sql'] != ddl.replace(' IF NOT EXISTS ', ' ', 1):
                 raise PersistenceError(f'incompatible stop receipt provenance schema {name}')
+            conn.execute(ddl)
+
+    def _ensure_pump_measurement_provenance(self, conn):
+        """Immutable supplemental broker evidence; no F03 receipt is rewritten."""
+        table='pump_measurement_provenance'
+        statements={table: """CREATE TABLE IF NOT EXISTS pump_measurement_provenance (
+            receipt_id TEXT PRIMARY KEY NOT NULL,
+            run_command_id TEXT NOT NULL UNIQUE,
+            stop_command_id TEXT NOT NULL,
+            authorization_id TEXT NOT NULL,
+            version INTEGER NOT NULL CHECK(version=1),
+            raw_message BLOB NOT NULL,
+            evidence_json TEXT NOT NULL,
+            evidence_sha256 TEXT NOT NULL CHECK(length(evidence_sha256)=64),
+            FOREIGN KEY(authorization_id) REFERENCES pump_stop_publication_consumptions(authorization_id)
+        )"""}
+        for action in ('UPDATE','DELETE'):
+            name=table+'_no_'+action.lower()
+            statements[name]=(f"CREATE TRIGGER IF NOT EXISTS {name} BEFORE {action} ON {table} "
+                              "BEGIN SELECT RAISE(ABORT, 'immutable measurement provenance'); END")
+        name=table+'_no_replace'
+        statements[name]=(f"CREATE TRIGGER IF NOT EXISTS {name} BEFORE INSERT ON {table} "
+            f"WHEN EXISTS(SELECT 1 FROM {table} WHERE receipt_id=NEW.receipt_id OR run_command_id=NEW.run_command_id) "
+            "BEGIN SELECT RAISE(ABORT, 'measurement provenance conflict'); END")
+        present=conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?",(table,)).fetchone() is not None
+        for name,ddl in statements.items():
+            old=conn.execute('SELECT sql FROM sqlite_master WHERE name=?',(name,)).fetchone()
+            if present and old is None:
+                raise PersistenceError(f'missing measurement provenance schema {name}')
+            if old is not None and old['sql']!=ddl.replace(' IF NOT EXISTS ',' ',1):
+                raise PersistenceError(f'incompatible measurement provenance schema {name}')
             conn.execute(ddl)
 
     def _ensure_pump_stop_authorizations(self, conn):

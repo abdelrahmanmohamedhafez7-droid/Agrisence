@@ -455,15 +455,14 @@ def test_OE02_original_run_is_resolved_from_server_owned_records(tmp_path):
     assert out['operation_id'] == h['operation_id'], out
 
 
-def test_OE03_sufficient_measurements_confirm_through_the_domain(tmp_path):
-    """OE03: actual simulated measurements produce a domain confirmation."""
-    h = _oe_harness(tmp_path, name='oe03')
-    out = _admit(h)                 # actual simulated measurements, inside tolerance
-    assert out['outcome'] == 'applied', out
-    result = h['coord'].reconcile_on_receipt(h['command'], kind='result')
-    assert result['domain_outcome'] == 'confirmed', result
-    assert result['delivered_ml'] > 0, result
-    assert result['execution_duration_s'] == 30.0, result
+def test_OE03_sufficient_measurements_confirm_through_the_domain(tmp_path, f04_plugin_path):
+    """Qualified independent measurement confirms the real connected owner.
+
+    D32 replaces the historical reservation-derived, manually advanced fixture;
+    its original failure receipt remains in D31 evidence.
+    """
+    from test_f04_normal_receiver_reconcile import _normal_run
+    _normal_run(tmp_path,f04_plugin_path,qualified=True,measurement=True)
 
 
 def test_OE04_delivery_is_the_measurement_not_the_reservation(tmp_path):
@@ -598,46 +597,10 @@ def test_OE11_partial_or_missing_execution_stays_unconfirmed(tmp_path):
         f'water was debited without a confirmed execution: {acct}')
 
 
-def test_OE10_restart_after_admission_resumes_without_retransmission(tmp_path):
-    """OE10: a fresh coordinator finishes the work from durable state, no wire, no debit."""
-    from iot.f04_domain_reconciliation import DomainReconciliationCoordinator
-    from test_f04_domain_reconciliation import _pump_bindings
-
-    h = _oe_harness(tmp_path, name='oe10')
-    _admit(h)
-    outbox_before = [tuple(r) for r in h['ledger'].execute(
-        'SELECT command_id, state, attempt_no FROM f03_command_outbox '
-        ' ORDER BY command_id').fetchall()]
-
-    # The process dies here: no reconciliation ran. A NEW coordinator resumes from the
-    # durable receipts alone.
-    resumed_coord = DomainReconciliationCoordinator(
-        ledger_conn=h['ledger'], domains=_pump_bindings(h['service']),
-        clock=lambda: h['clock']().isoformat().replace('+00:00', 'Z'))
-    resumed = resumed_coord.resume_domain_reconciliation()
-    assert resumed, 'the resumed worker found nothing to finish despite a durable receipt'
-
-    outbox_after = [tuple(r) for r in h['ledger'].execute(
-        'SELECT command_id, state, attempt_no FROM f03_command_outbox '
-        ' ORDER BY command_id').fetchall()]
-    assert outbox_after == outbox_before, (
-        f'resume touched the outbox ({outbox_before} -> {outbox_after}); it must never '
-        f'be retry-eligible')
-
-    after = h['service'].get(h['correlation'].operation_id)
-    assert after['status'] == 'confirmed', after['status']
-
-    # A second resume must not debit the water twice.
-    acct = h['service'].accounting_for_resource(h['resource_key'])
-    again = resumed_coord.resume_domain_reconciliation()
-    acct2 = h['service'].accounting_for_resource(h['resource_key'])
-    assert acct2['delivered_today_ml'] == acct['delivered_today_ml'], (
-        f'a second resume debited water again: {acct} -> {acct2}')
-    # A settled operation IS still reported by the resume, as already_terminal. What
-    # must not happen is a second DOMAIN advance or a second debit -- both asserted
-    # above. Reporting a no-op is the honest outcome, not a failure.
-    assert all(r.get('domain_advanced') is False for r in again if r), (
-        f'resume re-advanced an already-terminal operation: {again}')
+def test_OE10_restart_after_admission_resumes_without_retransmission(tmp_path, f04_plugin_path):
+    """Qualified admission survives reconstruction, no retransmission or repeat debit."""
+    from test_f04_normal_receiver_reconcile import _normal_run
+    _normal_run(tmp_path,f04_plugin_path,qualified=True,measurement=True,confirm_fault='before')
 
 
 def test_OE12_legacy_identity_and_window_evidence_are_unchanged():

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="0" skipped="0" tests="6" time="6.299" timestamp="2026-12-14T14:21:00.338575+00:00" hostname="e2b.local"><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_normal_run_receiver_result_reconciles_original_owner" time="2.019"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+D32_ACCOUNTING_EVIDENCE {"accounting_delta_ml": 140.0, "confirmation_event_id": "f04-authenticated-measurement:result:c8b3694b9bcfae4612a84174751630080007f8a2ee41574c6bfc0c841f4b7f79", "duration_s": 7.0, "measurement_receipt_id": "result:c8b3694b9bcfae4612a84174751630080007f8a2ee41574c6bfc0c841f4b7f79", "operation_id": "sim-f03-4e4813a9f6804f606e7c40c72e2afede", "run_command_id": "cmd-fc781a6a073f4399a175363c06b28df4", "sensor_flow_ml_per_min": 1200.0, "start": "2026-12-14T14:21:02.123456Z", "stop": "2026-12-14T14:21:09.123456Z", "stop_command_id": "cmd-6c7f2aa1139f47a48787c8639f7cae26"}
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_recovery_cursor" name="test_recovery_cursor_survives_repeated_reopen_and_wraps" time="0.019"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_recovery_cursor" name="test_recovery_cursor_does_not_skip_interrupted_item" time="0.015"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_recovery_cursor" name="test_recovery_scheduler_does_not_break_owned_f03_reopening" time="0.021"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_operation_evidence_connected" name="test_OE03_sufficient_measurements_confirm_through_the_domain" time="1.692"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+D32_ACCOUNTING_EVIDENCE {"accounting_delta_ml": 140.0, "confirmation_event_id": "f04-authenticated-measurement:result:0cdfc383bee43fa69b68127d12ea94a81aa1608a37a1f4499eea1ed1f767f1f5", "duration_s": 7.0, "measurement_receipt_id": "result:0cdfc383bee43fa69b68127d12ea94a81aa1608a37a1f4499eea1ed1f767f1f5", "operation_id": "sim-f03-4e4813a9f6804f606e7c40c72e2afede", "run_command_id": "cmd-05e224fb1f5348dbaeda1479dfb4fa0f", "sensor_flow_ml_per_min": 1200.0, "start": "2026-12-14T14:21:04.123456Z", "stop": "2026-12-14T14:21:11.123456Z", "stop_command_id": "cmd-67370a86aea94c52baee0069401c6077"}
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f04_operation_evidence_connected" name="test_OE10_restart_after_admission_resumes_without_retransmission" time="2.074"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+D32_ACCOUNTING_EVIDENCE {"accounting_delta_ml": 140.0, "confirmation_event_id": "f04-authenticated-measurement:result:02917e70f94a3265df96a0b8b4cbbddbe5d0e902a477894bb5bd254c6a3a6b06", "duration_s": 7.0, "measurement_receipt_id": "result:02917e70f94a3265df96a0b8b4cbbddbe5d0e902a477894bb5bd254c6a3a6b06", "operation_id": "sim-f03-4e4813a9f6804f606e7c40c72e2afede", "run_command_id": "cmd-14c1175d139641299697fb8749b2f505", "sensor_flow_ml_per_min": 1200.0, "start": "2026-12-14T14:21:06.123456Z", "stop": "2026-12-14T14:21:13.123456Z", "stop_command_id": "cmd-673e4b82fef8426fb8cd9652d828f60c"}
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase></testsuite></testsuites>

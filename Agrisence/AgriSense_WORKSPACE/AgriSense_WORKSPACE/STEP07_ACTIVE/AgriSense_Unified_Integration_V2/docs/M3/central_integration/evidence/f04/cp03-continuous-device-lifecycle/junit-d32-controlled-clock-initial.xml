@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="1.825" timestamp="2026-12-14T13:57:06.694808+00:00" hostname="e2b.local"><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_normal_run_receiver_result_reconciles_original_owner" time="1.577"><failure message="AssertionError: {'outcome': 'refused', 'reason': 'stop_publication_gate_closed', 'wire': 'not_attempted', 'retry_eligible': False, ...}&#10;assert 'not_attempted' == 'transmitted'&#10;  &#10;  - transmitted&#10;  + not_attempted">tests/test_f04_normal_receiver_reconcile.py:498: in test_normal_run_receiver_result_reconciles_original_owner
+    _normal_run(tmp_path, f04_plugin_path, qualified=True, measurement=True)
+tests/test_f04_normal_receiver_reconcile.py:253: in _normal_run
+    assert stop_verdict['wire']=='transmitted', stop_verdict
+E   AssertionError: {'outcome': 'refused', 'reason': 'stop_publication_gate_closed', 'wire': 'not_attempted', 'retry_eligible': False, ...}
+E   assert 'not_attempted' == 'transmitted'
+E
+E     - transmitted
+E     + not_attempted</failure></testcase></testsuite></testsuites>

@@ -11,21 +11,22 @@ from test_f04_pump_connected import _fresh_tank
 import f04_lifecycle_support as L
 
 
-def _normal_run(tmp_path, f04_plugin_path, *, qualified, revoke=False, replay_check=False, stale=False, regress=False, expire=False, owner_fail=False, ordering_probe=False, inflight_probe=False, late_owner_probe=False, provenance_fault=False, credential_mismatch=False, transition_fault=False, late_failure=False, enrollment_bypass=False, version_mismatch=False, tamper_proof=False, correlation_fault=False, measurement=False):
+def _normal_run(tmp_path, f04_plugin_path, *, qualified, revoke=False, replay_check=False, stale=False, regress=False, expire=False, owner_fail=False, ordering_probe=False, inflight_probe=False, late_owner_probe=False, provenance_fault=False, credential_mismatch=False, transition_fault=False, late_failure=False, enrollment_bypass=False, version_mismatch=False, tamper_proof=False, correlation_fault=False, measurement=False, measurement_incomplete=False, confirm_fault=None, measurement_credential_fault=False, measurement_source_fault=False, measurement_short=False, measurement_excess=False, measurement_forged=False, measurement_no_source=False, measurement_late_failure=False, measurement_badversion=False, measurement_credential_bypass=False):
     assert f04_plugin_path is not None
     harness=BrokerHarness(directory=tmp_path/'broker',devices=[('d1','device-one')],
         node_for=lambda d:NODE,plugin=f04_plugin_path,
         source_patterns=('agrisense/up/+','agrisense/down/+'),device_trusted_downlinks=True)
     run=harness.start();ledger=None;transport=None;device=None;executor=None;protection=None
     try:
-        clock=lambda:datetime.now(timezone.utc)
+        from f04_broker_support import BrokerClock
+        clock=BrokerClock(start=datetime.now(timezone.utc).replace(microsecond=123456)) if measurement and not measurement_incomplete else lambda:datetime.now(timezone.utc)
         ledger=L.admitted_ledger(tmp_path,name='normal-run-ledger')
         record_f03_authority(ledger,device_id='dev-1')
         pump=_pump_service(tmp_path,name='normal-run-owner.sqlite')
         auth=_prepare(ledger,pump,'normal-run',now=_iso(clock()))
         node=MainNodeSimulator(NODE,'b1','s1',binding_revision=1)
         receiver=DurablePumpReceiver(path=tmp_path/'normal-device.sqlite',node=node,
-            resource_key=auth['resource_key'],create=True,synthetic_flow_ml_per_min=120.0 if measurement else None)
+            resource_key=auth['resource_key'],create=True,synthetic_flow_ml_per_min=(2000.0 if measurement_excess else 1200.0) if measurement else None)
         from iot.f04_device_protection import SimulationProtectionLoop
         protection=SimulationProtectionLoop(receiver=receiver,node=node,clock=clock).start()
         device=DeviceMqttReceiver(node=node,receiver=receiver,host=run.host,port=run.port,supervisor=protection,
@@ -34,6 +35,11 @@ def _normal_run(tmp_path, f04_plugin_path, *, qualified, revoke=False, replay_ch
         device.start()
         verifier=L.verifier_for(run,clock, device_id='dev-1',
             credential_id='cred-1' if qualified else None)
+        if measurement and not measurement_no_source:
+            from dataclasses import replace as replace_mapping
+            from iot.f04_main_node import SyntheticMeasurementSource
+            verifier._mappings['device-one']=replace_mapping(verifier._mappings['device-one'],
+                synthetic_measurement_source=SyntheticMeasurementSource(receiver=receiver,node=node))
         transport=L.transport(run,clock,verifier,client_id='normal-run-gateway')
         transport.connect();transport.subscribe(L.TRUSTED+'agrisense/up/#',qos=1)
         import iot.f04_broker_verifier as BV
@@ -49,6 +55,8 @@ def _normal_run(tmp_path, f04_plugin_path, *, qualified, revoke=False, replay_ch
         claim=f03_outbox.claim_specific(ledger,cmd.command_id,1,owner_token='worker',now_utc=_iso(clock()))
         verdict=gw.dispatch_claimed(claim,owner_token='worker')
         assert verdict['wire']=='transmitted',verdict
+        if measurement and not measurement_incomplete:
+            clock.advance(1)
         execution=device.process_one(timeout=8)
         assert execution and receiver.snapshot(node,now=clock())['state']=='running'
         receipts=[]
@@ -69,6 +77,8 @@ def _normal_run(tmp_path, f04_plugin_path, *, qualified, revoke=False, replay_ch
         from iot.f03_domain import DomainLinkStore
         link=DomainLinkStore(ledger).get(cmd.command_id)
         assert link is not None and link.resolved
+        if measurement and not measurement_incomplete:
+            clock.advance(1 if measurement_short else 7)  # advance trusted clock before actual STOP
         stop=replace(_submission(auth,request_id='normal-stop',
             expires_at=_iso(clock()+timedelta(seconds=60))), intent='pump_stop',
             operation=OperationIdentity(status['operation_id'],status['version']),
@@ -246,7 +256,7 @@ def _normal_run(tmp_path, f04_plugin_path, *, qualified, revoke=False, replay_ch
             with pump.store._connect() as c:
                 assert c.execute('SELECT count(*) FROM pump_stop_publication_consumptions').fetchone()[0]==0
             return
-        assert stop_verdict['wire']=='transmitted', stop_verdict
+        assert stop_verdict['wire']=='transmitted', json.dumps(stop_verdict,indent=2,default=str)
         if replay_check:
             assert replay_attempts == [True]
         execution=device.process_one(timeout=8)
@@ -292,12 +302,12 @@ def _normal_run(tmp_path, f04_plugin_path, *, qualified, revoke=False, replay_ch
             from services.pump_simulation import PumpSimulation
             reopened=PumpSimulation(GreenhouseStore(pump.store.db_path))
             resumed_domains=domains_for(pump_domain(service=reopened,farm='farm-1',plot='plot-1',water_source=_fresh_tank))
-            recovered=L.integrated_gateway(executor=executor,environment=L.BROKER_ENV,transport=transport,
-                clock=clock,ledger_conn=ledger,enforce_preflight=False,domain_domains=resumed_domains)
-            # Limit one deliberately: the resolved RUN cannot indefinitely starve
-            # a missing STOP link, irrespective of command-id ordering.
+            # Every bounded pass reconstructs the worker: cursor progress must
+            # survive restarts, even if the resolved RUN sorts before this STOP.
             result=[]
             for _ in range(2):
+                recovered=L.integrated_gateway(executor=executor,environment=L.BROKER_ENV,transport=transport,
+                    clock=clock,ledger_conn=ledger,enforce_preflight=False,domain_domains=resumed_domains)
                 result.extend(recovered._domain_coordinator.resume_domain_reconciliation(limit=1))
             assert any(r['command_id']==issued.command_id and r.get('outcome')=='stop_observed' for r in result),result
             assert reopened.get(status['operation_id'],now=clock())['status']=='awaiting_confirmation'
@@ -439,21 +449,136 @@ def _normal_run(tmp_path, f04_plugin_path, *, qualified, revoke=False, replay_ch
             # The flow model is provisioned independently of owner dose/reservation.
             # Both sample timestamps are committed with the receiver's execution.
             current=pump.get(status['operation_id'],now=clock())
+            measurement_version=current['version']+(1 if measurement_badversion else 0)
             raw=receiver.synthetic_operation_evidence(node,run_command_id=cmd.command_id,
-                stop_command_id=issued.command_id,operation_version=current['version'])
+                stop_command_id=issued.command_id,operation_version=measurement_version)
             body=json.loads(raw)['content']['body']
-            expected=120.0*(stopped-started).total_seconds()/60.0
+            expected=(2000.0 if measurement_excess else 1200.0)*(stopped-started).total_seconds()/60.0
             assert body['evidence']['delivered_ml']==expected and expected>0
+            if not measurement_short and not measurement_excess and not measurement_incomplete:
+                assert (stopped-started).total_seconds()==7 and expected==140.0
             assert raw==receiver.synthetic_operation_evidence(node,run_command_id=cmd.command_id,
-                stop_command_id=issued.command_id,operation_version=current['version'])
+                stop_command_id=issued.command_id,operation_version=measurement_version)
+            if measurement_late_failure:
+                pump.transition(status['operation_id'],event_type='fail',event_id='failure-before-measurement',
+                    expected_version=current['version'],farm='farm-1',plot='plot-1',now=clock(),
+                    simulation=True,simulation_confirmed=True,evidence={'reason':'protective fault'})
+            if measurement_credential_fault or measurement_credential_bypass:
+                from dataclasses import replace as replace_mapping
+                verifier._mappings['device-one']=replace_mapping(verifier._mappings['device-one'],credential_id='foreign-credential')
+            if measurement_forged:
+                import hashlib,rfc8785
+                changed=json.loads(raw); changed['content']['body']['evidence']['delivered_ml']+=1
+                changed['sha256']=hashlib.sha256(rfc8785.dumps(changed['content'])).hexdigest()
+                raw=json.dumps(changed,separators=(',',':')).encode()
+            if measurement_source_fault:
+                import hashlib,rfc8785
+                changed=json.loads(raw); changed['content']['body']['evidence']['source']='unrelated-source'
+                changed['sha256']=hashlib.sha256(rfc8785.dumps(changed['content'])).hexdigest()
+                raw=json.dumps(changed,separators=(',',':')).encode()
             info=device.client.publish(device.up,raw,qos=1,retain=False)
             info.wait_for_publish(timeout=8); assert info.is_published()
             delivery=transport.receive(timeout_s=8); assert delivery is not None
-            result=recovered.admit_receipt(delivery,source_id='synthetic-flow')
+            if measurement_badversion:
+                rejected=recovered.admit_receipt(delivery,source_id='synthetic-flow')
+                assert rejected.get('domain_reconciliation')=='unfinished',rejected
+                assert pump.get(status['operation_id'],now=clock())['status']=='awaiting_confirmation'
+                assert pump.accounting_for_resource(auth['resource_key'],now=clock())['delivered_today_ml']==0
+                return
+            if measurement_no_source:
+                rejected=recovered.admit_receipt(delivery,source_id='synthetic-flow')
+                assert rejected['reason']=='measurement_source_unverified',rejected
+                assert pump.get(status['operation_id'],now=clock())['status']=='awaiting_confirmation'
+                assert pump.accounting_for_resource(auth['resource_key'],now=clock())['delivered_today_ml']==0
+                return
+            if measurement_late_failure:
+                rejected=recovered.admit_receipt(delivery,source_id='synthetic-flow')
+                assert rejected.get('domain_reconciliation')!='measurement_confirmed',rejected
+                assert pump.get(status['operation_id'],now=clock())['status']=='failed'
+                assert pump.accounting_for_resource(auth['resource_key'],now=clock())['delivered_today_ml']==0
+                return
+            if measurement_credential_bypass:
+                from unittest.mock import patch
+                with patch.object(recovered,'_stop_receipt_enrollment',return_value=verifier._mappings['device-one']):
+                    rejected=recovered.admit_receipt(delivery,source_id='synthetic-flow')
+                assert rejected.get('domain_reconciliation')=='unfinished',rejected
+                assert pump.get(status['operation_id'],now=clock())['status']=='awaiting_confirmation'
+                assert pump.accounting_for_resource(auth['resource_key'],now=clock())['delivered_today_ml']==0
+                return
+            if measurement_credential_fault:
+                rejected=recovered.admit_receipt(delivery,source_id='synthetic-flow')
+                assert rejected['reason']=='measurement_inbound_credential_refused',rejected
+                assert pump.get(status['operation_id'],now=clock())['status']=='awaiting_confirmation'
+                assert pump.accounting_for_resource(auth['resource_key'],now=clock())['delivered_today_ml']==0
+                return
+            if measurement_forged:
+                rejected=recovered.admit_receipt(delivery,source_id='synthetic-flow')
+                assert rejected.get('domain_reconciliation')!='measurement_confirmed',rejected
+                assert pump.get(status['operation_id'],now=clock())['status']=='awaiting_confirmation'
+                assert pump.accounting_for_resource(auth['resource_key'],now=clock())['delivered_today_ml']==0
+                return
+            if measurement_source_fault:
+                rejected=recovered.admit_receipt(delivery,source_id='synthetic-flow')
+                assert rejected['reason']=='measurement_source_unverified',rejected
+                assert pump.get(status['operation_id'],now=clock())['status']=='awaiting_confirmation'
+                assert pump.accounting_for_resource(auth['resource_key'],now=clock())['delivered_today_ml']==0
+                return
+            if measurement_short or measurement_excess:
+                rejected=recovered.admit_receipt(delivery,source_id='synthetic-flow')
+                assert rejected['domain_reconciliation']=='measurement_fault',rejected
+                assert pump.get(status['operation_id'],now=clock())['status']=='failed'
+                assert pump.accounting_for_resource(auth['resource_key'],now=clock())['delivered_today_ml']==0
+                with pump.store._connect() as c:
+                    assert c.execute('SELECT state FROM pump_stop_authorizations').fetchone()[0]=='observed'
+                return
+            if measurement_incomplete:
+                from unittest.mock import patch
+                with patch.object(recovered,'_persist_measurement_provenance',side_effect=RuntimeError('injected provenance interruption')):
+                    result=recovered.admit_receipt(delivery,source_id='synthetic-flow')
+                assert result['reason']=='measurement_provenance_incomplete' and result['receipt_may_be_recorded']
+                info=device.client.publish(device.up,raw,qos=1,retain=False)
+                info.wait_for_publish(timeout=8); assert info.is_published()
+                again=transport.receive(timeout_s=8); assert again is not None
+                assert recovered.admit_receipt(again,source_id='synthetic-flow')['reason']=='measurement_provenance_incomplete'
+                assert pump.get(status['operation_id'],now=clock())['status']=='awaiting_confirmation'
+                assert pump.accounting_for_resource(auth['resource_key'],now=clock())['delivered_today_ml']==0
+                return
+            if confirm_fault:
+                from unittest.mock import patch
+                original_transition=reopened.transition
+                def interrupted(*args,**kwargs):
+                    if kwargs.get('event_type')!='confirm':
+                        return original_transition(*args,**kwargs)
+                    if confirm_fault=='after':
+                        original_transition(*args,**kwargs)
+                    raise RuntimeError('injected confirmation interruption')
+                with patch.object(reopened,'transition',side_effect=interrupted):
+                    result=recovered.admit_receipt(delivery,source_id='synthetic-flow')
+                assert result['domain_reconciliation']=='unfinished',result
+                state=pump.get(status['operation_id'],now=clock())['status']
+                assert state==('confirmed' if confirm_fault=='after' else 'awaiting_confirmation')
+                with pump.store._connect() as c:
+                    assert c.execute('SELECT state FROM pump_stop_authorizations').fetchone()[0]=='observed'
+                # Actual reconstructed worker discovers historical measurement; no wire send.
+                outbox_before=[tuple(x) for x in ledger.execute('SELECT command_id,state,attempt_no FROM f03_command_outbox ORDER BY command_id')]
+                restarted_owner=PumpSimulation(GreenhouseStore(pump.store.db_path))
+                restarted_domains=domains_for(pump_domain(service=restarted_owner,farm='farm-1',plot='plot-1',water_source=_fresh_tank))
+                worker=L.integrated_gateway(executor=executor,environment=L.BROKER_ENV,transport=transport,
+                    clock=clock,ledger_conn=ledger,enforce_preflight=False,domain_domains=restarted_domains)
+                recovery=worker._domain_coordinator.resume_domain_reconciliation()
+                assert any(x.get('outcome')=='measurement_confirmed' for x in recovery),recovery
+                again=worker._domain_coordinator.resume_domain_reconciliation()
+                assert all(not x.get('domain_advanced') for x in again)
+                assert [tuple(x) for x in ledger.execute('SELECT command_id,state,attempt_no FROM f03_command_outbox ORDER BY command_id')]==outbox_before
+                assert device.process_one(timeout=.3) is None
+                result['domain_reconciliation']='measurement_confirmed'
+            else:
+                result=recovered.admit_receipt(delivery,source_id='synthetic-flow')
             assert result['outcome']=='recorded',result
             assert result['applied']['command_id']==cmd.command_id
             assert result['applied']['outcome']=='recorded_historical',result
-            assert result['domain_reconciliation']=='unfinished',result
+            assert ledger.execute('SELECT disposition FROM f03_command_ledger WHERE command_id=?',(cmd.command_id,)).fetchone()[0]=='SUPERSEDED'
+            assert result['domain_reconciliation']=='measurement_confirmed',result
             stored=ledger.execute('SELECT command_id,applied FROM f03_operation_inbox WHERE receipt_id=?',
                                   (result['applied']['receipt_id'],)).fetchone()
             assert tuple(stored)==(cmd.command_id,0)
@@ -462,9 +587,32 @@ def _normal_run(tmp_path, f04_plugin_path, *, qualified, revoke=False, replay_ch
             repeat=transport.receive(timeout_s=8); assert repeat is not None
             replay=recovered.admit_receipt(repeat,source_id='synthetic-flow')
             assert replay['applied']['outcome']=='duplicate' and replay['applied']['receipt_id']==result['applied']['receipt_id']
-            assert replay['domain_reconciliation']=='unfinished'
-            assert pump.get(status['operation_id'],now=clock())['status']=='awaiting_confirmation'
-            assert pump.accounting_for_resource(auth['resource_key'],now=clock())['delivered_today_ml']==0
+            assert replay['domain_reconciliation']=='measurement_confirmed' and replay['domain_reconciled'] is False
+            assert pump.get(status['operation_id'],now=clock())['status']=='confirmed'
+            assert pump.accounting_for_resource(auth['resource_key'],now=clock())['delivered_today_ml']==expected
+            with pump.store._connect() as c:
+                assert c.execute('SELECT state FROM pump_stop_authorizations').fetchone()[0]=='resolved'
+                event=c.execute("SELECT event_id,payload FROM pump_simulation_events WHERE event_type='confirm'").fetchall()
+                assert len(event)==1 and event[0]['event_id']=='f04-authenticated-measurement:'+result['applied']['receipt_id']
+                assert json.loads(event[0]['payload'])['evidence']['measurement_receipt_id']==result['applied']['receipt_id']
+                assert c.execute('SELECT count(*) FROM pump_measurement_provenance').fetchone()[0]==1
+                print('D32_ACCOUNTING_EVIDENCE', json.dumps({
+                    'operation_id':status['operation_id'], 'run_command_id':cmd.command_id,
+                    'stop_command_id':issued.command_id, 'measurement_receipt_id':result['applied']['receipt_id'],
+                    'confirmation_event_id':event[0]['event_id'], 'start':run_history['executed_at'],
+                    'stop':stop_history['executed_at'], 'duration_s':(stopped-started).total_seconds(),
+                    'sensor_flow_ml_per_min':1200.0, 'accounting_delta_ml':expected}, sort_keys=True))
+            # Same logical observation with different volume must remain a conflict,
+            # never overwrite the established debit or look like a second success.
+            import hashlib,rfc8785
+            conflicting=json.loads(raw); conflicting['content']['body']['evidence']['delivered_ml']+=1
+            conflicting['sha256']=hashlib.sha256(rfc8785.dumps(conflicting['content'])).hexdigest()
+            info=device.client.publish(device.up,json.dumps(conflicting,separators=(',',':')).encode(),qos=1,retain=False)
+            info.wait_for_publish(timeout=8); assert info.is_published()
+            changed=transport.receive(timeout_s=8); assert changed is not None
+            conflict=recovered.admit_receipt(changed,source_id='synthetic-flow')
+            assert conflict['applied']['outcome']=='conflict' and conflict['domain_reconciliation']=='measurement_conflict',conflict
+            assert pump.accounting_for_resource(auth['resource_key'],now=clock())['delivered_today_ml']==expected
     finally:
         if device:device.close()
         if protection:protection.close()
@@ -548,3 +696,51 @@ def test_rehashed_wrong_credential_provenance_refused_on_recovery(tmp_path,f04_p
 
 def test_recovery_discovers_stop_receipt_before_link_creation(tmp_path,f04_plugin_path):
     _normal_run(tmp_path,f04_plugin_path,qualified=True,correlation_fault=True)
+
+
+def test_measurement_missing_provenance_never_upgrades(tmp_path,f04_plugin_path):
+    _normal_run(tmp_path,f04_plugin_path,qualified=True,measurement=True,measurement_incomplete=True)
+
+
+def test_measurement_recovery_before_confirmation(tmp_path,f04_plugin_path):
+    _normal_run(tmp_path,f04_plugin_path,qualified=True,measurement=True,confirm_fault='before')
+
+
+def test_measurement_recovery_after_confirmation_before_resolution(tmp_path,f04_plugin_path):
+    _normal_run(tmp_path,f04_plugin_path,qualified=True,measurement=True,confirm_fault='after')
+
+
+def test_measurement_wrong_credential_is_refused(tmp_path,f04_plugin_path):
+    _normal_run(tmp_path,f04_plugin_path,qualified=True,measurement=True,measurement_credential_fault=True)
+
+
+def test_measurement_wrong_source_is_unqualified(tmp_path,f04_plugin_path):
+    _normal_run(tmp_path,f04_plugin_path,qualified=True,measurement=True,measurement_source_fault=True)
+
+
+def test_measurement_short_duration_produces_protective_fault(tmp_path,f04_plugin_path):
+    _normal_run(tmp_path,f04_plugin_path,qualified=True,measurement=True,measurement_short=True)
+
+
+def test_measurement_excess_produces_protective_fault(tmp_path,f04_plugin_path):
+    _normal_run(tmp_path,f04_plugin_path,qualified=True,measurement=True,measurement_excess=True)
+
+
+def test_authenticated_measurement_must_match_sensor_journal(tmp_path,f04_plugin_path):
+    _normal_run(tmp_path,f04_plugin_path,qualified=True,measurement=True,measurement_forged=True)
+
+
+def test_measurement_requires_enrolled_source(tmp_path,f04_plugin_path):
+    _normal_run(tmp_path,f04_plugin_path,qualified=True,measurement=True,measurement_no_source=True)
+
+
+def test_measurement_cannot_override_late_protective_failure(tmp_path,f04_plugin_path):
+    _normal_run(tmp_path,f04_plugin_path,qualified=True,measurement=True,measurement_late_failure=True)
+
+
+def test_measurement_wrong_owner_version_cannot_confirm(tmp_path,f04_plugin_path):
+    _normal_run(tmp_path,f04_plugin_path,qualified=True,measurement=True,measurement_badversion=True)
+
+
+def test_measurement_consumer_independently_rejects_wrong_credential(tmp_path,f04_plugin_path):
+    _normal_run(tmp_path,f04_plugin_path,qualified=True,measurement=True,measurement_credential_bypass=True)

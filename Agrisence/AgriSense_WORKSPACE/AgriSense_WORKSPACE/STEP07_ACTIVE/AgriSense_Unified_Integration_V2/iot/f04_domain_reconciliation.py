@@ -251,9 +251,6 @@ class DomainReconciliationCoordinator:
         self._conn = ledger_conn
         self._domains = dict(domains or {})
         self._clock = clock
-        # A live worker rotates its bounded scan rather than repeatedly returning
-        # the first completed or unqualified command forever.
-        self._recovery_cursor = None
 
     # -- capability --------------------------------------------------------- #
     @property
@@ -621,7 +618,7 @@ class DomainReconciliationCoordinator:
         self._conn.commit()
         return links.get(command.command_id)
 
-    def _observe_authenticated_stop(self, command, link):
+    def _observe_authenticated_stop(self, command, link, *, validate_only=False):
         """Apply a simulated stop only from durable gateway provenance and receipt."""
         import hashlib, json
         from iot import f01_contracts as F01, f03_inbox
@@ -643,7 +640,7 @@ class DomainReconciliationCoordinator:
             saved = dict(proof)
             auth = c.execute('SELECT * FROM pump_stop_authorizations WHERE authorization_id=?',
                              (saved['authorization_id'],)).fetchone()
-            if auth is None or auth['state'] not in ('possibly_sent','observed'):
+            if auth is None or auth['state'] not in (('possibly_sent','observed','resolved') if validate_only else ('possibly_sent','observed')):
                 raise DomainReconciliationRefused('reconcile','stop_owner_authorization_not_observable')
             auth = dict(auth)
         encoded=saved['evidence_json']
@@ -696,6 +693,9 @@ class DomainReconciliationCoordinator:
             payload.get('observed_at_utc') != body.observed_at or payload.get('outcome') != body.outcome or
             payload.get('synthetic') is not True):
             raise DomainReconciliationRefused('reconcile','stop_observation_not_qualified')
+        if validate_only:
+            return {'axis':'stop_provenance_validated','receipt_id':receipt[0],
+                    'observed_at':body.observed_at,'authorization_id':auth['authorization_id']}
         # Reconcile protection at the current trusted time before accepting a
         # historical observation. A terminal failure is never made successful.
         before=owner.get(link.operation_id,now=self._now_dt())
@@ -718,6 +718,109 @@ class DomainReconciliationCoordinator:
         return {'domain_advanced': not result.get('duplicate',False), 'axis':'stop_observed',
                 'status':result.get('status'),'domain_outcome':'unconfirmed',
                 'physical_delivery':False,'delivered_ml':None}
+
+    def _reconcile_authenticated_measurement(self, command, link):
+        """Consume only exact broker-qualified historical measurement of this RUN."""
+        import hashlib, json
+        from iot import f01_contracts as F01, f03_connected, f03_ledger
+        from iot.f03_contracts import content_digest
+        binding=self._domain_for(command); owner=binding['service']
+        with owner.store._lock, owner.store._connect() as c:
+            row=c.execute('SELECT * FROM pump_measurement_provenance WHERE run_command_id=?',(command.command_id,)).fetchone()
+            if row is None:
+                return {'domain_advanced':False,'axis':'measurement_unqualified','domain_outcome':'unconfirmed'}
+            proof=dict(row)
+        raw=bytes(proof['raw_message']); encoded=proof['evidence_json']
+        if hashlib.sha256(encoded.encode()).hexdigest()!=proof['evidence_sha256']:
+            raise DomainReconciliationRefused('reconcile','measurement_provenance_integrity')
+        try:
+            evidence=json.loads(encoded)
+            message=F01.validate_message(raw,expected_deployment=F01.Deployment(command.mode,command.environment),
+                                         expected_protocol_version=F01.PROTOCOL_VERSION_V3)
+        except Exception as exc:
+            raise DomainReconciliationRefused('reconcile','measurement_provenance_invalid') from exc
+        inbox=self._conn.execute('SELECT kind,command_id,command_sha256,payload_json,payload_sha256,received_at_utc,applied '
+               'FROM f03_operation_inbox WHERE receipt_id=?',(proof['receipt_id'],)).fetchone()
+        issuance=self._conn.execute('SELECT wire_credential_id,wire_session_id,wire_authority_revision,disposition '
+               'FROM f03_command_ledger WHERE command_id=?',(command.command_id,)).fetchone()
+        if inbox is None or issuance is None:
+            raise DomainReconciliationRefused('reconcile','measurement_receipt_missing')
+        payload=_receipt_payload(inbox[3]) or {}; body=message.body; ev=getattr(body,'evidence',None)
+        if (proof['version']!=1 or inbox[0]!='result' or inbox[1]!=command.command_id or inbox[6]!=0 or
+            issuance[3]!='SUPERSEDED' or inbox[2]!=evidence.get('issued_sha256') or
+            content_digest(payload)!=inbox[4] or inbox[4]!=evidence.get('inbox_payload_sha256') or
+            hashlib.sha256(raw).hexdigest()!=evidence.get('raw_wrapper_sha256') or
+            message.content_sha256!=evidence.get('content_sha256') or
+            (message.kind,message.event_id,message.sequence,message.sent_at,message.node_id,message.boot_id,message.session_id,message.binding_revision) !=
+            ('operation_evidence',evidence.get('event_id'),evidence.get('sequence'),evidence.get('sent_at'),
+             evidence.get('node_id'),evidence.get('boot_id'),evidence.get('session_id'),evidence.get('binding_revision')) or
+            (evidence.get('version'),evidence.get('receipt_id'),evidence.get('kind'),evidence.get('run_command_id'),
+             evidence.get('stop_command_id'),evidence.get('authorization_id'),evidence.get('credential_id'),
+             evidence.get('session_id'),evidence.get('authority_revision'),evidence.get('node_id'),evidence.get('device_id'),
+             evidence.get('mode'),evidence.get('environment'),evidence.get('tenant_id'),evidence.get('farm'),evidence.get('plot'),
+             evidence.get('resource_type'),evidence.get('resource_key'),evidence.get('operation_id'),evidence.get('admitted_at')) !=
+            (1,proof['receipt_id'],'operation_evidence',command.command_id,proof['stop_command_id'],proof['authorization_id'],
+             issuance[0],issuance[1],issuance[2],command.node_id,command.device_id,command.mode,command.environment,
+             command.tenant_id,command.farm,command.plot,command.resource_type,command.resource_key,command.operation_id,inbox[5]) or
+            evidence.get('source_topic')!='agrisense/up/'+command.node_id or
+            evidence.get('ordering')!='f02-exclusive-lease-at-f03-receipt-admission' or
+            type(evidence.get('lease_generation')) is not int or evidence['lease_generation']<1 or
+            type(evidence.get('credential_version')) is not int or evidence['credential_version']<1 or
+            not evidence.get('principal_ref') or not evidence.get('broker_subject') or not evidence.get('transport_received_at') or
+            not isinstance(evidence.get('synthetic_source_identity'),str) or len(evidence['synthetic_source_identity'])!=64):
+            raise DomainReconciliationRefused('reconcile','measurement_provenance_correspondence')
+        if (ev is None or body.operation_id!=command.operation_id or body.resource.resource_key!=command.resource_key or
+            body.resource.resource_type!='pump' or body.operation_version!=evidence.get('operation_version') or
+            body.observed_at!=evidence.get('observed_at') or payload.get('evidence_kind')!='operation_evidence' or
+            payload.get('operation_id')!=body.operation_id or payload.get('operation_version')!=body.operation_version or
+            payload.get('observed_at_utc')!=body.observed_at):
+            raise DomainReconciliationRefused('reconcile','measurement_identity_mismatch')
+        for attr,key in (('source','source'),('quality','quality'),('synthetic','synthetic'),
+                         ('calibration_provenance','calibration_provenance'),('evidence_timestamp','evidence_timestamp'),
+                         ('delivered_ml','delivered_ml'),('flow_ml_per_min','flow_ml_per_min'),('execution_duration_s','execution_duration_s')):
+            if getattr(ev,attr,None)!=evidence.get(key) or (key!='source' and payload.get(key)!=getattr(ev,attr,None)):
+                raise DomainReconciliationRefused('reconcile','measurement_payload_mismatch')
+        if ev.synthetic is not True or ev.quality!='ok' or ev.calibration_provenance!='synthetic_fixture' or ev.source!='synthetic-flow-'+command.node_id:
+            raise DomainReconciliationRefused('reconcile','measurement_source_unqualified')
+        run=f03_connected._durable_run_for_operation(self._conn,command.operation_id)
+        if run['command_id']!=command.command_id or run['wire_sha256']!=inbox[2]:
+            raise DomainReconciliationRefused('reconcile','measurement_original_run_mismatch')
+        f03_connected._revalidated_command(self._conn,run)
+        stop=f03_ledger.get_command(self._conn,proof['stop_command_id'])
+        if stop is None or stop.intent!='pump_stop' or stop.parameters.get('stop_run_command_id')!=command.command_id:
+            raise DomainReconciliationRefused('reconcile','measurement_stop_mismatch')
+        stop_link=self._correlate_consumed_stop(stop,kind='result')
+        checked=self._observe_authenticated_stop(stop,stop_link,validate_only=True)
+        if checked['authorization_id']!=proof['authorization_id'] or checked['receipt_id']!=evidence.get('stop_receipt_id'):
+            raise DomainReconciliationRefused('reconcile','measurement_stop_provenance_mismatch')
+        with owner.store._lock, owner.store._connect() as c:
+            stopproof=c.execute('SELECT evidence_json FROM pump_stop_receipt_provenance WHERE command_id=?',(stop.command_id,)).fetchone()
+            stopmeta=json.loads(stopproof[0]) if stopproof else {}
+            auth=c.execute('SELECT state,owner_version FROM pump_stop_authorizations WHERE authorization_id=?',(proof['authorization_id'],)).fetchone()
+        if (auth is None or auth['state'] not in ('observed','resolved') or
+            (stopmeta.get('principal_ref'),stopmeta.get('credential_id'),stopmeta.get('credential_version'),stopmeta.get('boot_id'),stopmeta.get('binding_revision')) !=
+            (evidence.get('principal_ref'),evidence.get('credential_id'),evidence.get('credential_version'),evidence.get('boot_id'),evidence.get('binding_revision')) or
+            body.operation_version!=auth['owner_version']+1 or body.observed_at!=checked['observed_at'] or ev.evidence_timestamp!=body.observed_at):
+            raise DomainReconciliationRefused('reconcile','measurement_lifecycle_mismatch')
+        before=owner.get(link.operation_id,now=self._now_dt())
+        if before.get('status') not in ('awaiting_confirmation','confirmed') or (before['status']=='awaiting_confirmation' and before['version']!=body.operation_version):
+            raise DomainReconciliationRefused('reconcile','measurement_owner_terminal_or_changed')
+        evidence_for_owner={'delivered_ml':ev.delivered_ml,'flow_ml_per_min':ev.flow_ml_per_min,
+            'execution_duration_s':ev.execution_duration_s,'timestamp':ev.evidence_timestamp,'quality':ev.quality,
+            'calibration_provenance':ev.calibration_provenance,'synthetic':ev.synthetic,
+            'measurement_receipt_id':proof['receipt_id'],'measurement_content_sha256':message.content_sha256}
+        result=owner.transition(link.operation_id,event_type='confirm',event_id='f04-authenticated-measurement:'+proof['receipt_id'],
+            expected_version=body.operation_version,evidence=evidence_for_owner,now=self._now_dt(),farm=binding['farm'],plot=binding['plot'],
+            simulation=True,simulation_confirmed=True)
+        if result.get('status')=='confirmed':
+            with owner.store._lock, owner.store._connect() as c:
+                c.execute('BEGIN IMMEDIATE')
+                current=c.execute('SELECT state FROM pump_stop_authorizations WHERE authorization_id=?',(proof['authorization_id'],)).fetchone()
+                if current is None or current[0] not in ('observed','resolved'):
+                    raise DomainReconciliationRefused('reconcile','measurement_authorization_changed')
+                c.execute("UPDATE pump_stop_authorizations SET state='resolved' WHERE authorization_id=? AND state='observed'",(proof['authorization_id'],))
+        return {'domain_advanced':not result.get('duplicate',False),'axis':'measurement_confirmed' if result.get('status')=='confirmed' else 'measurement_fault',
+                'status':result.get('status'),'receipt_id':proof['receipt_id'],'physical_delivery':False}
 
     def reconcile_on_receipt(self, command, *, kind: str, outcome: Optional[str] = None,
                              observed_at: Optional[str] = None) -> dict:
@@ -765,6 +868,10 @@ class DomainReconciliationCoordinator:
                 'reconcile', 'no_correlation',
                 f'command {command.command_id!r} has no durable domain correlation; a '
                 f'receipt cannot advance an operation nobody bound')
+        if kind == 'operation_evidence':
+            if outcome is not None:
+                raise DomainReconciliationRefused('reconcile','measurement_has_no_device_outcome')
+            return self._reconcile_authenticated_measurement(command,link)
         binding = self._domain_for(command)
         operation = _read_operation(binding, link.operation_id, now=self._now_dt())
         if operation is None:
@@ -994,9 +1101,9 @@ class DomainReconciliationCoordinator:
                                 'domain_resumable': False})
                 continue
             for receipt_id, kind, _sha, payload_json, _received, applied in receipts:
-                if not applied:
-                    continue
                 payload = _receipt_payload(payload_json) or {}
+                if not applied and not (kind == 'result' and payload.get('evidence_kind') == 'operation_evidence'):
+                    continue
                 if kind == 'result' and payload.get('evidence_kind') == 'operation_evidence':
                     kind = 'operation_evidence'
                 verdict = _receipt_verdict(kind, payload_json)
@@ -1034,19 +1141,36 @@ class DomainReconciliationCoordinator:
             "WHERE c.intent='pump_stop' AND (l.command_id IS NULL OR l.resolved=0) "
             "AND EXISTS (SELECT 1 FROM f03_operation_inbox i WHERE i.command_id=c.command_id "
             "AND i.kind='result' AND i.applied=1)) ")
+        # Recovery owns no wire authority. Its cursor is only a scheduling hint,
+        # persisted in the F03 store so a succession of short-lived workers does
+        # not always restart at the same completed or unqualified command. Never
+        # join an unrelated caller transaction or commit its writes.
+        if self._conn.in_transaction:
+            raise RuntimeError('recovery discovery requires its own transaction boundary')
+        self._conn.execute('CREATE TABLE IF NOT EXISTS f04_recovery_cursor '
+                           '(singleton INTEGER PRIMARY KEY CHECK(singleton=1), command_id TEXT NOT NULL)')
+        saved = self._conn.execute('SELECT command_id FROM f04_recovery_cursor WHERE singleton=1').fetchone()
+        cursor = saved[0] if saved else None
         rows = []
-        if self._recovery_cursor is not None:
+        if cursor is not None:
             rows = self._conn.execute(query + 'WHERE command_id>? ORDER BY command_id LIMIT ?',
-                                      (self._recovery_cursor,limit)).fetchall()
+                                      (cursor,limit)).fetchall()
         if len(rows) < limit:
-            if self._recovery_cursor is None:
+            if cursor is None:
                 rows = self._conn.execute(query+'ORDER BY command_id LIMIT ?', (limit,)).fetchall()
             else:
                 rows += self._conn.execute(query+'WHERE command_id<=? ORDER BY command_id LIMIT ?',
-                    (self._recovery_cursor,limit-len(rows))).fetchall()
-        if rows:
-            self._recovery_cursor = rows[-1][0]
-        return [tuple(r) for r in rows]
+                    (cursor,limit-len(rows))).fetchall()
+        def completed_rows():
+            for row in rows:
+                yield tuple(row)
+                # Advance only after the caller processed this item. A crash before
+                # this write repeats the same item, rather than skipping work.
+                if self._conn.in_transaction:
+                    raise RuntimeError('recovery cursor cannot join an unrelated transaction')
+                self._conn.execute('INSERT INTO f04_recovery_cursor(singleton,command_id) VALUES(1,?) '
+                    'ON CONFLICT(singleton) DO UPDATE SET command_id=excluded.command_id', (row[0],))
+        return completed_rows()
 
     def unfinished_reconciliations(self) -> list:
         """Commands whose wire step has an outcome but whose domain step has not run.

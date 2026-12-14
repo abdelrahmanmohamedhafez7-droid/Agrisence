@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="2.039" timestamp="2026-12-14T13:56:31.390226+00:00" hostname="e2b.local"><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_normal_run_receiver_result_reconciles_original_owner" time="1.757"><failure message="AssertionError: {'outcome': 'recorded', 'stage': None, 'reason': '', 'applied': {'receipt_id': 'result:b4feede2f53c3d120a2e90f4e360561...411c3a6da5478829e6fcad', 'kind': 'result', 'outcome': 'recorded_historical', 'reason': 'COMMAND_SUPERSEDED', ...}, ...}&#10;assert 'measurement_fault' == 'unfinished'&#10;  &#10;  - unfinished&#10;  + measurement_fault">tests/test_f04_normal_receiver_reconcile.py:478: in test_normal_run_receiver_result_reconciles_original_owner
+    _normal_run(tmp_path, f04_plugin_path, qualified=True, measurement=True)
+tests/test_f04_normal_receiver_reconcile.py:456: in _normal_run
+    assert result['domain_reconciliation']=='unfinished',result
+E   AssertionError: {'outcome': 'recorded', 'stage': None, 'reason': '', 'applied': {'receipt_id': 'result:b4feede2f53c3d120a2e90f4e360561...411c3a6da5478829e6fcad', 'kind': 'result', 'outcome': 'recorded_historical', 'reason': 'COMMAND_SUPERSEDED', ...}, ...}
+E   assert 'measurement_fault' == 'unfinished'
+E
+E     - unfinished
+E     + measurement_fault</failure></testcase></testsuite></testsuites>
