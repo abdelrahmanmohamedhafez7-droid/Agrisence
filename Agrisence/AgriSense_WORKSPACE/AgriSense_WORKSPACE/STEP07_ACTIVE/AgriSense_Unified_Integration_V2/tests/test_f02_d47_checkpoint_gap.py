@@ -4,7 +4,6 @@ This intentionally asserts the required exclusion. Until the actual F02
 checkpoint transition is integrated with all supported writers it fails and
 must not be treated as a recovery authorization.
 """
-import pytest
 import subprocess
 import sys
 
@@ -31,11 +30,8 @@ def test_f02_checkpoint_transition_excludes_real_domain_writer(world, tmp_path):
         result = subprocess.run([sys.executable, '-B', '-c', script,
                                  str(stores.f02_root / DB_NAME)],
                                 capture_output=True, text=True, timeout=15)
-        if result.returncode == 0:
-            # This is an explicit known safety gap, not a passing exclusion
-            # control. Only this exact demonstrated successful write is xfailed;
-            # an unrelated subprocess error must not be hidden as that gap.
-            assert result.stdout.strip() == 'domain rows committed: 1'
-            pytest.xfail('F02 checkpoint transition admits independent domain writer')
-        assert any(word in result.stderr.lower() for word in ('lock', 'ownership', 'recovery')), result.stderr
+        # Original D47 exclusion assertion, with an exact refusal reason so
+        # process crashes, import failures and unrelated errors do not pass.
+        assert result.returncode != 0, result.stdout
+        assert 'PersistenceError: managed F02 database requires the typed ownership lease' in result.stderr, result.stderr
         assert 'domain rows committed:' not in result.stdout

@@ -58,6 +58,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import sqlite3
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
@@ -172,12 +173,50 @@ class GreenhouseStore:
         return ts.astimezone(tz).date().isoformat()
 
     def _connect(self):
+        # F02's managed database has an exclusive typed-lease contract. A raw
+        # domain connection cannot publish its fingerprint or participate in an
+        # interrupted recovery, so do not initialize or write that database
+        # through this separate API. Identify the database itself (including
+        # WAL content), not merely a caller-selected filename or marker.
+        path = self.db_path.resolve(strict=False)
+        record = path.parent / '.f02-provision.json'
+        record_present = record.exists() or record.is_symlink()
+        if path.name == 'f02-simulation.sqlite3' and record_present and not path.exists():
+            raise PersistenceError('managed F02 database is missing; direct domain open refused')
         conn = sqlite3.connect(str(self.db_path), timeout=10)
-        conn.row_factory = sqlite3.Row
-        conn.execute("PRAGMA foreign_keys=ON")
-        conn.execute("PRAGMA busy_timeout=10000")
-        conn.execute("PRAGMA synchronous=FULL")
-        return conn
+        try:
+            managed = conn.execute("SELECT 1 FROM main.sqlite_schema WHERE "
+                "lower(name) IN ('iot_schema_meta','iot_deployment','iot_ingest_attempt',"
+                "'iot_registry_audit') OR lower(tbl_name) IN "
+                "('iot_schema_meta','iot_deployment','iot_ingest_attempt','iot_registry_audit') LIMIT 1").fetchone()
+            if managed:
+                raise PersistenceError('managed F02 database requires the typed ownership lease')
+            if record_present:
+                # The provision record also binds the real file identity. It
+                # catches a damaged/partial schema while a renamed/symlinked
+                # fully initialized F02 is detected by its SQLite schema.
+                from iot.f02_database import _record_read
+                try:
+                    info = _record_read(record)
+                except Exception as exc:
+                    if path.name == 'f02-simulation.sqlite3':
+                        raise PersistenceError('managed F02 ownership record is invalid') from exc
+                else:
+                    fp = info.get('published_fingerprint')
+                    st = os.stat(path)
+                    if (isinstance(fp, dict) and type(fp.get('device')) is int and
+                        type(fp.get('inode')) is int and (fp['device'], fp['inode']) == (st.st_dev, st.st_ino)):
+                        raise PersistenceError('managed F02 database requires the typed ownership lease')
+                    if path.name == 'f02-simulation.sqlite3' and info.get('state') != 'ready':
+                        raise PersistenceError('managed F02 initialization or recovery is incomplete')
+            conn.row_factory = sqlite3.Row
+            conn.execute("PRAGMA foreign_keys=ON")
+            conn.execute("PRAGMA busy_timeout=10000")
+            conn.execute("PRAGMA synchronous=FULL")
+            return conn
+        except BaseException:
+            conn.close()
+            raise
 
     def _initialize(self):
         with self._lock, self._connect() as conn:

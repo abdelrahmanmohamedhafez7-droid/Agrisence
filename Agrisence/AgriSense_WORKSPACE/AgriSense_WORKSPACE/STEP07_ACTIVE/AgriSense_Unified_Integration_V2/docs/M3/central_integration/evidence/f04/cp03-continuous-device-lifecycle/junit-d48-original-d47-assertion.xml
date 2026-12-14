@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="0" skipped="0" tests="1" time="0.784" timestamp="2026-12-14T23:21:39.093347+00:00" hostname="e2b.local"><testcase classname="tests.test_f02_d47_original_assertion" name="test_f02_checkpoint_transition_excludes_real_domain_writer" time="0.399"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase></testsuite></testsuites>

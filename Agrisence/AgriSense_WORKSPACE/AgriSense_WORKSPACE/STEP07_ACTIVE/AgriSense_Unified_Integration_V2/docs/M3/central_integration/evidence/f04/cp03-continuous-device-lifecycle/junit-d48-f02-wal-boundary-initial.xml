@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="0" skipped="0" tests="5" time="1.945" timestamp="2026-12-14T23:19:31.055015+00:00" hostname="e2b.local"><testcase classname="tests.test_f02_d47_checkpoint_gap" name="test_f02_checkpoint_transition_excludes_real_domain_writer" time="0.407"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f02_d48_managed_store_boundary" name="test_managed_identity_is_not_a_filename_or_removable_record" time="0.185"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f02_d48_managed_store_boundary" name="test_record_binds_inode_when_f02_schema_is_partially_damaged" time="0.176"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f02_d48_managed_store_boundary" name="test_unrelated_domain_store_remains_writable_during_recovery_exclusion" time="0.196"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase><testcase classname="tests.test_f02_d48_managed_store_boundary" name="test_real_wal_checkpoint_and_fingerprint_survive_refused_domain_writer" time="0.508"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase></testsuite></testsuites>
