@@ -1,0 +1,136 @@
+{
+  "schema": "p5-storage-auth/control-baseline/v1",
+  "control_baseline_version": "1.0.0",
+  "lane": "P5",
+  "group": "G01",
+  "checkpoint": "P5_CP02_AUTHORIZATION_AND_MEMBERSHIP_CORE",
+  "repository": "abdelrahmanmohamedhafez7-droid/Agrisence",
+  "arena_session": "f5cabea4",
+  "official_branch": "parallel/p5-g01-storage-auth",
+  "execution_branch": "arena/f5cabea4-agrisence",
+  "initial_base": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+  "expected_entry_head": "b4d1a0c6fbc6d946f7c30d6d2e39a6be7f272dd4",
+  "expected_entry_tree": "4f9c1c4d844a5b19133a2426bbf407013a55b826",
+  "expected_entry_parent": "f1331c639eb3dce8d1432e180d77b1f7ab0367c0",
+  "previous_tested_head": "1f196c7a6ac7d980f8934e506a9821d0319b3702",
+  "previous_tested_tree": "4d15ae2c2a83c8b6ead77a16c93fca7e1e8fe415",
+  "previous_manifest_sha256": "309c4dd9ebbca5b66c4491adc00b251e9117ba51d56ca8fce22f53ed400e4cf4",
+  "previous_manifest_git_blob": "a5579e44d25e788ba1c1e91135d09342525b5454",
+  "write_fence_relative_to_ACTIVE_ROOT": [
+    "docs/M3/parallel/P5-storage-auth/**",
+    "scripts/parallel/p5_storage_auth/**",
+    "tests/parallel/p5_storage_auth/**"
+  ],
+  "provenance": {
+    "directive_01_verbatim_text": "NOT_RECOVERED_NOT_FABRICATED",
+    "directive_02_restored_control_ids": true,
+    "note": "Directive 01 verbatim text was not persisted to the repository and was not recoverable in the session. Directive 02 restores the original authoritative P5-T01..T12 control titles. Directive 02 text is preserved in authority/DIRECTIVE_02.md. No historical wording is fabricated."
+  },
+  "governing_control_definitions": {
+    "P5-T01": "Authenticated permitted user.",
+    "P5-T02": "Unauthenticated and default deny.",
+    "P5-T03": "Cross-tenant object and list isolation.",
+    "P5-T04": "Nested farm/plot/crop/device mismatch.",
+    "P5-T05": "Revocation during operation and after restart.",
+    "P5-T06": "Role escalation and forged actor refusal.",
+    "P5-T07": "Device principal versus human principal confusion.",
+    "P5-T08": "Constraint and transaction rollback.",
+    "P5-T09": "Representative nonempty migration.",
+    "P5-T10": "WAL-consistent backup/restore and corrupt input rejection.",
+    "P5-T11": "Historical audit and pagination scope.",
+    "P5-T12": "Causal authorization and constraint mutations."
+  },
+  "governing_control_constraints": [
+    "Mappings are EXACT and must not be reinterpreted, renumbered, replaced or summarized into different obligations.",
+    "Other obligations discovered during CP01 are preserved under separate auxiliary requirement IDs, without substituting them for original P5-T01..T12.",
+    "Never mark a full P5 control PASS merely because a related existing primitive or partial synthetic control passed.",
+    "CP01 bounded credential revocation is not full T05.",
+    "CP01 synthetic device authority is not actual T01.",
+    "T09 and T10 retain migration and backup/restore meanings.",
+    "Previous T08/T12 'VERIFIED' statuses are not sufficient evidence of the original constraint/transaction/causal controls."
+  ],
+  "status_vocabulary": [
+    "EXISTING_VERIFIED",
+    "EXISTING_PARTIAL",
+    "MISSING",
+    "PROPOSAL_REQUIRED",
+    "EXTERNAL_INTEGRATION_PENDING",
+    "BLOCKED_BY_AUTHORITATIVE_SOURCE"
+  ],
+  "requirement_dimensions": [
+    "existing_source_capability",
+    "actual_existing_test_evidence",
+    "actual_new_p5_test_evidence",
+    "bounded_fixture_verification",
+    "actual_production_integration_verification",
+    "remaining_gaps",
+    "external_authoritative_decision_dependencies"
+  ],
+  "a6_sources": {
+    "A6_ACCEPTED_EXECUTABLE": "400b2919049194a554a9699429a2dee397d61660",
+    "A6_FINAL_HANDOFF": "0b811b56c9562f3ae88758ce0630d3b4ad4f0a7c",
+    "G01_DECISION_PACKET_PATH": "docs/M3/parallel/A6/G01_DECISION_PACKET.md",
+    "G01_DECISION_PACKET_BLOB": "738de8a24ffca44f31e10f56493ef2d64bd38e22",
+    "gap_ids": [
+      "A6-G01-USERS", "A6-G02-MEMBERSHIP", "A6-G03-ROLES", "A6-G04-FARM-OWNERSHIP",
+      "A6-G05-PLOT-SCOPE", "A6-G06-CROP-SESSION", "A6-G07-DEVICE-ENROLLMENT",
+      "A6-G08-AUTHN-AUTHZ", "A6-G09-REVOCATION", "A6-G10-IRRIGATION-HISTORY",
+      "A6-G11-VENT-HISTORY", "A6-G12-MIGRATION-VERSION", "A6-G13-BACKUP-RESTORE",
+      "A6-G14-TRANSACTIONS", "A6-G15-AUDIT-HISTORY", "A6-G16-STORAGE-ENGINE",
+      "A6-G17-API-SCOPE"
+    ],
+    "decision_ids": [
+      "A6-D01", "A6-D02", "A6-D03", "A6-D04", "A6-D05",
+      "A6-D06", "A6-D07", "A6-D08", "A6-D09", "A6-D10"
+    ],
+    "material_owner_decisions_unresolved": ["A6-D03", "A6-D04", "A6-D05", "A6-D06", "A6-D07"]
+  },
+  "a6_int_01_reference": {
+    "path": "docs/M3/central_integration/evidence/f04/cp01-gateway-core/A5_A6_PREDICATES.md",
+    "blob": "8442d3289bf11968e82d0f304a012ab25a8c5ea9",
+    "predicates": [
+      "Authorized test-local exceptions only.",
+      "Every authoritative open failure fails.",
+      "Missing authoritative attestations fail.",
+      "Exact identity and outcome correspondence.",
+      "Duplicate, contradictory, malformed and unmatched records fail.",
+      "Every material invalid record affects the verdict.",
+      "Parent/child attribution and population conservation."
+    ],
+    "rule": "Do not globally close A6_INT_01. Preserve the distinction between A6 reconciliation and the separate B23-specific negative worker-cause probe."
+  },
+  "authorization_flags_at_cp02": {
+    "CP01_EXECUTABLE_EVIDENCE": "ACCEPTED_BOUNDED_SYNTHETIC",
+    "CP01_REQUIREMENT_MAPPING": "CORRECTION_REQUIRED",
+    "CP02_AUTHORIZATION": "CONDITIONAL_ON_TARGETED_CP01_CORRECTION",
+    "CP03_AUTHORIZATION": false,
+    "MERGE_AUTHORIZATION": false,
+    "CENTRAL_INTEGRATION_AUTHORIZATION": false,
+    "PRODUCTION_AUTHORIZATION": false,
+    "PHYSICAL_OPERATION_AUTHORIZATION": false,
+    "NATIVE_RUNTIME_REBUILD_AUTHORIZATION": false
+  },
+  "cp02_exit_control_values": {
+    "classification": "PROPOSED_BOUNDED_CANDIDATE",
+    "not_production_authentication": true,
+    "not_shared_api_implementation": true,
+    "never_mark_full_control_complete_from_bounded_candidate": true
+  },
+  "prior_cp01_status_for_reference": {
+    "note": "Superseded by the corrected mapping in REQUIREMENT_MATRIX.json; retained only to show what was wrong.",
+    "wrong_titles_reconstructed_in_cp01": {
+      "P5-T01": "Authenticated permitted user reaches protected resources (partially right phrase but not canonical)",
+      "P5-T02": "Server-side principal resolution (not the original control)",
+      "P5-T03": "Role and permission enforcement per resource (not original)",
+      "P5-T04": "Cross-tenant isolation (not original)",
+      "P5-T05": "Revocation takes effect and survives restart (not original)",
+      "P5-T06": "Credential lifecycle (not original)",
+      "P5-T07": "Storage authority (not original)",
+      "P5-T08": "Schema/migration compatibility (not original)",
+      "P5-T09": "Transaction boundaries (not original)",
+      "P5-T10": "Audit trail attribution (not original)",
+      "P5-T11": "Data isolation on read paths (not original)",
+      "P5-T12": "No caller-controlled ownership (not original)"
+    }
+  }
+}

@@ -1,0 +1,16 @@
+JUNIT FILENAME ALIAS — CP01 (additive, 2026-12-14, Directive 02 §4 reconciliation)
+
+canonical file : evidence/CP01/07_junit-cp01-harness.xml
+alias name     : junit-cp01-harness.xml
+
+Historical CP01 references that omit the numeric prefix refer to the canonical
+file above. Per Directive 02 §4 the historical evidence is NOT rewritten or
+renamed; this pointer records the alias explicitly.
+
+Canonical file sha256 (see HANDOFF_MANIFEST.json for the live entry):
+4039e5df2778bc1fba85624ad65ce299870772228cbc6931123777981b4d1300
+
+Historical raw captures that keep the unprefixed name:
+- evidence/CP01/00_commands.log (FILENAME_MAPPING comment)
+- evidence/CP01/11_scope-verification.txt (raw listing)
+- evidence/CP01/test-summary.json (alias note added, key preserved)

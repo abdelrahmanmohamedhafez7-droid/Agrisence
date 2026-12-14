@@ -1,41 +1,48 @@
-# P5 CP01 — source and contract inventory (bounded, synthetic-only)
+# P5 — G01 storage, identity, authorization, data isolation
 
 **Lane:** P5 — G01 storage, identity, authorization, data isolation
-**Checkpoint:** `P5_CP01_SOURCE_AND_CONTRACT_INVENTORY`
+**Checkpoint in progress:** `P5_CP02_AUTHORIZATION_AND_MEMBERSHIP_CORE`
 **Repository:** `abdelrahmanmohamedhafez7-droid/Agrisence` (public)
-**Entry (OFFICIAL_REF):** `parallel/p5-g01-storage-auth` @ `3649cc69e16ecd49d80ca08a0bf806738a1f888f`
-**EXECUTION_REF:** `arena/f5cabea4-agrisence`
-**Tested executable commit:** `1f196c7a6ac7d980f8934e506a9821d0319b3702` (tree `4d15ae2c2a83c8b6ead77a16c93fca7e1e8fe415`)
-**Classification:** `SYNTHETIC_BOUNDED_AUTHORITY_VERIFICATION` (CP01 only)
+**Official ref:** `parallel/p5-g01-storage-auth`
+**Execution ref:** `arena/f5cabea4-agrisence`
+**Initial base:** `3649cc69e16ecd49d80ca08a0bf806738a1f888f`
+**CP01 entry head:** `b4d1a0c6fbc6d946f7c30d6d2e39a6be7f272dd4` (tree `4f9c1c4d844a5b19133a2426bbf407013a55b826`)
+**CP01 tested executable commit:** `1f196c7a6ac7d980f8934e506a9821d0319b3702` (tree `4d15ae2c2a83c8b6ead77a16c93fca7e1e8fe415`)
+**Control baseline:** `authority/P5_CONTROL_BASELINE_V1.json` (sha256 `a4bb9ab19bbe65ec841981e7ba8c17b2ccb80d84c623635cfed485b2a5ad92ab`)
+
+## Current state — CP01 correction increment
+
+`CP01_EXECUTABLE_EVIDENCE = ACCEPTED_BOUNDED_SYNTHETIC` (unchanged).
+`CP01_REQUIREMENT_MAPPING = CORRECTION_REQUIRED` → **corrected in this increment**
+(`CP01_CORRECTION_REPORT.md`, restored P5-T01..T12 titles, seven separated
+dimensions per requirement, auxiliary IDs P5-A01..A07, JUnit filename alias).
 
 `lane_accepted=false`, `project_accepted=false`, `g01_integrated_acceptance=false`,
-`production_approved=false`, `merge_authorized=false`, `cp02_started=false`.
+`production_approved=false`, `merge_authorized=false`.
+
+CP02 status: **correction increment published before broad CP02; CP02 executable
+work follows in this same checkpoint** (see the CP02 section below and
+`STATUS.json` for live values).
 
 ---
 
-## What CP01 delivered
+## CP01 correction — what changed (docs-only increment)
 
-1. **Entry verification** — verified official/execution ref, entry HEAD `3649cc69…` = base,
-   single-parent ancestry, clean tree, and the five pinned source blobs
-   (`evidence/CP01/01_entry-verification.txt`, `03_source-pins.txt`, `04_protected-refs-before.txt`).
-2. **Governing-source inventory** (`GOVERNING_SOURCE_INVENTORY.md`) — P1–P4, A6 (17 gap IDs,
-   `A6_INT_01` predicates, `ROLE_PERMISSIONS`), Central integration evidence, G01/G02 S3 conditions,
-   P4 identity compatibility, P2 proposed G01 vocabulary.
-3. **Backend source inventory** (`SOURCE_INVENTORY.md`) — F02/F03/F02-C/F01/F04 storage, identity
-   and session primitives; API surface; existing relevant tests.
-4. **Requirement matrix** (`REQUIREMENT_MATRIX.json` / `.csv`) — P5-T01..T12 with status labels.
-5. **Versioned interface register** (`INTERFACE_REGISTER.md`) — `p5-interface-register/0.1.0-draft`,
-   `LANE_REVIEWED_DRAFT_ONLY`, for P6/P7/G02.
-6. **P2 discrepancy register** (`P2_DISCREPANCY_REGISTER.md`) — 12 DTO discrepancies.
-7. **Executable CP01 harness** (`scripts/parallel/p5_storage_auth/**`, `tests/parallel/p5_storage_auth/**`)
-   against **real existing primitives** on disposable `/tmp` synthetic sandboxes:
-   - F02 managed synthetic principal/session authority: positive + **9 denials** + bounded revocation.
-   - F03 caller-authority admission + ledger: positive + **8 denials** with unchanged ledger digest.
-   - Causal control: neutralising the claimed-node comparison in `iot/f02_sessions.py` (in a disposable
-     `/tmp` copy) makes the denial predicate fail, and the pristine rebuild makes it pass again.
-8. **Evidence packet** (`evidence/CP01/**`) + **manifest** (`HANDOFF_MANIFEST.json`).
+- Restored exact control titles (Directive 02 §4) replace the rejected CP01
+  reconstruction in `REQUIREMENT_MATRIX.json` / `.csv` and this packet.
+- Withdrawn insufficient `EXISTING_VERIFIED` for T08/T12 → `EXISTING_PARTIAL`.
+- Seven separated dimensions recorded for every primary and auxiliary
+  requirement; `reconciliation` statuses: `MISSING` 2 (T01, T09),
+  `EXISTING_PARTIAL` 10.
+- Obligations CP01 discovered are preserved under auxiliary IDs `P5-A01..A07`.
+- JUnit filename reconciled via an explicit alias note (no historical rewrite).
+- Prior failed-attempt raw receipts recorded as unavailable, not fabricated.
 
-## CP01 executable results (authoritative)
+See `CP01_CORRECTION_REPORT.md` and `authority/P5_CONTROL_BASELINE_V1.json`.
+
+---
+
+## CP01 executable results (accepted, bounded synthetic — preserved)
 
 | Check | Result | Evidence |
 |---|---|---|
@@ -47,41 +54,49 @@
 | Causal control | pristine YES / mutant NO / rebuilt YES; mutant not committed | `causal-control.json`, `causal-mutant.diff` |
 | Existing F02/F03 sanity | 26+60+11+40+17 = 154 passed (not counted toward CP01) | `existing-*.txt` |
 
-The executable checks run against the **real** accepted primitives (`ManagedSimulation`, `Registry`,
-`Sessions`, `f03_schema.provision`, `f03_authority.admit`, `f03_ledger.submit`), not a mock policy.
+Historical CP01 counts are never added to the current CP02 run counts.
 
-## What CP01 does NOT claim (explicit)
+---
+
+## CP02 — `P5_CP02_AUTHORIZATION_AND_MEMBERSHIP_CORE`
+
+Status: **in progress** (see `STATUS.json` for machine-readable live values and
+`evidence/CP02/` for the authoritative CP02 commands/results once captured).
+
+Classification of the CP02 candidate:
+`PROPOSED_BOUNDED_CANDIDATE` / `NOT_PRODUCTION_AUTHENTICATION` /
+`NOT_SHARED_API_IMPLEMENTATION`.
+
+CP02 deliverables in this packet (written during this checkpoint):
+
+- `CP01_CORRECTION_REPORT.md` — the correction above.
+- `CP02_ARCHITECTURE.md` — architecture, trusted principal boundary, resource graph.
+- `REQUIREMENT_TO_TEST_CROSSWALK.md` — restored control → CP02 test mapping.
+- `CP02_THREAT_MODEL.md` — threats and mitigations with residual gaps.
+- `CP02_IMPLEMENTATION_RECORD.md` — modules, interfaces, invariants.
+- `CP02_REVOCATION_TRANSACTION_POLICY.md` — linearization and concurrency policy.
+- `A6_ADOPTION_APPLICABILITY_MATRIX.md` — A6_INT_01 predicate applicability + controls.
+- Updated `INTERFACE_REGISTER.md`, `P2_DISCREPANCY_REGISTER.md`,
+  `REQUIREMENT_MATRIX.*`, `CHANGELOG.md`, `HANDOFF_MANIFEST.json`.
+- `evidence/CP02/**` — commands, inventories, JUnit, causal campaign, readback.
+
+---
+
+## Standing non-claims
 
 - **Not** G01 integrated acceptance, **not** General Central approval, **not** lane/project acceptance.
 - **Not** production authentication, authorization, identity store, migration or storage-engine change.
-- **Not** P5-T01 authenticated permitted user (human authn is MISSING).
-- **Not** A5/A6 closure or `A6_INT_01` closure (Central determinations; remains
-  `OPEN_BLOCKING_APPLICABLE_REUSE`).
-- **Not** P5-T05 full revocation (only a bounded device-credential revocation observation).
-- **Not** runtime equivalence to the historical P1 qualified runtime (dev env labelled explicitly).
-
-## Requirement status roll-up
-
-| Status | Count | IDs |
-|---|---|---|
-| EXISTING_VERIFIED | 2 | P5-T08, P5-T12 |
-| EXISTING_PARTIAL | 7 | P5-T02, T04, T05, T06, T09, T10, T11 |
-| MISSING | 2 | P5-T01, P5-T03 |
-| BLOCKED_BY_AUTHORITATIVE_SOURCE | 1 | P5-T07 |
-| PROPOSAL_REQUIRED (none at control level; see P2 register) | 0 | — |
-| EXTERNAL_INTEGRATION_PENDING (none at control level) | 0 | — |
-
-(Some controls also carry sub-gaps with `PROPOSAL_REQUIRED` in the P2 register; the control-level
-label above is the dominant status.)
+- **Not** A5/A6 closure or `A6_INT_01` closure (Central determinations).
+- **Not** runtime equivalence to the historical P1 qualified runtime.
+- **Not** a full PASS on any restored control from bounded/synthetic evidence.
 
 ## Next
 
-`EXACT_NEXT_CP = P5_CP02` — **not started.** P5 stops at CP01 pending independent review and
-authorization; CP02 requires a fresh directive.
+`EXACT_NEXT_CP = P5_CP03_STORAGE_AND_MIGRATIONS` (not started here).
 
 ## Publication notes
 
-- Executable harness was committed and tested first; docs/evidence are published in a separate
-  docs-only commit that leaves the executable subtree byte-identical (see `HANDOFF_MANIFEST.json`).
-- No force push, no history rewrite, no merge; OFFICIAL_REF advance (if any) is fast-forward only
-  from the verified expected-old `3649cc69…`.
+- CP01 executable harness was committed and tested first; docs/evidence published in separate
+  docs-only commits leaving the executable subtree byte-identical.
+- No force push, no history rewrite, no merge; OFFICIAL_REF advances by guarded non-force
+  fast-forward only with expected-old verification and authenticated readback.

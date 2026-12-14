@@ -1,7 +1,15 @@
 {
-  "note": "Harness suite (junit-cp01-harness.xml) is the P5 CP01 executable check; junit-existing-* are focused existing F02/F03 governing suites re-run as environment sanity, NOT additive to CP01 claims and NOT part of P5 test count.",
+  "note": "Harness suite is the P5 CP01 executable check; junit-existing-* are focused existing F02/F03 governing suites re-run as environment sanity, NOT additive to CP01 claims and NOT part of P5 test count.",
+  "filename_alias": {
+    "recorded_at": "2026-12-14",
+    "reason": "Directive 02 §4 requires reconciling the JUnit filename discrepancy without rewriting historical evidence.",
+    "alias": "junit-cp01-harness.xml",
+    "canonical": "07_junit-cp01-harness.xml",
+    "note": "The canonical file is evidence/CP01/07_junit-cp01-harness.xml; historical references to junit-cp01-harness.xml (including the keys below) refer to that same canonical file. Historical raw captures (00_commands.log, 11_scope-verification.txt) are left unchanged as historical captures."
+  },
   "suites": {
     "junit-cp01-harness.xml": {
+      "canonical_file": "07_junit-cp01-harness.xml",
       "errors": 0,
       "failures": 0,
       "skipped": 0,

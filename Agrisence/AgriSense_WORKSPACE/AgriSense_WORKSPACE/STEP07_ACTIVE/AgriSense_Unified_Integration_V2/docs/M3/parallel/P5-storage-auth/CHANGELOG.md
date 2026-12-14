@@ -59,3 +59,43 @@
   verbatim by name in the harness). See `REQUIREMENT_MATRIX.json` `provenance_note`.
 - Development runtime is Debian 12 / CPython 3.11.2 / SQLite 3.40.1 / OpenSSL 3.0.20 in a
   disposable `/tmp/p5venv`; it is **not** the historical P1 qualified runtime and not claimed as such.
+
+## CP02 entry — targeted CP01 correction (`P5_CP02_AUTHORIZATION_AND_MEMBERSHIP_CORE`, docs-only increment)
+
+**Entry head:** `b4d1a0c6fbc6d946f7c30d6d2e39a6be7f272dd4` (tree `4f9c1c4d…`)
+**Tested executable commit (unchanged):** `1f196c7a6ac7d980f8934e506a9821d0319b3702`
+
+Triggered by `CP01_REQUIREMENT_MAPPING = CORRECTION_REQUIRED` (Directive 02 §4).
+
+### Added
+
+- `authority/P5_CONTROL_BASELINE_V1.json` — restored P5-T01..T12 exact titles
+  (authoritative), seven requirement dimensions, A6 pins, authorization flags.
+- `authority/DIRECTIVE_02.md` — durable Directive 02 operating record.
+- `authority/CHECKPOINT_RESUME.md` — resume note.
+- `CP01_CORRECTION_REPORT.md` — what was wrong, restored mapping, withdrawn
+  claims, JUnit filename reconciliation, unavailable raw receipts.
+- `evidence/CP01/07_junit-cp01-harness.alias.txt` — explicit JUnit alias pointer.
+
+### Changed (docs-only; historical evidence not rewritten)
+
+- `REQUIREMENT_MATRIX.json` / `.csv` — restored exact control titles; seven
+  separated dimensions per requirement; auxiliary IDs `P5-A01..P5-A07`; `T08`
+  and `T12` `EXISTING_VERIFIED` withdrawn to `EXISTING_PARTIAL`; status
+  vocabulary drops `EXISTING_VERIFIED`, adds `BOUNDED_CANDIDATE_PARTIAL`.
+- `STATUS.md` / `STATUS.json` — correction result recorded; CP02 in progress.
+- `evidence/CP01/test-summary.json` — additive `filename_alias` note
+  (`junit-cp01-harness.xml` → `07_junit-cp01-harness.xml`); counts unchanged.
+- `README.md`, `RECOVERY.md`, `PATH_ALLOWLIST.md`, `HANDOFF_MANIFEST.json`
+  refreshed for the correction increment and authority files.
+
+### Withdrawn
+
+- Reconstructed CP01 control titles (non-authoritative).
+- `P5-T08` / `P5-T12` `EXISTING_VERIFIED` claims.
+
+### Not changed
+
+- CP01 executable commits `60a9b16d` → `1f196c7a`; executable tree `4d15ae2c`.
+- CP01 evidence files 00–17 content (except additive alias note); no shared
+  source, config, or other-lane change; no force push or history rewrite.

@@ -1,6 +1,6 @@
-# P5 — Write allowlist and fence verification (CP01)
+# P5 — Write allowlist and fence verification (CP01/CP02)
 
-**Checkpoint:** `P5_CP01_SOURCE_AND_CONTRACT_INVENTORY`
+**Checkpoint:** `P5_CP02_AUTHORIZATION_AND_MEMBERSHIP_CORE` (corrects `P5_CP01_SOURCE_AND_CONTRACT_INVENTORY`)
 **Backend root (`ACTIVE_ROOT`):** `Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2`
 **Base (entry) commit:** `3649cc69e16ecd49d80ca08a0bf806738a1f888f`
 **Tested executable commit:** `1f196c7a6ac7d980f8934e506a9821d0319b3702`
@@ -48,3 +48,10 @@ and recorded in `HANDOFF_MANIFEST.json` and `STATUS.json`.
 No shared file was modified. Any shared change P5 believes is needed is expressed only as an
 **unapplied** patch proposal inside `docs/M3/parallel/P5-storage-auth/` (see
 `PATCH_PROPOSALS.md`). None are applied or authorised by CP01.
+
+## CP02 correction increment (docs-only)
+
+The `authority/` directory and `CP01_CORRECTION_REPORT.md` were added inside the same
+allowlist (`docs/M3/parallel/P5-storage-auth/**`). No path outside the write fence was
+touched by the correction increment; the executable subtree remains byte-identical to
+tested commit `1f196c7a` (subtree OIDs `73b7a48d…`, `d8f8058c…`).

@@ -1,6 +1,6 @@
-# P5 — RECOVERY (reproduce CP01 in a disposable environment)
+# P5 — RECOVERY (reproduce CP01/CP02 in a disposable environment)
 
-**Checkpoint:** `P5_CP01_SOURCE_AND_CONTRACT_INVENTORY`
+**Checkpoint:** `P5_CP02_AUTHORIZATION_AND_MEMBERSHIP_CORE` (CP01 preserved)
 **Tested executable commit:** `1f196c7a6ac7d980f8934e506a9821d0319b3702`
 
 This is a bounded reproduction recipe. It uses ONLY disposable `/tmp` state and the P5 lane
@@ -55,3 +55,15 @@ done
   committed).
 - The historical P1 qualified runtime is **not** reproduced here; see
   `evidence/CP01/10_environment-recovery-record.md`.
+
+## CP02 note
+
+CP02 adds `scripts/parallel/p5_storage_auth/cp02_*` and `tests/parallel/p5_storage_auth/test_cp02_*`.
+Reproduce with:
+
+```sh
+/tmp/p5venv/bin/python -B -m pytest tests/parallel/p5_storage_auth/ -q
+/tmp/p5venv/bin/python -B scripts/parallel/p5_storage_auth/run_cp02.py --output /tmp/cp02_results.json
+```
+
+Exact commands and results are in `evidence/CP02/` and the final CP02 report.

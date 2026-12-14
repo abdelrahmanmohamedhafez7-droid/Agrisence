@@ -1,22 +1,26 @@
 {
   "lane": "P5",
   "group": "G01",
-  "checkpoint": "P5_CP01_SOURCE_AND_CONTRACT_INVENTORY",
-  "status": "CP01_BOUNDED_SYNTHETIC_CANDIDATE_READY_FOR_INDEPENDENT_REVIEW",
-  "classification": "SYNTHETIC_BOUNDED_AUTHORITY_VERIFICATION",
+  "checkpoint": "P5_CP02_AUTHORIZATION_AND_MEMBERSHIP_CORE",
+  "status": "CP01_CORRECTION_PUBLISHED_CP02_IN_PROGRESS",
+  "classification": "PROPOSED_BOUNDED_CANDIDATE",
   "repository": "abdelrahmanmohamedhafez7-droid/Agrisence",
   "official_ref": "parallel/p5-g01-storage-auth",
-  "entry_head": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
   "execution_ref": "arena/f5cabea4-agrisence",
-  "tested_executable_commit": "1f196c7a6ac7d980f8934e506a9821d0319b3702",
-  "tested_executable_tree": "4d15ae2c2a83c8b6ead77a16c93fca7e1e8fe415",
-  "executable_subtree_oids": {
-    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p5_storage_auth": "73b7a48dd3470d946854ec05f00fd29ce92f08f8",
-    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p5_storage_auth": "d8f8058c5cb2baed80091f3a31b3b2591899cbc3",
-    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel": "e5f9c3aafc30746621e6800ea7c9790aa20670b0",
-    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel": "d6eb42817ebfbe072e9718353e947e216b700e7f",
-    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts": "271df122a464ebafbd8c3e2c7889a24446f9821d",
-    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests": "7bcbf3b651a860ccfbd3d701334a930ae626a0f0"
+  "initial_base": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+  "cp01_entry_head": "b4d1a0c6fbc6d946f7c30d6d2e39a6be7f272dd4",
+  "cp01_entry_tree": "4f9c1c4d844a5b19133a2426bbf407013a55b826",
+  "cp01_tested_executable_commit": "1f196c7a6ac7d980f8934e506a9821d0319b3702",
+  "cp01_tested_executable_tree": "4d15ae2c2a83c8b6ead77a16c93fca7e1e8fe415",
+  "control_baseline": {
+    "path": "docs/M3/parallel/P5-storage-auth/authority/P5_CONTROL_BASELINE_V1.json",
+    "sha256": "a4bb9ab19bbe65ec841981e7ba8c17b2ccb80d84c623635cfed485b2a5ad92ab",
+    "restored_titles_source": "DIRECTIVE_02_SECTION_4"
+  },
+  "gates": {
+    "CP01_EXECUTABLE_EVIDENCE": "ACCEPTED_BOUNDED_SYNTHETIC",
+    "CP01_REQUIREMENT_MAPPING": "CORRECTED_THIS_INCREMENT",
+    "CORRECTION_STATE": "PUBLISHED_BEFORE_CP02_EXECUTABLE_WORK"
   },
   "lane_accepted": false,
   "project_accepted": false,
@@ -24,14 +28,17 @@
   "general_central_approval": false,
   "production_approved": false,
   "merge_authorized": false,
-  "cp02_started": false,
   "flags": {
     "P5_CP01_COMPLETE": true,
-    "P5_CP02_AUTHORIZED": false,
+    "CP01_CORRECTION_PUBLISHED": true,
+    "P5_CP02_IN_PROGRESS": true,
+    "P5_CP02_COMPLETE": false,
     "A5_A6_INT_01_CLOSED": false,
-    "HISTORICAL_P1_RUNTIME_CLAIMED": false
+    "HISTORICAL_P1_RUNTIME_CLAIMED": false,
+    "MERGE_PERFORMED": false,
+    "PRODUCTION_APPROVED": false
   },
-  "cp01_results": {
+  "cp01_execution_reference": {
     "harness_tests_collected": 23,
     "harness_tests_passed": 23,
     "harness_tests_failed": 0,
@@ -40,27 +47,35 @@
     "f03_denials": 8,
     "causal_detected": true,
     "causal_mutant_committed": false,
-    "existing_suites_sanity_passed": 154
+    "existing_suites_sanity_passed": 154,
+    "note": "Historical CP01 counts; never added to current CP02 run counts."
   },
-  "requirement_status_counts": {
-    "EXISTING_VERIFIED": 2,
-    "EXISTING_PARTIAL": 7,
+  "cp01_corrected_requirement_counts": {
+    "primary_total": 12,
     "MISSING": 2,
-    "BLOCKED_BY_AUTHORITATIVE_SOURCE": 1,
+    "EXISTING_PARTIAL": 10,
+    "BOUNDED_CANDIDATE_PARTIAL": 0,
+    "EXTERNAL_INTEGRATION_PENDING": 0,
     "PROPOSAL_REQUIRED": 0,
-    "EXTERNAL_INTEGRATION_PENDING": 0
+    "BLOCKED_BY_AUTHORITATIVE_SOURCE": 0,
+    "auxiliary_total": 7
+  },
+  "cp02_results": {
+    "state": "IN_PROGRESS",
+    "note": "Live CP02 values are recorded in evidence/CP02/ and the final CP02 report; this file is updated at the end of the checkpoint."
   },
   "not_claimed": [
-    "P5_T01_AUTHENTICATED_PERMITTED_USER",
     "PRODUCTION_AUTHENTICATION",
     "PRODUCTION_AUTHORIZATION",
     "PRODUCTION_IDENTITY_STORE",
     "PRODUCTION_MIGRATION",
     "G01_INTEGRATED_ACCEPTANCE",
     "A6_INT_01_CLOSURE",
-    "A5_A6_CLOSURE"
+    "A5_A6_CLOSURE",
+    "FULL_PASS_OF_ANY_RESTORED_CONTROL_FROM_BOUNDED_EVIDENCE"
   ],
-  "next_action": "P5_CP02",
-  "generated_at_utc": "2026-12-14T20:54:27Z",
+  "next_action": "COMPLETE_P5_CP02_EXECUTABLE_AND_REPORT",
+  "exact_next_cp": "P5_CP03_STORAGE_AND_MIGRATIONS",
+  "generated_at_utc": "2026-12-14T21:40:00Z",
   "manifest_self_hash_excluded": true
 }
