@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="1.638" timestamp="2026-12-14T11:13:16.252183+00:00" hostname="e2b.local"><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_normal_run_receiver_result_reconciles_original_owner" time="1.469"><failure message="AssertionError: assert 'command_created' == 'simulated_running'&#10;  &#10;  - simulated_running&#10;  + command_created">tests/test_f04_normal_receiver_reconcile.py:55: in test_normal_run_receiver_result_reconciles_original_owner
+    assert status['status']=='simulated_running'
+E   AssertionError: assert 'command_created' == 'simulated_running'
+E     
+E     - simulated_running
+E     + command_created</failure></testcase></testsuite></testsuites>

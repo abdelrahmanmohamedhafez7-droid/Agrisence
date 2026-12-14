@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="1.751" timestamp="2026-12-14T11:19:28.528576+00:00" hostname="e2b.local"><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_normal_run_receiver_result_reconciles_original_owner" time="1.565"><failure message="AssertionError: assert 'execution_ev...e_unavailable' == 'result_running'&#10;  &#10;  - result_running&#10;  + execution_evidence_unavailable">tests/test_f04_normal_receiver_reconcile.py:59: in test_normal_run_receiver_result_reconciles_original_owner
+    assert receipts[1]['domain_reconciliation']=='result_running'
+E   AssertionError: assert 'execution_ev...e_unavailable' == 'result_running'
+E     
+E     - result_running
+E     + execution_evidence_unavailable</failure></testcase></testsuite></testsuites>

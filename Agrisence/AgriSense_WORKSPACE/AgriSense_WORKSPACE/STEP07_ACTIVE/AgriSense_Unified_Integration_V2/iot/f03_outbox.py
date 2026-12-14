@@ -452,6 +452,32 @@ def dispatch(conn: sqlite3.Connection, claim: Claim, adapter, *, now_utc: str
     require_utc_instant(now_utc, name='now_utc')
     command = claim.command
 
+    # The caller's claim is only a snapshot. Resolve the durable command before
+    # choosing a stop-adapter policy; a missing or contradictory environment
+    # must not turn a connected stop into a weaker fixture/simulation lane.
+    durable = get_command(conn, command.command_id)
+    if durable is not None and durable.intent == 'pump_stop':
+        from iot import f03_schema
+        meta = conn.execute("SELECT environment FROM f03_ledger_meta "
+                            "WHERE component='f03_command_ledger'").fetchone()
+        env = meta[0] if meta else None
+        if env not in ('fixture', 'sim', 'broker') or (
+                env == 'fixture' and durable.environment != 'sim') or (
+                env != 'fixture' and env != durable.environment):
+            raise DispatchInterrupted('stop ledger deployment is missing or contradictory')
+        # The isolated fixture is intentionally usable without a connected
+        # lease. If an owned handle exists even there, check its assignment;
+        # all non-fixture stop ledgers must have a live owned assignment.
+        is_owned = (isinstance(conn, f03_schema.AdmittedLedger) or
+                    id(conn) in f03_schema._LIVE_HANDLES)
+        if env != 'fixture' or is_owned:
+            try:
+                holder = f03_schema.require_live_owned_handle(conn, consumer='stop dispatch')
+            except Exception as exc:
+                raise DispatchInterrupted('stop dispatch requires a live owned assignment') from exc
+            if holder.assignment.environment != env:
+                raise DispatchInterrupted('stop assignment contradicts durable ledger deployment')
+
     # --- Everything below up to the reservation is ONE transaction. ---------------
     #
     # The claim object is a caller-held snapshot, so nothing about it is trustworthy:

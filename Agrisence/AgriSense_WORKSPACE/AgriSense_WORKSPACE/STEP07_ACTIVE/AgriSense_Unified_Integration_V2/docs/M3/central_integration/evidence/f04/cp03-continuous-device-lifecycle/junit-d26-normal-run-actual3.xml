@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="1.709" timestamp="2026-12-14T11:13:24.760524+00:00" hostname="e2b.local"><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_normal_run_receiver_result_reconciles_original_owner" time="1.530"><failure message="AssertionError: assert 'awaiting_confirmation' == 'simulated_running'&#10;  &#10;  - simulated_running&#10;  + awaiting_confirmation">tests/test_f04_normal_receiver_reconcile.py:58: in test_normal_run_receiver_result_reconciles_original_owner
+    assert status['status']=='simulated_running'
+E   AssertionError: assert 'awaiting_confirmation' == 'simulated_running'
+E     
+E     - simulated_running
+E     + awaiting_confirmation</failure></testcase></testsuite></testsuites>

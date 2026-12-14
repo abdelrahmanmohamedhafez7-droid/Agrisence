@@ -153,7 +153,7 @@ def _issue_window(ledger, vent, clock, *, window, request_id, desired_state='ope
         # farm/plot while the window resource lives on farm-1/plot-1. Both are the same
         # accepted LedgerScope, resolved for this resource.
         submission(request_id=request_id, intent='window_state',
-                     sc=scope(farm=FARM, plot=PLOT), resource=resource,
+                     sc=scope(environment=BROKER_ENV, farm=FARM, plot=PLOT), resource=resource,
                      operation=OperationIdentity(f'op-c03-{window}-{request_id}', 1),
                      parameters={'desired_state': desired_state},
                      expires=(when + timedelta(hours=1)).isoformat()

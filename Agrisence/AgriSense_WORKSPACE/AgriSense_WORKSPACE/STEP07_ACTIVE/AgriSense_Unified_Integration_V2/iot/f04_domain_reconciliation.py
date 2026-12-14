@@ -375,6 +375,31 @@ class DomainReconciliationCoordinator:
                 'correlate', 'no_domain_operation',
                 'preparation never established a domain operation')
 
+        # The production path must link the *existing* prepared authority to
+        # the actual issued run, not fabricate or retarget a preparation. Check
+        # the original creation identity, operation and runtime independently
+        # before calling F03's accepted one-command linking operation.
+        from iot import f03_prepare
+        prep = self._conn.execute(
+            'SELECT resource_key,event_id,domain_operation_id,domain_operation_version,'
+            'authorized_runtime_s,state,command_id FROM f03_preparation_intent WHERE request_id=?',
+            (command.request_id,)).fetchone()
+        if (prep is None or prep[0] != command.resource_key or
+                prep[1] != f03_prepare.preparation_event_id(command.request_id) or
+                prep[2] != command.operation_id or prep[3] != command.operation_version or
+                prep[4] != command.parameters.get('authorized_runtime_s')):
+            raise DomainReconciliationRefused(
+                'correlate', 'preparation_command_mismatch',
+                'issued run does not match the original prepared operation and authority')
+        if prep[5] == 'prepared' and prep[6] is None:
+            f03_prepare.mark_prepared_command_linked(
+                self._conn, request_id=command.request_id,
+                command_id=command.command_id, now_utc=self._now())
+        elif prep[5] != 'linked' or prep[6] != command.command_id:
+            raise DomainReconciliationRefused(
+                'correlate', 'preparation_bound_elsewhere',
+                'preparation is not linked to this exact issued run')
+
         send_event_id = f03_domain.correlation_event_id(command.command_id)
         links.record_intent(command_id=command.command_id,
                             resource_key=command.resource_key,
@@ -967,6 +992,35 @@ def reconcile_pump(*, link, kind, outcome, event_id, binding, now_utc,
 
     steps = []
     record = service.get(link.operation_id, now=now_dt)
+    # A completed *run command* can mean the device accepted and started
+    # running; it is not a completed watering cycle. The result's validated
+    # reported state, not the transport interval, is the relevant fact. Use
+    # the device-observed instant for both prerequisite transitions and do not
+    # invent a stop, measurement, or debit. ACK alone remains non-effecting.
+    if (command is not None and command.intent == 'pump_run' and
+            record.get('status') in ('command_created', 'command_acknowledged', 'simulated_running') and
+            binding.get('result_kind') == 'pump_run' and
+            binding.get('reported_state') == 'running' and
+            binding.get('execution_duration_s') is None):
+        if record.get('status') == 'command_created':
+            record = service.transition(
+                link.operation_id, event_type='acknowledge',
+                event_id=f'{event_id}:ack', expected_version=record['version'],
+                evidence=None, farm=binding['farm'], plot=binding['plot'],
+                simulation=True, simulation_confirmed=True, now=t_end)
+            steps.append(('acknowledge', record.get('status')))
+        if record.get('status') == 'command_acknowledged':
+            record = service.transition(
+                link.operation_id, event_type='start', event_id=f'{event_id}:start',
+                expected_version=record['version'],
+                evidence={'water_source': binding['water_source'](t_end)},
+                farm=binding['farm'], plot=binding['plot'],
+                simulation=True, simulation_confirmed=True, now=t_end)
+            steps.append(('start', record.get('status')))
+        return {'domain_advanced': bool(steps), 'axis': 'result_running',
+                'status': record.get('status'), 'steps': steps,
+                'domain_outcome': 'unconfirmed', 'device_outcome': outcome,
+                'delivered_ml': None, 'execution_duration_s': None}
     if record.get('status') == 'command_created':
         record = service.transition(
             link.operation_id, event_type='acknowledge',

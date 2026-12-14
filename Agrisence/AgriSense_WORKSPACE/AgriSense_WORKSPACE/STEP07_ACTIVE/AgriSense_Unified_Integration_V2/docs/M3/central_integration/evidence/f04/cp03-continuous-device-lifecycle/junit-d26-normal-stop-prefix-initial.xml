@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="1.902" timestamp="2026-12-14T11:14:21.673561+00:00" hostname="e2b.local"><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_normal_run_receiver_result_reconciles_original_owner" time="1.641"><failure message="iot.f04_stages.GatewayRefused: domain:stop_owner_admission_refused (PumpSimulationError: original run has no matching linked preparation)">iot/f04_gateway.py:919: in issue_command
+    admitted = stop_owner.authorize_stop(ledger=self._ledger_conn,
+services/pump_simulation.py:2063: in authorize_stop
+    lineage = self._stop_lineage(ledger, submission, now)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+services/pump_simulation.py:2039: in _stop_lineage
+    raise PumpSimulationError('original run has no matching linked preparation')
+E   services.pump_simulation.PumpSimulationError: original run has no matching linked preparation
+
+The above exception was the direct cause of the following exception:
+tests/test_f04_normal_receiver_reconcile.py:78: in test_normal_run_receiver_result_reconciles_original_owner
+    issued=gw.issue_command(submission=stop).command
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+iot/f04_gateway.py:927: in issue_command
+    raise GatewayRefused(GatewayRefusal(
+E   iot.f04_stages.GatewayRefused: domain:stop_owner_admission_refused (PumpSimulationError: original run has no matching linked preparation)</failure></testcase></testsuite></testsuites>

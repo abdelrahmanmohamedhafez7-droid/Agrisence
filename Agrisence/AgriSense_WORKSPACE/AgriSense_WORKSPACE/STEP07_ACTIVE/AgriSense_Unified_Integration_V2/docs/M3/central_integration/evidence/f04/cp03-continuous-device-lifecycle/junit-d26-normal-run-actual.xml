@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="1.668" timestamp="2026-12-14T11:13:08.739771+00:00" hostname="e2b.local"><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_normal_run_receiver_result_reconciles_original_owner" time="1.476"><failure message="iot.f04_broker_verifier.EvidenceRefused: the broker authenticated a publisher 'f04-gateway' that has no server-side enrollment; a broker-authenticated stranger is still a stranger">tests/test_f04_normal_receiver_reconcile.py:50: in test_normal_run_receiver_result_reconciles_original_owner
+    delivery=transport.receive(timeout_s=8)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+iot/f04_mqtt_adapter.py:506: in receive
+    return self._convert(*item, deliver_on=deliver_on)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+iot/f04_mqtt_adapter.py:680: in _convert
+    return self._convert_trusted(message, evidence, deliver_on=deliver_on)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+iot/f04_mqtt_adapter.py:787: in _convert_trusted
+    decision = self._verifier.publisher_decision_for(
+iot/f04_broker_verifier.py:290: in publisher_decision_for
+    raise EvidenceRefused(
+E   iot.f04_broker_verifier.EvidenceRefused: the broker authenticated a publisher 'f04-gateway' that has no server-side enrollment; a broker-authenticated stranger is still a stranger</failure></testcase></testsuite></testsuites>

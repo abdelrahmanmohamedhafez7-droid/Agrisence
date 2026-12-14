@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="2.029" timestamp="2026-12-14T11:13:01.398535+00:00" hostname="e2b.local"><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_normal_run_receiver_result_reconciles_original_owner" time="1.859"><failure message="AssertionError: {'outcome': 'refused', 'stage': 'domain', 'reason': 'domain_correlation_refused', 'detail': &quot;DomainReconciliationRefus...r prepared; the normal integrated path requires an accepted preparation, and a command without one is refused ra&quot;, ...}&#10;assert 'not_attempted' == 'transmitted'&#10;  &#10;  - transmitted&#10;  + not_attempted">tests/test_f04_normal_receiver_reconcile.py:45: in test_normal_run_receiver_result_reconciles_original_owner
+    assert verdict['wire']=='transmitted',verdict
+E   AssertionError: {'outcome': 'refused', 'stage': 'domain', 'reason': 'domain_correlation_refused', 'detail': "DomainReconciliationRefus...r prepared; the normal integrated path requires an accepted preparation, and a command without one is refused ra", ...}
+E   assert 'not_attempted' == 'transmitted'
+E     
+E     - transmitted
+E     + not_attempted</failure></testcase></testsuite></testsuites>
