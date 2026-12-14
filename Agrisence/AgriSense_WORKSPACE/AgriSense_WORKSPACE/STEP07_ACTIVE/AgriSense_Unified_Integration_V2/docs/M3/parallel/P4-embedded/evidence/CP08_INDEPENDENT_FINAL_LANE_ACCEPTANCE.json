@@ -1,0 +1,110 @@
+{
+  "decision": "P4_LANE_ACCEPTED_COMPLETE_DEVELOPMENT_HANDOFF_WITH_DOCUMENTED_QUALIFICATIONS",
+  "issuer": "INDEPENDENT_P4_LANE_CENTRAL",
+  "scope": "DEVELOPMENT_HANDOFF_ONLY",
+  "repository": "abdelrahmanmohamedhafez7-droid/Agrisence",
+  "publication_branch": "parallel/p4-embedded-handoff",
+  "base_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+  "original_arena_candidate_commit": "1a11bec8919349d27633c78869be4769292a03e1",
+  "original_arena_candidate_parent": "6db2b54ba305313fdfe521d664cc6b8dd5eafda2",
+  "accepted_candidate_commit": "6278a0d9c2ddbc2cd9f26f6851deea3377f071b0",
+  "accepted_candidate_tree": "5128607c99295a6abe658e08909e814713580f6f",
+  "accepted_candidate_parent": "6d39b179b528661e1c2e4679153f19087d2e94f7",
+  "publication_method": "Exact full-tree reconstruction from uploaded cumulative patch and official CP07 acceptance parent; verified nontruncated scope and single-parent non-force ref update.",
+  "actual_uploaded_patch": {
+    "bytes": 9173391,
+    "sha256": "898e19acc2fffb0946bd2c2fc6690d531e7f9c513f8635cf6be07582b9ee3763",
+    "qualification": "Platform cumulative patch; original malformed UTF-8 one-byte ff restored from accepted blob before manifest verification."
+  },
+  "frozen_guide": {
+    "bytes": 103048,
+    "sha256": "b6966664fd0f8d216183b70f38bd3a012b9348b4467f77a7facb556ed0be43c0",
+    "chapters": 35
+  },
+  "frozen_zip": {
+    "bytes": 1215527,
+    "sha256": "081076191d57119de5077a55ca76d8f56c7435938a3df9fac7d443090668599d",
+    "files": 219,
+    "manifest_entries": 218
+  },
+  "frozen_bundle": {
+    "bytes": 799709,
+    "sha256": "82129bd14a2b2d5620faef1005aebda1d165908e49f4990bb4a6825c9c4da9a2",
+    "chunks": 9,
+    "base_prerequisite": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3"
+  },
+  "coverage": {
+    "requirements": 103,
+    "intended_components": 26,
+    "verified_as_built_components": 0,
+    "main_modules": 13,
+    "camera_modules": 9,
+    "shared_modules": 4,
+    "journeys": 6,
+    "team_work_packages": 12,
+    "raw_wire_vectors": 45
+  },
+  "central_independent": {
+    "candidate_files": 469,
+    "manifest_entries_verified": 468,
+    "json_files_valid": 220,
+    "immutable_entry_files_verified": 454,
+    "full_tree_match": true,
+    "publication_changed_paths": 15,
+    "out_of_scope_paths": 0,
+    "package_rebuilt_sha_match": true,
+    "portable_checks": {
+      "passed": 17,
+      "total": 17
+    },
+    "package_controls": {
+      "passed": 13,
+      "total": 13
+    },
+    "transport_controls": {
+      "passed": 2,
+      "total": 2
+    },
+    "bundle_byte_identity": "PASS",
+    "repository_backed_rerun": "NOT_PERFORMED_DIRECT_GIT_DNS_UNAVAILABLE",
+    "evidence_review": "Reviewed actual recorded commands, pre/post historical object checks, bundle verification/import, clean official source and 91-check result from CP08."
+  },
+  "arena_recorded_final_recovery": {
+    "source": "6d39b179b528661e1c2e4679153f19087d2e94f7",
+    "initial_shallow_attempt": "FAILED_INCOMPLETE_BASE_ANCESTRY",
+    "fresh_full_official_remote_recovery": "PASS",
+    "git_bundle_verify": "PASS",
+    "git_bundle_fetch": "PASS",
+    "original_R1_R2_restored": true,
+    "python": "3.11.2",
+    "rfc8785": "0.1.4",
+    "cp06_invocations": 1,
+    "cp06_unique_checks": 91,
+    "cp06_passed": 91,
+    "failed": 0,
+    "blocked": 0,
+    "skipped": 0,
+    "exit_code": 0,
+    "negative_controls_passed": 17,
+    "negative_controls_total": 17,
+    "qualification": "17 controls included in the unified 91; not an additive total."
+  },
+  "qualifications": [
+    "Independent Central did not rerun full Git-backed CP06 in its isolated patch workspace because direct Git DNS was unavailable; Arena command evidence reviewed and preserved.",
+    "Full official BASE ancestry required for bundle recovery; shallow source may fail correctly.",
+    "Local original Arena candidate ancestry differs from official single-parent publication; exact candidate tree preserved.",
+    "Team participant usability not performed; no firmware implementation, target build, target conformance, live interoperability or physical qualification.",
+    "SC01-SC04, final shared issuance, canonical runtime and G03/G04/F05 pending; TTL01 supplementary accepted only; device absolute expiry mandatory."
+  ],
+  "all_checkpoints": "CP00-CP08_ACCEPTED_WITHIN_INDIVIDUAL_DOCUMENTED_SCOPES",
+  "cp08_accepted": true,
+  "lane_accepted": true,
+  "project_accepted": false,
+  "firmware_contract_freeze": false,
+  "live_interoperability_accepted": false,
+  "physical_qualification": false,
+  "merge_authorized": false,
+  "general_central_review_required": true,
+  "team_handoff_ready_for_development": true,
+  "next_action": "GENERAL_CENTRAL_REVIEW_AND_TEAM_DEVELOPMENT_HANDOFF"
+}

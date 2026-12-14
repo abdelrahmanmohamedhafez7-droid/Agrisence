@@ -420,3 +420,17 @@ Status: CP08_FINAL_AUDIT_CANDIDATE_READY_FOR_CENTRAL_REVIEW. CP00–CP07 accepte
 Frozen guide/ZIP/bundle identities unchanged. Actual PATH A17/17, package controls13/13, transport controls2/2; separate actual unchanged CP06 unified execution ONCE91/91,17/17 controls,0 failures/blocks/skips,exit0 under Python3.11.2/rfc8785==0.1.4. All454 immutable accepted-entry files remain unchanged. A shallow local-source preflight bundle verification failed on a missing BASE ancestor; a fresh full official-remote repository resolved the prerequisite without verifier/bundle edits. No earlier campaigns or new production/physical work.
 
 Recommendation: final lane acceptance for development handoff ONLY, pending Independent Central approval/publication. All shared/canonical/SC01–SC04/G03/G04/F05 and target/live/physical qualifications remain pending or not established; TTL01 supplementary accepted and absolute expiry mandatory. No actual team participant usability claim or merge authorization. NEXT_ACTION=P4_CP08_INDEPENDENT_FINAL_LANE_ACCEPTANCE.
+
+
+## Independent P4 Central — FINAL CP08 AND LANE ACCEPTANCE
+
+P4_LANE_ACCEPTED_COMPLETE_DEVELOPMENT_HANDOFF_WITH_DOCUMENTED_QUALIFICATIONS. All CP00–CP08 are accepted within their individual documented development scopes. Exact published CP08 candidate 6278a0d9c2ddbc2cd9f26f6851deea3377f071b0 (tree 5128607c99295a6abe658e08909e814713580f6f, parent 6d39b179b528661e1c2e4679153f19087d2e94f7); original Arena candidate 1a11bec8919349d27633c78869be4769292a03e1. Authoritative final decision: evidence/CP08_INDEPENDENT_FINAL_LANE_ACCEPTANCE.json. The earlier candidate-only status above is historical and superseded by this decision. Central verified all 468 candidate manifest hashes, 220 JSON files, 454 immutable entry files, exact full publication tree and 15 P4-only paths; independently rebuilt the frozen 219-file ZIP (1215527 bytes, SHA256 081076191d57119de5077a55ca76d8f56c7435938a3df9fac7d443090668599d), and ran 17/17 portable checks, 13/13 package controls and 2/2 transport controls. Arena's actual fresh official-repository recovery records show bundle verify/import PASS, R1/R2 restored and unchanged CP06 verifier 91/91, exit 0, including 17/17 causal controls (not additive). Central reviewed those command records but did not independently rerun full Git-backed CP06 due to direct Git DNS unavailability. Frozen guide, archive, bundle and prior evidence remain unchanged. No target, live, physical, canonical runtime or final shared qualification; no merge or project approval. General Central review and implementation-team development handoff are next.
+
+CP08_ACCEPTED=true
+LANE_ACCEPTED=true
+PROJECT_ACCEPTED=false
+FIRMWARE_CONTRACT_FREEZE=false
+LIVE_INTEROPERABILITY_ACCEPTED=false
+PHYSICAL_QUALIFICATION=false
+MERGE_AUTHORIZED=false
+NEXT_ACTION=GENERAL_CENTRAL_REVIEW_AND_TEAM_DEVELOPMENT_HANDOFF
