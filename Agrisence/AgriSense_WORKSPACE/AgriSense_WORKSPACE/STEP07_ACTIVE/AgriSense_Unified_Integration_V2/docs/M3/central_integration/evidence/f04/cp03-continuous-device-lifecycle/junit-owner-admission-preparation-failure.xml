@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="8" skipped="0" tests="11" time="1.099" timestamp="2026-12-14T06:28:58.278884+00:00" hostname="e2b.local"><testcase classname="tests.test_f04_owner_stop_admission" name="test_owner_admits_and_independent_instance_replays" time="0.159"><failure message="services.pump_simulation.PumpSimulationError: original run has no matching linked preparation">tests/test_f04_owner_stop_admission.py:64: in test_owner_admits_and_independent_instance_replays
+    first = pump.authorize_stop(ledger=ledger, submission=stop, now=now)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+services/pump_simulation.py:2039: in authorize_stop
+    lineage = self._stop_lineage(ledger, submission, now)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+services/pump_simulation.py:2016: in _stop_lineage
+    raise PumpSimulationError('original run has no matching linked preparation')
+E   services.pump_simulation.PumpSimulationError: original run has no matching linked preparation</failure></testcase><testcase classname="tests.test_f04_owner_stop_admission" name="test_stale_and_future_owner_versions_refused[1]" time="0.040"><failure message="AssertionError: Regex pattern did not match.&#10;  Expected regex: 'version'&#10;  Actual message: 'original run has no matching linked preparation'">tests/test_f04_owner_stop_admission.py:75: in test_stale_and_future_owner_versions_refused
+    with pytest.raises(PumpSimulationError, match='version'):
+E   AssertionError: Regex pattern did not match.
+E     Expected regex: 'version'
+E     Actual message: 'original run has no matching linked preparation'</failure></testcase><testcase classname="tests.test_f04_owner_stop_admission" name="test_stale_and_future_owner_versions_refused[2]" time="0.039"><failure message="AssertionError: Regex pattern did not match.&#10;  Expected regex: 'version'&#10;  Actual message: 'original run has no matching linked preparation'">tests/test_f04_owner_stop_admission.py:75: in test_stale_and_future_owner_versions_refused
+    with pytest.raises(PumpSimulationError, match='version'):
+E   AssertionError: Regex pattern did not match.
+E     Expected regex: 'version'
+E     Actual message: 'original run has no matching linked preparation'</failure></testcase><testcase classname="tests.test_f04_owner_stop_admission" name="test_stale_and_future_owner_versions_refused[4]" time="0.044"><failure message="AssertionError: Regex pattern did not match.&#10;  Expected regex: 'version'&#10;  Actual message: 'original run has no matching linked preparation'">tests/test_f04_owner_stop_admission.py:75: in test_stale_and_future_owner_versions_refused
+    with pytest.raises(PumpSimulationError, match='version'):
+E   AssertionError: Regex pattern did not match.
+E     Expected regex: 'version'
+E     Actual message: 'original run has no matching linked preparation'</failure></testcase><testcase classname="tests.test_f04_owner_stop_admission" name="test_stale_and_future_owner_versions_refused[5]" time="0.048"><failure message="AssertionError: Regex pattern did not match.&#10;  Expected regex: 'version'&#10;  Actual message: 'original run has no matching linked preparation'">tests/test_f04_owner_stop_admission.py:75: in test_stale_and_future_owner_versions_refused
+    with pytest.raises(PumpSimulationError, match='version'):
+E   AssertionError: Regex pattern did not match.
+E     Expected regex: 'version'
+E     Actual message: 'original run has no matching linked preparation'</failure></testcase><testcase classname="tests.test_f04_owner_stop_admission" name="test_wrong_lineage_refused[stop_run_command_id-wrong]" time="0.051" /><testcase classname="tests.test_f04_owner_stop_admission" name="test_wrong_lineage_refused[stop_target_event_id-wrong]" time="0.051" /><testcase classname="tests.test_f04_owner_stop_admission" name="test_wrong_lineage_refused[stop_operation_id-wrong]" time="0.045" /><testcase classname="tests.test_f04_owner_stop_admission" name="test_competing_requests_are_serialized_across_instances" time="0.044"><failure message="services.pump_simulation.PumpSimulationError: original run has no matching linked preparation">tests/test_f04_owner_stop_admission.py:93: in test_competing_requests_are_serialized_across_instances
+    first = pump.authorize_stop(ledger=ledger, submission=stop, now=now)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+services/pump_simulation.py:2039: in authorize_stop
+    lineage = self._stop_lineage(ledger, submission, now)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+services/pump_simulation.py:2016: in _stop_lineage
+    raise PumpSimulationError('original run has no matching linked preparation')
+E   services.pump_simulation.PumpSimulationError: original run has no matching linked preparation</failure></testcase><testcase classname="tests.test_f04_owner_stop_admission" name="test_lone_raw_row_never_counts_as_admission" time="0.045"><failure message="services.pump_simulation.PumpSimulationError: original run has no matching linked preparation">tests/test_f04_owner_stop_admission.py:102: in test_lone_raw_row_never_counts_as_admission
+    admitted = pump.authorize_stop(ledger=ledger, submission=stop, now=now)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+services/pump_simulation.py:2039: in authorize_stop
+    lineage = self._stop_lineage(ledger, submission, now)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+services/pump_simulation.py:2016: in _stop_lineage
+    raise PumpSimulationError('original run has no matching linked preparation')
+E   services.pump_simulation.PumpSimulationError: original run has no matching linked preparation</failure></testcase><testcase classname="tests.test_f04_owner_stop_admission" name="test_protective_fail_is_not_blocked_and_invalidates_consumption" time="0.040"><failure message="services.pump_simulation.PumpSimulationError: original run has no matching linked preparation">tests/test_f04_owner_stop_admission.py:113: in test_protective_fail_is_not_blocked_and_invalidates_consumption
+    pump.authorize_stop(ledger=ledger, submission=stop, now=now)
+services/pump_simulation.py:2039: in authorize_stop
+    lineage = self._stop_lineage(ledger, submission, now)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+services/pump_simulation.py:2016: in _stop_lineage
+    raise PumpSimulationError('original run has no matching linked preparation')
+E   services.pump_simulation.PumpSimulationError: original run has no matching linked preparation</failure></testcase></testsuite></testsuites>

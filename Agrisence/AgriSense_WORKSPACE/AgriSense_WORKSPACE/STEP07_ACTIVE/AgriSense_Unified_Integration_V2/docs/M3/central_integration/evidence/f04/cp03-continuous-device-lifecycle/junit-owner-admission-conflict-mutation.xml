@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.380" timestamp="2026-12-14T06:30:48.583878+00:00" hostname="e2b.local"><testcase classname="tests.test_f04_owner_stop_admission" name="test_competing_requests_are_serialized_across_instances" time="0.142"><failure message="AssertionError: assert 2 == 1&#10; +  where 2 = &lt;built-in method count of list object at 0x7fe40e891300&gt;('authorized')&#10; +    where &lt;built-in method count of list object at 0x7fe40e891300&gt; = ['authorized', 'authorized'].count">tests/test_f04_owner_stop_admission.py:111: in test_competing_requests_are_serialized_across_instances
+    assert outcomes.count('authorized') == 1
+E   AssertionError: assert 2 == 1
+E    +  where 2 = &lt;built-in method count of list object at 0x7fe40e891300&gt;('authorized')
+E    +    where &lt;built-in method count of list object at 0x7fe40e891300&gt; = ['authorized', 'authorized'].count</failure></testcase></testsuite></testsuites>

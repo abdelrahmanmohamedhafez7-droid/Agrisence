@@ -524,6 +524,21 @@ class GreenhouseStore:
         self._ensure_operation_cycle_column(conn)
         self._ensure_events_cycle_column(conn)
         self._ensure_pump_stop_authorizations(conn)
+        # Separate admission evidence distinguishes normal owner admission from a
+        # lone raw authorization row. Neither table is dispatch authority by itself.
+        conn.execute("""CREATE TABLE IF NOT EXISTS pump_stop_admissions (
+            authorization_id TEXT PRIMARY KEY NOT NULL,
+            admission_digest TEXT NOT NULL,
+            FOREIGN KEY(authorization_id) REFERENCES pump_stop_authorizations(authorization_id)
+        )""")
+        admission_cols = conn.execute('PRAGMA table_info(pump_stop_admissions)').fetchall()
+        if [(r['name'], r['type'], r['notnull'], r['pk']) for r in admission_cols] != [
+                ('authorization_id', 'TEXT', 1, 1), ('admission_digest', 'TEXT', 1, 0)]:
+            raise PersistenceError('incompatible pump stop admission storage')
+        admission_fk = conn.execute('PRAGMA foreign_key_list(pump_stop_admissions)').fetchall()
+        if not any(r['table'] == 'pump_stop_authorizations' and r['from'] == 'authorization_id'
+                   and r['to'] == 'authorization_id' for r in admission_fk):
+            raise PersistenceError('pump stop admission foreign key missing')
         # M3-D irrigation-cycle lifecycle (P0-5): one persisted record per
         # (resource, cycle_number). The cycle is the coherent accounting unit
         # distinguishing lifetime quantities from the current cycle budget:
