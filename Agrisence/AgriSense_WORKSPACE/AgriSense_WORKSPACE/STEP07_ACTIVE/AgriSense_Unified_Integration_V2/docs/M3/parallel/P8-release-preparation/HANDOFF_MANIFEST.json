@@ -399,13 +399,13 @@
       "bytes": 1654,
       "mode": "0644",
       "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R2/PUBLIC_REPOSITORY_SENSITIVITY_SCAN.json",
-      "sha256": "c81f8d24711246e832374be9161e79f822707f657cbe2c6a821ea5c65926d3b6"
+      "sha256": "4721ebaaa65c62f1dc0537073e5a77d28bb19721dae528be1ed5a299a29cbd47"
     },
     {
       "bytes": 2661,
       "mode": "0644",
       "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R2/R2_EVIDENCE_MANIFEST.json",
-      "sha256": "8bcba581abcb14703ca408089f3d58efdebef21f9d706a6e71a65607d1c0bcec"
+      "sha256": "aeff5b233bd5ebd82ab1753851d38c2706648e0c3932645c455c46715a20a14f"
     },
     {
       "bytes": 1117,
@@ -471,7 +471,7 @@
       "bytes": 7602,
       "mode": "0644",
       "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R2/focused_tests.junit.xml",
-      "sha256": "6e06b07007a325e845412f47a105e195d2f7f068586f0abb5b6c6a72dd3f6bd2"
+      "sha256": "b92ffc2e3e625ef7286808df855b8370c73387269ebc8c6e61fdf8e9dc3b3dca"
     },
     {
       "bytes": 222,
@@ -654,10 +654,10 @@
       "sha256": "77086c5a4d5fb234ec2011e0193ce68b3af1eb81b4a32ae54396311dafa3dd8d"
     },
     {
-      "bytes": 70509,
+      "bytes": 70507,
       "mode": "0644",
       "path": "scripts/parallel/p8_release_preparation/staging_preflight.py",
-      "sha256": "afcb9373b43a6cd3206a49194b74090c3408e06f09a5134569b7bfa0aebb8e05"
+      "sha256": "ded87c6715af373e7c69b2d0c508177efde0ae53b310e936b9c30b4fc9ce7c55"
     },
     {
       "bytes": 20032,

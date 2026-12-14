@@ -1084,9 +1084,9 @@ def audit_active_manifest(checkout: str | Path, manifest_path: str | Path | None
         if manifest.get("candidate_file_count") != len(candidate) or manifest.get("listed_file_count") != len(declared): return fail
         for name, row in declared.items():
             index_entry = subprocess.run(["git", "-C", str(root), "ls-files", "--stage", "-z", "--", ACTIVE_PROJECT_GIT_PREFIX + name], check=True, capture_output=True, timeout=10).stdout
-            index_rows = [item for item in index_entry.split(b"\\0") if item]
+            index_rows = [item for item in index_entry.split(b"\0") if item]
             if len(index_rows) != 1: return fail
-            index_meta = index_rows[0].split(b"\\t", 1)[0].decode("ascii").split()
+            index_meta = index_rows[0].split(b"\t", 1)[0].decode("ascii").split()
             if len(index_meta) != 3 or index_meta[2] != "0" or index_meta[0] not in {"100644", "100755"}:
                 return fail
             if index_meta[0][2:] != row["mode"]: return fail
