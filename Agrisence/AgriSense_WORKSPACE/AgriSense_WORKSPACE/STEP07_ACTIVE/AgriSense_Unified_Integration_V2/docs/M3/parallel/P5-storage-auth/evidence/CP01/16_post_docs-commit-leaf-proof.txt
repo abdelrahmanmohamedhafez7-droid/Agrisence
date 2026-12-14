@@ -1,0 +1,22 @@
+POST_DOCS_COMMIT_EXECUTABLE_LEAF_PROOF
+TESTED_EXECUTABLE_COMMIT=1f196c7a6ac7d980f8934e506a9821d0319b3702
+TESTED_EXECUTABLE_TREE=4d15ae2c2a83c8b6ead77a16c93fca7e1e8fe415
+DOCS_EVIDENCE_COMMIT=0afa5043001cd71526f2fbbd56be7c4dedc721b1
+DOCS_EVIDENCE_TREE=c6323889c6bd0ed6f9e0f0c0b07405235a2f8cec
+SUBJECT="P5 G01 CP01: governing-source inventory, requirement matrix and evidence packet"
+
+Executable subtree subtree-OIDs (git rev-parse <commit>:<path>) must be IDENTICAL between
+tested executable commit and the docs/evidence commit:
+  scripts/parallel/p5_storage_auth: tested=73b7a48dd3470d946854ec05f00fd29ce92f08f8 docs=73b7a48dd3470d946854ec05f00fd29ce92f08f8 => IDENTICAL
+  tests/parallel/p5_storage_auth: tested=d8f8058c5cb2baed80091f3a31b3b2591899cbc3 docs=d8f8058c5cb2baed80091f3a31b3b2591899cbc3 => IDENTICAL
+  scripts/parallel: tested=e5f9c3aafc30746621e6800ea7c9790aa20670b0 docs=e5f9c3aafc30746621e6800ea7c9790aa20670b0 => IDENTICAL
+  tests/parallel: tested=d6eb42817ebfbe072e9718353e947e216b700e7f docs=d6eb42817ebfbe072e9718353e947e216b700e7f => IDENTICAL
+  scripts: tested=271df122a464ebafbd8c3e2c7889a24446f9821d docs=271df122a464ebafbd8c3e2c7889a24446f9821d => IDENTICAL
+  tests: tested=7bcbf3b651a860ccfbd3d701334a930ae626a0f0 docs=7bcbf3b651a860ccfbd3d701334a930ae626a0f0 => IDENTICAL
+
+git diff --name-status 1f196c7a6ac7d980f8934e506a9821d0319b3702..0afa5043001cd71526f2fbbd56be7c4dedc721b1 => 43 added, 0 modified, 0 deleted.
+All 43 paths are under Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P5-storage-auth (0 outside).
+
+NOTE: This proof file and a regenerated HANDOFF_MANIFEST.json are added in a subsequent
+docs-only commit; the executable subtree OIDs above remain authoritative leaf proof for
+the tested commit 1f196c7a6ac7d980f8934e506a9821d0319b3702 and every later docs-only commit in this chain.

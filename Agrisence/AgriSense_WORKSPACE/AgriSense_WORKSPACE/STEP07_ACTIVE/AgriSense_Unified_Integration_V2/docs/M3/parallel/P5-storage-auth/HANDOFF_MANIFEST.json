@@ -22,7 +22,7 @@
   "self_hash_excluded": true,
   "qualification": "CP01 bounded synthetic-only source/contract inventory; no G01 integrated acceptance, no General Central approval, no production authn/authz/migration.",
   "counts": {
-    "files": 52
+    "files": 53
   },
   "files": [
     {
@@ -171,6 +171,11 @@
       "sha256": "005281da65ac13e083ee1337018f7bdbf6f1a9fd15e2d5890d4571d53d399702"
     },
     {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P5-storage-auth/evidence/CP01/16_post_docs-commit-leaf-proof.txt",
+      "bytes": 1890,
+      "sha256": "adf9a6c8b62644f51986745144f15777c575f43c7ac44e1688448e14fb2c309a"
+    },
+    {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P5-storage-auth/evidence/CP01/causal-control.json",
       "bytes": 1302,
       "sha256": "5a5539a287b357adc7463c9dfd9f6deb167d094fd441d6636aef4279b2347276"
@@ -285,5 +290,6 @@
       "bytes": 1959,
       "sha256": "34c47322e706aa8318a2cc61bfd98297fe464363c87d923a3c1a9976e0087f0e"
     }
-  ]
+  ],
+  "docs_evidence_commit": "0afa5043001cd71526f2fbbd56be7c4dedc721b1"
 }
