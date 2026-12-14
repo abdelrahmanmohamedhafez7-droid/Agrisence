@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="0" skipped="0" tests="1" time="0.791" timestamp="2026-12-14T22:38:35.253992+00:00" hostname="e2b.local"><testcase classname="tests.test_f03_d45_owner_store_exclusion" name="test_f03_flock_does_not_exclude_separate_owner_writer" time="0.442"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase></testsuite></testsuites>
