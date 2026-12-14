@@ -1,9 +1,9 @@
 {
   "lane": "P4",
-  "checkpoint": "P4_CP05_R1_INDEPENDENT_CORRECTIVE_REVIEW",
+  "checkpoint": "P4_CP05_R2_TARGETED_CAMERA_CORRECTION",
   "base_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
   "subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-  "status": "CP05_R1_PRESERVED_CORRECTION_REQUIRED_NOT_ACCEPTED",
+  "status": "CP05_R2_CORRECTED_CANDIDATE_READY_FOR_INDEPENDENT_REVIEW",
   "lane_accepted": false,
   "project_accepted": false,
   "completed": [
@@ -43,15 +43,16 @@
     "CP04R2:four Central defects reproduced on R1;targeted mock corrections;165uniquechecks/15causalnegativecontrols passed;independent review pending",
     "CP04R3:SAF05 reproduced on exact R2 model/allthreefixtures;finite latch+handoff veto and snapshot boundary;178uniquechecks/17causalcontrolsPASS;independentreview pending",
     "Independent P4 Central accepted CP04 R3 as mock-only safety design after exact tree/manifest verification, 177 behavioral/mutation checks, 17 negative controls and 20 source blob pin checks; SAF-01 through SAF-05 closed in bounded mock scope.",
-    "CP05A–H sourcebackedcamera/indicatorcontracts,inertreference,100uniquechecks/18causalcontrolsPASS;independentreviewpending"
+    "CP05A–H sourcebackedcamera/indicatorcontracts,inertreference,100uniquechecks/18causalcontrolsPASS;independentreviewpending",
+    "CP05R2:threeactualR1defectsreproduced,targetedcorrections,nine-boundaryinvariantreview,152uniquechecks/23causalcontrolsPASS;independentreviewpending"
   ],
   "remaining": [
-    "Targeted corrections P4-CAM-01 through P4-CAM-03, causal tests and independent review; no CP06. Final shared, canonical runtime, native and physical gates remain pending."
+    "Independent CP05R2 review;finalshared/G03/G04/F05/native/asbuilt/physical gates pending"
   ],
   "dependency_pins": {
     "A4_FINAL": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
     "BASE": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-    "PUBLISHED_ENTRY": "017a6c07b095a5de9bf83a0a154829c7d9e3ca4b"
+    "PUBLISHED_ENTRY": "b0e5e1f571b9d842a6608b6be08b4107698e405b"
   },
   "test_results": {
     "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R2_TEST_RESULTS.json",
@@ -63,18 +64,14 @@
     "skipped": 0,
     "qualification": "Host checks only; no native/canonical runtime, device or hardware qualification."
   },
-  "blockers": [
-    "P4-CAM-01",
-    "P4-CAM-02",
-    "P4-CAM-03"
-  ],
-  "next_action": "P4_CP05_R2_TARGETED_CAMERA_CORRECTION",
+  "blockers": [],
+  "next_action": "P4_CP05_INDEPENDENT_CENTRAL_REVIEW",
   "general_central_review_required": true,
   "owner_action_required": false,
   "next_action_gate": "Inert reference correction and host tests only. No production/live/physical execution.",
   "recovered_archive_sha": "44f494c0453933623e539d6cb31fffcefe84a1ae",
   "publication_authority": "INDEPENDENT_P4_LANE_CENTRAL",
-  "prior_published_entry": "017a6c07b095a5de9bf83a0a154829c7d9e3ca4b",
+  "prior_published_entry": "b0e5e1f571b9d842a6608b6be08b4107698e405b",
   "cp02_authorized": true,
   "r3_test_results": "evidence/CP01_R3_TEST_RESULTS.json",
   "r4_closure_ledger": "evidence/CP01_R4_CLOSURE_LEDGER.json",
@@ -182,7 +179,11 @@
   "TTL01_SUPPLEMENTARY_SCOPE": "ACCEPTED",
   "FINAL_SHARED_CONTRACT_ACCEPTANCE": "PENDING",
   "DEVICE_SIDE_EXPIRY_VALIDATION": "MANDATORY",
-  "locally_corrected_pending_independent_review": [],
+  "locally_corrected_pending_independent_review": [
+    "P4-CAM-01",
+    "P4-CAM-02",
+    "P4-CAM-03"
+  ],
   "cp04_r2_independent_review_record": "evidence/CP04_R2_INDEPENDENT_CORRECTIVE_REVIEW.json",
   "cp04_r3_checks": {
     "executed": 178,
@@ -215,5 +216,15 @@
     "negative_controls_executed": 18,
     "negative_controls_passed": 18
   },
-  "cp05_independent_review_record": "evidence/CP05_R1_INDEPENDENT_CORRECTIVE_REVIEW.json"
+  "cp05_independent_review_record": "evidence/CP05_R1_INDEPENDENT_CORRECTIVE_REVIEW.json",
+  "cp05_r2_checks": {
+    "executed": 152,
+    "unique_check_ids": 152,
+    "passed": 152,
+    "failed": 0,
+    "skipped": 0,
+    "blocked": 0,
+    "negative_controls_executed": 23,
+    "negative_controls_passed": 23
+  }
 }

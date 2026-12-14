@@ -16,22 +16,28 @@
       "transition_id": "IND-T02",
       "event": "unknown_health",
       "current_state": "ANY",
-      "guards": "missing/stale/invalidtime/network",
+      "guards": "missing/stale/invalidtime/network; Clock observed high-water and qualified recovery floor;rollback stays invalid",
       "next_state": "RED_UNAVAILABLE",
       "abstract_request": "record indication requirement only,nonblocking",
       "verification_scenarios": [
-        "ind_unknown"
+        "ind_unknown",
+        "r2_cam02_stale_health",
+        "r2_cam02_expired_notice",
+        "r2_cam02_indicator_recovery"
       ]
     },
     {
       "transition_id": "IND-T03",
       "event": "fresh_health",
       "current_state": "RED_UNAVAILABLE",
-      "guards": "explicit fresh context,no unresolvedfault",
+      "guards": "explicit fresh context,no unresolvedfault; Clock observed high-water and qualified recovery floor;rollback stays invalid",
       "next_state": "GREEN_HEALTHY",
       "abstract_request": "record indication requirement only,nonblocking",
       "verification_scenarios": [
-        "ind_healthy"
+        "ind_healthy",
+        "r2_cam02_stale_health",
+        "r2_cam02_expired_notice",
+        "r2_cam02_indicator_recovery"
       ]
     },
     {
@@ -49,11 +55,14 @@
       "transition_id": "IND-T05",
       "event": "notice_expired",
       "current_state": "YELLOW_NOTICE",
-      "guards": "synthetic notification deadline reached",
+      "guards": "synthetic notification deadline reached; Clock observed high-water and qualified recovery floor;rollback stays invalid",
       "next_state": "GREEN_HEALTHY or RED_UNAVAILABLE",
       "abstract_request": "record indication requirement only,nonblocking",
       "verification_scenarios": [
-        "ind_expiry"
+        "ind_expiry",
+        "r2_cam02_stale_health",
+        "r2_cam02_expired_notice",
+        "r2_cam02_indicator_recovery"
       ]
     },
     {
@@ -71,11 +80,14 @@
       "transition_id": "IND-T07",
       "event": "restart",
       "current_state": "ANY",
-      "guards": "retain fault or unknown if missing snapshot",
+      "guards": "retain fault or unknown if missing snapshot; Clock observed high-water and qualified recovery floor;rollback stays invalid",
       "next_state": "RED_CRITICAL or RED_UNAVAILABLE",
       "abstract_request": "record indication requirement only,nonblocking",
       "verification_scenarios": [
-        "ind_restart"
+        "ind_restart",
+        "r2_cam02_stale_health",
+        "r2_cam02_expired_notice",
+        "r2_cam02_indicator_recovery"
       ]
     },
     {

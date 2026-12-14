@@ -18,12 +18,12 @@
     },
     {
       "boundary": "attempt_reserved",
-      "required": "possibly handed off;no retry",
+      "required": "RESERVED_BEFORE_HANDOFF or POSSIBLY_HANDED_OFF alone -> reconciliation; no receipt success without retained eligible outcome",
       "replay_allowed": false
     },
     {
       "boundary": "awaiting_receipt",
-      "required": "UNCERTAIN;reconcile trusted receipt externally",
+      "required": "UNCERTAIN readiness; retain HANDED_OFF/INDETERMINATE evidence; qualified monotonic recovery time+authority required for receipt",
       "replay_allowed": false
     },
     {
@@ -38,10 +38,15 @@
     },
     {
       "boundary": "journal_write_unavailable",
-      "required": "before output refuse;after boundary uncertain;do not fabricate durable result",
+      "required": "No output before final write/check; after handoff uncertain; no invented receipt/retry eligibility",
       "replay_allowed": false
     }
   ],
   "automatic_retry": false,
-  "image_bytes_in_journal": false
+  "image_bytes_in_journal": false,
+  "R2_attempt_recovery": {
+    "definite_refusal": "Preserve REFUSED evidence across connectivity/restart,expiry never upgrades evidence",
+    "contradiction": "bounded retained contradiction + reconciliation required;no yellow",
+    "time": "retained mock floor;default fresh zero UNQUALIFIED;no production sync/requalifier implemented"
+  }
 }

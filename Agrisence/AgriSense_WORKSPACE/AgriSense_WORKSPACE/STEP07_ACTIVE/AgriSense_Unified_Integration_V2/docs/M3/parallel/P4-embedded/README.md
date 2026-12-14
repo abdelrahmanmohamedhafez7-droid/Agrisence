@@ -553,3 +553,71 @@ Exact R1 candidate 017a6c07b095a5de9bf83a0a154829c7d9e3ca4b, tree 6e1badd7a4dd58
 NEXT_ACTION=P4_CP05_R2_TARGETED_CAMERA_CORRECTION
 CP05_ACCEPTED=false
 CP06_AUTHORIZED=false
+
+## CP05 R2 — targeted camera/time/handoff corrective candidate (current)
+
+STATUS=CP05_R2_CORRECTED_CANDIDATE_READY_FOR_INDEPENDENT_REVIEW
+NEXT_ACTION=P4_CP05_INDEPENDENT_CENTRAL_REVIEW
+Exact entryb0e5e1f571b9d842a6608b6be08b4107698e405b;tree057ddf120cd3d0ceca66dade2c5776f2a31fce16;
+parent017a6c07b095a5de9bf83a0a154829c7d9e3ca4b. Clean R1 candidate recovered eight verified
+Centralpaths byte-exact;305entrymanifest hashes verified,BASE ancestry/P4scope confirmed.
+CP01–CP04 accepted and unchanged. CP05R1 preserved,not accepted;100passingchecks didnot
+establish completeness. All three Central findings actually reproduced BEFORE editing
+exact R1 modela59d1fc25cd7a8b9ea5d621172d3ce146b26c3cf;actualbaseline stored separately.
+
+CAM01: retain immutable per-attempt causal outcomes independently of readiness;definite
+refusal survives network/restart/expiry;contradictoryreceipts retained for reconciliation,
+not durable success/yellow. Explicit eligible bounded retry creates a new attempt while
+retaining original identity/bytes/expiry and oldrefusal. Unpersisted posthandoff outcome
+requires external reconciliation,not invented success or retry. Bufferownership retained.
+CAM02: observedtime high-water rejects rollback/invalid/nonfinite/overflow;stalehealth and
+expirednotice cannot requalify. Retained mock floor required;default zero clock on recovery
+UNQUALIFIED. Missingfloor cannot be manufactured by unqualified observations/restarts.
+Injected qualifiedmonotonic recoveryClock is a test precondition,not physicaltime service.
+CAM03: full claim/context/expiry/bytes/descriptor/attempt revalidation after reservation
+and after finalwrite before fakeupload;analogous capturegate. Blockedattempt cannot yield
+success. Failedrefusalwrite remains uncertain,no send or fake receipt eligibility.
+
+Actual committed suite152executed/152uniqueIDs/152passed/0failed/0skipped/0blocked;
+128behaviorcases,onecombinedpackagecheck,23causalnegativecontrolsPASS. Includes original
+100R1IDs/18controls plus47newbehaviorcases/5newfinding-specificmutations. One R1setup now
+explicitly supplies qualified recoveryClock to preserve its duplicate-notification intent;
+assertion unchanged. Initial146/147 run exposed this setup mismatch;clarification and
+finite review additions bring final152/152PASS. No earlier safety assertion weakened.
+Nine-boundary finite invariant review recorded in CP05_R2_CORRECTION_MATRIX.json.
+40immutable source/evidencepins pluslocalmodelpin checked;35traceabilityrecords.
+Camera/indicator scenario manifests overlap composition/time cases,not summed into a
+regression count. StrictBASEparser/JPEGdecoder/model/backendruntime/target NOTexecuted.
+Syntheticprevalidatedclaims/injecteddecoder/authorityproof only,no liveoutputprovider.
+
+Historical counts remain separate:628CP01host;91CP02Arena;28CP02Central;314CP03Arena
+executions(312uniqueIDs);22CP03Central;CP04R3Arena178and17controls;Central177subset.
+CP05R1Arena100/Central99subset historical,not new aggregate. No CP01–CP04campaign rerun.
+All prior acceptance/review/test evidence preserved byte-for-byte. Current CP05 source
+traceability explicitly updated under correction scope; exact reviewed R1 source pinned.
+
+TTL01_SUPPLEMENTARY_SCOPE=ACCEPTED
+FINAL_SHARED_CONTRACT_ACCEPTANCE=PENDING
+CANONICAL_RUNTIME_QUALIFICATION=PENDING
+SC01_SC04_FINAL_ACCEPTANCE=PENDING
+DEVICE_SIDE_ABSOLUTE_EXPIRY_VALIDATION=MANDATORY
+G03_G04_F05=PENDING
+Three GeneralCentralrecords preserved exactly;no movingCentraladoption/backendfix.
+All physical thresholds/pins/polarity/memory/calibration/timequalification unresolved.
+TargetbuildNOT_EXECUTED,physicalqualificationNOT_ACCEPTED. No realcamera/GPIO/serial/
+broker/liveupload/productionDB,productionfirmware,actuation,flash,deployment,merge/rebase/push.
+
+CP01_ACCEPTED=true
+CP02_ACCEPTED=true
+CP03_ACCEPTED=true
+CP04_ACCEPTED=true
+CP05_ACCEPTED=false
+CP06_AUTHORIZED=false
+FIRMWARE_CONTRACT_FREEZE=false
+LIVE_INTEROPERABILITY_ACCEPTED=false
+LANE_ACCEPTED=false
+PROJECT_ACCEPTED=false
+
+Local scopedcommit only. Full local Git/tree comparisons used,not truncated300-path
+GitHubcompare. Preferincrementalpatch fromexactentry;binary-safeZIP protects all45vectors
+includingoriginalonebyteff. Stop independentCentralCP05review;noCP06.

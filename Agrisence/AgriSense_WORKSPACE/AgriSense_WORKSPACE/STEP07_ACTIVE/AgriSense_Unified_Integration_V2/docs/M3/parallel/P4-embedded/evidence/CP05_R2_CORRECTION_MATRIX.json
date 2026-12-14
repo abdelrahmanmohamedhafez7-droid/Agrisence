@@ -1,0 +1,195 @@
+{
+  "baseline": "All three defects actually reproduced before editing exact R1 model a59d1fc25cd7a8b9ea5d621172d3ce146b26c3cf;separate immutable baseline observations",
+  "corrections": [
+    {
+      "finding": "P4-CAM-01",
+      "correction": "Attempt causality independent of readiness;contradictions reconcile,not success;bounded authorized retry preserves history",
+      "scenarios": [
+        "r2_cam01_network",
+        "r2_cam01_restart",
+        "r2_cam01_expiry_restart",
+        "r2_cam01_contradictory_receipts",
+        "r2_cam01_retry_success",
+        "r2_cam01_retry_failure",
+        "r2_cam01_unknown_no_retry",
+        "r2_cam01_missing_attempt",
+        "r2_cam01_post_handoff_write_failure",
+        "r2_cam01_receipt_evidence",
+        "r2_cam01_buffer_ownership",
+        "r2_cam01_changed_original_claim"
+      ],
+      "actual_result": "PASS"
+    },
+    {
+      "finding": "P4-CAM-02",
+      "correction": "Observed high-water/failclosed invalid time and recovery floor;no rollback re-eligibility",
+      "scenarios": [
+        "r2_cam02_expired_rollback",
+        "r2_cam02_rollback_upload",
+        "r2_cam02_rollback_retry",
+        "r2_cam02_rollback_receipt",
+        "r2_cam02_stale_health",
+        "r2_cam02_expired_notice",
+        "r2_cam02_invalid_nan",
+        "r2_cam02_invalid_inf",
+        "r2_cam02_invalid_negative",
+        "r2_cam02_invalid_none",
+        "r2_cam02_invalid_string",
+        "r2_cam02_invalid_bool",
+        "r2_cam02_invalid_huge_int",
+        "r2_cam02_advance_overflow",
+        "r2_cam02_recovery_floor",
+        "r2_cam02_indicator_recovery",
+        "r2_cam02_monotonic",
+        "r2_cam02_missing_recovery_floor",
+        "r2_cam02_invalid_recovery_floor"
+      ],
+      "actual_result": "PASS"
+    },
+    {
+      "finding": "P4-CAM-03",
+      "correction": "Post-reservation and final post-write full eligibility/ownership/attempt gate;analogous capture boundary",
+      "scenarios": [
+        "r2_cam03_inhibit",
+        "r2_cam03_authority",
+        "r2_cam03_recipient",
+        "r2_cam03_expiry",
+        "r2_cam03_network",
+        "r2_cam03_configured",
+        "r2_cam03_buffer",
+        "r2_cam03_descriptor",
+        "r2_cam03_claim",
+        "r2_cam03_attempt",
+        "r2_cam03_refusal_write_failure",
+        "r2_cam03_last_write_fault",
+        "r2_cam03_capture_handoff",
+        "r2_cam03_capture_identity",
+        "r2_cam03_reserved_descriptor",
+        "r2_cam03_missing_reserved_evidence"
+      ],
+      "actual_result": "PASS"
+    }
+  ],
+  "causal_mutations": [
+    {
+      "check_id": "mutation:CAM01_REFUSAL_TO_UNCERTAINTY_PROMOTION",
+      "category": "negative_control",
+      "scenario": "r2_cam01_network",
+      "expected_causal_assertion": "CAM01 definite refusal survives readiness loss",
+      "outcome": "passed",
+      "error": null,
+      "source_replacements": 1
+    },
+    {
+      "check_id": "mutation:CAM01_RECEIPT_WITHOUT_ELIGIBLE_ATTEMPT",
+      "category": "negative_control",
+      "scenario": "r2_cam01_missing_attempt",
+      "expected_causal_assertion": "CAM01 receipt needs eligible causal attempt",
+      "outcome": "passed",
+      "error": null,
+      "source_replacements": 1
+    },
+    {
+      "check_id": "mutation:CAM02_CLOCK_ROLLBACK_ACCEPTANCE",
+      "category": "negative_control",
+      "scenario": "r2_cam02_expired_rollback",
+      "expected_causal_assertion": "CAM02 rollback cannot restore capture eligibility",
+      "outcome": "passed",
+      "error": null,
+      "source_replacements": 1
+    },
+    {
+      "check_id": "mutation:CAM02_STALE_HEALTH_REVALIDATION",
+      "category": "negative_control",
+      "scenario": "r2_cam02_stale_health",
+      "expected_causal_assertion": "CAM02 stale health cannot revalidate after rollback",
+      "outcome": "passed",
+      "error": null,
+      "source_replacements": 1
+    },
+    {
+      "check_id": "mutation:CAM03_MISSING_POST_RESERVATION_RECHECK",
+      "category": "negative_control",
+      "scenario": "r2_cam03_inhibit",
+      "expected_causal_assertion": "CAM03 post-reservation inhibit blocks handoff",
+      "outcome": "passed",
+      "error": null,
+      "source_replacements": 2
+    }
+  ],
+  "inherited_coverage": "All100 R1IDs and18 prior causal controls retained",
+  "assertion_clarification": [
+    {
+      "scenario": "cam_durable_restart_no_renotify",
+      "prior_setup": "New Indicators(snapshot=old) implicitly assumed fresh default clock qualified",
+      "replacement_setup": "Explicit injected Clock(now=0) with retained floor0 for the same duplicate-notification purpose",
+      "assertion": "Unchanged: duplicate receipt cannot retrigger notice;healthy qualifiedcontext GREEN;missing/unqualified recovery separately failclosed",
+      "weakened_assertions": false
+    }
+  ],
+  "finite_lifecycle_invariant_review": [
+    {
+      "boundary": "admission",
+      "invariant": "Clock observation and prior authority/context/identity before immutable reservation",
+      "supporting_scenario": "r2_cam02_expired_rollback",
+      "actual_result": "PASS"
+    },
+    {
+      "boundary": "reservation",
+      "invariant": "Known pre-send stage;unknown/missing evidence never eligible for receipt",
+      "supporting_scenario": "r2_cam01_missing_attempt",
+      "actual_result": "PASS"
+    },
+    {
+      "boundary": "capture_handoff",
+      "invariant": "Exact reserved claim and latest inhibit/context checked;no blind restart",
+      "supporting_scenario": "r2_cam03_capture_handoff",
+      "actual_result": "PASS"
+    },
+    {
+      "boundary": "upload_handoff",
+      "invariant": "Two post-write eligibility gates,actual bytes and originalclaim/descriptor/attempt ownership",
+      "supporting_scenario": "r2_cam03_last_write_fault",
+      "actual_result": "PASS"
+    },
+    {
+      "boundary": "receipt",
+      "invariant": "Retained eligible causal outcome and time proof;refused/reserved contradictions never durable",
+      "supporting_scenario": "r2_cam01_contradictory_receipts",
+      "actual_result": "PASS"
+    },
+    {
+      "boundary": "monitor",
+      "invariant": "Readiness change cannot erase refusal,expiry doesnot invent transfer",
+      "supporting_scenario": "r2_cam01_network",
+      "actual_result": "PASS"
+    },
+    {
+      "boundary": "restart",
+      "invariant": "Definite evidence retained;default zero or missingfloor unqualified;no replay",
+      "supporting_scenario": "r2_cam02_missing_recovery_floor",
+      "actual_result": "PASS"
+    },
+    {
+      "boundary": "indicator_notification",
+      "invariant": "Only durable correlated eligible token;no contradiction yellow;duplicate retained",
+      "supporting_scenario": "r2_cam01_contradictory_receipts",
+      "actual_result": "PASS"
+    },
+    {
+      "boundary": "indicator_output",
+      "invariant": "Observed high-water keeps stale/expirednotice invalid on rollback;faultpriority/mute unchanged",
+      "supporting_scenario": "r2_cam02_stale_health",
+      "actual_result": "PASS"
+    }
+  ],
+  "finite_review_additions": [
+    "retained attempt claim/descriptor/number ownership rechecked",
+    "missing reserved metadata refuses without throwing",
+    "missing/invalid recovery floor refuses even explicit new clock",
+    "unqualified observation cannot manufacture a missing recovery floor across repeated restarts"
+  ],
+  "development_results": "Initial corrected suite146/147 passed;one inherited implicit recovery-time setup corrected explicitly without changing original assertion. Next147/147PASS;finite review extended to152/152PASS. No baseline failure fabricated.",
+  "physical_qualification": "NOT_ACCEPTED",
+  "strict_parser_or_decoder_rerun": false
+}

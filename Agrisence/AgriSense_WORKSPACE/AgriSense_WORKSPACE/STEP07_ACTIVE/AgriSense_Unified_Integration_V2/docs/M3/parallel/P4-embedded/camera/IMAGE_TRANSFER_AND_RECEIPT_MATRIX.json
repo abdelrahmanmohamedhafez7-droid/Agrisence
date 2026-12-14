@@ -18,12 +18,12 @@
     },
     {
       "layer": "upload_request",
-      "required": "future authorized HTTPS contract,separate from MQTT",
+      "required": "future authorized HTTPS contract,separate from MQTT; causal attempt history,post-reservation final gate",
       "not_proof_of": "durable storage"
     },
     {
       "layer": "durable_receipt",
-      "required": "trusted future G03 owner,identity+hash+length+type+receipt_id",
+      "required": "trusted future G03 owner,identity+hash+length+type+receipt_id; eligible retained outcome,not refused/reserved; monotonic qualified time;contradiction requires reconciliation",
       "not_proof_of": "inference success"
     },
     {

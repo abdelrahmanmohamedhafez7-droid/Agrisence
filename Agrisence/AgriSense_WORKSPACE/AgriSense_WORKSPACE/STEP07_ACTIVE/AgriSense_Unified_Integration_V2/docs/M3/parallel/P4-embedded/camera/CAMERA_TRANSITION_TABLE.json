@@ -20,7 +20,7 @@
       "event": "startup",
       "current_state": "ANY",
       "guards": "intact empty synthetic journal",
-      "next_state": "READY or UNCERTAIN",
+      "next_state": "READY if clean; retained REFUSED/EXPIRED/FAILED/DURABLE_CLAIM or UNCERTAIN; recovery time unqualified by default",
       "abstract_request": "none",
       "durability_boundary": "atomic synthetic metadata before irreversible boundary; write loss -> uncertainty/no blind replay",
       "verification_scenarios": [
@@ -91,12 +91,14 @@
       "transition_id": "CAM-T07",
       "event": "upload",
       "current_state": "UPLOAD_PENDING",
-      "guards": "recheck context/expiry;attempt persisted",
+      "guards": "recheck context/expiry;attempt persisted; post-reservation and final post-write full eligibility/byte/owner/attempt rechecks",
       "next_state": "UPLOADING",
       "abstract_request": "FAKE_UPLOAD_METADATA_ONLY",
       "durability_boundary": "atomic synthetic metadata before irreversible boundary; write loss -> uncertainty/no blind replay",
       "verification_scenarios": [
-        "cam_upload"
+        "cam_upload",
+        "r2_cam03_inhibit",
+        "r2_cam03_last_write_fault"
       ]
     },
     {
@@ -116,11 +118,13 @@
       "event": "upload_refused",
       "current_state": "UPLOADING",
       "guards": "definitely no handoff",
-      "next_state": "REFUSED",
+      "next_state": "REFUSED (causal evidence survives network/boot)",
       "abstract_request": "retain buffer bounded",
       "durability_boundary": "atomic synthetic metadata before irreversible boundary; write loss -> uncertainty/no blind replay",
       "verification_scenarios": [
-        "cam_definite_refusal"
+        "cam_definite_refusal",
+        "r2_cam01_network",
+        "r2_cam01_restart"
       ]
     },
     {
@@ -139,12 +143,14 @@
       "transition_id": "CAM-T11",
       "event": "receipt",
       "current_state": "AWAITING_RECEIPT or UNCERTAIN",
-      "guards": "exact identity/hash/length/type and trusted synthetic authority before expiry",
+      "guards": "exact identity/hash/length/type and trusted synthetic authority before expiry; retained exact eligible HANDED_OFF/INDETERMINATE attempt,qualified current time",
       "next_state": "DURABLE_CLAIM",
       "abstract_request": "release owned buffer;eligible notification token",
       "durability_boundary": "atomic synthetic metadata before irreversible boundary; write loss -> uncertainty/no blind replay",
       "verification_scenarios": [
-        "cam_receipt"
+        "cam_receipt",
+        "r2_cam01_missing_attempt",
+        "r2_cam02_recovery_floor"
       ]
     },
     {
@@ -164,11 +170,13 @@
       "event": "network_clock_loss",
       "current_state": "active",
       "guards": "missing trusted network/time or inhibit",
-      "next_state": "UNCERTAIN",
+      "next_state": "UNCERTAIN for pending; REFUSED remains REFUSED; valid expiry may mark EXPIRED",
       "abstract_request": "no automatic action",
       "durability_boundary": "atomic synthetic metadata before irreversible boundary; write loss -> uncertainty/no blind replay",
       "verification_scenarios": [
-        "cam_network_loss"
+        "cam_network_loss",
+        "r2_cam01_network",
+        "r2_cam02_stale_health"
       ]
     },
     {
@@ -188,11 +196,13 @@
       "event": "restart",
       "current_state": "ANY",
       "guards": "any recorded unresolved capture",
-      "next_state": "UNCERTAIN",
+      "next_state": "Retain definite refusal/terminal claim; other boundaries UNCERTAIN; fresh default recovery clock UNQUALIFIED",
       "abstract_request": "no capture/upload replay;lost RAM buffers not success",
       "durability_boundary": "atomic synthetic metadata before irreversible boundary; write loss -> uncertainty/no blind replay",
       "verification_scenarios": [
-        "cam_restart"
+        "cam_restart",
+        "r2_cam01_restart",
+        "r2_cam02_recovery_floor"
       ]
     },
     {

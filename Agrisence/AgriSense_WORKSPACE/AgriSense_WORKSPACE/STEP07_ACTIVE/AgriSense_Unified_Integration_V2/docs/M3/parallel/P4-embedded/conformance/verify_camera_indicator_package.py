@@ -204,7 +204,7 @@ def pending_clock(m):
  r,c=uploaded(m);r.clock.valid=False;r.monitor();need(r.states[c.capture_id]=='UNCERTAIN' and r.notice(c.capture_id)is None,'clock loss not durable image')
 @case('cam_durable_restart_no_renotify','composition')
 def durable_restart(m):
- r,c,z=durable(m);i=healthy(m);i.notify(r,c.capture_id);q=m.Camera(context=r.context,journal=r.journal);q.boot();j=m.Indicators(snapshot=i.snapshot);j.health(True,0,True)
+ r,c,z=durable(m);i=healthy(m);i.notify(r,c.capture_id);q=m.Camera(context=r.context,journal=r.journal);q.boot();j=m.Indicators(snapshot=i.snapshot,clock=m.Clock(now=0));j.health(True,0,True)
  need(j.notify(q,c.capture_id)=='DUPLICATE_NOTICE' and j.update()[0]=='GREEN_HEALTHY','restart no repeated durable notification')
 @case('ind_notice_history_bound','indicator')
 def notice_history(m):
@@ -223,6 +223,13 @@ def package():
  for path in subprocess.check_output(['git','-C',str(root),'ls-tree','-r','--name-only',ENTRY,'--',relative],text=True).splitlines():
   if str(Path(path).relative_to(relative))not in allowed:need((root/path).read_bytes()==subprocess.check_output(['git','-C',str(root),'show',ENTRY+':'+path]),'all accepted package bytes preserved')
  need((P/'vectors/invalid/invalid-utf8.wire').read_bytes()==b'\xff','original binary vector')
+ r2_entry='b0e5e1f571b9d842a6608b6be08b4107698e405b'
+ for name in subprocess.check_output(['git','-C',str(root),'ls-tree','-r','--name-only',r2_entry,'--',relative+'/evidence'],text=True).splitlines():
+  if name!=relative+'/evidence/CP05_SOURCE_TRACEABILITY.json':need((root/name).read_bytes()==subprocess.check_output(['git','-C',str(root),'show',r2_entry+':'+name]),'R1 and prior historical evidence byte preservation')
+ original=json.loads((P/'evidence/CP05_VERIFICATION_RESULTS.json').read_text())
+ all_ids=set(CASES)|{'package_integrity'}|{'mutation:'+x[0]for x in MUTANTS}
+ need(len(original['checks'])==100 and {c['check_id']for c in original['checks']}<=all_ids,'all 100 R1 identities retained')
+
  local=trace['local_design_source'];raw=(root/local['path']).read_bytes()
  need(hashlib.sha256(raw).hexdigest()==local['sha256'] and subprocess.check_output(['git','-C',str(root),'hash-object',local['path']],text=True).strip()==local['blob'],'exact local design source')
  ids=set(CASES)|{'package_integrity'}|{'mutation:'+x[0]for x in MUTANTS}
@@ -265,6 +272,14 @@ MUTANTS += [
 ('conflicting_receipt_erased','cam_receipt_conflict',"if row['receipt'] is not None:return 'DUPLICATE_RECEIPT' if row['receipt']==r else 'CONFLICTING_RECEIPT'", "if row['receipt'] is not None:return 'DUPLICATE_RECEIPT' if row['receipt']==r else 'DURABLE_CLAIM'",'conflicting receipt cannot erase evidence'),
 ('buffer_identity_ignored','cam_buffer_tamper',"if data is None or desc is None or digest(data)!=desc['bytes_sha256'] or len(data)!=desc['byte_length']:","if False:",'byte identity rechecked before upload')]
 
+module(P/'conformance/camera_indicator_reference/r2_regressions.py','cp05_r2_regressions').register(sys.modules[__name__])
+MUTANTS += [
+('CAM01_REFUSAL_TO_UNCERTAINTY_PROMOTION','r2_cam01_network',"elif self.states.get(key)=='REFUSED':continue", "elif self.states.get(key)=='REFUSED':self.states[key]='UNCERTAIN'",'CAM01 definite refusal survives readiness loss'),
+('CAM01_RECEIPT_WITHOUT_ELIGIBLE_ATTEMPT','r2_cam01_missing_attempt',"if not self.eligible_attempt(row) or r.capture_id in self.blocked_attempts:", "if False:",'CAM01 receipt needs eligible causal attempt'),
+('CAM02_CLOCK_ROLLBACK_ACCEPTANCE','r2_cam02_expired_rollback',"(self.high_water is not None and self.now<self.high_water)","False",'CAM02 rollback cannot restore capture eligibility'),
+('CAM02_STALE_HEALTH_REVALIDATION','r2_cam02_stale_health',"(self.high_water is not None and self.now<self.high_water)","False",'CAM02 stale health cannot revalidate after rollback'),
+('CAM03_MISSING_POST_RESERVATION_RECHECK','r2_cam03_inhibit',"reason=self.handoff_check(key,row['claim'],desc)","reason=None",'CAM03 post-reservation inhibit blocks handoff')]
+
 def run():
  results=[]
  for id,(group,fn)in CASES.items():
@@ -289,7 +304,7 @@ def run():
   finally:sys.modules.pop(name,None)
   results.append({'check_id':'mutation:'+id,'category':'negative_control','scenario':scenario,'expected_causal_assertion':reason,'outcome':outcome,'error':error,'source_replacements':source.count(old)})
  need(len(results)==len({x['check_id']for x in results}),'unique check IDs')
- return {'checkpoint':'P4_CP05_R1_CAMERA_AND_INDICATORS','runtime':{'executable':sys.executable,'python':sys.version,'dependencies':'standard library only'},'executed':len(results),'unique_check_ids':len({x['check_id']for x in results}),'passed':sum(x['outcome']=='passed'for x in results),'failed':sum(x['outcome']=='failed'for x in results),'skipped':0,'blocked':0,'negative_controls_executed':len(MUTANTS),'negative_controls_passed':sum(x['category']=='negative_control'and x['outcome']=='passed'for x in results),'checks':results,'strict_BASE_parser_executed':False,'actual_JPEG_decoder_executed':False,'real_camera_network_GPIO_access':False,'prior_campaigns_rerun':False,'qualification':'synthetic prevalidated claims and injected decoder/authority proof; no target/physical/backend runtime qualification'}
+ return {'checkpoint':'P4_CP05_R2_TARGETED_CAMERA_CORRECTION','runtime':{'executable':sys.executable,'python':sys.version,'dependencies':'standard library only'},'executed':len(results),'unique_check_ids':len({x['check_id']for x in results}),'passed':sum(x['outcome']=='passed'for x in results),'failed':sum(x['outcome']=='failed'for x in results),'skipped':0,'blocked':0,'negative_controls_executed':len(MUTANTS),'negative_controls_passed':sum(x['category']=='negative_control'and x['outcome']=='passed'for x in results),'checks':results,'strict_BASE_parser_executed':False,'actual_JPEG_decoder_executed':False,'real_camera_network_GPIO_access':False,'prior_campaigns_rerun':False,'qualification':'synthetic prevalidated claims and injected decoder/authority proof; no target/physical/backend runtime qualification'}
 if __name__=='__main__':
  p=argparse.ArgumentParser();p.add_argument('--results',type=Path);args=p.parse_args();r=run();text=json.dumps(r,indent=2)+'\n'
  if args.results:args.results.write_text(text)

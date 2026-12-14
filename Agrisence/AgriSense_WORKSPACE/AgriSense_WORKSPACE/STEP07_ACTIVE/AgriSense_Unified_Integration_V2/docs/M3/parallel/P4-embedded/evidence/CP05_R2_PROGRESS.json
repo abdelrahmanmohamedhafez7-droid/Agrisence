@@ -1,0 +1,17 @@
+{
+  "completed": [
+    "exact_entry_305manifest_verified",
+    "allthreeactualR1defects_reproduced_before_edit",
+    "CAM01_attempt_causality",
+    "CAM02_trusted_time",
+    "CAM03_final_handoff",
+    "47newbehaviorcases_5newcausalmutations",
+    "finite_nine_boundary_invariant_review",
+    "affected_docs_and_traceability",
+    "FINAL_PACKAGE_VERIFICATION"
+  ],
+  "next_action": "P4_CP05_INDEPENDENT_CENTRAL_REVIEW",
+  "CP04_ACCEPTED": true,
+  "CP05_ACCEPTED": false,
+  "CP06_AUTHORIZED": false
+}

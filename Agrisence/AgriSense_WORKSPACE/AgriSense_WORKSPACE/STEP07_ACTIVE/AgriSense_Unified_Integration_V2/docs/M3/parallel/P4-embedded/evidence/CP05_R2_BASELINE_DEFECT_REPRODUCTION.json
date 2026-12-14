@@ -1,0 +1,62 @@
+{
+  "exact_model_blob": "a59d1fc25cd7a8b9ea5d621172d3ce146b26c3cf",
+  "executed_before_edit": true,
+  "runtime": "3.11.2 (main, Apr  8 2026, 01:58:00) [GCC 12.2.0]",
+  "observations": [
+    {
+      "finding": "P4-CAM-01",
+      "mode": "network",
+      "before_receipt": "UNCERTAIN",
+      "outcome": "DURABLE_CLAIM",
+      "notice_available": true,
+      "journal_upload_outcome": "refused",
+      "defect_reproduced": true
+    },
+    {
+      "finding": "P4-CAM-01",
+      "mode": "restart",
+      "before_receipt": "UNCERTAIN",
+      "outcome": "DURABLE_CLAIM",
+      "notice_available": true,
+      "journal_upload_outcome": "refused",
+      "defect_reproduced": true
+    },
+    {
+      "finding": "P4-CAM-01",
+      "mode": "expiry_restart",
+      "before_receipt": "UNCERTAIN",
+      "outcome": "DURABLE_CLAIM",
+      "notice_available": true,
+      "journal_upload_outcome": "refused",
+      "defect_reproduced": true
+    },
+    {
+      "finding": "P4-CAM-02",
+      "mode": "expired_capture_rollback",
+      "first": "EXPIRED",
+      "second": "RESERVED",
+      "defect_reproduced": true
+    },
+    {
+      "finding": "P4-CAM-02",
+      "mode": "stale_health_rollback",
+      "first": [
+        "RED_UNAVAILABLE",
+        false
+      ],
+      "second": [
+        "GREEN_HEALTHY",
+        false
+      ],
+      "defect_reproduced": true
+    },
+    {
+      "finding": "P4-CAM-03",
+      "outcome": "AWAITING_RECEIPT",
+      "fake_upload_requests": 1,
+      "inhibited": true,
+      "defect_reproduced": true
+    }
+  ],
+  "scope": "actual existing CP05 synthetic fixture helper calls;not full campaign,hardware or backend"
+}

@@ -1,7 +1,8 @@
 {
-  "qualification": "MOCK_ONLY; injected prevalidated claim/decoder/authority,not parser/JPEG/backend runtime; composition cases overlap other manifest but execute only once",
-  "suite_unique_behavior_scenarios": 81,
-  "manifest_entries": 37,
+  "checkpoint": "CP05_R2",
+  "qualification": "MOCK_ONLY; injected prevalidated claim/decoder/authority;composition/time cases overlap manifests but each check executes once",
+  "suite_unique_behavior_scenarios": 128,
+  "manifest_entries": 58,
   "scenarios": [
     {
       "scenario_id": "cam_boundary_fault",
@@ -304,6 +305,214 @@
       "verification_layer": "SYNTHETIC_ORACLE"
     },
     {
+      "scenario_id": "r2_cam02_expired_rollback",
+      "category": "r2_time",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "expired refusal setup",
+        "CAM02 rollback cannot restore capture eligibility"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "r2_cam02_rollback_upload",
+      "category": "r2_time",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "rollback blocks upload",
+        "rollback cannot manufacture durable notice"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "r2_cam02_rollback_retry",
+      "category": "r2_time",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "rollback blocks retry",
+        "rollback cannot manufacture durable notice"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "r2_cam02_rollback_receipt",
+      "category": "r2_time",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "rollback blocks receipt",
+        "rollback cannot manufacture durable notice"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "r2_cam02_stale_health",
+      "category": "r2_time",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "stale health setup",
+        "CAM02 stale health cannot revalidate after rollback"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "r2_cam02_expired_notice",
+      "category": "r2_time",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "correlated synthetic durable receipt",
+        "expired notice setup",
+        "expired yellow cannot restart after rollback"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "r2_cam02_invalid_nan",
+      "category": "r2_time",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "invalid observation failclosed",
+        "invalid clock is latched until external qualification"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "r2_cam02_invalid_inf",
+      "category": "r2_time",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "invalid observation failclosed",
+        "invalid clock is latched until external qualification"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "r2_cam02_invalid_negative",
+      "category": "r2_time",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "invalid observation failclosed",
+        "invalid clock is latched until external qualification"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "r2_cam02_invalid_none",
+      "category": "r2_time",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "invalid observation failclosed",
+        "invalid clock is latched until external qualification"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "r2_cam02_invalid_string",
+      "category": "r2_time",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "invalid observation failclosed",
+        "invalid clock is latched until external qualification"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "r2_cam02_invalid_bool",
+      "category": "r2_time",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "invalid observation failclosed",
+        "invalid clock is latched until external qualification"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "r2_cam02_invalid_huge_int",
+      "category": "r2_time",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "invalid observation failclosed",
+        "invalid clock is latched until external qualification"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "r2_cam02_advance_overflow",
+      "category": "r2_time",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "overflowed clock advancement failclosed"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "r2_cam02_recovery_floor",
+      "category": "r2_time",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "retained time floor blocks rollback after recovery",
+        "default zero recovery clock is not qualified",
+        "explicit monotonic synthetic recovery time can reconcile eligible attempt"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "r2_cam02_indicator_recovery",
+      "category": "r2_time",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "recovery indicator clock unqualified",
+        "indicator recovery retains time floor"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "r2_cam02_monotonic",
+      "category": "r2_time",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "monotonic upload allowed",
+        "monotonic receipt allowed"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "r2_cam02_missing_recovery_floor",
+      "category": "r2_time",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "missing retained time evidence cannot qualify old operation",
+        "unqualified observation cannot manufacture missing recovery evidence",
+        "repeated recovery cannot launder missing time floor",
+        "missing indicator time floor failclosed"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
+      "scenario_id": "r2_cam02_invalid_recovery_floor",
+      "category": "r2_time",
+      "actual_result": "passed",
+      "expected_causal_assertions": [
+        "eligible synthetic reservation",
+        "valid synthetic byte capture",
+        "invalid retained time evidence failclosed"
+      ],
+      "verification_layer": "SYNTHETIC_ORACLE"
+    },
+    {
       "scenario_id": "mutation:capture_fault_bypass",
       "category": "negative_control",
       "actual_result": "passed",
@@ -357,6 +566,20 @@
       "category": "negative_control",
       "actual_result": "passed",
       "expected_causal_assertions": "capture not durable notification",
+      "verification_layer": "CONTROLLED_CAUSAL_MUTATION"
+    },
+    {
+      "scenario_id": "mutation:CAM02_CLOCK_ROLLBACK_ACCEPTANCE",
+      "category": "negative_control",
+      "actual_result": "passed",
+      "expected_causal_assertions": "CAM02 rollback cannot restore capture eligibility",
+      "verification_layer": "CONTROLLED_CAUSAL_MUTATION"
+    },
+    {
+      "scenario_id": "mutation:CAM02_STALE_HEALTH_REVALIDATION",
+      "category": "negative_control",
+      "actual_result": "passed",
+      "expected_causal_assertions": "CAM02 stale health cannot revalidate after rollback",
       "verification_layer": "CONTROLLED_CAUSAL_MUTATION"
     }
   ]
