@@ -621,28 +621,57 @@ class DomainReconciliationCoordinator:
     def _observe_authenticated_stop(self, command, link, *, validate_only=False):
         """Apply a simulated stop only from durable gateway provenance and receipt."""
         import hashlib, json
-        from iot import f01_contracts as F01, f03_inbox
+        from iot import f01_contracts as F01
         from iot.f03_contracts import content_digest
         binding = self._domain_for(command)
         owner = binding['service']
-        receipts = [r for r in f03_inbox.receipts_for(self._conn,command.command_id)
-                    if r[1]=='result' and r[5] and
-                    (_receipt_payload(r[3]) or {}).get('evidence_kind') != 'operation_evidence']
-        if len(receipts) != 1:
-            raise DomainReconciliationRefused('reconcile','stop_result_missing_or_conflicting')
-        receipt = receipts[0]
         with owner.store._lock, owner.store._connect() as c:
             proof = c.execute('SELECT * FROM pump_stop_receipt_provenance WHERE command_id=?',
                               (command.command_id,)).fetchone()
-            if proof is None:
-                return {'domain_advanced':False,'axis':'stop_observation_unqualified',
-                        'domain_outcome':'unconfirmed','reason':'authenticated receipt provenance missing'}
-            saved = dict(proof)
-            auth = c.execute('SELECT * FROM pump_stop_authorizations WHERE authorization_id=?',
-                             (saved['authorization_id'],)).fetchone()
-            if auth is None or auth['state'] not in (('possibly_sent','observed','resolved') if validate_only else ('possibly_sent','observed')):
-                raise DomainReconciliationRefused('reconcile','stop_owner_authorization_not_observable')
-            auth = dict(auth)
+            saved = dict(proof) if proof is not None else None
+            auth = (c.execute('SELECT * FROM pump_stop_authorizations WHERE authorization_id=?',
+                              (saved['authorization_id'],)).fetchone() if saved is not None else None)
+
+        # The immutable owner provenance names the exact F03 primary key. The
+        # indexed exact lookup is the candidate, never a substitute for checking
+        # the remaining population for competing applied state results.
+        receipt = None
+        if saved is not None:
+            row = self._conn.execute(
+                'SELECT receipt_id,kind,command_sha256,payload_json,received_at_utc,applied,command_id '
+                'FROM f03_operation_inbox WHERE receipt_id=?', (saved['receipt_id'],)).fetchone()
+            if (row is not None and row[6] == command.command_id and row[1] == 'result'
+                    and row[5] and (_receipt_payload(row[3]) or {}).get('evidence_kind') != 'operation_evidence'):
+                receipt = tuple(row[:6])
+
+        # Preserve the established semantic conflict rule: operation evidence is
+        # not a competing state result, applied=0 is not an admitted state result,
+        # and missing or multiple qualifying results must refuse. Iteration stops
+        # at a second state result, but this loop is NOT YET a bounded recurring
+        # recovery algorithm: arbitrarily many measurement rows may precede it.
+        # Do not treat the exact PK lookup or iterator as proof of absence.
+        count = 0
+        only = None
+        for row in self._conn.execute(
+                "SELECT receipt_id,kind,command_sha256,payload_json,received_at_utc,applied "
+                "FROM f03_operation_inbox WHERE command_id=? AND kind='result' AND applied=1",
+                (command.command_id,)):
+            if (_receipt_payload(row[3]) or {}).get('evidence_kind') == 'operation_evidence':
+                continue
+            count += 1
+            only = tuple(row)
+            if count > 1:
+                break
+        if count != 1:
+            raise DomainReconciliationRefused('reconcile','stop_result_missing_or_conflicting')
+        if saved is None:
+            return {'domain_advanced':False,'axis':'stop_observation_unqualified',
+                    'domain_outcome':'unconfirmed','reason':'authenticated receipt provenance missing'}
+        if receipt is None or receipt != only:
+            raise DomainReconciliationRefused('reconcile','stop_provenance_correspondence')
+        if auth is None or auth['state'] not in (('possibly_sent','observed','resolved') if validate_only else ('possibly_sent','observed')):
+            raise DomainReconciliationRefused('reconcile','stop_owner_authorization_not_observable')
+        auth = dict(auth)
         encoded=saved['evidence_json']
         if hashlib.sha256(encoded.encode()).hexdigest() != saved['evidence_sha256']:
             raise DomainReconciliationRefused('reconcile','stop_provenance_integrity')
