@@ -1,0 +1,28 @@
+{
+  "actual_bytes": 32859,
+  "actual_sha256": "a698003b42de578731ba51c747031914bba8775f47fe675dbbf28510f0c2654d",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 93945,
+  "compatible_tags": [
+    "py3-none-any"
+  ],
+  "declared_bytes": 32859,
+  "dist_info": "ultralytics_thop-2.2.5.dist-info",
+  "download_attempts": 1,
+  "expected_bytes": null,
+  "expected_bytes_source": null,
+  "expected_sha256": "a698003b42de578731ba51c747031914bba8775f47fe675dbbf28510f0c2654d",
+  "filename": "ultralytics_thop-2.2.5-py3-none-any.whl",
+  "final_url": "https://files.pythonhosted.org/packages/c6/6b/4c47d97cc649ca0e04f2a30f099e9a7d28e9f2145c8e11dcac5e16f2cd46/ultralytics_thop-2.2.5-py3-none-any.whl",
+  "metadata_name": "ultralytics-thop",
+  "metadata_version": "2.2.5",
+  "pin": "ultralytics-thop==2.2.5",
+  "redirect_chain": [],
+  "size_source": "HTTPS_Content-Length",
+  "source_url": "https://files.pythonhosted.org/packages/c6/6b/4c47d97cc649ca0e04f2a30f099e9a7d28e9f2145c8e11dcac5e16f2cd46/ultralytics_thop-2.2.5-py3-none-any.whl",
+  "status": "PASS",
+  "wheel_index": 113,
+  "wheel_tags": [
+    "py3-none-any"
+  ]
+}

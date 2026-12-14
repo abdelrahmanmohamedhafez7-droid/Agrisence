@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 2142205,
+  "archive_payload_sha256": "c3a4c6acb563c0c44eaaccfa64c2795ece94fa27a651056fd8e1b38b193ac5da",
+  "archive_record_sha256": "110c33f36e4211990f9c8cddd3e7acdeed0d649f07f1702bd3a6fa0cba9a6d00",
+  "archive_seq": 95,
+  "archive_sha256": "e3fd2c13a7814cee3746340d8d7f8598a67f16a58bf47fb7f8793fab6efca1b0",
+  "filename": "networkx-3.7-py3-none-any.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/home/user/p1-d04-runtime/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/home/user/p1-d04-runtime/.p1-wheel-install-f9gs_9_t/wheelhouse",
+      "-r",
+      "/home/user/p1-d04-runtime/.p1-wheel-install-f9gs_9_t/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 352,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "cddedefe874a9d0131a254c1428480439301297401bfadb3f4f8c76ea2df338a",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 16904593408,
+      "installation_expansion_reserve_bytes": 14596440,
+      "reserved_free_bytes": 819902808
+    },
+    "requirement_lines": [
+      "networkx==3.7 --hash=sha256:e3fd2c13a7814cee3746340d8d7f8598a67f16a58bf47fb7f8793fab6efca1b0"
+    ],
+    "requirements_sha256": "98bf12af2ddd683879f1cb08bc9bd0f125e7cdbc20d4005e3c10dcbb2943889d",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "networkx",
+        "installed_version": "3.7",
+        "pin": "networkx==3.7"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "networkx==3.7",
+  "status": "PASS",
+  "wheel_index": 48
+}

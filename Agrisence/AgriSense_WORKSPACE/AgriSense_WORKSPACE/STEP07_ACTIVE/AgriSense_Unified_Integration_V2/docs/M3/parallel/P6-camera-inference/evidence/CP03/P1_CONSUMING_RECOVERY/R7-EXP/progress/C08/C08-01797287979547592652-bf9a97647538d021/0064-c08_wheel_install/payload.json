@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 134899,
+  "archive_payload_sha256": "58dfb4632b786c203be19efec10384a9ab9368a383d530917e8cb5158b7f12d8",
+  "archive_record_sha256": "bdc236b9cf1ef29e5fb9719e12701afc311df47262609b81b984ab368baf2751",
+  "archive_seq": 63,
+  "archive_sha256": "85ece4451f492d0c13c5dd7c13a64681a86afae63a5f347908daf103ce6d2f67",
+  "filename": "jinja2-3.1.6-py3-none-any.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/home/user/p1-d04-runtime/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/home/user/p1-d04-runtime/.p1-wheel-install-1_l7bhtb/wheelhouse",
+      "-r",
+      "/home/user/p1-d04-runtime/.p1-wheel-install-1_l7bhtb/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 350,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "8e4fc555d1e87c42da4921e5628cba8a3e7d7a5fc884d01924ba2696bb2d39a0",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 17059680256,
+      "installation_expansion_reserve_bytes": 993784,
+      "reserved_free_bytes": 806300152
+    },
+    "requirement_lines": [
+      "Jinja2==3.1.6 --hash=sha256:85ece4451f492d0c13c5dd7c13a64681a86afae63a5f347908daf103ce6d2f67"
+    ],
+    "requirements_sha256": "3cb3f208988072442c9ae68d75226f64b68e639f48fc85bffba5ccbb1a36b78e",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "Jinja2",
+        "installed_version": "3.1.6",
+        "pin": "Jinja2==3.1.6"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "Jinja2==3.1.6",
+  "status": "PASS",
+  "wheel_index": 32
+}

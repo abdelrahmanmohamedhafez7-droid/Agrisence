@@ -48,10 +48,12 @@ SCOPE AND HONEST LIMITS
 
 from __future__ import annotations
 
+import ctypes
 import hashlib
 import io
 import json
 import os
+import platform
 import subprocess
 import sys
 import threading
@@ -147,23 +149,26 @@ def decoder_identity() -> Dict[str, object]:
     return identity
 
 
-def _bundled_libjpeg_path() -> Dict[str, object]:
-    """Locate the libjpeg shared object used by the approved Pillow wheel.
-
-    Preference order:
-    1. the libjpeg object actually mapped in this process after Pillow's JPEG
-       capability was probed (`/proc/self/maps`, Linux only) — this is the exact
-       code Pillow decodes with;
-    2. the wheel's own bundled `pillow.libs/libjpeg-*.so*` next to Pillow.
-    Returns {"path": str|None, "source": str, "detail": str}.
-    """
-    detail = ""
+def _ldd_libjpeg(imaging_extension: str) -> Optional[str]:
+    """Resolve the libjpeg dynamic dependency of the Pillow imaging extension."""
     try:
-        from PIL import features
+        proc = subprocess.run(
+            ["ldd", imaging_extension], capture_output=True, text=True, timeout=20,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    for line in proc.stdout.splitlines():
+        if "libjpeg" not in line or "=>" not in line:
+            continue
+        candidate = line.split("=>", 1)[1].strip().split(" (", 1)[0].strip()
+        if candidate and os.path.isfile(candidate):
+            return candidate
+    return None
 
-        features.check("jpg")
-    except Exception as exc:
-        return {"path": None, "source": "unavailable", "detail": f"{type(exc).__name__}: {exc}"}
+
+def _proc_maps_libjpeg_paths() -> list:
+    """Return every distinct libjpeg shared object currently mapped in-process."""
+    found: list = []
     try:
         with open("/proc/self/maps", "r", encoding="utf-8", errors="replace") as fh:
             for line in fh:
@@ -171,16 +176,65 @@ def _bundled_libjpeg_path() -> Dict[str, object]:
                 if len(parts) < 6:
                     continue
                 path = parts[5]
-                base = os.path.basename(path)
-                if "libjpeg" in base and os.path.isfile(path):
-                    return {"path": path, "source": "proc_self_maps", "detail": ""}
-    except OSError as exc:
-        detail = f"proc maps unreadable: {exc}"
+                if "libjpeg" in os.path.basename(path) and os.path.isfile(path):
+                    resolved = str(Path(path).resolve())
+                    if resolved not in found:
+                        found.append(resolved)
+    except OSError:
+        return []
+    return found
+
+
+def _bundled_libjpeg_path() -> Dict[str, object]:
+    """Locate the libjpeg shared object used by the approved Pillow wheel.
+
+    Preference order (P6-R07 + Directive 04 A2):
+    1. the libjpeg dynamic dependency of `PIL._imaging` (resolved with ldd) —
+       the exact library Pillow's decoder calls; it must live in the approved
+       wheel's own `pillow.libs/`. Other packages loaded into the same process
+       (e.g. torchvision maps its own `libjpeg.so.8`) are NOT the approved
+       decoder and are never selected; a `PIL._imaging` dependency outside
+       `pillow.libs` is refused (fail closed);
+    2. the wheel's own bundled `pillow.libs/libjpeg-*.so*` glob;
+    3. any mapped libjpeg object ONLY when its realpath is already inside
+       `pillow.libs` (defence in depth).
+
+    Returns {"path": str|None, "source": str, "detail": str}.
+    """
+    detail = ""
     try:
         import PIL
+        from PIL import features
 
-        libs_dir = Path(PIL.__file__).resolve().parent.parent / "pillow.libs"
-        candidates = sorted(libs_dir.glob("libjpeg-*.so*"))
+        features.check("jpg")
+        pillow_libs = (Path(PIL.__file__).resolve().parent.parent / "pillow.libs").resolve()
+    except Exception as exc:
+        return {"path": None, "source": "unavailable", "detail": f"{type(exc).__name__}: {exc}"}
+    imaging_extension = None
+    try:
+        import PIL._imaging as _imaging  # type: ignore[import-not-found]
+
+        imaging_extension = getattr(_imaging, "__file__", None)
+    except Exception as exc:  # pragma: no cover - environment-level failure
+        detail = f"PIL._imaging unavailable: {type(exc).__name__}: {exc}"
+    if imaging_extension:
+        ldd_path = _ldd_libjpeg(imaging_extension)
+        if ldd_path:
+            resolved = Path(ldd_path).resolve()
+            if resolved.is_relative_to(pillow_libs):
+                return {
+                    "path": str(resolved),
+                    "source": "pillow_libs_bundled",
+                    "detail": "resolved as the PIL._imaging dynamic dependency",
+                }
+            return {
+                "path": None,
+                "source": "foreign_dependency",
+                "detail": f"PIL._imaging links libjpeg outside pillow.libs: {resolved}",
+            }
+        detail = f"{detail}; ldd resolved no libjpeg for PIL._imaging"
+    try:
+        candidates = sorted(pillow_libs.glob("libjpeg-*.so*"))
         if candidates:
             return {
                 "path": str(candidates[0]),
@@ -189,7 +243,20 @@ def _bundled_libjpeg_path() -> Dict[str, object]:
             }
     except Exception as exc:  # pragma: no cover - environment-level failure
         detail = f"{detail}; {type(exc).__name__}: {exc}"
-    return {"path": None, "source": "unavailable", "detail": detail}
+    for mapped in _proc_maps_libjpeg_paths():
+        try:
+            if Path(mapped).is_relative_to(pillow_libs):
+                return {"path": mapped, "source": "proc_self_maps", "detail": detail}
+        except ValueError:  # pragma: no cover
+            continue
+    return {
+        "path": None,
+        "source": "unavailable",
+        "detail": (
+            f"{detail}; no approved bundled libjpeg located "
+            f"(mapped: {_proc_maps_libjpeg_paths()})"
+        ),
+    }
 
 
 def _strict_probe_script_path() -> Optional[Path]:
@@ -216,19 +283,159 @@ def _strict_probe_script_path() -> Optional[Path]:
 @dataclass(frozen=True)
 class StrictProbeResult:
     available: bool
-    status: str  # "OK" | "WARNING" | "FAILED" | "UNAVAILABLE"
+    status: str  # "OK" | "WARNING" | "FAILED" | "UNAVAILABLE" | "ABI_UNVERIFIED"
     warnings: int = 0
     detail: str = ""
     library: str = ""
     library_source: str = ""
+    abi: Dict[str, object] = field(default_factory=dict)
+
+
+def _jpg_api_numeric(api_version: Optional[str]) -> Optional[int]:
+    """"6.2" -> 62 (JPEG_LIB_VERSION encoding used by libjpeg's jconfig.h)."""
+    if not isinstance(api_version, str):
+        return None
+    parts = api_version.strip().split(".")
+    if len(parts) < 2:
+        return None
+    try:
+        return int(parts[0]) * 10 + int(parts[1])
+    except ValueError:
+        return None
+
+
+def native_abi_binding(lib_path: Optional[str] = None) -> Dict[str, object]:
+    """Bind the selected libjpeg to the approved Pillow installation + native ABI.
+
+    Directive 04 (CP02 residual A2): locating a mapped library named "libjpeg"
+    does NOT prove ABI compatibility or that it belongs to the approved Pillow
+    installation. This records OS/architecture/endianness/pointer+long sizes,
+    the actual library identity (SHA-256, size), the libjpeg-turbo version and
+    JPEG API version reported by Pillow's own build, the ldd-resolved dynamic
+    dependency of `PIL._imaging`, and whether the selected object is the
+    approved Pillow wheel's bundled library. `abi_ok` is True only when every
+    binding agrees; otherwise the strict probe fails closed.
+
+    The fixed native struct layout itself is verified inside the isolated
+    child (`p6_jpeg_strict_probe.py`, ABI profile per libjpeg-turbo version).
+    """
+    record: Dict[str, object] = {
+        "platform": {
+            "system": platform.system(),
+            "machine": platform.machine(),
+            "byteorder": sys.byteorder,
+            "pointer_bits": ctypes.sizeof(ctypes.c_void_p) * 8,
+            "long_bits": ctypes.sizeof(ctypes.c_long) * 8,
+        },
+        "library_path": None,
+        "library_realpath": None,
+        "library_sha256": None,
+        "library_bytes": None,
+        "library_source": "",
+        "pillow_libs_dir": None,
+        "bundled_with_approved_pillow": False,
+        "imaging_extension": None,
+        "ldd_imaging_libjpeg": None,
+        "proc_maps_libjpeg": None,
+        "jpeg_api_version": None,
+        "jpeg_lib_version": None,
+        "libjpeg_turbo_version": None,
+        "expectations": None,
+        "abi_ok": False,
+        "abi_error": "",
+    }
+    if lib_path is None:
+        found = _bundled_libjpeg_path()
+        lib_path = found.get("path")
+        record["library_source"] = str(found.get("source", ""))
+    if not lib_path or not os.path.isfile(lib_path):
+        record["abi_error"] = "no bundled libjpeg object located"
+        return record
+    record["library_path"] = str(lib_path)
+    try:
+        record["library_realpath"] = str(Path(lib_path).resolve())
+        record["library_bytes"] = os.path.getsize(lib_path)
+        h = hashlib.sha256()
+        with open(lib_path, "rb") as fh:
+            for block in iter(lambda: fh.read(1 << 20), b""):
+                h.update(block)
+        record["library_sha256"] = h.hexdigest()
+    except OSError as exc:
+        record["abi_error"] = f"cannot read library identity: {exc}"
+        return record
+
+    try:
+        import PIL
+        from PIL import features
+
+        pillow_libs = (Path(PIL.__file__).resolve().parent.parent / "pillow.libs").resolve()
+        record["pillow_libs_dir"] = str(pillow_libs)
+        record["jpeg_api_version"] = features.version("jpg")
+        if features.check_feature("libjpeg_turbo"):
+            record["libjpeg_turbo_version"] = features.version("libjpeg_turbo")
+        import PIL._imaging as _imaging  # type: ignore[import-not-found]
+
+        imaging_extension = getattr(_imaging, "__file__", None)
+        record["imaging_extension"] = imaging_extension
+    except Exception as exc:  # pragma: no cover - environment-level failure
+        record["abi_error"] = f"Pillow binding unavailable: {type(exc).__name__}: {exc}"
+        return record
+
+    jpeg_lib_version = _jpg_api_numeric(record.get("jpeg_api_version"))
+    record["jpeg_lib_version"] = jpeg_lib_version
+    if jpeg_lib_version is None:
+        record["abi_error"] = f"unrecognized JPEG API version {record.get('jpeg_api_version')!r}"
+        return record
+    if not record.get("libjpeg_turbo_version"):
+        record["abi_error"] = "Pillow reports no libjpeg-turbo build identity"
+        return record
+
+    selected_real = Path(str(record["library_realpath"]))
+    try:
+        bundled = selected_real.is_relative_to(pillow_libs)
+    except ValueError:  # pragma: no cover - py<3.9 fallback
+        bundled = str(selected_real).startswith(str(pillow_libs) + os.sep)
+    record["bundled_with_approved_pillow"] = bool(bundled)
+
+    ldd_path = _ldd_libjpeg(imaging_extension) if imaging_extension else None
+    record["ldd_imaging_libjpeg"] = str(Path(ldd_path).resolve()) if ldd_path else None
+    mapped_paths = _proc_maps_libjpeg_paths()
+    record["proc_maps_libjpeg"] = str(selected_real) if str(selected_real) in mapped_paths else None
+    record["proc_maps_libjpeg_objects"] = [os.path.basename(p) for p in mapped_paths]
+
+    if not bundled:
+        record["abi_error"] = (
+            "selected libjpeg is not the approved Pillow wheel's bundled library "
+            f"({selected_real} outside {pillow_libs})"
+        )
+        return record
+    if record["ldd_imaging_libjpeg"] is not None and record["ldd_imaging_libjpeg"] != str(selected_real):
+        record["abi_error"] = (
+            "selected libjpeg differs from the dynamic dependency resolved for PIL._imaging"
+        )
+        return record
+    if mapped_paths and str(selected_real) not in mapped_paths:
+        record["abi_error"] = (
+            "selected libjpeg is not among the libjpeg objects actually mapped in this process"
+        )
+        return record
+
+    record["expectations"] = {
+        "library_sha256": record["library_sha256"],
+        "libjpeg_turbo_version": record["libjpeg_turbo_version"],
+        "jpeg_lib_version": jpeg_lib_version,
+    }
+    record["abi_ok"] = True
+    return record
 
 
 def strict_native_warning_probe(raw: bytes) -> StrictProbeResult:
-    """Run the isolated strict native warning probe (P6-R07).
+    """Run the isolated strict native warning probe (P6-R07 + D04 ABI binding).
 
-    Fail-closed: if the probe cannot run (no bundled libjpeg, no child script,
-    timeout, crash, malformed child output, non-zero exit) the result is
-    `available=False` and the validator rejects the payload.
+    Fail-closed: if native identity/ABI cannot be bound to the approved Pillow
+    installation (Directive 04 A2), if the probe cannot run (no bundled libjpeg,
+    no child script, timeout, crash, malformed child output, non-zero exit) or
+    if the child reports ABI/version mismatch, the payload is rejected.
     """
     lib = _bundled_libjpeg_path()
     lib_path = lib.get("path")
@@ -237,16 +444,25 @@ def strict_native_warning_probe(raw: bytes) -> StrictProbeResult:
             available=False, status="UNAVAILABLE",
             detail=f"bundled libjpeg not found ({lib.get('detail', '')})",
         )
+    source = str(lib.get("source", ""))
+    binding = native_abi_binding(str(lib_path))
+    if not binding.get("abi_ok"):
+        return StrictProbeResult(
+            available=False, status="ABI_UNVERIFIED",
+            detail=f"native ABI binding failed: {binding.get('abi_error', 'unknown')}",
+            library=str(lib_path), library_source=source, abi=binding,
+        )
     script = _strict_probe_script_path()
     if script is None:
         return StrictProbeResult(
             available=False, status="UNAVAILABLE",
             detail="strict probe child script not found",
-            library=str(lib_path), library_source=str(lib.get("source", "")),
+            library=str(lib_path), library_source=source, abi=binding,
         )
+    expectations = json.dumps(binding.get("expectations") or {}, sort_keys=True)
     try:
         proc = subprocess.run(
-            [sys.executable, "-I", str(script), str(lib_path)],
+            [sys.executable, "-I", str(script), str(lib_path), expectations],
             input=bytes(raw),
             capture_output=True,
             timeout=_STRICT_PROBE_TIMEOUT_SECONDS,
@@ -254,19 +470,25 @@ def strict_native_warning_probe(raw: bytes) -> StrictProbeResult:
     except subprocess.TimeoutExpired as exc:
         return StrictProbeResult(
             available=False, status="FAILED", detail=f"probe timeout: {exc}",
-            library=str(lib_path), library_source=str(lib.get("source", "")),
+            library=str(lib_path), library_source=source, abi=binding,
         )
     except OSError as exc:
         return StrictProbeResult(
             available=False, status="FAILED", detail=f"probe spawn failed: {exc}",
-            library=str(lib_path), library_source=str(lib.get("source", "")),
+            library=str(lib_path), library_source=source, abi=binding,
         )
     stderr_tail = (proc.stderr or b"").decode("utf-8", errors="replace").strip()[-300:]
+    if proc.returncode == 96:
+        return StrictProbeResult(
+            available=False, status="ABI_UNVERIFIED",
+            detail=f"libjpeg reported an ABI/version mismatch: {stderr_tail}",
+            library=str(lib_path), library_source=source, abi=binding,
+        )
     if proc.returncode != 0:
         return StrictProbeResult(
             available=True, status="FAILED",
             detail=f"libjpeg fatal error in probe (exit {proc.returncode}): {stderr_tail}",
-            library=str(lib_path), library_source=str(lib.get("source", "")),
+            library=str(lib_path), library_source=source, abi=binding,
         )
     try:
         line = (proc.stdout or b"").decode("utf-8", errors="replace").strip().splitlines()[-1]
@@ -275,25 +497,31 @@ def strict_native_warning_probe(raw: bytes) -> StrictProbeResult:
         return StrictProbeResult(
             available=True, status="FAILED",
             detail=f"malformed probe output: {exc}",
-            library=str(lib_path), library_source=str(lib.get("source", "")),
+            library=str(lib_path), library_source=source, abi=binding,
         )
     status = str(doc.get("status", "FAILED"))
+    if status == "ABI_UNVERIFIED":
+        return StrictProbeResult(
+            available=False, status="ABI_UNVERIFIED",
+            detail=str(doc.get("detail", "child rejected the native ABI identity")),
+            library=str(lib_path), library_source=source, abi=binding,
+        )
     if status == "FAILED":
         return StrictProbeResult(
             available=True, status="FAILED",
             detail=str(doc.get("detail", "probe reported failure")),
-            library=str(lib_path), library_source=str(lib.get("source", "")),
+            library=str(lib_path), library_source=source, abi=binding,
         )
     warnings_count = doc.get("warnings", 0)
     if not isinstance(warnings_count, int) or warnings_count < 0:
         return StrictProbeResult(
             available=True, status="FAILED", detail="probe warnings count malformed",
-            library=str(lib_path), library_source=str(lib.get("source", "")),
+            library=str(lib_path), library_source=source, abi=binding,
         )
     detail = stderr_tail if warnings_count > 0 else ""
     return StrictProbeResult(
         available=True, status=str(status), warnings=int(warnings_count), detail=detail,
-        library=str(lib_path), library_source=str(lib.get("source", "")),
+        library=str(lib_path), library_source=source, abi=binding,
     )
 
 
@@ -562,7 +790,21 @@ def inspect_jpeg_bytes(
         "detail": probe.detail,
         "library": probe.library,
         "library_source": probe.library_source,
+        "abi": probe.abi,
     }
+    if probe.status == "ABI_UNVERIFIED":
+        return _reject(
+            "STRICT_PROBE_ABI_UNVERIFIED",
+            f"strict native probe ABI unverified: {probe.detail}",
+            byte_length=len(raw),
+            bytes_sha256=digest,
+            detected_format="JPEG",
+            width=width,
+            height=height,
+            pixel_count=pixel_count,
+            decoder=identity,
+            strict_probe=probe_record,
+        )
     if not probe.available:
         return _reject(
             "STRICT_NATIVE_PROBE_UNAVAILABLE",

@@ -1,0 +1,29 @@
+{
+  "actual_bytes": 11050,
+  "actual_sha256": "4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 37975,
+  "compatible_tags": [
+    "py3-none-any"
+  ],
+  "declared_bytes": 11050,
+  "dist_info": "six-1.17.0.dist-info",
+  "download_attempts": 1,
+  "expected_bytes": null,
+  "expected_bytes_source": null,
+  "expected_sha256": "4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274",
+  "filename": "six-1.17.0-py2.py3-none-any.whl",
+  "final_url": "https://files.pythonhosted.org/packages/b7/ce/149a00dd41f10bc29e5921b496af8b574d8413afcd5e30dfa0ed46c2cc5e/six-1.17.0-py2.py3-none-any.whl",
+  "metadata_name": "six",
+  "metadata_version": "1.17.0",
+  "pin": "six==1.17.0",
+  "redirect_chain": [],
+  "size_source": "HTTPS_Content-Length",
+  "source_url": "https://files.pythonhosted.org/packages/b7/ce/149a00dd41f10bc29e5921b496af8b574d8413afcd5e30dfa0ed46c2cc5e/six-1.17.0-py2.py3-none-any.whl",
+  "status": "PASS",
+  "wheel_index": 98,
+  "wheel_tags": [
+    "py2-none-any",
+    "py3-none-any"
+  ]
+}

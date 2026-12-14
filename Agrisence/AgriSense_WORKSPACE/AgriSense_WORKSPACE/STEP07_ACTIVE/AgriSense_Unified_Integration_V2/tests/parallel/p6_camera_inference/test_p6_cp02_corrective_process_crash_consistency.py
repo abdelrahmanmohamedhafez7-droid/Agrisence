@@ -306,3 +306,95 @@ def test_r09_case_f_corrupt_stored_bytes_detected_by_fresh_process(tmp_path, val
         "CORRUPT_EXISTING_OBJECT", "COMMITTED_RECEIPT_STORED_BYTES_UNREADABLE",
         "COMMITTED_RECEIPT_STORED_BYTES_INCONSISTENT",
     )
+
+
+# --------------------------------------------------------------------------- #
+# Case G — same-content retry from two INDEPENDENT processes (Directive 04)
+#
+# CP02 residual A3: prove that two independent OS processes ingesting the
+# IDENTICAL content for the same capture produce EXACTLY ONE committed durable
+# receipt; the second process returns the IDENTICAL receipt (no second terminal
+# receipt row), and a third FRESH process verifies both the single row and the
+# stored bytes. This is the "retry after a crash/response loss" control, kept
+# alongside the conflict (Case E) and SIGKILL (Cases A–D) controls.
+# --------------------------------------------------------------------------- #
+def test_r09_case_g_same_content_sequential_two_process_retry_one_receipt(
+    tmp_path, valid_jpeg, valid_digest,
+):
+    root = _fresh_root(tmp_path)
+    first = _run_ingest(
+        tmp_path, root, payload_kind="valid_jpeg",
+        clock_utc="2026-12-14T10:00:00Z", name="first",
+    )
+    assert first["accepted"] is True
+    assert first["idempotent"] is False
+    assert first["receipt_id"]
+    # Second, independent OS process: same capture, same bytes, later clock.
+    # A fresh commit would produce a different receipt_id/receipt_time; the
+    # correct behavior is to return the FIRST receipt unchanged.
+    second = _run_ingest(
+        tmp_path, root, payload_kind="valid_jpeg",
+        clock_utc="2026-12-14T11:30:00Z", name="second",
+    )
+    assert second["accepted"] is True
+    assert second["idempotent"] is True
+    assert second["receipt_id"] == first["receipt_id"]
+    assert second["bytes_sha256"] == first["bytes_sha256"] == valid_digest
+    assert second["conflict_recorded"] is False
+    # Third, fresh process observes exactly one durable receipt and no conflict.
+    snap = _verify(tmp_path, root, digest=valid_digest, name="verify")
+    assert snap["row_count"] == 1
+    assert snap["receipt"] is not None
+    assert snap["receipt"]["receipt_id"] == first["receipt_id"]
+    assert snap["receipt"]["status"] == "durable"
+    assert snap["receipt"]["receipt_time_utc"] == "2026-12-14T10:00:00Z"
+    assert snap["conflict_count"] == 0
+    assert snap["bytes_present"] and snap["bytes_sha_match"]
+
+
+def test_r09_case_g_same_content_concurrent_two_processes_one_receipt(
+    tmp_path, valid_digest,
+):
+    root = _fresh_root(tmp_path)
+    cfg = {
+        "root": str(root), "payload": "valid_jpeg", "gate_stdin": True,
+        "admission": {"node_id": "cam-1", "boot_id": "cb1", "binding_revision": 1},
+    }
+    cfg_a = _write_cfg(tmp_path, "same_a", dict(cfg, clock_utc="2026-12-14T12:00:00Z"))
+    cfg_b = _write_cfg(tmp_path, "same_b", dict(cfg, clock_utc="2026-12-14T12:05:00Z"))
+    proc_a = _spawn_worker("ingest", cfg_a)
+    proc_b = _spawn_worker("ingest", cfg_b)
+    marker_a = _wait_line(proc_a)
+    marker_b = _wait_line(proc_b)
+    assert marker_a.get("ready") and marker_b.get("ready")
+    for proc in (proc_a, proc_b):
+        proc.stdin.write(b"G")
+        proc.stdin.flush()
+    out_a = json.loads(proc_a.stdout.readline())
+    out_b = json.loads(proc_b.stdout.readline())
+    proc_a.wait(timeout=60)
+    proc_b.wait(timeout=60)
+    assert proc_a.returncode == 0 and proc_b.returncode == 0
+
+    # Both processes succeed, EXACTLY ONE of them was the committing process,
+    # and both return the identical receipt id — no conflict is recorded.
+    assert out_a["accepted"] is True and out_b["accepted"] is True
+    assert out_a["conflict_recorded"] is False and out_b["conflict_recorded"] is False
+    committing = [o for o in (out_a, out_b) if o["idempotent"] is False]
+    idempotent = [o for o in (out_a, out_b) if o["idempotent"] is True]
+    assert len(committing) == 1, (out_a, out_b)
+    assert len(idempotent) == 1, (out_a, out_b)
+    assert out_a["receipt_id"] == out_b["receipt_id"] == committing[0]["receipt_id"]
+    assert out_a["bytes_sha256"] == out_b["bytes_sha256"] == valid_digest
+
+    # Fresh-process verification: exactly ONE durable row, no orphans, no conflict.
+    snap = _verify(tmp_path, root, digest=valid_digest, name="verify")
+    assert snap["row_count"] == 1
+    assert snap["conflict_count"] == 0
+    assert snap["receipt"]["receipt_id"] == committing[0]["receipt_id"]
+    assert snap["receipt"]["status"] == "durable"
+    assert snap["bytes_present"] and snap["bytes_sha_match"]
+    # The conservative orphan scan lists every object in the scope; exactly one
+    # object (the committed receipt's) must exist and no temp/partial files.
+    assert snap["orphan_count"] == 1, snap["orphans"]
+    assert snap["orphans"] == [snap["receipt"]["storage_object_key"]]

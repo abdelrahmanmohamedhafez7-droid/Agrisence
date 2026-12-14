@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 22985,
+  "archive_payload_sha256": "7f2c920b4f1d4dc2f2bdf8aae6c8fe116dee62e2492a0d94f80c9e4413c186c5",
+  "archive_record_sha256": "e6b83371773a2e01fc8ae16f7b19851739b619d6f3430b05a6250415cf802f29",
+  "archive_seq": 81,
+  "archive_sha256": "8e124f974786f831d6043728e38296969d3579db8896fe004682f5758e613581",
+  "filename": "markupsafe-3.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/home/user/p1-d04-runtime/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/home/user/p1-d04-runtime/.p1-wheel-install-yenp5o06/wheelhouse",
+      "-r",
+      "/home/user/p1-d04-runtime/.p1-wheel-install-yenp5o06/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 426,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "c670082270acd651ab7c3f1b8e8c9903cc61ba36e1ea9418b63d81a7e0fb672b",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 16957722624,
+      "installation_expansion_reserve_bytes": 134588,
+      "reserved_free_bytes": 805440956
+    },
+    "requirement_lines": [
+      "MarkupSafe==3.0.4 --hash=sha256:8e124f974786f831d6043728e38296969d3579db8896fe004682f5758e613581"
+    ],
+    "requirements_sha256": "1998dcf6630d84ec113d0d6e2003f249cd6dde6d88b1511565756d7f165f1fcc",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "MarkupSafe",
+        "installed_version": "3.0.4",
+        "pin": "MarkupSafe==3.0.4"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "MarkupSafe==3.0.4",
+  "status": "PASS",
+  "wheel_index": 41
+}

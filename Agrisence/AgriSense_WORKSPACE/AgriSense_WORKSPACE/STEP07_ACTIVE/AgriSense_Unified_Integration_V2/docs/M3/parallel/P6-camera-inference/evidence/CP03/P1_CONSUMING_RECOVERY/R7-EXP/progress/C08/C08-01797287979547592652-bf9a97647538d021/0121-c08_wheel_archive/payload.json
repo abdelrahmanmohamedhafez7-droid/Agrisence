@@ -1,0 +1,28 @@
+{
+  "actual_bytes": 58132,
+  "actual_sha256": "959bf4adf6fe1308e4bd739e722236b0d1ec8392e2cefad33ff70c311380b9b6",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 350617,
+  "compatible_tags": [
+    "py3-none-any"
+  ],
+  "declared_bytes": 58132,
+  "dist_info": "nvidia_ml_py-13.615.71.dist-info",
+  "download_attempts": 1,
+  "expected_bytes": null,
+  "expected_bytes_source": null,
+  "expected_sha256": "959bf4adf6fe1308e4bd739e722236b0d1ec8392e2cefad33ff70c311380b9b6",
+  "filename": "nvidia_ml_py-13.615.71-py3-none-any.whl",
+  "final_url": "https://files.pythonhosted.org/packages/53/a1/1681dfa1c904d4e3e72e51b55a0ff012d50b766843ef832d584abe2113c6/nvidia_ml_py-13.615.71-py3-none-any.whl",
+  "metadata_name": "nvidia-ml-py",
+  "metadata_version": "13.615.71",
+  "pin": "nvidia-ml-py==13.615.71",
+  "redirect_chain": [],
+  "size_source": "HTTPS_Content-Length",
+  "source_url": "https://files.pythonhosted.org/packages/53/a1/1681dfa1c904d4e3e72e51b55a0ff012d50b766843ef832d584abe2113c6/nvidia_ml_py-13.615.71-py3-none-any.whl",
+  "status": "PASS",
+  "wheel_index": 61,
+  "wheel_tags": [
+    "py3-none-any"
+  ]
+}

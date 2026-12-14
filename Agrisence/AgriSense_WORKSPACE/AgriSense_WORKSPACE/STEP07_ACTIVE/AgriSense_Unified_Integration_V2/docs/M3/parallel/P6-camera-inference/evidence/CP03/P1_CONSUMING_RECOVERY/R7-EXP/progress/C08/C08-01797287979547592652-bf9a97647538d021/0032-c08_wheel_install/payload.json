@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 159475,
+  "archive_payload_sha256": "c89489803ab67d30c87ede6f25535ce94995fefe7b3509d0e9db8ebd9e0b8b9b",
+  "archive_record_sha256": "c0c25bae0c33d32ca2dd5842156243c37283721d329dd8207fd479370740dc8e",
+  "archive_seq": 31,
+  "archive_sha256": "896f48462042bb4f162147eb8fac7e858753dc1f486765709baf105d70e4fc5b",
+  "filename": "fastapi-0.165.0-py3-none-any.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/home/user/p1-d04-runtime/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/home/user/p1-d04-runtime/.p1-wheel-install-ypol_bi6/wheelhouse",
+      "-r",
+      "/home/user/p1-d04-runtime/.p1-wheel-install-ypol_bi6/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 357,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "0b159b5bb3e239bfed4fcdd673c4e259507a06a11d3a8bd586962e96146cff1b",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 17146736640,
+      "installation_expansion_reserve_bytes": 1889414,
+      "reserved_free_bytes": 807195782
+    },
+    "requirement_lines": [
+      "fastapi==0.165.0 --hash=sha256:896f48462042bb4f162147eb8fac7e858753dc1f486765709baf105d70e4fc5b"
+    ],
+    "requirements_sha256": "d15506b7fcf894ed0156583261e1b004da70f867cda133824b3ee22d727de06d",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "fastapi",
+        "installed_version": "0.165.0",
+        "pin": "fastapi==0.165.0"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "fastapi==0.165.0",
+  "status": "PASS",
+  "wheel_index": 16
+}

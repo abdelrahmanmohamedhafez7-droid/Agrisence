@@ -1,0 +1,105 @@
+P6 CP03 Directive 04 — worker lifecycle controls (test groups A–D, F)
+date_utc=2026-12-14T23:25:58Z
+entry_head=682090a3809a0153022b46b717609303071619a7
+entry_tree=e4aac84c94e397103020f4d98ccce51fc7c6e154
+code=scripts/parallel/p6_camera_inference/p6_inference_worker.py
+contract_version=p6-cp03-worker/1.0 result_contract_version=p6-cp03-result/1.0 handoff=p6-cp03-handoff/1.0
+
+== Durable job states (Directive 04) ==
+PENDING / CLAIMED_OR_RUNNING / RETRY_PENDING / SUCCEEDED / INCONCLUSIVE /
+UNAVAILABLE_OR_DEGRADED / TERMINAL_FAILURE
+terminal={SUCCEEDED, INCONCLUSIVE, TERMINAL_FAILURE}; claimable={PENDING, RETRY_PENDING, UNAVAILABLE_OR_DEGRADED}
+transitions enforced under one SQLite BEGIN IMMEDIATE transaction per claim/complete;
+every transition appends an immutable inference_job_events row + inference_job_attempts row.
+
+== Lease / fencing / stale-worker prevention ==
+claim() requires:
+  - job is claimable OR (CLAIMED_OR_RUNNING with lease_expires_at_utc <= now -> takeover path)
+  - monotonic fencing_token+1 and attempt+1, new lease_id, lease_expires_at_utc = now + ttl
+  - refused LEASE_HELD while a live lease exists; ALREADY_TERMINAL for terminal jobs;
+    ILLEGAL_TRANSITION otherwise; INVALID_WORKER_ID / INVALID_LEASE_TTL fail closed
+complete() requires (all re-checked INSIDE the transaction):
+  - job state == CLAIMED_OR_RUNNING, non-terminal
+  - fencing_token == current job fencing_token else FENCED_OUT (event recorded)
+  - now < lease_expires_at_utc else LEASE_EXPIRED_FENCED_OUT (event recorded)
+  - payload job_id/capture_id/receipt_id/attempt.number/attempt.fencing_token/state/
+    result_digest all match the claimed attempt else RESULT_DIGEST_MISMATCH
+recover_expired(now) moves expired CLAIMED_OR_RUNNING -> RETRY_PENDING and closes the
+  attempt row with outcome=LEASE_EXPIRED (fresh-process safe).
+
+== Exactly-once terminal publication != exactly-once computation ==
+inference_results PRIMARY KEY job_id; the results INSERT and the job's terminal flip
+happen in the SAME transaction; a second terminal publish attempt returns ALREADY_TERMINAL /
+ALREADY_PUBLISHED and never rewrites the row. Two attempts (or two processes) may each run
+the predictor after a lease takeover; only the first fenced terminal publication is durable.
+Test: test_cp03_group_c_exactly_once_terminal_publication_single_process,
+      test_cp03_group_c_computation_may_repeat_pending_result_not_duplicated,
+      test_cp03_group_b_stale_fencing_token_publication_refused,
+      test_cp03_group_b_stale_worker_cannot_overwrite_current_terminal,
+      test_cp03_group_b_publication_after_lease_expiry_refused,
+      test_cp03_group_e_sigkill_before_publish_takeover_single_result.
+
+== Immutable result provenance (verbatim from approved wrapper/registry) ==
+result payload fields (result_digest = sha256(rfc8785 canonical payload minus result_digest)):
+  result_contract_version, execution_class (ACTUAL_APPROVED_MODEL_EXECUTION |
+  SYNTHETIC_FIXTURE_CONTROL), predictor, state, job_id, capture_id, receipt_id, scope,
+  crop, expected_model_version, jpeg{bytes_sha256, byte_length, media_type,
+  protected_object_key}, model{registry_pin{registry_path, registry_sha256, crop,
+  registry_key, version, weights_sha256, detector_sha256}, artifact_type, architecture,
+  release_status, confidence_unit, artifacts{weights, detector, class_names,
+  implementation, frozen_policy, portable_preprocessing each with sha256+bytes},
+  class_map{classes, class_count, class_map_sha256}, preprocessing{spec, spec_sha256},
+  policy{release_status, frozen_policy_sha256}}, runtime{python_version,
+  python_implementation, platform, system, machine, release, executable_realpath,
+  packages{torch, torchvision, ultralytics, numpy, Pillow}, decoder, decoder_abi,
+  cpu_policy, cpu_policy_ok, torch{torch_loaded, torch_cuda_available,
+  torch_num_threads}}, attempt{number, fencing_token, worker_id, lease_id,
+  started_at_utc, completed_at_utc}, prediction (verbatim dict or null), decode (verbatim
+  or null), failure{reason_code, detail} or null, result_digest.
+No fabrication: a failed/refused run publishes prediction=null; an inconclusive model
+abstention publishes predicted_class=null, confidence=0.0 with state=INCONCLUSIVE; a
+contract violation (class not in registry, confidence out of [0,1] or non-finite, wrong
+model_version/crop_type/status) is TERMINAL_FAILURE with prediction=null.
+
+== Handoff consumption (never trusted) ==
+accept_handoff(handoff, admission, authority):
+  - requires handoff_version == p6-cp03-handoff/1.0, classification == PROPOSED_NOT_EXECUTED,
+    inference_state == NOT_STARTED, receipt_status == durable, receipt_identity_policy ==
+    p6-receipt-identity/1.0, receipt_identity_fields == STORE.RECEIPT_IDENTITY_FIELDS,
+    non-empty requires_worker_revalidation, bounded receipt_id/capture_id;
+    refuses any inference-result key (predicted_class, confidence, prediction, result,
+    result_digest, …) as HANDOFF_CARRIES_INFERENCE_RESULT
+  - RE-READS authoritative bytes via CP02 P6UploadIngestionService.read_scoped_bytes
+    (authority-derived scope; forged/unreadable receipt -> AUTHORITATIVE_READ_REFUSED)
+  - compares 15 handoff fields field-by-field against the authoritative receipt
+    (capture_id, job_id, lease_id, node_id, boot_id, binding_revision, protocol_version,
+    image_contract_version, media_type, bytes_sha256, byte_length, protected_object_key,
+    scope, receipt_status, authority_id) -> HANDOFF_RECEIPT_MISMATCH names every difference
+  - re-verifies reread bytes length+digest, re-validates with the approved decoder
+    (JPEG.inspect_jpeg_bytes incl. strict native ABI binding), re-pins model version to
+    the active registry entry (and the lane REGISTRY_ACTIVE_VERSIONS) -> MODEL_VERSION_*
+  - deterministic job_id = "infjob-" + sha256(rfc8785({worker_protocol_version,
+    handoff_version, receipt_id, capture_id, scope, bytes_sha256, byte_length,
+    expected_model_version, receipt_identity_policy})) — independent of clock/worker/process.
+
+== Test evidence (all pass) ==
+group A (handoff consumption + authoritative revalidation): 60 tests
+  tests/parallel/p6_camera_inference/test_p6_cp03_worker_group_a_handoff.py
+group B (durable state machine + lease/fencing/stale worker): 24 tests
+  tests/parallel/p6_camera_inference/test_p6_cp03_worker_group_b_state_machine.py
+group C (immutable provenance + exactly-once publication): 27 tests (incl. 13 parametrised
+  contract-violation cases)
+  tests/parallel/p6_camera_inference/test_p6_cp03_worker_group_c_provenance.py
+group D (CPU-masked policy + real approved model execution): 9 tests (4 policy/any-env +
+  5 ACTUAL_APPROVED_MODEL_EXECUTION: cucumber classifier+detector, tomato classifier,
+  real worker path cucumber, real worker path tomato, no-fabrication contract failure)
+  tests/parallel/p6_camera_inference/test_p6_cp03_worker_group_d_real_model.py
+group F (store hardening + untrusted-data + disposable mutants): 13 tests
+  tests/parallel/p6_camera_inference/test_p6_cp03_worker_group_f_hardening.py
+real execution output recorded verbatim in 07_ACTUAL_MODEL_EXECUTION.txt.
+
+== Evidence tiers ==
+ACTUAL_ISOLATED_IMPLEMENTATION (groups A/B/C/E/F store + process behavior)
+SYNTHETIC_FIXTURE_CONTROL (FixturePredictor doubles — execution_class carried in payload)
+ACTUAL_APPROVED_MODEL_EXECUTION (group D real-model tests + 07 evidence)
+No QUALIFIED_REAL_MODEL_EXECUTION / INTEGRATED_SYSTEM_EXECUTION / PHYSICAL_HARDWARE_EXECUTION claimed.

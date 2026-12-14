@@ -1,0 +1,44 @@
+P6 CP03 Directive 04 entry binding
+date_utc=2026-12-14T22:26:35Z
+repository=abdelrahmanmohamedhafez7-droid/Agrisence
+session_branch=arena/05177125-agrisence
+entry_head=682090a3809a0153022b46b717609303071619a7
+entry_full_tree=e4aac84c94e397103020f4d98ccce51fc7c6e154
+entry_parent=be5ba554f407591e41cdd66e555017de87004831
+expected_entry_head=682090a3809a0153022b46b717609303071619a7
+expected_entry_parent=be5ba554f407591e41cdd66e555017de87004831
+head_matches_expected=YES
+parent_matches_expected=YES
+working_tree_clean=YES (verified clean before any writes; the earlier inline check read NO only because the shell created this evidence file via output redirection first)
+base_head=3649cc69e16ecd49d80ca08a0bf806738a1f888f
+base_tree=f41eca13b8091dca88b2c2395d10127f47ee8036
+base_ancestor=YES
+previous_tested_head=de534d4a33cf159ed073528ace7aca7496ad2aaf
+previous_tested_tree=9ac3de525aa52f27e6b75cc79f73e2765a0b5570
+previous_tested_ancestor=YES
+entry_manifest_blob=fdbe8717979f30fa8168f0e4191443fbe73219ab
+entry_manifest_sha256=118a279380cf520efc2cf229b2659ced415b498f90607e0e3168fadba5a85609
+entry_manifest_entries=83
+cumulative_changed_files_vs_base=84
+commits_ahead_of_base=8
+allowlist_violations=0
+f01_accepted_blob=33b3d6330de56f6df14e97790a25e30c21a0f45f
+f01_accepted_sha256=2798037d7aad2626723f629da272a2e69f1ff33de180b95a8661a8f9b0a58452
+f01_unchanged_vs_base=YES
+
+== remote refs ==
+682090a3809a0153022b46b717609303071619a7	refs/heads/arena/05177125-agrisence
+d80f903eb4d980c8e21d64447c31fc904f860a86	refs/heads/main
+41db190a46bd7427c0077035df8d13c0ceb34a22	refs/heads/parallel/central-integration
+ad830a796473485dc0ca9c15db4dd8ba842e5fb4	refs/heads/parallel/p1-runtime-recovery
+3649cc69e16ecd49d80ca08a0bf806738a1f888f	refs/heads/parallel/p6-g03-camera-inference
+
+== frozen D03 subject correspondence ==
+entries=26 unchanged=26 changed=0
+
+== P1 refs ==
+p1_final=ad830a796473485dc0ca9c15db4dd8ba842e5fb4
+p1_executable_entry=f2b79f4580686f2c9b71614b335bb06bd35d9e1f
+p1_executable_tree=00fbfa908edb1cc0da76b8ddca8ef21e2c68f1d7
+p1_c01_ancestor_type=commit
+p1_c01_ancestor_of_entry=YES

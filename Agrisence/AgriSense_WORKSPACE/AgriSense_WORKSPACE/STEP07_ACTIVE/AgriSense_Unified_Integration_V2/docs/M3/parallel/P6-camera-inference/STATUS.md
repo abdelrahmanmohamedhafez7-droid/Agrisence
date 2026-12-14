@@ -1,113 +1,118 @@
 # P6 / G03 Camera & Inference Lane — Status
 
-**Checkpoint (current):** `P6_CP02_CORRECTIVE_CLOSURE`
-**Disposition:** `P6_CP02_CORRECTIVE_CLOSURE_PUBLISHED_PENDING_REVIEW`
-**Prior checkpoints (preserved in history):** `P6_CP01_SOURCE_AND_CONTRACT_INVENTORY` (`051c8124…`); `P6_CP01_CORRECTED_CP02_PROTECTED_UPLOAD_AND_CAPTURE_RECEIPT` (`c4a80c63…`, evidence readback `7f2c4ee8…`, manifest refresh `3e64ed1d…`)
+**Checkpoint (current):** `P6_CP03_INFERENCE_WORKER`
+**Disposition:** `P6_CP03_REAL_INFERENCE_WORKER_PUBLISHED_PENDING_REVIEW`
+**Prior checkpoints (preserved in history):** `P6_CP01_SOURCE_AND_CONTRACT_INVENTORY` (`051c8124…`); `P6_CP01_CORRECTED_CP02_PROTECTED_UPLOAD_AND_CAPTURE_RECEIPT` (`c4a80c63…`); `P6_CP02_PROTECTED_UPLOAD_AND_CAPTURE_RECEIPT` (`7f2c4ee8…`, manifest refresh `3e64ed1d…`); `P6_CP02_CORRECTIVE_CLOSURE` (`de534d4a…`, readback `9540eb0d…`, manifest refresh `be5ba554…`, entry `682090a3…`)
 **Lane:** independent P6 engineering lane (`parallel/p6-g03-camera-inference` official ref; session execution `arena/05177125-agrisence`)
-**Authority:** independent P6 Central. General Central owns F04/F05, final shared integration and integrated acceptance.
-**Boundaries:** no merge, no production, no physical actuation, no cold runtime recovery, no model retraining, no dependency repin, no other-lane modification, **no CP03 substantive implementation** (read-only readiness probe only).
+**Authority:** independent P6 Central (Directive 04, authority `INDEPENDENT_P6_CENTRAL`). General Central owns F04/F05, final shared integration and integrated acceptance.
+**Boundaries:** CP03 implementation + approved model loading/execution authorized; one bounded P1 consuming-allocation recovery used; **no** dependency repin, **no** model retraining, **no** official-ref advancement, **no** shared-path modification, **no** merge, **no** production, **no** physical actuation.
 
 ---
 
-## 1. Entry / session binding (Directive 03)
+## 1. Entry / session binding (Directive 04)
 
 | Field | Value |
 |---|---|
 | Repository | `abdelrahmanmohamedhafez7-droid/Agrisence` |
 | Actual session branch | `arena/05177125-agrisence` |
 | Official ref | `refs/heads/parallel/p6-g03-camera-inference` (left at base `3649cc69…`; NOT advanced) |
-| Entry HEAD (Directive 03) | `3e64ed1d04681d6a2e0fa2792c9ca5a6758182de` (manifest refresh; tree `028bb44c58ac208d1b673d8bdf05128e58ad0549`, parent `7f2c4ee8…`) |
-| Previous tested candidate | `c4a80c63fea21d534bed9a0cb115bc8ec90f235f` (tree `854f21e4…`) — remains ancestor |
-| Base ancestry | `3649cc69…` is ancestor of entry (YES); `c4a80c63…` is ancestor of entry (YES) |
+| Entry HEAD (Directive 04) | `682090a3809a0153022b46b717609303071619a7` (tree `e4aac84c94e397103020f4d98ccce51fc7c6e154`, parent `be5ba554…`) |
+| Previous tested candidate | `de534d4a33cf159ed073528ace7aca7496ad2aaf` (tree `9ac3de52…`) — remains ancestor |
+| Base ancestry | `3649cc69…` is ancestor of entry (YES); `de534d4a…` is ancestor of entry (YES) |
 | Accepted F01 source blob | `33b3d6330de56f6df14e97790a25e30c21a0f45f` (file SHA-256 `2798037d7aad2626723f629da272a2e69f1ff33de180b95a8661a8f9b0a58452`) — UNCHANGED |
-| Entry manifest (blob / sha) | blob `9ff4662f…`, sha256 `da183bf71d4db1d0e58e62c1069f5a2082c1e04d8e9ee086afc3bcd132bfa001` (60 entries, valid 60/60) |
-| Published subject commit (Directive 03) | `de534d4a33cf159ed073528ace7aca7496ad2aaf` (tree `9ac3de525aa52f27e6b75cc79f73e2765a0b5570`, parent `3e64ed1d…`) — corrective code, tests, evidence, packet docs, manifest (82 entries, sha256 `089cbd2d…`) |
-| Readback commit | `9540eb0d4a3780c11e8ae7c1eb626c8eed9489c6` (evidence-only: `10_AUTHENTICATED_READBACK.txt`) |
-| Manifest refresh commit(s) | `be5ba554f407591e41cdd66e555017de87004831` (83 entries, sha256 `42952b4c3947df48c3f9fea012eaec0c4fb61ccc81e8088e08d7079d45de035d`, valid 83/83) and any later manifest-only refresh |
+| Entry manifest (blob / sha / entries) | blob `fdbe8717…`, sha256 `118a279380cf520efc2cf229b2659ced415b498f90607e0e3168fadba5a85609`, 83 entries |
+| Directive 03 frozen subject correspondence | 26/26 unchanged (0 changed) |
 
-Entry binding evidence: `evidence/CP02_CORRECTIVE/01_ENTRY_BINDING.txt`. Original failures reproduced before any fix: `evidence/CP02_CORRECTIVE/02_ORIGINAL_FAILURE_REPRODUCERS.txt`; post-fix transition on the same inputs: `evidence/CP02_CORRECTIVE/03_POST_FIX_TRANSITION.txt`.
+Entry binding evidence: `evidence/CP03/01_ENTRY_BINDING.txt` (entry head/tree/parent verified before any write; remote refs recorded).
 
-## 2. Directive 03 — corrective closure (P6-R05..R09)
+## 2. Directive 04 — CP03 independent real inference worker (P6-R10..R14)
 
-| Requirement | Disposition | Correction | Evidence |
+| Requirement | Disposition | Implementation | Evidence |
 |---|---|---|---|
-| P6-R05 receipt identity conservation | **CLOSED** | ONE comparison policy (`RECEIPT_IDENTITY_FIELDS` / `identities_match`) over 12 fields (scope, capture_id, job_id, node_id, boot_id, binding_revision, protocol_version, image_contract_version, media_type, byte_length, bytes_sha256, storage_object_key) enforced in pre-check, in-transaction, on the retry result, in authoritative read and in CP03 handoff. Each identity field is a discriminator; the conflict audit row names `mismatch_field`. Lease renewal + session reconnect stay idempotent (PROPOSED semantics, recorded not invented). | `test_p6_cp02_corrective_receipt_identity.py` (8); mutants M5/M9 |
-| P6-R06 private-root / descendant / sidecar / fd hardening | **CLOSED** | Pre-existing root must be real 0700 owned by the user (never silently chmodded); absent root created + verified; root `(dev,ino)` identity bound + re-verified (`STORE_ROOT_REPLACED`); every descendant dir fstat-validated after `O_NOFOLLOW` (`SYMLINK_OR_NONDIR_ESCAPE`, `UNSAFE_DIRECTORY_*`); stored object validated regular/owner/0600 (`OBJECT_NOT_REGULAR`, `UNSAFE_OBJECT_*`); receipt DB + `-journal/-wal/-shm` sidecars refused when symlink/non-regular/foreign/loose; `_open_dir_chain` returns only the leaf fd and closes intermediates on success + failure. | `test_p6_cp02_corrective_storage_hardening.py` (14); mutant M6 |
-| P6-R07 enforced decoder pin + strict decode | **CLOSED** | Pinned Pillow 13.0.0 is ENFORCED (`DECODER_NOT_APPROVED`, no durable receipt when version/native capability unapproved or package missing); truncated recovery forced off + global state restored; warnings are rejections (`DECODER_WARNING`); strict native warning probe against the approved wheel's own bundled libjpeg-turbo (`p6_jpeg_strict_probe.py`, isolated `python -I` child, reads `num_warnings`) closes the mid-stream-truncation+EOI case (`JPEG_DECODER_WARNINGS`); fail-closed when the probe cannot run. Exact 916-byte reproducer now rejected; exact 15,728,640-byte positive + encoding variants preserved. No new dependency, no re-encoding. | `test_p6_cp02_corrective_decoder_gate.py` (15); `05_DECODER_PROVENANCE_D03.txt`; mutant M7 |
-| P6-R08 authoritative scope/read + commit-boundary revalidation | **CLOSED** | `OwnerCaptureAuthorityFixture` authoritative records (deployment/enrollment/capture/lease chain) verified by `check_admission`/`verify`; `read_scoped_bytes(*, admission, receipt_id, capture_id, authority)` has NO caller scope or receipt object — scope derives from the authority; bounded ref validated; trusted receipt lookup; durable+correspondence+object-key+digest/length checks before bytes; `commit_or_get(precommit_check=...)` runs the final admission revalidation INSIDE `BEGIN IMMEDIATE` before INSERT and rolls back on refusal; `ManualClock.advance()` drives expiry-between-admission-and-commit. | `test_p6_cp02_corrective_authoritative_read.py` (17); mutant M8 |
-| P6-R09 real worker-process crash consistency | **CLOSED** | `p6_cp02_worker.py` (not collected) runs as a real separate Linux process; deterministic pipe failpoints then `SIGKILL`; state inspected by a FRESH `verify` process; cases A–F incl. FIFO-free stdin pipe gate for concurrent conflicting workers. Process death + filesystem state only; NO power-loss claim. | `test_p6_cp02_corrective_process_crash_consistency.py` (7) |
+| CP02 residual — native strict probe ABI binding | **CLOSED** | `p6_jpeg_validator.py` + `p6_jpeg_strict_probe.py`: platform (Linux/x86_64/LE/64-bit), actual libjpeg sha `cc04bc42…`, JPEG API 6.2, libjpeg-turbo 3.2.0; unknown identity → `STRICT_PROBE_ABI_UNVERIFIED`; malformed `b923a19d…` (916 B) rejected, 15-MiB valid accepted; ldd-first bundled discovery + mapped-object membership | `02_CP02_RESIDUAL_CONTROLS.txt`; 13 A2 tests; residual bundle 37 passed |
+| CP02 residual — same-content two-process retry | **CLOSED** | process-crash Case G (sequential + concurrent gated real processes): one committed receipt, identical receipt, no second terminal receipt, fresh-process verify; conflict + SIGKILL controls kept | `02_CP02_RESIDUAL_CONTROLS.txt`; `test_p6_cp02_corrective_process_crash_consistency.py` (9 tests) |
+| CP03 handoff consumption + authoritative revalidation | **CLOSED (isolated candidate)** | `p6_inference_worker.py`: handoff is a hint; `read_scoped_bytes` re-read; 15-field compare; decoder re-validation; registry pin; deterministic `job_id` | 08; group A 60 tests |
+| CP03 durable job states + lease/fencing/stale-worker prevention | **CLOSED (isolated candidate)** | `InferenceJobStore`: PENDING/CLAIMED_OR_RUNNING/RETRY_PENDING/SUCCEEDED/INCONCLUSIVE/UNAVAILABLE_OR_DEGRADED/TERMINAL_FAILURE; monotonic fencing token + attempt + lease; fenced `complete()`; `recover_expired`; real-process SIGKILL/takeover | 08, 09; groups B 24, E 6 |
+| Exactly-once terminal publication ≠ exactly-once computation | **CLOSED (publication only)** | results PK `job_id` + terminal flip in one transaction; second publish → ALREADY_TERMINAL; computation may repeat after takeover (explicitly stated) | 08, 09; groups B/C/E |
+| Immutable result provenance | **CLOSED (isolated candidate)** | canonical payload + `result_digest`; job/capture/receipt ids, scope, JPEG sha+len, crop, model/artifact shas, registry pin, class-map/preprocess/policy version, runtime identity, attempt, UTC | 07, 08; group C 27 tests |
+| No fabricated results | **CLOSED** | verbatim prediction or null; INCONCLUSIVE = null label/0.0; TERMINAL_FAILURE null prediction; execution_class explicit | 07; groups C/D/F |
+| Real approved model execution, CPU-masked | **DONE — ACTUAL_APPROVED_MODEL_EXECUTION** | `ApprovedModelPredictor` in P1-qualified consuming runtime: cucumber classifier + YOLO detector, tomato classifier; `CUDA_VISIBLE_DEVICES=-1`, `YOLO_AUTOINSTALL=False`, thread caps, `torch.set_num_threads(1)` | 03, 04, 05, 07; group D (5 real tests) |
+| Real worker path per crop | **DONE — ACTUAL_APPROVED_MODEL_EXECUTION** | valid JPEG → durable receipt → admission → claim → real inference → persisted terminal result → authoritative readback (cucumber and tomato) | 07; group D |
+| Worker test groups A–F | **DONE** | 139 worker tests (+13 residual A2 +2 Case G = 154 new; 369 total) | 08, 09, 11 |
+| Interface proposals G02/G01/P2/P7 | **PROPOSED** | `INTERFACE_REGISTER.md` IF-P6-CP03-01..-04 | register |
+| Evidence records | **DONE** | `evidence/CP03/01..13` + 12a | evidence dir |
 
-## 3. Corrective modules (all under `scripts/parallel/p6_camera_inference/`)
+## 3. CP03 modules (all under `scripts/parallel/p6_camera_inference/`)
 
-- `p6_capture_admission.py` — new authority/binding API: `OwnerCaptureAuthorityFixture`, `DeviceEnrollment`, `CaptureRecord`, `LeaseRecord` (supersede chain), `CaptureBinding`, `ManualClock`/`SystemUTCClock`, `check_read_authorization`, `validate_admission_at_commit_boundary`, `default_fixture_authority`. Fixture authority labelled `P6_FIXTURE_CAPTURE_AUTHORITY_NOT_DEPLOYED_G01_G02`; F01 wire grammar unchanged.
-- `p6_jpeg_validator.py` — enforced approved-decoder gate, strict settings, warning rejection, strict native probe integration (`StrictProbeResult`, `strict_native_warning_probe`, `_bundled_libjpeg_path`).
-- `p6_jpeg_strict_probe.py` — NEW isolated child probe against the wheel's bundled libjpeg-turbo (`num_warnings`).
-- `p6_protected_storage.py` — one identity policy (`RECEIPT_IDENTITY_FIELDS`, `request_identity`, `receipt_identity_of`, `identities_match`, `identity_mismatch_field`), private-root/descendant/object/DB/sidecar hardening, identity-bound root + DB, fd-safe `_open_dir_chain`, confined orphan scan, `ReceiptPrecommitRefused`, `after_insert`/`precommit_check` commit hooks, `lookup_by_receipt_id`, `list_conflicts` with `mismatch_field`.
-- `p6_upload_service.py` — authority-aware ingest; identity-based pre-check with `conflict_field`; commit-boundary revalidation; retry-result identity verification (`RECEIPT_IDENTITY_MISMATCH`); authority-derived `read_scoped_bytes`; enriched CP03 handoff (identity policy/fields, status, authority id).
-- `p6_retention_proposal.py`, `p6_p7_event_proposal.py`, `p6_manifest_tool.py`, `p6_contract_seam.py`, `__init__.py` — unchanged from CP02/CP01-corrective.
+- `p6_inference_worker.py` — NEW (96,357 B): `HANDOFF_VERSION p6-cp03-handoff/1.0`, `WORKER_PROTOCOL_VERSION p6-cp03-worker/1.0`, `RESULT_CONTRACT_VERSION p6-cp03-result/1.0`; `ApprovedModelPredictor`, `InferenceJobStore` (SQLite `inference_jobs.sqlite3`), `P6InferenceWorker` (`accept_handoff`, `process`, `read_terminal_result`), `runtime_identity`, `cpu_policy_check/snapshot`, `deterministic_job_id`, `seal_result_payload`/`compute_result_digest`.
+- `p6_jpeg_validator.py` — `_ldd_libjpeg` restored as first discovery step; `_bundled_libjpeg_path` must resolve inside `pillow.libs` AND equal the image extension's ldd dependency else `foreign_dependency`; `native_abi_binding()` binds only a mapped libjpeg object (`proc_maps_libjpeg_objects`).
+- `p6_jpeg_strict_probe.py` — ABI profile binding (platform, libjpeg sha, API 6.2, turbo 3.2.0), exit 96/97, `--abi-only`.
+- Other modules (`p6_capture_admission.py`, `p6_protected_storage.py`, `p6_upload_service.py`, `p6_retention_proposal.py`, `p6_p7_event_proposal.py`, `p6_manifest_tool.py`, `p6_contract_seam.py`, `__init__.py`) unchanged since Directive 03.
 
-## 4. Tests actually executed (Directive 03, frozen subject)
+## 4. Tests actually executed (Directive 04, frozen subject)
 
-Runtime class: **ORDINARY_DEVELOPMENT_CONTRACT_TEST_ENV** — Debian 12 x86_64, disposable venv `/tmp/agrisense_p6_cp01_venv`, CPython 3.11.2, `pytest 9.2.0`, `rfc8785 0.1.4`, `jsonschema 4.25.1`, **Pillow 13.0.0** (approved decoder wheel sha256 `a625df9a…`), `sqlite3 3.40.1`.
+Runtime classes: **QUALIFIED_CONSUMING_RUNTIME** `/home/user/p1-d04-runtime` (CPython 3.12.12, torch 2.11.0+cu130, torchvision 0.26.0, ultralytics 8.4.192, numpy 2.1.3, Pillow 13.0.0, libjpeg-turbo 3.2.0 sha `cc04bc42…`; CPU-masked env; `R7-EXP` recovery manifest `ecad5d9e…`) and **ORDINARY_DEVELOPMENT_CONTRACT_TEST_ENV** `/tmp/agrisense_p6_cp01_venv` (CPython 3.11.2, pytest 9.2.0, rfc8785 0.1.4, jsonschema 4.25.1, Pillow 13.0.0; no torch → 5 real-model tests skip, never faked).
 
-Subject frozen in `evidence/CP02_CORRECTIVE/07_FROZEN_SUBJECT_D03.tsv` (26 executable files: 10 scripts + 16 tests/support) BEFORE the acceptance run; verified unchanged after (0 changed).
+Subject frozen in `evidence/CP03/10_FROZEN_EXECUTABLE_SUBJECT.tsv` (36 executable files: 11 scripts + 25 tests/support) BEFORE the acceptance run; re-verified unchanged after (0 changed, 0 missing).
 
-| Run | Command (cwd = ACTIVE_ROOT) | Collected | Result |
-|---|---|---|---|
-| P6 acceptance (final, frozen subject) | `PYTHONDONTWRITEBYTECODE=1 /tmp/agrisense_p6_cp01_venv/bin/python -m pytest tests/parallel/p6_camera_inference -q -p no:cacheprovider --junitxml=…/08_ACCEPTANCE_JUNIT.xml` | 215 | **215 passed, 0 failed, 0 skipped, 0 errors** |
-| F01 accepted frozen suites (recheck) | `pytest tests/test_f01_d1_contracts.py … tests/test_f01_e2r1_contracts.py -q -p no:cacheprovider` | 601 | **601 passed** (`iot/f01_contracts.py` unchanged) |
-| Existing F04 camera-node | `pytest tests/test_f04_camera_node.py -q -p no:cacheprovider` | 10 | **9 passed, 1 skipped** (no mosquitto source tree; skip preserved, not counted as pass) |
+| Run | Command (cwd = ACTIVE_ROOT) | Result |
+|---|---|---|
+| P6 acceptance (final, frozen subject, qualified runtime, CPU-masked) | `pytest tests/parallel/p6_camera_inference -q -p no:cacheprovider --junitxml=…/11_FINAL_ACCEPTANCE_JUNIT.xml` | **369 passed, 0 failed, 0 skipped, 0 errors** (`time=38.256`) |
+| P6 acceptance (CP01 disposable venv) | same, CPython 3.11.2 venv | **364 passed, 5 skipped** (real-model tests skip; never faked) |
+| CP02 residual bundle | `pytest test_p6_cp03_corrective_native_abi.py test_p6_cp02_corrective_decoder_gate.py test_p6_cp02_corrective_process_crash_consistency.py` | **37 passed** (13 native_abi incl. 2 Case G) |
+| Group D under qualified runtime | `pytest test_p6_cp03_worker_group_d_real_model.py` | **9 passed** (5 ACTUAL_APPROVED_MODEL_EXECUTION) |
+| F01 accepted frozen suites | `pytest tests/test_f01_d1_contracts.py tests/test_f01_d2_contracts.py tests/test_f01_e2a_contracts.py tests/test_f01_e2b_artifacts.py tests/test_f01_e2r1_contracts.py` | **601 passed** (`iot/f01_contracts.py` unchanged) |
+| F04 camera node | `pytest tests/test_f04_camera_node.py` | **9 passed, 1 skipped** (no mosquitto) |
+| P1 real-model suite | `pytest tests/test_m3_b_real_models.py` (sha `628be251…6eac`, identical to P1 exec tree) | **18 passed** under qualified runtime |
 
-Breakdown (JUnit): seam 62, manifest 8, jpeg 19, admission 20, storage 12, idempotence 14, discriminator 10, proposal 4 (**149 prior**) + receipt-identity 8, storage-hardening 14, decoder-gate 15, authoritative-read 17, process-crash 7, mutants 5 (**66 corrective**) = **215**.
+Breakdown (369): seam 62, manifest 8, jpeg 19, admission 20, storage 12, idempotence 14, discriminator 10, proposal 4, corrective receipt-identity 8, storage-hardening 14, decoder-gate 15, authoritative-read 17, process-crash 9 (7+2 Case G), mutants 5, **native-abi 13**, **CP03 group A 60, B 24, C 27, D 9, E 6, F 13**.
 
-Evidence: `evidence/CP02_CORRECTIVE/01..09` and `CORRECTIVE_CLOSURE_R05_R09.md`. Historical CP01/CP02 evidence preserved untouched (`evidence/CP01/**`, `evidence/CP02/**`). No test expectation was loosened for green; existing tests were updated only for the corrected API (new `binding=`/`authority=`/`method=` parameters, new `read_scoped_bytes(*, admission, receipt_id|capture_id)` shape) and the M1b/M3/M4 mutant anchors.
+**Evidence tiers:** `ACTUAL_ISOLATED_IMPLEMENTATION`, `SYNTHETIC_FIXTURE_CONTROL`, `ACTUAL_APPROVED_MODEL_EXECUTION` (real approved weights, CPU-masked, qualified consuming runtime). No `QUALIFIED_REAL_MODEL_EXECUTION` (product), `INTEGRATED_SYSTEM_EXECUTION`, or `PHYSICAL_HARDWARE_EXECUTION` is claimed.
 
-**Evidence tiers:** `ACTUAL_CONTRACT_EXECUTION`, `SYNTHETIC_FIXTURE_CONTROL`, `ACTUAL_ISOLATED_IMPLEMENTATION`. No `QUALIFIED_REAL_MODEL_EXECUTION`, `INTEGRATED_SYSTEM_EXECUTION`, or `PHYSICAL_HARDWARE_EXECUTION` is claimed.
+**Fixtures:** all JPEGs are `GENERATED_DETERMINISTIC_TEST_INPUT` (Pillow 13.0.0 solid-colour) — not leaf photos, not physical captures. Real-model tests use the same synthetic JPEG through the worker.
 
-**Fixtures:** all JPEGs are `GENERATED_DETERMINISTIC_TEST_INPUT` (Pillow 13.0.0) — not physical captures. Exact 15 MiB boundary fixture: valid JPEG COM-padded to exactly 15,728,640 bytes. Malformed reproducer: 320×240 q75 truncated at len//2 + re-appended EOI, 916 bytes, sha256 `b923a19d…`.
+**No full PASS on metadata/synthetic-only evidence:** P6-T08 is `PASS_ISOLATED_REAL_MODEL_CANDIDATE` (isolated lane; model `release_status` still development-only); T12 `PROPOSAL_ONLY`; T09/T10 `COVERED_ISOLATED_CANDIDATE`; G03 integrated acceptance NOT claimed.
 
-**Decoder boundary:** the previously-OPEN mid-stream-truncation+EOI case is now **CLOSED** by the strict native warning probe; truncation without EOI remains `JPEG_MISSING_EOI`; trailing bytes after EOI remain rejected. No re-encoding was performed.
+## 5. Coverage inventory (T01–T13)
 
-## 5. Coverage inventory (T01–T13) — no full PASS on metadata/synthetic-only evidence
-
-| Control | CP02-corrective status |
+| Control | CP03 status |
 |---|---|
-| P6-T01 valid capture & real JPEG | COVERED_ISOLATED_CANDIDATE (real full decode + strict native probe; deterministic fixture) |
-| P6-T02 wrong scope/device/crop/job/version | COVERED_ISOLATED_CANDIDATE (owner authority fixture; binding; lease chain) |
-| P6-T03 exact size boundary | COVERED_ISOLATED_CANDIDATE (exact 15728640 accept on actual bytes, 15728641 reject, v1 can't bypass) |
-| P6-T04 MIME/magic/decode/truncation/hash | COVERED_ISOLATED_CANDIDATE (**truncated+EOI now rejected** via strict native probe; binary mode validated) |
-| P6-T05 traversal/symlink/unauthorized read | COVERED_ISOLATED_CANDIDATE (root/descendant/object/DB/sidecar validation, fd-safe traversal, authority-derived scoped read, forged receipt impossible) |
-| P6-T06 duplicate & conflicting bytes | COVERED_ISOLATED_CANDIDATE (one identity policy; per-field discriminators; scoped conflict audit with `mismatch_field`; lease renewal/reconnect idempotent) |
-| P6-T07 durable restart after receipt | COVERED_ISOLATED_CANDIDATE (restart + **real worker-process** crash A–F; NO power-loss claim) |
-| P6-T08 approved real model & provenance | INVENTORIED_ONLY (CP03 not authorized; read-only readiness probe ran; no model executed) |
-| P6-T09 unsupported input/quality/abstention/model missing | PARTIAL (file caps + explicit NOT_STARTED; abstention/model-missing remain CP03) |
-| P6-T10 concurrent/retry job dedup | PARTIAL (receipt-level concurrency + identity policy; job dedup CP03/G02) |
-| P6-T11 receipt separate from inference completion | COVERED_ISOLATED_CANDIDATE (receipt stops at durable upload; handoff proposal) |
-| P6-T12 events & independent degraded camera | PROPOSAL_ONLY (P7 event proposal; no delivery/LED; degraded-camera independence CP04) |
-| P6-T13 causal validation/dedup mutation | COVERED_ISOLATED_CANDIDATE (discriminator + disposable mutants M1a/M1b/M2/M3/M4 + corrective M5/M6/M7/M8/M9) |
+| P6-T01 valid capture & real JPEG | COVERED_ISOLATED_CANDIDATE (worker re-validates with approved decoder + strict ABI binding) |
+| P6-T02 wrong scope/device/crop/job/version | COVERED_ISOLATED_CANDIDATE (authority-derived read; revoked/expired refuses; handoff tamper refused) |
+| P6-T03 exact size boundary | COVERED_ISOLATED_CANDIDATE (unchanged: 15 MiB accept, 15 MiB+1 reject) |
+| P6-T04 MIME/magic/decode/truncation/hash | COVERED_ISOLATED_CANDIDATE (ABI binding; malformed 916 B rejected; 15 MiB valid accepted) |
+| P6-T05 traversal/symlink/unauthorized read | COVERED_ISOLATED_CANDIDATE (scoped read; job-store root/db/sidecar hardened 0700/0600) |
+| P6-T06 duplicate & conflicting bytes | COVERED_ISOLATED_CANDIDATE (two-process same-content retry; conflict audit) |
+| P6-T07 durable restart after receipt | COVERED_ISOLATED_CANDIDATE (durable job store; SIGKILL after_claim/before_publish; fresh-process verify) |
+| P6-T08 approved real model & provenance | **PASS_ISOLATED_REAL_MODEL_CANDIDATE** (real cucumber classifier+detector, tomato classifier; immutable provenance; NOT integrated) |
+| P6-T09 unsupported input/quality/abstention/model missing | COVERED_ISOLATED_CANDIDATE (INCONCLUSIVE / UNAVAILABLE_OR_DEGRADED / TERMINAL_FAILURE with null prediction) |
+| P6-T10 concurrent/retry job dedup | COVERED_ISOLATED_CANDIDATE (deterministic job_id, lease/fencing, exactly-once terminal publication) |
+| P6-T11 receipt separate from inference completion | COVERED_ISOLATED_CANDIDATE (receipt stays durable upload; separate immutable result row) |
+| P6-T12 events & independent degraded camera | PROPOSAL_ONLY (IF-P6-CP03-04; PROPOSED_NOT_EMITTED_NOT_DELIVERED; CP04 remains open) |
+| P6-T13 causal validation/dedup mutation | COVERED_ISOLATED_CANDIDATE (worker mutants fence-ignoring, receipt-compare-skipping, label-fabricating) |
 
-## 6. Runtime identity
+## 6. Runtime identity (Directive 04)
 
-OS Debian 12 (bookworm) x86_64, 2 CPU slots, ~3.9 GiB RAM. System `/usr/bin/python3` = CPython 3.11.2 (lacks pytest/rfc8785/jsonschema/Pillow/torch/numpy). Disposable venv `/tmp/agrisense_p6_cp01_venv` = CPython 3.11.2 + pinned contract-test packages + approved `Pillow==13.0.0` (outside workspace, not committed; bundled libjpeg-turbo 3.2.0 is part of that wheel). Historical P1-qualified runtime absent; no cold recovery. Torch/ultralytics/numpy not installed; no model loaded/executed.
+Qualified consuming runtime `/home/user/p1-d04-runtime`: CPython 3.12.12, sqlite 3.50.4, openssl 3.0.20, zlib 1.3.1; torch 2.11.0+cu130, torchvision 0.26.0, tensorflow 2.20.0, ultralytics 8.4.192, numpy 2.1.3, Pillow 13.0.0, fastapi 0.165.0, httpx 0.29.0, rfc8785 0.1.4, jsonschema 4.26.0; 123-package freeze sha `75d305cf`; COLD_RUNTIME_QUALIFIED `dc180f1b…cfcc`. P6 imports and passes under `env -i … -IB`; decoder identity approved (`cc04bc42…`, API 6.2, turbo 3.2.0); CPU-masked policy enforced. Runtime/venv lives outside Git. DISPOSABLE CP01 venv `/tmp/agrisense_p6_cp01_venv` (CPython 3.11.2) for contract tests.
 
-## 7. CP03 readiness probe (read-only; substantive CP03 NOT authorized)
+## 7. P1 consuming-allocation recovery (bounded, once)
 
-`evidence/CP02_CORRECTIVE/06_CP03_READINESS_PROBE.txt`: model artifact SHA-256 all match the registry/package manifests; image loader surfaces inventoried (torch `weights_only=True`; `ultralytics` for the YOLO detector; crop forecast pipelines are separate); CP03 handoff seam present. **Gaps:** torch/torchvision/ultralytics/numpy absent in all interpreters (environment.json pins python 3.13.15 + CUDA torch 2.11.0+cu128 + ultralytics 8.4.192); no CUDA; CPU-only. **Decision needed before CP03:** runtime dependency scope + qualified execution environment + CP03 inference-worker authority. Nothing CP03 was implemented or executed.
+`evidence/CP03/06_P1_CONSUMING_RECOVERY.txt`: single bounded campaign against immutable P1 executable commit `f2b79f45…` (never P1_FINAL `ad830a79`); separate detached checkout `/home/user/p1-d04-exec`; stages C03/C07/C08/C10/C13 → COLD_RUNTIME_QUALIFIED; full resume exit 0; export 1054 files (text/JSON, no binaries) with manifest `ecad5d9e…`, PASS 22:53:25Z. P1 source/refs read-only; no P1 evidence modified; exported copy under `evidence/CP03/P1_CONSUMING_RECOVERY/R7-EXP/`.
 
 ## 8. Cross-lane dependencies / interface proposals
 
-See `INTERFACE_REGISTER.md`: P5/G01 (trusted principal/scope, protected storage, auth ownership), G02 (capture job identity/lease/retry + lease-renewal semantics), P2 (receipt DTO, inference status DTOs), P4 (ESP32-CAM capture/upload/receipt indicator), P7/G04 (durable-receipt / inference-status / camera-failure events). All **PROPOSED, not approved production contracts**. No physical yellow LED, no event-delivery claim.
+See `INTERFACE_REGISTER.md` IF-P6-CP03-01 (worker + handoff revalidation), IF-P6-CP03-02 (inference-job lease/fencing proposal to G02), IF-P6-CP03-03 (job status DTO to P2), IF-P6-CP03-04 (inference-status event to P7/G04) — all PROPOSED. Prior IF-P6-CP02-01..06 remain. No other lane modified.
 
 ## 9. Source gaps (recorded, not fabricated)
 
-`AGRISENSE_NEW_CENTRAL_MASTER_HANDOFF_20261211.md` (SHA256 `3013e429f08edce9bbd54e3af6df6c496fab397c91abd821700dc06fe8219904`) remains absent from all fetched refs; its G03 wording was not recovered and is not invented. Reconciled sources used: P4 camera contracts, P2 proposed G03, F01 frozen contract, `iot/f04_camera_node.py`, `agrisense/images.py`, `model_registry.json`, model package manifests.
+`AGRISENSE_NEW_CENTRAL_MASTER_HANDOFF_20261211.md` (SHA256 `3013e429…`) remains absent from all fetched refs; its G03 wording was not recovered and is not invented.
 
 ## 10. Publication record
 
-Execution branch `arena/05177125-agrisence`; non-force ancestry-preserving push to this ref only. Official `parallel/p6-g03-camera-inference` left at base `3649cc69…` (not advanced). `HANDOFF_MANIFEST.json` regenerated from the staged Git index (Git-tree blobs, no filesystem walk, manifest not self-hashed) and verified against the published commit by `p6_manifest_tool.py verify`. Exact HEAD/tree/parent and manifest SHA-256 returned in the Directive 03 final report; authenticated readback recorded in `evidence/CP02_CORRECTIVE/10_AUTHENTICATED_READBACK.txt` (readback of subject commit `de534d4a…`, tree `9ac3de52…`: remote tree match YES, all three P6 namespace subtree hashes match remote, manifest sha256 `089cbd2d…` local=remote, ancestors base/previous-tested/entry all YES, frozen subject 26/26 unchanged, F01 blob `33b3d633…`, official ref `3649cc69…` NOT advanced). Subsequent commits `9540eb0d…` (readback evidence) and `be5ba554…` (manifest refresh to 83 entries, sha256 `42952b4c…`) are evidence/manifest-only; the executable subject is unchanged since `de534d4a…`.
+Execution branch `arena/05177125-agrisence`; non-force ancestry-preserving push to this ref only (FF from entry `682090a3…`). Official `parallel/p6-g03-camera-inference` left at base `3649cc69…` (not advanced). `HANDOFF_MANIFEST.json` regenerated to cover the D04 evidence/scripts/tests (self-excluded), verified after commit. Authenticated readback recorded post-publish where performed.
 
-`NO_MERGE=true NO_PRODUCTION=true NO_PHYSICAL_ACTUATION=true NO_OTHER_LANE_MODIFICATION=true NO_CP03_IMPLEMENTATION=true NO_DEPENDENCY_REPIN=true`
+`NO_MERGE=true NO_PRODUCTION=true NO_PHYSICAL_ACTUATION=true NO_OTHER_LANE_MODIFICATION=true NO_DEPENDENCY_REPIN=true NO_MODEL_RETRAINING=true NO_OFFICIAL_REF_ADVANCEMENT=true NO_SHARED_PATH_MODIFICATION=true`
 
 ## 11. Next checkpoint
 
-Independent Central review of the CP02 corrective closure (P6-R05..R09) is the next gate. `P6_CP03` is **NOT AUTHORIZED** for this directive; only the read-only readiness probe ran. Candidate remaining obligations: approve CP03 runtime dependency scope + qualified execution environment; adopt P5/G01 trusted authority + authoritative protected storage; G02 capture job/lease owner; P2/G02 DTO integration; P4 device provisioning (physical capture); CP03 real model inference; CP04 events/degraded-camera independence.
+Independent Central review of the CP03 candidate (`P6_CP03_REAL_INFERENCE_WORKER_PUBLISHED_PENDING_REVIEW`). Open obligations in `evidence/CP03/13_OPEN_OBLIGATIONS.txt`: G01/G02 authority absent; protected storage owner; P2 DTO + G03 integration; runtime provisioning (pins differ: model env python 3.13.15/torch+cu128 vs consuming runtime 3.12.12/cu130/CPU-only; no repin performed); physical capture/actuation absent; exactly-once computation NOT claimed; power-loss NOT claimed; G03 integrated acceptance NOT claimed; CP04 remains open; observability/retention pending.

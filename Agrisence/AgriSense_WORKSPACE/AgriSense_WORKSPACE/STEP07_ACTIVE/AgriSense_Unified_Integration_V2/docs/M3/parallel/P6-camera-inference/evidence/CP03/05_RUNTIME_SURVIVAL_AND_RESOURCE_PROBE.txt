@@ -1,0 +1,79 @@
+P6 CP03 Directive 04 — consuming runtime survival + resource probe
+date_utc=2026-12-14T23:25:04Z
+runtime_root=/home/user/p1-d04-runtime
+runtime_origin=P1 Directive recovery campaign R7-EXP (FULL_COLD_RUNTIME_QUALIFIED, fingerprint dc180f1b21e7da4a94039854d86bb8ed9a9f14cc9e77b7ad6067ca122557cfcc)
+evidence_tier=QUALIFIED_CONSUMING_RUNTIME_EXECUTION
+
+== interpreter ==
+python_version=3.12.12
+executable=/home/user/p1-d04-runtime/venv/bin/python
+resolved=/proc/self/exe -> /home/user/p1-d04-runtime/python312/bin/python3.12
+sqlite=3.50.4
+openssl=OpenSSL 3.0.20 7 Apr 2026
+zlib=1.3.1
+platform=Linux x86_64 little=little pointer_bits=64
+
+== pip freeze (all, -IB) ==
+package_count=123
+freeze_sha256=75d305cf99f971a5aa434f532cb5b4be1be62551b4deb0796e61f7a1ed339597
+  fastapi==0.165.0
+  httpx==0.29.0
+  jsonschema==4.26.0
+  jsonschema-specifications==2025.9.1
+  numpy==2.1.3
+  opencv-python==5.1.0.95
+  pillow==13.0.0
+  polars==2.2.0
+  polars-runtime-32==2.2.0
+  pytest==9.2.0
+  rfc8785==0.1.4
+  scipy==1.18.1
+  tensorflow==2.20.0
+  torch==2.11.0
+  torchvision==0.26.0
+  ultralytics==8.4.192
+  ultralytics-platform==0.1.121
+  ultralytics-thop==2.2.5
+
+== imports under -IB with LD_LIBRARY_PATH=$R/deps/lib:$R/deps/lib64 ==
+torch=2.11.0+cu130 cuda_available=False num_threads=1
+torchvision=0.26.0+cu130
+ultralytics=8.4.192
+numpy=2.1.3
+Pillow=13.0.0 jpg=6.2 libjpeg_turbo=3.2.0
+decoder_identity={"approval_error": "", "approved": true, "expected_pinned_version": "13.0.0", "jpg": true, "jpg_api_version": "6.2", "libjpeg_turbo": true, "libjpeg_turbo_version": "3.2.0", "package": "Pillow", "pinned_version_match": true, "version": "13.0.0"}
+native_abi_binding.abi_ok=True
+native_abi_binding.library_sha256=cc04bc42fd6296e81d24d13955fb95bd829624f6c74105eaf4a7fcf2ce42e048
+native_abi_binding.library_realpath=/home/user/p1-d04-runtime/venv/lib/python3.12/site-packages/pillow.libs/libjpeg-6dc8d115.so.62.4.0
+native_abi_binding.libjpeg_turbo_version=3.2.0
+native_abi_binding.jpeg_api_version=6.2
+native_abi_binding.bundled_with_approved_pillow=True
+native_abi_binding.ldd_imaging_libjpeg=/home/user/p1-d04-runtime/venv/lib/python3.12/site-packages/pillow.libs/libjpeg-6dc8d115.so.62.4.0
+native_abi_binding.proc_maps_libjpeg_objects=["libjpeg.b1a87dc0.so.8", "libjpeg-6dc8d115.so.62.4.0"]
+native_abi_binding.platform={"byteorder": "little", "long_bits": 64, "machine": "x86_64", "pointer_bits": 64, "system": "Linux"}
+historical_libjpeg_sha_match=YES
+
+== memory / disk ==
+mem_total=4034452 kB mem_available=3303040 kB
+disk_free_bytes_home=8848957440
+cpu_count=2
+
+== real-model execution timing + RSS (cucumber classifier+detector; tomato classifier) ==
+fixture_jpeg=GENERATED_DETERMINISTIC_TEST_INPUT 320x240 q70 byte_length=1828 sha256=6972ca4ec865522bf3177c231e8bc8ad7a31c678e9ed0104ba01bca4ca12daa3
+read_upload.info={"format": "JPEG", "oriented_height": 240, "oriented_width": 320, "original_height": 240, "original_width": 320}
+cucumber_prediction={"confidence": 0.3979, "crop_type": "cucumber", "model_registry_key": "v1", "model_release_status": "development_only_external_validation_pending", "model_version": "cucumber-model-v1.0.0", "predicted_class": "Gummy_Stem_Blight", "raw_predicted_class": "Gummy_Stem_Blight", "raw_status": "accepted", "rule_label": "gummy_stem_blight", "status": "classified"}
+cucumber_seconds=0.577
+tomato_prediction={"confidence": 0.415376, "crop_type": "tomato", "model_registry_key": "v1", "model_release_status": "validation_blocked_development_only", "model_version": "tomato-model-v1.0.0-integration", "predicted_class": "Tomato___Late_blight", "raw_predicted_class": "Tomato___Late_blight", "raw_status": "accepted", "rule_label": "late_blight", "status": "classified"}
+tomato_seconds=0.145
+cucumber_repeat_identical=YES
+cucumber_repeat_seconds=0.145
+max_rss_kib=776864
+torch_num_threads_after=1
+torch_cuda_available_after=False
+
+notes:
+- CPU-masked policy env is the environment this probe ran under (CUDA_VISIBLE_DEVICES=-1,
+  YOLO_AUTOINSTALL=False, OMP_NUM_THREADS=1, OPENBLAS_NUM_THREADS=1, AGRISENSE_TORCH_THREADS=1).
+- torchvision maps its own libjpeg.so.8 into the process; the approved decoder binding selects
+  only the PIL._imaging dynamic dependency inside pillow.libs (A2).
+- No dependency was installed/modified; runtime is the P1-qualified tree read/executed in place.

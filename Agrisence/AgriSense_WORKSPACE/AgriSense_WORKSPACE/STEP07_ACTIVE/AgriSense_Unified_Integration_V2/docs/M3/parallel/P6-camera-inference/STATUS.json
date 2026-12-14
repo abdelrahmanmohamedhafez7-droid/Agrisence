@@ -1,8 +1,8 @@
 {
   "lane": "P6",
   "group": "G03",
-  "checkpoint": "P6_CP02_CORRECTIVE_CLOSURE",
-  "disposition": "P6_CP02_CORRECTIVE_CLOSURE_PUBLISHED_PENDING_REVIEW",
+  "checkpoint": "P6_CP03_INFERENCE_WORKER",
+  "disposition": "P6_CP03_REAL_INFERENCE_WORKER_PUBLISHED_PENDING_REVIEW",
   "prior_checkpoints": {
     "P6_CP01_SOURCE_AND_CONTRACT_INVENTORY": {
       "published_head": "051c8124ca84a79101fea4ac4606e64b49eb38f1",
@@ -16,29 +16,39 @@
       "evidence_readback_head": "7f2c4ee8778e6c3da08ad4ed4e959b19b67d6f1b",
       "manifest_refresh_head": "3e64ed1d04681d6a2e0fa2792c9ca5a6758182de",
       "disposition": "P6_CP01_CORRECTED_CP02_PUBLISHED_PENDING_INDEPENDENT_REVIEW"
+    },
+    "P6_CP02_CORRECTIVE_CLOSURE": {
+      "published_head": "de534d4a33cf159ed073528ace7aca7496ad2aaf",
+      "published_tree": "9ac3de525aa52f27e6b75cc79f73e2765a0b5570",
+      "evidence_readback_head": "9540eb0d4a3780c11e8ae7c1eb626c8eed9489c6",
+      "manifest_refresh_head": "be5ba554f407591e41cdd66e555017de87004831",
+      "entry_head": "682090a3809a0153022b46b717609303071619a7",
+      "manifest_sha256": "118a279380cf520efc2cf229b2659ced415b498f90607e0e3168fadba5a85609",
+      "manifest_entries": 83,
+      "disposition": "P6_CP02_CORRECTIVE_CLOSURE_PUBLISHED_PENDING_REVIEW"
     }
   },
   "repository": "abdelrahmanmohamedhafez7-droid/Agrisence",
   "official_ref": "refs/heads/parallel/p6-g03-camera-inference",
   "execution_ref": "refs/heads/arena/05177125-agrisence",
   "base_head": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
-  "entry_head": "3e64ed1d04681d6a2e0fa2792c9ca5a6758182de",
-  "entry_tree": "028bb44c58ac208d1b673d8bdf05128e58ad0549",
-  "entry_parent": "7f2c4ee8778e6c3da08ad4ed4e959b19b67d6f1b",
-  "previous_tested_head": "c4a80c63fea21d534bed9a0cb115bc8ec90f235f",
-  "entry_manifest_blob": "9ff4662f56743b608ce3a911a9193e14d193f65d",
-  "entry_manifest_sha256": "da183bf71d4db1d0e58e62c1069f5a2082c1e04d8e9ee086afc3bcd132bfa001",
-  "entry_manifest_entries": 60,
-  "published_subject_head": "de534d4a33cf159ed073528ace7aca7496ad2aaf",
-  "published_subject_tree": "9ac3de525aa52f27e6b75cc79f73e2765a0b5570",
-  "published_manifest_sha256_subject": "089cbd2d38b0b191776cda1f96387649ba28cf1c9d5e26aa962dc55b8fc64713",
-  "published_manifest_entries_subject": 82,
-  "readback_head": "9540eb0d4a3780c11e8ae7c1eb626c8eed9489c6",
-  "manifest_refresh_head": "be5ba554f407591e41cdd66e555017de87004831",
-  "manifest_refresh_tree": "acb08f07629046387ee539fa35b08b0f783decfc",
-  "manifest_refresh_sha256": "42952b4c3947df48c3f9fea012eaec0c4fb61ccc81e8088e08d7079d45de035d",
-  "manifest_refresh_entries": 83,
-  "authenticated_readback": "evidence/CP02_CORRECTIVE/10_AUTHENTICATED_READBACK.txt",
+  "entry_head": "682090a3809a0153022b46b717609303071619a7",
+  "entry_tree": "e4aac84c94e397103020f4d98ccce51fc7c6e154",
+  "entry_parent": "be5ba554f407591e41cdd66e555017de87004831",
+  "previous_tested_head": "de534d4a33cf159ed073528ace7aca7496ad2aaf",
+  "entry_manifest_blob": "fdbe8717979f30fa8168f0e4191443fbe73219ab",
+  "entry_manifest_sha256": "118a279380cf520efc2cf229b2659ced415b498f90607e0e3168fadba5a85609",
+  "entry_manifest_entries": 83,
+  "published_subject_head": null,
+  "published_subject_tree": null,
+  "published_manifest_sha256_subject": null,
+  "published_manifest_entries_subject": null,
+  "readback_head": null,
+  "manifest_refresh_head": null,
+  "manifest_refresh_tree": null,
+  "manifest_refresh_sha256": null,
+  "manifest_refresh_entries": null,
+  "authenticated_readback": "evidence/CP03/14_AUTHENTICATED_READBACK.txt",
   "base_ancestor_of_entry": true,
   "previous_tested_ancestor_of_entry": true,
   "official_p6_advanced": false,
@@ -46,144 +56,141 @@
   "f01_accepted_sha256": "2798037d7aad2626723f629da272a2e69f1ff33de180b95a8661a8f9b0a58452",
   "f01_unchanged": true,
   "write_allowlist_result": "COMPLIANT: all new/modified paths under the three authorized P6 namespaces",
-  "directive": "03",
-  "corrective_closure": {
-    "P6-R05": {
+  "directive": "04",
+  "directive_04_authority": {
+    "authority": "INDEPENDENT_P6_CENTRAL",
+    "cp03_implementation_authorized": true,
+    "approved_model_execution_authorized": true,
+    "approved_model_loading_authorized": true,
+    "p1_consuming_allocation_recovery_authorized_conditionally": true,
+    "p1_consuming_allocation_recovery_campaigns_used": 1
+  },
+  "cp02_residual_controls": {
+    "A2_native_abi_binding": {
       "status": "CLOSED",
-      "correction": "ONE receipt identity comparison policy (RECEIPT_IDENTITY_FIELDS / identities_match, 12 fields: scope, capture_id, job_id, node_id, boot_id, binding_revision, protocol_version, image_contract_version, media_type, byte_length, bytes_sha256, storage_object_key) enforced in pre-check, in-transaction (races), on the retry result, in the authoritative scoped read and in the CP03 handoff; conflict audit row names mismatch_field; lease_id/session_id excluded so lease renewal + session reconnect stay idempotent (PROPOSED semantics)",
-      "evidence": [
-        "evidence/CP02_CORRECTIVE/02_ORIGINAL_FAILURE_REPRODUCERS.txt",
-        "evidence/CP02_CORRECTIVE/03_POST_FIX_TRANSITION.txt",
-        "tests/parallel/p6_camera_inference/test_p6_cp02_corrective_receipt_identity.py",
-        "tests/parallel/p6_camera_inference/test_p6_cp02_corrective_mutants.py (M5, M9)"
-      ]
+      "platform_binding": "Linux/x86_64/little-endian/pointer 64-bit/long 64-bit (else ABI_UNVERIFIED)",
+      "libjpeg_identity_sha256": "cc04bc42fd6296e81d24d13955fb95bd829624f6c74105eaf4a7fcf2ce42e048",
+      "jpeg_api_version": "6.2",
+      "libjpeg_turbo_version": "3.2.0",
+      "unknown_identity": "STRICT_PROBE_ABI_UNVERIFIED (fail closed; child exit 96/97)",
+      "malformed_916b_sha256": "b923a19d",
+      "malformed_916b_decision": "REJECTED",
+      "valid_15mib_decision": "ACCEPTED",
+      "tests": "tests/parallel/p6_camera_inference/test_p6_cp03_corrective_native_abi.py (13)",
+      "residual_bundle": "37 passed (native_abi 13 + decoder_gate + process_crash 9)"
     },
-    "P6-R06": {
+    "A3_same_content_two_process_retry": {
       "status": "CLOSED",
-      "correction": "Pre-existing store root must be real 0700 owned by the user (never silently chmodded); absent root created + verified; root (dev,ino) bound + re-verified (STORE_ROOT_REPLACED); descendant dirs fstat-validated after O_NOFOLLOW open; stored objects regular/owner/0600; receipt DB + -journal/-wal/-shm sidecars refused when symlink/non-regular/foreign/loose; _open_dir_chain returns only the leaf fd and closes intermediates on success + failure; bounded fd-leak regression over repeated real operations",
-      "evidence": [
-        "evidence/CP02_CORRECTIVE/02_ORIGINAL_FAILURE_REPRODUCERS.txt",
-        "evidence/CP02_CORRECTIVE/03_POST_FIX_TRANSITION.txt",
-        "tests/parallel/p6_camera_inference/test_p6_cp02_corrective_storage_hardening.py",
-        "tests/parallel/p6_camera_inference/test_p6_cp02_corrective_mutants.py (M6)"
-      ]
-    },
-    "P6-R07": {
-      "status": "CLOSED",
-      "correction": "Pinned Pillow 13.0.0 ENFORCED (DECODER_NOT_APPROVED, no durable receipt when version/native capability unapproved or package missing); LOAD_TRUNCATED_IMAGES forced off + MAX_IMAGE_PIXELS/warning state restored; decoder warnings are rejections (DECODER_WARNING); strict native warning probe (p6_jpeg_strict_probe.py, isolated python -I child against the approved wheel's own bundled libjpeg-turbo, reads num_warnings) rejects truncated+EOI (JPEG_DECODER_WARNINGS); fail-closed when the probe cannot run; exact 916-byte reproducer now rejected; exact 15,728,640-byte positive + encoding variants preserved; NO new dependency, NO re-encoding",
-      "known_malformed_case": "CLOSED via strict native probe against the approved wheel's bundled libjpeg-turbo (no new dependency, no re-encoding)",
-      "evidence": [
-        "evidence/CP02_CORRECTIVE/02_ORIGINAL_FAILURE_REPRODUCERS.txt",
-        "evidence/CP02_CORRECTIVE/03_POST_FIX_TRANSITION.txt",
-        "evidence/CP02_CORRECTIVE/05_DECODER_PROVENANCE_D03.txt",
-        "tests/parallel/p6_camera_inference/test_p6_cp02_corrective_decoder_gate.py",
-        "tests/parallel/p6_camera_inference/test_p6_cp02_corrective_mutants.py (M7)"
-      ]
-    },
-    "P6-R08": {
-      "status": "CLOSED",
-      "correction": "OwnerCaptureAuthorityFixture authoritative records (deployment/enrollment/capture/lease chain) verified by check_admission/verify; read_scoped_bytes(*, admission, receipt_id|capture_id, authority) has NO caller scope or receipt object — scope derives from the authority; bounded ref validated; trusted receipt lookup; durable+correspondence+object-key+digest/length verified before bytes; commit_or_get(precommit_check=...) runs final admission revalidation INSIDE BEGIN IMMEDIATE before INSERT and rolls back on refusal; ManualClock.advance() drives expiry-between-admission-and-commit; forged receipt cannot authorize",
-      "evidence": [
-        "evidence/CP02_CORRECTIVE/02_ORIGINAL_FAILURE_REPRODUCERS.txt",
-        "evidence/CP02_CORRECTIVE/03_POST_FIX_TRANSITION.txt",
-        "tests/parallel/p6_camera_inference/test_p6_cp02_corrective_authoritative_read.py",
-        "tests/parallel/p6_camera_inference/test_p6_cp02_corrective_mutants.py (M8)"
-      ]
-    },
-    "P6-R09": {
-      "status": "CLOSED",
-      "correction": "p6_cp02_worker.py runs as a real separate Linux process; deterministic pipe failpoints then SIGKILL (real process death, not an injected Python exception); state inspected by a fresh verify process; cases A-F incl. stdin/stdout pipe gate for concurrent conflicting workers; process death + filesystem state only, NO power-loss claim",
-      "evidence": [
-        "evidence/CP02_CORRECTIVE/03_POST_FIX_TRANSITION.txt",
-        "tests/parallel/p6_camera_inference/test_p6_cp02_corrective_process_crash_consistency.py",
-        "tests/parallel/p6_camera_inference/p6_cp02_worker.py"
-      ]
+      "test": "test_cp02_corrective_process_crash_consistency.py Case G (sequential + concurrent gated real processes)",
+      "result": "exactly one committed receipt, identical receipt returned, no second terminal receipt, fresh-process verify; conflict Case E + SIGKILL Cases A-D kept"
     }
   },
-  "part_b_cp02": {
+  "cp03_worker": {
     "classification": "ISOLATED_REUSABLE_CANDIDATE",
-    "modules": [
-      "scripts/parallel/p6_camera_inference/p6_capture_admission.py",
-      "scripts/parallel/p6_camera_inference/p6_jpeg_validator.py",
-      "scripts/parallel/p6_camera_inference/p6_jpeg_strict_probe.py",
-      "scripts/parallel/p6_camera_inference/p6_protected_storage.py",
-      "scripts/parallel/p6_camera_inference/p6_upload_service.py",
-      "scripts/parallel/p6_camera_inference/p6_manifest_tool.py",
-      "scripts/parallel/p6_camera_inference/p6_retention_proposal.py",
-      "scripts/parallel/p6_camera_inference/p6_p7_event_proposal.py"
+    "module": "scripts/parallel/p6_camera_inference/p6_inference_worker.py",
+    "module_sha256": "d4b6ece17998c25e1269d0e5d8b7399efec02c54babac5a14b713a005fb279ae",
+    "module_bytes": 96357,
+    "handoff_version": "p6-cp03-handoff/1.0",
+    "worker_protocol_version": "p6-cp03-worker/1.0",
+    "result_contract_version": "p6-cp03-result/1.0",
+    "job_states": [
+      "PENDING",
+      "CLAIMED_OR_RUNNING",
+      "RETRY_PENDING",
+      "SUCCEEDED",
+      "INCONCLUSIVE",
+      "UNAVAILABLE_OR_DEGRADED",
+      "TERMINAL_FAILURE"
     ],
-    "approval_decoder": {
-      "package": "Pillow",
-      "version": "13.0.0",
-      "discovered_from": [
-        "models/cucumber/v1/requirements.txt",
-        "models/cucumber/v1/environment.json",
-        "requirements-unified.txt"
-      ],
-      "wheel_sha256": "a625df9a2a5597fa5e5266e01aefc82604bb85d291e3547981e863560d75da6c",
-      "install_scope": "disposable venv only (no global, no repo pin change)",
-      "bundled_libjpeg": "pillow.libs/libjpeg-6dc8d115.so.62.4.0 (libjpeg-turbo 3.2.0) sha256 cc04bc42fd6296e81d24d13955fb95bd829624f6c74105eaf4a7fcf2ce42e048",
-      "strict_native_probe": "ctypes in isolated python -I child; reads jpeg_error_mgr.num_warnings (offset verified against libjpeg-turbo 3.2.0 headers); no new dependency"
-    },
-    "decoder_boundary": "CLOSED: mid-stream truncation with re-appended EOI (JPEG_DECODER_WARNINGS via strict native probe); truncation without EOI JPEG_MISSING_EOI; trailing bytes rejected; no re-encoding",
-    "receipt_stops_at": "DURABLE_UPLOAD_RECEIPT",
-    "inference_state": "NOT_STARTED",
-    "cp03_started": false,
-    "physical_yellow_led": false,
-    "event_delivery_claimed": false
+    "terminal_states": [
+      "SUCCEEDED",
+      "INCONCLUSIVE",
+      "TERMINAL_FAILURE"
+    ],
+    "claimable_states": [
+      "PENDING",
+      "RETRY_PENDING",
+      "UNAVAILABLE_OR_DEGRADED"
+    ],
+    "exactly_once": "terminal PUBLICATION only (results PK job_id + terminal flip in one transaction); exactly-once COMPUTATION NOT claimed",
+    "handoff_trust": "untrusted hint; authoritative receipt re-read via CP02 read_scoped_bytes; 15-field compare; decoder re-validation; registry pin re-read; deterministic job_id",
+    "provenance": "immutable result payload + result_digest = sha256(rfc8785(payload minus result_digest)); verbatim prediction or null; execution_class explicit",
+    "no_fabrication": "INCONCLUSIVE -> predicted_class=null/confidence=0.0; TERMINAL_FAILURE -> prediction=null; UNAVAILABLE_OR_DEGRADED -> no result"
   },
-  "cp03_readiness_probe": {
-    "authorized": true,
-    "substantive_implementation_authorized": false,
-    "model_execution_occurred": false,
-    "model_deserialization_occurred": false,
-    "artifacts_sha256_match_registry": true,
-    "artifact_hashes": {
-      "models/cucumber/v1/bestmodel.pt": "22b80a1570ee071341eee00cb64b25834667388b0d97c08856721c93cb0bb0a0",
-      "models/cucumber/v1/lesion_detector_yolo11n.pt": "15d4399e4f20ff774969cab2c06495e13c96fb2365b707d3a278e54fcaf57ec2",
-      "models/tomato/v1/best_finetuned_model.pth": "b5c498e22a2162f6a6ba84e45a7747426f65f1181325594dc771f0a9fa1184c7"
-    },
-    "ready_artifacts": true,
-    "ready_handoff": true,
-    "ready_runtime": false,
-    "ready_gpu": false,
-    "blocking_dependency_for_CP03": "approved model runtime (torch/torchvision/ultralytics matching environment.json pins) + qualified execution environment (P1-qualified runtime) + CP03 inference-worker authority",
-    "decision_needed_before_CP03": true,
-    "evidence": "evidence/CP02_CORRECTIVE/06_CP03_READINESS_PROBE.txt"
+  "actual_model_execution": {
+    "evidence_tier": "ACTUAL_APPROVED_MODEL_EXECUTION",
+    "runtime": "/home/user/p1-d04-runtime (CPython 3.12.12, torch 2.11.0+cu130, torchvision 0.26.0, ultralytics 8.4.192, numpy 2.1.3, Pillow 13.0.0), CPU-masked",
+    "cucumber_classifier_plus_detector": "SUCCEEDED via worker; Gummy_Stem_Blight 0.3979; job infjob-c02bce4b…",
+    "tomato_classifier": "SUCCEEDED via worker; Tomato___Late_blight 0.415376",
+    "second_invocation": "ALREADY_TERMINAL (one job / one result)",
+    "fixture": "GENERATED_DETERMINISTIC_TEST_INPUT (synthetic JPEG; not a leaf photo)"
+  },
+  "p1_consuming_recovery": {
+    "campaign_count": 1,
+    "p1_executable_commit": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+    "p1_final_commit_used_as_entry": false,
+    "checkout": "/home/user/p1-d04-exec (separate detached; P1 refs read-only)",
+    "disposition": "FULL_COLD_RUNTIME_QUALIFIED",
+    "runtime_fingerprint": "dc180f1b21e7da4a94039854d86bb8ed9a9f14cc9e77b7ad6067ca122557cfcc",
+    "export_files": 1054,
+    "export_manifest_sha256": "ecad5d9e",
+    "exported_into": "evidence/CP03/P1_CONSUMING_RECOVERY/R7-EXP/ (text/JSON only; no binaries)"
   },
   "runtime": {
-    "class": "ORDINARY_DEVELOPMENT_CONTRACT_TEST_ENV",
-    "os": "Debian 12 (bookworm) x86_64",
-    "system_python": "CPython 3.11.2 (/usr/bin/python3) - lacks pytest/rfc8785/jsonschema/Pillow/torch/numpy",
-    "disposable_venv": "/tmp/agrisense_p6_cp01_venv (CPython 3.11.2, not committed)",
-    "pinned_packages": [
-      "pytest==9.2.0",
-      "rfc8785==0.1.4",
-      "jsonschema==4.25.1",
-      "openapi-spec-validator==0.7.2",
-      "Pillow==13.0.0"
-    ],
-    "sqlite3": "3.40.1",
-    "p1_qualified_runtime_present": false,
-    "cold_recovery_launched": false,
-    "model_execution_occurred": false
+    "qualified_consuming_runtime": {
+      "path": "/home/user/p1-d04-runtime (not committed)",
+      "python": "3.12.12",
+      "torch": "2.11.0+cu130",
+      "torch_cuda_available": false,
+      "torch_num_threads": 1,
+      "ultralytics": "8.4.192",
+      "numpy": "2.1.3",
+      "Pillow": "13.0.0",
+      "sqlite3": "3.50.4",
+      "openssl": "3.0.20",
+      "zlib": "1.3.1",
+      "freeze_packages": 123,
+      "freeze_sha256": "75d305cf",
+      "cpu_masked_env": {
+        "CUDA_VISIBLE_DEVICES": "-1",
+        "YOLO_AUTOINSTALL": "False",
+        "OMP_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1",
+        "AGRISENSE_TORCH_THREADS": "1"
+      }
+    },
+    "disposable_contract_venv": "/tmp/agrisense_p6_cp01_venv (CPython 3.11.2, pytest 9.2.0, rfc8785 0.1.4, jsonschema 4.25.1, Pillow 13.0.0; no torch -> 5 real-model tests skip)",
+    "p1_qualified_runtime_present": true,
+    "model_execution_occurred": true,
+    "model_release_status": {
+      "cucumber": "development_only_external_validation_pending",
+      "tomato": "validation_blocked_development_only"
+    }
   },
   "tests": {
     "acceptance_frozen_subject": {
-      "frozen_subject_file": "evidence/CP02_CORRECTIVE/07_FROZEN_SUBJECT_D03.tsv",
-      "frozen_subject_entries": 26,
+      "frozen_subject_file": "evidence/CP03/10_FROZEN_EXECUTABLE_SUBJECT.tsv",
+      "frozen_subject_entries": 36,
       "frozen_subject_changed_after_run": 0,
-      "command": "PYTHONDONTWRITEBYTECODE=1 /tmp/agrisense_p6_cp01_venv/bin/python -m pytest tests/parallel/p6_camera_inference -q -p no:cacheprovider --junitxml=docs/M3/parallel/P6-camera-inference/evidence/CP02_CORRECTIVE/08_ACCEPTANCE_JUNIT.xml",
-      "collected": 215,
-      "passed": 215,
+      "command": "qualified runtime CPU-masked env + python -IB -m pytest tests/parallel/p6_camera_inference -q -p no:cacheprovider --junitxml=docs/M3/parallel/P6-camera-inference/evidence/CP03/11_FINAL_ACCEPTANCE_JUNIT.xml",
+      "collected": 369,
+      "passed": 369,
       "failed": 0,
       "skipped": 0,
       "errors": 0,
+      "duration_seconds": 38.256,
       "evidence_label": [
-        "ACTUAL_CONTRACT_EXECUTION",
+        "ACTUAL_ISOLATED_IMPLEMENTATION",
         "SYNTHETIC_FIXTURE_CONTROL",
-        "ACTUAL_ISOLATED_IMPLEMENTATION"
+        "ACTUAL_APPROVED_MODEL_EXECUTION"
       ]
+    },
+    "cp01_disposable_venv": {
+      "collected": 369,
+      "passed": 364,
+      "skipped": 5,
+      "failed": 0,
+      "skip_reason": "approved runtime absent (torch/ultralytics) -> real-model tests skip, never faked"
     },
     "by_file": {
       "test_p6_cp01_contract_seam.py": 62,
@@ -198,17 +205,35 @@
       "test_p6_cp02_corrective_storage_hardening.py": 14,
       "test_p6_cp02_corrective_decoder_gate.py": 15,
       "test_p6_cp02_corrective_authoritative_read.py": 17,
-      "test_p6_cp02_corrective_process_crash_consistency.py": 7,
-      "test_p6_cp02_corrective_mutants.py": 5
+      "test_p6_cp02_corrective_process_crash_consistency.py": 9,
+      "test_p6_cp02_corrective_mutants.py": 5,
+      "test_p6_cp03_corrective_native_abi.py": 13,
+      "test_p6_cp03_worker_group_a_handoff.py": 60,
+      "test_p6_cp03_worker_group_b_state_machine.py": 24,
+      "test_p6_cp03_worker_group_c_provenance.py": 27,
+      "test_p6_cp03_worker_group_d_real_model.py": 9,
+      "test_p6_cp03_worker_group_e_concurrency_and_crash.py": 6,
+      "test_p6_cp03_worker_group_f_hardening.py": 13
     },
-    "prior_acceptance": {
-      "collected": 149,
-      "passed": 149,
+    "prior_acceptance_d03": {
+      "collected": 215,
+      "passed": 215,
       "failed": 0,
       "skipped": 0,
       "errors": 0
     },
-    "corrective_additions": 66,
+    "new_tests_d04": 154,
+    "cp02_residual_bundle": {
+      "collected": 37,
+      "passed": 37,
+      "failed": 0
+    },
+    "group_d_under_qualified_runtime": {
+      "collected": 9,
+      "passed": 9,
+      "failed": 0,
+      "real_model_tests": 5
+    },
     "accepted_f01_suites_recheck": {
       "collected": 601,
       "passed": 601,
@@ -221,24 +246,53 @@
       "skipped": 1,
       "skip_reason": "no mosquitto source tree to build the forwarding plugin from"
     },
-    "broad_collection_env_errors": 76,
-    "historical_cp01_failed_attempts_preserved_in": "evidence/CP01/ (04/05, 06)"
+    "p1_real_model_suite_under_runtime": {
+      "file": "tests/test_m3_b_real_models.py",
+      "sha256": "628be25102df6113655cf18b3744b557a6fe9fb632c9b39f5b764667b7fd6eac",
+      "collected": 18,
+      "passed": 18,
+      "failed": 0
+    }
   },
   "coverage_controls": {
-    "P6-T01": "COVERED_ISOLATED_CANDIDATE",
-    "P6-T02": "COVERED_ISOLATED_CANDIDATE",
-    "P6-T03": "COVERED_ISOLATED_CANDIDATE",
-    "P6-T04": "COVERED_ISOLATED_CANDIDATE",
-    "P6-T05": "COVERED_ISOLATED_CANDIDATE",
-    "P6-T06": "COVERED_ISOLATED_CANDIDATE",
-    "P6-T07": "COVERED_ISOLATED_CANDIDATE",
-    "P6-T08": "INVENTORIED_ONLY",
-    "P6-T09": "PARTIAL",
-    "P6-T10": "PARTIAL",
-    "P6-T11": "COVERED_ISOLATED_CANDIDATE",
-    "P6-T12": "PROPOSAL_ONLY",
-    "P6-T13": "COVERED_ISOLATED_CANDIDATE"
+    "T01": "COVERED_ISOLATED_CANDIDATE",
+    "T02": "COVERED_ISOLATED_CANDIDATE",
+    "T03": "COVERED_ISOLATED_CANDIDATE",
+    "T04": "COVERED_ISOLATED_CANDIDATE",
+    "T05": "COVERED_ISOLATED_CANDIDATE",
+    "T06": "COVERED_ISOLATED_CANDIDATE",
+    "T07": "COVERED_ISOLATED_CANDIDATE",
+    "T08": "PASS_ISOLATED_REAL_MODEL_CANDIDATE",
+    "T09": "COVERED_ISOLATED_CANDIDATE",
+    "T10": "COVERED_ISOLATED_CANDIDATE",
+    "T11": "COVERED_ISOLATED_CANDIDATE",
+    "T12": "PROPOSAL_ONLY",
+    "T13": "COVERED_ISOLATED_CANDIDATE",
+    "g03_integrated_acceptance_claimed": false
   },
+  "interface_proposals": [
+    "IF-P6-CP03-01",
+    "IF-P6-CP03-02",
+    "IF-P6-CP03-03",
+    "IF-P6-CP03-04"
+  ],
+  "evidence_records": [
+    "evidence/CP03/01_ENTRY_BINDING.txt",
+    "evidence/CP03/02_CP02_RESIDUAL_CONTROLS.txt",
+    "evidence/CP03/03_MODEL_ARTIFACT_VERIFICATION.txt",
+    "evidence/CP03/04_APPROVED_LOADER_INVENTORY.txt",
+    "evidence/CP03/05_RUNTIME_SURVIVAL_AND_RESOURCE_PROBE.txt",
+    "evidence/CP03/06_P1_CONSUMING_RECOVERY.txt",
+    "evidence/CP03/07_ACTUAL_MODEL_EXECUTION.txt",
+    "evidence/CP03/08_WORKER_LIFECYCLE_CONTROLS.txt",
+    "evidence/CP03/09_WORKER_CONCURRENCY_AND_CRASH_CONTROLS.txt",
+    "evidence/CP03/10_FROZEN_EXECUTABLE_SUBJECT.tsv",
+    "evidence/CP03/11_FINAL_ACCEPTANCE_JUNIT.xml",
+    "evidence/CP03/12_REQUIREMENT_COVERAGE.txt",
+    "evidence/CP03/12a_F01_F04_REALMODEL_RECHECK.txt",
+    "evidence/CP03/13_OPEN_OBLIGATIONS.txt",
+    "evidence/CP03/14_AUTHENTICATED_READBACK.txt"
+  ],
   "source_gaps": [
     "AGRISENSE_NEW_CENTRAL_MASTER_HANDOFF_20261211.md (SHA256 3013e429...) absent from all fetched refs; G03 wording not recovered, not invented"
   ],
@@ -248,11 +302,11 @@
     "production_authorized": false,
     "physical_actuation_authorized": false,
     "shared_path_modification_authorized": false,
-    "cold_runtime_recovery_authorized": false,
-    "model_retraining_authorized": false,
     "dependency_repin_authorized": false,
-    "cp03_readiness_probe_authorized": true,
-    "cp03_substantive_implementation_authorized": false
+    "model_retraining_authorized": false,
+    "cp03_implementation_authorized": true,
+    "approved_model_execution_authorized": true,
+    "p1_consuming_allocation_recovery_authorized_conditionally": true
   },
-  "next_checkpoint": "INDEPENDENT_CENTRAL_REVIEW (CP03 NOT AUTHORIZED)"
+  "next_checkpoint": "INDEPENDENT_CENTRAL_REVIEW (G03 integrated acceptance NOT claimed; CP04 open)"
 }

@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 12739445,
+  "archive_payload_sha256": "219e8acda6fc47dcae6266f8ef0b8a6685bab4cb8080d6a76f9c1de2877fd920",
+  "archive_record_sha256": "2e34968aaa466280e8e7c772c14aaa096c3456ebad96d9e36d4871d9d61c84b5",
+  "archive_seq": 143,
+  "archive_sha256": "fffb8ae78d8af97f849404f21411c95062db1496aeb3e56f146f0355c9989319",
+  "filename": "pandas-2.2.3-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/home/user/p1-d04-runtime/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/home/user/p1-d04-runtime/.p1-wheel-install-tumtodgd/wheelhouse",
+      "-r",
+      "/home/user/p1-d04-runtime/.p1-wheel-install-tumtodgd/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 392,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "c3ac2be91c12b7ffd06ef41f3a1e5c4a5b7c4beb0e038ab9d30602dbf570353c",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 13643923456,
+      "installation_expansion_reserve_bytes": 86896514,
+      "reserved_free_bytes": 892202882
+    },
+    "requirement_lines": [
+      "pandas==2.2.3 --hash=sha256:fffb8ae78d8af97f849404f21411c95062db1496aeb3e56f146f0355c9989319"
+    ],
+    "requirements_sha256": "6a5f3e803c339c00b369b834f6e34ea230f857ded0982caa84a38ca3486c847e",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "pandas",
+        "installed_version": "2.2.3",
+        "pin": "pandas==2.2.3"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "pandas==2.2.3",
+  "status": "PASS",
+  "wheel_index": 72
+}

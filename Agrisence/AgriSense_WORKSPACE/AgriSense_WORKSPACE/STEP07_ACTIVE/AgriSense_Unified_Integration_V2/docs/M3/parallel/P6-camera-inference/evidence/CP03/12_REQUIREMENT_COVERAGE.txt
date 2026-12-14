@@ -1,0 +1,55 @@
+P6 CP03 Directive 04 — requirement coverage (honest per-clause accounting)
+
+(a) FINITE RESIDUAL CP02 CONTROLS
+  A2 native strict JPEG probe ABI binding ................ COVERED — ACTUAL_ISOLATED_IMPLEMENTATION
+     (p6_jpeg_validator.native_abi_binding + _bundled_libjpeg_path; p6_jpeg_strict_probe.py)
+     OS/arch/endianness/pointer+long sizes: EXPECTED_PLATFORM Linux/x86_64/little/64/64, else ABI_UNVERIFIED
+     actual libjpeg identity: SHA-256 computed; must equal PIL._imaging ldd dependency AND live in
+       pillow.libs AND be among mapped libjpeg objects; historical sha cc04bc42… verified
+     JPEG API version 6.2 -> JPEG_LIB_VERSION 62 (enforced); libjpeg-turbo 3.2.0 (embedded string + Pillow report)
+     unknown identity -> no ABI profile -> child ABI_UNVERIFIED -> STRICT_PROBE_ABI_UNVERIFIED (fail closed)
+     malformed b923a19d… 916 B REJECTED (JPEG_DECODER_WARNINGS, strict_probe.warnings=1, abi_ok=True)
+     15 MiB valid ACCEPTED (reason_code=OK, warnings=0)
+     13 tests in test_p6_cp03_corrective_native_abi.py; 37 residual tests re-run in both interpreters
+  A3 same-content two-independent-process retry .......... COVERED — ACTUAL_ISOLATED_IMPLEMENTATION
+     Case G sequential + concurrent gated real processes: one committed receipt, identical receipt
+     returned, no second terminal receipt, fresh-process verify; conflict (Case E) + SIGKILL (A–D) kept
+
+(b) CP03 WORKER (scripts/parallel/p6_camera_inference/p6_inference_worker.py) .. COVERED — ISOLATED CANDIDATE
+  consume p6-cp03-handoff/1.0 but re-read authoritative receipt via CP02 read_scoped_bytes ... COVERED (group A, 60 tests)
+  deterministic inference-job identity (RFC 8785 sha256 over receipt+model pin) ............ COVERED (group A)
+  durable job states PENDING/CLAIMED_OR_RUNNING/RETRY_PENDING/SUCCEEDED/INCONCLUSIVE/
+    UNAVAILABLE_OR_DEGRADED/TERMINAL_FAILURE ................................................ COVERED (group B, 24 tests)
+  lease/fencing/stale-worker prevention .................................................... COVERED (groups B/E)
+  exactly-once terminal publication != exactly-once computation ............................ COVERED (groups B/C/E; limitation stated)
+  immutable result provenance (job/capture/receipt ids, scope, JPEG sha+len, crop, model/artifact
+    shas, registry pin, class-map/preprocess/policy version, runtime identity, attempt, UTC,
+    result digest) ........................................................................... COVERED (group C, 27 tests)
+  no fabricated results (verbatim prediction; null on failure; abstention semantics) ........ COVERED (groups C/D)
+  CPU-masked real model execution (cucumber classifier+detector, tomato classifier) ........ COVERED — ACTUAL_APPROVED_MODEL_EXECUTION
+    (group D, 5 real tests + 4 policy tests; 07_ACTUAL_MODEL_EXECUTION.txt)
+  >=1 real worker path per crop (valid JPEG -> durable receipt -> admission -> claim ->
+    real inference -> persisted terminal result -> authoritative readback) ................. COVERED — ACTUAL_APPROVED_MODEL_EXECUTION (group D)
+
+(c) WORKER TEST GROUPS A–F ................................. COVERED — 139 new worker tests
+    group A 60 (handoff), B 24 (state machine), C 27 (provenance), D 9 (real model + policy),
+    E 6 (concurrency/crash), F 13 (hardening + mutants); plus 13 A2 residual tests
+    and 2 process-crash Case G tests = 154 new tests; 215 prior + 154 = 369 total collected.
+
+
+(d) INTERFACE PROPOSALS G02/G01/P2/P7 in INTERFACE_REGISTER.md ......... COVERED (see IF-P6-CP03-* entries)
+(e) EVIDENCE RECORDS in evidence/CP03/ .................... COVERED (13 named files + 12a_F01_F04_REALMODEL_RECHECK.txt)
+(f) full P6 suite + 5 F01 suites + F04 camera + real-model tests ........ COVERED
+    P6: 369 passed (qualified runtime; JUnit 11_FINAL_ACCEPTANCE_JUNIT.xml); 364 passed / 5 skipped (CP01 venv)
+    F01: 601 passed; F04: 9 passed / 1 skipped; real-model: 18 passed (12a_F01_F04_REALMODEL_RECHECK.txt)
+(g) publish to refs/heads/arena/05177125-agrisence FF non-force + readback ...... see final report
+(h) disposition ........................................... P6_CP03_REAL_INFERENCE_WORKER_PUBLISHED_PENDING_REVIEW
+    Justified: the bounded P1 consuming-allocation recovery qualified the consuming runtime
+    (R7-EXP, COLD_RUNTIME_QUALIFIED dc180f1b…, manifest ecad5d9e…), and the real approved models
+    (cucumber classifier+detector, tomato classifier) were executed through the CP03 worker via
+    the full path (receipt -> admission -> claim -> inference -> terminal result -> readback)
+    under the CPU-masked policy. The alternative disposition P6_CP03_WORKER_CANDIDATE_PUBLISHED_
+    REAL_RUNTIME_OPEN does NOT apply because the real runtime is qualified and consumed, not open.
+    G03 INTEGRATED ACCEPTANCE IS EXPLICITLY NOT CLAIMED (no deployed G01/G02 authority, no
+    protected storage owner, no P2 integration, no physical capture, model release_status still
+    development-only). All open items are recorded in 13_OPEN_OBLIGATIONS.txt.

@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 530712279,
+  "archive_payload_sha256": "2a04f31cd6e50eeee3cc55a661a958839e7eb619722fb5e40fbe2a91aa2ea270",
+  "archive_record_sha256": "357d707396a92063be31885eb9c82db68c7da69ce6ab207fba3d2e84787a2608",
+  "archive_seq": 209,
+  "archive_sha256": "0f68f4ac6d95d12e896c3b7a912b5871619542ec54d3649cf48cc1edd4dd2756",
+  "filename": "torch-2.11.0-cp312-cp312-manylinux_2_28_x86_64.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/home/user/p1-d04-runtime/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/home/user/p1-d04-runtime/.p1-wheel-install-xypk44ea/wheelhouse",
+      "-r",
+      "/home/user/p1-d04-runtime/.p1-wheel-install-xypk44ea/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 370,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "48828ed71247a930bf01019d6407d56a8e5317ce9912019222b5ef06e2e7debd",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 10554695680,
+      "installation_expansion_reserve_bytes": 2273736220,
+      "reserved_free_bytes": 3079042588
+    },
+    "requirement_lines": [
+      "torch==2.11.0 --hash=sha256:0f68f4ac6d95d12e896c3b7a912b5871619542ec54d3649cf48cc1edd4dd2756"
+    ],
+    "requirements_sha256": "2b9154ce22e96cb25b8373193b5620b77df1d0d81e9c89e8640e96f3c54373e2",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "torch",
+        "installed_version": "2.11.0",
+        "pin": "torch==2.11.0"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "torch==2.11.0",
+  "status": "PASS",
+  "wheel_index": 105
+}

@@ -1,0 +1,27 @@
+P6 CP03 Directive 04 — open obligations (not closed by this directive)
+
+1. AUTHORITY OWNERS ABSENT (P5/G01, G02): trusted principal/scope, device enrollment, capture job/lease
+   and lease-renewal semantics are the lane-local fixture `P6_FIXTURE_CAPTURE_AUTHORITY_NOT_DEPLOYED_G01_G02`.
+   The CP03 worker consumes `admission` + `OwnerCaptureAuthorityFixture` exactly as CP02 does; when owner
+   contracts land, the fixture is replaced (IF-P6-CP02-01 / IF-P6-CP03-01).
+2. PROTECTED STORAGE OWNER (P5/G01): ProtectedByteStore/ReceiptStore/InferenceJobStore are lane-local
+   isolated candidates; authoritative storage ownership/adoption is pending (IF-P5/G01-02).
+3. P2 DTO / G03 INTEGRATION: no HTTP/Flutter integration; status semantics (pending/failed/inconclusive)
+   are proposals only (IF-P2-02 / IF-P6-CP03-03). No `INFERENCE_JOB_COMPLETION` claim is exported to any
+   other lane; `p7` event proposal remains PROPOSED_NOT_EMITTED_NOT_DELIVERED.
+4. RUNTIME PROVISIONING: the qualified runtime is /home/user/p1-d04-runtime (P1 recovery R7-EXP), NOT a
+   deployed runtime. model environment.json pins python 3.13.15 + torch 2.11.0+cu128; the consuming
+   runtime is CPython 3.12.12 + torch 2.11.0+cu130 + CPU-only. Deploying the approved model stack into
+   production remains a Central decision; NO dependency repin was performed. The real-model execution is
+   qualified (CPU-masked, single-thread, no CUDA) but the model `release_status` remains
+   `development_only_external_validation_pending` (cucumber) / `validation_blocked_development_only` (tomato).
+5. PHYSICAL CAPTURE / ACTUATION: none. Fixtures are GENERATED_DETERMINISTIC_TEST_INPUT; no leaf photo,
+   no camera capture, no GPIO, no actuation, no production. No diagnosis; predictions authorise nothing.
+6. EXACTLY-ONCE COMPUTATION: NOT claimed. Only exactly-once terminal PUBLICATION (results PK + fenced
+   transaction). Two attempts/processes may each run the predictor after a lease takeover.
+7. POWER-LOSS DURABILITY: only real process death (SIGKILL) + SQLite/FILESYSTEM state from a fresh process
+   is qualified; no crash-consistency vs power loss claim.
+8. G03 INTEGRATED ACCEPTANCE: NOT claimed (isolated lane only). CP04 (events/degraded-camera independence)
+   remains open. 
+9. OBSERVABILITY: job events are durable rows in the lane-local store; no production metrics/logging/tracing.
+10. RETENTION: p6_retention_proposal unchanged; inference job/result tables have no retention policy yet.

@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 135717,
+  "archive_payload_sha256": "c732f50f4c0319cf50685534e5fa9b9085b363de11d9e25efb6e2606e2d006e6",
+  "archive_record_sha256": "d3befa3a8890871d6fe6511168d1cf9b57c9363034acd23b37444f46c5c58f1a",
+  "archive_seq": 227,
+  "archive_sha256": "0cf3cae568d36aa9576b28dfb35f11328f1cb974ca7647d9475ebb86c75ac6e3",
+  "filename": "urllib3-2.8.0-py3-none-any.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/home/user/p1-d04-runtime/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/home/user/p1-d04-runtime/.p1-wheel-install-9o9u98b8/wheelhouse",
+      "-r",
+      "/home/user/p1-d04-runtime/.p1-wheel-install-9o9u98b8/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 353,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "a5e11e78e3435665e9f6ed6d7c01f0bb3952fbfc7e6417328a121bace6edfa7e",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 9153519616,
+      "installation_expansion_reserve_bytes": 900922,
+      "reserved_free_bytes": 806207290
+    },
+    "requirement_lines": [
+      "urllib3==2.8.0 --hash=sha256:0cf3cae568d36aa9576b28dfb35f11328f1cb974ca7647d9475ebb86c75ac6e3"
+    ],
+    "requirements_sha256": "fe0a8920088c9050a06e3b479823b52e764348d6fcca317c09b69aa08bdcb88d",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "urllib3",
+        "installed_version": "2.8.0",
+        "pin": "urllib3==2.8.0"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "urllib3==2.8.0",
+  "status": "PASS",
+  "wheel_index": 114
+}

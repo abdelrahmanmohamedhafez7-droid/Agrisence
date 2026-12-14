@@ -104,3 +104,22 @@ All blob SHAs are Git blob OIDs at the stated subject. SHA-256 is over the worki
 - Tests added: `tests/parallel/p6_camera_inference/{p6_cp02_worker.py,test_p6_cp02_corrective_receipt_identity.py,test_p6_cp02_corrective_storage_hardening.py,test_p6_cp02_corrective_decoder_gate.py,test_p6_cp02_corrective_authoritative_read.py,test_p6_cp02_corrective_process_crash_consistency.py,test_p6_cp02_corrective_mutants.py}`
 - Evidence added: `docs/M3/parallel/P6-camera-inference/evidence/CP02_CORRECTIVE/**` (entry binding, original failure reproducers, post-fix transition, runtime/commands, decoder provenance, CP03 readiness probe, frozen subject, acceptance JUnit/stdout/collection, F01 recheck, F04 stdout, counts, closure summary)
 - Preserved: `evidence/CP01/**`, `evidence/CP02/**`, `evidence/CP01_CORRECTIVE/**` untouched.
+
+---
+
+## G. Directive 04 sources & facts (CP03 inference worker + approved real execution)
+
+| Source | Value | Role in Directive 04 |
+|---|---|---|
+| `scripts/parallel/p6_camera_inference/p6_inference_worker.py` (NEW, 96,357 B, sha256 `d4b6ece1…`) | `HANDOFF_VERSION p6-cp03-handoff/1.0`, `WORKER_PROTOCOL_VERSION p6-cp03-worker/1.0`, `RESULT_CONTRACT_VERSION p6-cp03-result/1.0` | CP03 worker candidate: `P6InferenceWorker`, `InferenceJobStore`, `ApprovedModelPredictor` |
+| `p6_jpeg_validator.py` / `p6_jpeg_strict_probe.py` | `_ldd_libjpeg` restored; ldd-first bundled libjpeg discovery; mapped-object membership; ABI profile | CP02 residual A2 |
+| `model_registry.json` | cucumber v1 `cucumber-model-v1.0.0` (`bestmodel.pt` `22b80a15…` 16,367,321 B; detector `lesion_detector_yolo11n.pt` `15d4399e…` 5,505,178 B; 6 classes); tomato v1 `tomato-model-v1.0.0-integration` (`best_finetuned_model.pth` `b5c498e2…` 16,384,581 B; 10 classes; no detector) | Approved artifacts (verified read-only; 03 evidence) |
+| Loader surfaces (read-only inventory, 04 evidence) | `agrisense/adapters.py` (sha `765b8f0e…`), `agrisense/registry.py` (`029d485e…`), `agrisense/images.py` (`fdaf1aa3…`), `models/cucumber/v1/inference.py` (`a78522ba…`), `models/model_adapters.py`, `models/crop_model_router.py` | ApprovedModelPredictor reuses them verbatim |
+| `frozen_policy` / `portable_preprocessing` | `1e2df3ac…` / `f51de687…` | Policy + preprocessing sha in result provenance |
+| P1 executable commit | `f2b79f4580686f2c9b71614b335bb06bd35d9e1f` (tree `00fbfa90…`); P1_FINAL `ad830a79…` is documentation-only, never `--entry` | Bounded consuming-allocation recovery target |
+| Qualified consuming runtime `/home/user/p1-d04-runtime` | CPython 3.12.12; torch 2.11.0+cu130, torchvision 0.26.0, ultralytics 8.4.192, numpy 2.1.3, Pillow 13.0.0, sqlite 3.50.4; COLD_RUNTIME_QUALIFIED `dc180f1b…`; freeze `75d305cf` | Real-model execution environment (not committed) |
+| Pillow bundled libjpeg | `pillow.libs/libjpeg-6dc8d115.so.62.4.0` libjpeg-turbo 3.2.0 sha `cc04bc42…`, API 6.2 | Strict probe ABI binding |
+| P1 R7 export | `evidence/CP03/P1_CONSUMING_RECOVERY/R7-EXP/**` (1054 files, 966 json + 82 raw JSON-text + 6 txt; manifest `ecad5d9e…`; no binaries) | Recovery campaign evidence |
+| `tests/parallel/p6_camera_inference/p6_cp03_support.py` / `p6_cp03_worker.py` | Support + real child-process helper (`run|verify|recover`, failpoints `after_claim|before_publish`, SIGKILL) | Test harness (worker not collected) |
+| CP03 evidence | `evidence/CP03/01..13` + `12a` + `14_AUTHENTICATED_READBACK.txt` | Directive 04 records |
+| Preserved artifacts | `evidence/CP01/**`, `evidence/CP02/**`, `evidence/CP01_CORRECTIVE/**`, `evidence/CP02_CORRECTIVE/**` untouched; `iot/f01_contracts.py` blob `33b3d633…` unchanged | Immutability |

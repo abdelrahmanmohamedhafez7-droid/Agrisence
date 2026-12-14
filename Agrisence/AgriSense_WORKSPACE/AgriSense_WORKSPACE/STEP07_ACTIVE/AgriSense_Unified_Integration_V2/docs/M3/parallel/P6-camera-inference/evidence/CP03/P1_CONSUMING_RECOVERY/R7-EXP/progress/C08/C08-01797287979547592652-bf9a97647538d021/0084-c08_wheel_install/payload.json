@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 9860353,
+  "archive_payload_sha256": "649debaf26ad128f016eeed5dac29e7ab6642e7026f68423d9eb99f39395f965",
+  "archive_record_sha256": "68401d5885d835b8bb3d436633e61c1d6dc4aafff5b49a8a037a06d0c7d387d5",
+  "archive_seq": 83,
+  "archive_sha256": "df4f7784aca81a94f254c0a2767d592ee25f407e488f5fa7203e51093fb6ca27",
+  "filename": "matplotlib-3.11.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/home/user/p1-d04-runtime/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/home/user/p1-d04-runtime/.p1-wheel-install-5xl6jhuu/wheelhouse",
+      "-r",
+      "/home/user/p1-d04-runtime/.p1-wheel-install-5xl6jhuu/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 406,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "603b2f66816c017b9a8cc29753ffa4383db6015d3c708a3feceb567f22e03df2",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 16947732480,
+      "installation_expansion_reserve_bytes": 50032124,
+      "reserved_free_bytes": 855338492
+    },
+    "requirement_lines": [
+      "matplotlib==3.11.2 --hash=sha256:df4f7784aca81a94f254c0a2767d592ee25f407e488f5fa7203e51093fb6ca27"
+    ],
+    "requirements_sha256": "acfb5d827d76f9c3b07ffadd3395f090b7d09b2af9547dbf9ef584f1fac08cdd",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "matplotlib",
+        "installed_version": "3.11.2",
+        "pin": "matplotlib==3.11.2"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "matplotlib==3.11.2",
+  "status": "PASS",
+  "wheel_index": 42
+}

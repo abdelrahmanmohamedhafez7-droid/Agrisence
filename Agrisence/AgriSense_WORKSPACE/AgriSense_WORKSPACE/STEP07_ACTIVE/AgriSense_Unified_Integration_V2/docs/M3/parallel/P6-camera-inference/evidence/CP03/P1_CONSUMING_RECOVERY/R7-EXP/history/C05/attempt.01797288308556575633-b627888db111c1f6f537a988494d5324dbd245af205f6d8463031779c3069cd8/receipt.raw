@@ -1,0 +1,31 @@
+{
+  "stage": "C05",
+  "attempt_id": "C05-01797287978834446862-21ddb96c96bb8f5d",
+  "contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+  "attempt_started": true,
+  "status": "PASS",
+  "commands": [
+    {
+      "argv": [
+        "bash",
+        "/home/user/p1-d04-exec/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p1-runtime/native_stage.sh",
+        "foundation-check"
+      ],
+      "exit": 0,
+      "seconds": 0.218,
+      "raw_output_bytes": 2010,
+      "raw_output_sha256": "8e3a68eb0ba7d48e76910ab3e6ac21e1f8d8762284d1a5062817009aba51556a",
+      "tail": "libffi8:amd64\t3.4.4-1\nf49fc7045d930af653d73aa480b645b296399a6205002215894d90de4de8355a  /home/user/p1-d04-runtime/deps/include/ffi.h\n45e4fd2585aaed711e4fa3d1377b70c8e54dcdc56bdf402fa23a8816d19cc58a  /home/user/p1-d04-runtime/deps/include/ffitarget.h\n983e72b7e964f3db43fe8a3dc8b338e731fade6ca38df6867aebb58186aaeb68  /usr/lib/x86_64-linux-gnu/libffi.so.8\n\tlinux-vdso.so.1 (0x00007fff14dab000)\n\tlibffi.so.8 => /lib/x86_64-linux-gnu/libffi.so.8 (0x00007f70eda86000)\n\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f70ed8a4000)\n\t/lib64/ld-linux-x86-64.so.2 (0x00007f70eda9d000)\nffi_call result=42\n/home/user/p1-d04-runtime/deps/include/sqlite3.h: OK\nOpenSSL 3.0.20 7 Apr 2026 (Library: OpenSSL 3.0.20 7 Apr 2026)\n\tlinux-vdso.so.1 (0x00007ffcdb1d6000)\n\tlibsqlite3.so.0 => /home/user/p1-d04-runtime/deps/lib/libsqlite3.so.0 (0x00007fd44bf8c000)\n\tlibz.so.1 => /home/user/p1-d04-runtime/deps/lib/libz.so.1 (0x00007fd44bf6e000)\n\tliblzma.so.5 => /lib/x86_64-linux-gnu/liblzma.so.5 (0x00007fd44bf3b000)\n\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007fd44bd59000)\n\tlibm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007fd44bc79000)\n\t/lib64/ld-linux-x86-64.so.2 (0x00007fd44c0fc000)\n3.50.4\n2025-07-30 19:33:53 4d8adfb30e03f9cf27f800a2c1ba3c48fb4ca1b08b0f5ed59a4d5ecbf45e20a3\nzlib 1.3.1 1.3.1\nbzip2 1.0.8, 13-Jul-2019\nlzma 5.4.1\n6d6b691c138bd431f748fcfc76fc40a22ccd57c463aa24978d0dcb9833f56d86  /home/user/p1-d04-runtime/deps/lib/libsqlite3.so.0\nbc19eb69a6c27e3c1f8cdbbaf5d006e407f5953f5520c81c09bff548a0781eb4  /home/user/p1-d04-runtime/deps/lib/libz.so.1\n08b46ff80175d5c720e5084620692a49a83bc5985af7d7aeb2380f6d6da7cfa1  /home/user/p1-d04-runtime/deps/lib/libbz2.a\naaead752b2f290547267341891424f17244d86a95202c3f3a41cc75c77d76821  /home/user/p1-d04-runtime/deps/lib/liblzma.so\nd5ec6e5e8e8bf4f5c21145ed673af42e9c3873c288f2edbe50abd15ce99eef0e  /home/user/p1-d04-runtime/deps/lib64/libssl.so.3\nf6af8447fca72793ba1cd7d4638b3d8a4c9849509ba2ea9a841026833eaa16d9  /home/user/p1-d04-runtime/deps/lib64/libcrypto.so.3\n",
+      "tail_bytes": 2010,
+      "tail_truncated": false,
+      "preview_truncated_8mib": false,
+      "decoded_with_replacement": false,
+      "redacted": false,
+      "classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES"
+    }
+  ],
+  "prior_status": "PASS",
+  "data": {
+    "action": "REUSE"
+  }
+}

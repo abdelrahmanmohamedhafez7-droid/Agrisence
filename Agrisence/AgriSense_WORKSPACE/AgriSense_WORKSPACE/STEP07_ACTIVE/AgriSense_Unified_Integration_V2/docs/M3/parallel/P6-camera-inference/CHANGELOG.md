@@ -116,3 +116,47 @@ No shared-path/other-lane/iot/api/services/scheduler/registry/dependency/CI edit
 
 ## Next
 Independent Central review of CP02 corrective closure (P6-R05..R09). CP03 NOT AUTHORIZED.
+
+---
+
+# Directive 04 — CP03 independent real inference worker (P6-R10..R14)
+
+## P6-R10 — CP02 residual controls (finite)
+- `p6_jpeg_validator.py`: `_ldd_libjpeg` restored as the FIRST bundled-libjpeg discovery step; `_bundled_libjpeg_path()` must resolve to an object inside `pillow.libs` AND be the image extension's ldd dependency, else `STRICT_NATIVE_PROBE_UNAVAILABLE` (`foreign_dependency`); `native_abi_binding()` exposes the actually-mapped libjpeg objects (`proc_maps_libjpeg_objects`) and only binds `proc_maps_libjpeg` when that object is among them.
+- `p6_jpeg_strict_probe.py`: ABI profile binding — platform (Linux/x86_64/little-endian/64-bit pointers and longs), actual libjpeg library SHA-256 (historical `cc04bc42…` verified), JPEG API version 6.2 (`JPEG_LIB_VERSION 62`), libjpeg-turbo 3.2.0; unknown identity → exit 96/97 → `STRICT_PROBE_ABI_UNVERIFIED` (fail closed); `--abi-only` validation mode. Malformed `b923a19d…` (916 B) stays REJECTED; 15-MiB valid stays ACCEPTED.
+- `test_p6_cp03_corrective_native_abi.py`: 13 tests (including A2 foreign-imaging-dependency discovery refusal and ldd-mismatch rejection); residual bundle `native_abi` + `decoder_gate` + `process_crash` = **37 passed** (`/tmp/d04_residual_junit.xml`).
+- `test_p6_cp02_corrective_process_crash_consistency.py`: new Case G — same-content two-independent-process retry, sequential (different clocks) AND concurrent behind a pipe barrier: exactly one committed receipt, identical receipt returned (one `IDEMPOTENT`), no second terminal receipt, fresh-process verify; Case E conflict + Cases A–D SIGKILL kept.
+
+## P6-R11 — CP03 inference worker (`scripts/parallel/p6_camera_inference/p6_inference_worker.py`)
+- `HANDOFF_VERSION p6-cp03-handoff/1.0`, `WORKER_PROTOCOL_VERSION p6-cp03-worker/1.0`, `RESULT_CONTRACT_VERSION p6-cp03-result/1.0`.
+- `P6InferenceWorker.accept_handoff(handoff, admission)` — consumes the CP02 handoff as an untrusted hint only: refuses any inference-result key; re-reads the authoritative receipt/bytes via `P6UploadIngestionService.read_scoped_bytes` (authority-derived scope); compares 15 handoff fields against the receipt (`HANDOFF_RECEIPT_MISMATCH` names every difference); re-verifies length+digest; re-validates with the approved decoder (strict native ABI binding); re-pins model version to the active registry + lane pins; deterministic `job_id = "infjob-" + sha256(rfc8785(...))`.
+- `InferenceJobStore` (SQLite `inference_jobs.sqlite3`, 0600, root 0700, symlink/sidecar refusal): durable states PENDING/CLAIMED_OR_RUNNING/RETRY_PENDING/SUCCEEDED/INCONCLUSIVE/UNAVAILABLE_OR_DEGRADED/TERMINAL_FAILURE; `claim()` monotonic fencing token + attempt + lease TTL; `complete()` re-checks state/fence/lease/payload inside `BEGIN IMMEDIATE`; `recover_expired(now)` → RETRY_PENDING; immutable `inference_results` PK job_id + immutable `inference_job_events`/`inference_job_attempts`.
+- Exactly-once terminal PUBLICATION (result insert + terminal flip in one transaction; second publish → ALREADY_TERMINAL); exactly-once computation explicitly NOT claimed.
+- `ApprovedModelPredictor` — loads only registry-approved artifacts (cucumber classifier + YOLO detector; tomato classifier), `weights_only=True`, no auto-install, no network, CPU-masked policy (`CUDA_VISIBLE_DEVICES=-1`, `YOLO_AUTOINSTALL=False`, thread caps, `torch.set_num_threads(1)`), `enforce_cpu_policy` fails closed (`RUNTIME_POLICY_VIOLATION`).
+- Immutable result provenance: `result_digest = sha256(rfc8785(payload minus result_digest))`; verbatim prediction or null; explicit `execution_class` (ACTUAL_APPROVED_MODEL_EXECUTION | SYNTHETIC_FIXTURE_CONTROL); no fabricated labels/confidences.
+
+## P6-R12 — real approved model execution + qualified runtime survival
+- P1-consuming recovery campaign (bounded, conditional authorization): stages C03/C07/C08/C10/C13 → COLD_RUNTIME_QUALIFIED `dc180f1b…`, full resume exit 0, exported R7 evidence 1054 files (manifest `ecad5d9e…`), PASS.
+- Qualified consuming runtime `/home/user/p1-d04-runtime` (CPython 3.12.12, torch 2.11.0+cu130, ultralytics 8.4.192, Pillow 13.0.0, libjpeg-turbo 3.2.0): P6 import OK under `env -i … -IB`; P6 suite **215 passed** there too; decoder identity approved.
+- Real approved model execution via the worker: cucumber (classifier + detector) and tomato (classifier) SUCCEEDED, `ACTUAL_APPROVED_MODEL_EXECUTION`, second invocation ALREADY_TERMINAL, one job / one result (`evidence/CP03/07_ACTUAL_MODEL_EXECUTION.txt`); live `predict` sanity: cucumber Gummy_Stem_Blight 0.3979, tomato Tomato___Late_blight 0.415376; repeat determinism identical (cpu-masked, 1 thread, ~0.3 s).
+
+## P6-R13 — worker test groups A–F (139 new worker tests + 13 residual + 2 Case G = 154 new)
+- Group A handoff consumption/revalidation: 60; B durable state machine/lease/fencing: 24; C provenance/exactly-once/no-fabrication: 27; D CPU policy + real model: 9 (5 real-model tests skip without torch; never faked); E real-process concurrency/crash (`p6_cp03_worker.py` run|verify|recover, pipe barrier, SIGKILL after_claim/before_publish): 6; F store hardening + untrusted-data + disposable mutants: 13.
+- Support: `p6_cp03_support.py`, `p6_cp03_worker.py` (not collected).
+
+## P6-R14 — packet docs + evidence
+- `INTERFACE_REGISTER.md`: IF-P6-CP03-01 (worker + handoff revalidation), -02 (inference-job lease/fencing proposal to G02), -03 (job status DTO to P2), -04 (inference-status event to P7/G04) — all PROPOSED.
+- `REQUIREMENT_MATRIX.csv`: added `CP03Status` column for T01–T13 (T08 `PASS_ISOLATED_REAL_MODEL_CANDIDATE`; T12 PROPOSAL_ONLY; others COVERED_ISOLATED_CANDIDATE).
+- `evidence/CP03/`: 01 entry binding, 02 CP02 residual controls, 03 model artifact verification, 04 approved loader inventory, 05 runtime survival + resource probe, 06 P1 consuming recovery, 07 actual model execution, 08 worker lifecycle controls, 09 worker concurrency/crash controls, 10 frozen executable subject (36 entries), 11 final acceptance JUnit, 12 requirement coverage, 12a F01/F04/real-model recheck, 13 open obligations, `P1_CONSUMING_RECOVERY/R7-EXP/**`.
+
+## Tests (Directive 04, frozen subject `10_FROZEN_EXECUTABLE_SUBJECT.tsv`, 36 files)
+- Final acceptance in the qualified runtime (CPU-masked): **369 passed, 0 failed, 0 skipped, 0 errors** (JUnit `tests=369`, `time=38.256`) — `evidence/CP03/11_FINAL_ACCEPTANCE_JUNIT.xml`; subject verified unchanged after the run.
+- CP01 disposable venv (CPython 3.11.2, no torch): 364 passed, 5 skipped (real-model tests skip, never faked).
+- F01 accepted frozen suites: 601 passed; F04 camera node: 9 passed, 1 skipped; `tests/test_m3_b_real_models.py` (sha identical to P1 exec tree): 18 passed under the qualified runtime.
+
+## Constraints observed (Directive 04 flags)
+`CP03_IMPLEMENTATION_AUTHORIZED=true APPROVED_MODEL_EXECUTION_AUTHORIZED=true APPROVED_MODEL_LOADING_AUTHORIZED=true P1_CONSUMING_ALLOCATION_RECOVERY_AUTHORIZED_CONDITIONALLY=true` (one bounded campaign used); `DEPENDENCY_REPIN_AUTHORIZED=false MODEL_RETRAINING_AUTHORIZED=false OFFICIAL_REF_ADVANCEMENT_AUTHORIZED=false SHARED_PATH_MODIFICATION_AUTHORIZED=false MERGE_AUTHORIZED=false PRODUCTION_AUTHORIZED=false PHYSICAL_ACTUATION_AUTHORIZED=false`.
+No shared-path/other-lane/iot/api/services/scheduler/registry/dependency/CI edits; no `__pycache__`/DB/venv/model weights copied into Git; P1 source/refs read-only (separate detached checkout only); no force push/reset/clean; official ref `parallel/p6-g03-camera-inference` left at `3649cc69…`.
+
+## Next
+Independent Central review. G03 integrated acceptance NOT claimed; CP04 (events/degraded-camera independence) remains open.

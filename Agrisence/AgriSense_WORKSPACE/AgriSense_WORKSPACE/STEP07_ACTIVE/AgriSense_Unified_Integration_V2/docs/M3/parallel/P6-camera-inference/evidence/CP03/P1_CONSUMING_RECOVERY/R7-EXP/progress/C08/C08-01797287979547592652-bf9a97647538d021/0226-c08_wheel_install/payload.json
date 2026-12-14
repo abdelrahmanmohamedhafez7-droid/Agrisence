@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 32859,
+  "archive_payload_sha256": "755f558ee0c87cda7d5613b137adc03bfe03ccce9c5e09535901c920c03ce7fa",
+  "archive_record_sha256": "1d225f262da2d29f5fe0eb888b1722b1e0a10e5492410c9360075ee24e27b0e4",
+  "archive_seq": 225,
+  "archive_sha256": "a698003b42de578731ba51c747031914bba8775f47fe675dbbf28510f0c2654d",
+  "filename": "ultralytics_thop-2.2.5-py3-none-any.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/home/user/p1-d04-runtime/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/home/user/p1-d04-runtime/.p1-wheel-install-__k4wglu/wheelhouse",
+      "-r",
+      "/home/user/p1-d04-runtime/.p1-wheel-install-__k4wglu/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 380,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "14a6cee30c861915efd4486573073fdbdbc3afdf2831e5bef817781f536e8263",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 9153847296,
+      "installation_expansion_reserve_bytes": 187890,
+      "reserved_free_bytes": 805494258
+    },
+    "requirement_lines": [
+      "ultralytics-thop==2.2.5 --hash=sha256:a698003b42de578731ba51c747031914bba8775f47fe675dbbf28510f0c2654d"
+    ],
+    "requirements_sha256": "bd858c083fa0e1d5eee880b5691a7661696b7e3bcf5d87abd807030eb9e150f4",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "ultralytics-thop",
+        "installed_version": "2.2.5",
+        "pin": "ultralytics-thop==2.2.5"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "ultralytics-thop==2.2.5",
+  "status": "PASS",
+  "wheel_index": 113
+}

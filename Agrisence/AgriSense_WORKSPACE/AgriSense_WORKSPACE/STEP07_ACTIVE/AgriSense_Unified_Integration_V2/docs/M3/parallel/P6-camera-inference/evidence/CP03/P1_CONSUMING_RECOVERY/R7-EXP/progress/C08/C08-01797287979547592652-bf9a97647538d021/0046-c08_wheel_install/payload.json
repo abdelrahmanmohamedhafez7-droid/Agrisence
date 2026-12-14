@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 47300,
+  "archive_payload_sha256": "0c4cd9f1d901dd893c1871e7fc7fab5ff34a054c68a173dbc5872010cb0bc507",
+  "archive_record_sha256": "2a5b02560ff343ca42e526f2f9f502b078e5c251ba42fb8e46ed26da4ded6b80",
+  "archive_seq": 45,
+  "archive_sha256": "54f33de9f4f911d7e84e4191749cac8cc5653f815b06738c54db9a15ab8b1e42",
+  "filename": "graphviz-0.21-py3-none-any.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/home/user/p1-d04-runtime/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/home/user/p1-d04-runtime/.p1-wheel-install-e68s8_er/wheelhouse",
+      "-r",
+      "/home/user/p1-d04-runtime/.p1-wheel-install-e68s8_er/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 354,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "692a0fc703cfe7de877f43062fcb457b17b8ee56e0115fe9712f98ddd92a1378",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 17102864384,
+      "installation_expansion_reserve_bytes": 275028,
+      "reserved_free_bytes": 805581396
+    },
+    "requirement_lines": [
+      "graphviz==0.21 --hash=sha256:54f33de9f4f911d7e84e4191749cac8cc5653f815b06738c54db9a15ab8b1e42"
+    ],
+    "requirements_sha256": "a856c1e1a749838c70084fe547e9f5d677d5ce14d44f0373adef6f2c5f2d158d",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "graphviz",
+        "installed_version": "0.21",
+        "pin": "graphviz==0.21"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "graphviz==0.21",
+  "status": "PASS",
+  "wheel_index": 23
+}

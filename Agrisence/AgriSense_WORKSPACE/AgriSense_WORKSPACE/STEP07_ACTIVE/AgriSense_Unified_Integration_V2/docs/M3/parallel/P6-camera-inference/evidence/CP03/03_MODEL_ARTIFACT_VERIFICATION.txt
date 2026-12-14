@@ -1,0 +1,48 @@
+P6 CP03 Directive 04 — model artifact re-verification (read-only)
+date_utc=2026-12-14T23:24:51Z
+entry_head=682090a3809a0153022b46b717609303071619a7
+registry_path=model_registry.json
+registry_sha256=293a96280fc05aacbd3383640ad7ff40878654a10c75a8c222a1ef42f6b2bab8
+registry_bytes=2514
+
+== artifact digests vs model_registry.json pins ==
+models/cucumber/v1/bestmodel.pt bytes=16367321 actual_sha256=22b80a1570ee071341eee00cb64b25834667388b0d97c08856721c93cb0bb0a0 pinned_sha256=22b80a1570ee071341eee00cb64b25834667388b0d97c08856721c93cb0bb0a0 match=YES
+models/cucumber/v1/lesion_detector_yolo11n.pt bytes=5505178 actual_sha256=15d4399e4f20ff774969cab2c06495e13c96fb2365b707d3a278e54fcaf57ec2 pinned_sha256=15d4399e4f20ff774969cab2c06495e13c96fb2365b707d3a278e54fcaf57ec2 match=YES
+models/tomato/v1/best_finetuned_model.pth bytes=16384581 actual_sha256=b5c498e22a2162f6a6ba84e45a7747426f65f1181325594dc771f0a9fa1184c7 pinned_sha256=b5c498e22a2162f6a6ba84e45a7747426f65f1181325594dc771f0a9fa1184c7 match=YES
+all_registry_pins_match=YES
+
+== cucumber package manifest (models/cucumber/v1/package_manifest.json) ==
+package_manifest_sha256=b9c8f8b02de1860ff383dbb681b7a999a77f0b1004bf6867c2b67e4e0c5f6d8f
+  README.md: actual=4de787462dda4317… expected=4de787462dda4317… match=YES
+  bestmodel.pt: actual=22b80a1570ee0713… expected=22b80a1570ee0713… match=YES
+  environment.json: actual=afb84b3189a7f9cd… expected=afb84b3189a7f9cd… match=YES
+  frozen_policy.json: actual=1e2df3ace0b9f521… expected=1e2df3ace0b9f521… match=YES
+  inference.py: actual=a78522ba401761ff… expected=a78522ba401761ff… match=YES
+  lesion_detector_yolo11n.pt: actual=15d4399e4f20ff77… expected=15d4399e4f20ff77… match=YES
+  portable_preprocessing.py: actual=f51de68704318c4c… expected=f51de68704318c4c… match=YES
+  requirements.txt: actual=1d8f3bbb5fa7b855… expected=1d8f3bbb5fa7b855… match=YES
+  verify_standalone.py: actual=ff6b5cf97b56d80d… expected=ff6b5cf97b56d80d… match=YES
+package_manifest_all_match=YES
+
+== frozen_policy.json class map/version (cucumber) ==
+frozen_policy_sha256=1e2df3ace0b9f5214b8ce3e8406e56ea8af9099552feb37b20ee3c2144e0a530
+frozen_policy_status=frozen_for_reserved_test
+frozen_policy_model_version=cucumber-model-v1.0.0
+frozen_policy_classes=Anthracnose,Bacterial_Wilt,Downy_Mildew,Healthy,Powdery_Mildew,Gummy_Stem_Blight
+frozen_policy_classes_match_registry=YES
+
+== tomato class names ==
+tomato_class_names_match_registry=YES
+tomato_class_count=10
+
+== registry active versions ==
+cucumber: active_key=v1 version=cucumber-model-v1.0.0 adapter_type=cucumber_hybrid_v1 release_status=development_only_external_validation_pending weights=models/cucumber/v1/bestmodel.pt weights_sha256=22b80a1570ee071341eee00cb64b25834667388b0d97c08856721c93cb0bb0a0 detector=models/cucumber/v1/lesion_detector_yolo11n.pt detector_sha256=15d4399e4f20ff774969cab2c06495e13c96fb2365b707d3a278e54fcaf57ec2
+tomato: active_key=v1 version=tomato-model-v1.0.0-integration adapter_type=tomato_efficientnet_b0 release_status=validation_blocked_development_only weights=models/tomato/v1/best_finetuned_model.pth weights_sha256=b5c498e22a2162f6a6ba84e45a7747426f65f1181325594dc771f0a9fa1184c7
+
+== loader surfaces (unchanged; read-only inventory) ==
+agrisense/registry.py sha256=029d485ecf62c5adbb0cfc60ee27be36c07f2c99038bdeb4e66cff496fb67af4 bytes=3659
+agrisense/adapters.py sha256=765b8f0edb49e838834d320844d7d98386d3dcde8dde07dc0793d1763af9c9c4 bytes=11457
+models/cucumber/v1/inference.py sha256=a78522ba401761ffb8590fd15d5c61f6fb556b543b2c74840ae2d0edc81f4b73 bytes=10715
+agrisense/images.py sha256=fdaf1aa3524050a60a1f8ec078d2028d0ec2d35e93717ca07b8bb37ac0e87f3f bytes=3238
+weights_only_load=True (agrisense/adapters.py TomatoAdapter + models/cucumber/v1/inference.py)
+no_model_downloaded_or_modified=YES

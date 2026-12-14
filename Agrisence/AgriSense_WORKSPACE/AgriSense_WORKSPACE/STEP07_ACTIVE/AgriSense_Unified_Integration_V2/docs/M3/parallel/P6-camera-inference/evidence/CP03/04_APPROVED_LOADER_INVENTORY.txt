@@ -1,0 +1,52 @@
+P6 CP03 Directive 04 — approved loader inventory (read-only; no model executed by this inventory)
+date_utc=2026-12-14T23:24:57Z
+entry_head=682090a3809a0153022b46b717609303071619a7
+
+== Entry points (verified in source, unchanged from base) ==
+agrisense/adapters.py::predict(crop, image, version=None) -> dict
+  - select_model(crop, version) from agrisense/registry.py reads model_registry.json active/version
+  - get_adapter(crop, version, sha) (lru_cache) selects CucumberAdapter | TomatoAdapter | PythonPluginAdapter
+  - output contract checked: status in accepted|classified|inconclusive; raw['model_version'] == registry entry version; predicted_class must be in registry classes; confidence finite in [0,1]; inconclusive has null label + 0.0 confidence
+agrisense/registry.py::select_model/artifact_path/ensure_artifact/read_registry/manifest
+  - artifact_path confined inside project root; ensure_artifact verifies SHA-256 of every declared binary
+agrisense/images.py::read_upload(raw bytes) -> (PIL.Image RGB, info) — JPEG/PNG only, 15 MiB, 20 MP, min side 96 px
+
+== Cucumber v1 (adapter_type=cucumber_hybrid_v1, version=cucumber-model-v1.0.0) ==
+implementation: models/cucumber/v1/inference.py sha256=a78522ba401761ffb8590fd15d5c61f6fb556b543b2c74840ae2d0edc81f4b73
+  class CucumberHybrid(package_dir): checks frozen_policy.json status=='frozen_for_reserved_test',
+    verifies classifier (bestmodel.pt) and detector (lesion_detector_yolo11n.pt) SHA-256 against policy,
+    builds torch EfficientNet-B0 classifier (weights_only=True torch.load map_location='cpu'),
+    loads ultralytics YOLO(detector) with names {angular_lesions, anthracnose, healthy, leaf_miner};
+    predict(): detector ROI (imgsz=640, conf=0.25, iou=0.7, margin=0.25, min_side=4) ->
+    full-image classifier + ROI classifier, temperature-scaled softmax (T=0.53787); ROI override only
+    when roi_label=='anthracnose' AND roi_class=='Anthracnose'; confidence percent (x100).
+preprocessing: models/cucumber/v1/portable_preprocessing.py sha256=f51de68704318c4c053d748824c9d30a4f7373bf73a81e968963ce58087df014
+  RNPadToSquare: thumbnail (224,224) LANCZOS onto RGB canvas padded #808080; ToTensor; ImageNet normalize
+  [0.485,0.456,0.406]/[0.229,0.224,0.225]
+weights: models/cucumber/v1/bestmodel.pt sha256=22b80a1570ee071341eee00cb64b25834667388b0d97c08856721c93cb0bb0a0
+detector: models/cucumber/v1/lesion_detector_yolo11n.pt sha256=15d4399e4f20ff774969cab2c06495e13c96fb2365b707d3a278e54fcaf57ec2
+frozen_policy: sha256=1e2df3ace0b9f5214b8ce3e8406e56ea8af9099552feb37b20ee3c2144e0a530
+
+== Tomato v1 (adapter_type=tomato_efficientnet_b0, version=tomato-model-v1.0.0-integration) ==
+implementation: agrisense/adapters.py TomatoAdapter sha256=765b8f0edb49e838834d320844d7d98386d3dcde8dde07dc0793d1763af9c9c4
+  class order from models/tomato/v1/class_names.json must equal registry classes;
+  model = torchvision efficientnet_b0(weights=None); classifier[1] = Linear(..., len(classes));
+  state = torch.load(best_finetuned_model.pth, map_location='cpu', weights_only=True); load_state_dict(strict=True); eval()
+  transform = Resize((224,224)), ToTensor, Normalize([0.485,0.456,0.406],[0.229,0.224,0.225]);
+  predict(): softmax over logits; predicted_class=classes[argmax]; confidence probability [0,1].
+weights: models/tomato/v1/best_finetuned_model.pth sha256=b5c498e22a2162f6a6ba84e45a7747426f65f1181325594dc771f0a9fa1184c7
+class_names: models/tomato/v1/class_names.json sha256=ff1c1c8616ed9d291abcc6f6e86cede2cf91cbf70be52c9bb99e0ab2aef243ff
+
+== CP03 worker integration of approved loaders ==
+scripts/parallel/p6_camera_inference/p6_inference_worker.py::ApprovedModelPredictor.predict(crop, raw_bytes)
+  - calls agrisense.images.read_upload(raw_bytes) then agrisense.adapters.predict(crop, image)
+  - requires CPU-masked policy env (CUDA_VISIBLE_DEVICES=-1, YOLO_AUTOINSTALL=False,
+    OMP_NUM_THREADS=1, OPENBLAS_NUM_THREADS=1, AGRISENSE_TORCH_THREADS=1) else RuntimePolicyViolation
+  - execution_class='ACTUAL_APPROVED_MODEL_EXECUTION'; fixture doubles must declare SYNTHETIC_FIXTURE_CONTROL
+  - prediction copied verbatim; contract re-checked against registry classes/version before publication
+scripts/parallel/p6_camera_inference/p6_inference_worker.py sha256=d4b6ece17998c25e1269d0e5d8b7399efec02c54babac5a14b713a005fb279ae
+
+== Runtime dependency pins required by the approved loaders (unchanged) ==
+models/cucumber/v1/environment.json: python 3.13.15, torch 2.11.0+cu128, torchvision 0.26.0+cu128, ultralytics 8.4.192, pillow 13.0.0, numpy 2.1.3
+consuming runtime actually used for CP03 real execution: /home/user/p1-d04-runtime (CPython 3.12.12; torch 2.11.0+cu130, torchvision 0.26.0+cu130, ultralytics 8.4.192, numpy 2.1.3, Pillow 13.0.0) — see 05_RUNTIME_SURVIVAL_AND_RESOURCE_PROBE.txt
+no dependency was installed, pinned, replaced or substituted by Directive 04

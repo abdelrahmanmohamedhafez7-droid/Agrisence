@@ -1,0 +1,28 @@
+{
+  "actual_bytes": 1031193,
+  "actual_sha256": "892770de126ceb0233e7dee9084c69bd49dd3c8939f90c4a53eb7b5dc735d60f",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 4903609,
+  "compatible_tags": [
+    "py3-none-any"
+  ],
+  "declared_bytes": 1031193,
+  "dist_info": "polars-2.2.0.dist-info",
+  "download_attempts": 1,
+  "expected_bytes": null,
+  "expected_bytes_source": null,
+  "expected_sha256": "892770de126ceb0233e7dee9084c69bd49dd3c8939f90c4a53eb7b5dc735d60f",
+  "filename": "polars-2.2.0-py3-none-any.whl",
+  "final_url": "https://files.pythonhosted.org/packages/03/bd/f7e92f928be51649fb5ab5b230a5a1ff86c43402836b8989d16c6491fe75/polars-2.2.0-py3-none-any.whl",
+  "metadata_name": "polars",
+  "metadata_version": "2.2.0",
+  "pin": "polars==2.2.0",
+  "redirect_chain": [],
+  "size_source": "HTTPS_Content-Length",
+  "source_url": "https://files.pythonhosted.org/packages/03/bd/f7e92f928be51649fb5ab5b230a5a1ff86c43402836b8989d16c6491fe75/polars-2.2.0-py3-none-any.whl",
+  "status": "PASS",
+  "wheel_index": 77,
+  "wheel_tags": [
+    "py3-none-any"
+  ]
+}

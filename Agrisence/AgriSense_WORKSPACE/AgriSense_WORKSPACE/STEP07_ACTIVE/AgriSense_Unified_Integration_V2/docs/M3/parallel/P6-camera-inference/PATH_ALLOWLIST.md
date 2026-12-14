@@ -71,3 +71,22 @@ ACTIVE_ROOT (repository-relative) =
 
 ## Explicitly prohibited and NOT touched (Directive 03 flags)
 `iot/**`, `services/**`, `api/**`, shared DB/migrations/storage, scheduler/worker, model registry/rules/artifacts, shared pytest config/`tests/conftest.py`, root requirements/lock/CI/deploy, other parallel lanes, Central evidence, root archives. No merge; no official-ref advancement (`parallel/p6-g03-camera-inference` left at `3649cc69…`); no force-push/reset/clean; no production service; no physical capture/GPIO; no model execution/deserialization/retraining; no dependency repin/install; **no CP03 substantive implementation** (read-only readiness probe only).
+
+---
+
+# Directive 04 additions (CP03 inference worker + residual CP02 controls)
+
+## Files changed/added (all inside the three authorized P6 namespaces)
+- Modified scripts: `scripts/parallel/p6_camera_inference/p6_jpeg_validator.py` (`_ldd_libjpeg` restored, ldd-first bundled libjpeg discovery, mapped-object membership), `scripts/parallel/p6_camera_inference/p6_jpeg_strict_probe.py` (platform ABI profile, libjpeg sha, API 6.2, turbo 3.2.0, exit 96/97, abi-only)
+- Added script: `scripts/parallel/p6_camera_inference/p6_inference_worker.py` (CP03 worker: handoff revalidation, durable job store, lease/fencing, ApprovedModelPredictor, immutable provenance)
+- Modified tests: `tests/parallel/p6_camera_inference/test_p6_cp03_corrective_native_abi.py` (13 tests incl. foreign-dependency refusal + ldd-mismatch), `tests/parallel/p6_camera_inference/test_p6_cp02_corrective_process_crash_consistency.py` (Case G same-content two-process retry)
+- Added tests/support: `tests/parallel/p6_camera_inference/p6_cp03_support.py`, `tests/parallel/p6_camera_inference/p6_cp03_worker.py` (child-process helper, not collected), `test_p6_cp03_worker_group_a_handoff.py`, `test_p6_cp03_worker_group_b_state_machine.py`, `test_p6_cp03_worker_group_c_provenance.py`, `test_p6_cp03_worker_group_d_real_model.py`, `test_p6_cp03_worker_group_e_concurrency_and_crash.py`, `test_p6_cp03_worker_group_f_hardening.py`
+- Added evidence: `docs/M3/parallel/P6-camera-inference/evidence/CP03/**` (01–13, 12a, `P1_CONSUMING_RECOVERY/R7-EXP/**`)
+- Updated packet docs: `STATUS.md`, `STATUS.json`, `SOURCE_INVENTORY.md`, `REQUIREMENT_MATRIX.csv`, `INTERFACE_REGISTER.md`, `PATH_ALLOWLIST.md`, `CHANGELOG.md`, `HANDOFF_MANIFEST.json`
+- Preserved: `evidence/CP01/**`, `evidence/CP02/**`, `evidence/CP01_CORRECTIVE/**`, `evidence/CP02_CORRECTIVE/**` untouched; no prior source file deleted.
+
+## Post-write verification
+`git status --porcelain=v1 -uall` → only paths under the three P6 namespaces. `git diff HEAD -- iot/ agrisense/ models/ config/` → empty. Frozen executable subject `10_FROZEN_EXECUTABLE_SUBJECT.tsv` (36 files) re-verified unchanged after the final acceptance run. No `__pycache__`, `.pyc`, sqlite DB, venv, model weights, or transient cache committed (`PYTHONDONTWRITEBYTECODE=1`, `-p no:cacheprovider`). Runtime/venv lives outside Git (`/home/user/p1-d04-runtime`); P1 evidence copied only as exported text/JSON under `evidence/CP03/P1_CONSUMING_RECOVERY/R7-EXP/` — no binaries.
+
+## Explicitly prohibited and NOT touched (Directive 04 flags)
+`iot/**`, `services/**`, `api/**`, shared DB/migrations/storage, scheduler/worker, model registry/rules/artifacts, shared pytest config/`tests/conftest.py`, root requirements/lock/CI/deploy, other parallel lanes, Central evidence, root archives. No merge; no official-ref advancement (`parallel/p6-g03-camera-inference` left at `3649cc69…`); no force-push/reset/clean; no dependency repin; no model retraining; no production service; no physical capture/GPIO/actuation; no shared-path modification; P1 source/refs read-only (separate immutable detached checkout `/home/user/p1-d04-exec` only).

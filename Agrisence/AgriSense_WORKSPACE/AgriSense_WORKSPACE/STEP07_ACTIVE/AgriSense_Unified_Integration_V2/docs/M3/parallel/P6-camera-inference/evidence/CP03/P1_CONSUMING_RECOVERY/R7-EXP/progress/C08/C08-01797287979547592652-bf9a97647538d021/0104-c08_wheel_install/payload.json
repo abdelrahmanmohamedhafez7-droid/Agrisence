@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 90215200,
+  "archive_payload_sha256": "9833397f6467141394802c6910c1faed689b6f37c2acae0be4acc39df269bd4b",
+  "archive_record_sha256": "1e4f309c8731d7db611f3211d924e15d82e01600ad82e240c81e73aaa61eaf17",
+  "archive_seq": 103,
+  "archive_sha256": "ad9b6d2ead2435f11cbb6868809d2adeeee302e9bb94bcf0539c7a40d80e8575",
+  "filename": "nvidia_cuda_nvrtc-13.0.88-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/home/user/p1-d04-runtime/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/home/user/p1-d04-runtime/.p1-wheel-install-c22kcpea/wheelhouse",
+      "-r",
+      "/home/user/p1-d04-runtime/.p1-wheel-install-c22kcpea/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 426,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "aee1530c2abd10e63265644f8177c2796b19fd452697c380cd12419250ba3162",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 16085192704,
+      "installation_expansion_reserve_bytes": 456039068,
+      "reserved_free_bytes": 1261345436
+    },
+    "requirement_lines": [
+      "nvidia-cuda-nvrtc==13.0.88 --hash=sha256:ad9b6d2ead2435f11cbb6868809d2adeeee302e9bb94bcf0539c7a40d80e8575"
+    ],
+    "requirements_sha256": "cd642e8b4e6ab23eca9123110dfd0fb3462509b6f4caa4ec8f8aa365c022426d",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "nvidia-cuda-nvrtc",
+        "installed_version": "13.0.88",
+        "pin": "nvidia-cuda-nvrtc==13.0.88"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "nvidia-cuda-nvrtc==13.0.88",
+  "status": "PASS",
+  "wheel_index": 52
+}

@@ -1,0 +1,50 @@
+P6 CP03 Directive 04 — bounded P1 consuming-allocation recovery (one campaign)
+date_utc=2026-12-14T23:25:25Z
+authority=P1_CONSUMING_ALLOCATION_RECOVERY_AUTHORIZED_CONDITIONALLY (single bounded campaign)
+entry_head=682090a3809a0153022b46b717609303071619a7
+entry_tree=e4aac84c94e397103020f4d98ccce51fc7c6e154
+
+== What was recovered and why ==
+The P1-qualified consuming runtime (needed to run the approved real models under Directive 04)
+was absent on this host. A single bounded P1 recovery campaign was run against the immutable
+P1 executable commit f2b79f4580686f2c9b71614b335bb06bd35d9e1f (tree 00fbfa908edb1cc0da76b8ddca8ef21e2c68f1d7),
+descending from BASE 0f04da11…, using a separate detached checkout at /home/user/p1-d04-exec
+and P1's own controller (recover --cold --stop-after C03, then resume C07/C08/C10/C13, then full resume).
+No P1 source, ref, or evidence file was modified; P1_FINAL ad830a796473485dc0ca9c15db4dd8ba842e5fb4
+was never used as --entry (documentation-only commit).
+
+== Campaign result ==
+disposition=FULL_COLD_RUNTIME_QUALIFIED
+runtime_fingerprint=dc180f1b21e7da4a94039854d86bb8ed9a9f14cc9e77b7ad6067ca122557cfcc
+runtime_root=/home/user/p1-d04-runtime
+broker_root=/home/user/p1-d04-broker
+evidence_export_tree=docs/M3/parallel/P6-camera-inference/evidence/CP03/P1_CONSUMING_RECOVERY/R7-EXP
+export_run_id=d04-20261214
+export_batch_id=R7-EXP
+export_command: export_cold_evidence.py --evidence /home/user/p1-d04-evidence --dest docs/M3/parallel/P6-camera-inference/evidence/CP03/P1_CONSUMING_RECOVERY/R7-EXP \
+  --entry f2b79f4580686f2c9b71614b335bb06bd35d9e1f --exec-repo /home/user/p1-d04-exec --pub-repo /home/user/Agrisence \
+  --diagnostic-dest /home/user/p1-d04-logs --run-id d04-20261214 --batch-id R7-EXP --allow-synthetic
+export_exit_code=0 (EXPORTED)
+exported_files=1054 (966 json, 82 raw, 6 txt; no .db/.sqlite3/.pyc/__pycache__)
+export_size=9.1 MB
+export_manifest_sha256=ecad5d9e1911b11c7feb81085a7cfc1f7bc17417056a99c0f0ef5ecfea04e057
+export_verification_status=PASS exact_byte_identity_verified=true manifest_coverage_exact=true verified_file_count=1052 verified_utc=2026-12-14T22:53:25Z
+campaign_summary_campaign_disposition=FULL_COLD_RUNTIME_QUALIFIED
+export_verification_file=docs/M3/parallel/P6-camera-inference/evidence/CP03/P1_CONSUMING_RECOVERY/R7-EXP/export-verification.json
+
+== Qualified runtime facts used by CP03 ==
+C01..C13 stage results true/new-runtime (qualification-*/result.json)
+pip freeze --all = 123 packages, sha256 75d305cf99f971a5aa434f532cb5b4be1be62551b4deb0796e61f7a1ed339597 (= P1 lock)
+CPython 3.12.12; sqlite 3.50.4; torch 2.11.0+cu130; torchvision 0.26.0+cu130; ultralytics 8.4.192;
+numpy 2.1.3; Pillow 13.0.0 (jpg 6.2, libjpeg-turbo 3.2.0 bundled libjpeg sha256 cc04bc42fd6296e81d24d13955fb95bd829624f6c74105eaf4a7fcf2ce42e048);
+pytest 9.2.0; rfc8785 0.1.4; jsonschema 4.26.0; fastapi 0.165.0; httpx 0.29.0
+decoder_identity().approved=True; native_abi_binding().abi_ok=True
+P6 suite run inside the qualified runtime (before CP03 code): 215 passed in 8.56 s
+Full P6 suite inside the qualified runtime after CP03 code: 369 passed in 37.93 s (see 11_FINAL_ACCEPTANCE_JUNIT.xml)
+
+== Honest limits ==
+- The exported R7-EXP tree is the unmodified P1 campaign evidence. It is committed under the P6 CP03
+  evidence namespace as the audit trail for the runtime origin; it is NOT P6 model-execution evidence by
+  itself. The P6 CP03 real-model evidence is 07_ACTUAL_MODEL_EXECUTION.txt (ACTUAL_APPROVED_MODEL_EXECUTION).
+- /home/user/p1-d04-* working directories (runtime/broker/evidence/logs) are NOT copied into Git.
+- No dependency was repinned; no wheel was replaced; the runtime is the P1-qualified tree used in place.

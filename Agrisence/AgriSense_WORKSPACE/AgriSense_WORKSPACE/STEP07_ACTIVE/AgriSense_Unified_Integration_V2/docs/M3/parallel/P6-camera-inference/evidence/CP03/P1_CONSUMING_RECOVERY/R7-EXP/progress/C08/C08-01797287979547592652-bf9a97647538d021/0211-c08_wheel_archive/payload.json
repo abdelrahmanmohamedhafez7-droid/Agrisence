@@ -1,0 +1,28 @@
+{
+  "actual_bytes": 7522205,
+  "actual_sha256": "d61a5abb6b42a0c0c311996c2ac4b83a94418a97182c83b055a2a4ae985e05aa",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 20224501,
+  "compatible_tags": [
+    "cp312-cp312-manylinux_2_28_x86_64"
+  ],
+  "declared_bytes": 7522205,
+  "dist_info": "torchvision-0.26.0.dist-info",
+  "download_attempts": 1,
+  "expected_bytes": null,
+  "expected_bytes_source": null,
+  "expected_sha256": "d61a5abb6b42a0c0c311996c2ac4b83a94418a97182c83b055a2a4ae985e05aa",
+  "filename": "torchvision-0.26.0-cp312-cp312-manylinux_2_28_x86_64.whl",
+  "final_url": "https://files.pythonhosted.org/packages/f5/d8/cb6ccda1a1f35a6597645818641701207b3e8e13553e75fce5d86bac74b2/torchvision-0.26.0-cp312-cp312-manylinux_2_28_x86_64.whl",
+  "metadata_name": "torchvision",
+  "metadata_version": "0.26.0",
+  "pin": "torchvision==0.26.0",
+  "redirect_chain": [],
+  "size_source": "HTTPS_Content-Length",
+  "source_url": "https://files.pythonhosted.org/packages/f5/d8/cb6ccda1a1f35a6597645818641701207b3e8e13553e75fce5d86bac74b2/torchvision-0.26.0-cp312-cp312-manylinux_2_28_x86_64.whl",
+  "status": "PASS",
+  "wheel_index": 106,
+  "wheel_tags": [
+    "cp312-cp312-manylinux_2_28_x86_64"
+  ]
+}

@@ -1,0 +1,67 @@
+P6 CP03 Directive 04 — ACTUAL real-model execution through the CP03 worker
+date_utc=2026-12-14T23:25:15Z
+evidence_tier=ACTUAL_APPROVED_MODEL_EXECUTION (real approved weights; CPU-masked; qualified consuming runtime)
+runtime=/home/user/p1-d04-runtime (python 3.12.12, torch 2.11.0+cu130, torchvision 0.26.0+cu130, ultralytics 8.4.192, numpy 2.1.3, Pillow 13.0.0)
+cpu_policy_ok=True env={"AGRISENSE_TORCH_THREADS": "1", "CUDA_VISIBLE_DEVICES": "-1", "OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "YOLO_AUTOINSTALL": "False"}
+fixture=GENERATED_DETERMINISTIC_TEST_INPUT (synthetic solid-colour 320x240 q70 JPEG via Pillow 13.0.0; not a leaf photo)
+
+== cucumber_classifier_plus_detector ==
+input_crop=cucumber input_bytes=1828 input_sha256=6972ca4ec865522bf3177c231e8bc8ad7a31c678e9ed0104ba01bca4ca12daa3
+admission_capture_id=cap-1 scope=('tenant-a', 'farm-1', 'plot-1', 'cucumber')
+durable_receipt_id=rcpt-14bc2fdfd91e447d98726e997b6af2a1 receipt_status=durable receipt_time_utc=2026-12-14T12:00:00Z
+handoff_version=p6-cp03-handoff/1.0 handoff_classification=PROPOSED_NOT_EXECUTED expected_model_version=cucumber-model-v1.0.0
+worker.outcome=SUCCEEDED reason_code=OK published=True attempt=1
+worker.execution_class=ACTUAL_APPROVED_MODEL_EXECUTION predictor=ApprovedModelPredictor job_id=infjob-c02bce4bf49a9f6b053571eed8e906ffa49b1be397bad8bf3fb2b619a40d2c0e
+readback.found=True digest_ok=True stored_digest=624be2c1f4585a9ed629332c20f1fb60108213699de7b14029c04ae940d93281
+result.state=SUCCEEDED result.execution_class=ACTUAL_APPROVED_MODEL_EXECUTION result.crop=cucumber
+result.prediction={"confidence": 0.3979, "crop_type": "cucumber", "model_registry_key": "v1", "model_release_status": "development_only_external_validation_pending", "model_version": "cucumber-model-v1.0.0", "predicted_class": "Gummy_Stem_Blight", "raw_predicted_class": "Gummy_Stem_Blight", "raw_status": "accepted", "rule_label": "gummy_stem_blight", "status": "classified"}
+result.decode={"format": "JPEG", "oriented_height": 240, "oriented_width": 320, "original_height": 240, "original_width": 320}
+result.model.registry_pin={"crop": "cucumber", "detector_sha256": "15d4399e4f20ff774969cab2c06495e13c96fb2365b707d3a278e54fcaf57ec2", "registry_key": "v1", "registry_path": "model_registry.json", "registry_sha256": "293a96280fc05aacbd3383640ad7ff40878654a10c75a8c222a1ef42f6b2bab8", "version": "cucumber-model-v1.0.0", "weights_sha256": "22b80a1570ee071341eee00cb64b25834667388b0d97c08856721c93cb0bb0a0"}
+result.model.artifacts={"class_names": null, "detector": "15d4399e4f20ff774969cab2c06495e13c96fb2365b707d3a278e54fcaf57ec2", "frozen_policy": "1e2df3ace0b9f5214b8ce3e8406e56ea8af9099552feb37b20ee3c2144e0a530", "implementation": "a78522ba401761ffb8590fd15d5c61f6fb556b543b2c74840ae2d0edc81f4b73", "portable_preprocessing": "f51de68704318c4c053d748824c9d30a4f7373bf73a81e968963ce58087df014", "weights": "22b80a1570ee071341eee00cb64b25834667388b0d97c08856721c93cb0bb0a0"}
+result.model.class_map={"class_count": 6, "class_map_sha256": "438dd12e7d9fec06fda19e4353bf71f84eb51475f03e111e8de610ed1abac037", "classes": ["Anthracnose", "Bacterial_Wilt", "Downy_Mildew", "Healthy", "Powdery_Mildew", "Gummy_Stem_Blight"]}
+result.model.preprocessing.spec_sha256=2500a4f83caebfc106b704fba7b2fcee8647379c92ee7b2123a3a1ee809a909b
+result.model.policy={"frozen_policy_sha256": "1e2df3ace0b9f5214b8ce3e8406e56ea8af9099552feb37b20ee3c2144e0a530", "release_status": "development_only_external_validation_pending"}
+result.runtime.python_version=3.12.12 system=Linux machine=x86_64
+result.runtime.torch={"torch_cuda_available": false, "torch_loaded": true, "torch_num_threads": 1}
+result.runtime.packages={"Pillow": "13.0.0", "numpy": "2.1.3", "torch": "2.11.0", "torchvision": "0.26.0", "ultralytics": "8.4.192"}
+result.runtime.decoder.approved=True jpg_api=6.2 turbo=3.2.0
+result.runtime.decoder_abi={"abi_ok": true, "bundled_with_approved_pillow": true, "jpeg_api_version": "6.2", "libjpeg_turbo_version": "3.2.0", "library_sha256": "cc04bc42fd6296e81d24d13955fb95bd829624f6c74105eaf4a7fcf2ce42e048"}
+result.runtime.cpu_policy={"AGRISENSE_TORCH_THREADS": "1", "CUDA_VISIBLE_DEVICES": "-1", "OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "YOLO_AUTOINSTALL": "False"} cpu_policy_ok=True
+result.attempt={"completed_at_utc": "2026-12-14T12:00:00Z", "fencing_token": 1, "lease_id": "ilease-bbbc1645835e41c6b7b7215e478d93c4", "number": 1, "started_at_utc": "2026-12-14T12:00:00Z", "worker_id": "worker-real-cucumber_classifier_plus_detector"}
+seconds_total=3.028
+second_invocation.outcome=ALREADY_TERMINAL published=False result_count=1 job_count=1
+
+== tomato_classifier ==
+input_crop=tomato input_bytes=1828 input_sha256=b345400855d5f8a0d29dabef64353455cb75e3fb33c859e48203244c466937e8
+admission_capture_id=cap-tomato-1 scope=('tenant-a', 'farm-1', 'plot-1', 'tomato')
+durable_receipt_id=rcpt-1b2bfaca8c684c4b90aae4060a85f898 receipt_status=durable receipt_time_utc=2026-12-14T12:00:00Z
+handoff_version=p6-cp03-handoff/1.0 handoff_classification=PROPOSED_NOT_EXECUTED expected_model_version=tomato-model-v1.0.0-integration
+worker.outcome=SUCCEEDED reason_code=OK published=True attempt=1
+worker.execution_class=ACTUAL_APPROVED_MODEL_EXECUTION predictor=ApprovedModelPredictor job_id=infjob-c82408b4ad28559fc5b1ab9d7c8f1cd6b8568fad3865ff648a472162f64ed267
+readback.found=True digest_ok=True stored_digest=ea0a62bee9947ffa762d87e68805d1f8d5ac5f53446dd74ba85018cc61de82e9
+result.state=SUCCEEDED result.execution_class=ACTUAL_APPROVED_MODEL_EXECUTION result.crop=tomato
+result.prediction={"confidence": 0.457444, "crop_type": "tomato", "model_registry_key": "v1", "model_release_status": "validation_blocked_development_only", "model_version": "tomato-model-v1.0.0-integration", "predicted_class": "Tomato___Late_blight", "raw_predicted_class": "Tomato___Late_blight", "raw_status": "accepted", "rule_label": "late_blight", "status": "classified"}
+result.decode={"format": "JPEG", "oriented_height": 240, "oriented_width": 320, "original_height": 240, "original_width": 320}
+result.model.registry_pin={"crop": "tomato", "detector_sha256": null, "registry_key": "v1", "registry_path": "model_registry.json", "registry_sha256": "293a96280fc05aacbd3383640ad7ff40878654a10c75a8c222a1ef42f6b2bab8", "version": "tomato-model-v1.0.0-integration", "weights_sha256": "b5c498e22a2162f6a6ba84e45a7747426f65f1181325594dc771f0a9fa1184c7"}
+result.model.artifacts={"class_names": "ff1c1c8616ed9d291abcc6f6e86cede2cf91cbf70be52c9bb99e0ab2aef243ff", "detector": null, "frozen_policy": null, "implementation": "765b8f0edb49e838834d320844d7d98386d3dcde8dde07dc0793d1763af9c9c4", "portable_preprocessing": null, "weights": "b5c498e22a2162f6a6ba84e45a7747426f65f1181325594dc771f0a9fa1184c7"}
+result.model.class_map={"class_count": 10, "class_map_sha256": "02952afd50f617eba37c9819a6373f9503cabbcef185c91f5b9636ed48bcf399", "classes": ["Tomato___Bacterial_spot", "Tomato___Early_blight", "Tomato___Late_blight", "Tomato___Leaf_Mold", "Tomato___Septoria_leaf_spot", "Tomato___Spider_mites Two-spotted_spider_mite", "Tomato___Target_Spot", "Tomato___Tomato_Yellow_Leaf_Curl_Virus", "Tomato___Tomato_mosaic_virus", "Tomato___healthy"]}
+result.model.preprocessing.spec_sha256=769f467eb1cc3e20813367b033d7bb2533b5c0e2a5a7a9284b3628d8aeb4b3f1
+result.model.policy={"frozen_policy_sha256": null, "release_status": "validation_blocked_development_only"}
+result.runtime.python_version=3.12.12 system=Linux machine=x86_64
+result.runtime.torch={"torch_cuda_available": false, "torch_loaded": true, "torch_num_threads": 1}
+result.runtime.packages={"Pillow": "13.0.0", "numpy": "2.1.3", "torch": "2.11.0", "torchvision": "0.26.0", "ultralytics": "8.4.192"}
+result.runtime.decoder.approved=True jpg_api=6.2 turbo=3.2.0
+result.runtime.decoder_abi={"abi_ok": true, "bundled_with_approved_pillow": true, "jpeg_api_version": "6.2", "libjpeg_turbo_version": "3.2.0", "library_sha256": "cc04bc42fd6296e81d24d13955fb95bd829624f6c74105eaf4a7fcf2ce42e048"}
+result.runtime.cpu_policy={"AGRISENSE_TORCH_THREADS": "1", "CUDA_VISIBLE_DEVICES": "-1", "OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "YOLO_AUTOINSTALL": "False"} cpu_policy_ok=True
+result.attempt={"completed_at_utc": "2026-12-14T12:00:00Z", "fencing_token": 1, "lease_id": "ilease-ee4080c227a6430bb88131387dec4822", "number": 1, "started_at_utc": "2026-12-14T12:00:00Z", "worker_id": "worker-real-tomato_classifier"}
+seconds_total=0.314
+second_invocation.outcome=ALREADY_TERMINAL published=False result_count=1 job_count=1
+
+== interpretation ==
+- cucumber path exercised models/cucumber/v1/inference.py CucumberHybrid: EfficientNet-B0 classifier
+  (bestmodel.pt) AND YOLO11n lesion detector (lesion_detector_yolo11n.pt) via ultralytics.
+- tomato path exercised agrisense/adapters.py TomatoAdapter: EfficientNet-B0 classifier
+  (best_finetuned_model.pth, weights_only=True).
+- Both are verbatim outputs from approved weights; predictions are development-stage and are NOT
+  diagnoses and authorise no treatment/actuation.
+- No fixture predictor was used in these runs (execution_class=ACTUAL_APPROVED_MODEL_EXECUTION).

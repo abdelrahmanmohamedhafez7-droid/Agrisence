@@ -222,3 +222,63 @@ Common rules across every proposal:
 | Shape | `ProtectedByteStore` — pre-existing root must be real 0700 owned by user (never silently chmodded; absent root created+verified; hostile umask fails closed); root `(dev,ino)` identity bound (`STORE_ROOT_REPLACED`); every descendant dir fstat-validated after `O_NOFOLLOW` (`SYMLINK_OR_NONDIR_ESCAPE`, `UNSAFE_DIRECTORY_*`); objects 0600 regular owned (`OBJECT_NOT_REGULAR`, `UNSAFE_OBJECT_*`); `_open_dir_chain` returns leaf-only fd and closes intermediates; confined read-only orphan scan. `ReceiptStore` — DB 0600 + `-journal/-wal/-shm` sidecars refused when symlink/non-regular/foreign/loose; DB `(dev,ino)` bound; `lookup_by_receipt_id`, `list_conflicts` (with `mismatch_field`), commit hooks `after_insert`/`precommit_check`; `RECEIPT_IDENTITY_FIELDS`/`identities_match` policy. |
 | Boundary | Disposable fixture adapter; no production DB/migrations committed. Authoritative protected storage owner remains P5/G01. |
 | Required Central adoption | Confirm storage owner, path/symlink/root-permission policy, retention lifecycle. |
+
+---
+
+# CP03 additions (Directive 04) — all PROPOSED / NONDEPLOYABLE
+
+Every entry below is a **PROPOSED lane-local interface**. No other lane is modified and no entry is a
+production contract. Source pins: F01 blob `33b3d633…` (unchanged); model_registry.json active v1;
+`scripts/parallel/p6_camera_inference/p6_inference_worker.py` (candidate).
+
+## IF-P6-CP03-01 — CP03 inference worker + handoff revalidation (`p6_inference_worker`, PROPOSED)
+
+| Field | Value |
+|---|---|
+| Source pin | `p6-cp03-handoff/1.0` (CP02 seam); P4 `FUTURE_G03_REQUIREMENTS.json`; model_registry.json |
+| Existing vs proposed | **Proposed** lane-local isolated candidate: `P6InferenceWorker(byte_store, receipt_store, job_store, clock, authority, predictor, service, worker_id, lease_ttl_seconds, max_attempts)`. `process(handoff, admission=…) → WorkerRun`; `accept_handoff(handoff, admission=…) → HandoffAcceptance`. |
+| Handoff trust boundary | Handoff is a hint only. Authoritative receipt/bytes are re-read via CP02 `read_scoped_bytes` (authority-derived scope); 15 handoff fields compared against the receipt (`HANDOFF_RECEIPT_MISMATCH` names all differences); reread bytes length+digest re-verified; bytes re-validated via `JPEG.inspect_jpeg_bytes` (strict native ABI binding); model pin re-read from the active registry (`HANDOFF_MODEL_VERSION_MISMATCH` / `MODEL_VERSION_NOT_REGISTRY_ACTIVE`); handoff carrying any inference-result key refused (`HANDOFF_CARRIES_INFERENCE_RESULT`). |
+| Identity / scope / version / UTC | Deterministic `job_id = "infjob-" + sha256(rfc8785({worker_protocol_version, handoff_version, receipt_id, capture_id, scope, bytes_sha256, byte_length, expected_model_version, receipt_identity_policy}))` — independent of clock/worker/process. Scope comes from the authoritative receipt/authority. UTC from the trusted clock only. |
+| Durable job states | `PENDING, CLAIMED_OR_RUNNING, RETRY_PENDING, SUCCEEDED, INCONCLUSIVE, UNAVAILABLE_OR_DEGRADED, TERMINAL_FAILURE`; terminal = {SUCCEEDED, INCONCLUSIVE, TERMINAL_FAILURE}; claimable = {PENDING, RETRY_PENDING, UNAVAILABLE_OR_DEGRADED}. |
+| Lease / fencing | `claim()` increments monotonic `fencing_token` + `attempt`, records `lease_id`/`worker_id`/`lease_expires_at_utc`; `complete()` re-checks state, token (`FENCED_OUT`), lease (`LEASE_EXPIRED_FENCED_OUT`) and payload correspondence inside `BEGIN IMMEDIATE`; `recover_expired(now)` → RETRY_PENDING. |
+| Exactly-once | **Terminal publication** is exactly-once (`inference_results` PK `job_id`, same transaction as terminal flip → `ALREADY_TERMINAL`/`ALREADY_PUBLISHED`). **Exactly-once computation is NOT claimed**: a lease takeover can run the predictor twice; only the first fenced terminal publication is accepted. |
+| Result provenance | Immutable payload + `result_digest = sha256(rfc8785(payload minus result_digest))`: job/capture/receipt ids, scope, crop, JPEG sha+len+media_type+key, registry pin (registry file sha, key, version, weights/detector sha), artifacts shas (weights, detector, class_names, implementation, frozen_policy, portable_preprocessing), class_map sha, preprocessing spec sha, policy (release_status + frozen_policy sha), runtime identity (python/platform/packages/decoder/decoder_abi/cpu_policy/torch flags), attempt(number, fencing_token, worker_id, lease_id, UTC start/complete), verbatim `prediction` (or null) + `decode`, `failure`, explicit `execution_class` (`ACTUAL_APPROVED_MODEL_EXECUTION` or `SYNTHETIC_FIXTURE_CONTROL`). |
+| Failure / degradation | `UNAVAILABLE_OR_DEGRADED` for missing runtime/model (re-claimable, no result); `TERMINAL_FAILURE` for contract violations / exhausted attempts (prediction null); `INCONCLUSIVE` for model abstention (null label, 0.0 confidence); no fabricated labels/confidences; no actuation. |
+| Authority boundary | Candidate only; P6 is not the authority; no production claim; predictions are development-stage and authorise nothing. |
+| Required Central adoption | Approve CP03 worker contract, job-state/fencing semantics, result schema, and handoff revalidation list. |
+
+## IF-P6-CP03-02 — Inference-job storage + lease proposal to G02 (`CaptureBinding`/lease owner)
+
+| Field | Value |
+|---|---|
+| Source pin | P4 `CAMERA_CAPTURE_STATE_MACHINE.md`; F01 `capture_request`; CP02 `IF-G02-01` |
+| Existing vs proposed | **Proposed to G02**: inference-job lease/fencing semantics (monotonic fencing token, attempt increment, lease TTL, takeover on expiry, recovery to RETRY_PENDING) as a candidate model for G02's capture-job lease/retry owner. `InferenceJobStore` (`inference_jobs`, `inference_job_attempts`, `inference_results`, `inference_job_events`) is lane-local and NOT a G02 store. |
+| Identity / scope / version / UTC | Job identity derived from the durable receipt (deterministic), never from wall clock or worker id; attempts/events carry UTC from the trusted clock. |
+| Idempotency / dedup | Same job id from any process; second claim while a lease is live → `LEASE_HELD`; stale fence → `FENCED_OUT`; terminal job never re-claimed/re-published. |
+| Failure / degradation | Model/runtime unavailable → `UNAVAILABLE_OR_DEGRADED` (re-claimable); lease expiry → recoverable; attempts exhausted → `TERMINAL_FAILURE`. |
+| Authority boundary | G02 owns capture-job leases/retry; P6 CP03 proposes an inference-job lease shape only. |
+| Required Central adoption | G02 to publish canonical lease/fencing/retry contract; P6 worker to consume owner lease fields instead of its lane-local claims. |
+
+## IF-P6-CP03-03 — Inference job status DTO proposal to P2 (pending/available/inconclusive/failed)
+
+| Field | Value |
+|---|---|
+| Source pin | P2 `G03-DISEASE-JOB-V1`, `G03-CAMERA-CAPTURE-STATUS-V1` (PROPOSED_MOCK_ONLY) |
+| Existing vs proposed | **Proposed to P2**: map durable job states to a status DTO — `PENDING`/`CLAIMED_OR_RUNNING` → pending; `SUCCEEDED` → available (label + confidence from the verbatim model output); `INCONCLUSIVE` → inconclusive (null label, 0.0 confidence); `UNAVAILABLE_OR_DEGRADED` → unavailable (retryable); `TERMINAL_FAILURE` → failed (reason code, no label). |
+| Identity / scope / version / UTC | `job_id` deterministic; `capture_id`/`receipt_id` correlation; `scope` UNIT mapping owned by P2; UTC start/complete instants; `result_digest` for integrity. |
+| Idempotency / dedup | Read-only status; job/result dedup by `job_id` PK; second terminal publication refused. |
+| Failure / degradation | Explicit unavailable/pending/failed/inconclusive; never collapse receipt into diagnosis; never fabricate a label/confidence; no automatic treatment (`automatic_treatment=false` semantics preserved by rules bridge). |
+| Authority boundary | Client never duplicates inference; confidence from real model only; diagnosis remains unconfirmed (agronomist_approved false). |
+| Required Central adoption | P2 to approve the status enum mapping and inconclusive/unavailable semantics. |
+
+## IF-P6-CP03-04 — Inference-status event proposal to P7/G04 (extends CP01 `camera.inference_status`)
+
+| Field | Value |
+|---|---|
+| Source pin | CP01 `IF-P7/G04-01` (`camera.inference_status`); P2 `G03-DISEASE-JOB-V1` |
+| Existing vs proposed | **Proposed to P7/G04**: `camera.inference_status` event carrying `job_id`, `capture_id`, `receipt_id`, `state` (one of the terminal job states or `UNAVAILABLE_OR_DEGRADED`), `result_digest`, `attempt`, UTC; status `PROPOSED_NOT_EMITTED_NOT_DELIVERED`. |
+| Identity / scope / version / UTC | Unique by `job_id` + `result_digest`; scope carried as in P2; UTC from trusted clock. |
+| Idempotency / dedup | Repeated readback of the same terminal result does not re-emit; event id = hash(job_id, result_digest). |
+| Failure / degradation | A degraded/unavailable camera must not imply irrigation/ventilation is blocked; no LED/actuator drive; event is advisory only. |
+| Authority boundary | P6 proposes the event; P7/G04 owns delivery/ack/mute/resolution. No delivery/LED claim. |
+| Required Central adoption | P7/G04 to approve event schema, severity/dedup/ack ownership, and whether inference status is emitted. |

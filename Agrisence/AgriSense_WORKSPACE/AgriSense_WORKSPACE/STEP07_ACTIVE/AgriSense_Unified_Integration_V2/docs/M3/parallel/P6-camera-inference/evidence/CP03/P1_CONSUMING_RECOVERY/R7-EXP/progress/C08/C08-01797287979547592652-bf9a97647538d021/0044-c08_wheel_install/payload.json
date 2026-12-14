@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 57471,
+  "archive_payload_sha256": "0fc9cf03d3bce6397086a76b54d9898b56fdb2041e3bfd37b193a6f34d588e4e",
+  "archive_record_sha256": "baa0caab68f43285d976ae9f8dcc91a84326077798c20958fd74b9a62f18c87f",
+  "archive_seq": 43,
+  "archive_sha256": "b32482794a366b5366a32c92a9a9201b107821889935a02b3e51f6b432ea84ed",
+  "filename": "google_pasta-0.2.0-py3-none-any.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/home/user/p1-d04-runtime/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/home/user/p1-d04-runtime/.p1-wheel-install-j1_8osok/wheelhouse",
+      "-r",
+      "/home/user/p1-d04-runtime/.p1-wheel-install-j1_8osok/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 368,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "1a8853fe5f7032212ab3df7a8bac4961b9aa9517e07ef689557c7df16f084941",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 17103499264,
+      "installation_expansion_reserve_bytes": 384128,
+      "reserved_free_bytes": 805690496
+    },
+    "requirement_lines": [
+      "google-pasta==0.2.0 --hash=sha256:b32482794a366b5366a32c92a9a9201b107821889935a02b3e51f6b432ea84ed"
+    ],
+    "requirements_sha256": "d976360dd0bb2ad50943ad1c3a337bdd37edf1e616c3a061382ec0debb283225",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "google-pasta",
+        "installed_version": "0.2.0",
+        "pin": "google-pasta==0.2.0"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "google-pasta==0.2.0",
+  "status": "PASS",
+  "wheel_index": 22
+}

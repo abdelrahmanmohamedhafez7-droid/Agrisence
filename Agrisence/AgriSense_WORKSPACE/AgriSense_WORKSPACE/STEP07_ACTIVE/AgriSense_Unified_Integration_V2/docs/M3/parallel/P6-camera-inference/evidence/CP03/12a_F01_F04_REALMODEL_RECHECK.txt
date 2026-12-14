@@ -1,0 +1,24 @@
+P6 CP03 Directive 04 — accepted F01/F04/real-model suites re-check (qualified runtime)
+date_utc=2026-12-14T23:26:54Z
+entry_head=682090a3809a0153022b46b717609303071619a7
+runtime=/home/user/p1-d04-runtime (CPython 3.12.12, CPU-masked env)
+f01_sha256=2798037d7aad2626723f629da272a2e69f1ff33de180b95a8661a8f9b0a58452
+
+== F01 accepted frozen suites ==
+command: pytest tests/test_f01_d1_contracts.py tests/test_f01_d2_contracts.py tests/test_f01_e2a_contracts.py tests/test_f01_e2b_artifacts.py tests/test_f01_e2r1_contracts.py -q -p no:cacheprovider
+601 passed in 1.28s
+exit_code=0
+
+== F04 camera node suite ==
+command: pytest tests/test_f04_camera_node.py -q -p no:cacheprovider
+9 passed, 1 skipped in 0.20s
+exit_code=0
+
+== P1 real-model suite (tests/test_m3_b_real_models.py, identical to P1 executable tree) ==
+command: pytest tests/test_m3_b_real_models.py -q -p no:cacheprovider
+18 passed, 1 warning in 10.26s
+exit_code=0
+
+== CP01 disposable venv (CPython 3.11.2) P6 suite ==
+command: pytest tests/parallel/p6_camera_inference -q -p no:cacheprovider
+result: 364 passed, 5 skipped (the 5 real-model tests skip — approved runtime absent; never faked)

@@ -1,0 +1,75 @@
+P6 CP03 Directive 04 — CP02 residual controls (A2 native JPEG ABI binding, A3 retry)
+date_utc=2026-12-14T23:24:46Z
+entry_head=682090a3809a0153022b46b717609303071619a7
+entry_tree=e4aac84c94e397103020f4d98ccce51fc7c6e154
+f01_accepted_blob=33b3d6330de56f6df14e97790a25e30c21a0f45f
+f01_accepted_sha256=2798037d7aad2626723f629da272a2e69f1ff33de180b95a8661a8f9b0a58452
+
+== A2 — strict JPEG native probe ABI binding (p6_jpeg_validator.native_abi_binding + p6_jpeg_strict_probe.py) ==
+Requirement: bind OS/arch/endianness/pointer sizes, actual libjpeg library identity
+(historical sha cc04bc42…), JPEG API version, libjpeg-turbo version; fail closed on
+unknown identity; malformed b923a19d… 916 B still rejected; 15-MiB valid still accepted.
+
+platform_binding_expected: Linux x86_64 little-endian, pointer_bits=64, long_bits=64
+  (EXPECTED_PLATFORM in p6_jpeg_strict_probe.py; any other tuple -> ABI_UNVERIFIED)
+library_identity: SHA-256 + byte size computed from the selected object; must equal the
+  PIL._imaging dynamic dependency (ldd) AND live inside the approved Pillow wheel's own
+  pillow.libs/ AND be present among the libjpeg objects actually mapped in-process.
+  Other mapped libjpeg objects (e.g. torchvision's libjpeg.so.8) are never selected; a
+  PIL._imaging dependency outside pillow.libs fails closed (foreign_dependency).
+jpeg_api_version: Pillow features.version("jpg") == 6.2 -> JPEG_LIB_VERSION 62 (enforced)
+libjpeg_turbo_version: Pillow features.version("libjpeg_turbo") == 3.2.0 (enforced; must
+  match the embedded "libjpeg-turbo version 3.2.0" string in the selected object)
+abi_profile: ABI_PROFILES[("3.2.0", 62)] — struct sizes/offsets derived from the pinned
+  libjpeg-turbo 3.2.0 headers (jpeglib.h/jerror.h); child calls jpeg_CreateDecompress
+  which itself verifies sizeof(struct jpeg_decompress_struct) + JPEG_LIB_VERSION
+  (JERR_BAD_STRUCT_SIZE=21 / JERR_BAD_LIB_VERSION=12 -> child exit 96 -> ABI_UNVERIFIED)
+unknown_identity: no profile -> child status ABI_UNVERIFIED -> validator reason code
+  STRICT_PROBE_ABI_UNVERIFIED (no durable receipt, no model run)
+
+historical_libjpeg_sha256=cc04bc42fd6296e81d24d13955fb95bd829624f6c74105eaf4a7fcf2ce42e048
+malformed_reproducer_sha256=b923a19d905d8b75e5d2ae52847bd28667ff54de8f2e90d6ba23afa80c3c4a61
+malformed_reproducer_length=916
+malformed_result: REJECTED reason_code=JPEG_DECODER_WARNINGS strict_probe.warnings=1
+  strict_probe.abi.abi_ok=True (test_r07_exact_malformed_reproducer_is_rejected_with_native_warning,
+  test_a2_exact_malformed_reproducer_still_rejected)
+valid_15MiB_result: ACCEPTED reason_code=OK strict_probe.warnings=0
+  (test_r07_exact_15728640_boundary_jpeg_still_accepted, test_a2_valid_jpeg_still_accepted_with_abi_recorded)
+valid_jpeg_result: ACCEPTED (320x240 q70 generated deterministic test input)
+ABI failure-mode tests (13 in test_p6_cp03_corrective_native_abi.py):
+  test_a2_abi_binding_verifies_platform_and_approved_library
+  test_a2_child_abi_only_mode_reports_ok_and_library_sha
+  test_a2_valid_jpeg_still_accepted_with_abi_recorded
+  test_a2_exact_malformed_reproducer_still_rejected
+  test_a2_non_bundled_copy_of_libjpeg_is_rejected
+  test_a2_unrelated_mapped_libjpeg_is_rejected
+  test_a2_foreign_imaging_dependency_discovery_refused
+  test_a2_ldd_dependency_mismatch_is_rejected
+  test_a2_unknown_embedded_turbo_version_has_no_abi_profile
+  test_a2_parent_expectation_mismatch_rejected_in_child
+  test_a2_unknown_platform_fails_closed
+  test_a2_probe_result_carries_abi_and_rejects_without_it
+  test_a2_encoding_variants_accepted_with_verified_abi
+
+== A3 — same-content two-independent-process retry (process-crash suite Case G) ==
+test_r09_case_g_same_content_sequential_two_process_retry_one_receipt
+  two independent OS processes ingest the identical bytes for the same capture at
+  different clocks -> second returns the IDENTICAL receipt (idempotent=True, same
+  receipt_id, first receipt_time preserved), no conflict recorded, a third fresh process
+  verifies row_count=1, status=durable, bytes match.
+test_r09_case_g_same_content_concurrent_two_processes_one_receipt
+  two gated processes (FIFO pipe barrier, no sleeps) ingest identical bytes together ->
+  both accepted, exactly ONE committing process (idempotent=False), the other IDEMPOTENT,
+  identical receipt_id, conflict_count=0, exactly one object, no temp/partial files.
+Conflict control (Case E) and SIGKILL controls (Cases A–D) kept unchanged.
+
+== Residual-control re-run (both interpreters) ==
+command: PYTHONDONTWRITEBYTECODE=1 <venv>/bin/python -m pytest
+  tests/parallel/p6_camera_inference/test_p6_cp03_corrective_native_abi.py
+  tests/parallel/p6_camera_inference/test_p6_cp02_corrective_decoder_gate.py
+  tests/parallel/p6_camera_inference/test_p6_cp02_corrective_process_crash_consistency.py
+  -q -p no:cacheprovider
+CP01 disposable venv (CPython 3.11.2, Pillow 13.0.0): 37 passed in 6.70s
+qualified consuming runtime (CPython 3.12.12, Pillow 13.0.0, CPU-masked env):
+  same 37 tests passed (included in the full P6 run 369 passed)
+evidence_class: ACTUAL_ISOLATED_IMPLEMENTATION
