@@ -1303,8 +1303,9 @@ class _OutboxTransportAdapter:
             raise outbox.DispatchInterrupted(
                 'persisted issuance snapshot is not an F01 content envelope')
 
-        # The content digest is re-derived, so a consistently edited payload and digest
-        # pair is still caught before anything is framed.
+        # Re-derive the digest and canonical bytes to detect inconsistencies.  This
+        # is not protection against coordinated changes to both payload and digest;
+        # independent durable deployment and authority checks remain necessary.
         try:
             recomputed = _wire.wire_command_digest(content)
             canonical = _rfc8785.dumps(content)
