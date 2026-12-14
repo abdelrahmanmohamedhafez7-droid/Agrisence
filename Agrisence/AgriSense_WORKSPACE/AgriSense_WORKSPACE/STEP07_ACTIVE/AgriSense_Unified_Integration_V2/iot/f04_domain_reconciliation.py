@@ -618,6 +618,104 @@ class DomainReconciliationCoordinator:
         self._conn.commit()
         return links.get(command.command_id)
 
+    def _observe_authenticated_stop(self, command, link):
+        """Apply a simulated stop only from durable gateway provenance and receipt."""
+        import hashlib, json
+        from iot import f01_contracts as F01, f03_inbox
+        from iot.f03_contracts import content_digest
+        binding = self._domain_for(command)
+        owner = binding['service']
+        receipts = [r for r in f03_inbox.receipts_for(self._conn,command.command_id)
+                    if r[1]=='result' and r[5] and
+                    (_receipt_payload(r[3]) or {}).get('evidence_kind') != 'operation_evidence']
+        if len(receipts) != 1:
+            raise DomainReconciliationRefused('reconcile','stop_result_missing_or_conflicting')
+        receipt = receipts[0]
+        with owner.store._lock, owner.store._connect() as c:
+            proof = c.execute('SELECT * FROM pump_stop_receipt_provenance WHERE command_id=?',
+                              (command.command_id,)).fetchone()
+            if proof is None:
+                return {'domain_advanced':False,'axis':'stop_observation_unqualified',
+                        'domain_outcome':'unconfirmed','reason':'authenticated receipt provenance missing'}
+            saved = dict(proof)
+            auth = c.execute('SELECT * FROM pump_stop_authorizations WHERE authorization_id=?',
+                             (saved['authorization_id'],)).fetchone()
+            if auth is None or auth['state'] not in ('possibly_sent','observed'):
+                raise DomainReconciliationRefused('reconcile','stop_owner_authorization_not_observable')
+            auth = dict(auth)
+        encoded=saved['evidence_json']
+        if hashlib.sha256(encoded.encode()).hexdigest() != saved['evidence_sha256']:
+            raise DomainReconciliationRefused('reconcile','stop_provenance_integrity')
+        evidence=json.loads(encoded)
+        raw=bytes(saved['raw_message'])
+        try:
+            message=F01.validate_message(raw, expected_deployment=F01.Deployment(command.mode,command.environment),
+                                         expected_protocol_version=F01.PROTOCOL_VERSION_V3)
+        except Exception as exc:
+            raise DomainReconciliationRefused('reconcile','stop_provenance_message_invalid') from exc
+        payload=_receipt_payload(receipt[3]) or {}
+        issuance=self._conn.execute('SELECT wire_credential_id,wire_session_id,wire_authority_revision '
+                                    'FROM f03_command_ledger WHERE command_id=?',(command.command_id,)).fetchone()
+        if (issuance is None or saved['version'] != 1 or saved['receipt_id'] != receipt[0] or
+            saved['authorization_id'] != auth['authorization_id'] or receipt[2] != evidence.get('issued_sha256') or
+            content_digest(json.loads(receipt[3])) != evidence.get('inbox_payload_sha256') or
+            hashlib.sha256(raw).hexdigest() != evidence.get('raw_wrapper_sha256') or
+            message.content_sha256 != evidence.get('content_sha256') or
+            (message.kind,message.event_id,message.sequence,message.sent_at,message.node_id,message.session_id,
+             message.boot_id,message.binding_revision) !=
+            ('result',evidence.get('event_id'),evidence.get('sequence'),evidence.get('sent_at'),
+             evidence.get('node_id'),evidence.get('session_id'),evidence.get('boot_id'),evidence.get('binding_revision')) or
+            (evidence.get('version'),evidence.get('receipt_id'),evidence.get('kind'),evidence.get('command_id'),
+             evidence.get('credential_id'),evidence.get('session_id'),evidence.get('authority_revision'),
+             evidence.get('node_id'),evidence.get('device_id'),evidence.get('mode'),evidence.get('environment'),
+             evidence.get('tenant_id'),evidence.get('resource_key'),evidence.get('operation_id'),evidence.get('operation_version')) !=
+            (1,receipt[0],'result',command.command_id,issuance[0],issuance[1],issuance[2],command.node_id,
+             command.device_id,command.mode,command.environment,command.tenant_id,command.resource_key,
+             command.operation_id,command.operation_version) or
+            not isinstance(evidence.get('principal_ref'),str) or not evidence['principal_ref'] or
+            not isinstance(evidence.get('broker_subject'),str) or not evidence['broker_subject'] or
+            type(evidence.get('credential_version')) is not int or evidence['credential_version'] < 1 or
+            (evidence.get('farm'),evidence.get('plot'),evidence.get('resource_type'),evidence.get('source_topic')) !=
+            (command.farm,command.plot,command.resource_type,'agrisense/up/'+command.node_id) or
+            not isinstance(evidence.get('transport_received_at'),str) or not evidence['transport_received_at'] or
+            evidence.get('ordering') != 'f02-exclusive-lease-at-f03-receipt-admission' or
+            type(evidence.get('lease_generation')) is not int or evidence['lease_generation'] < 1 or
+            evidence.get('admitted_at') != receipt[4]):
+            raise DomainReconciliationRefused('reconcile','stop_provenance_correspondence')
+        body=message.body
+        ev=getattr(body,'evidence',None)
+        if ((body.command_id,body.command_sha256,body.resource.resource_type,body.resource.resource_key,
+             body.result_kind,body.outcome,body.observed_at) !=
+            (command.command_id,receipt[2],'pump',command.resource_key,'pump_stop','completed',evidence.get('observed_at')) or
+            ev is None or getattr(ev,'reported_state',None) != 'stopped' or
+            getattr(ev,'synthetic',None) is not True or getattr(ev,'quality',None) != 'good' or
+            payload.get('reported_state') != 'stopped' or payload.get('result_kind') != 'pump_stop' or
+            payload.get('observed_at_utc') != body.observed_at or payload.get('outcome') != body.outcome or
+            payload.get('synthetic') is not True):
+            raise DomainReconciliationRefused('reconcile','stop_observation_not_qualified')
+        # Reconcile protection at the current trusted time before accepting a
+        # historical observation. A terminal failure is never made successful.
+        before=owner.get(link.operation_id,now=self._now_dt())
+        if before.get('status') not in ('simulated_running','awaiting_confirmation'):
+            raise DomainReconciliationRefused('reconcile','stop_owner_terminal_or_changed')
+        result=owner.transition(link.operation_id,event_type='stop',
+            event_id='f04-authenticated-stop:'+receipt[0], expected_version=auth['owner_version'],
+            now=_as_dt(body.observed_at), farm=binding['farm'],plot=binding['plot'],
+            simulation=True,simulation_confirmed=True,
+            evidence={'source':'f04_authenticated_stop','receipt_id':receipt[0],
+                      'raw_wrapper_sha256':evidence['raw_wrapper_sha256']})
+        with owner.store._lock, owner.store._connect() as c:
+            c.execute('BEGIN IMMEDIATE')
+            current=c.execute('SELECT state FROM pump_stop_authorizations WHERE authorization_id=?',
+                              (auth['authorization_id'],)).fetchone()
+            if current is None or current['state'] not in ('possibly_sent','observed'):
+                raise DomainReconciliationRefused('reconcile','stop_owner_authorization_changed')
+            c.execute("UPDATE pump_stop_authorizations SET state='observed' WHERE authorization_id=? AND state='possibly_sent'",
+                      (auth['authorization_id'],))
+        return {'domain_advanced': not result.get('duplicate',False), 'axis':'stop_observed',
+                'status':result.get('status'),'domain_outcome':'unconfirmed',
+                'physical_delivery':False,'delivered_ml':None}
+
     def reconcile_on_receipt(self, command, *, kind: str, outcome: Optional[str] = None,
                              observed_at: Optional[str] = None) -> dict:
         """Advance the domain operation from an ADMITTED DURABLE RECEIPT, never a summary.
@@ -654,10 +752,10 @@ class DomainReconciliationCoordinator:
                         observed_at is not None and observed_at != instant):
                     raise DomainReconciliationRefused('reconcile','summary_contradicts_durable_receipt')
             link = self._correlate_consumed_stop(command, kind=kind)
-            return {'domain_advanced': False,
-                    'axis': 'stop_correlated_ack' if kind == 'ack' else 'stop_observation_unqualified',
-                    'status': None, 'domain_outcome': 'unconfirmed',
-                    'reason': 'durable transport-principal observation qualification is not yet established'}
+            if kind == 'ack':
+                return {'domain_advanced':False,'axis':'stop_correlated_ack',
+                        'status':None,'domain_outcome':'unconfirmed'}
+            return self._observe_authenticated_stop(command,link)
         link = links.get(command.command_id)
         if link is None or not link.operation_id:
             raise DomainReconciliationRefused(

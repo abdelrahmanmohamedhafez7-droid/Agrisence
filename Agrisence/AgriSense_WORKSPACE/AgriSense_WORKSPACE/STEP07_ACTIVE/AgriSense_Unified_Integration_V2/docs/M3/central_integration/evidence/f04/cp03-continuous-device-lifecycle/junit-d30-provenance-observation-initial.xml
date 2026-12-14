@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="13" time="25.468" timestamp="2026-12-14T13:04:52.497188+00:00" hostname="e2b.local"><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_normal_run_receiver_result_reconciles_original_owner" time="2.217" /><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_normal_run_stop_without_credential_correspondence_remains_closed" time="1.972" /><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_normal_stop_revoked_f02_session_cannot_publish" time="2.004" /><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_normal_stop_admission_cannot_be_consumed_twice" time="1.884" /><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_normal_stop_superseded_f03_authority_after_admission_cannot_publish" time="2.182" /><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_normal_stop_clock_regression_after_admission_cannot_publish" time="2.073" /><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_normal_stop_expired_at_handoff_cannot_publish" time="2.073" /><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_normal_stop_owner_failure_after_admission_cannot_publish" time="1.691" /><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_revocation_between_consumption_and_handoff" time="1.975" /><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_handoff_releases_authority_lease_before_puback" time="2.119" /><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_owner_failure_after_consumption_before_handoff_refuses" time="1.680" /><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_stop_receipt_provenance_interrupted_never_upgrades_on_replay" time="1.461"><failure message="ValueError: unknown refusal stage 'reconciliation'">iot/f04_gateway.py:758: in _consume
+    self._persist_stop_receipt_provenance(owner=owner,command=command,applied=applied,
+/usr/lib/python3.11/unittest/mock.py:1118: in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.11/unittest/mock.py:1122: in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.11/unittest/mock.py:1177: in _execute_mock_call
+    raise effect
+E   RuntimeError: injected interruption
+
+During handling of the above exception, another exception occurred:
+tests/test_f04_normal_receiver_reconcile.py:382: in test_stop_receipt_provenance_interrupted_never_upgrades_on_replay
+    _normal_run(tmp_path,f04_plugin_path,qualified=True,provenance_fault=True)
+tests/test_f04_normal_receiver_reconcile.py:264: in _normal_run
+    receipts.append(gw.admit_receipt(delivery,source_id='normal-stop'))
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+iot/f04_gateway.py:627: in admit_receipt
+    return self._admit_receipt_ordered(
+iot/f04_gateway.py:771: in _admit_receipt_ordered
+    ordered = self._coordinator.admit_under_lease(
+iot/f04_connected_authority.py:536: in admit_under_lease
+    applied = consume(state)
+              ^^^^^^^^^^^^^^
+iot/f04_gateway.py:763: in _consume
+    raise _ConsumptionRefused(GatewayRefusal('reconciliation','stop_provenance_incomplete',
+&lt;string&gt;:10: in __init__
+    ???
+iot/f04_stages.py:73: in __post_init__
+    raise ValueError(f'unknown refusal stage {self.stage!r}')
+E   ValueError: unknown refusal stage 'reconciliation'</failure></testcase><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_stop_receipt_wrong_enrolled_credential_refused" time="1.785" /></testsuite></testsuites>

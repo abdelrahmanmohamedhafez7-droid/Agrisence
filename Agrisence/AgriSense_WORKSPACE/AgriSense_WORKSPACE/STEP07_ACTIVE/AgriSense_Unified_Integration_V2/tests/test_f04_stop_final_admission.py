@@ -152,3 +152,23 @@ def test_protective_failure_remains_available_after_admission_without_network(wo
     with reopened._connect() as conn:
         assert conn.execute('SELECT count(*) FROM pump_stop_publication_admissions').fetchone()[0]==1
         assert conn.execute('SELECT state FROM pump_stop_authorizations').fetchone()[0]=='possibly_sent'
+
+
+def test_legacy_owner_database_adds_empty_provenance_storage(world):
+    pump,ledger,stop,now,path,op=world
+    with pump.store._connect() as c:
+        c.execute('DROP TABLE pump_stop_receipt_provenance')
+    reopened=GreenhouseStore(path)
+    with reopened._connect() as c:
+        assert c.execute('SELECT count(*) FROM pump_stop_receipt_provenance').fetchone()[0]==0
+        assert c.execute('SELECT count(*) FROM pump_stop_authorizations').fetchone()[0] == 0
+    assert not reopened.db_path.is_dir()
+
+
+def test_corrupted_provenance_guard_blocks_owner_reopen(world):
+    pump,ledger,stop,now,path,op=world
+    with pump.store._connect() as c:
+        c.execute('DROP TRIGGER pump_stop_receipt_provenance_no_update')
+        c.execute('CREATE TRIGGER pump_stop_receipt_provenance_no_update BEFORE UPDATE ON pump_stop_receipt_provenance BEGIN SELECT 1; END')
+    with pytest.raises(PersistenceError,match='incompatible stop receipt provenance schema'):
+        GreenhouseStore(path)

@@ -11,7 +11,7 @@ from test_f04_pump_connected import _fresh_tank
 import f04_lifecycle_support as L
 
 
-def _normal_run(tmp_path, f04_plugin_path, *, qualified, revoke=False, replay_check=False, stale=False, regress=False, expire=False, owner_fail=False, ordering_probe=False, inflight_probe=False, late_owner_probe=False):
+def _normal_run(tmp_path, f04_plugin_path, *, qualified, revoke=False, replay_check=False, stale=False, regress=False, expire=False, owner_fail=False, ordering_probe=False, inflight_probe=False, late_owner_probe=False, provenance_fault=False, credential_mismatch=False, transition_fault=False, late_failure=False, enrollment_bypass=False, version_mismatch=False, tamper_proof=False):
     assert f04_plugin_path is not None
     harness=BrokerHarness(directory=tmp_path/'broker',devices=[('d1','device-one')],
         node_for=lambda d:NODE,plugin=f04_plugin_path,
@@ -251,24 +251,125 @@ def _normal_run(tmp_path, f04_plugin_path, *, qualified, revoke=False, replay_ch
             assert replay_attempts == [True]
         execution=device.process_one(timeout=8)
         assert execution and receiver.snapshot(node,now=clock())['state']=='stopped'
+        if credential_mismatch or version_mismatch:
+            from dataclasses import replace as replace_mapping
+            changes={'credential_id':'foreign-credential'} if credential_mismatch else {'credential_version':2}
+            verifier._mappings['device-one']=replace_mapping(verifier._mappings['device-one'],**changes)
         receipts=[]
-        for _ in range(2):
+        for n in range(2):
             delivery=transport.receive(timeout_s=8)
             assert delivery is not None
-            receipts.append(gw.admit_receipt(delivery,source_id='normal-stop'))
+            if late_failure and n==1:
+                failed=pump.transition(status['operation_id'],event_type='fail',event_id='failure-before-stop-observation',
+                    expected_version=status['version'], farm='farm-1',plot='plot-1',now=clock(),
+                    simulation=True,simulation_confirmed=True,evidence={'reason':'protective fault'})
+                assert failed['status']=='failed'
+            if enrollment_bypass and n==1:
+                from unittest.mock import patch
+                with patch.object(gw,'_stop_receipt_enrollment',return_value=verifier._mappings['device-one']):
+                    receipts.append(gw.admit_receipt(delivery,source_id='normal-stop'))
+            elif provenance_fault and n==1:
+                from unittest.mock import patch
+                with patch.object(gw,'_persist_stop_receipt_provenance',side_effect=RuntimeError('injected interruption')):
+                    receipts.append(gw.admit_receipt(delivery,source_id='normal-stop'))
+            elif transition_fault and n==1:
+                from unittest.mock import patch
+                with patch.object(pump,'transition',side_effect=RuntimeError('injected owner interruption')):
+                    receipts.append(gw.admit_receipt(delivery,source_id='normal-stop'))
+            else:
+                receipts.append(gw.admit_receipt(delivery,source_id='normal-stop'))
+        if version_mismatch:
+            assert all(item['reason']=='f02_receipt_authority_refused' for item in receipts)
+            assert pump.get(status['operation_id'],now=clock())['status']=='simulated_running'
+            with pump.store._connect() as c:
+                assert c.execute('SELECT count(*) FROM pump_stop_receipt_provenance').fetchone()[0]==0
+            return
+        if enrollment_bypass:
+            assert receipts[1]['outcome']=='recorded' and receipts[1]['domain_reconciliation']=='unfinished'
+            assert pump.get(status['operation_id'],now=clock())['status']=='simulated_running'
+            with pump.store._connect() as c:
+                assert c.execute('SELECT count(*) FROM pump_stop_receipt_provenance').fetchone()[0]==1
+                assert c.execute('SELECT state FROM pump_stop_authorizations').fetchone()[0]=='possibly_sent'
+            return
+        if provenance_fault or credential_mismatch:
+            assert receipts[0]['outcome']=='acknowledged'
+            assert pump.get(status['operation_id'],now=clock())['status']=='simulated_running'
+            with pump.store._connect() as c:
+                assert c.execute('SELECT count(*) FROM pump_stop_receipt_provenance').fetchone()[0]==0
+            assert receipts[1]['reason']==('stop_provenance_incomplete' if provenance_fault else 'stop_inbound_credential_refused')
+            if provenance_fault:
+                # The actual receiver bytes can be submitted directly to F03,
+                # but its duplicate receipt alone cannot mint owner provenance.
+                from iot import f01_contracts as F01, f03_connected
+                raw_result=F01.validate_message(execution['result'],
+                    expected_deployment=F01.Deployment('simulation',L.BROKER_ENV),
+                    expected_protocol_version=F01.PROTOCOL_VERSION_V3)
+                direct=f03_connected.admit_connected_receipt(ledger,raw_result,
+                    now_utc=_iso(clock()),source_id='normal-stop')
+                assert direct['outcome']=='duplicate'
+                with pump.store._connect() as c:
+                    assert c.execute('SELECT count(*) FROM pump_stop_receipt_provenance').fetchone()[0]==0
+                recovered=gw._domain_coordinator.reconcile_on_receipt(issued,kind='result')
+                assert recovered['axis']=='stop_observation_unqualified' and not recovered['domain_advanced']
+                info=device.client.publish(device.up,execution['result'],qos=1,retain=False)
+                info.wait_for_publish(timeout=8); assert info.is_published()
+                duplicate=transport.receive(timeout_s=8); assert duplicate is not None
+                retry=gw.admit_receipt(duplicate,source_id='normal-stop')
+                assert retry['reason']=='stop_provenance_incomplete'
+                assert pump.get(status['operation_id'],now=clock())['status']=='simulated_running'
+            return
+        if late_failure:
+            assert receipts[1]['outcome']=='recorded' and receipts[1]['domain_reconciliation']=='unfinished'
+            assert pump.get(status['operation_id'],now=clock())['status']=='failed'
+            with pump.store._connect() as c:
+                assert c.execute('SELECT count(*) FROM pump_stop_receipt_provenance').fetchone()[0]==1
+                assert c.execute('SELECT state FROM pump_stop_authorizations').fetchone()[0]=='possibly_sent'
+            assert pump.accounting_for_resource(auth['resource_key'],now=clock())['delivered_today_ml']==0
+            return
         assert [item['outcome'] for item in receipts]==['acknowledged','recorded'], receipts
         assert all(item['applied']['command_id']==issued.command_id for item in receipts)
         assert receipts[0]['domain_reconciliation']=='stop_correlated_ack'
-        assert receipts[1]['domain_reconciliation']=='stop_observation_unqualified'
+        if transition_fault:
+            assert receipts[1]['domain_reconciliation']=='unfinished'
+            assert pump.get(status['operation_id'],now=clock())['status']=='simulated_running'
+            with pump.store._connect() as c:
+                assert c.execute('SELECT count(*) FROM pump_stop_receipt_provenance').fetchone()[0]==1
+        else:
+            assert receipts[1]['domain_reconciliation']=='stop_observed'
+            assert receipts[1]['domain_status']=='awaiting_confirmation'
         assert receipts[1]['applied']['reason']=='REPORTED_UNKNOWN'
         stop_link=DomainLinkStore(ledger).get(issued.command_id)
         assert stop_link is not None and stop_link.resolved and stop_link.operation_id==status['operation_id']
         assert DomainLinkStore(ledger).get(cmd.command_id)==link
         # Reconstruction uses persisted evidence, does not resend or advance owner.
+        from services.persistence import GreenhouseStore
+        from services.pump_simulation import PumpSimulation
+        reopened=PumpSimulation(GreenhouseStore(pump.store.db_path))
+        recovered_domains=domains_for(pump_domain(service=reopened,farm='farm-1',plot='plot-1',water_source=_fresh_tank))
         recovered=L.integrated_gateway(executor=executor,environment=L.BROKER_ENV,transport=transport,
-             clock=clock,ledger_conn=ledger,enforce_preflight=False,domain_domains=domains)
+             clock=clock,ledger_conn=ledger,enforce_preflight=False,domain_domains=recovered_domains)
+        if tamper_proof:
+            # Controlled corruption of isolated test storage; restore the original
+            # guard and re-hash the altered data to test identity, not just the hash.
+            import hashlib, pytest
+            from iot.f04_domain_reconciliation import DomainReconciliationRefused
+            with pump.store._connect() as c:
+                trigger=c.execute("SELECT sql FROM sqlite_master WHERE name='pump_stop_receipt_provenance_no_update'").fetchone()[0]
+                row=c.execute('SELECT evidence_json FROM pump_stop_receipt_provenance').fetchone()
+                forged=json.loads(row[0]); forged['credential_id']='foreign-credential'
+                encoded=json.dumps(forged,sort_keys=True,separators=(',',':'))
+                c.execute('DROP TRIGGER pump_stop_receipt_provenance_no_update')
+                c.execute('UPDATE pump_stop_receipt_provenance SET evidence_json=?,evidence_sha256=?',
+                          (encoded,hashlib.sha256(encoded.encode()).hexdigest()))
+                c.execute(trigger)
+            with pytest.raises(DomainReconciliationRefused,match='stop_provenance_correspondence'):
+                recovered._domain_coordinator.reconcile_on_receipt(issued,kind='result')
+            assert pump.get(status['operation_id'],now=clock())['status']=='simulated_running'
+            return
         result=recovered._domain_coordinator.reconcile_on_receipt(issued,kind='result')
-        assert result['axis']=='stop_observation_unqualified' and result['domain_advanced'] is False
+        assert result['axis']=='stop_observed' and result['domain_advanced'] is transition_fault
+        again=recovered._domain_coordinator.reconcile_on_receipt(issued,kind='result')
+        assert again['axis']=='stop_observed' and again['domain_advanced'] is False
         # The inbox does not durably preserve the authenticated transport principal
         # or F02 session verdict; it cannot alone authorize owner observation.
         from iot import f03_inbox
@@ -280,7 +381,7 @@ def _normal_run(tmp_path, f04_plugin_path, *, qualified, revoke=False, replay_ch
         with pytest.raises(DomainReconciliationRefused,match='summary_contradicts_durable_receipt'):
             recovered._domain_coordinator.reconcile_on_receipt(issued,kind='result',outcome='failed')
         assert DomainLinkStore(ledger).get(issued.command_id)==stop_link
-        assert pump.get(status['operation_id'],now=clock())['status']=='simulated_running'
+        assert pump.get(status['operation_id'],now=clock())['status']=='awaiting_confirmation'
         if replay_check:
             again=gw.dispatch_claimed(stop_claim,owner_token='stop-worker')
             assert again['wire']=='not_attempted' and device.process_one(timeout=.3) is None
@@ -289,9 +390,23 @@ def _normal_run(tmp_path, f04_plugin_path, *, qualified, revoke=False, replay_ch
             assert ledger.execute('SELECT count(*) FROM f03_command_outbox WHERE command_id=?',
                                   (issued.command_id,)).fetchone()[0]==1
         with pump.store._connect() as c:
+            import sqlite3
             assert c.execute('SELECT count(*) FROM pump_stop_publication_admissions').fetchone()[0]==1
             assert c.execute('SELECT count(*) FROM pump_stop_publication_consumptions').fetchone()[0]==1
+            proof=c.execute('SELECT * FROM pump_stop_receipt_provenance').fetchone()
+            data=json.loads(proof['evidence_json'])
+            assert (data['principal_ref'],data['credential_id'],data['credential_version'],data['device_id'])==('principal','cred-1',1,'dev-1')
+            assert data['receipt_id']==receipts[1]['applied']['receipt_id'] and data['session_id']=='s1' and data['boot_id']=='b1'
+            assert c.execute('SELECT state FROM pump_stop_authorizations').fetchone()[0]=='observed'
+            with pytest.raises(sqlite3.IntegrityError,match='immutable'):
+                c.execute("UPDATE pump_stop_receipt_provenance SET evidence_json='{}'")
         assert pump.accounting_for_resource(auth['resource_key'],now=clock())['delivered_today_ml']==0
+        run_history=receiver.historical_evidence(node,command_id=cmd.command_id)
+        stop_history=receiver.historical_evidence(node,command_id=issued.command_id)
+        from datetime import datetime as _datetime
+        started=_datetime.fromisoformat(run_history['executed_at'].replace('Z','+00:00'))
+        stopped=_datetime.fromisoformat(stop_history['executed_at'].replace('Z','+00:00'))
+        assert stopped>started  # device journal instants, not network timing or delivered water
     finally:
         if device:device.close()
         if protection:protection.close()
@@ -343,3 +458,31 @@ def test_handoff_releases_authority_lease_before_puback(tmp_path,f04_plugin_path
 
 def test_owner_failure_after_consumption_before_handoff_refuses(tmp_path,f04_plugin_path):
     _normal_run(tmp_path, f04_plugin_path, qualified=True, late_owner_probe=True)
+
+
+def test_stop_receipt_provenance_interrupted_never_upgrades_on_replay(tmp_path,f04_plugin_path):
+    _normal_run(tmp_path,f04_plugin_path,qualified=True,provenance_fault=True)
+
+
+def test_stop_receipt_wrong_enrolled_credential_refused(tmp_path,f04_plugin_path):
+    _normal_run(tmp_path,f04_plugin_path,qualified=True,credential_mismatch=True)
+
+
+def test_stop_observation_recovers_after_owner_interruption(tmp_path,f04_plugin_path):
+    _normal_run(tmp_path,f04_plugin_path,qualified=True,transition_fault=True)
+
+
+def test_late_stop_observation_never_overrides_owner_failure(tmp_path,f04_plugin_path):
+    _normal_run(tmp_path,f04_plugin_path,qualified=True,late_failure=True)
+
+
+def test_wrong_credential_still_cannot_observe_when_gateway_predicate_removed(tmp_path,f04_plugin_path):
+    _normal_run(tmp_path,f04_plugin_path,qualified=True,credential_mismatch=True,enrollment_bypass=True)
+
+
+def test_stop_receipt_wrong_credential_version_refused(tmp_path,f04_plugin_path):
+    _normal_run(tmp_path,f04_plugin_path,qualified=True,version_mismatch=True)
+
+
+def test_rehashed_wrong_credential_provenance_refused_on_recovery(tmp_path,f04_plugin_path):
+    _normal_run(tmp_path,f04_plugin_path,qualified=True,transition_fault=True,tamper_proof=True)

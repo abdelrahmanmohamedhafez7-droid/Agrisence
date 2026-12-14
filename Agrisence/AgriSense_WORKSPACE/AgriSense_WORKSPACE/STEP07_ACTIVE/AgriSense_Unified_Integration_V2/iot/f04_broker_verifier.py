@@ -225,6 +225,7 @@ class Attestation:
     payload_sha256: str = ''
     source_topic: str = ''
     broker_publisher: str = ''
+    enrollment: EnrollmentMapping | None = None
 
 
 @dataclass
@@ -358,6 +359,7 @@ class BrokerVerifier:
                 payload_sha256=hashlib.sha256(payload).hexdigest(),
                 source_topic=str(decision.get('source_topic') or ''),
                 broker_publisher=publisher,
+                enrollment=mapping,
             )
             self._counters['attestations_issued'] += 1
         context = AuthenticatedPrincipalContext(
@@ -681,9 +683,15 @@ class BrokerVerifier:
                         f'{attestation.source_topic!r} but the delivery is on '
                         f'{presented_topic!r}; a valid attestation for one topic '
                         f'cannot authorize another')
+            # Only the exact broker-forward attestation can supply outbound
+            # enrollment correspondence; mutable context provenance cannot.
+            mapping = attestation.enrollment
+            if mapping is not None and self._mappings.get(attestation.broker_publisher) != mapping:
+                raise EvidenceRefused('broker enrollment changed before attestation redemption')
             attestation.redeemed = True
             self._redeemed.add(attestation_id)
             self._counters['attestations_redeemed'] += 1
+            return mapping
 
     # ------------------------------------------------------------------ #
     def revoke_transport_identity(self, *, tls_subject: str) -> dict:

@@ -107,6 +107,7 @@ class DerivedPrincipal:
 
     principal: SyntheticPrincipal
     context: AuthenticatedPrincipalContext
+    verified_enrollment: object = None
 
     def as_evidence(self) -> dict:
         return {
@@ -174,15 +175,16 @@ def derive_f02_principal(context: AuthenticatedPrincipalContext, *,
         # already redeemed, or bound to a different principal/environment than this
         # context claims -- the verifier owns those rules and this boundary does not
         # re-implement them.
-        verifier.consume_attestation(attestation_id, context=context,
-                                     delivery=delivery)
+        enrollment = verifier.consume_attestation(attestation_id, context=context,
+                                                  delivery=delivery)
 
         principal = SyntheticPrincipal(
             environment=context.environment,
             principal_ref=context.principal_ref,
             credential_version=context.credential_version,
         )
-        return DerivedPrincipal(principal=principal, context=context)
+        return DerivedPrincipal(principal=principal, context=context,
+                                verified_enrollment=enrollment)
 
     if environment != ISOLATED_ENVIRONMENT:
         raise PrincipalRefused(

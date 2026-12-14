@@ -630,6 +630,80 @@ class Gateway:
         except ReconciliationRequired as exc:
             return self._reconciliation_refusal(exc.charge)
 
+    def _stop_receipt_enrollment(self, *, derived, projection):
+        """Resolve only a redeemed broker-forward enrollment, never context labels."""
+        from iot.f04_broker_verifier import EnrollmentMapping
+        from iot.f04_mqtt_adapter import MqttTransport
+        from iot.f04_principal import _attestation_verifier
+        mapping = derived.verified_enrollment
+        verifier = _attestation_verifier()
+        if (type(self._transport) is not MqttTransport or self._transport._verifier is not verifier or
+                type(mapping) is not EnrollmentMapping or verifier._mappings.get(mapping.tls_subject) is not mapping or
+                (mapping.principal_ref,mapping.credential_version,mapping.environment,mapping.node_id,mapping.device_id,mapping.credential_id) !=
+                (derived.principal.principal_ref,derived.principal.credential_version,self._environment,
+                 projection.get('node_id'),projection.get('device_id'),projection.get('credential_id')) or
+                not mapping.credential_id):
+            raise ValueError('authenticated inbound enrollment does not match issued credential and device')
+        return mapping
+
+    def _persist_stop_receipt_provenance(self, *, owner, command, applied, message,
+                                         delivery, projection, authority, mapping):
+        """Write a supplementary owner record after F03 committed; never upgrade legacy rows."""
+        import hashlib, json
+        from iot import f03_schema
+        from iot.f03_contracts import content_digest
+        f03_schema.require_live_owned_handle(self._ledger_conn, consumer='stop receipt provenance')
+        if (authority.node_id,authority.session_id,authority.boot_id,authority.binding_revision,
+            authority.principal_ref,authority.credential_version) != (
+            projection['node_id'],projection['session_id'],projection['boot_id'],projection['binding_revision'],
+            mapping.principal_ref,mapping.credential_version):
+            raise ValueError('in-lease authority does not match authenticated enrollment')
+        row = self._ledger_conn.execute('SELECT kind,command_id,command_sha256,payload_json,payload_sha256,received_at_utc,applied '
+             'FROM f03_operation_inbox WHERE receipt_id=?',(applied['receipt_id'],)).fetchone()
+        if (row is None or row[0] != 'result' or row[1] != command.command_id or row[2] != applied['wire_sha256'] or
+                row[6] != 1 or content_digest(json.loads(row[3])) != row[4]):
+            raise ValueError('applied durable receipt does not match provenance')
+        with owner.store._lock, owner.store._connect() as conn:
+            conn.execute('BEGIN IMMEDIATE')
+            binding=conn.execute('SELECT authorization_id FROM pump_stop_command_bindings WHERE command_id=?',
+                                 (command.command_id,)).fetchone()
+            if binding is None or conn.execute('SELECT 1 FROM pump_stop_publication_consumptions WHERE authorization_id=? AND command_id=?',
+                                               (binding[0],command.command_id)).fetchone() is None:
+                raise ValueError('stop consumption lineage is missing')
+            existing=conn.execute('SELECT * FROM pump_stop_receipt_provenance WHERE command_id=?',
+                                  (command.command_id,)).fetchone()
+            if existing is not None:
+                saved=json.loads(existing['evidence_json'])
+                if (existing['receipt_id'] != applied['receipt_id'] or bytes(existing['raw_message']) != delivery.raw_payload or
+                    hashlib.sha256(existing['evidence_json'].encode()).hexdigest() != existing['evidence_sha256'] or
+                    saved.get('inbox_payload_sha256') != row[4] or saved.get('principal_ref') != mapping.principal_ref or
+                    saved.get('credential_id') != mapping.credential_id or saved.get('credential_version') != mapping.credential_version):
+                    raise ValueError('conflicting stop provenance')
+                return
+            if applied['outcome'] != 'applied':
+                # Redelivery cannot upgrade a legacy or interrupted unqualified row.
+                raise ValueError('previously admitted receipt lacks authenticated provenance')
+            evidence={'version':1,'receipt_id':applied['receipt_id'],'kind':'result',
+                'command_id':command.command_id,'issued_sha256':applied['wire_sha256'],
+                'inbox_payload_sha256':row[4],'raw_wrapper_sha256':hashlib.sha256(delivery.raw_payload).hexdigest(),
+                'content_sha256':message.content_sha256,'event_id':message.event_id,'sequence':message.sequence,
+                'sent_at':message.sent_at,'principal_ref':mapping.principal_ref,'credential_id':mapping.credential_id,
+                'credential_version':mapping.credential_version,'broker_subject':mapping.tls_subject,
+                'node_id':command.node_id,'device_id':command.device_id,'session_id':authority.session_id,
+                'boot_id':authority.boot_id,'binding_revision':authority.binding_revision,
+                'authority_revision':projection['authority_revision'],'mode':command.mode,
+                'environment':command.environment,'tenant_id':command.tenant_id,
+                'farm':command.farm,'plot':command.plot,'resource_type':command.resource_type,
+                'source_topic':delivery.observed_topic,'transport_received_at':delivery.delivered_at_utc,
+                'resource_key':command.resource_key,'operation_id':command.operation_id,
+                'operation_version':command.operation_version,'observed_at':message.body.observed_at,
+                'admitted_at':row[5],'ordering':'f02-exclusive-lease-at-f03-receipt-admission',
+                'lease_generation':authority.generation}
+            encoded=json.dumps(evidence,sort_keys=True,separators=(',',':'))
+            conn.execute('INSERT INTO pump_stop_receipt_provenance VALUES (?,?,?,?,?,?,?)',
+                (applied['receipt_id'],command.command_id,1,delivery.raw_payload,encoded,
+                 hashlib.sha256(encoded.encode()).hexdigest(),binding[0]))
+
     def _admit_receipt_ordered(self, *, derived, message, delivery, projection,
                                source_id):
         """The ordered admission body. Runs entirely inside the node's lease."""
@@ -646,6 +720,23 @@ class Gateway:
             # rather than being skipped.
             self._require_correspondence(state={'authority': authority_state},
                                          message=message, projection=projection)
+            from iot import f03_ledger as _ledger
+            command = _ledger.get_command(self._ledger_conn, projection['command_id'])
+            stop_result = command is not None and command.intent == 'pump_stop' and message.kind == 'result'
+            mapping = None
+            owner = None
+            if stop_result:
+                try:
+                    mapping = self._stop_receipt_enrollment(derived=derived, projection=projection)
+                    binding = self._domain_coordinator._domains.get('pump')
+                    from services.pump_simulation import PumpSimulation
+                    if (not isinstance(binding,dict) or not isinstance(binding.get('service'),PumpSimulation) or
+                            (binding.get('farm'),binding.get('plot')) != (command.farm,command.plot)):
+                        raise ValueError('trusted stop owner unavailable')
+                    owner = binding['service']
+                except Exception as exc:
+                    raise _ConsumptionRefused(GatewayRefusal('authority','stop_inbound_credential_refused',
+                        boundary='f04_broker_verifier',detail=f'{type(exc).__name__}: {str(exc)[:180]}')) from exc
             try:
                 if message.kind == 'operation_evidence':
                     # CP03: operation evidence carries no command identity, so it cannot
@@ -669,6 +760,16 @@ class Gateway:
                         detail=f'{type(exc).__name__}: {str(exc)[:400]}',
                         side_effect_attempted=True)) from exc
             state['applied'] = applied
+            if stop_result and applied['outcome'] in ('applied','duplicate'):
+                try:
+                    self._persist_stop_receipt_provenance(owner=owner,command=command,applied=applied,
+                        message=message,delivery=delivery,projection=projection,authority=authority_state,mapping=mapping)
+                except Exception as exc:
+                    # F03 may already have committed. Do not treat this as a clean
+                    # receipt refusal or promote the incomplete evidence on replay.
+                    raise _ConsumptionRefused(GatewayRefusal('domain','stop_provenance_incomplete',
+                        boundary='pump_simulation',detail=f'{type(exc).__name__}: {str(exc)[:180]}',
+                        side_effect_attempted=True)) from exc
             # Re-read inside the lease: the receipt must be seen to be a fact before
             # the authority that permitted it can move.
             return applied
@@ -679,7 +780,11 @@ class Gateway:
                 session_id=getattr(message, 'session_id', None),
                 message=message, consume=_consume)
         except _ConsumptionRefused as exc:
-            return self._refusal(exc.refusal)
+            result = self._refusal(exc.refusal)
+            if exc.refusal.reason == 'stop_provenance_incomplete':
+                result.update({'receipt_may_be_recorded': True,
+                               'reconciliation_required': True, 'retry_eligible': False})
+            return result
         except OrderingRefused as exc:
             # The supported F02 boundary refused this principal. That is an authority
             # refusal with a reason, not an ambiguous state -- and the durable effect
