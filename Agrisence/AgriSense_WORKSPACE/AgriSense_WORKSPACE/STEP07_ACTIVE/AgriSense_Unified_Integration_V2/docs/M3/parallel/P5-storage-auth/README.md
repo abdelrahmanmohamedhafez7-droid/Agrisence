@@ -13,6 +13,7 @@ Durable authority: **`authority/P5_CONTROL_BASELINE_V1.json`** (restored P5-T01.
 | `GOVERNING_SOURCE_INVENTORY.md` | P1–P4, A6 (17 gap IDs, `A6_INT_01`), Central integration, G01/G02 conditions, P4 identity, P2 proposals |
 | `SOURCE_INVENTORY.md` | Backend storage/identity/session/API source map with verified facts |
 | `REQUIREMENT_MATRIX.json` / `.csv` | Restored P5-T01..T12 + auxiliary `P5-A01..A07`, 7 separated dimensions, CP01-corrected and CP02 status |
+| `CP02_FINAL_REPORT.md` | CP02 final report (outcome, commits, evidence index, per-control status, publication verification) |
 | `CP02_ARCHITECTURE.md` | CP02 candidate architecture, trusted principal boundary, resource graph |
 | `REQUIREMENT_TO_TEST_CROSSWALK.md` | Restored control → CP02 test node mapping |
 | `CP02_THREAT_MODEL.md` | CP02 threats and mitigations, residual gaps |

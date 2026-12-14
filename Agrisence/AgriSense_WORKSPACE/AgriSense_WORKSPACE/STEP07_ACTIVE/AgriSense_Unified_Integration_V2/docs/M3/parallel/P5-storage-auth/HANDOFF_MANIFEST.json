@@ -22,7 +22,7 @@
   "self_hash_excluded": true,
   "qualification": "CP01 bounded synthetic-only source/contract inventory (corrected restored baseline) + CP02 PROPOSED_BOUNDED_CANDIDATE authorization/membership candidate; no G01 integrated acceptance, no General Central approval, no production authn/authz/migration.",
   "counts": {
-    "files": 114
+    "files": 115
   },
   "files": [
     {
@@ -44,6 +44,11 @@
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P5-storage-auth/CP02_ARCHITECTURE.md",
       "bytes": 8524,
       "sha256": "960db142edf283296378e6b710fb654356bb16eeab4cfec0a8b3b154cc7d98f5"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P5-storage-auth/CP02_FINAL_REPORT.md",
+      "bytes": 11257,
+      "sha256": "acfc2c01e47c8dcc09a654429d63e5cdfc4969169345c2cad28cc9ef8d15d06d"
     },
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P5-storage-auth/CP02_IMPLEMENTATION_RECORD.md",
@@ -87,8 +92,8 @@
     },
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P5-storage-auth/README.md",
-      "bytes": 2852,
-      "sha256": "51fe35bb498aa219ea9594d35617db4519e2f49f22c2ad678ab2b3cac5540c83"
+      "bytes": 2980,
+      "sha256": "c50e627131adfa7a96756187d7f180151a839ec7e1118cb0f2df0a0086a30f7e"
     },
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P5-storage-auth/RECOVERY.md",
@@ -127,8 +132,8 @@
     },
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P5-storage-auth/authority/CHECKPOINT_RESUME.md",
-      "bytes": 2059,
-      "sha256": "2e3a3cb809ffc13b3e26c1c8429ce861560648a3d53aa811c18c5f011b97d521"
+      "bytes": 2694,
+      "sha256": "3ecfb6de1e286c69b3b352086c4210e28d07eb33d3af3be3e6aa3e76a8823bae"
     },
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P5-storage-auth/authority/DIRECTIVE_02.md",
@@ -596,12 +601,17 @@
       "sha256": "5203cbbfca2203f4b114dbcf417c84759670f6bf2421136851019d92141f5bc4"
     }
   ],
-  "docs_evidence_commit": "0afa5043001cd71526f2fbbd56be7c4dedc721b1",
-  "published_head": "b4d1a0c6fbc6d946f7c30d6d2e39a6be7f272dd4",
-  "official_ref_post_publication": "b4d1a0c6fbc6d946f7c30d6d2e39a6be7f272dd4",
-  "note_after_publication": "CP02 executable tested at 97954ad3. Publications after it are docs-only; executable subtree OIDs remain scripts=.../tests=... at the tested commit. published_head is the predecessor of the commit carrying this manifest; the manifest never contains its own final commit SHA. Self-hash excluded.",
-  "correction_increment_of": "P5_CP01_SOURCE_AND_CONTRACT_INVENTORY",
-  "correction_note": "Docs-only CP01 requirement-mapping correction (restored P5-T01..T12 titles per Directive 02 §4, seven separated dimensions, auxiliary P5-A01..A07, JUnit filename alias). Executable subtree remains byte-identical to tested commit 1f196c7a.",
+  "docs_evidence_commit": "64e2ac19fb68d897ae88df79187c0c911bc23100",
+  "published_head": "64e2ac19fb68d897ae88df79187c0c911bc23100",
+  "official_ref_post_publication": "64e2ac19fb68d897ae88df79187c0c911bc23100",
+  "note_after_publication": "CP02 executable tested at 97954ad3; 64e2ac19 carries the CP02 docs/evidence packet; this addendum (final report + refreshed resume/readme) is docs-only. Executable subtree OIDs remain at 97954ad3/64e2ac19. published_head is the predecessor of the commit carrying this manifest; the manifest never contains its own final commit SHA. Self-hash excluded.",
   "cp01_entry_head": "b4d1a0c6fbc6d946f7c30d6d2e39a6be7f272dd4",
-  "cp01_entry_tree": "4f9c1c4d844a5b19133a2426bbf407013a55b826"
+  "cp01_entry_tree": "4f9c1c4d844a5b19133a2426bbf407013a55b826",
+  "docs_evidence_commit_note": "64e2ac19 is the CP02 docs/evidence packet commit (parent of the commit carrying this manifest). This final-report addendum is docs-only; executable subtrees remain at 97954ad3.",
+  "cp02_packet_commits": {
+    "cp01_causal_hardening": "97258d9df20a30b7aebe7cefdf533fd5372454b3",
+    "cp02_candidate": "532eec928f426fc105832ea5575221b5a27a10c6",
+    "cp02_tested_executable": "97954ad38b77f19abf336ec458cab128b3e49405",
+    "cp02_docs_evidence": "64e2ac19fb68d897ae88df79187c0c911bc23100"
+  }
 }

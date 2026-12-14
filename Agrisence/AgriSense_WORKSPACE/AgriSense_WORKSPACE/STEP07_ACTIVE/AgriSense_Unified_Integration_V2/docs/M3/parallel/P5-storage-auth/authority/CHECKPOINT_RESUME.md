@@ -23,20 +23,27 @@ session boundary.
 The Directive 02 operating record is `authority/DIRECTIVE_02.md`. Directive 01
 verbatim text was **not recovered** and is not fabricated.
 
-## CP01 (published)
+## CP01 (published, corrected)
 
 - Official = execution = `b4d1a0c6` (tree `4f9c1c4d`, parent `f1331c63`).
 - Tested executable: `1f196c7a` (tree `4d15ae2c`); later commits docs-only.
 - Evidence: `evidence/CP01/`.
 - CP01 executable evidence: `ACCEPTED_BOUNDED_SYNTHETIC`.
-- CP01 requirement mapping: `CORRECTION_REQUIRED` (wrong titles + insufficient
-  T08/T12).
+- CP01 requirement mapping: `CORRECTED` (restored titles per Directive 02 §4,
+  withdrawn T08/T12 `VERIFIED`, JUnit alias reconciled — `CP01_CORRECTION_REPORT.md`).
 
-## CP02 (this checkpoint)
+## CP02 (complete, bounded candidate)
 
-Checkpoint `P5_CP02_AUTHORIZATION_AND_MEMBERSHIP_CORE` is authorized
-conditionally on the targeted CP01 correction. See `STATUS.md` and
-`STATUS.json` for live status.
+- Checkpoint `P5_CP02_AUTHORIZATION_AND_MEMBERSHIP_CORE`.
+- Entry head `b4d1a0c6`; exec commits `97258d9d` (CP01 causal hardening),
+  `532eec92` (CP02 candidate), `97954ad3` (**tested executable**, tree `04ae72d0`),
+  `64e2ac19` (docs/evidence packet) + final-report addendum (docs-only).
+- Evidence: `evidence/CP02/` (134/134 lane tests, 75/75 cases, 3/3 causal mutants,
+  A6 adoption controls, 6 revocation controls, 3 audit controls).
+- Classification: `PROPOSED_BOUNDED_CANDIDATE` / `NOT_PRODUCTION_AUTHENTICATION` /
+  `NOT_SHARED_API_IMPLEMENTATION`.
+- Next: `EXACT_NEXT_CP = P5_CP03_STORAGE_AND_MIGRATIONS` (not started).
+- See `STATUS.md`, `STATUS.json`, `CP02_FINAL_REPORT.md` for live status.
 
 ## Standing rules at every commit
 
