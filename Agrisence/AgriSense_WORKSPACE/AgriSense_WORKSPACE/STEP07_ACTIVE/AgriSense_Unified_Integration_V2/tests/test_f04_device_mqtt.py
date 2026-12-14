@@ -132,3 +132,42 @@ def test_broker_duplicate_replays_generated_evidence_and_expiry_refused(connecte
     with pytest.raises(PumpReceiverRefused,match='expired'):
         adapter.process_one(timeout=8)
     assert r.snapshot(node,now=datetime.now(timezone.utc))['operation_id']=='op-a'
+
+
+@requires_broker
+def test_supervised_timeout_after_device_broker_disconnect(connected):
+    from iot.f04_device_protection import SimulationProtectionLoop
+    run,node,r,adapter,gateway,attacker,received,key=connected
+    now=datetime.now(timezone.utc)
+    send(gateway,adapter.down,command(now,key,duration=1))
+    adapter.process_one(timeout=8)
+    received.get(timeout=8);received.get(timeout=8)
+    with SimulationProtectionLoop(receiver=r,node=node,interval_s=.02) as guard:
+        adapter.close()  # no subsequent MQTT processing
+        until=time.monotonic()+4
+        while time.monotonic()<until:
+            with r._connect() as conn:
+                state=conn.execute('SELECT state FROM device_pump').fetchone()[0]
+                ended=conn.execute('SELECT ended_at FROM device_operations').fetchone()[0]
+            if state=='failed': break
+            time.sleep(.02)
+        assert state=='failed' and ended is not None and guard.failure is None
+
+
+@requires_broker
+def test_committed_effect_survives_lost_uplink_and_history_is_recoverable(connected):
+    run,node,r,adapter,gateway,attacker,received,key=connected
+    now=datetime.now(timezone.utc)
+    send(gateway,adapter.down,command(now,key))
+    until=time.monotonic()+8
+    while adapter.queue.empty() and time.monotonic()<until: time.sleep(.01)
+    assert not adapter.queue.empty()
+    adapter.close()  # disconnect before receiver execution / evidence publication
+    with pytest.raises(DeviceMqttRefused,match='publication unavailable'):
+        adapter.process_one(timeout=1)
+    saved=r.historical_evidence(node,command_id='cmd-a')
+    assert saved['historical']
+    with r._connect() as conn:
+        assert conn.execute('SELECT state FROM device_pump').fetchone()[0]=='running'
+        assert conn.execute('SELECT count(*) FROM device_commands').fetchone()[0]==1
+    assert received.empty()

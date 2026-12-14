@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="4.302" timestamp="2026-12-14T07:19:59.636191+00:00" hostname="e2b.local"><testcase classname="tests.test_f04_device_protection" name="test_deadline_fires_without_traffic_snapshot_or_broker" time="4.020"><failure message="AssertionError: assert 'running' == 'failed'&#10;  &#10;  - failed&#10;  + running">tests/test_f04_device_protection.py:46: in test_deadline_fires_without_traffic_snapshot_or_broker
+    assert state['state']==op['state']=='failed'
+E   AssertionError: assert 'running' == 'failed'
+E     
+E     - failed
+E     + running</failure></testcase></testsuite></testsuites>

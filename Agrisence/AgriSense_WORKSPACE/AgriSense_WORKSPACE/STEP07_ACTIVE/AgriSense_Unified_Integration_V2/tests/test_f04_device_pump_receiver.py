@@ -252,3 +252,17 @@ def test_actual_owner_running_version_is_newer_than_durable_run(world, tmp_path)
     assert wire_stop['content']['body']['parameters'] == {}
     receive(node,receiver,rfc8785.dumps(wire_stop),now)
     assert receiver.snapshot(node,now=now)['state'] == 'stopped'
+
+
+def test_expired_command_is_not_replayed_but_committed_history_remains_readable(device):
+    node,r,now,key,path=device
+    raw=command(now,key,expires=now+timedelta(seconds=2))
+    first=receive(node,r,raw,now)
+    reopened=DurablePumpReceiver(path=path,node=node,resource_key=key)
+    with pytest.raises(PumpReceiverRefused,match='expired'):
+        receive(node,reopened,raw,now+timedelta(seconds=2))
+    history=reopened.historical_evidence(node,command_id='cmd-a')
+    assert history['historical'] and history['result']==first['result']
+    with reopened._connect() as conn:
+        assert conn.execute('SELECT count(*) FROM device_operations').fetchone()[0]==1
+        assert conn.execute('SELECT count(*) FROM device_commands').fetchone()[0]==1

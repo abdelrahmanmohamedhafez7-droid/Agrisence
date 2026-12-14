@@ -738,12 +738,52 @@ class DurablePumpReceiver:
                          (command.sequence,))
             return {'duplicate':False, 'ack':ack, 'result':result, 'executed_at':ts}
 
+    def historical_evidence(self, node, *, command_id):
+        """Read committed evidence without accepting or replaying a command.
+
+        This does not authorize publication or establish current owner authority.
+        It permits inspection after expiry; no command effect or clock is advanced.
+        """
+        with self._connect() as conn:
+            self._check(conn, node)
+            row = conn.execute('SELECT * FROM device_commands WHERE command_id=?', (command_id,)).fetchone()
+            if row is None:
+                raise PumpReceiverRefused('no committed evidence for command')
+            try:
+                ack = F01.validate_message(bytes(row['ack']),
+                    expected_deployment=F01.Deployment('simulation', node.environment),
+                    expected_protocol_version=F01.PROTOCOL_VERSION_V3)
+                result = F01.validate_message(bytes(row['result']),
+                    expected_deployment=F01.Deployment('simulation', node.environment),
+                    expected_protocol_version=F01.PROTOCOL_VERSION_V3)
+                if (ack.kind != 'ack' or result.kind != 'result' or
+                        any((m.node_id, m.boot_id, m.session_id, m.binding_revision) !=
+                            (node.node_id, node.boot_id, node.session_id, node.binding_revision)
+                            for m in (ack, result)) or
+                        any((m.body.command_id, m.body.command_sha256) != (command_id, row['digest'])
+                            for m in (ack, result)) or
+                        result.body.observed_at != row['executed_at'] or
+                        result.body.evidence.reported_state != ('running' if row['intent'] == 'run' else 'stopped')):
+                    raise PumpReceiverRefused('stored historical evidence is inconsistent')
+            except (F01.ContractRejected, ValueError, TypeError, AttributeError) as exc:
+                raise PumpReceiverRefused('stored historical evidence is invalid') from exc
+            return {'historical':True, 'executed_at':row['executed_at'],
+                    'ack':bytes(row['ack']), 'result':bytes(row['result'])}
+
     def snapshot(self, node, *, now):
         with self._connect() as conn:
             conn.execute('BEGIN IMMEDIATE')
             meta, state = self._check(conn, node)
             _, _, state = self._observe(conn, meta, state, now)
             return dict(state)
+
+    def protection_tick(self, node, *, now):
+        """Apply any due persisted deadline, without command or snapshot traffic."""
+        with self._connect() as conn:
+            conn.execute('BEGIN IMMEDIATE')
+            meta, state = self._check(conn, node)
+            _, _, state = self._observe(conn, meta, state, now)
+            return state['state']
 
     def protective_fail(self, node, *, now):
         with self._connect() as conn:
