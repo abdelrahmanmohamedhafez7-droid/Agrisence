@@ -276,10 +276,14 @@ def test_G7p_1_a_pump_command_is_published_to_the_server_owned_down_topic(
         # only messages entering the trusted UP namespace, so a device subscriber on
         # the down topic sees the frame the gateway actually published.
         frame = json.loads(received[0])
-        # Accept either the wrapper or the bare content: what matters is the content
-        # fields, and asserting a particular envelope shape would be asserting the
-        # publisher's serialization rather than the command.
-        content = frame.get('content', frame)
+        # F01 requires the complete wrapper; bare content is not a device command.
+        from iot import f01_contracts as F01
+        assert set(frame) == {'session_id', 'content', 'sha256'}
+        validated = F01.validate_message(
+            received[0], expected_deployment=F01.Deployment('simulation', BROKER_ENV),
+            expected_protocol_version=F01.PROTOCOL_VERSION_V3)
+        assert validated.kind == 'command'
+        content = frame['content']
         assert content['kind'] == 'command', content['kind']
         assert content['direction'] == 'down', content['direction']
         assert content['node_id'] == NODE
