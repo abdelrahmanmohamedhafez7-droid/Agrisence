@@ -1,0 +1,28 @@
+{
+  "actual_bytes": 1062021,
+  "actual_sha256": "fdd925d5c5d9f62e4b74b30d6dd7828ce236fd6ed998a08d81de62ce5a6310d6",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 3652286,
+  "compatible_tags": [
+    "py3-none-any"
+  ],
+  "declared_bytes": 1062021,
+  "dist_info": "setuptools-81.0.0.dist-info",
+  "download_attempts": 1,
+  "expected_bytes": null,
+  "expected_bytes_source": null,
+  "expected_sha256": "fdd925d5c5d9f62e4b74b30d6dd7828ce236fd6ed998a08d81de62ce5a6310d6",
+  "filename": "setuptools-81.0.0-py3-none-any.whl",
+  "final_url": "https://files.pythonhosted.org/packages/e1/e3/c164c88b2e5ce7b24d667b9bd83589cf4f3520d97cad01534cd3c4f55fdb/setuptools-81.0.0-py3-none-any.whl",
+  "metadata_name": "setuptools",
+  "metadata_version": "81.0.0",
+  "pin": "setuptools==81.0.0",
+  "redirect_chain": [],
+  "size_source": "HTTPS_Content-Length",
+  "source_url": "https://files.pythonhosted.org/packages/e1/e3/c164c88b2e5ce7b24d667b9bd83589cf4f3520d97cad01534cd3c4f55fdb/setuptools-81.0.0-py3-none-any.whl",
+  "status": "PASS",
+  "wheel_index": 97,
+  "wheel_tags": [
+    "py3-none-any"
+  ]
+}

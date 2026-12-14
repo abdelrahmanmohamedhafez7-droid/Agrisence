@@ -1,0 +1,21 @@
+{
+  "operation": "resume",
+  "subject": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+  "prefix": "/home/user/p1-runtime-d39",
+  "disposition": "BLOCKED",
+  "first_failure": "C11: python exit 17:  \"group\": 56161,\n      \"session\": 56161,\n      \"start_ticks\": 125681,\n      \"exe\": \"/home/user/p1-runtime-d39/python312/bin/python3.12\",\n      \"fds\": [\n        {\n          \"fd\": 0,\n          \"target\": \"redacted\",\n          \"kind\": \"redacted_other\"\n        },\n        {\n          \"fd\": 1,\n          \"target\": \"redacted\",\n          \"kind\": \"redacted_other\"\n        },\n        {\n          \"fd\": 2,\n          \"target\": \"redacted\",\n          \"kind\": \"redacted_other\"\n        }\n      ],\n      \"children\": []\n    }\n  },\n  \"disposable_pki_removed\": true,\n  \"scratch_removed\": true,\n  \"disposition\": \"FAIL\"\n}\n",
+  "stage": "C11",
+  "completed_stages": [
+    "C01",
+    "C02",
+    "C03",
+    "C04",
+    "C05",
+    "C06",
+    "C07",
+    "C08",
+    "C09",
+    "C10"
+  ],
+  "scratch_removed": true
+}

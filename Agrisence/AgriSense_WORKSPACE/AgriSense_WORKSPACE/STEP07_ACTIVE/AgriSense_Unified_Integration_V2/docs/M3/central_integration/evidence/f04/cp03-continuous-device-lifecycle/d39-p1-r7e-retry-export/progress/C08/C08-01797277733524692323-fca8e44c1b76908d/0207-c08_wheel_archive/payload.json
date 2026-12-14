@@ -1,0 +1,28 @@
+{
+  "actual_bytes": 7734,
+  "actual_sha256": "cf642efadaf0a8ebbbf4bc7a31cec2f9b5f21a9f726f4ccbb08192c9c26f43a5",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 18513,
+  "compatible_tags": [
+    "py3-none-any"
+  ],
+  "declared_bytes": 7734,
+  "dist_info": "termcolor-3.3.0.dist-info",
+  "download_attempts": 1,
+  "expected_bytes": null,
+  "expected_bytes_source": null,
+  "expected_sha256": "cf642efadaf0a8ebbbf4bc7a31cec2f9b5f21a9f726f4ccbb08192c9c26f43a5",
+  "filename": "termcolor-3.3.0-py3-none-any.whl",
+  "final_url": "https://files.pythonhosted.org/packages/33/d1/8bb87d21e9aeb323cc03034f5eaf2c8f69841e40e4853c2627edf8111ed3/termcolor-3.3.0-py3-none-any.whl",
+  "metadata_name": "termcolor",
+  "metadata_version": "3.3.0",
+  "pin": "termcolor==3.3.0",
+  "redirect_chain": [],
+  "size_source": "HTTPS_Content-Length",
+  "source_url": "https://files.pythonhosted.org/packages/33/d1/8bb87d21e9aeb323cc03034f5eaf2c8f69841e40e4853c2627edf8111ed3/termcolor-3.3.0-py3-none-any.whl",
+  "status": "PASS",
+  "wheel_index": 104,
+  "wheel_tags": [
+    "py3-none-any"
+  ]
+}

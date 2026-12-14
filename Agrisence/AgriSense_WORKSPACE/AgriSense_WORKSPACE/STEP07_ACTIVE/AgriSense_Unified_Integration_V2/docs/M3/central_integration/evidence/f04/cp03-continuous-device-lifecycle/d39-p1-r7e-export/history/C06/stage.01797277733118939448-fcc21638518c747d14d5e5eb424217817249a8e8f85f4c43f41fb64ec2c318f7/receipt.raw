@@ -1,0 +1,72 @@
+{
+  "stage": "C06",
+  "attempt_id": "C06-01797277554948331488-cd56c1d48a2023de",
+  "contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+  "attempt_started": true,
+  "status": "PASS",
+  "commands": [
+    {
+      "argv": [
+        "bash",
+        "/home/user/p1-exec-d39/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p1-runtime/native_stage.sh",
+        "configure"
+      ],
+      "exit": 0,
+      "seconds": 24.701,
+      "raw_output_bytes": 28894,
+      "raw_output_sha256": "45d583532e38ca247a621b6f587e50fc51eb26274dd77219e92823692911d26a",
+      "tail": "es function is_term_resized... no\nchecking for curses function resize_term... no\nchecking for curses function resizeterm... no\nchecking for curses function immedok... no\nchecking for curses function syncok... no\nchecking for curses function wchgat... no\nchecking for curses function filter... no\nchecking for curses function has_key... no\nchecking for curses function typeahead... no\nchecking for curses function use_env... no\nconfigure: checking for device files\nchecking for /dev/ptmx... yes\nchecking for /dev/ptc... no\nchecking for socklen_t... yes\nchecking for broken mbstowcs... no\nchecking for --with-computed-gotos... no value specified\nchecking whether gcc supports computed gotos... yes\nchecking for build directories... done\nchecking for -O2... yes\nchecking for glibc _FORTIFY_SOURCE/memmove bug... no\nchecking for gcc ipa-pure-const bug... no\nchecking for stdatomic.h... yes\nchecking for builtin __atomic_load_n and __atomic_store_n functions... yes\nchecking for ensurepip... install\nchecking if the dirent structure of a d_type field... yes\nchecking for the Linux getrandom() syscall... yes\nchecking for the getrandom() function... yes\nchecking for library containing shm_open... none required\nchecking for shm_open... yes\nchecking for shm_unlink... yes\nchecking for include/openssl/ssl.h in /home/user/p1-runtime-d39/deps... yes\nchecking whether compiling and linking against OpenSSL works... yes\nchecking for --with-openssl-rpath... \nchecking whether OpenSSL provides required ssl module APIs... yes\nchecking whether OpenSSL provides required hashlib module APIs... yes\nchecking for --with-ssl-default-suites... python\nchecking for --with-builtin-hashlib-hashes... md5,sha1,sha2,sha3,blake2\nchecking for libb2... no\nchecking for --disable-test-modules... yes\nchecking for stdlib extension module _multiprocessing... yes\nchecking for stdlib extension module _posixshmem... yes\nchecking for stdlib extension module fcntl... yes\nchecking for stdlib extension module mmap... yes\nchecking for stdlib extension module _socket... yes\nchecking for stdlib extension module grp... yes\nchecking for stdlib extension module ossaudiodev... yes\nchecking for stdlib extension module pwd... yes\nchecking for stdlib extension module resource... yes\nchecking for stdlib extension module _scproxy... n/a\nchecking for stdlib extension module spwd... yes\nchecking for stdlib extension module syslog... yes\nchecking for stdlib extension module termios... yes\nchecking for stdlib extension module pyexpat... yes\nchecking for stdlib extension module _elementtree... yes\nchecking for stdlib extension module _md5... yes\nchecking for stdlib extension module _sha1... yes\nchecking for stdlib extension module _sha2... yes\nchecking for stdlib extension module _sha3... yes\nchecking for stdlib extension module _blake2... yes\nchecking for stdlib extension module _crypt... yes\nchecking for stdlib extension module _ctypes... yes\nchecking for stdlib extension module _curses... missing\nchecking for stdlib extension module _curses_panel... missing\nchecking for stdlib extension module _decimal... yes\nchecking for stdlib extension module _dbm... missing\nchecking for stdlib extension module _gdbm... missing\nchecking for stdlib extension module nis... missing\nchecking for stdlib extension module readline... missing\nchecking for stdlib extension module _sqlite3... yes\nchecking for stdlib extension module _tkinter... missing\nchecking for stdlib extension module _uuid... missing\nchecking for stdlib extension module zlib... yes\nchecking for stdlib extension module _bz2... yes\nchecking for stdlib extension module _lzma... yes\nchecking for stdlib extension module _ssl... yes\nchecking for stdlib extension module _hashlib... yes\nchecking for stdlib extension module _testcapi... yes\nchecking for stdlib extension module _testclinic... yes\nchecking for stdlib extension module _testinternalcapi... yes\nchecking for stdlib extension module _testbuffer... yes\nchecking for stdlib extension module _testimportmultiple... yes\nchecking for stdlib extension module _testmultiphase... yes\nchecking for stdlib extension module xxsubtype... yes\nchecking for stdlib extension module _xxtestfuzz... yes\nchecking for stdlib extension module _ctypes_test... yes\nchecking for stdlib extension module xxlimited... yes\nchecking for stdlib extension module xxlimited_35... yes\nconfigure: creating ./config.status\nconfig.status: creating Makefile.pre\nconfig.status: creating Misc/python.pc\nconfig.status: creating Misc/python-embed.pc\nconfig.status: creating Misc/python-config.sh\nconfig.status: creating Modules/Setup.bootstrap\nconfig.status: creating Modules/Setup.stdlib\nconfig.status: creating Modules/ld_so_aix\nconfig.status: creating pyconfig.h\nconfigure: creating Modules/Setup.local\nconfigure: creating Makefile\nconfigure:\n\nIf you want a release build with all stable optimizations active (PGO, etc),\nplease run ./configure --enable-optimizations\n\nchecking for stdlib extension module _ctypes... yes\nMODULE__CTYPES_STATE=yes\n",
+      "tail_bytes": 5000,
+      "tail_truncated": true,
+      "preview_truncated_8mib": false,
+      "decoded_with_replacement": false,
+      "redacted": false,
+      "classification": "TRUNCATED_OR_TRANSFORMED_PREVIEW_NOT_RAW_COMPLETE"
+    },
+    {
+      "argv": [
+        "bash",
+        "/home/user/p1-exec-d39/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p1-runtime/native_stage.sh",
+        "python"
+      ],
+      "exit": 0,
+      "seconds": 123.428,
+      "raw_output_bytes": 801953,
+      "raw_output_sha256": "80fe9e4ca3e485dded88822cc1cba8582edbeddb28c2fe0a5a38da5e0c3ea5c4",
+      "tail": "x-gnu.so\n/usr/bin/install -c -m 755 Modules/_testinternalcapi.cpython-312-x86_64-linux-gnu.so /home/user/p1-runtime-d39/python312/lib/python3.12/lib-dynload/_testinternalcapi.cpython-312-x86_64-linux-gnu.so\n/usr/bin/install -c -m 755 Modules/_testcapi.cpython-312-x86_64-linux-gnu.so /home/user/p1-runtime-d39/python312/lib/python3.12/lib-dynload/_testcapi.cpython-312-x86_64-linux-gnu.so\n/usr/bin/install -c -m 755 Modules/_testclinic.cpython-312-x86_64-linux-gnu.so /home/user/p1-runtime-d39/python312/lib/python3.12/lib-dynload/_testclinic.cpython-312-x86_64-linux-gnu.so\n/usr/bin/install -c -m 755 Modules/_testimportmultiple.cpython-312-x86_64-linux-gnu.so /home/user/p1-runtime-d39/python312/lib/python3.12/lib-dynload/_testimportmultiple.cpython-312-x86_64-linux-gnu.so\n/usr/bin/install -c -m 755 Modules/_testmultiphase.cpython-312-x86_64-linux-gnu.so /home/user/p1-runtime-d39/python312/lib/python3.12/lib-dynload/_testmultiphase.cpython-312-x86_64-linux-gnu.so\n/usr/bin/install -c -m 755 Modules/_testsinglephase.cpython-312-x86_64-linux-gnu.so /home/user/p1-runtime-d39/python312/lib/python3.12/lib-dynload/_testsinglephase.cpython-312-x86_64-linux-gnu.so\n/usr/bin/install -c -m 755 Modules/_ctypes_test.cpython-312-x86_64-linux-gnu.so /home/user/p1-runtime-d39/python312/lib/python3.12/lib-dynload/_ctypes_test.cpython-312-x86_64-linux-gnu.so\n/usr/bin/install -c -m 755 Modules/xxlimited.cpython-312-x86_64-linux-gnu.so /home/user/p1-runtime-d39/python312/lib/python3.12/lib-dynload/xxlimited.cpython-312-x86_64-linux-gnu.so\n/usr/bin/install -c -m 755 Modules/xxlimited_35.cpython-312-x86_64-linux-gnu.so /home/user/p1-runtime-d39/python312/lib/python3.12/lib-dynload/xxlimited_35.cpython-312-x86_64-linux-gnu.so\nCreating directory /home/user/p1-runtime-d39/python312/share/man\nCreating directory /home/user/p1-runtime-d39/python312/share/man/man1\n/usr/bin/install -c -m 644 ./Misc/python.man \\\n\t/home/user/p1-runtime-d39/python312/share/man/man1/python3.12.1\nif test ! -d /home/user/p1-runtime-d39/python312/lib/pkgconfig; then \\\n\techo \"Creating directory /home/user/p1-runtime-d39/python312/lib/pkgconfig\"; \\\n\t/usr/bin/install -c -d -m 755 /home/user/p1-runtime-d39/python312/lib/pkgconfig; \\\nfi\nif test -f /home/user/p1-runtime-d39/python312/bin/python3 -o -h /home/user/p1-runtime-d39/python312/bin/python3; \\\nthen rm -f /home/user/p1-runtime-d39/python312/bin/python3; \\\nelse true; \\\nfi\n(cd /home/user/p1-runtime-d39/python312/bin; ln -s python3.12 python3)\nif test \"3.12\" != \"3.12\"; then \\\n\trm -f /home/user/p1-runtime-d39/python312/bin/python3.12-config; \\\n\t(cd /home/user/p1-runtime-d39/python312/bin; ln -s python3.12-config python3.12-config); \\\n\trm -f /home/user/p1-runtime-d39/python312/lib/pkgconfig/python-3.12.pc; \\\n\t(cd /home/user/p1-runtime-d39/python312/lib/pkgconfig; ln -s python-3.12.pc python-3.12.pc); \\\n\trm -f /home/user/p1-runtime-d39/python312/lib/pkgconfig/python-3.12-embed.pc; \\\n\t(cd /home/user/p1-runtime-d39/python312/lib/pkgconfig; ln -s python-3.12-embed.pc python-3.12-embed.pc); \\\nfi\nrm -f /home/user/p1-runtime-d39/python312/bin/python3-config\n(cd /home/user/p1-runtime-d39/python312/bin; ln -s python3.12-config python3-config)\nrm -f /home/user/p1-runtime-d39/python312/lib/pkgconfig/python3.pc\n(cd /home/user/p1-runtime-d39/python312/lib/pkgconfig; ln -s python-3.12.pc python3.pc)\nrm -f /home/user/p1-runtime-d39/python312/lib/pkgconfig/python3-embed.pc\n(cd /home/user/p1-runtime-d39/python312/lib/pkgconfig; ln -s python-3.12-embed.pc python3-embed.pc)\nrm -f /home/user/p1-runtime-d39/python312/bin/idle3\n(cd /home/user/p1-runtime-d39/python312/bin; ln -s idle3.12 idle3)\nrm -f /home/user/p1-runtime-d39/python312/bin/pydoc3\n(cd /home/user/p1-runtime-d39/python312/bin; ln -s pydoc3.12 pydoc3)\nrm -f /home/user/p1-runtime-d39/python312/bin/2to3\n(cd /home/user/p1-runtime-d39/python312/bin; ln -s 2to3-3.12 2to3)\nif test \"x\" != \"x\" ; then \\\n\trm -f /home/user/p1-runtime-d39/python312/bin/python3-32; \\\n\t(cd /home/user/p1-runtime-d39/python312/bin; ln -s python3.12-32 python3-32) \\\nfi\nif test \"x\" != \"x\" ; then \\\n\trm -f /home/user/p1-runtime-d39/python312/bin/python3-intel64; \\\n\t(cd /home/user/p1-runtime-d39/python312/bin; ln -s python3.12-intel64 python3-intel64) \\\nfi\nrm -f /home/user/p1-runtime-d39/python312/share/man/man1/python3.1\n(cd /home/user/p1-runtime-d39/python312/share/man/man1; ln -s python3.12.1 python3.1)\nif test \"xinstall\" != \"xno\"  ; then \\\n\tcase install in \\\n\t\tupgrade) ensurepip=\"--upgrade\" ;; \\\n\t\tinstall|*) ensurepip=\"\" ;; \\\n\tesac; \\\n\t ./python -E -m ensurepip \\\n\t\t$ensurepip --root=/ ; \\\nfi\nLooking in links: /tmp/p1-cold-gq4a7iv6/tmpspzxn2jk\nProcessing /tmp/p1-cold-gq4a7iv6/tmpspzxn2jk/pip-25.0.1-py3-none-any.whl\nInstalling collected packages: pip\n  WARNING: The scripts pip3 and pip3.12 are installed in '/home/user/p1-runtime-d39/python312/bin' which is not on PATH.\n  Consider adding this directory to PATH or, if you prefer to suppress this warning, use --no-warn-script-location.\nSuccessfully installed pip-25.0.1\n",
+      "tail_bytes": 5000,
+      "tail_truncated": true,
+      "preview_truncated_8mib": false,
+      "decoded_with_replacement": false,
+      "redacted": false,
+      "classification": "TRUNCATED_OR_TRANSFORMED_PREVIEW_NOT_RAW_COMPLETE"
+    },
+    {
+      "argv": [
+        "/home/user/p1-runtime-d39/venv/bin/python",
+        "-IB",
+        "-c",
+        "import ctypes,sqlite3,ssl,sys,zlib\nassert (sys.version.split()[0], sqlite3.sqlite_version, ssl.OPENSSL_VERSION.split()[1],zlib.ZLIB_VERSION,zlib.ZLIB_RUNTIME_VERSION)==('3.12.12','3.50.4','3.0.20','1.3.1','1.3.1')\nassert sqlite3.connect(':memory:').execute('select sqlite_source_id()').fetchone()[0]==sys.argv[2]\nassert sys.prefix==sys.argv[1]+'/'+sys.argv[3] and sys.base_prefix==sys.argv[1]+'/python312'\nf=ctypes.CDLL(None).strlen; f.argtypes=[ctypes.c_char_p]; f.restype=ctypes.c_size_t; assert f(b'cold')==4\nprint(sys.executable,sys.prefix,sys.base_prefix)\n",
+        "/home/user/p1-runtime-d39",
+        "2025-07-30 19:33:53 4d8adfb30e03f9cf27f800a2c1ba3c48fb4ca1b08b0f5ed59a4d5ecbf45e20a3",
+        "venv"
+      ],
+      "exit": 0,
+      "seconds": 0.064,
+      "raw_output_bytes": 109,
+      "raw_output_sha256": "2411d6d73db336f7236880785548dfc86b9a67b9f5ef17d57487f08bac753241",
+      "tail": "/home/user/p1-runtime-d39/venv/bin/python /home/user/p1-runtime-d39/venv /home/user/p1-runtime-d39/python312\n",
+      "tail_bytes": 109,
+      "tail_truncated": false,
+      "preview_truncated_8mib": false,
+      "decoded_with_replacement": false,
+      "redacted": false,
+      "classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES"
+    }
+  ],
+  "prior_status": null,
+  "quarantine": [],
+  "data": {
+    "action": "BUILD"
+  }
+}

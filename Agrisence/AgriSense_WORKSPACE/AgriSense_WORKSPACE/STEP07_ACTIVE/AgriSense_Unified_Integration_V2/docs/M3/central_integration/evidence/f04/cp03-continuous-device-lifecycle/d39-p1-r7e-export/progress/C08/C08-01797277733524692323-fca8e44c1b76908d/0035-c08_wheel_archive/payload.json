@@ -1,0 +1,29 @@
+{
+  "actual_bytes": 26661,
+  "actual_sha256": "7634f50c427838bb021c2d66a3d1168e9d199b0607e6329399f04846d42e20b4",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 87988,
+  "compatible_tags": [
+    "py3-none-any"
+  ],
+  "declared_bytes": 26661,
+  "dist_info": "flatbuffers-25.12.19.dist-info",
+  "download_attempts": 1,
+  "expected_bytes": null,
+  "expected_bytes_source": null,
+  "expected_sha256": "7634f50c427838bb021c2d66a3d1168e9d199b0607e6329399f04846d42e20b4",
+  "filename": "flatbuffers-25.12.19-py2.py3-none-any.whl",
+  "final_url": "https://files.pythonhosted.org/packages/e8/2d/d2a548598be01649e2d46231d151a6c56d10b964d94043a335ae56ea2d92/flatbuffers-25.12.19-py2.py3-none-any.whl",
+  "metadata_name": "flatbuffers",
+  "metadata_version": "25.12.19",
+  "pin": "flatbuffers==25.12.19",
+  "redirect_chain": [],
+  "size_source": "HTTPS_Content-Length",
+  "source_url": "https://files.pythonhosted.org/packages/e8/2d/d2a548598be01649e2d46231d151a6c56d10b964d94043a335ae56ea2d92/flatbuffers-25.12.19-py2.py3-none-any.whl",
+  "status": "PASS",
+  "wheel_index": 18,
+  "wheel_tags": [
+    "py2-none-any",
+    "py3-none-any"
+  ]
+}

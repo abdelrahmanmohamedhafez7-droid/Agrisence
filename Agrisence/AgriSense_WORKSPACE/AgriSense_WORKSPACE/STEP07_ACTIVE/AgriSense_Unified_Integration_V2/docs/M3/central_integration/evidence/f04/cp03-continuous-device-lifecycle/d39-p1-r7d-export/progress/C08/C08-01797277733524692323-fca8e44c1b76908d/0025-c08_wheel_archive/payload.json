@@ -1,0 +1,28 @@
+{
+  "actual_bytes": 63462,
+  "actual_sha256": "b743c132f90ad2d1e71d43fd28f31ebcde518f943e50fd44aca62b2a80d5230d",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 190023,
+  "compatible_tags": [
+    "py3-none-any"
+  ],
+  "declared_bytes": 63462,
+  "dist_info": "cuda_pathfinder-1.9.1.dist-info",
+  "download_attempts": 1,
+  "expected_bytes": null,
+  "expected_bytes_source": null,
+  "expected_sha256": "b743c132f90ad2d1e71d43fd28f31ebcde518f943e50fd44aca62b2a80d5230d",
+  "filename": "cuda_pathfinder-1.9.1-py3-none-any.whl",
+  "final_url": "https://files.pythonhosted.org/packages/62/8e/e6101ff068e7e78b362879ffc0c7cbfe68c9742943c9b034f009fe19f88f/cuda_pathfinder-1.9.1-py3-none-any.whl",
+  "metadata_name": "cuda-pathfinder",
+  "metadata_version": "1.9.1",
+  "pin": "cuda-pathfinder==1.9.1",
+  "redirect_chain": [],
+  "size_source": "HTTPS_Content-Length",
+  "source_url": "https://files.pythonhosted.org/packages/62/8e/e6101ff068e7e78b362879ffc0c7cbfe68c9742943c9b034f009fe19f88f/cuda_pathfinder-1.9.1-py3-none-any.whl",
+  "status": "PASS",
+  "wheel_index": 13,
+  "wheel_tags": [
+    "py3-none-any"
+  ]
+}

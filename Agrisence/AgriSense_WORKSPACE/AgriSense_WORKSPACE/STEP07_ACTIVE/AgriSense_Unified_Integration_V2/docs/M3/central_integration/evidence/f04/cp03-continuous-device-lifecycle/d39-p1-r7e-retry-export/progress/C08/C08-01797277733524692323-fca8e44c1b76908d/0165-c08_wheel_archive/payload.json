@@ -1,0 +1,28 @@
+{
+  "actual_bytes": 1250147,
+  "actual_sha256": "2363c69b61c4a97c838da3b130dcd6468f4848992b21a82f2a63ec34377137d9",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 4621166,
+  "compatible_tags": [
+    "py3-none-any"
+  ],
+  "declared_bytes": 1250147,
+  "dist_info": "pygments-2.21.0.dist-info",
+  "download_attempts": 1,
+  "expected_bytes": null,
+  "expected_bytes_source": null,
+  "expected_sha256": "2363c69b61c4a97c838da3b130dcd6468f4848992b21a82f2a63ec34377137d9",
+  "filename": "pygments-2.21.0-py3-none-any.whl",
+  "final_url": "https://files.pythonhosted.org/packages/71/46/17f022dd3e953bf20a04a028a21ec746d942f8d2af30fa0f124fa0e6a684/pygments-2.21.0-py3-none-any.whl",
+  "metadata_name": "Pygments",
+  "metadata_version": "2.21.0",
+  "pin": "Pygments==2.21.0",
+  "redirect_chain": [],
+  "size_source": "HTTPS_Content-Length",
+  "source_url": "https://files.pythonhosted.org/packages/71/46/17f022dd3e953bf20a04a028a21ec746d942f8d2af30fa0f124fa0e6a684/pygments-2.21.0-py3-none-any.whl",
+  "status": "PASS",
+  "wheel_index": 83,
+  "wheel_tags": [
+    "py3-none-any"
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 244905,
+  "archive_payload_sha256": "c96a547fb92e0a21c7cb755e14777b3883e725ef24daa39f9f8d0c92ff3c7422",
+  "archive_record_sha256": "7d903060e8280f16692a9f399362bac1e61da9204eb181cc66b2fa66e346579d",
+  "archive_seq": 33,
+  "archive_sha256": "02a8801bc6b2a80921bf3d7895c63084d53bae2a3c86783adce5ae2b89a1825b",
+  "filename": "filelock-4.3.2-py3-none-any.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/home/user/p1-runtime-d39/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/home/user/p1-runtime-d39/.p1-wheel-install-w99i_jzr/wheelhouse",
+      "-r",
+      "/home/user/p1-runtime-d39/.p1-wheel-install-w99i_jzr/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 356,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "ebfd551d276552b2e9d73cf7c9d94f85b9798e5cf1dcd09aa5386b9df8374e9c",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 17614102528,
+      "installation_expansion_reserve_bytes": 2257116,
+      "reserved_free_bytes": 807563484
+    },
+    "requirement_lines": [
+      "filelock==4.3.2 --hash=sha256:02a8801bc6b2a80921bf3d7895c63084d53bae2a3c86783adce5ae2b89a1825b"
+    ],
+    "requirements_sha256": "3bc157bcdb6f08bc7950b66b341a2b89e16da80e296e1300c923db78516cdc39",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "filelock",
+        "installed_version": "4.3.2",
+        "pin": "filelock==4.3.2"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "filelock==4.3.2",
+  "status": "PASS",
+  "wheel_index": 17
+}

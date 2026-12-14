@@ -1,0 +1,28 @@
+{
+  "actual_bytes": 2142205,
+  "actual_sha256": "e3fd2c13a7814cee3746340d8d7f8598a67f16a58bf47fb7f8793fab6efca1b0",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 7298220,
+  "compatible_tags": [
+    "py3-none-any"
+  ],
+  "declared_bytes": 2142205,
+  "dist_info": "networkx-3.7.dist-info",
+  "download_attempts": 1,
+  "expected_bytes": null,
+  "expected_bytes_source": null,
+  "expected_sha256": "e3fd2c13a7814cee3746340d8d7f8598a67f16a58bf47fb7f8793fab6efca1b0",
+  "filename": "networkx-3.7-py3-none-any.whl",
+  "final_url": "https://files.pythonhosted.org/packages/7e/cd/fe58041e9011f307c490e3e17dd48cc516448f7c698a3f2d9d9d65d7e6a8/networkx-3.7-py3-none-any.whl",
+  "metadata_name": "networkx",
+  "metadata_version": "3.7",
+  "pin": "networkx==3.7",
+  "redirect_chain": [],
+  "size_source": "HTTPS_Content-Length",
+  "source_url": "https://files.pythonhosted.org/packages/7e/cd/fe58041e9011f307c490e3e17dd48cc516448f7c698a3f2d9d9d65d7e6a8/networkx-3.7-py3-none-any.whl",
+  "status": "PASS",
+  "wheel_index": 48,
+  "wheel_tags": [
+    "py3-none-any"
+  ]
+}

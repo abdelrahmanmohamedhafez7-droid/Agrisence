@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 155560,
+  "archive_payload_sha256": "75e3bb7769aacf0c28f1685d9b2e51555e482b6ff7b99e53dc261b01fb725296",
+  "archive_record_sha256": "4ab2d0f43a98dbd888ba526dd6427d29bcbb6ee994dcf15f0d791008d6cb32b8",
+  "archive_seq": 159,
+  "archive_sha256": "076a2d2f923fd4821644f5ba89f059523da90dc9014e85f8e45a5774ca5bc6f9",
+  "filename": "psutil-7.2.2-cp36-abi3-manylinux2010_x86_64.manylinux_2_12_x86_64.manylinux_2_28_x86_64.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/home/user/p1-runtime-d39/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/home/user/p1-runtime-d39/.p1-wheel-install-r82qom3c/wheelhouse",
+      "-r",
+      "/home/user/p1-runtime-d39/.p1-wheel-install-r82qom3c/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 412,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "2aab54cfdbb61f178e3c44e8ce2934d64be91d27ad1e10c498280b224a93e97c",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 13765660672,
+      "installation_expansion_reserve_bytes": 1041260,
+      "reserved_free_bytes": 806347628
+    },
+    "requirement_lines": [
+      "psutil==7.2.2 --hash=sha256:076a2d2f923fd4821644f5ba89f059523da90dc9014e85f8e45a5774ca5bc6f9"
+    ],
+    "requirements_sha256": "ef8a9a83a7e51cc77cb7f419744cdb799b31b8ff54e997b94d502e9fc69989c7",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "psutil",
+        "installed_version": "7.2.2",
+        "pin": "psutil==7.2.2"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "psutil==7.2.2",
+  "status": "PASS",
+  "wheel_index": 80
+}

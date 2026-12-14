@@ -1,0 +1,30 @@
+{
+  "actual_bytes": 8378158,
+  "actual_sha256": "a46a8cc84112d769d0f57bf3ae3fedc115cf09348f14da85a1a8200968b6f262",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 32893798,
+  "compatible_tags": [
+    "cp312-cp312-manylinux_2_24_x86_64",
+    "cp312-cp312-manylinux_2_28_x86_64"
+  ],
+  "declared_bytes": 8378158,
+  "dist_info": "cuda_bindings-13.5.0.dist-info",
+  "download_attempts": 1,
+  "expected_bytes": null,
+  "expected_bytes_source": null,
+  "expected_sha256": "a46a8cc84112d769d0f57bf3ae3fedc115cf09348f14da85a1a8200968b6f262",
+  "filename": "cuda_bindings-13.5.0-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl",
+  "final_url": "https://files.pythonhosted.org/packages/27/68/14bf44f386672b03fcc0799be8d18df3e1c45847ee23b95721f6022abbaf/cuda_bindings-13.5.0-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl",
+  "metadata_name": "cuda-bindings",
+  "metadata_version": "13.5.0",
+  "pin": "cuda-bindings==13.5.0",
+  "redirect_chain": [],
+  "size_source": "HTTPS_Content-Length",
+  "source_url": "https://files.pythonhosted.org/packages/27/68/14bf44f386672b03fcc0799be8d18df3e1c45847ee23b95721f6022abbaf/cuda_bindings-13.5.0-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl",
+  "status": "PASS",
+  "wheel_index": 12,
+  "wheel_tags": [
+    "cp312-cp312-manylinux_2_24_x86_64",
+    "cp312-cp312-manylinux_2_28_x86_64"
+  ]
+}

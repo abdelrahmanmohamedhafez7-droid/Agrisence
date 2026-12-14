@@ -1,0 +1,28 @@
+{
+  "actual_bytes": 23266,
+  "actual_sha256": "42269a8a5b3fd54ffa6f3d84b18abed50064717576b4ecf03dc4a55d8aa04fdc",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 65897,
+  "compatible_tags": [
+    "py3-none-any"
+  ],
+  "declared_bytes": 23266,
+  "dist_info": "python_dotenv-1.2.4.dist-info",
+  "download_attempts": 1,
+  "expected_bytes": null,
+  "expected_bytes_source": null,
+  "expected_sha256": "42269a8a5b3fd54ffa6f3d84b18abed50064717576b4ecf03dc4a55d8aa04fdc",
+  "filename": "python_dotenv-1.2.4-py3-none-any.whl",
+  "final_url": "https://files.pythonhosted.org/packages/60/d1/38f3a3405989a89ac18390803e70c6ad7c7760da4f9b83cbeca0c44a0c72/python_dotenv-1.2.4-py3-none-any.whl",
+  "metadata_name": "python-dotenv",
+  "metadata_version": "1.2.4",
+  "pin": "python-dotenv==1.2.4",
+  "redirect_chain": [],
+  "size_source": "HTTPS_Content-Length",
+  "source_url": "https://files.pythonhosted.org/packages/60/d1/38f3a3405989a89ac18390803e70c6ad7c7760da4f9b83cbeca0c44a0c72/python_dotenv-1.2.4-py3-none-any.whl",
+  "status": "PASS",
+  "wheel_index": 87,
+  "wheel_tags": [
+    "py3-none-any"
+  ]
+}

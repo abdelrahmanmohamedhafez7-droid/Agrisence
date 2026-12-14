@@ -1,0 +1,30 @@
+{
+  "actual_bytes": 7361294,
+  "actual_sha256": "f279c333de857630e12ce2751672cb0825d1df2f6f2ec209d0d40f86a26e4ac3",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 18291793,
+  "compatible_tags": [
+    "cp312-cp312-manylinux2014_x86_64",
+    "cp312-cp312-manylinux_2_17_x86_64"
+  ],
+  "declared_bytes": 7361294,
+  "dist_info": "grpcio-1.85.4.dist-info",
+  "download_attempts": 1,
+  "expected_bytes": null,
+  "expected_bytes_source": null,
+  "expected_sha256": "f279c333de857630e12ce2751672cb0825d1df2f6f2ec209d0d40f86a26e4ac3",
+  "filename": "grpcio-1.85.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+  "final_url": "https://files.pythonhosted.org/packages/f3/f6/6d56771755200c893a99992970f4a8710158918b2ed78be70b7391024ba0/grpcio-1.85.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+  "metadata_name": "grpcio",
+  "metadata_version": "1.85.4",
+  "pin": "grpcio==1.85.4",
+  "redirect_chain": [],
+  "size_source": "HTTPS_Content-Length",
+  "source_url": "https://files.pythonhosted.org/packages/f3/f6/6d56771755200c893a99992970f4a8710158918b2ed78be70b7391024ba0/grpcio-1.85.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+  "status": "PASS",
+  "wheel_index": 24,
+  "wheel_tags": [
+    "cp312-cp312-manylinux2014_x86_64",
+    "cp312-cp312-manylinux_2_17_x86_64"
+  ]
+}

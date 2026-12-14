@@ -1,0 +1,21 @@
+{
+  "campaign_disposition": "FULL_COLD_RUNTIME_QUALIFIED",
+  "dest_dir": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f04/cp03-continuous-device-lifecycle/d39-p1-r7e-retry-export",
+  "evidence_origin": "ACTUAL_RUNTIME_EVIDENCE",
+  "exported_file_count": 1037,
+  "full_qualification_claimed": true,
+  "immutable_execution_commit": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+  "immutable_execution_tree": "00fbfa908edb1cc0da76b8ddca8ef21e2c68f1d7",
+  "manifest_sha256": "45e08d44bb9bae91869e7609f6b9efa683f2deffcedf459fb7a9a0c048b58d2d",
+  "publication_repo_head": "7a66059978afe546ab0fbc851abfcd030f9df31a",
+  "publication_repo_tree": "4151ad6824b75f2fa9826f93b77de75288b1ece1",
+  "run_id": "d39",
+  "status": "EXPORTED",
+  "verification": {
+    "exact_byte_identity_verified": true,
+    "manifest_coverage_exact": true,
+    "status": "PASS",
+    "verified_file_count": 1037,
+    "verified_utc": "2026-12-14T20:04:47Z"
+  }
+}

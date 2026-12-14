@@ -1,0 +1,30 @@
+{
+  "actual_bytes": 52143061,
+  "actual_sha256": "4e5aea725db862ebbaf7f54511d0b2a89b40c8e8fcf6b4ba8cd61331579c9ba9",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 171566762,
+  "compatible_tags": [
+    "cp311-abi3-manylinux2014_x86_64",
+    "cp311-abi3-manylinux_2_17_x86_64"
+  ],
+  "declared_bytes": 52143061,
+  "dist_info": "polars_runtime_32-2.2.0.dist-info",
+  "download_attempts": 1,
+  "expected_bytes": null,
+  "expected_bytes_source": null,
+  "expected_sha256": "4e5aea725db862ebbaf7f54511d0b2a89b40c8e8fcf6b4ba8cd61331579c9ba9",
+  "filename": "polars_runtime_32-2.2.0-cp311-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+  "final_url": "https://files.pythonhosted.org/packages/ef/f8/45a4df9586584f0ed5e5f06b684e7b1e83fa1e38eb1b67efd73647c07f66/polars_runtime_32-2.2.0-cp311-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+  "metadata_name": "polars-runtime-32",
+  "metadata_version": "2.2.0",
+  "pin": "polars-runtime-32==2.2.0",
+  "redirect_chain": [],
+  "size_source": "HTTPS_Content-Length",
+  "source_url": "https://files.pythonhosted.org/packages/ef/f8/45a4df9586584f0ed5e5f06b684e7b1e83fa1e38eb1b67efd73647c07f66/polars_runtime_32-2.2.0-cp311-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+  "status": "PASS",
+  "wheel_index": 78,
+  "wheel_tags": [
+    "cp311-abi3-manylinux2014_x86_64",
+    "cp311-abi3-manylinux_2_17_x86_64"
+  ]
+}

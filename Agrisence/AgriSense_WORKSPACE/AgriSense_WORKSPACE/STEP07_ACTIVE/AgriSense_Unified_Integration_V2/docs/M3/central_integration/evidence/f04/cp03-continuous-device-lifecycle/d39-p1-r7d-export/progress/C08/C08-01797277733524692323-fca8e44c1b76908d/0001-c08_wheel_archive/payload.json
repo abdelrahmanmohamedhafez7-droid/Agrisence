@@ -1,0 +1,28 @@
+{
+  "actual_bytes": 137673,
+  "actual_sha256": "721200f2f0e9960f2ca9dc3a2a706b201f5f75d812c158f059cbbe29eeafbdb8",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 482899,
+  "compatible_tags": [
+    "py3-none-any"
+  ],
+  "declared_bytes": 137673,
+  "dist_info": "absl_py-2.5.1.dist-info",
+  "download_attempts": 1,
+  "expected_bytes": null,
+  "expected_bytes_source": null,
+  "expected_sha256": "721200f2f0e9960f2ca9dc3a2a706b201f5f75d812c158f059cbbe29eeafbdb8",
+  "filename": "absl_py-2.5.1-py3-none-any.whl",
+  "final_url": "https://files.pythonhosted.org/packages/b3/7d/01e62f59e4166af1be6238d9f2b7f3453630c51b8044b412d05b5606532a/absl_py-2.5.1-py3-none-any.whl",
+  "metadata_name": "absl-py",
+  "metadata_version": "2.5.1",
+  "pin": "absl-py==2.5.1",
+  "redirect_chain": [],
+  "size_source": "HTTPS_Content-Length",
+  "source_url": "https://files.pythonhosted.org/packages/b3/7d/01e62f59e4166af1be6238d9f2b7f3453630c51b8044b412d05b5606532a/absl_py-2.5.1-py3-none-any.whl",
+  "status": "PASS",
+  "wheel_index": 1,
+  "wheel_tags": [
+    "py3-none-any"
+  ]
+}

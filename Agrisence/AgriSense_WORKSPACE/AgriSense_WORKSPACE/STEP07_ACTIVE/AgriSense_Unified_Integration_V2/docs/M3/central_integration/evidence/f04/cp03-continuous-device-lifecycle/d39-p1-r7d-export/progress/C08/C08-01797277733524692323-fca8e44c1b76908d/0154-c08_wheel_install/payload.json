@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 1031193,
+  "archive_payload_sha256": "ccb9db5d1a26a72063f2430dfc1d80ac6f23e46c4161446f14a2045c90d488d6",
+  "archive_record_sha256": "3ba843b423b912fe4b74015e2a8ce4505ce882378b1db2b915aa6b66585cabec",
+  "archive_seq": 153,
+  "archive_sha256": "892770de126ceb0233e7dee9084c69bd49dd3c8939f90c4a53eb7b5dc735d60f",
+  "filename": "polars-2.2.0-py3-none-any.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/home/user/p1-runtime-d39/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/home/user/p1-runtime-d39/.p1-wheel-install-jo_68j6d/wheelhouse",
+      "-r",
+      "/home/user/p1-runtime-d39/.p1-wheel-install-jo_68j6d/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 350,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "e4c0a48764e53e51f542bac21db4ad2dfb8868f1579329c1fbda934fb41abb1c",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 13950550016,
+      "installation_expansion_reserve_bytes": 9807218,
+      "reserved_free_bytes": 815113586
+    },
+    "requirement_lines": [
+      "polars==2.2.0 --hash=sha256:892770de126ceb0233e7dee9084c69bd49dd3c8939f90c4a53eb7b5dc735d60f"
+    ],
+    "requirements_sha256": "fab542fca4f17ece2f552ccde01b94e18310376259bf1361b124c4a8b9697f0f",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "polars",
+        "installed_version": "2.2.0",
+        "pin": "polars==2.2.0"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "polars==2.2.0",
+  "status": "PASS",
+  "wheel_index": 77
+}

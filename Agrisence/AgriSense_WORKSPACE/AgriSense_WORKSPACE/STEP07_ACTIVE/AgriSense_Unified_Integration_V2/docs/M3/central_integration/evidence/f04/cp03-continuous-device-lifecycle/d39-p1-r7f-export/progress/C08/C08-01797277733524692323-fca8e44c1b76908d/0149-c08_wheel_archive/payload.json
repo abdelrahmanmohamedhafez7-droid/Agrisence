@@ -1,0 +1,28 @@
+{
+  "actual_bytes": 9702562,
+  "actual_sha256": "51ed86a5e71b0abfe4df9679a1da0564f9e7e93d5dc7cb35d433256b2cfce854",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 40443758,
+  "compatible_tags": [
+    "py3-none-any"
+  ],
+  "declared_bytes": 9702562,
+  "dist_info": "plotly-7.2.0.dist-info",
+  "download_attempts": 1,
+  "expected_bytes": null,
+  "expected_bytes_source": null,
+  "expected_sha256": "51ed86a5e71b0abfe4df9679a1da0564f9e7e93d5dc7cb35d433256b2cfce854",
+  "filename": "plotly-7.2.0-py3-none-any.whl",
+  "final_url": "https://files.pythonhosted.org/packages/f8/43/86c04582164c54476d4dae5c053af82ba70b975f5babbf183ae6e51159b9/plotly-7.2.0-py3-none-any.whl",
+  "metadata_name": "plotly",
+  "metadata_version": "7.2.0",
+  "pin": "plotly==7.2.0",
+  "redirect_chain": [],
+  "size_source": "HTTPS_Content-Length",
+  "source_url": "https://files.pythonhosted.org/packages/f8/43/86c04582164c54476d4dae5c053af82ba70b975f5babbf183ae6e51159b9/plotly-7.2.0-py3-none-any.whl",
+  "status": "PASS",
+  "wheel_index": 75,
+  "wheel_tags": [
+    "py3-none-any"
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 26766,
+  "archive_payload_sha256": "dcbd9397633316fdbcbde8bed029885ce1aabbd68198b3def5217bbec7d021db",
+  "archive_record_sha256": "9c4b4f02d508c7770abf99b1391d070044efdba6e67f5c2f93170d6134aea855",
+  "archive_seq": 181,
+  "archive_sha256": "381329a9f99628c9069361716891d34ad94af76e461dcb0335825aecc7692231",
+  "filename": "referencing-0.37.0-py3-none-any.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/home/user/p1-runtime-d39/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/home/user/p1-runtime-d39/.p1-wheel-install-983lla2_/wheelhouse",
+      "-r",
+      "/home/user/p1-runtime-d39/.p1-wheel-install-983lla2_/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 367,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "28633e5c07ae8ae92d3a488c173eaf36f0d6c84a516586854f9814899767395e",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 13732450304,
+      "installation_expansion_reserve_bytes": 230736,
+      "reserved_free_bytes": 805537104
+    },
+    "requirement_lines": [
+      "referencing==0.37.0 --hash=sha256:381329a9f99628c9069361716891d34ad94af76e461dcb0335825aecc7692231"
+    ],
+    "requirements_sha256": "4bf36fa9cc3c4ce0496ec5c7037c75201d4382ef34e908da8ce272f2953c1499",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "referencing",
+        "installed_version": "0.37.0",
+        "pin": "referencing==0.37.0"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "referencing==0.37.0",
+  "status": "PASS",
+  "wheel_index": 91
+}

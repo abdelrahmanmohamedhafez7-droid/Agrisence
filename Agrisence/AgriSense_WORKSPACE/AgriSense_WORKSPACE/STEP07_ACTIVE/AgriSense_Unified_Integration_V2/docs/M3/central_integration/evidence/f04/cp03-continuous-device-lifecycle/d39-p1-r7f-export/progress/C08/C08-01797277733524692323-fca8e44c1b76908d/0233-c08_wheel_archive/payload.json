@@ -1,0 +1,30 @@
+{
+  "actual_bytes": 458353,
+  "actual_sha256": "b5768b49e426fd5b550b012c866db347cdf15c398ef98dc557b6e6b72fa74cd1",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 1248902,
+  "compatible_tags": [
+    "cp310-abi3-manylinux2014_x86_64",
+    "cp310-abi3-manylinux_2_17_x86_64"
+  ],
+  "declared_bytes": 458353,
+  "dist_info": "watchfiles-1.3.0.dist-info",
+  "download_attempts": 1,
+  "expected_bytes": null,
+  "expected_bytes_source": null,
+  "expected_sha256": "b5768b49e426fd5b550b012c866db347cdf15c398ef98dc557b6e6b72fa74cd1",
+  "filename": "watchfiles-1.3.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+  "final_url": "https://files.pythonhosted.org/packages/8a/cf/e3ad894ed5909a7c44b0707e89bc25d19a3d78b3a7aec846119443b6ae56/watchfiles-1.3.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+  "metadata_name": "watchfiles",
+  "metadata_version": "1.3.0",
+  "pin": "watchfiles==1.3.0",
+  "redirect_chain": [],
+  "size_source": "HTTPS_Content-Length",
+  "source_url": "https://files.pythonhosted.org/packages/8a/cf/e3ad894ed5909a7c44b0707e89bc25d19a3d78b3a7aec846119443b6ae56/watchfiles-1.3.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+  "status": "PASS",
+  "wheel_index": 117,
+  "wheel_tags": [
+    "cp310-abi3-manylinux2014_x86_64",
+    "cp310-abi3-manylinux_2_17_x86_64"
+  ]
+}

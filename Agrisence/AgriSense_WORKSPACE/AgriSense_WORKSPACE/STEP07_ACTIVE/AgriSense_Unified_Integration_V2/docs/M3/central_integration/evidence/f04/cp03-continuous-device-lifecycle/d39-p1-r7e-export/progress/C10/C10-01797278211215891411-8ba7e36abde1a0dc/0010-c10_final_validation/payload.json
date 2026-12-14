@@ -1,0 +1,36 @@
+{
+  "binaries": {
+    "f04_identity_forward.so": "83b93d1b02fa6dfd7091654b6dc3416df9ced32ed7506f0f757bc183bdf271dc",
+    "mosquitto-2.0.23/lib/libmosquitto.so.1": "91d678964e5292d26b4b6f92c4bcdcf609362862c61ff5340fc7be385d8b679f",
+    "mosquitto-2.0.23/src/mosquitto": "4d9d0ab6ff2eb908753474163e99154ef1619697c0c34cf0c6336c8642bb258a"
+  },
+  "live_identity": {
+    "binaries": {
+      "f04_identity_forward.so": "83b93d1b02fa6dfd7091654b6dc3416df9ced32ed7506f0f757bc183bdf271dc",
+      "mosquitto-2.0.23/lib/libmosquitto.so.1": "91d678964e5292d26b4b6f92c4bcdcf609362862c61ff5340fc7be385d8b679f",
+      "mosquitto-2.0.23/src/mosquitto": "4d9d0ab6ff2eb908753474163e99154ef1619697c0c34cf0c6336c8642bb258a"
+    },
+    "binary_sizes": {
+      "f04_identity_forward.so": 21136,
+      "mosquitto-2.0.23/lib/libmosquitto.so.1": 503624,
+      "mosquitto-2.0.23/src/mosquitto": 1633832
+    },
+    "client_content": {
+      "content_sha256": "2c947ffcf96d4134bbf1cf7ae29823b1436af08c3a80eb10fb86d376c01b381f",
+      "exclusions": [],
+      "file_count": 888,
+      "symlink_count": 4,
+      "total_bytes": 11712295
+    },
+    "client_python_bytes": 31457240,
+    "client_python_sha256": "78a870b20486ca658c2ebf1006f2b13704cfd51fd7903266f13e945d279bf4d6",
+    "mosquitto_archive_bytes": 2175181,
+    "mosquitto_archive_sha256": "891a7002b8b42c3509f0005005bcc2232152cbd1208b1d95199abe3912269b21",
+    "paho_pin": "paho-mqtt==2.1.0",
+    "scientific_venv_excludes_paho": true
+  },
+  "mosquitto_archive_bytes": 2175181,
+  "mosquitto_archive_sha256": "891a7002b8b42c3509f0005005bcc2232152cbd1208b1d95199abe3912269b21",
+  "paho_pin": "paho-mqtt==2.1.0",
+  "scientific_venv_excludes_paho": true
+}

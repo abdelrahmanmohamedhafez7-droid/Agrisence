@@ -1,0 +1,28 @@
+{
+  "actual_bytes": 5525680,
+  "actual_sha256": "9dc9f978cb84c0723acf9a345d96c184f0293d18f166bb8d59ee098e6cfaaba6",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 8635084,
+  "compatible_tags": [
+    "py3-none-any"
+  ],
+  "declared_bytes": 5525680,
+  "dist_info": "tensorboard-2.20.0.dist-info",
+  "download_attempts": 1,
+  "expected_bytes": null,
+  "expected_bytes_source": null,
+  "expected_sha256": "9dc9f978cb84c0723acf9a345d96c184f0293d18f166bb8d59ee098e6cfaaba6",
+  "filename": "tensorboard-2.20.0-py3-none-any.whl",
+  "final_url": "https://files.pythonhosted.org/packages/9c/d9/a5db55f88f258ac669a92858b70a714bbbd5acd993820b41ec4a96a4d77f/tensorboard-2.20.0-py3-none-any.whl",
+  "metadata_name": "tensorboard",
+  "metadata_version": "2.20.0",
+  "pin": "tensorboard==2.20.0",
+  "redirect_chain": [],
+  "size_source": "HTTPS_Content-Length",
+  "source_url": "https://files.pythonhosted.org/packages/9c/d9/a5db55f88f258ac669a92858b70a714bbbd5acd993820b41ec4a96a4d77f/tensorboard-2.20.0-py3-none-any.whl",
+  "status": "PASS",
+  "wheel_index": 101,
+  "wheel_tags": [
+    "py3-none-any"
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "actual_bytes": 90215200,
+  "actual_sha256": "ad9b6d2ead2435f11cbb6868809d2adeeee302e9bb94bcf0539c7a40d80e8575",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 228019534,
+  "compatible_tags": [
+    "py3-none-manylinux2010_x86_64",
+    "py3-none-manylinux_2_12_x86_64"
+  ],
+  "declared_bytes": 90215200,
+  "dist_info": "nvidia_cuda_nvrtc-13.0.88.dist-info",
+  "download_attempts": 1,
+  "expected_bytes": null,
+  "expected_bytes_source": null,
+  "expected_sha256": "ad9b6d2ead2435f11cbb6868809d2adeeee302e9bb94bcf0539c7a40d80e8575",
+  "filename": "nvidia_cuda_nvrtc-13.0.88-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl",
+  "final_url": "https://files.pythonhosted.org/packages/c3/68/483a78f5e8f31b08fb1bb671559968c0ca3a065ac7acabfc7cee55214fd6/nvidia_cuda_nvrtc-13.0.88-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl",
+  "metadata_name": "nvidia-cuda-nvrtc",
+  "metadata_version": "13.0.88",
+  "pin": "nvidia-cuda-nvrtc==13.0.88",
+  "redirect_chain": [],
+  "size_source": "HTTPS_Content-Length",
+  "source_url": "https://files.pythonhosted.org/packages/c3/68/483a78f5e8f31b08fb1bb671559968c0ca3a065ac7acabfc7cee55214fd6/nvidia_cuda_nvrtc-13.0.88-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl",
+  "status": "PASS",
+  "wheel_index": 52,
+  "wheel_tags": [
+    "py3-none-manylinux2010_x86_64",
+    "py3-none-manylinux_2_12_x86_64"
+  ]
+}

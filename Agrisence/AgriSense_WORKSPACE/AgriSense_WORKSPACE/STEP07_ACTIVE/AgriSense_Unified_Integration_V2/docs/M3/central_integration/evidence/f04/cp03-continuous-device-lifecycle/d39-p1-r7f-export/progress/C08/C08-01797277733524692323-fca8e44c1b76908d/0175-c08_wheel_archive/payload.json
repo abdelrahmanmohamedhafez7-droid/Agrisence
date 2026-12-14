@@ -1,0 +1,28 @@
+{
+  "actual_bytes": 32585,
+  "actual_sha256": "ebacd224bd686eee2f9aa1066a657affe07435a185834e05e5235e2e59173e91",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 113354,
+  "compatible_tags": [
+    "py3-none-any"
+  ],
+  "declared_bytes": 32585,
+  "dist_info": "python_multipart-0.0.34.dist-info",
+  "download_attempts": 1,
+  "expected_bytes": null,
+  "expected_bytes_source": null,
+  "expected_sha256": "ebacd224bd686eee2f9aa1066a657affe07435a185834e05e5235e2e59173e91",
+  "filename": "python_multipart-0.0.34-py3-none-any.whl",
+  "final_url": "https://files.pythonhosted.org/packages/f5/0e/090c52b122d8ec5fa37942c1410fea9cf04ce98bca0c84dde7f0aa11594d/python_multipart-0.0.34-py3-none-any.whl",
+  "metadata_name": "python-multipart",
+  "metadata_version": "0.0.34",
+  "pin": "python-multipart==0.0.34",
+  "redirect_chain": [],
+  "size_source": "HTTPS_Content-Length",
+  "source_url": "https://files.pythonhosted.org/packages/f5/0e/090c52b122d8ec5fa37942c1410fea9cf04ce98bca0c84dde7f0aa11594d/python_multipart-0.0.34-py3-none-any.whl",
+  "status": "PASS",
+  "wheel_index": 88,
+  "wheel_tags": [
+    "py3-none-any"
+  ]
+}
