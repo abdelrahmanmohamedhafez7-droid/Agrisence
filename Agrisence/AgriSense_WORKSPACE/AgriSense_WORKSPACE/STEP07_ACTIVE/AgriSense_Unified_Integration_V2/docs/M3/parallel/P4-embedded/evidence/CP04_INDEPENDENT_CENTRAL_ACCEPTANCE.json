@@ -1,0 +1,61 @@
+{
+  "decision": "CP04_ACCEPTED_MOCK_DESIGN_WITH_DOCUMENTED_QUALIFICATIONS",
+  "issuer": "INDEPENDENT_P4_LANE_CENTRAL",
+  "scope": "INERT_HOST_REFERENCE_AND_LOCAL_SAFETY_DESIGN_ONLY",
+  "base_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+  "accepted_candidate_commit": "5d04e9a64a32bb3c5a2898d77b80d001f09f63c4",
+  "accepted_candidate_tree": "ce64ceb892c989a89199d355b52969fe03144fe8",
+  "accepted_candidate_parent": "094db52d61865b409515526ec6ca5cb47615728a",
+  "verification": {
+    "candidate_files": 273,
+    "manifest_entries_verified": 272,
+    "json_files_valid": 101,
+    "incremental_changed_paths": 27,
+    "protected_refs": 25,
+    "exact_full_tree": "PASS",
+    "authenticated_readback": "PASS",
+    "source_blob_pins_verified": 20,
+    "vector_recovery": "Original accepted byte ff restored after platform text-transfer substitution; candidate tree exact.",
+    "arena_checks": {
+      "executed": 178,
+      "passed": 178,
+      "unique_ids": 178,
+      "negative_controls": 17
+    },
+    "central_independent_subset": {
+      "passed": 177,
+      "negative_controls_passed": 17,
+      "qualification": "Behavioral/mutation checks rerun in isolated patch workspace. Git-backed package check not reproduced locally due to missing pinned repository objects; actual remote scope/tree/source pins and manifest checked separately."
+    },
+    "findings": {
+      "P4-SAF-01": "CLOSED_IN_BOUNDED_MOCK_SCOPE",
+      "P4-SAF-02": "CLOSED_IN_BOUNDED_MOCK_SCOPE",
+      "P4-SAF-03": "CLOSED_IN_BOUNDED_MOCK_SCOPE",
+      "P4-SAF-04": "CLOSED_IN_BOUNDED_MOCK_SCOPE",
+      "P4-SAF-05": "CLOSED_IN_BOUNDED_MOCK_SCOPE"
+    }
+  },
+  "qualifications": [
+    "Synthetic prevalidated claims; strict BASE parser not rerun.",
+    "No real HAL, physical output, target compilation, verified hardware persistence or physical safety qualification.",
+    "Retained mock snapshot recovery is not proof of durable target persistence or a physical release mechanism.",
+    "No final shared contract acceptance; SC01-SC04 pending; TTL-01 accepted only within General Central supplementary scope; independent absolute expiry mandatory."
+  ],
+  "cp01_accepted": true,
+  "cp02_accepted": true,
+  "cp03_accepted": true,
+  "cp04_accepted": true,
+  "cp05_authorized": true,
+  "cp05_scope": "CAMERA_AND_INDICATOR_CONTRACT_DESIGN_AND_INERT_MOCK_VERIFICATION_ONLY",
+  "lane_accepted": false,
+  "project_accepted": false,
+  "firmware_contract_freeze": false,
+  "live_interoperability_accepted": false,
+  "physical_actuation_authorized": false,
+  "production_firmware_implementation_authorized": false,
+  "production_source_change_authorized": false,
+  "device_flashing_authorized": false,
+  "arena_remote_push_authorized": false,
+  "merge_authorized": false,
+  "next_action": "P4_CP05_CAMERA_AND_INDICATORS"
+}

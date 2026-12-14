@@ -487,3 +487,17 @@ PROJECT_ACCEPTED=false
 
 Local scoped commits only. Prefer incremental patch from exact entry; binary-safeZIP
 protects originalffbyte and all45wirevectors. Stop at independentCentralCP04review.
+
+
+## Independent P4 Central decision — CP04 acceptance
+
+CP04 is ACCEPTED for inert mock-only safety design with documented qualifications. Exact R3 candidate 5d04e9a64a32bb3c5a2898d77b80d001f09f63c4, tree ce64ceb892c989a89199d355b52969fe03144fe8. See evidence/CP04_INDEPENDENT_CENTRAL_ACCEPTANCE.json. SAF-01 through SAF-05 closed in the bounded mock scope; 178 Arena checks and 177 independently rerun behavioral/mutation checks (17 negative controls). The Git-backed check was not independently reproduced locally; remote identity, manifest and 20 source pins were verified separately. No physical, native, strict-parser or final shared qualification. TTL-01 supplementary scope accepted; final shared subject and canonical runtime pending. CP05 camera/indicator design and mock-only verification authorized. No real device, broker, live upload, output, rebase, deployment, merge or Arena push.
+
+STATUS=CP04_ACCEPTED_MOCK_DESIGN_WITH_DOCUMENTED_QUALIFICATIONS
+NEXT_ACTION=P4_CP05_CAMERA_AND_INDICATORS
+CP04_ACCEPTED=true
+CP05_AUTHORIZED=true
+LANE_ACCEPTED=false
+PROJECT_ACCEPTED=false
+FIRMWARE_CONTRACT_FREEZE=false
+LIVE_INTEROPERABILITY_ACCEPTED=false
