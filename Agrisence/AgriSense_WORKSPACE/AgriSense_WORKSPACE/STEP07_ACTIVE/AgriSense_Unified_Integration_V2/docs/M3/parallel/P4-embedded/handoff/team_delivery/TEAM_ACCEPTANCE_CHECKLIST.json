@@ -1,0 +1,91 @@
+{
+  "items": [
+    {
+      "id": "RETURN-01",
+      "requirement": "both complete firmware source projects",
+      "status": "NOT_EXECUTED",
+      "actual_evidence": null,
+      "reviewer": null
+    },
+    {
+      "id": "RETURN-02",
+      "requirement": "source revisions and reproducible build instructions",
+      "status": "NOT_EXECUTED",
+      "actual_evidence": null,
+      "reviewer": null
+    },
+    {
+      "id": "RETURN-03",
+      "requirement": "dependency locks and board/framework/compiler metadata",
+      "status": "NOT_EXECUTED",
+      "actual_evidence": null,
+      "reviewer": null
+    },
+    {
+      "id": "RETURN-04",
+      "requirement": "build binary and map hashes",
+      "status": "NOT_EXECUTED",
+      "actual_evidence": null,
+      "reviewer": null
+    },
+    {
+      "id": "RETURN-05",
+      "requirement": "as-built inventory and approved wiring pin/bus map",
+      "status": "NOT_EXECUTED",
+      "actual_evidence": null,
+      "reviewer": null
+    },
+    {
+      "id": "RETURN-06",
+      "requirement": "per-channel calibration/method/profile evidence",
+      "status": "NOT_EXECUTED",
+      "actual_evidence": null,
+      "reviewer": null
+    },
+    {
+      "id": "RETURN-07",
+      "requirement": "45 raw vector results and separate JCS probe",
+      "status": "NOT_EXECUTED",
+      "actual_evidence": null,
+      "reviewer": null
+    },
+    {
+      "id": "RETURN-08",
+      "requirement": "local safety independent protection and recovery tests",
+      "status": "NOT_EXECUTED",
+      "actual_evidence": null,
+      "reviewer": null
+    },
+    {
+      "id": "RETURN-09",
+      "requirement": "camera capture upload receipt and indicator tests",
+      "status": "NOT_EXECUTED",
+      "actual_evidence": null,
+      "reviewer": null
+    },
+    {
+      "id": "RETURN-10",
+      "requirement": "measured memory timing queues and watchdog observations",
+      "status": "NOT_EXECUTED",
+      "actual_evidence": null,
+      "reviewer": null
+    },
+    {
+      "id": "RETURN-11",
+      "requirement": "sanitized diagnostics and unresolved defects",
+      "status": "NOT_EXECUTED",
+      "actual_evidence": null,
+      "reviewer": null
+    },
+    {
+      "id": "RETURN-12",
+      "requirement": "authorized qualification evidence only",
+      "status": "NOT_EXECUTED",
+      "actual_evidence": null,
+      "reviewer": null
+    }
+  ],
+  "target_qualified": false,
+  "physical_qualified": false,
+  "live_interoperability_accepted": false
+}

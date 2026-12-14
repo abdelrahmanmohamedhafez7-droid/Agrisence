@@ -1,0 +1,56 @@
+{
+  "qualification": "Eight isolated causal integrity controls; separate from default portable checks",
+  "executed": 8,
+  "passed": 8,
+  "failed": 0,
+  "checks": [
+    {
+      "test_id": "CP07-MUTATION-missing_file",
+      "outcome": "passed",
+      "target_check": "CP07-COVERAGE",
+      "observed_target_failure": "AssertionError: missing or unexpected package file"
+    },
+    {
+      "test_id": "CP07-MUTATION-changed_payload",
+      "outcome": "passed",
+      "target_check": "CP07-HASHES",
+      "observed_target_failure": "AssertionError: byte/hash mismatch START_HERE.md"
+    },
+    {
+      "test_id": "CP07-MUTATION-bad_manifest_hash",
+      "outcome": "passed",
+      "target_check": "CP07-HASHES",
+      "observed_target_failure": "AssertionError: byte/hash mismatch ACCEPTED_SOURCE_INDEX.json"
+    },
+    {
+      "test_id": "CP07-MUTATION-altered_vector",
+      "outcome": "passed",
+      "target_check": "CP07-VECTORS",
+      "observed_target_failure": "AssertionError: original vector differs invalid-utf8"
+    },
+    {
+      "test_id": "CP07-MUTATION-invalid_json",
+      "outcome": "passed",
+      "target_check": "CP07-JSON",
+      "observed_target_failure": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 3 (char 2)"
+    },
+    {
+      "test_id": "CP07-MUTATION-unresolved_reference",
+      "outcome": "passed",
+      "target_check": "CP07-REFERENCES",
+      "observed_target_failure": "AssertionError: unresolved internal link START_HERE.md:nonexistent.md"
+    },
+    {
+      "test_id": "CP07-MUTATION-missing_requirement",
+      "outcome": "passed",
+      "target_check": "CP07-TRACEABILITY",
+      "observed_target_failure": "AssertionError: missing required handoff requirement"
+    },
+    {
+      "test_id": "CP07-MUTATION-qualification_promotion",
+      "outcome": "passed",
+      "target_check": "CP07-GATES",
+      "observed_target_failure": "AssertionError: invalid qualification promotion"
+    }
+  ]
+}

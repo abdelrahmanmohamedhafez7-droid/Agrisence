@@ -1,0 +1,97 @@
+{
+  "decisions": [
+    {
+      "decision_id": "OD-01",
+      "owner": "Embedded team and qualified hardware lead",
+      "subject": "Exact as-built parts/board revisions, approved schematic and pin/bus/power map",
+      "value": null,
+      "status": "PENDING",
+      "required_evidence": "Exact scoped design/artifacts and independent acceptance",
+      "blocked_capability": "Affected target/live/physical execution; not safe to invent defaults"
+    },
+    {
+      "decision_id": "OD-02",
+      "owner": "Embedded build leads",
+      "subject": "Two framework/compiler/library locks and reproducible build commands",
+      "value": null,
+      "status": "PENDING",
+      "required_evidence": "Exact scoped design/artifacts and independent acceptance",
+      "blocked_capability": "Affected target/live/physical execution; not safe to invent defaults"
+    },
+    {
+      "decision_id": "OD-03",
+      "owner": "Qualified calibration owner",
+      "subject": "Per-channel manual decode, units, method/profile and calibration/uncertainty",
+      "value": null,
+      "status": "PENDING",
+      "required_evidence": "Exact scoped design/artifacts and independent acceptance",
+      "blocked_capability": "Affected target/live/physical execution; not safe to invent defaults"
+    },
+    {
+      "decision_id": "OD-04",
+      "owner": "Qualified safety owner",
+      "subject": "Independent cutoff, load/travel/feedback/obstruction and safe output states",
+      "value": null,
+      "status": "PENDING",
+      "required_evidence": "Exact scoped design/artifacts and independent acceptance",
+      "blocked_capability": "Affected target/live/physical execution; not safe to invent defaults"
+    },
+    {
+      "decision_id": "OD-05",
+      "owner": "Embedded runtime lead",
+      "subject": "Measured queue/buffer/heap/stack/timing/watchdog budgets",
+      "value": null,
+      "status": "PENDING",
+      "required_evidence": "Exact scoped design/artifacts and independent acceptance",
+      "blocked_capability": "Affected target/live/physical execution; not safe to invent defaults"
+    },
+    {
+      "decision_id": "OD-06",
+      "owner": "General Central",
+      "subject": "SC01–SC04 final shared issuance/consumer/evidence acceptance",
+      "value": null,
+      "status": "PENDING",
+      "required_evidence": "Exact scoped design/artifacts and independent acceptance",
+      "blocked_capability": "Affected target/live/physical execution; not safe to invent defaults"
+    },
+    {
+      "decision_id": "OD-07",
+      "owner": "General Central",
+      "subject": "Canonical runtime qualification and final shared contract subjects",
+      "value": null,
+      "status": "PENDING",
+      "required_evidence": "Exact scoped design/artifacts and independent acceptance",
+      "blocked_capability": "Affected target/live/physical execution; not safe to invent defaults"
+    },
+    {
+      "decision_id": "OD-08",
+      "owner": "Shared backend owners",
+      "subject": "G03 actual byte-bound durable receipt and inference admission",
+      "value": null,
+      "status": "PENDING",
+      "required_evidence": "Exact scoped design/artifacts and independent acceptance",
+      "blocked_capability": "Affected target/live/physical execution; not safe to invent defaults"
+    },
+    {
+      "decision_id": "OD-09",
+      "owner": "Shared backend owners",
+      "subject": "G04 fault/indicator integration and F05 final integration",
+      "value": null,
+      "status": "PENDING",
+      "required_evidence": "Exact scoped design/artifacts and independent acceptance",
+      "blocked_capability": "Affected target/live/physical execution; not safe to invent defaults"
+    },
+    {
+      "decision_id": "OD-10",
+      "owner": "Owner/qualified specialists",
+      "subject": "Separate approval for target/device/bench/staged/physical execution",
+      "value": null,
+      "status": "PENDING",
+      "required_evidence": "Exact scoped design/artifacts and independent acceptance",
+      "blocked_capability": "Affected target/live/physical execution; not safe to invent defaults"
+    }
+  ],
+  "production_contract_freeze": false,
+  "live_interoperability_accepted": false,
+  "physical_qualified": false
+}

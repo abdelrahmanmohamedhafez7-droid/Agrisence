@@ -1,0 +1,25 @@
+{
+  "status": "CP07_R2_LOCAL_CANDIDATE_READY_FOR_INDEPENDENT_REVIEW",
+  "finding": "P4-HANDOFF-01 durable provenance packaging corrected",
+  "portable": {
+    "passed": 17,
+    "executed": 17
+  },
+  "causal_controls": {
+    "package_passed": 13,
+    "transport_passed": 2,
+    "total": 15
+  },
+  "complete_package": {
+    "files": 219,
+    "manifest_entries": 218,
+    "archive_bytes": 1215527,
+    "archive_sha256": "081076191d57119de5077a55ca76d8f56c7435938a3df9fac7d443090668599d"
+  },
+  "next_action": "P4_CP07_R2_INDEPENDENT_CENTRAL_REVIEW",
+  "CP07_ACCEPTED": false,
+  "CP08_AUTHORIZED": false,
+  "remaining": "Scoped commit and patch export/reconstruction checks recorded in external transfer receipt; independent Central review/publication remains",
+  "team_participant_usability_claimed": false,
+  "full_CP06_execution_claimed": false
+}

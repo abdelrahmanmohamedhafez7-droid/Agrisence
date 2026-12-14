@@ -1,0 +1,15 @@
+{
+  "head": "64d218301a64270ac02a07e853419cf362759016",
+  "tree": "09f8f8fa774f93d9c6bd52100a8c2ac8fd725b36",
+  "parent": "f0ed83781e10c8c55799f4ea51f95e8e445e0ec1",
+  "manifest_entries_verified": 438,
+  "worktree_before": "CLEAN",
+  "remote_refs_before": "be540d36114e81e8694deead5462d06e382aeabc\trefs/heads/arena/0561e9ea-agrisence\ne6238be926f1ea35b73d4f76ea0bab2b3039a66e\trefs/heads/arena/2992a1da-agrisence\n515f0fbefed8ac73712fab764aeb4423a0e54f83\trefs/heads/arena/2992a1da-agrisense\n73075c2952d1fc4d42a82735e09a883f5443d150\trefs/heads/arena/33eb9825-agrisence\na7393fbbf0e1d61daf8b308d69836b8fe2d71b92\trefs/heads/arena/38ada4cb-agrisence\n41db190a46bd7427c0077035df8d13c0ceb34a22\trefs/heads/arena/39adb68d-agrisence\nc47f4a9e3c4d49245865c98ec271d55f19ab5062\trefs/heads/arena/4b693cfa-agrisence\n0b811b56c9562f3ae88758ce0630d3b4ad4f0a7c\trefs/heads/arena/797cdd6a-agrisence\n78d93680311e8b35a4b2d356baa52c96236f52ba\trefs/heads/arena/803721a2-agrisence\n40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9\trefs/heads/arena/ab4efc72-agrisence\n78d93680311e8b35a4b2d356baa52c96236f52ba\trefs/heads/arena/b7904c38-agrisence\n91ff1cf386e38d273f0c7384ac6c4472c480eabb\trefs/heads/arena/b7904c38-agrisense\nbca1ad5a580492f15c9b2f5df672aeb0fb3bbe0d\trefs/heads/arena/d047b5b9-agrisence\n2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4\trefs/heads/arena/eb780cb6-agrisence\nf27007e37a91555530d006f1c78f50c3e5657d0b\trefs/heads/arena/eb780cb6-agrisense\nad830a796473485dc0ca9c15db4dd8ba842e5fb4\trefs/heads/arena/f4ef7b58-agrisence\n22df2cddf82983da3f7cce19b9931f2ebc56031b\trefs/heads/arena/m3-a-audit\nce12feb1718cd3b3f0ff87d8527be7682545a18c\trefs/heads/arena/m3-b-ai-integration\n687912b4789d5a66ea2ead97ef4d45e2d22942fe\trefs/heads/arena/m3-c-soil-nutrition\n29defeb7d6d02a73d2b13d209cbf4ec9e5de364f\trefs/heads/arena/m3-d-irrigation-simulation\nfb77eb64c9ed0a7b7c25fb7b9a27614098ae57bd\trefs/heads/arena/m3-e-ventilation-simulation\nd80f903eb4d980c8e21d64447c31fc904f860a86\trefs/heads/main\n40e6eb71f4ffa1e720a82bcff31dd6ed13ae07dd\trefs/heads/parallel/a5-offline-tooling\nd57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d\trefs/heads/parallel/a6-storage-auth\nd57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d\trefs/heads/parallel/a7-secure-transport\n41db190a46bd7427c0077035df8d13c0ceb34a22\trefs/heads/parallel/central-integration\nd57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d\trefs/heads/parallel/integration-preparation\nad830a796473485dc0ca9c15db4dd8ba842e5fb4\trefs/heads/parallel/p1-runtime-recovery\n671ed4c3ef2ec709da2245917de54b82f2332293\trefs/heads/parallel/p2-flutter-handoff\ne155d5a2b575226762674164532890c95c225ed9\trefs/heads/parallel/p3-engineering-gui\nf403a7cc9792388277b1a115dd1da71939e3a851\trefs/heads/parallel/p4-embedded-handoff\nd57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d\trefs/heads/parallel/s4-disease-compatibility\n",
+  "ancestry": "Official entry equivalent-tree recovery only, different local ancestry; no official ancestor claim",
+  "environment": {
+    "utc_observed": "Mon Dec 14 08:57:08 UTC 2026",
+    "cwd": "/home/user/Agrisence",
+    "git": "git version 2.39.5",
+    "python": "Python 3.11.2"
+  }
+}

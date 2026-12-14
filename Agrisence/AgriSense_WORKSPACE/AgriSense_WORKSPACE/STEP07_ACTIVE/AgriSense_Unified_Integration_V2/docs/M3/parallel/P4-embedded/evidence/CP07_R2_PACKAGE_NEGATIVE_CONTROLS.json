@@ -1,0 +1,86 @@
+{
+  "qualification": "13 isolated causal package controls (8 preserved plus 5 R2); transport controls reported separately",
+  "executed": 13,
+  "passed": 13,
+  "failed": 0,
+  "checks": [
+    {
+      "test_id": "CP07-MUTATION-missing_file",
+      "outcome": "passed",
+      "target_check": "CP07-COVERAGE",
+      "observed_target_failure": "AssertionError: missing or unexpected package file"
+    },
+    {
+      "test_id": "CP07-MUTATION-changed_payload",
+      "outcome": "passed",
+      "target_check": "CP07-HASHES",
+      "observed_target_failure": "AssertionError: byte/hash mismatch START_HERE.md"
+    },
+    {
+      "test_id": "CP07-MUTATION-bad_manifest_hash",
+      "outcome": "passed",
+      "target_check": "CP07-HASHES",
+      "observed_target_failure": "AssertionError: byte/hash mismatch ACCEPTED_SOURCE_INDEX.json"
+    },
+    {
+      "test_id": "CP07-MUTATION-altered_vector",
+      "outcome": "passed",
+      "target_check": "CP07-VECTORS",
+      "observed_target_failure": "AssertionError: original vector differs invalid-utf8"
+    },
+    {
+      "test_id": "CP07-MUTATION-invalid_json",
+      "outcome": "passed",
+      "target_check": "CP07-JSON",
+      "observed_target_failure": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 3 (char 2)"
+    },
+    {
+      "test_id": "CP07-MUTATION-unresolved_reference",
+      "outcome": "passed",
+      "target_check": "CP07-REFERENCES",
+      "observed_target_failure": "AssertionError: unresolved internal link START_HERE.md:nonexistent.md"
+    },
+    {
+      "test_id": "CP07-MUTATION-missing_requirement",
+      "outcome": "passed",
+      "target_check": "CP07-TRACEABILITY",
+      "observed_target_failure": "AssertionError: missing required handoff requirement"
+    },
+    {
+      "test_id": "CP07-MUTATION-qualification_promotion",
+      "outcome": "passed",
+      "target_check": "CP07-GATES",
+      "observed_target_failure": "AssertionError: invalid qualification promotion"
+    },
+    {
+      "test_id": "CP07-MUTATION-missing_bundle",
+      "outcome": "passed",
+      "target_check": "CP07-BUNDLE-PRESENCE",
+      "observed_target_failure": "AssertionError: complete bundle missing"
+    },
+    {
+      "test_id": "CP07-MUTATION-corrupted_bundle",
+      "outcome": "passed",
+      "target_check": "CP07-BUNDLE-IDENTITY",
+      "observed_target_failure": "AssertionError: decoded bundle identity mismatch"
+    },
+    {
+      "test_id": "CP07-MUTATION-incorrect_bundle_metadata",
+      "outcome": "passed",
+      "target_check": "CP07-BUNDLE-DESCRIPTOR",
+      "observed_target_failure": "AssertionError: bundle identity metadata mismatch"
+    },
+    {
+      "test_id": "CP07-MUTATION-complete_mislabeled_degraded",
+      "outcome": "passed",
+      "target_check": "CP07-PACKAGE-CLASS",
+      "observed_target_failure": "AssertionError: classification inconsistency"
+    },
+    {
+      "test_id": "CP07-MUTATION-degraded_mislabeled_complete",
+      "outcome": "passed",
+      "target_check": "CP07-PACKAGE-CLASS",
+      "observed_target_failure": "AssertionError: classification inconsistency"
+    }
+  ]
+}

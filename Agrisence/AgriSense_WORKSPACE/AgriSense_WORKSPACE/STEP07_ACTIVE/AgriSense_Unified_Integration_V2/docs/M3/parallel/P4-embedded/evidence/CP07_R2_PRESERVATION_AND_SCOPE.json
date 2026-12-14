@@ -1,0 +1,19 @@
+{
+  "immutable_accepted_files": 397,
+  "all_original_R1_evidence_files_byte_preserved": 209,
+  "R1_CP07_evidence_preserved": 16,
+  "accepted_CP06_verifier": "BYTE_IDENTICAL",
+  "accepted_model_blobs": [
+    "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
+    "4e544291e3a70828b9bb5fb7c159225668674ef9"
+  ],
+  "all_raw_vectors": 45,
+  "separate_JCS_probe": "BYTE_IDENTICAL",
+  "source_schema_pins": 25,
+  "requirements_traceability": "BYTE_IDENTICAL 103 rows",
+  "P4_only_scope": "PASS BASE, official entry, R1",
+  "bounded_secret_scan": "PASS no private-key/token shaped matches; not universal proof; exact reviewed bundle hash preserved",
+  "new_binary_scan": "PASS text-only Base64 transport; no new binary Git files",
+  "whitespace": "PASS BASE/entry/R1 git diff --check and new-line trailing-whitespace checks",
+  "qualification": "Original R1 evidence preserved, not retroactively updated; postcommit and patch reconstruction recorded externally"
+}

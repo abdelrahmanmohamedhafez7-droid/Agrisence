@@ -1,0 +1,548 @@
+{
+  "tasks": [
+    {
+      "task_id": "T00",
+      "objective": "Confirm as-built inventory and qualified wiring design",
+      "responsible_role": "Embedded main/camera leads; qualified specialist where hardware applies",
+      "dependencies": [],
+      "inputs": [
+        [
+          "config/main_node.example.json"
+        ],
+        [
+          "config/camera_node.example.json"
+        ]
+      ],
+      "implementation_obligations": [
+        "Validate board/provisioning/binding configuration; Unresolved pin/identity inhibits drivers/output enable",
+        "Independent camera provisioning and board config; Unresolved config no capture/connect"
+      ],
+      "expected_modules": [
+        "M_CONFIG",
+        "C_CONFIG"
+      ],
+      "expected_files": "Both separately versioned team projects and per-module tests; no production source provided here",
+      "verification_method": [
+        "missing config,revoked refs,revision mismatch tests",
+        "missing/foreign identity config tests"
+      ],
+      "return_artifacts": [
+        "source/tree/build identities",
+        "module tests and sanitized logs",
+        "unresolved decisions/defects",
+        "applicable gate evidence"
+      ],
+      "acceptance_criteria": "Independent scoped review of actual implementation and evidence; no missing prerequisites represented as success",
+      "blocking_conditions": [
+        "Unresolved hardware/identity/profile/toolchain decisions inhibit affected implementation execution",
+        "Target/device/live/physical steps require separate applicable approval"
+      ],
+      "execution_scope": "Development preparation only"
+    },
+    {
+      "task_id": "T01",
+      "objective": "Establish separate pinned firmware projects",
+      "responsible_role": "Embedded main/camera leads; qualified specialist where hardware applies",
+      "dependencies": [
+        "T00"
+      ],
+      "inputs": [
+        [
+          "conformance/README.md"
+        ],
+        [
+          "conformance/README.md"
+        ]
+      ],
+      "implementation_obligations": [
+        "Replace hardware with deterministic host adapters; Cannot load production credentials or enable physical HAL",
+        "Pure deterministic host test adapters; Cannot connect to production or load keys"
+      ],
+      "expected_modules": [
+        "M_HOST",
+        "S_TEST"
+      ],
+      "expected_files": "Both separately versioned team projects and per-module tests; no production source provided here",
+      "verification_method": [
+        "isolation and fail-closed negative tests",
+        "isolation/negative controls"
+      ],
+      "return_artifacts": [
+        "source/tree/build identities",
+        "module tests and sanitized logs",
+        "unresolved decisions/defects",
+        "applicable gate evidence"
+      ],
+      "acceptance_criteria": "Independent scoped review of actual implementation and evidence; no missing prerequisites represented as success",
+      "blocking_conditions": [
+        "Unresolved hardware/identity/profile/toolchain decisions inhibit affected implementation execution",
+        "Target/device/live/physical steps require separate applicable approval"
+      ],
+      "execution_scope": "Development preparation only"
+    },
+    {
+      "task_id": "T02",
+      "objective": "Shared configuration diagnostics and identity",
+      "responsible_role": "Embedded main/camera leads; qualified specialist where hardware applies",
+      "dependencies": [
+        "T01"
+      ],
+      "inputs": [
+        [
+          "config/main_node.example.json"
+        ],
+        [
+          "architecture/FIRMWARE_MODULE_INTERFACES.md"
+        ],
+        [
+          "config/camera_node.example.json"
+        ],
+        [
+          "architecture/FIRMWARE_MODULE_INTERFACES.md"
+        ],
+        [
+          "config/README.md"
+        ]
+      ],
+      "implementation_obligations": [
+        "Validate board/provisioning/binding configuration; Unresolved pin/identity inhibits drivers/output enable",
+        "Bounded indicators/diagnostics adapter; CP05 lifecycle pending; No blocking sound/light loop; report failures; no sensitive data",
+        "Independent camera provisioning and board config; Unresolved config no capture/connect",
+        "Camera heartbeat diagnostics; no actuator/indicator lifecycle ownership; Never persist JPEG/keys in diagnostics",
+        "Pure config contracts; no identity storage; No credentials copied/shared; unresolved placeholders refused"
+      ],
+      "expected_modules": [
+        "S_CONFIG",
+        "M_CONFIG",
+        "C_CONFIG",
+        "M_DIAG",
+        "C_DIAG"
+      ],
+      "expected_files": "Both separately versioned team projects and per-module tests; no production source provided here",
+      "verification_method": [
+        "missing config,revoked refs,revision mismatch tests",
+        "queuepressure/redaction/nonblocking tests; CP05 indicators not completed",
+        "missing/foreign identity config tests",
+        "redaction/backpressure tests",
+        "template schema/negative tests"
+      ],
+      "return_artifacts": [
+        "source/tree/build identities",
+        "module tests and sanitized logs",
+        "unresolved decisions/defects",
+        "applicable gate evidence"
+      ],
+      "acceptance_criteria": "Independent scoped review of actual implementation and evidence; no missing prerequisites represented as success",
+      "blocking_conditions": [
+        "Unresolved hardware/identity/profile/toolchain decisions inhibit affected implementation execution",
+        "Target/device/live/physical steps require separate applicable approval"
+      ],
+      "execution_scope": "Development preparation only"
+    },
+    {
+      "task_id": "T03",
+      "objective": "Strict wire canonicalization and digest verification",
+      "responsible_role": "Embedded main/camera leads; qualified specialist where hardware applies",
+      "dependencies": [
+        "T02"
+      ],
+      "inputs": [
+        [
+          "WIRE_MESSAGE_CONTRACT_REFERENCE.md"
+        ],
+        [
+          "CONTRACT_MANIFEST.json"
+        ]
+      ],
+      "implementation_obligations": [
+        "Complete strict F01 serializer/validator explicitV3; Refuse oversized/nonfinite/malformed/noncanonical input; no content-only send",
+        "Pure F01 models/strict parse/JCS/SHA helpers; No authority grant from parse success; no payload downgrade"
+      ],
+      "expected_modules": [
+        "S_WIRE",
+        "M_WIRE"
+      ],
+      "expected_files": "Both separately versioned team projects and per-module tests; no production source provided here",
+      "verification_method": [
+        "accepted CP02 portable vectors on chosen target",
+        "CP02 portable vectors on each toolchain"
+      ],
+      "return_artifacts": [
+        "source/tree/build identities",
+        "module tests and sanitized logs",
+        "unresolved decisions/defects",
+        "applicable gate evidence"
+      ],
+      "acceptance_criteria": "Independent scoped review of actual implementation and evidence; no missing prerequisites represented as success",
+      "blocking_conditions": [
+        "Unresolved hardware/identity/profile/toolchain decisions inhibit affected implementation execution",
+        "Target/device/live/physical steps require separate applicable approval"
+      ],
+      "execution_scope": "Development preparation only"
+    },
+    {
+      "task_id": "T04",
+      "objective": "Sensor acquisition and truthful telemetry",
+      "responsible_role": "Embedded main/camera leads; qualified specialist where hardware applies",
+      "dependencies": [
+        "T03"
+      ],
+      "inputs": [
+        [
+          "hardware/MEASUREMENT_BINDING_MATRIX.json"
+        ],
+        [
+          "hardware/SENSOR_DRIVER_VERIFICATION_MATRIX.md"
+        ],
+        [
+          "IDENTITY_ENROLLMENT_AND_SESSION_CONTRACT.md"
+        ]
+      ],
+      "implementation_obligations": [
+        "Bounded sensor HALs and raw frame evidence; Timeout invalidates sample; no arbitrary gas/light/volume conversion",
+        "Schedule readings, mark quality/source instant; Missing omitted; stale time not refreshed; conflicting unknown",
+        "Application UTC validity and monotonic deadlines; No UTC -> no eligible time-sensitive publish/command; safety still runs"
+      ],
+      "expected_modules": [
+        "M_HAL",
+        "M_ACQUIRE",
+        "M_TIME"
+      ],
+      "expected_files": "Both separately versioned team projects and per-module tests; no production source provided here",
+      "verification_method": [
+        "manual-based decode fixtures,timeouts,CRC,overflow/reboot fixtures",
+        "missing/stale/invalid/conflict tests",
+        "clock loss,jump,rollback,deadline tests"
+      ],
+      "return_artifacts": [
+        "source/tree/build identities",
+        "module tests and sanitized logs",
+        "unresolved decisions/defects",
+        "applicable gate evidence"
+      ],
+      "acceptance_criteria": "Independent scoped review of actual implementation and evidence; no missing prerequisites represented as success",
+      "blocking_conditions": [
+        "Unresolved hardware/identity/profile/toolchain decisions inhibit affected implementation execution",
+        "Target/device/live/physical steps require separate applicable approval"
+      ],
+      "execution_scope": "Development preparation only"
+    },
+    {
+      "task_id": "T05",
+      "objective": "Command admission resource isolation and local safety",
+      "responsible_role": "Embedded main/camera leads; qualified specialist where hardware applies",
+      "dependencies": [
+        "T04"
+      ],
+      "inputs": [
+        [
+          "COMMAND_AND_RECEIPT_CONTRACTS.md"
+        ],
+        [
+          "hardware/ELECTRICAL_MECHANICAL_REVIEW_CHECKLIST.md"
+        ]
+      ],
+      "implementation_obligations": [
+        "Application command admission; no backend authority minting; Verify full wrapper,digest,target,resource,version,expiry,dedup; clock unknown or dependency open -> no live execution",
+        "Independent local inhibit/cutoff and watchdog interface; Network not required for protection; unsafe/unavailable safety context inhibits; no universal actuator safe position assumed"
+      ],
+      "expected_modules": [
+        "M_COMMAND",
+        "M_SAFETY"
+      ],
+      "expected_files": "Both separately versioned team projects and per-module tests; no production source provided here",
+      "verification_method": [
+        "wrongtarget,expired,duplicate/conflict,reboot uncertainty tests; final state transitions CP04",
+        "disconnect/watchdog/brownout/sensorfault mock fault-injection"
+      ],
+      "return_artifacts": [
+        "source/tree/build identities",
+        "module tests and sanitized logs",
+        "unresolved decisions/defects",
+        "applicable gate evidence"
+      ],
+      "acceptance_criteria": "Independent scoped review of actual implementation and evidence; no missing prerequisites represented as success",
+      "blocking_conditions": [
+        "Unresolved hardware/identity/profile/toolchain decisions inhibit affected implementation execution",
+        "Target/device/live/physical steps require separate applicable approval"
+      ],
+      "execution_scope": "Development preparation only"
+    },
+    {
+      "task_id": "T06",
+      "objective": "Pump/window abstractions and recovery",
+      "responsible_role": "Embedded main/camera leads; qualified specialist where hardware applies",
+      "dependencies": [
+        "T05"
+      ],
+      "inputs": [
+        [
+          "COMMAND_AND_RECEIPT_CONTRACTS.md"
+        ],
+        [
+          "COMMAND_AND_RECEIPT_CONTRACTS.md"
+        ],
+        [
+          "architecture/PERSISTENCE_AND_RECOVERY_MATRIX.json"
+        ],
+        [
+          "architecture/PERSISTENCE_AND_RECOVERY_MATRIX.json"
+        ]
+      ],
+      "implementation_obligations": [
+        "Pump resource controller interface only; CP04 owns detailed transitions; Ineligible/uncertain never start/resume; cutoff via approved independent safety",
+        "Separate a/b resource controllers, no implicit window; Unknown physical position stays unknown; no fallback resource; no blind motion",
+        "Atomic integrity-checked identity/execution recovery storage; Corrupt/ambiguous journal blocks execution; never resume on reboot",
+        "Abstract atomic secure-storage interface, no global mutable instance; Corruption explicit; secrets never plaintext examples"
+      ],
+      "expected_modules": [
+        "M_PUMP",
+        "M_WINDOWS",
+        "M_PERSIST",
+        "S_STORAGE"
+      ],
+      "expected_files": "Both separately versioned team projects and per-module tests; no production source provided here",
+      "verification_method": [
+        "mock HAL expiry,powerloss/cutoff interface tests; no physical operation",
+        "cross-resource,missing feedback,partial failure interfaces; transitions CP04",
+        "write interruption,corruption,rollback/wear-budget tests",
+        "fault-injection adapter tests"
+      ],
+      "return_artifacts": [
+        "source/tree/build identities",
+        "module tests and sanitized logs",
+        "unresolved decisions/defects",
+        "applicable gate evidence"
+      ],
+      "acceptance_criteria": "Independent scoped review of actual implementation and evidence; no missing prerequisites represented as success",
+      "blocking_conditions": [
+        "Unresolved hardware/identity/profile/toolchain decisions inhibit affected implementation execution",
+        "Target/device/live/physical steps require separate applicable approval"
+      ],
+      "execution_scope": "Development preparation only"
+    },
+    {
+      "task_id": "T07",
+      "objective": "Camera capture and bounded image handling",
+      "responsible_role": "Embedded main/camera leads; qualified specialist where hardware applies",
+      "dependencies": [
+        "T06"
+      ],
+      "inputs": [
+        [
+          "WIRE_MESSAGE_CONTRACT_REFERENCE.md"
+        ],
+        [
+          "IDENTITY_ENROLLMENT_AND_SESSION_CONTRACT.md"
+        ],
+        [
+          "WIRE_MESSAGE_CONTRACT_REFERENCE.md"
+        ],
+        [
+          "WIRE_MESSAGE_CONTRACT_REFERENCE.md"
+        ],
+        [
+          "evidence/CP03_DEPENDENCIES_AND_LIMITATIONS.md"
+        ],
+        [
+          "architecture/PERSISTENCE_AND_RECOVERY_MATRIX.json"
+        ]
+      ],
+      "implementation_obligations": [
+        "Camera HAL with bounded buffer ownership; Allocation/timeout fault frees buffer,never fake JPEG",
+        "Independent aware clock and monotonic deadlines; Unknown time inhibits time-sensitive capture eligibility",
+        "Capture lifecycle interface; full contract CP05/G03 pending; No live capture consumer invented; expired/duplicate/foreign request no capture",
+        "JPEG byte length and exact bytes SHA256 metadata; Invalid length/format/hash mismatch rejected; no buffer in diagnostics",
+        "Future HTTPS upload adapter interface, NOT an endpoint; Blocked untilG03; buffer released on cancellation/expiry; transport success != durable receipt",
+        "Camera recovery references and capture uncertainty; Unknown receipt stays unresolved; no resume/upload success by restart"
+      ],
+      "expected_modules": [
+        "C_HAL",
+        "C_TIME",
+        "C_CAPTURE",
+        "C_JPEG",
+        "C_UPLOAD",
+        "C_PERSIST"
+      ],
+      "expected_files": "Both separately versioned team projects and per-module tests; no production source provided here",
+      "verification_method": [
+        "allocation/timeout/buffer lifecycle tests",
+        "clock loss/rollback tests",
+        "host pending-adapter tests; no durableG03 claim",
+        "byte-hash/length/memory bound tests",
+        "mock unavailable,expiry,duplicate/unknown upload tests; lifecycle CP05",
+        "powerloss/corrupt/unresolved attempt tests"
+      ],
+      "return_artifacts": [
+        "source/tree/build identities",
+        "module tests and sanitized logs",
+        "unresolved decisions/defects",
+        "applicable gate evidence"
+      ],
+      "acceptance_criteria": "Independent scoped review of actual implementation and evidence; no missing prerequisites represented as success",
+      "blocking_conditions": [
+        "Unresolved hardware/identity/profile/toolchain decisions inhibit affected implementation execution",
+        "Target/device/live/physical steps require separate applicable approval"
+      ],
+      "execution_scope": "Development preparation only"
+    },
+    {
+      "task_id": "T08",
+      "objective": "Indicator lifecycle and safe faults",
+      "responsible_role": "Embedded main/camera leads; qualified specialist where hardware applies",
+      "dependencies": [
+        "T07"
+      ],
+      "inputs": [
+        [
+          "architecture/FIRMWARE_MODULE_INTERFACES.md"
+        ],
+        [
+          "architecture/FIRMWARE_MODULE_INTERFACES.md"
+        ]
+      ],
+      "implementation_obligations": [
+        "Bounded indicators/diagnostics adapter; CP05 lifecycle pending; No blocking sound/light loop; report failures; no sensitive data",
+        "Camera heartbeat diagnostics; no actuator/indicator lifecycle ownership; Never persist JPEG/keys in diagnostics"
+      ],
+      "expected_modules": [
+        "M_DIAG",
+        "C_DIAG"
+      ],
+      "expected_files": "Both separately versioned team projects and per-module tests; no production source provided here",
+      "verification_method": [
+        "queuepressure/redaction/nonblocking tests; CP05 indicators not completed",
+        "redaction/backpressure tests"
+      ],
+      "return_artifacts": [
+        "source/tree/build identities",
+        "module tests and sanitized logs",
+        "unresolved decisions/defects",
+        "applicable gate evidence"
+      ],
+      "acceptance_criteria": "Independent scoped review of actual implementation and evidence; no missing prerequisites represented as success",
+      "blocking_conditions": [
+        "Unresolved hardware/identity/profile/toolchain decisions inhibit affected implementation execution",
+        "Target/device/live/physical steps require separate applicable approval"
+      ],
+      "execution_scope": "Development preparation only"
+    },
+    {
+      "task_id": "T09",
+      "objective": "Host and target conformance",
+      "responsible_role": "Embedded main/camera leads; qualified specialist where hardware applies",
+      "dependencies": [
+        "T08"
+      ],
+      "inputs": [
+        [
+          "conformance/README.md"
+        ],
+        [
+          "conformance/README.md"
+        ]
+      ],
+      "implementation_obligations": [
+        "Replace hardware with deterministic host adapters; Cannot load production credentials or enable physical HAL",
+        "Pure deterministic host test adapters; Cannot connect to production or load keys"
+      ],
+      "expected_modules": [
+        "S_TEST",
+        "M_HOST"
+      ],
+      "expected_files": "Both separately versioned team projects and per-module tests; no production source provided here",
+      "verification_method": [
+        "isolation and fail-closed negative tests",
+        "isolation/negative controls"
+      ],
+      "return_artifacts": [
+        "source/tree/build identities",
+        "module tests and sanitized logs",
+        "unresolved decisions/defects",
+        "applicable gate evidence"
+      ],
+      "acceptance_criteria": "Independent scoped review of actual implementation and evidence; no missing prerequisites represented as success",
+      "blocking_conditions": [
+        "Unresolved hardware/identity/profile/toolchain decisions inhibit affected implementation execution",
+        "Target/device/live/physical steps require separate applicable approval"
+      ],
+      "execution_scope": "Development preparation only"
+    },
+    {
+      "task_id": "T10",
+      "objective": "Prepare gated staged integration",
+      "responsible_role": "Embedded main/camera leads; qualified specialist where hardware applies",
+      "dependencies": [
+        "T09"
+      ],
+      "inputs": [
+        [
+          "MQTT_TLS_AND_TRANSPORT_PROFILE.md"
+        ],
+        [
+          "MQTT_TLS_AND_TRANSPORT_PROFILE.md"
+        ]
+      ],
+      "implementation_obligations": [
+        "Separate MQTT/TLS connection/session and bounded communication; Disconnect no authority; unknown send is not retry-safe; no trusted-prefix publish",
+        "Own TLS/MQTT identity,heartbeat and network supervision; No shared main credentials/counters; no actuator path; bounded reconnect"
+      ],
+      "expected_modules": [
+        "M_TRANSPORT",
+        "C_TRANSPORT"
+      ],
+      "expected_files": "Both separately versioned team projects and per-module tests; no production source provided here",
+      "verification_method": [
+        "TLS failure,QoS duplicate,reconnect/backpressure tests",
+        "camera identity/reconnect/redaction tests"
+      ],
+      "return_artifacts": [
+        "source/tree/build identities",
+        "module tests and sanitized logs",
+        "unresolved decisions/defects",
+        "applicable gate evidence"
+      ],
+      "acceptance_criteria": "Independent scoped review of actual implementation and evidence; no missing prerequisites represented as success",
+      "blocking_conditions": [
+        "Unresolved hardware/identity/profile/toolchain decisions inhibit affected implementation execution",
+        "Target/device/live/physical steps require separate applicable approval"
+      ],
+      "execution_scope": "Preparation only; later stage explicitly blocked until shared/owner/qualified approval"
+    },
+    {
+      "task_id": "T11",
+      "objective": "Prepare gated bench and commissioning",
+      "responsible_role": "Embedded main/camera leads; qualified specialist where hardware applies",
+      "dependencies": [
+        "T10"
+      ],
+      "inputs": [
+        [
+          "hardware/ELECTRICAL_MECHANICAL_REVIEW_CHECKLIST.md"
+        ]
+      ],
+      "implementation_obligations": [
+        "Independent local inhibit/cutoff and watchdog interface; Network not required for protection; unsafe/unavailable safety context inhibits; no universal actuator safe position assumed"
+      ],
+      "expected_modules": [
+        "M_SAFETY"
+      ],
+      "expected_files": "Both separately versioned team projects and per-module tests; no production source provided here",
+      "verification_method": [
+        "disconnect/watchdog/brownout/sensorfault mock fault-injection"
+      ],
+      "return_artifacts": [
+        "source/tree/build identities",
+        "module tests and sanitized logs",
+        "unresolved decisions/defects",
+        "applicable gate evidence"
+      ],
+      "acceptance_criteria": "Independent scoped review of actual implementation and evidence; no missing prerequisites represented as success",
+      "blocking_conditions": [
+        "Unresolved hardware/identity/profile/toolchain decisions inhibit affected implementation execution",
+        "Target/device/live/physical steps require separate applicable approval"
+      ],
+      "execution_scope": "Preparation only; later stage explicitly blocked until shared/owner/qualified approval"
+    }
+  ]
+}

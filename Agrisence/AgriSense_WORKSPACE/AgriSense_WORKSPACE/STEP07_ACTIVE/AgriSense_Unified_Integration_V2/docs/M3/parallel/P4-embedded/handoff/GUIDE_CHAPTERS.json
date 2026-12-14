@@ -1,0 +1,179 @@
+{
+  "chapters": [
+    {
+      "number": 1,
+      "title": "Project purpose and system overview",
+      "reference": "contracts/CONTRACT_MANIFEST.json"
+    },
+    {
+      "number": 2,
+      "title": "Full system architecture and team responsibilities",
+      "reference": "architecture/FIRMWARE_MODULE_RESPONSIBILITY_MATRIX.json"
+    },
+    {
+      "number": 3,
+      "title": "Main-node and camera-node separation",
+      "reference": "architecture/MAIN_NODE_ARCHITECTURE.md"
+    },
+    {
+      "number": 4,
+      "title": "Six supported user journeys and conditional feature applicability",
+      "reference": "safety/JOURNEY_ACTUATION_ELIGIBILITY_MATRIX.json"
+    },
+    {
+      "number": 5,
+      "title": "Hardware inventory and component roles",
+      "reference": "hardware/HARDWARE_RESPONSIBILITY_MATRIX.json"
+    },
+    {
+      "number": 6,
+      "title": "Measurement acquisition, units, conversion, calibration and data validity",
+      "reference": "hardware/MEASUREMENT_BINDING_MATRIX.json"
+    },
+    {
+      "number": 7,
+      "title": "Board, framework and toolchain selection requirements",
+      "reference": "architecture/FIRMWARE_TOOLCHAIN_SELECTION.md"
+    },
+    {
+      "number": 8,
+      "title": "Recommended project source layout",
+      "reference": "architecture/FIRMWARE_MODULE_INTERFACES.md"
+    },
+    {
+      "number": 9,
+      "title": "Main-node module responsibilities, interfaces, ownership and dependencies",
+      "reference": "architecture/MAIN_NODE_ARCHITECTURE.md"
+    },
+    {
+      "number": 10,
+      "title": "Camera-node module responsibilities, interfaces, ownership and dependencies",
+      "reference": "architecture/CAMERA_NODE_ARCHITECTURE.md"
+    },
+    {
+      "number": 11,
+      "title": "Shared firmware modules",
+      "reference": "architecture/FIRMWARE_MODULE_RESPONSIBILITY_MATRIX.json"
+    },
+    {
+      "number": 12,
+      "title": "Device identity, enrollment, boot/session identity and credential lifecycle",
+      "reference": "contracts/IDENTITY_ENROLLMENT_AND_SESSION_CONTRACT.md"
+    },
+    {
+      "number": 13,
+      "title": "MQTT/TLS transport and topic contracts",
+      "reference": "contracts/MQTT_TLS_AND_TRANSPORT_PROFILE.md"
+    },
+    {
+      "number": 14,
+      "title": "Message schemas, strict parsing, canonicalization and digest computation",
+      "reference": "contracts/WIRE_MESSAGE_CONTRACT_REFERENCE.md"
+    },
+    {
+      "number": 15,
+      "title": "Telemetry lifecycle, freshness and failure handling",
+      "reference": "hardware/MEASUREMENT_BINDING_MATRIX.json"
+    },
+    {
+      "number": 16,
+      "title": "Backend-authorized command lifecycle",
+      "reference": "safety/COMMAND_ADMISSION_CONTRACT.md"
+    },
+    {
+      "number": 17,
+      "title": "Pump control and independent protection",
+      "reference": "safety/PUMP_STATE_MACHINE.md"
+    },
+    {
+      "number": 18,
+      "title": "Window A/B independent resource control",
+      "reference": "safety/WINDOW_STATE_MACHINES.md"
+    },
+    {
+      "number": 19,
+      "title": "Local safety state machines",
+      "reference": "safety/LOCAL_SAFETY_REQUIREMENTS.md"
+    },
+    {
+      "number": 20,
+      "title": "Execution identity, deduplication, restart and unresolved recovery",
+      "reference": "conformance/integration_reference/bridge.py"
+    },
+    {
+      "number": 21,
+      "title": "Camera request, capture, validation, image transfer and receipt lifecycle",
+      "reference": "camera/IMAGE_VALIDATION_AND_TRANSFER_REQUIREMENTS.md"
+    },
+    {
+      "number": 22,
+      "title": "Indicator and buzzer behavior",
+      "reference": "indicators/LOCAL_INDICATOR_AND_BUZZER_CONTRACT.md"
+    },
+    {
+      "number": 23,
+      "title": "Time, expiry, network-loss, fault and recovery boundaries",
+      "reference": "architecture/STARTUP_SHUTDOWN_AND_FAULT_BOUNDARIES.md"
+    },
+    {
+      "number": 24,
+      "title": "Scheduling, bounded buffers, watchdog and resource ownership",
+      "reference": "architecture/TASK_SCHEDULING_AND_RESOURCE_OWNERSHIP.md"
+    },
+    {
+      "number": 25,
+      "title": "Configuration, secrets and diagnostic logging",
+      "reference": "config/README.md"
+    },
+    {
+      "number": 26,
+      "title": "Integration sequences and practical worked development examples",
+      "reference": "conformance/CP06_SYNTHETIC_END_TO_END_SEQUENCES.json"
+    },
+    {
+      "number": 27,
+      "title": "Host development verification",
+      "reference": "TEAM_VERIFICATION_AND_RECOVERY_GUIDE.md"
+    },
+    {
+      "number": 28,
+      "title": "Target build and wire conformance plan",
+      "reference": "conformance/CP06_TARGET_COMPILER_AND_DEVICE_TEST_PLAN.md"
+    },
+    {
+      "number": 29,
+      "title": "Staged backend integration plan",
+      "reference": "conformance/CP06_STAGED_BACKEND_INTEROPERABILITY_PLAN.md"
+    },
+    {
+      "number": 30,
+      "title": "Electrical/mechanical and physical qualification gates",
+      "reference": "architecture/HARDWARE_AND_FIRMWARE_GATE_REGISTER.json"
+    },
+    {
+      "number": 31,
+      "title": "Team implementation milestones",
+      "reference": "TEAM_IMPLEMENTATION_ROADMAP.md"
+    },
+    {
+      "number": 32,
+      "title": "Team return deliverables and acceptance checklist",
+      "reference": "team_delivery/TEAM_RETURN_GUIDE.md"
+    },
+    {
+      "number": 33,
+      "title": "Outstanding shared dependencies and owner/team decisions",
+      "reference": "OPEN_DECISIONS_REGISTER.json"
+    },
+    {
+      "number": 34,
+      "title": "Troubleshooting and recovery",
+      "reference": "TEAM_VERIFICATION_AND_RECOVERY_GUIDE.md"
+    },
+    {
+      "number": 35,
+      "title": "Complete source/reference index",
+      "reference": "ACCEPTED_SOURCE_INDEX.json"
+    }
+  ]
+}

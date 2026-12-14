@@ -1,0 +1,11 @@
+{
+  "bundle_status": "VERIFIED_OUTSIDE_REPOSITORY",
+  "bundle_path": "/tmp/AgriSense_CP06_Required_Provenance.bundle",
+  "bytes": 799709,
+  "sha256": "82129bd14a2b2d5620faef1005aebda1d165908e49f4990bb4a6825c9c4da9a2",
+  "required_prerequisite": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+  "export_tip": "76012aebc853ca05cfb214b81419173082c93cff",
+  "contains_original_R1_R2": true,
+  "isolated_bundle_verify_and_fetch": "PASS",
+  "qualification": "Original local R2 ancestry closure since BASE required to retain exact commit identities; no refs written in working repository; bundle not committed, export only. BASE prerequisite must exist. Local original commits remain distinct from official publication."
+}

@@ -1,0 +1,184 @@
+{
+  "actual_executable": "/tmp/cp02-venv/bin/python",
+  "python": "3.11.2 (main, Apr  8 2026, 01:58:00) [GCC 12.2.0]",
+  "runtime": {
+    "validator_file": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f01_contracts.py",
+    "validator_subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+    "validator_blob": "33b3d6330de56f6df14e97790a25e30c21a0f45f",
+    "validator_sha256": "2798037d7aad2626723f629da272a2e69f1ff33de180b95a8661a8f9b0a58452",
+    "rfc8785_version": "0.1.4",
+    "rfc8785_file": "/tmp/cp02-venv/lib/python3.11/site-packages/rfc8785/__init__.py",
+    "accepted_model_blobs": {
+      "conformance/actuation_reference/model.py": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
+      "conformance/camera_indicator_reference/model.py": "4e544291e3a70828b9bb5fb7c159225668674ef9"
+    }
+  },
+  "executed": 10,
+  "passed": 10,
+  "failed": 0,
+  "examples": [
+    {
+      "kind": "command",
+      "vector_id": "v3-command_window_a",
+      "raw_file": "vectors/valid/v3-command_window_a.wire",
+      "raw_bytes": 706,
+      "raw_sha256": "049fe70fb9bc438215301b8ba8ec735bf7ef4c5a174fb88b4d662341425847af",
+      "canonical_content_sha256": "7ad0f557eec64ae863d07fd6fa9aaaf0fc15378584729354218b566d6687f142",
+      "body_fields": [
+        "command_id",
+        "operation_id",
+        "operation_version",
+        "resource_type",
+        "resource_key",
+        "intent",
+        "expires_at",
+        "parameters"
+      ],
+      "actual_validation": "PASS_F01_STRUCTURE_AND_DIGEST_ONLY",
+      "consumer_or_authority_acceptance": false
+    },
+    {
+      "kind": "ack",
+      "vector_id": "v3-ack",
+      "raw_file": "vectors/valid/v3-ack.wire",
+      "raw_bytes": 550,
+      "raw_sha256": "4369c8b0ebc13c0ecfabe48c9a1cfbcf31a6519e426008e1eef02f70cbb61955",
+      "canonical_content_sha256": "a7f702400cd78d2a5bbae7a9302ff295db490410d88a5e9b858ad2305fe87f6b",
+      "body_fields": [
+        "command_id",
+        "command_sha256",
+        "status"
+      ],
+      "actual_validation": "PASS_F01_STRUCTURE_AND_DIGEST_ONLY",
+      "consumer_or_authority_acceptance": false
+    },
+    {
+      "kind": "result",
+      "vector_id": "v3-result",
+      "raw_file": "vectors/valid/v3-result.wire",
+      "raw_bytes": 932,
+      "raw_sha256": "be601a0d6f57d3170cddbb5934c750512a60b4bf94e01e00da80142618dd3da5",
+      "canonical_content_sha256": "36c7a575bc9faf623b55d7575ab648b06520150f5b8af1026a6a7e0e219685e0",
+      "body_fields": [
+        "command_id",
+        "command_sha256",
+        "resource_type",
+        "resource_key",
+        "outcome",
+        "observed_at",
+        "evidence",
+        "result_kind"
+      ],
+      "actual_validation": "PASS_F01_STRUCTURE_AND_DIGEST_ONLY",
+      "consumer_or_authority_acceptance": false
+    },
+    {
+      "kind": "capture_request",
+      "vector_id": "v3-capture_request",
+      "raw_file": "vectors/valid/v3-capture_request.wire",
+      "raw_bytes": 524,
+      "raw_sha256": "f149388c6432fe16396504e4268522b39a002410b24e619b091ef62775a8ab93",
+      "canonical_content_sha256": "4fdad5af9903890d1f21f95ab2dd2f2c3ab6a87ae2b894cfbb0f2fa0b4af6285",
+      "body_fields": [
+        "capture_id",
+        "expires_at"
+      ],
+      "actual_validation": "PASS_F01_STRUCTURE_AND_DIGEST_ONLY",
+      "consumer_or_authority_acceptance": false
+    },
+    {
+      "kind": "capture_status",
+      "vector_id": "v3-capture_status",
+      "raw_file": "vectors/valid/v3-capture_status.wire",
+      "raw_bytes": 503,
+      "raw_sha256": "91946cffae851065e9629c615cadef579f55a9fcf9b00ae9588fab429c38f775",
+      "canonical_content_sha256": "c038b27c27792e6788ad740897efbe689af4c0b7330ac871810ad79dcb9b3869",
+      "body_fields": [
+        "capture_id",
+        "status"
+      ],
+      "actual_validation": "PASS_F01_STRUCTURE_AND_DIGEST_ONLY",
+      "consumer_or_authority_acceptance": false
+    },
+    {
+      "kind": "image_upload",
+      "vector_id": "v3-image_upload",
+      "raw_file": "vectors/valid/v3-image_upload.wire",
+      "raw_bytes": 606,
+      "raw_sha256": "b00ebff1260993a1b0dbbfadf15f0dd37ea3aa99a2612095b8b66e312f6657d3",
+      "canonical_content_sha256": "f5f721f3c84a87c597a241ed1f313afc86eab8add7b4ef232081c05440323069",
+      "body_fields": [
+        "capture_id",
+        "media_type",
+        "byte_length",
+        "bytes_sha256"
+      ],
+      "actual_validation": "PASS_F01_STRUCTURE_AND_DIGEST_ONLY",
+      "consumer_or_authority_acceptance": false
+    },
+    {
+      "kind": "image_receipt",
+      "vector_id": "v3-image_receipt",
+      "raw_file": "vectors/valid/v3-image_receipt.wire",
+      "raw_bytes": 663,
+      "raw_sha256": "80cbc66261e906d70f0fb217fae8486f6b848c834fe57a0fb24f0fd05dde228b",
+      "canonical_content_sha256": "09992b2bb3e24cb32a809259ef42bbef7184610b9ea2fa8740b9b82cde80498e",
+      "body_fields": [
+        "capture_id",
+        "receipt_id",
+        "media_type",
+        "byte_length",
+        "bytes_sha256",
+        "status"
+      ],
+      "actual_validation": "PASS_F01_STRUCTURE_AND_DIGEST_ONLY",
+      "consumer_or_authority_acceptance": false
+    },
+    {
+      "kind": "telemetry",
+      "vector_id": "v3-telemetry",
+      "raw_file": "vectors/valid/v3-telemetry.wire",
+      "raw_bytes": 576,
+      "raw_sha256": "2e2c14f9b5825acd36718a2541162ccb015597ec6b3ff61f2cfc77697f4dad41",
+      "canonical_content_sha256": "1268ab89aeff9908833eb35dcb4f8c328e1cbb078d4f0ab270be269f02995f84",
+      "body_fields": [
+        "readings"
+      ],
+      "actual_validation": "PASS_F01_STRUCTURE_AND_DIGEST_ONLY",
+      "consumer_or_authority_acceptance": false
+    },
+    {
+      "kind": "heartbeat",
+      "vector_id": "v3-heartbeat",
+      "raw_file": "vectors/valid/v3-heartbeat.wire",
+      "raw_bytes": 469,
+      "raw_sha256": "cde15fa8de77e2b03d2ec4fc37b9a55c933222ef881560c05c702e6ced59ff06",
+      "canonical_content_sha256": "f5c5a368c8f780588d34649ec37cfd371df49d1bbf5282f2517206761b72e915",
+      "body_fields": [
+        "status",
+        "firmware_version"
+      ],
+      "actual_validation": "PASS_F01_STRUCTURE_AND_DIGEST_ONLY",
+      "consumer_or_authority_acceptance": false
+    },
+    {
+      "kind": "operation_evidence",
+      "vector_id": "v3-operation_evidence",
+      "raw_file": "vectors/valid/v3-operation_evidence.wire",
+      "raw_bytes": 876,
+      "raw_sha256": "99090305320805abcef60b4275948e120c6d6b00dfb604c43f66d31267ee8ed8",
+      "canonical_content_sha256": "c74584c64a7b8c85ea7e9c76932916f873f60d57c4c0cf3420ee4d7d866f32bf",
+      "body_fields": [
+        "operation_id",
+        "operation_version",
+        "resource_type",
+        "resource_key",
+        "observed_at",
+        "evidence"
+      ],
+      "actual_validation": "PASS_F01_STRUCTURE_AND_DIGEST_ONLY",
+      "consumer_or_authority_acceptance": false
+    }
+  ],
+  "qualification": "New CP07 example verification, separate from accepted CP06 91; no reference admit or live IO"
+}

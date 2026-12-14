@@ -687,3 +687,22 @@ FIRMWARE_CONTRACT_FREEZE=false
 LIVE_INTEROPERABILITY_ACCEPTED=false
 LANE_ACCEPTED=false
 PROJECT_ACCEPTED=false
+
+
+## CP07 R1 complete embedded team handoff candidate
+
+CP01–CP06 acceptances preserved. The official CP06 acceptance f403a7cc/tree672ec71 was recovered as an exact eight-path equivalent-tree local commit; official and local ancestry remain different. CP07 adds the 35-chapter English master implementation guide, actual 26-component and 13/9/4-module coverage, T00–T11 roadmap, six return records, 103 requirement mappings, two verification paths, stdlib portable verifier and deterministic team package builder under `handoff/`.
+
+Actual fresh-extraction verification: 13 unique portable checks passed; eight causal package mutations passed separately; ten original V3 example kinds validated using actual pinned F01/RFC8785. These are not added to accepted CP06 populations. Optional exact original R1/R2 Git provenance bundle was verified in isolated scratch and included in the exported team ZIP; no working/remote ref updates. Full historical research remains in the official repository. No actual team participant usability, target build or physical qualification is claimed.
+
+STATUS=CP07_LOCAL_CANDIDATE_READY_FOR_INDEPENDENT_REVIEW. NEXT_ACTION=P4_CP07_INDEPENDENT_CENTRAL_REVIEW. CP06 accepted, CP07 not accepted, CP08 unauthorized. Shared/canonical/target/live/physical gates remain pending/not established; TTL-01 supplementary accepted only and device absolute expiry mandatory. No production source, firmware, device, broker, upload, actuation, merge, deployment or remote write. Evidence: `evidence/CP07_*`.
+
+## CP07 R2 — durable handoff packaging closure
+
+Local R2 candidate, independent review pending; R1 packaging finding P4-HANDOFF-01 corrected with nine lossless Base64 provenance chunks and strict stdlib restoration under handoff/provenance_transport. Default complete assembly reconstructs the exact 799709-byte bundle (SHA256 82129bd14a2b2d5620faef1005aebda1d165908e49f4990bb4a6825c9c4da9a2); missing/changed transport fails closed. No binary bundle or ZIP is added to Git; no transport chunks are duplicated inside the team ZIP. The ordinary cumulative patch now carries everything needed to rebuild the complete team package.
+
+Publication-only fresh source snapshots built byte-identical complete ZIPs: 219 files, 218 manifest entries, 1215527 bytes, SHA256 081076191d57119de5077a55ca76d8f56c7435938a3df9fac7d443090668599d. Exact BASE-seeded isolated Git bundle verify/fetch and original R1/R2 object checks passed. Fresh extraction verified every member and exact one-byte ff fixture. PATH A: 17/17 portable checks (original13 + finite4). Separate causal controls: package13/13 (original8 + finite5) and transport2/2; no counts added to CP06. Explicit DEGRADED_PATH_A_ONLY builds have a distinct release identity and no historical recovery claim. Guide changes are bounded table formatting and accepted-table camera diagram correction; 35 chapters and all103 requirements preserved. START_HERE/guide links resolve in extracted ZIP.
+
+All397 immutable accepted files and all original CP07 R1 evidence remain byte-identical. The accepted CP06 verifier, two model identities, 45 raw vectors, JCS probe and25 source/schema pins are unchanged. R2 evidence is evidence/CP07_R2_*. No accepted engineering campaign, CP06 suite, independent participant usability or target/live/physical execution was repeated or claimed.
+
+Original R1 candidate 64d218301a64270ac02a07e853419cf362759016 remains the local parent. Its recovery tree equals official entry f403a7cc9792388277b1a115dd1da71939e3a851, but local ancestry differs; tree equality never implies ancestry equality. Independent Central alone owns publication. CP06_ACCEPTED=true; CP07_ACCEPTED=false; CP08_AUTHORIZED=false. NEXT_ACTION=P4_CP07_R2_INDEPENDENT_CENTRAL_REVIEW. Pending shared/canonical/SC01–SC04/G03/G04/F05 and hardware/calibration/physical decisions remain pending; TTL01 supplementary accepted and absolute expiry mandatory. No remote write, production change or real I/O.

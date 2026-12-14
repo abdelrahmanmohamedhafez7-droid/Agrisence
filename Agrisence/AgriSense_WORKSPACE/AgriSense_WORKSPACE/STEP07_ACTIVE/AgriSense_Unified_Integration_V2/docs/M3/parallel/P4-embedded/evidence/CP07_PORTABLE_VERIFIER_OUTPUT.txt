@@ -1,0 +1,109 @@
+{
+  "checkpoint": "P4_CP07_R1_COMPLETE_EMBEDDED_TEAM_HANDOFF",
+  "qualification": "PATH A integrity and guide coverage only, not CP06 91 checks or physical conformance",
+  "unique_check_ids": 13,
+  "executed": 13,
+  "passed": 13,
+  "failed": 0,
+  "blocked": 0,
+  "skipped": 0,
+  "checks": [
+    {
+      "test_id": "CP07-COVERAGE",
+      "outcome": "passed",
+      "actual_observation": {
+        "entries": 216,
+        "files": 217
+      },
+      "error": null
+    },
+    {
+      "test_id": "CP07-HASHES",
+      "outcome": "passed",
+      "actual_observation": "all listed bytes/size/SHA256 match; manifest authenticates only with external receipt",
+      "error": null
+    },
+    {
+      "test_id": "CP07-JSON",
+      "outcome": "passed",
+      "actual_observation": 71,
+      "error": null
+    },
+    {
+      "test_id": "CP07-VECTORS",
+      "outcome": "passed",
+      "actual_observation": 45,
+      "error": null
+    },
+    {
+      "test_id": "CP07-JCS-PROBE",
+      "outcome": "passed",
+      "actual_observation": "exact JCS-only fixture, no RFC8785 execution claim",
+      "error": null
+    },
+    {
+      "test_id": "CP07-REFERENCES",
+      "outcome": "passed",
+      "actual_observation": 51,
+      "error": null
+    },
+    {
+      "test_id": "CP07-CHAPTERS",
+      "outcome": "passed",
+      "actual_observation": 35,
+      "error": null
+    },
+    {
+      "test_id": "CP07-TRACEABILITY",
+      "outcome": "passed",
+      "actual_observation": 103,
+      "error": null
+    },
+    {
+      "test_id": "CP07-SOURCE-MAPPING",
+      "outcome": "passed",
+      "actual_observation": 212,
+      "error": null
+    },
+    {
+      "test_id": "CP07-SCHEMA-METADATA",
+      "outcome": "passed",
+      "actual_observation": "3 exact schema bytes and 22 source-reference metadata; not schema/parser execution",
+      "error": null
+    },
+    {
+      "test_id": "CP07-TEAM-RETURNS",
+      "outcome": "passed",
+      "actual_observation": 6,
+      "error": null
+    },
+    {
+      "test_id": "CP07-GATES",
+      "outcome": "passed",
+      "actual_observation": {
+        "SC01_SC04_FINAL_ACCEPTANCE": "PENDING",
+        "TTL01_SUPPLEMENTARY_SCOPE": "ACCEPTED",
+        "CANONICAL_RUNTIME_QUALIFICATION": "PENDING",
+        "FINAL_SHARED_CONTRACT_ISSUANCE": "PENDING",
+        "DEVICE_SIDE_ABSOLUTE_EXPIRY_VALIDATION": "MANDATORY",
+        "G03_G04_F05": "PENDING",
+        "TARGET_BUILD_STATUS": "NOT_EXECUTED",
+        "TARGET_CONFORMANCE_STATUS": "NOT_ESTABLISHED",
+        "LIVE_INTEROPERABILITY_STATUS": "NOT_ESTABLISHED",
+        "PHYSICAL_QUALIFICATION_STATUS": "NOT_ESTABLISHED",
+        "firmware_contract_freeze": false,
+        "live_interoperability_accepted": false,
+        "physical_qualified": false,
+        "CP07_ACCEPTED": false,
+        "CP08_AUTHORIZED": false
+      },
+      "error": null
+    },
+    {
+      "test_id": "CP07-DEFAULTS",
+      "outcome": "passed",
+      "actual_observation": "nonconnectable config placeholders; portable verifier performs no device/network/Git/RFC execution",
+      "error": null
+    }
+  ]
+}

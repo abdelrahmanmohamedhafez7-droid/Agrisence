@@ -1,0 +1,22 @@
+{
+  "status": "NOT_EXECUTED",
+  "projects": {
+    "main_node": null,
+    "camera_node": null
+  },
+  "files": [],
+  "source_revision": null,
+  "build_metadata": null,
+  "unexecuted_or_blocked_tests": [],
+  "unresolved_defects": [],
+  "qualification_evidence": null,
+  "independent_reviewer": null,
+  "file_record_template": {
+    "path": null,
+    "bytes": null,
+    "sha256": null,
+    "source_or_build_revision": null,
+    "qualification": null,
+    "evidence_reference": null
+  }
+}

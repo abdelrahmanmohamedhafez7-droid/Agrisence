@@ -1,0 +1,10 @@
+{
+  "files": 217,
+  "manifest_entries": 216,
+  "archive_bytes": 1210008,
+  "archive_sha256": "eb8223d7332d6a3906a9b8088f808e3fe62ffd801ba152e37f8e1ed1ca44c42c",
+  "repeated_build_byte_identical": true,
+  "member_coverage": "PASS",
+  "source_to_package_mapping": "SOURCE_TO_PACKAGE_MAPPING.json inside archive",
+  "bundle_sha256": "82129bd14a2b2d5620faef1005aebda1d165908e49f4990bb4a6825c9c4da9a2"
+}

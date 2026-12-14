@@ -1,0 +1,100 @@
+{
+  "deliverables": [
+    {
+      "id": "DEL-01",
+      "deliverable": "both complete firmware source projects",
+      "owner": "Embedded team / applicable qualified owner",
+      "status": "NOT_EXECUTED",
+      "evidence": null,
+      "acceptance": "Independent review of exact applicable source/build/evidence; blocked steps not passed"
+    },
+    {
+      "id": "DEL-02",
+      "deliverable": "source revisions and reproducible build instructions",
+      "owner": "Embedded team / applicable qualified owner",
+      "status": "NOT_EXECUTED",
+      "evidence": null,
+      "acceptance": "Independent review of exact applicable source/build/evidence; blocked steps not passed"
+    },
+    {
+      "id": "DEL-03",
+      "deliverable": "dependency locks and board/framework/compiler metadata",
+      "owner": "Embedded team / applicable qualified owner",
+      "status": "NOT_EXECUTED",
+      "evidence": null,
+      "acceptance": "Independent review of exact applicable source/build/evidence; blocked steps not passed"
+    },
+    {
+      "id": "DEL-04",
+      "deliverable": "build binary and map hashes",
+      "owner": "Embedded team / applicable qualified owner",
+      "status": "NOT_EXECUTED",
+      "evidence": null,
+      "acceptance": "Independent review of exact applicable source/build/evidence; blocked steps not passed"
+    },
+    {
+      "id": "DEL-05",
+      "deliverable": "as-built inventory and approved wiring pin/bus map",
+      "owner": "Embedded team / applicable qualified owner",
+      "status": "NOT_EXECUTED",
+      "evidence": null,
+      "acceptance": "Independent review of exact applicable source/build/evidence; blocked steps not passed"
+    },
+    {
+      "id": "DEL-06",
+      "deliverable": "per-channel calibration/method/profile evidence",
+      "owner": "Embedded team / applicable qualified owner",
+      "status": "NOT_EXECUTED",
+      "evidence": null,
+      "acceptance": "Independent review of exact applicable source/build/evidence; blocked steps not passed"
+    },
+    {
+      "id": "DEL-07",
+      "deliverable": "45 raw vector results and separate JCS probe",
+      "owner": "Embedded team / applicable qualified owner",
+      "status": "NOT_EXECUTED",
+      "evidence": null,
+      "acceptance": "Independent review of exact applicable source/build/evidence; blocked steps not passed"
+    },
+    {
+      "id": "DEL-08",
+      "deliverable": "local safety independent protection and recovery tests",
+      "owner": "Embedded team / applicable qualified owner",
+      "status": "NOT_EXECUTED",
+      "evidence": null,
+      "acceptance": "Independent review of exact applicable source/build/evidence; blocked steps not passed"
+    },
+    {
+      "id": "DEL-09",
+      "deliverable": "camera capture upload receipt and indicator tests",
+      "owner": "Embedded team / applicable qualified owner",
+      "status": "NOT_EXECUTED",
+      "evidence": null,
+      "acceptance": "Independent review of exact applicable source/build/evidence; blocked steps not passed"
+    },
+    {
+      "id": "DEL-10",
+      "deliverable": "measured memory timing queues and watchdog observations",
+      "owner": "Embedded team / applicable qualified owner",
+      "status": "NOT_EXECUTED",
+      "evidence": null,
+      "acceptance": "Independent review of exact applicable source/build/evidence; blocked steps not passed"
+    },
+    {
+      "id": "DEL-11",
+      "deliverable": "sanitized diagnostics and unresolved defects",
+      "owner": "Embedded team / applicable qualified owner",
+      "status": "NOT_EXECUTED",
+      "evidence": null,
+      "acceptance": "Independent review of exact applicable source/build/evidence; blocked steps not passed"
+    },
+    {
+      "id": "DEL-12",
+      "deliverable": "authorized qualification evidence only",
+      "owner": "Embedded team / applicable qualified owner",
+      "status": "NOT_EXECUTED",
+      "evidence": null,
+      "acceptance": "Independent review of exact applicable source/build/evidence; blocked steps not passed"
+    }
+  ]
+}

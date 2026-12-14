@@ -1,0 +1,25 @@
+{
+  "chapters": 35,
+  "chapter_test": {
+    "test_id": "CP07-CHAPTERS",
+    "outcome": "passed",
+    "actual_observation": 35,
+    "error": null
+  },
+  "references_test": {
+    "test_id": "CP07-REFERENCES",
+    "outcome": "passed",
+    "actual_observation": 51,
+    "error": null
+  },
+  "guide_bytes": 101697,
+  "hardware_components": 26,
+  "main_modules": 13,
+  "camera_modules": 9,
+  "shared_modules": 4,
+  "journeys": 6,
+  "sequences": 8,
+  "protocol_kinds_with_actual_validation": 10,
+  "team_participant_usability_test": "NOT_PERFORMED",
+  "qualification": "Automated completeness checks, not production implementation approval"
+}

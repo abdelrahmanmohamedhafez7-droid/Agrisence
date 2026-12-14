@@ -1,0 +1,21 @@
+{
+  "status": "NOT_EXECUTED",
+  "project": null,
+  "source_commit": null,
+  "source_tree": null,
+  "board_model_revision": null,
+  "framework": null,
+  "compiler_version": null,
+  "compiler_flags": null,
+  "dependency_lock_sha256": null,
+  "build_commands": null,
+  "binary_sha256": null,
+  "map_file_sha256": null,
+  "flash_bytes": null,
+  "ram_bytes": null,
+  "heap_peak_bytes": null,
+  "stack_highwater_bytes": null,
+  "timing_observations": null,
+  "watchdog_recovery_evidence": null,
+  "sanitized_logs": null
+}

@@ -1,0 +1,30 @@
+{
+  "official_entry": "f403a7cc9792388277b1a115dd1da71939e3a851",
+  "immutable_accepted_entry_files_verified": 397,
+  "accepted_CP01_CP06_evidence": "All accepted entry evidence byte-identical within397",
+  "accepted_model_blobs": {
+    "conformance/actuation_reference/model.py": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
+    "conformance/camera_indicator_reference/model.py": "4e544291e3a70828b9bb5fb7c159225668674ef9"
+  },
+  "accepted_CP06_verifier": "BYTE_IDENTICAL",
+  "original_raw_vector_hashes": 45,
+  "separate_JCS_probe": "BYTE_IDENTICAL",
+  "source_schema_pins_verified": 25,
+  "full_BASE_and_entry_local_scope": "P4_ONLY_NONTRUNCATED",
+  "changed_existing_paths": [
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/CENTRAL_REVIEW_PACKET.md",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/CHANGELOG.md",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/HANDOFF_MANIFEST.json",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/README.md",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/RECOVERY.md",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/STATUS.json",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/STATUS.md"
+  ],
+  "bounded_secret_scan": "PASS_NO_PRIVATE_KEY_OR_TOKEN_SHAPED_MATCH;not universal proof",
+  "unexpected_binary_scan": "PASS_NO_BINARY_NEW_GIT_FILES;generated bundle/ZIP outside repository",
+  "whitespace": "PASS git diff --check BASE and entry plus new UTF8 trailing-whitespace check",
+  "ancestry_qualification": "Equivalent-tree recovery; official entry is NOT claimed ancestor of local candidate",
+  "no_remote_write": true,
+  "no_production_source_or_accepted_artifact_changes": true,
+  "postcommit": "Clean worktree/commit/parent/exact-tree patch verification recorded externally in transfer receipt"
+}

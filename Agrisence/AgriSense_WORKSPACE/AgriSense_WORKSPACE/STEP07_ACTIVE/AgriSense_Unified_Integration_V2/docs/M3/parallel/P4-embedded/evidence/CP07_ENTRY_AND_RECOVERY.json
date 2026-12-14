@@ -1,0 +1,25 @@
+{
+  "official_entry": "f403a7cc9792388277b1a115dd1da71939e3a851",
+  "official_tree": "672ec71a6dfa22fc625aaf117de159301c0c91a1",
+  "official_parent": "88c47eed98739187139fa3bf178f707df8e50f29",
+  "recovery_case": "EXACT_EIGHT_PATH_SCOPED_EQUIVALENT_TREE_RECOVERY",
+  "recovery_commit": "f0ed83781e10c8c55799f4ea51f95e8e445e0ec1",
+  "tree_equal": true,
+  "official_ancestry_equal": false,
+  "original_local_subject": "003a6eadb23c77f359518a2faeb9f3e550653850",
+  "entry_manifest_entries_verified": 403,
+  "entry_manifest_blob": "68fc3cef0e108dba47485479b4fe32cecf413f62",
+  "paths": [
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/CENTRAL_REVIEW_PACKET.md",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/CHANGELOG.md",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/HANDOFF_MANIFEST.json",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/README.md",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/RECOVERY.md",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/STATUS.json",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/STATUS.md",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP06_INDEPENDENT_CENTRAL_ACCEPTANCE.json"
+  ],
+  "branch": "arena/bfee799d-agrisence",
+  "observed_entry_UTC": "2026-12-14T08:18:03Z",
+  "no_remote_write": true
+}

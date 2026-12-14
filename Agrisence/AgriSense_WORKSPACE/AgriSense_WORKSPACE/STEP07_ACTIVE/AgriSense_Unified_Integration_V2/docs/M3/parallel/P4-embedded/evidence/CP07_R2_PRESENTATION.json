@@ -1,0 +1,8 @@
+{
+  "guide_chapters": 35,
+  "requirements_preserved": 103,
+  "guide_table_blank_separators_removed": 22,
+  "remaining_table_blank_separators": 0,
+  "camera_diagram_source": "camera/CAMERA_TRANSITION_TABLE.json CAM-T01–T16",
+  "scope": "Table whitespace and chapter21 conceptual diagram/explanation only; no architecture or accepted-source change"
+}

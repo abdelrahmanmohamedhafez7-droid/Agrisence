@@ -1,0 +1,29 @@
+{
+  "requirement_ids": 103,
+  "trace_test": {
+    "test_id": "CP07-TRACEABILITY",
+    "outcome": "passed",
+    "actual_observation": 103,
+    "error": null
+  },
+  "M4_M5_gate_ids": [
+    "M4-A01",
+    "M4-A02",
+    "M4-A03",
+    "M4-A04",
+    "M4-A05",
+    "M4-C01",
+    "M4-C02",
+    "M4-C03",
+    "M4-C04",
+    "M4-C05",
+    "M4-C06",
+    "5.01",
+    "5.02",
+    "5.03",
+    "5.04",
+    "5.05"
+  ],
+  "mandatory_handoff_requirements_unresolved": 0,
+  "qualification": "All required handoff sections/records mapped; unresolved team/shared/physical implementation prerequisites explicitly remain pending"
+}

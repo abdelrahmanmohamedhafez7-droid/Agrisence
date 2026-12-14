@@ -1,0 +1,26 @@
+{
+  "designated_publication": {
+    "ref": "refs/heads/parallel/p4-embedded-handoff",
+    "expected": "f403a7cc9792388277b1a115dd1da71939e3a851",
+    "before": "f403a7cc9792388277b1a115dd1da71939e3a851",
+    "after": "f403a7cc9792388277b1a115dd1da71939e3a851",
+    "unchanged": true
+  },
+  "external_concurrent_changes": {
+    "refs/heads/arena/803721a2-agrisence": [
+      "b53e1434afc33c592a8a0c705a4e7bf74b3e0a60",
+      "78d93680311e8b35a4b2d356baa52c96236f52ba"
+    ],
+    "refs/heads/arena/b7904c38-agrisence": [
+      "b53e1434afc33c592a8a0c705a4e7bf74b3e0a60",
+      "78d93680311e8b35a4b2d356baa52c96236f52ba"
+    ]
+  },
+  "operations": [
+    "git ls-remote --heads origin",
+    "git fetch origin refs/heads/parallel/p4-embedded-handoff"
+  ],
+  "session_remote_write": false,
+  "moving_shared_state_adopted": false,
+  "qualification": "No universal remote immutability claim; no external refs overwritten"
+}

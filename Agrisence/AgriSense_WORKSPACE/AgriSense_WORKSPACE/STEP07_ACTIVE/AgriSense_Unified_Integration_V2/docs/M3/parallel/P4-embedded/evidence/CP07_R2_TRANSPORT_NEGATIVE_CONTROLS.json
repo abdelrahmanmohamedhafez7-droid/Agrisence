@@ -1,0 +1,17 @@
+{
+  "executed": 2,
+  "passed": 2,
+  "failed": 0,
+  "checks": [
+    {
+      "test_id": "CP07-R2-TRANSPORT-missing_chunk",
+      "outcome": "passed",
+      "observed_failure": "missing or unexpected transport chunk"
+    },
+    {
+      "test_id": "CP07-R2-TRANSPORT-changed_chunk",
+      "outcome": "passed",
+      "observed_failure": "encoded chunk hash mismatch: bundle.part000.b64"
+    }
+  ]
+}

@@ -1,0 +1,3629 @@
+{
+  "official_entry": "f403a7cc9792388277b1a115dd1da71939e3a851",
+  "immutable_count": 397,
+  "sources": [
+    {
+      "path": "AS_BUILT_AND_CALIBRATION_TEMPLATE.md",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 2020,
+      "sha256": "583e86826d74dc3828bb3f60b8ed4811e5793f8fa6b3744fe5bf52706a9c74d4",
+      "blob": "dab28c505fa6b768c843efc94335917b1896a1e7",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "COMMAND_AND_RECEIPT_CONTRACTS.md",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 7783,
+      "sha256": "494638a4c04a2924421e3474af1b65b9a4723f23dccd0505bc92892a909d2d79",
+      "blob": "054233aec4786bd5a30fc84a60fa3d796ac0d334",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "COMMAND_AND_SAFETY_STATE_MACHINES.md",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 7017,
+      "sha256": "5cb389a19e8e7d8aa7db4cc792e9d4b0eeba5136a435c5064ed52a631d159f8d",
+      "blob": "bbd4c8dfbb934b0d05b3f74b3259b346bbc92c48",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "CONTRACT_MANIFEST.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 12627,
+      "sha256": "00a18c9c80a1400a61e29346b654ba12bfe48f4affe7dd96b0e705aa45db4abc",
+      "blob": "a786d25cb848ef3eda8f86c732097fe6d63310fa",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "FIRMWARE_ARCHITECTURE_AND_SOURCE_LAYOUT.md",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 1843,
+      "sha256": "dc4ed8c18df928a13165a75f19a2a7e69b2cab16eee07be6c7e350916f3182e5",
+      "blob": "eff70d52ff8ee1d57ed27212bde5f358763adb2a",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "FUTURE_CAMERA_ALERT_CONTRACTS.md",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 914,
+      "sha256": "837e0c6fa0cfee2e8ed72318fdae7900e2baa9d635b20c7b8122ef67e72c1138",
+      "blob": "f236ed7467e0ee7696fcd466ec48680d1a53d5b2",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "HARDWARE_MEASUREMENT_AND_BINDING_MATRIX.md",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 3516,
+      "sha256": "4a5e59de77ddc09c52d4647ae7235a725987c77b2d77ee1f8c58aaa757fde20b",
+      "blob": "d3eabd8fde89839ff7db6d1794f041c8576b593f",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "IDENTITY_ENROLLMENT_AND_SESSION_CONTRACT.md",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 4658,
+      "sha256": "2b14478c0da5df6b2f734b5ccca511c559c85493ee50b308bd0185b09a080d4b",
+      "blob": "dd37884f214da1ab741c3f1e3329f073c1e3705d",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "MQTT_TLS_AND_TRANSPORT_PROFILE.md",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 4101,
+      "sha256": "ded1e621ddf20664eda1f5ae829b81a0428f23dad9a7ccd60b8773688db5694f",
+      "blob": "7c829900373154e48e257d5277abf1701c98c626",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "TOPIC_IDENTITY_AND_MESSAGE_MATRIX.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 4379,
+      "sha256": "8f467d067797b5f96ebdf7008065951daa8c5cb8e8ad33d0c5588d705ee5195c",
+      "blob": "13115783e61bf99c27d1ba6957f40a0dff290d41",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "WIRE_MESSAGE_CONTRACT_REFERENCE.md",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 21145,
+      "sha256": "02ecf1a8ad2fe9dac87c57b8911015d615738ca9956515ae5d7d5e6f4a732c5c",
+      "blob": "7b0a1ac1fef4d6c077a00e1e244cb1de11c0ba45",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "architecture/ARCHITECTURE_TRACEABILITY.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 36125,
+      "sha256": "070ae93076fa11e6f04c7f358b551017a89fffa8bbc777578f6182db473df6f0",
+      "blob": "54aace43978b29c22853ec303d83e5a8019a5437",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "architecture/BUILD_PROJECT_METADATA_REQUIREMENTS.md",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 1114,
+      "sha256": "891db1017eabf1f870d890aa72a13d2fed6cfd24978d87ae98422e25136e9825",
+      "blob": "66d474bb2bc74eff9f8292368a9b831d2265a612",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "architecture/CAMERA_NODE_ARCHITECTURE.md",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 3929,
+      "sha256": "3d4c17dac2e6acaa61665bea6df9d555ddc1595a8c58bbe564b5ae8f183249de",
+      "blob": "6894bb9ce4fc5bc2faa3cdf645575004cd8e5e76",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "architecture/FIRMWARE_MODULE_INTERFACES.md",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 2601,
+      "sha256": "de3418fbd2e15352e31c83f0254afc37d32db57dc16dd49e3ecec9df047c8170",
+      "blob": "d8b4a48cd00a52c9ad20f111243f8ef75780f71b",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "architecture/FIRMWARE_MODULE_RESPONSIBILITY_MATRIX.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 24613,
+      "sha256": "b73bda7f9a0dc2108737d9ad8c94f9085f4819aa476d5fcc341a1a98a554a37a",
+      "blob": "cda97b91671e49a66a657e0aac81c2383cf0043e",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "architecture/FIRMWARE_TOOLCHAIN_SELECTION.md",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 2686,
+      "sha256": "ce99342a663e36f9e930ee844ee3faaf5889a21f1089f3ce1fb949149c23ac63",
+      "blob": "b5543cbc04af13de3ca5596063b734c59835169b",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "architecture/HARDWARE_AND_FIRMWARE_GATE_REGISTER.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 40941,
+      "sha256": "e77ef07784b674e4916aa6695631582c5902e94de81853f7364fb0047ab26d4f",
+      "blob": "057ddd8bca7e6ce67994bd44fca669647063a1ab",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "architecture/MAIN_NODE_ARCHITECTURE.md",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 6468,
+      "sha256": "4c03cce7be167a37d57522647deba39651458773932e2a07348b341ce33ea23d",
+      "blob": "c6a8e8e16099063c681917e2bdc545652352a3b1",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "architecture/PERSISTENCE_AND_RECOVERY_MATRIX.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 7204,
+      "sha256": "3c2aeccabc2d3b73de263eda9f2cda4a8f08d50daf71be7862cac9d1b586cc76",
+      "blob": "b1ff542cab27b69645f04f1d5bf8d38c234a3ef1",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "architecture/STARTUP_SHUTDOWN_AND_FAULT_BOUNDARIES.md",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 2559,
+      "sha256": "bb48851872f52ec2bb09bca064465824237a641e97c5496d6856809fec37efe0",
+      "blob": "faad601114c332f32cadff51f8a79e53c4f22cc6",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "architecture/TASK_SCHEDULING_AND_RESOURCE_OWNERSHIP.md",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 3147,
+      "sha256": "b269216397c0fd5baca7a7f1f92dbba620c77990d07dc613be404c3a08451bd3",
+      "blob": "5475032a1802ad7ea963d39c6bd87ca5be8e4276",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "camera/CAMERA_CAPTURE_STATE_MACHINE.md",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 4923,
+      "sha256": "2725ee8d2f611198147db299f69be1239becb8b9bead5a7c330f73a13fec280d",
+      "blob": "e8f4a786c039238b6b303512c0b96c931808e94e",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "camera/CAMERA_IDENTITY_AND_CAPTURE_CONTRACT.md",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 2317,
+      "sha256": "64145c10cb8105e97fc2e760dc227b51b96bcb4014c2deac1fe330aa122a0aa2",
+      "blob": "0e8d2eda1a360a1d2d8ebbfc9ccd499ccea7db16",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "camera/CAMERA_RECOVERY_MATRIX.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 1933,
+      "sha256": "63973d5087f444cc3c764dedf552fef67e6a6fee393dca0943069b6127d966ed",
+      "blob": "5635caec4690f25f40095bcf2802e93225f0b072",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "camera/CAMERA_SCENARIO_MANIFEST.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 44679,
+      "sha256": "dfe6e47fa50ee79cf8ef058dc8a5fee90bc37263e834fbe093e11dd7bb2af225",
+      "blob": "565f7382b45300c94f3d34c037b9553957d9cc91",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "camera/CAMERA_TRANSITION_TABLE.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 8355,
+      "sha256": "5b1b6a4e62a47b864219620320ae81c4a77265451f69c59fd1621ab909e7e510",
+      "blob": "820d5fe5a76041339f7be6b0cfbf158d706685b2",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "camera/CAPTURE_JOURNEY_APPLICABILITY_MATRIX.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 2580,
+      "sha256": "17137f5e94f0dea069874188ed6bf8de87da888df9a1345aaffa907948834f83",
+      "blob": "081f150ff6b02248fd690af59caecc14777de6a5",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "camera/CAPTURE_MESSAGE_AND_CONSUMER_MATRIX.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 5264,
+      "sha256": "d1c02382b18553528c06fc10c959b5aa077f3d44773aaeb473d5f33eda9e7cde",
+      "blob": "b7e6d6696fa71a52cd076b00b3370bc669a96394",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "camera/DISEASE_ANALYSIS_APPLICABILITY.md",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 1094,
+      "sha256": "1f9bb27dacfc7afdf068b0c353f580fc36d7b375980fbe9806a6f188bbc598dc",
+      "blob": "3692e76ea18a72abb49b811a05b5ff6b8fdeeefe",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "camera/FUTURE_G03_REQUIREMENTS.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 744,
+      "sha256": "63932b6f59d4868b4fb52695fae289988e56b0476be6df6e4f26211efd34896f",
+      "blob": "9c4d194854969d04fd5f616a20e30224af9b61d4",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "camera/IMAGE_TRANSFER_AND_RECEIPT_MATRIX.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 1695,
+      "sha256": "aa96154fbb48bee63615dfcf32aa9ec853cc799f68bba61125d025a6a54c428e",
+      "blob": "92d148e290dbdacc00a9aa32eae6d6c466e0b21e",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "camera/IMAGE_VALIDATION_AND_TRANSFER_REQUIREMENTS.md",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 5516,
+      "sha256": "3a0cda42af89388eddfd69b4f2c44b82958b6128969d5c24809674a625580613",
+      "blob": "b2a45908c58ad5d87d5354671fab1228eddde958",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "camera/UNRESOLVED_CAMERA_CONFIGURATION_TEMPLATE.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 476,
+      "sha256": "42f90eca90a1fa2d904dff00fe9cdc4eb7a924bb732ea608e964be6fae309e64",
+      "blob": "f442fd3cccb7e7ae9562b9086df1b2a4ab4032c7",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "config/README.md",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 565,
+      "sha256": "f90bb082c1919fb293ae05f9dea8d98dd628866dd74bb15b0f469845662cf280",
+      "blob": "38f5c6039e1dc596aacaf3e7b33dc93cc8f314b8",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "config/camera_node.example.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 1065,
+      "sha256": "0496210f4410b71fabfd531255bb95bfa1db6a7c4db97210217e3e9def607cea",
+      "blob": "5d5ab2dc9fc991e3a626de3225b738beffd70b1f",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "config/main_node.example.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 1063,
+      "sha256": "dc7717ac4c78b105d53db6e0bfbac0cba3e7a02db30faae1df399e7ab0283601",
+      "blob": "39ac023a608b4071f4187fe958cda3a45f210726",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "conformance/CP06_CONFORMANCE_MASTER_MATRIX.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 219275,
+      "sha256": "0b369f6a92e79d043ad04206144c04ca271d67f4c292af62d457d407e75fd885",
+      "blob": "14254c3a739010e3c23dfd5a6a82e577bf19b795",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "conformance/CP06_FINAL_SHARED_DEPENDENCY_STATUS.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 12467,
+      "sha256": "ca690234fbf1559312c97798cb21036fe1556a651aa15d855e75f9c07b36398d",
+      "blob": "998d5edbd05f34c610a180efc0c0b694452b3ac3",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "conformance/CP06_PHYSICAL_READINESS_GATE_CHECKLIST.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 31104,
+      "sha256": "748a2d2ddd4b0ac7137c5ac428f29e077b07e746adfa6100a46d88910264a1a6",
+      "blob": "b6e792037e02b105f1f4ac083ff16efa143b77e5",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "conformance/CP06_PORTABLE_VECTOR_INDEX.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 106399,
+      "sha256": "95ac98620786637ef67f04ec0ac4473d81315371158d33a3ecf8c78f35c1ef74",
+      "blob": "cb7f525bb4fc02d8c4bb71cce4d2171d7778275e",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "conformance/CP06_PORTABLE_VECTOR_KIT.md",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 1261,
+      "sha256": "4880eafd0b0cb87cfad79fc90e2c5af9626590d07ea20a84919e16eea073f06a",
+      "blob": "101bb047b95bf097ba2f8d49356e1b9d26684020",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "conformance/CP06_REQUIREMENTS.txt",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 87,
+      "sha256": "8a33602f5b9cc162755aaee1bf0acc2d9dbb4919057ba583ba13a93b7c11714f",
+      "blob": "edeb035681d5d2133a2f20f4bbe2bdcc0951c88e",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "conformance/CP06_STAGED_BACKEND_INTEROPERABILITY_PLAN.md",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 2194,
+      "sha256": "5167657230a50040d5f1c1b73632ac6696ef5c8b183cd07b371f06171d4d30ca",
+      "blob": "a262082a5083c827fc721e89265e3ab86a0c5304",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "conformance/CP06_SYNTHETIC_END_TO_END_SEQUENCES.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 8565,
+      "sha256": "a5a7597ac80c5760ec7bc8e6b9ae11ff75b4926e902db92458639af1a4f898dd",
+      "blob": "acd624a1b35f1649ceb80481ce39c8f3fe8284f8",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "conformance/CP06_SYNTHETIC_END_TO_END_SEQUENCES.md",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 4004,
+      "sha256": "4e0a61d018eef2d22e07f4b9978e9db6a746c60972cbb5ace8232a3621d8f22c",
+      "blob": "2dd8a57561ab4ea062cd5ce5b6c135d3536eb39d",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "conformance/CP06_TARGET_BUILD_RESULT_TEMPLATE.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 704,
+      "sha256": "172953ec52dcf4316a1b949e8c3ee013b9b0e63ed85c2a36056ad4e4d33e0a68",
+      "blob": "63bd23bb2340fe782df100236f22fd01a60e9e59",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "conformance/CP06_TARGET_COMPILER_AND_DEVICE_TEST_PLAN.md",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 2369,
+      "sha256": "9695bb81cfdbafd78167b43a27f62493928178dad9a2c10f2c7403945a942ded",
+      "blob": "80cff9f776a4539f91d2d97145756461bdd2f05b",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "conformance/CP06_TARGET_VECTOR_RESULT_TEMPLATE.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 326,
+      "sha256": "96f572c6ea83ac4d05ae1e996500ecdc28f4df38b135b74560b68c291d728aae",
+      "blob": "fe80543895d42b688756d75bd0279d613d8bc342",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "conformance/CP06_TEAM_VECTOR_RESULT_TEMPLATE.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 17527,
+      "sha256": "2d8d178620ba647427bc0eeaf7fb2697db6e81c04e435e256af647024829e3ac",
+      "blob": "ac642b913fd4c49ccae699aa3b529683945fa2e6",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "conformance/CP06_VERIFICATION_LAYER_GUIDE.md",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 9319,
+      "sha256": "c5dfd600c75c6a8c75122e1e5caf0f6ca25d284d7defb4fa7c4139a51dd2a564",
+      "blob": "f7ceb6ba9cb09e8cd1994a5b977f88fbf77420f6",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "conformance/README.md",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 1175,
+      "sha256": "f6ff8fd4b6ef331a79867025fd0295e129bd517ce52c9536d4c6be322c276a52",
+      "blob": "52396d9068074c19479b024a4c17ac0a89ed8ce7",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "conformance/README_CP06.md",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 9078,
+      "sha256": "a2c00de25c470a6bd356292f98ae422984412cbe3e7fc48bf90e02b6851f2c24",
+      "blob": "371e2370f6578f6c0446e2aec578d27c6b14ec03",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "conformance/actuation_reference/README.md",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 1654,
+      "sha256": "231e9a5163f788233014630bf4d14634cd05226d3374fe8ffbea212aeff0a8a0",
+      "blob": "0ab86910b0449f498b967001f6460ccadcfaf83f",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "conformance/actuation_reference/model.py",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 13701,
+      "sha256": "e574ab588745721b80e1bbadfad208b9f2a0c9c9fb1911adf4829f840d8b7400",
+      "blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "conformance/actuation_reference/r2_regressions.py",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 8587,
+      "sha256": "eac69bf58068c7f2a4e1e766cb238b1b2cb28b083752540144528923dcb89b56",
+      "blob": "15769cb53ded672b55684ddd52cf7e51870e12c9",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "conformance/actuation_reference/r3_regressions.py",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 5329,
+      "sha256": "f8fa8355574a96959807655a13e5ea5a4808c99c6c32cb5726af1aecfb9cc374",
+      "blob": "777fc22ff0aae718bf764a733c745615b43c32bd",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "conformance/actuation_reference/synthetic_fixtures.py",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 1023,
+      "sha256": "564ecb1f4f39553fcdafe0775ee3a04e106d9e768afb50201aa82892b1569204",
+      "blob": "06d3ad94067027bccd14179fc2d1dd71959c86f4",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "conformance/camera_indicator_reference/README.md",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 4710,
+      "sha256": "e8c1fbeac9f91e21e468021641ddad36784d387de4f9bdb1872a58ea47d6f9e0",
+      "blob": "4c87da8e06cabde89d702de01f896f1bf81761ec",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "conformance/camera_indicator_reference/model.py",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 18802,
+      "sha256": "b2217ff1886232f96ccd23062a425ba61fc2ab801a9c3e8486684c77a841e0b1",
+      "blob": "4e544291e3a70828b9bb5fb7c159225668674ef9",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "conformance/camera_indicator_reference/r2_regressions.py",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 15236,
+      "sha256": "6bfcf024bbd34b7b5f7bcc6cc72c00818e3fe34a67bc3b1f54922bbccd3a5aba",
+      "blob": "e92055abb31f7dbe1b12bbe5e2152a7cb4d04c1c",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "conformance/integration_reference/README.md",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 10314,
+      "sha256": "14116cab895966e92da18d08682d6ca2580d29bf87b3167a4d3d581e390b6627",
+      "blob": "264b3f5547c8eb32bf3bbf307eab85f6d4d78bcb",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "conformance/integration_reference/SCENARIO_MANIFEST.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 9505,
+      "sha256": "e55eec62eb2eb27a8261571c4e46dd6164bd9eaa0790854c3ee7455aee579086",
+      "blob": "a4da769e4c5e5719f22efd62c92ffeacf0970517",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "conformance/integration_reference/bridge.py",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 21678,
+      "sha256": "f1f835e3cc2488a207669e4583591d79e1b8474ae473723425f2fc5bb13158ef",
+      "blob": "3879f50829dc42ed170f4d2da5ff2d4aeb817c89",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "conformance/integration_reference/cases.py",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 14782,
+      "sha256": "03bb615cc24addf888b49bf235a00a30ee2be55708ba042d48ed4955ed2babfb",
+      "blob": "0a0b4cc36648f3b017350b1e2c048f23ab14f784",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "conformance/integration_reference/r2_cases.py",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 14021,
+      "sha256": "5a67249734334b5dba556f056ff25dca0f3a2b49d48aec735694e2db2a57aae9",
+      "blob": "f19391cac12d9edcce9afc827c07b3367e5863fd",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "conformance/integration_reference/r3_cases.py",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 9503,
+      "sha256": "04d6ac63def1791418eebb9b9edbd00e8e474b4af449d1ce69989eb2f3085860",
+      "blob": "f52759ed5ccb067c9f84ed134e55ff0d04780bd1",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "conformance/integration_reference/suite.py",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 7944,
+      "sha256": "580819ba11fc6f893cf395c6048ae7d274736f04bcfda96945be12604fd20294",
+      "blob": "1b841198f52a47a59531f2d64e8212dcb520afda",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "conformance/reproduce_r1_safety_defects.py",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 3086,
+      "sha256": "0434660a5cd90ea84c06e2f0233e221c850032e3d64e6e3ce2244dbd7a768539",
+      "blob": "19bb215bcec6cd681e86760e123238e7615b50d0",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "conformance/requirements.txt",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 163,
+      "sha256": "cf622f25b2dea68e0fb3f87714b90acd9e977da7ea3c7aefb2fdbd2f3137dd4e",
+      "blob": "c027638c0965dd09549b096b8299859568c10913",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "conformance/verify_actuation_safety_package.py",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 29929,
+      "sha256": "c221ecaeda15b978057f0eb3f6e558fda06c05c1a23e1858392a12e05c2bcd44",
+      "blob": "b46a87e5406e6e969860b5ac03bdb383f5f35855",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "conformance/verify_architecture_package.py",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 18766,
+      "sha256": "a33ee4ece6688a7300da95629f591e4f93b5f7a425b6a1663936f22181938624",
+      "blob": "de5ed5437789345422d611b939a6fd2911db868c",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "conformance/verify_camera_indicator_package.py",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 28177,
+      "sha256": "d9f02093c1ea1ecd78c58a6800db93a357d889a655a92acc4431867f8eba0e2b",
+      "blob": "5172eace20fb8881ca7af292df36258426fa5b13",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "conformance/verify_cp06_r2_prerequisite_controls.py",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 3933,
+      "sha256": "f5c22768a3071ee0905b307bc85e1d96436e1b3b343e00c02ce836b38b181894",
+      "blob": "106477fcb9c3695e8dafdd2bb03578216799d3ad",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "conformance/verify_cp06_r3_prerequisite_controls.py",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 4050,
+      "sha256": "2a48275a2879654bf19d3e28236b00026d20f0f0ecde0169681b536614ec201b",
+      "blob": "ed6ad64fea78f703a2275691f5d64329deab3fe1",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "conformance/verify_integrated_embedded_package.py",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 343,
+      "sha256": "45a75688aeb74edff9fb4a590fae003bd41cdfba4404445d022fb698b51c66b5",
+      "blob": "e41a131f1f24aa566fd2cd58f181f2e1a1e9b6b8",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "conformance/verify_p4_development_package.py",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 7646,
+      "sha256": "7c1852f9f66f6851175d3f0710436c782f0939f49f0dab02f7afa73caab303a1",
+      "blob": "a6b19639a0a2c2ef717ac86070f01ce7c191443d",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "conformance/verify_wire_package.py",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 7805,
+      "sha256": "9758ce2990d81401146e1badc903fc2ddd6d94ff61268659251182d26dd3474c",
+      "blob": "85f22c693a8e6aaea41baaaba05454cd2b2f906c",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "conformance/verify_wire_to_reference_bridge.py",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 338,
+      "sha256": "f9b530091db7d72032dcd13e54874f77ca16ceb38d2bf35d15fe071b3765042d",
+      "blob": "828fe79ead811b8163b56aaea664f032c3519b92",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP01_A4_RECONCILIATION.md",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 3399,
+      "sha256": "b46a3694a424dd375e9ed22aac30d54257f57ef9923c3ee1b8d5862e2b7e610f",
+      "blob": "f83ccfa3bf07e08ec8bc9db2638dbfed82be3327",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP01_CENTRAL_RECOVERY.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 733,
+      "sha256": "43831b2108f18790e51fa3fbd865a6cae5ed61a761d9cd5eec076a95c5cec7e0",
+      "blob": "ea0628b6effa0d8e2c911b548e4932453d050798",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP01_DEPENDENCIES_AND_GAPS.md",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 2659,
+      "sha256": "9dda7f29b6209ffa15dec2bc36ac4fb189f9c1f75eab9b9eba7a4c4f62343e64",
+      "blob": "e5c6fbdf68f120eb9ba92d95cb4a88495f8968b5",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP01_ENTRY_AND_SOURCE_CENSUS.md",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 879,
+      "sha256": "660f2cf828fbad803532e8ba0e7096cb09de2fe17c33f4ffdb2d0594c9349909",
+      "blob": "3e4beb65badc07b9422e31e5de54a95a72f49e36",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP01_F01_TEST_OUTPUT.txt",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 40,
+      "sha256": "91d02d7cbbf1e5910c909dbc567dfa491e4124096a8aad6c721fbc2a6329c386",
+      "blob": "f8ad6927f20f47170735bc4088d307c21ce85a94",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP01_HARDWARE_INVENTORY.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 59672,
+      "sha256": "4ad3d260d4342e0a138e84fdbfb80c3e32c43b4075cb380938a25ac8f91063e6",
+      "blob": "f9cb7d50d87ccce065f1c4bdc6ef7fa2da376820",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP01_INDEPENDENT_CENTRAL_ACCEPTANCE.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 2515,
+      "sha256": "f42d0dca54737b7c9d9cc1697dfd1e038400937afe895204f1c5c0c997759575",
+      "blob": "2491bee828a642319f740193b4e27d2f9e04f07a",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP01_INTERFACE_CENSUS.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 24857,
+      "sha256": "58da7bce04e64adc17d82c869c0f44d00bd1a8a38a8ba830e2873166a04d295f",
+      "blob": "bca22cd87c3e6c0aab09cd90c7fe6533ff038aa7",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP01_R2_A4_ARTIFACT_CLASSIFICATION.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 6615,
+      "sha256": "676b429a6be00e5ac4a677ec6b24ac03cbd023b2e9cce724fd9238ae439f9fff",
+      "blob": "2abae7193554e83ff0e527931c5b3a2cc8d91e9b",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP01_R2_A4_REFERENCE_RESULTS.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 58128,
+      "sha256": "2ac853fa8af75ca9d3c62b3e9f3b1eed49f72e8e2af7bb33fcf97746fe27cca3",
+      "blob": "efad25edff5b866089efa2907a8c5d0cf2d0ab83",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP01_R2_ENTRY_VERIFICATION.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 4005,
+      "sha256": "a964a49b94f88d9107304eb8728824d56d6ad2b1c64c91944de087d027f96fc7",
+      "blob": "01b0b085842dfe2bf46b1dc241811465fa34ab06",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP01_R2_ENVIRONMENT_RECOVERY.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 10589,
+      "sha256": "22cf0241f584e91494ac4319ac4fcb7c94ba2d2e365cf1fcd10d31c2b0ea3a68",
+      "blob": "c2d6de59cd096e752267355b357caf542c16e25c",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP01_R2_EVIDENCE_PINS.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 9832,
+      "sha256": "0eb0b6b477c84cbd455784f765b3bfcd5d5c5750b1d6d8992968af46aed59af9",
+      "blob": "d8512326eded33e54f45bd9677956989751887fe",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP01_R2_JOURNEY_AND_MODEL_APPLICABILITY.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 7587,
+      "sha256": "3bd84e2cdc987dcbf0b6c25c0a4e9801e92e9955b603d2fbfae370e9bec4e9e8",
+      "blob": "e723934ce7d72dc44293ecfc524b9c5a9a165736",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP01_R2_MEASUREMENT_AND_BINDING_CENSUS.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 5991,
+      "sha256": "c1789cd99347a6e3f111bf580c1522c9e68a9ca8936401e69f8bb352e153dfc4",
+      "blob": "8b1a34e4faab69044b65fac146c8072549401dde",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP01_R2_PRIOR_NARRATIVE_RECORDS.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 7821,
+      "sha256": "deb78aaa45e6fd40881f2dce9e681e203642f247d36dead31c320d5b84af1903",
+      "blob": "ff7323d68957f2fdb6cb0940daf1fb77bfd1b234",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP01_R2_REMOTE_REFS_AFTER.tsv",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 2343,
+      "sha256": "e8561ccf6ac4123d6386f767ad70a3164bae1de5c9f519dfcf2c4863efc1991d",
+      "blob": "609b8ed9a65f0c97a5142ce2d719372c51f8de43",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP01_R2_REMOTE_REFS_BEFORE.tsv",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 2343,
+      "sha256": "e8561ccf6ac4123d6386f767ad70a3164bae1de5c9f519dfcf2c4863efc1991d",
+      "blob": "609b8ed9a65f0c97a5142ce2d719372c51f8de43",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP01_R2_SCOPE_VERIFICATION.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 14095,
+      "sha256": "7e601f4e96d187f21e2126a190c757ab86c8c34c882b4317f58534d69347f61e",
+      "blob": "998c0d578f0e14c93de904f7f67fbd0510bdef2b",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP01_R2_SEMANTIC_FINDINGS.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 19615,
+      "sha256": "937dfd4bae42e4c5aba726aa6de62c479eb101f56f1d488e2d222d7f4a57fd8d",
+      "blob": "900f49f8743b54f669a7c5f74dd6baff489e7df9",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP01_R2_SEMANTIC_SOURCE_REVIEW.md",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 16817,
+      "sha256": "6f88fb117de581254fd8cf2771a82c6c517d61e6ba765d94ac1888890cf6d82c",
+      "blob": "1c4be27ada295d1efee6e2978b657010c8559a5d",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP01_R2_TEST_OUTPUT.txt",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 55120,
+      "sha256": "16f53e2758bcbf1f82b3b087effb73e49222c3b977b1438ca19c31dd9d637853",
+      "blob": "0c201b1ea56fea5bb04f36fec1d7f24988e97e34",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP01_R2_TEST_RESULTS.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 57698,
+      "sha256": "38c4b0d9f6cb9bbbd9bb83e40dbdc00c36ce8e5a8f2302aa593bd160c3d4a5e8",
+      "blob": "89301408ea0b1bd89d265ce9d85102a2dd7308d6",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP01_R3_A4_FINAL_CROSSWALK.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 27771,
+      "sha256": "182d55f660f1fb97f728e8cbf8dac83ebdd23b7b077e34b7ae7a79278a339fb4",
+      "blob": "f5f226e9f005a5bf750d254e2ca7605bc7f2421f",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP01_R3_CLOSURE_LEDGER.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 27467,
+      "sha256": "7a1d6a77e9ec2abe4b60946ca027b2b03b3c8ede2c700374d5ccdc494d733743",
+      "blob": "5b683a1e48529a1fb4656e130922fcce56946ef9",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP01_R3_ENTRY_VERIFICATION.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 686,
+      "sha256": "ed19e8574d2c33e7fce647534735dc73395aa21bc73817f07b89bc1b246b01ca",
+      "blob": "87f4e5fea4c6ec6af7d7286866c3bb4740e0ccfe",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP01_R3_F03_F04_CONSUMER_CHAIN.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 12064,
+      "sha256": "08b9b7573e63c9659f92f3b443bbd62df57c683c8a1ca7b2c4f6726e344b7a42",
+      "blob": "de82c9562c8d1b5ee1459bd891435463297842fc",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP01_R3_INITIAL_OBLIGATION_LEDGER.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 1710,
+      "sha256": "53ef94379efd651ace3dfe74a9868785c88da9cb9988dd0267f338eaae819a87",
+      "blob": "5716f6c0bd67db3bbe8fe835ef95a546052d894c",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP01_R3_JOURNEY_ROUTING_MATRIX.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 15124,
+      "sha256": "7dec7c494983e42e67b4adac8078900aa7fcd3907f333d774e3aec8b868ee7ae",
+      "blob": "f6ff17ad65c5a583b8a2b8d5d901ac2481650e0f",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP01_R3_PLAN_AND_HISTORICAL_RECONCILIATION.md",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 2593,
+      "sha256": "87df72c76a72dd05cfbdd3de10acb8bb1a703f176e440044f6465ca5f2d2425a",
+      "blob": "cd9fab7288e067553eedbc0ca08ef2c0b7ca547a",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP01_R3_REMOTE_REFS_AFTER.tsv",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 2343,
+      "sha256": "db00e6f8919f80bf83469df6744a94bc6b9449cf4313e6b0a8c8704ecea92570",
+      "blob": "fa034c3fe98a47419dd3b645b744b9fe882600f8",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP01_R3_REMOTE_REFS_BEFORE.tsv",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 2343,
+      "sha256": "4c41c2d503f3023537fe7a989049792e4c454c9c5037368a9e9b2081f0e7bb9a",
+      "blob": "30f1a0074a219017fc0dd392123ff31e2edceb57",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP01_R3_SCIENCE_AND_FRESHNESS_CENSUS.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 8007,
+      "sha256": "b8e33aaa9fd043aea1de3b7b73f98c29ff9ffdd2c06b38486a25ff47a4cf7432",
+      "blob": "c4325875df9939071b76000c72bb4e1af55d6f6a",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP01_R3_SCOPE_VERIFICATION.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 12045,
+      "sha256": "2dceea8c8dc9a310dafcbbe63f73839745649ab342734391c40fa79bd67b821c",
+      "blob": "92c477e781eecab470d8b1745a112fbc8805d545",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP01_R3_TEST_RESULTS.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 990,
+      "sha256": "d3e8e92a0e69d9e42d1c20141ce4cceb2985c343247eada92f86dd10035cb435",
+      "blob": "4fcb3d85ab03ef9248c3f3722d1e9e4e5aec3eda",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP01_R4_B_COMMAND_EFFECT_AND_TRUST_CHAIN.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 22407,
+      "sha256": "043ca0474ddf9973020a23904f314df19d2aa6d1ad9027329b14e0e33d4569b7",
+      "blob": "33e927942d05d3051f4b0d4e02742415e8c45a52",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP01_R4_B_SOURCE_REVIEW.md",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 11420,
+      "sha256": "10a66f62d6997a9325914e687f01c1ddf2937387d57d336f238570061d113332",
+      "blob": "ace11cd20b0e97a0e42753bcbc9ca7f30998890a",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP01_R4_CHECKPOINT_VERIFICATION.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 955,
+      "sha256": "62f3f66632f3526cb2ce0cb44ebcddd1d5bb161df1206248d2dfe014bf6a2409",
+      "blob": "883649e7730c014f18dfe4e3fd87223abfafab87",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP01_R4_CLOSURE_LEDGER.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 32461,
+      "sha256": "70b7121c7144cc4a484beb28febdf84e787d50b92915956f7710576b6486f8ab",
+      "blob": "345bbfa7a579c643e7c947fdec352fac3a3bb1f8",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP01_R4_ENTRY_VERIFICATION.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 480,
+      "sha256": "67c8ef7657b96e8828f01b580c9bd841574ad1aa2289196de3620de4428993bf",
+      "blob": "0f979ce8055149362cecc7bf493e10887a872cbd",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP01_R4_REMOTE_REFS_BEFORE.tsv",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 2343,
+      "sha256": "d15f06fbfb4148fd5b78f5cf723e14525a3db496176667e38328f5b9903f0f8f",
+      "blob": "8769f3824f5ebbc55415208fa6d6c3ca3f80ebb2",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP01_R5_CLOSURE_LEDGER.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 30870,
+      "sha256": "e195936935c8fa306cada495044f3d83c1e4f80a9a419019e8ff59e689913a73",
+      "blob": "01c859edc9a4c2d80a5e719b2d9dd3c97cc5ec8b",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP01_R5_C_MEASUREMENT_PROJECTION_AND_CONSUMERS.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 5640,
+      "sha256": "90f5a382114c0cb0e4eb37af939f66ad74032ce26010bad69c6609295c4a9323",
+      "blob": "d2bdc005d14fa90d1f72d581afa226cfb1631b27",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP01_R5_C_SOURCE_REVIEW.md",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 22061,
+      "sha256": "edd7b04983a9d043f4ac924ab09b38005088ad3134c94994fef90f628a303f0e",
+      "blob": "a4a3dd16f89fa49ec39c1ec96895ef1c50a366f9",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP01_R5_ENTRY_VERIFICATION.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 748,
+      "sha256": "879ae15d6e84aafe8bfc761bce9cb7d123ad0f2d02ca884e172fd4b58c26351a",
+      "blob": "f5b3fab7a6860f414fc016c081d7c3217e934fde",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP01_R5_REMOTE_REFS_AFTER.tsv",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 2343,
+      "sha256": "d05d1ccc3911b6208a41335f1d0c52c1e8a7686d10e6c7102bf138d83a7ed7ba",
+      "blob": "a34f60976980f90de6670a568d6033fac8daa959",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP01_R5_REMOTE_REFS_BEFORE.tsv",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 2343,
+      "sha256": "d05d1ccc3911b6208a41335f1d0c52c1e8a7686d10e6c7102bf138d83a7ed7ba",
+      "blob": "a34f60976980f90de6670a568d6033fac8daa959",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP01_R5_SCOPE_VERIFICATION.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 5422,
+      "sha256": "33a20fabbaba257bfc9d7e8f31e93f86896ba4e98696650e9ba7244ce103d895",
+      "blob": "54766610471ec1e2971ca6571cf31733789d3d98",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP01_R6_CLOSURE_LEDGER.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 36175,
+      "sha256": "ed8d881c58135f59567474ee097b9a9c53c97753cefb62dda507d24e9ad95d0a",
+      "blob": "2c05895412f910b5ff6c4f475549bf23134f98cf",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP01_R6_C_CLOSURE.md",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 21918,
+      "sha256": "d8dd0acd03739e4f9b28f7d2444237257904aa977b45b3bd8e5fe1a7cf8c2a6f",
+      "blob": "9ab38f54a4b5d8668aa752754d3e408a70674886",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP01_R6_C_FINAL_CONSUMER_CENSUS.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 15617,
+      "sha256": "0a28a4d3c7fa48a777d142176abc6b79f7952143c9a9e0c1a09e0899a588c844",
+      "blob": "39937338d5955edd1ef874712087f016f955fc6a",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP01_R7_CLOSURE_LEDGER.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 36407,
+      "sha256": "158d48e9656e07f247937e64ecff98ef4d27e78f760805b191162c9e0f69c36f",
+      "blob": "af88927bfad7fc088d727ca1a05e7adbbb6fb55d",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP01_R7_D_CLOSURE.md",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 9331,
+      "sha256": "c3760a15fd0b1d422336090b950e406ef482708ebed454fa7dbba86f4e61afe8",
+      "blob": "17984b0d957ad72ee603a8a6cf1b6906f94af60d",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP01_R8_A_PLAN_AND_HISTORY_CLOSURE.md",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 25288,
+      "sha256": "885a47dff05ee492421518d16b930920d9a7abb2e433ccaa95e89515b958a190",
+      "blob": "ef8d209f3e67e8aec4332a8f3eadcbb5e3675fba",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP01_R8_CLOSURE_LEDGER.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 48026,
+      "sha256": "ff184ae95585a045cc4a7a73a4b2a42f95dbee9326ee8687175e63d70a4432d5",
+      "blob": "3a0e8b175d2abbc155879e6137a76f77e25d8c6e",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP01_R8_D_A4_FINAL_CROSSWALK.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 1573834,
+      "sha256": "fa8e290cbe9e7ecadc16116d946e977ae984eea2430397b0f7eeeb1e6d68ff72",
+      "blob": "c117a811da17c7edd517426ffb51256c68477ea2",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP01_R8_D_CLOSURE.md",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 4428,
+      "sha256": "5cc5ac3db4cf7a1bd1015a8747e54c94b0c786f8020c8d2a0f43e74fedb11b9d",
+      "blob": "974b5d300aca25e3ea5d80dc4198532734584b3b",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP01_REMOTE_REFS_AFTER.tsv",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 2343,
+      "sha256": "8f3e6503aa829920e91a7b432b83241e8cf3dd80f273b58bfdd891f05bc6379e",
+      "blob": "59473d4406b578c161e22379cd327b8816e8089c",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP01_REMOTE_REFS_BEFORE.tsv",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 2343,
+      "sha256": "8f3e6503aa829920e91a7b432b83241e8cf3dd80f273b58bfdd891f05bc6379e",
+      "blob": "59473d4406b578c161e22379cd327b8816e8089c",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP01_SCOPE_VERIFICATION.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 593,
+      "sha256": "05156d68cf17070ffa17f5b636b755fe06cb729b18a9b0159c17f22b30404f4d",
+      "blob": "6732f76f5424037fac8d8be77857ef8cd483b0c4",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP01_SOURCE_INVENTORY.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 30030,
+      "sha256": "242ea4fc5f8d654da3605335330baf5ccebff46645e8a5a63a0634cff7ff92d8",
+      "blob": "6f391a8599ae60206e1f961fcf16105e9c3edc75",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP01_TEST_RESULTS.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 1104,
+      "sha256": "c3b6a35df6044e8c62bbd158d9e62aec1225c2beb78be58c061f0d25fcad577f",
+      "blob": "74745879c08c44ea6ffd665ba7db750b7f61edc8",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP02_CONFORMANCE_OUTPUT.txt",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 10897,
+      "sha256": "dc6516e13ee68a41a81041de2c95e7d8b8a54de2fc03a6d015add413278690b8",
+      "blob": "242d5568c9f97acf05d43e35fb95f9c75bb3e762",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP02_CONFORMANCE_RESULTS.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 12800,
+      "sha256": "5702dc1ad02b8eb4026e495fec5b8f268d083f8d48ea710ee71f0640f9a8d1c3",
+      "blob": "4b6ffe40ecfb5c9d948f3cc708adaa153e25473b",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP02_CONTRACT_SOURCE_TRACEABILITY.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 19021,
+      "sha256": "57fa39417f16b7fa8b85d1ce99af82af1ff1ab875501b09a0ec6a17c50dcb2a6",
+      "blob": "5ec5ad4ef767c6a92f030270ec6c3a72d2153ecc",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP02_DEPENDENCIES_AND_LIMITATIONS.md",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 728,
+      "sha256": "0f6fcf015e0f24a9c7f29e71622743de2fb49550cd7bd8b071fac0a0e6a6df14",
+      "blob": "79aad3e7c967ce97bb44ee02de3137449c7578c3",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP02_ENTRY_AND_ENVIRONMENT.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 1675,
+      "sha256": "79e6253066243aebfe6aed1ad4b97bbafd98bd575810d700544941bf9b2f742b",
+      "blob": "27bcf40ee9712fd55a17635115a684bfe2fa5b5b",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP02_INDEPENDENT_CENTRAL_ACCEPTANCE.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 4415,
+      "sha256": "d31dba5fd01d3171571aff79d4a835aa22114dcdcfb682ce9b16fb7c65c0e220",
+      "blob": "8712916966b12d9131dd0b14bea7bd5b4faeef27",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP02_PROGRESS.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 499,
+      "sha256": "a61079f1fc2fb5d088ac9c7def571b465ec1e63461cbcd9af6ce284d6c0f5621",
+      "blob": "93744970dfe4133b4204a7e6688fa9f76c59cad7",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP02_REMOTE_REFS_AFTER.tsv",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 2420,
+      "sha256": "e0d36c4beea5a59fc8680686a1879591575ec10807b01ce090f9e569f1d16365",
+      "blob": "2974702edaa2936d8cfd3fb5f3b995faa1defc01",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP02_REMOTE_REFS_BEFORE.tsv",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 2420,
+      "sha256": "ae874ba9c1bb5c88171edb1fac4a83daa1c4a2385b2ffa17629611402980b8d0",
+      "blob": "1a09d1febcbf888e2df9befad113f12b1e27ff7d",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP02_SCOPE_VERIFICATION.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 8045,
+      "sha256": "f193820c7ee9c73c38815468dbc71323f84fa7d892cb4f8d661ce50a05f63201",
+      "blob": "a0fde37e5fbf82fa398f6348715f2d2b04d58633",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP03_ARCHITECTURE_VERIFICATION_OUTPUT.txt",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 58094,
+      "sha256": "fb2ca00653371cf5d8d716eff318d9a5f4ee3a739620e642310d241699df0a3f",
+      "blob": "f01ac76395c3df65ac7a6818bcf05b1b77bab8c3",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP03_ARCHITECTURE_VERIFICATION_RESULTS.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 58401,
+      "sha256": "e80783de84d1da2fe596d511e9ba24be5d3a80a13aeedb68ad91d69de158de17",
+      "blob": "8a1366ce6d9b7236e133889dea7f24d1e0d23492",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP03_DEPENDENCIES_AND_LIMITATIONS.md",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 1986,
+      "sha256": "72561df101f197320187cccc8cba7391cd328129f73d124b3d76b93104a4d5c9",
+      "blob": "c5b56ed43eb4792f443739d80022115dc96eeaf5",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP03_ENTRY_AND_ENVIRONMENT.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 1851,
+      "sha256": "427f7948987066163cd8b116ec78e0343e304fe83f19982d87c6719b7e3f0080",
+      "blob": "45a9382606ebe9b436a5eeaeeb2e36a94d0bb8fa",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP03_INDEPENDENT_CENTRAL_ACCEPTANCE.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 3763,
+      "sha256": "28c9b704f7b829220bd844a0ea37a280d89f199d14c03cc77b1fa7caa9996136",
+      "blob": "b9a141ad0359ab511553ab177aee6d7ec885c81d",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP03_PROGRESS.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 506,
+      "sha256": "84e0081566b835ed2282044cf1c38aab4ddbf7f6bce101be5099bec9a3e88bee",
+      "blob": "4a9617f08564b853f00ec75c2f5d0a507b27be1b",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP03_REMOTE_REFS_AFTER.tsv",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 2497,
+      "sha256": "3579832849a020e466475397e33856191d015fea0b208aab1782f95e375ddb0c",
+      "blob": "31b0635034ed4e2686fb04331b32cc54fcc61443",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP03_REMOTE_REFS_BEFORE.tsv",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 2497,
+      "sha256": "018155b2b47ce57b7c85b7c0993fdd340ebd0b2b23208910f98969ffde8a13de",
+      "blob": "3396513288c95c166ca9138fe06f8a188b86dd52",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP03_SCOPE_VERIFICATION.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 8149,
+      "sha256": "313495f0a1fdd4d26c8f61a59cdd3ff0bd3c74fa889d83642196a5689ae1e846",
+      "blob": "27133869c1dbe86cef0246b14a63db0bd5a724ba",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP04_DEPENDENCIES_AND_LIMITATIONS.md",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 1705,
+      "sha256": "bb38338c05bb1287ae36e4b7876d0f64ca2e6f2436aa66cbf4e14802e06dce34",
+      "blob": "deeb66945832533c0534c61d0b9b7027018ae71f",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP04_ENTRY_AND_ENVIRONMENT.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 1983,
+      "sha256": "ac620fff127f307bd720c9c8dfa5ac7beaf68f85f896138bdbe1d4bbb8deab41",
+      "blob": "775e5e9c7b4dd5b514b40d56d2ca5d5d53814762",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP04_INDEPENDENT_CENTRAL_ACCEPTANCE.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 2790,
+      "sha256": "32aa6988d069952d436488069e20707f8783440ac2ba3f3c47a4969582e44b69",
+      "blob": "ca5732666db7b799ace695cf7a6fee3c7e84927a",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP04_PROGRESS.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 497,
+      "sha256": "18db0d3f19c8de11a86a64cbfaaed7cd7aaba0cfc9be9ca7d0b781ddc3439dbe",
+      "blob": "6f6ed1c0318de4922b3fc02fec79714fb07dd4cb",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP04_R1_INDEPENDENT_CORRECTIVE_REVIEW.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 3464,
+      "sha256": "e0c020ec5e3105b85b6e7b57f5d7840d943829eae747ddf38836ae3cf1ce37b5",
+      "blob": "d40b5ffea8f5a67647f18b7df9f200a17dd76312",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP04_R2_BASELINE_DEFECT_REPRODUCTION.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 3405,
+      "sha256": "cf341f76056e60f78216a961e46d3c85afd522197d88c6ec51c4b418900ecde8",
+      "blob": "d1b0dcb13fe2802c4403457721e5ce2fce269e34",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP04_R2_CORRECTION_MATRIX.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 3556,
+      "sha256": "d5e495af88cf93a89167db0d4a7193e53bfbd79f53fd326cb53812e69225079f",
+      "blob": "9c105d95ca07cbbcd11eeae225cafbe8e74bfb8d",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP04_R2_INDEPENDENT_CORRECTIVE_REVIEW.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 3702,
+      "sha256": "6f5a4cfa9b93c6ddb313cffc1680aa49b9c20d805395ea1aff03c31ffed86753",
+      "blob": "cb14ded6ce63abebf61fee9932bbb3e7a02ffa9e",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP04_R2_PROGRESS.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 372,
+      "sha256": "5e1ab83310666c1a04d114df1b679eca1f7c099b9c9fec6cc8da40e448101273",
+      "blob": "07dbaf68c491ad05e310b95b7e3e590c104a8393",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP04_R2_RECOVERY.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 1932,
+      "sha256": "dc5321cd153ce03b4ff9cbe3dd2ef3b4bbf498677d3d109c6fe34859d7ec2218",
+      "blob": "882bd149f042a98cc9c069a4b7db9d62d5756fd5",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP04_R2_REMOTE_REFS_AFTER.tsv",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 2497,
+      "sha256": "5f2015e987f711868d5a47f723d540759336d265d61382f7f8ba94607524c4d5",
+      "blob": "8c08e3d199d4535756543af4fdca21124c98924c",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP04_R2_REMOTE_REFS_BEFORE.tsv",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 2497,
+      "sha256": "565efc6c41aeba6657d8a4debf3d38da9013e2eff5e63d5faf0dcb7e46889867",
+      "blob": "97ad846cbe0c9d9c32e61b62aa7a5867efb13ed8",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP04_R2_SCOPE_VERIFICATION.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 6234,
+      "sha256": "6c083d0309b22f8dbd4330a99f9a12ce8bfa5696fd9f2840cc873769d71763df",
+      "blob": "e01db240b9cbef5e3da8c67ff5e91c4593b7341b",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP04_R2_VERIFICATION_OUTPUT.txt",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 56424,
+      "sha256": "4018e56b10df0ab8587eea6577b7fb0246ba71a7357e95af307dfe46f0d2378a",
+      "blob": "8511450d439a695ee85213f65e236ef6612dd3ad",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP04_R2_VERIFICATION_RESULTS.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 56664,
+      "sha256": "c155afb396b8ed4a3109084b6b521756cd07ddf57de1dec1caee64a7f802bdc4",
+      "blob": "38c6cccb806a9ce273fb422f2898c8caed38db29",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP04_R3_BASELINE_DEFECT_REPRODUCTION.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 2960,
+      "sha256": "4a0f37f15c4a5480d8729e4251ae36364c995d136540d5679f6d6ad654d7c8e9",
+      "blob": "a8a3ec5a513505dbef2ba944acf8e130cafa4ba4",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP04_R3_CORRECTION_MATRIX.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 2405,
+      "sha256": "5172aee73cdc39333802c05e2833e20cef8d22f73b31a1beee32be43855f7c87",
+      "blob": "47a04b67449ad93bee497abd3e4a15340739486b",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP04_R3_PROGRESS.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 378,
+      "sha256": "b13b9b382971dad121df4ca7bb723829d5b265ecb1d52112020352e81ae24224",
+      "blob": "43954cab8ccbd24f8996df3ba3d02620861de51b",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP04_R3_RECOVERY.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 1750,
+      "sha256": "541af5312af31d273fd3a183a0f6bfa690533f48664838272d45b77011791bdc",
+      "blob": "6bae12ee4a15b09e3f133f974ede99e13d75426a",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP04_R3_REMOTE_REFS_AFTER.tsv",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 2497,
+      "sha256": "72f476371856c8fb8ff53e1473ba2ddf633f4bdc5c4dfe9188d3dfb39615333b",
+      "blob": "37a2dbd9d6b0996e580dbdc87086f7e94db550d9",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP04_R3_REMOTE_REFS_BEFORE.tsv",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 2497,
+      "sha256": "72f476371856c8fb8ff53e1473ba2ddf633f4bdc5c4dfe9188d3dfb39615333b",
+      "blob": "37a2dbd9d6b0996e580dbdc87086f7e94db550d9",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP04_R3_SCOPE_VERIFICATION.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 5888,
+      "sha256": "4ca232984a0e1b3529f0401639e152ed72cd3cbdd4aca44d58371e1876686ff0",
+      "blob": "3ea74d985a16769e8a57bbf083e0b050d4fc280b",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP04_R3_VERIFICATION_OUTPUT.txt",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 62060,
+      "sha256": "f2de6767bec1e7399c19f8651784ee9c096b7b73cc525cb591eb86d82d975aa6",
+      "blob": "03998ef54fe65464efb894274b8aa64d3ba4dcdf",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP04_R3_VERIFICATION_RESULTS.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 62300,
+      "sha256": "51b791964b2796e8acc7cda970a0aef17d15d65695827e16751ce5981fb5afd0",
+      "blob": "7556cd212bb837eb0e5f638d538585914714d055",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP04_REMOTE_REFS_AFTER.tsv",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 2497,
+      "sha256": "2028eabb02c31c99e261744a2d2e7687f37e1634123f35bad3ef5ef5e198e1d3",
+      "blob": "17238e078da6b0f43233baeedcaee8bc53eaf1c0",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP04_REMOTE_REFS_BEFORE.tsv",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 2497,
+      "sha256": "bb378589866bca70a7137b7a8406bf34e1a2402631687c1756258dba72dd99ff",
+      "blob": "2630d3887771f6727fd69d238bca521468ad79e9",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP04_SAFETY_VERIFICATION_OUTPUT.txt",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 35852,
+      "sha256": "28156e2aba0ae495464966f43c58c9b7464708bc5887aae1a0a2c8e91704c811",
+      "blob": "0ce9534456216ce889b44bceae3fbd2be6bdbbe7",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP04_SAFETY_VERIFICATION_RESULTS.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 36285,
+      "sha256": "227012cd0959111163de76dc9c1543d5c07c4252d08b1d90d5a2b72ef414abf2",
+      "blob": "6a907f2568601c98cdc65860ddcdf3b8723e2d8f",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP04_SCOPE_VERIFICATION.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 8408,
+      "sha256": "b97cffa958b68255bbcf5a3569519806d95ddb4250aca0e0bd78ca966f2382a3",
+      "blob": "d85d8f6cccc36f414a62cb30948e7afca2b189a4",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP05_DEPENDENCIES_AND_LIMITATIONS.md",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 1296,
+      "sha256": "d414813370c6e1666486f7918e8e4664b9c83a3a412b32145f5876c74548c3e8",
+      "blob": "187b70935f35500b2139369d6ec132fdab027b94",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP05_ENTRY_AND_ENVIRONMENT.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 1900,
+      "sha256": "840d5e0d0c61bff937728e6241efa97351addafb888cd79a1ffe28c76c899a87",
+      "blob": "a08eb15c607dee138be1918a6ce9803223c6864d",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP05_INDEPENDENT_CENTRAL_ACCEPTANCE.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 3129,
+      "sha256": "6a32e2c9ae1285f0acf16eee7f11de53a81fe7747f1dde572fb4a3a7bbf2749c",
+      "blob": "000383cb34bbb3beb103d3c7a1491b5b9e766c09",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP05_PROGRESS.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 529,
+      "sha256": "191ad54f851ad6810c8854c55c8160a42b1ad0b516c7df2c7c478b6114b3932b",
+      "blob": "88dc85938da8d91ba3b9785d45ae155fff139f0e",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP05_R1_INDEPENDENT_CORRECTIVE_REVIEW.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 4418,
+      "sha256": "4e4a5be7f1e610b5fe8f0c87776cb65fe975cf456e91226c8ce431980b945dbc",
+      "blob": "6b7ebabc4cdf8b9c7a032b532b44b70c544182a7",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP05_R2_BASELINE_DEFECT_REPRODUCTION.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 1628,
+      "sha256": "ee289d5cf0c8286c79629dd4704fd60ce48ed09b3a8752687372625485c87398",
+      "blob": "978fe13b9ebfeaeb35057e0a109be9bf4ab6cc99",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP05_R2_CORRECTION_MATRIX.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 7649,
+      "sha256": "6c87c22627ee98bdcc2160f94e60ee4c946438a2b7dc5f410fe3f77aa7a3a45e",
+      "blob": "e127fa95521a0a87a42570847ac02282c167f18d",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP05_R2_ENTRY_AND_ENVIRONMENT.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 1762,
+      "sha256": "c364588575ba4536b5aa0123a0fbcc40ba9f6f2ee4d336d5f00165f59fbabb0d",
+      "blob": "84e7d1c511fb68ccfd4ff20b930d61c8e59c5607",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP05_R2_PROGRESS.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 499,
+      "sha256": "7773384412070d7d0eeeb033c6058bf689c1f90eb5e521c22e7f4b326d496c6d",
+      "blob": "2fb3984adc9aced1f35d407bddc16abbdd096b81",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP05_R2_REMOTE_REFS_AFTER.tsv",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 2497,
+      "sha256": "2028a05366a9094fe2fb53b76ab6c33b16c225ef6cf5a1840e2d208f4fa7afcd",
+      "blob": "6aa285906d21b6d6752c31e74b7c1c943fddcafc",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP05_R2_REMOTE_REFS_BEFORE.tsv",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 2497,
+      "sha256": "410e97e24180f7c18467bca8084d6a8dc46e66e0c285f201c29e7a5d3a32d149",
+      "blob": "eb8e4cbb495f48dc7f6cac6b26ee827b08bc8b74",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP05_R2_SCOPE_VERIFICATION.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 6729,
+      "sha256": "6339413fb622ac5d81fd1b8db976260eee82249d4e06d52de700d24a5004c300",
+      "blob": "9bce33e9688c3d31c905f57e9b46899cc1f2ee4b",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP05_R2_VERIFICATION_OUTPUT.txt",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 46077,
+      "sha256": "204783fb8bf202fceb720c44d85291b41df8f67e6be8e9fe798b1b68997be46d",
+      "blob": "c551d10b7b4dba68226e30f6afb43aacbd0a463c",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP05_R2_VERIFICATION_RESULTS.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 46321,
+      "sha256": "422d8178489d3d5d636ab47cc69c86b4ce4fb4ea398be1f18afc61d9fe093268",
+      "blob": "f819aac75164cf98126247414f5115bcb970d119",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP05_REMOTE_REFS_AFTER.tsv",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 2497,
+      "sha256": "c10935823617e63c45743323e87c2b2d3963e140b47a83d49c942d1015afaa7a",
+      "blob": "172350742d6646f06884fc89a8c11381cebde429",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP05_REMOTE_REFS_BEFORE.tsv",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 2497,
+      "sha256": "c10935823617e63c45743323e87c2b2d3963e140b47a83d49c942d1015afaa7a",
+      "blob": "172350742d6646f06884fc89a8c11381cebde429",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP05_SCOPE_VERIFICATION.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 6151,
+      "sha256": "ddc110749aa3cdacd59e8097679973c05d252d12d24df66a3baede03adc37419",
+      "blob": "8349cf626a549f25010b6be8be28bd2cd53b6fe0",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP05_SOURCE_TRACEABILITY.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 169927,
+      "sha256": "8082f9c5293e98cb359c1a54a3f60ef9aac12b25f9a9bdb72617628e401d9e24",
+      "blob": "9095a25b9bea13bbbb2757c0357e8d10b0073f0a",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP05_VERIFICATION_OUTPUT.txt",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 27862,
+      "sha256": "e537adbd7cc91ca46cc09577a08c9d8d7dc48e7d70bcd2c1f13ff5073d95dceb",
+      "blob": "4eb0af97115b81df3cf031a364881f81bb87e19d",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP05_VERIFICATION_RESULTS.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 28104,
+      "sha256": "98653537a599a1b37a28a4739f670089dd2eadbd98a81dd67117499f425abafb",
+      "blob": "325635da6e83fa8bdab2878c91924a3ee17078d0",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP06_BRIDGE_OUTPUT.txt",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 4513,
+      "sha256": "f9bf00091e8b1674e853ae9e9255b421eb5605831448a816e8a7b006276c3254",
+      "blob": "d3db828da0c925aa5cd872db019b05690891e4be",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP06_BRIDGE_RESULTS.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 4513,
+      "sha256": "f9bf00091e8b1674e853ae9e9255b421eb5605831448a816e8a7b006276c3254",
+      "blob": "d3db828da0c925aa5cd872db019b05690891e4be",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP06_COMPOSITION_OUTPUT.txt",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 10432,
+      "sha256": "7530ba338ee5189af9fdeeff7703aff6890dfea53ef23451f1c31271561d4e9e",
+      "blob": "e6efd90312d06bb1f992c573a92917878199525d",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP06_COMPOSITION_RESULTS.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 10432,
+      "sha256": "7530ba338ee5189af9fdeeff7703aff6890dfea53ef23451f1c31271561d4e9e",
+      "blob": "e6efd90312d06bb1f992c573a92917878199525d",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP06_CROSS_COMPONENT_INVARIANTS.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 4104,
+      "sha256": "0db3696d1365ef446afc3a8499bc57151edcd1904f1bd604c34fc9ccc128e083",
+      "blob": "8d0cf266e30635af1dcf4c5b537598c31cb2e4f7",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP06_DEPENDENCIES_AND_LIMITATIONS.md",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 1370,
+      "sha256": "ffd69c51dd93ba52557515606af64563a5cba37324d961717433d8420d89de3e",
+      "blob": "92f0ac5ae642426ab07588dead7778dc54361a2d",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP06_ENTRY_AND_ENVIRONMENT.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 1801,
+      "sha256": "4496fb8adad0e16ac4e76a4a7b8a2ef92526bde0396c4299d0e67b9980055c45",
+      "blob": "0e5b420c99cb6970d1a1b0340842c3dc567c8eaf",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP06_INDEPENDENT_CENTRAL_ACCEPTANCE.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 3813,
+      "sha256": "608f63f05ac3b97b28ebd70f39db5ea79312b80fe4f6e9510c79c776c2ee3768",
+      "blob": "61e28bfc11d7f0d800ebf6b3b7990d48976e48ce",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP06_MISSING_RUNTIME_CONTROL.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 662,
+      "sha256": "fbd20c7d67f41a4fd109be1211215f6ccc91afd2dc4982eab7b867d6873e8f0c",
+      "blob": "de2e05107ca1e51781b6156012ccfad3e566c3fc",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP06_PROGRESS.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 657,
+      "sha256": "9170089f9c413925208f33d5cda1a5887bb0972216b68e94cb9a25709dba4fdb",
+      "blob": "967afe7e8a24fd625718a84f61c03a3d2b2bb7bd",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP06_R2_BRIDGE_OUTPUT.txt",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 9164,
+      "sha256": "06b66be1e7680f4b41ffa9774dd8180bb2ef3566fe5fe0b6cd65ea2a0ca17de1",
+      "blob": "25e8c063541b30877c1e62f400b84236c3df7c75",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP06_R2_BRIDGE_RESULTS.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 9164,
+      "sha256": "06b66be1e7680f4b41ffa9774dd8180bb2ef3566fe5fe0b6cd65ea2a0ca17de1",
+      "blob": "25e8c063541b30877c1e62f400b84236c3df7c75",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP06_R2_COMPOSITION_OUTPUT.txt",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 23615,
+      "sha256": "550e7fe90f641752c65244ce1dec3ea559e67c909bdc278518d11f9b58a449bc",
+      "blob": "b95fdbece4fcce1ddbe1aba6bbb2122ec65aebd4",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP06_R2_COMPOSITION_RESULTS.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 23615,
+      "sha256": "550e7fe90f641752c65244ce1dec3ea559e67c909bdc278518d11f9b58a449bc",
+      "blob": "b95fdbece4fcce1ddbe1aba6bbb2122ec65aebd4",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP06_R2_CORRECTIVE_REVIEW.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 1748,
+      "sha256": "197d7e5fa4c67863c794776214cc126e901753cf8b8c799be89272be986b9f98",
+      "blob": "179baa62b4a221876d98aaf8a2c75e2b31a0f669",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP06_R2_ENTRY_VERIFICATION.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 1281,
+      "sha256": "c8db9c8eb32518e6329046b3c2630895e573d0a39c74d157c6c3f98eadd00779",
+      "blob": "b7f3e4fd255eef3f9e51d4403ec670e8443bc811",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP06_R2_EXECUTED_COMMANDS.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 1756,
+      "sha256": "6c2041b4fba1da35bff3e4268b329852e8ed897568f8af0d994804f4813c20a7",
+      "blob": "76c03a04a2db917279a95e43f18829558a16f6f6",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP06_R2_NEGATIVE_CONTROLS.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 6432,
+      "sha256": "4e04d3553719deb74cf0c42595963e089c4911f8aa9624d754e405814e43a11d",
+      "blob": "bf4374c2ddc48b4eb4348b04241aa08da741e656",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP06_R2_PREREQUISITE_CONTROLS.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 8729,
+      "sha256": "a8a9b17bf5d95fb69db3ee5d53aee795f213ebfd9482544e96c038de28606f0f",
+      "blob": "11886af4892260125a0abaa1541e5d30c413683a",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP06_R2_PROGRESS.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 830,
+      "sha256": "d296aebc4a0151109efd50b2af632ddc702d964c326fb515ed86d1cacd265b75",
+      "blob": "8129c62f96a1c03c39f140c8fc1dbaa9a654e70c",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP06_R2_R1_DEFECT_REPRODUCTION.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 5391,
+      "sha256": "29b4eca2769cebce4daa0c9144b1251c7b71234fec45ce4128deb20bb0c91367",
+      "blob": "40db278bbda9b11bd7934537ee67982eda68cc71",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP06_R2_R1_DEFECT_REPRODUCTION_OUTPUT.txt",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 5391,
+      "sha256": "29b4eca2769cebce4daa0c9144b1251c7b71234fec45ce4128deb20bb0c91367",
+      "blob": "40db278bbda9b11bd7934537ee67982eda68cc71",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP06_R2_REGRESSION_OUTPUT.txt",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 23615,
+      "sha256": "550e7fe90f641752c65244ce1dec3ea559e67c909bdc278518d11f9b58a449bc",
+      "blob": "b95fdbece4fcce1ddbe1aba6bbb2122ec65aebd4",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP06_R2_REGRESSION_RESULTS.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 8061,
+      "sha256": "aa635998233a8423833c5f1f2830ce0796178f5ab78b3e2efbd4c676d834b1f9",
+      "blob": "1e1e41a639b1a07d37a684f06de777414064b797",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP06_R2_REMOTE_REFERENCE_ACCOUNTING.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 1477,
+      "sha256": "d13d5047be3baae8fe34a60c30bc5ab507fd9df0c77afbaf0b5df0a2d61c01db",
+      "blob": "b28b0af6e411872e0fb03f47edea067493316fe3",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP06_R2_REMOTE_REFS_AFTER.tsv",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 2497,
+      "sha256": "d8ccb05c24cf893973c42caf45fad2558dd1b46541832f5799943479dda4ad3d",
+      "blob": "0d76fda804ff839545f5c15433a4d555a014b5d5",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP06_R2_REMOTE_REFS_BEFORE.tsv",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 2497,
+      "sha256": "03fb61a351ee2d2e9a5a8c4c07168a950f465047bad2e471e2144b368bdc6241",
+      "blob": "d502299ae46c70c57a8174de5b05de7818b34a4e",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP06_R2_RUNTIME_IDENTITY.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 834,
+      "sha256": "3405136b8eb7d7b035d401b290f76f935150b09219c3cd454340ce136c3bbf6a",
+      "blob": "78080560e4eb38dd43718194dd3bb99bc2acaf65",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP06_R2_SCOPE_VERIFICATION.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 6898,
+      "sha256": "d96de85d01dece50aba5a3d6486b3dd1da2ff4172293c13e2cb623f1e2f4c5cc",
+      "blob": "8204881e8f71d4062578cfcca5af1ea8e2450c7a",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP06_R2_VERIFICATION_OUTPUT.txt",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 34578,
+      "sha256": "a6920b3950d34306cb5299e27b0c8a4c290a635e45aaaefc3872593beb73d008",
+      "blob": "f4ea774e8a0c2b3836d35c26b386953a1458077f",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP06_R2_VERIFICATION_RESULTS.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 34578,
+      "sha256": "a6920b3950d34306cb5299e27b0c8a4c290a635e45aaaefc3872593beb73d008",
+      "blob": "f4ea774e8a0c2b3836d35c26b386953a1458077f",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP06_R3_BRIDGE_OUTPUT.txt",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 10067,
+      "sha256": "afbb0255f2a368250b7d04397820ab559e82be684d63001306cff5fcd61b18d7",
+      "blob": "13216be2f924e8761abe9c75d10e296befd97d30",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP06_R3_BRIDGE_RESULTS.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 10067,
+      "sha256": "afbb0255f2a368250b7d04397820ab559e82be684d63001306cff5fcd61b18d7",
+      "blob": "13216be2f924e8761abe9c75d10e296befd97d30",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP06_R3_COMPOSITION_OUTPUT.txt",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 37365,
+      "sha256": "0cdcddb0f88da82775b7dd12982390a0ed7b999e36ee6df10a9fb959dd81cef0",
+      "blob": "782f75d30b23fbadc991fc7c41680960e3e99097",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP06_R3_COMPOSITION_RESULTS.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 37365,
+      "sha256": "0cdcddb0f88da82775b7dd12982390a0ed7b999e36ee6df10a9fb959dd81cef0",
+      "blob": "782f75d30b23fbadc991fc7c41680960e3e99097",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP06_R3_CORRECTIVE_REVIEW.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 1799,
+      "sha256": "8e3eece4528400007fda6936b18425277c745662e738439259e9d082d066e460",
+      "blob": "d09c2bb48c044b3a8ca8bb01bb765a6553ebb8d1",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP06_R3_ENTRY_VERIFICATION.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 1615,
+      "sha256": "5aee2c34516192a05c2bb77d33552dd1df873526901489826c62a66f4635f557",
+      "blob": "b17d4dd146b00c7edf391dc4fe4b670495d4eac1",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP06_R3_EXECUTED_COMMANDS.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 2008,
+      "sha256": "f628703bd62f6a69ba61e98a175802063b331505eb997b65301dcb6c25558050",
+      "blob": "1abdf771df97fcd4f30c7c04e78bce9660f3d832",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP06_R3_NEGATIVE_CONTROLS.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 11626,
+      "sha256": "0c7ec03b8e32fe52a4c8bdf122a772d5a469133e357b0f7e29c4a82b4c4cb41c",
+      "blob": "95d43e7d5f96e62be7fe5e9e8f46b71a995619c5",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP06_R3_PREREQUISITE_CONTROLS.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 12155,
+      "sha256": "d0ba95141c6550609787d9a85ec50aab036d78d944dd162a9f0832780de33909",
+      "blob": "a2fcc9b48bb11e5f939d32e39ffe0cb4bb6a6408",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP06_R3_PROGRESS.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 788,
+      "sha256": "dc30c20eb4753538f7f2e6bc92d3b164cc40b652f74057f59ec75744547524e2",
+      "blob": "097b195b2d601c524c76f9f2dcb438402736755e",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP06_R3_R2_DEFECT_REPRODUCTION.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 4591,
+      "sha256": "541bce019ec9d53593c3c4f25778e4c7fcacb875b29933a3f5dceae4b17a4d3d",
+      "blob": "23ed890751d6d2589f2151eb856ade11c8584d77",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP06_R3_R2_DEFECT_REPRODUCTION_OUTPUT.txt",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 4591,
+      "sha256": "541bce019ec9d53593c3c4f25778e4c7fcacb875b29933a3f5dceae4b17a4d3d",
+      "blob": "23ed890751d6d2589f2151eb856ade11c8584d77",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP06_R3_REGRESSION_OUTPUT.txt",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 37365,
+      "sha256": "0cdcddb0f88da82775b7dd12982390a0ed7b999e36ee6df10a9fb959dd81cef0",
+      "blob": "782f75d30b23fbadc991fc7c41680960e3e99097",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP06_R3_REGRESSION_RESULTS.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 8652,
+      "sha256": "8bc8ae8489e65483cdc76b313e10ff350a403f8d94c6c52f1f09ac06cc5c92e7",
+      "blob": "cc2f00a36b5373f77112dc314ded6d8f83e8494b",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP06_R3_REMOTE_REFERENCE_ACCOUNTING.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 1290,
+      "sha256": "28904c6a361bbdc64c2b902b5a3d8909b08fe5453a4a2c0f8b64d25cfed54834",
+      "blob": "218666696ce266d82f24eb24e80c4aa3488dce1e",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP06_R3_REMOTE_REFS_AFTER.tsv",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 2497,
+      "sha256": "ab77554618c8928f27ae9ee89272ca511f9da751f6c098b568dda494330ed250",
+      "blob": "eb351b6f253c029fdaf0e665f53385c6569439ac",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP06_R3_REMOTE_REFS_BEFORE.tsv",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 2497,
+      "sha256": "f0be74e00c344b3e132e337edc88c624e41aada96f010d45e67a23db1b263931",
+      "blob": "b4e57f42527ae6193a1b349ae09f47dcd3bca13a",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP06_R3_RUNTIME_IDENTITY.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 834,
+      "sha256": "3405136b8eb7d7b035d401b290f76f935150b09219c3cd454340ce136c3bbf6a",
+      "blob": "78080560e4eb38dd43718194dd3bb99bc2acaf65",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP06_R3_SCOPE_VERIFICATION.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 11140,
+      "sha256": "ac9f0b71a741b33f8676e891dc064c565cc25c7f149e8d506f8653c5913560c3",
+      "blob": "b1ee0c3e479712c2f1b2adc22b7ce8ef8d6783c7",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP06_R3_VERIFICATION_OUTPUT.txt",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 49304,
+      "sha256": "b5319593c612bcad7f8f90b2f9af7797dbd35c0b29c6a5501e06274c58a8d78d",
+      "blob": "7b941df0257f817ea0aa56c26afd9f94ee729c47",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP06_R3_VERIFICATION_RESULTS.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 49304,
+      "sha256": "b5319593c612bcad7f8f90b2f9af7797dbd35c0b29c6a5501e06274c58a8d78d",
+      "blob": "7b941df0257f817ea0aa56c26afd9f94ee729c47",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP06_REMOTE_REFS_AFTER.txt",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 2497,
+      "sha256": "2beb053d268a0b48cba1cd36b89475634e710d187a40c23094e2ae6ac74a31c5",
+      "blob": "312c1fe3a2133d09209958561cf4bdfa27437da5",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP06_REMOTE_REFS_BEFORE.txt",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 2497,
+      "sha256": "3b2777b30ba4f8047b76c1783109cb55a3aea118390c63f36e9cd8e062d91b95",
+      "blob": "91dbcc991c7f41913cea3585fe44589ec23d7985",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP06_REMOTE_REF_COMPARISON.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 643,
+      "sha256": "d24de7391e849de6e3757fd79b303937cdb015b050a7b9cd67a7264baf79113f",
+      "blob": "2017f291ec26827196a99ccc790f0e75bd2b7c0a",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP06_RUNTIME_IDENTITY.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 611,
+      "sha256": "d1cb370413be73d9914f4866ed09dc09a46832486b1d4be799123c086ffd71cc",
+      "blob": "42d5a1df642b1779f20f633da62f3ac84dde9786",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP06_SCOPE_VERIFICATION.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 2150,
+      "sha256": "26b1ea824c035b270b947022931f83322860d210d95fc58aa4b27a1b5c002ef6",
+      "blob": "979a7747b0c0543e88f4732c8c4772ef6bf80209",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP06_SOURCE_TRACEABILITY.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 1514,
+      "sha256": "81f4204909b4595455d4f403f38f562c32b737bce3cc4a9a9d76d9cb4e53bd16",
+      "blob": "65d3048fed2bc741c680e09e3d68241be37f9441",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP06_VERIFICATION_OUTPUT.txt",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 16696,
+      "sha256": "ac1ebcddb7a5c99ff4a8bd8acfc4e422360a2be24baeaa818c1117b4855660f8",
+      "blob": "aa7f4921658577eff51bd98d7939c962c15f6426",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/CP06_VERIFICATION_RESULTS.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 16696,
+      "sha256": "ac1ebcddb7a5c99ff4a8bd8acfc4e422360a2be24baeaa818c1117b4855660f8",
+      "blob": "aa7f4921658577eff51bd98d7939c962c15f6426",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/GENERAL_CENTRAL_SHARED_CONTRACT_DISPOSITION.md",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 1991,
+      "sha256": "8a5c0f33f050ea6cc466680ce4f4046438b226f0ccade90e0aa9b937907d6e09",
+      "blob": "b89237f91100957e90ece3eef726c407fd2b217e",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/GENERAL_CENTRAL_TTL01_DISPOSITION.md",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 1314,
+      "sha256": "1b76a88186aa64527ac016673f71d2e7a49be6daa91494328e77e6f100bfcc7a",
+      "blob": "94f2a51cb7508b0b278135b1f996c05c02e45062",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "evidence/GENERAL_CENTRAL_TTL01_SUPPLEMENTARY_UPDATE.md",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 1113,
+      "sha256": "ba0ce81aa21f336c1ed533d8da78dc59f30df27e0d8511d6e6f6dbc3902f5138",
+      "blob": "d7cd284b65534a228cf3c9d0c14c7e0ea1a653e2",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "hardware/AS_BUILT_INVENTORY_TEMPLATE.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 12760,
+      "sha256": "be2d026e569e489157a56163ffa9feb705411466b1dcb989a777e203b0f530eb",
+      "blob": "4f5fb5c06f65040f7e48ecf4cc2bc76fa2e530ee",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "hardware/CALIBRATION_RECORD_TEMPLATE.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 632,
+      "sha256": "b587e4a787feb4070ed6123d1ad45528dd271ef4b6038abf5c7fc8dd936c0691",
+      "blob": "a37df343cfd91f64dd4751429b61953a0374f669",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "hardware/ELECTRICAL_MECHANICAL_REVIEW_CHECKLIST.md",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 1565,
+      "sha256": "e07dfd863595b8f5c4f42eb8740ce22d7c14f74e7c23092656ce2569ec303579",
+      "blob": "15c34378b24a701f25daaa746f425288d614808e",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "hardware/HARDWARE_RESPONSIBILITY_MATRIX.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 63525,
+      "sha256": "870f766f6f27cbe6b4080f641a615953059c7c2b6412a41a254e4b3fbf414210",
+      "blob": "164739d2b6a255b71a320a06ae316dd44e84d5b3",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "hardware/MEASUREMENT_BINDING_MATRIX.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 39329,
+      "sha256": "3f83f342441d77a981b5844347cddbefd3670b88f307d49cf3529d677058a8a0",
+      "blob": "9c3ff68ebefa96ae542785833ec834f7a7728466",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "hardware/PIN_AND_BUS_MAP_TEMPLATE.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 1434,
+      "sha256": "f06576df4227fe4134045064590b52bd734339973dbf965c6a1b9e7ed8ced832",
+      "blob": "d1183d3c2587081efa9b2755d8bdb8e8c3d171b3",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "hardware/SENSOR_DRIVER_VERIFICATION_MATRIX.md",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 4235,
+      "sha256": "19d32615104b49faed2c878dbca666ecf6fb63f291bede8d8aa9e86b77ca7562",
+      "blob": "09bcbb952cc361bd70f364ddaaf0d9bd4ca80370",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "hardware/SIMULATION_VOCABULARY_REFERENCE.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 3120,
+      "sha256": "7dda3387cb9b29b53aca37d8d86a87b264150656a2cfb960e58ef50d674e6faf",
+      "blob": "1d2fb0e1ac6ac96698dc93285621f3b1d2d92444",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "indicators/FUTURE_G04_REQUIREMENTS.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 731,
+      "sha256": "d3c45581df7885b13a6a86ea490d6dd7d47f71849f2c19fd35504c24ba5f1540",
+      "blob": "2a967bb61215597f2a3f3dd125ac194b86c3ce2d",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "indicators/INDICATOR_SCENARIO_MANIFEST.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 18921,
+      "sha256": "efd2a8609c3a1c35f753fac4dba8bae3de14db74ac8be90170af87ee924c72e0",
+      "blob": "fc76374c94fff377a996f421a2ee64df7a9983ba",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "indicators/INDICATOR_STATE_AND_PRIORITY_MATRIX.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 1745,
+      "sha256": "ce5619288e8b14f6609c3f0102314ed2e3299edd2ef8d339af3bb32deba9201b",
+      "blob": "d2c4e34d1d8985d4cb7d67c934ffbc2fb14e2afd",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "indicators/INDICATOR_TRANSITION_TABLE.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 3638,
+      "sha256": "1f27e917d649f64321c35ca33c62cc41d04d34d94006f386e069f2b1f79e72cf",
+      "blob": "73b88b8d68c11f7cf3273595956fb6a3aa38f240",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "indicators/LOCAL_INDICATOR_AND_BUZZER_CONTRACT.md",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 5498,
+      "sha256": "6986807d54687e0222608c8cbb9f407560e0facb988044a5e204ddba3b143490",
+      "blob": "b343500b83de0ca9afbdea83aa21388c87d831ea",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "indicators/UNRESOLVED_INDICATOR_CONFIGURATION_TEMPLATE.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 377,
+      "sha256": "55d3166efa6bc740becdbc7f51977f94098ff2ba716670422d359d1daa61cc1f",
+      "blob": "393fce57ece5add2491fd95e45a42c6ca5db9075",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "safety/ACTUATION_SOURCE_TRACEABILITY.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 193337,
+      "sha256": "322c9120eef274745bb2a3c519ad32e541db4f05970fbcfe28cf62b0c7d79247",
+      "blob": "94efb7cc5261f324eeb3da5a18d0fecb4a39b71b",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "safety/COMMAND_ADMISSION_CONTRACT.md",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 5037,
+      "sha256": "8dcabd497589175140ee719ecd96409830abad84d0f9b46a29444c02398fae4d",
+      "blob": "b31e62975ae97a8dd16efad5bb23b25b74523782",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "safety/COMMAND_ADMISSION_MATRIX.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 4702,
+      "sha256": "fea66faaeec8b25dac0aedbc05c425cb4409f735709b40f77c99245e2dd53e6a",
+      "blob": "66399843263853174466217a01aad82c5966fdd6",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "safety/EXECUTION_IDENTITY_AND_DEDUPLICATION.md",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 4819,
+      "sha256": "e097f9b382ff4ab60744ce53e5742819b149599871f23402a9fd3783d13bedd2",
+      "blob": "aa1893effd33ba4d5a6eb48639623bee7c01c013",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "safety/EXECUTION_RECOVERY_MATRIX.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 6394,
+      "sha256": "08d8c0a7d97f025eec1388a6e0f00f9574a53b284f574d57490279705eedde70",
+      "blob": "e1d7b397deaebe70531c7cd151c62eac05549dea",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "safety/JOURNEY_ACTUATION_ELIGIBILITY_MATRIX.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 5651,
+      "sha256": "0734bf26c60bfb2ab6e13eb243734fa5961f59a9028fe6a33e0209e4f8905a0f",
+      "blob": "1f42901725c39f78913f52a2fdc2917f1fdf2be7",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "safety/LOCAL_SAFETY_FAULT_MATRIX.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 23003,
+      "sha256": "0409461d5a8b319223eea8c06363080ddd6e9909e417a5f755c89d4f48bab671",
+      "blob": "55acaf4ec2e242dd4816a604890f73d6eebc4684",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "safety/LOCAL_SAFETY_REQUIREMENTS.md",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 7532,
+      "sha256": "3c5f15c53b08270cec1c03c8d464574a51289c81f18d7ef80f7317fce59f9a26",
+      "blob": "460247789a616e1e26a9ebf9eded8e8be6cf832e",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "safety/PUMP_DELIVERY_EVIDENCE_CONTRACT.md",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 1250,
+      "sha256": "0807bfe934d1b32d3c92961b29d79635f2988c0bf0c41904364325c5fd527072",
+      "blob": "d67c16710b721fb62805c8cca5e76bf102ee67c7",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "safety/PUMP_STATE_MACHINE.md",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 4692,
+      "sha256": "769122c5484dde2ff2f7b3f2d6ffd518961fb426c0136188c3bdc303df11d555",
+      "blob": "35039e81eac82ef63a85edae7dac256d97d48b39",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "safety/PUMP_TRANSITION_TABLE.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 14875,
+      "sha256": "9a3dc5e00d5ac4ca9cfad9ec64942470e98584f2e079b0b405b977f09665b1f8",
+      "blob": "32940178f952df9d5e5967d7eb052665b1886628",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "safety/RECEIPT_AND_EVIDENCE_CORRELATION_MATRIX.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 2427,
+      "sha256": "fef13635efb6a705e9872607ee5682f679338ff65ef5ac528bb22d2c9e603bee",
+      "blob": "3b0639b4faec0e3da3d6cf1d1d09c21ded06a46c",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "safety/SAFETY_SCENARIO_MANIFEST.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 87142,
+      "sha256": "a5aa5ea1b381a71a4b71f54e5882ae57f1a67a764a60bc13bce480dbfe3c4bae",
+      "blob": "8220d0cc18adebb68e85b0f334feed6d86d01dc7",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "safety/UNRESOLVED_SAFETY_CONFIGURATION_TEMPLATE.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 792,
+      "sha256": "a980a51df90e363cc0c1b51264b59aa7e922b4899314629f8dfe80a1b1d043a7",
+      "blob": "5a31c4722dbc465bd49efd2d4f3f660d1f684def",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "safety/WINDOW_RESOURCE_ISOLATION_MATRIX.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 968,
+      "sha256": "842bbe74acfabc73365e65cbac6548fb788d83adfa5f1d451d3e505ca7d326ab",
+      "blob": "b7ccaa080fab83a761bdae394a61bad069e81715",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "safety/WINDOW_STATE_MACHINES.md",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 4067,
+      "sha256": "66c5289deca56fe58e926db826d019b90409dff56c1af6045a36e061188834b8",
+      "blob": "0f2a9a9b7bfc975c385d214c6b12d0dc4310cb9f",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "safety/WINDOW_TRANSITION_TABLE.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 11954,
+      "sha256": "75b71d84310f7c4fb718fcf67ac7684a9b6b749c1e0929a75b4f117589d96571",
+      "blob": "d4aa33005d120f16db9c974def8e5a70f3240251",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "schemas/README.md",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 534,
+      "sha256": "099769b53b17ae4785f2bfad0de3e63351284671ef0baeb59db28acf6a170705",
+      "blob": "be2b54e7bfd53cebf4f95aa78b0de5c60b5af68f",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "schemas/f01/v1/message.schema.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 14259,
+      "sha256": "1883f433b5b75c661b3055b7e9da48c607016983b4b1cea9cad6e6f39c816459",
+      "blob": "adc70f2190d9004baa1cab1ea7ca4167abcaa6c8",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "schemas/f01/v2/message.schema.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 26456,
+      "sha256": "646509361d236a0af0c7c3cbc8c9bd9fc1e99f1588e483b65e91542db0173d38",
+      "blob": "009f6eb949fbb264643949e561eaab9aa5a2f9c7",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "schemas/f01/v3/message.schema.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 35674,
+      "sha256": "5d3e43e992079c5cd21411bbde31c409578a9abb8a2e184677330332a9ba4648",
+      "blob": "09a0c1ffa40e466f3f9ef117c733260ae7431665",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "tools/build_cp01_r2_evidence.py",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 34478,
+      "sha256": "54781ac8e6a3a8a4a9c6067c8f3a7947cba21053963759c023884d464f53f0f0",
+      "blob": "cfb1834cace3573d560aceeedec619d54442b108",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "tools/build_cp01_r3_checkpoint.py",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 27948,
+      "sha256": "248882c98edaa8dc152807f3f07d9fbf5d734c0e0959cc39429d8bd4db4ee82f",
+      "blob": "62cef01973d48ca9917544256a690754f0cdb6e7",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "tools/check_cp01_r3_routing.py",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 2330,
+      "sha256": "45ff3f137af092a5d5f8fbefe0812c04ba3fbb1e2c5524820be5d472340f94bb",
+      "blob": "0680319cf7a3a2a8aa65049dab6aedd47a9f7e73",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "tools/check_cp01_r4_chain_boundaries.py",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 3664,
+      "sha256": "030e51039b013d2dd1f1222661ff1d937c5801fc709a4168048714401e23c609",
+      "blob": "dfafb818ec5d6b81c950ff4d90f42835c21bec81",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/README.md",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 972,
+      "sha256": "811dddf7424cb19e633c6c06620d38d53bbb9140c750c113918ccd9629f4d2d6",
+      "blob": "491e5146a630bb856fb7322bc9bdaaa149cb4155",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/VECTOR_MANIFEST.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 58743,
+      "sha256": "7017dcc5b9a98b12446d8c2cca740ffd4f2a5ae6875f62dd25141ca59e7bf2a3",
+      "blob": "21f88f6e9c17973507e412fcdd49fe9f1f055a6a",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/canonicalization/alternate-session.content.jcs",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 421,
+      "sha256": "1268ab89aeff9908833eb35dcb4f8c328e1cbb078d4f0ab270be269f02995f84",
+      "blob": "d978ebfca7d8c58f62e3ba468380d05666674a1e",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/canonicalization/alternate-session.wire",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 590,
+      "sha256": "9799740a2f16d5d44daa5c8b57e740a6bb5a1a5183a957c5deb87043fea7d0c9",
+      "blob": "bc6541c2da4f8e032ddff3b14a27053f0f2bae7b",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/canonicalization/boolean-sequence.content.jcs",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 424,
+      "sha256": "4aae47d82b7630bdc6af860a88c1f5eaf52eca9e64deba6d6473622570ecd3c9",
+      "blob": "258a20f475329cee7e2c0c9476ce1d2e87905673",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/canonicalization/extra-content.content.jcs",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 439,
+      "sha256": "354720c22acd773edf10035e6cc11e4040da59c1463873c061b50383421f6ed7",
+      "blob": "e9961f7f27d7fcd3fcfbe8694d1e826777e3b134",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/canonicalization/extra-wrapper.content.jcs",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 531,
+      "sha256": "f35cbdeb03726136c139e796489705184dc9c781e4be1629f306efd07de0a121",
+      "blob": "c13b8fce53317612bf4a8a7abf6e570074f89882",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/canonicalization/finite-fraction.content.jcs",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 423,
+      "sha256": "194532c9a3c536db689e227d4ece12bc806eff0f544e118e876f1426e5c41cd2",
+      "blob": "25164fc342477bb95d4a16e1efb49b8551e166aa",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/canonicalization/finite-fraction.wire",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 579,
+      "sha256": "813be789660d704fabaaed70908920f86f0603624a389d05bd155c19fd54869a",
+      "blob": "644ff4926cca359fadacf540d61a782e98c191ac",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/canonicalization/invalid-timestamp.content.jcs",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 420,
+      "sha256": "b016d5c6c53f6d75d27c87815b0a16a0d8b46c7afaaa3a6dbdd17a576d79846a",
+      "blob": "8d938b573a04a0a54a6e8e069a0558de75bc32ce",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/canonicalization/key-order.content.jcs",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 421,
+      "sha256": "1268ab89aeff9908833eb35dcb4f8c328e1cbb078d4f0ab270be269f02995f84",
+      "blob": "d978ebfca7d8c58f62e3ba468380d05666674a1e",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/canonicalization/key-order.wire",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 576,
+      "sha256": "8114f88bca333414be8e7e6454a76df7ac5eed0b73ef4337431a22239ce9a1a4",
+      "blob": "8374a1dd485af58ab3b84d73ab03704d27ac862b",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/canonicalization/legacy-operation-kind.content.jcs",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 707,
+      "sha256": "a2e6b05d882ea212b9c97a88067967b558a3c46c18ebb03293e512918dd56ac6",
+      "blob": "62bf3174872290edbf2e79e1f903298baea2832e",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/canonicalization/legacy-pulse-count.content.jcs",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 522,
+      "sha256": "439bcc81057e560b790722ff1ea1a783bf25d90ab516cb29b2d0260cc303937d",
+      "blob": "1682f35ca59f94aeee6a9d0fc40e849aef9fa276",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/canonicalization/legacy-servo-degree.content.jcs",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 520,
+      "sha256": "8a447cd9ccc9b0eda210031ba33ac40d1953912005804099b9c525c19482a061",
+      "blob": "80e4a6b0b14241f08ea03974f0340b8c4fedf6fc",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/canonicalization/missing-node.content.jcs",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 398,
+      "sha256": "8484b59949a5f5fc84d7983946daf99acc997e52c1633a2b18e360d88aa01a94",
+      "blob": "850a6b8d1631a3b1dc2c86e7ce366cf6b452b490",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/canonicalization/negative-zero.content.jcs",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 420,
+      "sha256": "a4af5a28aee947a7ef7acdaaf95717fc4943da2e80cda818193fd887aa66f057",
+      "blob": "4240f0785f60e68e52746c717dbc9037ca416ac2",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/canonicalization/negative-zero.wire",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 578,
+      "sha256": "782e005dd240719f5662ea4b6cac711941eb96304951e232c0865d21b2f6a3b3",
+      "blob": "ef1a8eec8e97c0ce4af3bbeea9858b8a5f8bfdfb",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/canonicalization/resource-intent.content.jcs",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 537,
+      "sha256": "09eb2fc3cbc0102a636cd773ad04722d20311a343659d5e2df4907bd88378874",
+      "blob": "0fc4a03357e9c6ac1aecd5f17596d3fe3796caf2",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/canonicalization/safe-integer-limit.content.jcs",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 435,
+      "sha256": "3fcaab2e766185d6f3f216c8e585bc7b3f0e267dd6a8fafac2e219ce88e5a1fe",
+      "blob": "29e3728f50791fba7e17264b6f960debb1cf7e06",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/canonicalization/safe-integer-limit.wire",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 590,
+      "sha256": "8491c9d30d3a7cefc60bc6c8f72fd4b9903fcb948f8e565ad842915439dc693a",
+      "blob": "ba12d9aa96a2d773cbfe315b7cfbdbc49778cae2",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/canonicalization/unicode-escaped.content.jcs",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 326,
+      "sha256": "c2fd76c98c65ef9cc3e634ccc635ba6480dddac2d4b2d39bc14e479808b34970",
+      "blob": "f1e120b063a7a4968834d845b5bdac64604ba3a5",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/canonicalization/unicode-escaped.wire",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 488,
+      "sha256": "17cbd858c84b452f46c7044a5746bcfe304ddef5812beb5228e2b73adb72e21a",
+      "blob": "d69b445ee36b83b43bf7ed129b6058d95571b2f6",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/canonicalization/unicode-key-order-probe.json",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 389,
+      "sha256": "5ecea94d876105e57db7bcd66f54fbc74a9a13fbdceaf630a44420efae967f71",
+      "blob": "bbbd099d4d2df1bedb0df44d369a669e84eb1ae6",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/canonicalization/unicode-literal.content.jcs",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 326,
+      "sha256": "c2fd76c98c65ef9cc3e634ccc635ba6480dddac2d4b2d39bc14e479808b34970",
+      "blob": "f1e120b063a7a4968834d845b5bdac64604ba3a5",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/canonicalization/unicode-literal.wire",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 472,
+      "sha256": "fe87fe990874693f398b0acb35c506b69f1e8565453ba799dc9e187032ea9c06",
+      "blob": "3e6cedabccd50bc8f1fd0de7db005b1eceeaf95d",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/canonicalization/v3-ack.content.jcs",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 402,
+      "sha256": "a7f702400cd78d2a5bbae7a9302ff295db490410d88a5e9b858ad2305fe87f6b",
+      "blob": "30ff70bdb4b4580c7809610ba17369e74212dcba",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/canonicalization/v3-ack_window_b.content.jcs",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 402,
+      "sha256": "9355e6c47b1bfa69f4a3276dafcde1b5c822dc6a319ea443f0d143de8f91606f",
+      "blob": "4c78bc130d780caffaa324463522a208608494cf",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/canonicalization/v3-capture_request.content.jcs",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 378,
+      "sha256": "4fdad5af9903890d1f21f95ab2dd2f2c3ab6a87ae2b894cfbb0f2fa0b4af6285",
+      "blob": "e9833f89701197d6d63157afad85b824117304bf",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/canonicalization/v3-capture_status.content.jcs",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 357,
+      "sha256": "c038b27c27792e6788ad740897efbe689af4c0b7330ac871810ad79dcb9b3869",
+      "blob": "4d7947d4ee8f4034cc1e4caa82165a416e91e183",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/canonicalization/v3-command_pump.content.jcs",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 531,
+      "sha256": "f35cbdeb03726136c139e796489705184dc9c781e4be1629f306efd07de0a121",
+      "blob": "c13b8fce53317612bf4a8a7abf6e570074f89882",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/canonicalization/v3-command_pump_stop.content.jcs",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 512,
+      "sha256": "dcd2863875748c764ba815df7528d882aa4ca4ca260bbb0a24144873e3c8b6c4",
+      "blob": "97a2dae68e7b19cc0d0973a14325235cdee306c4",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/canonicalization/v3-command_window_a.content.jcs",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 547,
+      "sha256": "7ad0f557eec64ae863d07fd6fa9aaaf0fc15378584729354218b566d6687f142",
+      "blob": "1a720d4a5bd7e862f2bea1fee14fa3763d0a18de",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/canonicalization/v3-command_window_b.content.jcs",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 549,
+      "sha256": "e5df98cce390c9af87926cdf388822340aaafa952343eb0d3a38cd29fcf67374",
+      "blob": "6b3760a9aed49f3240cde606946a3f4193b0a1e8",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/canonicalization/v3-heartbeat.content.jcs",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 323,
+      "sha256": "f5c5a368c8f780588d34649ec37cfd371df49d1bbf5282f2517206761b72e915",
+      "blob": "f0d9dbecaeac1f0c10978883c83522b7a66115d4",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/canonicalization/v3-image_receipt.content.jcs",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 509,
+      "sha256": "09992b2bb3e24cb32a809259ef42bbef7184610b9ea2fa8740b9b82cde80498e",
+      "blob": "b6c43321e7f5f8321d8af07afa57d9821de20b14",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/canonicalization/v3-image_upload.content.jcs",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 456,
+      "sha256": "f5f721f3c84a87c597a241ed1f313afc86eab8add7b4ef232081c05440323069",
+      "blob": "fe2ba63526db6b0841ca841f73a626007d46c1cd",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/canonicalization/v3-operation_evidence.content.jcs",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 707,
+      "sha256": "c74584c64a7b8c85ea7e9c76932916f873f60d57c4c0cf3420ee4d7d866f32bf",
+      "blob": "3500c2910c5fb93af9bfa93a0ccd213de0de4274",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/canonicalization/v3-result.content.jcs",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 763,
+      "sha256": "36c7a575bc9faf623b55d7575ab648b06520150f5b8af1026a6a7e0e219685e0",
+      "blob": "812cd3f6ed888a5a1a1b0a07b978f8164d2cdecd",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/canonicalization/v3-result_pump.content.jcs",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 731,
+      "sha256": "cfd2f40e1b28e7c73a97c71650230378815ae3270a72347e25de4087621e99f2",
+      "blob": "e8b0950904c6910e1280430b2f138c4fa8c66f8e",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/canonicalization/v3-result_pump_stop.content.jcs",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 737,
+      "sha256": "1f34c332d3104f3652d905fe30fc1631b5a38d78df37a4457e4d958691afed11",
+      "blob": "8633cbe72001d030aa854f4f9423eaeddf3861f1",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/canonicalization/v3-result_window_b.content.jcs",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 765,
+      "sha256": "e86c6d797234d7462969c9f1e3d016d3ac7de99979cb693064e284ccef389f71",
+      "blob": "f28e6584f134e6a4e30c104539ce997c3ff3f525",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/canonicalization/v3-telemetry.content.jcs",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 421,
+      "sha256": "1268ab89aeff9908833eb35dcb4f8c328e1cbb078d4f0ab270be269f02995f84",
+      "blob": "d978ebfca7d8c58f62e3ba468380d05666674a1e",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/canonicalization/whitespace.content.jcs",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 421,
+      "sha256": "1268ab89aeff9908833eb35dcb4f8c328e1cbb078d4f0ab270be269f02995f84",
+      "blob": "d978ebfca7d8c58f62e3ba468380d05666674a1e",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/canonicalization/whitespace.wire",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 814,
+      "sha256": "f19bb8ab4f006963a18e70d7c9d1478e61a11cc1b8a71165f794895ec7fe6a25",
+      "blob": "3027a357778e5d720fb455ff045bb97672fbd727",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/canonicalization/wrong-digest.content.jcs",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 421,
+      "sha256": "1268ab89aeff9908833eb35dcb4f8c328e1cbb078d4f0ab270be269f02995f84",
+      "blob": "d978ebfca7d8c58f62e3ba468380d05666674a1e",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/canonicalization/wrong-direction.content.jcs",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 423,
+      "sha256": "ae714337647b6f27e1e0e1c212eddf3d6f272690ebca0cb42efecc16e3a5fe9e",
+      "blob": "2bdeffb4205821b5148de665d012865712fa1519",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/canonicalization/wrong-explicit-version.content.jcs",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 421,
+      "sha256": "1268ab89aeff9908833eb35dcb4f8c328e1cbb078d4f0ab270be269f02995f84",
+      "blob": "d978ebfca7d8c58f62e3ba468380d05666674a1e",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/canonicalization/wrong-stream.content.jcs",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 421,
+      "sha256": "ce023ed59acc4b85de3546dcdcb8bf5d864382b7a6cfa70a8c8172f89159b11f",
+      "blob": "9f244c5854bc46f9b98f4525cbe7c180315dc703",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/invalid/boolean-sequence.wire",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 579,
+      "sha256": "7135e9d7dff1ea3c2695ac95d23a7ca147624c359ef10a4485ef11ac3073693d",
+      "blob": "3a2c0c9792025f0d2359092ff5d39727704f81ee",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/invalid/content-only.wire",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 458,
+      "sha256": "99b25fd34aee3bd1bdbc2f37ed893c2a7c25d959aea05f3071dd2832bc5ecc7f",
+      "blob": "f4dc6e9017a5d4c46f39e6b99c9cf39b24984534",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/invalid/duplicate-key.wire",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 601,
+      "sha256": "0fda19c6f8866c36d77ddd42b71424325ed744788797838de327243117293c1a",
+      "blob": "b8a5aa161b4ff0033830d69c6c47e9434e315589",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/invalid/extra-content.wire",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 596,
+      "sha256": "c5c7b5138bbc52a0af6166636750f1911e11d1a9eaf5b419a356f8e876b205cb",
+      "blob": "d5942a7d95a13b5bebf0c40793a6307a5ef07560",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/invalid/extra-wrapper.wire",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 717,
+      "sha256": "3a6481e6b90b39b408b9f50f2b502a5d3cd26aaac83e68c0bf3f0b4b84207d23",
+      "blob": "8bc2f1ff893922438bc760e9958ef9a56a188638",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/invalid/invalid-timestamp.wire",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 575,
+      "sha256": "ba02a240c76d5a3e63101a691f7e624506e3d61131ddcf34af84bf29bb57e816",
+      "blob": "0940dfb47f2ceab916f35a985cb89ec24c40f05f",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/invalid/invalid-unicode.wire",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 16,
+      "sha256": "082ab20c47779059d5c223b7152e99e5f40181aee5ec51984b2de7ae33bcabb0",
+      "blob": "4d8418a00aba8b6504ba4c39f9e80577d9164dc5",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/invalid/invalid-utf8.wire",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 1,
+      "sha256": "a8100ae6aa1940d0b663bb31cd466142ebbdbd5187131b92d93818987832eb89",
+      "blob": "ce542efaa5124a0437f0c4db329d7ec4b7ba70a7",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/invalid/legacy-operation-kind.wire",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 876,
+      "sha256": "54186970caca10261394fb2bbffc15eacadeaf648237a0d859de3af72b32623c",
+      "blob": "f399b33d2b72e57c5b6ab50092d77d6e82b47406",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/invalid/legacy-pulse-count.wire",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 681,
+      "sha256": "82f09dc815599f6826b0dc7e0fd59d7af744c00e376add1c32c736af746c1242",
+      "blob": "9a0f9f3a2ed2ecb217c1312c77b933acd6ffc8b4",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/invalid/legacy-servo-degree.wire",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 679,
+      "sha256": "7a60a14a362007861e6dd7b985d5b74fd3ccd503796463cda0d03848c927e7fc",
+      "blob": "bdb2aed02bcdb3ebc9a26e7625ceff838b25979c",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/invalid/missing-node.wire",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 551,
+      "sha256": "5f878397ce0a4a889c8310cfa05dbc8d503eeae676dbbd27b70da8bbef3586a9",
+      "blob": "3359bb944f22aab11efb9b1a24c8a8f8ae2bbb5e",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/invalid/nonfinite.wire",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 11,
+      "sha256": "9854d95dfc8232a2b53e375567c27f787f4f39e7975acbd564706daa0ba1fbd3",
+      "blob": "aebe23efc89e3d26ca7760c9e5afc2e2ce3d25a9",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/invalid/oversized.wire",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 65537,
+      "sha256": "1abe08ebecf1c18cab71f6fe28aaddf20268f85bad78bb9a72f88ca47c874662",
+      "blob": "1b12ad8b6a5c14aef4c17bce1517009d37342155",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/invalid/resource-intent.wire",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 698,
+      "sha256": "aed604caa5dd733ab0fc356d14a586811232a372e416de68313eb300b60d150c",
+      "blob": "947d99009e65e47af8a7d52635f016fc7c9db5cd",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/invalid/unsafe-int.wire",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 24,
+      "sha256": "c1ab7f58967c0ca621be23e7825ed706f43b33add49c4d768b896e9c6f28ed09",
+      "blob": "cde974ce6a9da3d35948604a3069aee1ab683581",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/invalid/wrong-digest.wire",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 576,
+      "sha256": "e905a967adc6147997d4159eb1e0cccfb29e764b192c0de114e92751d747bbd4",
+      "blob": "754f8f84f2965936c1f7618c11e5e792cc3190ca",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/invalid/wrong-direction.wire",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 578,
+      "sha256": "ba2c0c6e855f3e80fbde5a7c3cafa9b2f2ca5f49a1a478a5c1d8536bbf0508f0",
+      "blob": "629eeeffe91a2341e29580fb742bf8645589043b",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/invalid/wrong-explicit-version.wire",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 576,
+      "sha256": "2e2c14f9b5825acd36718a2541162ccb015597ec6b3ff61f2cfc77697f4dad41",
+      "blob": "2d3417491e22732944ecfad3309192eda58df804",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/invalid/wrong-stream.wire",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 576,
+      "sha256": "172f2090e1818d08e16a422341b1b9f59fa8e332f042f1b5f85b3c241c8c7d8e",
+      "blob": "4d4b529447f98b43c967e6eaaab1baaad2df0bea",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/valid/v3-ack.wire",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 550,
+      "sha256": "4369c8b0ebc13c0ecfabe48c9a1cfbcf31a6519e426008e1eef02f70cbb61955",
+      "blob": "9f152da35ce2ee195710e05d7573782da838b2df",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/valid/v3-ack_window_b.wire",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 550,
+      "sha256": "5b501ef3357acbf3ed7e1ab6e61cfeacb489e1613fcb7babdd597da8a8cd1a02",
+      "blob": "bbc45790d17a27431897b30be5f291e0157a6ff3",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/valid/v3-capture_request.wire",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 524,
+      "sha256": "f149388c6432fe16396504e4268522b39a002410b24e619b091ef62775a8ab93",
+      "blob": "ee8ce48d6eb854ebd3158bfbbac3791a7276f7b1",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/valid/v3-capture_status.wire",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 503,
+      "sha256": "91946cffae851065e9629c615cadef579f55a9fcf9b00ae9588fab429c38f775",
+      "blob": "3fad27cc05a43cf5121f0c4dedebe49f292a7a22",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/valid/v3-command_pump.wire",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 692,
+      "sha256": "ffb4749a00ced3c64ee91e565dd78082ef7223e23f21af2f1844497ed39038d7",
+      "blob": "8001cc54fe6d8b09372db572d632029f15f961d8",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/valid/v3-command_pump_stop.wire",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 670,
+      "sha256": "6c88602fe8b6189380ff603a7fcb26eea3a60a3bd3e1312b9f10d07cd33f76b2",
+      "blob": "05e28513b0740de30b9b7040c9c97b76a1883e9a",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/valid/v3-command_window_a.wire",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 706,
+      "sha256": "049fe70fb9bc438215301b8ba8ec735bf7ef4c5a174fb88b4d662341425847af",
+      "blob": "281bfcbeeeaf80aeafb98d8fb7abbee0c3af1a82",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/valid/v3-command_window_b.wire",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 708,
+      "sha256": "4aad56b080030ac06a4884a99eb0525a001fd1c59135cf73145ee9b4d3ac5e40",
+      "blob": "ac0cbec796e87f0d109e838707e429dcf0cb0ba1",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/valid/v3-heartbeat.wire",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 469,
+      "sha256": "cde15fa8de77e2b03d2ec4fc37b9a55c933222ef881560c05c702e6ced59ff06",
+      "blob": "d004524895b39458b06d93f30972be247c46dd9a",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/valid/v3-image_receipt.wire",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 663,
+      "sha256": "80cbc66261e906d70f0fb217fae8486f6b848c834fe57a0fb24f0fd05dde228b",
+      "blob": "486ae54bf05f4186f39bbf39a47faa8864c06321",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/valid/v3-image_upload.wire",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 606,
+      "sha256": "b00ebff1260993a1b0dbbfadf15f0dd37ea3aa99a2612095b8b66e312f6657d3",
+      "blob": "cecdf3b994be7554f6d4c2cd6b6872157417872e",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/valid/v3-operation_evidence.wire",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 876,
+      "sha256": "99090305320805abcef60b4275948e120c6d6b00dfb604c43f66d31267ee8ed8",
+      "blob": "503519bd4c391439671eabb6cc32c3d438266ef7",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/valid/v3-result.wire",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 932,
+      "sha256": "be601a0d6f57d3170cddbb5934c750512a60b4bf94e01e00da80142618dd3da5",
+      "blob": "5bb9fa4fdae4ca168a1da301a5aa0d25b0317af0",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/valid/v3-result_pump.wire",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 900,
+      "sha256": "3d836156c171a2262df544e596cfba19ecbbd89679bb9686b0de85015ba43129",
+      "blob": "12c2b76059c78fb634ae26ff06a9316df74f26c2",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/valid/v3-result_pump_stop.wire",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 906,
+      "sha256": "a9e0f200ff2ef01d07e45f2e307397441e657ec90d32c6c665201326fce458c9",
+      "blob": "1025b1414b50e811bc5a23b18af3e0d18476c70d",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/valid/v3-result_window_b.wire",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 934,
+      "sha256": "48129d5d3b44925bb4203e891dfd1f34559dd360542c367031553f42641658d0",
+      "blob": "2e95c14eeb7f0900df1a71bd87878565c9673e4b",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    },
+    {
+      "path": "vectors/valid/v3-telemetry.wire",
+      "official_subject": "f403a7cc9792388277b1a115dd1da71939e3a851",
+      "bytes": 576,
+      "sha256": "2e2c14f9b5825acd36718a2541162ccb015597ec6b3ff61f2cfc77697f4dad41",
+      "blob": "2d3417491e22732944ecfad3309192eda58df804",
+      "qualification": "Accepted within its original scope, not target/shared/physical approval"
+    }
+  ],
+  "acceptance_records": [
+    {
+      "decision": "CP01_ACCEPTED_WITH_DOCUMENTED_QUALIFICATIONS",
+      "issuer": "INDEPENDENT_P4_LANE_CENTRAL",
+      "scope": "SOURCE_AND_INTERFACE_CENSUS_ONLY",
+      "base_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "accepted_candidate_commit": "ab4131fcc11969a0d65070cfd0473d8ed46a0372",
+      "accepted_candidate_tree": "3dede71b95ce447d0eb7819483cbfde7b6b9db02",
+      "accepted_candidate_parent": "a193652e3a7708bb57041d23c05246ddb5025562",
+      "actual_uploaded_patch": {
+        "bytes": 2668010,
+        "sha256": "0939723f9a4d87f9da749ca3d1d5d24e819eb9dd9ccc2eb60834e3bf9a316f67"
+      },
+      "independent_checks": {
+        "isolated_patch_application": "PASS",
+        "full_git_tree_match": "PASS",
+        "candidate_files": 73,
+        "manifest_entries_verified": 72,
+        "json_files_valid": 41,
+        "git_diff_check": "PASS",
+        "incremental_paths": 11,
+        "historical_evidence_preserved": true,
+        "protected_refs_unchanged": 25,
+        "authenticated_readback": "PASS",
+        "crosswalk_records": 768,
+        "relevant_including_aliases": 673,
+        "unique_relevant_records": 421,
+        "unresolved_reported": 0,
+        "duplicate_artifact_entry_ids": 0,
+        "closure_ledger": "5 qualified closed, 0 essential open",
+        "source_pin_spot_checks": [
+          "V3:758b102668f8ba2816d4d53d72ea17861a4478c2",
+          "V4:dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+          "A4 inventory:61c178c8f9f4b840b8051c2a44b7407cf51a2a0e",
+          "F01:33b3d6330de56f6df14e97790a25e30c21a0f45f",
+          "G7:7df7760efdfc33c0cd306c7b329680b04690c164",
+          "G8:e9abae866aa6243f5a3c83a158ef5400297adc00"
+        ]
+      },
+      "verification_qualification": "Independent review of actual candidate bytes, ledger, crosswalk counts and selected source pins; not a fresh exhaustive reread of all 421 records or independent rerun of Arena's 628 historical host checks.",
+      "historical_host_checks": 628,
+      "new_tests_executed": 0,
+      "future_dependencies": {
+        "SC01_SC04": "OPEN_FAIL_CLOSED_GENERAL_CENTRAL_OWNED",
+        "G03_G04_F05": "PENDING",
+        "native_firmware_and_physical_qualification": "NOT_ACCEPTED"
+      },
+      "cp01_accepted": true,
+      "cp02_authorized": true,
+      "cp02_scope": "VERSIONED_DEVELOPMENT_PROTOCOL_AND_WIRE_CONTRACTS_ONLY",
+      "lane_accepted": false,
+      "project_accepted": false,
+      "firmware_contract_freeze": false,
+      "live_interoperability_accepted": false,
+      "physical_actuation_authorized": false,
+      "production_source_change_authorized": false,
+      "merge_authorized": false,
+      "arena_remote_push_authorized": false,
+      "next_action": "P4_CP02_PROTOCOL_AND_WIRE_CONTRACTS"
+    },
+    {
+      "decision": "CP02_ACCEPTED_DEVELOPMENT_REFERENCE_WITH_DOCUMENTED_QUALIFICATIONS",
+      "issuer": "INDEPENDENT_P4_LANE_CENTRAL",
+      "scope": "VERSIONED_DEVELOPMENT_PROTOCOL_WIRE_CONTRACTS_ONLY",
+      "package_version": "0.1.0-dev.1",
+      "base_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "accepted_candidate_commit": "88dc10396aca047f39d1cda75242d86dbcdad822",
+      "accepted_candidate_tree": "8b2a5a321e4e8cc17d4e0005ea1fd32cce409b62",
+      "accepted_candidate_parent": "6042b2ab67ba0958d3bf9edc7509bafa77c3afd2",
+      "actual_uploaded_patch": {
+        "bytes": 3170194,
+        "sha256": "6224f9588cb751992336923eb6a60c28ee9b4a887d9671234d3c25a1c682b47f",
+        "qualification": "Platform text transfer replaced the intentionally invalid one-byte UTF-8 vector with U+FFFD (3 bytes). Isolated git application initially yielded 183/184 matching manifest entries. Exact original recovered uniquely by enumerating 256 one-byte values against committed SHA-256, then matching original Git blob and full candidate tree before publication.",
+        "recovered_vector": {
+          "path": "vectors/invalid/invalid-utf8.wire",
+          "original_byte_hex": "ff",
+          "sha256": "a8100ae6aa1940d0b663bb31cd466142ebbdbd5187131b92d93818987832eb89",
+          "git_blob": "ce542efaa5124a0437f0c4db329d7ec4b7ba70a7",
+          "bytes": 1
+        }
+      },
+      "independent_checks": {
+        "isolated_patch_application": "PASS_WITH_EXACT_SINGLE_BYTE_RECOVERY",
+        "candidate_full_tree": "EXACT_MATCH",
+        "manifest": "184/184 after recovery",
+        "json_files_valid": 56,
+        "git_diff_check": "PASS",
+        "scope": "P4 only",
+        "incremental_paths": 118,
+        "candidate_files": 185,
+        "protected_refs_unchanged": 25,
+        "source_and_schema_blob_pins_verified": 25,
+        "exact_copied_schema_blobs": 3,
+        "wire_hashes_verified": 45,
+        "positive_schema_checks": 25,
+        "schema_dialect_checks": 3,
+        "canonical_file_hashes_verified": true,
+        "cp01_acceptance_blob": "2491bee828a642319f740193b4e27d2f9e04f07a",
+        "general_central_decision_blob": "b89237f91100957e90ece3eef726c407fd2b217e",
+        "authenticated_candidate_readback": "PASS"
+      },
+      "arena_reported_package_checks": {
+        "executed": 91,
+        "passed": 91,
+        "failed": 0,
+        "skipped": 0,
+        "blocked": 0,
+        "qualification": "Actual reported pinned BASE validator/RFC8785 supplementary host run; Central inspected result records and runner but did not independently rerun it because the isolated pinned environment/dependencies were not available in Central's container."
+      },
+      "independent_schema_checks": {
+        "executed": 28,
+        "passed": 28,
+        "qualification": "3 Draft202012 schema dialect checks and 25 positive vector schema validations; not strict wire validator, consumer or target execution."
+      },
+      "historical_cp01_checks": 628,
+      "structural_v3_kinds": 10,
+      "wire_vectors": {
+        "valid": 17,
+        "invalid": 20,
+        "canonicalization": 8,
+        "jcs_only_probe": 1
+      },
+      "future_dependencies": {
+        "SC01_SC04": "OPEN_FAIL_CLOSED_GENERAL_CENTRAL_OWNED",
+        "G03_G04_F05": "PENDING",
+        "TTL_01": "OPEN_SHARED_TRANSPORT_FINDING_FOR_GENERAL_CENTRAL_REVIEW",
+        "native_and_physical": "NOT_QUALIFIED"
+      },
+      "ttl_finding": {
+        "base_blob": "aafa8f1a1ddae00dd6e5f9ffbb58ac46ccd8443e",
+        "base_range": "687-697",
+        "reviewed_central_snapshot": "c23027570194bfbb853ee40bd17310ae8d78a2ce",
+        "central_blob": "39f9767c8d43aee2ffc176755b63dcd3350e45a7",
+        "central_range": "844-854",
+        "finding": "If MQTT5 PUBLISH expiry property construction fails, dispatch catches Exception and publishes properties=None. Source-level observation, not runtime reproduction.",
+        "required_shared_review": "Require fail-closed behavior when expiry property cannot be constructed, no unqualified transmit; prove broker-observed remaining TTL and injected property failure in a permitted test. Device expiry checking remains independent; no backend edits by P4."
+      },
+      "cp01_accepted": true,
+      "cp02_accepted": true,
+      "cp03_authorized": true,
+      "cp03_scope": "HARDWARE_MEASUREMENT_AND_TWO_FIRMWARE_ARCHITECTURE_DESIGN_ONLY",
+      "lane_accepted": false,
+      "project_accepted": false,
+      "firmware_contract_freeze": false,
+      "live_interoperability_accepted": false,
+      "physical_actuation_authorized": false,
+      "production_source_change_authorized": false,
+      "merge_authorized": false,
+      "arena_remote_push_authorized": false,
+      "next_action": "P4_CP03_HARDWARE_AND_FIRMWARE_ARCHITECTURE"
+    },
+    {
+      "decision": "CP03_ACCEPTED_ARCHITECTURE_DESIGN_WITH_DOCUMENTED_QUALIFICATIONS",
+      "issuer": "INDEPENDENT_P4_LANE_CENTRAL",
+      "scope": "HARDWARE_MEASUREMENT_AND_TWO_FIRMWARE_ARCHITECTURE_DESIGN_ONLY",
+      "base_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "accepted_candidate_commit": "69deaec51a93cb02a1953c3a9ddecd7ae5ddb73f",
+      "accepted_candidate_tree": "69e3ca94309bb5c87d11e977b13a98b7c6a805f4",
+      "accepted_candidate_parent": "6e12df64ea821703b0d2c5376fa097082bc54d6e",
+      "actual_received_patch": {
+        "bytes": 3648605,
+        "sha256": "25dd2833208820ce6c7c0793793c0aa5a574834aa6b1e451e4ce71d6ac028f71",
+        "qualification": "Cumulative platform patch again replaced invalid UTF8 byte ff with U+FFFD. Restored exact accepted one-byte vector in isolated index after checking manifest SHA256; publication reused already accepted remote blob. No vector change."
+      },
+      "independent_checks": {
+        "isolated_patch_application": "PASS_WITH_EXACT_BINARY_VECTOR_RECOVERY",
+        "manifest_entries_verified": 216,
+        "json_files_valid": 71,
+        "git_diff_check": "PASS",
+        "candidate_files": 217,
+        "incremental_changed_paths": 38,
+        "scope": "P4_ONLY",
+        "full_candidate_tree": "EXACT_MATCH",
+        "authenticated_candidate_readback": "PASS",
+        "protected_refs_unchanged": 25,
+        "source_pins_verified": 15,
+        "inventory_names_ids_quantities": 26,
+        "unconfirmed_additions": 10,
+        "simulation_channels": 15,
+        "plan_gate_source_quotes": 16,
+        "climate_input_exact": true,
+        "acceptance_records_and_shared_disposition_preserved": true,
+        "independent_subset": {
+          "executed": 22,
+          "passed": 22,
+          "failed": 0,
+          "negative_controls": 17,
+          "qualification": "Executed exact architecture checker helper functions and selected mutation cases in isolated patch workspace using preserved CP01 inventory/simulation evidence; original BASE inventory, simulator vocabulary and model/plan sources checked separately through authenticated GitHub. Full Git-backed runner not independently rerun in Central's workspace."
+        }
+      },
+      "arena_recorded_checks": {
+        "executed": 314,
+        "passed": 314,
+        "failed": 0,
+        "skipped": 0,
+        "blocked": 0,
+        "negative_controls": 20,
+        "unique_check_ids": 312,
+        "qualification": "Two source-pin identifiers repeated (hardware inventory and simulator source); counts describe executions, not 314 distinct assertions. Host architecture checks only."
+      },
+      "hardware": {
+        "intended_components": 26,
+        "unconfirmed_additions": 10,
+        "verified_as_built": 0,
+        "simulator_channels": 15,
+        "main_modules": 13,
+        "camera_modules": 9,
+        "shared_modules": 4
+      },
+      "preserved_categories": {
+        "CP01_host": 628,
+        "CP02_Arena_package": 91,
+        "Central_independent_schema": 28
+      },
+      "future_dependencies": {
+        "SC01_SC04": "OPEN_FAIL_CLOSED_GENERAL_CENTRAL_OWNED",
+        "TTL_01": "OPEN_FAIL_CLOSED_WITHIN_F04_CP03_SC01",
+        "G03_G04_F05": "PENDING",
+        "target_build": "NOT_EXECUTED",
+        "physical_qualification": "NOT_ACCEPTED"
+      },
+      "ttl_disposition_record": "evidence/GENERAL_CENTRAL_TTL01_DISPOSITION.md",
+      "cp01_accepted": true,
+      "cp02_accepted": true,
+      "cp03_accepted": true,
+      "cp04_authorized": true,
+      "cp04_scope": "MOCK_ONLY_ACTUATION_AND_LOCAL_SAFETY_CONTRACTS_AND_HOST_REFERENCE_VERIFICATION",
+      "lane_accepted": false,
+      "project_accepted": false,
+      "firmware_contract_freeze": false,
+      "live_interoperability_accepted": false,
+      "physical_actuation_authorized": false,
+      "device_flashing_authorized": false,
+      "production_source_change_authorized": false,
+      "production_firmware_implementation_authorized": false,
+      "merge_authorized": false,
+      "arena_remote_push_authorized": false,
+      "next_action": "P4_CP04_ACTUATION_AND_LOCAL_SAFETY"
+    },
+    {
+      "decision": "CP04_ACCEPTED_MOCK_DESIGN_WITH_DOCUMENTED_QUALIFICATIONS",
+      "issuer": "INDEPENDENT_P4_LANE_CENTRAL",
+      "scope": "INERT_HOST_REFERENCE_AND_LOCAL_SAFETY_DESIGN_ONLY",
+      "base_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "accepted_candidate_commit": "5d04e9a64a32bb3c5a2898d77b80d001f09f63c4",
+      "accepted_candidate_tree": "ce64ceb892c989a89199d355b52969fe03144fe8",
+      "accepted_candidate_parent": "094db52d61865b409515526ec6ca5cb47615728a",
+      "verification": {
+        "candidate_files": 273,
+        "manifest_entries_verified": 272,
+        "json_files_valid": 101,
+        "incremental_changed_paths": 27,
+        "protected_refs": 25,
+        "exact_full_tree": "PASS",
+        "authenticated_readback": "PASS",
+        "source_blob_pins_verified": 20,
+        "vector_recovery": "Original accepted byte ff restored after platform text-transfer substitution; candidate tree exact.",
+        "arena_checks": {
+          "executed": 178,
+          "passed": 178,
+          "unique_ids": 178,
+          "negative_controls": 17
+        },
+        "central_independent_subset": {
+          "passed": 177,
+          "negative_controls_passed": 17,
+          "qualification": "Behavioral/mutation checks rerun in isolated patch workspace. Git-backed package check not reproduced locally due to missing pinned repository objects; actual remote scope/tree/source pins and manifest checked separately."
+        },
+        "findings": {
+          "P4-SAF-01": "CLOSED_IN_BOUNDED_MOCK_SCOPE",
+          "P4-SAF-02": "CLOSED_IN_BOUNDED_MOCK_SCOPE",
+          "P4-SAF-03": "CLOSED_IN_BOUNDED_MOCK_SCOPE",
+          "P4-SAF-04": "CLOSED_IN_BOUNDED_MOCK_SCOPE",
+          "P4-SAF-05": "CLOSED_IN_BOUNDED_MOCK_SCOPE"
+        }
+      },
+      "qualifications": [
+        "Synthetic prevalidated claims; strict BASE parser not rerun.",
+        "No real HAL, physical output, target compilation, verified hardware persistence or physical safety qualification.",
+        "Retained mock snapshot recovery is not proof of durable target persistence or a physical release mechanism.",
+        "No final shared contract acceptance; SC01-SC04 pending; TTL-01 accepted only within General Central supplementary scope; independent absolute expiry mandatory."
+      ],
+      "cp01_accepted": true,
+      "cp02_accepted": true,
+      "cp03_accepted": true,
+      "cp04_accepted": true,
+      "cp05_authorized": true,
+      "cp05_scope": "CAMERA_AND_INDICATOR_CONTRACT_DESIGN_AND_INERT_MOCK_VERIFICATION_ONLY",
+      "lane_accepted": false,
+      "project_accepted": false,
+      "firmware_contract_freeze": false,
+      "live_interoperability_accepted": false,
+      "physical_actuation_authorized": false,
+      "production_firmware_implementation_authorized": false,
+      "production_source_change_authorized": false,
+      "device_flashing_authorized": false,
+      "arena_remote_push_authorized": false,
+      "merge_authorized": false,
+      "next_action": "P4_CP05_CAMERA_AND_INDICATORS"
+    },
+    {
+      "decision": "CP05_ACCEPTED_CAMERA_INDICATOR_MOCK_DESIGN_WITH_DOCUMENTED_QUALIFICATIONS",
+      "issuer": "INDEPENDENT_P4_LANE_CENTRAL",
+      "scope": "CAMERA_AND_INDICATOR_DESIGN_AND_INERT_HOST_REFERENCE_ONLY",
+      "base_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "accepted_candidate_commit": "d4db879122fce7ab5ebe2b5bb8477ec704df30ba",
+      "accepted_candidate_tree": "a82b88d79c61b8d36b0719b78fe339684ece9c72",
+      "accepted_candidate_parent": "b0e5e1f571b9d842a6608b6be08b4107698e405b",
+      "actual_uploaded_patch": {
+        "bytes": 5264103,
+        "sha256": "9aaeaf62e584ca454e1b86f714986fcab2c694285d9e7448b6d70286ec809d13",
+        "qualification": "Original historical ff byte restored from accepted manifest after text-transfer substitution."
+      },
+      "verification": {
+        "candidate_files": 316,
+        "manifest_entries_verified": 315,
+        "json_files_valid": 127,
+        "incremental_changed_paths": 30,
+        "full_tree_scope": "316 P4-only paths; complete nontruncated recursive Git trees",
+        "protected_refs": 25,
+        "exact_full_tree": "PASS",
+        "authenticated_readback": "PASS",
+        "source_blob_pins_verified": 40,
+        "local_model_blob": "4e544291e3a70828b9bb5fb7c159225668674ef9",
+        "accepted_prior_blobs_preserved": 267,
+        "historical_evidence_blobs_preserved": 122,
+        "arena_checks": {
+          "executed": 152,
+          "passed": 152,
+          "unique_ids": 152,
+          "negative_controls": 23
+        },
+        "central_independent_subset": {
+          "runtime": "CPython 3.13.5 standard library",
+          "attempted": 152,
+          "passed": 151,
+          "negative_controls_passed": 23,
+          "qualification": "Behavioral and mutation checks rerun; Git-backed package check failed in patch-only workspace due to missing immutable Git objects. Scope, manifest, blob pins and historical preservation verified separately."
+        },
+        "findings": {
+          "P4-CAM-01": "CLOSED_IN_BOUNDED_MOCK_SCOPE",
+          "P4-CAM-02": "CLOSED_IN_BOUNDED_MOCK_SCOPE",
+          "P4-CAM-03": "CLOSED_IN_BOUNDED_MOCK_SCOPE"
+        }
+      },
+      "qualifications": [
+        "Synthetic prevalidated claims and injected decoder/authority proofs; no strict F01 parser, actual JPEG decoding, G03 durable backend admission, live transport or hardware qualification established by CP05.",
+        "Clock and attempt recovery reference is not proof of native durable persistence.",
+        "SC01-SC04 final acceptance and canonical runtime pending; TTL-01 supplementary acceptance only; G03/G04/F05 pending."
+      ],
+      "cp01_accepted": true,
+      "cp02_accepted": true,
+      "cp03_accepted": true,
+      "cp04_accepted": true,
+      "cp05_accepted": true,
+      "cp06_authorized": true,
+      "cp06_scope": "DEVELOPMENT_CONFORMANCE_PACKAGE_AND_INERT_HOST_INTEGRATION_ONLY",
+      "lane_accepted": false,
+      "project_accepted": false,
+      "firmware_contract_freeze": false,
+      "live_interoperability_accepted": false,
+      "physical_actuation_authorized": false,
+      "production_firmware_implementation_authorized": false,
+      "production_source_change_authorized": false,
+      "device_flashing_authorized": false,
+      "arena_remote_push_authorized": false,
+      "merge_authorized": false,
+      "next_action": "P4_CP06_CONFORMANCE_AND_INTEGRATION"
+    },
+    {
+      "decision": "CP06_ACCEPTED_BOUNDED_DEVELOPMENT_CONFORMANCE_WITH_DOCUMENTED_QUALIFICATIONS",
+      "issuer": "INDEPENDENT_P4_LANE_CENTRAL",
+      "scope": "FINITE_INERT_HOST_DEVELOPMENT_CONFORMANCE_AND_TEAM_TEST_KIT_ONLY",
+      "base_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "original_arena_candidate_commit": "003a6eadb23c77f359518a2faeb9f3e550653850",
+      "original_arena_candidate_parent": "76012aebc853ca05cfb214b81419173082c93cff",
+      "accepted_candidate_commit": "88c47eed98739187139fa3bf178f707df8e50f29",
+      "accepted_candidate_tree": "5e9aaeea893cca95a1cc5c8b2a2dfb5b4013863a",
+      "accepted_candidate_parent": "ace3699447c407981b04b54a3f88ece5f962dd09",
+      "publication_method": "Central reconstructed exact full tree from uploaded cumulative patch and accepted CP05 remote tree; verified full tree SHA before normal single-parent ref update; no Arena push, rebase, force or merge.",
+      "actual_uploaded_patch": {
+        "bytes": 6515303,
+        "sha256": "20d406c318ae94078f3295826f77dc1b0d0219c0fcb7fc72ebbc65f7e7d9542a",
+        "qualification": "Platform-generated cumulative patch; original ff vector preserved by reuse of existing accepted Git blob."
+      },
+      "verification": {
+        "remote_full_tree_match": true,
+        "remote_readback": "PASS",
+        "candidate_files": 403,
+        "manifest_entries": 402,
+        "json_files": 176,
+        "publication_changed_paths": 93,
+        "scope": "P4_ONLY; complete nontruncated recursive Git trees",
+        "immutable_cp05_files": 310,
+        "r1_evidence_preserved": 17,
+        "r2_evidence_preserved": 21,
+        "raw_vectors_preserved": 45,
+        "accepted_model_blobs": [
+          "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
+          "4e544291e3a70828b9bb5fb7c159225668674ef9"
+        ],
+        "arena_recorded": {
+          "unified_passed": 91,
+          "unified_total": 91,
+          "negative_controls": 17,
+          "supplementary_cli_controls": 11,
+          "runtime": "CPython 3.11.2; rfc8785 0.1.4 supplementary only"
+        },
+        "central_prior_independent": {
+          "synthetic_assertions_passed": 20,
+          "unified_passed": 5,
+          "unified_blocked": 86,
+          "unified_failed": 0,
+          "exit_code": 2,
+          "qualification": "Synthetic prevalidated lifecycle and scratch Git controls; missing pinned Git objects and RFC8785 in isolated workspace. Full pinned F01 run not independently reproduced."
+        }
+      },
+      "findings": {
+        "P4-INT-01": "CLOSED_IN_BOUNDED_HOST_SCOPE",
+        "P4-INT-02": "CLOSED_IN_BOUNDED_HOST_SCOPE",
+        "P4-INT-03": "CLOSED_IN_BOUNDED_HOST_SCOPE",
+        "P4-INT-04": "ACCOUNTED",
+        "P4-INT-05": "CLOSED_IN_BOUNDED_HOST_SCOPE",
+        "P4-INT-06": "CLOSED_IN_BOUNDED_HOST_SCOPE"
+      },
+      "qualifications": [
+        "Original R1/R2/R3 Arena commit objects are not established as remotely available; local original history diverged from publication ancestry. Original IDs and byte-identical evidence retained. The pinned historical Git-object checks may block in a fresh clone; CP07 must explicitly document and address team-side evidence reproducibility without misrepresenting the accepted verifier.",
+        "No native target firmware, live broker, backend interoperability, physical actuation or final shared contract qualification established.",
+        "SC01-SC04, final shared source, canonical runtime and G03/G04/F05 pending; TTL-01 supplementary only; device absolute expiry mandatory."
+      ],
+      "cp01_accepted": true,
+      "cp02_accepted": true,
+      "cp03_accepted": true,
+      "cp04_accepted": true,
+      "cp05_accepted": true,
+      "cp06_accepted": true,
+      "cp07_authorized": true,
+      "cp07_scope": "COMPLETE_DEVELOPMENT_HANDOFF_GUIDE_AND_PACKAGE_ONLY",
+      "firmware_contract_freeze": false,
+      "live_interoperability_accepted": false,
+      "physical_qualification": false,
+      "lane_accepted": false,
+      "project_accepted": false,
+      "merge_authorized": false,
+      "next_action": "P4_CP07_COMPLETE_EMBEDDED_TEAM_GUIDE"
+    }
+  ]
+}
