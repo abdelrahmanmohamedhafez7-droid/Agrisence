@@ -573,6 +573,11 @@ def retry_attempt(conn: sqlite3.Connection, command_id: str, *, now_utc: str,
         if command.disposition != 'AUTHORIZED':
             raise F03StateError(
                 f'cannot retry a {command.disposition} command')
+        # F04 simulation-stop policy permits no replacement or repeated send.
+        # F03 cannot inspect the separate owner uncertainty store; even a
+        # transport refusal must not manufacture a new stop attempt here.
+        if command.intent == 'pump_stop':
+            raise F03StateError('pump stop retry is not authorized')
         # ... and not an expired one: authority that lapsed does not come back by
         # queueing another send.
         if compare_instants(now_utc, command.expires_at_utc) >= 0:

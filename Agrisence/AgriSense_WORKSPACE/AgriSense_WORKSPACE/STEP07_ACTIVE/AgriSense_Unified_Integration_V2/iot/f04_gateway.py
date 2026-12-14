@@ -1148,12 +1148,18 @@ class Gateway:
         try:
             outcome = outbox.dispatch(self._ledger_conn, claim, adapter,
                                       now_utc=self._now())
-        except outbox.DispatchInterrupted:
-            if stop_context is not None:
-                # This branch is valid only while the unconditional adapter
-                # stop guard below prevents every transport invocation.
+        except (outbox.DispatchInterrupted, Exception) as exc:  # noqa: BLE001
+            # Once transport invocation is entered, even an unexpected exception or
+            # a failure persisting SENT cannot prove non-transmission. The durable
+            # reservation remains the no-replay boundary. Do not mask programming
+            # errors that occurred before that boundary, except the outbox's explicit
+            # conservative interruption.
+            if not isinstance(exc, outbox.DispatchInterrupted) and not adapter.transport_entered:
+                raise
+            if stop_context is not None and not adapter.transport_entered:
                 return {'outcome':'refused','reason':'stop_publication_gate_closed',
                         'wire':'not_attempted','retry_eligible':False,'domain_correlated':False,
+                        'admission_observed':adapter.admission_observed,
                         'ack_is_completion':False,'physical_delivery':False}
             # The adapter reported that it may have transmitted. The attempt stays
             # CLAIMED and is never resent automatically. This must NOT be reported as a
@@ -1168,6 +1174,9 @@ class Gateway:
                     'retry_eligible': False, 'physical_delivery': False,
                     'ack_is_completion': False,
                     'wire': 'possibly_sent',
+                    'transport_entered': adapter.transport_entered,
+                    'transport_reported_dispatched': adapter.transport_reported_dispatched,
+                    'admission_observed': adapter.admission_observed,
                     'domain_correlated': bool(correlation is not None),
                     'domain_effect_is_not_device_execution': True,
                     'wire_transmission_is_not_domain_confirmation': True,
@@ -1212,7 +1221,8 @@ class Gateway:
                               else 'domain'),
             'command_id': outcome.command_id,
             'attempt_no': outcome.attempt_no,
-            'retry_eligible': outcome.reason in outbox.SAFE_RETRY_REASONS,
+            'retry_eligible': (durable_command.intent != 'pump_stop'
+                               and outcome.reason in outbox.SAFE_RETRY_REASONS),
             'possibly_sent': outcome.reason not in outbox.SAFE_RETRY_REASONS
                              and outcome.outcome != 'dispatched',
             'physical_delivery': False,
@@ -1323,6 +1333,10 @@ class _OutboxTransportAdapter:
         self._topic = topic_for
         self._gateway = gateway
         self._stop_context = stop_context
+        # Process-local observations, not reusable authority or durable receipts.
+        self.admission_observed = False
+        self.transport_entered = False
+        self.transport_reported_dispatched = False
         self.sent: list[dict] = []
 
     def send(self, *, command, attempt_no, now_utc):
@@ -1454,6 +1468,7 @@ class _OutboxTransportAdapter:
                     owner.admit_reserved_stop_publication(ledger=self._conn,submission=submission,
                         command_id=self._command_id,attempt_no=attempt_no,owner_token=token,
                         now=self._gateway._clock())
+                    self.admission_observed = True
                 except Exception as exc:          # noqa: BLE001
                     raise outbox.DispatchInterrupted('stop final admission refused') from exc
             # Unconditional: neither a caller-provided context nor a final
@@ -1485,6 +1500,7 @@ class _OutboxTransportAdapter:
 
         from iot.f04_mqtt_adapter import MqttPrePublishRefused
         try:
+            self.transport_entered = True
             result = self._transport.dispatch(frame)
         except MqttPrePublishRefused as exc:
             # This dedicated exception is raised only before publish is invoked.
@@ -1502,6 +1518,7 @@ class _OutboxTransportAdapter:
             raise outbox.DispatchInterrupted(
                 f'transport reported an indeterminate outcome {result.outcome!r}')
 
+        self.transport_reported_dispatched = True
         # ``content_sha256`` is the F01 digest of the **content** envelope; it is what
         # the ledger records and what receipts correlate on. ``transmitted_bytes_sha256``
         # is the digest of the bytes that actually left, which is the **wrapper**. They

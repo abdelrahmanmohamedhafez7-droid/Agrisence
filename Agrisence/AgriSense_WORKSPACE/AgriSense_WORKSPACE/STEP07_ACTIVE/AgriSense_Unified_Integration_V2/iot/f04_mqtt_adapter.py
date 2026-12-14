@@ -207,8 +207,11 @@ class MqttTransport(TransportPort):
         self._protocol = None
         self._session_present = None
         self._connect_error: str | None = None
+        # Publish registration and callbacks share a lock: a fast PUBACK must
+        # not arrive between publish() and installation of its waiter.
+        self._publish_ack_lock = threading.Lock()
         self._ack_events: dict[int, threading.Event] = {}
-        self._ack_results: dict[int, int] = {}
+        self._ack_results: dict[int, object] = {}
         self._subscribed_topics: list[str] = []
         self._suback_rejections: list[tuple[str, int]] = []
         self._negotiated = {}
@@ -870,18 +873,31 @@ class MqttTransport(TransportPort):
                 raise MqttPrePublishRefused('MQTT5 expiry property unavailable') from exc
 
         event = threading.Event()
-        info = self._client.publish(frame.topic, payload=frame.raw_payload,
-                                    qos=1, retain=False, properties=properties)
-        if info.rc != 0:
-            raise MqttTransportRefused(f'publish rejected locally with rc={info.rc}')
-        self._ack_events[info.mid] = event
+        with self._publish_ack_lock:
+            info = self._client.publish(frame.topic, payload=frame.raw_payload,
+                                        qos=1, retain=False, properties=properties)
+            if info.rc != 0:
+                raise MqttTransportRefused(f'publish rejected locally with rc={info.rc}')
+            self._ack_events[info.mid] = event
 
         wait_for = 10.0 if timeout_s is None else timeout_s
-        if not event.wait(wait_for):
+        received = event.wait(wait_for)
+        with self._publish_ack_lock:
+            reason = self._ack_results.pop(info.mid, None)
+            self._ack_events.pop(info.mid, None)
+        if not received:
             # The broker never acknowledged. Whether the bytes left is UNKNOWN; the
             # caller must treat this as interrupted, not as a clean refusal.
             raise MqttTransportUnavailable(
                 'no PUBACK arrived before the timeout; transmission is indeterminate')
+        if self._config.protocol == MQTT_VERSION_5:
+            # VERSION2 callback supplies the PUBACK reason. Absence (including a
+            # legacy callback) cannot prove broker acceptance; negative PUBACK is
+            # also never a pre-publish refusal or permission to retry.
+            code = getattr(reason, 'value', None)
+            if not isinstance(code, int) or code >= 128:
+                raise MqttTransportUnavailable(
+                    'PUBACK missing or reports rejection; publication is not accepted')
 
         self._sent.append({'topic': frame.topic, 'delivery_kind': frame.delivery_kind,
                            'message_expiry_s': expiry,
@@ -893,9 +909,11 @@ class MqttTransport(TransportPort):
                               delivered_at_utc=self._now_iso())
 
     def _on_publish(self, client, userdata, mid, *args):
-        event = self._ack_events.get(mid)
-        if event is not None:
-            event.set()
+        with self._publish_ack_lock:
+            event = self._ack_events.get(mid)
+            if event is not None:
+                self._ack_results[mid] = args[0] if args else None
+                event.set()
 
     # ------------------------------------------------------------------ #
     def close(self) -> None:

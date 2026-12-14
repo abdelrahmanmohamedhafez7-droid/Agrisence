@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="2.007" timestamp="2026-12-14T08:37:43.011722+00:00" hostname="e2b.local"><testcase classname="tests.test_f04_transport_outcome_07" name="test_actual_mqtt_handoff_interruption_is_uncertain[after_broker_acceptance]" time="1.645"><failure message="RuntimeError: lost local response after PUBACK">tests/test_f04_transport_outcome_07.py:71: in test_actual_mqtt_handoff_interruption_is_uncertain
+    verdict=gw.dispatch_claimed(claim,owner_token='worker')
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+iot/f04_gateway.py:1149: in dispatch_claimed
+    outcome = outbox.dispatch(self._ledger_conn, claim, adapter,
+iot/f03_outbox.py:471: in dispatch
+    adapter.send(command=fresh, attempt_no=claim.attempt_no, now_utc=now_utc)
+iot/f04_gateway.py:1504: in send
+    result = self._transport.dispatch(frame)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_f04_transport_outcome_07.py:62: in lost
+    raise RuntimeError('lost local response after PUBACK')
+E   RuntimeError: lost local response after PUBACK</failure></testcase></testsuite></testsuites>

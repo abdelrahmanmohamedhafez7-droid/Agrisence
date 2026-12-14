@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.447" timestamp="2026-12-14T08:37:47.190407+00:00" hostname="e2b.local"><testcase classname="tests.test_f04_transport_outcome_07" name="test_stop_cannot_be_retried_even_after_definite_transport_refusal" time="0.140"><failure message="Failed: DID NOT RAISE F03StateError">tests/test_f04_transport_outcome_07.py:99: in test_stop_cannot_be_retried_even_after_definite_transport_refusal
+    with pytest.raises(F03StateError,match='pump stop retry is not authorized'):
+E   Failed: DID NOT RAISE F03StateError</failure></testcase></testsuite></testsuites>
