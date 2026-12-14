@@ -6,7 +6,7 @@
       "affected_resource": "all",
       "detection_basis": "boot/reset before trusted configuration",
       "required_approved_physical_configuration": "inactive outputs hardware state unresolved",
-      "admission_effect": "Inhibit new execution; no fabricated safety context",
+      "admission_effect": "Active resource-local protection latch vetoes run/set_state before reservation and at pre-HAL recheck; no command-based release",
       "local_protection_requirement": "Inactive: keep inhibited. Possibly active: independent approved local protection required without waiting for clock/network/new backend command/journal. Actual physical action unresolved,not assumed stop/close.",
       "durable_state_effect": "Preserve all existing journal/result evidence; reconstruct UNCERTAIN and latch protection for every recorded resource, all resources if corrupt. No replay; write failure cannot suppress obligation.",
       "reporting_effect": "Explicit fault/uncertain claim; no physical confirmation or healthy default",
@@ -17,7 +17,16 @@
         "r2_missing_journal",
         "r2_protection_preserves_evidence"
       ],
-      "qualification": "INTERNAL_REFERENCE_ONLY; no physical facts supplied"
+      "qualification": "INTERNAL_REFERENCE_ONLY; no physical facts supplied",
+      "r3_verification": [
+        "R3-01",
+        "R3-02",
+        "R3-03",
+        "R3-06",
+        "R3-07",
+        "R3-10",
+        "R3-11"
+      ]
     },
     {
       "fault_id": "FAULT-unapproved_configuration",
@@ -37,13 +46,22 @@
       "affected_resource": "all",
       "detection_basis": "explicit localhazard or emergency input",
       "required_approved_physical_configuration": "independent inhibit/cutoff hardware behavior",
-      "admission_effect": "Inhibit new execution; no fabricated safety context",
+      "admission_effect": "Active resource-local protection latch vetoes run/set_state before reservation and at pre-HAL recheck; no command-based release",
       "local_protection_requirement": "Inactive: keep inhibited. Possibly active: independent approved local protection required without waiting for clock/network/new backend command/journal. Actual physical action unresolved,not assumed stop/close.",
       "durable_state_effect": "Before reservation definite refusal; after possible handoff retain uncertainty/reconciliation; write failure cannot disable cutoff",
       "reporting_effect": "Explicit fault/uncertain claim; no physical confirmation or healthy default",
       "recovery_predicate": "Fault resolved with reviewed current evidence+authoritative reconciliation and specific external approval; never blindrestart",
       "verification": "Synthetic injection,applicable scenario in SAFETY_SCENARIO_MANIFEST; physical exercise external",
-      "qualification": "INTERNAL_REFERENCE_ONLY; no physical facts supplied"
+      "qualification": "INTERNAL_REFERENCE_ONLY; no physical facts supplied",
+      "r3_verification": [
+        "R3-01",
+        "R3-02",
+        "R3-03",
+        "R3-06",
+        "R3-07",
+        "R3-10",
+        "R3-11"
+      ]
     },
     {
       "fault_id": "FAULT-watchdog",
@@ -167,7 +185,7 @@
       "affected_resource": "all",
       "detection_basis": "reservation/outcome commit fails",
       "required_approved_physical_configuration": "atomic integrity storage and independent cutoff",
-      "admission_effect": "Inhibit new execution; no fabricated safety context",
+      "admission_effect": "Active resource-local protection latch vetoes run/set_state before reservation and at pre-HAL recheck; no command-based release",
       "local_protection_requirement": "Inactive: keep inhibited. Possibly active: independent approved local protection required without waiting for clock/network/new backend command/journal. Actual physical action unresolved,not assumed stop/close.",
       "durable_state_effect": "Preserve all existing journal/result evidence; reconstruct UNCERTAIN and latch protection for every recorded resource, all resources if corrupt. No replay; write failure cannot suppress obligation.",
       "reporting_effect": "Explicit fault/uncertain claim; no physical confirmation or healthy default",
@@ -178,7 +196,16 @@
         "r2_missing_journal",
         "r2_protection_preserves_evidence"
       ],
-      "qualification": "INTERNAL_REFERENCE_ONLY; no physical facts supplied"
+      "qualification": "INTERNAL_REFERENCE_ONLY; no physical facts supplied",
+      "r3_verification": [
+        "R3-01",
+        "R3-02",
+        "R3-03",
+        "R3-06",
+        "R3-07",
+        "R3-10",
+        "R3-11"
+      ]
     },
     {
       "fault_id": "FAULT-journal_corruption",

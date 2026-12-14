@@ -1,0 +1,170 @@
+{
+  "entry": "094db52d61865b409515526ec6ca5cb47615728a",
+  "scope": "P4_ONLY",
+  "all_historical_evidence_byte_preserved": true,
+  "prior_unmodified_paths_preserved": 246,
+  "raw_vectors_verified": 45,
+  "malformed_ff_preserved": true,
+  "json_valid": "ALL; final count in manifest receipt",
+  "secrets_unexpected_binary_scan": "PASS; only accepted invalidUTF8ff",
+  "whitespace": "PASS",
+  "protected_refs": [
+    {
+      "ref": "refs/heads/arena/0561e9ea-agrisence",
+      "before": "be540d36114e81e8694deead5462d06e382aeabc",
+      "after": "be540d36114e81e8694deead5462d06e382aeabc",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/2992a1da-agrisence",
+      "before": "e6238be926f1ea35b73d4f76ea0bab2b3039a66e",
+      "after": "e6238be926f1ea35b73d4f76ea0bab2b3039a66e",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/2992a1da-agrisense",
+      "before": "515f0fbefed8ac73712fab764aeb4423a0e54f83",
+      "after": "515f0fbefed8ac73712fab764aeb4423a0e54f83",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/33eb9825-agrisence",
+      "before": "73075c2952d1fc4d42a82735e09a883f5443d150",
+      "after": "73075c2952d1fc4d42a82735e09a883f5443d150",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/38ada4cb-agrisence",
+      "before": "a7393fbbf0e1d61daf8b308d69836b8fe2d71b92",
+      "after": "a7393fbbf0e1d61daf8b308d69836b8fe2d71b92",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/39adb68d-agrisence",
+      "before": "41db190a46bd7427c0077035df8d13c0ceb34a22",
+      "after": "41db190a46bd7427c0077035df8d13c0ceb34a22",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/4b693cfa-agrisence",
+      "before": "c47f4a9e3c4d49245865c98ec271d55f19ab5062",
+      "after": "c47f4a9e3c4d49245865c98ec271d55f19ab5062",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/797cdd6a-agrisence",
+      "before": "0b811b56c9562f3ae88758ce0630d3b4ad4f0a7c",
+      "after": "0b811b56c9562f3ae88758ce0630d3b4ad4f0a7c",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/ab4efc72-agrisence",
+      "before": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+      "after": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/b7904c38-agrisense",
+      "before": "91ff1cf386e38d273f0c7384ac6c4472c480eabb",
+      "after": "91ff1cf386e38d273f0c7384ac6c4472c480eabb",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/d047b5b9-agrisence",
+      "before": "bca1ad5a580492f15c9b2f5df672aeb0fb3bbe0d",
+      "after": "bca1ad5a580492f15c9b2f5df672aeb0fb3bbe0d",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/eb780cb6-agrisence",
+      "before": "2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4",
+      "after": "2c3c4775ab28e1618abb72a4ef64d7e4c1db76c4",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/eb780cb6-agrisense",
+      "before": "f27007e37a91555530d006f1c78f50c3e5657d0b",
+      "after": "f27007e37a91555530d006f1c78f50c3e5657d0b",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/m3-a-audit",
+      "before": "22df2cddf82983da3f7cce19b9931f2ebc56031b",
+      "after": "22df2cddf82983da3f7cce19b9931f2ebc56031b",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/m3-b-ai-integration",
+      "before": "ce12feb1718cd3b3f0ff87d8527be7682545a18c",
+      "after": "ce12feb1718cd3b3f0ff87d8527be7682545a18c",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/m3-c-soil-nutrition",
+      "before": "687912b4789d5a66ea2ead97ef4d45e2d22942fe",
+      "after": "687912b4789d5a66ea2ead97ef4d45e2d22942fe",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/m3-d-irrigation-simulation",
+      "before": "29defeb7d6d02a73d2b13d209cbf4ec9e5de364f",
+      "after": "29defeb7d6d02a73d2b13d209cbf4ec9e5de364f",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/arena/m3-e-ventilation-simulation",
+      "before": "fb77eb64c9ed0a7b7c25fb7b9a27614098ae57bd",
+      "after": "fb77eb64c9ed0a7b7c25fb7b9a27614098ae57bd",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/main",
+      "before": "d80f903eb4d980c8e21d64447c31fc904f860a86",
+      "after": "d80f903eb4d980c8e21d64447c31fc904f860a86",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/parallel/a5-offline-tooling",
+      "before": "40e6eb71f4ffa1e720a82bcff31dd6ed13ae07dd",
+      "after": "40e6eb71f4ffa1e720a82bcff31dd6ed13ae07dd",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/parallel/a6-storage-auth",
+      "before": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+      "after": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/parallel/a7-secure-transport",
+      "before": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+      "after": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/parallel/central-integration",
+      "before": "41db190a46bd7427c0077035df8d13c0ceb34a22",
+      "after": "41db190a46bd7427c0077035df8d13c0ceb34a22",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/parallel/integration-preparation",
+      "before": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+      "after": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+      "unchanged": true
+    },
+    {
+      "ref": "refs/heads/parallel/s4-disease-compatibility",
+      "before": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+      "after": "d57dfd05cee0ee99bdfcb0cdd32a60fa4f035c1d",
+      "unchanged": true
+    }
+  ],
+  "external_remote_movements": {},
+  "push_performed": false,
+  "BASE_unchanged": true,
+  "strict_parser_rerun": false,
+  "target_build": "NOT_EXECUTED",
+  "physical_qualification": "NOT_ACCEPTED",
+  "next_action": "P4_CP04_INDEPENDENT_CENTRAL_REVIEW"
+}

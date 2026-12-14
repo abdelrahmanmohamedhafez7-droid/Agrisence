@@ -116,5 +116,24 @@
     "window_b": "vent_v1:[\"farm\",\"plot\",\"b\"]"
   },
   "real_execution_inhibited": true,
-  "parser_boundary": "Reference Command is already-validated synthetic claim object; no strict BASE parser rerun, no authority derivation from payload; predicate represents trusted upstream precondition only"
+  "parser_boundary": "Reference Command is already-validated synthetic claim object; no strict BASE parser rerun, no authority derivation from payload; predicate represents trusted upstream precondition only",
+  "resource_local_latch_veto": {
+    "intents": [
+      "run",
+      "set_state"
+    ],
+    "internal_outcome": "LOCAL_PROTECTION_LATCHED",
+    "scope": "exact resource only",
+    "checks": [
+      "before durable reservation",
+      "again immediately before abstract HAL handoff"
+    ],
+    "release": "NOT_IMPLEMENTED; normal commands/results/monitor/boot cannot clear; conservative external requalification unresolved",
+    "verification": [
+      "R3-01",
+      "R3-02",
+      "R3-03",
+      "R3-06"
+    ]
+  }
 }

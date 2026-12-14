@@ -1,0 +1,13 @@
+{
+  "completed": [
+    "exact_entry_recovery_262manifest",
+    "SAF05_baseline_three_existing_fixtures_before_edit",
+    "finite_latch_correction",
+    "11_R3_cases_and_2_causal_mutations",
+    "178_unique_suite_checks_pass",
+    "affected_docs_and_traceability"
+  ],
+  "next_action": "P4_CP04_INDEPENDENT_CENTRAL_REVIEW",
+  "CP04_ACCEPTED": false,
+  "CP05_AUTHORIZED": false
+}

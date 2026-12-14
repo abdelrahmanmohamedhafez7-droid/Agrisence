@@ -1,6 +1,6 @@
 {
   "immutable_subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-  "published_entry": "67b32389b53a577a3d1f2d350692594b322e8d4c",
+  "published_entry": "094db52d61865b409515526ec6ca5cb47615728a",
   "exact_BASE_sources": [
     {
       "subject": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
@@ -172,8 +172,8 @@
   "local_design_source": {
     "subject": "LOCAL_CP04_CANDIDATE_CONTENT",
     "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
-    "blob": "6be572876d813b2229503a237510b1394e18543c",
-    "sha256": "9472fd63336ab19686a2feb49b2f51fbd24cfeed857acffab0bfb50c539250a1"
+    "blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
+    "sha256": "e574ab588745721b80e1bbadfad208b9f2a0c9c9fb1911adf4829f840d8b7400"
   },
   "accepted_evidence_pins": [
     {
@@ -265,14 +265,14 @@
     {
       "requirement_id": "ADM01",
       "exact_source_or_design_basis": "Complete previously verified strict F01 wrapper,digest and configuredV3",
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "eligible",
         "lines": [
-          119,
-          149
+          122,
+          153
         ]
       },
       "verification_layer": "BASE_PRECONDITIONS_PLUS_PROPOSED_LOCAL_DESIGN",
@@ -301,14 +301,14 @@
     {
       "requirement_id": "ADM02",
       "exact_source_or_design_basis": "Nonempty command/operation/digest identity and current node/boot/session/binding/credential/mode/environment",
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "eligible",
         "lines": [
-          119,
-          149
+          122,
+          153
         ]
       },
       "verification_layer": "BASE_PRECONDITIONS_PLUS_PROPOSED_LOCAL_DESIGN",
@@ -352,14 +352,14 @@
     {
       "requirement_id": "ADM03",
       "exact_source_or_design_basis": "Authenticated backend authority and intended recipient current",
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "eligible",
         "lines": [
-          119,
-          149
+          122,
+          153
         ]
       },
       "verification_layer": "BASE_PRECONDITIONS_PLUS_PROPOSED_LOCAL_DESIGN",
@@ -383,14 +383,14 @@
     {
       "requirement_id": "ADM04",
       "exact_source_or_design_basis": "AllSC01–04/TTL01 eligibility; mock predicates only,never liveoutput",
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "eligible",
         "lines": [
-          119,
-          149
+          122,
+          153
         ]
       },
       "verification_layer": "BASE_PRECONDITIONS_PLUS_PROPOSED_LOCAL_DESIGN",
@@ -414,14 +414,14 @@
     {
       "requirement_id": "ADM05",
       "exact_source_or_design_basis": "Positiveversion/exactresource/intents/parameter shape",
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "eligible",
         "lines": [
-          119,
-          149
+          122,
+          153
         ]
       },
       "verification_layer": "BASE_PRECONDITIONS_PLUS_PROPOSED_LOCAL_DESIGN",
@@ -460,14 +460,14 @@
     {
       "requirement_id": "ADM06",
       "exact_source_or_design_basis": "Valid applicationclock and unexpired command",
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "eligible",
         "lines": [
-          119,
-          149
+          122,
+          153
         ]
       },
       "verification_layer": "BASE_PRECONDITIONS_PLUS_PROPOSED_LOCAL_DESIGN",
@@ -496,14 +496,14 @@
     {
       "requirement_id": "ADM07",
       "exact_source_or_design_basis": "Configuration/safety/network and applicable flow/tank or feedback/mechanism",
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "eligible",
         "lines": [
-          119,
-          149
+          122,
+          153
         ]
       },
       "verification_layer": "BASE_PRECONDITIONS_PLUS_PROPOSED_LOCAL_DESIGN",
@@ -532,14 +532,14 @@
     {
       "requirement_id": "ADM08",
       "exact_source_or_design_basis": "Journal integrity,current operation resource and nonolder version",
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "admit",
         "lines": [
-          150,
-          190
+          154,
+          195
         ]
       },
       "verification_layer": "BASE_PRECONDITIONS_PLUS_PROPOSED_LOCAL_DESIGN",
@@ -568,14 +568,14 @@
     {
       "requirement_id": "ADM09",
       "exact_source_or_design_basis": "Exactduplicate produces nooutput; conflicting duplicate refused",
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "admit",
         "lines": [
-          150,
-          190
+          154,
+          195
         ]
       },
       "verification_layer": "BASE_PRECONDITIONS_PLUS_PROPOSED_LOCAL_DESIGN",
@@ -604,14 +604,14 @@
     {
       "requirement_id": "ADM10",
       "exact_source_or_design_basis": "Outstanding unresolved attempt inhibits; correlated freshstop only knownmockedrun",
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "admit",
         "lines": [
-          150,
-          190
+          154,
+          195
         ]
       },
       "verification_layer": "BASE_PRECONDITIONS_PLUS_PROPOSED_LOCAL_DESIGN",
@@ -640,14 +640,14 @@
     {
       "requirement_id": "ADM11",
       "exact_source_or_design_basis": "Atomic durable reservation before abstracthandoff",
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "admit",
         "lines": [
-          150,
-          190
+          154,
+          195
         ]
       },
       "verification_layer": "BASE_PRECONDITIONS_PLUS_PROPOSED_LOCAL_DESIGN",
@@ -671,14 +671,14 @@
     {
       "requirement_id": "ADM12",
       "exact_source_or_design_basis": "Recheck eligibility/expiry at handoff; record only abstractrequest and possibleoutcome",
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "admit",
         "lines": [
-          150,
-          190
+          154,
+          195
         ]
       },
       "verification_layer": "BASE_PRECONDITIONS_PLUS_PROPOSED_LOCAL_DESIGN",
@@ -720,14 +720,14 @@
           "r2_saf03_corrupt"
         ]
       },
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "admit",
         "lines": [
-          150,
-          190
+          154,
+          195
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -780,14 +780,14 @@
           "pump_run"
         ]
       },
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "admit",
         "lines": [
-          150,
-          190
+          154,
+          195
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -821,14 +821,14 @@
           "parameters"
         ]
       },
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "admit",
         "lines": [
-          150,
-          190
+          154,
+          195
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -869,14 +869,14 @@
           "r2_saf01_newer"
         ]
       },
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "admit",
         "lines": [
-          150,
-          190
+          154,
+          195
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -924,14 +924,14 @@
           "wrong_stop"
         ]
       },
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "admit",
         "lines": [
-          150,
-          190
+          154,
+          195
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -964,14 +964,14 @@
           "duplicate"
         ]
       },
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "admit",
         "lines": [
-          150,
-          190
+          154,
+          195
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -1004,14 +1004,14 @@
           "conflict"
         ]
       },
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "admit",
         "lines": [
-          150,
-          190
+          154,
+          195
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -1044,14 +1044,14 @@
           "unresolved_restart"
         ]
       },
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "admit",
         "lines": [
-          150,
-          190
+          154,
+          195
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -1084,14 +1084,14 @@
           "cutoff_storage_down"
         ]
       },
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "protect",
         "lines": [
-          191,
-          198
+          196,
+          204
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -1127,14 +1127,14 @@
           "r2_saf01_earlier_expiry"
         ]
       },
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "protect",
         "lines": [
-          191,
-          198
+          196,
+          204
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -1182,14 +1182,14 @@
           "network_loss"
         ]
       },
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "protect",
         "lines": [
-          191,
-          198
+          196,
+          204
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -1222,14 +1222,14 @@
           "storage_before"
         ]
       },
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "admit",
         "lines": [
-          150,
-          190
+          154,
+          195
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -1265,14 +1265,14 @@
           "r2_saf03_corrupt"
         ]
       },
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "admit",
         "lines": [
-          150,
-          190
+          154,
+          195
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -1320,14 +1320,14 @@
           "storage_after"
         ]
       },
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "protect",
         "lines": [
-          191,
-          198
+          196,
+          204
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -1363,14 +1363,14 @@
           "r2_saf03_corrupt"
         ]
       },
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "admit",
         "lines": [
-          150,
-          190
+          154,
+          195
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -1421,14 +1421,14 @@
           "r2_saf02_run_unknown"
         ]
       },
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "admit",
         "lines": [
-          150,
-          190
+          154,
+          195
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -1476,14 +1476,14 @@
           "late_result"
         ]
       },
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "admit",
         "lines": [
-          150,
-          190
+          154,
+          195
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -1517,14 +1517,14 @@
           "tank_ambiguity"
         ]
       },
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "protect",
         "lines": [
-          191,
-          198
+          196,
+          204
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -1562,14 +1562,14 @@
           "no_volume"
         ]
       },
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "admit",
         "lines": [
-          150,
-          190
+          154,
+          195
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -1604,14 +1604,14 @@
           "r2_saf03_window_b"
         ]
       },
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "admit",
         "lines": [
-          150,
-          190
+          154,
+          195
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -1654,14 +1654,14 @@
           "windows_independent"
         ]
       },
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "admit",
         "lines": [
-          150,
-          190
+          154,
+          195
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -1694,14 +1694,14 @@
           "wrong_window"
         ]
       },
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "admit",
         "lines": [
-          150,
-          190
+          154,
+          195
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -1734,14 +1734,14 @@
           "window_duplicate"
         ]
       },
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "admit",
         "lines": [
-          150,
-          190
+          154,
+          195
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -1774,14 +1774,14 @@
           "window_conflict"
         ]
       },
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "admit",
         "lines": [
-          150,
-          190
+          154,
+          195
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -1814,14 +1814,14 @@
           "window_expired"
         ]
       },
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "admit",
         "lines": [
-          150,
-          190
+          154,
+          195
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -1854,14 +1854,14 @@
           "window_no_feedback"
         ]
       },
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "admit",
         "lines": [
-          150,
-          190
+          154,
+          195
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -1894,14 +1894,14 @@
           "window_mechanism"
         ]
       },
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "admit",
         "lines": [
-          150,
-          190
+          154,
+          195
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -1934,14 +1934,14 @@
           "window_partial"
         ]
       },
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "protect",
         "lines": [
-          191,
-          198
+          196,
+          204
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -1974,14 +1974,14 @@
           "window_clock"
         ]
       },
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "protect",
         "lines": [
-          191,
-          198
+          196,
+          204
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -2016,14 +2016,14 @@
           "r2_saf03_window_b"
         ]
       },
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "admit",
         "lines": [
-          150,
-          190
+          154,
+          195
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -2068,14 +2068,14 @@
           "r2_saf02_window_b_unknown"
         ]
       },
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "admit",
         "lines": [
-          150,
-          190
+          154,
+          195
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -2118,14 +2118,14 @@
           "window_late"
         ]
       },
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "admit",
         "lines": [
-          150,
-          190
+          154,
+          195
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -2160,14 +2160,14 @@
           "r2_saf02_window_b_unknown"
         ]
       },
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "admit",
         "lines": [
-          150,
-          190
+          154,
+          195
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -2210,14 +2210,14 @@
           "no_pwm_position"
         ]
       },
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "admit",
         "lines": [
-          150,
-          190
+          154,
+          195
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -2250,14 +2250,14 @@
           "window_partial"
         ]
       },
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "protect",
         "lines": [
-          191,
-          198
+          196,
+          204
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -2293,14 +2293,14 @@
         ],
         "qualification": "INTERNAL_REFERENCE_ONLY; no physical facts supplied"
       },
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "protect",
         "lines": [
-          191,
-          198
+          196,
+          204
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -2331,14 +2331,14 @@
         "verification": "Synthetic injection,applicable scenario in SAFETY_SCENARIO_MANIFEST; physical exercise external",
         "qualification": "INTERNAL_REFERENCE_ONLY; no physical facts supplied"
       },
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "protect",
         "lines": [
-          191,
-          198
+          196,
+          204
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -2369,14 +2369,14 @@
         "verification": "Synthetic injection,applicable scenario in SAFETY_SCENARIO_MANIFEST; physical exercise external",
         "qualification": "INTERNAL_REFERENCE_ONLY; no physical facts supplied"
       },
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "protect",
         "lines": [
-          191,
-          198
+          196,
+          204
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -2412,14 +2412,14 @@
         "verification": "Synthetic injection,applicable scenario in SAFETY_SCENARIO_MANIFEST; physical exercise external",
         "qualification": "INTERNAL_REFERENCE_ONLY; no physical facts supplied"
       },
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "protect",
         "lines": [
-          191,
-          198
+          196,
+          204
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -2450,14 +2450,14 @@
         "verification": "Synthetic injection,applicable scenario in SAFETY_SCENARIO_MANIFEST; physical exercise external",
         "qualification": "INTERNAL_REFERENCE_ONLY; no physical facts supplied"
       },
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "protect",
         "lines": [
-          191,
-          198
+          196,
+          204
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -2493,14 +2493,14 @@
         "verification": "Synthetic injection,applicable scenario in SAFETY_SCENARIO_MANIFEST; physical exercise external",
         "qualification": "INTERNAL_REFERENCE_ONLY; no physical facts supplied"
       },
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "protect",
         "lines": [
-          191,
-          198
+          196,
+          204
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -2536,14 +2536,14 @@
         "verification": "Synthetic injection,applicable scenario in SAFETY_SCENARIO_MANIFEST; physical exercise external",
         "qualification": "INTERNAL_REFERENCE_ONLY; no physical facts supplied"
       },
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "protect",
         "lines": [
-          191,
-          198
+          196,
+          204
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -2574,14 +2574,14 @@
         "verification": "Synthetic injection,applicable scenario in SAFETY_SCENARIO_MANIFEST; physical exercise external",
         "qualification": "INTERNAL_REFERENCE_ONLY; no physical facts supplied"
       },
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "protect",
         "lines": [
-          191,
-          198
+          196,
+          204
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -2617,14 +2617,14 @@
         "verification": "Synthetic injection,applicable scenario in SAFETY_SCENARIO_MANIFEST; physical exercise external",
         "qualification": "INTERNAL_REFERENCE_ONLY; no physical facts supplied"
       },
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "protect",
         "lines": [
-          191,
-          198
+          196,
+          204
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -2655,14 +2655,14 @@
         "verification": "Synthetic injection,applicable scenario in SAFETY_SCENARIO_MANIFEST; physical exercise external",
         "qualification": "INTERNAL_REFERENCE_ONLY; no physical facts supplied"
       },
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "protect",
         "lines": [
-          191,
-          198
+          196,
+          204
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -2693,14 +2693,14 @@
         "verification": "Synthetic injection,applicable scenario in SAFETY_SCENARIO_MANIFEST; physical exercise external",
         "qualification": "INTERNAL_REFERENCE_ONLY; no physical facts supplied"
       },
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "protect",
         "lines": [
-          191,
-          198
+          196,
+          204
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -2731,14 +2731,14 @@
         "verification": "Synthetic injection,applicable scenario in SAFETY_SCENARIO_MANIFEST; physical exercise external",
         "qualification": "INTERNAL_REFERENCE_ONLY; no physical facts supplied"
       },
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "protect",
         "lines": [
-          191,
-          198
+          196,
+          204
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -2774,14 +2774,14 @@
         ],
         "qualification": "INTERNAL_REFERENCE_ONLY; no physical facts supplied"
       },
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "protect",
         "lines": [
-          191,
-          198
+          196,
+          204
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -2827,14 +2827,14 @@
         ],
         "qualification": "INTERNAL_REFERENCE_ONLY; no physical facts supplied"
       },
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "protect",
         "lines": [
-          191,
-          198
+          196,
+          204
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -2875,14 +2875,14 @@
         ],
         "qualification": "INTERNAL_REFERENCE_ONLY; no physical facts supplied"
       },
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "protect",
         "lines": [
-          191,
-          198
+          196,
+          204
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -2918,14 +2918,14 @@
         "verification": "Synthetic injection,applicable scenario in SAFETY_SCENARIO_MANIFEST; physical exercise external",
         "qualification": "INTERNAL_REFERENCE_ONLY; no physical facts supplied"
       },
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "protect",
         "lines": [
-          191,
-          198
+          196,
+          204
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -2961,14 +2961,14 @@
         "verification": "Synthetic injection,applicable scenario in SAFETY_SCENARIO_MANIFEST; physical exercise external",
         "qualification": "INTERNAL_REFERENCE_ONLY; no physical facts supplied"
       },
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "protect",
         "lines": [
-          191,
-          198
+          196,
+          204
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -3004,14 +3004,14 @@
         "verification": "Synthetic injection,applicable scenario in SAFETY_SCENARIO_MANIFEST; physical exercise external",
         "qualification": "INTERNAL_REFERENCE_ONLY; no physical facts supplied"
       },
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "protect",
         "lines": [
-          191,
-          198
+          196,
+          204
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -3037,14 +3037,14 @@
         "required_recovery": "no automatic action; may evaluate separately authorized fresh request",
         "physical_reexecution_allowed": false
       },
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "boot",
         "lines": [
-          101,
-          111
+          104,
+          114
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -3070,14 +3070,14 @@
         "required_recovery": "fresh explicit admission only,not stored replay",
         "physical_reexecution_allowed": false
       },
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "boot",
         "lines": [
-          101,
-          111
+          104,
+          114
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -3109,14 +3109,14 @@
           "r2_saf03_corrupt"
         ]
       },
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "boot",
         "lines": [
-          101,
-          111
+          104,
+          114
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -3163,14 +3163,14 @@
           "r2_saf03_corrupt"
         ]
       },
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "boot",
         "lines": [
-          101,
-          111
+          104,
+          114
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -3217,14 +3217,14 @@
           "r2_saf03_corrupt"
         ]
       },
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "boot",
         "lines": [
-          101,
-          111
+          104,
+          114
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -3265,14 +3265,14 @@
         "required_recovery": "refuse conflict,keep original evidence",
         "physical_reexecution_allowed": false
       },
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "boot",
         "lines": [
-          101,
-          111
+          104,
+          114
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -3298,14 +3298,14 @@
         "required_recovery": "no abstractoutput",
         "physical_reexecution_allowed": false
       },
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "boot",
         "lines": [
-          101,
-          111
+          104,
+          114
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -3337,14 +3337,14 @@
           "r2_saf03_corrupt"
         ]
       },
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "boot",
         "lines": [
-          101,
-          111
+          104,
+          114
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -3391,14 +3391,14 @@
           "r2_saf03_corrupt"
         ]
       },
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "boot",
         "lines": [
-          101,
-          111
+          104,
+          114
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -3439,14 +3439,14 @@
         "required_recovery": "fresh ownerauthority plus reconciliation,not replay",
         "physical_reexecution_allowed": false
       },
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "boot",
         "lines": [
-          101,
-          111
+          104,
+          114
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -3477,14 +3477,14 @@
         "required_recovery": "no downgrade/reissue",
         "physical_reexecution_allowed": false
       },
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "boot",
         "lines": [
-          101,
-          111
+          104,
+          114
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -3510,14 +3510,14 @@
         "required_recovery": "resource/scope/version/currentrun correlation required",
         "physical_reexecution_allowed": false
       },
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "boot",
         "lines": [
-          101,
-          111
+          104,
+          114
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -3554,14 +3554,14 @@
         "disease": "OptionalR5imageanalysis separate;noautomaticactuation",
         "night_schedule": "No blanketnightban or universalschedule;actualprofiles/safetyrequired"
       },
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "eligible",
         "lines": [
-          119,
-          149
+          122,
+          153
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -3598,14 +3598,14 @@
         "disease": "OptionalR5imageanalysis separate;noautomaticactuation",
         "night_schedule": "No blanketnightban or universalschedule;actualprofiles/safetyrequired"
       },
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "eligible",
         "lines": [
-          119,
-          149
+          122,
+          153
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -3644,14 +3644,14 @@
         "disease": "OptionalR5imageanalysis separate;noautomaticactuation",
         "night_schedule": "No blanketnightban or universalschedule;actualprofiles/safetyrequired"
       },
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "eligible",
         "lines": [
-          119,
-          149
+          122,
+          153
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -3688,14 +3688,14 @@
         "disease": "OptionalR5imageanalysis separate;noautomaticactuation",
         "night_schedule": "No blanketnightban or universalschedule;actualprofiles/safetyrequired"
       },
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "eligible",
         "lines": [
-          119,
-          149
+          122,
+          153
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -3732,14 +3732,14 @@
         "disease": "OptionalR5imageanalysis separate;noautomaticactuation",
         "night_schedule": "No blanketnightban or universalschedule;actualprofiles/safetyrequired"
       },
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "eligible",
         "lines": [
-          119,
-          149
+          122,
+          153
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -3779,14 +3779,14 @@
         "disease": "OptionalR5imageanalysis separate;noautomaticactuation",
         "night_schedule": "No blanketnightban or universalschedule;actualprofiles/safetyrequired"
       },
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "eligible",
         "lines": [
-          119,
-          149
+          122,
+          153
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -3805,14 +3805,14 @@
     {
       "requirement_id": "REPORT-ACK",
       "exact_source_or_design_basis": "Accepted CP02 claim correlation and proposed reporting boundaries",
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "result",
         "lines": [
-          210,
-          227
+          216,
+          233
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -3831,14 +3831,14 @@
     {
       "requirement_id": "REPORT-PUBACK",
       "exact_source_or_design_basis": "Accepted CP02 claim correlation and proposed reporting boundaries",
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "result",
         "lines": [
-          210,
-          227
+          216,
+          233
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -3857,14 +3857,14 @@
     {
       "requirement_id": "REPORT-STATE_RESULT",
       "exact_source_or_design_basis": "Accepted CP02 claim correlation and proposed reporting boundaries",
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "result",
         "lines": [
-          210,
-          227
+          216,
+          233
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -3888,14 +3888,14 @@
     {
       "requirement_id": "REPORT-OPERATION_EVIDENCE",
       "exact_source_or_design_basis": "Accepted CP02 claim correlation and proposed reporting boundaries",
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "result",
         "lines": [
-          210,
-          227
+          216,
+          233
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -3919,14 +3919,14 @@
     {
       "requirement_id": "REPORT-UNKNOWN",
       "exact_source_or_design_basis": "Accepted CP02 claim correlation and proposed reporting boundaries",
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "result",
         "lines": [
-          210,
-          227
+          216,
+          233
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -3950,14 +3950,14 @@
     {
       "requirement_id": "REPORT-CORRELATION",
       "exact_source_or_design_basis": "Accepted CP02 claim correlation and proposed reporting boundaries",
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "result",
         "lines": [
-          210,
-          227
+          216,
+          233
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -3986,14 +3986,14 @@
     {
       "requirement_id": "P4-SAF-01",
       "exact_source_or_design_basis": "Central corrective review at 67b32389b53a577a3d1f2d350692594b322e8d4c; proposed inert local correction,not BASE behavior",
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "monitor",
         "lines": [
-          200,
-          209
+          206,
+          215
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -4047,14 +4047,14 @@
     {
       "requirement_id": "P4-SAF-02",
       "exact_source_or_design_basis": "Central corrective review at 67b32389b53a577a3d1f2d350692594b322e8d4c; proposed inert local correction,not BASE behavior",
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "result",
         "lines": [
-          210,
-          227
+          216,
+          233
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -4118,14 +4118,14 @@
     {
       "requirement_id": "P4-SAF-03",
       "exact_source_or_design_basis": "Central corrective review at 67b32389b53a577a3d1f2d350692594b322e8d4c; proposed inert local correction,not BASE behavior",
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "boot",
         "lines": [
-          101,
-          111
+          104,
+          114
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -4194,14 +4194,14 @@
     {
       "requirement_id": "P4-SAF-04",
       "exact_source_or_design_basis": "Central corrective review at 67b32389b53a577a3d1f2d350692594b322e8d4c; proposed inert local correction,not BASE behavior",
-      "source_blob": "6be572876d813b2229503a237510b1394e18543c",
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
       "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
       "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
       "source_symbol_or_range": {
         "symbol": "admit",
         "lines": [
-          150,
-          190
+          154,
+          195
         ]
       },
       "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
@@ -4251,6 +4251,101 @@
       ],
       "qualification": "No strict parser/physical qualification; R2 protection latches without overwriting evidence; latest command does not replace original envelope",
       "pending_owner_dependency": "Independent CP04 review; final shared/native/physical gates"
+    },
+    {
+      "requirement_id": "P4-SAF-05",
+      "exact_source_or_design_basis": {
+        "review": {
+          "subject": "094db52d61865b409515526ec6ca5cb47615728a",
+          "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP04_R2_INDEPENDENT_CORRECTIVE_REVIEW.json",
+          "blob": "cb14ded6ce63abebf61fee9932bbb3e7a02ffa9e",
+          "sha256": "6f5a4cfa9b93c6ddb313cffc1680aa49b9c20d805395ea1aff03c31ffed86753"
+        },
+        "policy": "Resource-local run/set_state latch veto before reservation and prehandoff; no normal release,retained mock recovery snapshot failclosed",
+        "injection": "test-only protect_after_reserve boolean; no concurrency/physical action"
+      },
+      "source_blob": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
+      "source_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/actuation_reference/model.py",
+      "source_subject": "LOCAL_CP04_CANDIDATE_CONTENT",
+      "source_symbol_or_range": {
+        "symbol": "eligible",
+        "lines": [
+          122,
+          153
+        ]
+      },
+      "verification_layer": "MOCK_ONLY_DESIGN_ORACLE",
+      "test_scenario": [
+        "R3-01",
+        "R3-02",
+        "R3-03",
+        "R3-04",
+        "R3-05",
+        "R3-06",
+        "R3-07",
+        "R3-08",
+        "R3-09",
+        "R3-10",
+        "R3-11",
+        "mutation:r3_latch_veto_removed",
+        "mutation:r3_boundary_veto_removed"
+      ],
+      "actual_test_result": [
+        {
+          "scenario_id": "R3-01",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "R3-02",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "R3-03",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "R3-04",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "R3-05",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "R3-06",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "R3-07",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "R3-08",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "R3-09",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "R3-10",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "R3-11",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "mutation:r3_latch_veto_removed",
+          "outcome": "passed"
+        },
+        {
+          "scenario_id": "mutation:r3_boundary_veto_removed",
+          "outcome": "passed"
+        }
+      ],
+      "qualification": "No strict wireparser/live/target/physical qualification; Journal recovery metadata is inert memory,not hardware persistence",
+      "pending_owner_dependency": "Independent CP04 review; native/asbuilt/physical recovery and shared final acceptance pending"
     }
   ],
   "actual_future_shared_integration": "TTL01 supplementary transport accepted at pinned update; final SC01–SC04/canonical runtime/sharedissuance pending",

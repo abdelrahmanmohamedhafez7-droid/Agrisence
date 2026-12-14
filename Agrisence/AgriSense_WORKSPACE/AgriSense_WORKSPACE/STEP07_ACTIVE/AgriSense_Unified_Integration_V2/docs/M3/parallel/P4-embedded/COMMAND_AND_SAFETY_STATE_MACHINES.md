@@ -62,3 +62,39 @@ TTL-01 supplementary transport scope ACCEPTED per owner-relayed update at Centra
 refuses transmission. Immutable BASE is unchanged. Final SC01–SC04/canonical runtime/
 shared issuance PENDING; device absolute expiry MANDATORY. No newer implementation
 adopted, no broker campaign rerun, no live/physical operation authorized.
+
+## R3 / P4-SAF-05: resource-local protection latch is an admission veto
+
+An active `cutoff_required` latch vetoes `run` and `set_state` for exactly that resource,
+before reservation and again through `eligible` at the pre-HAL boundary. The internal
+refusal is `LOCAL_PROTECTION_LATCHED`, NOT a new BASE/F01 wire enum. INHIBITED alone
+is not execution permission. Healthy context, changed command identity, result claims,
+monitor cycles and same-object boot never release this latch. Stop admission/correlation,
+original unresolved run deadlines and independent protection remain as established in R2.
+No physical re-enable/manual-reset or release API is implemented.
+
+`protect_after_reserve` is a deterministic test-only boolean injection: it calls the same
+inert protection path after RESERVED and before the normal boundary eligibility check.
+Refusal retains RESERVED evidence, becomes UNCERTAIN, creates no abstract run/movement
+and no DEVICE_ACK_CLAIM. Existing command/result records are never edited by protection.
+Markers are idempotent and resource-local; there is no physical cutoff confirmation.
+
+Conservative recovery boundary: the in-memory Journal recovery snapshot now includes
+`protection_latches` separate from execution `entries`. This mock metadata is retained
+independently of injected ledger write failure; it is NOT measured/qualified durable
+storage, not an implementation of crash-safe hardware protection. Reconstructing a
+Reference from the retained snapshot preserves the veto before and after boot. Same-object
+boot likewise retains it and requires recovery. No release/requalification implementation
+exists; an actual future restart must preserve independent protective state or inhibit
+pending externally reviewed reconciliation/requalification. Discarding the entire snapshot
+and constructing a healthy synthetic fixture is a NEW isolated test universe, never an
+approved restart/release procedure. Without such explicit synthetic authority the default
+Reference refuses LIVE_DISABLED. Missing real persistent/protective evidence cannot be
+interpreted as safe clearance. Physical recovery mechanisms remain unqualified/unresolved.
+
+Three inherited assertions change only refusal precedence: unresolved_restart and
+window_restart now require LOCAL_PROTECTION_LATCHED rather than UNRESOLVED after boot;
+corrupt_journal now requires LOCAL_PROTECTION_LATCHED rather than CORRUPT_JOURNAL after
+corrupt boot. No-action/no-replay, retained uncertainty and no silent journal repair
+assertions remain intact. The latch veto precedes later diagnostic gates. Other R1/R2
+identities and their 15 causal negative controls are retained unchanged in intent.

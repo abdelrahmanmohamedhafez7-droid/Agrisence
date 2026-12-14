@@ -431,3 +431,59 @@ Exact R2 candidate b5bdb588866ba6348883315926f400859fb0420d, tree 92488715a1d14f
 NEXT_ACTION=P4_CP04_R3_PROTECTION_LATCH_CORRECTION
 CP04_ACCEPTED=false
 CP05_AUTHORIZED=false
+
+## CP04 R3 — finite protection-latch corrective candidate (current)
+
+STATUS=CP04_R3_CORRECTED_CANDIDATE_READY_FOR_INDEPENDENT_REVIEW
+NEXT_ACTION=P4_CP04_INDEPENDENT_CENTRAL_REVIEW
+Exact entry094db52d61865b409515526ec6ca5cb47615728a;tree41c42a6b5e0e45beea12bcf81221d99f31215136;
+parentb5bdb588866ba6348883315926f400859fb0420d. Eight verified Central paths recovered
+byte-exact from clean R2 candidate;262 entry manifest hashes and BASE ancestry verified.
+R1/R2 independent reviews/results and all prior acceptance evidence remain unchanged.
+
+P4-SAF-05 reproduced before editing exact model6be572876d813b2229503a237510b1394e18543c
+on existing pump/windowA/windowB fixtures: protected inactive resources admitted handoff.
+Finite correction: active resource-local latch vetoes run/set_state before reservation
+and again at pre-HAL recheck; no false ACK. Internal LOCAL_PROTECTION_LATCHED is NOT
+new wire vocabulary. Test-only protect_after_reserve injection proves the second gate.
+No release API. Same-object boot and retained in-memory recovery snapshot preserve latch.
+Journal.protection_latches is mock recovery metadata,not qualified physical persistence.
+Missing real protective evidence is never safe clearance; new healthy synthetic fixture
+means a separate oracle universe,not approved restart/requalification. No invented reset.
+R2 stop/originaldeadline/uncertainty semantics remain intact. Protection is idempotent,
+resource-local and independent of network/clock/ledger writes; it is an abstract requirement,
+not physical cutoff or confirmation. Existing execution/result entries are unchanged.
+
+Actual complete suite178/178 PASS,178uniqueIDs,0failed/0skipped/0blocked,17causalnegative
+controlsPASS. Includes all165R2identities/15priorcontrols,11newR3cases and2newmutations.
+Git-backed package checkPASS here. Initial finite suite hadthree refusal-category
+mismatches; only precedence expectations clarified and documented in correctionmatrix;
+no earlier no-replay/evidence protection weakened. Both new mutations fail at their
+intended latch assertions,not unrelated errors. R1 passingchecks didnot prove completeness.
+No CP01–CP03 campaign or strictBASEparser rerun; syntheticprevalidatedclaims only.
+Historical categories stay separate:628CP01host;91CP02Arena;28CP02Central;314CP03Arena
+executions(312uniqueIDs);22CP03CentralSubset. No aggregate regression claim.
+
+TTL01_SUPPLEMENTARY_SCOPE=ACCEPTED
+FINAL_SHARED_CONTRACT_ACCEPTANCE=PENDING
+CANONICAL_RUNTIME_QUALIFICATION=PENDING
+SC01_SC04_FINAL_ACCEPTANCE=PENDING
+DEVICE_SIDE_ABSOLUTE_EXPIRY_VALIDATION=MANDATORY
+G03_G04_F05=PENDING
+Both TTL01 records preserved exactly; immutableBASE unchanged; no movingCentraladoption.
+TargetbuildNOT_EXECUTED,physicalqualificationNOT_ACCEPTED; physical protective mechanisms,
+wiring,thresholds and calibration unresolved. No productionbackend/firmware implementation,
+hardware,GPIO,serial,device,broker,productionDB,flash,actuation,merge,rebase,push ordeployment.
+
+CP01_ACCEPTED=true
+CP02_ACCEPTED=true
+CP03_ACCEPTED=true
+CP04_ACCEPTED=false
+CP05_AUTHORIZED=false
+FIRMWARE_CONTRACT_FREEZE=false
+LIVE_INTEROPERABILITY_ACCEPTED=false
+LANE_ACCEPTED=false
+PROJECT_ACCEPTED=false
+
+Local scoped commits only. Prefer incremental patch from exact entry; binary-safeZIP
+protects originalffbyte and all45wirevectors. Stop at independentCentralCP04review.

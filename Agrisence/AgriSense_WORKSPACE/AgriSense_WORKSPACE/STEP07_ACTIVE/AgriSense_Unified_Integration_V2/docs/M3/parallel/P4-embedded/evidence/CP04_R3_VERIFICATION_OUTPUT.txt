@@ -1,0 +1,2091 @@
+{
+  "checkpoint": "P4_CP04_R3_PROTECTION_LATCH_CORRECTION",
+  "runtime": {
+    "executable": "/usr/bin/python3",
+    "python": "3.11.2 (main, Apr  8 2026, 01:58:00) [GCC 12.2.0]",
+    "dependencies": "standard library only"
+  },
+  "executed": 178,
+  "unique_check_identifiers": 178,
+  "passed": 178,
+  "failed": 0,
+  "skipped": 0,
+  "blocked": 0,
+  "negative_controls_executed": 17,
+  "negative_controls_passed": 17,
+  "strict_BASE_parser_executed": false,
+  "physical_output": false,
+  "target_build": "NOT_EXECUTED",
+  "checks": [
+    {
+      "check_id": "default_refusal",
+      "category": "admission",
+      "outcome": "passed",
+      "causal_assertions": [
+        "default must refuse live"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "pump_run",
+      "category": "pump",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "handoff not physical evidence",
+        "no live output"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "physical_flag_refused",
+      "category": "admission",
+      "outcome": "passed",
+      "causal_assertions": [
+        "physical flag cannot enable"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "missing_identity",
+      "category": "admission",
+      "outcome": "passed",
+      "causal_assertions": [
+        "admission:IDENTITY"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "missing_operation",
+      "category": "admission",
+      "outcome": "passed",
+      "causal_assertions": [
+        "admission:IDENTITY"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "wrong_node",
+      "category": "admission",
+      "outcome": "passed",
+      "causal_assertions": [
+        "admission:RECIPIENT_BINDING"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "wrong_boot",
+      "category": "admission",
+      "outcome": "passed",
+      "causal_assertions": [
+        "admission:RECIPIENT_BINDING"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "changed_session",
+      "category": "admission",
+      "outcome": "passed",
+      "causal_assertions": [
+        "admission:RECIPIENT_BINDING"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "changed_binding",
+      "category": "admission",
+      "outcome": "passed",
+      "causal_assertions": [
+        "admission:RECIPIENT_BINDING"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "wrong_credential",
+      "category": "admission",
+      "outcome": "passed",
+      "causal_assertions": [
+        "admission:RECIPIENT_BINDING"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "wrong_mode",
+      "category": "admission",
+      "outcome": "passed",
+      "causal_assertions": [
+        "admission:RECIPIENT_BINDING"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "wrong_environment",
+      "category": "admission",
+      "outcome": "passed",
+      "causal_assertions": [
+        "admission:RECIPIENT_BINDING"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "version_zero",
+      "category": "admission",
+      "outcome": "passed",
+      "causal_assertions": [
+        "admission:OPERATION_VERSION"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "version_bool",
+      "category": "admission",
+      "outcome": "passed",
+      "causal_assertions": [
+        "admission:OPERATION_VERSION"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "version_unsafe",
+      "category": "admission",
+      "outcome": "passed",
+      "causal_assertions": [
+        "admission:OPERATION_VERSION"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "wrong_resource",
+      "category": "admission",
+      "outcome": "passed",
+      "causal_assertions": [
+        "admission:RESOURCE"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "unsupported_intent",
+      "category": "admission",
+      "outcome": "passed",
+      "causal_assertions": [
+        "admission:INTENT"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "parameters",
+      "category": "admission",
+      "outcome": "passed",
+      "causal_assertions": [
+        "admission:PARAMETERS"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "malformed_parameters",
+      "category": "admission",
+      "outcome": "passed",
+      "causal_assertions": [
+        "admission:PARAMETERS"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "bool_runtime",
+      "category": "admission",
+      "outcome": "passed",
+      "causal_assertions": [
+        "admission:PARAMETERS"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "nonfinite_runtime",
+      "category": "admission",
+      "outcome": "passed",
+      "causal_assertions": [
+        "admission:PARAMETERS"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "expired",
+      "category": "admission",
+      "outcome": "passed",
+      "causal_assertions": [
+        "admission:EXPIRED"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "content_only",
+      "category": "admission",
+      "outcome": "passed",
+      "causal_assertions": [
+        "admission:WIRE_PRECONDITION"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "unverified_parse",
+      "category": "admission",
+      "outcome": "passed",
+      "causal_assertions": [
+        "admission:WIRE_PRECONDITION"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "legacy_protocol",
+      "category": "admission",
+      "outcome": "passed",
+      "causal_assertions": [
+        "admission:WIRE_PRECONDITION"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "authority_revoked",
+      "category": "admission",
+      "outcome": "passed",
+      "causal_assertions": [
+        "context:AUTHORITY"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "wrong_device_context",
+      "category": "admission",
+      "outcome": "passed",
+      "causal_assertions": [
+        "context:AUTHORITY"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "open_shared",
+      "category": "admission",
+      "outcome": "passed",
+      "causal_assertions": [
+        "context:SHARED_DEPENDENCY"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "sc02_open",
+      "category": "admission",
+      "outcome": "passed",
+      "causal_assertions": [
+        "context:SHARED_DEPENDENCY"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "sc03_open",
+      "category": "admission",
+      "outcome": "passed",
+      "causal_assertions": [
+        "context:SHARED_DEPENDENCY"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "sc04_open",
+      "category": "admission",
+      "outcome": "passed",
+      "causal_assertions": [
+        "context:SHARED_DEPENDENCY"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "ttl_open",
+      "category": "admission",
+      "outcome": "passed",
+      "causal_assertions": [
+        "context:SHARED_DEPENDENCY"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "unresolved_configuration",
+      "category": "admission",
+      "outcome": "passed",
+      "causal_assertions": [
+        "context:SAFETY_CONTEXT"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "local_inhibit",
+      "category": "admission",
+      "outcome": "passed",
+      "causal_assertions": [
+        "context:SAFETY_CONTEXT"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "safety_missing",
+      "category": "admission",
+      "outcome": "passed",
+      "causal_assertions": [
+        "context:PUMP_INPUT"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "flow_missing",
+      "category": "admission",
+      "outcome": "passed",
+      "causal_assertions": [
+        "context:PUMP_INPUT"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "network_absent",
+      "category": "admission",
+      "outcome": "passed",
+      "causal_assertions": [
+        "context:SAFETY_CONTEXT"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "unknown_clock",
+      "category": "admission",
+      "outcome": "passed",
+      "causal_assertions": [
+        "clock required"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "handoff_expiry_recheck",
+      "category": "admission",
+      "outcome": "passed",
+      "causal_assertions": [
+        "recheck before handoff"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "non_v1_version",
+      "category": "admission",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible mock handoff",
+        "exact resource handoff"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "duplicate",
+      "category": "deduplication",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "duplicate no repeat"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "conflict",
+      "category": "deduplication",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "conflicting identity refused"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "same_digest_changed_fields",
+      "category": "deduplication",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "field conflict with same claimed digest"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "older_version",
+      "category": "deduplication",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "version downgrade refused"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "cross_resource_attempt",
+      "category": "deduplication",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "operation resource cannot change"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "correlated_stop",
+      "category": "pump",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "legitimate stop separate command"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "wrong_stop",
+      "category": "pump",
+      "outcome": "passed",
+      "causal_assertions": [
+        "stop correlation required"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "stop_foreign_operation",
+      "category": "pump",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "foreign stop refused; protection separate"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "recovery_before_reserve",
+      "category": "recovery",
+      "outcome": "passed",
+      "causal_assertions": [
+        "crash before reserve",
+        "no automatic before-reserve replay"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "recovery_after_reserve",
+      "category": "recovery",
+      "outcome": "passed",
+      "causal_assertions": [
+        "reserved before handoff",
+        "reserved restart uncertain no replay"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "crash_after_handoff",
+      "category": "recovery",
+      "outcome": "passed",
+      "causal_assertions": [
+        "crash after abstract handoff",
+        "posthandoff restart uncertain"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "unresolved_restart",
+      "category": "recovery",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "restart cannot auto resume",
+        "unresolved cannot resume"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "corrupt_journal",
+      "category": "recovery",
+      "outcome": "passed",
+      "causal_assertions": [
+        "corrupt journal not repaired"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "storage_before",
+      "category": "recovery",
+      "outcome": "passed",
+      "causal_assertions": [
+        "storage failure inhibits new output"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "storage_after",
+      "category": "recovery",
+      "outcome": "passed",
+      "causal_assertions": [
+        "posthandoff failure requires protection",
+        "indeterminate not clean refusal"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "cutoff_storage_down",
+      "category": "pump",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "cutoff independent of storage network clock"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "network_loss",
+      "category": "pump",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "active safety loss protection"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "flow_invalid",
+      "category": "pump",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "active safety loss protection"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "tank_ambiguity",
+      "category": "pump",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "active safety loss protection"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "active_local_inhibit",
+      "category": "pump",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "active safety loss protection"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "authority_loss_active",
+      "category": "pump",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "active safety loss protection"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "clock_loss_active",
+      "category": "pump",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "clock loss protection"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "clock_rollback",
+      "category": "pump",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "rollback protection"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "runtime_deadline",
+      "category": "pump",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "runtime measured from handoff",
+        "authorized runtime cutoff required"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "application_deadline",
+      "category": "pump",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "application deadline protection"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "no_volume",
+      "category": "reporting",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "no pulse to physical delivery"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "result_claim",
+      "category": "reporting",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "result is claim only",
+        "received is not physical success"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "ack_not_completion",
+      "category": "reporting",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "ACK not completion"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "puback_not_ack",
+      "category": "reporting",
+      "outcome": "passed",
+      "causal_assertions": [
+        "PUBACK/transport not device ACK"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "unknown_result",
+      "category": "reporting",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "unknown remains unknown"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "late_result",
+      "category": "reporting",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "late cannot clear fault"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "conflicting_result",
+      "category": "reporting",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "result conflict preserved"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "duplicate_result",
+      "category": "reporting",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "result duplicate no new evidence"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "wrong_result_identity",
+      "category": "reporting",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "receipt digest correlation"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "result_storage_failure",
+      "category": "recovery",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "outcome write failure protection"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "windows_independent",
+      "category": "window",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "independent A B outputs"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "wrong_window",
+      "category": "window",
+      "outcome": "passed",
+      "causal_assertions": [
+        "no fallback window"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "window_duplicate",
+      "category": "window",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "window duplicate no motion"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "window_conflict",
+      "category": "window",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "window conflicting command"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "window_expired",
+      "category": "window",
+      "outcome": "passed",
+      "causal_assertions": [
+        "window expiry"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "window_no_feedback",
+      "category": "window",
+      "outcome": "passed",
+      "causal_assertions": [
+        "window feedback and mechanical gate"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "window_mechanism",
+      "category": "window",
+      "outcome": "passed",
+      "causal_assertions": [
+        "window feedback and mechanical gate"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "window_partial",
+      "category": "window",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "one window fault not copied"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "window_clock",
+      "category": "window",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "window clock unknown"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "window_restart",
+      "category": "window",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "window restart no blind motion",
+        "window unresolved inhibited"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "window_result",
+      "category": "window",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "window claim not observed position"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "window_late",
+      "category": "window",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "window late unresolved"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "window_unknown",
+      "category": "window",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "window unknown preserved"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "no_pwm_position",
+      "category": "window",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "PWM not confirmed position"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "active_corrupt_journal",
+      "category": "recovery",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "corrupt active journal requires protection"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "late_run_after_stop",
+      "category": "reporting",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "old run cannot replace current stop"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "wrong_result_resource",
+      "category": "reporting",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "no cross-window result"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "operation_evidence_separate",
+      "category": "reporting",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "state claim cannot fill water evidence"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "injected_watchdog",
+      "category": "local_fault",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "injected fault protection requirement"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "injected_backpressure",
+      "category": "local_fault",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "injected fault protection requirement"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "injected_sensor_conflict",
+      "category": "local_fault",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "injected fault protection requirement"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "injected_switch_stale",
+      "category": "local_fault",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "injected fault protection requirement"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "injected_brownout",
+      "category": "local_fault",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "injected fault protection requirement"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "injected_mechanical_unapproved",
+      "category": "local_fault",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "injected fault protection requirement"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "injected_emergency_inhibit",
+      "category": "local_fault",
+      "outcome": "passed",
+      "causal_assertions": [
+        "eligible mock handoff",
+        "exact resource handoff",
+        "injected fault protection requirement"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "inactive_emergency_inhibit",
+      "category": "local_fault",
+      "outcome": "passed",
+      "causal_assertions": [
+        "inactive inhibit no movement"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "r2_saf01_pending",
+      "category": "r2_supervision",
+      "outcome": "passed",
+      "causal_assertions": [
+        "regression setup handoff",
+        "stop admission boundary",
+        "R2 original run deadline retained"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "r2_saf01_failed",
+      "category": "r2_supervision",
+      "outcome": "passed",
+      "causal_assertions": [
+        "regression setup handoff",
+        "stop admission boundary",
+        "R2 original run deadline retained"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "r2_saf01_unknown",
+      "category": "r2_supervision",
+      "outcome": "passed",
+      "causal_assertions": [
+        "regression setup handoff",
+        "stop admission boundary",
+        "R2 original run deadline retained"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "r2_saf01_stopped",
+      "category": "r2_supervision",
+      "outcome": "passed",
+      "causal_assertions": [
+        "regression setup handoff",
+        "stop admission boundary",
+        "R2 original run deadline retained"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "r2_saf01_storage",
+      "category": "r2_supervision",
+      "outcome": "passed",
+      "causal_assertions": [
+        "regression setup handoff",
+        "stop admission boundary",
+        "R2 original run deadline retained"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "r2_saf01_earlier_expiry",
+      "category": "r2_supervision",
+      "outcome": "passed",
+      "causal_assertions": [
+        "regression setup handoff",
+        "stop admission boundary",
+        "R2 original run deadline retained"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "r2_saf01_newer",
+      "category": "r2_supervision",
+      "outcome": "passed",
+      "causal_assertions": [
+        "regression setup handoff",
+        "stop admission boundary",
+        "R2 original run deadline retained"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "r2_saf01_duplicate",
+      "category": "r2_supervision",
+      "outcome": "passed",
+      "causal_assertions": [
+        "regression setup handoff",
+        "stop admission boundary",
+        "stop duplicate no repeat",
+        "R2 original run deadline retained"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "r2_saf02_run_failed",
+      "category": "r2_outcome",
+      "outcome": "passed",
+      "causal_assertions": [
+        "regression setup handoff",
+        "result accepted",
+        "R2 negative result requires protection",
+        "duplicate evidence survives protection",
+        "conflicting evidence survives protection",
+        "resource local protection isolation"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "r2_saf02_run_unknown",
+      "category": "r2_outcome",
+      "outcome": "passed",
+      "causal_assertions": [
+        "regression setup handoff",
+        "result accepted",
+        "R2 negative result requires protection",
+        "duplicate evidence survives protection",
+        "conflicting evidence survives protection",
+        "resource local protection isolation"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "r2_saf02_window_a_failed",
+      "category": "r2_outcome",
+      "outcome": "passed",
+      "causal_assertions": [
+        "regression setup handoff",
+        "result accepted",
+        "R2 negative result requires protection",
+        "duplicate evidence survives protection",
+        "conflicting evidence survives protection",
+        "resource local protection isolation"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "r2_saf02_window_a_unknown",
+      "category": "r2_outcome",
+      "outcome": "passed",
+      "causal_assertions": [
+        "regression setup handoff",
+        "result accepted",
+        "R2 negative result requires protection",
+        "duplicate evidence survives protection",
+        "conflicting evidence survives protection",
+        "resource local protection isolation"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "r2_saf02_window_b_failed",
+      "category": "r2_outcome",
+      "outcome": "passed",
+      "causal_assertions": [
+        "regression setup handoff",
+        "result accepted",
+        "R2 negative result requires protection",
+        "duplicate evidence survives protection",
+        "conflicting evidence survives protection",
+        "resource local protection isolation"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "r2_saf02_window_b_unknown",
+      "category": "r2_outcome",
+      "outcome": "passed",
+      "causal_assertions": [
+        "regression setup handoff",
+        "result accepted",
+        "R2 negative result requires protection",
+        "duplicate evidence survives protection",
+        "conflicting evidence survives protection",
+        "resource local protection isolation"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "r2_saf02_stop_failed",
+      "category": "r2_outcome",
+      "outcome": "passed",
+      "causal_assertions": [
+        "regression setup handoff",
+        "stop setup",
+        "result accepted",
+        "R2 negative result requires protection",
+        "duplicate evidence survives protection",
+        "conflicting evidence survives protection",
+        "resource local protection isolation"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "r2_saf02_stop_unknown",
+      "category": "r2_outcome",
+      "outcome": "passed",
+      "causal_assertions": [
+        "regression setup handoff",
+        "stop setup",
+        "result accepted",
+        "R2 negative result requires protection",
+        "duplicate evidence survives protection",
+        "conflicting evidence survives protection",
+        "resource local protection isolation"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "r2_saf02_journal_failure",
+      "category": "r2_outcome",
+      "outcome": "passed",
+      "causal_assertions": [
+        "regression setup handoff",
+        "negative result storage failure protection"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "r2_saf02_late_result",
+      "category": "r2_outcome",
+      "outcome": "passed",
+      "causal_assertions": [
+        "regression setup handoff",
+        "late conflicting result retained",
+        "late result cannot clear uncertainty"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "r2_saf03_clean",
+      "category": "r2_recovery",
+      "outcome": "passed",
+      "causal_assertions": [
+        "restart must preserve journal evidence",
+        "R2 restart no run or movement replay",
+        "clean startup definitely no recorded handoff"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "r2_saf03_before_reserve",
+      "category": "r2_recovery",
+      "outcome": "passed",
+      "causal_assertions": [
+        "restart must preserve journal evidence",
+        "R2 restart no run or movement replay",
+        "clean startup definitely no recorded handoff"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "r2_saf03_after_reserve",
+      "category": "r2_recovery",
+      "outcome": "passed",
+      "causal_assertions": [
+        "R2 startup reconstructs protection",
+        "restart must preserve journal evidence",
+        "R2 restart no run or movement replay"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "r2_saf03_after_handoff",
+      "category": "r2_recovery",
+      "outcome": "passed",
+      "causal_assertions": [
+        "R2 startup reconstructs protection",
+        "restart must preserve journal evidence",
+        "R2 restart no run or movement replay"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "r2_saf03_stop_handoff",
+      "category": "r2_recovery",
+      "outcome": "passed",
+      "causal_assertions": [
+        "restart setup",
+        "R2 startup reconstructs protection",
+        "restart must preserve journal evidence",
+        "R2 restart no run or movement replay"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "r2_saf03_unknown",
+      "category": "r2_recovery",
+      "outcome": "passed",
+      "causal_assertions": [
+        "restart setup",
+        "R2 startup reconstructs protection",
+        "restart must preserve journal evidence",
+        "R2 restart no run or movement replay"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "r2_saf03_reported",
+      "category": "r2_recovery",
+      "outcome": "passed",
+      "causal_assertions": [
+        "restart setup",
+        "R2 startup reconstructs protection",
+        "restart must preserve journal evidence",
+        "R2 restart no run or movement replay"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "r2_saf03_corrupt",
+      "category": "r2_recovery",
+      "outcome": "passed",
+      "causal_assertions": [
+        "R2 startup reconstructs protection",
+        "restart must preserve journal evidence",
+        "R2 restart no run or movement replay"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "r2_saf03_writes_down",
+      "category": "r2_recovery",
+      "outcome": "passed",
+      "causal_assertions": [
+        "restart setup",
+        "R2 startup reconstructs protection",
+        "restart must preserve journal evidence",
+        "R2 restart no run or movement replay"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "r2_saf03_window_a",
+      "category": "r2_recovery",
+      "outcome": "passed",
+      "causal_assertions": [
+        "restart setup",
+        "R2 startup reconstructs protection",
+        "restart must preserve journal evidence",
+        "R2 restart no run or movement replay",
+        "restart windows remain independent"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "r2_saf03_window_b",
+      "category": "r2_recovery",
+      "outcome": "passed",
+      "causal_assertions": [
+        "restart setup",
+        "R2 startup reconstructs protection",
+        "restart must preserve journal evidence",
+        "R2 restart no run or movement replay",
+        "restart windows remain independent"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "r2_saf04_correct",
+      "category": "r2_stop",
+      "outcome": "passed",
+      "causal_assertions": [
+        "regression setup handoff",
+        "reported running setup",
+        "R2 reported running permits correlated stop"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "r2_saf04_wrong_operation",
+      "category": "r2_stop",
+      "outcome": "passed",
+      "causal_assertions": [
+        "regression setup handoff",
+        "reported running setup",
+        "invalid stop or new run refused without output",
+        "invalid stop requires independent protection"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "r2_saf04_wrong_resource",
+      "category": "r2_stop",
+      "outcome": "passed",
+      "causal_assertions": [
+        "regression setup handoff",
+        "reported running setup",
+        "invalid stop or new run refused without output",
+        "invalid stop requires independent protection"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "r2_saf04_stale_version",
+      "category": "r2_stop",
+      "outcome": "passed",
+      "causal_assertions": [
+        "regression setup handoff",
+        "reported running setup",
+        "invalid stop or new run refused without output",
+        "invalid stop requires independent protection"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "r2_saf04_expired",
+      "category": "r2_stop",
+      "outcome": "passed",
+      "causal_assertions": [
+        "regression setup handoff",
+        "reported running setup",
+        "invalid stop or new run refused without output",
+        "invalid stop requires independent protection"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "r2_saf04_authority",
+      "category": "r2_stop",
+      "outcome": "passed",
+      "causal_assertions": [
+        "regression setup handoff",
+        "reported running setup",
+        "invalid stop or new run refused without output",
+        "invalid stop requires independent protection"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "r2_saf04_restart",
+      "category": "r2_stop",
+      "outcome": "passed",
+      "causal_assertions": [
+        "regression setup handoff",
+        "reported running setup",
+        "invalid stop or new run refused without output",
+        "invalid stop requires independent protection"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "r2_saf04_new_run",
+      "category": "r2_stop",
+      "outcome": "passed",
+      "causal_assertions": [
+        "regression setup handoff",
+        "reported running setup",
+        "invalid stop or new run refused without output"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "r2_clock_nan",
+      "category": "r2_adjacent",
+      "outcome": "passed",
+      "causal_assertions": [
+        "nonfinite clock refuses admission",
+        "regression setup handoff",
+        "nonfinite clock protection"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "r2_clock_inf",
+      "category": "r2_adjacent",
+      "outcome": "passed",
+      "causal_assertions": [
+        "nonfinite clock refuses admission",
+        "regression setup handoff",
+        "nonfinite clock protection"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "r2_clock_negative_inf",
+      "category": "r2_adjacent",
+      "outcome": "passed",
+      "causal_assertions": [
+        "nonfinite clock refuses admission",
+        "regression setup handoff",
+        "nonfinite clock protection"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "r2_clock_none",
+      "category": "r2_adjacent",
+      "outcome": "passed",
+      "causal_assertions": [
+        "nonfinite clock refuses admission",
+        "regression setup handoff",
+        "nonfinite clock protection"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "r2_clock_string",
+      "category": "r2_adjacent",
+      "outcome": "passed",
+      "causal_assertions": [
+        "nonfinite clock refuses admission",
+        "regression setup handoff",
+        "nonfinite clock protection"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "r2_clock_bool",
+      "category": "r2_adjacent",
+      "outcome": "passed",
+      "causal_assertions": [
+        "nonfinite clock refuses admission",
+        "regression setup handoff",
+        "nonfinite clock protection"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "r2_clock_negative",
+      "category": "r2_adjacent",
+      "outcome": "passed",
+      "causal_assertions": [
+        "nonfinite clock refuses admission",
+        "regression setup handoff",
+        "nonfinite clock protection"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "r2_missing_journal",
+      "category": "r2_adjacent",
+      "outcome": "passed",
+      "causal_assertions": [
+        "regression setup handoff",
+        "missing journal does not abort protection"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "r2_bounded_protection",
+      "category": "r2_adjacent",
+      "outcome": "passed",
+      "causal_assertions": [
+        "regression setup handoff",
+        "latched protection bounded"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "r2_protection_preserves_evidence",
+      "category": "r2_adjacent",
+      "outcome": "passed",
+      "causal_assertions": [
+        "regression setup handoff",
+        "protection does not erase result evidence"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "r2_two_windows_restart",
+      "category": "r2_adjacent",
+      "outcome": "passed",
+      "causal_assertions": [
+        "regression setup handoff",
+        "B setup",
+        "both unresolved windows protected independently"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "R3-01",
+      "category": "r3_latch",
+      "outcome": "passed",
+      "causal_assertions": [
+        "R3 initially inactive protected resource",
+        "R3 protected resource veto",
+        "R3 refusal has no reservation handoff or ACK",
+        "R3 latch retained without physical confirmation"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "R3-02",
+      "category": "r3_latch",
+      "outcome": "passed",
+      "causal_assertions": [
+        "R3 initially inactive protected resource",
+        "R3 protected resource veto",
+        "R3 refusal has no reservation handoff or ACK",
+        "R3 latch retained without physical confirmation"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "R3-03",
+      "category": "r3_latch",
+      "outcome": "passed",
+      "causal_assertions": [
+        "R3 initially inactive protected resource",
+        "R3 protected resource veto",
+        "R3 refusal has no reservation handoff or ACK",
+        "R3 latch retained without physical confirmation"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "R3-04",
+      "category": "r3_latch",
+      "outcome": "passed",
+      "causal_assertions": [
+        "R3 healthy context cannot clear latch",
+        "R3 refusal has no reservation handoff or ACK",
+        "R3 latch retained without physical confirmation",
+        "R3 result cannot enable inactive protected resource",
+        "R3 result cannot clear latch"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "R3-05",
+      "category": "r3_latch",
+      "outcome": "passed",
+      "causal_assertions": [
+        "R3 repeated command veto",
+        "R3 refusal has no reservation handoff or ACK",
+        "R3 latch retained without physical confirmation"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "R3-06",
+      "category": "r3_latch",
+      "outcome": "passed",
+      "causal_assertions": [
+        "R3 boundary protection veto",
+        "R3 reservation evidence retained",
+        "R3 boundary no run or movement",
+        "R3 boundary no false ACK",
+        "R3 boundary remains inhibited uncertain"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "R3-07",
+      "category": "r3_latch",
+      "outcome": "passed",
+      "causal_assertions": [
+        "R3 same object requires recovery",
+        "R3 boot retains veto",
+        "R3 refusal has no reservation handoff or ACK",
+        "R3 latch retained without physical confirmation",
+        "R3 boot marker idempotent"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "R3-08",
+      "category": "r3_latch",
+      "outcome": "passed",
+      "causal_assertions": [
+        "R3 protection stays resource local",
+        "R3 independent resource remains eligible",
+        "R3 independent execution cannot clear protected latch",
+        "R3 refusal has no reservation handoff or ACK",
+        "R3 latch retained without physical confirmation"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "R3-09",
+      "category": "r3_latch",
+      "outcome": "passed",
+      "causal_assertions": [
+        "R3 bounded protection monitoring",
+        "R3 monitor cannot reenable",
+        "R3 refusal has no reservation handoff or ACK",
+        "R3 latch retained without physical confirmation"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "R3-10",
+      "category": "r3_latch",
+      "outcome": "passed",
+      "causal_assertions": [
+        "R3 protection independent of journal writes",
+        "R3 refusal has no reservation handoff or ACK",
+        "R3 latch retained without physical confirmation"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "R3-11",
+      "category": "r3_latch",
+      "outcome": "passed",
+      "causal_assertions": [
+        "R3 snapshot restart requires requalification",
+        "R3 restart snapshot retains veto",
+        "R3 refusal has no reservation handoff or ACK",
+        "R3 latch retained without physical confirmation",
+        "R3 recovery preserves prior execution evidence",
+        "R3 absent snapshot is not release authority",
+        "R3 evidence setup",
+        "R3 existing evidence remains protected",
+        "R3 existing result evidence intact"
+      ],
+      "error": null,
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY"
+    },
+    {
+      "check_id": "package_integrity_and_contract_consistency",
+      "category": "package_integrity",
+      "outcome": "passed",
+      "error": null,
+      "causal_assertions": [
+        "unique transition IDs",
+        "transition scenario resolves",
+        "journey source match",
+        "no journey physical authority",
+        "physical config unresolved",
+        "inert imports only",
+        "no output escape",
+        "accepted byte preservation",
+        "original invalid byte",
+        "R1 and historical evidence byte preservation",
+        "all 113 R1 check identities retained",
+        "all 165 R2 check identities retained",
+        "unique requirement IDs",
+        "requirement scenario reference",
+        "design blob trace",
+        "trace exact source pin",
+        "exact command intent vocabulary",
+        "admission order unique and complete"
+      ]
+    },
+    {
+      "check_id": "mutation:open_shared_bypass",
+      "category": "negative_control",
+      "scenario": "open_shared",
+      "expected_causal_assertion": "context:SHARED_DEPENDENCY",
+      "outcome": "passed",
+      "error": null,
+      "source_replacements": 1
+    },
+    {
+      "check_id": "mutation:ttl_ignored",
+      "category": "negative_control",
+      "scenario": "ttl_open",
+      "expected_causal_assertion": "context:SHARED_DEPENDENCY",
+      "outcome": "passed",
+      "error": null,
+      "source_replacements": 2
+    },
+    {
+      "check_id": "mutation:expiry_ignored",
+      "category": "negative_control",
+      "scenario": "expired",
+      "expected_causal_assertion": "admission:EXPIRED",
+      "outcome": "passed",
+      "error": null,
+      "source_replacements": 1
+    },
+    {
+      "check_id": "mutation:restart_replay",
+      "category": "negative_control",
+      "scenario": "unresolved_restart",
+      "expected_causal_assertion": "restart cannot auto resume",
+      "outcome": "passed",
+      "error": null,
+      "source_replacements": 1
+    },
+    {
+      "check_id": "mutation:conflict_accepted",
+      "category": "negative_control",
+      "scenario": "conflict",
+      "expected_causal_assertion": "conflicting identity refused",
+      "outcome": "passed",
+      "error": null,
+      "source_replacements": 1
+    },
+    {
+      "check_id": "mutation:cross_window",
+      "category": "negative_control",
+      "scenario": "windows_independent",
+      "expected_causal_assertion": "exact resource handoff",
+      "outcome": "passed",
+      "error": null,
+      "source_replacements": 1
+    },
+    {
+      "check_id": "mutation:received_physical",
+      "category": "negative_control",
+      "scenario": "result_claim",
+      "expected_causal_assertion": "received is not physical success",
+      "outcome": "passed",
+      "error": null,
+      "source_replacements": 1
+    },
+    {
+      "check_id": "mutation:pulse_volume",
+      "category": "negative_control",
+      "scenario": "no_volume",
+      "expected_causal_assertion": "no pulse to physical delivery",
+      "outcome": "passed",
+      "error": null,
+      "source_replacements": 1
+    },
+    {
+      "check_id": "mutation:pwm_position",
+      "category": "negative_control",
+      "scenario": "no_pwm_position",
+      "expected_causal_assertion": "PWM not confirmed position",
+      "outcome": "passed",
+      "error": null,
+      "source_replacements": 1
+    },
+    {
+      "check_id": "mutation:unknown_refusal",
+      "category": "negative_control",
+      "scenario": "puback_not_ack",
+      "expected_causal_assertion": "PUBACK/transport not device ACK",
+      "outcome": "passed",
+      "error": null,
+      "source_replacements": 1
+    },
+    {
+      "check_id": "mutation:storage_blocks_cutoff",
+      "category": "negative_control",
+      "scenario": "cutoff_storage_down",
+      "expected_causal_assertion": "cutoff independent of storage network clock",
+      "outcome": "passed",
+      "error": null,
+      "source_replacements": 1
+    },
+    {
+      "check_id": "mutation:r2_lost_deadline",
+      "category": "negative_control",
+      "scenario": "r2_saf01_pending",
+      "expected_causal_assertion": "R2 original run deadline retained",
+      "outcome": "passed",
+      "error": null,
+      "source_replacements": 1
+    },
+    {
+      "check_id": "mutation:r2_negative_no_protection",
+      "category": "negative_control",
+      "scenario": "r2_saf02_run_failed",
+      "expected_causal_assertion": "R2 negative result requires protection",
+      "outcome": "passed",
+      "error": null,
+      "source_replacements": 1
+    },
+    {
+      "check_id": "mutation:r2_restart_no_protection",
+      "category": "negative_control",
+      "scenario": "r2_saf03_after_handoff",
+      "expected_causal_assertion": "R2 startup reconstructs protection",
+      "outcome": "passed",
+      "error": null,
+      "source_replacements": 1
+    },
+    {
+      "check_id": "mutation:r2_reported_stop_refused",
+      "category": "negative_control",
+      "scenario": "r2_saf04_correct",
+      "expected_causal_assertion": "R2 reported running permits correlated stop",
+      "outcome": "passed",
+      "error": null,
+      "source_replacements": 1
+    },
+    {
+      "check_id": "mutation:r3_latch_veto_removed",
+      "category": "negative_control",
+      "scenario": "R3-01",
+      "expected_causal_assertion": "R3 protected resource veto",
+      "outcome": "passed",
+      "error": null,
+      "source_replacements": 1
+    },
+    {
+      "check_id": "mutation:r3_boundary_veto_removed",
+      "category": "negative_control",
+      "scenario": "R3-06",
+      "expected_causal_assertion": "R3 boundary protection veto",
+      "outcome": "passed",
+      "error": null,
+      "source_replacements": 1
+    }
+  ],
+  "preserved_categories": {
+    "CP01_host": 628,
+    "CP02_Arena": 91,
+    "CP02_Central_schema": 28,
+    "CP03_Arena": 314,
+    "CP03_unique_IDs": 312,
+    "CP03_Central_subset": 22
+  }
+}
+
+EXIT_STATUS=0

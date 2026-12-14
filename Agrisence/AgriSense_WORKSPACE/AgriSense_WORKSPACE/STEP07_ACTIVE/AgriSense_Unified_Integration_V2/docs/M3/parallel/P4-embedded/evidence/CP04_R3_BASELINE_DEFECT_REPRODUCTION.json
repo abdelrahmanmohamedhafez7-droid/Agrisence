@@ -1,0 +1,116 @@
+{
+  "model_blob": "6be572876d813b2229503a237510b1394e18543c",
+  "executed_before_edit": true,
+  "runtime": "3.11.2 (main, Apr  8 2026, 01:58:00) [GCC 12.2.0]",
+  "observations": [
+    {
+      "fixture": "v3-command_pump",
+      "resource": "v1:[\"demo-farm\",\"demo-plot\"]",
+      "before": {
+        "state": "INHIBITED",
+        "latch": true,
+        "journal_entries": 0
+      },
+      "admission": "MOCK_HANDOFF_ONLY",
+      "after_monitor_state": "MOCK_ACTIVE",
+      "latch_still_set": true,
+      "abstract_requests": [
+        [
+          "v1:[\"demo-farm\",\"demo-plot\"]",
+          "LOCAL_PROTECTION_REQUIRED",
+          null
+        ],
+        [
+          "v1:[\"demo-farm\",\"demo-plot\"]",
+          "run",
+          "sim-c-p"
+        ]
+      ],
+      "events": [
+        [
+          "LOCAL_PROTECTION_REQUIRED",
+          "v1:[\"demo-farm\",\"demo-plot\"]",
+          "emergency_inhibit"
+        ],
+        [
+          "DEVICE_ACK_CLAIM",
+          "sim-c-p"
+        ]
+      ],
+      "defect_reproduced": true
+    },
+    {
+      "fixture": "v3-command_window_a",
+      "resource": "vent_v1:[\"demo-farm\",\"demo-plot\",\"a\"]",
+      "before": {
+        "state": "INHIBITED",
+        "latch": true,
+        "journal_entries": 0
+      },
+      "admission": "MOCK_HANDOFF_ONLY",
+      "after_monitor_state": "MOCK_ACTIVE",
+      "latch_still_set": true,
+      "abstract_requests": [
+        [
+          "vent_v1:[\"demo-farm\",\"demo-plot\",\"a\"]",
+          "LOCAL_PROTECTION_REQUIRED",
+          null
+        ],
+        [
+          "vent_v1:[\"demo-farm\",\"demo-plot\",\"a\"]",
+          "set_state",
+          "sim-c-a"
+        ]
+      ],
+      "events": [
+        [
+          "LOCAL_PROTECTION_REQUIRED",
+          "vent_v1:[\"demo-farm\",\"demo-plot\",\"a\"]",
+          "emergency_inhibit"
+        ],
+        [
+          "DEVICE_ACK_CLAIM",
+          "sim-c-a"
+        ]
+      ],
+      "defect_reproduced": true
+    },
+    {
+      "fixture": "v3-command_window_b",
+      "resource": "vent_v1:[\"demo-farm\",\"demo-plot\",\"b\"]",
+      "before": {
+        "state": "INHIBITED",
+        "latch": true,
+        "journal_entries": 0
+      },
+      "admission": "MOCK_HANDOFF_ONLY",
+      "after_monitor_state": "MOCK_ACTIVE",
+      "latch_still_set": true,
+      "abstract_requests": [
+        [
+          "vent_v1:[\"demo-farm\",\"demo-plot\",\"b\"]",
+          "LOCAL_PROTECTION_REQUIRED",
+          null
+        ],
+        [
+          "vent_v1:[\"demo-farm\",\"demo-plot\",\"b\"]",
+          "set_state",
+          "sim-c-b"
+        ]
+      ],
+      "events": [
+        [
+          "LOCAL_PROTECTION_REQUIRED",
+          "vent_v1:[\"demo-farm\",\"demo-plot\",\"b\"]",
+          "emergency_inhibit"
+        ],
+        [
+          "DEVICE_ACK_CLAIM",
+          "sim-c-b"
+        ]
+      ],
+      "defect_reproduced": true
+    }
+  ],
+  "qualification": "Exact existing prevalidated pump/A/B fixtures; no wireparser or physical execution"
+}

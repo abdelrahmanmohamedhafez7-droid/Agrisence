@@ -87,10 +87,10 @@ def crash_after_handoff(m):
     r,c=fx(m);r.crash_at='after_handoff';need(r.admit(c)=='CRASH_AFTER_HANDOFF' and len(r.hal.requests)==1,'crash after abstract handoff');s=m.Reference(r.context,journal=r.journal);s.boot();need(s.state[m.PUMP]=='UNCERTAIN' and no_action(s),'posthandoff restart uncertain')
 @case('unresolved_restart','recovery')
 def unresolved_restart(m):
-    r,c=fx(m);handoff(r,c);s=m.Reference(r.context,journal=r.journal);s.boot();need(no_action(s),'restart cannot auto resume');need(s.admit(replace(c,command_id='new-run'))=='UNRESOLVED' and no_action(s),'unresolved cannot resume')
+    r,c=fx(m);handoff(r,c);s=m.Reference(r.context,journal=r.journal);s.boot();need(no_action(s),'restart cannot auto resume');need(s.admit(replace(c,command_id='new-run'))=='LOCAL_PROTECTION_LATCHED' and no_action(s),'unresolved cannot resume')
 @case('corrupt_journal','recovery')
 def corrupt_journal(m):
-    r,c=fx(m);r.journal.corrupt=True;r.boot();need(r.admit(c)=='CORRUPT_JOURNAL' and no_action(r) and r.journal.corrupt,'corrupt journal not repaired')
+    r,c=fx(m);r.journal.corrupt=True;r.boot();need(r.admit(c)=='LOCAL_PROTECTION_LATCHED' and no_action(r) and r.journal.corrupt,'corrupt journal not repaired')
 @case('storage_before','recovery')
 def storage_before(m):
     r,c=fx(m);r.journal.fail_writes=True;need(r.admit(c)=='STORAGE_BEFORE_HANDOFF' and no_action(r),'storage failure inhibits new output')
@@ -173,7 +173,7 @@ def window_clock(m):
     r,a=fx(m,'v3-command_window_a');handoff(r,a);r.clock.valid=False;r.monitor();need(m.A in r.cutoff_required and r.position[m.A]=='unknown','window clock unknown')
 @case('window_restart','window')
 def window_restart(m):
-    r,a=fx(m,'v3-command_window_a');handoff(r,a);s=m.Reference(r.context,journal=r.journal);s.boot();need(s.state[m.A]=='UNCERTAIN' and s.position[m.A]=='unknown' and no_action(s),'window restart no blind motion');need(s.admit(replace(a,command_id='new-window'))=='UNRESOLVED','window unresolved inhibited')
+    r,a=fx(m,'v3-command_window_a');handoff(r,a);s=m.Reference(r.context,journal=r.journal);s.boot();need(s.state[m.A]=='UNCERTAIN' and s.position[m.A]=='unknown' and no_action(s),'window restart no blind motion');need(s.admit(replace(a,command_id='new-window'))=='LOCAL_PROTECTION_LATCHED','window unresolved inhibited')
 @case('window_result','window')
 def window_result(m):
     r,a=fx(m,'v3-command_window_a');handoff(r,a);need(r.result(a.command_id,a.digest,m.A,'completed','open')=='STATE_CLAIM_ONLY' and r.position[m.A]=='unknown','window claim not observed position')
@@ -228,12 +228,14 @@ def package_check():
     for name in subprocess.check_output(['git','-C',str(root),'ls-tree','-r','--name-only',ENTRY,'--',relative],text=True).splitlines():
         if str(Path(name).relative_to(relative))not in allowed:need((root/name).read_bytes()==subprocess.check_output(['git','-C',str(root),'show',ENTRY+':'+name]),'accepted byte preservation')
     need((P/'vectors/invalid/invalid-utf8.wire').read_bytes()==b'\xff','original invalid byte')
-    r2_entry='67b32389b53a577a3d1f2d350692594b322e8d4c'
+    r2_entry='094db52d61865b409515526ec6ca5cb47615728a'
     for name in subprocess.check_output(['git','-C',str(root),'ls-tree','-r','--name-only',r2_entry,'--',relative+'/evidence'],text=True).splitlines():
         need((root/name).read_bytes()==subprocess.check_output(['git','-C',str(root),'show',r2_entry+':'+name]),'R1 and historical evidence byte preservation')
     original=json.loads((P/'evidence/CP04_SAFETY_VERIFICATION_RESULTS.json').read_text())
     current_ids=set(CASES)|{'package_integrity_and_contract_consistency'}|{'mutation:'+x[0]for x in MUTANTS}
     need(len(original['checks'])==113 and {c['check_id']for c in original['checks']}<=current_ids,'all 113 R1 check identities retained')
+    r2_original=json.loads((P/'evidence/CP04_R2_VERIFICATION_RESULTS.json').read_text())
+    need(len(r2_original['checks'])==165 and {c['check_id']for c in r2_original['checks']}<=current_ids,'all 165 R2 check identities retained')
 
     trace=json.loads((P/'safety/ACTUATION_SOURCE_TRACEABILITY.json').read_text())
     need(len({r['requirement_id']for r in trace['requirements']})==len(trace['requirements']),'unique requirement IDs')
@@ -276,6 +278,11 @@ MUTANTS += [
 ('r2_restart_no_protection','r2_saf03_after_handoff',"self.protect(resource,'startup_unresolved')","pass # deliberately omit startup protection",'R2 startup reconstructs protection'),
 ('r2_reported_stop_refused','r2_saf04_correct',"self.state[PUMP] in ('MOCK_ACTIVE','REPORTED')","self.state[PUMP]=='MOCK_ACTIVE'",'R2 reported running permits correlated stop')]
 
+module(P/'conformance/actuation_reference/r3_regressions.py','p4_r3_regressions').register(sys.modules[__name__])
+MUTANTS += [
+('r3_latch_veto_removed','R3-01',"if c.intent in ('run','set_state') and c.resource in self.cutoff_required:return 'LOCAL_PROTECTION_LATCHED'","if False:return 'LOCAL_PROTECTION_LATCHED'",'R3 protected resource veto'),
+('r3_boundary_veto_removed','R3-06',"reason=self.eligible(c)\n        if reason:\n            self.state[c.resource]='UNCERTAIN'", "reason=self.eligible(c)\n        if reason=='LOCAL_PROTECTION_LATCHED':reason=None\n        if reason:\n            self.state[c.resource]='UNCERTAIN'",'R3 boundary protection veto')]
+
 def run():
     results=[]
     for id,(category,fn)in CASES.items():
@@ -302,7 +309,7 @@ def run():
         finally:sys.modules.pop('p4_mutant_'+id,None)
         results.append({'check_id':'mutation:'+id,'category':'negative_control','scenario':scenario,'expected_causal_assertion':reason,'outcome':outcome,'error':error,'source_replacements':source.count(old)})
     need(len({r['check_id']for r in results})==len(results),'unique check identifiers required')
-    return {'checkpoint':'P4_CP04_R2_TARGETED_SAFETY_CORRECTION','runtime':{'executable':sys.executable,'python':sys.version,'dependencies':'standard library only'},'executed':len(results),'unique_check_identifiers':len({r['check_id']for r in results}),'passed':sum(r['outcome']=='passed'for r in results),'failed':sum(r['outcome']=='failed'for r in results),'skipped':0,'blocked':0,'negative_controls_executed':len(MUTANTS),'negative_controls_passed':sum(r['category']=='negative_control'and r['outcome']=='passed'for r in results),'strict_BASE_parser_executed':False,'physical_output':False,'target_build':'NOT_EXECUTED','checks':results,'preserved_categories':{'CP01_host':628,'CP02_Arena':91,'CP02_Central_schema':28,'CP03_Arena':314,'CP03_unique_IDs':312,'CP03_Central_subset':22}}
+    return {'checkpoint':'P4_CP04_R3_PROTECTION_LATCH_CORRECTION','runtime':{'executable':sys.executable,'python':sys.version,'dependencies':'standard library only'},'executed':len(results),'unique_check_identifiers':len({r['check_id']for r in results}),'passed':sum(r['outcome']=='passed'for r in results),'failed':sum(r['outcome']=='failed'for r in results),'skipped':0,'blocked':0,'negative_controls_executed':len(MUTANTS),'negative_controls_passed':sum(r['category']=='negative_control'and r['outcome']=='passed'for r in results),'strict_BASE_parser_executed':False,'physical_output':False,'target_build':'NOT_EXECUTED','checks':results,'preserved_categories':{'CP01_host':628,'CP02_Arena':91,'CP02_Central_schema':28,'CP03_Arena':314,'CP03_unique_IDs':312,'CP03_Central_subset':22}}
 if __name__=='__main__':
     parser=argparse.ArgumentParser();parser.add_argument('--results',type=Path);a=parser.parse_args();r=run();s=json.dumps(r,indent=2)+'\n'
     if a.results:a.results.write_text(s)

@@ -1,0 +1,64 @@
+{
+  "finding": "P4-SAF-05",
+  "baseline": "Reproduced before editing exact R2 blob6be572876d813b2229503a237510b1394e18543c on all three existing fixtures; separate baseline evidence",
+  "correction": "Resource-local active latch veto in eligible used before reservation and at handoff; retained mock snapshot metadata preserves inactive latch across reconstructed references; no release API",
+  "new_scenarios": [
+    "R3-01",
+    "R3-02",
+    "R3-03",
+    "R3-04",
+    "R3-05",
+    "R3-06",
+    "R3-07",
+    "R3-08",
+    "R3-09",
+    "R3-10",
+    "R3-11"
+  ],
+  "causal_mutations": [
+    {
+      "check_id": "mutation:r3_latch_veto_removed",
+      "category": "negative_control",
+      "scenario": "R3-01",
+      "expected_causal_assertion": "R3 protected resource veto",
+      "outcome": "passed",
+      "error": null,
+      "source_replacements": 1
+    },
+    {
+      "check_id": "mutation:r3_boundary_veto_removed",
+      "category": "negative_control",
+      "scenario": "R3-06",
+      "expected_causal_assertion": "R3 boundary protection veto",
+      "outcome": "passed",
+      "error": null,
+      "source_replacements": 1
+    }
+  ],
+  "inherited_assertion_clarifications": [
+    {
+      "id": "unresolved_restart",
+      "prior_refusal": "UNRESOLVED",
+      "replacement_refusal": "LOCAL_PROTECTION_LATCHED",
+      "unchanged_causal_intent": "no automatic replay or fresh run after unresolved boot"
+    },
+    {
+      "id": "window_restart",
+      "prior_refusal": "UNRESOLVED",
+      "replacement_refusal": "LOCAL_PROTECTION_LATCHED",
+      "unchanged_causal_intent": "no blind movement and unknown observed position retained"
+    },
+    {
+      "id": "corrupt_journal",
+      "prior_refusal": "CORRUPT_JOURNAL",
+      "replacement_refusal": "LOCAL_PROTECTION_LATCHED",
+      "unchanged_causal_intent": "no run/movement and no repair of corrupt journal"
+    }
+  ],
+  "development_results": "Initial corrected run175/178:three inherited refusal-category assertions failed; clarified precedence only. Next run178/178 passed. No earlier no-output/evidence assertion weakened.",
+  "prior_165_check_ids": "retained",
+  "prior_15_mutations": "passed",
+  "restart_qualification": "Mock retained-snapshot continuity only; physical persistence/reset/requalification unimplemented; no safe clearance from missing real evidence",
+  "strict_parser_rerun": false,
+  "physical_qualification": "NOT_ACCEPTED"
+}

@@ -1,9 +1,9 @@
 {
   "lane": "P4",
-  "checkpoint": "P4_CP04_R2_INDEPENDENT_CORRECTIVE_REVIEW",
+  "checkpoint": "P4_CP04_R3_PROTECTION_LATCH_CORRECTION",
   "base_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
   "subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-  "status": "CP04_R2_PRESERVED_SAF05_CORRECTION_REQUIRED_NOT_ACCEPTED",
+  "status": "CP04_R3_CORRECTED_CANDIDATE_READY_FOR_INDEPENDENT_REVIEW",
   "lane_accepted": false,
   "project_accepted": false,
   "completed": [
@@ -40,15 +40,16 @@
     "CP03:26component ownership/measurement/templates;13main9camera4shared architecture; exact plan-gate mapping; actual stdlib semantic checks and negative controls passed.",
     "Independent P4 Central accepted CP03 architecture design after exact tree and manifest verification, 15 source pin checks, actual source comparisons and 22 independent subset checks (17 negative).",
     "CP04:source-backed admission/control/safety/recovery design;independent pump/A/B mock reference;113unique checks and11causalnegativecontrols passed;no parser/physical claim.",
-    "CP04R2:four Central defects reproduced on R1;targeted mock corrections;165uniquechecks/15causalnegativecontrols passed;independent review pending"
+    "CP04R2:four Central defects reproduced on R1;targeted mock corrections;165uniquechecks/15causalnegativecontrols passed;independent review pending",
+    "CP04R3:SAF05 reproduced on exact R2 model/allthreefixtures;finite latch+handoff veto and snapshot boundary;178uniquechecks/17causalcontrolsPASS;independentreview pending"
   ],
   "remaining": [
-    "Correct resource-local protection latch admission and handoff veto; retain R2 causal coverage. CP04 acceptance withheld. Shared/runtime/native/physical gates remain pending."
+    "Independent review of finite SAF05 correction; final shared/runtime/native/asbuilt/physical gates pending"
   ],
   "dependency_pins": {
     "A4_FINAL": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
     "BASE": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-    "PUBLISHED_ENTRY": "b5bdb588866ba6348883315926f400859fb0420d"
+    "PUBLISHED_ENTRY": "094db52d61865b409515526ec6ca5cb47615728a"
   },
   "test_results": {
     "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R2_TEST_RESULTS.json",
@@ -60,16 +61,14 @@
     "skipped": 0,
     "qualification": "Host checks only; no native/canonical runtime, device or hardware qualification."
   },
-  "blockers": [
-    "P4-SAF-05"
-  ],
-  "next_action": "P4_CP04_R3_PROTECTION_LATCH_CORRECTION",
+  "blockers": [],
+  "next_action": "P4_CP04_INDEPENDENT_CENTRAL_REVIEW",
   "general_central_review_required": true,
   "owner_action_required": false,
   "next_action_gate": "Scoped inert mock correction only. No CP05 or physical/live execution.",
   "recovered_archive_sha": "44f494c0453933623e539d6cb31fffcefe84a1ae",
   "publication_authority": "INDEPENDENT_P4_LANE_CENTRAL",
-  "prior_published_entry": "b5bdb588866ba6348883315926f400859fb0420d",
+  "prior_published_entry": "094db52d61865b409515526ec6ca5cb47615728a",
   "cp02_authorized": true,
   "r3_test_results": "evidence/CP01_R3_TEST_RESULTS.json",
   "r4_closure_ledger": "evidence/CP01_R4_CLOSURE_LEDGER.json",
@@ -178,10 +177,21 @@
   "FINAL_SHARED_CONTRACT_ACCEPTANCE": "PENDING",
   "DEVICE_SIDE_EXPIRY_VALIDATION": "MANDATORY",
   "locally_corrected_pending_independent_review": [
-    "P4-SAF-01",
-    "P4-SAF-02",
-    "P4-SAF-03",
-    "P4-SAF-04"
+    "P4-SAF-05"
   ],
-  "cp04_r2_independent_review_record": "evidence/CP04_R2_INDEPENDENT_CORRECTIVE_REVIEW.json"
+  "cp04_r2_independent_review_record": "evidence/CP04_R2_INDEPENDENT_CORRECTIVE_REVIEW.json",
+  "cp04_r3_checks": {
+    "executed": 178,
+    "unique_check_identifiers": 178,
+    "passed": 178,
+    "failed": 0,
+    "skipped": 0,
+    "blocked": 0,
+    "negative_controls_executed": 17,
+    "negative_controls_passed": 17
+  },
+  "CANONICAL_RUNTIME_QUALIFICATION": "PENDING",
+  "SC01_SC04_FINAL_ACCEPTANCE": "PENDING",
+  "DEVICE_SIDE_ABSOLUTE_EXPIRY_VALIDATION": "MANDATORY",
+  "G03_G04_F05": "PENDING"
 }

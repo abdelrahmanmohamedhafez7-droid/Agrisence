@@ -8,8 +8,8 @@
     "sha256": "ffb4749a00ced3c64ee91e565dd78082ef7223e23f21af2f1844497ed39038d7"
   },
   "test_source": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/verify_actuation_safety_package.py",
-  "scenario_count": 149,
-  "negative_controls": 15,
+  "scenario_count": 160,
+  "negative_controls": 17,
   "package_integrity_cases": 1,
   "scenarios": [
     {
@@ -1653,6 +1653,7 @@
         "original invalid byte",
         "R1 and historical evidence byte preservation",
         "all 113 R1 check identities retained",
+        "all 165 R2 check identities retained",
         "unique requirement IDs",
         "requirement scenario reference",
         "design blob trace",
@@ -2401,7 +2402,160 @@
         "regression setup handoff",
         "nonfinite clock protection"
       ]
+    },
+    {
+      "scenario_id": "R3-01",
+      "category": "r3_latch",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "actual_outcome": "passed",
+      "causal_assertion": [
+        "R3 initially inactive protected resource",
+        "R3 protected resource veto",
+        "R3 refusal has no reservation handoff or ACK",
+        "R3 latch retained without physical confirmation"
+      ]
+    },
+    {
+      "scenario_id": "R3-02",
+      "category": "r3_latch",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "actual_outcome": "passed",
+      "causal_assertion": [
+        "R3 initially inactive protected resource",
+        "R3 protected resource veto",
+        "R3 refusal has no reservation handoff or ACK",
+        "R3 latch retained without physical confirmation"
+      ]
+    },
+    {
+      "scenario_id": "R3-03",
+      "category": "r3_latch",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "actual_outcome": "passed",
+      "causal_assertion": [
+        "R3 initially inactive protected resource",
+        "R3 protected resource veto",
+        "R3 refusal has no reservation handoff or ACK",
+        "R3 latch retained without physical confirmation"
+      ]
+    },
+    {
+      "scenario_id": "R3-04",
+      "category": "r3_latch",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "actual_outcome": "passed",
+      "causal_assertion": [
+        "R3 healthy context cannot clear latch",
+        "R3 refusal has no reservation handoff or ACK",
+        "R3 latch retained without physical confirmation",
+        "R3 result cannot enable inactive protected resource",
+        "R3 result cannot clear latch"
+      ]
+    },
+    {
+      "scenario_id": "R3-05",
+      "category": "r3_latch",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "actual_outcome": "passed",
+      "causal_assertion": [
+        "R3 repeated command veto",
+        "R3 refusal has no reservation handoff or ACK",
+        "R3 latch retained without physical confirmation"
+      ]
+    },
+    {
+      "scenario_id": "R3-06",
+      "category": "r3_latch",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "actual_outcome": "passed",
+      "causal_assertion": [
+        "R3 boundary protection veto",
+        "R3 reservation evidence retained",
+        "R3 boundary no run or movement",
+        "R3 boundary no false ACK",
+        "R3 boundary remains inhibited uncertain"
+      ]
+    },
+    {
+      "scenario_id": "R3-07",
+      "category": "r3_latch",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "actual_outcome": "passed",
+      "causal_assertion": [
+        "R3 same object requires recovery",
+        "R3 boot retains veto",
+        "R3 refusal has no reservation handoff or ACK",
+        "R3 latch retained without physical confirmation",
+        "R3 boot marker idempotent"
+      ]
+    },
+    {
+      "scenario_id": "R3-08",
+      "category": "r3_latch",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "actual_outcome": "passed",
+      "causal_assertion": [
+        "R3 protection stays resource local",
+        "R3 independent resource remains eligible",
+        "R3 independent execution cannot clear protected latch",
+        "R3 refusal has no reservation handoff or ACK",
+        "R3 latch retained without physical confirmation"
+      ]
+    },
+    {
+      "scenario_id": "R3-09",
+      "category": "r3_latch",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "actual_outcome": "passed",
+      "causal_assertion": [
+        "R3 bounded protection monitoring",
+        "R3 monitor cannot reenable",
+        "R3 refusal has no reservation handoff or ACK",
+        "R3 latch retained without physical confirmation"
+      ]
+    },
+    {
+      "scenario_id": "R3-10",
+      "category": "r3_latch",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "actual_outcome": "passed",
+      "causal_assertion": [
+        "R3 protection independent of journal writes",
+        "R3 refusal has no reservation handoff or ACK",
+        "R3 latch retained without physical confirmation"
+      ]
+    },
+    {
+      "scenario_id": "R3-11",
+      "category": "r3_latch",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "actual_outcome": "passed",
+      "causal_assertion": [
+        "R3 snapshot restart requires requalification",
+        "R3 restart snapshot retains veto",
+        "R3 refusal has no reservation handoff or ACK",
+        "R3 latch retained without physical confirmation",
+        "R3 recovery preserves prior execution evidence",
+        "R3 absent snapshot is not release authority",
+        "R3 evidence setup",
+        "R3 existing evidence remains protected",
+        "R3 existing result evidence intact"
+      ]
+    },
+    {
+      "scenario_id": "mutation:r3_latch_veto_removed",
+      "category": "negative_control",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "actual_outcome": "passed",
+      "causal_assertion": "R3 protected resource veto"
+    },
+    {
+      "scenario_id": "mutation:r3_boundary_veto_removed",
+      "category": "negative_control",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "actual_outcome": "passed",
+      "causal_assertion": "R3 boundary protection veto"
     }
   ],
-  "checkpoint": "CP04_R2"
+  "checkpoint": "CP04_R3"
 }

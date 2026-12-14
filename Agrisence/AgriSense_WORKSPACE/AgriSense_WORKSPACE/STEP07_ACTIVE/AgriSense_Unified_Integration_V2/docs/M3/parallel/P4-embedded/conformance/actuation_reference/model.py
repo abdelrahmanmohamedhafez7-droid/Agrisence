@@ -76,6 +76,8 @@ class Journal:
     fail_writes: bool = False
     fail_on_write: set = field(default_factory=set)
     writes: int = 0
+    # In-memory recovery snapshot metadata, NOT proof of durable physical storage.
+    protection_latches: set = field(default_factory=set)
     def write(self,key,value):
         self.writes+=1
         if self.corrupt or self.fail_writes or self.writes in self.fail_on_write: raise IOError('synthetic journal unavailable')
@@ -93,17 +95,18 @@ class Reference:
         self.position={A:'unknown',B:'unknown'}
         self.current={}
         self.obligations={} # resource -> original unresolved run/movement envelope
-        self.cutoff_required=set()
+        self.cutoff_required=set(self.journal.protection_latches)
         self.events=[]
         self.live_outputs_enabled=False
         self.advance_after_reserve=0.0
+        self.protect_after_reserve=False # deterministic test-only boundary injection
         self.crash_at=None   # explicit deterministic test fault: before_reserve/after_reserve/after_handoff
     def boot(self):
         self.current={}
         self.position={A:'unknown',B:'unknown'}
         for resource in self.state:
             rows=[e for e in self.journal.entries.values() if e.get('command') is not None and e['command'].resource==resource]
-            unresolved=self.journal.corrupt or bool(rows) or resource in self.obligations
+            unresolved=self.journal.corrupt or bool(rows) or resource in self.obligations or resource in self.cutoff_required or resource in self.journal.protection_latches
             self.state[resource]='UNCERTAIN' if unresolved else 'INHIBITED'
             if unresolved:
                 self.obligations.setdefault(resource,{'command':None,'deadline':None})
@@ -137,6 +140,7 @@ class Reference:
         elif c.resource in (A,B) and c.intent=='set_state':
             if set(params)!={'desired_state'} or params['desired_state']not in ('open','closed'):return 'PARAMETERS'
         else: return 'INTENT'
+        if c.intent in ('run','set_state') and c.resource in self.cutoff_required:return 'LOCAL_PROTECTION_LATCHED'
         if not self.clock_ok(): return 'CLOCK'
         if type(c.expires)not in (int,float) or not math.isfinite(c.expires) or c.expires<=self.clock.now: return 'EXPIRED'
         if not x.configured or not x.safe or not x.network: return 'SAFETY_CONTEXT'
@@ -170,6 +174,7 @@ class Reference:
             return 'STORAGE_BEFORE_HANDOFF'
         self.state[c.resource]='RESERVED'
         if self.crash_at=='after_reserve':return 'CRASH_AFTER_RESERVE'
+        if self.protect_after_reserve:self.protect(c.resource,'synthetic_boundary_inhibit')
         self.clock.advance(self.advance_after_reserve)
         # Recheck independently at the handoff boundary; no stale eligibility ticket.
         reason=self.eligible(c)
@@ -192,6 +197,7 @@ class Reference:
         # Latch before any persistence; never overwrite command/result evidence.
         if resource in self.cutoff_required:return
         self.cutoff_required.add(resource)
+        self.journal.protection_latches.add(resource)
         self.hal.record(resource,'LOCAL_PROTECTION_REQUIRED')
         if self.state[resource]!='UNCERTAIN':
             self.state[resource]='FAULT' if resource in self.obligations or resource in self.current else 'INHIBITED'
