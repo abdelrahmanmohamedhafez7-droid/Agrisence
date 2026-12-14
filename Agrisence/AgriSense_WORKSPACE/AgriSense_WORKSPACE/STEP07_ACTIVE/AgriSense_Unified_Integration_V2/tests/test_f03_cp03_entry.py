@@ -871,95 +871,9 @@ def test_A06_accepted_f02c_source_is_unchanged():
 
 
 def test_A06_runtime_identity_is_the_qualified_one():
-    """A06: the *executing* runtime is the independently evidenced D35 target.
-
-    The historical node and all four original version assertions are retained.
-    A path or environment variable is not a qualification: the manifest is pinned
-    to Central-accepted exported evidence and the live target is remeasured with
-    the P1 C13 fingerprint algorithm. No runtime is constructed by this test.
-    """
-    import hashlib
-    import json
-    import os
-    import platform
-    import ssl
-    import zlib
-    import _ssl
-    import _sqlite3
-
-    target = Path('/home/user/p1-runtime-f2b79f45')
-    broker = Path('/home/user/p1-broker-f2b79f45')
-    if not target.is_dir() or not broker.is_dir():
-        pytest.skip('accepted D35 consuming runtime or broker not present')
-    evidence = (ROOT / 'docs/M3/central_integration/evidence/f04/'
-                'cp03-continuous-device-lifecycle/d35-p1-consumer-export')
-    manifest_raw = (evidence / 'export-manifest.json').read_bytes()
-    assert hashlib.sha256(manifest_raw).hexdigest() == (
-        'a1548cb3701895f8b7c241f14ce06c38a87afc39b966b4030a075be99f25b9cf')
-    manifest = json.loads(manifest_raw)
-    assert manifest['campaign_disposition'] == 'FULL_COLD_RUNTIME_QUALIFIED'
-    assert manifest['evidence_origin'] == 'ACTUAL_RUNTIME_EVIDENCE'
-    assert manifest['run_id'] == 'd35-consuming-01'
-
-    def evidenced_json(name):
-        entries = [item for item in manifest['files'] if item['path'] == name]
-        assert len(entries) == 1
-        raw = (evidence / name).read_bytes()
-        assert len(raw) == entries[0]['bytes']
-        assert hashlib.sha256(raw).hexdigest() == entries[0]['sha256']
-        return json.loads(raw)
-
-    binding = evidenced_json('target.json')
-    assert binding['runtime'] == str(target) and binding['broker'] == str(broker)
-    assert binding['entry'] == 'f2b79f4580686f2c9b71614b335bb06bd35d9e1f'
-    c09 = evidenced_json('stages/C09.json')
-    c13 = evidenced_json('stages/C13.json')
-    assert c09['status'] == c13['status'] == 'PASS'
-    assert c13['data']['subject'] == binding['entry']
-    assert c13['data']['disposition'] == 'COLD_RUNTIME_QUALIFIED'
-    expected_fingerprint = '40229e878d43d72e9a0752c5fcdb8e6c7653b9df1dd3ef0657bf61f9e5a4df8e'
-    assert c13['data']['fingerprint'] == expected_fingerprint
-
-    assert Path(sys.executable).resolve() == (target / 'python312/bin/python3.12').resolve()
-    assert Path(sys.prefix) == target / 'venv'
-    assert Path(sys.base_prefix) == target / 'python312'
-    assert [platform.python_version(), sqlite3.sqlite_version,
-            ssl.OPENSSL_VERSION.split()[1], zlib.ZLIB_VERSION] == [
-                '3.12.12', '3.50.4', '3.0.20', '1.3.1']
-    for module in (_ssl, _sqlite3, zlib):
-        assert Path(module.__file__).resolve().is_relative_to(target / 'python312')
-    maps = Path('/proc/self/maps').read_text()
-    for lib in ('deps/lib/libsqlite3.so.0', 'deps/lib/libz.so.1.3.1',
-                'deps/lib64/libssl.so.3', 'deps/lib64/libcrypto.so.3'):
-        assert str((target / lib).resolve()) in maps
-
-    def sha(path):
-        with path.open('rb') as stream:
-            return hashlib.file_digest(stream, 'sha256').hexdigest()
-
-    for name, digest in c09['data']['native_binaries'].items():
-        assert sha(target / name) == digest, name
-    # Exact P1 Cold.fingerprints() algorithm. It includes installed scientific
-    # packages, Python/native dependencies, separate client, broker and plugin.
-    # This is intentionally a one-time A06 identity check, not recurring recovery.
-    roots = (target / 'venv/lib/python3.12/site-packages', target / 'python312',
-             target / 'deps', broker / 'client/lib/python3.12/site-packages')
-    permitted = (target, broker, Path('/usr/lib/x86_64-linux-gnu'))
-    payload = {}
-    for root in roots:
-        assert root.resolve() == root and root.is_dir()
-        for path in sorted(root.rglob('*')):
-            if path.is_symlink():
-                resolved = path.resolve()
-                assert any(resolved.is_relative_to(base) for base in permitted)
-                payload[str(path)] = ['link', os.readlink(path), sha(resolved) if path.is_file() else None]
-            elif path.is_file():
-                payload[str(path)] = ['file', sha(path)]
-    for path in (broker / 'mosquitto-2.0.23/src/mosquitto',
-                 broker / 'mosquitto-2.0.23/lib/libmosquitto.so.1',
-                 broker / 'f04_identity_forward.so'):
-        payload[str(path)] = ['file', sha(path)]
-    assert hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest() == expected_fingerprint
+    """A06: exact executing runtime against Central's authorized D39 evidence."""
+    from f04_a06_binding import verify_live
+    verify_live(ROOT)
 
 
 # =========================================================================== #
