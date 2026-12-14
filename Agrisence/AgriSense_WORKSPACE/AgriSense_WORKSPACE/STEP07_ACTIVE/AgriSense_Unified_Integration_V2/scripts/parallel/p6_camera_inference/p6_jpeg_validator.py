@@ -1,4 +1,4 @@
-"""P6 CP02 — real JPEG raw-byte validation using the repository-approved decoder.
+"""P6 CP02-CORRECTIVE — real JPEG raw-byte validation using the approved decoder.
 
 APPROVED DECODER PROVENANCE
 ---------------------------
@@ -7,7 +7,28 @@ APPROVED DECODER PROVENANCE
   and `requirements-unified.txt` `Pillow>=12,<14`.
 * This module uses Pillow 13.0.0's JPEG plugin (libjpeg-turbo). The observed
   decoder identity is reported in `decoder_identity()` and bound into the
-  CP02 receipt metadata by the operational service.
+  inspection result.
+
+P6-R07 CORRECTIONS (fail-closed decoder qualification)
+------------------------------------------------------
+* The pinned decoder version is now ENFORCED, not just recorded: the validator
+  refuses (`DECODER_NOT_APPROVED`) when Pillow is missing, is not exactly
+  13.0.0, or lacks the real JPEG/libjpeg-turbo capability. No durable receipt
+  can be produced under an unapproved decoder.
+* Truncated-image recovery is FORCED OFF for the guarded decode and the global
+  Pillow state (`ImageFile.LOAD_TRUNCATED_IMAGES`, `Image.MAX_IMAGE_PIXELS`,
+  warning filters) is inspected and restored after every call.
+* Any decoder warning emitted during the guarded decode is a rejection.
+* Strict native warning probe: Pillow 13.0.0 discards libjpeg's warning count
+  (`JpegDecode.c` has `/* if (jerr.pub.num_warnings) return BROKEN; */`
+  commented out), so a scan truncated mid-stream with a re-appended valid EOI
+  decoded silently. The validator runs `p6_jpeg_strict_probe.py` in an isolated
+  child process against the approved wheel's OWN bundled libjpeg-turbo and
+  reads `num_warnings` directly; any warning is a rejection
+  (`JPEG_DECODER_WARNINGS`). If the strict probe cannot run, validation fails
+  closed (`STRICT_NATIVE_PROBE_UNAVAILABLE` / `DECODER_STRICT_PROBE_FAILED`).
+  The shared library is part of the already-approved Pillow wheel; NO new
+  dependency is added and NO re-encoding is performed.
 
 SCOPE AND HONEST LIMITS
 -----------------------
@@ -29,9 +50,14 @@ from __future__ import annotations
 
 import hashlib
 import io
+import json
+import os
+import subprocess
+import sys
 import threading
 import warnings
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import BinaryIO, Dict, Optional
 
 # The approved operational raw-byte cap (F01 v2/v3 metadata cap, 15 MiB).
@@ -47,22 +73,228 @@ MIN_SIDE_PIXELS = 96
 #: Approved JPEG wire media type (F01).
 ALLOWED_MEDIA_TYPE = "image/jpeg"
 
+#: The only approved decoder package pin discovered in the repository.
+APPROVED_DECODER_PACKAGE = "Pillow"
+APPROVED_DECODER_VERSION = "13.0.0"
+
+#: Strict native probe child (sibling module, executed under `python -I`).
+_STRICT_PROBE_SCRIPT_NAME = "p6_jpeg_strict_probe.py"
+_STRICT_PROBE_TIMEOUT_SECONDS = 120
+
 _DECODER_LOCK = threading.Lock()
 
 
-def decoder_identity() -> Dict[str, object]:
-    """Observed decoder/package identity used by this validator."""
-    import PIL
-    from PIL import features
+def _decode_guarded_boundary():
+    """Import the approved decoder package; failure is reported, never raised."""
+    try:
+        import PIL
+        from PIL import Image, ImageFile, UnidentifiedImageError
+        from PIL import features
+    except Exception as exc:  # pragma: no cover - environment-level failure
+        return None, None, None, None, f"{type(exc).__name__}: {exc}"
+    return (
+        (PIL, Image, ImageFile, UnidentifiedImageError, features),
+        None,
+        None,
+        None,
+        None,
+    )
 
-    return {
-        "package": "Pillow",
-        "version": getattr(PIL, "__version__", "UNKNOWN"),
-        "libjpeg_turbo": bool(features.check_feature("libjpeg_turbo")),
-        "jpg": bool(features.check("jpg")),
-        "expected_pinned_version": "13.0.0",
-        "pinned_version_match": getattr(PIL, "__version__", None) == "13.0.0",
+
+def decoder_identity() -> Dict[str, object]:
+    """Observed decoder/package identity used by this validator.
+
+    `approved` is True only when the installed decoder matches the repository
+    pin exactly AND exposes the real JPEG/libjpeg-turbo capability. R07: this
+    flag is ENFORCED by `inspect_jpeg_bytes` (fail-closed), not just recorded.
+    """
+    identity: Dict[str, object] = {
+        "package": APPROVED_DECODER_PACKAGE,
+        "version": "UNAVAILABLE",
+        "libjpeg_turbo": False,
+        "jpg": False,
+        "expected_pinned_version": APPROVED_DECODER_VERSION,
+        "pinned_version_match": False,
+        "jpg_api_version": None,
+        "libjpeg_turbo_version": None,
+        "approved": False,
+        "approval_error": "",
     }
+    try:
+        import PIL
+        from PIL import features
+    except Exception as exc:
+        identity["approval_error"] = f"DECODER_PACKAGE_UNAVAILABLE: {exc}"
+        return identity
+    version = getattr(PIL, "__version__", "UNKNOWN")
+    identity["version"] = version
+    identity["pinned_version_match"] = version == APPROVED_DECODER_VERSION
+    identity["jpg"] = bool(features.check("jpg"))
+    identity["libjpeg_turbo"] = bool(features.check_feature("libjpeg_turbo"))
+    if identity["jpg"]:
+        identity["jpg_api_version"] = features.version("jpg")
+    if identity["libjpeg_turbo"]:
+        identity["libjpeg_turbo_version"] = features.version("libjpeg_turbo")
+    if not identity["pinned_version_match"]:
+        identity["approval_error"] = (
+            f"DECODER_VERSION_MISMATCH: installed {version!r} != pinned "
+            f"{APPROVED_DECODER_VERSION!r}"
+        )
+    elif not (identity["jpg"] and identity["libjpeg_turbo"]):
+        identity["approval_error"] = "DECODER_CAPABILITY_MISSING: JPEG/libjpeg-turbo required"
+    else:
+        identity["approved"] = True
+    return identity
+
+
+def _bundled_libjpeg_path() -> Dict[str, object]:
+    """Locate the libjpeg shared object used by the approved Pillow wheel.
+
+    Preference order:
+    1. the libjpeg object actually mapped in this process after Pillow's JPEG
+       capability was probed (`/proc/self/maps`, Linux only) — this is the exact
+       code Pillow decodes with;
+    2. the wheel's own bundled `pillow.libs/libjpeg-*.so*` next to Pillow.
+    Returns {"path": str|None, "source": str, "detail": str}.
+    """
+    detail = ""
+    try:
+        from PIL import features
+
+        features.check("jpg")
+    except Exception as exc:
+        return {"path": None, "source": "unavailable", "detail": f"{type(exc).__name__}: {exc}"}
+    try:
+        with open("/proc/self/maps", "r", encoding="utf-8", errors="replace") as fh:
+            for line in fh:
+                parts = line.rstrip("\n").split(None, 5)
+                if len(parts) < 6:
+                    continue
+                path = parts[5]
+                base = os.path.basename(path)
+                if "libjpeg" in base and os.path.isfile(path):
+                    return {"path": path, "source": "proc_self_maps", "detail": ""}
+    except OSError as exc:
+        detail = f"proc maps unreadable: {exc}"
+    try:
+        import PIL
+
+        libs_dir = Path(PIL.__file__).resolve().parent.parent / "pillow.libs"
+        candidates = sorted(libs_dir.glob("libjpeg-*.so*"))
+        if candidates:
+            return {
+                "path": str(candidates[0]),
+                "source": "pillow_libs_bundled",
+                "detail": detail,
+            }
+    except Exception as exc:  # pragma: no cover - environment-level failure
+        detail = f"{detail}; {type(exc).__name__}: {exc}"
+    return {"path": None, "source": "unavailable", "detail": detail}
+
+
+def _strict_probe_script_path() -> Optional[Path]:
+    """Resolve the sibling strict-probe child script.
+
+    Falls back to locating the genuine module on `sys.path` so disposable
+    mutants loaded from a temporary directory can still exercise the strict
+    probe without copying the child script.
+    """
+    sibling = Path(__file__).resolve().with_name(_STRICT_PROBE_SCRIPT_NAME)
+    if sibling.is_file():
+        return sibling
+    for entry in sys.path:
+        if not entry:
+            continue
+        candidate = (
+            Path(entry) / "scripts" / "parallel" / "p6_camera_inference" / _STRICT_PROBE_SCRIPT_NAME
+        )
+        if candidate.is_file():
+            return candidate.resolve()
+    return None
+
+
+@dataclass(frozen=True)
+class StrictProbeResult:
+    available: bool
+    status: str  # "OK" | "WARNING" | "FAILED" | "UNAVAILABLE"
+    warnings: int = 0
+    detail: str = ""
+    library: str = ""
+    library_source: str = ""
+
+
+def strict_native_warning_probe(raw: bytes) -> StrictProbeResult:
+    """Run the isolated strict native warning probe (P6-R07).
+
+    Fail-closed: if the probe cannot run (no bundled libjpeg, no child script,
+    timeout, crash, malformed child output, non-zero exit) the result is
+    `available=False` and the validator rejects the payload.
+    """
+    lib = _bundled_libjpeg_path()
+    lib_path = lib.get("path")
+    if not lib_path:
+        return StrictProbeResult(
+            available=False, status="UNAVAILABLE",
+            detail=f"bundled libjpeg not found ({lib.get('detail', '')})",
+        )
+    script = _strict_probe_script_path()
+    if script is None:
+        return StrictProbeResult(
+            available=False, status="UNAVAILABLE",
+            detail="strict probe child script not found",
+            library=str(lib_path), library_source=str(lib.get("source", "")),
+        )
+    try:
+        proc = subprocess.run(
+            [sys.executable, "-I", str(script), str(lib_path)],
+            input=bytes(raw),
+            capture_output=True,
+            timeout=_STRICT_PROBE_TIMEOUT_SECONDS,
+        )
+    except subprocess.TimeoutExpired as exc:
+        return StrictProbeResult(
+            available=False, status="FAILED", detail=f"probe timeout: {exc}",
+            library=str(lib_path), library_source=str(lib.get("source", "")),
+        )
+    except OSError as exc:
+        return StrictProbeResult(
+            available=False, status="FAILED", detail=f"probe spawn failed: {exc}",
+            library=str(lib_path), library_source=str(lib.get("source", "")),
+        )
+    stderr_tail = (proc.stderr or b"").decode("utf-8", errors="replace").strip()[-300:]
+    if proc.returncode != 0:
+        return StrictProbeResult(
+            available=True, status="FAILED",
+            detail=f"libjpeg fatal error in probe (exit {proc.returncode}): {stderr_tail}",
+            library=str(lib_path), library_source=str(lib.get("source", "")),
+        )
+    try:
+        line = (proc.stdout or b"").decode("utf-8", errors="replace").strip().splitlines()[-1]
+        doc = json.loads(line)
+    except (ValueError, IndexError) as exc:
+        return StrictProbeResult(
+            available=True, status="FAILED",
+            detail=f"malformed probe output: {exc}",
+            library=str(lib_path), library_source=str(lib.get("source", "")),
+        )
+    status = str(doc.get("status", "FAILED"))
+    if status == "FAILED":
+        return StrictProbeResult(
+            available=True, status="FAILED",
+            detail=str(doc.get("detail", "probe reported failure")),
+            library=str(lib_path), library_source=str(lib.get("source", "")),
+        )
+    warnings_count = doc.get("warnings", 0)
+    if not isinstance(warnings_count, int) or warnings_count < 0:
+        return StrictProbeResult(
+            available=True, status="FAILED", detail="probe warnings count malformed",
+            library=str(lib_path), library_source=str(lib.get("source", "")),
+        )
+    detail = stderr_tail if warnings_count > 0 else ""
+    return StrictProbeResult(
+        available=True, status=str(status), warnings=int(warnings_count), detail=detail,
+        library=str(lib_path), library_source=str(lib.get("source", "")),
+    )
 
 
 @dataclass(frozen=True)
@@ -79,6 +311,7 @@ class JpegInspection:
     mode: str = ""
     pixel_count: int = 0
     decoder: Dict[str, object] = field(default_factory=dict)
+    strict_probe: Dict[str, object] = field(default_factory=dict)
 
 
 def _reject(code: str, detail: str, **kw) -> JpegInspection:
@@ -118,18 +351,32 @@ def inspect_jpeg_bytes(
     """Fully validate `raw` as an image/jpeg payload. Fail-closed.
 
     Order of checks:
+    0. approved decoder qualification (P6-R07): pinned Pillow version + real
+       JPEG/libjpeg-turbo capability; unapproved decoder -> rejection;
     1. bounded raw-byte size (independent operational cap) and non-empty;
     2. declared length (if provided) == actual length;
     3. declared SHA-256 (if provided) == actual SHA-256;
     4. JPEG SOI/EOI signature and Pillow-detected format == 'JPEG' (catches a
        PNG relabeled image/jpeg);
     5. dimension/pixel inspection BEFORE the expensive decode;
-    6. full decode (`load()`) then verify no decoder warnings/errors.
+    6. full decode (`load()`) with truncated-image recovery forced OFF and all
+       warnings captured; any warning is a rejection;
+    7. strict native warning probe against the approved wheel's bundled
+       libjpeg-turbo; any native warning is a rejection (`JPEG_DECODER_WARNINGS`)
+       and an unavailable probe fails closed (`STRICT_NATIVE_PROBE_UNAVAILABLE`).
     Any decoder exception, warning, decompression bomb or resource error is a
     rejection — never success.
     """
     identity = decoder_identity()
     digest = hashlib.sha256(raw).hexdigest() if isinstance(raw, (bytes, bytearray)) else ""
+
+    # 0. Approved decoder gate (P6-R07: fail closed, never merely record).
+    if not identity.get("approved"):
+        return _reject(
+            "DECODER_NOT_APPROVED",
+            str(identity.get("approval_error") or "installed decoder is not the approved pin"),
+            decoder=identity,
+        )
 
     if not isinstance(raw, (bytes, bytearray)):
         return _reject("NOT_BYTES", "raw payload must be bytes", decoder=identity)
@@ -181,14 +428,22 @@ def inspect_jpeg_bytes(
             decoder=identity,
         )
 
-    from PIL import Image, UnidentifiedImageError
+    from PIL import Image, ImageFile, UnidentifiedImageError
 
     with _DECODER_LOCK:
         previous_max = Image.MAX_IMAGE_PIXELS
+        previous_truncated = ImageFile.LOAD_TRUNCATED_IMAGES
         Image.MAX_IMAGE_PIXELS = max_pixels
+        # Truncated-image recovery is forced OFF for the guarded decode; the
+        # previous global value is restored in `finally` (never left changed).
+        ImageFile.LOAD_TRUNCATED_IMAGES = False
+        caught_warnings: list = []
         try:
-            with warnings.catch_warnings():
-                # A decompression-bomb warning must be a hard rejection.
+            with warnings.catch_warnings(record=True) as caught:
+                caught_warnings = caught
+                # Capture every warning; a decompression-bomb warning is still
+                # a hard rejection raised as an exception.
+                warnings.simplefilter("always")
                 warnings.simplefilter("error", Image.DecompressionBombWarning)
                 try:
                     with Image.open(io.BytesIO(raw)) as source:
@@ -277,11 +532,82 @@ def inspect_jpeg_bytes(
                     )
         finally:
             Image.MAX_IMAGE_PIXELS = previous_max
+            ImageFile.LOAD_TRUNCATED_IMAGES = previous_truncated
+
+    # Any decoder-level warning captured during the guarded decode is a
+    # rejection (strict settings: no warning-only acceptance).
+    non_bomb_warnings = [
+        str(w.message) for w in caught_warnings
+        if not issubclass(w.category, Image.DecompressionBombWarning)
+    ]
+    if non_bomb_warnings:
+        return _reject(
+            "DECODER_WARNING",
+            f"decoder emitted warnings: {non_bomb_warnings[:3]}",
+            byte_length=len(raw),
+            bytes_sha256=digest,
+            detected_format="JPEG",
+            width=width,
+            height=height,
+            pixel_count=pixel_count,
+            decoder=identity,
+        )
+
+    # 7. Strict native warning probe (`num_warnings` that Pillow discards).
+    probe = strict_native_warning_probe(raw)
+    probe_record = {
+        "available": probe.available,
+        "status": probe.status,
+        "warnings": probe.warnings,
+        "detail": probe.detail,
+        "library": probe.library,
+        "library_source": probe.library_source,
+    }
+    if not probe.available:
+        return _reject(
+            "STRICT_NATIVE_PROBE_UNAVAILABLE",
+            f"strict native warning probe unavailable: {probe.detail}",
+            byte_length=len(raw),
+            bytes_sha256=digest,
+            detected_format="JPEG",
+            width=width,
+            height=height,
+            pixel_count=pixel_count,
+            decoder=identity,
+            strict_probe=probe_record,
+        )
+    if probe.status == "FAILED":
+        return _reject(
+            "DECODER_STRICT_PROBE_FAILED",
+            f"strict native decode failed: {probe.detail}",
+            byte_length=len(raw),
+            bytes_sha256=digest,
+            detected_format="JPEG",
+            width=width,
+            height=height,
+            pixel_count=pixel_count,
+            decoder=identity,
+            strict_probe=probe_record,
+        )
+    if probe.warnings > 0:
+        return _reject(
+            "JPEG_DECODER_WARNINGS",
+            f"libjpeg reported {probe.warnings} warning(s) during strict decode "
+            f"(corrupt/truncated stream): {probe.detail}",
+            byte_length=len(raw),
+            bytes_sha256=digest,
+            detected_format="JPEG",
+            width=width,
+            height=height,
+            pixel_count=pixel_count,
+            decoder=identity,
+            strict_probe=probe_record,
+        )
 
     return JpegInspection(
         accepted=True,
         reason_code="OK",
-        detail="fully decoded by approved Pillow JPEG decoder",
+        detail="fully decoded by approved Pillow JPEG decoder with zero native warnings",
         byte_length=len(raw),
         bytes_sha256=digest,
         detected_format="JPEG",
@@ -290,6 +616,7 @@ def inspect_jpeg_bytes(
         mode=mode,
         pixel_count=pixel_count,
         decoder=identity,
+        strict_probe=probe_record,
     )
 
 

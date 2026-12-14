@@ -1,0 +1,18 @@
+P6-R07 strict native warning probe provenance (approved decoder wheel's own bundled libjpeg-turbo)
+date_utc=2026-12-14T22:02:02Z
+approved_pin: models/cucumber/v1/requirements.txt Pillow==13.0.0; environment.json pillow 13.0.0; requirements-unified.txt Pillow>=12,<14
+installed_pillow=13.0.0
+features: jpg=6.2 libjpeg_turbo=3.2.0
+bundled_libjpeg=/tmp/agrisense_p6_cp01_venv/lib/python3.11/site-packages/pillow.libs/libjpeg-6dc8d115.so.62.4.0
+bundled_libjpeg_sha256=cc04bc42fd6296e81d24d13955fb95bd829624f6c74105eaf4a7fcf2ce42e048
+probe_source: scripts/parallel/p6_camera_inference/p6_jpeg_strict_probe.py (sibling; executed under python -I)
+probe_mechanism: ctypes against the wheel's own bundled libjpeg API; reads jpeg_error_mgr.num_warnings (offset verified against libjpeg-turbo 3.2.0 headers)
+new_dependency_added: NONE (library is part of the already-approved, already-installed Pillow wheel)
+reencoding_performed: NONE
+no_new_wheel_or_pin_change: YES
+--- strict probe results on representative inputs (parent child-process execution) ---
+  valid_320x240_q70                        status=OK warnings=0 available=True lib_source=proc_self_maps
+  malformed_truncated_plus_eoi_916         status=WARNING warnings=1 available=True lib_source=proc_self_maps
+  grayscale                                status=OK warnings=0 available=True lib_source=proc_self_maps
+  progressive                              status=OK warnings=0 available=True lib_source=proc_self_maps
+  MALFORMED_SHA256= b923a19d905d8b75e5d2ae52847bd28667ff54de8f2e90d6ba23afa80c3c4a61 LEN= 916

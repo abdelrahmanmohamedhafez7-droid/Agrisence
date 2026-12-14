@@ -82,3 +82,25 @@ All blob SHAs are Git blob OIDs at the stated subject. SHA-256 is over the worki
 - `docs/M3/parallel/P6-camera-inference/evidence/CP01_CORRECTIVE/**` (historical snapshots + R01 rejection)
 - `docs/M3/parallel/P6-camera-inference/evidence/CP02/**` (frozen subject, runtime/commands, JUnit, stdout, collection, F01 recheck, decoder provenance, counts, summary)
 - `evidence/CP01/**` preserved untouched.
+
+---
+
+## F. Directive 03 corrective sources & facts (P6-R05..R09 + CP03 readiness probe)
+
+| Source | Value | Role in Directive 03 |
+|---|---|---|
+| `requirements-unified.txt` / `models/cucumber/v1/requirements.txt` / `environment.json` | `Pillow==13.0.0` (unchanged pins) | Approved decoder pin now ENFORCED (P6-R07) |
+| Pillow 13.0.0 sdist `src/libImaging/JpegDecode.c` | `/* if (jerr.pub.num_warnings) return BROKEN; */` (commented out) | Root cause: Pillow discards libjpeg warnings; motivates the strict native probe |
+| Approved wheel's bundled library | `pillow.libs/libjpeg-6dc8d115.so.62.4.0` (libjpeg-turbo 3.2.0), sha256 `cc04bc42…` | Strict probe target — part of the approved wheel; NO new dependency |
+| libjpeg-turbo 3.2.0 headers (`jpeglib.h`,`jerror.h`,`jmorecfg.h`,`jconfig.h`) | `sizeof(jpeg_decompress_struct)=632`, `sizeof(jpeg_error_mgr)=168`, `num_warnings` at offset 128 (verified with gcc) | Native struct layout used by `p6_jpeg_strict_probe.py` |
+| `model_registry.json` / `models/cucumber/v1/package_manifest.json` | cucumber `bestmodel.pt` `22b80a15…` (16,367,321 B), detector `15d4399e…` (5,505,178 B); tomato `best_finetuned_model.pth` `b5c498e2…` (16,384,581 B) | Read-only readiness probe: hashes match registry; in-tree (not LFS) |
+| `models/cucumber/v1/environment.json` | python 3.13.15, torch 2.11.0+cu128, torchvision 0.26.0+cu128, ultralytics 8.4.192, pillow 13.0.0, numpy 2.1.3 | Expected CP03 runtime (absent in this environment; decision needed) |
+| Loaders (read-only inspection, NOT executed) | `models/cucumber/v1/inference.py` (`torch.load(..., weights_only=True)`, `ultralytics` optional dep); `agrisense/adapters.py` (`CucumberAdapter`/`TomatoAdapter`/`PythonPluginAdapter`, `get_adapter`/`predict`); `models/model_manager.py`, `models/model_adapters.py`; `config/crop_models.json` (forecast pipelines separate from image classification) | CP03 readiness probe discovery |
+
+### Directive 03 evidence & artifacts added (all inside P6 namespaces)
+- Scripts changed: `scripts/parallel/p6_camera_inference/{p6_capture_admission.py,p6_jpeg_validator.py,p6_protected_storage.py,p6_upload_service.py}`
+- Script added: `scripts/parallel/p6_camera_inference/p6_jpeg_strict_probe.py`
+- Tests changed: `tests/parallel/p6_camera_inference/{p6_cp02_support.py,test_p6_cp02_real_jpeg_validation.py,test_p6_cp02_admission_and_authority.py,test_p6_cp02_idempotence_and_durability.py,test_p6_cp02_discriminator_and_mutants.py}` (API/mutant-anchor updates only)
+- Tests added: `tests/parallel/p6_camera_inference/{p6_cp02_worker.py,test_p6_cp02_corrective_receipt_identity.py,test_p6_cp02_corrective_storage_hardening.py,test_p6_cp02_corrective_decoder_gate.py,test_p6_cp02_corrective_authoritative_read.py,test_p6_cp02_corrective_process_crash_consistency.py,test_p6_cp02_corrective_mutants.py}`
+- Evidence added: `docs/M3/parallel/P6-camera-inference/evidence/CP02_CORRECTIVE/**` (entry binding, original failure reproducers, post-fix transition, runtime/commands, decoder provenance, CP03 readiness probe, frozen subject, acceptance JUnit/stdout/collection, F01 recheck, F04 stdout, counts, closure summary)
+- Preserved: `evidence/CP01/**`, `evidence/CP02/**`, `evidence/CP01_CORRECTIVE/**` untouched.

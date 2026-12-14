@@ -1,0 +1,41 @@
+P6-R05..R09 POST-FIX TRANSITION (same reproducer inputs as 02_ORIGINAL_FAILURE_REPRODUCERS.txt)
+date_utc=2026-12-14T22:01:49Z
+worktree_head=3e64ed1d04681d6a2e0fa2792c9ca5a6758182de (pre-publication; corrections in worktree)
+
+== SUBJECT ==
+worktree_head: 3e64ed1d04681d6a2e0fa2792c9ca5a6758182de
+
+== R05: cross-identity receipt retry (same input as 02_ORIGINAL_FAILURE_REPRODUCERS.txt) ==
+first commit: COMMITTED receipt_id: rcpt-bb7c64320f1a4ed7990e915ddcf8eeb8
+cross-identity retry status: CONFLICT receipt_returned: False
+conflict audit mismatch_field: node_id
+R05_CORRECTED: True
+
+== R06: non-private pre-existing roots ==
+root 0o755 rejected: BAD_STORE_PERMISSIONS; mode unchanged: 0o755
+root 0o777 rejected: BAD_STORE_PERMISSIONS; mode unchanged: 0o777
+
+== R07: malformed JPEG (truncated entropy + re-appended EOI), exact original fixture ==
+fixture len: 916 sha256: b923a19d905d8b75e5d2ae52847bd28667ff54de8f2e90d6ba23afa80c3c4a61
+matches original fixture: True
+validator accepted: False reason: JPEG_DECODER_WARNINGS
+native strict probe: {"available": true, "detail": "Corrupt JPEG data: premature end of data segment", "library": "/tmp/agrisense_p6_cp01_venv/lib/python3.11/site-packages/pillow.libs/libjpeg-6dc8d115.so.62.4.0", "library_source": "proc_self_maps", "status": "WARNING", "warnings": 1}
+decoder approved (enforced): True | pinned_version_match: True | libjpeg_turbo: True 3.2.0
+R07_CORRECTED: True
+
+== R07: exact 15728640-byte positive boundary preserved ==
+boundary len: 15728640 accepted: True reason: OK strict_probe warnings: 0
+
+== R08: forged CommittedReceipt read attempt (original reproducer shape) ==
+caller-supplied (scope, receipt) call rejected by API shape: TypeError
+forged receipt_id rejected: RECEIPT_NOT_FOUND
+R08_CORRECTED: True
+
+== R09: separate worker-process crash consistency (evidence extracted from pytest run) ==
+pytest -q tests/parallel/p6_camera_inference/test_p6_cp02_corrective_process_crash_consistency.py
+cases: A crash before receipt commit; B before byte store; C after INSERT before COMMIT;
+D before response (durable receipt survives); E concurrent conflicting workers (stdin pipe gate);
+F malformed JPEG rejected + corrupt stored bytes detected by fresh process.
+Each crash case: real child process signalled over a pipe then SIGKILLed; state inspected by a FRESH process. No power-loss claim.
+.......                                                                  [100%]
+7 passed in 3.33s

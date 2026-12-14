@@ -1,13 +1,14 @@
-"""P6 CP02 shared test support: deterministic JPEG fixtures + admission fixtures.
+"""P6 CP02-CORRECTIVE shared test support: deterministic JPEG fixtures, admission
+and owner-authority fixtures.
 
 FIXTURE PROVENANCE
 ------------------
 * All JPEGs here are GENERATED test inputs synthesized deterministically with
   the repository-approved decoder (Pillow 13.0.0). They are NOT physical
   camera captures and NOT leaf photographs. Label: GENERATED_DETERMINISTIC_TEST_INPUT.
-* Trusted admission contexts are explicitly labelled
-  P6_FIXTURE_CAPTURE_AUTHORITY_NOT_DEPLOYED_G01_G02 fixture values, not
-  deployed P5/G01/G02 authority.
+* Trusted admission contexts and the owner authority fixture are explicitly
+  labelled P6_FIXTURE_CAPTURE_AUTHORITY_NOT_DEPLOYED_G01_G02 fixture values,
+  not deployed P5/G01/G02 authority.
 """
 
 from __future__ import annotations
@@ -16,6 +17,7 @@ import copy
 import hashlib
 import io
 import json
+import os
 import struct
 import sys
 from pathlib import Path
@@ -39,6 +41,14 @@ CAPTURE_EXPIRES = "2026-12-14T12:10:00Z"
 AUTH_EXPIRES = "2026-12-14T13:00:00Z"
 LEASE_EXPIRES = "2026-12-14T12:30:00Z"
 
+#: Deterministic malformed JPEG (P6-R07 reproducer): a 320x240 quality-75
+#: JPEG truncated at len//2 with a syntactically valid EOI re-appended.
+#: 916 bytes, sha256 b923a19d905d8b75e5d2ae52847bd28667ff54de8f2e90d6ba23afa80c3c4a61.
+MALFORMED_TRUNCATED_WITH_EOI_SHA256 = (
+    "b923a19d905d8b75e5d2ae52847bd28667ff54de8f2e90d6ba23afa80c3c4a61"
+)
+MALFORMED_TRUNCATED_WITH_EOI_LENGTH = 916
+
 
 def pytest_fixture_positive(version: str) -> dict:
     name = {F01.PROTOCOL_VERSION: "f01_d2",
@@ -54,6 +64,19 @@ def generate_valid_jpeg(width: int = 320, height: int = 240, color=(40, 160, 60)
     buf = io.BytesIO()
     Image.new("RGB", (width, height), color).save(buf, format="JPEG", quality=quality)
     return buf.getvalue()
+
+
+def generate_malformed_truncated_with_eoi() -> bytes:
+    """The exact P6-R07 malformed reproducer (truncated entropy + re-appended EOI)."""
+    from PIL import Image
+
+    buf = io.BytesIO()
+    Image.new("RGB", (320, 240), (40, 160, 60)).save(buf, format="JPEG", quality=75)
+    b = buf.getvalue()
+    out = b[: len(b) // 2] + b"\xff\xd9"
+    assert len(out) == MALFORMED_TRUNCATED_WITH_EOI_LENGTH
+    assert hashlib.sha256(out).hexdigest() == MALFORMED_TRUNCATED_WITH_EOI_SHA256
+    return out
 
 
 def pad_jpeg_with_com(base: bytes, target: int) -> bytes:
@@ -100,14 +123,15 @@ def make_upload_envelope(payload: bytes, *, version: str, capture_id: str = "cap
 
 def make_trusted_context(*, node_id="cam-1", boot_id="cb1", binding_revision=1,
                          session_id="cs1", capture_id="cap-1", expires_at=None,
-                         deployment=DEPLOYMENT):
+                         deployment=DEPLOYMENT,
+                         authority_source=ADM.FIXTURE_CAPTURE_AUTHORITY_SOURCE):
     return ADM.TrustedPrincipalContext(
         deployment=deployment,
         node_id=node_id,
         boot_id=boot_id,
         binding_revision=binding_revision,
         session_id=session_id,
-        authority_source=ADM.FIXTURE_CAPTURE_AUTHORITY_SOURCE,
+        authority_source=authority_source,
         capture_id=capture_id,
         expires_at=expires_at,
     )
@@ -123,6 +147,23 @@ def make_lease(*, lease_id="lease-1", job_id="job-1", active=True, revoked=False
                           revoked=revoked, expires_at=expires_at)
 
 
+def make_binding(*, capture_id="cap-1", scope=None, job_id="job-1", lease_id="lease-1",
+                 expires_at=None):
+    scope = scope or make_scope()
+    return ADM.CaptureBinding(
+        capture_id=capture_id,
+        resource_scope=scope.as_tuple(),
+        job_id=job_id,
+        lease_id=lease_id,
+        expires_at=expires_at,
+    )
+
+
+def default_authority() -> ADM.OwnerCaptureAuthorityFixture:
+    """Fresh lane-local owner authority fixture matching the standard records."""
+    return ADM.default_fixture_authority()
+
+
 def make_admission(*, version: str = F01.PROTOCOL_VERSION_V2, capture_id: str = "cap-1",
                    node_id: str = "cam-1", boot_id: str = "cb1", binding_revision: int = 1,
                    session_id: str = "cs1", tenant_id: str = "tenant-a",
@@ -134,15 +175,27 @@ def make_admission(*, version: str = F01.PROTOCOL_VERSION_V2, capture_id: str = 
                    image_contract_version: str = None,
                    context_expires_at: str = None,
                    deployment=DEPLOYMENT,
-                   expected_job_id: str = None):
+                   expected_job_id: str = None,
+                   authority_source=ADM.FIXTURE_CAPTURE_AUTHORITY_SOURCE,
+                   binding="DEFAULT", binding_capture_id=None, binding_scope=None,
+                   binding_job_id=None, binding_lease_id=None, binding_expires_at=None):
     context = make_trusted_context(
         node_id=node_id, boot_id=boot_id, binding_revision=binding_revision,
         session_id=session_id, capture_id=capture_id, expires_at=context_expires_at,
-        deployment=deployment,
+        deployment=deployment, authority_source=authority_source,
     )
+    scope = make_scope(tenant_id=tenant_id, farm_id=farm_id, plot_id=plot_id, crop=crop)
+    if binding == "DEFAULT":
+        binding = make_binding(
+            capture_id=capture_id if binding_capture_id is None else binding_capture_id,
+            scope=scope if binding_scope is None else binding_scope,
+            job_id=job_id if binding_job_id is None else binding_job_id,
+            lease_id=lease_id if binding_lease_id is None else binding_lease_id,
+            expires_at=binding_expires_at,
+        )
     return ADM.TrustedCaptureAdmission(
         context=context,
-        scope=make_scope(tenant_id=tenant_id, farm_id=farm_id, plot_id=plot_id, crop=crop),
+        scope=scope,
         capture_id=capture_id,
         expected_job_id=job_id if expected_job_id is None else expected_job_id,
         lease=make_lease(lease_id=lease_id, job_id=job_id, active=lease_active,
@@ -151,6 +204,7 @@ def make_admission(*, version: str = F01.PROTOCOL_VERSION_V2, capture_id: str = 
         authorization_expires_at=authorization_expires_at,
         protocol_version=version,
         image_contract_version=image_contract_version or version,
+        binding=binding,
     )
 
 
@@ -158,13 +212,21 @@ def make_clock(utc_now: str = NOW_UTC) -> ADM.TrustedClock:
     return ADM.TrustedClock(utc_now=utc_now)
 
 
-def make_service(tmp_path: Path, *, clock=None, **kwargs):
+def make_manual_clock(utc_now: str = NOW_UTC) -> ADM.ManualClock:
+    return ADM.ManualClock(utc_now)
+
+
+def make_service(tmp_path: Path, *, clock=None, authority="DEFAULT", **kwargs):
     root = tmp_path / "p6store"
+    tmp_path.mkdir(mode=0o700, parents=True, exist_ok=True)
     root.mkdir(mode=0o700, exist_ok=True)
+    os.chmod(root, 0o700)
     bytes_store = STORE.ProtectedByteStore(root)
     receipts = STORE.ReceiptStore(root)
     service = SVC.P6UploadIngestionService(
         byte_store=bytes_store, receipt_store=receipts,
-        clock=clock or make_clock(), **kwargs,
+        clock=clock or make_clock(),
+        authority=default_authority() if authority == "DEFAULT" else authority,
+        **kwargs,
     )
     return service, bytes_store, receipts, root

@@ -1,0 +1,19 @@
+DIRECTIVE 03 ENTRY BINDING
+date_utc=2026-12-14T21:12:25Z
+session_branch=arena/05177125-agrisence
+entry_head=3e64ed1d04681d6a2e0fa2792c9ca5a6758182de
+entry_tree=028bb44c58ac208d1b673d8bdf05128e58ad0549
+entry_parent=7f2c4ee8778e6c3da08ad4ed4e959b19b67d6f1b
+expected_entry_head=3e64ed1d04681d6a2e0fa2792c9ca5a6758182de match=YES
+expected_entry_tree=028bb44c58ac208d1b673d8bdf05128e58ad0549 match=YES
+base_ancestor=YES
+tested_ancestor=YES
+working_tree_status_lines=1
+manifest_blob=9ff4662f56743b608ce3a911a9193e14d193f65d
+manifest_sha256=da183bf71d4db1d0e58e62c1069f5a2082c1e04d8e9ee086afc3bcd132bfa001
+protected_refs:
+3e64ed1d04681d6a2e0fa2792c9ca5a6758182de	refs/heads/arena/05177125-agrisence
+d80f903eb4d980c8e21d64447c31fc904f860a86	refs/heads/main
+41db190a46bd7427c0077035df8d13c0ceb34a22	refs/heads/parallel/central-integration
+3649cc69e16ecd49d80ca08a0bf806738a1f888f	refs/heads/parallel/p6-g03-camera-inference
+venv=/tmp/agrisense_p6_cp01_venv PRESENT pillow=13.0.0 pytest=9.2.0 sqlite=3.40.1

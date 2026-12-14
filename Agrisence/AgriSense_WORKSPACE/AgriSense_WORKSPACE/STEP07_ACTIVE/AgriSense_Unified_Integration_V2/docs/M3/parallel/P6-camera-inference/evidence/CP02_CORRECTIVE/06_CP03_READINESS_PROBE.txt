@@ -1,0 +1,41 @@
+CP03 READINESS PROBE — READ-ONLY (Directive 03 §8)
+date_utc=2026-12-14T22:02:09Z
+authorization: CP03_READINESS_PROBE_AUTHORIZED=true; CP03_SUBSTANTIVE_IMPLEMENTATION_AUTHORIZED=false
+model_execution_occurred=NO; model_deserialization_occurred=NO; inference_worker_implemented=NO; retraining=NO; dependencies_installed=NO
+
+== 1. Model artifacts: SHA-256 vs model_registry.json / package_manifest.json (read-only hash) ==
+path                                                 sha256                                                           registry_match
+models/cucumber/v1/bestmodel.pt                      22b80a1570ee071341eee00cb64b25834667388b0d97c08856721c93cb0bb0a0 YES
+models/cucumber/v1/lesion_detector_yolo11n.pt        15d4399e4f20ff774969cab2c06495e13c96fb2365b707d3a278e54fcaf57ec2 YES
+models/tomato/v1/best_finetuned_model.pth            b5c498e22a2162f6a6ba84e45a7747426f65f1181325594dc771f0a9fa1184c7 YES
+artifact_sizes_bytes: cucumber bestmodel=16367321 detector=5505178 tomato=16384581
+artifacts_in_tree_not_lfs: YES (real binary files, non-pointer sizes)
+
+== 2. Registry / loader surfaces discovered (read-only source inspection; NOT executed) ==
+model_registry.json active: cucumber=v1 (cucumber-model-v1.0.0), tomato=v1 (tomato-model-v1.0.0-integration)
+crop_models.json pipelines (forecast, SEPARATE from image classification): tomato=models.prediction_pipeline:PredictionPipeline (catboost_gru); cucumber=models.cucumber_prediction_pipeline:CucumberPredictionPipeline (lightgbm_xgboost_extra_trees)
+image inference loaders:
+  models/cucumber/v1/inference.py: torch.load(classifier_path, map_location='cpu', weights_only=True); requires ultralytics (optional_deps) for YOLO detector; classes 6; confidence_unit=percent
+  agrisense/adapters.py: CucumberAdapter (imports ultralytics); TomatoAdapter (torchvision efficientnet_b0 + torch.load(weights_only=True)); PythonPluginAdapter (registered local code only; never downloads remote model code)
+  agrisense/adapters.py: get_adapter(crop, version, sha) / predict(crop, image, version)
+  models/model_manager.py: ModelManager; models/model_adapters.py: register_model_adapter/load_model
+CP03 handoff seam (already published in CP02): p6_upload_service.P6UploadIngestionService._cp03_handoff -> handoff_version=p6-cp03-handoff/1.0, expected_model_version from model_registry active versions, requires_worker_revalidation (persisted capture identity, durable receipt identity, protected object provenance and digest, owner authority scope correspondence, approved model/runtime qualification)
+
+== 3. Runtime / resource probe ==
+os=Debian GNU/Linux 12 (bookworm); cpu_slots=2; ram_mib=3939; disk_free=19G
+system_python3=3.11.2; installed_ml: torch=False ultralytics=False numpy=False
+disposable_venv_ml: torch=False ultralytics=False numpy=False pillow=13.0.0
+environment.json expected runtime (models/cucumber/v1): python=3.13.15 torch=2.11.0+cu128 torchvision=0.26.0+cu128 ultralytics=8.4.192 pillow=13.0.0 numpy=2.1.3
+environment_match_observed: python=NO(3.11.2) torch=NO(absent) ultralytics=NO(absent) pillow=YES(13.0.0) numpy=NO(absent)
+
+== 4. Fixtures / sample inputs available ==
+tests/fixtures: f01_d1/{heartbeat,telemetry}.json; f01_d2/{positive,negative}.json; f01_e2a/positive.json; f01_e2r1/positive.json (F01 envelopes; NO physical JPEG fixtures anywhere in repo)
+images: only GENERATED_DETERMINISTIC_TEST_INPUT from the approved decoder; no leaf/camera photographs in tree
+
+== 5. Readiness summary (CP03 NOT authorized; NOT started) ==
+ready_artifacts: YES (registry hashes match on-disk artifacts; provenance verifiable read-only)
+ready_handoff: YES (p6-cp03-handoff/1.0 seam published in CP02; protected bytes + durable receipt + revalidation list)
+ready_runtime: NO (torch/ultralytics/numpy absent in all interpreters; environment.json pins python 3.13.15 + CUDA torch; disposable venv is contract-test env with Pillow only)
+ready_gpu: NO (no CUDA device observed; CPU-only sandbox 2 slots / ~3.9 GiB)
+blocking_dependency_for_CP03: approved model runtime (torch/torchvision/ultralytics) matching environment.json pins, approved GPU/CPU qualification, and owner-approved model deserialization policy (weights_only=True loaders require torch); forbidden to install/repin under Directive 03
+decision_needed_before_CP03: approve runtime dependency scope + qualified execution environment (P1-qualified runtime) + CP03 inference worker authority; CP03 substantive implementation is NOT authorized under Directive 03 and was NOT performed

@@ -243,7 +243,14 @@ def test_group_g_mutant_m1b_lazy_open_instead_of_full_decode_is_caught(tmp_path)
     assert genuine.accepted is False
     assert genuine.reason_code == "DECODE_FAILED"
     mutated = mutant.inspect_jpeg_bytes(corrupt, expected_length=len(corrupt), expected_sha256=digest)
-    assert mutated.accepted is True, "mutant should accept the corrupt stream without decoding"
+    # Under R07 the strict native probe is an independent second gate: removing
+    # the Python full decode alone no longer yields acceptance. The mutation is
+    # still caught by a different reason code than the genuine validator.
+    assert mutated.accepted is False
+    assert mutated.reason_code == "DECODER_STRICT_PROBE_FAILED"
+    assert mutated.reason_code != genuine.reason_code
+    # A mutant that removes BOTH full decode and strict probe would accept; the
+    # strict probe removal mutant (M5) is asserted in its own test below.
 
 
 def test_group_g_mutant_m2_removing_validator_raw_cap_is_caught(tmp_path):
@@ -272,7 +279,7 @@ def test_group_g_mutant_m2_removing_validator_raw_cap_is_caught(tmp_path):
 def test_group_g_mutant_m3_receipt_store_treating_any_existing_row_as_idempotent_is_caught(tmp_path):
     """M3: a mutant commit that ignores differing content returns IDEMPOTENT for a conflict."""
     source = (SCRIPTS / "p6_protected_storage.py").read_text(encoding="utf-8")
-    anchor = "                if same:"
+    anchor = "                if match:"
     assert source.count(anchor) == 1, "conflict comparison anchor must be unique"
     mutant = _load_mutated(
         source.replace(anchor, "                if True:  # MUTATION M3: treat all as idempotent"),
@@ -348,7 +355,9 @@ def test_group_g_mutant_m4_removing_capture_expiry_gate_is_caught(tmp_path):
         env, expected_deployment=SUP.DEPLOYMENT, expected_protocol_version=VERSION
     )
     clock = SUP.make_clock("2026-12-14T12:00:00Z")
-    ok, code, _detail = ADM.check_admission(admission, clock=clock, message=validated)
+    ok, code, _detail = ADM.check_admission(
+        admission, clock=clock, message=validated, authority=SUP.default_authority()
+    )
     assert ok is False and code == "CAPTURE_EXPIRED"
     m_admission = mutant.TrustedCaptureAdmission(
         context=mutant.TrustedPrincipalContext(
@@ -372,7 +381,32 @@ def test_group_g_mutant_m4_removing_capture_expiry_gate_is_caught(tmp_path):
         authorization_expires_at=admission.authorization_expires_at,
         protocol_version=admission.protocol_version,
         image_contract_version=admission.image_contract_version,
+        binding=mutant.CaptureBinding(
+            capture_id=admission.capture_id,
+            resource_scope=admission.scope.as_tuple(),
+            job_id=admission.expected_job_id,
+            lease_id=admission.lease.lease_id,
+        ),
     )
     m_clock = mutant.TrustedClock(utc_now=clock.utc_now)
-    m_ok, m_code, _ = mutant.check_admission(m_admission, clock=m_clock, message=validated)
+    # The mutant authority still carries the ORIGINAL (expired-at-now) capture
+    # record; the genuine check applies the expiry gate in both places. The
+    # mutation removes only the admission-level gate, so the mutant must pass
+    # the admission-level check and reach the authority verification, which is
+    # where the authoritative expiry remains enforced. To isolate the mutated
+    # gate, give the mutant authority a capture record that is not expired.
+    m_authority = mutant.default_fixture_authority()
+    m_authority.captures[admission.capture_id] = mutant.CaptureRecord(
+        capture_id=admission.capture_id,
+        scope=mutant.ResourceScope(
+            tenant_id=admission.scope.tenant_id, farm_id=admission.scope.farm_id,
+            plot_id=admission.scope.plot_id, crop=admission.scope.crop,
+        ),
+        job_id=admission.expected_job_id, lease_id=admission.lease.lease_id,
+        capture_expires_at="2026-12-14T12:10:00Z",
+        authorization_expires_at="2026-12-14T13:00:00Z",
+    )
+    m_ok, m_code, _ = mutant.check_admission(
+        m_admission, clock=m_clock, message=validated, authority=m_authority
+    )
     assert m_ok is True, f"mutant should admit the expired capture (got {m_code})"

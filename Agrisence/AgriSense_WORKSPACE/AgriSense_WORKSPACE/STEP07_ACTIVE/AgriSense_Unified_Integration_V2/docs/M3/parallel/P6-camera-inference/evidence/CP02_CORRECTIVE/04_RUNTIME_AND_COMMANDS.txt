@@ -1,0 +1,28 @@
+Directive 03 — runtime and exact commands
+date_utc=2026-12-14T22:01:57Z
+runtime_class=ORDINARY_DEVELOPMENT_CONTRACT_TEST_ENV
+os=Debian GNU/Linux 12 (bookworm)
+interpreter=/tmp/agrisense_p6_cp01_venv/bin/python (CPython 3.11.2, disposable, not committed)
+pytest=pytest 9.2.0
+pillow=13.0.0
+rfc8785=0.1.4
+jsonschema=4.25.1
+sqlite=3.40.1
+libjpeg_turbo=3.2.0
+bundled_libjpeg=/tmp/agrisense_p6_cp01_venv/lib/python3.11/site-packages/pillow.libs/libjpeg-6dc8d115.so.62.4.0
+cpu_slots=2
+ram_mib=3939
+workdir=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2
+subject_freeze=07_FROZEN_SUBJECT_D03.tsv
+subject_files=26
+subject_frozen_before_acceptance=YES
+subject_unchanged_after_acceptance=YES
+entry_head=3e64ed1d04681d6a2e0fa2792c9ca5a6758182de
+entry_tree=028bb44c58ac208d1b673d8bdf05128e58ad0549
+prev_tested_head=c4a80c63fea21d534bed9a0cb115bc8ec90f235f
+commands:
+  P6_ACCEPTANCE: PYTHONDONTWRITEBYTECODE=1 /tmp/agrisense_p6_cp01_venv/bin/python -m pytest tests/parallel/p6_camera_inference -q -p no:cacheprovider --junitxml=docs/M3/parallel/P6-camera-inference/evidence/CP02_CORRECTIVE/08_ACCEPTANCE_JUNIT.xml
+  P6_COLLECTION: PYTHONDONTWRITEBYTECODE=1 /tmp/agrisense_p6_cp01_venv/bin/python -m pytest tests/parallel/p6_camera_inference -q -p no:cacheprovider --collect-only
+  F01_RECHECK:  PYTHONDONTWRITEBYTECODE=1 /tmp/agrisense_p6_cp01_venv/bin/python -m pytest tests/test_f01_d1_contracts.py tests/test_f01_d2_contracts.py tests/test_f01_e2a_contracts.py tests/test_f01_e2b_artifacts.py tests/test_f01_e2r1_contracts.py -q -p no:cacheprovider
+  F04_CAMERA:   PYTHONDONTWRITEBYTECODE=1 /tmp/agrisense_p6_cp01_venv/bin/python -m pytest tests/test_f04_camera_node.py -q -p no:cacheprovider
+  BROAD_COLLECT_SANITY: PYTHONDONTWRITEBYTECODE=1 /tmp/agrisense_p6_cp01_venv/bin/python -m pytest tests -q -p no:cacheprovider --collect-only  (pre-existing 76 env collection errors unchanged; NOT a new regression; not counted as new tests)

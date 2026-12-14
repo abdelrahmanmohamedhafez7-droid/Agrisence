@@ -222,14 +222,14 @@ def test_group_c_trailing_garbage_after_eoi_rejected(valid_jpeg):
 
 
 def test_group_c_default_decoder_does_not_silently_skip_truncated_images():
-    """Documented decoder boundary: Pillow must not be configured to load
-    truncated images; truncation without a valid EOI is rejected (JPEG_MISSING_EOI).
+    """P6-R07: the previously-OPEN decoder boundary is CLOSED.
 
-    Residual limitation (recorded in CP02 evidence): libjpeg tolerates a scan
-    truncated mid-stream if a syntactically valid EOI is re-appended; that case
-    is structurally a decodable JPEG for the approved decoder (Pillow 13.0.0)
-    and is NOT detectable by this validator without re-encoding, which CP02
-    must not do. It is documented as an OPEN decoder boundary, not a pass.
+    Pillow must not be configured to load truncated images; truncation without
+    a valid EOI is rejected (`JPEG_MISSING_EOI`). A scan truncated mid-stream
+    with a re-appended valid EOI — which Pillow 13.0.0 decodes silently because
+    its `JpegDecode.c` discards `num_warnings` — is now rejected by the strict
+    native warning probe against the approved wheel's own bundled libjpeg
+    (`JPEG_DECODER_WARNINGS`). No re-encoding is performed.
     """
     from PIL import ImageFile
 
@@ -239,8 +239,13 @@ def test_group_c_default_decoder_does_not_silently_skip_truncated_images():
     buf = io.BytesIO()
     _Image.new("RGB", (320, 240), (40, 160, 60)).save(buf, format="JPEG", quality=75)
     b = buf.getvalue()
-    # truncation without EOI -> rejected
+    # truncation without EOI -> rejected by the signature gate
     out = JPEG.inspect_jpeg_bytes(b[: len(b) // 2])
     assert out.accepted is False
     assert out.reason_code == "JPEG_MISSING_EOI"
-    # valid stream with re-appended EOI is a decoder-boundary OPEN item (not asserted as accepted)
+    # truncation with a re-appended valid EOI -> rejected by the strict native probe
+    re_eoi = b[: len(b) // 2] + b"\xff\xd9"
+    out2 = JPEG.inspect_jpeg_bytes(re_eoi)
+    assert out2.accepted is False
+    assert out2.reason_code == "JPEG_DECODER_WARNINGS"
+    assert out2.strict_probe["warnings"] >= 1

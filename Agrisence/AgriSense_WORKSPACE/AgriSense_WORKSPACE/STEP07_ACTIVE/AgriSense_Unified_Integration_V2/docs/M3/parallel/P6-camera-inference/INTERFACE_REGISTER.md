@@ -175,3 +175,50 @@ Common rules across every proposal:
 | Shape | `ProtectedByteStore` (private 0700 root; objects 0600; `objects/<tenant>/<farm>/<plot>/<crop>/<sha[:2]>/<sha>.jpg`; dir_fd+O_NOFOLLOW traversal; atomic write+fsync+replace; verify-existing; explicit corrupt/missing errors); `ReceiptStore` (SQLite `receipts` + `receipt_conflicts`; `synchronous=FULL`; idempotent/conflict). |
 | Boundary | Disposable fixture adapter; no production DB/migrations committed. Authoritative protected storage owner remains P5/G01. |
 | Required Central adoption | Confirm storage owner, path/symlink policy, retention lifecycle. |
+
+---
+
+# CP02-corrective additions (Directive 03) — all PROPOSED / NONDEPLOYABLE
+
+## IF-P6-CP02-01 (REVISED) — Owner authority fixture + capture binding + lease renewal (`p6_capture_admission`)
+
+| Field | Value |
+|---|---|
+| Source pin | P4 `CAMERA_IDENTITY_AND_CAPTURE_CONTRACT.md`, `FUTURE_G03_REQUIREMENTS.json`; F01 blob `33b3d633…` (unchanged) |
+| Existing vs proposed | **Proposed** lane-local owner interface. `TrustedCaptureAdmission` now carries an independent `CaptureBinding(capture_id, resource_scope, job_id, lease_id, expires_at)` and MUST be verified against an `OwnerCaptureAuthorityFixture` (`DeviceEnrollment`, `CaptureRecord`, `LeaseRecord` with `superseded_by`, `deployments`) via `verify(admission, clock)`; `check_admission(admission, clock=, message=, authority=)` refuses `NO_TRUSTED_AUTHORITY` when no authority is supplied. |
+| Lease renewal / reconnect semantics (PROPOSED, not invented production semantics) | `LeaseRecord.superseded_by` models a lease renewal for the same job+capture; the chain is followed and the effective lease decides active/revoked/expiry (a renewal does not invalidate an in-flight admission; a revoked/inactive/expired chain tail refuses). `lease_id` and `session_id` are NOT receipt identity fields so renewal + owner-supplied reconnect stay idempotent. **Recorded as a proposal pending G02/P5/G01 owner contracts.** |
+| Clocks | `TrustedClock` (fixed), `ManualClock(utc_now)` with `.advance(seconds)` (deterministic expiry-between-admission-and-commit), `SystemUTCClock` (operational). No wall clock read elsewhere. |
+| Read authorization | `check_read_authorization(admission, clock=, authority=) → AuthorizedScope(capture_id, scope, job_id, lease_id)` derives the scope from the authority's capture record (never the caller). |
+| Commit boundary | `validate_admission_at_commit_boundary(admission, clock=, authority=)` runs inside the ReceiptStore transaction before INSERT. |
+| Existing vs changed (direct) | The Directive 02 `TrustedCaptureAdmission` (without `binding`/`authority`) is **superseded**: R08 requires authority-backed verification. Fixture authority label unchanged (`P6_FIXTURE_CAPTURE_AUTHORITY_NOT_DEPLOYED_G01_G02`). |
+| Required Central adoption | Publish canonical trusted-context/admission contract + authoritative enrollment/capture/lease records (P5/G01 + G02). |
+
+## IF-P6-CP02-02 (REVISED) — Upload ingestion DTO/flow (`p6_upload_service`)
+
+| Field | Value |
+|---|---|
+| Source pin | P2 `G03-UPLOAD-V1` (PROPOSED_MOCK_ONLY); F01 `ImageUpload`/`ImageReceipt`; P4 matrix |
+| Shape | `P6UploadIngestionService(byte_store, receipt_store, clock, authority=…)`; `ingest(raw_envelope, raw_bytes, admission=…, authority=…) → UploadResult(async accepted, reason_code, receipt, stored, jpeg, inference_state, receipt_tier, idempotent, conflict_recorded, conflict_field, handoff)`. |
+| Receipt identity policy | ONE policy `p6-receipt-identity/1.0` over 12 fields (`scope, capture_id, job_id, node_id, boot_id, binding_revision, protocol_version, image_contract_version, media_type, byte_length, bytes_sha256, storage_object_key`) shared by pre-check, transaction, retry result, scoped read and handoff; conflict audit row names `mismatch_field`. |
+| Idempotency | Identical identity retry → same receipt (`idempotent=True`); any identity-field divergence → `CAPTURE_CONFLICT` (pre-check) or `CONFLICT` (transaction) + scoped audit; retry-result divergence → `RECEIPT_IDENTITY_MISMATCH`. |
+| Read API | `read_scoped_bytes(*, admission, receipt_id=None, capture_id=None, authority=None) → bytes` — NO caller scope or receipt object; authority-derived scope; bounded ref; trusted receipt lookup; durable + correspondence + object-key + digest/length checks before bytes. |
+| Commit boundary | `ReceiptStore.commit_or_get(..., precommit_check=…)` runs the final admission revalidation INSIDE `BEGIN IMMEDIATE`; refusal rolls back (`ReceiptPrecommitRefused`). |
+| Authority boundary | Receipt stops at `DURABLE_UPLOAD_RECEIPT`; `inference_state=NOT_STARTED`; never `INFERENCE_JOB_COMPLETION`. |
+| Required Central adoption | Approve DTO mapping to P2 response; adopt protected storage authority (P5/G01). |
+
+## IF-P6-CP02-03 (REVISED) — CP03 inference handoff seam (PROPOSED, NOT EXECUTED)
+
+| Field | Value |
+|---|---|
+| Shape | `handoff_version="p6-cp03-handoff/1.0"`, `classification="PROPOSED_NOT_EXECUTED"`, capture_id, receipt_id, protected_object_key, bytes_sha256, byte_length, media_type, scope, `expected_model_version`, job_id, lease_id, node_id, boot_id, binding_revision, protocol_version, image_contract_version, `receipt_identity_policy`, `receipt_identity_fields`, `receipt_status`, `authority_id`, `inference_state="NOT_STARTED"`, `requires_worker_revalidation` (now includes "durable receipt identity" and "owner authority scope correspondence"). |
+| Readiness probe (read-only) | `evidence/CP02_CORRECTIVE/06_CP03_READINESS_PROBE.txt` — artifacts match registry; runtime (torch/ultralytics/numpy) absent; decision needed on runtime scope + qualified environment + inference-worker authority. |
+| Failure | No labels/confidence/predictions produced; CP03 not authorized. |
+| Required Central adoption | CP03 owner must adopt and revalidate provenance/digest/identity/authority/model qualification before any model execution. |
+
+## IF-P6-CP02-06 (REVISED) — Protected storage candidate (`p6_protected_storage`)
+
+| Field | Value |
+|---|---|
+| Shape | `ProtectedByteStore` — pre-existing root must be real 0700 owned by user (never silently chmodded; absent root created+verified; hostile umask fails closed); root `(dev,ino)` identity bound (`STORE_ROOT_REPLACED`); every descendant dir fstat-validated after `O_NOFOLLOW` (`SYMLINK_OR_NONDIR_ESCAPE`, `UNSAFE_DIRECTORY_*`); objects 0600 regular owned (`OBJECT_NOT_REGULAR`, `UNSAFE_OBJECT_*`); `_open_dir_chain` returns leaf-only fd and closes intermediates; confined read-only orphan scan. `ReceiptStore` — DB 0600 + `-journal/-wal/-shm` sidecars refused when symlink/non-regular/foreign/loose; DB `(dev,ino)` bound; `lookup_by_receipt_id`, `list_conflicts` (with `mismatch_field`), commit hooks `after_insert`/`precommit_check`; `RECEIPT_IDENTITY_FIELDS`/`identities_match` policy. |
+| Boundary | Disposable fixture adapter; no production DB/migrations committed. Authoritative protected storage owner remains P5/G01. |
+| Required Central adoption | Confirm storage owner, path/symlink/root-permission policy, retention lifecycle. |

@@ -24,6 +24,7 @@ import p6_cp02_support as SUP  # noqa: E402
 
 F01 = SUP.F01
 STORE = SUP.STORE
+ADM = SUP.ADM
 SVC = SUP.SVC
 
 
@@ -91,7 +92,8 @@ def test_group_e_restart_rediscovers_receipt_and_bytes(tmp_path, valid_jpeg):
     bs2 = STORE.ProtectedByteStore(root)
     rs2 = STORE.ReceiptStore(root)
     svc2 = SVC.P6UploadIngestionService(
-        byte_store=bs2, receipt_store=rs2, clock=SUP.make_clock()
+        byte_store=bs2, receipt_store=rs2, clock=SUP.make_clock(),
+        authority=SUP.default_authority(),
     )
     # receipt is discoverable and a re-delivery is idempotent
     found = rs2.lookup(admission.scope, admission.capture_id)
@@ -119,6 +121,7 @@ def test_group_e_crash_case_a_before_receipt_commit_leaves_recoverable_orphan(tm
 
     svc = SVC.P6UploadIngestionService(
         byte_store=bs, receipt_store=rs, clock=SUP.make_clock(),
+        authority=SUP.default_authority(),
         before_receipt_commit=fail_commit,
     )
     admission = SUP.make_admission()
@@ -131,7 +134,7 @@ def test_group_e_crash_case_a_before_receipt_commit_leaves_recoverable_orphan(tm
     digest = hashlib.sha256(valid_jpeg).hexdigest()
     assert bs.get_bytes(admission.scope, digest) == valid_jpeg
     # A healthy retry now commits the receipt.
-    svc_ok = SVC.P6UploadIngestionService(byte_store=bs, receipt_store=rs, clock=SUP.make_clock())
+    svc_ok = SVC.P6UploadIngestionService(byte_store=bs, receipt_store=rs, clock=SUP.make_clock(), authority=SUP.default_authority())
     result = svc_ok.ingest(env, valid_jpeg, admission=admission)
     assert result.accepted is True
     assert rs.lookup(admission.scope, admission.capture_id).receipt_id == result.receipt.receipt_id
@@ -153,6 +156,7 @@ def test_group_e_crash_case_b_before_byte_store_leaves_no_durable_state(tmp_path
 
     svc = SVC.P6UploadIngestionService(
         byte_store=bs, receipt_store=rs, clock=SUP.make_clock(),
+        authority=SUP.default_authority(),
         before_byte_store=fail_store,
     )
     admission = SUP.make_admission()
@@ -163,7 +167,7 @@ def test_group_e_crash_case_b_before_byte_store_leaves_no_durable_state(tmp_path
     digest = hashlib.sha256(valid_jpeg).hexdigest()
     with pytest.raises(STORE.StorageError):
         bs.get_bytes(admission.scope, digest)
-    svc_ok = SVC.P6UploadIngestionService(byte_store=bs, receipt_store=rs, clock=SUP.make_clock())
+    svc_ok = SVC.P6UploadIngestionService(byte_store=bs, receipt_store=rs, clock=SUP.make_clock(), authority=SUP.default_authority())
     assert svc_ok.ingest(env, valid_jpeg, admission=admission).accepted is True
     rs.close()
 
@@ -186,6 +190,7 @@ def test_group_e_crash_case_c_lost_response_after_commit_is_idempotent_on_retry(
 
     svc = SVC.P6UploadIngestionService(
         byte_store=bs, receipt_store=rs, clock=SUP.make_clock(),
+        authority=SUP.default_authority(),
         before_response=lose_response,
     )
     admission = SUP.make_admission()
@@ -348,12 +353,39 @@ def test_group_f_evidence_tier_never_exceeds_durable_upload_receipt(tmp_path, va
 
 
 def test_group_f_scoped_read_refuses_cross_scope(tmp_path, valid_jpeg):
+    """P6-R08: the read scope comes from owner authority, never from the caller.
+
+    A tenant-b admission that tries to reference tenant-a's receipt/capture is
+    refused; a tenant-a admission reads via the bounded receipt_id reference.
+    """
     service, bs, rs, root = SUP.make_service(tmp_path)
     admission = SUP.make_admission()
     result = service.ingest(_env_for(admission, valid_jpeg), valid_jpeg, admission=admission)
     assert result.accepted is True
-    assert service.read_scoped_bytes(admission.scope, result.receipt) == valid_jpeg
+    # Authorized read: caller supplies only the bounded receipt_id reference.
+    assert service.read_scoped_bytes(
+        admission=admission, receipt_id=result.receipt.receipt_id
+    ) == valid_jpeg
+    assert service.read_scoped_bytes(
+        admission=admission, capture_id=admission.capture_id
+    ) == valid_jpeg
+    # Cross-scope: tenant-b authority grants no capture and no scope for this ref.
     other_scope = SUP.make_scope(tenant_id="tenant-b")
+    other_ctx = SUP.make_trusted_context()
+    other_admission = ADM.TrustedCaptureAdmission(
+        context=other_ctx, scope=other_scope, capture_id="cap-1",
+        expected_job_id="job-1", lease=SUP.make_lease(),
+        capture_expires_at=SUP.CAPTURE_EXPIRES,
+        authorization_expires_at=SUP.AUTH_EXPIRES,
+        protocol_version=SUP.F01.PROTOCOL_VERSION_V2,
+        image_contract_version=SUP.F01.PROTOCOL_VERSION_V2,
+        binding=SUP.make_binding(scope=other_scope),
+    )
     with pytest.raises(STORE.StorageError) as exc:
-        service.read_scoped_bytes(other_scope, result.receipt)
-    assert exc.value.code == "CROSS_SCOPE_READ_REFUSED"
+        service.read_scoped_bytes(
+            admission=other_admission, receipt_id=result.receipt.receipt_id
+        )
+    assert exc.value.code in ("READ_NOT_AUTHORIZED", "RECEIPT_AUTHORITY_MISMATCH")
+    # A caller-supplied scope argument is not even part of the API surface.
+    with pytest.raises(TypeError):
+        service.read_scoped_bytes(admission.scope, result.receipt)  # type: ignore[misc]

@@ -1,0 +1,5 @@
+Existing F04 camera-node suite — Directive 03
+date_utc=2026-12-14T22:01:46Z
+command: pytest tests/test_f04_camera_node.py -q -p no:cacheprovider
+.........s                                                               [100%]
+9 passed, 1 skipped in 0.09s

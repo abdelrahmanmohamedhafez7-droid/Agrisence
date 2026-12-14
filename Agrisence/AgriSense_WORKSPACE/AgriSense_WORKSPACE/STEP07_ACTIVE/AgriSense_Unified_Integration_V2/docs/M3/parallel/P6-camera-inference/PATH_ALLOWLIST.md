@@ -52,3 +52,22 @@ ACTIVE_ROOT (repository-relative) =
 
 ## Explicitly prohibited and NOT touched (unchanged from CP01)
 `iot/**`, `services/**`, `api/**`, shared DB/migrations/storage, scheduler/worker, model registry/rules, shared pytest config/`tests/conftest.py`, root requirements/lock/CI/deploy, other parallel lanes, Central evidence, root archives. No merge, force-push, reset, clean, production service, camera/GPIO, model execution, or CP03 implementation.
+
+---
+
+# Directive 03 additions (P6-R05..R09 corrective closure + CP03 readiness probe)
+
+## Files changed/added (all inside the three authorized P6 namespaces)
+- Modified scripts: `p6_capture_admission.py` (authority fixture, binding, clocks, read authorization, commit-boundary revalidation), `p6_jpeg_validator.py` (enforced pin, strict decode, native probe), `p6_protected_storage.py` (one identity policy, root/descendant/object/DB/sidecar hardening, fd-safe traversal, commit hooks), `p6_upload_service.py` (authority-aware ingest, identity pre-check, commit-boundary revalidation, authority-derived `read_scoped_bytes`, enriched handoff)
+- Added script: `p6_jpeg_strict_probe.py`
+- Modified tests (corrected API/mutant anchors only): `p6_cp02_support.py`, `test_p6_cp02_real_jpeg_validation.py`, `test_p6_cp02_admission_and_authority.py`, `test_p6_cp02_idempotence_and_durability.py`, `test_p6_cp02_discriminator_and_mutants.py`
+- Added tests/support: `p6_cp02_worker.py` (out-of-process worker, not collected), `test_p6_cp02_corrective_receipt_identity.py`, `test_p6_cp02_corrective_storage_hardening.py`, `test_p6_cp02_corrective_decoder_gate.py`, `test_p6_cp02_corrective_authoritative_read.py`, `test_p6_cp02_corrective_process_crash_consistency.py`, `test_p6_cp02_corrective_mutants.py`
+- Added evidence: `docs/M3/parallel/P6-camera-inference/evidence/CP02_CORRECTIVE/**`
+- Updated packet docs: `STATUS.md`, `STATUS.json`, `SOURCE_INVENTORY.md`, `REQUIREMENT_MATRIX.csv`, `INTERFACE_REGISTER.md`, `PATH_ALLOWLIST.md`, `CHANGELOG.md`, `HANDOFF_MANIFEST.json`
+- Preserved: `evidence/CP01/**`, `evidence/CP02/**`, `evidence/CP01_CORRECTIVE/**` untouched; no prior source file deleted.
+
+## Post-write verification
+`git status --porcelain=v1 -uall` → only paths under the three P6 namespaces. `git diff HEAD -- iot/ agrisense/ models/ config/` → empty (F01/agrisense/model artifacts unchanged; artifacts only hashed read-only). No `__pycache__`, `.pyc`, sqlite DB, venv, or transient cache committed (`PYTHONDONTWRITEBYTECODE=1`, `-p no:cacheprovider`; caches removed from disk).
+
+## Explicitly prohibited and NOT touched (Directive 03 flags)
+`iot/**`, `services/**`, `api/**`, shared DB/migrations/storage, scheduler/worker, model registry/rules/artifacts, shared pytest config/`tests/conftest.py`, root requirements/lock/CI/deploy, other parallel lanes, Central evidence, root archives. No merge; no official-ref advancement (`parallel/p6-g03-camera-inference` left at `3649cc69…`); no force-push/reset/clean; no production service; no physical capture/GPIO; no model execution/deserialization/retraining; no dependency repin/install; **no CP03 substantive implementation** (read-only readiness probe only).

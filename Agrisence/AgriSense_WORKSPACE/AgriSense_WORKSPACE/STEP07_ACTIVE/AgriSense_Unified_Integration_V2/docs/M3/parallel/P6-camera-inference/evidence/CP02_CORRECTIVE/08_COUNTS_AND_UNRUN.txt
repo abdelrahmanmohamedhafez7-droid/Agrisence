@@ -1,0 +1,23 @@
+Directive 03 counts (final acceptance, frozen subject)
+skipped=0 failed=0 errors=0 retries=0 unrun=0
+JUnit summary: tests=215 errors=0 failures=0 skipped=0
+F01 accepted frozen suites: 601 passed
+F04 camera-node: 9 passed, 1 skipped (mosquitto source tree absent; skip preserved and NOT counted as pass)
+broad tests/ collection: 76 pre-existing ModuleNotFoundError collection errors (environment; same as CP02; not run as new tests)
+by file (from 08_ACCEPTANCE_JUNIT.xml):
+  62 test_p6_cp01_contract_seam.py
+  8  test_p6_cp01_manifest_tool.py
+  19 test_p6_cp02_real_jpeg_validation.py
+  20 test_p6_cp02_admission_and_authority.py
+  12 test_p6_cp02_protected_storage.py
+  14 test_p6_cp02_idempotence_and_durability.py
+  10 test_p6_cp02_discriminator_and_mutants.py
+  4  test_p6_cp02_proposal_surfaces.py
+  --- corrective additions (Directive 03) ---
+  8  test_p6_cp02_corrective_receipt_identity.py        (P6-R05)
+  14 test_p6_cp02_corrective_storage_hardening.py       (P6-R06)
+  15 test_p6_cp02_corrective_decoder_gate.py            (P6-R07)
+  17 test_p6_cp02_corrective_authoritative_read.py      (P6-R08)
+  7  test_p6_cp02_corrective_process_crash_consistency.py (P6-R09)
+  5  test_p6_cp02_corrective_mutants.py                 (§7 M5..M9)
+  total corrective additions = 66; prior 149; grand total = 215
