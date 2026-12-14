@@ -1,0 +1,51 @@
+{
+  "decision": "CP04_R2_PRESERVED_SAF05_CORRECTION_REQUIRED_NOT_ACCEPTED",
+  "issuer": "INDEPENDENT_P4_LANE_CENTRAL",
+  "subject_commit": "b5bdb588866ba6348883315926f400859fb0420d",
+  "subject_tree": "92488715a1d14f280e89540dfb05797be2433d60",
+  "subject_parent": "67b32389b53a577a3d1f2d350692594b322e8d4c",
+  "base_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+  "actual_uploaded_patch": {
+    "bytes": 4405648,
+    "sha256": "89d6e3103feb6e50f34d1d23bc5e9273973f2bc37f7456adab7597d0414a9e1d",
+    "qualification": "Applied isolated patch; restored original one-byte ff from accepted manifest after platform text substitution; exact full tree reconstructed and published."
+  },
+  "verification": {
+    "manifest_entries": 261,
+    "json_files": 94,
+    "candidate_files": 262,
+    "incremental_changed_paths": 32,
+    "protected_refs": 25,
+    "scope": "P4_ONLY",
+    "git_diff_check": "PASS",
+    "exact_tree": "PASS",
+    "arena_reported_checks": 165,
+    "arena_reported_passed": 165,
+    "independent_runner_attempted": 165,
+    "independent_passed": 164,
+    "independent_negative_controls_passed": 15,
+    "independent_runtime": "CPython 3.13.5; standard library",
+    "independent_package_integrity_check": "NOT_REPRODUCED_LOCALLY_MISSING_PINNED_GIT_TREE; actual manifest, scope, remote tree and refs checked separately",
+    "strict_parser_rerun": false,
+    "physical_output": false,
+    "prior_findings": {
+      "P4_SAF_01": "R2 regression group reproduced PASS",
+      "P4_SAF_02": "R2 regression group reproduced PASS",
+      "P4_SAF_03": "R2 regression group reproduced PASS",
+      "P4_SAF_04": "R2 regression group reproduced PASS"
+    }
+  },
+  "model_blob": "6be572876d813b2229503a237510b1394e18543c",
+  "finding": {
+    "id": "P4-SAF-05",
+    "range": "119-149,150-190,191-209",
+    "reproduction": "Construct normal synthetic fixture; call protect(resource,'emergency_inhibit') before any handoff. state INHIBITED and cutoff_required contains resource; admit a synthetically eligible run or set_state for same resource. Three separate observed cases PUMP/A/B return MOCK_HANDOFF_ONLY and change state to MOCK_ACTIVE. Pump monitor at t=100 adds no further protection marker and leaves MOCK_ACTIVE because the existing latch makes protect return immediately.",
+    "window_test_qualification": "Synthetic window cases constructed by dataclasses.replace on parsed pump fixture, changing resource/intent/parameters; no strict parser or wire claim. Existing window fixtures should be used in final regression.",
+    "root_cause": "eligible and handoff recheck never consult cutoff_required. protect is idempotent and sets inactive resources to INHIBITED, which admit treats as eligible for starts.",
+    "required": "The active resource-local protection latch must veto any new run or set_state before reservation and again before abstract handoff. No automatic clearance via normal command, boot/monitor/result or healthy context. Keep mock marker idempotent and preserve prior stop/protection semantics; do not make independent local protection depend on journal availability. Test all three resources with exact accepted synthetic fixtures, same-object boot, injected protection between reservation and handoff, resource isolation, and a causal guard-removal mutation. Treat fresh restart/release authority explicitly in design without inventing physical re-enable approval."
+  },
+  "shared_update": "TTL-01 supplementary accepted; final SC01-SC04/canonical runtime and shared subject pending; independent device expiry required; preserve both prior TTL records.",
+  "cp04_accepted": false,
+  "cp05_authorized": false,
+  "next_action": "P4_CP04_R3_PROTECTION_LATCH_CORRECTION"
+}

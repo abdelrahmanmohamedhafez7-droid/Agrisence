@@ -1,9 +1,9 @@
 {
   "lane": "P4",
-  "checkpoint": "P4_CP04_R2_TARGETED_SAFETY_CORRECTION",
+  "checkpoint": "P4_CP04_R2_INDEPENDENT_CORRECTIVE_REVIEW",
   "base_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
   "subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-  "status": "CP04_R2_CORRECTED_CANDIDATE_READY_FOR_INDEPENDENT_REVIEW",
+  "status": "CP04_R2_PRESERVED_SAF05_CORRECTION_REQUIRED_NOT_ACCEPTED",
   "lane_accepted": false,
   "project_accepted": false,
   "completed": [
@@ -43,12 +43,12 @@
     "CP04R2:four Central defects reproduced on R1;targeted mock corrections;165uniquechecks/15causalnegativecontrols passed;independent review pending"
   ],
   "remaining": [
-    "Independent CP04R2 review of four locally corrected findings; final shared/runtime/native/physical gates pending."
+    "Correct resource-local protection latch admission and handoff veto; retain R2 causal coverage. CP04 acceptance withheld. Shared/runtime/native/physical gates remain pending."
   ],
   "dependency_pins": {
     "A4_FINAL": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
     "BASE": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-    "PUBLISHED_ENTRY": "67b32389b53a577a3d1f2d350692594b322e8d4c"
+    "PUBLISHED_ENTRY": "b5bdb588866ba6348883315926f400859fb0420d"
   },
   "test_results": {
     "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R2_TEST_RESULTS.json",
@@ -60,14 +60,16 @@
     "skipped": 0,
     "qualification": "Host checks only; no native/canonical runtime, device or hardware qualification."
   },
-  "blockers": [],
-  "next_action": "P4_CP04_INDEPENDENT_CENTRAL_REVIEW",
+  "blockers": [
+    "P4-SAF-05"
+  ],
+  "next_action": "P4_CP04_R3_PROTECTION_LATCH_CORRECTION",
   "general_central_review_required": true,
   "owner_action_required": false,
-  "next_action_gate": "Only scoped mock model, related contract, and host verification corrections authorized. No CP05 or physical/live execution.",
+  "next_action_gate": "Scoped inert mock correction only. No CP05 or physical/live execution.",
   "recovered_archive_sha": "44f494c0453933623e539d6cb31fffcefe84a1ae",
   "publication_authority": "INDEPENDENT_P4_LANE_CENTRAL",
-  "prior_published_entry": "67b32389b53a577a3d1f2d350692594b322e8d4c",
+  "prior_published_entry": "b5bdb588866ba6348883315926f400859fb0420d",
   "cp02_authorized": true,
   "r3_test_results": "evidence/CP01_R3_TEST_RESULTS.json",
   "r4_closure_ledger": "evidence/CP01_R4_CLOSURE_LEDGER.json",
@@ -180,5 +182,6 @@
     "P4-SAF-02",
     "P4-SAF-03",
     "P4-SAF-04"
-  ]
+  ],
+  "cp04_r2_independent_review_record": "evidence/CP04_R2_INDEPENDENT_CORRECTIVE_REVIEW.json"
 }

@@ -409,3 +409,12 @@ No sharedbackend or productionfirmware change,GPIO,serial,device,broker,physical
 flash,deployment,merge,push orA7rerun. Local scoped commits only. Prefer incremental
 transfer from exact entry; binary-safeZIP preserves all45 historical raw vectors.
 Stop for independentCentralCP04review; CP05 remains unauthorized.
+
+
+## Independent P4 Central CP04 R2 review — P4-SAF-05
+
+Exact R2 candidate b5bdb588866ba6348883315926f400859fb0420d, tree 92488715a1d14f280e89540dfb05797be2433d60, is preserved. Independent re-execution: 164 behavioral/mutation checks passed; one Git-backed integrity check not reproduced locally because required pinned Git objects were absent, with manifest/scope/remote verification separately passed. SAF-01 through SAF-04 regression groups passed. New causal reproduction: all three inactive protected resources PUMP/A/B still accept abstract start/movement with their protection latch set. See evidence/CP04_R2_INDEPENDENT_CORRECTIVE_REVIEW.json. CP04 not accepted; only the targeted mock latch correction and regressions are authorized. No CP05, physical operation or shared-contract freeze. TTL-01 supplementary acceptance and all earlier evidence remain unchanged.
+
+NEXT_ACTION=P4_CP04_R3_PROTECTION_LATCH_CORRECTION
+CP04_ACCEPTED=false
+CP05_AUTHORIZED=false
