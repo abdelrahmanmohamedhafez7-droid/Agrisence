@@ -1130,42 +1130,40 @@ class DomainReconciliationCoordinator:
     def _unfinished_links(self, *, limit: int) -> list:
         if type(limit) is not int or limit < 1:
             raise ValueError('recovery limit must be a positive integer')
-        # Missing or incomplete STOP links are discovery candidates, not authority.
-        # The ordinary correlation and provenance predicates still have to pass.
-        # Require an applied result so an unrelated issued STOP cannot fill the scan.
-        query = (
-            "SELECT command_id, operation_id, resource_key FROM ("
-            "SELECT l.command_id,l.operation_id,l.resource_key FROM f03_domain_link l WHERE l.resolved=1 "
-            "UNION ALL SELECT c.command_id,c.operation_id,c.resource_key FROM f03_command_ledger c "
-            "LEFT JOIN f03_domain_link l ON l.command_id=c.command_id "
-            "WHERE c.intent='pump_stop' AND (l.command_id IS NULL OR l.resolved=0) "
-            "AND EXISTS (SELECT 1 FROM f03_operation_inbox i WHERE i.command_id=c.command_id "
-            "AND i.kind='result' AND i.applied=1)) ")
-        # Recovery owns no wire authority. Its cursor is only a scheduling hint,
-        # persisted in the F03 store so a succession of short-lived workers does
-        # not always restart at the same completed or unqualified command. Never
-        # join an unrelated caller transaction or commit its writes.
+        # Bound work by *visited ledger commands*, not returned candidates. An
+        # ordered keyset page prevents a worker restart from sorting or rescanning
+        # the entire historical link population. All links refer to ledger commands.
+        # The index is created once; it is a scheduling aid, never authority.
         if self._conn.in_transaction:
             raise RuntimeError('recovery discovery requires its own transaction boundary')
         self._conn.execute('CREATE TABLE IF NOT EXISTS f04_recovery_cursor '
                            '(singleton INTEGER PRIMARY KEY CHECK(singleton=1), command_id TEXT NOT NULL)')
+        self._conn.execute('CREATE INDEX IF NOT EXISTS f04_recovery_inbox_lookup '
+                           'ON f03_operation_inbox(command_id,kind,applied)')
         saved = self._conn.execute('SELECT command_id FROM f04_recovery_cursor WHERE singleton=1').fetchone()
         cursor = saved[0] if saved else None
+        query = (
+            "SELECT c.command_id,c.operation_id,c.resource_key,l.resolved,c.intent,"
+            "CASE WHEN c.intent='pump_stop' AND (l.command_id IS NULL OR l.resolved=0) "
+            "THEN EXISTS(SELECT 1 FROM f03_operation_inbox i WHERE i.command_id=c.command_id "
+            "AND i.kind='result' AND i.applied=1) ELSE 0 END "
+            "FROM f03_command_ledger c LEFT JOIN f03_domain_link l ON l.command_id=c.command_id ")
         rows = []
         if cursor is not None:
-            rows = self._conn.execute(query + 'WHERE command_id>? ORDER BY command_id LIMIT ?',
+            rows = self._conn.execute(query+'WHERE c.command_id>? ORDER BY c.command_id LIMIT ?',
                                       (cursor,limit)).fetchall()
         if len(rows) < limit:
             if cursor is None:
-                rows = self._conn.execute(query+'ORDER BY command_id LIMIT ?', (limit,)).fetchall()
+                rows = self._conn.execute(query+'ORDER BY c.command_id LIMIT ?', (limit,)).fetchall()
             else:
-                rows += self._conn.execute(query+'WHERE command_id<=? ORDER BY command_id LIMIT ?',
-                    (cursor,limit-len(rows))).fetchall()
+                rows += self._conn.execute(query+'WHERE c.command_id<=? ORDER BY c.command_id LIMIT ?',
+                                           (cursor,limit-len(rows))).fetchall()
         def completed_rows():
             for row in rows:
-                yield tuple(row)
-                # Advance only after the caller processed this item. A crash before
-                # this write repeats the same item, rather than skipping work.
+                if row[3] == 1 or row[5]:
+                    # A crash before the caller completes repeats this candidate;
+                    # even non-candidates advance the cursor after examination.
+                    yield tuple(row[:3])
                 if self._conn.in_transaction:
                     raise RuntimeError('recovery cursor cannot join an unrelated transaction')
                 self._conn.execute('INSERT INTO f04_recovery_cursor(singleton,command_id) VALUES(1,?) '

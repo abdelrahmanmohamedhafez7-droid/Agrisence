@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.088" timestamp="2026-12-14T14:31:44.863172+00:00" hostname="e2b.local"><testcase classname="tests.test_f04_recovery_cursor" name="test_recovery_cursor_survives_repeated_reopen_and_wraps" time="0.014"><failure message="AssertionError: assert ['a', 'a', 'a', 'a', 'a', 'a'] == ['a', 'b', 'c', 'd', 'z', 'a']&#10;  &#10;  At index 1 diff: 'a' != 'b'&#10;  Use -v to get more diff">tests/test_f04_recovery_cursor.py:45: in test_recovery_cursor_survives_repeated_reopen_and_wraps
+    assert found == ['a', 'b', 'c', 'd', 'z', 'a']
+E   AssertionError: assert ['a', 'a', 'a', 'a', 'a', 'a'] == ['a', 'b', 'c', 'd', 'z', 'a']
+E
+E     At index 1 diff: 'a' != 'b'
+E     Use -v to get more diff</failure></testcase></testsuite></testsuites>

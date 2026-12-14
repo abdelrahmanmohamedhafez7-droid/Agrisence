@@ -24,7 +24,8 @@ def _seed(conn):
         CREATE TABLE f03_operation_inbox(command_id TEXT, kind TEXT, applied INTEGER);
         INSERT INTO f03_domain_link VALUES ('a','opa','pump',1),('b','opb','pump',1),
                                            ('c','opc','pump',1),('d','opd','pump',1);
-        INSERT INTO f03_command_ledger VALUES ('z','opz','pump','pump_stop');
+        INSERT INTO f03_command_ledger VALUES ('a','opa','pump','pump_run'),('b','opb','pump','pump_run'),
+            ('c','opc','pump','pump_run'),('d','opd','pump','pump_run'),('z','opz','pump','pump_stop');
         INSERT INTO f03_operation_inbox VALUES ('z','result',1);
     ''')
 
@@ -79,3 +80,35 @@ def test_recovery_scheduler_does_not_break_owned_f03_reopening(tmp_path):
         assert reopened.execute('SELECT command_id FROM f04_recovery_cursor').fetchone()[0] == 'scheduling-hint'
     finally:
         reopened.close()
+
+
+def test_scan_budget_counts_ineligible_history_across_restarts(tmp_path):
+    path = tmp_path / 'ledger.sqlite'
+    conn = _open(path)
+    _seed(conn)
+    for name in ('e', 'f', 'g', 'h'):
+        conn.execute("INSERT INTO f03_command_ledger VALUES (?,?,?,?)", (name, name, 'pump', 'pump_run'))
+    assert [row[0] for row in _worker(conn)._unfinished_links(limit=4)] == ['a', 'b', 'c', 'd']
+    conn.close()
+    seen = []
+    for _ in range(5):
+        conn = _open(path)
+        try:
+            seen.append([row[0] for row in _worker(conn)._unfinished_links(limit=1)])
+        finally:
+            conn.close()
+    assert seen == [[], [], [], [], ['z']]
+    conn = _open(path)
+    try:
+        plan = conn.execute("EXPLAIN QUERY PLAN SELECT c.command_id,c.operation_id,c.resource_key,l.resolved,c.intent,"
+            "CASE WHEN c.intent='pump_stop' AND (l.command_id IS NULL OR l.resolved=0) "
+            "THEN EXISTS(SELECT 1 FROM f03_operation_inbox i WHERE i.command_id=c.command_id "
+            "AND i.kind='result' AND i.applied=1) ELSE 0 END "
+            "FROM f03_command_ledger c LEFT JOIN f03_domain_link l ON l.command_id=c.command_id "
+            "WHERE c.command_id>? ORDER BY c.command_id LIMIT ?", ('d', 1)).fetchall()
+        detail = [row[3] for row in plan]
+        assert any('INDEX' in row and 'command_id>?' in row for row in detail), plan
+        assert any('f04_recovery_inbox_lookup' in row for row in detail), plan
+        assert not any('TEMP B-TREE' in row for row in detail), plan
+    finally:
+        conn.close()
