@@ -88,16 +88,16 @@ qualification is inferred from historical evidence on another executable.
 | R03 | OPEN_SOURCE_REQUIREMENT_UNRECOVERED: exact original per-ID wording not yet recovered; see D27–D34 and reports 64–91 | Recover original discriminator, map existing exact evidence and subject, implement any demonstrated gap, execute required test | OPEN |
 | R04 | OPEN_SOURCE_REQUIREMENT_UNRECOVERED: exact original per-ID wording not yet recovered; see D27–D34 and reports 64–91 | Recover original discriminator, map existing exact evidence and subject, implement any demonstrated gap, execute required test | OPEN |
 | R05 | OPEN_SOURCE_REQUIREMENT_UNRECOVERED: exact original per-ID wording not yet recovered; see D27–D34 and reports 64–91 | Recover original discriminator, map existing exact evidence and subject, implement any demonstrated gap, execute required test | OPEN |
-| R06 | D34 §4 actual STOP uncertainty; report 89 and `junit-d34-lost-puback-qualified.xml` | Real process death and reviewed lease recovery; expiry/new-target protocol controls; complete R06 | OPEN |
-| R07 | Qualified observation/measurement durable before owner reconciliation; report 86 | Verify response-loss/owned recovery and complete original R07 matrix | OPEN |
-| R08 | Accounting committed before response or authorization resolution; report 86 | Actual committed-accounting response-loss with owned recovery and no second debit | OPEN |
-| S01 | Bounded S01–S07 dispositions in report 72 §S; exact original wording not yet fully recovered | Recover original discriminator, map existing exact evidence and subject, implement any demonstrated gap, execute required test | OPEN |
-| S02 | Bounded S01–S07 dispositions in report 72 §S; exact original wording not yet fully recovered | Recover original discriminator, map existing exact evidence and subject, implement any demonstrated gap, execute required test | OPEN |
-| S03 | Bounded S01–S07 dispositions in report 72 §S; exact original wording not yet fully recovered | Recover original discriminator, map existing exact evidence and subject, implement any demonstrated gap, execute required test | OPEN |
-| S04 | Bounded S01–S07 dispositions in report 72 §S; exact original wording not yet fully recovered | Recover original discriminator, map existing exact evidence and subject, implement any demonstrated gap, execute required test | OPEN |
-| S05 | Bounded S01–S07 dispositions in report 72 §S; exact original wording not yet fully recovered | Recover original discriminator, map existing exact evidence and subject, implement any demonstrated gap, execute required test | OPEN |
-| S06 | Bounded S01–S07 dispositions in report 72 §S; exact original wording not yet fully recovered | Recover original discriminator, map existing exact evidence and subject, implement any demonstrated gap, execute required test | OPEN |
-| S07 | Bounded S01–S07 dispositions in report 72 §S; exact original wording not yet fully recovered | Recover original discriminator, map existing exact evidence and subject, implement any demonstrated gap, execute required test | OPEN |
+| R06 | OPEN_SOURCE_REQUIREMENT_UNRECOVERED (exact original wording): D34 §4 actual STOP uncertainty; report 89 and `junit-d34-lost-puback-qualified.xml` | Real process death and reviewed lease recovery; expiry/new-target protocol controls; complete R06 | OPEN |
+| R07 | OPEN_SOURCE_REQUIREMENT_UNRECOVERED (exact original wording): Qualified observation/measurement durable before owner reconciliation; report 86 | Verify response-loss/owned recovery and complete original R07 matrix | OPEN |
+| R08 | OPEN_SOURCE_REQUIREMENT_UNRECOVERED (exact original wording): Accounting committed before response or authorization resolution; report 86 | Actual committed-accounting response-loss with owned recovery and no second debit | OPEN |
+| S01 | OPEN_SOURCE_REQUIREMENT_UNRECOVERED: bounded S01–S07 dispositions in report 72 §S; exact original wording not yet fully recovered | Recover original discriminator, map existing exact evidence and subject, implement any demonstrated gap, execute required test | OPEN |
+| S02 | OPEN_SOURCE_REQUIREMENT_UNRECOVERED: bounded S01–S07 dispositions in report 72 §S; exact original wording not yet fully recovered | Recover original discriminator, map existing exact evidence and subject, implement any demonstrated gap, execute required test | OPEN |
+| S03 | OPEN_SOURCE_REQUIREMENT_UNRECOVERED: bounded S01–S07 dispositions in report 72 §S; exact original wording not yet fully recovered | Recover original discriminator, map existing exact evidence and subject, implement any demonstrated gap, execute required test | OPEN |
+| S04 | OPEN_SOURCE_REQUIREMENT_UNRECOVERED: bounded S01–S07 dispositions in report 72 §S; exact original wording not yet fully recovered | Recover original discriminator, map existing exact evidence and subject, implement any demonstrated gap, execute required test | OPEN |
+| S05 | OPEN_SOURCE_REQUIREMENT_UNRECOVERED: bounded S01–S07 dispositions in report 72 §S; exact original wording not yet fully recovered | Recover original discriminator, map existing exact evidence and subject, implement any demonstrated gap, execute required test | OPEN |
+| S06 | OPEN_SOURCE_REQUIREMENT_UNRECOVERED: bounded S01–S07 dispositions in report 72 §S; exact original wording not yet fully recovered | Recover original discriminator, map existing exact evidence and subject, implement any demonstrated gap, execute required test | OPEN |
+| S07 | OPEN_SOURCE_REQUIREMENT_UNRECOVERED: bounded S01–S07 dispositions in report 72 §S; exact original wording not yet fully recovered | Recover original discriminator, map existing exact evidence and subject, implement any demonstrated gap, execute required test | OPEN |
 | OE01 | Exact node `test_OE01_operation_evidence_travels_the_real_authenticated_path`; `junit-d34-oe01-oe05.xml` passed on 1d557b4 test subject | Preserve original substantive semantics and include in final frozen-subject regression; full compatibility remains separate | OPEN |
 | OE02 | Exact node `test_OE02_original_run_is_resolved_from_server_owned_records`; `junit-d34-oe02-oe12.xml` passed on 1d557b4 test subject | Preserve original substantive semantics and include in final frozen-subject regression; full compatibility remains separate | OPEN |
 | OE03 | Exact node `test_OE03_sufficient_measurements_confirm_through_the_domain`; `junit-d34-oe02-oe12.xml` passed on 1d557b4 test subject | Preserve original substantive semantics and include in final frozen-subject regression; full compatibility remains separate | OPEN |
@@ -171,3 +171,81 @@ qualification is inferred from historical evidence on another executable.
   `OPENSSL_CONF=/etc/ssl/openssl.cnf`; initial results remain in
   `junit-d35-canonical-connected-and-a06.xml`. A06 as written, full integrated
   regression, and the complete canonical obligation remain OPEN.
+
+
+## D36 bounded increment — no CP03 closure
+
+* **Survival and A06:** the private D35 runtime and broker survived. The
+  unchanged P1 `Cold.fingerprints()` code from the clean detached
+  `f2b79f4580686f2c9b71614b335bb06bd35d9e1f` checkout recomputed
+  `40229e878d43d72e9a0752c5fcdb8e6c7653b9df1dd3ef0657bf61f9e5a4df8e`.
+  The exact historical `test_A06_runtime_identity_is_the_qualified_one` now
+  uses the executing interpreter and revalidates the accepted manifest, C09
+  native hashes, C13 target/fingerprint, mapped libraries and all four original
+  version assertions. It passed on test executable `8793e618094dec08714848eea77f3c88c0aaaf2f`,
+  tree `be9d248b17a369219e770db8dc327b518f409623`; wrong interpreter control
+  intentionally failed (`junit-d36-a06-wrong-interpreter-control.xml`).
+  `junit-d36-canonical-binding-connected.xml`: 8 passed, no skip: A06,
+  composite-environment identity, accepted source, and five bounded connected
+  STOP/accounting controls. Prior skipped and failed D35 receipts are retained.
+* **Composite environment:** recovered scientific Python plus separate recovered
+  Paho 2.1.0 on `PYTHONPATH`, recovered broker and byte-identical copied plugin,
+  and `/usr/bin/openssl` with `OPENSSL_CONF=/etc/ssl/openssl.cnf` and the
+  recovered library path. The focused identity test checks actual mapped libs,
+  Paho import location/version, interpreter, broker/plugin and config. OpenSSL
+  executable SHA-256 `b2eca5aab93387bfd865ba65df16b904458229093a380bf03f391b1e10658304`;
+  config `7ae8cae2e64856b34c80276deb1dcf60f76da27bc1e00382201ba7bb7dc33311`.
+  This is not an untouched standalone scientific environment.
+* **STOP exact lookup:** `362346dcb9328c56507cecbdd7cf8e973b7bdbc8`, tree
+  `9bc86bd38181250e8a1208a968bbc44ba21871bc`, loads the existing immutable
+  provenance receipt by the F03 primary key and revalidates command, kind,
+  applied status and the existing correspondence predicates. It still checks
+  the full applicable state-result population for conflicts; it stops after
+  a second competing result. The scan, general `_admitted_receipt`, recovery
+  iteration and linked STOP correlation are **not bounded**. An exact lookup and
+  early break do not prove absence of later conflicts. Test receipt
+  `junit-d36-stop-exact-focused.xml`: 59 pass, no skips, including real
+  connected lifecycle, OE01–OE12 and unit controls for a non-first candidate,
+  competing result, missing/foreign provenance and primary-key query plan.
+  It does not qualify the 10,000/5,000 eventual recovery requirement.
+* **Read-only recovery inspection:** `e9f8ada7969c141a99df2984c30967f60226b2f1`,
+  tree `ff785c41fc6a6a275ca713deee744453067edbed`, tests actual child death,
+  copies a disposable unclean F03 database and any WAL/SHM under the existing
+  exclusive cooperating lock, inspects the copy in SQLite read-only/query-only
+  mode, verifies byte hashes of the original record/database/WAL/SHM unchanged,
+  and proves `admit_owned` still refuses afterward.
+  `junit-d36-readonly-inspection.xml`: 2 pass. The inspected ledger is empty;
+  this does **not** demonstrate populated outbox, provenance, accounting,
+  uncertain sends, power failure, or permission to resume an assignment.
+
+### Minimum proposed ownership recovery contract — for Central adjudication only
+
+An authorized reviewer would need: (1) exclusive cooperating recovery lock and
+immutable capture of exact assignment, ownership record, DB, WAL/SHM, file and
+schema identities; (2) explicit ACTIVE/interrupted classification without
+rewriting the original; (3) offline integrity, WAL, foreign-key, ledger, inbox,
+outbox reservation and possible-send reconciliation, plus authenticated owner
+provenance and accounting/cross-store consistency review; (4) explicit conflict,
+missing evidence, uncertain send and expiry dispositions, none inferred away;
+(5) a versioned recovery candidate bound to exact bytes, findings, operator and
+reviewed authorization; (6) a separately approved, narrowly scoped mechanism to
+establish any new baseline, with audit and atomicity boundaries specified. No
+such takeover is implemented or authorized here; inspection grants no connected
+authority, no fingerprint/record was rewritten and `admit_owned` remains the gate.
+
+### Exact unrecovered original per-ID wording
+
+`ISS-01`–`ISS-12`, `DEV-F01`–`DEV-F14`, `OWNER-T01`–`OWNER-T10`,
+`STOP-01`–`STOP-08`, `INFLIGHT-01`–`INFLIGHT-12`, `R01`–`R08`, and
+owner-matrix `S01`–`S07` remain `OPEN_SOURCE_REQUIREMENT_UNRECOVERED` for exact
+original wording. Existing R06–R08 descriptions and S rows are bounded later
+evidence, not recovered verbatim governing text. Older semantic-correction
+S01–S04 must not be conflated with the owner matrix. OE, A5/A6, SC01–SC05,
+TTL01, legacy, active protection, clock/identity, retransmission expiry/newer
+target, historical substance and final regression remain open as recorded above.
+
+**Current blocker:** a shared recurring budget with indexed, resumable selection
+and safe handling of append-during-selection/corrupt progress is still needed
+across `resume_domain_reconciliation`, `_admitted_receipt`, `_correlate_consumed_stop`,
+`_observe_authenticated_stop`, and RUN-to-STOP validation. No eventual 5,000-row
+qualification, final collection or full disjoint frozen-subject regression was run.

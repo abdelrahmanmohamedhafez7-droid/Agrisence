@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.278" timestamp="2026-12-14T16:45:45.501094+00:00" hostname="e2b.local"><testcase classname="tests.test_f03_cp03_entry" name="test_A06_runtime_identity_is_the_qualified_one" time="0.003"><failure message="AssertionError: assert PosixPath('/usr/bin/python3.11') == PosixPath('/home/user/p1-runtime-f2b79f45/python312/bin/python3.12')&#10; +  where PosixPath('/usr/bin/python3.11') = resolve()&#10; +    where resolve = PosixPath('/usr/bin/python3').resolve&#10; +      where PosixPath('/usr/bin/python3') = Path('/usr/bin/python3')&#10; +        where '/usr/bin/python3' = sys.executable&#10; +  and   PosixPath('/home/user/p1-runtime-f2b79f45/python312/bin/python3.12') = resolve()&#10;[+1 more line; full report in element text]">tests/test_f03_cp03_entry.py:923: in test_A06_runtime_identity_is_the_qualified_one
+    assert Path(sys.executable).resolve() == (target / 'python312/bin/python3.12').resolve()
+E   AssertionError: assert PosixPath('/usr/bin/python3.11') == PosixPath('/home/user/p1-runtime-f2b79f45/python312/bin/python3.12')
+E    +  where PosixPath('/usr/bin/python3.11') = resolve()
+E    +    where resolve = PosixPath('/usr/bin/python3').resolve
+E    +      where PosixPath('/usr/bin/python3') = Path('/usr/bin/python3')
+E    +        where '/usr/bin/python3' = sys.executable
+E    +  and   PosixPath('/home/user/p1-runtime-f2b79f45/python312/bin/python3.12') = resolve()
+E    +    where resolve = (PosixPath('/home/user/p1-runtime-f2b79f45') / 'python312/bin/python3.12').resolve</failure></testcase></testsuite></testsuites>
