@@ -1,0 +1,59 @@
+{
+  "decision": "CP01_ACCEPTED_WITH_DOCUMENTED_QUALIFICATIONS",
+  "issuer": "INDEPENDENT_P4_LANE_CENTRAL",
+  "scope": "SOURCE_AND_INTERFACE_CENSUS_ONLY",
+  "base_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+  "accepted_candidate_commit": "ab4131fcc11969a0d65070cfd0473d8ed46a0372",
+  "accepted_candidate_tree": "3dede71b95ce447d0eb7819483cbfde7b6b9db02",
+  "accepted_candidate_parent": "a193652e3a7708bb57041d23c05246ddb5025562",
+  "actual_uploaded_patch": {
+    "bytes": 2668010,
+    "sha256": "0939723f9a4d87f9da749ca3d1d5d24e819eb9dd9ccc2eb60834e3bf9a316f67"
+  },
+  "independent_checks": {
+    "isolated_patch_application": "PASS",
+    "full_git_tree_match": "PASS",
+    "candidate_files": 73,
+    "manifest_entries_verified": 72,
+    "json_files_valid": 41,
+    "git_diff_check": "PASS",
+    "incremental_paths": 11,
+    "historical_evidence_preserved": true,
+    "protected_refs_unchanged": 25,
+    "authenticated_readback": "PASS",
+    "crosswalk_records": 768,
+    "relevant_including_aliases": 673,
+    "unique_relevant_records": 421,
+    "unresolved_reported": 0,
+    "duplicate_artifact_entry_ids": 0,
+    "closure_ledger": "5 qualified closed, 0 essential open",
+    "source_pin_spot_checks": [
+      "V3:758b102668f8ba2816d4d53d72ea17861a4478c2",
+      "V4:dd0b05dd8c8dafb9057603d67d5ed5d7bf791ae3",
+      "A4 inventory:61c178c8f9f4b840b8051c2a44b7407cf51a2a0e",
+      "F01:33b3d6330de56f6df14e97790a25e30c21a0f45f",
+      "G7:7df7760efdfc33c0cd306c7b329680b04690c164",
+      "G8:e9abae866aa6243f5a3c83a158ef5400297adc00"
+    ]
+  },
+  "verification_qualification": "Independent review of actual candidate bytes, ledger, crosswalk counts and selected source pins; not a fresh exhaustive reread of all 421 records or independent rerun of Arena's 628 historical host checks.",
+  "historical_host_checks": 628,
+  "new_tests_executed": 0,
+  "future_dependencies": {
+    "SC01_SC04": "OPEN_FAIL_CLOSED_GENERAL_CENTRAL_OWNED",
+    "G03_G04_F05": "PENDING",
+    "native_firmware_and_physical_qualification": "NOT_ACCEPTED"
+  },
+  "cp01_accepted": true,
+  "cp02_authorized": true,
+  "cp02_scope": "VERSIONED_DEVELOPMENT_PROTOCOL_AND_WIRE_CONTRACTS_ONLY",
+  "lane_accepted": false,
+  "project_accepted": false,
+  "firmware_contract_freeze": false,
+  "live_interoperability_accepted": false,
+  "physical_actuation_authorized": false,
+  "production_source_change_authorized": false,
+  "merge_authorized": false,
+  "arena_remote_push_authorized": false,
+  "next_action": "P4_CP02_PROTOCOL_AND_WIRE_CONTRACTS"
+}

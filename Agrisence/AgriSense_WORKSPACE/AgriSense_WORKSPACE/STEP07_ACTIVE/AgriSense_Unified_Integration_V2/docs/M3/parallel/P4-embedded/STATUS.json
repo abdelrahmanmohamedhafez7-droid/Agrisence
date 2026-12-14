@@ -1,9 +1,9 @@
 {
   "lane": "P4",
-  "checkpoint": "P4_CP01_R8_RECOVERY_AND_FINAL_CLOSURE",
+  "checkpoint": "P4_CP01_INDEPENDENT_CENTRAL_ACCEPTANCE",
   "base_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
   "subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-  "status": "CP01_LOCAL_CANDIDATE_READY_FOR_INDEPENDENT_REVIEW",
+  "status": "CP01_ACCEPTED_WITH_DOCUMENTED_QUALIFICATIONS",
   "lane_accepted": false,
   "project_accepted": false,
   "completed": [
@@ -33,15 +33,16 @@
     "R7: verified d67eb publication identical tree; partially reviewed A4 package/matrix/conformance sources. B/C/E unchanged; D/A remain open.",
     "R8 CaseB recovered exact R7 published tree from reset shallowBASE with69 byte-identical preserved untracked files;68manifest verified; A4 exact object fetched.",
     "R8 D inventory32relevant/29NA routes, transitive structural/vector/fixture records and full768-record crosswalk;421unique relevant reviewed,0unresolved.",
-    "R8 A remaining V3/V4 and M3 history plus F04CP02/R2/CP03 G7/G8/later native qualification chain closed with documented qualifications."
+    "R8 A remaining V3/V4 and M3 history plus F04CP02/R2/CP03 G7/G8/later native qualification chain closed with documented qualifications.",
+    "Independent P4 Central accepted the R8 source/interface census with documented qualifications after exact candidate verification, closure ledger/crosswalk checks and selected source-pin spot checks."
   ],
   "remaining": [
-    "Independent P4 Central exact candidate review; no further checkpoint authorized"
+    "CP02 development protocol/wire contract package; SC01-SC04/G03/G04/F05 and native/physical gates remain separately pending."
   ],
   "dependency_pins": {
     "A4_FINAL": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
     "BASE": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-    "PUBLISHED_ENTRY": "a193652e3a7708bb57041d23c05246ddb5025562"
+    "PUBLISHED_ENTRY": "ab4131fcc11969a0d65070cfd0473d8ed46a0372"
   },
   "test_results": {
     "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R2_TEST_RESULTS.json",
@@ -54,14 +55,14 @@
     "qualification": "Host checks only; no native/canonical runtime, device or hardware qualification."
   },
   "blockers": [],
-  "next_action": "P4_CP01_INDEPENDENT_CENTRAL_REVIEW",
+  "next_action": "P4_CP02_PROTOCOL_AND_WIRE_CONTRACTS",
   "general_central_review_required": false,
   "owner_action_required": false,
-  "next_action_gate": "All five source-census obligations qualified closed; independent review only, not CP01 acceptance or CP02 authorization",
+  "next_action_gate": "CP02 development only. No contract freeze, live interoperability, physical actuation, production change, merge or Arena remote push.",
   "recovered_archive_sha": "44f494c0453933623e539d6cb31fffcefe84a1ae",
   "publication_authority": "INDEPENDENT_P4_LANE_CENTRAL",
-  "prior_published_entry": "a193652e3a7708bb57041d23c05246ddb5025562",
-  "cp02_authorized": false,
+  "prior_published_entry": "ab4131fcc11969a0d65070cfd0473d8ed46a0372",
+  "cp02_authorized": true,
   "r3_test_results": "evidence/CP01_R3_TEST_RESULTS.json",
   "r4_closure_ledger": "evidence/CP01_R4_CLOSURE_LEDGER.json",
   "r4_new_tests": {
@@ -88,5 +89,9 @@
   "closed_obligations": 5,
   "open_essential_obligations": 0,
   "firmware_contract_freeze": false,
-  "live_interoperability_accepted": false
+  "live_interoperability_accepted": false,
+  "cp01_accepted": true,
+  "accepted_candidate_commit": "ab4131fcc11969a0d65070cfd0473d8ed46a0372",
+  "accepted_candidate_tree": "3dede71b95ce447d0eb7819483cbfde7b6b9db02",
+  "independent_acceptance_record": "evidence/CP01_INDEPENDENT_CENTRAL_ACCEPTANCE.json"
 }

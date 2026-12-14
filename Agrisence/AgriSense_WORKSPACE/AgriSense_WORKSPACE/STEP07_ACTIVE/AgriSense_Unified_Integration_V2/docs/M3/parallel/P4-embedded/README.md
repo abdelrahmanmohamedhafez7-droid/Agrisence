@@ -162,3 +162,17 @@ LANE_ACCEPTED=false; PROJECT_ACCEPTED=false; CP02_AUTHORIZED=false;
 FIRMWARE_CONTRACT_FREEZE=false; LIVE_INTEROPERABILITY_ACCEPTED=false.
 No push, new branch/tag/PR, merge, production source change, deployment, physical
 output or A7 rerun. Central owns publication and independent acceptance. STOP here.
+
+
+## Independent P4 Central decision — supersedes earlier candidate-only status
+
+CP01 is ACCEPTED WITH DOCUMENTED QUALIFICATIONS for the source/interface census only. Exact R8 candidate: `ab4131fcc11969a0d65070cfd0473d8ed46a0372`, tree `3dede71b95ce447d0eb7819483cbfde7b6b9db02`. All five obligations are qualified closed. See `evidence/CP01_INDEPENDENT_CENTRAL_ACCEPTANCE.json` for actual independent checks and limitations. The 628 recorded host checks were preserved, not rerun by Central. SC01–SC04 remain OPEN and fail-closed under General Central; G03/G04/F05 and native/physical gates remain pending. BASE is unchanged. CP02 development protocol/wire contracts are authorized; no final contract freeze, live interoperability acceptance, production source change, remote push by Arena, merge, deployment or physical actuation. Earlier R8 stop instructions above are historical and superseded only for the scoped CP02 development authorization.
+
+STATUS=CP01_ACCEPTED_WITH_DOCUMENTED_QUALIFICATIONS
+NEXT_ACTION=P4_CP02_PROTOCOL_AND_WIRE_CONTRACTS
+CP01_ACCEPTED=true
+CP02_AUTHORIZED=true
+LANE_ACCEPTED=false
+PROJECT_ACCEPTED=false
+FIRMWARE_CONTRACT_FREEZE=false
+LIVE_INTEROPERABILITY_ACCEPTED=false
