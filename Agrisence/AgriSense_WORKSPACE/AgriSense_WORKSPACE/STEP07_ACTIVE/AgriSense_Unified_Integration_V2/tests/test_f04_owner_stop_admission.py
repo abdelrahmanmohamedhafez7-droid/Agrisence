@@ -10,6 +10,7 @@ import f04_lifecycle_support as L
 from f04_test_support import record_f03_authority
 from iot.f03_contracts import CommandSubmission, OperationIdentity
 from iot.f03_domain import DomainLinkStore
+from iot.f04_domain_reconciliation import DomainReconciliationCoordinator
 from iot.f03_outbox import DispatchFailure
 from services.persistence import GreenhouseStore
 from services.pump_simulation import PumpSimulation, PumpSimulationError
@@ -42,19 +43,20 @@ def world(tmp_path):
         expires_at=(now + timedelta(hours=1)).isoformat().replace('+00:00', 'Z')))
     run = issued.command
     mark_prepared_command_linked(ledger, request_id='admission', command_id=run.command_id, now_utc=timestamp)
-    # This explicit resolved link isolates the owner admission unit. The normal F04
-    # coordinator currently writes a different correlation event: integration remains open.
-    links = DomainLinkStore(ledger)
-    links.record_intent(command_id=run.command_id, resource_key=run.resource_key,
-                        event_id=authority['event_id'], now_utc=now.isoformat().replace('+00:00', 'Z'))
-    links.record_resolution(command_id=run.command_id, operation_id=authority['operation_id'],
-                            duplicate=False, now_utc=now.isoformat().replace('+00:00', 'Z'))
+    # Normal coordinator records the distinct dispatch-correlation event. The
+    # explicit resolution is a unit-level setup, not evidence of MQTT delivery.
+    coordinator = DomainReconciliationCoordinator(ledger_conn=ledger,
+        domains={'pump': {'service': pump, 'farm': 'farm-1', 'plot': 'plot-1'}},
+        clock=lambda: now)
+    correlation = coordinator.correlate(run)
+    coordinator.resolve_after_wire(run, correlation=correlation)
+    assert correlation.send_event_id != authority['event_id']
     op = pump.get(authority['operation_id'], now=now)
     op = _start(pump, _ack(pump, op, now), now)
     run_submission = _submission(authority, request_id='admission-stop',
         expires_at=(now + timedelta(seconds=50)).isoformat().replace('+00:00', 'Z'))
     params = {'stop_operation_id': op['operation_id'], 'stop_operation_version': op['version'],
-              'stop_run_command_id': run.command_id, 'stop_target_event_id': authority['event_id']}
+              'stop_run_command_id': run.command_id, 'stop_target_event_id': correlation.send_event_id}
     stop = replace(run_submission, intent='pump_stop', parameters=params,
                    operation=OperationIdentity(op['operation_id'], op['version']))
     yield pump, ledger, stop, now, path, op
@@ -73,7 +75,8 @@ def test_owner_admits_and_independent_instance_replays(world):
 @pytest.mark.parametrize('version', [1, 2, 4, 5])
 def test_stale_and_future_owner_versions_refused(world, version):
     pump, ledger, stop, now, _, _ = world
-    changed = replace(stop, parameters={**stop.parameters, 'stop_operation_version': version})
+    changed = replace(stop, parameters={**stop.parameters, 'stop_operation_version': version},
+                      operation=OperationIdentity(stop.operation.operation_id, version))
     with pytest.raises(PumpSimulationError, match='version'):
         pump.authorize_stop(ledger=ledger, submission=changed, now=now)
 

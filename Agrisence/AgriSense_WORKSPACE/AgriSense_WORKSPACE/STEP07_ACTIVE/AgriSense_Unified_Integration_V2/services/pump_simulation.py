@@ -1959,6 +1959,22 @@ class PumpSimulation:
             self._persist_policy(conn, new_policy)
             return self._load_policy(conn, key)
 
+    def _validate_stop_owner_identity(self, conn, record, lineage):
+        """Verify owner row and creation event against independently read lineage."""
+        run = lineage['run']
+        row = conn.execute(
+            'SELECT operation_id,resource_key,created_by_event_id,version,status,farm,plot,environment '
+            'FROM pump_simulation_operations WHERE operation_id=?', (lineage['target'],)).fetchone()
+        names = ('operation_id', 'resource_key', 'created_by_event_id', 'version',
+                 'status', 'farm', 'plot', 'environment')
+        if row is None or tuple(row) != tuple(record.get(name) for name in names):
+            raise PumpSimulationError('owner operation row and payload disagree')
+        event = conn.execute('SELECT operation_id,resource_key,event_type,outcome '
+                             'FROM pump_simulation_events WHERE event_id=?',
+                             (lineage['creation_event_id'],)).fetchone()
+        if event is None or tuple(event) != (run.operation_id, run.resource_key, 'create', 'created'):
+            raise PumpSimulationError('owner creation event does not match original preparation')
+
     def _stop_lineage(self, ledger, submission, now):
         """Resolve the original run from admitted F03 state, not caller identity.
 
@@ -1969,7 +1985,7 @@ class PumpSimulation:
         from types import SimpleNamespace
         from iot.f03_schema import require_live_owned_handle
         from iot.f03_contracts import CommandSubmission, require_utc_instant
-        from iot import f03_connected, f03_domain, f03_ledger, f03_wire
+        from iot import f03_connected, f03_domain, f03_ledger, f03_wire, f03_prepare
         require_live_owned_handle(ledger, consumer='pump_stop_owner_authorization')
         if not isinstance(submission, CommandSubmission) or submission.intent != 'pump_stop':
             raise PumpSimulationError('a validated pump_stop submission is required')
@@ -1984,6 +2000,8 @@ class PumpSimulation:
             raise PumpSimulationError('stop_operation_version must be a positive integer')
         if type(submission.operation.operation_version) is not int or submission.operation.operation_version < 1:
             raise PumpSimulationError('operation_version must be a positive integer')
+        if submission.operation.operation_version != version:
+            raise PumpSimulationError('submission and target owner versions differ')
         for value in (submission.request_id, submission.device.node_id, submission.device.device_id,
                       submission.scope.mode, submission.scope.environment, submission.scope.tenant_id,
                       submission.resource.resource_key, submission.operation.operation_id):
@@ -2008,11 +2026,16 @@ class PumpSimulation:
                  submission.scope.farm, submission.scope.plot) or
                 (run.node_id, run.device_id) != (submission.device.node_id, submission.device.device_id)):
             raise PumpSimulationError('stop does not match original run identity and scope')
+        # stop_target_event_id retains its historical F03 meaning: the dispatch
+        # correlation event in the run's link, NOT the owner's creation event.
+        if link.event_id != f03_domain.correlation_event_id(run.command_id):
+            raise PumpSimulationError('original run dispatch correlation event is invalid')
         preparation = ledger.execute(
             "SELECT environment,resource_key,event_id,domain_operation_id,state,command_id "
             "FROM f03_preparation_intent WHERE request_id=?", (run.request_id,)).fetchone()
         if (preparation is None or tuple(preparation)[1:] !=
-                (run.resource_key, link.event_id, run.operation_id, 'linked', run.command_id)):
+                (run.resource_key, f03_prepare.preparation_event_id(run.request_id),
+                 run.operation_id, 'linked', run.command_id)):
             raise PumpSimulationError('original run has no matching linked preparation')
         issued = f03_connected._durable_run_for_operation(ledger, run.operation_id)
         if issued['command_id'] != run.command_id:
@@ -2027,7 +2050,7 @@ class PumpSimulation:
             raise PumpSimulationError('original issuance authority is not current')
         return {'run': run, 'link': link, 'target': target, 'version': target_version,
                 'request_digest': digest, 'session': current.session_id,
-                'owner_environment': preparation[0]}
+                'owner_environment': preparation[0], 'creation_event_id': preparation[2]}
 
     def authorize_stop(self, *, ledger, submission, now=None):
         """Admit one exact stop intent under the pump owner's SQLite transaction.
@@ -2038,13 +2061,13 @@ class PumpSimulation:
         import hashlib
         now = self._now(now)
         lineage = self._stop_lineage(ledger, submission, now)
-        run, link = lineage['run'], lineage['link']
+        run = lineage['run']
         scoped_request = hashlib.sha256(_fingerprint({
             'scope': list(submission.scope.key()), 'request_id': submission.request_id,
         }).encode()).hexdigest()
         auth_id = 'stop-' + scoped_request
         fields = (auth_id, scoped_request, run.command_id, run.operation_id, lineage['target'],
-                  lineage['version'], link.event_id, run.resource_key, run.mode,
+                  lineage['version'], lineage['creation_event_id'], run.resource_key, run.mode,
                   run.environment, run.tenant_id, run.node_id, lineage['session'],
                   submission.expires_at_utc, lineage['request_digest'])
         admission_digest = hashlib.sha256(_fingerprint(list(fields)).encode()).hexdigest()
@@ -2062,8 +2085,9 @@ class PumpSimulation:
             if record['status'] in TERMINAL_STATES:
                 conn.commit()
                 raise PumpSimulationError('original pump operation is terminal')
+            self._validate_stop_owner_identity(conn, record, lineage)
             if (record.get('resource_key') != run.resource_key or
-                    record.get('created_by_event_id') != link.event_id or
+                    record.get('created_by_event_id') != lineage['creation_event_id'] or
                     record.get('farm') != run.farm or record.get('plot') != run.plot or
                     record.get('environment') != lineage['owner_environment']):
                 raise PumpSimulationError('owner operation identity does not match original lineage')
@@ -2111,9 +2135,9 @@ class PumpSimulation:
                      'deployment_mode','deployment_environment','tenant_id','node_id',
                      'issuance_session_id','expires_at_utc','request_digest')
             fields = tuple(row[name] for name in names)
-            run, link = lineage['run'], lineage['link']
+            run = lineage['run']
             expected = ('stop-'+key, key, run.command_id, run.operation_id, lineage['target'],
-                        lineage['version'], link.event_id, run.resource_key, run.mode, run.environment,
+                        lineage['version'], lineage['creation_event_id'], run.resource_key, run.mode, run.environment,
                         run.tenant_id, run.node_id, lineage['session'], submission.expires_at_utc,
                         lineage['request_digest'])
             marker = conn.execute('SELECT admission_digest FROM pump_stop_admissions WHERE authorization_id=?',
@@ -2129,9 +2153,10 @@ class PumpSimulation:
             if record['status'] in TERMINAL_STATES:
                 conn.commit()
                 raise PumpSimulationError('original pump operation is terminal')
+            self._validate_stop_owner_identity(conn, record, lineage)
             if (record.get('status') != 'simulated_running' or type(record.get('version')) is not int or
                     record['version'] != lineage['version'] or record.get('resource_key') != run.resource_key or
-                    record.get('created_by_event_id') != link.event_id or
+                    record.get('created_by_event_id') != lineage['creation_event_id'] or
                     (record.get('farm'), record.get('plot')) != (run.farm, run.plot) or
                     record.get('environment') != lineage['owner_environment']):
                 raise PumpSimulationError('owner operation no longer matches authorization')
