@@ -83,6 +83,12 @@ def main(argv: list[str] | None = None) -> int:
         'f02': {},
         'f03': {},
         'causal': None,
+        'causal_unrelated_error_control': None,
+        'causal_predicate_hardened': True,
+        'expected_refusal': {
+            'type': causal.EXPECTED_REFUSAL_TYPE,
+            'reason': causal.EXPECTED_REFUSAL_REASON,
+        },
         'ok': True,
     }
 
@@ -108,6 +114,7 @@ def main(argv: list[str] | None = None) -> int:
     if not args.skip_causal:
         try:
             result['causal'] = causal.run_causal_control(git_root)
+            result['causal_unrelated_error_control'] = causal.run_unrelated_error_control(git_root)
         except Exception as exc:  # noqa: BLE001 - record the failure, do not hide it
             result['ok'] = False
             result['causal'] = {'error': f'{type(exc).__name__}: {exc}'}
