@@ -1,0 +1,30 @@
+{
+  "actual_bytes": 35344199,
+  "actual_sha256": "f55fa87b6c612ecd6b058f167c53231b1d14e412efe361d3d6e38b3631c73218",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 111939552,
+  "compatible_tags": [
+    "cp312-cp312-manylinux_2_27_x86_64",
+    "cp312-cp312-manylinux_2_28_x86_64"
+  ],
+  "declared_bytes": 35344199,
+  "dist_info": "scipy-1.18.1.dist-info",
+  "download_attempts": 1,
+  "expected_bytes": null,
+  "expected_bytes_source": null,
+  "expected_sha256": "f55fa87b6c612ecd6b058f167c53231b1d14e412efe361d3d6e38b3631c73218",
+  "filename": "scipy-1.18.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+  "final_url": "https://files.pythonhosted.org/packages/df/64/ff35eb9e54894cf471ff4716abd3c81eb0a0626869217ce3e6ba4ccf17d7/scipy-1.18.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+  "metadata_name": "scipy",
+  "metadata_version": "1.18.1",
+  "pin": "scipy==1.18.1",
+  "redirect_chain": [],
+  "size_source": "HTTPS_Content-Length",
+  "source_url": "https://files.pythonhosted.org/packages/df/64/ff35eb9e54894cf471ff4716abd3c81eb0a0626869217ce3e6ba4ccf17d7/scipy-1.18.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+  "status": "PASS",
+  "wheel_index": 96,
+  "wheel_tags": [
+    "cp312-cp312-manylinux_2_27_x86_64",
+    "cp312-cp312-manylinux_2_28_x86_64"
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "actual_bytes": 33320,
+  "actual_sha256": "3217dcc807155e45db462d7ef2431f5ddda0d7273b700d05a67b271ceb1287ab",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 96976,
+  "compatible_tags": [
+    "py3-none-any"
+  ],
+  "declared_bytes": 33320,
+  "dist_info": "wheel-0.48.0.dist-info",
+  "download_attempts": 1,
+  "expected_bytes": null,
+  "expected_bytes_source": null,
+  "expected_sha256": "3217dcc807155e45db462d7ef2431f5ddda0d7273b700d05a67b271ceb1287ab",
+  "filename": "wheel-0.48.0-py3-none-any.whl",
+  "final_url": "https://files.pythonhosted.org/packages/2e/29/69cfbb602cd91690c55d38ba9fe53e6a7e76a6fa647bf38f19c138d25449/wheel-0.48.0-py3-none-any.whl",
+  "metadata_name": "wheel",
+  "metadata_version": "0.48.0",
+  "pin": "wheel==0.48.0",
+  "redirect_chain": [],
+  "size_source": "HTTPS_Content-Length",
+  "source_url": "https://files.pythonhosted.org/packages/2e/29/69cfbb602cd91690c55d38ba9fe53e6a7e76a6fa647bf38f19c138d25449/wheel-0.48.0-py3-none-any.whl",
+  "status": "PASS",
+  "wheel_index": 120,
+  "wheel_tags": [
+    "py3-none-any"
+  ]
+}

@@ -1,0 +1,4 @@
+{
+  "status": "BLOCKED",
+  "error": "actual export requires explicit --exec-repo pinned execution checkout"
+}

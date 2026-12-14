@@ -1,0 +1,20 @@
+{
+  "operation": "resume",
+  "subject": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+  "prefix": "/home/user/p1-runtime-d39",
+  "disposition": "PARTIAL_STOPPED_AFTER_C07",
+  "partial": true,
+  "stopped_after": "C07",
+  "next_stage": "C08",
+  "stages": [
+    "C01",
+    "C02",
+    "C03",
+    "C04",
+    "C05",
+    "C06",
+    "C07"
+  ],
+  "evidence": "/home/user/p1-evidence-d39",
+  "scratch_removed": true
+}

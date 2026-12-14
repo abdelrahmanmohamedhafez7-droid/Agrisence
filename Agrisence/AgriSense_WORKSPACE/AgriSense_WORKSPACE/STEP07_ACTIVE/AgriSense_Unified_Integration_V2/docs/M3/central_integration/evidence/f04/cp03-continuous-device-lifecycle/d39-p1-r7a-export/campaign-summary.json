@@ -1,0 +1,269 @@
+{
+  "batch_id": "R7-A",
+  "campaign_disposition": "PARTIAL_CHECKPOINT",
+  "campaign_identity": {
+    "execution_checkout_verified": true,
+    "exporter_repo_head": "1c1d02704c99219153d6dde3216315dfeedcee65",
+    "exporter_repo_tree": "8d06ed86fe18fa9bc620e538a2ea4e88fd1d3f66",
+    "immutable_execution_commit": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+    "immutable_execution_tree": "00fbfa908edb1cc0da76b8ddca8ef21e2c68f1d7",
+    "input_contract_sha256": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+    "publication_repo_head": "1c1d02704c99219153d6dde3216315dfeedcee65",
+    "publication_repo_tree": "8d06ed86fe18fa9bc620e538a2ea4e88fd1d3f66",
+    "target_bytes": 222,
+    "target_mapping": {
+      "broker": "/home/user/p1-broker-d39",
+      "contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+      "entry": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+      "runtime": "/home/user/p1-runtime-d39"
+    },
+    "target_sha256": "b3a4f3ffee831dcd51dd8b16e7acf40d8c56aefad58a75ca26ef03a0b1c597d0"
+  },
+  "command_output_classifications": [
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C01.attempt.json:commands[0]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 41,
+      "raw_output_sha256": "07649f923fe068f6c91f7e3e94c260a269192e906036da918855c46412b50e22",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 41,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C01.attempt.json:commands[1]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 0,
+      "raw_output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 0,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C01.attempt.json:commands[2]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 0,
+      "raw_output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 0,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C01.attempt.json:commands[3]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 0,
+      "raw_output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 0,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C01.json:commands[0]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 41,
+      "raw_output_sha256": "07649f923fe068f6c91f7e3e94c260a269192e906036da918855c46412b50e22",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 41,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C01.json:commands[1]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 0,
+      "raw_output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 0,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C01.json:commands[2]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 0,
+      "raw_output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 0,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C01.json:commands[3]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 0,
+      "raw_output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 0,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C02.attempt.json:commands[0]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 7,
+      "raw_output_sha256": "40929e168e97da7133c4450c6efa492091ecb11813c07bd0ed8225c3824a908c",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 7,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C02.attempt.json:commands[1]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 7,
+      "raw_output_sha256": "f2d4d3f07e46b1ce440549b3862c443b7bdbeee2190f67e8484888ac9a8b2199",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 7,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C02.attempt.json:commands[2]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 11,
+      "raw_output_sha256": "c4abccc56d859a00c96f490a3166c8d9707ffa7645ccd9edc916e397005daab4",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 11,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C02.attempt.json:commands[3]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 0,
+      "raw_output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 0,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C02.json:commands[0]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 7,
+      "raw_output_sha256": "40929e168e97da7133c4450c6efa492091ecb11813c07bd0ed8225c3824a908c",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 7,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C02.json:commands[1]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 7,
+      "raw_output_sha256": "f2d4d3f07e46b1ce440549b3862c443b7bdbeee2190f67e8484888ac9a8b2199",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 7,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C02.json:commands[2]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 11,
+      "raw_output_sha256": "c4abccc56d859a00c96f490a3166c8d9707ffa7645ccd9edc916e397005daab4",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 11,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C02.json:commands[3]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 0,
+      "raw_output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 0,
+      "truncated": false
+    }
+  ],
+  "evidence_origin": "ACTUAL_RUNTIME_EVIDENCE",
+  "exported_utc": "2026-12-14T19:41:59Z",
+  "full_qualification_claimed": false,
+  "history_summary": {
+    "records": [],
+    "validated_archive_count": 0
+  },
+  "progressive_summary": {
+    "c08_verified_install": null,
+    "c10_verified_build": null,
+    "stages": {}
+  },
+  "qualification_evidence": {},
+  "run_id": "d39",
+  "schema": "p1-cold-durable-export-v1",
+  "stage_summary": {
+    "failed_stages": [],
+    "first_failure": null,
+    "passed_stages": [
+      "C01",
+      "C02",
+      "C03"
+    ],
+    "present_attempt_journals": [
+      "C01",
+      "C02",
+      "C03"
+    ],
+    "present_stage_receipts": [
+      "C01",
+      "C02",
+      "C03"
+    ],
+    "prior_pass_stages_with_later_failed_attempt": {},
+    "prior_pass_stages_with_later_running_attempt": {},
+    "running_stages": []
+  }
+}
