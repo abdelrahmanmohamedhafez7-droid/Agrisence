@@ -8,10 +8,15 @@
       "required_approved_physical_configuration": "inactive outputs hardware state unresolved",
       "admission_effect": "Inhibit new execution; no fabricated safety context",
       "local_protection_requirement": "Inactive: keep inhibited. Possibly active: independent approved local protection required without waiting for clock/network/new backend command/journal. Actual physical action unresolved,not assumed stop/close.",
-      "durable_state_effect": "Before reservation definite refusal; after possible handoff retain uncertainty/reconciliation; write failure cannot disable cutoff",
+      "durable_state_effect": "Preserve all existing journal/result evidence; reconstruct UNCERTAIN and latch protection for every recorded resource, all resources if corrupt. No replay; write failure cannot suppress obligation.",
       "reporting_effect": "Explicit fault/uncertain claim; no physical confirmation or healthy default",
       "recovery_predicate": "Fault resolved with reviewed current evidence+authoritative reconciliation and specific external approval; never blindrestart",
-      "verification": "Synthetic injection,applicable scenario in SAFETY_SCENARIO_MANIFEST; physical exercise external",
+      "verification": [
+        "r2_saf03_corrupt",
+        "r2_saf03_writes_down",
+        "r2_missing_journal",
+        "r2_protection_preserves_evidence"
+      ],
       "qualification": "INTERNAL_REFERENCE_ONLY; no physical facts supplied"
     },
     {
@@ -164,10 +169,15 @@
       "required_approved_physical_configuration": "atomic integrity storage and independent cutoff",
       "admission_effect": "Inhibit new execution; no fabricated safety context",
       "local_protection_requirement": "Inactive: keep inhibited. Possibly active: independent approved local protection required without waiting for clock/network/new backend command/journal. Actual physical action unresolved,not assumed stop/close.",
-      "durable_state_effect": "Before reservation definite refusal; after possible handoff retain uncertainty/reconciliation; write failure cannot disable cutoff",
+      "durable_state_effect": "Preserve all existing journal/result evidence; reconstruct UNCERTAIN and latch protection for every recorded resource, all resources if corrupt. No replay; write failure cannot suppress obligation.",
       "reporting_effect": "Explicit fault/uncertain claim; no physical confirmation or healthy default",
       "recovery_predicate": "Fault resolved with reviewed current evidence+authoritative reconciliation and specific external approval; never blindrestart",
-      "verification": "Synthetic injection,applicable scenario in SAFETY_SCENARIO_MANIFEST; physical exercise external",
+      "verification": [
+        "r2_saf03_corrupt",
+        "r2_saf03_writes_down",
+        "r2_missing_journal",
+        "r2_protection_preserves_evidence"
+      ],
       "qualification": "INTERNAL_REFERENCE_ONLY; no physical facts supplied"
     },
     {
@@ -177,10 +187,15 @@
       "required_approved_physical_configuration": "reviewed integrity and supervised reenrollment/reconciliation",
       "admission_effect": "Inhibit new execution; no fabricated safety context",
       "local_protection_requirement": "Inactive: keep inhibited. Possibly active: independent approved local protection required without waiting for clock/network/new backend command/journal. Actual physical action unresolved,not assumed stop/close.",
-      "durable_state_effect": "Before reservation definite refusal; after possible handoff retain uncertainty/reconciliation; write failure cannot disable cutoff",
+      "durable_state_effect": "Preserve all existing journal/result evidence; reconstruct UNCERTAIN and latch protection for every recorded resource, all resources if corrupt. No replay; write failure cannot suppress obligation.",
       "reporting_effect": "Explicit fault/uncertain claim; no physical confirmation or healthy default",
       "recovery_predicate": "Fault resolved with reviewed current evidence+authoritative reconciliation and specific external approval; never blindrestart",
-      "verification": "Synthetic injection,applicable scenario in SAFETY_SCENARIO_MANIFEST; physical exercise external",
+      "verification": [
+        "r2_saf03_corrupt",
+        "r2_saf03_writes_down",
+        "r2_missing_journal",
+        "r2_protection_preserves_evidence"
+      ],
       "qualification": "INTERNAL_REFERENCE_ONLY; no physical facts supplied"
     },
     {
@@ -190,10 +205,15 @@
       "required_approved_physical_configuration": "safe boot hardware and identity protection",
       "admission_effect": "Inhibit new execution; no fabricated safety context",
       "local_protection_requirement": "Inactive: keep inhibited. Possibly active: independent approved local protection required without waiting for clock/network/new backend command/journal. Actual physical action unresolved,not assumed stop/close.",
-      "durable_state_effect": "Before reservation definite refusal; after possible handoff retain uncertainty/reconciliation; write failure cannot disable cutoff",
+      "durable_state_effect": "Preserve all existing journal/result evidence; reconstruct UNCERTAIN and latch protection for every recorded resource, all resources if corrupt. No replay; write failure cannot suppress obligation.",
       "reporting_effect": "Explicit fault/uncertain claim; no physical confirmation or healthy default",
       "recovery_predicate": "Fault resolved with reviewed current evidence+authoritative reconciliation and specific external approval; never blindrestart",
-      "verification": "Synthetic injection,applicable scenario in SAFETY_SCENARIO_MANIFEST; physical exercise external",
+      "verification": [
+        "r2_saf03_corrupt",
+        "r2_saf03_writes_down",
+        "r2_missing_journal",
+        "r2_protection_preserves_evidence"
+      ],
       "qualification": "INTERNAL_REFERENCE_ONLY; no physical facts supplied"
     },
     {

@@ -1,0 +1,14 @@
+{
+  "completed": [
+    "exact_entry_recovery",
+    "R1_baseline_reproduced_before_edit",
+    "four_targeted_corrections",
+    "48_new_behavior_checks",
+    "four_new_causal_mutations",
+    "affected_specs_and_traceability",
+    "FINAL_PACKAGE_VERIFICATION"
+  ],
+  "next_action": "P4_CP04_INDEPENDENT_CENTRAL_REVIEW",
+  "CP04_ACCEPTED": false,
+  "CP05_AUTHORIZED": false
+}

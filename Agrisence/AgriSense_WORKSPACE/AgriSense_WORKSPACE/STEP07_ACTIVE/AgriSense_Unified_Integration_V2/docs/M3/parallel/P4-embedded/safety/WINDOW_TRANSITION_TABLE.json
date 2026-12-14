@@ -17,13 +17,15 @@
       "event": "startup",
       "guards": "no blindresume",
       "required_durable_state": "recover journal",
-      "mock_HAL_request": "none",
+      "mock_HAL_request": "LOCAL_PROTECTION_REQUIRED per unresolved resource; none for clean inactive startup; no run/stop/set_state replay",
       "next_local_state": "INHIBITED or UNCERTAIN",
       "refusal_or_uncertainty": "positionunknown",
       "wire_reporting_boundary": "INTERNAL_REFERENCE_ONLY; any ACK/result is a claim, not backend admission/physical confirmation",
       "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
       "verification_scenarios": [
-        "window_restart"
+        "window_restart",
+        "r2_saf03_window_a",
+        "r2_saf03_window_b"
       ]
     },
     {
@@ -167,13 +169,15 @@
       "event": "restart",
       "guards": "unresolvedjournal",
       "required_durable_state": "retainidentity",
-      "mock_HAL_request": "none",
+      "mock_HAL_request": "LOCAL_PROTECTION_REQUIRED per unresolved resource; none for clean inactive startup; no run/stop/set_state replay",
       "next_local_state": "UNCERTAIN",
       "refusal_or_uncertainty": "no motionreplay",
       "wire_reporting_boundary": "INTERNAL_REFERENCE_ONLY; any ACK/result is a claim, not backend admission/physical confirmation",
       "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
       "verification_scenarios": [
-        "window_restart"
+        "window_restart",
+        "r2_saf03_window_a",
+        "r2_saf03_window_b"
       ]
     },
     {
@@ -181,14 +185,16 @@
       "current_local_state": "MOCK_ACTIVE",
       "event": "stateclaim",
       "guards": "correlatedcurrentresult",
-      "required_durable_state": "REPORTED",
-      "mock_HAL_request": "none",
-      "next_local_state": "REPORTED",
+      "required_durable_state": "original correlated result retained unchanged through protection",
+      "mock_HAL_request": "LOCAL_PROTECTION_REQUIRED on failed/unknown; completed claim never clears outstanding envelope",
+      "next_local_state": "REPORTED for completed claim; UNCERTAIN for failed/unknown",
       "refusal_or_uncertainty": "physicalpositionstillunknown",
       "wire_reporting_boundary": "INTERNAL_REFERENCE_ONLY; any ACK/result is a claim, not backend admission/physical confirmation",
       "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
       "verification_scenarios": [
-        "window_result"
+        "window_result",
+        "r2_saf02_window_a_failed",
+        "r2_saf02_window_b_unknown"
       ]
     },
     {
@@ -211,14 +217,16 @@
       "current_local_state": "MOCK_ACTIVE",
       "event": "unknown_result",
       "guards": "uncertainreport",
-      "required_durable_state": "UNRESOLVED-categoryrecord",
-      "mock_HAL_request": "none",
-      "next_local_state": "UNCERTAIN",
+      "required_durable_state": "original correlated result retained unchanged through protection",
+      "mock_HAL_request": "LOCAL_PROTECTION_REQUIRED on failed/unknown; completed claim never clears outstanding envelope",
+      "next_local_state": "REPORTED for completed claim; UNCERTAIN for failed/unknown",
       "refusal_or_uncertainty": "unknown remainsunknown",
       "wire_reporting_boundary": "INTERNAL_REFERENCE_ONLY; any ACK/result is a claim, not backend admission/physical confirmation",
       "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
       "verification_scenarios": [
-        "window_unknown"
+        "window_unknown",
+        "r2_saf02_window_a_failed",
+        "r2_saf02_window_b_unknown"
       ]
     },
     {

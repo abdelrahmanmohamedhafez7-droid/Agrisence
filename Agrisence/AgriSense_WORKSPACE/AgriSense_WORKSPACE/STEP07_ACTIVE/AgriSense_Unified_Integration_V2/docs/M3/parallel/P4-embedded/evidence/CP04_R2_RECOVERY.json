@@ -1,0 +1,21 @@
+{
+  "initial_head": "6ff0d60950b8dfc3d17d5c90fe236a88903e9be8",
+  "initial_tree": "7dff056dcdd301d32420a8ea187dfd5e93c491c1",
+  "case": "clean R1 exact candidate; nine scoped Central paths recovered byte-exact",
+  "entry": "67b32389b53a577a3d1f2d350692594b322e8d4c",
+  "manifest_entries_verified": 250,
+  "base_ancestry": true,
+  "recovery_commit": "8f551e65d88e4537d2f50e572d271d19312242bb",
+  "paths": [
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/CENTRAL_REVIEW_PACKET.md",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/CHANGELOG.md",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/HANDOFF_MANIFEST.json",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/README.md",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/RECOVERY.md",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/STATUS.json",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/STATUS.md",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP04_R1_INDEPENDENT_CORRECTIVE_REVIEW.json",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/GENERAL_CENTRAL_TTL01_SUPPLEMENTARY_UPDATE.md"
+  ],
+  "actual_clock_output": "Mon Dec 14 05:21:58 UTC 2026; environment clock observed,not used by synthetic tests"
+}

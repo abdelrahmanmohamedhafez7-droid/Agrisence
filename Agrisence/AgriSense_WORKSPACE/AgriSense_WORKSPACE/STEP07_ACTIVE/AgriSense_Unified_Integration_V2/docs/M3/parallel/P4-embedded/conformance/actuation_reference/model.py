@@ -92,17 +92,25 @@ class Reference:
         self.state={r:'INHIBITED' for r in (PUMP,A,B)}
         self.position={A:'unknown',B:'unknown'}
         self.current={}
+        self.obligations={} # resource -> original unresolved run/movement envelope
         self.cutoff_required=set()
         self.events=[]
         self.live_outputs_enabled=False
         self.advance_after_reserve=0.0
         self.crash_at=None   # explicit deterministic test fault: before_reserve/after_reserve/after_handoff
     def boot(self):
-        for resource in self.state:
-            self.state[resource]='UNCERTAIN' if self.journal.corrupt or any(e['command'].resource==resource and e['stage'] in ('RESERVED','POSSIBLY_HANDED_OFF','REPORTED','UNRESOLVED') for e in self.journal.entries.values()) else 'INHIBITED'
         self.current={}
         self.position={A:'unknown',B:'unknown'}
+        for resource in self.state:
+            rows=[e for e in self.journal.entries.values() if e.get('command') is not None and e['command'].resource==resource]
+            unresolved=self.journal.corrupt or bool(rows) or resource in self.obligations
+            self.state[resource]='UNCERTAIN' if unresolved else 'INHIBITED'
+            if unresolved:
+                self.obligations.setdefault(resource,{'command':None,'deadline':None})
+                self.protect(resource,'startup_unresolved')
         return 'RECOVERY_REQUIRED' if 'UNCERTAIN' in self.state.values() else 'STARTUP_INHIBITED'
+    def clock_ok(self):
+        return self.clock.valid and type(self.clock.now) in (int,float) and math.isfinite(self.clock.now) and self.clock.now>=0
     def identity(self,c):
         return (c.node,c.boot,c.session,c.binding,c.credential,c.mode,c.environment)
     def fingerprint(self,c):
@@ -129,7 +137,7 @@ class Reference:
         elif c.resource in (A,B) and c.intent=='set_state':
             if set(params)!={'desired_state'} or params['desired_state']not in ('open','closed'):return 'PARAMETERS'
         else: return 'INTENT'
-        if not self.clock.valid: return 'CLOCK'
+        if not self.clock_ok(): return 'CLOCK'
         if type(c.expires)not in (int,float) or not math.isfinite(c.expires) or c.expires<=self.clock.now: return 'EXPIRED'
         if not x.configured or not x.safe or not x.network: return 'SAFETY_CONTEXT'
         if c.resource==PUMP and c.intent=='run' and not(x.flow_valid and x.tank_valid): return 'PUMP_INPUT'
@@ -141,19 +149,25 @@ class Reference:
         return None
     def admit(self,c):
         reason=self.eligible(c)
-        if reason:return reason
+        if reason:
+            if c.intent=='stop' and PUMP in self.obligations:self.protect(PUMP,'invalid_stop:'+reason)
+            return reason
         old=self.journal.entries.get(c.command_id)
         if old:
             if self.fingerprint(old['command'])!=self.fingerprint(c): return 'CONFLICT'
             return 'DUPLICATE_NO_OUTPUT'
         # A correlated fresh stop may protect a known mocked run; not an unresolved post-restart action.
         prior=self.current.get(c.resource)
-        is_stop=(c.resource==PUMP and c.intent=='stop' and prior is not None and prior.operation_id==c.operation_id and c.operation_version>=prior.operation_version and self.state[PUMP]=='MOCK_ACTIVE')
-        if self.state[c.resource] in ('UNCERTAIN','FAULT','RESERVED','MOCK_ACTIVE','REPORTED') and not is_stop:return 'UNRESOLVED'
+        is_stop=(c.resource==PUMP and c.intent=='stop' and prior is not None and prior.operation_id==c.operation_id and c.operation_version>=prior.operation_version and self.state[PUMP] in ('MOCK_ACTIVE','REPORTED') and prior.intent=='run')
+        if self.state[c.resource] in ('UNCERTAIN','FAULT','RESERVED','MOCK_ACTIVE','REPORTED') and not is_stop:
+            if c.intent=='stop' and c.resource in self.obligations:self.protect(c.resource,'uncorrelated_stop')
+            return 'UNRESOLVED'
         if c.intent=='stop' and not is_stop:return 'STOP_CORRELATION'
         if self.crash_at=='before_reserve':return 'CRASH_BEFORE_RESERVE'
         try:self.journal.write(c.command_id,{'command':c,'stage':'RESERVED','result':None,'started':self.clock.now})
-        except IOError:return 'STORAGE_BEFORE_HANDOFF'
+        except IOError:
+            if c.resource in self.obligations:self.protect(c.resource,'stop_storage_failure')
+            return 'STORAGE_BEFORE_HANDOFF'
         self.state[c.resource]='RESERVED'
         if self.crash_at=='after_reserve':return 'CRASH_AFTER_RESERVE'
         self.clock.advance(self.advance_after_reserve)
@@ -161,6 +175,9 @@ class Reference:
         reason=self.eligible(c)
         if reason:
             self.state[c.resource]='UNCERTAIN';return reason
+        if c.intent in ('run','set_state'):
+            deadline=min(c.expires,self.clock.now+dict(c.parameters)['authorized_runtime_s']) if c.intent=='run' else c.expires
+            self.obligations.setdefault(c.resource,{'command':c,'deadline':deadline})
         self.current[c.resource]=c
         self.hal.record(c.resource,c.intent,c.command_id)
         self.state[c.resource]='MOCK_ACTIVE'
@@ -172,21 +189,21 @@ class Reference:
         self.events.append(('DEVICE_ACK_CLAIM',c.command_id))
         return 'MOCK_HANDOFF_ONLY'
     def protect(self,resource,cause):
-        # Independent of network, new backend command, valid clock or storage success.
+        # Latch before any persistence; never overwrite command/result evidence.
+        if resource in self.cutoff_required:return
         self.cutoff_required.add(resource)
         self.hal.record(resource,'LOCAL_PROTECTION_REQUIRED')
-        self.state[resource]='FAULT' if resource in self.current else 'INHIBITED'
+        if self.state[resource]!='UNCERTAIN':
+            self.state[resource]='FAULT' if resource in self.obligations or resource in self.current else 'INHIBITED'
         self.events.append(('LOCAL_PROTECTION_REQUIRED',resource,cause))
-        cmd=self.current.get(resource)
-        if cmd:
-            try:self.journal.write(cmd.command_id,{'command':cmd,'stage':'UNRESOLVED','result':None})
-            except IOError:pass # failure NEVER suppresses independent protection requirement
-        # No physical stopped/closed state is inferred from this abstract requirement.
+        # This is a requirement, NOT a physical output or confirmation.
     def monitor(self):
-        for resource,c in list(self.current.items()):
+        for resource,envelope in list(self.obligations.items()):
             x=self.context
-            expired=self.clock.now>=c.expires or (c.resource==PUMP and c.intent=='run' and self.clock.now>=self.journal.entries[c.command_id].get('started',0)+dict(c.parameters)['authorized_runtime_s'])
-            unsafe=self.journal.corrupt or self.journal.fail_writes or not(self.clock.valid and x.safe and x.network and x.configured and x.authority and x.recipient and all((x.sc01,x.sc02,x.sc03,x.sc04,x.ttl)))
+            c=envelope['command']
+            expired=envelope['deadline'] is None or (self.clock_ok() and self.clock.now>=envelope['deadline'])
+            missing=c is None or c.command_id not in self.journal.entries
+            unsafe=missing or self.journal.corrupt or self.journal.fail_writes or not(self.clock_ok() and x.safe and x.network and x.configured and x.authority and x.recipient and all((x.sc01,x.sc02,x.sc03,x.sc04,x.ttl)))
             if resource==PUMP:unsafe=unsafe or not(x.flow_valid and x.tank_valid)
             else:unsafe=unsafe or not(x.feedback_valid and x.mechanism_reviewed)
             if expired or unsafe:self.protect(resource,'expired_or_unsafe')
@@ -197,14 +214,15 @@ class Reference:
         if (digest,resource)!=(c.digest,c.resource):return 'RESULT_CORRELATION'
         if row['result'] is not None:
             return 'DUPLICATE_RESULT' if row['result']==(outcome,reported_state) else 'CONFLICTING_RESULT'
-        if self.current.get(resource)!=c or self.state[resource] in ('UNCERTAIN','FAULT','INHIBITED') or not self.clock.valid or self.clock.now>=c.expires:return 'LATE_UNRESOLVED'
+        if self.current.get(resource)!=c or self.state[resource] in ('UNCERTAIN','FAULT','INHIBITED') or not self.clock_ok() or self.clock.now>=c.expires:return 'LATE_UNRESOLVED'
         if outcome not in ('completed','failed','unknown'):return 'RESULT_VALUE'
         if outcome=='completed' and resource==PUMP and reported_state!=('running' if c.intent=='run' else 'stopped'):return 'RESULT_VALUE'
         value=(outcome,reported_state)
         try:self.journal.write(command_id,{'command':c,'stage':'REPORTED','result':value,'started':row.get('started',self.clock.now)})
         except IOError:
             self.state[resource]='UNCERTAIN';self.protect(resource,'result_storage_failed');return 'RESULT_STORAGE_UNCERTAIN'
-        self.state[resource]='UNCERTAIN' if outcome=='unknown' else 'REPORTED'
+        self.state[resource]='UNCERTAIN' if outcome in ('failed','unknown') else 'REPORTED'
+        if outcome in ('failed','unknown'):self.protect(resource,'negative_or_unknown_result')
         self.events.append(('DEVICE_RESULT_CLAIM',command_id,outcome))
         return 'STATE_CLAIM_ONLY'
     def classify_delivery(self,possibly_sent):

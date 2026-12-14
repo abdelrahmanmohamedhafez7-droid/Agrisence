@@ -1,9 +1,9 @@
 {
   "lane": "P4",
-  "checkpoint": "P4_CP04_R1_INDEPENDENT_CORRECTIVE_REVIEW",
+  "checkpoint": "P4_CP04_R2_TARGETED_SAFETY_CORRECTION",
   "base_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
   "subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-  "status": "CP04_R1_PRESERVED_CORRECTION_REQUIRED_NOT_ACCEPTED",
+  "status": "CP04_R2_CORRECTED_CANDIDATE_READY_FOR_INDEPENDENT_REVIEW",
   "lane_accepted": false,
   "project_accepted": false,
   "completed": [
@@ -39,15 +39,16 @@
     "Independent P4 Central accepted exact CP02 R1 development reference with documented qualifications after byte recovery, full-tree verification, 25 blob pin checks, vector hashes, and 28 independent schema checks.",
     "CP03:26component ownership/measurement/templates;13main9camera4shared architecture; exact plan-gate mapping; actual stdlib semantic checks and negative controls passed.",
     "Independent P4 Central accepted CP03 architecture design after exact tree and manifest verification, 15 source pin checks, actual source comparisons and 22 independent subset checks (17 negative).",
-    "CP04:source-backed admission/control/safety/recovery design;independent pump/A/B mock reference;113unique checks and11causalnegativecontrols passed;no parser/physical claim."
+    "CP04:source-backed admission/control/safety/recovery design;independent pump/A/B mock reference;113unique checks and11causalnegativecontrols passed;no parser/physical claim.",
+    "CP04R2:four Central defects reproduced on R1;targeted mock corrections;165uniquechecks/15causalnegativecontrols passed;independent review pending"
   ],
   "remaining": [
-    "Targeted correction P4-SAF-01 through P4-SAF-04 and causal controls; CP04 acceptance withheld. Final shared/runtime/native/physical gates remain pending."
+    "Independent CP04R2 review of four locally corrected findings; final shared/runtime/native/physical gates pending."
   ],
   "dependency_pins": {
     "A4_FINAL": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
     "BASE": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-    "PUBLISHED_ENTRY": "744c38eaf837155a486d6fea5514d94cdfb9f5de"
+    "PUBLISHED_ENTRY": "67b32389b53a577a3d1f2d350692594b322e8d4c"
   },
   "test_results": {
     "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R2_TEST_RESULTS.json",
@@ -59,19 +60,14 @@
     "skipped": 0,
     "qualification": "Host checks only; no native/canonical runtime, device or hardware qualification."
   },
-  "blockers": [
-    "P4-SAF-01",
-    "P4-SAF-02",
-    "P4-SAF-03",
-    "P4-SAF-04"
-  ],
-  "next_action": "P4_CP04_R2_TARGETED_SAFETY_CORRECTION",
+  "blockers": [],
+  "next_action": "P4_CP04_INDEPENDENT_CENTRAL_REVIEW",
   "general_central_review_required": true,
   "owner_action_required": false,
   "next_action_gate": "Only scoped mock model, related contract, and host verification corrections authorized. No CP05 or physical/live execution.",
   "recovered_archive_sha": "44f494c0453933623e539d6cb31fffcefe84a1ae",
   "publication_authority": "INDEPENDENT_P4_LANE_CENTRAL",
-  "prior_published_entry": "744c38eaf837155a486d6fea5514d94cdfb9f5de",
+  "prior_published_entry": "67b32389b53a577a3d1f2d350692594b322e8d4c",
   "cp02_authorized": true,
   "r3_test_results": "evidence/CP01_R3_TEST_RESULTS.json",
   "r4_closure_ledger": "evidence/CP01_R4_CLOSURE_LEDGER.json",
@@ -165,5 +161,24 @@
     "negative_controls_passed": 11
   },
   "cp04_independent_review_record": "evidence/CP04_R1_INDEPENDENT_CORRECTIVE_REVIEW.json",
-  "ttl01_supplementary_update_record": "evidence/GENERAL_CENTRAL_TTL01_SUPPLEMENTARY_UPDATE.md"
+  "ttl01_supplementary_update_record": "evidence/GENERAL_CENTRAL_TTL01_SUPPLEMENTARY_UPDATE.md",
+  "cp04_r2_checks": {
+    "executed": 165,
+    "unique_check_identifiers": 165,
+    "passed": 165,
+    "failed": 0,
+    "skipped": 0,
+    "blocked": 0,
+    "negative_controls_executed": 15,
+    "negative_controls_passed": 15
+  },
+  "TTL01_SUPPLEMENTARY_SCOPE": "ACCEPTED",
+  "FINAL_SHARED_CONTRACT_ACCEPTANCE": "PENDING",
+  "DEVICE_SIDE_EXPIRY_VALIDATION": "MANDATORY",
+  "locally_corrected_pending_independent_review": [
+    "P4-SAF-01",
+    "P4-SAF-02",
+    "P4-SAF-03",
+    "P4-SAF-04"
+  ]
 }

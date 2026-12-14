@@ -24,24 +24,42 @@
       "situation": "crash after atomic reservation",
       "durable_state": "RESERVED",
       "classification": "cannot prove physical noexecution from local history alone",
-      "required_recovery": "recoverUNCERTAIN; require reconciliation,no replay",
-      "physical_reexecution_allowed": false
+      "required_recovery": "UNCERTAIN + latched abstract LOCAL_PROTECTION_REQUIRED from durable history, without writes or volatile current; preserve evidence; no automatic replay or physical certainty",
+      "physical_reexecution_allowed": false,
+      "verification_scenarios": [
+        "r2_saf03_after_reserve",
+        "r2_saf03_after_handoff",
+        "r2_saf03_reported",
+        "r2_saf03_corrupt"
+      ]
     },
     {
       "recovery_id": "REC-possibly_handed_off",
       "situation": "crash after abstractrequest",
       "durable_state": "reservation/attempt record",
       "classification": "possiblysent/unknown",
-      "required_recovery": "retainuncertainty,independentprotection,reconcile",
-      "physical_reexecution_allowed": false
+      "required_recovery": "UNCERTAIN + latched abstract LOCAL_PROTECTION_REQUIRED from durable history, without writes or volatile current; preserve evidence; no automatic replay or physical certainty",
+      "physical_reexecution_allowed": false,
+      "verification_scenarios": [
+        "r2_saf03_after_reserve",
+        "r2_saf03_after_handoff",
+        "r2_saf03_reported",
+        "r2_saf03_corrupt"
+      ]
     },
     {
       "recovery_id": "REC-reported_result",
       "situation": "correlated result persisted",
       "durable_state": "REPORTED",
       "classification": "stateclaim,not domain/physicalconfirmation",
-      "required_recovery": "do not automatically unlock/reexecute",
-      "physical_reexecution_allowed": false
+      "required_recovery": "UNCERTAIN + latched abstract LOCAL_PROTECTION_REQUIRED from durable history, without writes or volatile current; preserve evidence; no automatic replay or physical certainty",
+      "physical_reexecution_allowed": false,
+      "verification_scenarios": [
+        "r2_saf03_after_reserve",
+        "r2_saf03_after_handoff",
+        "r2_saf03_reported",
+        "r2_saf03_corrupt"
+      ]
     },
     {
       "recovery_id": "REC-conflicting_result",
@@ -56,7 +74,7 @@
       "situation": "reservation write fails",
       "durable_state": "no newexecutionidentity",
       "classification": "definitely prehandoff in oracle",
-      "required_recovery": "no abstractoutput",
+      "required_recovery": "No new run/stop/movement handoff. If prior outstanding envelope exists, independent abstract protection remains required despite failed new reservation.",
       "physical_reexecution_allowed": false
     },
     {
@@ -64,16 +82,28 @@
       "situation": "write fails after abstractrequest",
       "durable_state": "oldreservation/unknown",
       "classification": "indeterminate",
-      "required_recovery": "localprotection even if writesfail",
-      "physical_reexecution_allowed": false
+      "required_recovery": "UNCERTAIN + latched abstract LOCAL_PROTECTION_REQUIRED from durable history, without writes or volatile current; preserve evidence; no automatic replay or physical certainty",
+      "physical_reexecution_allowed": false,
+      "verification_scenarios": [
+        "r2_saf03_after_reserve",
+        "r2_saf03_after_handoff",
+        "r2_saf03_reported",
+        "r2_saf03_corrupt"
+      ]
     },
     {
       "recovery_id": "REC-corrupt_journal",
       "situation": "integrity/history failure",
       "durable_state": "never silently repaired",
       "classification": "unknown",
-      "required_recovery": "inhibit/reconcile with specialist/owner",
-      "physical_reexecution_allowed": false
+      "required_recovery": "UNCERTAIN + latched abstract LOCAL_PROTECTION_REQUIRED from durable history, without writes or volatile current; preserve evidence; no automatic replay or physical certainty",
+      "physical_reexecution_allowed": false,
+      "verification_scenarios": [
+        "r2_saf03_after_reserve",
+        "r2_saf03_after_handoff",
+        "r2_saf03_reported",
+        "r2_saf03_corrupt"
+      ]
     },
     {
       "recovery_id": "REC-changed_binding_session",

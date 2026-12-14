@@ -8,8 +8,8 @@
     "sha256": "ffb4749a00ced3c64ee91e565dd78082ef7223e23f21af2f1844497ed39038d7"
   },
   "test_source": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/verify_actuation_safety_package.py",
-  "scenario_count": 101,
-  "negative_controls": 11,
+  "scenario_count": 149,
+  "negative_controls": 15,
   "package_integrity_cases": 1,
   "scenarios": [
     {
@@ -1651,6 +1651,8 @@
         "no output escape",
         "accepted byte preservation",
         "original invalid byte",
+        "R1 and historical evidence byte preservation",
+        "all 113 R1 check identities retained",
         "unique requirement IDs",
         "requirement scenario reference",
         "design blob trace",
@@ -1806,6 +1808,600 @@
         "physical confirmation",
         "accepted shared integration"
       ]
+    },
+    {
+      "scenario_id": "r2_saf01_pending",
+      "category": "r2_supervision",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "actual_outcome": "passed",
+      "causal_assertion": [
+        "regression setup handoff",
+        "stop admission boundary",
+        "R2 original run deadline retained"
+      ]
+    },
+    {
+      "scenario_id": "r2_saf01_failed",
+      "category": "r2_supervision",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "actual_outcome": "passed",
+      "causal_assertion": [
+        "regression setup handoff",
+        "stop admission boundary",
+        "R2 original run deadline retained"
+      ]
+    },
+    {
+      "scenario_id": "r2_saf01_unknown",
+      "category": "r2_supervision",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "actual_outcome": "passed",
+      "causal_assertion": [
+        "regression setup handoff",
+        "stop admission boundary",
+        "R2 original run deadline retained"
+      ]
+    },
+    {
+      "scenario_id": "r2_saf01_stopped",
+      "category": "r2_supervision",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "actual_outcome": "passed",
+      "causal_assertion": [
+        "regression setup handoff",
+        "stop admission boundary",
+        "R2 original run deadline retained"
+      ]
+    },
+    {
+      "scenario_id": "r2_saf01_storage",
+      "category": "r2_supervision",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "actual_outcome": "passed",
+      "causal_assertion": [
+        "regression setup handoff",
+        "stop admission boundary",
+        "R2 original run deadline retained"
+      ]
+    },
+    {
+      "scenario_id": "r2_saf01_earlier_expiry",
+      "category": "r2_supervision",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "actual_outcome": "passed",
+      "causal_assertion": [
+        "regression setup handoff",
+        "stop admission boundary",
+        "R2 original run deadline retained"
+      ]
+    },
+    {
+      "scenario_id": "r2_saf01_newer",
+      "category": "r2_supervision",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "actual_outcome": "passed",
+      "causal_assertion": [
+        "regression setup handoff",
+        "stop admission boundary",
+        "R2 original run deadline retained"
+      ]
+    },
+    {
+      "scenario_id": "r2_saf01_duplicate",
+      "category": "r2_supervision",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "actual_outcome": "passed",
+      "causal_assertion": [
+        "regression setup handoff",
+        "stop admission boundary",
+        "stop duplicate no repeat",
+        "R2 original run deadline retained"
+      ]
+    },
+    {
+      "scenario_id": "r2_saf02_run_failed",
+      "category": "r2_outcome",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "actual_outcome": "passed",
+      "causal_assertion": [
+        "regression setup handoff",
+        "result accepted",
+        "R2 negative result requires protection",
+        "duplicate evidence survives protection",
+        "conflicting evidence survives protection",
+        "resource local protection isolation"
+      ]
+    },
+    {
+      "scenario_id": "r2_saf02_run_unknown",
+      "category": "r2_outcome",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "actual_outcome": "passed",
+      "causal_assertion": [
+        "regression setup handoff",
+        "result accepted",
+        "R2 negative result requires protection",
+        "duplicate evidence survives protection",
+        "conflicting evidence survives protection",
+        "resource local protection isolation"
+      ]
+    },
+    {
+      "scenario_id": "r2_saf02_window_a_failed",
+      "category": "r2_outcome",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "actual_outcome": "passed",
+      "causal_assertion": [
+        "regression setup handoff",
+        "result accepted",
+        "R2 negative result requires protection",
+        "duplicate evidence survives protection",
+        "conflicting evidence survives protection",
+        "resource local protection isolation"
+      ]
+    },
+    {
+      "scenario_id": "r2_saf02_window_a_unknown",
+      "category": "r2_outcome",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "actual_outcome": "passed",
+      "causal_assertion": [
+        "regression setup handoff",
+        "result accepted",
+        "R2 negative result requires protection",
+        "duplicate evidence survives protection",
+        "conflicting evidence survives protection",
+        "resource local protection isolation"
+      ]
+    },
+    {
+      "scenario_id": "r2_saf02_window_b_failed",
+      "category": "r2_outcome",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "actual_outcome": "passed",
+      "causal_assertion": [
+        "regression setup handoff",
+        "result accepted",
+        "R2 negative result requires protection",
+        "duplicate evidence survives protection",
+        "conflicting evidence survives protection",
+        "resource local protection isolation"
+      ]
+    },
+    {
+      "scenario_id": "r2_saf02_window_b_unknown",
+      "category": "r2_outcome",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "actual_outcome": "passed",
+      "causal_assertion": [
+        "regression setup handoff",
+        "result accepted",
+        "R2 negative result requires protection",
+        "duplicate evidence survives protection",
+        "conflicting evidence survives protection",
+        "resource local protection isolation"
+      ]
+    },
+    {
+      "scenario_id": "r2_saf02_stop_failed",
+      "category": "r2_outcome",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "actual_outcome": "passed",
+      "causal_assertion": [
+        "regression setup handoff",
+        "stop setup",
+        "result accepted",
+        "R2 negative result requires protection",
+        "duplicate evidence survives protection",
+        "conflicting evidence survives protection",
+        "resource local protection isolation"
+      ]
+    },
+    {
+      "scenario_id": "r2_saf02_stop_unknown",
+      "category": "r2_outcome",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "actual_outcome": "passed",
+      "causal_assertion": [
+        "regression setup handoff",
+        "stop setup",
+        "result accepted",
+        "R2 negative result requires protection",
+        "duplicate evidence survives protection",
+        "conflicting evidence survives protection",
+        "resource local protection isolation"
+      ]
+    },
+    {
+      "scenario_id": "r2_saf02_journal_failure",
+      "category": "r2_outcome",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "actual_outcome": "passed",
+      "causal_assertion": [
+        "regression setup handoff",
+        "negative result storage failure protection"
+      ]
+    },
+    {
+      "scenario_id": "r2_saf02_late_result",
+      "category": "r2_outcome",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "actual_outcome": "passed",
+      "causal_assertion": [
+        "regression setup handoff",
+        "late conflicting result retained",
+        "late result cannot clear uncertainty"
+      ]
+    },
+    {
+      "scenario_id": "r2_saf03_clean",
+      "category": "r2_recovery",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "actual_outcome": "passed",
+      "causal_assertion": [
+        "restart must preserve journal evidence",
+        "R2 restart no run or movement replay",
+        "clean startup definitely no recorded handoff"
+      ]
+    },
+    {
+      "scenario_id": "r2_saf03_before_reserve",
+      "category": "r2_recovery",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "actual_outcome": "passed",
+      "causal_assertion": [
+        "restart must preserve journal evidence",
+        "R2 restart no run or movement replay",
+        "clean startup definitely no recorded handoff"
+      ]
+    },
+    {
+      "scenario_id": "r2_saf03_after_reserve",
+      "category": "r2_recovery",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "actual_outcome": "passed",
+      "causal_assertion": [
+        "R2 startup reconstructs protection",
+        "restart must preserve journal evidence",
+        "R2 restart no run or movement replay"
+      ]
+    },
+    {
+      "scenario_id": "r2_saf03_after_handoff",
+      "category": "r2_recovery",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "actual_outcome": "passed",
+      "causal_assertion": [
+        "R2 startup reconstructs protection",
+        "restart must preserve journal evidence",
+        "R2 restart no run or movement replay"
+      ]
+    },
+    {
+      "scenario_id": "r2_saf03_stop_handoff",
+      "category": "r2_recovery",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "actual_outcome": "passed",
+      "causal_assertion": [
+        "restart setup",
+        "R2 startup reconstructs protection",
+        "restart must preserve journal evidence",
+        "R2 restart no run or movement replay"
+      ]
+    },
+    {
+      "scenario_id": "r2_saf03_unknown",
+      "category": "r2_recovery",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "actual_outcome": "passed",
+      "causal_assertion": [
+        "restart setup",
+        "R2 startup reconstructs protection",
+        "restart must preserve journal evidence",
+        "R2 restart no run or movement replay"
+      ]
+    },
+    {
+      "scenario_id": "r2_saf03_reported",
+      "category": "r2_recovery",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "actual_outcome": "passed",
+      "causal_assertion": [
+        "restart setup",
+        "R2 startup reconstructs protection",
+        "restart must preserve journal evidence",
+        "R2 restart no run or movement replay"
+      ]
+    },
+    {
+      "scenario_id": "r2_saf03_corrupt",
+      "category": "r2_recovery",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "actual_outcome": "passed",
+      "causal_assertion": [
+        "R2 startup reconstructs protection",
+        "restart must preserve journal evidence",
+        "R2 restart no run or movement replay"
+      ]
+    },
+    {
+      "scenario_id": "r2_saf03_writes_down",
+      "category": "r2_recovery",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "actual_outcome": "passed",
+      "causal_assertion": [
+        "restart setup",
+        "R2 startup reconstructs protection",
+        "restart must preserve journal evidence",
+        "R2 restart no run or movement replay"
+      ]
+    },
+    {
+      "scenario_id": "r2_saf03_window_a",
+      "category": "r2_recovery",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "actual_outcome": "passed",
+      "causal_assertion": [
+        "restart setup",
+        "R2 startup reconstructs protection",
+        "restart must preserve journal evidence",
+        "R2 restart no run or movement replay",
+        "restart windows remain independent"
+      ]
+    },
+    {
+      "scenario_id": "r2_saf03_window_b",
+      "category": "r2_recovery",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "actual_outcome": "passed",
+      "causal_assertion": [
+        "restart setup",
+        "R2 startup reconstructs protection",
+        "restart must preserve journal evidence",
+        "R2 restart no run or movement replay",
+        "restart windows remain independent"
+      ]
+    },
+    {
+      "scenario_id": "r2_saf04_correct",
+      "category": "r2_stop",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "actual_outcome": "passed",
+      "causal_assertion": [
+        "regression setup handoff",
+        "reported running setup",
+        "R2 reported running permits correlated stop"
+      ]
+    },
+    {
+      "scenario_id": "r2_saf04_wrong_operation",
+      "category": "r2_stop",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "actual_outcome": "passed",
+      "causal_assertion": [
+        "regression setup handoff",
+        "reported running setup",
+        "invalid stop or new run refused without output",
+        "invalid stop requires independent protection"
+      ]
+    },
+    {
+      "scenario_id": "r2_saf04_wrong_resource",
+      "category": "r2_stop",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "actual_outcome": "passed",
+      "causal_assertion": [
+        "regression setup handoff",
+        "reported running setup",
+        "invalid stop or new run refused without output",
+        "invalid stop requires independent protection"
+      ]
+    },
+    {
+      "scenario_id": "r2_saf04_stale_version",
+      "category": "r2_stop",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "actual_outcome": "passed",
+      "causal_assertion": [
+        "regression setup handoff",
+        "reported running setup",
+        "invalid stop or new run refused without output",
+        "invalid stop requires independent protection"
+      ]
+    },
+    {
+      "scenario_id": "r2_saf04_expired",
+      "category": "r2_stop",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "actual_outcome": "passed",
+      "causal_assertion": [
+        "regression setup handoff",
+        "reported running setup",
+        "invalid stop or new run refused without output",
+        "invalid stop requires independent protection"
+      ]
+    },
+    {
+      "scenario_id": "r2_saf04_authority",
+      "category": "r2_stop",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "actual_outcome": "passed",
+      "causal_assertion": [
+        "regression setup handoff",
+        "reported running setup",
+        "invalid stop or new run refused without output",
+        "invalid stop requires independent protection"
+      ]
+    },
+    {
+      "scenario_id": "r2_saf04_restart",
+      "category": "r2_stop",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "actual_outcome": "passed",
+      "causal_assertion": [
+        "regression setup handoff",
+        "reported running setup",
+        "invalid stop or new run refused without output",
+        "invalid stop requires independent protection"
+      ]
+    },
+    {
+      "scenario_id": "r2_saf04_new_run",
+      "category": "r2_stop",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "actual_outcome": "passed",
+      "causal_assertion": [
+        "regression setup handoff",
+        "reported running setup",
+        "invalid stop or new run refused without output"
+      ]
+    },
+    {
+      "scenario_id": "r2_clock_nan",
+      "category": "r2_adjacent",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "actual_outcome": "passed",
+      "causal_assertion": [
+        "nonfinite clock refuses admission",
+        "regression setup handoff",
+        "nonfinite clock protection"
+      ]
+    },
+    {
+      "scenario_id": "r2_clock_inf",
+      "category": "r2_adjacent",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "actual_outcome": "passed",
+      "causal_assertion": [
+        "nonfinite clock refuses admission",
+        "regression setup handoff",
+        "nonfinite clock protection"
+      ]
+    },
+    {
+      "scenario_id": "r2_clock_negative_inf",
+      "category": "r2_adjacent",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "actual_outcome": "passed",
+      "causal_assertion": [
+        "nonfinite clock refuses admission",
+        "regression setup handoff",
+        "nonfinite clock protection"
+      ]
+    },
+    {
+      "scenario_id": "r2_clock_none",
+      "category": "r2_adjacent",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "actual_outcome": "passed",
+      "causal_assertion": [
+        "nonfinite clock refuses admission",
+        "regression setup handoff",
+        "nonfinite clock protection"
+      ]
+    },
+    {
+      "scenario_id": "r2_clock_string",
+      "category": "r2_adjacent",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "actual_outcome": "passed",
+      "causal_assertion": [
+        "nonfinite clock refuses admission",
+        "regression setup handoff",
+        "nonfinite clock protection"
+      ]
+    },
+    {
+      "scenario_id": "r2_clock_bool",
+      "category": "r2_adjacent",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "actual_outcome": "passed",
+      "causal_assertion": [
+        "nonfinite clock refuses admission",
+        "regression setup handoff",
+        "nonfinite clock protection"
+      ]
+    },
+    {
+      "scenario_id": "r2_missing_journal",
+      "category": "r2_adjacent",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "actual_outcome": "passed",
+      "causal_assertion": [
+        "regression setup handoff",
+        "missing journal does not abort protection"
+      ]
+    },
+    {
+      "scenario_id": "r2_bounded_protection",
+      "category": "r2_adjacent",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "actual_outcome": "passed",
+      "causal_assertion": [
+        "regression setup handoff",
+        "latched protection bounded"
+      ]
+    },
+    {
+      "scenario_id": "r2_protection_preserves_evidence",
+      "category": "r2_adjacent",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "actual_outcome": "passed",
+      "causal_assertion": [
+        "regression setup handoff",
+        "protection does not erase result evidence"
+      ]
+    },
+    {
+      "scenario_id": "r2_two_windows_restart",
+      "category": "r2_adjacent",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "actual_outcome": "passed",
+      "causal_assertion": [
+        "regression setup handoff",
+        "B setup",
+        "both unresolved windows protected independently"
+      ]
+    },
+    {
+      "scenario_id": "mutation:r2_lost_deadline",
+      "category": "negative_control",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "actual_outcome": "passed",
+      "causal_assertion": "R2 original run deadline retained"
+    },
+    {
+      "scenario_id": "mutation:r2_negative_no_protection",
+      "category": "negative_control",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "actual_outcome": "passed",
+      "causal_assertion": "R2 negative result requires protection"
+    },
+    {
+      "scenario_id": "mutation:r2_restart_no_protection",
+      "category": "negative_control",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "actual_outcome": "passed",
+      "causal_assertion": "R2 startup reconstructs protection"
+    },
+    {
+      "scenario_id": "mutation:r2_reported_stop_refused",
+      "category": "negative_control",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "actual_outcome": "passed",
+      "causal_assertion": "R2 reported running permits correlated stop"
+    },
+    {
+      "scenario_id": "r2_clock_negative",
+      "category": "r2_adjacent",
+      "verification_layer": "SYNTHETIC_PREVALIDATED_CLAIM_MOCK_ONLY",
+      "actual_outcome": "passed",
+      "causal_assertion": [
+        "nonfinite clock refuses admission",
+        "regression setup handoff",
+        "nonfinite clock protection"
+      ]
     }
-  ]
+  ],
+  "checkpoint": "CP04_R2"
 }

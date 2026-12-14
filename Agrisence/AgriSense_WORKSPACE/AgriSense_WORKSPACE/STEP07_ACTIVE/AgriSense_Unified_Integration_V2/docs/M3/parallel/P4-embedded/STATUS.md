@@ -56,3 +56,61 @@ Exact R1 candidate 744c38eaf837155a486d6fea5514d94cdfb9f5de, tree 7dff056dcdd301
 NEXT_ACTION=P4_CP04_R2_TARGETED_SAFETY_CORRECTION
 CP04_ACCEPTED=false
 CP05_AUTHORIZED=false
+
+## CP04 R2 — targeted corrective candidate (current)
+
+STATUS=CP04_R2_CORRECTED_CANDIDATE_READY_FOR_INDEPENDENT_REVIEW
+NEXT_ACTION=P4_CP04_INDEPENDENT_CENTRAL_REVIEW
+Exact entry67b32389b53a577a3d1f2d350692594b322e8d4c;treeac648d1277b797d4b0fb31b7688a057cf3d9b860;
+parent744c38eaf837155a486d6fea5514d94cdfb9f5de. Clean R1 candidate recovered nine Central
+paths byte-exact,250 entry manifest hashes verified,BASE ancestry/exclusiveP4scope checked.
+Historical R1 evidence and review remain unchanged; R1 passing tests did not establish
+completeness. Four Central findings actually reproduced before editing exact R1 model
+blob0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25. Executable pinned reproduction is
+conformance/reproduce_r1_safety_defects.py; actual baseline observations are separate.
+
+P4-SAF-01: independent original run envelope/deadline survives latest stop tracking.
+P4-SAF-02: failed/unknown possibly-active outcomes latch protection and uncertainty;
+original result evidence remains available for duplicate/conflict classification.
+P4-SAF-03: boot reconstructs protection from durable uncertainty/corruption, no replay.
+P4-SAF-04: reported-running claim admits only a normally eligible correlated stop;
+invalid stop cannot bypass predicates; independent protection does not await valid stop.
+Finite adjacent checks cover nonfinite/invalid clock values,missing journal,bounded
+protection,evidence preservation and independent A/B state. LOCAL_PROTECTION_REQUIRED
+is an abstract requirement,not physical output or proof of cutoff. No production
+physical confirmation or re-enablement implementation exists.
+
+Actual final host suite:165 executed,165 unique IDs,165 passed,0 failed,0 skipped,0 blocked;
+15 causal negative controls pass (original11 plus four targeted defect mutations).
+All113 original check IDs retained;48 new behavior cases+4 new mutations. Recovery
+no_action helper now forbids run/stop/set_state and any non-protection action rather
+than forbidding the newly mandatory protection marker; exact revision documented in
+CP04_R2_CORRECTION_MATRIX.json. Each new mutation fails its intended assertion,not import.
+One Git-backed package case remains included,not counted as multiple safety cases.
+No strict BASE parser qualification: inputs remain prevalidated synthetic claims.
+Preserved historical counts remain separate:628 CP01;91 CP02Arena;28 CP02Central;
+314 CP03Arena executions(312unique IDs);22 CP03Central subset. No prior campaigns rerun.
+
+TTL01_SUPPLEMENTARY_SCOPE=ACCEPTED at Central1089d60a75bcec7e704f4d038b1e6f0ba131ff06,
+tree7517512eed363cbc1a42f75f9e0c967c423ac3a6,correctedadapterblob968aeaef7ef133755eb98336bc7d56d58c3695fb.
+Required expiry-property construction failure refuses transmission per owner-relayed
+record,not a new P4 broker test. Immutable BASE unchanged; no newer implementation
+adopted. Final SC01–SC04/canonical runtime/shared issuance PENDING. Device absolute
+expiry MANDATORY. Earlier TTL disposition remains historical,not current uncorrected claim.
+G03/G04/F05 pending,targetbuildNOT_EXECUTED,physicalqualificationNOT_ACCEPTED.
+All physical thresholds,wiring,calibration and protective mechanisms unresolved.
+
+CP01_ACCEPTED=true
+CP02_ACCEPTED=true
+CP03_ACCEPTED=true
+CP04_ACCEPTED=false
+CP05_AUTHORIZED=false
+LANE_ACCEPTED=false
+PROJECT_ACCEPTED=false
+FIRMWARE_CONTRACT_FREEZE=false
+LIVE_INTEROPERABILITY_ACCEPTED=false
+
+No sharedbackend or productionfirmware change,GPIO,serial,device,broker,physicaloutput,
+flash,deployment,merge,push orA7rerun. Local scoped commits only. Prefer incremental
+transfer from exact entry; binary-safeZIP preserves all45 historical raw vectors.
+Stop for independentCentralCP04review; CP05 remains unauthorized.

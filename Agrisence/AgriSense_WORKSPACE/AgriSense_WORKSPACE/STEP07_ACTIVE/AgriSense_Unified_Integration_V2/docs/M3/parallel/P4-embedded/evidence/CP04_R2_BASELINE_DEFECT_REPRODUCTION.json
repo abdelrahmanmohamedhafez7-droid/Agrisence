@@ -1,0 +1,121 @@
+{
+  "model_blob": "0850cce4e46f06a1ddd8f4fef4a05a2dd28f9e25",
+  "executed_before_model_edit": true,
+  "runtime": "3.11.2 (main, Apr  8 2026, 01:58:00) [GCC 12.2.0]",
+  "observations": [
+    {
+      "finding": "P4-SAF-01",
+      "admission": "MOCK_HANDOFF_ONLY",
+      "result": "STATE_CLAIM_ONLY",
+      "observed": {
+        "cutoff_required": [],
+        "state": {
+          "v1:[\"demo-farm\",\"demo-plot\"]": "REPORTED",
+          "vent_v1:[\"demo-farm\",\"demo-plot\",\"a\"]": "INHIBITED",
+          "vent_v1:[\"demo-farm\",\"demo-plot\",\"b\"]": "INHIBITED"
+        },
+        "current_intent": {
+          "v1:[\"demo-farm\",\"demo-plot\"]": "stop"
+        },
+        "abstract_requests": [
+          [
+            "v1:[\"demo-farm\",\"demo-plot\"]",
+            "run",
+            "sim-c-p"
+          ],
+          [
+            "v1:[\"demo-farm\",\"demo-plot\"]",
+            "stop",
+            "stop-baseline"
+          ]
+        ]
+      },
+      "defect_reproduced": true
+    },
+    {
+      "finding": "P4-SAF-02",
+      "input": "failed",
+      "observed": {
+        "cutoff_required": [],
+        "state": {
+          "v1:[\"demo-farm\",\"demo-plot\"]": "REPORTED",
+          "vent_v1:[\"demo-farm\",\"demo-plot\",\"a\"]": "INHIBITED",
+          "vent_v1:[\"demo-farm\",\"demo-plot\",\"b\"]": "INHIBITED"
+        },
+        "current_intent": {
+          "v1:[\"demo-farm\",\"demo-plot\"]": "run"
+        },
+        "abstract_requests": [
+          [
+            "v1:[\"demo-farm\",\"demo-plot\"]",
+            "run",
+            "sim-c-p"
+          ]
+        ]
+      },
+      "defect_reproduced": true
+    },
+    {
+      "finding": "P4-SAF-02",
+      "input": "unknown",
+      "observed": {
+        "cutoff_required": [],
+        "state": {
+          "v1:[\"demo-farm\",\"demo-plot\"]": "UNCERTAIN",
+          "vent_v1:[\"demo-farm\",\"demo-plot\",\"a\"]": "INHIBITED",
+          "vent_v1:[\"demo-farm\",\"demo-plot\",\"b\"]": "INHIBITED"
+        },
+        "current_intent": {
+          "v1:[\"demo-farm\",\"demo-plot\"]": "run"
+        },
+        "abstract_requests": [
+          [
+            "v1:[\"demo-farm\",\"demo-plot\"]",
+            "run",
+            "sim-c-p"
+          ]
+        ]
+      },
+      "defect_reproduced": true
+    },
+    {
+      "finding": "P4-SAF-03",
+      "boot": "RECOVERY_REQUIRED",
+      "observed": {
+        "cutoff_required": [],
+        "state": {
+          "v1:[\"demo-farm\",\"demo-plot\"]": "UNCERTAIN",
+          "vent_v1:[\"demo-farm\",\"demo-plot\",\"a\"]": "INHIBITED",
+          "vent_v1:[\"demo-farm\",\"demo-plot\",\"b\"]": "INHIBITED"
+        },
+        "current_intent": {},
+        "abstract_requests": []
+      },
+      "defect_reproduced": true
+    },
+    {
+      "finding": "P4-SAF-04",
+      "admission": "UNRESOLVED",
+      "observed": {
+        "cutoff_required": [],
+        "state": {
+          "v1:[\"demo-farm\",\"demo-plot\"]": "REPORTED",
+          "vent_v1:[\"demo-farm\",\"demo-plot\",\"a\"]": "INHIBITED",
+          "vent_v1:[\"demo-farm\",\"demo-plot\",\"b\"]": "INHIBITED"
+        },
+        "current_intent": {
+          "v1:[\"demo-farm\",\"demo-plot\"]": "run"
+        },
+        "abstract_requests": [
+          [
+            "v1:[\"demo-farm\",\"demo-plot\"]",
+            "run",
+            "sim-c-p"
+          ]
+        ]
+      },
+      "defect_reproduced": true
+    }
+  ],
+  "scope": "inert synthetic fixture only"
+}

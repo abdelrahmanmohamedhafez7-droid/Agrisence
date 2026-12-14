@@ -18,7 +18,7 @@ def need(v,reason):
     CAPTURE.append(reason)
     if not v:raise AssertionError(reason)
 def fx(m,which='v3-command_pump'):return f.fixture(m,which)
-def no_action(r):return not r.hal.requests
+def no_action(r):return not any(action!='LOCAL_PROTECTION_REQUIRED' for _,action,_ in r.hal.requests)
 def handoff(r,c):need(r.admit(c)=='MOCK_HANDOFF_ONLY','eligible mock handoff');need(r.hal.requests[-1]==(c.resource,c.intent,c.command_id),'exact resource handoff')
 CASES={}
 def case(id,category):
@@ -228,6 +228,13 @@ def package_check():
     for name in subprocess.check_output(['git','-C',str(root),'ls-tree','-r','--name-only',ENTRY,'--',relative],text=True).splitlines():
         if str(Path(name).relative_to(relative))not in allowed:need((root/name).read_bytes()==subprocess.check_output(['git','-C',str(root),'show',ENTRY+':'+name]),'accepted byte preservation')
     need((P/'vectors/invalid/invalid-utf8.wire').read_bytes()==b'\xff','original invalid byte')
+    r2_entry='67b32389b53a577a3d1f2d350692594b322e8d4c'
+    for name in subprocess.check_output(['git','-C',str(root),'ls-tree','-r','--name-only',r2_entry,'--',relative+'/evidence'],text=True).splitlines():
+        need((root/name).read_bytes()==subprocess.check_output(['git','-C',str(root),'show',r2_entry+':'+name]),'R1 and historical evidence byte preservation')
+    original=json.loads((P/'evidence/CP04_SAFETY_VERIFICATION_RESULTS.json').read_text())
+    current_ids=set(CASES)|{'package_integrity_and_contract_consistency'}|{'mutation:'+x[0]for x in MUTANTS}
+    need(len(original['checks'])==113 and {c['check_id']for c in original['checks']}<=current_ids,'all 113 R1 check identities retained')
+
     trace=json.loads((P/'safety/ACTUATION_SOURCE_TRACEABILITY.json').read_text())
     need(len({r['requirement_id']for r in trace['requirements']})==len(trace['requirements']),'unique requirement IDs')
     all_checks=set(CASES)|{'package_integrity_and_contract_consistency'}|{'mutation:'+x[0]for x in MUTANTS}
@@ -261,6 +268,14 @@ MUTANTS=[
 ('unknown_refusal','puback_not_ack',"return 'UNKNOWN_RECONCILIATION_REQUIRED' if possibly_sent else 'DEFINITELY_NOT_HANDED_OFF'","return 'DEFINITELY_NOT_HANDED_OFF'",'PUBACK/transport not device ACK'),
 ('storage_blocks_cutoff','cutoff_storage_down','self.cutoff_required.add(resource)',"if self.journal.fail_writes:return\n        self.cutoff_required.add(resource)",'cutoff independent of storage network clock')]
 
+# R2 targeted causal cases; retain all R1 identities.
+module(P/'conformance/actuation_reference/r2_regressions.py','p4_r2_regressions').register(sys.modules[__name__])
+MUTANTS += [
+('r2_lost_deadline','r2_saf01_pending',"for resource,envelope in list(self.obligations.items()):","for resource,envelope in list(self.obligations.items()):\n            if self.current.get(resource) is not None and self.current[resource].intent=='stop':continue",'R2 original run deadline retained'),
+('r2_negative_no_protection','r2_saf02_run_failed',"if outcome in ('failed','unknown'):self.protect(resource,'negative_or_unknown_result')","if False:self.protect(resource,'negative_or_unknown_result')",'R2 negative result requires protection'),
+('r2_restart_no_protection','r2_saf03_after_handoff',"self.protect(resource,'startup_unresolved')","pass # deliberately omit startup protection",'R2 startup reconstructs protection'),
+('r2_reported_stop_refused','r2_saf04_correct',"self.state[PUMP] in ('MOCK_ACTIVE','REPORTED')","self.state[PUMP]=='MOCK_ACTIVE'",'R2 reported running permits correlated stop')]
+
 def run():
     results=[]
     for id,(category,fn)in CASES.items():
@@ -287,7 +302,7 @@ def run():
         finally:sys.modules.pop('p4_mutant_'+id,None)
         results.append({'check_id':'mutation:'+id,'category':'negative_control','scenario':scenario,'expected_causal_assertion':reason,'outcome':outcome,'error':error,'source_replacements':source.count(old)})
     need(len({r['check_id']for r in results})==len(results),'unique check identifiers required')
-    return {'checkpoint':'P4_CP04_R1_ACTUATION_AND_LOCAL_SAFETY','runtime':{'executable':sys.executable,'python':sys.version,'dependencies':'standard library only'},'executed':len(results),'unique_check_identifiers':len({r['check_id']for r in results}),'passed':sum(r['outcome']=='passed'for r in results),'failed':sum(r['outcome']=='failed'for r in results),'skipped':0,'blocked':0,'negative_controls_executed':len(MUTANTS),'negative_controls_passed':sum(r['category']=='negative_control'and r['outcome']=='passed'for r in results),'strict_BASE_parser_executed':False,'physical_output':False,'target_build':'NOT_EXECUTED','checks':results,'preserved_categories':{'CP01_host':628,'CP02_Arena':91,'CP02_Central_schema':28,'CP03_Arena':314,'CP03_unique_IDs':312,'CP03_Central_subset':22}}
+    return {'checkpoint':'P4_CP04_R2_TARGETED_SAFETY_CORRECTION','runtime':{'executable':sys.executable,'python':sys.version,'dependencies':'standard library only'},'executed':len(results),'unique_check_identifiers':len({r['check_id']for r in results}),'passed':sum(r['outcome']=='passed'for r in results),'failed':sum(r['outcome']=='failed'for r in results),'skipped':0,'blocked':0,'negative_controls_executed':len(MUTANTS),'negative_controls_passed':sum(r['category']=='negative_control'and r['outcome']=='passed'for r in results),'strict_BASE_parser_executed':False,'physical_output':False,'target_build':'NOT_EXECUTED','checks':results,'preserved_categories':{'CP01_host':628,'CP02_Arena':91,'CP02_Central_schema':28,'CP03_Arena':314,'CP03_unique_IDs':312,'CP03_Central_subset':22}}
 if __name__=='__main__':
     parser=argparse.ArgumentParser();parser.add_argument('--results',type=Path);a=parser.parse_args();r=run();s=json.dumps(r,indent=2)+'\n'
     if a.results:a.results.write_text(s)

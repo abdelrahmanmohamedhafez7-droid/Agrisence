@@ -17,14 +17,17 @@
       "event": "startup",
       "guards": "never autoexecute",
       "required_durable_state": "intact/recoverable journal",
-      "mock_HAL_request": "none",
+      "mock_HAL_request": "LOCAL_PROTECTION_REQUIRED per unresolved resource; none for clean inactive startup; no run/stop/set_state replay",
       "next_local_state": "INHIBITED or UNCERTAIN",
       "refusal_or_uncertainty": "corrupt/unresolved requires review",
       "wire_reporting_boundary": "INTERNAL_REFERENCE_ONLY; any ACK/result is a claim, not backend admission/physical confirmation",
       "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
       "verification_scenarios": [
         "recovery_after_reserve",
-        "default_refusal"
+        "default_refusal",
+        "r2_saf03_after_reserve",
+        "r2_saf03_after_handoff",
+        "r2_saf03_corrupt"
       ]
     },
     {
@@ -60,9 +63,9 @@
     },
     {
       "transition_id": "PUMP-T04",
-      "current_local_state": "MOCK_ACTIVE",
+      "current_local_state": "MOCK_ACTIVE or REPORTED with current correlated run",
       "event": "correlated_stop",
-      "guards": "fresh sameoperation/resource,nonolderversion",
+      "guards": "fresh sameoperation/resource,nonolderversion; normal admission unchanged; original run envelope retained",
       "required_durable_state": "newcommand reservation",
       "mock_HAL_request": "stop abstract only",
       "next_local_state": "MOCK_ACTIVE",
@@ -70,7 +73,10 @@
       "wire_reporting_boundary": "INTERNAL_REFERENCE_ONLY; any ACK/result is a claim, not backend admission/physical confirmation",
       "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
       "verification_scenarios": [
-        "correlated_stop"
+        "correlated_stop",
+        "r2_saf04_correct",
+        "r2_saf01_pending",
+        "r2_saf01_newer"
       ]
     },
     {
@@ -152,7 +158,7 @@
       "transition_id": "PUMP-T10",
       "current_local_state": "MOCK_ACTIVE",
       "event": "clock_loss_or_expiry",
-      "guards": "trustedclocklost/rollback/deadline",
+      "guards": "outstanding original run envelope independent of latest command",
       "required_durable_state": "best effortUNRESOLVED",
       "mock_HAL_request": "LOCAL_PROTECTION_REQUIRED",
       "next_local_state": "FAULT",
@@ -161,7 +167,9 @@
       "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
       "verification_scenarios": [
         "clock_loss_active",
-        "runtime_deadline"
+        "runtime_deadline",
+        "r2_saf01_pending",
+        "r2_saf01_earlier_expiry"
       ]
     },
     {
@@ -200,13 +208,16 @@
       "event": "crash_before_handoff",
       "guards": "reservation exists",
       "required_durable_state": "RESERVED retained",
-      "mock_HAL_request": "none",
+      "mock_HAL_request": "LOCAL_PROTECTION_REQUIRED per unresolved resource; none for clean inactive startup; no run/stop/set_state replay",
       "next_local_state": "UNCERTAIN afterboot",
       "refusal_or_uncertainty": "reconcile,not replay",
       "wire_reporting_boundary": "INTERNAL_REFERENCE_ONLY; any ACK/result is a claim, not backend admission/physical confirmation",
       "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
       "verification_scenarios": [
-        "recovery_after_reserve"
+        "recovery_after_reserve",
+        "r2_saf03_after_reserve",
+        "r2_saf03_after_handoff",
+        "r2_saf03_corrupt"
       ]
     },
     {
@@ -216,7 +227,7 @@
       "guards": "output may have beenrequested",
       "required_durable_state": "retain original/reservation+uncertainty",
       "mock_HAL_request": "LOCAL_PROTECTION_REQUIRED",
-      "next_local_state": "FAULT",
+      "next_local_state": "UNCERTAIN with latched LOCAL_PROTECTION_REQUIRED",
       "refusal_or_uncertainty": "never definite refusal",
       "wire_reporting_boundary": "INTERNAL_REFERENCE_ONLY; any ACK/result is a claim, not backend admission/physical confirmation",
       "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
@@ -230,13 +241,16 @@
       "event": "crash_after_handoff",
       "guards": "no terminaldurable outcome",
       "required_durable_state": "reservation retained",
-      "mock_HAL_request": "no automatic repeat",
+      "mock_HAL_request": "LOCAL_PROTECTION_REQUIRED per unresolved resource; none for clean inactive startup; no run/stop/set_state replay",
       "next_local_state": "UNCERTAIN afterboot",
       "refusal_or_uncertainty": "CRASH_AFTER_HANDOFF",
       "wire_reporting_boundary": "INTERNAL_REFERENCE_ONLY; any ACK/result is a claim, not backend admission/physical confirmation",
       "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
       "verification_scenarios": [
-        "crash_after_handoff"
+        "crash_after_handoff",
+        "r2_saf03_after_reserve",
+        "r2_saf03_after_handoff",
+        "r2_saf03_corrupt"
       ]
     },
     {
@@ -244,15 +258,17 @@
       "current_local_state": "MOCK_ACTIVE",
       "event": "correlated_result",
       "guards": "currenttarget/digest and withinexpiry",
-      "required_durable_state": "REPORTED orUNRESOLVED",
-      "mock_HAL_request": "none",
-      "next_local_state": "REPORTED or UNCERTAIN",
+      "required_durable_state": "original correlated result retained unchanged through protection",
+      "mock_HAL_request": "LOCAL_PROTECTION_REQUIRED on failed/unknown; completed claim never clears outstanding envelope",
+      "next_local_state": "REPORTED for completed claim; UNCERTAIN for failed/unknown",
       "refusal_or_uncertainty": "STATE_CLAIM_ONLY",
       "wire_reporting_boundary": "INTERNAL_REFERENCE_ONLY; any ACK/result is a claim, not backend admission/physical confirmation",
       "source_or_design_basis": "Proposed local design under CP02/CP03; exact wire in immutable F01; no backend enum redefinition",
       "verification_scenarios": [
         "result_claim",
-        "unknown_result"
+        "unknown_result",
+        "r2_saf02_run_failed",
+        "r2_saf02_run_unknown"
       ]
     },
     {

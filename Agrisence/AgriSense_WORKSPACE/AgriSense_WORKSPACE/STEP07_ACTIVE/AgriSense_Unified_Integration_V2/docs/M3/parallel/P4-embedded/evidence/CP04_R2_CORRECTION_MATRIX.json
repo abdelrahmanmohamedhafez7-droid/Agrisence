@@ -1,0 +1,109 @@
+{
+  "findings": [
+    {
+      "finding": "P4-SAF-01",
+      "baseline": "reproduced exact R1 blob; see separate baseline evidence",
+      "correction_symbol": "monitor",
+      "regressions": [
+        "r2_saf01_pending",
+        "r2_saf01_failed",
+        "r2_saf01_unknown",
+        "r2_saf01_stopped",
+        "r2_saf01_storage",
+        "r2_saf01_earlier_expiry",
+        "r2_saf01_newer",
+        "r2_saf01_duplicate"
+      ],
+      "actual_result": "PASS",
+      "causal_mutation": "mutation:r2_lost_deadline"
+    },
+    {
+      "finding": "P4-SAF-02",
+      "baseline": "reproduced exact R1 blob; see separate baseline evidence",
+      "correction_symbol": "result",
+      "regressions": [
+        "r2_saf02_run_failed",
+        "r2_saf02_run_unknown",
+        "r2_saf02_window_a_failed",
+        "r2_saf02_window_a_unknown",
+        "r2_saf02_window_b_failed",
+        "r2_saf02_window_b_unknown",
+        "r2_saf02_stop_failed",
+        "r2_saf02_stop_unknown",
+        "r2_saf02_journal_failure",
+        "r2_saf02_late_result"
+      ],
+      "actual_result": "PASS",
+      "causal_mutation": "mutation:r2_negative_no_protection"
+    },
+    {
+      "finding": "P4-SAF-03",
+      "baseline": "reproduced exact R1 blob; see separate baseline evidence",
+      "correction_symbol": "boot",
+      "regressions": [
+        "r2_saf03_clean",
+        "r2_saf03_before_reserve",
+        "r2_saf03_after_reserve",
+        "r2_saf03_after_handoff",
+        "r2_saf03_stop_handoff",
+        "r2_saf03_unknown",
+        "r2_saf03_reported",
+        "r2_saf03_corrupt",
+        "r2_saf03_writes_down",
+        "r2_saf03_window_a",
+        "r2_saf03_window_b"
+      ],
+      "actual_result": "PASS",
+      "causal_mutation": "mutation:r2_restart_no_protection"
+    },
+    {
+      "finding": "P4-SAF-04",
+      "baseline": "reproduced exact R1 blob; see separate baseline evidence",
+      "correction_symbol": "admit",
+      "regressions": [
+        "r2_saf04_correct",
+        "r2_saf04_wrong_operation",
+        "r2_saf04_wrong_resource",
+        "r2_saf04_stale_version",
+        "r2_saf04_expired",
+        "r2_saf04_authority",
+        "r2_saf04_restart",
+        "r2_saf04_new_run"
+      ],
+      "actual_result": "PASS",
+      "causal_mutation": "mutation:r2_reported_stop_refused"
+    }
+  ],
+  "r1_original_check_ids": 113,
+  "r1_retained_ids": 113,
+  "assertion_revisions": [
+    {
+      "helper": "no_action",
+      "prior": "hal.requests must be empty",
+      "replacement": "No run/stop/set_state (or any action except LOCAL_PROTECTION_REQUIRED); mandatory marker is not actuation replay",
+      "affected_recovery_checks": [
+        "recovery_after_reserve",
+        "crash_after_handoff",
+        "unresolved_restart",
+        "corrupt_journal",
+        "window_restart"
+      ],
+      "unchanged_causal_intent": "No automatic execution/replay; separate R2 assertions require startup markers and boundedness"
+    }
+  ],
+  "adjacent_checks": [
+    "r2_clock_nan",
+    "r2_clock_inf",
+    "r2_clock_negative_inf",
+    "r2_clock_none",
+    "r2_clock_string",
+    "r2_clock_bool",
+    "r2_clock_negative",
+    "r2_missing_journal",
+    "r2_bounded_protection",
+    "r2_protection_preserves_evidence",
+    "r2_two_windows_restart"
+  ],
+  "development_observation": "First corrected suite 163/164: restart mutation survived because later monitor restored requirement. Strengthened regression to require protection at boot before monitor. Final corrected suite rejects mutation at intended startup assertion.",
+  "physical_qualification": "NOT_ACCEPTED"
+}

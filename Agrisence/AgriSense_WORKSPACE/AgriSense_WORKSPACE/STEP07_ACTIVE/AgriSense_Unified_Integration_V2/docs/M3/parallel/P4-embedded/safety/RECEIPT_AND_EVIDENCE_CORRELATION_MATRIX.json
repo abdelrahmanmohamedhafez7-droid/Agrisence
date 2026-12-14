@@ -6,7 +6,7 @@
       "identity": "transport attempt",
       "meaning": "brokeracceptedpublish",
       "not_proof_of": "deviceACK/domainexecution/physicalconfirmation",
-      "pending": "TTL01/SC01"
+      "pending": "Final SC01/sharedruntime pending; TTL01 supplementary transport accepted only"
     },
     {
       "artifact": "DEVICE_ACK",
@@ -20,7 +20,8 @@
       "identity": "samecommand+digest+resource/resultkind+target",
       "meaning": "completed|failed|unknown stateclaim",
       "not_proof_of": "independentqualifiedexecution/volume",
-      "pending": "SC03"
+      "pending": "SC03",
+      "local_safety_effect": "failed/unknown -> UNCERTAIN + protection; completed/running permits normally admitted correlated stop; completed/stopped cannot prove physical inactivity; original result tuple retained"
     },
     {
       "artifact": "operation_evidence",
