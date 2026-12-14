@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="0" skipped="0" tests="1" time="47.610" timestamp="2026-12-14T23:42:22.284701+00:00" hostname="e2b.local"><testcase classname="tests.test_f03_cp03_entry" name="test_A06_runtime_identity_is_the_qualified_one" time="47.332"><system-out>--------------------------------- Captured Log ---------------------------------
+
+--------------------------------- Captured Out ---------------------------------
+
+</system-out><system-err>--------------------------------- Captured Err ---------------------------------
+
+</system-err></testcase></testsuite></testsuites>
