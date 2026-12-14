@@ -91,10 +91,10 @@ def test_stop_cannot_be_retried_even_after_definite_transport_refusal(world):
     command=gw.issue_command(submission=stop).command
     stamp=now.isoformat().replace('+00:00','Z')
     claim=f03_outbox.claim_specific(ledger,command.command_id,1,owner_token='worker',now_utc=stamp)
-    class DefiniteNoSend:
-        def send(self,**kw): raise f03_outbox.DispatchFailure('before transport')
-    result=f03_outbox.dispatch(ledger,claim,DefiniteNoSend(),now_utc=stamp)
-    assert result.reason=='TRANSPORT_REFUSED' and not transport.sent
+    # Model a historical definite refusal after reservation, without sending.
+    assert f03_outbox._reserve_for_send(ledger,claim,stamp).refusal is None
+    ledger.execute("UPDATE f03_command_outbox SET state='ABANDONED', failure_reason='TRANSPORT_REFUSED' WHERE command_id=?",(command.command_id,))
+    assert not transport.sent
     from iot.f03_ledger import F03StateError
     with pytest.raises(F03StateError,match='pump stop retry is not authorized'):
         f03_outbox.retry_attempt(ledger,command.command_id,now_utc=stamp)
@@ -120,8 +120,8 @@ def test_broker_denial_is_not_reported_as_acceptance(trusted_broker_world):
         transport.close()
 
 
-def test_direct_outbox_accepts_untrusted_effecting_adapter_blocker(world):
-    """No network: demonstrate why the F04-only adapter guard is not universal."""
+def test_direct_outbox_refuses_untrusted_effecting_adapter(world):
+    """The broker stop outbox refuses arbitrary adapters before they are called."""
     pump,ledger,stop,now,path,op=world
     from test_f04_owner_gateway_submission import gateway
     gw,transport=gateway(ledger,pump,now)
@@ -132,8 +132,11 @@ def test_direct_outbox_accepts_untrusted_effecting_adapter_blocker(world):
         def __init__(self): self.calls=0
         def send(self,**kw): self.calls+=1
     adapter=UntrustedAdapter()
-    result=f03_outbox.dispatch(ledger,claim,adapter,now_utc=stamp)
-    assert adapter.calls==1 and result.outcome=='dispatched'
+    with pytest.raises(f03_outbox.DispatchInterrupted,match='not an authorized consumer'):
+        f03_outbox.dispatch(ledger,claim,adapter,now_utc=stamp)
+    assert adapter.calls==0
+    row=ledger.execute('SELECT state,reserved_at_utc FROM f03_command_outbox WHERE command_id=?',(command.command_id,)).fetchone()
+    assert row[0]=='CLAIMED' and row[1]
     with pump.store._connect() as conn:
         assert conn.execute('SELECT count(*) FROM pump_stop_publication_intents').fetchone()[0]==0
         assert conn.execute('SELECT count(*) FROM pump_stop_publication_admissions').fetchone()[0]==0
@@ -204,3 +207,19 @@ def test_admission_commit_followed_by_lost_response_does_not_claim_absence(world
         assert conn.execute('SELECT count(*) FROM pump_stop_publication_admissions').fetchone()[0]==1
         assert conn.execute('SELECT state FROM pump_stop_authorizations').fetchone()[0]=='possibly_sent'
     assert not transport.sent
+
+
+def test_direct_outbox_rejects_effectful_sink_storage(world):
+    pump,ledger,stop,now,path,op=world
+    from test_f04_owner_gateway_submission import gateway
+    gw,transport=gateway(ledger,pump,now)
+    command=gw.issue_command(submission=stop).command
+    stamp=now.isoformat().replace('+00:00','Z')
+    claim=f03_outbox.claim_specific(ledger,command.command_id,1,owner_token='worker',now_utc=stamp)
+    class Effect:
+        calls=0
+        def append(self, item): self.calls+=1
+    sink=f03_outbox.SimulationDispatchAdapter(); effect=Effect(); sink.sent=effect
+    with pytest.raises(f03_outbox.DispatchInterrupted,match='not inert'):
+        f03_outbox.dispatch(ledger,claim,sink,now_utc=stamp)
+    assert effect.calls==0 and not transport.sent

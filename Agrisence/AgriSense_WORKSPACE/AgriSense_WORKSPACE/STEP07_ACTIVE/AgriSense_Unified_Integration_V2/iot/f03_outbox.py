@@ -468,7 +468,30 @@ def dispatch(conn: sqlite3.Connection, claim: Claim, adapter, *, now_utc: str
         return reservation.refusal
 
     try:
-        adapter.send(command=fresh, attempt_no=claim.attempt_no, now_utc=now_utc)
+        # The broker-connected stop lane must not hand a reserved attempt to
+        # an arbitrary caller-supplied effecting adapter. The only production
+        # transport consumer is the F04 adapter, which still has its own closed
+        # stop guard. Preserve the historical, inert F03 simulation sink by
+        # invoking its concrete implementation, not an instance override.
+        # Other environments retain their separately qualified F03 semantics.
+        ledger_env = conn.execute(
+            "SELECT environment FROM f03_ledger_meta WHERE component='f03_command_ledger'"
+        ).fetchone()
+        if fresh.intent == 'pump_stop' and ledger_env is not None and ledger_env[0] == 'broker':
+            from iot.f04_gateway import _OutboxTransportAdapter
+            if type(adapter) is SimulationDispatchAdapter:
+                if (type(adapter.sent) is not list or type(adapter.attempts) is not int or
+                        type(adapter.fail_next) is not int or type(adapter._crash_after_send) is not bool):
+                    raise DispatchInterrupted('broker stop simulation sink is not inert')
+                SimulationDispatchAdapter.send(adapter, command=fresh,
+                                               attempt_no=claim.attempt_no, now_utc=now_utc)
+            elif type(adapter) is _OutboxTransportAdapter:
+                _OutboxTransportAdapter.send(adapter, command=fresh,
+                                             attempt_no=claim.attempt_no, now_utc=now_utc)
+            else:
+                raise DispatchInterrupted('broker stop adapter is not an authorized consumer')
+        else:
+            adapter.send(command=fresh, attempt_no=claim.attempt_no, now_utc=now_utc)
     except DispatchInterrupted:
         # Adapter accepted, process "died". The attempt stays CLAIMED and no SENT
         # write happens: on restart this is reported as possibly-sent, never resent
