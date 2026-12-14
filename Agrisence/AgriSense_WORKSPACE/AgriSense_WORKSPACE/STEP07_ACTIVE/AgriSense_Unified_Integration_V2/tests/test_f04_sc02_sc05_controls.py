@@ -1,0 +1,63 @@
+"""Focused SC02 and SC05 boundary controls; connected proofs remain separate."""
+from types import SimpleNamespace
+
+import pytest
+
+import f04_lifecycle_support as L
+from iot.f03_contracts import OperationIdentity
+from iot.f04_gateway import _require_operation_version
+from iot import f04_runtime as runtime
+
+
+def test_sc02_rejects_missing_and_invalid_versions():
+    assert _require_operation_version(OperationIdentity('op', 2)) == 2
+    for value in (None, 0, -1, True, '2'):
+        with pytest.raises(ValueError):
+            _require_operation_version(SimpleNamespace(operation_version=value))
+    with pytest.raises(ValueError):
+        _require_operation_version(None)
+
+
+def test_sc02_version_two_is_preserved_through_issuance(tmp_path):
+    from datetime import datetime, timedelta, timezone
+    from test_f04_pump_lifecycle import _submission
+    ledger = L.admitted_ledger(tmp_path, name='sc02-ledger')
+    L.record_f03_authority(ledger, device_id='dev-1')
+    class Transport:
+        def receive(self, timeout_s):
+            return None
+        def close(self):
+            pass
+        class _config:
+            trusted_prefix = L.TRUSTED
+            require_trusted_forwarding = True
+    now = datetime.now(timezone.utc)
+    gateway = L.integrated_gateway(executor=None, environment=L.BROKER_ENV,
+        transport=Transport(), clock=lambda: now, ledger_conn=ledger,
+        backend_root=None, enforce_preflight=False)
+    submission = _submission({'operation_id': 'op-sc02', 'operation_version': 2,
+                              'authorized_runtime_s': 30}, request_id='sc02',
+                             expires_at=(now + timedelta(hours=1)).isoformat().replace('+00:00', 'Z'))
+    issued = gateway.issue_command(submission=submission)
+    assert issued.command.operation_version == 2
+    import json
+    row = ledger.execute('SELECT wire_payload FROM f03_command_ledger WHERE command_id=?',
+                         (issued.command.command_id,)).fetchone()
+    content = json.loads(bytes(row[0]))
+    assert content['body']['operation_version'] == 2
+
+
+def test_sc05_direction_gate_precedes_even_a_misconfigured_receipt_router(monkeypatch):
+    # Simulate a future accidental widening of the router. The independent transport
+    # allowlist must still block command before any gateway boundary is called.
+    monkeypatch.setattr(runtime, '_RECEIPT_KINDS', runtime._RECEIPT_KINDS | {'command'})
+    calls = []
+    obj = object.__new__(runtime.ContinuousRuntime)
+    obj._counters = runtime.RuntimeCounters()
+    obj._gateway = SimpleNamespace(admit_receipt=lambda *a, **kw: calls.append(a))
+    records = []
+    obj._record = lambda *a, **kw: records.append(kw)
+    obj._route_delivery(index=0, delivery=SimpleNamespace(delivery_kind='command'))
+    assert not calls
+    assert obj._counters.ingress_refused == 1
+    assert records[-1]['reason'] == 'unsupported_delivery_kind'

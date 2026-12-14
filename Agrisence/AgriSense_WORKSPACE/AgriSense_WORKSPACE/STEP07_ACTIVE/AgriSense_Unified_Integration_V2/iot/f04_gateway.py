@@ -941,9 +941,16 @@ class Gateway:
                                       operation_id=getattr(
                                           getattr(submission, 'operation', None),
                                           'operation_id', ''),
-                                      operation_version=int(getattr(
-                                          getattr(submission, 'operation', None),
-                                          'version', 1)),
+                                      # SC02. ``OperationIdentity`` names the field
+                                      # ``operation_version``; CP03 read ``version``,
+                                      # which does not exist, so every operation was
+                                      # silently issued at version 1. A silently
+                                      # defaulted version is indistiguishable from a
+                                      # genuine v1, so the field is now read by name
+                                      # and an absent or non-positive version is
+                                      # refused rather than guessed.
+                                      operation_version=_require_operation_version(
+                                          getattr(submission, 'operation', None)),
                                       resource_type=submission.resource.resource_type,
                                       resource_key=submission.resource.resource_key,
                                       intent=submission.intent,
@@ -1199,6 +1206,26 @@ def _sha256(payload: bytes) -> str:
 # --------------------------------------------------------------------------- #
 # C2: the transport adapter the REAL outbox calls
 # --------------------------------------------------------------------------- #
+def _require_operation_version(operation):
+    """Read the operation version from the domain operation, refusing to invent one.
+
+    SC02. The real field is ``OperationIdentity.operation_version``. A ``getattr`` with
+    a default could not distinguish "the submission says version 1" from "the
+    submission says nothing", and the wrong field name made every operation version 1
+    while still looking successful. Both failures are closed here: the field is read by
+    its real name, and a missing, absent or non-positive value is a definite refusal.
+    """
+    version = getattr(operation, 'operation_version', None)
+    if version is None:
+        raise ValueError(
+            'the submission operation does not state an operation_version; a command '
+            'must not be issued at an invented version')
+    if type(version) is not int or version < 1:
+        raise ValueError(
+            f'operation_version {version!r} is not a positive integer')
+    return version
+
+
 class _OutboxTransportAdapter:
     """Adapts ``TransportPort`` to the adapter contract ``f03_outbox.dispatch`` wants.
 
@@ -1237,17 +1264,93 @@ class _OutboxTransportAdapter:
                 'adapter asked to send a different command than its claim')
 
         row = self._conn.execute(
-            "SELECT wire_payload, wire_payload_sha256, wire_sha256, expires_at_utc "
+            "SELECT wire_payload, wire_payload_sha256, wire_sha256, expires_at_utc, "
+            "       wire_session_id "
             "FROM f03_command_ledger WHERE command_id=?", (self._command_id,)).fetchone()
         if row is None or row[0] is None:
             raise outbox.DispatchInterrupted(
                 'persisted issued wire is absent; refusing to transmit anything else')
 
-        payload = bytes(row[0])
-        digest = _sha256(payload)
-        if digest != row[1] or row[1] != row[2]:
+        # SC01. ``wire_payload`` is the RFC 8785 canonicalisation of the F01 **content**
+        # envelope -- the issuance record, not the transmitted message. F01's own
+        # ``validate_message`` only ever accepts the complete wrapper
+        # ``{session_id, content, sha256}``. Handing the bare content to
+        # ``OutboundFrame.for_command`` therefore put on the wire something no conforming
+        # F01 peer would validate. The wrapper is reconstructed here, from the durable
+        # issuance snapshot and nothing else: no current session is read, and no caller
+        # argument contributes, so a replacement authority cannot change what this
+        # command's bytes mean.
+        content_bytes = bytes(row[0])
+        content_sha = _sha256(content_bytes)
+        if content_sha != row[1] or row[1] != row[2]:
             raise outbox.DispatchInterrupted(
                 'persisted issued wire is internally inconsistent')
+
+        import json as _json
+
+        import rfc8785 as _rfc8785
+
+        from iot import f01_contracts as _F01
+        from iot import f03_wire as _wire
+
+        try:
+            content = _json.loads(content_bytes.decode('utf-8'))
+        except Exception as exc:              # noqa: BLE001
+            raise outbox.DispatchInterrupted(
+                'persisted issuance snapshot is unreadable; refusing to transmit a '
+                'message whose wrapper cannot be reconstructed') from exc
+        if not isinstance(content, dict):
+            raise outbox.DispatchInterrupted(
+                'persisted issuance snapshot is not an F01 content envelope')
+
+        # The content digest is re-derived, so a consistently edited payload and digest
+        # pair is still caught before anything is framed.
+        try:
+            recomputed = _wire.wire_command_digest(content)
+            canonical = _rfc8785.dumps(content)
+        except Exception as exc:              # noqa: BLE001
+            raise outbox.DispatchInterrupted(
+                'persisted issuance snapshot is not canonically encodable') from exc
+        if recomputed != row[2] or canonical != content_bytes:
+            raise outbox.DispatchInterrupted(
+                'persisted issuance snapshot does not re-derive to its recorded digest; '
+                'the wrapper it implies is not the message that was issued')
+
+        session_id = row[4]
+        if not session_id:
+            raise outbox.DispatchInterrupted(
+                'the durable issuance snapshot names no session; a command that cannot '
+                'state the authority it was issued under must not be transmitted')
+
+        wrapper = {'session_id': str(session_id), 'content': content,
+                   'sha256': recomputed}
+        try:
+            transmitted = _rfc8785.dumps(wrapper)
+        except Exception as exc:              # noqa: BLE001
+            raise outbox.DispatchInterrupted(
+                'the reconstructed wrapper is not canonically encodable') from exc
+
+        # Validate with the SAME F01 validator the receiving device uses, before the
+        # bytes reach the transport. ``expected_deployment`` comes from the issuance
+        # snapshot itself because this is a self-consistency check of the issued
+        # message, not an authorization decision; the outbox's own authority,
+        # disposition and expiry gates have already run.
+        try:
+            validated = _F01.validate_message(
+                transmitted,
+                expected_deployment=_F01.Deployment(content['mode'],
+                                                     content['environment']),
+                expected_protocol_version=_F01.PROTOCOL_VERSION_V3)
+        except Exception as exc:              # noqa: BLE001
+            raise outbox.DispatchInterrupted(
+                f'the reconstructed F01 wrapper does not validate: '
+                f'{type(exc).__name__}: {str(exc)[:160]}') from exc
+        if validated.kind != 'command' or validated.content_sha256 != recomputed:
+            raise outbox.DispatchInterrupted(
+                'the validated wrapper is not this command\'s F01 v3 command message')
+
+        payload = transmitted
+        digest = _sha256(payload)
 
         # CP02 A4, two corrections at the same site:
         #
@@ -1283,6 +1386,13 @@ class _OutboxTransportAdapter:
             raise outbox.DispatchInterrupted(
                 f'transport reported an indeterminate outcome {result.outcome!r}')
 
+        # ``content_sha256`` is the F01 digest of the **content** envelope; it is what
+        # the ledger records and what receipts correlate on. ``transmitted_bytes_sha256``
+        # is the digest of the bytes that actually left, which is the **wrapper**. They
+        # cover different preimages and are never interchangeable, so neither is
+        # reported under the other's name.
         self.sent.append({'command_id': self._command_id, 'attempt_no': attempt_no,
-                          'wire_sha256': digest, 'topic': self._topic})
+                          'content_sha256': row[2],
+                          'transmitted_bytes_sha256': digest,
+                          'topic': self._topic})
         return None

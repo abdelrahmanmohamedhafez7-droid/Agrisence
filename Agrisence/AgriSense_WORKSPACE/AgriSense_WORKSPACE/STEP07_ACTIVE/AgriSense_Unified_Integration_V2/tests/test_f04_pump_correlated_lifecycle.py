@@ -225,10 +225,59 @@ def test_C02_1_one_identity_survives_every_stage_of_the_connected_lifecycle(
                 f'neither the outbox adapter nor the transport recorded a transmission; '
                 f'counters={counters.as_dict()} observations='
                 f'{[(o.phase, o.detail) for o in runtime.observations]}')
+            # SC01. Two digests, two preimages, and the distinction is the point:
+            #
+            #   ``wire_sha``      = F01 digest of the issued **content** envelope, which
+            #                       is what the ledger records and what receipts
+            #                       correlate to (``TRANSMITTED_CONTENT_SHA256``);
+            #   ``sent[...]['wire_sha256']`` = digest of the bytes that actually left,
+            #                       which is the complete F01 **wrapper**
+            #                       (``TRANSMITTED_WRAPPER_BYTES_SHA256``).
+            #
+            # CP03 put the bare content on the wire, which made these two values equal
+            # by accident -- and made the message something no conforming F01 peer
+            # would validate. Equality is therefore NOT evidence of correctness; the
+            # control that matters is that the transmitted bytes are a WRAPPER around
+            # exactly the issued content, and that they validate as F01 v3.
+            import hashlib as _h
+
+            import rfc8785 as _rfc
+
+            from iot import f01_contracts as _F01
+            from iot import f03_wire as _wire
+
             digests = [f.get('wire_sha256') for f in sent]
-            assert wire_sha in digests, (
-                f'no transmitted frame matches the issued wire {wire_sha}; sent were '
-                f'{digests}')
+            assert len(digests) == 1, f'expected one transmitted frame, got {digests}'
+            assert digests[0] != wire_sha, (
+                'the transmitted bytes digest EQUALS the issued content digest, which '
+                'means the bare content (not the F01 wrapper) went on the wire: '
+                f'{digests[0]}')
+
+            ledger_row = ledger.execute(
+                'SELECT wire_payload, wire_session_id FROM f03_command_ledger '
+                ' WHERE command_id=?', (command_id,)).fetchone()
+            issued_content = json.loads(bytes(ledger_row[0]).decode('utf-8'))
+            rebuilt_wrapper = {'session_id': str(ledger_row[1]),
+                               'content': issued_content, 'sha256': wire_sha}
+            rebuilt_bytes = _rfc.dumps(rebuilt_wrapper)
+            assert _h.sha256(rebuilt_bytes).hexdigest() == digests[0], (
+                'the transmitted frame is not the F01 wrapper reconstructed from the '
+                'durable issuance snapshot')
+            # The claim that matters: the bytes the broker PUBACKed parse through the
+            # normal F01 validator as this command's v3 command message.
+            # The expected deployment comes from the message itself: this is a
+            # self-consistency check of the transmitted wrapper, not an authorization
+            # decision, and no deployment is asserted into existence here.
+            valid = _F01.validate_message(
+                rebuilt_bytes,
+                expected_deployment=_F01.Deployment(
+                    issued_content['mode'], issued_content['environment']),
+                expected_protocol_version=_F01.PROTOCOL_VERSION_V3)
+            assert valid.kind == 'command', valid.kind
+            assert valid.session_id == str(ledger_row[1])
+            assert valid.body.command_id == command_id
+            assert valid.content_sha256 == wire_sha, (
+                'the validated wrapper does not carry the issued content digest')
 
             # SENT is not execution. The outbox having sent proves transmission, not
             # that the device did anything.

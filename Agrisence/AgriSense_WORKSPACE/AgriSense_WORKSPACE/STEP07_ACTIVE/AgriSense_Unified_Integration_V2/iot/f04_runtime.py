@@ -568,6 +568,13 @@ class ContinuousRuntime:
         behaviour-preserving: ``_pump_ingress`` calls exactly this method.
         """
         kind = getattr(delivery, 'delivery_kind', None)
+        # Direction is an independent transport boundary: a kind routed by a
+        # downstream owner must still be explicitly admissible on ingress.
+        if kind not in _INBOUND_KINDS:
+            self._counters.ingress_refused += 1
+            self._record(index, 'ingest', kind=kind, admitted=False,
+                         reason='unsupported_delivery_kind', stage='transport')
+            return
         try:
             # C1: F04's accepted inbound kinds are telemetry, heartbeat, ack and result
             # (plus capture_status on the camera path). There is no accepted inbound
