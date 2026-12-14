@@ -1,0 +1,285 @@
+{
+  "entry": {
+    "entry": "6d39b179b528661e1c2e4679153f19087d2e94f7",
+    "entry_manifest_verified": 460,
+    "local_initial_head": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+    "previous_R2_object_available": false,
+    "preexisting_files_differing_from_official": [
+      {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/CENTRAL_REVIEW_PACKET.md",
+        "old_bytes": 51168,
+        "old_sha256": "18118bc88cbfffbded69629d8fcb1ffde449109a646b1e75bcbd0b48d44e3919",
+        "official_sha256": "c6c6712190e597f79aa6e308c925dbcd10e660aec07e062d4500cc4095cdf0f3"
+      },
+      {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/CHANGELOG.md",
+        "old_bytes": 51668,
+        "old_sha256": "475153b40b0eac7ce3b23e40d5914bf66c68d575933c4afb023676786c00aa15",
+        "official_sha256": "8d3b02fbf33da3c152f80c451e9ebaa840cf6100ea27b6a157c97901b12ec6d1"
+      },
+      {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/HANDOFF_MANIFEST.json",
+        "old_bytes": 139103,
+        "old_sha256": "95faf89674692a4d23561ddd21e37c2d2f868a54fbeed8315b86fb7b2f46b132",
+        "official_sha256": "ee3f9fce0e3272554a3b87e6c4fa37e2a4211045b90240c06d1ac9a0c3c63482"
+      },
+      {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/README.md",
+        "old_bytes": 51647,
+        "old_sha256": "f154fd0de6446777c4b6ad3c8837bff91b6eb2c77551cde99d0cd714ead477fd",
+        "official_sha256": "26cb3e569c765829443dbf072f08ca75d300be94ecbe97d7170551656cd87534"
+      },
+      {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/RECOVERY.md",
+        "old_bytes": 52442,
+        "old_sha256": "131e435ca8048289e0d9a4be49270c9594cbd32b7de6894e32b16a0a2227e81c",
+        "official_sha256": "6ea6959c42ce18a337d466452a00b96967e546599125f5fff689be145a88643c"
+      },
+      {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/STATUS.json",
+        "old_bytes": 16502,
+        "old_sha256": "7182444db51a7bd7eeeab84579bf27ce6159da369ce5d11613eb6d138ec03927",
+        "official_sha256": "2c6293edf8f8e5c7a4f971d6049cf8c2ff2d3b43c5d342c263e9eaaeb62cd353"
+      },
+      {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/STATUS.md",
+        "old_bytes": 30875,
+        "old_sha256": "270b4ceb0c573dbe9c4b1c85710e69bd0485cc4f89f74195da948b833a56f821",
+        "official_sha256": "fbbe726f994eb947be07d3db5e437d332da5e009ac915a2deb28283d22f9c5c8"
+      },
+      {
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/vectors/invalid/invalid-utf8.wire",
+        "old_bytes": 3,
+        "old_sha256": "83d544ccc223c057d2bf80d3f2a32982c32c3c0db8e2674820da5064783fb097",
+        "official_sha256": "a8100ae6aa1940d0b663bb31cd466142ebbdbd5187131b92d93818987832eb89"
+      }
+    ],
+    "preexisting_backup": "/tmp/cp08-preexisting-P4.tar.gz",
+    "backup_sha256": "ece22cc41f582d90a3eb80ba6bd472bb5d7305e116af8dace9a74b29d8befba6",
+    "recovery_commit": "6db2b54ba305313fdfe521d664cc6b8dd5eafda2",
+    "recovery_tree": "35b6e80da60806dcf9742d8295f17358ae35912d",
+    "ancestry": "Exact official-entry equivalent full tree on current Arena branch; recovery parent is BASE, not official parent. Official ancestry retained in isolated audit repository, not claimed as local ancestry."
+  },
+  "source": "Pristine isolated Git repository populated exclusively from fetched official published ancestry; no alternates, original temp bundle or old ZIP",
+  "scratch_repository": "/tmp/cp08-official-recovery-apy2201t/official",
+  "complete_package": {
+    "files": 219,
+    "manifest_entries": 218,
+    "archive_bytes": 1215527,
+    "archive_sha256": "081076191d57119de5077a55ca76d8f56c7435938a3df9fac7d443090668599d"
+  },
+  "bundle": {
+    "bytes": 799709,
+    "sha256": "82129bd14a2b2d5620faef1005aebda1d165908e49f4990bb4a6825c9c4da9a2",
+    "status": "PASS"
+  },
+  "guide": {
+    "bytes": 103048,
+    "sha256": "b6966664fd0f8d216183b70f38bd3a012b9348b4467f77a7facb556ed0be43c0"
+  },
+  "all_extracted_members_verified": 219,
+  "binary_ff": "PASS exact1byte ff",
+  "portable": {
+    "passed": 17,
+    "total": 17
+  },
+  "package_controls": {
+    "passed": 13,
+    "total": 13
+  },
+  "transport_controls": {
+    "passed": 2,
+    "total": 2
+  },
+  "actual_git_object_recovery": "PASS",
+  "CP06": {
+    "unique": 91,
+    "passed": 91,
+    "failed": 0,
+    "blocked": 0,
+    "exit_code": 0
+  },
+  "team_participant_usability": "NOT_PERFORMED",
+  "target_build": "NOT_EXECUTED",
+  "live_and_physical": "NOT_ESTABLISHED",
+  "implementation_coverage_audit": {
+    "chapters": 35,
+    "requirements": 103,
+    "intended_hardware_components": 26,
+    "verified_as_built_count": 0,
+    "modules": {
+      "main_node": 13,
+      "camera_node": 9,
+      "shared": 4
+    },
+    "user_journeys": 6,
+    "work_packages": 12,
+    "raw_vectors": 45,
+    "authoritative_acceptance_records": [
+      {
+        "path": "evidence/CP01_INDEPENDENT_CENTRAL_ACCEPTANCE.json",
+        "bytes": 2515,
+        "sha256": "f42d0dca54737b7c9d9cc1697dfd1e038400937afe895204f1c5c0c997759575",
+        "decision": "CP01_ACCEPTED_WITH_DOCUMENTED_QUALIFICATIONS",
+        "scope": "SOURCE_AND_INTERFACE_CENSUS_ONLY",
+        "accepted_candidate_commit": "ab4131fcc11969a0d65070cfd0473d8ed46a0372",
+        "accepted_candidate_tree": "3dede71b95ce447d0eb7819483cbfde7b6b9db02",
+        "qualifications": null
+      },
+      {
+        "path": "evidence/CP02_INDEPENDENT_CENTRAL_ACCEPTANCE.json",
+        "bytes": 4415,
+        "sha256": "d31dba5fd01d3171571aff79d4a835aa22114dcdcfb682ce9b16fb7c65c0e220",
+        "decision": "CP02_ACCEPTED_DEVELOPMENT_REFERENCE_WITH_DOCUMENTED_QUALIFICATIONS",
+        "scope": "VERSIONED_DEVELOPMENT_PROTOCOL_WIRE_CONTRACTS_ONLY",
+        "accepted_candidate_commit": "88dc10396aca047f39d1cda75242d86dbcdad822",
+        "accepted_candidate_tree": "8b2a5a321e4e8cc17d4e0005ea1fd32cce409b62",
+        "qualifications": null
+      },
+      {
+        "path": "evidence/CP03_INDEPENDENT_CENTRAL_ACCEPTANCE.json",
+        "bytes": 3763,
+        "sha256": "28c9b704f7b829220bd844a0ea37a280d89f199d14c03cc77b1fa7caa9996136",
+        "decision": "CP03_ACCEPTED_ARCHITECTURE_DESIGN_WITH_DOCUMENTED_QUALIFICATIONS",
+        "scope": "HARDWARE_MEASUREMENT_AND_TWO_FIRMWARE_ARCHITECTURE_DESIGN_ONLY",
+        "accepted_candidate_commit": "69deaec51a93cb02a1953c3a9ddecd7ae5ddb73f",
+        "accepted_candidate_tree": "69e3ca94309bb5c87d11e977b13a98b7c6a805f4",
+        "qualifications": null
+      },
+      {
+        "path": "evidence/CP04_INDEPENDENT_CENTRAL_ACCEPTANCE.json",
+        "bytes": 2790,
+        "sha256": "32aa6988d069952d436488069e20707f8783440ac2ba3f3c47a4969582e44b69",
+        "decision": "CP04_ACCEPTED_MOCK_DESIGN_WITH_DOCUMENTED_QUALIFICATIONS",
+        "scope": "INERT_HOST_REFERENCE_AND_LOCAL_SAFETY_DESIGN_ONLY",
+        "accepted_candidate_commit": "5d04e9a64a32bb3c5a2898d77b80d001f09f63c4",
+        "accepted_candidate_tree": "ce64ceb892c989a89199d355b52969fe03144fe8",
+        "qualifications": [
+          "Synthetic prevalidated claims; strict BASE parser not rerun.",
+          "No real HAL, physical output, target compilation, verified hardware persistence or physical safety qualification.",
+          "Retained mock snapshot recovery is not proof of durable target persistence or a physical release mechanism.",
+          "No final shared contract acceptance; SC01-SC04 pending; TTL-01 accepted only within General Central supplementary scope; independent absolute expiry mandatory."
+        ]
+      },
+      {
+        "path": "evidence/CP05_INDEPENDENT_CENTRAL_ACCEPTANCE.json",
+        "bytes": 3129,
+        "sha256": "6a32e2c9ae1285f0acf16eee7f11de53a81fe7747f1dde572fb4a3a7bbf2749c",
+        "decision": "CP05_ACCEPTED_CAMERA_INDICATOR_MOCK_DESIGN_WITH_DOCUMENTED_QUALIFICATIONS",
+        "scope": "CAMERA_AND_INDICATOR_DESIGN_AND_INERT_HOST_REFERENCE_ONLY",
+        "accepted_candidate_commit": "d4db879122fce7ab5ebe2b5bb8477ec704df30ba",
+        "accepted_candidate_tree": "a82b88d79c61b8d36b0719b78fe339684ece9c72",
+        "qualifications": [
+          "Synthetic prevalidated claims and injected decoder/authority proofs; no strict F01 parser, actual JPEG decoding, G03 durable backend admission, live transport or hardware qualification established by CP05.",
+          "Clock and attempt recovery reference is not proof of native durable persistence.",
+          "SC01-SC04 final acceptance and canonical runtime pending; TTL-01 supplementary acceptance only; G03/G04/F05 pending."
+        ]
+      },
+      {
+        "path": "evidence/CP06_INDEPENDENT_CENTRAL_ACCEPTANCE.json",
+        "bytes": 3813,
+        "sha256": "608f63f05ac3b97b28ebd70f39db5ea79312b80fe4f6e9510c79c776c2ee3768",
+        "decision": "CP06_ACCEPTED_BOUNDED_DEVELOPMENT_CONFORMANCE_WITH_DOCUMENTED_QUALIFICATIONS",
+        "scope": "FINITE_INERT_HOST_DEVELOPMENT_CONFORMANCE_AND_TEAM_TEST_KIT_ONLY",
+        "accepted_candidate_commit": "88c47eed98739187139fa3bf178f707df8e50f29",
+        "accepted_candidate_tree": "5e9aaeea893cca95a1cc5c8b2a2dfb5b4013863a",
+        "qualifications": [
+          "Original R1/R2/R3 Arena commit objects are not established as remotely available; local original history diverged from publication ancestry. Original IDs and byte-identical evidence retained. The pinned historical Git-object checks may block in a fresh clone; CP07 must explicitly document and address team-side evidence reproducibility without misrepresenting the accepted verifier.",
+          "No native target firmware, live broker, backend interoperability, physical actuation or final shared contract qualification established.",
+          "SC01-SC04, final shared source, canonical runtime and G03/G04/F05 pending; TTL-01 supplementary only; device absolute expiry mandatory."
+        ]
+      },
+      {
+        "path": "evidence/CP07_INDEPENDENT_CENTRAL_ACCEPTANCE.json",
+        "bytes": 3983,
+        "sha256": "94803382cd2ee82e3832b90165d2cbcf1c2e8466d7c355f3296a90ee5bfd73e5",
+        "decision": "CP07_ACCEPTED_COMPLETE_DURABLE_DEVELOPMENT_HANDOFF_WITH_DOCUMENTED_QUALIFICATIONS",
+        "scope": "COMPLETE_DURABLE_DEVELOPMENT_HANDOFF_ONLY",
+        "accepted_candidate_commit": "c9a63b1be153917060337f0a6fdaf2a31237e6f0",
+        "accepted_candidate_tree": "292119b012bdec2a2e57f77f3ffbfe87d6cb68b2",
+        "qualifications": [
+          "Standalone PATH A verifies integrity and development coverage; not full CP06 execution, target, live or physical qualification.",
+          "Exact bundle bytes independently reconstructed. Arena recorded actual isolated BASE-seeded bundle import and R1/R2 availability. Central could not reproduce actual import without BASE objects in isolated patch workspace.",
+          "Package version and qualification files describe the exact CP07 candidate; authoritative acceptance is recorded separately to preserve candidate bytes. CP08 final audit and team release disposition pending.",
+          "SC01-SC04, final shared source, canonical runtime and G03/G04/F05 pending; TTL-01 supplementary only; device absolute expiry mandatory.",
+          "No actual independent team participant usability study."
+        ]
+      }
+    ],
+    "CP00": "Accepted per binding Independent Central CP08 directive; no distinct CP00 acceptance file is present; not invented",
+    "implementation_topics": [
+      {
+        "topic": "Node split and responsibilities",
+        "chapters": [
+          2,
+          3,
+          8,
+          9,
+          10,
+          11
+        ]
+      },
+      {
+        "topic": "Measurement and calibration",
+        "chapters": [
+          5,
+          6,
+          30
+        ]
+      },
+      {
+        "topic": "Identity, security and strict wire validation",
+        "chapters": [
+          12,
+          13,
+          14
+        ]
+      },
+      {
+        "topic": "Admission, pump, independent window resources and safety",
+        "chapters": [
+          16,
+          17,
+          18,
+          19
+        ]
+      },
+      {
+        "topic": "Restart and recovery",
+        "chapters": [
+          20,
+          23,
+          34
+        ]
+      },
+      {
+        "topic": "Camera capture, transfer, receipt and indicators",
+        "chapters": [
+          21,
+          22
+        ]
+      },
+      {
+        "topic": "Roadmap, development verification and team returns",
+        "chapters": [
+          26,
+          27,
+          28,
+          29,
+          31,
+          32
+        ]
+      },
+      {
+        "topic": "Outstanding qualified hardware/shared decisions",
+        "chapters": [
+          7,
+          25,
+          30,
+          33
+        ]
+      }
+    ],
+    "scope": "Coverage of accepted development guidance, not implemented firmware, target build, independently verified as-built hardware or participant usability"
+  }
+}

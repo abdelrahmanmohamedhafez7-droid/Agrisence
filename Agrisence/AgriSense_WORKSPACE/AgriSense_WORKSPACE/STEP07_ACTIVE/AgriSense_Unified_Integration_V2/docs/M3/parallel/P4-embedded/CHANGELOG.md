@@ -707,3 +707,11 @@ LANE_ACCEPTED=false
 PROJECT_ACCEPTED=false
 FIRMWARE_CONTRACT_FREEZE=false
 LIVE_INTEROPERABILITY_ACCEPTED=false
+
+## CP08 final recovery audit candidate
+
+Status: CP08_FINAL_AUDIT_CANDIDATE_READY_FOR_CENTRAL_REVIEW. CP00–CP07 accepted within documented scopes; CP08_ACCEPTED=false, LANE_ACCEPTED=false, PROJECT_ACCEPTED=false. See P4_GENERAL_CENTRAL_HANDOFF.md and evidence/CP08_FINAL_RELEASE_RECEIPT.json. Exact official entry6d39b179b528661e1c2e4679153f19087d2e94f7 was recovered as an equivalent full tree on the fixed Arena branch; initial local HEAD was BASE, previous R2 object unavailable, ancestry explicitly different. All final tests used fresh direct official-remote source in an isolated repository, not prior temporary artifacts.
+
+Frozen guide/ZIP/bundle identities unchanged. Actual PATH A17/17, package controls13/13, transport controls2/2; separate actual unchanged CP06 unified execution ONCE91/91,17/17 controls,0 failures/blocks/skips,exit0 under Python3.11.2/rfc8785==0.1.4. All454 immutable accepted-entry files remain unchanged. A shallow local-source preflight bundle verification failed on a missing BASE ancestor; a fresh full official-remote repository resolved the prerequisite without verifier/bundle edits. No earlier campaigns or new production/physical work.
+
+Recommendation: final lane acceptance for development handoff ONLY, pending Independent Central approval/publication. All shared/canonical/SC01–SC04/G03/G04/F05 and target/live/physical qualifications remain pending or not established; TTL01 supplementary accepted and absolute expiry mandatory. No actual team participant usability claim or merge authorization. NEXT_ACTION=P4_CP08_INDEPENDENT_FINAL_LANE_ACCEPTANCE.

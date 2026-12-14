@@ -1,0 +1,29 @@
+{
+  "official_entry": "6d39b179b528661e1c2e4679153f19087d2e94f7",
+  "accepted_entry_files": 461,
+  "immutable_accepted_entry_files_verified": 454,
+  "prior_evidence_and_acceptance_records": "BYTE_IDENTICAL",
+  "models": {
+    "conformance/actuation_reference/model.py": "b4c1a43c9629ff1e94299d01fcb1de354d13f4c5",
+    "conformance/camera_indicator_reference/model.py": "4e544291e3a70828b9bb5fb7c159225668674ef9"
+  },
+  "CP06_verifier": "BYTE_IDENTICAL",
+  "source_schema_pins_verified_in_fresh_official_repository": 25,
+  "raw_vectors": 45,
+  "separate_JCS_probe": "BYTE_IDENTICAL",
+  "ff": {
+    "bytes": 1,
+    "hex": "ff",
+    "base64": "/w==",
+    "sha256": "a8100ae6aa1940d0b663bb31cd466142ebbdbd5187131b92d93818987832eb89",
+    "blob": "ce542efaa5124a0437f0c4db329d7ec4b7ba70a7"
+  },
+  "frozen_assembler_and_transport_chunks": "BYTE_IDENTICAL",
+  "full_BASE_and_official_entry_scope": "P4_ONLY_NONTRUNCATED",
+  "allowed_modifications": "Only seven maintenance records,new CP08 evidence,and P4_GENERAL_CENTRAL_HANDOFF.md",
+  "bounded_secret_scan": "PASS no private-key/token shaped matches; not universal proof",
+  "unexpected_new_binary_scan": "PASS UTF8 text only; ZIP/bundle outside Git",
+  "whitespace": "PASS git diff --check BASE and entry; trailing whitespace checks on all modified/new text",
+  "manifest_postcommit_verification": "Recorded in external transfer receipt, excluding self-reference",
+  "no_remote_write": true
+}

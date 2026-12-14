@@ -1,0 +1,101 @@
+{
+  "checkpoint": "P4_CP08_FINAL_RECOVERY_AND_LANE_HANDOFF",
+  "accepted_CP07_candidate": {
+    "commit": "c9a63b1be153917060337f0a6fdaf2a31237e6f0",
+    "tree": "292119b012bdec2a2e57f77f3ffbfe87d6cb68b2"
+  },
+  "official_CP07_acceptance_entry": {
+    "commit": "6d39b179b528661e1c2e4679153f19087d2e94f7",
+    "tree": "35b6e80da60806dcf9742d8295f17358ae35912d",
+    "parent": "c9a63b1be153917060337f0a6fdaf2a31237e6f0",
+    "manifest_blob": "1e16c558b493c2bf0a747a00d0d333ceb76964e0"
+  },
+  "frozen_guide": {
+    "path": "handoff/AgriSense_Embedded_Team_Implementation_Guide_v0.1.0.md",
+    "bytes": 103048,
+    "sha256": "b6966664fd0f8d216183b70f38bd3a012b9348b4467f77a7facb556ed0be43c0"
+  },
+  "frozen_complete_ZIP": {
+    "files": 219,
+    "manifest_entries": 218,
+    "bytes": 1215527,
+    "sha256": "081076191d57119de5077a55ca76d8f56c7435938a3df9fac7d443090668599d"
+  },
+  "frozen_bundle": {
+    "bytes": 799709,
+    "sha256": "82129bd14a2b2d5620faef1005aebda1d165908e49f4990bb4a6825c9c4da9a2",
+    "transport_chunks": 9,
+    "prerequisite": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3"
+  },
+  "recovery_performed_by": "Arena executor in fresh isolated official remote-backed Git repository; not a new independent human participant study",
+  "actual_recovery_results": {
+    "portable_checks": {
+      "passed": 17,
+      "total": 17
+    },
+    "package_controls": {
+      "passed": 13,
+      "total": 13
+    },
+    "transport_controls": {
+      "passed": 2,
+      "total": 2
+    },
+    "Git_bundle_verify_fetch_and_R1_R2": "PASS",
+    "CP06_unified": {
+      "invocations": 1,
+      "unique_checks": 91,
+      "passed": 91,
+      "failed": 0,
+      "blocked": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "negative_controls_passed": 17,
+      "negative_controls_executed": 17
+    },
+    "CP01_CP05_campaigns": "NOT_RERUN"
+  },
+  "qualification_boundaries": {
+    "SC01_SC04_FINAL_ACCEPTANCE": "PENDING",
+    "TTL01_SUPPLEMENTARY_SCOPE": "ACCEPTED",
+    "CANONICAL_RUNTIME_QUALIFICATION": "PENDING",
+    "FINAL_SHARED_CONTRACT_ISSUANCE": "PENDING",
+    "DEVICE_SIDE_ABSOLUTE_EXPIRY_VALIDATION": "MANDATORY",
+    "G03_G04_F05": "PENDING",
+    "TARGET_BUILD_STATUS": "NOT_EXECUTED",
+    "TARGET_CONFORMANCE_STATUS": "NOT_ESTABLISHED",
+    "LIVE_INTEROPERABILITY_STATUS": "NOT_ESTABLISHED",
+    "PHYSICAL_QUALIFICATION_STATUS": "NOT_ESTABLISHED",
+    "firmware_contract_freeze": false,
+    "live_interoperability_accepted": false,
+    "physical_qualified": false,
+    "CP07_ACCEPTED": true,
+    "CP08_ACCEPTED": false,
+    "LANE_ACCEPTED": false,
+    "PROJECT_ACCEPTED": false,
+    "MERGE_AUTHORIZED": false,
+    "team_participant_usability": "NOT_PERFORMED"
+  },
+  "reproduction": {
+    "source": "Use a full non-shallow repository with exact official entry 6d39b179b528661e1c2e4679153f19087d2e94f7 and its required source/schema objects. An incomplete BASE ancestor chain can make Git bundle verification fail even when BASE exists.",
+    "P4_directory": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded",
+    "steps": [
+      "From P4 directory: python3 handoff/tools/build_team_package.py --output <new-external-dir> --zip <external-archive.zip>",
+      "From P4 directory: python3 handoff/tools/restore_provenance_bundle.py --output <new-external-bundle>",
+      "Authenticate ZIP, guide and bundle against frozen identities in this receipt. Extract ZIP into an empty directory.",
+      "Run extracted tools/verify_team_handoff.py with outputs outside package, then --negative-controls. Run source handoff/tools/restore_provenance_bundle.py --negative-controls separately.",
+      "In an isolated full official repository: git bundle verify <restored-bundle>; git fetch <restored-bundle> HEAD; git cat-file -e <original-R1>^{commit}; git cat-file -e <original-R2>^{commit}. Do not advance a branch.",
+      "Use isolated Python3.11 with rfc8785==0.1.4. From repository root run unchanged Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/conformance/verify_p4_development_package.py --results <external-result.json>. Keep package, mutation and CP06 populations separate."
+    ],
+    "prerequisites": {
+      "BASE": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
+      "CP05_entry": "ace3699447c407981b04b54a3f88ece5f962dd09",
+      "original_R1": "02b357f066d7eaf0fe49b4f5da11033a8f035391",
+      "original_R2": "76012aebc853ca05cfb214b81419173082c93cff"
+    },
+    "missing_prerequisites": "BLOCKED, never replaced with unconditional success; byte/hash mismatch is failure"
+  },
+  "recommendation": "Recommend Independent Central final lane acceptance within development handoff scope ONLY; not yet lane accepted, no project/target/live/physical/deployment/merge approval",
+  "next_action": "P4_CP08_INDEPENDENT_FINAL_LANE_ACCEPTANCE",
+  "postcommit_qualification": "Final local commit/tree/parent and isolated-index patch reconstruction are recorded in external CP08 transfer receipt to avoid manifest self-reference"
+}

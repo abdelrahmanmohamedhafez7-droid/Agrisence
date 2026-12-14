@@ -1,0 +1,239 @@
+{
+  "portable": {
+    "checkpoint": "P4_CP07_R2_DURABLE_HANDOFF_CLOSURE",
+    "qualification": "PATH A integrity and guide coverage only, not CP06 91 checks or physical conformance",
+    "unique_check_ids": 17,
+    "executed": 17,
+    "passed": 17,
+    "failed": 0,
+    "blocked": 0,
+    "skipped": 0,
+    "checks": [
+      {
+        "test_id": "CP07-COVERAGE",
+        "outcome": "passed",
+        "actual_observation": {
+          "entries": 218,
+          "files": 219
+        },
+        "error": null
+      },
+      {
+        "test_id": "CP07-HASHES",
+        "outcome": "passed",
+        "actual_observation": "all listed bytes/size/SHA256 match; manifest authenticates only with external receipt",
+        "error": null
+      },
+      {
+        "test_id": "CP07-JSON",
+        "outcome": "passed",
+        "actual_observation": 72,
+        "error": null
+      },
+      {
+        "test_id": "CP07-VECTORS",
+        "outcome": "passed",
+        "actual_observation": 45,
+        "error": null
+      },
+      {
+        "test_id": "CP07-JCS-PROBE",
+        "outcome": "passed",
+        "actual_observation": "exact JCS-only fixture, no RFC8785 execution claim",
+        "error": null
+      },
+      {
+        "test_id": "CP07-REFERENCES",
+        "outcome": "passed",
+        "actual_observation": 53,
+        "error": null
+      },
+      {
+        "test_id": "CP07-CHAPTERS",
+        "outcome": "passed",
+        "actual_observation": 35,
+        "error": null
+      },
+      {
+        "test_id": "CP07-TRACEABILITY",
+        "outcome": "passed",
+        "actual_observation": 103,
+        "error": null
+      },
+      {
+        "test_id": "CP07-SOURCE-MAPPING",
+        "outcome": "passed",
+        "actual_observation": 213,
+        "error": null
+      },
+      {
+        "test_id": "CP07-SCHEMA-METADATA",
+        "outcome": "passed",
+        "actual_observation": "3 exact schema bytes and 22 source-reference metadata; not schema/parser execution",
+        "error": null
+      },
+      {
+        "test_id": "CP07-TEAM-RETURNS",
+        "outcome": "passed",
+        "actual_observation": 6,
+        "error": null
+      },
+      {
+        "test_id": "CP07-GATES",
+        "outcome": "passed",
+        "actual_observation": {
+          "SC01_SC04_FINAL_ACCEPTANCE": "PENDING",
+          "TTL01_SUPPLEMENTARY_SCOPE": "ACCEPTED",
+          "CANONICAL_RUNTIME_QUALIFICATION": "PENDING",
+          "FINAL_SHARED_CONTRACT_ISSUANCE": "PENDING",
+          "DEVICE_SIDE_ABSOLUTE_EXPIRY_VALIDATION": "MANDATORY",
+          "G03_G04_F05": "PENDING",
+          "TARGET_BUILD_STATUS": "NOT_EXECUTED",
+          "TARGET_CONFORMANCE_STATUS": "NOT_ESTABLISHED",
+          "LIVE_INTEROPERABILITY_STATUS": "NOT_ESTABLISHED",
+          "PHYSICAL_QUALIFICATION_STATUS": "NOT_ESTABLISHED",
+          "firmware_contract_freeze": false,
+          "live_interoperability_accepted": false,
+          "physical_qualified": false,
+          "CP07_ACCEPTED": false,
+          "CP08_AUTHORIZED": false
+        },
+        "error": null
+      },
+      {
+        "test_id": "CP07-DEFAULTS",
+        "outcome": "passed",
+        "actual_observation": "nonconnectable config placeholders; portable verifier performs no device/network/Git/RFC execution",
+        "error": null
+      },
+      {
+        "test_id": "CP07-PACKAGE-CLASS",
+        "outcome": "passed",
+        "actual_observation": "COMPLETE",
+        "error": null
+      },
+      {
+        "test_id": "CP07-BUNDLE-PRESENCE",
+        "outcome": "passed",
+        "actual_observation": "COMPLETE",
+        "error": null
+      },
+      {
+        "test_id": "CP07-BUNDLE-DESCRIPTOR",
+        "outcome": "passed",
+        "actual_observation": "exact expected identity and prerequisite",
+        "error": null
+      },
+      {
+        "test_id": "CP07-BUNDLE-IDENTITY",
+        "outcome": "passed",
+        "actual_observation": "799709 exact bytes; not Git execution",
+        "error": null
+      }
+    ]
+  },
+  "package_negative_controls": {
+    "qualification": "13 isolated causal package controls (8 preserved plus 5 R2); transport controls reported separately",
+    "executed": 13,
+    "passed": 13,
+    "failed": 0,
+    "checks": [
+      {
+        "test_id": "CP07-MUTATION-missing_file",
+        "outcome": "passed",
+        "target_check": "CP07-COVERAGE",
+        "observed_target_failure": "AssertionError: missing or unexpected package file"
+      },
+      {
+        "test_id": "CP07-MUTATION-changed_payload",
+        "outcome": "passed",
+        "target_check": "CP07-HASHES",
+        "observed_target_failure": "AssertionError: byte/hash mismatch START_HERE.md"
+      },
+      {
+        "test_id": "CP07-MUTATION-bad_manifest_hash",
+        "outcome": "passed",
+        "target_check": "CP07-HASHES",
+        "observed_target_failure": "AssertionError: byte/hash mismatch ACCEPTED_SOURCE_INDEX.json"
+      },
+      {
+        "test_id": "CP07-MUTATION-altered_vector",
+        "outcome": "passed",
+        "target_check": "CP07-VECTORS",
+        "observed_target_failure": "AssertionError: original vector differs invalid-utf8"
+      },
+      {
+        "test_id": "CP07-MUTATION-invalid_json",
+        "outcome": "passed",
+        "target_check": "CP07-JSON",
+        "observed_target_failure": "JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 3 (char 2)"
+      },
+      {
+        "test_id": "CP07-MUTATION-unresolved_reference",
+        "outcome": "passed",
+        "target_check": "CP07-REFERENCES",
+        "observed_target_failure": "AssertionError: unresolved internal link START_HERE.md:nonexistent.md"
+      },
+      {
+        "test_id": "CP07-MUTATION-missing_requirement",
+        "outcome": "passed",
+        "target_check": "CP07-TRACEABILITY",
+        "observed_target_failure": "AssertionError: missing required handoff requirement"
+      },
+      {
+        "test_id": "CP07-MUTATION-qualification_promotion",
+        "outcome": "passed",
+        "target_check": "CP07-GATES",
+        "observed_target_failure": "AssertionError: invalid qualification promotion"
+      },
+      {
+        "test_id": "CP07-MUTATION-missing_bundle",
+        "outcome": "passed",
+        "target_check": "CP07-BUNDLE-PRESENCE",
+        "observed_target_failure": "AssertionError: complete bundle missing"
+      },
+      {
+        "test_id": "CP07-MUTATION-corrupted_bundle",
+        "outcome": "passed",
+        "target_check": "CP07-BUNDLE-IDENTITY",
+        "observed_target_failure": "AssertionError: decoded bundle identity mismatch"
+      },
+      {
+        "test_id": "CP07-MUTATION-incorrect_bundle_metadata",
+        "outcome": "passed",
+        "target_check": "CP07-BUNDLE-DESCRIPTOR",
+        "observed_target_failure": "AssertionError: bundle identity metadata mismatch"
+      },
+      {
+        "test_id": "CP07-MUTATION-complete_mislabeled_degraded",
+        "outcome": "passed",
+        "target_check": "CP07-PACKAGE-CLASS",
+        "observed_target_failure": "AssertionError: classification inconsistency"
+      },
+      {
+        "test_id": "CP07-MUTATION-degraded_mislabeled_complete",
+        "outcome": "passed",
+        "target_check": "CP07-PACKAGE-CLASS",
+        "observed_target_failure": "AssertionError: classification inconsistency"
+      }
+    ]
+  },
+  "transport_negative_controls": {
+    "executed": 2,
+    "passed": 2,
+    "failed": 0,
+    "checks": [
+      {
+        "test_id": "CP07-R2-TRANSPORT-missing_chunk",
+        "outcome": "passed",
+        "observed_failure": "missing or unexpected transport chunk"
+      },
+      {
+        "test_id": "CP07-R2-TRANSPORT-changed_chunk",
+        "outcome": "passed",
+        "observed_failure": "encoded chunk hash mismatch: bundle.part000.b64"
+      }
+    ]
+  },
+  "qualification": "Separate17/13/2 populations; not summed with CP06"
+}
