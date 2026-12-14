@@ -414,6 +414,7 @@ REFERENCE = _reference()
 
 OWNERSHIP_DIR_MODE = 0o700
 OWNERSHIP_RECORD = 'f03-ownership.json'
+RECOVERY_JOURNAL = 'f03-recovery-journal.json'
 
 
 def _check_owned_directory(root) -> Path:
@@ -543,9 +544,10 @@ class AdmittedLedger:
     """
 
     __slots__ = ('conn', 'root', 'assignment', '_lock', '_closed', '_owner_pid',
-                 '_consumer_guard', '_bound_consumer')
+                 '_consumer_guard', '_bound_consumer', '_recovery_journal_tail')
 
-    def __init__(self, conn, root, assignment, lock):
+    def __init__(self, conn, root, assignment, lock, recovery_journal_tail=None):
+        self._recovery_journal_tail = recovery_journal_tail
         self.conn = conn
         self.root = root
         self.assignment = assignment
@@ -661,10 +663,11 @@ class AdmittedLedger:
             try:
                 if uncertain is not None:
                     _write_ownership_record(self.root, fingerprint=None, interrupted=True,
-                                            state='interrupted')
+                                            state='interrupted', recovery_journal_tail=self._recovery_journal_tail)
                 else:
                     _write_ownership_record(self.root, fingerprint=fingerprint,
-                                            interrupted=False, state='released')
+                                            interrupted=False, state='released',
+                                            recovery_journal_tail=self._recovery_journal_tail)
             finally:
                 try:
                     self.conn.close()
@@ -680,6 +683,94 @@ class AdmittedLedger:
     def __exit__(self, *exc):
         self.close()
         return False
+
+
+def _assert_completed_recovery_journal(root) -> None:
+    """Block ordinary admission on an incomplete or malformed recovery journal.
+
+    This is only an admission interlock. It does not create a journal, verify
+    an authority signature, establish sender death, review cross-store state,
+    or authorize recovery. A future recovery executor must durably publish an
+    incomplete journal before it changes any baseline and must retain the audit.
+    """
+    import hashlib
+    import json
+
+    def refuse(message):
+        raise OwnershipRecordError('recovery journal: ' + message)
+
+    def object_no_duplicates(pairs):
+        out = {}
+        for key, value in pairs:
+            if key in out:
+                refuse('duplicate field')
+            out[key] = value
+        return out
+
+    def digest(value):
+        return (isinstance(value, str) and len(value) == 64 and
+                all(c in '0123456789abcdef' for c in value))
+
+    directory_fd = os.open(root, os.O_RDONLY | os.O_DIRECTORY | getattr(os, 'O_NOFOLLOW', 0) |
+                           getattr(os, 'O_CLOEXEC', 0))
+    try:
+        try:
+            fd = os.open(RECOVERY_JOURNAL, os.O_RDONLY | getattr(os, 'O_NOFOLLOW', 0) |
+                         getattr(os, 'O_CLOEXEC', 0) | getattr(os, 'O_NONBLOCK', 0),
+                         dir_fd=directory_fd)
+        except FileNotFoundError:
+            return
+        except OSError as exc:
+            raise OwnershipRecordError('recovery journal: cannot safely open') from exc
+        try:
+            before = os.fstat(fd)
+            if (not stat.S_ISREG(before.st_mode) or before.st_nlink != 1 or
+                    before.st_uid != os.geteuid() or before.st_mode & 0o077):
+                refuse('must be an owned private singly linked regular file')
+            if before.st_size > 1024 * 1024:
+                refuse('exceeds size limit')
+            with os.fdopen(fd, 'rb', closefd=False) as stream:
+                data = stream.read(1024 * 1024 + 1)
+            after = os.fstat(fd)
+            identity = lambda x: (x.st_dev, x.st_ino, x.st_size, x.st_mtime_ns, x.st_ctime_ns)
+            if identity(before) != identity(after) or len(data) != before.st_size:
+                refuse('changed while being read')
+        finally:
+            os.close(fd)
+    finally:
+        os.close(directory_fd)
+    try:
+        journal = json.loads(data, object_pairs_hook=object_no_duplicates)
+    except (ValueError, UnicodeError) as exc:
+        raise OwnershipRecordError('recovery journal: invalid JSON') from exc
+    if (type(journal) is not dict or set(journal) != {'format', 'phase', 'entries'} or
+            journal['format'] != 'f03-reviewed-recovery-journal/1'):
+        refuse('unknown or malformed format')
+    if journal['phase'] != 'complete':
+        refuse('recovery is incomplete; explicit review required')
+    entries = journal['entries']
+    if type(entries) is not list or not entries:
+        refuse('completed audit is missing')
+    names = {'authorization_id', 'authority_sha256', 'review_sha256', 'state_sha256',
+             'baseline_sha256', 'intent_sha256', 'previous_sha256', 'entry_sha256', 'action'}
+    previous = '0' * 64
+    seen = set()
+    for entry in entries:
+        if type(entry) is not dict or set(entry) != names:
+            refuse('invalid audit entry')
+        if entry['action'] != 'recover_ownership_only' or any(
+                not digest(entry[k]) for k in names if k != 'action'):
+            refuse('invalid audit value')
+        if entry['previous_sha256'] != previous or entry['authorization_id'] in seen:
+            refuse('broken audit chain or repeated authorization')
+        content = {k: v for k, v in entry.items() if k != 'entry_sha256'}
+        expected = hashlib.sha256(json.dumps(content, sort_keys=True, separators=(',', ':'),
+                                              ensure_ascii=True).encode('ascii')).hexdigest()
+        if entry['entry_sha256'] != expected:
+            refuse('audit digest mismatch')
+        previous = expected
+        seen.add(entry['authorization_id'])
+    return previous
 
 
 def admit_owned(assignment: 'LedgerAssignment') -> AdmittedLedger:
@@ -706,12 +797,20 @@ def admit_owned(assignment: 'LedgerAssignment') -> AdmittedLedger:
     stack = contextlib.ExitStack()
     try:
         lock = stack.enter_context(ownership_lock(root))
+        journal_tail = _assert_completed_recovery_journal(root)
         # A record is REQUIRED for re-admission. ``provision()`` establishes one as a trusted
         # initial-provisioning act, so a previously provisioned assignment whose record is
         # missing has had evidence destroyed -- which is a refusal, not a return to "fresh".
         # The earlier version accepted absence as freshness, so deleting the record was a way
         # to reset the baseline silently.
         record = _ownership_record(root, require_clean=True)
+        if ('recovery_journal_tail' in record and
+                (not isinstance(record['recovery_journal_tail'], str) or
+                 len(record['recovery_journal_tail']) != 64 or
+                 any(c not in '0123456789abcdef' for c in record['recovery_journal_tail']))):
+            raise OwnershipRecordError('recovery journal: invalid ownership binding')
+        if record.get('recovery_journal_tail') != journal_tail:
+            raise OwnershipRecordError('recovery journal: ownership binding missing or changed')
         if record.get('state') == 'interrupted':
             raise OwnershipRecordError(
                 'the previous holder closed UNCERTAINLY (unclean close or crash); this '
@@ -730,11 +829,12 @@ def admit_owned(assignment: 'LedgerAssignment') -> AdmittedLedger:
             raise F03SchemaError(
                 'the ledger content changed since this assignment was last held; the '
                 'ownership record and the database disagree (unowned mutation)')
-        _write_ownership_record(root, fingerprint=actual, interrupted=False, state='active')
+        _write_ownership_record(root, fingerprint=actual, interrupted=False, state='active',
+                                recovery_journal_tail=journal_tail)
     except BaseException:
         stack.close()
         raise
-    return AdmittedLedger(conn, root, assignment, stack.pop_all())
+    return AdmittedLedger(conn, root, assignment, stack.pop_all(), journal_tail)
 
 
 def ensure_ownership_files(root) -> None:
@@ -872,7 +972,7 @@ def _ownership_record(root, *, require_clean: bool = False) -> dict:
 
 
 def _write_ownership_record(root, *, fingerprint: str | None, interrupted: bool,
-                            state: str = 'active') -> None:
+                            state: str = 'active', recovery_journal_tail: str | None = None) -> None:
     """Persist the ownership record.
 
     ``state`` is explicit because the three transitions are not the same fact:
@@ -899,6 +999,8 @@ def _write_ownership_record(root, *, fingerprint: str | None, interrupted: bool,
         'prior_holder_interrupted': bool(interrupted),
         'trust_model': 'cooperating-writers; exclusive flock; mode 0700 owned directory',
     }
+    if recovery_journal_tail is not None:
+        record['recovery_journal_tail'] = recovery_journal_tail
     path = Path(root) / OWNERSHIP_RECORD
     tmp = path.with_suffix('.json.new')
     tmp.write_text(_json.dumps(record, indent=2, sort_keys=True))
