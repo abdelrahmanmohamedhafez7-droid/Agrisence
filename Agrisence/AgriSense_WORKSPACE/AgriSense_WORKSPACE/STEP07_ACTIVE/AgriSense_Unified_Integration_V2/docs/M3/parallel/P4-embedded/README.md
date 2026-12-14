@@ -87,3 +87,29 @@ are OPEN fail-closed General Central-owned. F01V3 BASE is development reference,
 firmware contract freeze/live interoperability acceptance or alternate wire format.
 No production change, push, PR, merge, physical action, deployment or A7 rerun.
 CP01 unaccepted; independent P4 Central publication/review only; CP02 prohibited.
+
+## R7 current progress — supersedes R6 in-progress cursor
+
+P4_CP01_R7_PARTIAL_RECOVERABLE_CHECKPOINT. Verified published entry
+`d67eb59abe0e355d5deedc4e76e1dee3d2f1c63a`, tree
+`d3ad14429b48fc40f643666ef48408beff6a3b52`, parent
+`8f72cb7961d628520478ca098d272be7d82e7547`; local entry same tree,
+no synchronization. Entry manifest66/66 validated. BASE remains unchanged.
+Central R6 partial preservation is not CP01 acceptance. B/C/E remain
+CLOSED_WITH_DOCUMENTED_QUALIFICATION; D/A OPEN_ESSENTIAL_CENSUS_GAP.
+
+R7 D progress and exact pins/ranges: `evidence/CP01_R7_D_CLOSURE.md`.
+Despite its requested filename, this is explicitly NOT a closure assertion.
+All89 historical matrix entries read, package documents and both embedded
+reference checkers reviewed. Full relevant inventory field comparison,
+transitive evidence and per-entry BASE crosswalk/count reconciliation remain.
+A has not begun: preserve R6 exact mandatory boundaries until D closes.
+Ledger: `evidence/CP01_R7_CLOSURE_LEDGER.json`;3 closed/2 open/0 blocked.
+No final D crosswalk or A closure artifact claimed. No fabricated zero-unread
+or readiness verdict. Shared Central disposition bytes and historical evidence
+preserved; no B/C/E reopening.628 prior checks retained;0 new tests/reruns.
+Native/physical, G03/G04/F05/M4/M5 qualifications are future dependencies,
+not substitutes for the actual missing census review. No remote push, new
+branch/tag/PR, merge, source adoption, physical outputs or A7 campaign.
+Next: finish exact D boundaries above, then A; independent Central review only
+AFTER actual closure. CP01 remains unaccepted and CP02 prohibited.

@@ -1,6 +1,6 @@
 {
   "lane": "P4",
-  "checkpoint": "P4_CP01_R6_FINITE_CLOSURE",
+  "checkpoint": "P4_CP01_R7_FINAL_TWO_OBLIGATIONS",
   "base_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
   "subject_sha": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
   "status": "PARTIAL_RECOVERABLE_CHECKPOINT",
@@ -29,20 +29,18 @@
     "R5 allocation recovered exact published R4 tree from shallow BASE with byte-identical untracked P4 files; 55 manifest entries verified.",
     "R5: all remaining catalog, sensor-math, projection-contract and worker ranges reviewed nontruncated; validator tail completed. Read/model consumers still essential gaps.",
     "R6 exact publication/tree/parent/BASE ancestry and 63-entry manifest verified; two exact Central additions recovered.",
-    "R6 C closed with documented qualifications: all missing read-side ranges; repository/schema/context/compatibility material consumers and actual climate/R1-R5 eligibility reviewed."
+    "R6 C closed with documented qualifications: all missing read-side ranges; repository/schema/context/compatibility material consumers and actual climate/R1-R5 eligibility reviewed.",
+    "R7: verified d67eb publication identical tree; partially reviewed A4 package/matrix/conformance sources. B/C/E unchanged; D/A remain open."
   ],
   "remaining": [
-    "A4_FINAL:docs/M3/parallel/A4/packages/embedded/PACKAGE_MANIFEST.json: first artifacts entry; exact full project prefix retained in prior crosswalk. Then PACKAGE_SOURCES, README, contract-coverage, relevant interface-inventory/status entries and transitive fixtures.",
-    "R3-A: V4 full sections 3–9 and 11–12 are not completely read; bounded 6.1/7.1/9 and selected M4/M5 portions cannot stand for all mandatory sections.",
-    "R3-A: V3 mandatory sections and M3-A/C/E remaining ranges; full CP02/CP02-R2/CP03 qualification chain beyond preserved G7/G8 must still be reconciled.",
-    "R3-D: PACKAGE_MANIFEST.json, PACKAGE_SOURCES.json and README.md still lack complete content reconciliation.",
-    "R3-D: contract-coverage.json, interface-inventory.json and interface-status-matrix.json require per-entry, not file-level, comparison.",
-    "R3-D: Conformance tooling listed here is discovered, not all semantically reviewed. Embedded fixture references must be followed from manifests/inventories; this list is not claimed to exhaust transitive embedded fixture dependencies."
+    "D per-entry A4 compatibility crosswalk and transitive evidence review",
+    "A mandatory plan/historical closure after D",
+    "Independent P4 Central CP01 review; CP02 prohibited"
   ],
   "dependency_pins": {
     "A4_FINAL": "40ed0c3f1f4e78f7914dbf7fd4ad4ca44febe2d9",
     "BASE": "ad0ee98dfd76346f7e0e341b0558d8a023cf08d3",
-    "PUBLISHED_ENTRY": "34d01675efeff6078541c9c1e0a26c6f147da906"
+    "PUBLISHED_ENTRY": "d67eb59abe0e355d5deedc4e76e1dee3d2f1c63a"
   },
   "test_results": {
     "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P4-embedded/evidence/CP01_R2_TEST_RESULTS.json",
@@ -55,13 +53,13 @@
     "qualification": "Host checks only; no native/canonical runtime, device or hardware qualification."
   },
   "blockers": [],
-  "next_action": "R6_D_IMMUTABLE_A4_PER_ENTRY_RECONCILIATION_THEN_A",
+  "next_action": "P4_CP01_R7_FINISH_D_THEN_A",
   "general_central_review_required": false,
   "owner_action_required": false,
   "next_action_gate": "CP01 incomplete; no CP02 execution. Independent P4 Central publication/review pending, not General Central escalation.",
   "recovered_archive_sha": "44f494c0453933623e539d6cb31fffcefe84a1ae",
   "publication_authority": "INDEPENDENT_P4_LANE_CENTRAL",
-  "prior_published_entry": "8f72cb7961d628520478ca098d272be7d82e7547",
+  "prior_published_entry": "d67eb59abe0e355d5deedc4e76e1dee3d2f1c63a",
   "cp02_authorized": false,
   "r3_test_results": "evidence/CP01_R3_TEST_RESULTS.json",
   "r4_closure_ledger": "evidence/CP01_R4_CLOSURE_LEDGER.json",
@@ -81,5 +79,7 @@
     "executed": 0,
     "passed": 0,
     "failed": 0
-  }
+  },
+  "r7_closure_ledger": "evidence/CP01_R7_CLOSURE_LEDGER.json",
+  "r7_new_tests": 0
 }
