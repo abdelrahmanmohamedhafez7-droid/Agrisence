@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 2364,
+  "archive_payload_sha256": "5a3f5f8628e2fc1779ed2a3eabb8c99efe259eca6aa8dd512d57d4181115c7cf",
+  "archive_record_sha256": "ace1c240ef7bc2370fcdc7db5936e04ccae5f226a06b949088e392f85b3d352a",
+  "archive_seq": 27,
+  "archive_sha256": "b198824cf2f54003f50d64ada3a0f184b42ca0846c1c94192fa269ecd97a66eb",
+  "filename": "cuda_toolkit-13.0.2-py2.py3-none-any.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/home/user/p1-r7-runtime-r7-20261214T044845Z/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/home/user/p1-r7-runtime-r7-20261214T044845Z/.p1-wheel-install-14wzdn8j/wheelhouse",
+      "-r",
+      "/home/user/p1-r7-runtime-r7-20261214T044845Z/.p1-wheel-install-14wzdn8j/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 431,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "a94dc6066acfcb049b7452291685d37c46f13556e09f429460b7f91ea6297c4e",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 17379876864,
+      "installation_expansion_reserve_bytes": 19508,
+      "reserved_free_bytes": 805325876
+    },
+    "requirement_lines": [
+      "cuda-toolkit==13.0.2 --hash=sha256:b198824cf2f54003f50d64ada3a0f184b42ca0846c1c94192fa269ecd97a66eb"
+    ],
+    "requirements_sha256": "a50206748fd8ab73ff89890f8238022d385b807aac2e4068020a61616fcd5403",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "cuda-toolkit",
+        "installed_version": "13.0.2",
+        "pin": "cuda-toolkit==13.0.2"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "cuda-toolkit==13.0.2",
+  "status": "PASS",
+  "wheel_index": 14
+}

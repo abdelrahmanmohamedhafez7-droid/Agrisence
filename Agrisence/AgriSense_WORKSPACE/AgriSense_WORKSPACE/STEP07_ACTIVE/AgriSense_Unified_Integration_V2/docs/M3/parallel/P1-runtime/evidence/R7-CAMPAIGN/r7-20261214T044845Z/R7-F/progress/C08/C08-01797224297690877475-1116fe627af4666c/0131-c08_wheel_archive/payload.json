@@ -1,0 +1,30 @@
+{
+  "actual_bytes": 148047,
+  "actual_sha256": "4936d1d6780fbe68db454f5e72a42ff64d1fd6397df9f363ae786930fd5c1cd4",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 590303,
+  "compatible_tags": [
+    "py3-none-manylinux1_x86_64",
+    "py3-none-manylinux_2_5_x86_64"
+  ],
+  "declared_bytes": 148047,
+  "dist_info": "nvidia_nvtx-13.0.85.dist-info",
+  "download_attempts": 1,
+  "expected_bytes": null,
+  "expected_bytes_source": null,
+  "expected_sha256": "4936d1d6780fbe68db454f5e72a42ff64d1fd6397df9f363ae786930fd5c1cd4",
+  "filename": "nvidia_nvtx-13.0.85-py3-none-manylinux1_x86_64.manylinux_2_5_x86_64.whl",
+  "final_url": "https://files.pythonhosted.org/packages/c2/f3/d86c845465a2723ad7e1e5c36dcd75ddb82898b3f53be47ebd429fb2fa5d/nvidia_nvtx-13.0.85-py3-none-manylinux1_x86_64.manylinux_2_5_x86_64.whl",
+  "metadata_name": "nvidia-nvtx",
+  "metadata_version": "13.0.85",
+  "pin": "nvidia-nvtx==13.0.85",
+  "redirect_chain": [],
+  "size_source": "HTTPS_Content-Length",
+  "source_url": "https://files.pythonhosted.org/packages/c2/f3/d86c845465a2723ad7e1e5c36dcd75ddb82898b3f53be47ebd429fb2fa5d/nvidia_nvtx-13.0.85-py3-none-manylinux1_x86_64.manylinux_2_5_x86_64.whl",
+  "status": "PASS",
+  "wheel_index": 66,
+  "wheel_tags": [
+    "py3-none-manylinux1_x86_64",
+    "py3-none-manylinux_2_5_x86_64"
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 11050,
+  "archive_payload_sha256": "431a6461a20c0dee65707af27ce2024e7a43264260467a3cd18766a47143aeea",
+  "archive_record_sha256": "3e31fea46650d858f746e5a363929d53ace0da6bf34509acc64cfcddd1c1d323",
+  "archive_seq": 195,
+  "archive_sha256": "4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274",
+  "filename": "six-1.17.0-py2.py3-none-any.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/home/user/p1-r7-runtime-r7-20261214T044845Z/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/home/user/p1-r7-runtime-r7-20261214T044845Z/.p1-wheel-install-r8o_tqtg/wheelhouse",
+      "-r",
+      "/home/user/p1-r7-runtime-r7-20261214T044845Z/.p1-wheel-install-r8o_tqtg/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 404,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "a4202462ae64312413558774e6c23369cf0ac8426e69e675b0b75b70bd6796d6",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 13335728128,
+      "installation_expansion_reserve_bytes": 75950,
+      "reserved_free_bytes": 805382318
+    },
+    "requirement_lines": [
+      "six==1.17.0 --hash=sha256:4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274"
+    ],
+    "requirements_sha256": "a11a7696492404e642f411a817893b984511a7f0da0131318d44173b2741c4d9",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "six",
+        "installed_version": "1.17.0",
+        "pin": "six==1.17.0"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "six==1.17.0",
+  "status": "PASS",
+  "wheel_index": 98
+}

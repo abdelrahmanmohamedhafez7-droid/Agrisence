@@ -1,0 +1,28 @@
+{
+  "actual_bytes": 69583,
+  "actual_sha256": "ab7ae7122974553370f0bdb919e1a960b2cd1bc1ef0276416d896db81c14582c",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 342091,
+  "compatible_tags": [
+    "py3-none-any"
+  ],
+  "declared_bytes": 69583,
+  "dist_info": "idna-3.20.dist-info",
+  "download_attempts": 1,
+  "expected_bytes": null,
+  "expected_bytes_source": null,
+  "expected_sha256": "ab7ae7122974553370f0bdb919e1a960b2cd1bc1ef0276416d896db81c14582c",
+  "filename": "idna-3.20-py3-none-any.whl",
+  "final_url": "https://files.pythonhosted.org/packages/58/a2/bb081bab032533a855d44de1d56f8e8426114ff1ba5d1f07a438a0a654f8/idna-3.20-py3-none-any.whl",
+  "metadata_name": "idna",
+  "metadata_version": "3.20",
+  "pin": "idna==3.20",
+  "redirect_chain": [],
+  "size_source": "HTTPS_Content-Length",
+  "source_url": "https://files.pythonhosted.org/packages/58/a2/bb081bab032533a855d44de1d56f8e8426114ff1ba5d1f07a438a0a654f8/idna-3.20-py3-none-any.whl",
+  "status": "PASS",
+  "wheel_index": 30,
+  "wheel_tags": [
+    "py3-none-any"
+  ]
+}

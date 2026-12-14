@@ -1,0 +1,28 @@
+{
+  "actual_bytes": 60335,
+  "actual_sha256": "2cbd737377e710ee740d261c94e93fa0f08e6d037c18f17513cc0a2d94479a34",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 196771,
+  "compatible_tags": [
+    "py3-none-any"
+  ],
+  "declared_bytes": 60335,
+  "dist_info": "opentelemetry_api-1.45.2.dist-info",
+  "download_attempts": 1,
+  "expected_bytes": null,
+  "expected_bytes_source": null,
+  "expected_sha256": "2cbd737377e710ee740d261c94e93fa0f08e6d037c18f17513cc0a2d94479a34",
+  "filename": "opentelemetry_api-1.45.2-py3-none-any.whl",
+  "final_url": "https://files.pythonhosted.org/packages/a9/2d/610db864d7513158cebb8f36cc88e67e73bd6c7aa1905ef18d89e1281c81/opentelemetry_api-1.45.2-py3-none-any.whl",
+  "metadata_name": "opentelemetry-api",
+  "metadata_version": "1.45.2",
+  "pin": "opentelemetry-api==1.45.2",
+  "redirect_chain": [],
+  "size_source": "HTTPS_Content-Length",
+  "source_url": "https://files.pythonhosted.org/packages/a9/2d/610db864d7513158cebb8f36cc88e67e73bd6c7aa1905ef18d89e1281c81/opentelemetry_api-1.45.2-py3-none-any.whl",
+  "status": "PASS",
+  "wheel_index": 68,
+  "wheel_tags": [
+    "py3-none-any"
+  ]
+}

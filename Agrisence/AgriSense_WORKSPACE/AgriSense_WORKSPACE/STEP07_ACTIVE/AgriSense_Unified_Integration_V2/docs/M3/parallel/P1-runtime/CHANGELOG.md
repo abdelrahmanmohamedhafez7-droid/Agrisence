@@ -1,5 +1,12 @@
 # Changes
 
+## 2026-12-14 — Actual R7 Batch R7-F (PASS)
+
+- `RUN_ID=r7-20261214T044845Z`, pinned subject `f2b79f4580686f2c9b71614b335bb06bd35d9e1f` (`tree 00fbfa908edb1cc0da76b8ddca8ef21e2c68f1d7`).
+- Controller exit `0`, disposition `COLD_RUNTIME_QUALIFIED`, elapsed `156.14s`.
+- Exporter status `EXPORTED`, export disposition `FULL_COLD_RUNTIME_QUALIFIED`, evidence under `evidence/R7-CAMPAIGN/r7-20261214T044845Z/R7-F/`.
+- Post-batch free disk `9086533632` B (`8.462 GiB`), available RAM `3641600` KiB.
+
 ## 2026-12-14 — Actual R7 Batch R7-E (PASS)
 
 - `RUN_ID=r7-20261214T044845Z`, pinned subject `f2b79f4580686f2c9b71614b335bb06bd35d9e1f` (`tree 00fbfa908edb1cc0da76b8ddca8ef21e2c68f1d7`).

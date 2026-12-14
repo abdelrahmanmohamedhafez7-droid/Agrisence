@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 5525680,
+  "archive_payload_sha256": "9a806aae718fa97b3d6c8ffb9164ddaf80795c7544e89eb96e8ef5e26b979b5f",
+  "archive_record_sha256": "39b05102761cec3280935a12f8a0611a2aa09e9fa6dd57a867945cfe0b7da8da",
+  "archive_seq": 201,
+  "archive_sha256": "9dc9f978cb84c0723acf9a345d96c184f0293d18f166bb8d59ee098e6cfaaba6",
+  "filename": "tensorboard-2.20.0-py3-none-any.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/home/user/p1-r7-runtime-r7-20261214T044845Z/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/home/user/p1-r7-runtime-r7-20261214T044845Z/.p1-wheel-install-kw274vr6/wheelhouse",
+      "-r",
+      "/home/user/p1-r7-runtime-r7-20261214T044845Z/.p1-wheel-install-kw274vr6/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 424,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "d3bbedf7d60a1b14961291c7e569477234b14425082e67819a9e4910c7958522",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 13251907584,
+      "installation_expansion_reserve_bytes": 17270168,
+      "reserved_free_bytes": 822576536
+    },
+    "requirement_lines": [
+      "tensorboard==2.20.0 --hash=sha256:9dc9f978cb84c0723acf9a345d96c184f0293d18f166bb8d59ee098e6cfaaba6"
+    ],
+    "requirements_sha256": "e30248474e10825a8a8f46bab05f4d124aca40754e3b5a031b7075e53f5978f0",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "tensorboard",
+        "installed_version": "2.20.0",
+        "pin": "tensorboard==2.20.0"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "tensorboard==2.20.0",
+  "status": "PASS",
+  "wheel_index": 101
+}

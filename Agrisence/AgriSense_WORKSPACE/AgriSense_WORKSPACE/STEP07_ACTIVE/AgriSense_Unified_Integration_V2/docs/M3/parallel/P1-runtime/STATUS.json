@@ -11,11 +11,11 @@
   "build_tool_candidates_hash_verified": 6,
   "build_tools_freeze_expected_sha256": "60a5bf7f3d0c5bace4d07a23c08c9d21c39782512d821e07b113bc17d6ec8dd2",
   "build_tools_freeze_observed_sha256": "60a5bf7f3d0c5bace4d07a23c08c9d21c39782512d821e07b113bc17d6ec8dd2",
-  "checkpoint": "P1-04-CP06-R7-E",
+  "checkpoint": "P1-04-CP06-R7-ACTUAL-QUALIFICATION",
   "clean_host_transfer_tested": false,
   "cold_pipeline_implementation_status": "Stage boundaries (--stop-after), progressive C08/C10 evidence, exact command output classification, and closed durable exporter (export_cold_evidence.py with revalidation FAIL/RUNNING support, UNVALIDATED_FAILURE_DIAGNOSTIC packet, pinned --exec-repo vs publication HEAD separation, and C09/C11/C12/C13 artifact verification; 24/24 export_evidence_controls.py PASS) ready for actual R7 execution upon fresh resource verification.",
-  "cold_recover_exit": null,
-  "cold_resume_exit": null,
+  "cold_recover_exit": 10,
+  "cold_resume_exit": 0,
   "completed": [
     "P1-01 native input qualification",
     "P1-02 producing-allocation runtime qualification",
@@ -210,7 +210,7 @@
   "evidence_scope_note": "CP06-R6 raw evidence and target-bound runtime/broker roots did not survive into finalization. Prior successful cold-resume/idempotence details remain narrative-only; R5 focused install/test evidence is distinct and cannot replace R6 provenance. Current receipt-retention controls are synthetic-only.",
   "first_incomplete_stage": "UNVERIFIABLE_RAW_R6_RECEIPTS_ABSENT",
   "fresh_allocation_reproducibility": false,
-  "full_cold_recovery_tested": null,
+  "full_cold_recovery_tested": true,
   "general_central_review_required": true,
   "handoff_manifest_validation": {
     "evidence": "evidence/CP06-R7.1/global-manifest-validation.json",
@@ -229,7 +229,7 @@
   "lane_accepted": false,
   "local_execution_branch": "arena/f4ef7b58-agrisence",
   "merge_performed": false,
-  "next_action": "Independent Central review and fast-forward promotion of R7.1 candidate, followed by R7.2 progressive evidence upon separate authorization. Do not begin P1-05.",
+  "next_action": "INDEPENDENT_CENTRAL_ACTUAL_EVIDENCE_REVIEW",
   "owner_action_required": false,
   "p1_03_technical_candidate_ready": true,
   "p1_03_technical_qualification_accepted": true,
@@ -267,9 +267,9 @@
     "P1-05 remains unopened and requires separate authorization."
   ],
   "remote_write_performed": false,
-  "runtime_qualified": false,
-  "scientific_wheels_verified": 0,
-  "status": "R7-A_ACTUAL_FAILURE_PRESERVED",
+  "runtime_qualified": true,
+  "scientific_wheels_verified": 122,
+  "status": "R7_ACTUAL_QUALIFICATION_AND_RESUME_CANDIDATE_PUBLISHED",
   "subject_role": "R7.1 stage-boundary candidate on replacement branch arena/f4ef7b58-agrisence, descending from entry c61b481dfd6c38845c5317644c9b7785c7fda80d. Synthetic controls only; no P1-04 acceptance.",
   "subject_sha": "c61b481dfd6c38845c5317644c9b7785c7fda80d",
   "test_results": "evidence/CP06-R7.1/stage-boundary-controls.json",
@@ -723,6 +723,17 @@
         "export_disposition": "FULL_COLD_RUNTIME_QUALIFIED",
         "export_manifest_sha256": "e492921136b80851cba18bb9378763c869aa5e0b714102aa485d86df882252a3",
         "export_dir": "evidence/R7-CAMPAIGN/r7-20261214T044845Z/R7-E",
+        "batch_passed": true
+      },
+      "R7-F": {
+        "exit_code": 0,
+        "disposition": "COLD_RUNTIME_QUALIFIED",
+        "elapsed_seconds": 156.14,
+        "export_exit_code": 0,
+        "export_status": "EXPORTED",
+        "export_disposition": "FULL_COLD_RUNTIME_QUALIFIED",
+        "export_manifest_sha256": "47a3b94c04ed01d0a6d034cfb10dcf9f9bac2cf664334e749332b31abdef8680",
+        "export_dir": "evidence/R7-CAMPAIGN/r7-20261214T044845Z/R7-F",
         "batch_passed": true
       }
     }

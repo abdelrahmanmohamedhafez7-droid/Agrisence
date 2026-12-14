@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 87427,
+  "archive_payload_sha256": "0054cbcdc834e1f29d75229e16d8bbb4fddb746bf3667a468e6e3b5cdedd7748",
+  "archive_record_sha256": "141c15ca20e2b4ec6b9a0bb1e5101d4df3213e47d27ab439ea35025ee56a7850",
+  "archive_seq": 229,
+  "archive_sha256": "505bdb0f318731d45f1f712071fc781a8981f6847a31c902c9f5e652d4f67faf",
+  "filename": "uvicorn-0.54.0-py3-none-any.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/home/user/p1-r7-runtime-r7-20261214T044845Z/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/home/user/p1-r7-runtime-r7-20261214T044845Z/.p1-wheel-install-bt32jw9n/wheelhouse",
+      "-r",
+      "/home/user/p1-r7-runtime-r7-20261214T044845Z/.p1-wheel-install-bt32jw9n/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 412,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "5e8c1904634b3b737814f57b3afadfe10d7c415f20c30a70b57e0267cfcaa60d",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 9385025536,
+      "installation_expansion_reserve_bytes": 588358,
+      "reserved_free_bytes": 805894726
+    },
+    "requirement_lines": [
+      "uvicorn==0.54.0 --hash=sha256:505bdb0f318731d45f1f712071fc781a8981f6847a31c902c9f5e652d4f67faf"
+    ],
+    "requirements_sha256": "6ab16a204e110f3297f00bce2c188451a8955c6d894065d994952eeff9344c29",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "uvicorn",
+        "installed_version": "0.54.0",
+        "pin": "uvicorn==0.54.0"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "uvicorn==0.54.0",
+  "status": "PASS",
+  "wheel_index": 115
+}
