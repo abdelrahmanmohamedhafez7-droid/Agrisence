@@ -24,7 +24,9 @@ def connected(tmp_path, f04_plugin_path):
     node=MainNodeSimulator('node-1','boot-1','session-1',binding_revision=2)
     key=resource_key('farm-1','plot-1')
     receiver=DurablePumpReceiver(path=tmp_path/'device.sqlite',node=node,resource_key=key,create=True)
-    adapter=DeviceMqttReceiver(node=node,receiver=receiver,host=run.host,port=run.port,
+    from iot.f04_device_protection import SimulationProtectionLoop
+    protection=SimulationProtectionLoop(receiver=receiver,node=node).start()
+    adapter=DeviceMqttReceiver(node=node,receiver=receiver,host=run.host,port=run.port,supervisor=protection,
         ca_cert=run.ca_cert,certfile=run.device_certs['d1'],keyfile=run.device_keys['d1'],gateway_principal='f04-gateway')
     adapter.start()
     gateway=client_connect(run,device_cert=run.gateway_cert,device_key=run.gateway_key,client_id='qual-gateway')
@@ -37,7 +39,7 @@ def connected(tmp_path, f04_plugin_path):
     try:
         yield run,node,receiver,adapter,gateway,attacker,received,key
     finally:
-        attacker.disconnect();attacker.loop_stop();gateway.disconnect();gateway.loop_stop();adapter.close();harness.stop()
+        attacker.disconnect();attacker.loop_stop();gateway.disconnect();gateway.loop_stop();adapter.close();protection.close();harness.stop()
 
 
 def send(client,topic,raw,retain=False):
@@ -244,3 +246,73 @@ def test_known_disconnected_receiver_does_not_execute_queued_command(connected):
     with r._connect() as conn:
         assert conn.execute('SELECT count(*) FROM device_commands').fetchone()[0]==0
     assert received.empty()
+
+
+@requires_broker
+def test_failed_clock_supervision_refuses_broker_delivered_effect(connected):
+    """A real authenticated downlink cannot execute after the supervisor fails."""
+    from datetime import timedelta
+    from iot.f04_main_node import PumpReceiverRefused
+    run,node,r,adapter,gateway,attacker,received,key=connected
+    adapter.supervisor.clock=lambda:datetime.now(timezone.utc)-timedelta(days=1)
+    until=time.monotonic()+4
+    while adapter.supervisor.failure is None and time.monotonic()<until: time.sleep(.01)
+    assert isinstance(adapter.supervisor.failure,PumpReceiverRefused)
+    send(gateway,adapter.down,command(datetime.now(timezone.utc),key))
+    with pytest.raises(DeviceMqttRefused,match='supervision'):
+        adapter.process_one(timeout=8)
+    with r._connect() as conn:
+        assert conn.execute('SELECT state FROM device_pump').fetchone()[0]=='idle'
+        assert conn.execute('SELECT count(*) FROM device_commands').fetchone()[0]==0
+    assert received.empty()
+
+
+@requires_broker
+def test_stopped_supervisor_refuses_broker_delivered_effect(connected):
+    run,node,r,adapter,gateway,attacker,received,key=connected
+    adapter.supervisor.close()
+    send(gateway,adapter.down,command(datetime.now(timezone.utc),key))
+    with pytest.raises(DeviceMqttRefused,match='supervision'):
+        adapter.process_one(timeout=8)
+    with r._connect() as conn:
+        assert conn.execute('SELECT state FROM device_pump').fetchone()[0]=='idle'
+        assert conn.execute('SELECT count(*) FROM device_commands').fetchone()[0]==0
+    assert received.empty()
+
+
+@requires_broker
+def test_absent_supervisor_refuses_broker_delivered_effect(connected):
+    run,node,r,adapter,gateway,attacker,received,key=connected
+    supervisor=adapter.supervisor
+    adapter.supervisor=None
+    try:
+        send(gateway,adapter.down,command(datetime.now(timezone.utc),key))
+        with pytest.raises(DeviceMqttRefused,match='supervision'):
+            adapter.process_one(timeout=8)
+        with r._connect() as conn:
+            assert conn.execute('SELECT state FROM device_pump').fetchone()[0]=='idle'
+            assert conn.execute('SELECT count(*) FROM device_commands').fetchone()[0]==0
+        assert received.empty()
+    finally:
+        adapter.supervisor=supervisor
+
+
+@requires_broker
+def test_foreign_supervisor_refuses_broker_delivered_effect(connected, tmp_path):
+    from iot.f04_device_protection import SimulationProtectionLoop
+    run,node,r,adapter,gateway,attacker,received,key=connected
+    other=DurablePumpReceiver(path=tmp_path/'other.sqlite',node=node,resource_key=key,create=True)
+    foreign=SimulationProtectionLoop(receiver=other,node=node).start()
+    supervisor=adapter.supervisor
+    adapter.supervisor=foreign
+    try:
+        send(gateway,adapter.down,command(datetime.now(timezone.utc),key))
+        with pytest.raises(DeviceMqttRefused,match='supervision'):
+            adapter.process_one(timeout=8)
+        with r._connect() as conn:
+            assert conn.execute('SELECT state FROM device_pump').fetchone()[0]=='idle'
+            assert conn.execute('SELECT count(*) FROM device_commands').fetchone()[0]==0
+        assert received.empty()
+    finally:
+        adapter.supervisor=supervisor
+        foreign.close()

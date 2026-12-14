@@ -26,12 +26,13 @@ class DeviceMqttReceiver:
     neither this class nor the plugin grants host-side stop authorization.
     """
     def __init__(self, *, node, receiver, host, port, ca_cert, certfile, keyfile,
-                 gateway_principal, trusted_prefix='f04/trusted/', clock=None):
+                 gateway_principal, trusted_prefix='f04/trusted/', clock=None, supervisor=None):
         if (node.mode != 'simulation' or not gateway_principal or not trusted_prefix or
                 not trusted_prefix.endswith('/') or '+' in trusted_prefix or '#' in trusted_prefix or
                 any(c in node.node_id for c in '/+#\x00')):
             raise DeviceMqttRefused('invalid simulation receiver configuration')
         self.node, self.receiver = node, receiver
+        self.supervisor = supervisor
         self.gateway_principal = gateway_principal
         self.down = 'agrisense/down/' + node.node_id
         self.up = 'agrisense/up/' + node.node_id
@@ -160,7 +161,16 @@ class DeviceMqttReceiver:
             if (self._closed or not self._connected.is_set() or not self._subscribed.is_set()
                     or generation != self._generation):
                 raise DeviceMqttRefused('stale or unready trusted downlink')
-            result = self.node.receive_pump_command(self.receiver, envelope['payload'], now=self.clock())
+            from iot.f04_device_protection import SimulationProtectionLoop
+            if type(self.supervisor) is not SimulationProtectionLoop:
+                raise DeviceMqttRefused('required simulation supervision unavailable')
+            try:
+                result = self.supervisor.consume_if_healthy(
+                    receiver=self.receiver, node=self.node,
+                    effect=lambda: self.node.receive_pump_command(
+                        self.receiver, envelope['payload'], now=self.clock()))
+            except RuntimeError as exc:
+                raise DeviceMqttRefused('required simulation supervision unavailable or failed') from exc
         for kind in ('ack', 'result'):
             info = self.client.publish(self.up, result[kind], qos=1, retain=False)
             if info.rc != self._mqtt.MQTT_ERR_SUCCESS:

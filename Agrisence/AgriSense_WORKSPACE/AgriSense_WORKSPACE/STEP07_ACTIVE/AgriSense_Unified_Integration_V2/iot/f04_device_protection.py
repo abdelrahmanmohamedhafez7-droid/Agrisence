@@ -50,12 +50,32 @@ class SimulationProtectionLoop:
 
     def _run(self):
         while not self._stop.wait(self.interval_s):
+            with self._lock:
+                try:
+                    self._tick()
+                except Exception as exc:
+                    self._failure = exc
+                    return
+
+    def consume_if_healthy(self, *, receiver, node, effect):
+        """Serialize a local simulator effect with the required protection loop.
+
+        This is not a network lock or a physical safety guarantee. A fresh
+        protection tick checks trusted UTC/high-water and any persisted deadline
+        before the local effect. A stopped, failed, or foreign supervisor refuses.
+        """
+        with self._lock:
+            if (receiver is not self.receiver or node is not self.node or
+                    self._failure is not None or self._stop.is_set() or
+                    self._thread is None or not self._thread.is_alive()):
+                raise RuntimeError('required simulation supervision is not healthy')
             try:
                 self._tick()
             except Exception as exc:
-                with self._lock:
-                    self._failure = exc
-                return
+                self._failure = exc
+                self._stop.set()
+                raise RuntimeError('required simulation supervision failed') from exc
+            return effect()
 
     def close(self, *, timeout=5):
         self._stop.set()

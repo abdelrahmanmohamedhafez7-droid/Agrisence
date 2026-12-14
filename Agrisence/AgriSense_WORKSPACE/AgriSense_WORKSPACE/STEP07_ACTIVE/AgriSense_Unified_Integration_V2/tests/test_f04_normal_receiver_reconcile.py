@@ -16,7 +16,7 @@ def test_normal_run_receiver_result_reconciles_original_owner(tmp_path,f04_plugi
     harness=BrokerHarness(directory=tmp_path/'broker',devices=[('d1','device-one')],
         node_for=lambda d:NODE,plugin=f04_plugin_path,
         source_patterns=('agrisense/up/+','agrisense/down/+'),device_trusted_downlinks=True)
-    run=harness.start();ledger=None;transport=None;device=None;executor=None
+    run=harness.start();ledger=None;transport=None;device=None;executor=None;protection=None
     try:
         clock=lambda:datetime.now(timezone.utc)
         ledger=L.admitted_ledger(tmp_path,name='normal-run-ledger')
@@ -26,7 +26,9 @@ def test_normal_run_receiver_result_reconciles_original_owner(tmp_path,f04_plugi
         node=MainNodeSimulator(NODE,'b1','s1',binding_revision=1)
         receiver=DurablePumpReceiver(path=tmp_path/'normal-device.sqlite',node=node,
             resource_key=auth['resource_key'],create=True)
-        device=DeviceMqttReceiver(node=node,receiver=receiver,host=run.host,port=run.port,
+        from iot.f04_device_protection import SimulationProtectionLoop
+        protection=SimulationProtectionLoop(receiver=receiver,node=node,clock=clock).start()
+        device=DeviceMqttReceiver(node=node,receiver=receiver,host=run.host,port=run.port,supervisor=protection,
             ca_cert=run.ca_cert,certfile=run.device_certs['d1'],keyfile=run.device_keys['d1'],
             gateway_principal='f04-gateway',clock=clock)
         device.start()
@@ -91,6 +93,7 @@ def test_normal_run_receiver_result_reconciles_original_owner(tmp_path,f04_plugi
         assert pump.accounting_for_resource(auth['resource_key'],now=clock())['delivered_today_ml']==0
     finally:
         if device:device.close()
+        if protection:protection.close()
         if transport:transport.close()
         if executor:executor.__exit__(None,None,None)
         if ledger:ledger.close()
