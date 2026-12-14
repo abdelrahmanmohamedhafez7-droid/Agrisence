@@ -256,3 +256,39 @@ def test_missing_binding_trigger_refused_on_reopen(tmp_path):
         GreenhouseStore(path)
     with sqlite3.connect(path) as conn:
         assert conn.execute("SELECT 1 FROM sqlite_master WHERE name='pump_stop_command_bindings_no_replace'").fetchone() is None
+
+
+def test_owner_storage_03_glob_literal_case_is_preserved(tmp_path):
+    path = tmp_path / 'glob-case.sqlite'
+    store = GreenhouseStore(path)
+    with store._connect() as conn:
+        original = conn.execute("SELECT sql FROM sqlite_master WHERE name='pump_stop_command_bindings'").fetchone()[0]
+        assert "wire_sha256 NOT GLOB '*[^0-9a-f]*'" in original
+        assert conn.execute("SELECT ? NOT GLOB '*[^0-9a-f]*', ? NOT GLOB '*[^0-9a-f]*'", ('a'*64, 'A'*64)).fetchone()[:] == (1, 0)
+        assert conn.execute("SELECT ? NOT GLOB '*[^0-9A-F]*', ? NOT GLOB '*[^0-9A-F]*'", ('a'*64, 'A'*64)).fetchone()[:] == (0, 1)
+        changed = original.replace("wire_sha256 NOT GLOB '*[^0-9a-f]*'", "wire_sha256 NOT GLOB '*[^0-9A-F]*'")
+        conn.execute('PRAGMA writable_schema=ON')
+        conn.execute("UPDATE sqlite_master SET sql=? WHERE name='pump_stop_command_bindings'", (changed,))
+        conn.commit()
+    with pytest.raises(PersistenceError, match='incompatible pump stop binding schema'):
+        GreenhouseStore(path)
+    with sqlite3.connect(path) as conn:
+        assert conn.execute("SELECT sql FROM sqlite_master WHERE name='pump_stop_command_bindings'").fetchone()[0] == changed
+
+
+@pytest.mark.parametrize('altered_literal', ['IMMUTABLE STOP EVIDENCE', 'immutable  stop evidence'])
+def test_binding_trigger_literal_changes_are_not_normalized(tmp_path, altered_literal):
+    path = tmp_path / 'trigger-case.sqlite'
+    store = GreenhouseStore(path)
+    with store._connect() as conn:
+        name = 'pump_stop_command_bindings_no_update'
+        original = conn.execute('SELECT sql FROM sqlite_master WHERE name=?', (name,)).fetchone()[0]
+        altered = original.replace('immutable stop evidence', altered_literal)
+        assert altered != original
+        conn.execute('PRAGMA writable_schema=ON')
+        conn.execute('UPDATE sqlite_master SET sql=? WHERE name=?', (altered, name))
+        conn.commit()
+    with pytest.raises(PersistenceError, match='incompatible pump stop binding schema'):
+        GreenhouseStore(path)
+    with sqlite3.connect(path) as conn:
+        assert conn.execute('SELECT sql FROM sqlite_master WHERE name=?', (name,)).fetchone()[0] == altered

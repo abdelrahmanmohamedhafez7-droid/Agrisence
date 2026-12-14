@@ -598,8 +598,11 @@ class GreenhouseStore:
             "BEGIN SELECT RAISE(ABORT, 'immutable stop evidence'); END")
         # Exact DDL validation refuses partial uniqueness, missing FKs/checks and
         # substituted triggers. Never bless or modify incompatible existing data.
-        def normalized(sql):
-            return ''.join(sql.lower().split()).replace('ifnotexists', '')
+        # SQLite stores the submitted CREATE statement without its optional
+        # IF NOT EXISTS clause. Compare that exact stored representation; case
+        # and whitespace inside SQL literals (including GLOB patterns) matter.
+        def stored_ddl(sql):
+            return sql.replace(' IF NOT EXISTS ', ' ', 1)
         table_names = ('pump_stop_command_bindings', 'pump_stop_publication_intents')
         present = [conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (name,)).fetchone()
                    is not None for name in table_names]
@@ -609,7 +612,7 @@ class GreenhouseStore:
             existing = conn.execute('SELECT sql FROM sqlite_master WHERE name=?', (name,)).fetchone()
             if all(present) and existing is None:
                 raise PersistenceError(f'missing pump stop binding schema {name}')
-            if existing is not None and normalized(existing['sql']) != normalized(ddl):
+            if existing is not None and existing['sql'] != stored_ddl(ddl):
                 raise PersistenceError(f'incompatible pump stop binding schema {name}')
             conn.execute(ddl)
 

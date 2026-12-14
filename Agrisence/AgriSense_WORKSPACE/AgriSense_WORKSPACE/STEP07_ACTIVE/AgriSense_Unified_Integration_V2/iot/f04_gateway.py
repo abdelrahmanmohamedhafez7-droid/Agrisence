@@ -1387,6 +1387,17 @@ class _OutboxTransportAdapter:
             raise outbox.DispatchInterrupted(
                 'issued wrapper contradicts the durable command identity')
 
+        # Defence in depth at the actual effecting transport consumer. The
+        # gateway issue/dispatch gates are still closed, but a pre-existing F03
+        # stop could otherwise reach this adapter via a direct outbox call.
+        # Owner and F03 checks are separate transactions and the simulator has
+        # no qualified active-run target fence; do not infer safety from an
+        # earlier owner check. Keep the reserved attempt conservative rather
+        # than classifying this as a retryable transport refusal.
+        if durable.intent == 'pump_stop':
+            raise outbox.DispatchInterrupted(
+                'stop publication unavailable until the owner-to-device fence is qualified')
+
         payload = transmitted
         digest = _sha256(payload)
 

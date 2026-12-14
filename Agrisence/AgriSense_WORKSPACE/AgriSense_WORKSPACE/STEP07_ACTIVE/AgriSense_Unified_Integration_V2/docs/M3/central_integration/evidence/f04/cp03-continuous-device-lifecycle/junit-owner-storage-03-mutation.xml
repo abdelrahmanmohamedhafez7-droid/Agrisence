@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.300" timestamp="2026-12-14T06:57:38.745107+00:00" hostname="e2b.local"><testcase classname="tests.test_f04_owner_stop_binding" name="test_owner_storage_03_glob_literal_case_is_preserved" time="0.022"><failure message="Failed: DID NOT RAISE PersistenceError">tests/test_f04_owner_stop_binding.py:273: in test_owner_storage_03_glob_literal_case_is_preserved
+    with pytest.raises(PersistenceError, match='incompatible pump stop binding schema'):
+E   Failed: DID NOT RAISE PersistenceError</failure></testcase></testsuite></testsuites>
