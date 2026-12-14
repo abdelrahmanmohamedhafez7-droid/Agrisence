@@ -40,6 +40,36 @@
       "raw_log_path": null,
       "raw_log_retention": "exact output preserved in Arena tool result",
       "correction": "Trim trailing whitespace in the two lane-local Markdown files, stage both, then regenerate manifest hashes and repeat the complete closure audit."
+    },
+    {
+      "attempt": 5,
+      "command": "gh api repos/abdelrahmanmohamedhafez7-droid/Agrisence/git/trees/77358d04697244f796fdf6115431ebc8cd532e2e?recursive=1; initial local audit filtered namespace paths before filtering Git tree objects by type",
+      "exit_code": 1,
+      "summary": "The first remote tree comparison counted three directory objects as candidate blobs (50 entries vs 47 expected); no remote mismatch and no files changed.",
+      "stderr": "AssertionError: (50, 47, [], [docs/M3/parallel/P8-release-preparation/evidence, .../P8-CP01, .../P8-CP01-R1])",
+      "raw_log_path": null,
+      "raw_log_retention": "exact Arena tool result; this was an audit-script filter error, not a GitHub response error",
+      "correction": "Filter authenticated GitHub recursive-tree entries to type=blob; corrected audit passed with exactly 47 candidate blobs, 45 manifest-listed and 2 excluded."
+    },
+    {
+      "attempt": 6,
+      "command": "git diff --cached --check after publication-status update",
+      "exit_code": 2,
+      "summary": "Markdown hard-break trailing spaces were reintroduced in the rewritten STATUS.md. All 47 candidate paths were staged but no commit/push occurred.",
+      "stderr": "git diff --cached --check reported trailing whitespace on the STATUS.md metadata lines.",
+      "raw_log_path": null,
+      "raw_log_retention": "exact Arena tool output; summarized here",
+      "correction": "Trim trailing spaces from STATUS.md, regenerate the manifest, stage the exact candidate and rerun the complete audit."
+    },
+    {
+      "attempt": 7,
+      "command": "custom pre-follow-up closure script compared git diff --cached delta paths with the full 47-file inventory",
+      "exit_code": 1,
+      "summary": "Incorrect audit basis: after the first commit, git diff --cached lists only changed paths (8), not all tracked candidate paths (47). No staged paths were outside the candidate; no commit or push occurred.",
+      "stderr": "AssertionError: staged changed paths count 8 versus full candidate inventory count 47",
+      "raw_log_path": null,
+      "raw_log_retention": "exact Arena tool exception output",
+      "correction": "Compare the full candidate with git ls-files -s / committed tree, and separately assert the staged change delta is authorized."
     }
   ]
 }

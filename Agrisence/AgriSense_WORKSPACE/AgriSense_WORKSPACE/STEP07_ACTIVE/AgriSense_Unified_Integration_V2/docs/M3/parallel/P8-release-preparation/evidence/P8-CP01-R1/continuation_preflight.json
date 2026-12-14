@@ -70,5 +70,13 @@
     "refs/heads/parallel/p8-m5-release-preparation": "3649cc69e16ecd49d80ca08a0bf806738a1f888f"
   },
   "publication_fact": "No execution branch ref existed remotely at preflight; no actual push occurred before this continuation.",
-  "protected_ref_drift_note": "arena/803721a2-agrisence currently reads c2d89a9401a83e37560457caaa8369c75953756c, differing from earlier CP01 protected_refs_before.txt (3d06f1c...); concurrent external drift observed, not modified or attributed to this work."
+  "protected_ref_drift_note": "Earlier continuation query observed P5=d94ad1c...; the captured pre-push baseline at 21:41:06Z observed P5=a7d4964... (external movement before publication). arena/803721a2 was already c2d89a9... at that pre-push baseline, differing from the older CP01 entry snapshot. No protected ref was modified by this session.",
+  "earlier_remote_observation_before_captured_preflight": {
+    "command": "git ls-remote origin refs/heads/arena/21be6054-agrisence refs/heads/parallel/p8-m5-release-preparation ... protected branches",
+    "timestamp": "not separately captured; occurred earlier in this continuation, before 21:41:06.322064Z preflight",
+    "p5_ref": "d94ad1c4413a9632f2188e7263fa96dfda55a605",
+    "execution_ref": "ABSENT",
+    "official_ref": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+    "note": "Later captured pre-push baseline recorded P5 at a7d496...; this external movement occurred before publication. Do not attribute to this session."
+  }
 }

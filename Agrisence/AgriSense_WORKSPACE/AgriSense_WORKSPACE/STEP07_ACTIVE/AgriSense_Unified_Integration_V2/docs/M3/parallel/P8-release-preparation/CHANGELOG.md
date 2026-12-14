@@ -25,3 +25,10 @@
 - Added regression controls for duplicate record/node IDs, malformed/empty node IDs, wrong repository name/ID, missing expected identity, and valid explicitly bound synthetic fixture.
 - Immutable local Git-object verification is recorded separately from authenticated remote ownership/readback; CP01 receipt worktree cleanliness remains UNVERIFIED and base-tree namespace absence is separately established from Git tree queries.
 - R1 execution evidence, exact test IDs, console/JUnit, causal controls and source verification are isolated under `evidence/P8-CP01-R1/`. Continuation preflight records exact local/remote state and immutable base-tree namespace queries; a concurrent protected arena-ref drift is noted, not modified. Publication remains gated on final audit/commit; CP02 remains unauthorized.
+
+
+## P8_CP01_R1 actual publication
+
+- Published the coherent 47-file candidate non-force to `refs/heads/arena/21be6054-agrisence`; first commit `e2887e95fa8d837f8c0a62874bb6c46e3652074f`, tree `77358d04697244f796fdf6115431ebc8cd532e2e`, parent `3649cc69e16ecd49d80ca08a0bf806738a1f888f`.
+- `git ls-remote`, authenticated GitHub API ref/commit readback, and non-truncated recursive GitHub tree confirmed exact commit/tree and all 47 candidate blobs; 45 manifest-listed blobs matched.
+- Official P8 branch remains at the initial base; no protected branch writes. CP01 acceptance is not granted; independent R1 review pending; CP02 remains unauthorized.

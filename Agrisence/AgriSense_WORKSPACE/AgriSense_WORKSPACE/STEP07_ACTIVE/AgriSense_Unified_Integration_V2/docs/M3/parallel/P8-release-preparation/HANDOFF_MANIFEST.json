@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "manifest_kind": "P8 CP01-R1 complete evidence handoff inventory; not a final M5 release manifest",
-  "checkpoint": "P8_CP01_SOURCE_AND_CONTRACT_INVENTORY",
+  "checkpoint": "P8_CP01_R1",
   "repository": {
     "name": "abdelrahmanmohamedhafez7-droid/Agrisence",
     "repository_id": 1465939392,
@@ -42,8 +42,8 @@
   "files": [
     {
       "path": "docs/M3/parallel/P8-release-preparation/CHANGELOG.md",
-      "bytes": 3274,
-      "sha256": "e4a2d347a27094d3bf2b43f9bb2ccd754f18b0c919cb86a6bf6835d1a3a7979d",
+      "bytes": 3925,
+      "sha256": "f29b5f4dad1d57b2fb8e1236a6dbdae22e987d2d553718a2c7bac132afdc8040",
       "mode": "0644",
       "source_ref": "refs/heads/arena/21be6054-agrisence; CP01 worktree candidate based on entry 3649cc69e16ecd49d80ca08a0bf806738a1f888f",
       "status": "SOURCE_VERIFIED",
@@ -128,8 +128,8 @@
     },
     {
       "path": "docs/M3/parallel/P8-release-preparation/STATUS.json",
-      "bytes": 6306,
-      "sha256": "d871f47c48b3823998c94dd680070e47c5c8f187bb8e841195456eb9603b9108",
+      "bytes": 6874,
+      "sha256": "b5935b38cb8380fdc9bb9c26bd4e35ef4e750578c9afcbb2b00cb56d2c9dbe22",
       "mode": "0644",
       "source_ref": "refs/heads/arena/21be6054-agrisence; CP01 worktree candidate based on entry 3649cc69e16ecd49d80ca08a0bf806738a1f888f",
       "status": "PROPOSED",
@@ -140,8 +140,8 @@
     },
     {
       "path": "docs/M3/parallel/P8-release-preparation/STATUS.md",
-      "bytes": 2838,
-      "sha256": "97f87ed789c2c309ec29849de699f3923ea1f3d6f2e1de073014f376cd15871a",
+      "bytes": 3163,
+      "sha256": "7b00ca224a215e4379a7b9c35e15d58963f8ae10f1623ec1a48160d1f18ff8c8",
       "mode": "0644",
       "source_ref": "refs/heads/arena/21be6054-agrisence; CP01 worktree candidate based on entry 3649cc69e16ecd49d80ca08a0bf806738a1f888f",
       "status": "PROPOSED",
@@ -188,8 +188,8 @@
     },
     {
       "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/continuation_preflight.json",
-      "bytes": 4684,
-      "sha256": "33f616e09de3e539c629ce61874c6f171bdb9294f1b6fdee9b095f7f8fd82c5f",
+      "bytes": 5411,
+      "sha256": "8f9494630bbfa200c29f93e9eacbc270223a9d663fff3567a625ac03b1314308",
       "mode": "0644",
       "source_ref": "refs/heads/arena/21be6054-agrisence; CP01-R1 candidate based on immutable P8 entry 3649cc69e16ecd49d80ca08a0bf806738a1f888f",
       "status": "SOURCE_VERIFIED",
@@ -200,8 +200,8 @@
     },
     {
       "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/failed_attempts.json",
-      "bytes": 3081,
-      "sha256": "e01adb31c9e91135d2f7ef1890c3bc1c9464379efb7f95bd9563aa5449565472",
+      "bytes": 5390,
+      "sha256": "ce6de4bf6ba7aa937e6adad3b07b01dda1340668fb0ecfe05a3c8c10d46ae918",
       "mode": "0644",
       "source_ref": "refs/heads/arena/21be6054-agrisence; CP01-R1 candidate based on immutable P8 entry 3649cc69e16ecd49d80ca08a0bf806738a1f888f",
       "status": "SOURCE_VERIFIED",
@@ -260,8 +260,8 @@
     },
     {
       "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/publication_observation.json",
-      "bytes": 413,
-      "sha256": "32705bc89b3f537e40e05a12ba8a8b3bf0f53b0820172cefd654b673617706ab",
+      "bytes": 3766,
+      "sha256": "2ec219148ba54b7a474dc15f15696401021247b1c93da604ef1daa6b4aad33e0",
       "mode": "0644",
       "source_ref": "refs/heads/arena/21be6054-agrisence; CP01-R1 candidate based on immutable P8 entry 3649cc69e16ecd49d80ca08a0bf806738a1f888f",
       "status": "SOURCE_VERIFIED",
@@ -651,8 +651,8 @@
     "test_nodes": 28,
     "test_exclusions": 5
   },
-  "publication_state": "NOT_PUBLISHED; publication authorized by Directive 02 but push/readback remains pending",
-  "independent_review": "CP01 prior transfer independently reviewed; independent R1 review pending",
+  "publication_state": "First coherent R1 commit e2887e95fa8d837f8c0a62874bb6c46e3652074f was non-force pushed and authenticated read back; this follow-up records that observation.",
+  "independent_review": "Prior CP01 transfer reviewed by Independent Central; independent R1 review pending",
   "cp01_acceptance": "NOT_GRANTED",
   "cp02": "NOT_AUTHORIZED",
   "entry_receipt_caveat": "Historical worktree cleanliness remains UNVERIFIED due contradictory receipt fields; immutable base-tree namespace absence separately verified.",

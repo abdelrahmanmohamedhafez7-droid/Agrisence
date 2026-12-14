@@ -2,7 +2,7 @@
   "schema_version": 1,
   "directive": "P8 DIRECTIVE 02",
   "checkpoint": "P8_CP01_R1",
-  "disposition": "P8_CP01_R1_VALIDATED_PENDING_PUBLICATION",
+  "disposition": "P8_CP01_R1_PUBLISHED_PENDING_INDEPENDENT_REVIEW",
   "repository": {
     "name": "abdelrahmanmohamedhafez7-droid/Agrisence",
     "repository_id": 1465939392,
@@ -91,7 +91,7 @@
     "path": "docs/M3/parallel/P8-release-preparation/HANDOFF_MANIFEST.json",
     "manifest_sha256_record_path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/manifest_identity.txt",
     "manifest_sha256_record_excluded_from_manifest_to_avoid_self_reference": true,
-    "state": "FINAL R1 candidate manifest generated; checksum is in separate digest receipt",
+    "state": "Final R1 follow-up manifest generated; digest receipt excludes itself and the manifest excludes its own bytes",
     "listed_files": 45,
     "excluded_files": 2
   },
@@ -105,8 +105,8 @@
     "publication": true,
     "cp01_acceptance": false
   },
-  "publication_state": "NOT_PUBLISHED; actual push and authenticated readback pending",
-  "independent_review": "Independent Central reviewed prior CP01 transfer and directed bounded R1 corrections; independent R1 review remains pending.",
+  "publication_state": "Published and authenticated readback recorded for first R1 candidate commit e2887e95fa8d837f8c0a62874bb6c46e3652074f; follow-up receipt/status update is part of the current execution branch.",
+  "independent_review": "Prior CP01 transfer reviewed by Independent Central; CP01-R1 final independent review pending.",
   "cp01_formal_acceptance": "NOT_GRANTED",
   "trusted_repository_identity": {
     "name": "abdelrahmanmohamedhafez7-droid/Agrisence",
@@ -121,5 +121,16 @@
     "production_inventory": "PASS: 110 source records, 15 subjects, 17 ref bindings, exact five M5 rows, 28 unique test nodes; offline Git object checks only.",
     "remote_ownership": "AUTHENTICATED API and git ls-remote readback pending actual publication."
   },
-  "independent_central_prior_review": "Transfer of CP01 candidate reviewed; 7 manifest-listed log omissions and 2 verifier weaknesses confirmed; R1 corrections and revalidation performed; independent R1 acceptance remains pending."
+  "independent_central_prior_review": "Transfer of CP01 candidate reviewed; 7 manifest-listed log omissions and 2 verifier weaknesses confirmed; R1 corrections and revalidation performed; independent R1 acceptance remains pending.",
+  "publication_readback": {
+    "execution_ref": "refs/heads/arena/21be6054-agrisence",
+    "commit": "e2887e95fa8d837f8c0a62874bb6c46e3652074f",
+    "tree": "77358d04697244f796fdf6115431ebc8cd532e2e",
+    "parent": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+    "authenticated_github_api": "PASS",
+    "git_ls_remote": "PASS",
+    "remote_candidate_files": 47,
+    "manifest_listed_files": 45,
+    "manifest_exclusions": 2
+  }
 }

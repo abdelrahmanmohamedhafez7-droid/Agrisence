@@ -1,8 +1,64 @@
 {
-  "state": "NOT_PUBLISHED; precommit baseline",
-  "candidate_ref": "refs/heads/arena/21be6054-agrisence",
-  "execution_ref_at_preflight": null,
-  "official_ref": "refs/heads/parallel/p8-m5-release-preparation",
-  "official_ref_at_preflight": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
-  "note": "Populate only after actual non-force publication and authenticated readback; prior dry-run is not publication."
+  "directive": "02",
+  "checkpoint": "P8_CP01_R1",
+  "published_commit": "e2887e95fa8d837f8c0a62874bb6c46e3652074f",
+  "published_tree": "77358d04697244f796fdf6115431ebc8cd532e2e",
+  "published_parent": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+  "actual_push": {
+    "command": "git push origin HEAD:refs/heads/arena/21be6054-agrisence",
+    "exit_code": 0,
+    "mode": "non-force",
+    "server_result": "new branch created"
+  },
+  "authenticated_readback": {
+    "git_ls_remote": "refs/heads/arena/21be6054-agrisence -> e2887e95fa8d837f8c0a62874bb6c46e3652074f",
+    "github_api_ref": "refs/heads/arena/21be6054-agrisence -> e2887e95fa8d837f8c0a62874bb6c46e3652074f (type commit)",
+    "github_api_commit": {
+      "sha": "e2887e95fa8d837f8c0a62874bb6c46e3652074f",
+      "tree": "77358d04697244f796fdf6115431ebc8cd532e2e",
+      "parents": [
+        "3649cc69e16ecd49d80ca08a0bf806738a1f888f"
+      ]
+    },
+    "github_recursive_tree": {
+      "tree": "77358d04697244f796fdf6115431ebc8cd532e2e",
+      "truncated": false,
+      "candidate_blob_count": 47,
+      "manifest_listed": 45,
+      "manifest_exclusions": 2,
+      "all_candidate_blob_ids_match_local_commit": true
+    }
+  },
+  "first_published_manifest": {
+    "path": "docs/M3/parallel/P8-release-preparation/HANDOFF_MANIFEST.json",
+    "bytes": 29783,
+    "sha256": "ce7db5c961d6a702473769ad9d9d12e6f00ec48009aa231c4942a6e52adf7d21"
+  },
+  "official_ref_readback": "3649cc69e16ecd49d80ca08a0bf806738a1f888f (unchanged; not advanced)",
+  "protected_refs_after": {
+    "refs/heads/arena/21be6054-agrisence": "e2887e95fa8d837f8c0a62874bb6c46e3652074f",
+    "refs/heads/arena/803721a2-agrisence": "c2d89a9401a83e37560457caaa8369c75953756c",
+    "refs/heads/arena/b7904c38-agrisence": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+    "refs/heads/main": "d80f903eb4d980c8e21d64447c31fc904f860a86",
+    "refs/heads/parallel/central-integration": "41db190a46bd7427c0077035df8d13c0ceb34a22",
+    "refs/heads/parallel/p1-runtime-recovery": "ad830a796473485dc0ca9c15db4dd8ba842e5fb4",
+    "refs/heads/parallel/p2-flutter-handoff": "671ed4c3ef2ec709da2245917de54b82f2332293",
+    "refs/heads/parallel/p3-engineering-gui": "e155d5a2b575226762674164532890c95c225ed9",
+    "refs/heads/parallel/p4-embedded-handoff": "916d80ad08307e345d620b7474284710567bb830",
+    "refs/heads/parallel/p5-g01-storage-auth": "a7d496466eb102856a6c176b05efde35463367ef",
+    "refs/heads/parallel/p6-g03-camera-inference": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+    "refs/heads/parallel/p7-g04-alerts-notifications": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+    "refs/heads/parallel/p8-m5-release-preparation": "3649cc69e16ecd49d80ca08a0bf806738a1f888f"
+  },
+  "protected_ref_drift_since_continuation_preflight": {
+    "refs/heads/arena/21be6054-agrisence": {
+      "before": null,
+      "after": "e2887e95fa8d837f8c0a62874bb6c46e3652074f"
+    }
+  },
+  "drift_interpretation": "P5 refs/heads/parallel/p5-g01-storage-auth advanced from d94ad1c4413a9632f2188e7263fa96dfda55a605 to a7d496466eb102856a6c176b05efde35463367ef after preflight; arena/803... was already observed at c2d89a9401a83e37560457caaa8369c75953756c during preflight. No protected ref was written by this session.",
+  "recorded_at_utc": "2026-12-14T21:43:43.142248+00:00",
+  "cp01_acceptance": "NOT_GRANTED",
+  "cp02": "NOT_AUTHORIZED",
+  "protected_ref_drift_interpretation": "No protected ref changed between the captured pre-push baseline and immediate post-push readback. Earlier in the continuation, before the captured 21:41Z baseline, P5 had been observed at d94ad1c... and later at a7d4964...; this external movement predates publication. arena/803... also already differed from the older CP01 snapshot. This session did not write any protected ref."
 }
