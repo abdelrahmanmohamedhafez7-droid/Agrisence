@@ -36,10 +36,13 @@
   "execution_branch": {
     "branch": "arena/f1a30657-agrisence",
     "candidate_commit_sha_embedded": false,
-    "commit_identity_note": "The candidate commit identity will be recorded only after authenticated remote ref readback; no commit exists yet.",
+    "commit_identity_note": "The initial CP05 publication SHA is recorded. The later documentation-only closeout SHA is intentionally not embedded; verify the live execution ref for its exact current head.",
     "execution_ref": "refs/heads/arena/f1a30657-agrisence",
     "expected_candidate_parent": "bf4883e76336ccb3c6ca07b33269916bffc1f87e",
-    "publication": "prepared for normal non-force update to this execution ref only; commit, push, and authenticated post-push readback pending"
+    "final_documentation_closeout_commit_sha_embedded": false,
+    "initial_published_candidate_commit_sha": "f55a58baab0e7caae69dfd3ffc92c622812578a2",
+    "initial_published_candidate_tree": "7dd4834db6544a61e4073560bcd4ed9b7c190eb9",
+    "publication": "initial CP05 candidate published by normal non-force update to the existing execution ref only; authenticated readback verified"
   },
   "final_central_handoff": "docs/M3/parallel/P7-alerts-notifications/FINAL_CENTRAL_HANDOFF.md",
   "historical_status_snapshot": "docs/M3/parallel/P7-alerts-notifications/evidence/CP05/historical/STATUS_D14.json",
@@ -54,7 +57,18 @@
     "versioned_interface_register": "docs/M3/parallel/P7-alerts-notifications/INTERFACE_REGISTER.md"
   },
   "protected_refs": {
-    "authenticated_entry_readback": {
+    "authenticated_post_push_readback": {
+      "execution_ref": "refs/heads/arena/f1a30657-agrisence",
+      "execution_ref_head": "f55a58baab0e7caae69dfd3ffc92c622812578a2",
+      "main_head": "d80f903eb4d980c8e21d64447c31fc904f860a86",
+      "main_ref": "refs/heads/main",
+      "method": "git ls-remote --heads origin for execution, official P7, and main refs",
+      "official_p7_ref": "refs/heads/parallel/p7-g04-alerts-notifications",
+      "official_p7_ref_head": "bf4883e76336ccb3c6ca07b33269916bffc1f87e",
+      "readback_at_sandbox_utc": "2026-12-15T16:18:41Z"
+    },
+    "authenticated_post_push_readback_verified": true,
+    "authenticated_prepublication_readback": {
       "execution_ref_head_at_entry_and_last_prepublication_check": "bf4883e76336ccb3c6ca07b33269916bffc1f87e",
       "main_head_at_entry_and_last_prepublication_check": "d80f903eb4d980c8e21d64447c31fc904f860a86",
       "main_ref": "refs/heads/main",
@@ -63,8 +77,10 @@
       "official_p7_ref_head_at_entry_and_last_prepublication_check": "bf4883e76336ccb3c6ca07b33269916bffc1f87e",
       "readback_at_sandbox_utc": "2026-12-15T16:17:00Z"
     },
-    "authenticated_post_push_readback": false,
-    "cp05_push_performed": false,
+    "cp05_final_closeout_readback_embedded": false,
+    "cp05_initial_candidate_post_push_readback_verified": true,
+    "cp05_initial_candidate_push_performed": true,
+    "cp05_push_performed": true,
     "main_modified": false,
     "main_modified_by_cp05": false,
     "official_p7_advanced_by_cp05": false
@@ -106,6 +122,6 @@
       "full_control_passes_claimed": 0
     }
   },
-  "sandbox_observation_utc": "2026-12-15T16:17:00Z",
-  "status": "CP05_BOUNDED_SYNTHETIC_CANDIDATE_PREPARED_FOR_PUBLICATION_PENDING_INDEPENDENT_CENTRAL_REVIEW"
+  "sandbox_observation_utc": "2026-12-15T16:18:41Z",
+  "status": "CP05_BOUNDED_SYNTHETIC_CANDIDATE_PUBLISHED_PENDING_INDEPENDENT_CENTRAL_REVIEW"
 }

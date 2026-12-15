@@ -4,10 +4,15 @@
   "candidate_parent_expected": "bf4883e76336ccb3c6ca07b33269916bffc1f87e",
   "changed_paths_outside_allowlist": 0,
   "checkpoint": "P7_CP05_FINAL_REGRESSION_AND_CENTRAL_HANDOFF",
+  "closeout_commit_sha_embedded": false,
+  "closeout_identity_note": "The final documentation-only closeout SHA is verified out-of-band after publication and is not embedded to avoid recursive identity.",
+  "closeout_parent_expected": "f55a58baab0e7caae69dfd3ffc92c622812578a2",
   "current_pointer_matches_manifest_path_sha_and_count": true,
-  "entry_count": 745,
+  "entry_count": 746,
   "historical_chain_and_manifests_verified": true,
   "historical_chain_audit": "docs/M3/parallel/P7-alerts-notifications/evidence/CP05/CP05_CHECKPOINT_CHAIN_AUDIT.json",
+  "initial_cp05_publication_readback_verified": true,
+  "initial_publication_readback": "docs/M3/parallel/P7-alerts-notifications/evidence/CP05/CP05_PUBLICATION_READBACK.json",
   "main_modified": false,
   "manifest_copies_byte_identical": true,
   "manifest_envelope_exclusions": [
@@ -20,12 +25,12 @@
   ],
   "manifest_path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP05/CP05_FINAL_HANDOFF_MANIFEST.json",
   "manifest_self_hash_included": false,
-  "manifest_sha256": "f23544a66cace7f9d87ecac602ee2c8e06e3bed5b5ed176512a9a0a5834cb5f9",
+  "manifest_sha256": "4e9ffb4d43254d0abf95893340c818aab4b5768e1ad924ac76ac91ebf932ff72",
   "namespace_inventory": {
     "docs/M3/parallel/P7-alerts-notifications": {
-      "content_inventory_sha256": "8979b0198ced259deef8ea3486265ebc85c0068ec52a657c64cf383dec51d64f",
-      "file_count": 720,
-      "total_bytes": 3740022
+      "content_inventory_sha256": "53bfe34d1391894819057c0fb7a04db82dc09975b97c44fe1053971975a6cb4f",
+      "file_count": 721,
+      "total_bytes": 3744798
     },
     "scripts/parallel/p7_alerts_notifications": {
       "content_inventory_sha256": "71e89aecacaa1691bf1349bff5273d40118882cf2f56c9fb15ef171e19b8d813",
@@ -46,14 +51,14 @@
   "recovery_sidecars_staged": false,
   "schema": "p7-cp05-manifest-verification/1",
   "sidecars_match_manifest_sha256": true,
-  "staged_changed_paths": 27,
-  "staged_index_tree_note": "The index is re-verified externally after this receipt is staged; its tree ID is not embedded in this self-referential receipt.",
+  "staged_changed_paths": 14,
+  "staged_index_tree_note": "The final closeout index is independently re-verified after staging this receipt; its tree ID is not embedded to avoid self-reference.",
   "staged_index_tree_recorded": false,
   "staged_index_verification": "PASS",
   "staged_paths_outside_allowlist": 0,
   "staged_payload_entries_match_manifest": true,
-  "total_bytes": 4684424,
+  "total_bytes": 4689200,
   "unstaged_tracked_diff_count": 0,
   "verification_status": "PASS_STAGED_INDEX",
-  "verified_at_sandbox_utc": "2026-12-15T16:17:53Z"
+  "verified_at_sandbox_utc": "2026-12-15T16:21:41Z"
 }

@@ -1,0 +1,43 @@
+{
+  "schema": "p7-cp05-authenticated-publication-readback/1",
+  "checkpoint": "P7_CP05_FINAL_REGRESSION_AND_CENTRAL_HANDOFF",
+  "directive": 16,
+  "readback_at_sandbox_utc": "2026-12-15T16:18:41Z",
+  "repository": "abdelrahmanmohamedhafez7-droid/Agrisence",
+  "branch": "arena/f1a30657-agrisence",
+  "published_ref": "refs/heads/arena/f1a30657-agrisence",
+  "publication_method": "git push origin arena/f1a30657-agrisence; normal non-force update; exit 0",
+  "candidate_commit": {
+    "sha": "f55a58baab0e7caae69dfd3ffc92c622812578a2",
+    "tree": "7dd4834db6544a61e4073560bcd4ed9b7c190eb9",
+    "parent": "bf4883e76336ccb3c6ca07b33269916bffc1f87e",
+    "message": "P7 CP05 bounded regression and Central handoff",
+    "handoff_manifest_sha256": "f23544a66cace7f9d87ecac602ee2c8e06e3bed5b5ed176512a9a0a5834cb5f9",
+    "handoff_manifest_entry_count": 745
+  },
+  "authenticated_remote_readback": {
+    "method": "git ls-remote --heads origin refs/heads/arena/f1a30657-agrisence refs/heads/parallel/p7-g04-alerts-notifications refs/heads/main",
+    "command_exit_code": 0,
+    "execution_ref_head": "f55a58baab0e7caae69dfd3ffc92c622812578a2",
+    "official_p7_ref": "refs/heads/parallel/p7-g04-alerts-notifications",
+    "official_p7_ref_head": "bf4883e76336ccb3c6ca07b33269916bffc1f87e",
+    "main_ref": "refs/heads/main",
+    "main_head": "d80f903eb4d980c8e21d64447c31fc904f860a86"
+  },
+  "scope_and_guardrails": {
+    "changed_paths_in_candidate_commit": 27,
+    "changed_paths_outside_authorized_p7_roots": 0,
+    "p7_scripts_tree_matches_accepted_cp04": "46cc4ee68b8c633733a73d55f78346b219eebc83",
+    "p7_tests_fixtures_tree_matches_accepted_cp04": "e40d0186a82139e8cc078c77ca3f226e2ac99238",
+    "official_p7_advanced": false,
+    "main_modified": false,
+    "recovery_sidecars_staged_or_published": false,
+    "pull_request_or_merge": false
+  },
+  "acceptance": {
+    "cp05_independent_central_acceptance": "PENDING",
+    "general_central_acceptance": "PENDING",
+    "full_p7_g04_acceptance": false
+  },
+  "identity_note": "This receipt records the authenticated readback of the initial CP05 candidate commit and is a point-in-time record, not the latest branch-head identity. A later documentation-only closeout may advance the same execution ref; verify live refs for the latest head. This receipt is not self-referential."
+}

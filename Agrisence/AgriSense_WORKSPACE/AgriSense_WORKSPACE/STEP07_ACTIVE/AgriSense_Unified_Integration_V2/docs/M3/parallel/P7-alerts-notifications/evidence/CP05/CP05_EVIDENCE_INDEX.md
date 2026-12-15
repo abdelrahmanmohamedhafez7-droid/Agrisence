@@ -3,12 +3,13 @@
 - **Checkpoint:** `P7_CP05_FINAL_REGRESSION_AND_CENTRAL_HANDOFF`
 - **Status:** bounded synthetic candidate; CP05 and General Central acceptance pending independent review.
 - **Accepted baseline:** CP04 `ACCEPTED_BOUNDED`, head `bf4883e76336ccb3c6ca07b33269916bffc1f87e`.
-- **Publication state at this evidence snapshot:** CP05 package is staged and verified; commit, push, and authenticated post-push readback remain pending. The intended execution-ref update is non-force only, and the official P7 ref must remain unchanged.
+- **Publication state:** Initial CP05 candidate `f55a58baab0e7caae69dfd3ffc92c622812578a2` was pushed non-force to the execution ref only and verified by authenticated remote readback. The official P7 ref remained at accepted CP04 and `main` remained unchanged at that readback. The later documentation-only closeout refresh records the receipt and updated manifest; its latest ref identity is verified out-of-band rather than embedded recursively.
 
 | Evidence | Purpose / identity |
 |---|---|
 | `CP04_ACCEPTANCE_RECORD.json` | Records the supplied CP04 `ACCEPTED_BOUNDED` disposition and provenance; explicitly distinguishes the task-provided disposition from a locally signed acceptance artifact. |
 | `CP05_CHECKPOINT_CHAIN_AUDIT.json` | CP01–CP04 commit/parent/tree chain, actual historical manifest verification, namespace scope, accepted-CP04 refs, and preserved recovery-sidecar identities. |
+| `CP05_PUBLICATION_READBACK.json` | Authenticated remote readback of initial candidate `f55a58baab0e7caae69dfd3ffc92c622812578a2`; verifies the execution ref while official P7 and `main` remain unchanged at their recorded heads. |
 | `EXECUTABLE_SUBJECT_FREEZE.json` | Hash/mode/blob inventory of all 25 P7 script/test/fixture files at accepted CP04, bounded runtime, and the post-run identity-reconciliation chronology. |
 | `qualification/complete-regression.junit.xml` | Full 158-test JUnit output, copied byte-identically from the only fresh complete runner invocation; SHA-256 `c785d2522e075be2fa63497b98088876a3ca1891126b7042fe6167bedfe7b234`. |
 | `qualification/qualification.json` | 158/158 result, zero failures/errors/skips, runtime, selected group and the explicit stdout-tail capture limitation. |
