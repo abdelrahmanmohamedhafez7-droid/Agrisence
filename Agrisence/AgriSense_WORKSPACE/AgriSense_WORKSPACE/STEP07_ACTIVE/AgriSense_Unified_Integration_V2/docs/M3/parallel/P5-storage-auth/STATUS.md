@@ -1,5 +1,7 @@
 # P5 — G01 storage, identity, authorization, data isolation
 
+> **Directive 05 correction BLOCKED:** a revocation committed after equal-current restore activation is not enforced by the restored subject. The intentionally failing regression and exact next steps are in [CP04_TARGETED_CORRECTION_REPORT.md](CP04_TARGETED_CORRECTION_REPORT.md). The historical 308-pass run preceded this regression test. CP05 is not started; no acceptance is claimed. Historical checkpoint text below is retained as historical evidence.
+
 **Lane:** P5 — G01 storage, identity, authorization, data isolation
 **Checkpoint:** `P5_CP04_BACKUP_RESTORE_HISTORY_AND_AUDIT` (CP04 executable complete — bounded candidate; recovery increment persisted)
 **Repository:** `abdelrahmanmohamedhafez7-droid/Agrisence` (public)

@@ -228,3 +228,15 @@ activation require a fresh reconciliation/quarantine policy; production
 semantics are not approved. The marker is not tamper-proof against unrestricted
 SQLite access, copying or relocation by a trusted in-process administrator.
 These boundaries require explicit review before any wider acceptance.
+
+### BLOCKER: post-activation current revocation
+
+After the previous 308-pass lane run, an additional actual-operation test
+revealed a material gap: activate a restore equal to current, revoke Bob on the
+source, and the current source denies Bob while the restored subject still
+returns ALLOW. `tests/parallel/p5_storage_auth/test_cp04_correction_post_activation.py`
+is intentionally failing (not xfail); raw receipt
+`evidence/CP04-correction/04_post_activation_security_failure.txt`. The earlier
+308-pass run preceded this test and is not a final pass. `CP04_TARGETED_CORRECTION_REPORT.md`
+contains the exact blocker and next executable node. Stop before CP05 per
+Directive 05 §9; do not claim corrected restore security or bounded acceptance.

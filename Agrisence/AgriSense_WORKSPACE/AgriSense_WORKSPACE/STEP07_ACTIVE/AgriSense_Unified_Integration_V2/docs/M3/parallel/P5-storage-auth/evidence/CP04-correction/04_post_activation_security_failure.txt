@@ -1,0 +1,34 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______ test_current_revocation_after_equal_current_activation_is_enforced ______
+
+    def test_current_revocation_after_equal_current_activation_is_enforced():
+        fixture = fx.create_fixture()
+        bk = restored = None
+        try:
+            bk = backup.backup_snapshot(fixture['db_path'], snapshot_at_utc='2026-12-14T00:00:00Z')
+            restored = restore.restore_backup(bk['backup_root'], current_authority_path=fixture['db_path'])
+            rev.revoke_membership_on_connection(fixture['db_path'], 'm-bob')
+            claims = it.RequestClaims(tenant_id='p5-ta', farm_id='f1', plot_id='p1',
+                                      crop_session_id='c1', record_id='rec-1')
+            def read(path):
+                conn = fx.open_connection(path)
+                try:
+                    return az.op_detail(conn, provider=FixturePrincipalProvider(),
+                                        context_ref=fx.CTX_BOB, claims=claims, now_tick=50,
+                                        correlation_id='post-activation-revocation')
+                finally:
+                    conn.close()
+            current = read(fixture['db_path'])
+            assert current.allowed is False
+            assert current.decision.reason_class == it.DENY_MEMBERSHIP_REVOKED
+            result = read(restored['restored_db_path'])
+>           assert result.allowed is False, (result.allowed, result.decision.reason_class, result.value)
+E           AssertionError: (True, 'ALLOW', {'record_id': 'rec-1', 'record_uid': 'ruid-rec-1', 'tenant_id': 'p5-ta', 'farm_id': 'f1', ...})
+E           assert True is False
+E            +  where True = OpResult(decision=Decision(allowed=True, reason_class='ALLOW'), audit=AuditContext(audit_id='d88d92625ef047eca7d225c22...ssion_id': 'c1', 'kind': 'soil', 'value': 'moisture=0.31', 'status': 'active', 'created_tick': 15, 'updated_tick': 15}).allowed
+
+tests/parallel/p5_storage_auth/test_cp04_correction_post_activation.py:36: AssertionError
+=========================== short test summary info ============================
+FAILED tests/parallel/p5_storage_auth/test_cp04_correction_post_activation.py::test_current_revocation_after_equal_current_activation_is_enforced
+1 failed in 0.13s

@@ -18,9 +18,9 @@
   },
   "published_executable_commit": "dbf36d1088f523880bc8dc18f4cc4d68ff622d9f",
   "self_hash_excluded": true,
-  "qualification": "CP01 bounded synthetic source/contract inventory (corrected baseline) + CP02 PROPOSED_BOUNDED_CANDIDATE authorization/membership candidate (corrected) + CP03 PROPOSED_BOUNDED_CANDIDATE storage/migration candidate over four actual source families + CP04 PROPOSED_BOUNDED_CANDIDATE backup/restore/history-and-audit candidate; no G01 integrated acceptance, no General Central approval, no production authn/authz/migration/backup/restore/revocation-recovery, no lane acceptance.",
+  "qualification": "BLOCKED Directive 05 CP04 correction: post-activation current revocation can be bypassed; historical identities below are not the current tested subject; see CP04_TARGETED_CORRECTION_REPORT.md. No acceptance or production approval.",
   "counts": {
-    "files": 240
+    "files": 252
   },
   "files": [
     {
@@ -144,6 +144,11 @@
       "sha256": "e9a82ac8e578277e564d13fc62692c1c78ba64e6954be50e4245cdf4cb86182a"
     },
     {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P5-storage-auth/CP04_TARGETED_CORRECTION_REPORT.md",
+      "bytes": 3495,
+      "sha256": "37d739a957dfc3c5ec7e6beb17dc81e839a4f4ddedd60642b9f80f7d699d634d"
+    },
+    {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P5-storage-auth/CP04_WAL_SNAPSHOT_POLICY.md",
       "bytes": 4683,
       "sha256": "de75835f63f21d51faeb6b2e18be6e48aaf11a83bcfceb38bd515d4a5051a64c"
@@ -205,18 +210,18 @@
     },
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P5-storage-auth/STATUS.json",
-      "bytes": 15250,
-      "sha256": "23c5b2d663d55900852bd631cf7f029345476d8d5c177123cbfe80899457147c"
+      "bytes": 15701,
+      "sha256": "733b2471733669ba5639ebfa3c2db2f3e1316e30a784361eacda1a7e69a06eff"
     },
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P5-storage-auth/STATUS.md",
-      "bytes": 14046,
-      "sha256": "f5c1eddf590aed97cbd10272b48398d341a8da684c518281c51646696ae357ce"
+      "bytes": 14503,
+      "sha256": "6ca86fe26ac962b31cb2f2e4d0c4762be2b06d81f719b77ee5f82ca0cac37735"
     },
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P5-storage-auth/authority/CHECKPOINT_RESUME.md",
-      "bytes": 11397,
-      "sha256": "b6468748eac77227ca0265bd1a80293958dfbb8f6de11662d6fe51c21a13b96d"
+      "bytes": 14792,
+      "sha256": "2f5254327bdd54ffd724aa247ab6ac220a4bb0c88d9019d7d27cc9e492edcec6"
     },
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P5-storage-auth/authority/DIRECTIVE_02.md",
@@ -237,6 +242,11 @@
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P5-storage-auth/authority/DIRECTIVE_04_RESUME_01.md",
       "bytes": 8586,
       "sha256": "15e2bcd16bf61296738511fa39ca86554519a4e3a528c7775801b7f8688fca31"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P5-storage-auth/authority/DIRECTIVE_05.md",
+      "bytes": 28581,
+      "sha256": "544e7d8d45a9ed0ea3a8a1cba49f1ee5650c2ef54429dc9af9f89e32a05dc274"
     },
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P5-storage-auth/authority/P5_CONTROL_BASELINE_V1.json",
@@ -834,6 +844,31 @@
       "sha256": "d12cb5d5cc99c85c8a01c8563b4d961cf12882b35ced522e98479f7bf6d1b7e6"
     },
     {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P5-storage-auth/evidence/CP04-correction/01_original_defect_reproduction.txt",
+      "bytes": 206,
+      "sha256": "4e0a7918ba7c8d92e8059c726abd6f03640fff034962da8a002efd440bb59312"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P5-storage-auth/evidence/CP04-correction/02_original_defect_receipt.txt",
+      "bytes": 643,
+      "sha256": "4ed9fb831b647e37c9998342d87d8976b6fcf53f373abea40e600d90698261fe"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P5-storage-auth/evidence/CP04-correction/03_full_lane_pytest.txt",
+      "bytes": 432,
+      "sha256": "00657ff67607c0904d5db53f182a9215146a6c0d1fc408ea70f9b0c68c6ca85c"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P5-storage-auth/evidence/CP04-correction/04_post_activation_security_failure.txt",
+      "bytes": 2383,
+      "sha256": "0435a9215a29c94b2f815f5ad5b8085ef39fc0905d39014c154eefff031b57d0"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P5-storage-auth/evidence/CP04-correction/repro_original_defect.py",
+      "bytes": 2781,
+      "sha256": "cef5f6d6a2abc5002df521072847e135fadf87434d530a804ab7e707b85e6234"
+    },
+    {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P5-storage-auth/evidence/CP04/00_commands.log",
       "bytes": 3068,
       "sha256": "216a15129a34fdf073bbd6063c3bdc00e56fd8526a17d5169be4c96f34e3f4f2"
@@ -965,8 +1000,8 @@
     },
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p5_storage_auth/cp02_authorization.py",
-      "bytes": 43438,
-      "sha256": "2da0edd1362f70439ad2f00c55c26460892192a03e97e8795c1ea3118619f5c0"
+      "bytes": 44971,
+      "sha256": "441577fd374983305dc309bf19e455617ffea6ee7dd203bab3ab78f520795aeb"
     },
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p5_storage_auth/cp02_cases.py",
@@ -990,8 +1025,8 @@
     },
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p5_storage_auth/cp02_interface.py",
-      "bytes": 15048,
-      "sha256": "10d869824e49b5a606bcfbbc5fbed728594003caf36728474f9bde4562385a88"
+      "bytes": 15666,
+      "sha256": "ee0e20a37e7c30b57c58838f27a81756ce02f2a8bcc2a11d5e1fd1eeae997b7b"
     },
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p5_storage_auth/cp02_principal.py",
@@ -1075,28 +1110,38 @@
     },
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p5_storage_auth/cp04_backup_controls.py",
-      "bytes": 48914,
-      "sha256": "317793ef5909e6715f56bbad527af6576c7ee4fa047cd4948da05927de000f4e"
+      "bytes": 50116,
+      "sha256": "024a7a67cd22a335c2c71523b8e2f19814f0e8f2693a9113630372900ed53d17"
     },
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p5_storage_auth/cp04_causal.py",
-      "bytes": 23747,
-      "sha256": "3d846ca1aa140838089525b3338e367e599e1c4d3d0578d3ff2b40917d7ceb68"
+      "bytes": 24253,
+      "sha256": "5390c85feba9bd0291f7485754633f11ad93a04ba4eb725cab7ad98016c4b0ed"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p5_storage_auth/cp04_correction_causal.py",
+      "bytes": 4940,
+      "sha256": "d3a278bc34fd96886f8bf7738fe705f5546c5a28c060f1570bb40ade36240701"
     },
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p5_storage_auth/cp04_history.py",
-      "bytes": 34036,
-      "sha256": "911b6e0856683b7a5e1636a27243d7b8e742a3660db6890a2b220436dc68012a"
+      "bytes": 34080,
+      "sha256": "b49db9689a670e656a16475b2aec2fa6c8d7fbf20d1d7e84e2ec6d2edd3b7eb6"
     },
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p5_storage_auth/cp04_interface.py",
-      "bytes": 7977,
-      "sha256": "56794ca42d71a92be26f821dfedf9280d97dab36602683f95a3ed682713f6b19"
+      "bytes": 10717,
+      "sha256": "c298d205e98b823d7ca9d358161d3594c28c1eb03e10d3ef283e3d319062e34d"
     },
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p5_storage_auth/cp04_restore.py",
-      "bytes": 40372,
-      "sha256": "032f0cc8a59ccccf8ca5e97c3469842897667c694e74ff458ed73bb8057f3164"
+      "bytes": 45257,
+      "sha256": "e1af532adf9c6d91ef2f684bfba95d4d4aa5e3150e28faa601b13db3c9abe00c"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p5_storage_auth/cp04_restore_gate.py",
+      "bytes": 11120,
+      "sha256": "0250af8f6e8bc77d2ff88c6fdbb9e013c3bf3cc06b46edd61fc14355c99c94bb"
     },
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p5_storage_auth/run_cp01.py",
@@ -1214,14 +1259,29 @@
       "sha256": "043af229d67bc1bb5af2df234b1642bf0a0cfea98adf2f2d8a00b9826394d0fc"
     },
     {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p5_storage_auth/test_cp04_correction.py",
+      "bytes": 7820,
+      "sha256": "4c44c7bfbc6c2a67878fa5ec7e121c800a6363c6a806924e1d8a774d3e9a853e"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p5_storage_auth/test_cp04_correction_causal.py",
+      "bytes": 743,
+      "sha256": "f14dd38bb7932f5c44245d43c2041130ca2315f72887ecd7936eef7303282d4a"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p5_storage_auth/test_cp04_correction_post_activation.py",
+      "bytes": 2242,
+      "sha256": "66d146e61e331add5ae5c1506e5de4bf210a37825d6db9edb705c3f36f0cdc00"
+    },
+    {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p5_storage_auth/test_cp04_history.py",
       "bytes": 8535,
       "sha256": "6a1877a34099f3bb19ad6cb10e59cf8b29a3007fc79825bf91f608c378158679"
     },
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p5_storage_auth/test_cp04_restore.py",
-      "bytes": 8330,
-      "sha256": "fb9946ea935313248c2342274703f0d08fe1cd4b1f4f373b741f9076b2259515"
+      "bytes": 8382,
+      "sha256": "ed42871b99891d748e470c3f5dfe3838e40737f017ea1370b0a93a480b5aa94d"
     }
   ],
   "docs_evidence_commit": "a83a5fcbdb99ce7a02f02fcfebd5d63ad0605e76",
@@ -1329,5 +1389,7 @@
   "cp04_evidence_dir": "evidence/CP04/",
   "cp04_interface_version": "p5-cp04-interface/0.1.0",
   "cp04_manifest_schema": "p5-cp04-backup-manifest/v1",
-  "exact_next_cp": "P5_CP05_FOCUSED_REGRESSION_AND_BOUNDED_HANDOFF"
+  "exact_next_cp": "P5_CP05_FOCUSED_REGRESSION_AND_BOUNDED_HANDOFF",
+  "current_candidate_commit": "90cfddbd6d862af9dab0260db54ab2d5f6063f1e",
+  "current_candidate_status": "BLOCKED_POST_ACTIVATION_REVOCATION"
 }

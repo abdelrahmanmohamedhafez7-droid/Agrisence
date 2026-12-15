@@ -2,11 +2,11 @@
  "lane": "P5",
  "group": "G01",
  "checkpoint": "P5_CP04_BACKUP_RESTORE_HISTORY_AND_AUDIT",
- "status": "CP04_EXECUTABLE_COMPLETE_BOUNDED_CANDIDATE",
+ "status": "CP04_TARGETED_CORRECTION_BLOCKED_POST_ACTIVATION_REVOCATION",
  "classification": "PROPOSED_BOUNDED_CANDIDATE",
  "not_production_authentication": true,
  "not_shared_api_implementation": true,
- "interface_version": "p5-cp02-interface/0.1.1",
+ "interface_version": "p5-cp02-interface/0.1.2",
  "repository": "abdelrahmanmohamedhafez7-droid/Agrisence",
  "official_ref": "parallel/p5-g01-storage-auth",
  "execution_ref": "arena/f5cabea4-agrisence",
@@ -33,8 +33,8 @@
   "CP03_TARGETED_CORRECTION": "COMPLETE_BOUNDED",
   "CP04_EXECUTABLE_EVIDENCE": "BOUNDED_SYNTHETIC_COMPLETE",
   "CP04_CLASSIFICATION": "PROPOSED_BOUNDED_CANDIDATE",
-  "CP04_VS_CP05": "CP04_COMPLETE_CP05_PENDING_FOR_FOCUSED_REGRESSION_AND_HANDOFF",
-  "CP04_TARGETED_CORRECTION": "NOT_APPLICABLE"
+  "CP04_VS_CP05": "CP04_CORRECTION_BLOCKED_CP05_NOT_STARTED",
+  "CP04_TARGETED_CORRECTION": "BLOCKED_POST_ACTIVATION_REVOCATION"
  },
  "lane_accepted": false,
  "project_accepted": false,
@@ -224,9 +224,9 @@
   "corrected_executable_tree": "b4a9bab2d74e032932e78a944ab8f63fc852968b",
   "corrected_executable_parent": "5c2602786f454da8815ccc84c6067a756c2faa04",
   "findings": {
-   "C03_R1": "CORRECTED — conservation is a mandatory pre-commit gate; typed ConservationError + full rollback; verifier exception rolls back+propagates; no bypass; exact applied_at_utc passed",
-   "C03_R2": "CORRECTED — exact structural destination validation against producer-derived references (normalized stored DDL + SQLite introspection); never object-name-only",
-   "C03_R3": "CORRECTED — complete destination schema/history-protection validation on reopen (CP02 28 objects; greenhouse 46 producer-reference objects; F02 embedded greenhouse; integrity/FK); coherent snapshot",
+   "C03_R1": "CORRECTED \u2014 conservation is a mandatory pre-commit gate; typed ConservationError + full rollback; verifier exception rolls back+propagates; no bypass; exact applied_at_utc passed",
+   "C03_R2": "CORRECTED \u2014 exact structural destination validation against producer-derived references (normalized stored DDL + SQLite introspection); never object-name-only",
+   "C03_R3": "CORRECTED \u2014 complete destination schema/history-protection validation on reopen (CP02 28 objects; greenhouse 46 producer-reference objects; F02 embedded greenhouse; integrity/FK); coherent snapshot",
    "additional_gaps": [
     "F02 candidate view weaken -> refused",
     "marker trigger same-name no-op body -> refused",
@@ -380,5 +380,12 @@
   "recovery_artifact_sha256": "a15dc85cd21113f1d081128d2660fa206c949533e689ae3405330f95170675f4",
   "recovered_module_hashes_verified": true,
   "receipt": "evidence/CP04/01_recovery_receipt.txt"
+ },
+ "cp04_correction_blocker": {
+  "candidate_commit": "90cfddbd6d862af9dab0260db54ab2d5f6063f1e",
+  "test": "tests/parallel/p5_storage_auth/test_cp04_correction_post_activation.py::test_current_revocation_after_equal_current_activation_is_enforced",
+  "result": "FAILED_CURRENT_DENIED_RESTORED_ALLOWED",
+  "report": "CP04_TARGETED_CORRECTION_REPORT.md",
+  "preceding_lane_result": "308 passed before blocker test was added"
  }
 }
