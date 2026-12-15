@@ -505,11 +505,22 @@ class MqttTransport(TransportPort):
         if self._connect_count > 1 and not self._session_present:
             # On a live reconnect, session_present=False means the broker did
             # not resume the prior session. Retire and fail closed any pending
-            # in-flight PUBACK/SUBACK waiters rather than letting a new session
-            # falsely acknowledge pre-loss publications.
+            # in-flight PUBACK/SUBACK waiters, pause further reconnect loops,
+            # and disconnect immediately via Paho's public API so Paho does not
+            # retransmit stale unacknowledged QoS 1 messages onto a brand-new
+            # empty broker session and unsafe continuation is refused.
             self._session_continuity_lost = True
+            self._connected = False
             self._fail_pending_pubacks('broker did not resume session on reconnect')
             self._cancel_suback_waiters('broker did not resume session on reconnect')
+            owner = self._network_owner
+            if owner is not None:
+                owner.pause_reconnect()
+            if client is not None:
+                try:
+                    client.disconnect()
+                except Exception:                     # noqa: BLE001 - best-effort fail-closed disconnect
+                    pass
         # Record what the TLS session actually negotiated, not what was requested.
         try:
             sock = client.socket()
@@ -552,6 +563,9 @@ class MqttTransport(TransportPort):
             raise MqttTransportUnavailable('not connected')
         if self._closed:
             raise MqttTransportUnavailable('the MQTT transport is closed')
+        if self._session_continuity_lost:
+            raise MqttTransportUnavailable(
+                'broker session continuity lost on reconnect; unsafe continuation refused')
         if self._connect_started and not self._connect_finished.is_set():
             raise MqttTransportUnavailable('connection is still being established')
         waiter = {'event': threading.Event(), 'result': None, 'error': None}
@@ -559,6 +573,9 @@ class MqttTransport(TransportPort):
         def subscribe_and_register():
             if self._closed:
                 raise MqttTransportUnavailable('the MQTT transport is closed')
+            if self._session_continuity_lost:
+                raise MqttTransportUnavailable(
+                    'broker session continuity lost on reconnect; unsafe continuation refused')
             # The owner serializes subscription issuance. Pending waiters may
             # concurrently time out and move into retired, but their combined
             # count cannot grow before this call allocates a new MID. A full
@@ -1027,6 +1044,9 @@ class MqttTransport(TransportPort):
         """Publish one frame and report what the BROKER did with it."""
         if self._closed:
             raise TransportUnavailable('the MQTT transport is closed')
+        if self._session_continuity_lost:
+            raise MqttPrePublishRefused(
+                'broker session continuity lost on reconnect; unsafe continuation refused')
         if self._client is None:
             raise TransportUnavailable('the MQTT transport is not connected')
         if self._connect_started and not self._connect_finished.is_set():
@@ -1105,6 +1125,9 @@ class MqttTransport(TransportPort):
 
         def publish_and_register():
             nonlocal publish_invoked
+            if self._session_continuity_lost:
+                raise MqttPrePublishRefused(
+                    'broker session continuity lost on reconnect; unsafe continuation refused')
             # Exclusive caller handoff: the network worker is parked until
             # publication and ACK registration both complete. No incoming
             # packet processing can overtake waiter registration.
@@ -1146,6 +1169,9 @@ class MqttTransport(TransportPort):
             # Isolated test doubles never call connect().
             with handoff_context if handoff_context is not None else nullcontext():
                 with self._publish_ack_lock:
+                    if self._session_continuity_lost:
+                        raise MqttPrePublishRefused(
+                            'broker session continuity lost on reconnect; unsafe continuation refused')
                     if effecting:
                         authorize(self, _sender_adapter, frame)
                     refresh_expiry_at_publish()

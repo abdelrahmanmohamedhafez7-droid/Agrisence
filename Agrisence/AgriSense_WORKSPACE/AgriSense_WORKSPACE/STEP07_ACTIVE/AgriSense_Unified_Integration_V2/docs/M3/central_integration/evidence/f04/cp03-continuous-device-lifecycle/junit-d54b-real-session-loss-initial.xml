@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="3" time="12.989" timestamp="2026-12-15T15:27:33.836431+00:00" hostname="e2b.local"><testcase classname="tests.test_f04_d54_real_session_loss" name="test_d54_real_broker_session_eviction_loss_fails_closed_and_conserves_command" time="3.744"><failure message="AssertionError: {'outcome': 'dispatched', 'reason': 'SENT', 'wire': 'transmitted', 'delivery_state': 'ACKNOWLEDGED', ...}&#10;assert 'dispatched' == 'failed'&#10;  &#10;  - failed&#10;  + dispatched">tests/test_f04_d54_real_session_loss.py:246: in test_d54_real_broker_session_eviction_loss_fails_closed_and_conserves_command
+    assert v2['outcome'] == 'failed', v2
+E   AssertionError: {'outcome': 'dispatched', 'reason': 'SENT', 'wire': 'transmitted', 'delivery_state': 'ACKNOWLEDGED', ...}
+E   assert 'dispatched' == 'failed'
+E     
+E     - failed
+E     + dispatched</failure></testcase><testcase classname="tests.test_f04_d54_real_session_loss" name="test_d54_real_broker_restart_session_loss_refuses_unsafe_continuation" time="2.921"><failure message="AssertionError: {'outcome': 'dispatched', 'reason': 'SENT', 'wire': 'transmitted', 'delivery_state': 'ACKNOWLEDGED', ...}&#10;assert 'dispatched' == 'failed'&#10;  &#10;  - failed&#10;  + dispatched">tests/test_f04_d54_real_session_loss.py:371: in test_d54_real_broker_restart_session_loss_refuses_unsafe_continuation
+    assert v2['outcome'] == 'failed', v2
+E   AssertionError: {'outcome': 'dispatched', 'reason': 'SENT', 'wire': 'transmitted', 'delivery_state': 'ACKNOWLEDGED', ...}
+E   assert 'dispatched' == 'failed'
+E     
+E     - failed
+E     + dispatched</failure></testcase><testcase classname="tests.test_f04_d54_real_session_loss" name="test_d54_real_broker_restart_replacement_session_ownership_separation_and_d52_conservation" time="5.625" /></testsuite></testsuites>
