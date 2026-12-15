@@ -39,7 +39,7 @@ NOT_PRODUCTION_AUTHENTICATION = True
 NOT_SHARED_API_IMPLEMENTATION = True
 NOT_PRODUCTION_MIGRATION = True
 NOT_LANE_ACCEPTANCE = True
-INTERFACE_VERSION = 'p5-cp03-interface/0.1.0'
+INTERFACE_VERSION = 'p5-cp03-interface/0.1.1'
 
 #: Candidate namespace / marker identities.
 CANDIDATE_COMPONENT = 'p5_cp03_storage_candidate'
@@ -54,6 +54,18 @@ SUBJECT_POLICY = 'disposable_private_tmp_subjects_only_no_owner_database'
 CONSTRAINT_POLICY = 'database_enforced_constraints_never_python_prevalidation_only'
 LEGACY_POLICY = 'legacy_rows_preserved_blocked_pending_explicit_reconciliation'
 IDENTITY_POLICY = 'source_row_identities_and_relationships_preserved_exactly'
+
+#: Directive 04 correction policies (C03-R1 / C03-R2 / C03-R3).
+#: Conservation is a MANDATORY pre-commit gate: the AFTER snapshot, semantic
+#: conservation, and the commit happen under the same owned write
+#: transaction; no caller flag can bypass it.
+CONSERVATION_GATE_POLICY = 'mandatory_precommit_gate_rollback_on_failure_no_bypass'
+#: Destination validation is exact structural validation against
+#: producer-derived references (never object-name-only).
+DESTINATION_VALIDATION_POLICY = 'producer_reference_structural_exact_never_name_only'
+#: Reopen validation re-verifies the complete expected destination schema,
+#: immutable history/audit protections, integrity and foreign keys.
+REOPEN_VALIDATION_POLICY = 'complete_destination_schema_history_protections_integrity_fk'
 
 #: Source schema identities (family, supported version(s), marker label).
 SCHEMA_GREENHOUSE_STORE = 'greenhouse_store'
@@ -137,6 +149,8 @@ __all__ = [
     'CANDIDATE_COMPONENT', 'CANDIDATE_VERSION', 'META_TABLE', 'CANDIDATE_PREFIX',
     'MIGRATION_POLICY', 'TRANSACTION_POLICY', 'FAILURE_POLICY', 'SUBJECT_POLICY',
     'CONSTRAINT_POLICY', 'LEGACY_POLICY', 'IDENTITY_POLICY',
+    'CONSERVATION_GATE_POLICY', 'DESTINATION_VALIDATION_POLICY',
+    'REOPEN_VALIDATION_POLICY',
     'SCHEMA_GREENHOUSE_STORE', 'SCHEMA_F02_IOT', 'SCHEMA_F03_LEDGER',
     'SCHEMA_CP02_FIXTURE', 'GREENHOUSE_VENT_SCHEMA_VERSION',
     'GREENHOUSE_LEGACY_VERSIONS', 'F02_IOT_SCHEMA_VERSION',

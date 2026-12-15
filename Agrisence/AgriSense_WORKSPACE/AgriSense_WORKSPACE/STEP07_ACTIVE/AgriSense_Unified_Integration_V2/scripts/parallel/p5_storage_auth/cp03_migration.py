@@ -76,9 +76,10 @@ import sqlite3
 
 from scripts.parallel.p5_storage_auth import cp03_digest as dg
 from scripts.parallel.p5_storage_auth import cp03_interface as iface
+from scripts.parallel.p5_storage_auth import cp03_schema_validation as sv
 from scripts.parallel.p5_storage_auth.cp03_interface import (
-    FaultInjectedError, IncompatibleSchemaVersion, PartialCandidateStateError,
-    SchemaShapeError, UnknownSchemaError,
+    ConservationError, FaultInjectedError, IncompatibleSchemaVersion,
+    PartialCandidateStateError, SchemaShapeError, UnknownSchemaError,
 )
 
 _UTC_RE = re.compile(r'[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}'
@@ -264,6 +265,17 @@ GREENHOUSE_EXPECTED_TRIGGERS = frozenset({
 })
 GREENHOUSE_MIGRATED_TABLES = GREENHOUSE_LEGACY_TABLES | frozenset({
     'vent_legacy_reconciliation'})
+#: Indexes a migrated legacy GreenhouseStore destination must carry. The
+#: seventh legacy index (``idx_light_timestamp``) is dropped by SQLite when
+#: the legacy unscoped ``light_samples`` is rebuilt and is optionally
+#: recreated by the accepted GreenhouseStore reopen; it is therefore allowed
+#: to be absent on a legacy-migrated destination but is structurally checked
+#: whenever present.
+GREENHOUSE_LEGACY_MANDATORY_INDEXES = frozenset({
+    'idx_pump_ops_created', 'idx_pump_ops_resource', 'idx_vent_events_op',
+    'idx_vent_ops_created', 'idx_vent_ops_resource',
+})
+GREENHOUSE_LEGACY_OPTIONAL_INDEXES = frozenset({'idx_light_timestamp'})
 
 
 # --------------------------------------------------------------------------- #
@@ -377,6 +389,56 @@ def _stored_objects(conn) -> list[tuple]:
         "WHERE sql IS NOT NULL ORDER BY type, name").fetchall()]
 
 
+def _greenhouse_reference_for_shape(shape: str, *, light_variant: str,
+                                    present_indexes: set) -> dict:
+    '''Build the exact producer reference for one GreenhouseStore shape.
+
+    The reference is derived from the pinned producer (fresh GreenhouseStore
+    DDL for the current shape; the legacy subset for the pre-dual-window
+    shape; the pinned candidate reconciliation DDL for the additive ledger).
+    Every object present in the subject must match an entry here STRUCTURALLY
+    (normalized stored DDL + PRAGMA introspection), never by name alone.
+    '''
+    fresh = sv.fresh_greenhouse_reference()
+    mandatory = set(GREENHOUSE_LEGACY_MANDATORY_INDEXES)
+    optional = set(GREENHOUSE_LEGACY_OPTIONAL_INDEXES)
+    if shape == 'legacy':
+        keys = {('table', t) for t in GREENHOUSE_LEGACY_TABLES}
+        keys |= {('index', n) for n in mandatory}
+        keys |= {('index', n) for n in (present_indexes & optional)}
+        reference = {k: fresh[k] for k in keys if k in fresh}
+        if light_variant == 'legacy_unscoped':
+            reference[('table', 'light_samples')] = (
+                sv.legacy_light_reference()[('table', 'light_samples')])
+        return reference
+    if shape == 'legacy_migrated':
+        tables = GREENHOUSE_LEGACY_TABLES | {'vent_legacy_reconciliation'}
+        keys = {('table', t) for t in tables}
+        keys |= {('index', n) for n in mandatory}
+        keys |= {('index', n) for n in (present_indexes & optional)}
+        reference = {k: fresh[k] for k in keys if k in fresh}
+        reference[('table', 'vent_legacy_reconciliation')] = (
+            sv.reconciliation_reference()[('table', 'vent_legacy_reconciliation')])
+        return reference
+    if shape == 'current':
+        return dict(fresh)
+    raise SchemaShapeError(f'unknown greenhouse validation shape {shape!r}')
+
+
+def _compare_greenhouse_objects(conn, objects: list[tuple], reference: dict,
+                                *, label: str) -> None:
+    '''Require the actual object key set to equal the reference key set and
+    every object to match its producer reference structurally.'''
+    actual_keys = {(o[0], o[1]) for o in objects}
+    ref_keys = set(reference)
+    if actual_keys != ref_keys:
+        raise SchemaShapeError(
+            f'{label} object inventory mismatch: '
+            f'missing={sorted(ref_keys - actual_keys)} '
+            f'extra={sorted(actual_keys - ref_keys)}')
+    sv.compare_objects(conn, objects, reference, label=label)
+
+
 def validate_greenhouse_source(conn, *, user_version: int) -> dict:
     objects = _stored_objects(conn)
     tables = {o[1] for o in objects if o[0] == 'table'}
@@ -393,30 +455,51 @@ def validate_greenhouse_source(conn, *, user_version: int) -> dict:
                 'legacy greenhouse source table set mismatch: '
                 f'missing={sorted(GREENHOUSE_LEGACY_TABLES - tables)} '
                 f'extra={sorted(tables - GREENHOUSE_LEGACY_TABLES)}')
-        if not indexes <= GREENHOUSE_EXPECTED_INDEXES:
+        allowed_indexes = (GREENHOUSE_LEGACY_MANDATORY_INDEXES
+                           | GREENHOUSE_LEGACY_OPTIONAL_INDEXES)
+        if not indexes <= allowed_indexes:
             raise SchemaShapeError(
                 f'legacy greenhouse source has unexpected indexes: '
-                f'{sorted(indexes - GREENHOUSE_EXPECTED_INDEXES)}')
+                f'{sorted(indexes - allowed_indexes)}')
         if triggers:
             raise SchemaShapeError(
                 f'legacy greenhouse source has unexpected triggers: {sorted(triggers)}')
+        light_variant = _light_shape(conn)
+        reference = _greenhouse_reference_for_shape(
+            'legacy', light_variant=light_variant, present_indexes=indexes)
+        _compare_greenhouse_objects(
+            conn, objects, reference, label='legacy greenhouse source')
         return {'shape': 'legacy', 'user_version': user_version,
-                'light_samples_shape': _light_shape(conn),
-                'objects': len(objects)}
+                'light_samples_shape': light_variant,
+                'objects': len(objects),
+                'structural_validation': 'producer_reference_exact'}
     # user_version == 2: either the candidate's legacy-lineage destination or
     # a full current store (initialised by the pinned source itself).
     if tables == GREENHOUSE_MIGRATED_TABLES and 'vent_legacy_reconciliation' in tables:
-        if not indexes <= GREENHOUSE_EXPECTED_INDEXES:
+        allowed_indexes = (GREENHOUSE_LEGACY_MANDATORY_INDEXES
+                           | GREENHOUSE_LEGACY_OPTIONAL_INDEXES)
+        if not indexes <= allowed_indexes:
             raise SchemaShapeError(
                 f'migrated greenhouse source has unexpected indexes: '
-                f'{sorted(indexes - GREENHOUSE_EXPECTED_INDEXES)}')
+                f'{sorted(indexes - allowed_indexes)}')
+        missing_indexes = GREENHOUSE_LEGACY_MANDATORY_INDEXES - indexes
+        if missing_indexes:
+            raise SchemaShapeError(
+                f'migrated greenhouse destination is missing indexes: '
+                f'{sorted(missing_indexes)}')
         if triggers:
             raise SchemaShapeError(
                 f'migrated greenhouse source has unexpected triggers: {sorted(triggers)}')
         if _light_shape(conn) != 'scoped':
             raise SchemaShapeError('migrated greenhouse destination has unscoped light_samples')
+        reference = _greenhouse_reference_for_shape(
+            'legacy_migrated', light_variant='scoped', present_indexes=indexes)
+        _compare_greenhouse_objects(
+            conn, objects, reference,
+            label='migrated greenhouse destination')
         return {'shape': 'legacy_migrated', 'user_version': 2,
-                'light_samples_shape': 'scoped', 'objects': len(objects)}
+                'light_samples_shape': 'scoped', 'objects': len(objects),
+                'structural_validation': 'producer_reference_exact'}
     if tables != GREENHOUSE_EXPECTED_TABLES:
         raise SchemaShapeError(
             'current greenhouse source table set mismatch: '
@@ -434,8 +517,13 @@ def validate_greenhouse_source(conn, *, user_version: int) -> dict:
             f'extra={sorted(triggers - GREENHOUSE_EXPECTED_TRIGGERS)}')
     if _light_shape(conn) != 'scoped':
         raise SchemaShapeError('current greenhouse source has unscoped light_samples')
+    reference = _greenhouse_reference_for_shape(
+        'current', light_variant='scoped', present_indexes=indexes)
+    _compare_greenhouse_objects(
+        conn, objects, reference, label='current greenhouse store')
     return {'shape': 'current', 'user_version': 2,
-            'light_samples_shape': 'scoped', 'objects': len(objects)}
+            'light_samples_shape': 'scoped', 'objects': len(objects),
+            'structural_validation': 'producer_reference_exact'}
 
 
 def validate_f02_source(conn) -> dict:
@@ -630,54 +718,165 @@ def candidate_state(conn, source: dict) -> dict:
     raise PartialCandidateStateError('unreachable candidate state')
 
 
+def _validate_greenhouse_embedded_objects(conn) -> dict:
+    '''Structurally validate the GreenhouseStore objects embedded in an F02 DB.
+
+    The accepted F02 validator (``iot.f02_schema._iot_objects``) selects only
+    objects whose name or table starts with ``iot_``; the additive
+    ``f02_registry_*`` / ``f02_b23_*`` / ``f02c_*`` validators cover their own
+    prefixes. The 46 GreenhouseStore objects embedded in an F02 database are
+    therefore NOT covered by any accepted validator. They are structurally
+    validated here against the fresh GreenhouseStore producer reference, so a
+    dropped or weakened embedded stop-evidence trigger/table is refused.
+    '''
+    fresh = sv.fresh_greenhouse_reference()
+    actual = { (o[0], o[1]): o for o in _stored_objects(conn) }
+    embedded = {k: actual[k] for k in fresh if k in actual}
+    missing = sorted(k for k in fresh if k not in actual)
+    if missing:
+        raise SchemaShapeError(
+            f'F02 embedded greenhouse objects missing: {missing}')
+    sv.compare_objects(
+        conn, list(embedded.values()), fresh,
+        label='F02 embedded GreenhouseStore objects')
+    return {'embedded_greenhouse_objects': len(embedded)}
+
+
+def _validate_candidate_marker_row(conn, source: dict) -> dict:
+    '''Validate the candidate marker row semantics (malformed metadata refused).'''
+    rows = conn.execute(
+        'SELECT component, version, plan, source_family, source_version, '
+        'applied_at_utc FROM c03_schema_meta').fetchall()
+    if len(rows) != 1:
+        raise PartialCandidateStateError('candidate marker row absent or duplicated')
+    component, version, plan, family, source_version, applied_at = tuple(rows[0])
+    expected = (iface.CANDIDATE_COMPONENT, iface.CANDIDATE_VERSION,
+                source['plan'], source['family'], source['version_label'])
+    if (component, version, plan, family, source_version) != expected:
+        raise PartialCandidateStateError(
+            'candidate marker metadata does not match the identified source: '
+            f'{(component, version, plan, family, source_version)!r} != {expected!r}')
+    if not isinstance(applied_at, str) or not _UTC_RE.fullmatch(applied_at):
+        raise PartialCandidateStateError(
+            'candidate marker applied_at_utc is not a valid UTC instant')
+    return {'component': component, 'version': version, 'plan': plan,
+            'source_family': family, 'source_version': source_version,
+            'applied_at_utc': applied_at}
+
+
+def _validate_candidate_objects_structurally(conn, source: dict) -> dict:
+    '''C03-R2: exact structural validation of every candidate object.
+
+    Never name-only. The marker table + immutability triggers are compared to
+    the pinned candidate DDL (normalized stored SQL + PRAGMA introspection);
+    candidate views are compared verbatim against the pinned candidate SELECT.
+    Candidate indexes (CP02) are validated by ``_validate_cp02_destination``
+    against the producer-derived CP02 destination reference.
+    '''
+    family = source['family']
+    reference = sv.candidate_marker_reference()
+    actual = {(o[0], o[1]): o for o in _stored_objects(conn)}
+    marker_keys = set(reference)
+    if not marker_keys <= set(actual):
+        raise SchemaShapeError(
+            f'candidate marker objects missing: {sorted(marker_keys - set(actual))}')
+    sv.compare_objects(
+        conn, [actual[k] for k in sorted(marker_keys)], reference,
+        label='candidate marker and immutability triggers')
+    views = []
+    if family == iface.SCHEMA_F02_IOT:
+        expected_views = list(zip(F02_CANDIDATE_VIEW_NAMES, F02_CANDIDATE_VIEWS))
+    elif family == iface.SCHEMA_F03_LEDGER:
+        expected_views = list(zip(F03_CANDIDATE_VIEW_NAMES, F03_CANDIDATE_VIEWS))
+    else:
+        expected_views = []
+    for name, sql in expected_views:
+        views.append(sv.assert_view_exact(
+            conn, name, sql, label='candidate view'))
+    return {'marker_table_and_triggers': len(marker_keys), 'views': views}
+
+
+def _validate_candidate_destination_integrity(conn, *, family: str) -> dict:
+    '''Integrity + foreign-key validation on the complete destination.'''
+    fk_report = dg.foreign_key_report(conn)
+    if not fk_report['clean']:
+        raise SchemaShapeError(
+            f'destination has foreign key violations: {fk_report["violations"]}')
+    integrity = dg.integrity_report(conn)
+    if not integrity['ok']:
+        raise SchemaShapeError(
+            f'destination integrity check failed: {integrity["rows"]}')
+    return {'family': family, 'foreign_keys_clean': True,
+            'integrity_ok': True}
+
+
 def validate_candidate_destination(conn, source: dict) -> dict:
-    '''Verify a COMPLETE candidate destination; used for idempotent re-invocation.'''
+    '''Verify a COMPLETE candidate destination; used for idempotent re-invocation.
+
+    C03-R2/C03-R3: the destination is validated in full - accepted source
+    validators, exact structural source/history objects, exact structural
+    candidate objects, candidate marker metadata, integrity and foreign keys.
+    Never object-name-only; never repairs.
+    '''
     family = source['family']
     if family == iface.SCHEMA_GREENHOUSE_STORE:
-        return validate_greenhouse_destination(conn)
+        report = validate_greenhouse_destination(conn)
+        _validate_candidate_destination_integrity(conn, family=family)
+        return report
     state = candidate_state(conn, source)
     if state['state'] != 'complete':
         raise PartialCandidateStateError('candidate destination is not complete')
-    # Re-verify the source objects through the accepted validators too.
+    # Exact structural candidate validation (C03-R2) - in addition to source.
+    candidate_report = _validate_candidate_objects_structurally(conn, source)
+    # Re-verify the source objects through the accepted validators AND the
+    # complete expected source/destination schema (C03-R3).
     if family == iface.SCHEMA_F02_IOT:
         report = validate_f02_source(conn)
+        report['embedded_greenhouse'] = _validate_greenhouse_embedded_objects(conn)
     elif family == iface.SCHEMA_F03_LEDGER:
         report = validate_f03_source(conn)
-    else:
+    elif family == iface.SCHEMA_CP02_FIXTURE:
         report = _validate_cp02_destination(conn)
+    else:
+        raise UnknownSchemaError(f'unsupported family {family!r}')
+    report['candidate_marker'] = _validate_candidate_marker_row(conn, source)
+    report['candidate_object_structure'] = candidate_report
+    report['destination_integrity'] = _validate_candidate_destination_integrity(
+        conn, family=family)
     report['candidate_state'] = state
     return report
 
 
 def _validate_cp02_destination(conn) -> dict:
-    info = [tuple(r) for r in conn.execute('PRAGMA table_info(c02_membership)').fetchall()]
+    '''C03-R3: exact complete destination schema for the CP02 fixture.
+
+    The complete expected destination object set is the pinned corrected CP02
+    lane fixture source, with ONLY the documented transformation
+    (``c02_membership`` rebuilt with the composite crop foreign key and the
+    documented constraints), PLUS the five candidate indexes, marker table and
+    immutability triggers. Every stored object is compared structurally
+    (normalized stored DDL + PRAGMA introspection: columns, NOT NULL, CHECK,
+    PK, FK columns/actions, index uniqueness/columns/expressions/predicate) so
+    a missing history/audit trigger, a weakened unique index, or a dropped
+    anti-reparenting trigger is refused on reopen.
+    '''
+    source_ref = sv.cp02_source_reference()
+    dest_ref = sv.cp02_destination_reference()
+    expected = dict(source_ref)
+    expected[('table', 'c02_membership')] = dest_ref[('table', 'c02_membership')]
+    for key in dest_ref:
+        if str(key[1]).startswith(iface.CANDIDATE_PREFIX):
+            expected[key] = dest_ref[key]
+    actual = _stored_objects(conn)
+    sv.compare_objects(conn, actual, expected,
+                       label='corrected CP02 destination')
+    info = [tuple(r) for r in conn.execute(
+        'PRAGMA table_info(c02_membership)').fetchall()]
     names = tuple(r[1] for r in info)
-    if names != CP02_MEMBERSHIP_COLUMNS:
-        raise SchemaShapeError(
-            f'rebuilt c02_membership columns mismatch: {names}')
-    fks = [tuple(r) for r in conn.execute('PRAGMA foreign_key_list(c02_membership)').fetchall()]
-    crop_rows = [r for r in fks if r[2] == 'c02_crop_session']
-    crop_fk_ids = {r[0] for r in crop_rows}
-    if len(crop_fk_ids) != 1 or len(crop_rows) != 4:
-        raise SchemaShapeError(
-            'rebuilt c02_membership lacks the 4-column composite crop foreign key')
-    pairs = sorted((r[3], r[4]) for r in crop_rows)
-    if pairs != [('crop_session_id', 'crop_session_id'), ('farm_id', 'farm_id'),
-                 ('plot_id', 'plot_id'), ('tenant_id', 'tenant_id')]:
-        raise SchemaShapeError('rebuilt c02_membership crop foreign key columns mismatch')
-    if any(r[6] != 'RESTRICT' or r[5] != 'RESTRICT' for r in crop_rows):
-        raise SchemaShapeError('rebuilt c02_membership crop FK must be ON UPDATE/DELETE RESTRICT')
-    sql_row = conn.execute(
-        "SELECT sql FROM sqlite_master WHERE type='table' AND name='c02_membership'").fetchone()
-    sql = sql_row[0] if sql_row else ''
-    if 'REFERENCES c02_crop_session' not in sql or 'ON DELETE RESTRICT' not in sql:
-        raise SchemaShapeError('rebuilt c02_membership DDL lacks the crop FK semantics')
-    indexes = set(r[0] for r in conn.execute(
-        "SELECT name FROM sqlite_master WHERE type='index'").fetchall())
-    for name in CP02_CANDIDATE_INDEX_NAMES:
-        if name not in indexes:
-            raise SchemaShapeError(f'candidate index {name} missing')
-    return {'membership_columns': list(names), 'membership_fk_count': len(fks)}
+    fks = [tuple(r) for r in conn.execute(
+        'PRAGMA foreign_key_list(c02_membership)').fetchall()]
+    return {'membership_columns': list(names), 'membership_fk_count': len(fks),
+            'destination_objects_compared': len(actual)}
 
 
 # --------------------------------------------------------------------------- #
@@ -859,25 +1058,75 @@ FAULT_POINTS = {
 
 
 def describe(conn) -> dict:
-    '''Read-only identification + state description; opens nothing, writes nothing.'''
-    source = identify_source(conn)
-    state = candidate_state(conn, source)
-    validation = (validate_candidate_destination(conn, source)
-                  if state['state'] == 'complete'
-                  else validate_source(conn, source))
-    return {
+    '''Read-only identification + state description; opens nothing, writes nothing.
+
+    C03-R3: classification and destination validation run inside ONE coherent
+    read snapshot (a deferred transaction when the connection is idle), so a
+    concurrent writer cannot change the state between the classification and
+    the validation.
+    '''
+    owns_snapshot = not conn.in_transaction
+    if owns_snapshot:
+        conn.execute('BEGIN')
+    try:
+        source = identify_source(conn)
+        state = candidate_state(conn, source)
+        validation = (validate_candidate_destination(conn, source)
+                      if state['state'] == 'complete'
+                      else validate_source(conn, source))
+        if owns_snapshot:
+            conn.execute('COMMIT')
+        return {
+            'source': source,
+            'source_validation': validation,
+            'candidate_state': state,
+            'migration_needed': state['state'] == 'absent',
+            'fault_points': list(FAULT_POINTS[source['plan']]),
+        }
+    except BaseException:
+        if owns_snapshot and conn.in_transaction:
+            conn.execute('ROLLBACK')
+        raise
+
+
+def _reopen_complete_destination(conn, source: dict, state: dict, *,
+                                 concurrent: bool = False) -> dict:
+    '''Classify AND fully validate a complete destination in ONE snapshot.
+
+    C03-R3: the transaction is not committed or released before the required
+    destination checks complete. When the caller already owns a write
+    transaction the checks run under that lock and the caller commits; when
+    the connection is idle a coherent deferred read snapshot is used.
+    '''
+    destination = validate_candidate_destination(conn, source)
+    record = {
+        'outcome': 'already_applied',
         'source': source,
-        'source_validation': validation,
         'candidate_state': state,
-        'migration_needed': state['state'] == 'absent',
-        'fault_points': list(FAULT_POINTS[source['plan']]),
+        'destination_validation': destination,
+        'wrote': False,
+        'version_after': (iface.GREENHOUSE_VENT_SCHEMA_VERSION
+                          if source['family'] == iface.SCHEMA_GREENHOUSE_STORE
+                          else source['user_version']),
+        'conservation_gate': 'not_applicable_no_write',
     }
+    if concurrent:
+        record['concurrent_migration_observed'] = True
+    return record
 
 
 def migrate(conn, *, applied_at_utc: str = iface.DEFAULT_APPLIED_AT_UTC,
             fail_at: str | None = None,
             verify_conservation: bool = True) -> dict:
     '''Apply the candidate plan in ONE BEGIN IMMEDIATE transaction.
+
+    C03-R1: conservation is a MANDATORY pre-commit gate. Inside the single
+    owned write transaction the engine takes the BEFORE snapshot, applies the
+    migration, validates the destination structurally, takes the authoritative
+    AFTER snapshot, and runs semantic conservation - ALL BEFORE COMMIT. Any
+    conservation problem raises the typed :class:`ConservationError` and rolls
+    the complete transaction back; an unexpected exception from the verifier
+    also rolls back and propagates. No caller flag can disable the gate.
 
     Returns a structured record. Raises a typed Cp03StorageError for unknown/
     incompatible/partial states, and re-raises any other failure after rolling
@@ -889,9 +1138,13 @@ def migrate(conn, *, applied_at_utc: str = iface.DEFAULT_APPLIED_AT_UTC,
         raise SchemaShapeError('migration requires transaction ownership of a clean connection')
     if not isinstance(applied_at_utc, str) or not _UTC_RE.fullmatch(applied_at_utc):
         raise SchemaShapeError('applied_at_utc must be an explicit UTC instant')
+    if verify_conservation is not True:
+        raise SchemaShapeError(
+            'conservation is a mandatory pre-commit gate; '
+            'verify_conservation cannot be disabled')
     require_strict_connection(conn)
 
-    # ---- Pre-flight: zero writes. ---------------------------------------- #
+    # ---- Pre-flight: zero writes, coherent read snapshot. ---------------- #
     source = identify_source(conn)
     if fail_at is not None and fail_at not in FAULT_POINTS[source['plan']]:
         raise SchemaShapeError(
@@ -900,17 +1153,20 @@ def migrate(conn, *, applied_at_utc: str = iface.DEFAULT_APPLIED_AT_UTC,
     # idempotent no-op; any partial/foreign/future state is refused here.
     state = candidate_state(conn, source)
     if state['state'] == 'complete':
-        destination = validate_candidate_destination(conn, source)
-        return {
-            'outcome': 'already_applied',
-            'source': source,
-            'candidate_state': state,
-            'destination_validation': destination,
-            'wrote': False,
-            'version_after': (iface.GREENHOUSE_VENT_SCHEMA_VERSION
-                              if source['family'] == iface.SCHEMA_GREENHOUSE_STORE
-                              else source['user_version']),
-        }
+        conn.execute('BEGIN')
+        try:
+            locked_source = identify_source(conn)
+            locked_state = candidate_state(conn, locked_source)
+            if locked_source != source or locked_state != state:
+                raise SchemaShapeError(
+                    'source/destination state changed while classifying reopen')
+            record = _reopen_complete_destination(conn, locked_source, locked_state)
+            conn.execute('COMMIT')
+            return record
+        except BaseException:
+            if conn.in_transaction:
+                conn.execute('ROLLBACK')
+            raise
     validation = validate_source(conn, source)
 
     conn.execute('BEGIN IMMEDIATE')
@@ -921,23 +1177,16 @@ def migrate(conn, *, applied_at_utc: str = iface.DEFAULT_APPLIED_AT_UTC,
         # by its own migration; for greenhouse the migration advances the
         # source's own version marker, so re-identification observes a
         # different version of the SAME plan. A completed destination of the
-        # same plan is therefore checked FIRST and reported as already_applied
-        # rather than mistaken for source substitution.
+        # same plan is therefore validated IN FULL under this lock and then
+        # reported as already_applied rather than mistaken for substitution.
         locked_source = identify_source(conn)
         if locked_source['plan'] == source['plan']:
             locked_state = candidate_state(conn, locked_source)
             if locked_state['state'] == 'complete':
+                record = _reopen_complete_destination(
+                    conn, locked_source, locked_state, concurrent=True)
                 conn.execute('COMMIT')
-                destination = validate_candidate_destination(conn, locked_source)
-                return {
-                    'outcome': 'already_applied',
-                    'source': locked_source,
-                    'candidate_state': locked_state,
-                    'destination_validation': destination,
-                    'wrote': False,
-                    'version_after': locked_source['user_version'],
-                    'concurrent_migration_observed': True,
-                }
+                return record
         if locked_source != source:
             raise SchemaShapeError('source identity changed while acquiring the write lock')
         locked_state = candidate_state(conn, locked_source)
@@ -954,9 +1203,9 @@ def migrate(conn, *, applied_at_utc: str = iface.DEFAULT_APPLIED_AT_UTC,
             version_after = dg.user_version(conn)
             if version_after != iface.GREENHOUSE_VENT_SCHEMA_VERSION:
                 raise SchemaShapeError('version marker was not advanced to the source version')
-            validate_greenhouse_destination(conn)
+            destination = validate_greenhouse_destination(conn)
         else:
-            validate_candidate_destination(conn, locked_source)
+            destination = validate_candidate_destination(conn, locked_source)
         fk_report = dg.foreign_key_report(conn)
         if not fk_report['clean']:
             raise SchemaShapeError(
@@ -964,32 +1213,40 @@ def migrate(conn, *, applied_at_utc: str = iface.DEFAULT_APPLIED_AT_UTC,
         integrity = dg.integrity_report(conn)
         if not integrity['ok']:
             raise SchemaShapeError(f'destination integrity check failed: {integrity["rows"]}')
+        # ---- C03-R1: authoritative AFTER snapshot + semantic conservation
+        # BEFORE COMMIT, under the same owned write lock (no competing writer
+        # can alter the snapshot between validation and COMMIT). ----------- #
+        after = _snapshot(conn)
+        from scripts.parallel.p5_storage_auth import cp03_conservation as conservation_mod
+        conservation = conservation_mod.verify_migration(
+            before, after, source=locked_source, plan_result=plan_result,
+            applied_at_utc=applied_at_utc)
+        conservation['passed'] = conservation.get('problems') == []
+        if not conservation['passed']:
+            raise ConservationError(
+                'pre-commit conservation gate failed: '
+                f'{conservation.get("problems")}')
         conn.execute('COMMIT')
     except BaseException:
         if conn.in_transaction:
             conn.execute('ROLLBACK')
         raise
-    after = _snapshot(conn)
-    conservation = None
-    if verify_conservation:
-        from scripts.parallel.p5_storage_auth import cp03_conservation as conservation_mod
-        conservation = conservation_mod.verify_migration(
-            before, after, source=source, plan_result=plan_result)
-        conservation['passed'] = conservation.get('problems') == []
     return {
         'outcome': 'migrated',
         'source': source,
         'source_validation': validation,
+        'destination_validation': destination,
         'plan_result': plan_result,
         'candidate_state_after': candidate_state(conn, identify_source(conn)),
         'version_after': version_after,
         'conservation': conservation,
+        'conservation_gate': 'pre_commit_enforced',
         'wrote': True,
     }
 
 
 def validate_greenhouse_destination(conn) -> dict:
-    '''Validate a completed GreenhouseStore migration destination.'''
+    '''Validate a completed GreenhouseStore migration destination (exact).'''
     if dg.user_version(conn) != iface.GREENHOUSE_VENT_SCHEMA_VERSION:
         raise SchemaShapeError('greenhouse destination is not at the source version 2')
     report = validate_greenhouse_source(conn, user_version=dg.user_version(conn))
@@ -1010,7 +1267,17 @@ def validate_greenhouse_destination(conn) -> dict:
     if set(r[0] for r in rows) != expected:
         raise SchemaShapeError(
             'reconciliation ledger does not match the blocked legacy operation set')
-    return {'shape': 'current', 'reconciliation_rows': len(rows)}
+    fk_report = dg.foreign_key_report(conn)
+    if not fk_report['clean']:
+        raise SchemaShapeError(
+            f'greenhouse destination has foreign key violations: {fk_report["violations"]}')
+    integrity = dg.integrity_report(conn)
+    if not integrity['ok']:
+        raise SchemaShapeError(
+            f'greenhouse destination integrity check failed: {integrity["rows"]}')
+    return {'shape': report['shape'], 'reconciliation_rows': len(rows),
+            'structural_validation': report.get('structural_validation'),
+            'foreign_keys_clean': True, 'integrity_ok': True}
 
 
 def _json_value(value):
