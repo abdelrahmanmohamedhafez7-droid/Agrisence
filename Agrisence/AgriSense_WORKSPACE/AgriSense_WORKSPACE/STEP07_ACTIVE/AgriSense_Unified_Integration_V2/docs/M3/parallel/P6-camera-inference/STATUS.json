@@ -1,8 +1,8 @@
 {
  "lane": "P6",
  "group": "G03",
- "checkpoint": "P6_CP04_CAMERA_LIFECYCLE",
- "disposition": "P6_CP03_CORRECTED_CP04_FINAL_ACCEPTANCE_PASS_PUBLISHED_PENDING_INDEPENDENT_REVIEW",
+ "checkpoint": "P6_CP05_D06_R2_FINAL_GATE_BLOCKED",
+ "disposition": "P6_FINAL_HANDOFF_BLOCKED_BY_EXACT_REMAINING_OBLIGATION",
  "prior_checkpoints": {
   "P6_CP01_SOURCE_AND_CONTRACT_INVENTORY": {
    "published_head": "051c8124ca84a79101fea4ac4606e64b49eb38f1",
@@ -65,7 +65,7 @@
  "f01_accepted_sha256": "2798037d7aad2626723f629da272a2e69f1ff33de180b95a8661a8f9b0a58452",
  "f01_unchanged": true,
  "write_allowlist_result": "COMPLIANT: all new/modified paths under the three authorized P6 namespaces",
- "directive": "05-R1",
+ "directive": "06-R2",
  "directive_04_authority": {
   "authority": "INDEPENDENT_P6_CENTRAL",
   "cp03_implementation_authorized": true,
@@ -129,7 +129,7 @@
  "actual_model_execution": {
   "evidence_tier": "ACTUAL_APPROVED_MODEL_EXECUTION",
   "runtime": "/home/user/p1-d04-runtime (CPython 3.12.12, torch 2.11.0+cu130, torchvision 0.26.0, ultralytics 8.4.192, numpy 2.1.3, Pillow 13.0.0), CPU-masked",
-  "cucumber_classifier_plus_detector": "SUCCEEDED via worker; Gummy_Stem_Blight 0.3979; job infjob-c02bce4b\u2026",
+  "cucumber_classifier_plus_detector": "SUCCEEDED via worker; Gummy_Stem_Blight 0.3979; job infjob-c02bce4b…",
   "tomato_classifier": "SUCCEEDED via worker; Tomato___Late_blight 0.415376",
   "second_invocation": "ALREADY_TERMINAL (one job / one result)",
   "fixture": "GENERATED_DETERMINISTIC_TEST_INPUT (synthetic JPEG; not a leaf photo)"
@@ -146,30 +146,9 @@
   "exported_into": "evidence/CP03/P1_CONSUMING_RECOVERY/R7-EXP/ (text/JSON only; no binaries)"
  },
  "runtime": {
-  "qualified_consuming_runtime": {
-   "path": "/home/user/p1-d04-runtime (not committed)",
-   "python": "3.12.12",
-   "torch": "2.11.0+cu130",
-   "torch_cuda_available": false,
-   "torch_num_threads": 1,
-   "ultralytics": "8.4.192",
-   "numpy": "2.1.3",
-   "Pillow": "13.0.0",
-   "sqlite3": "3.50.4",
-   "openssl": "3.0.20",
-   "zlib": "1.3.1",
-   "freeze_packages": 123,
-   "freeze_sha256": "75d305cf",
-   "cpu_masked_env": {
-    "CUDA_VISIBLE_DEVICES": "-1",
-    "YOLO_AUTOINSTALL": "False",
-    "OMP_NUM_THREADS": "1",
-    "OPENBLAS_NUM_THREADS": "1",
-    "AGRISENSE_TORCH_THREADS": "1"
-   }
-  },
+  "qualified_consuming_runtime": null,
   "disposable_contract_venv": "/tmp/agrisense_p6_cp01_venv (CPython 3.11.2, pytest 9.2.0, rfc8785 0.1.4, jsonschema 4.25.1, Pillow 13.0.0; no torch -> 5 real-model tests skip)",
-  "p1_qualified_runtime_present": true,
+  "p1_qualified_runtime_present": false,
   "model_execution_occurred": true,
   "model_release_status": {
    "cucumber": "development_only_external_validation_pending",
@@ -197,7 +176,11 @@
     "OPENBLAS_NUM_THREADS": "1",
     "AGRISENSE_TORCH_THREADS": "1"
    }
-  }
+  },
+  "current_d06_qualified_runtime": null,
+  "current_d06_runtime_fingerprint": null,
+  "model_execution_occurred_d06_r2": false,
+  "current_d06_runtime_scope": "No reusable qualified runtime found at recorded targets; partial P1 C01-C04 attempt is unqualified."
  },
  "tests": {
   "acceptance_frozen_subject": {
@@ -313,7 +296,7 @@
    "frozen_subject_tests": 38,
    "frozen_subject_tsv_sha256": "dfd028a199b7d5ff837318198a870361f76fd723267d2ec9b657934cead55cea",
    "frozen_subject_unchanged_after_run": true,
-   "skip_reason": "test_cp04_g2_cpu_policy_violation_refuses_real_model \u2014 negative control skips when the CPU-masked policy is already satisfied in the environment (by design)",
+   "skip_reason": "test_cp04_g2_cpu_policy_violation_refuses_real_model — negative control skips when the CPU-masked policy is already satisfied in the environment (by design)",
    "duration_seconds": 65.17,
    "junit_file": "evidence/CP04/10_CP04_FINAL_ACCEPTANCE_JUNIT.xml",
    "junit_sha256": "dacde6f02b5b3b4ca42dafb9fdfb75e352f495992ab97cb6ea98563ea1e383d2",
@@ -323,6 +306,67 @@
    "evidence": "evidence/CP04/05_CP04_LIFECYCLE_VERIFICATION.txt",
    "result": "CP04_VERIFY_OK under recovered runtime; cucumber Gummy_Stem_Blight 0.3979; tomato Tomato___Late_blight 0.415376; consumer SUCCEEDED published=True; controls all fail-closed; yellow pulse semantics reconciled; retention dry-run 0 deletions",
    "script_sha256": "537b7c27d2da8254ef989132877fc574a7fee044ba67c09262bf94083919b19d"
+  },
+  "directive_06_r2_focused": {
+   "source_checkpoint": "6c2a2f08c0ce3faae68980ea1feb47029a1f804d",
+   "interpreter": "CPython 3.11.2",
+   "pytest": "9.2.0",
+   "environment": "PYTHONPATH=<ACTIVE_ROOT>, PYTHONDONTWRITEBYTECODE=1, -p no:cacheprovider; torch unavailable",
+   "command": "/tmp/agrisense_p6_cp01_venv/bin/python -m pytest \"$ROOT\"/tests/parallel/p6_camera_inference/test_p6_cp04_group_*.py \"$ROOT/tests/parallel/p6_camera_inference/test_p6_cp05_corrective_regressions.py\" -q -p no:cacheprovider --tb=short --junitxml=\"$JUNIT\"",
+   "collected": 86,
+   "passed": 84,
+   "skipped": 2,
+   "failed": 0,
+   "errors": 0,
+   "by_group": {
+    "CP04_A": {
+     "passed": 17
+    },
+    "CP04_B": {
+     "passed": 12
+    },
+    "CP04_C": {
+     "passed": 8
+    },
+    "CP04_D": {
+     "passed": 8
+    },
+    "CP04_E": {
+     "passed": 10
+    },
+    "CP04_F": {
+     "passed": 8
+    },
+    "CP04_G": {
+     "collected": 3,
+     "passed": 1,
+     "skipped": 2
+    },
+    "CP05": {
+     "collected": 20,
+     "passed": 20
+    }
+   },
+   "skip_reason": "Approved cucumber and tomato real-model lifecycle cases skipped because torch was unavailable; no model execution claimed.",
+   "junit": {
+    "path": "evidence/CP05/03_D06R2_FOCUSED_JUNIT.xml",
+    "bytes": 25598,
+    "sha256": "d44c36145fea91497aae1e8d6b07f16c5ab0eae2214d7d240a92944d037c51cf",
+    "git_blob_sha1": "e81acc71df0ccaeafe6fb3639be05f0766775ef4"
+   }
+  },
+  "directive_06_r2_final_regression": {
+   "status": "NOT_RUN",
+   "reason": "No qualified runtime found and D06-R1 one-campaign budget was not verified; a partial controller attempt was stopped and retained.",
+   "suites_not_run": [
+    "complete P6 tests/parallel/p6_camera_inference",
+    "five accepted F01 suites",
+    "F04 camera-node suite",
+    "P1 real-model suite",
+    "both-crop approved real-model lifecycle",
+    "separate incompatible-CPU-policy negative control",
+    "final frozen-subject post-run verification"
+   ]
   }
  },
  "coverage_controls": {
@@ -405,7 +449,7 @@
   "physical_led_gpio_authorized": false,
   "retention_execution_authorized": false
  },
- "next_checkpoint": "INDEPENDENT_CENTRAL_REVIEW (Directive 05 final candidate PUBLISHED; G03 integrated acceptance NOT claimed)",
+ "next_checkpoint": "Central adjudicates the D06-R1 campaign budget and the preserved C01-C04/C05-RUNNING partial attempt; then establishes an authorized qualified runtime path before final acceptance. Do not resume/retry or open CP06 without that direction.",
  "readback_head_note": "readback evidence committed in the publication follow-up commit; its SHA is reported in the Directive 04 final report (not self-referenced inside the same commit)",
  "remote_readback": {
   "evidence": "evidence/CP04/11_AUTHENTICATED_READBACK.txt",
@@ -505,7 +549,7 @@
   ],
   "yellow_semantics_reconciliation": {
    "directive": "05-R1",
-   "approved_contract": "yellow nonblocking 2-second pulse after backend durable upload receipt (not model accuracy) \u2014 master plan; F01 F01-B communication contract",
+   "approved_contract": "yellow nonblocking 2-second pulse after backend durable upload receipt (not model accuracy) — master plan; F01 F01-B communication contract",
    "misinterpretation_corrected": "the recovered code treated 2 s as a DELAY before eligibility (YELLOW_POLICY_DELAY_SECONDS); the approved wording is a pulse DURATION after the committed durable receipt",
    "code_change": "p6_cp04_events.py: YELLOW_POLICY_DELAY_SECONDS -> YELLOW_POLICY_PULSE_SECONDS=2.0; YellowLedProposal.policy_delay_seconds -> pulse_seconds (+ nonblocking=True); eligible immediately at/after commit; clock before commit fails closed (YELLOW_TIME_BEFORE_COMMIT); YELLOW_DELAY_NOT_ELAPSED retired",
    "tests": "group E updated (E1 pulse-not-delay + before-commit fail-closed; E5 pulse constant=2.0, delay constant removed)",
@@ -537,11 +581,11 @@
   "runtime_survival": "ABSENT (all /home/user/p1-d04-* dirs and /tmp/agrisense_p6_cp01_venv absent)",
   "preservation_disposition": "P6_D05_SOURCE_RECOVERED_PUBLISHED_FINAL_TESTS_PENDING",
   "record": "evidence/CP04/12_D05R1_RECOVERY_RECORD.txt",
-  "final_acceptance": "PASS \u2014 published subject 82b61dfe\u2026; frozen subject 52/52; 518 passed / 1 by-design skip / 0 failed in the recovered qualified runtime; authenticated readback 52/52 remote match, manifest 2168/2168 valid at remote",
+  "final_acceptance": "PASS — published subject 82b61dfe…; frozen subject 52/52; 518 passed / 1 by-design skip / 0 failed in the recovered qualified runtime; authenticated readback 52/52 remote match, manifest 2168/2168 valid at remote",
   "runtime_recovery": {
    "status": "RECOVERED_QUALIFIED",
    "campaign_count": 1,
-   "controller": "scripts/parallel/p1-runtime/recover_runtime.py (P1 executable tree f2b79f45\u2026)",
+   "controller": "scripts/parallel/p1-runtime/recover_runtime.py (P1 executable tree f2b79f45…)",
    "detached_checkout": "/home/user/p1-d05-exec",
    "entry": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
    "entry_tree": "00fbfa908edb1cc0da76b8ddca8ef21e2c68f1d7",
@@ -564,5 +608,284 @@
    "evidence_record": "evidence/CP04/13_D05R1_RUNTIME_AND_FINAL_ACCEPTANCE.txt"
   }
  },
- "published_subject_parent": "3635269ae6b3fe99be63e77959758c383e697fa8"
+ "published_subject_parent": "3635269ae6b3fe99be63e77959758c383e697fa8",
+ "status_scope_note": "Current Directive 06-R2 status is directive_06_r2_final_gate. Earlier Directive 05 runtime and test records remain historical; they do not qualify the corrected D06-R2 subject.",
+ "directive_06_r2_final_gate": {
+  "updated_utc": "2026-12-15T14:18:58Z",
+  "source_checkpoint": {
+   "commit": "6c2a2f08c0ce3faae68980ea1feb47029a1f804d",
+   "tree": "2fe700cb88eb85c40b2930d28b3702c5588a7b47",
+   "parent": "0a01e2a8cc52722ff2a11921b5ebdb6e6678f8f4",
+   "branch": "arena/05177125-agrisence"
+  },
+  "final_disposition": "P6_FINAL_HANDOFF_BLOCKED_BY_EXACT_REMAINING_OBLIGATION",
+  "r14": {
+   "status": "FOCUSED_CONTROLS_PASS",
+   "summary": "Receipt-first reconciliation before capture/status/upload; identity/job/bytes/JPEG fail closed; authorized inference resume after capture/upload expiry; no payload-provider dependency or repeated capture/upload.",
+   "final_acceptance": "NOT_RUN"
+  },
+  "r15": {
+   "status": "FOCUSED_CONTROLS_PASS",
+   "summary": "Replay classifies persisted terminal state; unhealthy/failed is not success; unreadable/missing/unauthorized/tampered read remains unreadable; read_result=False and grant protections preserved.",
+   "final_acceptance": "NOT_RUN"
+  },
+  "r16": {
+   "status": "FOCUSED_CONTROLS_PASS",
+   "summary": "Schema v2.0 binds separate capture/inference job IDs, persisted receipt/job, result digest, actual state, trusted transition UTC; stable replay identity. Proposals not emitted/delivered.",
+   "final_acceptance": "NOT_RUN"
+  },
+  "executable_source_test_identities": [
+   {
+    "role": "source",
+    "path": "scripts/parallel/p6_camera_inference/p6_camera_lifecycle.py",
+    "bytes": 56573,
+    "git_blob_sha1": "27ef00b36a7fa1d30b2d8707d21f001d98c64a9a",
+    "sha256": "d71a9611034b5816d0c4dad65ccd4b504236aebef608ee0e1a654a25e843c505"
+   },
+   {
+    "role": "source",
+    "path": "scripts/parallel/p6_camera_inference/p6_cp04_events.py",
+    "bytes": 19932,
+    "git_blob_sha1": "f068bd01359257810997ebfea83909f6364cf9b6",
+    "sha256": "82617f4d989e1640b91fbf7e35bdbac13d74a336d5a9f1d9041680c146e6d429"
+   },
+   {
+    "role": "test",
+    "path": "tests/parallel/p6_camera_inference/test_p6_cp04_group_a_capture_upload_lifecycle.py",
+    "bytes": 14016,
+    "git_blob_sha1": "72b5c93ce87b7fd23908adda13f062c2951a318a",
+    "sha256": "5e71a1011ed591518dea0928a27e7fb65f1bd2d8b2d6cf06822754ba3c2e4a94"
+   },
+   {
+    "role": "test",
+    "path": "tests/parallel/p6_camera_inference/test_p6_cp04_group_b_inference_handoff_and_consumer.py",
+    "bytes": 13819,
+    "git_blob_sha1": "3e8866362c5f0adb5b00e795ebe6119b4341b9cd",
+    "sha256": "5890f98733b9b05ce15998d5a7df6195128ffea4833199dc25410a66b74be0d4"
+   },
+   {
+    "role": "test",
+    "path": "tests/parallel/p6_camera_inference/test_p6_cp04_group_c_failure_taxonomy_and_degradation.py",
+    "bytes": 9814,
+    "git_blob_sha1": "ccf59ab2d104e2350fa0089bd4a8a82f5b491988",
+    "sha256": "11b8c2d3d728731bcb046f3eebf3d647a522f54ea6d0a4095622b08aec268310"
+   },
+   {
+    "role": "test",
+    "path": "tests/parallel/p6_camera_inference/test_p6_cp04_group_d_event_proposals.py",
+    "bytes": 7230,
+    "git_blob_sha1": "eb3aef026eca55b5f1abd00f0ffcd0d4499b813e",
+    "sha256": "de449bc6d38a3314ab3eef3f5c52551a4ab8f75006fa9dad5adbf6c9ab4df9d8"
+   },
+   {
+    "role": "test",
+    "path": "tests/parallel/p6_camera_inference/test_p6_cp04_group_e_yellow_policy_and_retention.py",
+    "bytes": 9985,
+    "git_blob_sha1": "89e0deb365cf41124aa9735df21df673623cf503",
+    "sha256": "9d03104c888fc380b432f9a3ad907c475c31caae2344fef3506ca7cd3f940327"
+   },
+   {
+    "role": "test",
+    "path": "tests/parallel/p6_camera_inference/test_p6_cp04_group_f_restart_concurrency_and_mutants.py",
+    "bytes": 12686,
+    "git_blob_sha1": "df9266072ba93194bfc47186285aec9948f3315c",
+    "sha256": "70e02b26e421ce7479f95d449900c1f1d95482ca0be285bfdf0daa053a29720c"
+   },
+   {
+    "role": "test",
+    "path": "tests/parallel/p6_camera_inference/test_p6_cp04_group_g_real_model_lifecycle.py",
+    "bytes": 8475,
+    "git_blob_sha1": "4a76bf7c9177d7d2c4c7b60d8561a78bda51c709",
+    "sha256": "655299bbb2abe68a93921c1af37b9e48a2ae5085a512a935edae046144f83e3f"
+   },
+   {
+    "role": "test",
+    "path": "tests/parallel/p6_camera_inference/test_p6_cp05_corrective_regressions.py",
+    "bytes": 29447,
+    "git_blob_sha1": "7c3cba9c511f8f1f54f8088bda6551ea806044a2",
+    "sha256": "66d8701516551ae0e975482578b71b58bddcab0e3a6153c8fc7cb3afd8b9e0a5"
+   }
+  ],
+  "focused_run": {
+   "source_checkpoint": "6c2a2f08c0ce3faae68980ea1feb47029a1f804d",
+   "interpreter": "CPython 3.11.2",
+   "pytest": "9.2.0",
+   "environment": "PYTHONPATH=<ACTIVE_ROOT>, PYTHONDONTWRITEBYTECODE=1, -p no:cacheprovider; torch unavailable",
+   "command": "/tmp/agrisense_p6_cp01_venv/bin/python -m pytest \"$ROOT\"/tests/parallel/p6_camera_inference/test_p6_cp04_group_*.py \"$ROOT/tests/parallel/p6_camera_inference/test_p6_cp05_corrective_regressions.py\" -q -p no:cacheprovider --tb=short --junitxml=\"$JUNIT\"",
+   "collected": 86,
+   "passed": 84,
+   "skipped": 2,
+   "failed": 0,
+   "errors": 0,
+   "by_group": {
+    "CP04_A": {
+     "passed": 17
+    },
+    "CP04_B": {
+     "passed": 12
+    },
+    "CP04_C": {
+     "passed": 8
+    },
+    "CP04_D": {
+     "passed": 8
+    },
+    "CP04_E": {
+     "passed": 10
+    },
+    "CP04_F": {
+     "passed": 8
+    },
+    "CP04_G": {
+     "collected": 3,
+     "passed": 1,
+     "skipped": 2
+    },
+    "CP05": {
+     "collected": 20,
+     "passed": 20
+    }
+   },
+   "skip_reason": "Approved cucumber and tomato real-model lifecycle cases skipped because torch was unavailable; no model execution claimed.",
+   "junit": {
+    "path": "evidence/CP05/03_D06R2_FOCUSED_JUNIT.xml",
+    "bytes": 25598,
+    "sha256": "d44c36145fea91497aae1e8d6b07f16c5ab0eae2214d7d240a92944d037c51cf",
+    "git_blob_sha1": "e81acc71df0ccaeafe6fb3639be05f0766775ef4"
+   }
+  },
+  "runtime_gate": {
+   "qualified_runtime_found_at_recorded_targets": false,
+   "current_runtime_fingerprint": null,
+   "ordinary_contract_venv": "/tmp/agrisense_p6_cp01_venv (CPython 3.11.2; torch unavailable; not qualified)",
+   "historical_d05_fingerprint": "ab466400326b5f0bbcff441b0f15297dd9c468969c88aa882281bdf80c6ba4bc (historical only; runtime absent; not reused)",
+   "d06_r1_campaign_budget": "NOT_VERIFIED_BEFORE_CONTROLLER_INVOCATION",
+   "approved_model_hash_verification": "NOT_RUN",
+   "cpu_masked_both_crop_lifecycle": "NOT_RUN",
+   "separate_incompatible_cpu_policy_negative_control": "NOT_RUN",
+   "absent_at_continuation_start": [
+    "/home/user/p1-d05-runtime",
+    "/home/user/p1-d06-runtime",
+    "/home/user/p1-d06-r1-runtime",
+    "/home/user/p1-d06-r2-runtime",
+    "/home/user/p1-d06-exec",
+    "/home/user/p1-d06-broker",
+    "/home/user/p1-d06-evidence",
+    "/home/user/p1-d06-logs"
+   ],
+   "checked_after_stop_absent": [
+    "/home/user/p1-runtime/candidate-p102",
+    "/home/user/p1-broker-cp05",
+    "/home/user/p1-cp06-r2-runtime.587XKmx3",
+    "/home/user/p1-cp06-r2-broker.vsZRsOTf",
+    "/home/user/p1-cp06-r2-evidence.H2sLRfyY"
+   ]
+  },
+  "partial_p1_controller_attempt": {
+   "gate_status": "STARTED_BEFORE_REQUIRED_BUDGET_GATE; STOPPED; NOT QUALIFICATION",
+   "entry": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+   "entry_tree": "00fbfa908edb1cc0da76b8ddca8ef21e2c68f1d7",
+   "worktree": "/home/user/p1-d06-r2-exec",
+   "controller": "scripts/parallel/p1-runtime/recover_runtime.py --cold",
+   "runtime_root": "/home/user/p1-d06-r2-runtime",
+   "broker_root": "/home/user/p1-d06-r2-broker",
+   "evidence_root": "/home/user/p1-d06-r2-evidence",
+   "logs_root": "/home/user/p1-d06-r2-logs",
+   "stages": {
+    "C01": "PASS",
+    "C02": "PASS",
+    "C03": "PASS (11 locked archives)",
+    "C04": "PASS (six build-tool wheels)",
+    "C05": "RUNNING journal; zero commands; process stopped",
+    "C06-C13": "NOT REACHED"
+   },
+   "receipt_sha256": {
+    "target.json": "b7a66528f69cda75a317b494a2e184be8fa018efd3eb69379324b359034bf244",
+    "C01.json": "7473eb1fe404a44fe3e24610b98170098c05c838258d4b72c5d958dde35a4c22",
+    "C02.json": "42eb5718fca915006c5b1a8ad88f08aa0e737e73c1987242df0ea7101140cc04",
+    "C03.json": "be3f552ff42365d20c6111b72d971a182410f6d587be6988f73f650bff516163",
+    "C04.json": "54f65a0825d13766b9be5003e1076587bad89a43582c02d111fbde23d0a09db5",
+    "C05.attempt.json": "7455fcb09297598517316cce4f4d7c325e31f7b3ffaf43750c93092766de3370"
+   },
+   "partial_roots_retained": true,
+   "controller_process": "STOPPED",
+   "runtime_qualified": false,
+   "fingerprint": null
+  },
+  "cpu_controls": {
+   "approved_positive": "NOT RUN; focused cases skipped due missing torch",
+   "incompatible_policy_negative": "NOT RUN",
+   "required_positive_environment": {
+    "CUDA_VISIBLE_DEVICES": "-1",
+    "YOLO_AUTOINSTALL": "False",
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "TF_NUM_INTRAOP_THREADS": "1",
+    "TF_NUM_INTEROP_THREADS": "1",
+    "AGRISENSE_TORCH_THREADS": "1"
+   }
+  },
+  "final_regression": {
+   "status": "NOT_RUN",
+   "reason": "No qualified runtime found and D06-R1 one-campaign budget was not verified; a partial controller attempt was stopped and retained.",
+   "suites_not_run": [
+    "complete P6 tests/parallel/p6_camera_inference",
+    "five accepted F01 suites",
+    "F04 camera-node suite",
+    "P1 real-model suite",
+    "both-crop approved real-model lifecycle",
+    "separate incompatible-CPU-policy negative control",
+    "final frozen-subject post-run verification"
+   ]
+  },
+  "handoff_identity": {
+   "path": "docs/M3/parallel/P6-camera-inference/FINAL_CENTRAL_HANDOFF.md",
+   "bytes": 15174,
+   "sha256": "1d53cef970b81cb3695139e59258a45dff4d7b8a69cdb17264f93bdbb5cd1ce9",
+   "git_blob_sha1": "fd5f1f967e22377b7d7732aec751ed454dd341a9"
+  },
+  "gate_record_identity": {
+   "path": "docs/M3/parallel/P6-camera-inference/evidence/CP05/04_FINAL_GATE_BLOCKER.txt",
+   "bytes": 6249,
+   "sha256": "bb98921f097a93c3e55fbeaa77495f85bc5fd8046ac37d1d5bcf27aa2dfc4259",
+   "git_blob_sha1": "76724d4c7429d947834acd81a6a4a6ca2b5c878d"
+  },
+  "manifest": {
+   "path": "docs/M3/parallel/P6-camera-inference/HANDOFF_MANIFEST.json",
+   "entry_count": 2176,
+   "generated_from": "git_tree_blobs_not_filesystem_walk",
+   "manifest_self_hashed": false,
+   "validation": "PASS: 2176/2176 index blobs, byte counts, SHA-256 values, and working-tree bytes"
+  },
+  "protected_refs": {
+   "execution_ref": "refs/heads/arena/05177125-agrisence",
+   "official_p6_ref": "refs/heads/parallel/p6-g03-camera-inference",
+   "official_p6_head": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+   "official_ref_advanced": false,
+   "p1_refs_written": false
+  },
+  "open_obligations": [
+   "Central must adjudicate the D06-R1 one-campaign budget and disposition of the retained partial C01-C04/C05-RUNNING attempt.",
+   "No qualified runtime/fingerprint is available; approved model hashes and both-crop CPU-masked lifecycle remain unverified.",
+   "The separate incompatible-CPU-policy negative control remains unrun.",
+   "Complete final P6, five F01, F04-camera, and P1-real-model suites plus frozen-subject byte verification remain outstanding.",
+   "G01/G02 authority and camera-job contract owners; G02 scheduling owner; P7/G04 event delivery; yellow LED/GPIO owner; retention executor; P2 DTO/G03 integration remain open.",
+   "Physical capture/diagnosis, exactly-once computation, power-loss durability, production observability and integrated degraded-camera independence remain unclaimed/open.",
+   "Integrated G03 acceptance, production, event delivery, retention deletion, notification, and physical actuation are not claimed or authorized."
+  ],
+  "next_action": "Wait for Central authorization/budget adjudication; do not resume/retry or open CP06.",
+  "source_checkpoint_remote_readback": {
+   "remote_ref": "refs/heads/arena/05177125-agrisence",
+   "head": "6c2a2f08c0ce3faae68980ea1feb47029a1f804d",
+   "tree": "2fe700cb88eb85c40b2930d28b3702c5588a7b47",
+   "authenticated_readback": "PASS (recorded before final-gate continuation)",
+   "manifest_entries": 2174,
+   "manifest_sha256": "4b0bc98fa18bf632fd958aff69ebf392f2948d618f3da989c50a7cdd6935d27b",
+   "manifest_git_blob_sha1": "4cccf79d8035bb94ccf7d0fb3dc3abd1f140ed19"
+  }
+ },
+ "current_d06_r2_manifest_coverage_expected": 2176,
+ "current_d06_r2_handoff_path": "docs/M3/parallel/P6-camera-inference/FINAL_CENTRAL_HANDOFF.md",
+ "historical_directive_record": "05-R1 acceptance, tests, and runtime fields are retained as prior evidence; current D06-R2 state is recorded under directive_06_r2_final_gate.",
+ "current_d06_r2_manifest_coverage_verified": 2176
 }

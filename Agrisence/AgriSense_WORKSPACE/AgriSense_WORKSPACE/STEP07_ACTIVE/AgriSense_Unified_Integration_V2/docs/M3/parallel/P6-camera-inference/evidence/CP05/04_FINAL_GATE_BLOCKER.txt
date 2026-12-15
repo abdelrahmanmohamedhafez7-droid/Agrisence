@@ -1,0 +1,107 @@
+P6 DIRECTIVE 06-R2 — FINAL GATE / BLOCKER SNAPSHOT
+==================================================
+
+Assessment time: 2026-12-15 UTC (observed gate check: 2026-12-15T14:18:58Z)
+Disposition: P6_FINAL_HANDOFF_BLOCKED_BY_EXACT_REMAINING_OBLIGATION
+Checkpoint: P6_CP05_D06_R2_FINAL_GATE_BLOCKED
+
+PUBLISHED SOURCE CHECKPOINT
+---------------------------
+Execution ref: refs/heads/arena/05177125-agrisence
+Published corrected source/test checkpoint: 6c2a2f08c0ce3faae68980ea1feb47029a1f804d
+Tree: 2fe700cb88eb85c40b2930d28b3702c5588a7b47
+Parent: 0a01e2a8cc52722ff2a11921b5ebdb6e6678f8f4
+The source checkpoint was non-force published and authenticated-readback verified.
+Official P6 ref refs/heads/parallel/p6-g03-camera-inference remains
+3649cc69e16ecd49d80ca08a0bf806738a1f888f.
+
+FOCUSED TEST EVIDENCE
+---------------------
+CP04 groups A-G plus the complete CP05 module ran under CPython 3.11.2 and
+pytest 9.2.0 in /tmp/agrisense_p6_cp01_venv. Collected 86; 84 passed; 2
+skipped; 0 failed; 0 errors. All 20 parameter-expanded CP05 test instances
+passed, including the ten pre-existing cases and added corrective/causal
+controls. The only skips were the cucumber and tomato approved-model positive
+lifecycles, each skipped because torch is unavailable in this ordinary
+contract-test environment.
+
+JUnit: evidence/CP05/03_D06R2_FOCUSED_JUNIT.xml
+Bytes: 25598
+SHA-256: d44c36145fea91497aae1e8d6b07f16c5ab0eae2214d7d240a92944d037c51cf
+Detailed source behavior, invocation, test breakdown and skip reason are in
+03_D06R2_FOCUSED_ACCEPTANCE.txt. Its date parenthetical was corrected to the
+authoritative session date 2026-12-15 UTC.
+
+R14 receipt-first resume, byte/identity integrity, restart, expiry and provider
+independence controls passed. R15 persisted terminal-state classification,
+read_result=False, grant/read authorization and fail-closed tamper controls
+passed. R16 separate capture/inference job identity, persisted receipt/job,
+result digest, actual state and trusted transition-UTC proposal controls
+passed. This is focused source evidence, not final acceptance or model runtime
+qualification.
+
+RUNTIME SURVIVAL / AUTHORIZATION GATE
+-------------------------------------
+No reusable qualified runtime was found at the preserved target locations.
+At continuation start, the previous D05/D06 runtime-target search had found
+those listed roots absent. After stopping the controller, read-only checks also
+found the canonical /home/user/p1-runtime/candidate-p102 and
+/home/user/p1-broker-cp05 paths absent. The ordinary CPython 3.11.2 contract
+venv has no torch and is not qualified.
+D06-R1's one-consuming-runtime-campaign budget was NOT verified before the
+controller invocation below. Historical D05 evidence records a completed
+bounded campaign; it does not establish that the D06-R1 allowance remained
+unused. The invocation therefore did not satisfy the required authorization
+gate and must not be treated as permission to resume or retry.
+
+PRESERVED PARTIAL P1 CONTROLLER ATTEMPT
+---------------------------------------
+Detached immutable P1 entry: f2b79f4580686f2c9b71614b335bb06bd35d9e1f
+P1 tree: 00fbfa908edb1cc0da76b8ddca8ef21e2c68f1d7
+Controller worktree: /home/user/p1-d06-r2-exec
+Command:
+python3 -B /home/user/p1-d06-r2-exec/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p1-runtime/recover_runtime.py recover /home/user/p1-d06-r2-runtime --cold --broker /home/user/p1-d06-r2-broker --evidence /home/user/p1-d06-r2-evidence --entry f2b79f4580686f2c9b71614b335bb06bd35d9e1f
+
+The invocation was stopped after C01-C04 had recorded PASS and before any C05
+command was recorded. The C05 attempt journal is RUNNING with commands=[].
+No C06-C13 stage ran. No scientific runtime, broker, model inference,
+qualification, C12 fingerprint or COLD_RUNTIME_QUALIFIED result exists.
+
+Retained receipt identity (all hashes below are SHA-256):
+- target.json: 228 bytes; b7a66528f69cda75a317b494a2e184be8fa018efd3eb69379324b359034bf244
+- C01.json: 3312 bytes, PASS; 7473eb1fe404a44fe3e24610b98170098c05c838258d4b72c5d958dde35a4c22
+- C02.json: 2580 bytes, PASS; 42eb5718fca915006c5b1a8ad88f08aa0e737e73c1987242df0ea7101140cc04
+- C03.json: 12142 bytes, PASS; be3f552ff42365d20c6111b72d971a182410f6d587be6988f73f650bff516163
+- C04.json: 29096 bytes, PASS; 54f65a0825d13766b9be5003e1076587bad89a43582c02d111fbde23d0a09db5
+- C05.attempt.json: 256 bytes, RUNNING, zero commands; 7455fcb09297598517316cce4f4d7c325e31f7b3ffaf43750c93092766de3370
+
+C01 attempt start: 2026-12-15T14:14:49Z.
+C04 PASS receipt written: 2026-12-15T14:17:08Z.
+C05 attempt journal start: 2026-12-15T14:17:08Z.
+C02 recorded 2 CPU-affinity slots, 3,668,224 KiB available RAM, and a passing
+15-GiB initial free-space gate. C03 recorded 11 locked archives acquired and
+rehash-verified. C04 installed six locked build-tool wheels and passed the
+recorded raw-freeze, pip-check, and live-tool checks. These completed stages
+are not P1 runtime qualification.
+
+The private roots remain at /home/user/p1-d06-r2-runtime,
+/home/user/p1-d06-r2-broker, and /home/user/p1-d06-r2-evidence; logs remain at
+/home/user/p1-d06-logs. No cleanup or deletion was performed. The broker root
+is empty; the runtime root contains C03 archives and the C04 build-tools venv.
+There is no controller process. Captured stdout/stderr files are empty and the
+wrapper exit-code marker is absent because the process was stopped.
+
+EXACT REMAINING OBLIGATION
+--------------------------
+Central must adjudicate whether the D06-R1 one-campaign allowance was available
+and whether the retained partial C01-C04/C05-RUNNING attempt can be continued
+under that authorization. No further recovery action is permitted by this
+record. Until Central establishes an authorized qualified runtime path, do not
+run the complete P6 suite, five F01 suites, F04 camera suite, P1 real-model
+suite, both-crop real lifecycle, separate CPU-policy negative control, or
+final frozen-subject acceptance. The final disposition remains
+P6_FINAL_HANDOFF_BLOCKED_BY_EXACT_REMAINING_OBLIGATION.
+
+No integrated G03 acceptance, production, physical capture/diagnosis,
+notification, retention deletion, event emission, GPIO/LED actuation or
+hardware actuation is claimed or performed.

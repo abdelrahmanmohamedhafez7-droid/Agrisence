@@ -65,9 +65,8 @@ retention remains scoped, dry-run-only, and rejects boolean durations.
 
 FOCUSED EXECUTION
 -----------------
-Observed sandbox clock: `2026-12-15T14:11:19Z` (`date -u`; note the session
-system date is 2026-12-14 UTC, so this timestamp is recorded as the runtime's
-observed clock and is not used for policy decisions).
+Observed sandbox clock: `2026-12-15T14:11:19Z` (`date -u`; the authoritative
+session date is 2026-12-15 UTC, matching this observed runtime clock).
 Working directory: `/home/user/Agrisence`
 Python: `/tmp/agrisense_p6_cp01_venv/bin/python` — CPython 3.11.2
 pytest: 9.2.0
@@ -96,6 +95,10 @@ JUnit: `evidence/CP05/03_D06R2_FOCUSED_JUNIT.xml`
 Bytes: 25598
 SHA-256: d44c36145fea91497aae1e8d6b07f16c5ab0eae2214d7d240a92944d037c51cf
 
-No P1 runtime recovery campaign has started. The historical D05 campaign is
-not repeated. No integrated G03, production, notification, retention deletion,
-model accuracy, physical-capture, or physical-actuation claim is made.
+At the focused-run time (`2026-12-15T14:11:19Z`), no new P1 runtime recovery
+campaign had started. A later P1 cold-controller invocation was stopped after
+C01-C04 PASS and before any C05 command; its authorization/budget issue and
+retained partial evidence are disclosed in
+`evidence/CP05/04_FINAL_GATE_BLOCKER.txt`. No further recovery was run. No
+integrated G03, production, notification, retention deletion, model accuracy,
+physical-capture, or physical-actuation claim is made.
