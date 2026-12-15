@@ -33,6 +33,7 @@ class ProvisioningError(RuntimeError):
 
 DB_NAME = 'f02-simulation.sqlite3'
 RECORD = '.f02-provision.json'
+RECOVERY_GUARD = '.f02-recovery-guard.json'
 SOURCE = 'synthetic-pre-f02.sqlite3'
 SOURCE_RECORD = '.f02-synthetic-source.json'
 FIXTURES = {
@@ -221,7 +222,7 @@ def _fixture(which: str) -> tuple[Path,str]:
 
 
 def _check_empty_destination(root: Path) -> None:
-    for name in (DB_NAME,RECORD):
+    for name in (DB_NAME, RECORD, RECOVERY_GUARD):
         p=root/name
         if p.exists() or p.is_symlink():
             raise ProvisioningError('destination already exists or is quarantined')
@@ -382,11 +383,126 @@ def migrate_copy(directory: str | Path, *, environment: str, source: str,
             raise
 
 
+def _verify_f02_coupled_recovery(root: Path, record: dict) -> None:
+    """Enforce fail-closed coupled F02/F03 recovery guard and authoritative completion."""
+    import hashlib
+    from iot import f03_schema
+
+    def refuse(message: str) -> None:
+        raise ProvisioningError('coupled recovery: ' + message)
+
+    try:
+        guard = f03_schema._read_private_json_file(
+            root, RECOVERY_GUARD, max_bytes=65536, label='F02 recovery guard')
+    except Exception as exc:
+        raise ProvisioningError('coupled recovery: F02 recovery guard invalid') from exc
+    if type(guard) is not dict or guard.get('format') != 'f02-coupled-recovery-guard/1':
+        refuse('missing or malformed F02 recovery guard')
+    if guard.get('phase') != 'baseline_published':
+        refuse('recovery is incomplete; F02 admission refused')
+    coupled = record.get('coupled_recovery')
+    if (type(coupled) is not dict or coupled.get('format') != 'f02-coupled-recovery-binding/1' or
+            coupled.get('f03_root') != guard.get('f03_root') or
+            coupled.get('f03_identity') != guard.get('f03_identity') or
+            coupled.get('journal_tail_sha256') != guard.get('entry_sha256') or
+            coupled.get('latest_authorization_id') != guard.get('authorization_id') or
+            coupled.get('baseline_sha256') != guard.get('baseline_sha256') or
+            not isinstance(coupled.get('history'), list) or not coupled['history'] or
+            coupled['history'][-1].get('entry_sha256') != guard.get('entry_sha256') or
+            coupled['history'][-1].get('baseline_sha256') != guard.get('baseline_sha256')):
+        refuse('F02 provisioning record missing or inconsistent coupled recovery binding')
+    baseline = guard.get('baseline')
+    if (type(baseline) is not dict or
+            hashlib.sha256(f03_schema._canonical_json_bytes(baseline)).hexdigest() != guard.get('baseline_sha256')):
+        refuse('F02 guard baseline digest mismatch')
+    f02_id = list(_file_identity(root / DB_NAME)[:2])
+    if (guard.get('f02_root') != str(root) or guard.get('f02_identity') != f02_id or
+            baseline.get('f02_root') != str(root) or baseline.get('f02_identity') != f02_id):
+        refuse('F02 database identity mismatch against coupled recovery guard')
+
+    # Check the SINGLE AUTHORITATIVE COMPLETION DECISION in F03 read-only (no F03 lock).
+    try:
+        f03_root = f03_schema._check_owned_directory(guard.get('f03_root'))
+        journal, journal_tail = f03_schema._read_recovery_journal(f03_root)
+    except Exception as exc:
+        raise ProvisioningError('coupled recovery: authoritative F03 journal incomplete or invalid') from exc
+    if journal is None or journal_tail is None:
+        refuse('authoritative F03 recovery journal missing')
+    tail_entry = journal['entries'][-1]
+    for field in ('authorization_id', 'authority_sha256', 'review_sha256', 'state_sha256',
+                  'intent_sha256', 'baseline_sha256', 'entry_sha256'):
+        if guard.get(field) != tail_entry.get(field):
+            refuse(f'F02 guard disagrees with authoritative F03 journal on {field}')
+
+    # Check peer F03 guard, ledger identity, and ownership record read-only.
+    try:
+        f03_guard = f03_schema._read_private_json_file(
+            f03_root, f03_schema.RECOVERY_GUARD, max_bytes=65536, label='peer F03 recovery guard')
+        f03_record = f03_schema._read_private_json_file(
+            f03_root, f03_schema.OWNERSHIP_RECORD, max_bytes=65536, label='peer F03 ownership record')
+    except Exception as exc:
+        raise ProvisioningError('coupled recovery: peer F03 recovery records invalid') from exc
+    if (type(f03_guard) is not dict or f03_guard.get('format') != 'f03-coupled-recovery-guard/1' or
+            f03_guard.get('phase') != 'baseline_published'):
+        refuse('missing or incomplete peer F03 recovery guard')
+    for field in ('authorization_id', 'authority_sha256', 'review_sha256', 'state_sha256',
+                  'intent_sha256', 'baseline_sha256', 'entry_sha256',
+                  'f03_root', 'f03_identity', 'f02_root', 'f02_identity', 'baseline'):
+        if f03_guard.get(field) != guard.get(field):
+            refuse(f'peer F03 guard disagrees with F02 guard on {field}')
+    try:
+        f03_st = (f03_root / f03_schema.LEDGER_FILENAME).lstat()
+    except OSError as exc:
+        raise ProvisioningError('coupled recovery: peer F03 ledger missing') from exc
+    if not stat.S_ISREG(f03_st.st_mode) or [f03_st.st_dev, f03_st.st_ino] != guard.get('f03_identity'):
+        refuse('peer F03 ledger identity mismatch')
+    if (type(f03_record) is not dict or
+            f03_record.get('state') not in ('recovered', 'active', 'released') or
+            f03_record.get('recovery_journal_tail') != journal_tail or
+            not isinstance(f03_record.get('coupled_recovery'), dict) or
+            f03_record['coupled_recovery'].get('journal_tail_sha256') != journal_tail or
+            f03_record['coupled_recovery'].get('baseline_sha256') != guard['baseline_sha256'] or
+            f03_record['coupled_recovery'].get('f02_root') != str(root) or
+            f03_record['coupled_recovery'].get('f02_identity') != f02_id):
+        refuse('peer F03 ownership record missing or inconsistent coupled recovery binding')
+    if f03_record.get('state') == 'recovered' and f03_record.get('fingerprint') != baseline.get('f03_fingerprint'):
+        refuse('peer F03 recovered baseline fingerprint contradicts guard')
+
+    runtime = record.get('managed_runtime')
+    rec_gen = baseline.get('f02_recovered_generation')
+    if type(runtime) is not dict or type(rec_gen) is not int or type(runtime.get('generation')) is not int:
+        refuse('F02 managed runtime metadata malformed')
+    if runtime.get('state') == 'recovered':
+        if (set(runtime) != {'state', 'generation', 'recovered_at_utc',
+                             'recovery_entry_sha256', 'recovery_authorization_id'} or
+                not 1 <= runtime['generation'] <= 9007199254740991 or
+                not _valid_utc_timestamp(runtime.get('recovered_at_utc')) or
+                runtime['generation'] != rec_gen or
+                runtime.get('recovery_entry_sha256') != journal_tail or
+                runtime.get('recovery_authorization_id') != guard['authorization_id'] or
+                record.get('published_fingerprint') != baseline.get('f02_published_fingerprint')):
+            refuse('F02 recovered baseline contradicts coupled recovery baseline')
+    elif runtime.get('state') == 'clean':
+        if (set(runtime) != {'state', 'generation', 'closed_at_utc'} or
+                not 1 <= runtime['generation'] <= 9007199254740991 or
+                not _valid_utc_timestamp(runtime.get('closed_at_utc')) or
+                runtime['generation'] <= rec_gen):
+            refuse('F02 post-recovery clean runtime metadata invalid')
+    else:
+        raise ProvisioningError('runtime ownership interrupted or malformed')
+
+
 def _reopen_locked(root: Path, environment: str) -> Path:
     """Validate B1 provenance while caller owns the sandbox lock."""
     record=_record_read(root/RECORD)
     runtime=record.get('managed_runtime')
-    if runtime is not None:
+    guard_path=root/RECOVERY_GUARD
+    coupled_mode=(guard_path.exists() or guard_path.is_symlink() or
+                  'coupled_recovery' in record or
+                  (isinstance(runtime,dict) and runtime.get('state')=='recovered'))
+    if coupled_mode:
+        _verify_f02_coupled_recovery(root, record)
+    elif runtime is not None:
         if (not isinstance(runtime,dict) or set(runtime)!={'state','generation','closed_at_utc'} or
             runtime.get('state')!='clean' or type(runtime.get('generation')) is not int or
             not 1<=runtime['generation']<=9007199254740991 or not _valid_utc_timestamp(runtime.get('closed_at_utc'))):

@@ -264,6 +264,24 @@ def _validated_ed25519_public_key(pem: bytes) -> bytes:
     return b'-----BEGIN PUBLIC KEY-----\n' + base64.b64encode(der) + b'\n-----END PUBLIC KEY-----\n'
 
 
+def _snapshot_broker_artifact(path: Path) -> dict:
+    """Capture non-symlink broker artifact identity and content digest for exclusion checks."""
+    p = _without_symlinks(path)
+    if not p.exists():
+        return {'path': str(p), 'exists': False}
+    st = p.lstat()
+    if not stat.S_ISREG(st.st_mode) or st.st_nlink != 1:
+        raise RecoveryRefused('external broker artifact must be a singly-linked regular file')
+    return {
+        'path': str(p),
+        'exists': True,
+        'identity': [st.st_dev, st.st_ino],
+        'size': st.st_size,
+        'mtime_ns': st.st_mtime_ns,
+        'sha256': hashlib.sha256(p.read_bytes()).hexdigest(),
+    }
+
+
 def _canonical_external_artifacts(raw) -> dict | None:
     """Validate and freeze trusted launch-time external F04 artifact bindings."""
     if raw is None:
@@ -543,17 +561,24 @@ class RecoveryExclusion:
     held until exit and rolled back, without using store initialization APIs.
     This is not an atomic transaction across databases or an authorization.
     """
-    def __init__(self, stores: RecoveryStores, *, timeout_s=0.5):
+    def __init__(self, stores: RecoveryStores, *, timeout_s=0.5,
+                 external_artifacts: dict | None = None, hold_external: bool = False):
         if not isinstance(stores, RecoveryStores) or not isinstance(stores.assignment, f03_schema.LedgerAssignment):
             raise RecoveryRefused('trusted explicit store assignment required')
         if type(timeout_s) not in (int, float) or not 0 <= timeout_s <= 5:
             raise RecoveryRefused('recovery lock timeout out of bounds')
+        if type(hold_external) is not bool:
+            raise RecoveryRefused('hold_external must be boolean')
         self.stores = stores
         self.timeout_s = float(timeout_s)
+        self._external_artifacts = copy.deepcopy(external_artifacts) if external_artifacts is not None else None
+        self._hold_external = hold_external
         self._stack = None
         self.f03 = None
         self.f02 = None
         self.owner = None
+        self._device_conns: dict[tuple[str, str], tuple[sqlite3.Connection, list[int]]] = {}
+        self._broker_snapshot: dict | None = None
         self._used = False
 
     def __enter__(self):
@@ -575,6 +600,8 @@ class RecoveryExclusion:
         if ids != expected or len(set(ids)) != len(ids):
             raise RecoveryRefused('store identity mismatch or aliased stores')
         stack = ExitStack()
+        device_conns: dict[tuple[str, str], tuple[sqlite3.Connection, list[int]]] = {}
+        broker_snapshot: dict | None = None
         try:
             stack.enter_context(f03_schema.ownership_lock(root))
             stack.enter_context(sandbox_startup_lock(f02_root, blocking=False))
@@ -617,14 +644,117 @@ class RecoveryExclusion:
                     raise RecoveryRefused('store integrity check failed')
                 if conn.execute('PRAGMA foreign_key_check').fetchone() is not None:
                     raise RecoveryRefused('store foreign key check failed')
+            if self._hold_external and self._external_artifacts is not None:
+                # Maintain external device store SQLite writer exclusions across
+                # the ENTIRE review-to-commit interval in deterministic order.
+                ext_entries = sorted(
+                    self._external_artifacts.get('device_stores', []),
+                    key=lambda e: (e['node_id'], e['path']),
+                )
+                seen_ids = set(ids)
+                for d_entry in ext_entries:
+                    nid = d_entry['node_id']
+                    dpath = Path(d_entry['path'])
+                    if not dpath.exists() and not dpath.is_symlink():
+                        raise RecoveryRefused(f'required external device store missing for node {nid!r}')
+                    actual_id = _identity(dpath)
+                    if actual_id != d_entry['expected_identity']:
+                        raise RecoveryRefused(f'external device store replaced for node {nid!r}')
+                    if actual_id in seen_ids:
+                        raise RecoveryRefused(f'external device store aliased for node {nid!r}')
+                    seen_ids.add(actual_id)
+                    dconn, locked_ident = _open_device_exclusive(
+                        dpath, stack, timeout_s=self.timeout_s
+                    )
+                    if locked_ident != d_entry['expected_identity']:
+                        raise RecoveryRefused(f'external device store changed during lock for node {nid!r}')
+                    for suffix in ('-wal', '-shm'):
+                        if Path(str(dpath) + suffix).is_symlink():
+                            raise RecoveryRefused(f'external device store sidecar is symlink for node {nid!r}')
+                    device_conns[(nid, str(dpath))] = (dconn, locked_ident)
+                bp = self._external_artifacts.get('broker_persistence')
+                if isinstance(bp, dict) and bp.get('path'):
+                    broker_snapshot = _snapshot_broker_artifact(Path(bp['path']))
             self._paths = paths
             self._expected = expected
+            self._device_conns = device_conns
+            self._broker_snapshot = broker_snapshot
             self._stack = stack.pop_all()
             self.f03, self.f02, self.owner = connections
             return self
         except BaseException:
             stack.close()
             raise
+
+    def _assert_external_unchanged(self) -> None:
+        """Verify all held external device stores and broker artifacts stayed unchanged."""
+        if self._stack is None:
+            raise RecoveryRefused('writer exclusion must be held')
+        for (nid, dpath_str), (_, locked_ident) in sorted(self._device_conns.items()):
+            dpath = Path(dpath_str)
+            if _identity(dpath) != locked_ident:
+                raise RecoveryRefused(f'external device store changed during exclusion for node {nid!r}')
+            for suffix in ('-wal', '-shm'):
+                if Path(dpath_str + suffix).is_symlink():
+                    raise RecoveryRefused(f'external device store sidecar became symlink for node {nid!r}')
+        if self._broker_snapshot is not None:
+            bpath = Path(self._broker_snapshot['path'])
+            if _snapshot_broker_artifact(bpath) != self._broker_snapshot:
+                raise RecoveryRefused('external broker persistence artifact changed during exclusion')
+
+    def _checkpoint_and_fingerprint_f02(self, environment: str) -> dict:
+        """Checkpoint F02 WAL under D48 protected boundary and verify logical/physical conservation."""
+        if self._stack is None or self.f02 is None:
+            raise RecoveryRefused('held F02 exclusion required for WAL checkpoint')
+        from iot.f02_database import _fingerprint, _readonly, _readonly_f02
+        import iot.f02c_schema as f02c_schema
+
+        f02_path = self.stores.f02_root / DB_NAME
+        if _identity(f02_path) != self.stores.f02_identity:
+            raise RecoveryRefused('F02 database identity changed before WAL checkpoint')
+        pre_snapshot = _review_database(self.f02)
+        pre_dump_sha = hashlib.sha256(
+            '\n'.join(self.f02.iterdump()).encode('utf-8')
+        ).hexdigest()
+        has_f02c = f02c_schema.extension_present(self.f02)
+        if has_f02c:
+            f02c_schema.validate_extension(self.f02)
+
+        # Release the read-only BEGIN IMMEDIATE reservation, execute WAL truncate
+        # checkpoint while F02 flock + coupled F02 guard + D48 GreenhouseStore
+        # boundary exclude concurrent writers, then close the last connection.
+        self.f02.execute('ROLLBACK')
+        self.f02.execute('PRAGMA query_only=OFF')
+        cp = self.f02.execute('PRAGMA wal_checkpoint(TRUNCATE)').fetchone()
+        if cp is None or cp[0] != 0 or cp[1] != cp[2]:
+            raise RecoveryRefused(f'F02 WAL checkpoint incomplete: {cp!r}')
+        self.f02.close()
+        self.f02 = None
+
+        # Validate quiescent no-sidecar physical DB & logical state conservation.
+        validated_hash = _readonly_f02(f02_path, environment)
+        fp = _fingerprint(f02_path)
+        if fp['sha256'] != validated_hash:
+            raise RecoveryRefused('F02 database changed between validation and fingerprint')
+        if f"{fp['device']}:{fp['inode']}" != self.stores.f02_identity:
+            raise RecoveryRefused('F02 database inode changed during WAL checkpoint')
+        ro = _readonly(f02_path)
+        try:
+            if has_f02c:
+                if not f02c_schema.extension_present(ro):
+                    raise RecoveryRefused('F02-C extension lost during WAL checkpoint')
+                f02c_schema.validate_extension(ro)
+            post_snapshot = _review_database(ro)
+            post_dump_sha = hashlib.sha256(
+                '\n'.join(ro.iterdump()).encode('utf-8')
+            ).hexdigest()
+        finally:
+            ro.close()
+        if post_snapshot != pre_snapshot or post_dump_sha != pre_dump_sha:
+            raise RecoveryRefused('F02 logical business state changed during WAL checkpoint')
+        if _fingerprint(f02_path) != fp:
+            raise RecoveryRefused('F02 physical fingerprint changed after logical verification')
+        return fp
 
     def state_token(self):
         """Bounded-to-held-lock change detector, not a complete reviewed packet.
@@ -672,6 +802,8 @@ class RecoveryExclusion:
             self._stack.close()
             self._stack = None
             self.f03 = self.f02 = self.owner = None
+            self._device_conns = {}
+            self._broker_snapshot = None
         return False
 
 
@@ -841,10 +973,15 @@ class SupervisedRecoveryBinding:
                 raise RecoveryRefused('attested adapter store identity mismatch')
         return {'sha256': hashlib.sha256(raw).hexdigest(), 'attestation': att}
 
-    def exclusion(self, *, timeout_s=0.5):
+    def exclusion(self, *, timeout_s=0.5, hold_external: bool = False):
         """Return the bound exclusion; a requester cannot substitute store paths."""
         self._assert_terminated()
-        return RecoveryExclusion(self._stores, timeout_s=timeout_s)
+        return RecoveryExclusion(
+            self._stores,
+            timeout_s=timeout_s,
+            external_artifacts=self._external_artifacts if hold_external else None,
+            hold_external=hold_external,
+        )
 
 
 # --------------------------------------------------------------------------- #
@@ -2877,17 +3014,22 @@ def _review_external_artifacts(
                         f'node {nid!r} device store identity changed from {d_entry["expected_identity"]} to {actual_ident}',
                     )
                     continue
-                # Acquire writer exclusion on device store (BEGIN IMMEDIATE + PRAGMA query_only=ON)!
-                try:
-                    dconn, locked_ident = _open_device_exclusive(
-                        dpath, dev_stack, timeout_s=exclusion.timeout_s
-                    )
-                except RecoveryRefused as exc:
-                    _add_finding(
-                        findings, 'external_artifacts_review', 'device_artifact_writer_active',
-                        f'node {nid!r} device store writer exclusion failed: {exc}',
-                    )
-                    continue
+                # Reuse already-held device writer exclusion when RecoveryExclusion
+                # was entered with hold_external=True; otherwise acquire locally.
+                held_key = (nid, str(dpath))
+                if held_key in exclusion._device_conns:
+                    dconn, locked_ident = exclusion._device_conns[held_key]
+                else:
+                    try:
+                        dconn, locked_ident = _open_device_exclusive(
+                            dpath, dev_stack, timeout_s=exclusion.timeout_s
+                        )
+                    except RecoveryRefused as exc:
+                        _add_finding(
+                            findings, 'external_artifacts_review', 'device_artifact_writer_active',
+                            f'node {nid!r} device store writer exclusion failed: {exc}',
+                        )
+                        continue
                 if locked_ident != d_entry['expected_identity']:
                     _add_finding(
                         findings, 'external_artifacts_review', 'device_artifact_replaced_on_lock',
@@ -3272,16 +3414,14 @@ def _review_coupled(self: RecoveryExclusion, binding: SupervisedRecoveryBinding)
 # External Ed25519 signature verification over fresh complete revalidation
 # --------------------------------------------------------------------------- #
 
-def verify_coupled_review_signature(exclusion: RecoveryExclusion,
-                                    binding: SupervisedRecoveryBinding,
-                                    authorization: dict) -> dict:
-    """Re-review while locked and verify external Ed25519 input, without consuming it.
-
-    Refuses any contradictory or unreviewable state (``eligible_for_authorization
-    != True``) even if cryptographically signed. Always reports
-    ``authorization_consumed=False`` and ``recovery_permitted=False``.
-    """
-    now = int(time.time())
+def _verify_coupled_review_signature_internal(
+    exclusion: RecoveryExclusion,
+    binding: SupervisedRecoveryBinding,
+    authorization: dict,
+    *,
+    now: int,
+) -> tuple[dict, bytes, dict, str]:
+    """Trusted internal re-review and Ed25519 verification under held exclusion."""
     packet = exclusion.review_coupled(binding)
     review = json.loads(packet.decode('ascii'))
     if (review.get('eligible_for_authorization') is not True or
@@ -3336,11 +3476,431 @@ def verify_coupled_review_signature(exclusion: RecoveryExclusion,
             os.close(fd)
     if result.returncode != 0:
         raise RecoveryRefused('authorization signature verification failed')
-    return {
-        'signature_verified': True,
-        'fresh_review_sha256': fresh_sha,
-        'disposition': review['disposition'],
-        'eligible_for_authorization': True,
-        'authorization_consumed': False,
-        'recovery_permitted': False,
-    }
+    return (
+        {
+            'signature_verified': True,
+            'fresh_review_sha256': fresh_sha,
+            'disposition': review['disposition'],
+            'eligible_for_authorization': True,
+            'authorization_consumed': False,
+            'recovery_permitted': False,
+        },
+        packet,
+        review,
+        fresh_sha,
+    )
+
+
+def verify_coupled_review_signature(exclusion: RecoveryExclusion,
+                                    binding: SupervisedRecoveryBinding,
+                                    authorization: dict) -> dict:
+    """Re-review while locked and verify external Ed25519 input, without consuming it.
+
+    Refuses any contradictory or unreviewable state (``eligible_for_authorization
+    != True``) even if cryptographically signed. Always reports
+    ``authorization_consumed=False`` and ``recovery_permitted=False``.
+    """
+    verified, _, _, _ = _verify_coupled_review_signature_internal(
+        exclusion, binding, authorization, now=int(time.time())
+    )
+    return verified
+
+
+# --------------------------------------------------------------------------- #
+# D52-B: Actual durable coupled recovery executor
+# --------------------------------------------------------------------------- #
+
+def _dev_ino_pair(path: Path) -> list[int]:
+    p = _without_symlinks(path)
+    st = p.lstat()
+    if not stat.S_ISREG(st.st_mode) or st.st_nlink != 1 or st.st_uid != os.geteuid():
+        raise RecoveryRefused('store must be an owned singly linked regular file')
+    return [st.st_dev, st.st_ino]
+
+
+def _stage_boundary(stage: str, *, fail_at: str | None, stage_hook) -> None:
+    if stage_hook is not None:
+        stage_hook(stage)
+    if fail_at == stage:
+        raise RuntimeError(f'injected coupled recovery interruption at {stage}')
+
+
+def execute_coupled_recovery(
+    binding: SupervisedRecoveryBinding,
+    authorization: dict,
+    *,
+    timeout_s: float = 0.5,
+    _clock=None,
+    _fail_at: str | None = None,
+    _stage_hook=None,
+) -> dict:
+    """Execute one assignment-bound durable coupled recovery transition.
+
+    Never trusts a detached verifier result or caller-supplied review packet:
+    acquires complete exclusion across F03, F02, owner, and all bound external
+    device stores, performs fresh authoritative review + Ed25519 verification
+    under that held exclusion, checks authorization non-consumption and
+    freshness immediately before persisting durable intent, establishes coupled
+    F02/F03 guards, performs the D48-protected F02 WAL checkpoint + physical
+    fingerprint + logical conservation check, publishes explicit reviewed-
+    recovery baselines on F02 and F03, verifies both baselines, and atomically
+    commits the single authoritative completion decision in the F03 recovery
+    journal.
+
+    Preserves all unresolved CLAIMED / possibly-sent operations, original F02
+    generation and provisioning provenance, and complete F03/F02 recovery audit
+    history without truncation or automatic resend.
+    """
+    if type(binding) is not SupervisedRecoveryBinding:
+        raise RecoveryRefused('trusted SupervisedRecoveryBinding required')
+    if type(authorization) is not dict:
+        raise RecoveryRefused('missing or malformed signed authorization')
+    from iot.f02_database import (
+        DB_NAME as F02_DB_NAME,
+        RECORD as F02_RECORD,
+        RECOVERY_GUARD as F02_RECOVERY_GUARD,
+        _fingerprint as f02_fingerprint,
+        _now as f02_now,
+        _readonly_f02,
+        _record_read as f02_record_read,
+        _record_write as f02_record_write,
+    )
+
+    def _now_int() -> int:
+        val = int(_clock()) if _clock is not None else int(time.time())
+        if type(val) is not int:
+            raise RecoveryRefused('invalid verifier clock')
+        return val
+
+    # Confirm actual supervised sender death BEFORE acquiring locks.
+    sender_pid = binding._assert_terminated()
+
+    # Step 4: Reacquire COMPLETE exclusion across F03, F02, owner, and ALL
+    # bound external device stores, held continuously across review-to-commit.
+    with binding.exclusion(timeout_s=timeout_s, hold_external=True) as exclusion:
+        # Re-confirm sender termination under exclusion.
+        if binding._assert_terminated() != sender_pid:
+            raise RecoveryRefused('supervised sender identity changed')
+
+        f03_root = binding._stores.assignment.root
+        f02_root = binding._stores.f02_root
+        owner_path = binding._stores.owner_path
+        f03_path = f03_root / f03_schema.LEDGER_FILENAME
+        f02_path = f02_root / F02_DB_NAME
+        env = binding._stores.assignment.environment
+
+        # Check existing recovery journal FIRST so an incomplete prior recovery
+        # or already-consumed authorization_id fails closed cleanly.
+        try:
+            prior_journal, prior_tail = f03_schema._read_recovery_journal(f03_root)
+        except f03_schema.OwnershipRecordError as exc:
+            raise RecoveryRefused(f'prior recovery journal incomplete or invalid: {exc}') from exc
+        prior_entries = list(prior_journal['entries']) if prior_journal is not None else []
+        consumed_auth_ids = {e['authorization_id'] for e in prior_entries}
+
+        # Ensure no incomplete or inconsistent prior coupled guard exists on either store.
+        for g_root, g_name, g_fmt in (
+            (f03_root, f03_schema.RECOVERY_GUARD, 'f03-coupled-recovery-guard/1'),
+            (f02_root, F02_RECOVERY_GUARD, 'f02-coupled-recovery-guard/1'),
+        ):
+            gp = g_root / g_name
+            if gp.exists() or gp.is_symlink():
+                try:
+                    gobj = f03_schema._read_private_json_file(g_root, g_name, max_bytes=65536, label=g_name)
+                except Exception as exc:
+                    raise RecoveryRefused(f'prior coupled guard invalid ({g_name}): {exc}') from exc
+                if (type(gobj) is not dict or gobj.get('format') != g_fmt or
+                        gobj.get('phase') != 'baseline_published' or
+                        prior_tail is None or gobj.get('entry_sha256') != prior_tail):
+                    raise RecoveryRefused(f'incomplete or inconsistent prior coupled guard ({g_name})')
+
+        # Early check on payload authorization_id before running full review so
+        # replay of a consumed authorization against a recovered or re-interrupted
+        # assignment always reports consumption explicitly.
+        raw_payload = authorization.get('payload') if isinstance(authorization, dict) else None
+        raw_auth_id = raw_payload.get('authorization_id') if isinstance(raw_payload, dict) else None
+        if isinstance(raw_auth_id, str) and raw_auth_id in consumed_auth_ids:
+            raise RecoveryRefused('authorization already consumed')
+
+        # Step 5: Perform trusted fresh complete review and Ed25519 signature
+        # verification under our own held exclusion.
+        now_verify = _now_int()
+        _, packet, review, fresh_review_sha = _verify_coupled_review_signature_internal(
+            exclusion, binding, authorization, now=now_verify
+        )
+        payload = authorization['payload']
+        auth_id = payload['authorization_id']
+        authority_sha = payload['authority_sha256']
+        if auth_id in consumed_auth_ids:
+            raise RecoveryRefused('authorization already consumed')
+
+        # Also check F02 historical recovery audit for prior consumption.
+        f02_record = f02_record_read(f02_root / F02_RECORD)
+        f02_prior_coupled = f02_record.get('coupled_recovery')
+        f02_prior_history = []
+        if isinstance(f02_prior_coupled, dict) and isinstance(f02_prior_coupled.get('history'), list):
+            f02_prior_history = list(f02_prior_coupled['history'])
+            if any(h.get('authorization_id') == auth_id for h in f02_prior_history if isinstance(h, dict)):
+                raise RecoveryRefused('authorization already consumed in F02 audit history')
+
+        f03_record, _ = _safe_record(f03_root, f03_schema.OWNERSHIP_RECORD)
+        f03_prior_coupled = f03_record.get('coupled_recovery')
+        f03_prior_history = []
+        if isinstance(f03_prior_coupled, dict) and isinstance(f03_prior_coupled.get('history'), list):
+            f03_prior_history = list(f03_prior_coupled['history'])
+            if any(h.get('authorization_id') == auth_id for h in f03_prior_history if isinstance(h, dict)):
+                raise RecoveryRefused('authorization already consumed in F03 audit history')
+
+        f02_gen = f02_record['managed_runtime']['generation']
+        state_sha256 = exclusion.state_token()
+        pre_f03_snapshot = _review_database(exclusion.f03)
+        pre_owner_snapshot = _review_database(exclusion.owner)
+        pre_device_snapshots = {
+            k: _review_database(dconn)
+            for k, (dconn, _) in sorted(exclusion._device_conns.items())
+        }
+
+        f03_id_pair = _dev_ino_pair(f03_path)
+        f02_id_pair = _dev_ino_pair(f02_path)
+        owner_id_pair = _dev_ino_pair(owner_path)
+        prev_tail = prior_tail if prior_tail is not None else ('0' * 64)
+
+        # Step 6: Re-check authorization expiration & external store identities
+        # IMMEDIATELY before persisting the irreversible durable intent.
+        exclusion._assert_external_unchanged()
+        if binding._assert_terminated() != sender_pid:
+            raise RecoveryRefused('supervised sender state changed before intent')
+        now_commit = _now_int()
+        if not (payload['issued'] <= now_commit < payload['expires']):
+            raise RecoveryRefused('authorization expired before durable recovery intent')
+
+        # Step 7: Durably persist exact authorized recovery intent (phase='intent').
+        recorded_at_utc = f02_now()
+        intent_obj = {
+            'format': 'f04-coupled-recovery-intent/1',
+            'action': _REVIEW_ACTION,
+            'authorization_id': auth_id,
+            'authority_sha256': authority_sha,
+            'review_sha256': fresh_review_sha,
+            'state_sha256': state_sha256,
+            'disposition': review['disposition'],
+            'f03_root': str(f03_root),
+            'f03_identity': f03_id_pair,
+            'f02_root': str(f02_root),
+            'f02_identity': f02_id_pair,
+            'owner_path': str(owner_path),
+            'owner_identity': owner_id_pair,
+            'owner_schema_sha256': binding._stores.owner_schema_sha256,
+            'f02_interrupted_generation': f02_gen,
+            'f03_interrupted_holder_pid': sender_pid,
+            'previous_journal_tail': prev_tail,
+            'recorded_at_utc': recorded_at_utc,
+        }
+        intent_sha256 = hashlib.sha256(_canonical(intent_obj)).hexdigest()
+        f03_schema._write_private_json_file(
+            f03_root,
+            f03_schema.RECOVERY_JOURNAL,
+            {
+                'format': 'f03-reviewed-recovery-journal/1',
+                'phase': 'intent',
+                'entries': prior_entries,
+                'pending_intent': intent_obj,
+                'intent_sha256': intent_sha256,
+            },
+        )
+        _stage_boundary('after_intent', fail_at=_fail_at, stage_hook=_stage_hook)
+
+        # Step 8: Establish fail-closed coupled guards in BOTH F03 and F02.
+        guard_common = {
+            'phase': 'in_progress',
+            'authorization_id': auth_id,
+            'authority_sha256': authority_sha,
+            'review_sha256': fresh_review_sha,
+            'state_sha256': state_sha256,
+            'intent_sha256': intent_sha256,
+            'f03_root': str(f03_root),
+            'f03_identity': f03_id_pair,
+            'f02_root': str(f02_root),
+            'f02_identity': f02_id_pair,
+        }
+        f03_schema._write_private_json_file(
+            f03_root,
+            f03_schema.RECOVERY_GUARD,
+            dict(guard_common, format='f03-coupled-recovery-guard/1'),
+        )
+        _stage_boundary('after_f03_guard', fail_at=_fail_at, stage_hook=_stage_hook)
+
+        f03_schema._write_private_json_file(
+            f02_root,
+            F02_RECOVERY_GUARD,
+            dict(guard_common, format='f02-coupled-recovery-guard/1'),
+        )
+        _stage_boundary('after_both_guards', fail_at=_fail_at, stage_hook=_stage_hook)
+
+        # Step 9 & 10: Perform actual F02 WAL checkpoint using D48 protected
+        # boundary and verify logical business state conservation + physical fingerprint.
+        f02_fp = exclusion._checkpoint_and_fingerprint_f02(env)
+        exclusion._assert_external_unchanged()
+        if _review_database(exclusion.f03) != pre_f03_snapshot:
+            raise RecoveryRefused('F03 logical state changed during recovery transition')
+        if _review_database(exclusion.owner) != pre_owner_snapshot:
+            raise RecoveryRefused('owner logical state changed during recovery transition')
+        for k, (dconn, _) in sorted(exclusion._device_conns.items()):
+            if _review_database(dconn) != pre_device_snapshots[k]:
+                raise RecoveryRefused(f'device logical state changed during recovery for {k[0]!r}')
+
+        f03_fp = f03_schema._ledger_fingerprint(exclusion.f03)
+        baseline_obj = {
+            'format': 'f04-coupled-recovery-baseline/1',
+            'f03_root': str(f03_root),
+            'f03_identity': f03_id_pair,
+            'f03_fingerprint': f03_fp,
+            'f02_root': str(f02_root),
+            'f02_identity': f02_id_pair,
+            'f02_published_fingerprint': f02_fp,
+            'f02_recovered_generation': f02_gen,
+            'owner_path': str(owner_path),
+            'owner_identity': owner_id_pair,
+            'owner_schema_sha256': binding._stores.owner_schema_sha256,
+        }
+        baseline_sha256 = hashlib.sha256(_canonical(baseline_obj)).hexdigest()
+
+        entry_body = {
+            'action': _REVIEW_ACTION,
+            'authorization_id': auth_id,
+            'authority_sha256': authority_sha,
+            'review_sha256': fresh_review_sha,
+            'state_sha256': state_sha256,
+            'baseline_sha256': baseline_sha256,
+            'intent_sha256': intent_sha256,
+            'previous_sha256': prev_tail,
+        }
+        entry_sha256 = hashlib.sha256(_canonical(entry_body)).hexdigest()
+        entry = dict(entry_body, entry_sha256=entry_sha256)
+        _stage_boundary('after_checkpoint', fail_at=_fail_at, stage_hook=_stage_hook)
+
+        # Step 11: Publish reviewed F02 ownership baseline (preserving original
+        # provisioning provenance, lifecycle, and generation — never fabricating
+        # a normal clean shutdown by the killed process).
+        recovered_at_utc = f02_now()
+        hist_item = {
+            'authorization_id': auth_id,
+            'entry_sha256': entry_sha256,
+            'baseline_sha256': baseline_sha256,
+            'recovered_generation': f02_gen,
+            'recovered_at_utc': recovered_at_utc,
+        }
+        f02_updated = copy.deepcopy(f02_record)
+        f02_updated['published_fingerprint'] = f02_fp
+        f02_updated['managed_runtime'] = {
+            'state': 'recovered',
+            'generation': f02_gen,
+            'recovered_at_utc': recovered_at_utc,
+            'recovery_entry_sha256': entry_sha256,
+            'recovery_authorization_id': auth_id,
+        }
+        f02_updated['coupled_recovery'] = {
+            'format': 'f02-coupled-recovery-binding/1',
+            'f03_root': str(f03_root),
+            'f03_identity': f03_id_pair,
+            'journal_tail_sha256': entry_sha256,
+            'latest_authorization_id': auth_id,
+            'baseline_sha256': baseline_sha256,
+            'history': f02_prior_history + [hist_item],
+        }
+        f02_record_write(f02_root, F02_RECORD, f02_updated)
+
+        guard_published = dict(
+            guard_common,
+            phase='baseline_published',
+            baseline_sha256=baseline_sha256,
+            entry_sha256=entry_sha256,
+            baseline=baseline_obj,
+        )
+        f03_schema._write_private_json_file(
+            f02_root,
+            F02_RECOVERY_GUARD,
+            dict(guard_published, format='f02-coupled-recovery-guard/1'),
+        )
+        _stage_boundary('after_f02_baseline', fail_at=_fail_at, stage_hook=_stage_hook)
+
+        # Step 12: Publish reviewed F03 ownership baseline with explicit
+        # reviewed-recovery provenance (preserving prior history).
+        f03_coupled = {
+            'format': 'f03-coupled-recovery-binding/1',
+            'f02_root': str(f02_root),
+            'f02_identity': f02_id_pair,
+            'journal_tail_sha256': entry_sha256,
+            'latest_authorization_id': auth_id,
+            'baseline_sha256': baseline_sha256,
+            'history': f03_prior_history + [hist_item],
+        }
+        f03_schema._write_ownership_record(
+            f03_root,
+            fingerprint=f03_fp,
+            interrupted=True,
+            state='recovered',
+            recovery_journal_tail=entry_sha256,
+            coupled_recovery=f03_coupled,
+        )
+        f03_schema._write_private_json_file(
+            f03_root,
+            f03_schema.RECOVERY_GUARD,
+            dict(guard_published, format='f03-coupled-recovery-guard/1'),
+        )
+        _stage_boundary('after_f03_baseline', fail_at=_fail_at, stage_hook=_stage_hook)
+
+        # Step 13: Verify BOTH resulting baselines and their bindings before
+        # flipping the single authoritative completion decision.
+        f02_re = f02_record_read(f02_root / F02_RECORD)
+        if (f02_re != f02_updated or
+                f02_fingerprint(f02_path) != f02_fp or
+                _readonly_f02(f02_path, env) != f02_fp['sha256']):
+            raise RecoveryRefused('F02 baseline re-verification failed before commit')
+        f03_re, _ = _safe_record(f03_root, f03_schema.OWNERSHIP_RECORD)
+        if (f03_re.get('state') != 'recovered' or
+                f03_re.get('fingerprint') != f03_fp or
+                f03_re.get('recovery_journal_tail') != entry_sha256 or
+                f03_re.get('coupled_recovery') != f03_coupled or
+                f03_schema._ledger_fingerprint(exclusion.f03) != f03_fp):
+            raise RecoveryRefused('F03 baseline re-verification failed before commit')
+        f02_g_re = f03_schema._read_private_json_file(f02_root, F02_RECOVERY_GUARD, max_bytes=65536)
+        f03_g_re = f03_schema._read_private_json_file(f03_root, f03_schema.RECOVERY_GUARD, max_bytes=65536)
+        if (f02_g_re != dict(guard_published, format='f02-coupled-recovery-guard/1') or
+                f03_g_re != dict(guard_published, format='f03-coupled-recovery-guard/1')):
+            raise RecoveryRefused('coupled guard re-verification failed before commit')
+        if _dev_ino_pair(owner_path) != owner_id_pair or _owner_schema_digest(exclusion.owner) != binding._stores.owner_schema_sha256:
+            raise RecoveryRefused('owner store changed before commit')
+        exclusion._assert_external_unchanged()
+        if binding._assert_terminated() != sender_pid:
+            raise RecoveryRefused('supervised sender status changed before commit')
+        _stage_boundary('before_final_completion', fail_at=_fail_at, stage_hook=_stage_hook)
+
+        # Step 14: SINGLE AUTHORITATIVE ATOMIC COMPLETION & AUTHORIZATION CONSUMPTION.
+        f03_schema._write_private_json_file(
+            f03_root,
+            f03_schema.RECOVERY_JOURNAL,
+            {
+                'format': 'f03-reviewed-recovery-journal/1',
+                'phase': 'complete',
+                'entries': prior_entries + [entry],
+            },
+        )
+        _stage_boundary('after_completion', fail_at=_fail_at, stage_hook=_stage_hook)
+
+        # Step 15: Return structured completion receipt as exclusion cleanly releases.
+        return {
+            'recovery_completed': True,
+            'authorization_consumed': True,
+            'authorization_id': auth_id,
+            'disposition': review['disposition'],
+            'review_sha256': fresh_review_sha,
+            'state_sha256': state_sha256,
+            'intent_sha256': intent_sha256,
+            'baseline_sha256': baseline_sha256,
+            'entry_sha256': entry_sha256,
+            'f02_published_fingerprint': f02_fp,
+            'f02_recovered_generation': f02_gen,
+            'f03_fingerprint': f03_fp,
+            'device_stores_excluded': sorted(p for _, p in exclusion._device_conns),
+        }

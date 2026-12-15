@@ -415,6 +415,7 @@ REFERENCE = _reference()
 OWNERSHIP_DIR_MODE = 0o700
 OWNERSHIP_RECORD = 'f03-ownership.json'
 RECOVERY_JOURNAL = 'f03-recovery-journal.json'
+RECOVERY_GUARD = 'f03-recovery-guard.json'
 
 
 def _check_owned_directory(root) -> Path:
@@ -544,10 +545,14 @@ class AdmittedLedger:
     """
 
     __slots__ = ('conn', 'root', 'assignment', '_lock', '_closed', '_owner_pid',
-                 '_consumer_guard', '_bound_consumer', '_recovery_journal_tail')
+                 '_consumer_guard', '_bound_consumer', '_recovery_journal_tail',
+                 '_coupled_recovery')
 
-    def __init__(self, conn, root, assignment, lock, recovery_journal_tail=None):
+    def __init__(self, conn, root, assignment, lock, recovery_journal_tail=None,
+                 coupled_recovery=None):
+        import copy as _copy
         self._recovery_journal_tail = recovery_journal_tail
+        self._coupled_recovery = _copy.deepcopy(coupled_recovery) if coupled_recovery is not None else None
         self.conn = conn
         self.root = root
         self.assignment = assignment
@@ -663,11 +668,13 @@ class AdmittedLedger:
             try:
                 if uncertain is not None:
                     _write_ownership_record(self.root, fingerprint=None, interrupted=True,
-                                            state='interrupted', recovery_journal_tail=self._recovery_journal_tail)
+                                            state='interrupted', recovery_journal_tail=self._recovery_journal_tail,
+                                            coupled_recovery=self._coupled_recovery)
                 else:
                     _write_ownership_record(self.root, fingerprint=fingerprint,
                                             interrupted=False, state='released',
-                                            recovery_journal_tail=self._recovery_journal_tail)
+                                            recovery_journal_tail=self._recovery_journal_tail,
+                                            coupled_recovery=self._coupled_recovery)
             finally:
                 try:
                     self.conn.close()
@@ -685,19 +692,24 @@ class AdmittedLedger:
         return False
 
 
-def _assert_completed_recovery_journal(root) -> None:
-    """Block ordinary admission on an incomplete or malformed recovery journal.
+def _is_hex64(value) -> bool:
+    return (isinstance(value, str) and len(value) == 64 and
+            all(c in '0123456789abcdef' for c in value))
 
-    This is only an admission interlock. It does not create a journal, verify
-    an authority signature, establish sender death, review cross-store state,
-    or authorize recovery. A future recovery executor must durably publish an
-    incomplete journal before it changes any baseline and must retain the audit.
-    """
-    import hashlib
+
+def _canonical_json_bytes(obj) -> bytes:
+    import json
+    return json.dumps(obj, sort_keys=True, separators=(',', ':'),
+                      ensure_ascii=True).encode('ascii')
+
+
+def _read_private_json_file(root, name: str, *, max_bytes: int = 1024 * 1024,
+                            label: str = 'recovery journal'):
+    """Read an owned private singly-linked regular JSON file without following symlinks."""
     import json
 
     def refuse(message):
-        raise OwnershipRecordError('recovery journal: ' + message)
+        raise OwnershipRecordError(f'{label}: {message}')
 
     def object_no_duplicates(pairs):
         out = {}
@@ -707,30 +719,26 @@ def _assert_completed_recovery_journal(root) -> None:
             out[key] = value
         return out
 
-    def digest(value):
-        return (isinstance(value, str) and len(value) == 64 and
-                all(c in '0123456789abcdef' for c in value))
-
     directory_fd = os.open(root, os.O_RDONLY | os.O_DIRECTORY | getattr(os, 'O_NOFOLLOW', 0) |
                            getattr(os, 'O_CLOEXEC', 0))
     try:
         try:
-            fd = os.open(RECOVERY_JOURNAL, os.O_RDONLY | getattr(os, 'O_NOFOLLOW', 0) |
+            fd = os.open(name, os.O_RDONLY | getattr(os, 'O_NOFOLLOW', 0) |
                          getattr(os, 'O_CLOEXEC', 0) | getattr(os, 'O_NONBLOCK', 0),
                          dir_fd=directory_fd)
         except FileNotFoundError:
-            return
+            return None
         except OSError as exc:
-            raise OwnershipRecordError('recovery journal: cannot safely open') from exc
+            raise OwnershipRecordError(f'{label}: cannot safely open') from exc
         try:
             before = os.fstat(fd)
             if (not stat.S_ISREG(before.st_mode) or before.st_nlink != 1 or
                     before.st_uid != os.geteuid() or before.st_mode & 0o077):
                 refuse('must be an owned private singly linked regular file')
-            if before.st_size > 1024 * 1024:
+            if before.st_size > max_bytes:
                 refuse('exceeds size limit')
             with os.fdopen(fd, 'rb', closefd=False) as stream:
-                data = stream.read(1024 * 1024 + 1)
+                data = stream.read(max_bytes + 1)
             after = os.fstat(fd)
             identity = lambda x: (x.st_dev, x.st_ino, x.st_size, x.st_mtime_ns, x.st_ctime_ns)
             if identity(before) != identity(after) or len(data) != before.st_size:
@@ -740,9 +748,51 @@ def _assert_completed_recovery_journal(root) -> None:
     finally:
         os.close(directory_fd)
     try:
-        journal = json.loads(data, object_pairs_hook=object_no_duplicates)
+        return json.loads(data, object_pairs_hook=object_no_duplicates)
     except (ValueError, UnicodeError) as exc:
-        raise OwnershipRecordError('recovery journal: invalid JSON') from exc
+        raise OwnershipRecordError(f'{label}: invalid JSON') from exc
+
+
+def _write_private_json_file(root, name: str, obj: dict) -> None:
+    """Atomically write a private 0600 JSON file with file and directory fsync."""
+    import tempfile
+    root_path = _check_owned_directory(root)
+    target = root_path / name
+    if target.exists() or target.is_symlink():
+        st = target.lstat()
+        if (not stat.S_ISREG(st.st_mode) or st.st_nlink != 1 or
+                st.st_uid != os.geteuid() or (st.st_mode & 0o077)):
+            raise OwnershipRecordError(f'{name}: target is not an owned private regular file')
+    payload = _canonical_json_bytes(obj)
+    fd, tmp = tempfile.mkstemp(prefix=f'.{name}.', dir=root_path)
+    try:
+        os.fchmod(fd, 0o600)
+        with os.fdopen(fd, 'wb') as out:
+            out.write(payload)
+            out.flush()
+            os.fsync(out.fileno())
+        os.replace(tmp, target)
+        dfd = os.open(root_path, os.O_RDONLY | os.O_DIRECTORY | getattr(os, 'O_NOFOLLOW', 0) |
+                      getattr(os, 'O_CLOEXEC', 0))
+        try:
+            os.fsync(dfd)
+        finally:
+            os.close(dfd)
+    finally:
+        if os.path.exists(tmp):
+            os.unlink(tmp)
+
+
+def _read_recovery_journal(root):
+    """Read and validate the completed recovery journal; return (journal, tail) or (None, None)."""
+    import hashlib
+
+    def refuse(message):
+        raise OwnershipRecordError('recovery journal: ' + message)
+
+    journal = _read_private_json_file(root, RECOVERY_JOURNAL, label='recovery journal')
+    if journal is None:
+        return None, None
     if (type(journal) is not dict or set(journal) != {'format', 'phase', 'entries'} or
             journal['format'] != 'f03-reviewed-recovery-journal/1'):
         refuse('unknown or malformed format')
@@ -759,18 +809,123 @@ def _assert_completed_recovery_journal(root) -> None:
         if type(entry) is not dict or set(entry) != names:
             refuse('invalid audit entry')
         if entry['action'] != 'recover_ownership_only' or any(
-                not digest(entry[k]) for k in names if k != 'action'):
+                not _is_hex64(entry[k]) for k in names if k != 'action'):
             refuse('invalid audit value')
         if entry['previous_sha256'] != previous or entry['authorization_id'] in seen:
             refuse('broken audit chain or repeated authorization')
         content = {k: v for k, v in entry.items() if k != 'entry_sha256'}
-        expected = hashlib.sha256(json.dumps(content, sort_keys=True, separators=(',', ':'),
-                                              ensure_ascii=True).encode('ascii')).hexdigest()
+        expected = hashlib.sha256(_canonical_json_bytes(content)).hexdigest()
         if entry['entry_sha256'] != expected:
             refuse('audit digest mismatch')
         previous = expected
         seen.add(entry['authorization_id'])
-    return previous
+    return journal, previous
+
+
+def _assert_completed_recovery_journal(root) -> str | None:
+    """Block ordinary admission on an incomplete or malformed recovery journal."""
+    return _read_recovery_journal(root)[1]
+
+
+def _assert_coupled_recovery_peer(root: Path, record: dict, journal: dict | None,
+                                  journal_tail: str | None) -> None:
+    """Enforce fail-closed coupled F02/F03 recovery peer binding on F03 admission."""
+    import hashlib
+    guard_path = root / RECOVERY_GUARD
+    guard_present = guard_path.exists() or guard_path.is_symlink()
+    coupled = record.get('coupled_recovery')
+    if not guard_present and 'coupled_recovery' not in record and record.get('state') != 'recovered':
+        return
+
+    def refuse(message):
+        raise OwnershipRecordError('coupled recovery: ' + message)
+
+    if journal is None or journal_tail is None:
+        refuse('authoritative recovery journal missing for coupled recovery binding')
+    guard = _read_private_json_file(root, RECOVERY_GUARD, max_bytes=65536, label='coupled recovery guard')
+    if type(guard) is not dict or guard.get('format') != 'f03-coupled-recovery-guard/1':
+        refuse('missing or malformed F03 coupled recovery guard')
+    if guard.get('phase') != 'baseline_published':
+        refuse('coupled recovery incomplete; F03 admission refused')
+    tail_entry = journal['entries'][-1]
+    for field in ('authorization_id', 'authority_sha256', 'review_sha256', 'state_sha256',
+                  'intent_sha256', 'baseline_sha256', 'entry_sha256'):
+        if guard.get(field) != tail_entry.get(field):
+            refuse(f'F03 guard disagrees with authoritative journal on {field}')
+    baseline = guard.get('baseline')
+    if (type(baseline) is not dict or
+            hashlib.sha256(_canonical_json_bytes(baseline)).hexdigest() != tail_entry['baseline_sha256']):
+        refuse('F03 guard baseline digest mismatch')
+    ledger_st = (root / LEDGER_FILENAME).lstat()
+    actual_f03_id = [ledger_st.st_dev, ledger_st.st_ino]
+    if (guard.get('f03_root') != str(root) or guard.get('f03_identity') != actual_f03_id or
+            baseline.get('f03_root') != str(root) or baseline.get('f03_identity') != actual_f03_id):
+        refuse('F03 coupled recovery identity mismatch')
+    if (type(coupled) is not dict or coupled.get('format') != 'f03-coupled-recovery-binding/1' or
+            coupled.get('f02_root') != guard.get('f02_root') or
+            coupled.get('f02_identity') != guard.get('f02_identity') or
+            coupled.get('journal_tail_sha256') != journal_tail or
+            coupled.get('latest_authorization_id') != tail_entry['authorization_id'] or
+            coupled.get('baseline_sha256') != tail_entry['baseline_sha256'] or
+            not isinstance(coupled.get('history'), list) or not coupled['history'] or
+            coupled['history'][-1].get('entry_sha256') != journal_tail or
+            coupled['history'][-1].get('baseline_sha256') != tail_entry['baseline_sha256']):
+        refuse('F03 ownership record missing or inconsistent coupled recovery binding')
+
+    from iot.f02_b1_preflight import _private_sandbox
+    from iot.f02_database import DB_NAME, RECORD, RECOVERY_GUARD as F02_RECOVERY_GUARD
+    try:
+        f02_root = _private_sandbox(guard.get('f02_root'))
+    except Exception as exc:
+        raise OwnershipRecordError('coupled recovery: invalid peer F02 sandbox') from exc
+    f02_guard = _read_private_json_file(f02_root, F02_RECOVERY_GUARD, max_bytes=65536,
+                                        label='peer F02 recovery guard')
+    if type(f02_guard) is not dict or f02_guard.get('format') != 'f02-coupled-recovery-guard/1':
+        refuse('missing or malformed peer F02 recovery guard')
+    if f02_guard.get('phase') != 'baseline_published':
+        refuse('peer F02 recovery guard indicates incomplete recovery')
+    for field in ('authorization_id', 'authority_sha256', 'review_sha256', 'state_sha256',
+                  'intent_sha256', 'baseline_sha256', 'entry_sha256',
+                  'f03_root', 'f03_identity', 'f02_root', 'f02_identity', 'baseline'):
+        if f02_guard.get(field) != guard.get(field):
+            refuse(f'peer F02 guard disagrees with F03 guard on {field}')
+    try:
+        f02_st = (f02_root / DB_NAME).lstat()
+    except OSError as exc:
+        raise OwnershipRecordError('coupled recovery: peer F02 database missing') from exc
+    if not stat.S_ISREG(f02_st.st_mode) or [f02_st.st_dev, f02_st.st_ino] != guard.get('f02_identity'):
+        refuse('peer F02 database identity mismatch')
+    f02_record = _read_private_json_file(f02_root, RECORD, max_bytes=65536,
+                                         label='peer F02 provisioning record')
+    if type(f02_record) is not dict or f02_record.get('state') != 'ready':
+        refuse('peer F02 provisioning record missing or not ready')
+    f02_coupled = f02_record.get('coupled_recovery')
+    if (type(f02_coupled) is not dict or f02_coupled.get('format') != 'f02-coupled-recovery-binding/1' or
+            f02_coupled.get('f03_root') != str(root) or
+            f02_coupled.get('f03_identity') != actual_f03_id or
+            f02_coupled.get('journal_tail_sha256') != journal_tail or
+            f02_coupled.get('latest_authorization_id') != tail_entry['authorization_id'] or
+            f02_coupled.get('baseline_sha256') != tail_entry['baseline_sha256']):
+        refuse('peer F02 provisioning record missing or inconsistent coupled binding')
+    f02_rt = f02_record.get('managed_runtime')
+    rec_gen = baseline.get('f02_recovered_generation')
+    if type(f02_rt) is not dict or type(rec_gen) is not int or type(f02_rt.get('generation')) is not int:
+        refuse('peer F02 managed runtime metadata malformed')
+    if f02_rt.get('state') == 'recovered':
+        if (f02_rt.get('generation') != rec_gen or
+                f02_rt.get('recovery_entry_sha256') != journal_tail or
+                f02_rt.get('recovery_authorization_id') != tail_entry['authorization_id'] or
+                f02_record.get('published_fingerprint') != baseline.get('f02_published_fingerprint')):
+            refuse('peer F02 recovered baseline contradicts coupled recovery baseline')
+    elif f02_rt.get('state') in ('clean', 'active'):
+        if f02_rt['generation'] <= rec_gen:
+            refuse('peer F02 has not advanced past interrupted generation')
+    else:
+        refuse('peer F02 runtime state is invalid')
+    if record.get('state') == 'recovered':
+        if (record.get('fingerprint') != baseline.get('f03_fingerprint') or
+                record.get('prior_holder_interrupted') is not True):
+            refuse('F03 recovered ownership record contradicts coupled recovery baseline')
 
 
 def admit_owned(assignment: 'LedgerAssignment') -> AdmittedLedger:
@@ -797,7 +952,7 @@ def admit_owned(assignment: 'LedgerAssignment') -> AdmittedLedger:
     stack = contextlib.ExitStack()
     try:
         lock = stack.enter_context(ownership_lock(root))
-        journal_tail = _assert_completed_recovery_journal(root)
+        journal, journal_tail = _read_recovery_journal(root)
         # A record is REQUIRED for re-admission. ``provision()`` establishes one as a trusted
         # initial-provisioning act, so a previously provisioned assignment whose record is
         # missing has had evidence destroyed -- which is a refusal, not a return to "fresh".
@@ -811,6 +966,7 @@ def admit_owned(assignment: 'LedgerAssignment') -> AdmittedLedger:
             raise OwnershipRecordError('recovery journal: invalid ownership binding')
         if record.get('recovery_journal_tail') != journal_tail:
             raise OwnershipRecordError('recovery journal: ownership binding missing or changed')
+        _assert_coupled_recovery_peer(root, record, journal, journal_tail)
         if record.get('state') == 'interrupted':
             raise OwnershipRecordError(
                 'the previous holder closed UNCERTAINLY (unclean close or crash); this '
@@ -829,12 +985,13 @@ def admit_owned(assignment: 'LedgerAssignment') -> AdmittedLedger:
             raise F03SchemaError(
                 'the ledger content changed since this assignment was last held; the '
                 'ownership record and the database disagree (unowned mutation)')
+        coupled = record.get('coupled_recovery')
         _write_ownership_record(root, fingerprint=actual, interrupted=False, state='active',
-                                recovery_journal_tail=journal_tail)
+                                recovery_journal_tail=journal_tail, coupled_recovery=coupled)
     except BaseException:
         stack.close()
         raise
-    return AdmittedLedger(conn, root, assignment, stack.pop_all(), journal_tail)
+    return AdmittedLedger(conn, root, assignment, stack.pop_all(), journal_tail, coupled)
 
 
 def ensure_ownership_files(root) -> None:
@@ -930,7 +1087,7 @@ class OwnershipRecordError(F03SchemaError):
 
 
 #: States a record may be in. ``active`` is never a baseline for a new holder.
-_OWNERSHIP_STATES = frozenset({'provisioned', 'active', 'released'})
+_OWNERSHIP_STATES = frozenset({'provisioned', 'active', 'released', 'recovered'})
 
 
 def _ownership_record(root, *, require_clean: bool = False) -> dict:
@@ -972,39 +1129,65 @@ def _ownership_record(root, *, require_clean: bool = False) -> dict:
 
 
 def _write_ownership_record(root, *, fingerprint: str | None, interrupted: bool,
-                            state: str = 'active', recovery_journal_tail: str | None = None) -> None:
-    """Persist the ownership record.
+                            state: str = 'active', recovery_journal_tail: str | None = None,
+                            coupled_recovery: dict | None = None) -> None:
+    """Persist the ownership record atomically with private mode, fsync, and dir fsync.
 
-    ``state`` is explicit because the three transitions are not the same fact:
+    ``state`` is explicit because the transitions are not the same fact:
 
     * ``active``      -- a holder has the lease. Never a baseline for somebody else.
     * ``released``    -- clean close at a verified transaction boundary, with the fingerprint
-                         of exactly what was left behind. This is the only reusable baseline.
+                         of exactly what was left behind.
+    * ``recovered``   -- reviewed coupled recovery baseline established after an interrupted
+                         holder, carrying explicit reviewed-recovery provenance rather than
+                         fabricating a normal clean shutdown.
     * ``interrupted`` -- the close was uncertain (open transaction, crash, unclean kill). The
-                         record keeps a NULL fingerprint deliberately: repinning here would
-                         silently convert uncertainty into a trusted baseline, which is the
-                         blind takeover the accepted F02 lease refuses.
+                         record keeps a NULL fingerprint deliberately.
     """
     import json as _json
+    import tempfile
     from datetime import datetime, timezone
     if state not in _OWNERSHIP_STATES | {'interrupted'}:
         raise F03SchemaError(f'unknown ownership state {state!r}')
-    if state in ('released', 'provisioned') and fingerprint is None:
+    if state in ('released', 'provisioned', 'recovered') and fingerprint is None:
         raise F03SchemaError(f'a {state} record must carry the fingerprint it establishes')
+    if state == 'recovered':
+        if not _is_hex64(recovery_journal_tail) or not isinstance(coupled_recovery, dict):
+            raise F03SchemaError('a recovered record requires recovery_journal_tail and coupled_recovery provenance')
     record = {
         'holder_pid': os.getpid() if state == 'active' else None,
         'claimed_at_utc': datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
         'state': state,
         'fingerprint': fingerprint,
-        'prior_holder_interrupted': bool(interrupted),
+        'prior_holder_interrupted': True if state == 'recovered' else bool(interrupted),
         'trust_model': 'cooperating-writers; exclusive flock; mode 0700 owned directory',
     }
+    if state == 'recovered':
+        record['provenance'] = 'reviewed_coupled_recovery'
     if recovery_journal_tail is not None:
         record['recovery_journal_tail'] = recovery_journal_tail
-    path = Path(root) / OWNERSHIP_RECORD
-    tmp = path.with_suffix('.json.new')
-    tmp.write_text(_json.dumps(record, indent=2, sort_keys=True))
-    os.replace(tmp, path)
+    if coupled_recovery is not None:
+        record['coupled_recovery'] = coupled_recovery
+    root_path = Path(root)
+    path = root_path / OWNERSHIP_RECORD
+    data = _json.dumps(record, indent=2, sort_keys=True).encode('utf-8')
+    fd, tmp = tempfile.mkstemp(prefix='.f03-ownership-', dir=root_path)
+    try:
+        os.fchmod(fd, 0o600)
+        with os.fdopen(fd, 'wb') as out:
+            out.write(data)
+            out.flush()
+            os.fsync(out.fileno())
+        os.replace(tmp, path)
+        dfd = os.open(root_path, os.O_RDONLY | os.O_DIRECTORY | getattr(os, 'O_NOFOLLOW', 0) |
+                      getattr(os, 'O_CLOEXEC', 0))
+        try:
+            os.fsync(dfd)
+        finally:
+            os.close(dfd)
+    finally:
+        if os.path.exists(tmp):
+            os.unlink(tmp)
 
 
 def _interrupted_holder(root) -> bool:
