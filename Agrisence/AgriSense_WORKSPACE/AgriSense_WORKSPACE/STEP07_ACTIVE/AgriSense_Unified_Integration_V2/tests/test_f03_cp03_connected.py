@@ -93,13 +93,13 @@ def _init_window(vent, window, *, state='closed', event='init', now=None):
 
 
 def _vent_clock() -> datetime:
-    """A daytime instant in the trusted zone.
+    """A fixed daytime instant (12:00 UTC) for daytime vent controls.
 
-    The Rule 3 controller is a *daytime* cooling rule: at night the profile expects no
-    movement and the honest status is ``hold`` or ``blocked``, so a control that wants a
-    real ``recommend_open`` has to ask for one at a time the rule actually applies. This is
-    not a way around the gate -- the gate still decides, and a night-time instant still
-    produces a refusal (see ``test_B_nighttime_ventilation_is_not_forced_open``).
+    The shipped tomato vegetative profile uses distinct target temperature bands
+    for day (24–29 °C) and night (16–22 °C). Daytime controls evaluate against the
+    daytime target band; nighttime target selection and demand evaluation are tested
+    explicitly against the nighttime band (see ``tests/test_f04_dual_window.py`` and
+    ``tests/test_f04_d58_camera_and_vent_scope.py``).
     """
     now = datetime.now(timezone.utc)
     return now.replace(hour=12, minute=0, second=0, microsecond=0)
