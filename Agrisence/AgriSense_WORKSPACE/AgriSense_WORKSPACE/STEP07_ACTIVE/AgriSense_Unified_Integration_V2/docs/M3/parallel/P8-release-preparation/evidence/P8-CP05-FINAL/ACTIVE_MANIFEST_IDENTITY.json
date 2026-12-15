@@ -1,6 +1,254 @@
 {
+  "authenticated_publication_readback": {
+    "allowed_namespace_paths_verified": 448,
+    "authenticated_by": "git fetch origin + git ls-remote + git cat-file/ls-tree and SHA-256 verification of every manifest entry",
+    "authenticated_remote_fetch": "PASS",
+    "commit": "e5c18829e78bc82fa4dc993ae826a05edd65c38a",
+    "exact_file_set": "PASS",
+    "execution_ref": "refs/heads/arena/21be6054-agrisence",
+    "expected_manifest_plus_exclusions": 448,
+    "git_modes": "PASS",
+    "manifest_bytes": 124938,
+    "manifest_bytes_listed": 5365576,
+    "manifest_files_verified": 446,
+    "manifest_path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P8-release-preparation/HANDOFF_MANIFEST.json",
+    "manifest_sha256": "a9cc38020449a03b9b716b87891e75dd3c00b8418d9fad0c003c63e894bc7107",
+    "official_commit": "629ea02f6af32b5ebeeaf288c84c258a7fed4a95",
+    "official_ref": "refs/heads/parallel/p8-m5-release-preparation",
+    "official_ref_unchanged": true,
+    "parent": "9ea67af0107642cee851bec4ccd8f30cc13c9976",
+    "receipt_binding": "PASS",
+    "repository": "abdelrahmanmohamedhafez7-droid/Agrisence",
+    "sizes_sha256": "PASS",
+    "status": "PASS",
+    "tree": "9356114efd51fc15c4c12afd5e4ffddfe2a06615"
+  },
+  "authoritative_predicate_states": {
+    "counts": {
+      "PASS": 19,
+      "PENDING": 0,
+      "required_total": 19
+    },
+    "predicates": [
+      {
+        "command": "cd <recovery-root> && python <project-root>/scripts/parallel/p8_release_preparation/audit_handoff_manifest.py build && python <project-root>/scripts/parallel/p8_release_preparation/audit_handoff_manifest.py audit",
+        "evidence_paths": [
+          "HANDOFF_MANIFEST.json"
+        ],
+        "id": "F01_CANONICAL_HANDOFF_MANIFEST",
+        "ordinal": 1,
+        "result_or_blocker": "Canonical audit passed: exact membership, regular-file Git-mode identity, bytes/SHA-256 and justified exclusions. Final digest and full count are recorded in ACTIVE_MANIFEST_IDENTITY.json.",
+        "status": "PASS"
+      },
+      {
+        "command": "python scripts/parallel/p8_release_preparation/validate_inventory.py --inventory docs/M3/parallel/P8-release-preparation/SOURCE_INVENTORY.json --repo-root <recovery-root>",
+        "evidence_paths": [
+          "SOURCE_INVENTORY.json",
+          "evidence/P8-CP05-FINAL/FINAL_REGRESSION.json"
+        ],
+        "id": "F02_CANONICAL_CURRENT_TEST_INVENTORY",
+        "ordinal": 2,
+        "result_or_blocker": "153 current unique nodes: 127 accepted + 8 original CP04 + 18 Directive 10; 15 exclusions; inventory validator PASS.",
+        "status": "PASS"
+      },
+      {
+        "command": "python scripts/parallel/p8_release_preparation/validate_final_closeout_docs.py",
+        "evidence_paths": [
+          "FINAL_QUALIFICATION_MATRIX.json#G01",
+          "FINAL_CENTRAL_HANDOFF.md"
+        ],
+        "id": "F03_G01_AUTHORITY_CORRECTED",
+        "ordinal": 3,
+        "result_or_blocker": "G01 authority representation explicitly corrected; execution and acceptance remain NOT_EXECUTED/PENDING.",
+        "status": "PASS"
+      },
+      {
+        "command": "python scripts/parallel/p8_release_preparation/validate_final_closeout_docs.py",
+        "evidence_paths": [
+          "FINAL_QUALIFICATION_MATRIX.json#M5-01..M5-05"
+        ],
+        "id": "F03_M5_01_05_EXACT_COVERAGE",
+        "ordinal": 4,
+        "result_or_blocker": "Five exact individually identifiable requirements and pending states; docs validator PASS.",
+        "status": "PASS"
+      },
+      {
+        "command": "python scripts/parallel/p8_release_preparation/validate_final_closeout_docs.py",
+        "evidence_paths": [
+          "FINAL_QUALIFICATION_MATRIX.json#G01..OWNER_APPROVALS",
+          "FINAL_CLAIM_TRACEABILITY.json"
+        ],
+        "id": "F03_EXTERNAL_GATE_TRACEABILITY",
+        "ordinal": 5,
+        "result_or_blocker": "G01-G06, J1-J6, MOD-01..12, A5/A6/F03/F04/F05/P1/RT02/M4/Gate SW/FULL and connected obligations represented with fields; static traceability only.",
+        "status": "PASS"
+      },
+      {
+        "command": "python scripts/parallel/p8_release_preparation/run_directive10_controls.py --tests tests/parallel/p8_release_preparation --junit docs/M3/parallel/P8-release-preparation/evidence/P8-CP05-FINAL/FINAL_CONTROLS.junit.xml",
+        "evidence_paths": [
+          "evidence/P8-CP05-FINAL/DIRECTIVE10_NEGATIVE_CONTROL_RECORD.json",
+          "evidence/P8-CP05-FINAL/FINAL_CONTROLS.junit.xml"
+        ],
+        "id": "F04_ALL_REQUIRED_NEGATIVE_CONTROLS",
+        "ordinal": 6,
+        "result_or_blocker": "15 individually named negative controls PASS; original eight CP04 controls preserved and pass.",
+        "status": "PASS"
+      },
+      {
+        "command": "python scripts/parallel/p8_release_preparation/run_directive10_controls.py --tests tests/parallel/p8_release_preparation --junit docs/M3/parallel/P8-release-preparation/evidence/P8-CP05-FINAL/FINAL_CONTROLS.junit.xml",
+        "evidence_paths": [
+          "evidence/P8-CP05-FINAL/DIRECTIVE10_CAUSAL_CONTROL_RECORD.json",
+          "evidence/P8-CP05-FINAL/FINAL_CONTROLS.junit.xml"
+        ],
+        "id": "F05_ALL_THREE_CAUSAL_CONTROLS",
+        "ordinal": 7,
+        "result_or_blocker": "Three disposable causal mutation controls PASS with original guard, mutation, detection and disposal evidence.",
+        "status": "PASS"
+      },
+      {
+        "command": "test_cp04_documentation.CP04DocumentationTests.test_required_docs_and_diagrams_present",
+        "evidence_paths": [
+          "docs/M3/parallel/P8-release-preparation/FINAL_CENTRAL_HANDOFF.md"
+        ],
+        "id": "F06_FINAL_CENTRAL_HANDOFF_EXISTS",
+        "ordinal": 8,
+        "result_or_blocker": "File exists; current CP04 docs test PASS.",
+        "status": "PASS"
+      },
+      {
+        "command": "python scripts/parallel/p8_release_preparation/validate_final_closeout_docs.py",
+        "evidence_paths": [
+          "docs/M3/parallel/P8-release-preparation/FINAL_CENTRAL_HANDOFF.md",
+          "evidence/P8-CP05-FINAL/DIRECTIVE10_EXACT_PREDICATE_GATE.json"
+        ],
+        "id": "F06_FINAL_HANDOFF_REQUIRED_CONTENT",
+        "ordinal": 9,
+        "result_or_blocker": "Self-contained CP01-CP05/correction history, identities, tools, evidence, tests, limitations, owner decisions, recovery and General Central adoption instructions; acceptance boundaries explicit.",
+        "status": "PASS"
+      },
+      {
+        "command": "python scripts/parallel/p8_release_preparation/validate_final_closeout_docs.py",
+        "evidence_paths": [
+          "FINAL_QUALIFICATION_MATRIX.json#p8_control_coverage"
+        ],
+        "id": "P8_T01_T11_COVERAGE",
+        "ordinal": 10,
+        "result_or_blocker": "11 controls mapped to implementation, test nodes, evidence; validator reports 11.",
+        "status": "PASS"
+      },
+      {
+        "command": "python scripts/parallel/p8_release_preparation/run_cp04_validation.py --project <project-root> --evidence <P8-package>/evidence/P8-CP05-FINAL/regression-final; python scripts/parallel/p8_release_preparation/run_directive10_controls.py --tests <project-root>/tests/parallel/p8_release_preparation --junit <P8-package>/evidence/P8-CP05-FINAL/FINAL_CONTROLS.junit.xml",
+        "evidence_paths": [
+          "evidence/P8-CP05-FINAL/FINAL_REGRESSION.json",
+          "evidence/P8-CP05-FINAL/regression-final/CP04_VALIDATION_REPORT.json",
+          "evidence/P8-CP05-FINAL/FINAL_CONTROLS.junit.xml"
+        ],
+        "id": "FULL_CURRENT_LANE_REGRESSION",
+        "ordinal": 11,
+        "result_or_blocker": "All 153 unique nodes pass, zero failures/errors/skips; CP01 28, CP02-R2 37, CP03-R1 62, CP04 8, new controls 18; CP04 wrapper report status PASS.",
+        "status": "PASS"
+      },
+      {
+        "command": "python scripts/parallel/p8_release_preparation/run_synthetic_rehearsal.py",
+        "evidence_paths": [
+          "evidence/P8-CP05-FINAL/synthetic_backup_restore.json"
+        ],
+        "id": "FINAL_SYNTHETIC_REHEARSAL",
+        "ordinal": 12,
+        "result_or_blocker": "PASS disposable SQLite WAL fixture only; no owner DB or production qualification.",
+        "status": "PASS"
+      },
+      {
+        "command": "python scripts/parallel/p8_release_preparation/validate_inventory.py --inventory <P8-package>/SOURCE_INVENTORY.json --repo-root <recovery-root>",
+        "evidence_paths": [
+          "evidence/P8-CP05-FINAL/production_inventory_verifier.log"
+        ],
+        "id": "PRODUCTION_INVENTORY_VALIDATION",
+        "ordinal": 13,
+        "result_or_blocker": "INVENTORY_VALID: 118 source records, 15 execution subjects, 11 assertions, 5 requirements, 153 tests, 15 exclusions.",
+        "status": "PASS"
+      },
+      {
+        "command": "python scripts/parallel/p8_release_preparation/validate_final_closeout_docs.py",
+        "evidence_paths": [
+          "evidence/P8-CP05-FINAL/current_documentation_matrix_validator.log"
+        ],
+        "id": "CURRENT_DOCUMENTATION_VALIDATION",
+        "ordinal": 14,
+        "result_or_blocker": "PASS: 47 requirements, 11 P8 controls, 62 source pins, 15 exclusions, 153 inventory entries; acceptance flags false.",
+        "status": "PASS"
+      },
+      {
+        "command": "cd <recovery-root> && python <project-root>/scripts/parallel/p8_release_preparation/audit_handoff_manifest.py build && python <project-root>/scripts/parallel/p8_release_preparation/audit_handoff_manifest.py audit",
+        "evidence_paths": [
+          "HANDOFF_MANIFEST.json",
+          "evidence/P8-CP05-FINAL/ACTIVE_MANIFEST_IDENTITY.json"
+        ],
+        "id": "EXACT_CANONICAL_MANIFEST_AUDIT",
+        "ordinal": 15,
+        "result_or_blocker": "Canonical audit passed: exact membership, regular-file Git-mode identity, bytes/SHA-256 and justified exclusions. Final digest and full count are recorded in ACTIVE_MANIFEST_IDENTITY.json.",
+        "status": "PASS"
+      },
+      {
+        "command": "python scripts/parallel/p8_release_preparation/compare_accepted_executables.py",
+        "evidence_paths": [
+          "evidence/P8-CP05-FINAL/accepted_executable_comparison.json"
+        ],
+        "id": "ACCEPTED_CP01_CP02_CP03_EXECUTABLES_UNCHANGED",
+        "ordinal": 16,
+        "result_or_blocker": "Git comparison against immutable accepted subjects: CP01 4/4, CP02 8/8, CP03 13/13 unchanged; 10 post-CP03 Python additions separately enumerated.",
+        "status": "PASS"
+      },
+      {
+        "command": "git -C .arena/d09-recovery diff --name-only 3649cc69e16ecd49d80ca08a0bf806738a1f888f e5c18829e78bc82fa4dc993ae826a05edd65c38a | assert every path is within docs/M3/parallel/P8-release-preparation/**, scripts/parallel/p8_release_preparation/**, tests/parallel/p8_release_preparation/** under the exact ACTIVE_ROOT",
+        "evidence_paths": [
+          "evidence/P8-CP05-FINAL/path_allowlist_audit.log",
+          "evidence/P8-CP05-FINAL/ACTIVE_MANIFEST_IDENTITY.json#cumulative_path_allowlist_verification"
+        ],
+        "id": "PATH_ALLOWLIST",
+        "ordinal": 17,
+        "result_or_blocker": "PASS: 448 cumulative paths from declared session base; zero paths outside the three authorized P8 namespaces.",
+        "status": "PASS"
+      },
+      {
+        "command": "git -C .arena/d09-recovery push origin arena/21be6054-agrisence",
+        "evidence_paths": [
+          "evidence/P8-CP05-FINAL/ACTIVE_MANIFEST_IDENTITY.json#authenticated_publication_readback"
+        ],
+        "id": "FINAL_PUBLICATION",
+        "ordinal": 18,
+        "result_or_blocker": "PASS: non-force push published complete final candidate e5c18829e78bc82fa4dc993ae826a05edd65c38a.",
+        "status": "PASS"
+      },
+      {
+        "command": "git -C .arena/d09-recovery fetch --no-tags origin arena/21be6054-agrisence; git -C .arena/d09-recovery ls-remote origin refs/heads/arena/21be6054-agrisence refs/heads/parallel/p8-m5-release-preparation; verify remote commit/tree/parent, all manifest paths, Git modes, sizes and SHA-256 using git ls-tree/cat-file",
+        "evidence_paths": [
+          "evidence/P8-CP05-FINAL/ACTIVE_MANIFEST_IDENTITY.json#authenticated_publication_readback"
+        ],
+        "id": "AUTHENTICATED_READBACK",
+        "ordinal": 19,
+        "result_or_blocker": "PASS: authenticated remote HEAD/tree/parent, canonical manifest 446/446 entries, all 448 namespace paths, Git modes, sizes and hashes verified; official P8 stayed at 629ea02f6af32b5ebeeaf288c84c258a7fed4a95.",
+        "status": "PASS"
+      }
+    ],
+    "required_count": 19,
+    "rule": "These are Directive 10 final closeout predicates only. They do not grant CP04/CP05 formal acceptance, M5, Gate SW/FULL, Central adoption, production or operational authority.",
+    "specification_path": "evidence/P8-CP05-FINAL/P8_Directive_10_Authoritative_Predicates.md",
+    "specification_sha256": "4cae818ca26541039c57e546784f257be9b412c05219f5e44df16485ab8dec62",
+    "status": "PASS_ALL_19_PREDICATES"
+  },
   "candidate_commit_at_audit": "9ea67af0107642cee851bec4ccd8f30cc13c9976",
   "candidate_tree_at_audit": "f35ac7de6aa511298bcb273efe362a791f20ec6c",
+  "cumulative_path_allowlist_verification": {
+    "candidate": "e5c18829e78bc82fa4dc993ae826a05edd65c38a",
+    "command": "git -C .arena/d09-recovery diff --name-only 3649cc69e16ecd49d80ca08a0bf806738a1f888f e5c18829e78bc82fa4dc993ae826a05edd65c38a | assert every path is within docs/M3/parallel/P8-release-preparation/**, scripts/parallel/p8_release_preparation/**, tests/parallel/p8_release_preparation/** under the exact ACTIVE_ROOT",
+    "cumulative_changed_paths": 448,
+    "declared_session_base": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+    "evidence_path": "evidence/P8-CP05-FINAL/path_allowlist_audit.log (immediate candidate delta) and this exact cumulative-base verification record",
+    "result": "PASS",
+    "status": "PASS",
+    "unauthorized_paths": 0
+  },
   "current_prepublication_audit": {
     "candidate_parent_commit": "9ea67af0107642cee851bec4ccd8f30cc13c9976",
     "candidate_parent_tree": "f35ac7de6aa511298bcb273efe362a791f20ec6c",
@@ -30,6 +278,15 @@
   "excluded_paths": {
     "docs/M3/parallel/P8-release-preparation/HANDOFF_MANIFEST.json": "Canonical manifest self-reference; exact manifest bytes and SHA-256 are recorded in the separate active identity receipt.",
     "docs/M3/parallel/P8-release-preparation/evidence/P8-CP05-FINAL/ACTIVE_MANIFEST_IDENTITY.json": "Separate post-generation identity/audit receipt, excluded to avoid circular manifest digesting; it binds the manifest digest and immutable candidate/remote identities."
+  },
+  "final_disposition": "DIRECTIVE10_ALL_19_CLOSEOUT_PREDICATES_PASS; FORMAL_CP04_CP05_ACCEPTANCE_REMAINS_INDEPENDENT_CENTRAL",
+  "formal_acceptance_flags": {
+    "CENTRAL_ADOPTION": false,
+    "CP04_FORMAL_ACCEPTANCE": false,
+    "CP05_FORMAL_ACCEPTANCE": false,
+    "GATE_FULL_ACCEPTED": false,
+    "GATE_SW_ACCEPTED": false,
+    "M5_ACCEPTED": false
   },
   "git_mode_semantics": "PASS: regular-file Git modes 100644/100755 are explicitly recorded and later verified against the published Git tree",
   "historical_publications": [
@@ -65,5 +322,16 @@
     "tests/parallel/p8_release_preparation/": 6
   },
   "official_ref_must_remain": "629ea02f6af32b5ebeeaf288c84c258a7fed4a95",
+  "readback_attempts": [
+    {
+      "candidate": "9ea67af0107642cee851bec4ccd8f30cc13c9976",
+      "correction": "Added the 20 exact paths to SOURCE_INVENTORY proposed_write_paths, force-added the ignored evidence files, refreshed CP04 compatibility identity, reran all final controls/validators, rebuilt and audited the canonical manifest, then published corrected candidate e5c18829.",
+      "finding": "Remote namespace had only 428 of 448 expected paths; 20 ignored .log evidence files were absent from the commit although enumerated by the candidate manifest. Initial checker also exposed an ACTIVE_ROOT/repository-root path-prefix normalization error.",
+      "manifest_sha256": "5aa644fbca1cd0ace867ad6bf6f285303c407c53a3c9054e1169f54c86fc2ee9",
+      "preservation": "The candidate remains as a historical parent commit; attempt diagnostics and all logs are preserved in evidence/P8-CP05-FINAL/attempts/.",
+      "result": "INCOMPLETE_READBACK_BOUNDARY"
+    }
+  ],
+  "receipt_note": "This separate post-publication identity receipt is excluded from HANDOFF_MANIFEST.json to avoid self-reference. It records the authenticated published candidate, exact final 19-predicate states, and the receipt-only follow-up behavior; it does not alter the tested candidate contents.",
   "status": "PREPUBLICATION_AUDIT_PASS"
 }
