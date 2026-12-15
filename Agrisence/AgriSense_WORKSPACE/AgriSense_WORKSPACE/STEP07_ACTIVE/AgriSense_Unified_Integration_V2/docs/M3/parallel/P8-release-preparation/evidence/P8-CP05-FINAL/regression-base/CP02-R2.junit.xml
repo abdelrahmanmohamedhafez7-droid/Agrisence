@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <testsuites>
-  <testsuite name="p8_cp02_read_only_staging" tests="37" failures="0" errors="0" skipped="0" time="0.142667">
+  <testsuite name="p8_cp02_read_only_staging" tests="37" failures="0" errors="0" skipped="0" time="0.182403">
     <testcase classname="test_staging_preflight.DocumentationConsistencyTests" name="test_staging_preflight.DocumentationConsistencyTests.test_docs_and_entrypoint_are_linked_and_no_execution_claim" time="0" />
     <testcase classname="test_staging_preflight.DocumentationConsistencyTests" name="test_staging_preflight.DocumentationConsistencyTests.test_documentation_entrypoints_match_source" time="0" />
     <testcase classname="test_staging_preflight.IdentityAndConfigurationTests" name="test_staging_preflight.IdentityAndConfigurationTests.test_actual_git_and_artifact_identity_are_read_not_caller_claimed" time="0" />

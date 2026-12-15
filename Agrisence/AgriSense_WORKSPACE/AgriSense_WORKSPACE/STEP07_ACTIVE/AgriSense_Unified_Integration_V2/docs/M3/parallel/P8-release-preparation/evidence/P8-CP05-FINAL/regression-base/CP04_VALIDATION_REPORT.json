@@ -169,7 +169,7 @@
     "version": "3.11.2 (main, Apr  8 2026, 01:58:00) [GCC 12.2.0]"
   },
   "limitations": "Passing results establish only these exact test and static inventory checks. They do not prove correctness of every prose claim, whole-source correctness, central integration, production qualification or final M5 acceptance.",
-  "repo_head": "e01edbd7de927e13286c5a7b3eb094ceae62bb1e",
+  "repo_head": "04dda7351f4b9a0e890cde621094fa9a17203138",
   "results": [
     {
       "collected_node_ids": [
@@ -211,9 +211,9 @@
         "/home/user/Agrisence/.arena/d09-recovery/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P8-release-preparation/evidence/P8-CP05-FINAL/regression-base/CP01.junit.xml"
       ],
       "cp04_documentation_node_count": null,
-      "elapsed_seconds": 0.672973,
+      "elapsed_seconds": 0.687304,
       "log_path": "cp01_accepted_28.log",
-      "log_sha256": "2d01978922fe1c27d717bfec4734ea9b57656ff64a77a28fe7fab188a4de040c",
+      "log_sha256": "c2ec5a215017fced43c21959eaea7a59fd3f1550d58684bba26632f33c1b9977",
       "name": "cp01_accepted_28",
       "node_count": 28,
       "returncode": 0
@@ -267,9 +267,9 @@
         "/home/user/Agrisence/.arena/d09-recovery/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P8-release-preparation/evidence/P8-CP05-FINAL/regression-base/CP02-R2.junit.xml"
       ],
       "cp04_documentation_node_count": null,
-      "elapsed_seconds": 0.223234,
+      "elapsed_seconds": 0.257522,
       "log_path": "cp02_r2_accepted_37.log",
-      "log_sha256": "9c0a77c302d0480fedf738a2764d1fe68d1c0a721705f97a2c237e1bfa6eccab",
+      "log_sha256": "e0b8bb9acd3d843c1f417e3f33933472364c266c317a7c8bcc6c15384ac3732a",
       "name": "cp02_r2_accepted_37",
       "node_count": 37,
       "returncode": 0
@@ -348,9 +348,9 @@
         "/home/user/Agrisence/.arena/d09-recovery/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P8-release-preparation/evidence/P8-CP05-FINAL/regression-base/CP03-R1.junit.xml"
       ],
       "cp04_documentation_node_count": null,
-      "elapsed_seconds": 0.571849,
+      "elapsed_seconds": 0.595314,
       "log_path": "cp03_r1_accepted_62.log",
-      "log_sha256": "5dd49ff5a3d247f809a1d8b752b61d50eeac5a78f042c1d6884b662c76fb6c39",
+      "log_sha256": "ff65cf2952d29c0514a118fad7906869d0ad9793ad84a9b53cf259c94090be1f",
       "name": "cp03_r1_accepted_62",
       "node_count": 62,
       "returncode": 0
@@ -378,9 +378,9 @@
         "-v"
       ],
       "cp04_documentation_node_count": 8,
-      "elapsed_seconds": 0.366851,
+      "elapsed_seconds": 0.354046,
       "log_path": "cp04_documentation_8.log",
-      "log_sha256": "3bbab295297189a6896f184e545cd54b12d5a13bf148cbd58b5e82655b58ee3b",
+      "log_sha256": "4e1619c05344213f2e9d5071e39c8d564aec39e60650ec862c80e59a468d7592",
       "name": "cp04_documentation_8",
       "node_count": null,
       "returncode": 0
@@ -396,7 +396,7 @@
         "/home/user/Agrisence/.arena/d09-recovery"
       ],
       "cp04_documentation_node_count": null,
-      "elapsed_seconds": 1.28845,
+      "elapsed_seconds": 1.387817,
       "log_path": "production_source_inventory_git_objects.log",
       "log_sha256": "2b72d2e8cbda5d01171b7545fa4b811fe5f8c89f812e008351f28791d81bffd2",
       "name": "production_source_inventory_git_objects",
@@ -411,6 +411,6 @@
     "CP04 documentation structure/traceability tests",
     "existing production source-inventory object validation"
   ],
-  "started_utc": "2026-12-15T09:04:03.606228+00:00",
+  "started_utc": "2026-12-15T09:06:05.162590+00:00",
   "status": "PASS"
 }

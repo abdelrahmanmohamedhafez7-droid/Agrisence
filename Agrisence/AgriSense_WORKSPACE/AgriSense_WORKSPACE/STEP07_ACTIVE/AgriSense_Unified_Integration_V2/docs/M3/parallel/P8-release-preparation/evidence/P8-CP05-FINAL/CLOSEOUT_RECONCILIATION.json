@@ -24,12 +24,20 @@
     "no Central adoption",
     "no physical actuation"
   ],
-  "pending": "tested-subject freeze; commit and non-force push; authenticated remote readback; exact predicate reconciliation; independent Central review",
+  "pending": "exact 19 predicate reconciliation; independent Central review",
   "predicate_contract": {
     "evaluated_predicates": 0,
     "exact_predicate_identifiers_and_definitions_available_in_current_task_context": false,
     "required_predicate_count": 19,
     "rule": "Do not invent, rename, reorder, or substitute predicates; absent evidence is not PASS. Obtain the exact original predicate list before asserting per-predicate states."
+  },
+  "published_candidate": {
+    "commit": "04dda7351f4b9a0e890cde621094fa9a17203138",
+    "manifest_membership": "403 listed; 405 allowed paths including manifest and separate receipt",
+    "manifest_sha256": "a493be8822318e36584ca4e106843dd5bb7b7391fcace621ff7b157cc41775e2",
+    "parent": "b2f8537e8c808e6236a2e85327900698f3a6d41e",
+    "remote_readback": "PASS",
+    "tree": "4c0474f6184035a50c2f0b3fe7c011f95e4c7e50"
   },
   "required_acceptance_flags": {
     "CP04_FORMAL_ACCEPTANCE": false,

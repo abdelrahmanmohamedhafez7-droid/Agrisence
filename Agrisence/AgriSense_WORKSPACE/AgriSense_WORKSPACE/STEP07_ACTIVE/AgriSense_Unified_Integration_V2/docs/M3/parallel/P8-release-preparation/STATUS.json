@@ -10,7 +10,7 @@
     "production_qualification": false
   },
   "bounded_local_results": {
-    "canonical_manifest_audit": "PASS_403_FILES_EXACT_MEMBERSHIP_MODE_SIZE_SHA256",
+    "canonical_manifest_audit": "PASS_403_FILES_EXACT_MEMBERSHIP_MODE_SIZE_SHA256_AND_AUTHENTICATED_READBACK",
     "documentation_matrix_validator": "PASS_STATIC_DOCUMENTATION_ONLY",
     "evidence_root": "evidence/P8-CP05-FINAL/",
     "groups": {
@@ -42,10 +42,7 @@
   "disposition": "P8_FINAL_CLOSEOUT_INCOMPLETE_PENDING_PUBLICATION_AND_INDEPENDENT_REVIEW",
   "historical_status_snapshot": "evidence/P8-CP05-FINAL/STATUS_JSON_PRE_D10.json",
   "pending": [
-    "freeze tested subject",
-    "commit and non-force push only to the session execution ref",
-    "authenticated remote commit/tree/parent/manifest-membership readback",
-    "reconcile the exact nineteen Directive 10 predicates without substitution",
+    "reconcile the exact nineteen Directive 10 predicates without substitution (definitions not present in available task context)",
     "independent Central review and adoption decision"
   ],
   "repository": {
@@ -56,7 +53,10 @@
     "id": 1465939392,
     "name": "abdelrahmanmohamedhafez7-droid/Agrisence",
     "official_p8_commit_must_remain": "629ea02f6af32b5ebeeaf288c84c258a7fed4a95",
-    "official_p8_ref": "refs/heads/parallel/p8-m5-release-preparation"
+    "official_p8_ref": "refs/heads/parallel/p8-m5-release-preparation",
+    "published_candidate_commit": "04dda7351f4b9a0e890cde621094fa9a17203138",
+    "published_candidate_parent": "b2f8537e8c808e6236a2e85327900698f3a6d41e",
+    "published_candidate_tree": "4c0474f6184035a50c2f0b3fe7c011f95e4c7e50"
   },
   "schema_version": 1
 }

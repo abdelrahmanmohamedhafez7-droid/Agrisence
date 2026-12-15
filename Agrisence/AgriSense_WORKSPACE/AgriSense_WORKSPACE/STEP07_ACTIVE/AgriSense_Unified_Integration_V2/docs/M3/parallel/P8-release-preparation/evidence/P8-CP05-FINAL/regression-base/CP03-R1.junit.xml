@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <testsuites>
-  <testsuite name="p8_cp03_synthetic_rehearsal" tests="62" failures="0" errors="0" skipped="0" time="0.466701">
+  <testsuite name="p8_cp03_synthetic_rehearsal" tests="62" failures="0" errors="0" skipped="0" time="0.492659">
     <testcase classname="test_cp03_synthetic.BackupNegativeControlTests" name="test_cp03_synthetic.BackupNegativeControlTests.test_causal_destination_containment_and_no_overwrite_gate" time="0" />
     <testcase classname="test_cp03_synthetic.BackupNegativeControlTests" name="test_cp03_synthetic.BackupNegativeControlTests.test_causal_expected_artifact_set_gate_detects_manifest_reduction" time="0" />
     <testcase classname="test_cp03_synthetic.BackupNegativeControlTests" name="test_cp03_synthetic.BackupNegativeControlTests.test_causal_relational_logical_verification_rejects_valid_outer_hash_orphan" time="0" />

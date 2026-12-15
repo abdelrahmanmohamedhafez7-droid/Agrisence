@@ -1,6 +1,6 @@
 # P8 final closeout status — Directive 10
 
-**Current disposition:** `P8_FINAL_CLOSEOUT_INCOMPLETE_PENDING_PUBLICATION_AND_INDEPENDENT_REVIEW`. The bounded local regression, negative/causal controls, synthetic backup/restore rehearsal, inventory verifier, and current documentation/matrix checks have completed. The tested subject is not yet frozen or published; authenticated remote readback and exact predicate reconciliation remain pending. No CP04/CP05 formal acceptance or M5/Gate SW/Gate FULL acceptance is claimed.
+**Current disposition:** `P8_FINAL_CLOSEOUT_INCOMPLETE_PENDING_PUBLICATION_AND_INDEPENDENT_REVIEW`. The bounded local regression, negative/causal controls, synthetic backup/restore rehearsal, inventory verifier, and current documentation/matrix checks have completed. Bounded candidate `04dda7351f4b9a0e890cde621094fa9a17203138` (tree `4c0474f6184035a50c2f0b3fe7c011f95e4c7e50`, parent `b2f8537e8c808e6236a2e85327900698f3a6d41e`) was pushed to the session ref and authenticated remote readback verified all 403 manifest entries. Final receipt/status reconciliation and independent review remain pending; the official P8 ref is unchanged. No CP04/CP05 formal acceptance or M5/Gate SW/Gate FULL acceptance is claimed.
 
 ## Current execution snapshot
 

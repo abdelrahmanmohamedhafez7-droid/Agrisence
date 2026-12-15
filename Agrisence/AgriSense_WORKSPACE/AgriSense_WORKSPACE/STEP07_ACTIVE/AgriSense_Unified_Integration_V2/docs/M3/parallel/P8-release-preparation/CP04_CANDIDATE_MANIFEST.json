@@ -19,10 +19,12 @@
     "acceptance_claim": false,
     "pre_directive10_manifest_snapshot": "evidence/P8-CP05-FINAL/CP04_CANDIDATE_MANIFEST_PRE_D10.json",
     "purpose": "Refresh affected active path hashes so the unchanged original CP04 documentation controls can verify the current candidate workspace. This is not CP04 acceptance and does not replace the preserved pre-Directive-10 manifest snapshot.",
-    "refreshed_paths": [
-      "docs/M3/parallel/P8-release-preparation/HANDOFF_MANIFEST.json",
-      "docs/M3/parallel/P8-release-preparation/STATUS.json",
-      "docs/M3/parallel/P8-release-preparation/STATUS.md"
+    "refreshed_paths": [],
+    "removed_paths": [
+      {
+        "path": "docs/M3/parallel/P8-release-preparation/HANDOFF_MANIFEST.json",
+        "reason": "Directive 10 replaces the prior CP04 candidate manifest as the canonical active manifest; retaining its old row would create a cross-manifest digest cycle. The pre-D10 manifest is preserved byte-for-byte in evidence/P8-CP05-FINAL/CP04_CANDIDATE_MANIFEST_PRE_D10.json. This active CP04 compatibility list is not the canonical D10 handoff manifest."
+      }
     ]
   },
   "directive_09": {
@@ -51,7 +53,7 @@
       "scripts/parallel/p8_release_preparation/",
       "tests/parallel/p8_release_preparation/"
     ],
-    "candidate_file_count": 375,
+    "candidate_file_count": 374,
     "excluded_ignored_artifacts": [],
     "files": [
       {
@@ -244,15 +246,6 @@
         "sha256": "ead7ff1937749d53865f7d0a5cb9dfcca20d700292f35935c030786baf0fa136"
       },
       {
-        "base_blob": "7bef9aca83d15e4d9927821dc60483c0a0954484",
-        "bytes": 100468,
-        "candidate_state": "modified",
-        "ignored_by_repository_rule": false,
-        "mode": "100644",
-        "path": "docs/M3/parallel/P8-release-preparation/HANDOFF_MANIFEST.json",
-        "sha256": "0a52f2debcf77d84261f7ec01d4679e35916de3d99dac8353e4b3208f63ed79b"
-      },
-      {
         "base_blob": "741d77ad2017a2b6eb5f9f5106646da90753ce25",
         "bytes": 11031,
         "candidate_state": "inherited",
@@ -362,21 +355,21 @@
       },
       {
         "base_blob": "ffa4f18ed6cada312fdfd709981d165e88fcd061",
-        "bytes": 2324,
+        "bytes": 2463,
         "candidate_state": "modified",
         "ignored_by_repository_rule": false,
         "mode": "100644",
         "path": "docs/M3/parallel/P8-release-preparation/STATUS.json",
-        "sha256": "8d60e111b64dcbab51164c36242b03d25b57513044f083eece7f8ae438ae09cc"
+        "sha256": "527e4cb4d828da06a5c7c2843c82cdb235a1dfabe9a5286d19171287bc0e8f58"
       },
       {
         "base_blob": "48eafdb1ab7e5e3ab10667adaa4f344937ec3c01",
-        "bytes": 3465,
+        "bytes": 3703,
         "candidate_state": "modified",
         "ignored_by_repository_rule": false,
         "mode": "100644",
         "path": "docs/M3/parallel/P8-release-preparation/STATUS.md",
-        "sha256": "c91985a1509db8bc2e10666a515f1e4a21c850cdc813b6e836d194f21b428a4c"
+        "sha256": "e80d38e06a87d415f57378057d3387c19c8ac5b365b2c22e879d03418a0dac93"
       },
       {
         "base_blob": null,
@@ -4057,7 +4050,7 @@
         "reason": "fresh test stdout/stderr log retained as execution evidence"
       }
     ],
-    "listed_file_count": 375
+    "listed_file_count": 374
   },
   "session_declared_base_commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
   "test_evidence": "CP04_TEST_INVENTORY.json plus exact logs/JUnit files are enumerated. Repeated attempts and initial failed import are preserved, not silently overwritten."

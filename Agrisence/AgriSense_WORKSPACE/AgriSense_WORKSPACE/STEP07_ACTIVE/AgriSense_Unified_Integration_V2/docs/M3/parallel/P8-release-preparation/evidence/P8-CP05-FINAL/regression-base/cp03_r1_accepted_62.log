@@ -126,7 +126,7 @@ test_wrong_expected_backup_sha256_fails_before_sqlite_or_destination (test_cp03_
 test_wrong_fixture_schema_version_is_rejected_before_backup_destination (test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_wrong_fixture_schema_version_is_rejected_before_backup_destination) ... ok
 
 ----------------------------------------------------------------------
-Ran 62 tests in 0.467s
+Ran 62 tests in 0.493s
 
 OK
 JUNIT_XML=/home/user/Agrisence/.arena/d09-recovery/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P8-release-preparation/evidence/P8-CP05-FINAL/regression-base/CP03-R1.junit.xml
