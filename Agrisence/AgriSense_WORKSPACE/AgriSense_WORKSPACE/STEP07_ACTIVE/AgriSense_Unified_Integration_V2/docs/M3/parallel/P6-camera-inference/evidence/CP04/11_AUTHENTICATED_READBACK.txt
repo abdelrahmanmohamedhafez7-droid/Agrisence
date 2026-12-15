@@ -1,0 +1,57 @@
+P6 Directive 05-R1 — authenticated readback of the published final-acceptance subject
+date_utc=2026-12-15T09:02:00Z
+
+== git ls-remote refs (authenticated origin) ==
+82b61dfe51bb9953f9d3a2b563ba0d333cbccff5	refs/heads/arena/05177125-agrisence
+d80f903eb4d980c8e21d64447c31fc904f860a86	refs/heads/main
+41db190a46bd7427c0077035df8d13c0ceb34a22	refs/heads/parallel/central-integration
+ad830a796473485dc0ca9c15db4dd8ba842e5fb4	refs/heads/parallel/p1-runtime-recovery
+3649cc69e16ecd49d80ca08a0bf806738a1f888f	refs/heads/parallel/p6-g03-camera-inference
+
+== published subject commit (final acceptance) ==
+head=82b61dfe51bb9953f9d3a2b563ba0d333cbccff5
+tree=fd39841cd14990dffd5730ac7d66e0bb432919ae
+parent=3635269ae6b3fe99be63e77959758c383e697fa8
+subject=p6(d05-r1): final frozen-subject acceptance PASS in recovered qualified runtime + yellow-pulse contract reconciliation + runtime recovery evidence
+
+Ancestry chain (all FF, non-force, arena/05177125-agrisence only):
+  7dedba6fa196aa2116b367b0e919d77096352a11 (Directive 04 readback head)
+    -> 3635269ae6b3fe99be63e77959758c383e697fa8 (D05-R1 source-preservation: recovered source+evidence; manifest 1192)
+      -> 82b61dfe51bb9953f9d3a2b563ba0d333cbccff5 (D05-R1 final acceptance + runtime recovery evidence; manifest 2168)
+
+== remote fetch and compare (origin/arena/05177125-agrisence) ==
+remote_sha=82b61dfe51bb9953f9d3a2b563ba0d333cbccff5
+remote_tree=fd39841cd14990dffd5730ac7d66e0bb432919ae
+local_head=82b61dfe51bb9953f9d3a2b563ba0d333cbccff5
+local_tree=fd39841cd14990dffd5730ac7d66e0bb432919ae
+head_match=YES
+tree_match=YES
+
+== subtree hash comparison (3 P6 namespaces) ==
+docs/M3/parallel/P6-camera-inference local=c5082a0c81ff9a6b51be0de93a3cd90815815194 remote=c5082a0c81ff9a6b51be0de93a3cd90815815194 match=YES
+scripts/parallel/p6_camera_inference local=a3b521387a141598b958202f0651f8f6ad75d6f5 remote=a3b521387a141598b958202f0651f8f6ad75d6f5 match=YES
+tests/parallel/p6_camera_inference local=f4bd3c7f6197208ef2b8254ce88ee197f913a883 remote=f4bd3c7f6197208ef2b8254ce88ee197f913a883 match=YES
+
+== manifest at the published subject commit ==
+manifest_blob=8fd6c19f671dfcda980c91eebec7d3397e9a869d
+manifest_sha256_local=e72590723dabe766fdee16bab7a31c19d8ae852be4c46c2a485ea59b577eb61b
+manifest_sha256_remote=e72590723dabe766fdee16bab7a31c19d8ae852be4c46c2a485ea59b577eb61b
+manifest_sha_match=YES
+manifest_checkpoint=P6_CP04_CAMERA_LIFECYCLE
+manifest_entries=2168
+manifest_verify_at_remote: valid=True listed=2168 expected=2168 hash_match=2168 byte_match=2168 missing=0 unexpected=0 forbidden=0 mismatches=0
+
+== frozen executable subject correspondence at the published commit (52) ==
+entries=52 remote_match=52 remote_mismatch=0
+(14 scripts + 38 tests; TSV sha256 dfd028a199b7d5ff837318198a870361f76fd723267d2ec9b657934cead55cea; verified 52/52 unchanged after the acceptance run)
+
+== official / other refs ==
+official_p6_ref=3649cc69e16ecd49d80ca08a0bf806738a1f888f (NOT advanced)
+main=d80f903eb4d980c8e21d64447c31fc904f860a86 (unchanged)
+parallel/central-integration=41db190a46bd7427c0077035df8d13c0ceb34a22 (unchanged)
+parallel/p1-runtime-recovery=ad830a796473485dc0ca9c15db4dd8ba842e5fb4 (unchanged; P1 source/refs/evidence read-only)
+
+== readback evidence commit ==
+This readback file + STATUS publication record + manifest refresh are committed in the
+publication follow-up commit (SHA reported in the Directive 05-R1 final report — not self-referenced here).
+The executable subject remains 82b61dfe51bb9953f9d3a2b563ba0d333cbccff5.

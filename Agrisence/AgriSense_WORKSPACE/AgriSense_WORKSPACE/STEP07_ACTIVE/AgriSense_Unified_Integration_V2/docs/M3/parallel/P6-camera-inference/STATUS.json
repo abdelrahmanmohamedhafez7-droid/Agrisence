@@ -2,7 +2,7 @@
  "lane": "P6",
  "group": "G03",
  "checkpoint": "P6_CP04_CAMERA_LIFECYCLE",
- "disposition": "P6_CP03_CORRECTED_CP04_FINAL_ACCEPTANCE_PASS_PENDING_PUBLICATION",
+ "disposition": "P6_CP03_CORRECTED_CP04_FINAL_ACCEPTANCE_PASS_PUBLISHED_PENDING_INDEPENDENT_REVIEW",
  "prior_checkpoints": {
   "P6_CP01_SOURCE_AND_CONTRACT_INVENTORY": {
    "published_head": "051c8124ca84a79101fea4ac4606e64b49eb38f1",
@@ -48,11 +48,11 @@
  "entry_manifest_blob": "1ee5324460999a4d31558572e2783d63abdcdc7b",
  "entry_manifest_sha256": "59563c790a44bc880ece19e7e934210c0aea8328d62a52b17254d1247f60c4bb",
  "entry_manifest_entries": 1162,
- "published_subject_head": null,
- "published_subject_tree": null,
- "published_manifest_sha256_subject": null,
- "published_manifest_entries_subject": null,
- "readback_head": null,
+ "published_subject_head": "82b61dfe51bb9953f9d3a2b563ba0d333cbccff5",
+ "published_subject_tree": "fd39841cd14990dffd5730ac7d66e0bb432919ae",
+ "published_manifest_sha256_subject": "e72590723dabe766fdee16bab7a31c19d8ae852be4c46c2a485ea59b577eb61b",
+ "published_manifest_entries_subject": 2168,
+ "readback_head": "82b61dfe51bb9953f9d3a2b563ba0d333cbccff5",
  "manifest_refresh_head": null,
  "manifest_refresh_tree": null,
  "manifest_refresh_sha256": null,
@@ -405,10 +405,12 @@
   "physical_led_gpio_authorized": false,
   "retention_execution_authorized": false
  },
- "next_checkpoint": "INDEPENDENT_CENTRAL_REVIEW (Directive 05 final candidate; G03 integrated acceptance NOT claimed)",
+ "next_checkpoint": "INDEPENDENT_CENTRAL_REVIEW (Directive 05 final candidate PUBLISHED; G03 integrated acceptance NOT claimed)",
  "readback_head_note": "readback evidence committed in the publication follow-up commit; its SHA is reported in the Directive 04 final report (not self-referenced inside the same commit)",
  "remote_readback": {
-  "evidence": "evidence/CP03/14_AUTHENTICATED_READBACK.txt",
+  "evidence": "evidence/CP04/11_AUTHENTICATED_READBACK.txt",
+  "head": "82b61dfe51bb9953f9d3a2b563ba0d333cbccff5",
+  "tree": "fd39841cd14990dffd5730ac7d66e0bb432919ae",
   "head_match": true,
   "tree_match": true,
   "subtree_match": {
@@ -417,9 +419,10 @@
    "tests": true
   },
   "manifest_sha_match": true,
-  "frozen_subject_remote_match": "36/36",
-  "manifest_valid_at_remote": "1161/1161",
-  "official_p6_ref_unchanged": "3649cc69e16ecd49d80ca08a0bf806738a1f888f"
+  "manifest_valid_at_remote": "2168/2168",
+  "frozen_subject_remote_match": "52/52",
+  "official_p6_ref_unchanged": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+  "readback_note": "readback evidence committed in the publication follow-up commit; its SHA is reported in the Directive 05-R1 final report (not self-referenced)"
  },
  "directive_05_part_a_cp03_corrective": {
   "status": "CLOSED",
@@ -534,7 +537,7 @@
   "runtime_survival": "ABSENT (all /home/user/p1-d04-* dirs and /tmp/agrisense_p6_cp01_venv absent)",
   "preservation_disposition": "P6_D05_SOURCE_RECOVERED_PUBLISHED_FINAL_TESTS_PENDING",
   "record": "evidence/CP04/12_D05R1_RECOVERY_RECORD.txt",
-  "final_acceptance": "PASS \u2014 frozen subject 52/52; 518 passed / 1 by-design skip / 0 failed in the recovered qualified runtime",
+  "final_acceptance": "PASS \u2014 published subject 82b61dfe\u2026; frozen subject 52/52; 518 passed / 1 by-design skip / 0 failed in the recovered qualified runtime; authenticated readback 52/52 remote match, manifest 2168/2168 valid at remote",
   "runtime_recovery": {
    "status": "RECOVERED_QUALIFIED",
    "campaign_count": 1,
@@ -560,5 +563,6 @@
    "export_verification": "PASS exact_byte_identity_verified=true manifest_coverage_exact=true",
    "evidence_record": "evidence/CP04/13_D05R1_RUNTIME_AND_FINAL_ACCEPTANCE.txt"
   }
- }
+ },
+ "published_subject_parent": "3635269ae6b3fe99be63e77959758c383e697fa8"
 }
