@@ -8,15 +8,15 @@
   "official_ref": "parallel/p5-g01-storage-auth",
   "entry_head": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
   "execution_ref": "arena/f5cabea4-agrisence",
-  "tested_executable_commit": "9a3574907d6f5fbda2b65970f023cbfa4ec754b6",
-  "tested_executable_tree": "95f3f059d37357d9da7cc6c2de8ebb1f422481c1",
+  "tested_executable_commit": "7ea1a98c578033982e84122e323b7dd9593faf51",
+  "tested_executable_tree": "b4a9bab2d74e032932e78a944ab8f63fc852968b",
   "executable_subtree_oids": {
-    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p5_storage_auth": "393e69fcd4d43e825cb20b320b3db1bb1087c697",
-    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p5_storage_auth": "253fbc0910f031b98facf14f651f8fda24c3ec49",
-    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel": "fdf6c8b0d3fd120ba4afcaddd58d8db8a678da71",
-    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel": "f84be639f0e80ef18534f3fde491f4af30c2160e"
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p5_storage_auth": "2f8d4e0d44fdbe6e7bf82d35a387e2804f0ea7d1",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p5_storage_auth": "fd9dfb97c7c2e4459c1f2025ceb9693b09e13dd2",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel": "61c287501b80b012b849be4bedd7006ebe6fb650",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel": "e966f9cdee1ddcadfffc852d4bdb7a7ffbfb68de"
   },
-  "published_executable_commit": "9a3574907d6f5fbda2b65970f023cbfa4ec754b6",
+  "published_executable_commit": "7ea1a98c578033982e84122e323b7dd9593faf51",
   "self_hash_excluded": true,
   "qualification": "CP01 bounded synthetic source/contract inventory (corrected baseline) + CP02 PROPOSED_BOUNDED_CANDIDATE authorization/membership candidate (corrected) + CP03 PROPOSED_BOUNDED_CANDIDATE storage/migration candidate over four actual source families; no G01 integrated acceptance, no General Central approval, no production authn/authz/migration, no storage-engine change.",
   "counts": {
@@ -85,8 +85,8 @@
     },
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P5-storage-auth/CP03_FINAL_REPORT.md",
-      "bytes": 17057,
-      "sha256": "18fac489a43ddad8877c9f427d62657aae2fa648a02a0f7d8faaab3624f4fbd3"
+      "bytes": 18504,
+      "sha256": "72b85c50e90b5315e527b1dc4d955da1be20de01ba9232fd37fb174255d5aee4"
     },
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P5-storage-auth/CP03_MIGRATION_CONTRACT.md",
@@ -170,18 +170,18 @@
     },
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P5-storage-auth/STATUS.json",
-      "bytes": 10574,
-      "sha256": "50aace77d7a701c6432401c1bd1dcc1fd4d01760e0fe2ee90c44b7ba520aa4c2"
+      "bytes": 11210,
+      "sha256": "6b4b191448480d82c605ae9c014c1e0d23f3ecb2eda887f3818421f2a9a552db"
     },
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P5-storage-auth/STATUS.md",
-      "bytes": 10448,
-      "sha256": "15e71c383944bb0569a70894da2e152f4dcc2d690f7e682c00d8ee7473d04e1b"
+      "bytes": 10651,
+      "sha256": "124ce1fadcc21efd722dfb2aed43a9f3e981af98a0340897f91e61ded17f21ea"
     },
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P5-storage-auth/authority/CHECKPOINT_RESUME.md",
-      "bytes": 7602,
-      "sha256": "4495f2807932b4b332d35ff9ee28237ced04c1cf4405083700367896898d73b9"
+      "bytes": 8280,
+      "sha256": "d77ed37b18676fefe6da08132cd72df10a892a4172709134c6486aae99c13a16"
     },
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P5-storage-auth/authority/DIRECTIVE_02.md",
@@ -1024,10 +1024,10 @@
       "sha256": "3cc159e0b8e697623fbf35613923c6cc73949276e37123b5374a9532ae44befb"
     }
   ],
-  "docs_evidence_commit": "64e2ac19fb68d897ae88df79187c0c911bc23100",
-  "published_head": "4563769a9d4a3bff8df1ced1526a9cad3483464d",
-  "official_ref_post_publication": "64e2ac19fb68d897ae88df79187c0c911bc23100",
-  "note_after_publication": "CP03 tested executable 9a357490 (parent a3d50ed3; earlier exec 432bb3b0, a3d50ed3). CP03 packet docs/evidence are published by a docs-only commit on top of 9a357490 that leaves the executable subtree byte-identical. The manifest never includes its own final commit SHA and excludes itself.",
+  "docs_evidence_commit": "a83a5fcbdb99ce7a02f02fcfebd5d63ad0605e76",
+  "published_head": "a83a5fcbdb99ce7a02f02fcfebd5d63ad0605e76",
+  "official_ref_post_publication": "a83a5fcbdb99ce7a02f02fcfebd5d63ad0605e76",
+  "note_after_publication": "CP03 targeted correction (Directive 04 Part A) executable 7ea1a98c (parent 5c260278; initial CP03 tested executable 9a357490). CP03 correction packet docs/evidence are published by docs-only commit a83a5fcb on top of 7ea1a98c that leaves the executable subtrees byte-identical. Earlier CP02 packet values remain recorded in cp02_packet_commits. The manifest never includes its own final commit SHA and excludes itself.",
   "cp01_entry_head": "b4d1a0c6fbc6d946f7c30d6d2e39a6be7f272dd4",
   "cp01_entry_tree": "4f9c1c4d844a5b19133a2426bbf407013a55b826",
   "docs_evidence_commit_note": "64e2ac19 is the CP02 docs/evidence packet commit (parent of the commit carrying this manifest). This final-report addendum is docs-only; executable subtrees remain at 97954ad3.",
@@ -1055,5 +1055,28 @@
     "evidence_dir": "evidence/CP03-correction/",
     "report": "CP03_TARGETED_CORRECTION_REPORT.md",
     "directive": "DIRECTIVE_04_PART_A"
-  }
+  },
+  "cp03_correction_publication": {
+    "docs_evidence_commit": "a83a5fcbdb99ce7a02f02fcfebd5d63ad0605e76",
+    "published_head": "a83a5fcbdb99ce7a02f02fcfebd5d63ad0605e76",
+    "official_ref_post_publication": "a83a5fcbdb99ce7a02f02fcfebd5d63ad0605e76",
+    "execution_ref_post_publication": "a83a5fcbdb99ce7a02f02fcfebd5d63ad0605e76",
+    "previous_published_head": "5c2602786f454da8815ccc84c6067a756c2faa04",
+    "correction_executable_commit": "7ea1a98c578033982e84122e323b7dd9593faf51",
+    "correction_executable_tree": "b4a9bab2d74e032932e78a944ab8f63fc852968b",
+    "executable_subtrees_identical_to_correction_executable": true,
+    "guarded_non_force_fast_forward": true,
+    "force_push": false,
+    "history_rewrite": false,
+    "merge": false,
+    "authenticated_readback": {
+      "arena/f5cabea4-agrisence": "a83a5fcbdb99ce7a02f02fcfebd5d63ad0605e76",
+      "parallel/p5-g01-storage-auth": "a83a5fcbdb99ce7a02f02fcfebd5d63ad0605e76",
+      "commit_tree": "416719d21d22091c235d1d7131c5a27683d0de30",
+      "commit_parent": "7ea1a98c578033982e84122e323b7dd9593faf51",
+      "commit_files": 35
+    },
+    "note": "CP03 targeted correction (Directive 04 Part A) executable 7ea1a98c published inside docs-only packet commit a83a5fcb; executable subtrees byte-identical. Manifest excludes itself and its own final commit SHA."
+  },
+  "corrective_addendum_note": "This addendum commit is docs-only; the manifest is regenerated to include the updated docs/evidence; its own final commit SHA is excluded by design."
 }

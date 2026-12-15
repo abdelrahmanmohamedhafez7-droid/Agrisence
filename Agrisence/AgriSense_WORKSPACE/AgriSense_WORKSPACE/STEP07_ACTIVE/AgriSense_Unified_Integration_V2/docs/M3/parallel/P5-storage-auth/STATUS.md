@@ -92,7 +92,10 @@ snapshot. Evidence `evidence/CP03-correction/`; report
 `CP03_TARGETED_CORRECTION_REPORT.md`. Results: correction regression **30
 passed**; correction causal campaign **8/8** detected+restored (never
 committed); full lane **252 passed** (0 fail/error/skip); runner `ok=true`.
-Interface `p5-cp03-interface/0.1.1`.
+Interface `p5-cp03-interface/0.1.1`. Published: correction packet commit
+`a83a5fcb` (docs-only, parent `7ea1a98c`), both refs at `a83a5fcb` via guarded
+non-force fast-forward with authenticated readback; executable subtrees
+byte-identical.
 
 ## CP03 executable results (bounded synthetic; authoritative = `evidence/CP03/`)
 

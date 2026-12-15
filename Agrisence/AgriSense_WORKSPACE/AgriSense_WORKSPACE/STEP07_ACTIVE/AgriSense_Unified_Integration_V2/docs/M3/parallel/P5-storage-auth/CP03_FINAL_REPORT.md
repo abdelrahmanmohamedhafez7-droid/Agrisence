@@ -282,6 +282,24 @@ Clean worktree after publication. `MERGE_PERFORMED=FALSE`,
 - `C03_R1/R2/R3_RESULT = CORRECTED`; interface `p5-cp03-interface/0.1.1`.
 - Non-claims unchanged (not production migration, not Central approval, not
   merge; `A6_INT_01=OPEN_BLOCKING_APPLICABLE_REUSE`).
+- **CORRECTION PACKET COMMIT (docs-only):** `a83a5fcbdb99ce7a02f02fcfebd5d63ad0605e76`
+  (tree `416719d21d22091c235d1d7131c5a27683d0de30`, parent `7ea1a98c578033982e84122e323b7dd9593faf51`), 35 files, only under
+  `docs/M3/parallel/P5-storage-auth/**`; executable subtrees byte-identical to
+  `7ea1a98c` (`scripts/parallel/p5_storage_auth` `2f8d4e0d…`,
+  `tests/parallel/p5_storage_auth` `fd9dfb97…`).
+- **PROTECTED_REFS_BEFORE_AFTER:** both `arena/f5cabea4-agrisence` and
+  `parallel/p5-g01-storage-auth` advanced `5c2602786f454da8815ccc84c6067a756c2faa04` → `a83a5fcbdb99ce7a02f02fcfebd5d63ad0605e76` by guarded
+  **non-force** fast-forward (expected-old verified for both refs; ancestry
+  verified; no force, no history rewrite, no merge).
+- **AUTHENTICATED_READBACK (gh api):**
+  - `git/ref/heads/arena/f5cabea4-agrisence` → `a83a5fcbdb99ce7a02f02fcfebd5d63ad0605e76`
+  - `git/ref/heads/parallel/p5-g01-storage-auth` → `a83a5fcbdb99ce7a02f02fcfebd5d63ad0605e76`
+  - `git/commits/a83a5fcbdb99ce7a02f02fcfebd5d63ad0605e76` → tree `416719d21d22091c235d1d7131c5a27683d0de30`, parent `7ea1a98c578033982e84122e323b7dd9593faf51`, 35 files.
+- **OFFICIAL_REF_FINAL_HEAD = EXECUTION_REF_FINAL_HEAD = `a83a5fcbdb99ce7a02f02fcfebd5d63ad0605e76`.**
+- **WORKTREE_STATUS:** clean after publication.
+- **EXACT_NEXT_ACTION:** begin Directive 04 Part B CP04
+  (`P5_CP04_BACKUP_RESTORE_HISTORY_AND_AUDIT`; P5-T10/T11 primary; CP05 NOT
+  authorized).
 
 ## 26. Remaining CP04 and integrated G01 gates
 

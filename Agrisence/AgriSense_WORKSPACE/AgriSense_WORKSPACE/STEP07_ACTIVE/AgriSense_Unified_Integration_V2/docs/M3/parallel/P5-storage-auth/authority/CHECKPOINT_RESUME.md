@@ -122,10 +122,19 @@ verbatim text was **not recovered** and is not fabricated.
   subject refusals, revocation/restore trust conservation, history/audit/pagination,
   causal controls, A6 adoption, proposals, docs (`CP04_*.md`, `evidence/CP04/`),
   then publish.
-- `EXACT_NEXT_ACTION`: publish the CP03 correction docs/evidence packet
-  (docs-only commit on top of `7ea1a98c`; guarded non-force fast-forward +
-  authenticated readback), then BEGIN PART B CP04
-  (`P5_CP04_BACKUP_RESTORE_HISTORY_AND_AUDIT`, P5-T10/T11 primary). CP05 NOT
-  authorized; all approval/merge flags remain FALSE.
+- **CP03 correction packet PUBLISHED (docs-only commit `a83a5fcb` on top of
+  executable `7ea1a98c`):** 35 files, only under `docs/M3/parallel/P5-storage-auth/**`;
+  executable subtrees byte-identical (`scripts/parallel/p5_storage_auth`
+  `2f8d4e0d…`, `tests/parallel/p5_storage_auth` `fd9dfb97…`). Both
+  `arena/f5cabea4-agrisence` and `parallel/p5-g01-storage-auth` advanced
+  `5c260278` → `a83a5fcb` by guarded non-force fast-forward; authenticated
+  readback confirmed both refs at `a83a5fcbdb99ce7a02f02fcfebd5d63ad0605e76`
+  (tree `416719d2…`, parent `7ea1a98c…`, 35 files).
+- `EXACT_NEXT_ACTION`: BEGIN PART B CP04
+  (`P5_CP04_BACKUP_RESTORE_HISTORY_AND_AUDIT`, P5-T10/T11 primary; WAL-consistent
+  backup, isolated restore, manifest contract, corruption/wrong-subject
+  refusals, revocation/restore trust conservation, history/audit/pagination,
+  causal controls, A6 adoption, proposals, docs `CP04_*.md`, `evidence/CP04/`).
+  CP05 NOT authorized; all approval/merge flags remain FALSE.
 - Write fence unchanged: `docs/M3/parallel/P5-storage-auth/**`,
   `scripts/parallel/p5_storage_auth/**`, `tests/parallel/p5_storage_auth/**`.
