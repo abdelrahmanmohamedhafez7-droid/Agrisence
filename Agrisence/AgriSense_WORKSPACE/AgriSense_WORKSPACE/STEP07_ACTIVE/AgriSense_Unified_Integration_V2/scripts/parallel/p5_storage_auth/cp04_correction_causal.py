@@ -35,6 +35,10 @@ def test_cp04dc_correction_self_declaration():
                       evidence_source='fixture', fixture_only=True,
                       outcome='reconciled_current_authority_applied')
         restored = restore.restore_backup(bk['backup_root'], current_authority_path=fixture['db_path'], reconciliation_record=record)
+        # Freshness is now an independent defence even when classification is
+        # broken. Test both the stale classification and protected behavior.
+        assert restored['activation']['activation_state'] == iface.ACTIVATION_PENDING
+        assert restored['authority_activated'] is False
         conn = fx.open_connection(restored['restored_db_path'])
         try:
             result = az.op_detail(conn, provider=PROVIDER, context_ref=fx.CTX_BOB,
