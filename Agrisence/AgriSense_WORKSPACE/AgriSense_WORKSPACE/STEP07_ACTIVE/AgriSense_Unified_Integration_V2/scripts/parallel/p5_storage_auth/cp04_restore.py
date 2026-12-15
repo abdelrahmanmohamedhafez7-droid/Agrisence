@@ -42,6 +42,7 @@ from scripts.parallel.p5_storage_auth import cp03_interface as cp03_iface
 from scripts.parallel.p5_storage_auth import cp03_migration as mig
 from scripts.parallel.p5_storage_auth import cp04_backup as backup
 from scripts.parallel.p5_storage_auth import cp04_interface as iface
+from scripts.parallel.p5_storage_auth import cp04_restore_gate as restore_gate
 
 _UTC_RE = re.compile(r'[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}'
                      r'(?:\.[0-9]{1,6})?Z')
@@ -506,11 +507,26 @@ def classify_activation(restored: dict, *, current: dict | None = None,
     '''
     family = restored.get('family')
     if family != 'cp02_candidate_fixture' or not restored.get('tables'):
+        # Directive 05 F02/F03 applicability review: NOT_APPLICABLE describes
+        # the absence of CP02 candidate authority tables. It is NEVER
+        # authorization to use restored F02 device credentials/sessions/grants
+        # or F03 command authority as current. The structural restore is
+        # preserved (backed-up revocation and operation history intact) but
+        # restored non-CP02 authority use stays unsupported until an approved
+        # reconciliation / shared-ownership integration exists.
         return {
             'activation_state': iface.ACTIVATION_NOT_APPLICABLE,
             'activation_required': False,
             'authority_activated': False,
-            'evidence': {'reason': 'no CP02 candidate authority tables in this family'},
+            'authority_use': 'UNSUPPORTED_STRUCTURAL_RESTORE_ONLY',
+            'not_authorization_for_current_use': True,
+            'evidence': {
+                'reason': 'no CP02 candidate authority tables in this family: '
+                          'structural restore only, NOT authorization to use '
+                          'restored F02 device credentials/sessions/grants or '
+                          'F03 command authority as current authority',
+                'integration_prerequisite': iface.NON_CP02_RESTORE_PREREQUISITE,
+            },
         }
     restored_digest = restored.get('authority_digest')
     base = {
@@ -589,15 +605,29 @@ def classify_activation(restored: dict, *, current: dict | None = None,
                 'evidence': {
                     'reason': 'reconciliation outcome does not authorize divergent '
                               'current authority application'}}
+    # Directive 05 C04-R2 (Option A): classification is NOT application. A
+    # self-declared reconciliation record whose wording and digests match is
+    # insufficient to activate a DIVERGENT restored snapshot: the restored
+    # database still retains older authority state (e.g. a revoked membership
+    # still active) and MUST stay quarantined (PENDING) until an actual
+    # approved current-state reconciliation is performed and verified. No
+    # production reconciliation policy is approved, so there is no path here
+    # that activates divergent restored authority.
     return {**base,
-            'activation_state': iface.ACTIVATION_VERIFIED_RECONCILED,
+            'activation_state': iface.ACTIVATION_PENDING,
             'activation_required': True,
-            'authority_activated': True,
+            'authority_activated': False,
             'evidence': {
-                'reason': 'verified bounded-fixture reconciliation '
-                          '(NOT an approved production revocation recovery protocol)',
+                'reason': 'self-declared reconciliation record cannot activate '
+                          'divergent restored authority: the restored snapshot '
+                          'retains older authority state and remains quarantined '
+                          '(PENDING) pending actual verified current-state '
+                          'reconciliation (no production policy approved)',
+                'record_validated': True,
+                'record_outcome': record['outcome'],
                 'evidence_source': record['evidence_source'],
-                'fixture_only': True}}
+                'fixture_only': True,
+                'authority_applied': False}}
 
 
 def activate_restored_authority(restored_conn, *, manifest: dict | None = None,
@@ -611,15 +641,34 @@ def activate_restored_authority(restored_conn, *, manifest: dict | None = None,
     ledger and no self-declared fixture attestation is treated as production
     approval.
     '''
+    # Revoke any previous activation before verification, including when a
+    # later read or validation raises unexpectedly. This is fail closed.
+    restore_gate.quarantine_marker(restored_conn)
     restored = backup.authority_digest_from_connection(restored_conn)
+    if current_authority_path is not None:
+        main_path = restore_gate._main_database_path(restored_conn)
+        if main_path and Path(main_path).resolve() == Path(current_authority_path).resolve():
+            raise iface.AuthorityActivationError('restored subject cannot be its own current authority')
     if manifest is not None and manifest.get('authority_state') != restored:
+        restore_gate.quarantine_marker(restored_conn)
         raise iface.AuthorityActivationError(
             'restored authority state differs from the backup manifest authority state')
     current = None
     if current_authority_path is not None:
-        current = _current_authority(current_authority_path, expected_family=restored['family'])
+        try:
+            current = _current_authority(current_authority_path,
+                                         expected_family=restored['family'])
+        except iface.AuthorityActivationError:
+            restore_gate.quarantine_marker(restored_conn)
+            raise
     classification = classify_activation(
         restored, current=current, reconciliation=reconciliation_record)
+    # Directive 05: the durable lane-local activation marker is bound to the
+    # ACTUAL restored subject (SQLite header application_id). It mirrors this
+    # classification: only verified restored-equals-current authority yields
+    # ACTIVE; a quarantined/refused classification leaves PENDING; a non-CP02
+    # structural restore is STRUCTURAL_ONLY and never authorizes CP02 use.
+    restore_gate.persist_activation_marker(restored_conn, classification)
     if classification['activation_state'] in (
             iface.ACTIVATION_NOT_APPLICABLE,
             iface.ACTIVATION_VERIFIED_EQUALS_CURRENT,
@@ -636,11 +685,23 @@ def _current_authority(path: str | Path, *, expected_family: str) -> dict:
     conn = sqlite3.connect(str(source), isolation_level=None, timeout=10.0)
     try:
         conn.execute('PRAGMA busy_timeout=10000')
+        # Directive 05 C04-R2: current-authority comparisons must use a COHERENT
+        # snapshot. One deferred read transaction pins every read (identity,
+        # status counts, table digests) to a single committed state, so a
+        # concurrent revocation cannot produce a torn comparison.
+        conn.execute('BEGIN')
         try:
             state = backup.authority_digest_from_connection(conn)
+            conn.execute('COMMIT')
         except cp03_iface.Cp03StorageError as exc:
+            if conn.in_transaction:
+                conn.execute('ROLLBACK')
             raise iface.AuthorityActivationError(
                 f'current authority subject is not admissible: {exc}') from exc
+        except BaseException:
+            if conn.in_transaction:
+                conn.execute('ROLLBACK')
+            raise
     finally:
         conn.close()
     if state.get('family') != expected_family:
@@ -744,6 +805,16 @@ def restore_backup(backup_root: str | Path, *, target_root: str | Path | None = 
                 restored_authority, current=current,
                 reconciliation=reconciliation_record)
             _fault(fail_at, 'after_activation')
+            # Directive 05 correction: the activation decision is bound
+            # DURABLY to the restored subject via the versioned lane-local
+            # marker in the SQLite database header (PRAGMA application_id).
+            # A pending/refused restore stays quarantined; only verified
+            # restored-equals-current authority is marked ACTIVE (and the
+            # marker itself never grants anything - the ordinary CP02
+            # membership/grant/hierarchy pipeline still decides).
+            conn.execute('PRAGMA query_only=OFF')
+            marker_state = restore_gate.marker_state_for_activation(activation)
+            marker_value = restore_gate.write_marker(conn, marker_state)
         finally:
             conn.close()
     except BaseException:
@@ -779,6 +850,15 @@ def restore_backup(backup_root: str | Path, *, target_root: str | Path | None = 
         'schema_validation': schema_report,
         'activation': activation,
         'authority_activated': bool(activation.get('authority_activated')),
+        'activation_marker': {
+            'schema': iface.RESTORE_MARKER_SCHEMA,
+            'value': marker_value,
+            'state': marker_state,
+            'stored_in': 'sqlite_header_application_id',
+            'bound_to_restored_subject': True,
+            'durable_across_close_reopen': True,
+            'gate_policy': iface.RESTORE_AUTHORITY_GATE_POLICY,
+        },
         'artifact_unchanged_by_restore': True,
         'classification': iface.CLASSIFICATION,
         'not_production_backup_policy': True,
@@ -790,5 +870,5 @@ __all__ = [
     'assert_restore_target', 'validate_manifest_shape', 'load_manifest',
     'parse_manifest', 'verify_restored_integrity', 'verify_history_protections',
     'verify_restored_state', 'verify_restored_schema', 'classify_activation',
-    'activate_restored_authority', 'restore_backup',
+    'activate_restored_authority', 'restore_backup', 'restore_gate',
 ]

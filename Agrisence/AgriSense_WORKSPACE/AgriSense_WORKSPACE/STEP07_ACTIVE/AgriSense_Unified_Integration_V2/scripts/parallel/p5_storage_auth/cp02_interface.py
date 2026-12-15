@@ -41,7 +41,7 @@ from typing import Any, Protocol, runtime_checkable
 CLASSIFICATION = 'PROPOSED_BOUNDED_CANDIDATE'
 NOT_PRODUCTION_AUTHENTICATION = True
 NOT_SHARED_API_IMPLEMENTATION = True
-INTERFACE_VERSION = 'p5-cp02-interface/0.1.1'
+INTERFACE_VERSION = 'p5-cp02-interface/0.1.2'
 
 #: Directive 03 correction semantics (documented policy markers).
 #: A denied operation never carries an ALLOW final audit; the returned decision
@@ -60,6 +60,12 @@ HISTORY_CLOSED_CROP_POLICY = 'closed_crop_history_readable_current_membership'
 #: Protected mutations and their mandatory success audit commit atomically in
 #: one BEGIN IMMEDIATE transaction.
 MUTATION_AUDIT_ATOMICITY_POLICY = 'mutation_and_success_audit_single_transaction'
+#: Directive 05 correction: a RESTORED subject carries a durable lane-local
+#: activation marker (see ``cp04_restore_gate``). At the common CP02
+#: enforcement boundary a pending / structural-only / ambiguous marker denies
+#: every protected operation (never cached, never caller-settable); a subject
+#: with no marker (0) keeps ordinary non-restored CP02 behavior.
+RESTORED_AUTHORITY_GATE_POLICY = 'durable_lane_local_marker_fail_closed_at_common_cp02_authorization_boundary'
 
 #: The only principal domain accepted by the CP02 candidate. A device-domain
 #: or unknown-domain principal is NOT a human principal.
@@ -150,6 +156,7 @@ DENY_ROLE_LACKS_PERMISSION = 'DENY_ROLE_LACKS_PERMISSION'
 DENY_DEVICE_GRANT_ABSENT = 'DENY_DEVICE_GRANT_ABSENT'
 DENY_DEVICE_GRANT_REVOKED = 'DENY_DEVICE_GRANT_REVOKED'
 DENY_PAGINATION_SCOPE = 'DENY_PAGINATION_SCOPE'
+DENY_RESTORED_AUTHORITY_NOT_ACTIVATED = 'DENY_RESTORED_AUTHORITY_NOT_ACTIVATED'
 ALLOW = 'ALLOW'
 
 DENIAL_TAXONOMY = {
@@ -184,6 +191,7 @@ DENIAL_TAXONOMY = {
     DENY_DEVICE_GRANT_ABSENT: PUBLIC_FORBIDDEN,
     DENY_DEVICE_GRANT_REVOKED: PUBLIC_FORBIDDEN,
     DENY_PAGINATION_SCOPE: PUBLIC_FORBIDDEN,
+    DENY_RESTORED_AUTHORITY_NOT_ACTIVATED: PUBLIC_FORBIDDEN,
     ALLOW: 'allowed',
 }
 

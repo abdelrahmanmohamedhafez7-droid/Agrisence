@@ -62,10 +62,11 @@ def test_cp04_revocation_restore_trust_conservation_cases_a_to_e():
 
     case_e = record['cases']['case_e_verified_bounded_reconciliation']
     assert case_e['passed'] is True
-    assert case_e['activation_state'] == iface.ACTIVATION_VERIFIED_RECONCILED
+    assert case_e['activation_state'] == iface.ACTIVATION_VERIFIED_EQUALS_CURRENT
     assert case_e['authority_activated'] is True
-    assert case_e['activation_function_agrees'] is True
-    assert case_e['fixture_only_marked'] is True
+    assert case_e['stale_denied'] is True
+    assert case_e['permitted_principal_allowed'] is True
+    assert case_e['revoked_principal_denied'] is True
 
 
 def test_cp04_activation_states_vocabulary_and_policy():

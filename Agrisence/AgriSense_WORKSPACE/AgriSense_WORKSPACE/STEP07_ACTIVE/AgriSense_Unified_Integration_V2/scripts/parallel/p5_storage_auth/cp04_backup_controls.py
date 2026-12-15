@@ -965,33 +965,50 @@ def control_revocation_restore_trust_conservation() -> dict:
             'passed': all(v['refused'] for v in cases_d.values()),
         }
 
-        # ----- Case E: verified bounded-fixture reconciliation -> isolated. ------ #
-        restored_e = restore.restore_backup(
+        # Case E: stale self-declared evidence refuses; a fresh snapshot whose
+        # actual authority equals current is the bounded positive control.
+        stale = restore.restore_backup(
             bk_a['backup_root'], expected_manifest_sha256=bk_a['manifest_sha256'],
             current_authority_path=db_path, reconciliation_record=good_record)
-        restore_roots.append(restored_e['restored_root'])
-        # Activation through the explicit activation function also succeeds
-        # with the verified record.
-        restored_e_conn = sqlite3.connect(str(restored_e['restored_db_path']))
+        restore_roots.append(stale['restored_root'])
+        stale_conn = fx.open_connection(stale['restored_db_path'])
         try:
-            activation_e = restore.activate_restored_authority(
-                restored_e_conn, manifest=restored_e['manifest'],
-                current_authority_path=db_path,
-                reconciliation_record=good_record)
+            stale_result = az.op_detail(stale_conn, provider=PROVIDER,
+                context_ref=fx.CTX_BOB, claims=C(**TA, record_id='rec-1'),
+                now_tick=50, correlation_id='cp04-rev-e-stale')
+        finally:
+            stale_conn.close()
+        bk_e = backup.backup_snapshot(db_path, snapshot_at_utc='2026-12-14T00:00:00Z')
+        backup_roots.append(bk_e['backup_root'])
+        restored_e = restore.restore_backup(
+            bk_e['backup_root'], expected_manifest_sha256=bk_e['manifest_sha256'],
+            current_authority_path=db_path)
+        restore_roots.append(restored_e['restored_root'])
+        restored_e_conn = fx.open_connection(restored_e['restored_db_path'])
+        try:
+            permitted = az.op_detail(restored_e_conn, provider=PROVIDER,
+                context_ref=fx.CTX_CAROL, claims=C(**TA, record_id='rec-1'),
+                now_tick=50, correlation_id='cp04-rev-e-permitted')
+            revoked = az.op_detail(restored_e_conn, provider=PROVIDER,
+                context_ref=fx.CTX_BOB, claims=C(**TA, record_id='rec-1'),
+                now_tick=50, correlation_id='cp04-rev-e-revoked')
         finally:
             restored_e_conn.close()
         results['case_e_verified_bounded_reconciliation'] = {
             'activation_state': restored_e['activation']['activation_state'],
             'authority_activated': restored_e['authority_activated'],
-            'activation_function_agrees': (
-                activation_e['activation_state']
-                == iface.ACTIVATION_VERIFIED_RECONCILED),
-            'fixture_only_marked': activation_e['evidence'].get('fixture_only') is True,
+            'stale_denied': (not stale_result.allowed and stale_result.decision.reason_class
+                             == it.DENY_RESTORED_AUTHORITY_NOT_ACTIVATED),
+            'permitted_principal_allowed': permitted.allowed,
+            'revoked_principal_denied': (not revoked.allowed and revoked.decision.reason_class
+                                         == it.DENY_MEMBERSHIP_REVOKED),
             'passed': (restored_e['activation']['activation_state']
-                       == iface.ACTIVATION_VERIFIED_RECONCILED
+                       == iface.ACTIVATION_VERIFIED_EQUALS_CURRENT
                        and restored_e['authority_activated'] is True
-                       and activation_e['activation_state']
-                       == iface.ACTIVATION_VERIFIED_RECONCILED),
+                       and not stale_result.allowed and stale_result.decision.reason_class
+                       == it.DENY_RESTORED_AUTHORITY_NOT_ACTIVATED
+                       and permitted.allowed and not revoked.allowed and revoked.decision.reason_class
+                       == it.DENY_MEMBERSHIP_REVOKED),
         }
 
         passed = all(v.get('passed') is True for v in results.values())

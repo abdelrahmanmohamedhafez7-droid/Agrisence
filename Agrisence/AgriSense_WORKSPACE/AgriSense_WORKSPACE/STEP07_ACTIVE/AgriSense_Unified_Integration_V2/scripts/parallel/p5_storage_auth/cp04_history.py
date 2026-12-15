@@ -524,7 +524,8 @@ def control_history_after_isolated_backup_restore() -> dict:
         bk = backup.backup_snapshot(db_path, snapshot_at_utc='2026-12-14T00:00:00Z')
         backup_root = bk['backup_root']
         restored = restore.restore_backup(
-            backup_root, expected_manifest_sha256=bk['manifest_sha256'])
+            backup_root, expected_manifest_sha256=bk['manifest_sha256'],
+            current_authority_path=db_path)
         restored_root = restored['restored_root']
         restored_conn = fx.open_connection(restored['restored_db_path'])
         try:

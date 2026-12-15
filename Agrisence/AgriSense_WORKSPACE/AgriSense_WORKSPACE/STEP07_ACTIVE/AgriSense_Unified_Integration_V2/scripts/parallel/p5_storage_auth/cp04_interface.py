@@ -20,7 +20,7 @@ NOT_SHARED_API_IMPLEMENTATION = True
 NOT_PRODUCTION_MIGRATION = True
 NOT_PRODUCTION_BACKUP_RESTORE_POLICY = True
 NOT_LANE_ACCEPTANCE = True
-INTERFACE_VERSION = 'p5-cp04-interface/0.1.0'
+INTERFACE_VERSION = 'p5-cp04-interface/0.1.1'
 
 #: Backup manifest contract identity.
 MANIFEST_SCHEMA = 'p5-cp04-backup-manifest/v1'
@@ -96,6 +96,45 @@ ACTIVATION_VERIFIED_RECONCILED = 'ACTIVE_AFTER_VERIFIED_BOUNDED_RECONCILIATION'
 ACTIVATION_REFUSED_MISSING_EVIDENCE = 'REFUSED_MISSING_RECONCILIATION_EVIDENCE'
 ACTIVATION_REFUSED_EVIDENCE = 'REFUSED_CONTRADICTORY_OR_INCOMPLETE_EVIDENCE'
 
+#: ------------------------------------------------------------------------- #
+#: Lane-local durable restored-authority activation marker (Directive 05).
+#: ------------------------------------------------------------------------- #
+#: The restored subject itself carries a VERSIONED activation marker in the
+#: SQLite database-header field ``PRAGMA application_id``. It is transactional,
+#: persists across close/reopen and journal-mode changes, and is NOT a schema
+#: object, so the accepted CP03/CP04 exact object-set validation and logical
+#: digests are unaffected. A value of 0 (SQLite default) means "no lane-local
+#: restore marker": an ordinary (non-restored) subject whose supported CP02
+#: behavior is unchanged.
+#:
+#: 32-bit layout: bits 31..16 magic 0x5035 ('P5'), bits 15..8 marker version,
+#: bits 7..0 activation state. Any non-zero value that is not exactly one of
+#: the recognized v1 encodings is AMBIGUOUS and fails closed at the gate.
+RESTORE_MARKER_SCHEMA = 'p5-cp04-restore-activation-marker/v1'
+RESTORE_MARKER_MAGIC = 0x5035
+RESTORE_MARKER_VERSION = 1
+RESTORE_MARKER_STATE_PENDING = 1
+RESTORE_MARKER_STATE_ACTIVE_EQUALS_CURRENT = 2
+RESTORE_MARKER_STATE_STRUCTURAL_ONLY = 3
+RESTORE_MARKER_PENDING = 0x50350101
+RESTORE_MARKER_ACTIVE_EQUALS_CURRENT = 0x50350102
+RESTORE_MARKER_STRUCTURAL_ONLY = 0x50350103
+RESTORE_AUTHORITY_GATE_POLICY = (
+    'durable_lane_local_activation_marker_fail_closed_at_cp02_authorization_seam')
+#: Bounded threat model: the marker is a fail-closed lane-local activation
+#: control bound to the restored subject, NOT a cryptographic boundary; an
+#: arbitrary trusted in-process administrator with unrestricted SQLite access
+#: to the restored file can read or rewrite the header field, and no
+#: resistance to that is claimed.
+RESTORE_AUTHORITY_GATE_THREAT_MODEL = (
+    'bounded_lane_local_fail_closed_marker_not_resistant_to_trusted_admin_with_unrestricted_sqlite_access')
+#: Non-CP02 restored families (F02/F03/greenhouse): NOT_APPLICABLE is NEVER
+#: authority use. Structural restore only; the exact integration prerequisite
+#: for restored device/session/command authority use stays open.
+NON_CP02_RESTORE_PREREQUISITE = (
+    'F04_F05_SHARED_OWNERSHIP_OR_APPROVED_AUTHORITY_RECONCILIATION_REQUIRED_'
+    'BEFORE_RESTORED_F02_F03_DEVICE_OR_COMMAND_AUTHORITY_USE')
+
 #: Authority reconciliation record field vocabulary (strict).
 RECONCILIATION_REQUIRED_FIELDS = frozenset({
     'record_schema', 'restored_authority_digest', 'current_authority_digest',
@@ -166,6 +205,12 @@ __all__ = [
     'PENDING_POLICY_DECISIONS', 'A6_INT_01_STATUS',
     'B23_SPECIFIC_NEGATIVE_CAUSE', 'DEFAULT_SNAPSHOT_UTC', 'SUPPORTED_FAMILIES',
     'FAMILY_HISTORY_TABLES', 'CP02_AUTHORITY_TABLES',
+    'RESTORE_MARKER_SCHEMA', 'RESTORE_MARKER_MAGIC', 'RESTORE_MARKER_VERSION',
+    'RESTORE_MARKER_STATE_PENDING', 'RESTORE_MARKER_STATE_ACTIVE_EQUALS_CURRENT',
+    'RESTORE_MARKER_STATE_STRUCTURAL_ONLY', 'RESTORE_MARKER_PENDING',
+    'RESTORE_MARKER_ACTIVE_EQUALS_CURRENT', 'RESTORE_MARKER_STRUCTURAL_ONLY',
+    'RESTORE_AUTHORITY_GATE_POLICY', 'RESTORE_AUTHORITY_GATE_THREAT_MODEL',
+    'NON_CP02_RESTORE_PREREQUISITE',
     'ACTIVATION_NOT_APPLICABLE', 'ACTIVATION_PENDING',
     'ACTIVATION_VERIFIED_EQUALS_CURRENT', 'ACTIVATION_VERIFIED_RECONCILED',
     'ACTIVATION_REFUSED_MISSING_EVIDENCE', 'ACTIVATION_REFUSED_EVIDENCE',

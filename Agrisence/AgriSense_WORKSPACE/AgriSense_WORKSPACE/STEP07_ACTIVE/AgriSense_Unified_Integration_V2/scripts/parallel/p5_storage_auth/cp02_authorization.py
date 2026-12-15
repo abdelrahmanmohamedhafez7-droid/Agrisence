@@ -41,6 +41,17 @@ Core invariants (Directive 03 correction increment):
     never reused as a permit: every operation re-verifies from stored state.
   * Public denial is non-disclosing (one of three error strings); the internal
     diagnostic reason class lives only in the internal audit/decision record.
+  * Directive 05 correction — restored-authority gate: a RESTORED subject
+    carries a durable lane-local activation marker in the SQLite database
+    header (``PRAGMA application_id``; see ``cp04_restore_gate``). At this
+    common enforcement boundary a pending / structural-only / absent /
+    ambiguous marker denies every protected operation with
+    ``DENY_RESTORED_AUTHORITY_NOT_ACTIVATED`` (fail-closed; read from the
+    actual subject on every decision, never cached, never settable from
+    caller claims). A marker asserting verified restored-equals-current
+    authority does NOT grant anything: the ordinary membership/grant/hierarchy
+    pipeline still decides. Ordinary non-restored subjects (marker 0) keep
+    their supported behavior unchanged.
 """
 from __future__ import annotations
 
@@ -70,6 +81,7 @@ from scripts.parallel.p5_storage_auth.cp02_interface import (
     DENY_PAGINATION_SCOPE,
     DENY_PRINCIPAL_DOMAIN_WRONG,
     DENY_REQUEST_AUTHORITY_FIELD,
+    DENY_RESTORED_AUTHORITY_NOT_ACTIVATED,
     DENY_RESOURCE_INACTIVE,
     DENY_ROLE_LACKS_PERMISSION,
     DENY_ROLE_UNKNOWN,
@@ -88,6 +100,7 @@ from scripts.parallel.p5_storage_auth.cp02_interface import (
     public_denial,
 )
 from scripts.parallel.p5_storage_auth.cp02_principal import resolve_principal
+from scripts.parallel.p5_storage_auth import cp04_restore_gate as restore_gate
 
 _ID_RE = re.compile(r'^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$')
 _AUTHORITY_CLAIM_FIELDS = ('user_id', 'actor', 'role', 'permission', 'scope')
@@ -449,6 +462,16 @@ def _authorize(conn, ev: _Evaluation, *, provider, context_ref, now_tick,
     shape_error = _validate_request(ev)
     if shape_error is not None:
         return shape_error, {}
+
+    # Directive 05 correction — common restored-authority gate. The marker is
+    # read from the ACTUAL subject database attached to this connection on
+    # every decision (no cached decision, no caller-supplied activation field).
+    # A pending / structural-only / absent / ambiguous marker denies every
+    # protected operation; a marker asserting restored-equals-current defers
+    # to the ordinary pipeline below (the marker itself never grants).
+    gate_disposition = restore_gate.marker_gate_disposition(conn)
+    if gate_disposition in restore_gate.BLOCKED_DISPOSITIONS:
+        return DENY_RESTORED_AUTHORITY_NOT_ACTIVATED, {}
 
     try:
         principal: ResolvedPrincipal = resolve_principal(

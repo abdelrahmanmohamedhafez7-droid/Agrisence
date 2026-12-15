@@ -186,3 +186,45 @@ verbatim text was **not recovered** and is not fabricated.
   own final commit SHA excluded). Worktree clean after publication.
 - **EXACT_NEXT_CP = `P5_CP05_FOCUSED_REGRESSION_AND_BOUNDED_HANDOFF`** (not started).
 
+## Directive 05 — CP04 finite security correction + CP05 final regression and bounded handoff (2026-12-15)
+
+- Directive persisted as `authority/DIRECTIVE_05.md`. Entry verified: HEAD
+  `72f23bf90bee5f4e4ff78526ad5ff6a1535b457b` (tree `92702d51…`, parent
+  `8612a425…`), both refs at entry head; environment and `/tmp/p5venv`
+  survived (CPython 3.11.2, pytest 9.2.0).
+- Independent Central reproduced a material security boundary defect in CP04
+  (`cp04_restore.py` blob `833a7e36…`, `cp04_backup.py` blob `0b012bd1…`):
+  - **C04-R1:** restored DB classified `PENDING_AUTHORITATIVE_RECONCILIATION`
+    still allowed protected resource access (`op_detail` → ALLOW).
+  - **C04-R2:** a self-declared reconciliation record classified divergent
+    restored authority as `ACTIVE_AFTER_VERIFIED_BOUNDED_RECONCILIATION`
+    without applying/enforcing current revocation state.
+- Scope: PART A finite correction (restored-authority gate at the common
+  enforcement boundary; real reconciliation or keep-divergent-pending; F02/F03
+  applicability review; discriminating regression + causal controls). PART B
+  CP05 final regression + bounded handoff (`FINAL_CENTRAL_HANDOFF.md`,
+  evidence `evidence/CP04-correction/`, `evidence/CP05/`).
+- Write fence unchanged. All approval flags false. `MERGE_PERFORMED=FALSE`,
+  `PRODUCTION_APPROVED=FALSE`, `GENERAL_CENTRAL_APPROVAL=FALSE`,
+  `G01_INTEGRATED_ACCEPTANCE=FALSE`.
+
+
+### Directive 05 correction increment — verification in progress
+
+The original finding is preserved under `evidence/CP04-correction/`, including
+its reproduction source and output. An implementation increment adds a
+versioned SQLite header marker and common CP02 gate, makes divergent
+self-declared reconciliation pending, and labels F02/F03 restores structural
+only. Focused affected tests: 145 passed; additional correction tests:
+15 passed. Historical CP04 control case E now checks a stale protected read
+and a fresh equal-current positive fixture. The dedicated two-mutant campaign
+and full lane remain to be run against the committed increment. No CP05 or
+Central acceptance is claimed.
+
+The equality marker attests to a coherent comparison at activation time; it is
+not a live subscription to a separate current-authority database. The fixture
+caller must supply a trusted current source, and any authority changes after
+activation require a fresh reconciliation/quarantine policy; production
+semantics are not approved. The marker is not tamper-proof against unrestricted
+SQLite access, copying or relocation by a trusted in-process administrator.
+These boundaries require explicit review before any wider acceptance.

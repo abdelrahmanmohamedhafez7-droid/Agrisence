@@ -193,6 +193,15 @@ def test_cp04dc_m4_revocation_activation_gate_enforced():
                 restore.activate_restored_authority(conn, manifest=restored['manifest'])
         finally:
             conn.close()
+        conn = fx.open_connection(restored['restored_db_path'])
+        try:
+            result = az.op_detail(conn, provider=PROVIDER, context_ref=fx.CTX_BOB,
+                                  claims=C(**TA, record_id='rec-1'), now_tick=50,
+                                  correlation_id='cp04dc-m4')
+            assert result.allowed is False and result.value is None
+            assert result.decision.reason_class == it.DENY_RESTORED_AUTHORITY_NOT_ACTIVATED
+        finally:
+            conn.close()
     finally:
         if restored is not None:
             backup.dispose_root(restored['restored_root'])

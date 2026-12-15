@@ -1,0 +1,10 @@
+original_defect_reproduction_subject: commit dbf36d10 executable (published; unchanged)
+cp04_restore.py sha256=032f0cc8a59ccccf8ca5e97c3469842897667c694e74ff458ed73bb8057f3164
+cp04_restore.py git_blob=833a7e36521631781657f5a721cb08e24147702e
+cp04_backup.py sha256=e255d1892b0e96aab79cb458847bb38f55241b92699fd0d34564e2a4dc96c370
+cp04_backup.py git_blob=0b012bd137bcdd544ee1571e94b71357347eb95c
+observed:
+CURRENT (False, 'DENY_MEMBERSHIP_REVOKED', False)
+PENDING PENDING_AUTHORITATIVE_RECONCILIATION False (True, 'ALLOW', True)
+RECONCILED ACTIVE_AFTER_VERIFIED_BOUNDED_RECONCILIATION True (True, 'ALLOW', True)
+matches_independent_central=true
