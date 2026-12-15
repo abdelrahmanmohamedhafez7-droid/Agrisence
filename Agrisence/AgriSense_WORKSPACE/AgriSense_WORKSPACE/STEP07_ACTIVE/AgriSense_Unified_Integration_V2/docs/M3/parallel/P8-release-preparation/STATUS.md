@@ -1,6 +1,6 @@
 # P8 bounded release-preparation status — Directive 09
 
-**Current state:** Part 0 safe recovery is recorded; Part A CP04 finite closeout is in progress; CP05 has not started. No CP04/CP05 formal acceptance, M5, Gate SW/FULL, runtime qualification, production release, deployment, merge/tag, Central integration, or physical commissioning is claimed.
+**Current state:** Part 0 safe recovery passed. Part A CP04 finite closeout passed, including non-force publication and authenticated remote readback. CP05 bounded handoff documentation is prepared. The final package readback is pending. No CP04/CP05 formal acceptance, M5, Gate SW/FULL, runtime qualification, production release, deployment, merge/tag, Central integration, or physical commissioning is claimed.
 
 ## Identity and protection
 
@@ -11,7 +11,8 @@
 ## Directive 09 closeout
 
 - CP04's historical attempt-12 result remains historical. Directive 09 runs, including initial incomplete environment attempts, are separately retained under `evidence/P8-CP04/directive-09-attempt-*/`; nothing was overwritten.
-- Current Part A record: [D09 CP04 closeout](evidence/P8-CP04/directive-09-attempt-07/D09_CP04_CLOSEOUT.json); its fresh exact-candidate validation report and logs are adjacent. The final record must show every Part A predicate passed before bounded CP05 work proceeds.
+- Part A record: [D09 CP04 closeout](evidence/P8-CP04/directive-09-attempt-07/D09_CP04_CLOSEOUT.json). All predicates passed, including authenticated readback of candidate `f1b8e9b15865ae616d792c2380109dce220e585e`; its fresh validation report and logs are adjacent. This gate authorizes only bounded CP05 documentation/handoff work.
+- CP05 artifacts: [bounded handoff](CP05_BOUNDED_HANDOFF.md), [subset manifest](CP05_BOUNDED_HANDOFF_MANIFEST.json), [closeout record](evidence/P8-CP04/directive-09-attempt-10/D09_CP05_CLOSEOUT.json). Final package publication/readback remains pending.
 - Authenticated final package readback is recorded in [active manifest identity receipt](evidence/P8-CP04/ACTIVE_MANIFEST_IDENTITY.json) after publication.
 
 ## Preserved limits
@@ -19,3 +20,6 @@
 All nine owner decisions remain pending: `FINAL_DATABASE_ENGINE`, `BACKUP_STORAGE_LOCATION`, `BACKUP_ENCRYPTION_AND_KEY_CUSTODY`, `BACKUP_RETENTION`, `RPO`, `RTO`, `ACTUAL_BACKUP_SCHEDULE`, `PRODUCTION_RESTORE_AUTHORIZATION`, and `DEPLOYMENT_PROFILE`. Separate final release/deployment, merge/tag, external target access and physical commissioning approvals also remain pending. No owner DB, package installation, native-runtime recovery, staging, production deployment, physical actuation, or Central integration is performed. Arena Python is not qualified as the P1 runtime.
 
 The prior Directive 07 snapshot is preserved verbatim as `historical_directive_07_record` in `STATUS.json`; historical accepted CP01–CP03 executable files and evidence are unchanged.
+
+
+The machine-readable CP05 record is [D09_CP05_CLOSEOUT.json](evidence/P8-CP04/directive-09-attempt-10/D09_CP05_CLOSEOUT.json); it records the Part A authorization basis and leaves final package readback pending until authenticated remote verification.

@@ -1,0 +1,1 @@
+PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s tests/parallel/p8_release_preparation -p test_cp04_documentation.py -v

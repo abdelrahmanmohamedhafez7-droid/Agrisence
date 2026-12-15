@@ -1,6 +1,19 @@
 {
   "cp04_formal_acceptance": false,
-  "cp05_authorized": false,
+  "cp04_publication_readback": {
+    "authenticated_readback_method": "non-force git push, git ls-remote, authenticated fetch, then remote Git blob/tree/mode/size/SHA-256 verification for every listed path",
+    "candidate_commit": "f1b8e9b15865ae616d792c2380109dce220e585e",
+    "candidate_tree": "6522b5f55070100a9b930a0a8fd28ffc3fe411f5",
+    "execution_ref": "refs/heads/arena/21be6054-agrisence",
+    "listed_files_byte_size_mode_verified": 370,
+    "manifest_bytes": 174419,
+    "manifest_path": "docs/M3/parallel/P8-release-preparation/CP04_CANDIDATE_MANIFEST.json",
+    "manifest_sha256": "c33a7b82778fcc4b6e6e05d735a8b02550c82f5043537585ebe25385fde142a1",
+    "official_p8_commit_unchanged": "629ea02f6af32b5ebeeaf288c84c258a7fed4a95",
+    "official_p8_ref": "refs/heads/parallel/p8-m5-release-preparation",
+    "parent": "c1bcc253974691e0118d96453bb81d928b82bd27"
+  },
+  "cp05_authorized": true,
   "directive": "09",
   "entry_subject": {
     "commit": "c1bcc253974691e0118d96453bb81d928b82bd27",
@@ -216,7 +229,7 @@
     "Arena Python is not qualified as P1 runtime."
   ],
   "manifest_preflight": "The exact-scope path/mode/byte/hash audit passed locally for the generated manifest; authenticated publication/readback remains pending.",
-  "note": "All five fresh local jobs passed on the exact entry subject. Part A is not complete until the final manifest audit and non-force publication/authenticated readback pass. CP05 remains unstarted.",
+  "note": "All Part A predicates, including the CP04 candidate publication and authenticated readback, passed. This is not formal CP04 acceptance. Directive 09 now conditionally authorizes only the bounded CP05 handoff. Independent Central review remains pending.",
   "official_ref": {
     "advanced": false,
     "expected_head": "629ea02f6af32b5ebeeaf288c84c258a7fed4a95",
@@ -236,11 +249,11 @@
   "part": "A",
   "predicates": {
     "accepted_regression_127": "PASS",
-    "active_manifest_and_scope": "PASS_LOCAL_EXACT_PATH_MODE_SIZE_HASH_AUDIT",
+    "active_manifest_and_scope": "PASS_AUTHENTICATED_READBACK_OF_EXACT_MANIFEST",
     "cp04_documentation_8": "PASS",
     "official_p8_unchanged": "PASS",
     "protected_path_and_approval_boundaries": "PASS",
-    "publication_and_authenticated_readback": "PENDING",
+    "publication_and_authenticated_readback": "PASS",
     "safe_recovery": "PASS",
     "source_inventory_object_validation": "PASS"
   },
@@ -252,5 +265,5 @@
     "result": "PASS",
     "source_records": 118
   },
-  "status": "READY_FOR_PUBLICATION_READBACK"
+  "status": "PASS"
 }

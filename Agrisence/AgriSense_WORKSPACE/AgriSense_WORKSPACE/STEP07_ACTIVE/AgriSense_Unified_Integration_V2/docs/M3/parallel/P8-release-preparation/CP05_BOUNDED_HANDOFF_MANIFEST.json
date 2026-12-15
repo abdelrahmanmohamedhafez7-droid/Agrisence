@@ -1,0 +1,203 @@
+{
+  "authorization_basis": {
+    "cp04_readback_commit": "f1b8e9b15865ae616d792c2380109dce220e585e",
+    "directive": "09",
+    "part_a_status": "PASS"
+  },
+  "boundaries": {
+    "central_integration": false,
+    "cp04_formal_acceptance": false,
+    "cp05_formal_acceptance": false,
+    "deployment": false,
+    "gate_sw_full": false,
+    "m5_complete": false,
+    "merge_or_tag": false,
+    "owner_database_access": false,
+    "physical_commissioning": false,
+    "production_release": false,
+    "production_runtime_qualified": false
+  },
+  "exclusions": {
+    "docs/M3/parallel/P8-release-preparation/CP04_CANDIDATE_MANIFEST.json": "package-wide manifest identity is carried separately in the authenticated active-manifest receipt",
+    "docs/M3/parallel/P8-release-preparation/CP05_BOUNDED_HANDOFF_MANIFEST.json": "self-reference; the final package manifest covers this subset manifest",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/ACTIVE_MANIFEST_IDENTITY.json": "post-publication readback receipt; excluded to avoid circular identity"
+  },
+  "execution_ref": "refs/heads/arena/21be6054-agrisence",
+  "file_count": 26,
+  "files": [
+    {
+      "bytes": 3155,
+      "mode": "100644",
+      "path": "docs/M3/parallel/P8-release-preparation/STATUS.md",
+      "sha256": "b3a266f32c5821f49949d4551e025735ed5cb7790173b7b09075e99595995ca8"
+    },
+    {
+      "bytes": 11253,
+      "mode": "100644",
+      "path": "docs/M3/parallel/P8-release-preparation/STATUS.json",
+      "sha256": "4c9a1a9e226b01dc566d3608663c40eebb44afb720de1376e849b4f25212f948"
+    },
+    {
+      "bytes": 4719,
+      "mode": "100644",
+      "path": "docs/M3/parallel/P8-release-preparation/CP04_DOCUMENTATION_INDEX.md",
+      "sha256": "743d9d476164b8ae20a066c1c0b359d18625d9a54fa046214f8963f5ef465271"
+    },
+    {
+      "bytes": 4799,
+      "mode": "100644",
+      "path": "docs/M3/parallel/P8-release-preparation/CP04_TEST_RECONCILIATION.md",
+      "sha256": "ebf5a58e113eeec5356ec6bdf0c861569661b955e906043354a9101037e5e470"
+    },
+    {
+      "bytes": 129129,
+      "mode": "100644",
+      "path": "docs/M3/parallel/P8-release-preparation/CP04_TEST_INVENTORY.json",
+      "sha256": "aad9783d99146edb7732c9cd5a9ace2e795a3d924a520478b2a61690ec9f14d9"
+    },
+    {
+      "bytes": 10969,
+      "mode": "100644",
+      "path": "docs/M3/parallel/P8-release-preparation/SOURCE_INVENTORY.md",
+      "sha256": "ebc47bbb636547f7076e060718b2b2ac26d693bfe90e80d723ef84715fe15373"
+    },
+    {
+      "bytes": 207830,
+      "mode": "100644",
+      "path": "docs/M3/parallel/P8-release-preparation/SOURCE_INVENTORY.json",
+      "sha256": "3b298b999ab1464ed35ed1ec713c2799209fd172987a0a9c982c6b41d536361b"
+    },
+    {
+      "bytes": 4374,
+      "mode": "100644",
+      "path": "docs/M3/parallel/P8-release-preparation/CP05_BOUNDED_HANDOFF.md",
+      "sha256": "e115a74db1e6c51df26c00ff94d1c439d486186f625822417d6ad9c77bdc73b6"
+    },
+    {
+      "bytes": 7443,
+      "mode": "100644",
+      "path": "docs/M3/parallel/P8-release-preparation/OPERATIONS_RUNBOOK.md",
+      "sha256": "e3d6d025148d0dd41390c3b4573f57ae4116cce943f0ccdb2c99fcdee42edb64"
+    },
+    {
+      "bytes": 6366,
+      "mode": "100644",
+      "path": "docs/M3/parallel/P8-release-preparation/FINAL_INTEGRATED_QUALIFICATION_TEMPLATE.md",
+      "sha256": "326d88344e14bcd941a88f56301b28087c4c304f5feb32608858885a8aa25c5a"
+    },
+    {
+      "bytes": 12039,
+      "mode": "100644",
+      "path": "docs/M3/parallel/P8-release-preparation/REQUIREMENT_MATRIX.json",
+      "sha256": "94d14159b22c71af5a89427d171f16ae601ae19724d3e8605a228cd802577520"
+    },
+    {
+      "bytes": 7151,
+      "mode": "100644",
+      "path": "docs/M3/parallel/P8-release-preparation/CLAIM_TRACEABILITY.md",
+      "sha256": "590e989600a980e907650771bf8c1cc5368c4c7588405e715fe18b07b7650ca6"
+    },
+    {
+      "bytes": 10184,
+      "mode": "100644",
+      "path": "docs/M3/parallel/P8-release-preparation/ARCHITECTURE_SOURCE_REGISTER.json",
+      "sha256": "1ae43ec449bb1ce79f9294e48708f1005c8a896c1e680fb432073be12eefb6a2"
+    },
+    {
+      "bytes": 6674,
+      "mode": "100644",
+      "path": "docs/M3/parallel/P8-release-preparation/API_AND_INTERFACE_REGISTER.md",
+      "sha256": "1cf027ccc91e076c67023be75b58fae875d4da9cb3b5e7a0c329b8cdce000936"
+    },
+    {
+      "bytes": 42512,
+      "mode": "100644",
+      "path": "docs/M3/parallel/P8-release-preparation/API_ROUTE_INVENTORY.json",
+      "sha256": "2093076051c1878b643ea0c2dc289f5ceadec17d02c6c9596eff593b9efc1a6e"
+    },
+    {
+      "bytes": 3141,
+      "mode": "100644",
+      "path": "docs/M3/parallel/P8-release-preparation/DATA_MODEL_OVERVIEW.md",
+      "sha256": "d3fa2e73c1f0d52ae19826ac1c7e62af3d3bca855b53da271df4352da34a0a21"
+    },
+    {
+      "bytes": 172135,
+      "mode": "100644",
+      "path": "docs/M3/parallel/P8-release-preparation/DATA_MODEL_SOURCE.json",
+      "sha256": "37d79d33bfcf6d8032140ea60759ad0fedefb954d4d04971b31ed2589220b9b1"
+    },
+    {
+      "bytes": 27968,
+      "mode": "100644",
+      "path": "docs/M3/parallel/P8-release-preparation/DATA_DICTIONARY.md",
+      "sha256": "42c7a782c4302bc86f720bd47403d154cd9e769c99b93661f5461f1d3796fae5"
+    },
+    {
+      "bytes": 6676,
+      "mode": "100644",
+      "path": "docs/M3/parallel/P8-release-preparation/SCIENTIFIC_MODEL_RULE_INVENTORY.md",
+      "sha256": "39e0664b3ed2c3472281570e2d3ed4119998b912f7df7504fb9f763b8923b3df"
+    },
+    {
+      "bytes": 2902,
+      "mode": "100644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/INDEPENDENT_ACCEPTANCE.json",
+      "sha256": "3db56bc13f9d370910de5b74b7bfc41f1123f7b027ac72ea769fcbe093f91ed7"
+    },
+    {
+      "bytes": 2345,
+      "mode": "100644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R2/INDEPENDENT_CENTRAL_FORMAL_ACCEPTANCE.md",
+      "sha256": "c7d84f4b6d06cceb5baa50f91ced9c9ce9d6ae14bee6c0eb268bc9eb6a81cd27"
+    },
+    {
+      "bytes": 4253,
+      "mode": "100644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP03-R1/INDEPENDENT_CENTRAL_FORMAL_ACCEPTANCE.md",
+      "sha256": "998cbb346f6c7cc27b00a40781fe477802282e154c42c046c6b93901bda2e931"
+    },
+    {
+      "bytes": 3851,
+      "mode": "100644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-04/D09_RECOVERY_ATTESTATION.json",
+      "sha256": "3e097008fbe96b7b0e4beb406206e0ae3eedad4dd24a7ab7a4e41740e23fdda4"
+    },
+    {
+      "bytes": 20825,
+      "mode": "100644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-07/D09_CP04_CLOSEOUT.json",
+      "sha256": "f4bca8146df32259cb54049561cbf24bc311bdaf9db255576816b1e71b62fa21"
+    },
+    {
+      "bytes": 36966,
+      "mode": "100644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-07/CP04_VALIDATION_REPORT.json",
+      "sha256": "e8b50655c94bb9d90292ab127e27e97d70a6a763d310d60cc55a5c164239b7ea"
+    },
+    {
+      "bytes": 1454,
+      "mode": "100644",
+      "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-10/D09_CP05_CLOSEOUT.json",
+      "sha256": "14712e6036b090db68f8a00bb4ff689681c4d083a9cb8d17682e5f8dd533e013"
+    }
+  ],
+  "official_ref": {
+    "advance_authorized": false,
+    "must_remain_at": "629ea02f6af32b5ebeeaf288c84c258a7fed4a95",
+    "name": "refs/heads/parallel/p8-m5-release-preparation"
+  },
+  "preservation": {
+    "accepted_cp01_cp02_cp03_records_preserved": true,
+    "historical_evidence_regenerated": false,
+    "historical_handoff_manifest_overwritten": false
+  },
+  "record_type": "CP05 bounded handoff subset manifest",
+  "repository": {
+    "name": "abdelrahmanmohamedhafez7-droid/Agrisence",
+    "repository_id": 1465939392,
+    "visibility": "public"
+  },
+  "schema_version": 1,
+  "scope": "Documentation/evidence navigation and explicit readiness-gap handoff only; no system integration or release authority."
+}

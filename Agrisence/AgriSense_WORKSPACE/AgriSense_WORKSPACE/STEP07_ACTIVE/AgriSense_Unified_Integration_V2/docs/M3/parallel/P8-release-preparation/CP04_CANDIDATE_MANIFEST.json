@@ -1,6 +1,7 @@
 {
   "boundaries": {
-    "CP05_authorized": false,
+    "CP05_authorized": true,
+    "CP05_formal_acceptance": false,
     "central_integration": false,
     "deployment": false,
     "final_M5_acceptance": false,
@@ -13,13 +14,17 @@
     "parent": "19648040635ee45b4d6f495fb492457848e160aa",
     "tree": "9367f34d82eeb11c41491ae0592214856eeb15dc"
   },
-  "checkpoint": "P8_CP04",
+  "checkpoint": "P8_CP04_CP05_BOUNDED_HANDOFF",
+  "directive_09": {
+    "cp05_scope": "bounded documentation/evidence handoff only",
+    "part_a_cp04_gate": "PASS; authenticated readback recorded in evidence/P8-CP04/directive-09-attempt-07/D09_CP04_CLOSEOUT.json"
+  },
   "execution_ref": "refs/heads/arena/21be6054-agrisence",
   "manifest_exclusions": {
     "docs/M3/parallel/P8-release-preparation/CP04_CANDIDATE_MANIFEST.json": "self-reference; active SHA-256 and byte length are in the post-publication identity receipt",
     "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/ACTIVE_MANIFEST_IDENTITY.json": "post-publication readback receipt; records candidate commit/tree and manifest identity after authenticated remote readback"
   },
-  "manifest_kind": "candidate package inventory; not central acceptance or production qualification",
+  "manifest_kind": "bounded CP04 closeout and CP05 handoff candidate; not Central acceptance or production qualification",
   "official_ref": {
     "advance_authorized": false,
     "must_remain_at": "629ea02f6af32b5ebeeaf288c84c258a7fed4a95",
@@ -36,7 +41,7 @@
       "scripts/parallel/p8_release_preparation/",
       "tests/parallel/p8_release_preparation/"
     ],
-    "candidate_file_count": 370,
+    "candidate_file_count": 375,
     "excluded_ignored_artifacts": [],
     "files": [
       {
@@ -140,12 +145,12 @@
       },
       {
         "base_blob": null,
-        "bytes": 4296,
+        "bytes": 4719,
         "candidate_state": "new",
         "ignored_by_repository_rule": false,
         "mode": "100644",
         "path": "docs/M3/parallel/P8-release-preparation/CP04_DOCUMENTATION_INDEX.md",
-        "sha256": "68fc141d2ee091d457f6dd121dcf38f4148fdf84c3797c63aa2703ad25ea5c07"
+        "sha256": "743d9d476164b8ae20a066c1c0b359d18625d9a54fa046214f8963f5ef465271"
       },
       {
         "base_blob": null,
@@ -158,12 +163,30 @@
       },
       {
         "base_blob": null,
-        "bytes": 4682,
+        "bytes": 4799,
         "candidate_state": "new",
         "ignored_by_repository_rule": false,
         "mode": "100644",
         "path": "docs/M3/parallel/P8-release-preparation/CP04_TEST_RECONCILIATION.md",
-        "sha256": "a4eed47b8b39a335d0d5c70d57a540265e3d3b15cbc24e7de5ad85f88408dc7a"
+        "sha256": "ebf5a58e113eeec5356ec6bdf0c861569661b955e906043354a9101037e5e470"
+      },
+      {
+        "base_blob": null,
+        "bytes": 4374,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/CP05_BOUNDED_HANDOFF.md",
+        "sha256": "e115a74db1e6c51df26c00ff94d1c439d486186f625822417d6ad9c77bdc73b6"
+      },
+      {
+        "base_blob": null,
+        "bytes": 7941,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/CP05_BOUNDED_HANDOFF_MANIFEST.json",
+        "sha256": "db3bb84e47f55adbde6b3cb4637300d26674a5d6a2e3b60e307080dba805ca15"
       },
       {
         "base_blob": null,
@@ -320,30 +343,30 @@
       },
       {
         "base_blob": "29a757f6b5014824fddd4793c9783982d22cadb8",
-        "bytes": 10844,
+        "bytes": 10969,
         "candidate_state": "modified",
         "ignored_by_repository_rule": false,
         "mode": "100644",
         "path": "docs/M3/parallel/P8-release-preparation/SOURCE_INVENTORY.md",
-        "sha256": "e9d9246e862007b99d8cf2abaeb73445cfab7b16bfecca792575656bd38de653"
+        "sha256": "ebc47bbb636547f7076e060718b2b2ac26d693bfe90e80d723ef84715fe15373"
       },
       {
         "base_blob": "ffa4f18ed6cada312fdfd709981d165e88fcd061",
-        "bytes": 10663,
+        "bytes": 11253,
         "candidate_state": "modified",
         "ignored_by_repository_rule": false,
         "mode": "100644",
         "path": "docs/M3/parallel/P8-release-preparation/STATUS.json",
-        "sha256": "d4817a50b4f1392df92eee62c37c2fb7aa463c2dfea3abd3713a6fe932a7a21f"
+        "sha256": "4c9a1a9e226b01dc566d3608663c40eebb44afb720de1376e849b4f25212f948"
       },
       {
         "base_blob": "48eafdb1ab7e5e3ab10667adaa4f344937ec3c01",
-        "bytes": 2465,
+        "bytes": 3155,
         "candidate_state": "modified",
         "ignored_by_repository_rule": false,
         "mode": "100644",
         "path": "docs/M3/parallel/P8-release-preparation/STATUS.md",
-        "sha256": "3d5f0b7678540b75cd01fe17d8e30d72a09b604a694c314d0b2607d19598a24e"
+        "sha256": "b3a266f32c5821f49949d4551e025735ed5cb7790173b7b09075e99595995ca8"
       },
       {
         "base_blob": null,
@@ -3101,12 +3124,12 @@
       },
       {
         "base_blob": null,
-        "bytes": 19914,
+        "bytes": 20825,
         "candidate_state": "new",
         "ignored_by_repository_rule": false,
         "mode": "100644",
         "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-07/D09_CP04_CLOSEOUT.json",
-        "sha256": "92f4c941251e419c0b997b1835e0b41208da5fc3d88c381be6c22ce51e8b88ba"
+        "sha256": "f4bca8146df32259cb54049561cbf24bc311bdaf9db255576816b1e71b62fa21"
       },
       {
         "base_blob": null,
@@ -3208,6 +3231,33 @@
         "sha256": "5d9a50f8eac2ae7bc05991d2e3909ee465b008e5625dcc28096dd8925d58888d"
       },
       {
+        "base_blob": null,
+        "bytes": 1454,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-10/D09_CP05_CLOSEOUT.json",
+        "sha256": "14712e6036b090db68f8a00bb4ff689681c4d083a9cb8d17682e5f8dd533e013"
+      },
+      {
+        "base_blob": null,
+        "bytes": 128,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-10/cp04_docs_after_cp05.command.txt",
+        "sha256": "86208ee48c43ef9cb194aa5b2c5bd7dbff9e3d0470cabd2f0accdecc56c00471"
+      },
+      {
+        "base_blob": null,
+        "bytes": 1372,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-10/cp04_docs_after_cp05.log",
+        "sha256": "dd801b9004e8c3dafc9e4a57dc1c2b949d6271718fb0cb3438d9b427ca115f1a"
+      },
+      {
         "base_blob": "ec9cde13ddaf3339e6f38bc4130b6cf1a964e2f1",
         "bytes": 967,
         "candidate_state": "inherited",
@@ -3218,12 +3268,12 @@
       },
       {
         "base_blob": null,
-        "bytes": 5909,
+        "bytes": 6187,
         "candidate_state": "new",
         "ignored_by_repository_rule": false,
         "mode": "100644",
         "path": "scripts/parallel/p8_release_preparation/build_cp04_candidate_manifest.py",
-        "sha256": "ef113ea93f017792a6ba37aaa816c6c61f2a90e240ccae05989a1a3d80866227"
+        "sha256": "3dd3bf6d342d4254cea688ef633205cfea707c3c84aa0c4b00e9040961645c23"
       },
       {
         "base_blob": null,
@@ -3990,9 +4040,14 @@
         "included_in_manifest": true,
         "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-09/cp04_documentation_final.log",
         "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-10/cp04_docs_after_cp05.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
       }
     ],
-    "listed_file_count": 370
+    "listed_file_count": 375
   },
   "session_declared_base_commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
   "test_evidence": "CP04_TEST_INVENTORY.json plus exact logs/JUnit files are enumerated. Repeated attempts and initial failed import are preserved, not silently overwritten."

@@ -1,0 +1,45 @@
+{
+  "authorization_basis": {
+    "authenticated_readback": "PASS",
+    "cp04_candidate_commit": "f1b8e9b15865ae616d792c2380109dce220e585e",
+    "cp04_manifest_sha256": "c33a7b82778fcc4b6e6e05d735a8b02550c82f5043537585ebe25385fde142a1",
+    "part_a": "PASS"
+  },
+  "bounded_handoff_manifest": {
+    "listed_files": 26,
+    "path": "CP05_BOUNDED_HANDOFF_MANIFEST.json"
+  },
+  "central_integration": false,
+  "deployment": false,
+  "directive": "09",
+  "final_package_readback": "PENDING",
+  "formal_cp04_acceptance": false,
+  "formal_cp05_acceptance": false,
+  "gate_sw_full": false,
+  "intended_final_disposition": "P8_BOUNDED_RELEASE_PREPARATION_COMPLETE_PENDING_INDEPENDENT_CENTRAL_REVIEW",
+  "m5_complete": false,
+  "owner_decisions_pending": [
+    "FINAL_DATABASE_ENGINE",
+    "BACKUP_STORAGE_LOCATION",
+    "BACKUP_ENCRYPTION_AND_KEY_CUSTODY",
+    "BACKUP_RETENTION",
+    "RPO",
+    "RTO",
+    "ACTUAL_BACKUP_SCHEDULE",
+    "PRODUCTION_RESTORE_AUTHORIZATION",
+    "DEPLOYMENT_PROFILE"
+  ],
+  "part": "B",
+  "physical_commissioning": false,
+  "production_release": false,
+  "production_runtime_qualified": false,
+  "schema_version": 1,
+  "scope": "documentation/evidence navigation and source-linked readiness handoff only",
+  "separate_approvals_pending": [
+    "FINAL_DEPLOYMENT_AND_RELEASE",
+    "MERGE_OR_TAG",
+    "EXTERNAL_TARGET_ACCESS",
+    "PHYSICAL_COMMISSIONING"
+  ],
+  "status": "BOUNDED_HANDOFF_PREPARED_PENDING_FINAL_PACKAGE_READBACK"
+}

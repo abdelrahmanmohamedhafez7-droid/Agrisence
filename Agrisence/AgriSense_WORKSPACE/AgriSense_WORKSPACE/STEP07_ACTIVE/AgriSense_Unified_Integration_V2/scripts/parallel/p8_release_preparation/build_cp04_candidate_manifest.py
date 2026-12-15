@@ -68,7 +68,7 @@ def main():
   for p in (PROJECT/prefix).rglob('*'):
    if p.is_file() and (p.suffix=='.pyc' or '__pycache__' in p.parts):
     rel=p.relative_to(PROJECT).as_posix();excluded.append({'path':rel,'reason':'ignored interpreter bytecode/cache; derived, non-source, non-evidence artifact; not required for reproduction'})
- manifest={'schema_version':1,'checkpoint':'P8_CP04','manifest_kind':'candidate package inventory; not central acceptance or production qualification',
+ manifest={'schema_version':1,'checkpoint':'P8_CP04_CP05_BOUNDED_HANDOFF','manifest_kind':'bounded CP04 closeout and CP05 handoff candidate; not Central acceptance or production qualification',
    'repository':{'name':'abdelrahmanmohamedhafez7-droid/Agrisence','repository_id':1465939392},
    'execution_ref':EXEC_REF,'branch_entry_subject':{'commit':BASE,'tree':'9367f34d82eeb11c41491ae0592214856eeb15dc','parent':'19648040635ee45b4d6f495fb492457848e160aa'},'session_declared_base_commit':'3649cc69e16ecd49d80ca08a0bf806738a1f888f','official_ref':{'name':OFFICIAL_REF,'must_remain_at':BASE,'advance_authorized':False},
    'scope':{'allowed_namespaces':list(PREFIXES),'candidate_file_count':len(rows),'listed_file_count':len(rows),
@@ -76,7 +76,8 @@ def main():
    'manifest_exclusions':{MANIFEST.relative_to(PROJECT).as_posix():'self-reference; active SHA-256 and byte length are in the post-publication identity receipt',
      RECEIPT.relative_to(PROJECT).as_posix():'post-publication readback receipt; records candidate commit/tree and manifest identity after authenticated remote readback'},
    'test_evidence':'CP04_TEST_INVENTORY.json plus exact logs/JUnit files are enumerated. Repeated attempts and initial failed import are preserved, not silently overwritten.',
-   'boundaries':{'central_integration':False,'production_runtime_qualification':False,'final_M5_acceptance':False,'deployment':False,'merge':False,'physical_validation':False,'CP05_authorized':False}}
+   'directive_09':{'part_a_cp04_gate':'PASS; authenticated readback recorded in evidence/P8-CP04/directive-09-attempt-07/D09_CP04_CLOSEOUT.json','cp05_scope':'bounded documentation/evidence handoff only'},
+   'boundaries':{'central_integration':False,'production_runtime_qualification':False,'final_M5_acceptance':False,'deployment':False,'merge':False,'physical_validation':False,'CP05_authorized':True,'CP05_formal_acceptance':False}}
  MANIFEST.write_text(json.dumps(manifest,indent=2,sort_keys=True)+'\n',encoding='utf-8')
  # Immediate independent digest/readback of every listed candidate file.
  loaded=json.loads(MANIFEST.read_text()); assert len(loaded['scope']['files'])==loaded['scope']['candidate_file_count']

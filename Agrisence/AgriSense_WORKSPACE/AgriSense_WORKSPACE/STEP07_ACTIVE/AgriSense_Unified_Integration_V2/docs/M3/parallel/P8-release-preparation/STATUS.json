@@ -1,7 +1,7 @@
 {
   "checkpoint": "P8_CP04_CLOSEOUT_AND_CP05_BOUNDED_HANDOFF",
   "directive": "Directive 09",
-  "disposition": "DIRECTIVE_09_PART_0_RECOVERED; PART_A_CP04_CLOSEOUT_IN_PROGRESS; CP05_NOT_STARTED",
+  "disposition": "DIRECTIVE_09_PART_A_PASS; CP05_BOUNDED_HANDOFF_PREPARED; FINAL_PACKAGE_READBACK_PENDING",
   "entry_subject": {
     "commit": "c1bcc253974691e0118d96453bb81d928b82bd27",
     "parent": "c9a8f9515e1dad7ab8e7bb6a2be3d4e55c204c62",
@@ -256,12 +256,23 @@
     "fresh_validation": "evidence/P8-CP04/directive-09-attempt-07/CP04_VALIDATION_REPORT.json",
     "independent_central_formal_acceptance": false,
     "official_p8_advanced": false,
+    "publication_readback": {
+      "commit": "f1b8e9b15865ae616d792c2380109dce220e585e",
+      "manifest_sha256": "c33a7b82778fcc4b6e6e05d735a8b02550c82f5043537585ebe25385fde142a1",
+      "parent": "c1bcc253974691e0118d96453bb81d928b82bd27",
+      "tree": "6522b5f55070100a9b930a0a8fd28ffc3fe411f5",
+      "verified_files": 370
+    },
     "record": "evidence/P8-CP04/directive-09-attempt-07/D09_CP04_CLOSEOUT.json",
-    "status": "PENDING_PUBLICATION_READBACK"
+    "status": "PASS"
   },
   "part_b_cp05_bounded_handoff": {
-    "authorization": "CONDITIONAL_ON_ALL_PART_A_PREDICATES",
-    "status": "NOT_STARTED"
+    "authorization": "AUTHORIZED_AFTER_ALL_PART_A_PREDICATES_AND_CP04_AUTHENTICATED_READBACK_PASSED",
+    "final_package_readback": "PENDING",
+    "handoff": "CP05_BOUNDED_HANDOFF.md",
+    "manifest": "CP05_BOUNDED_HANDOFF_MANIFEST.json",
+    "record": "evidence/P8-CP04/directive-09-attempt-10/D09_CP05_CLOSEOUT.json",
+    "status": "BOUNDED_HANDOFF_PREPARED"
   },
   "schema_version": 1,
   "separate_approvals_pending": [
