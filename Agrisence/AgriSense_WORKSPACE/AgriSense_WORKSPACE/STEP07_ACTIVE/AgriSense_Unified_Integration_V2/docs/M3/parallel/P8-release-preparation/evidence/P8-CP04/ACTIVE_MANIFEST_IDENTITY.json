@@ -1,37 +1,83 @@
 {
   "authenticated_remote_readback": {
-    "candidate_files_rehashed": 299,
-    "execution_ref_commit": "c9a8f9515e1dad7ab8e7bb6a2be3d4e55c204c62",
-    "ignored_artifacts_excluded": 9,
-    "ignored_evidence_included": 88,
-    "manifest_bytes": 140242,
-    "manifest_path": "docs/M3/parallel/P8-release-preparation/CP04_CANDIDATE_MANIFEST.json",
-    "manifest_sha256": "7b186e95cc4b1f6279f89966be085bac78a49c7481e25a613e34315c85af4a2e",
-    "method": "git push non-force followed by git ls-remote and git fetch from origin; FETCH_HEAD matched expected candidate commit. All manifest-listed blobs were read from the fetched commit and SHA-256, byte length and Git mode were independently compared.",
-    "official_p8_ref": {
-      "commit": "629ea02f6af32b5ebeeaf288c84c258a7fed4a95",
-      "expected_unchanged": true,
-      "name": "refs/heads/parallel/p8-m5-release-preparation"
-    },
-    "remote_candidate_parent": "b32703335a30bfc7c9b804e6e0eaadcf0a674984",
-    "remote_candidate_tree": "0087d7c1c135170524497c158507dcbc02700947"
+    "candidate_manifest_bytes": 176819,
+    "candidate_manifest_path": "docs/M3/parallel/P8-release-preparation/CP04_CANDIDATE_MANIFEST.json",
+    "candidate_manifest_path_count": 375,
+    "candidate_manifest_sha256": "52d68bffe0142679b87b8420db29e9c14fbd19153915fd46f6e002e3ba58e0bf",
+    "cp05_handoff_manifest_path": "docs/M3/parallel/P8-release-preparation/CP05_BOUNDED_HANDOFF_MANIFEST.json",
+    "cp05_handoff_manifest_path_count": 26,
+    "cp05_handoff_manifest_sha256": "711b8aad086b43243627c437a06b53c08f2eed790958b24a60b293593e3f59df",
+    "cp05_handoff_verified_paths": 26,
+    "method": "non-force push followed by authenticated git ls-remote and fetch; exact Git tree/blob/mode/byte-length/SHA-256 verification for every package-manifest path",
+    "status": "PASS",
+    "verified_paths": 375
+  },
+  "boundaries": {
+    "arena_python_qualified_p1_runtime": false,
+    "central_integration": false,
+    "deployment": false,
+    "external_target_access": false,
+    "gate_sw_full": false,
+    "m5_complete": false,
+    "merge_or_tag": false,
+    "native_runtime_recovery": false,
+    "owner_database_access": false,
+    "package_installation": false,
+    "physical_commissioning": false,
+    "production_release": false,
+    "production_runtime_qualified": false
   },
   "candidate_subject": {
-    "base_entry_commit": "629ea02f6af32b5ebeeaf288c84c258a7fed4a95",
-    "base_entry_tree": "9367f34d82eeb11c41491ae0592214856eeb15dc",
-    "commit": "c9a8f9515e1dad7ab8e7bb6a2be3d4e55c204c62",
-    "parent": "b32703335a30bfc7c9b804e6e0eaadcf0a674984",
-    "tree": "0087d7c1c135170524497c158507dcbc02700947"
+    "commit": "bed7b9bb2b515396a950d196f28fa4ee71792f80",
+    "parent": "e604992266f8b2ab1b2f5ddacdd062c8679dc5b1",
+    "tree": "0e140df52cc757da17890862e89d0ab58dbce5b3"
   },
-  "checkpoint": "P8_CP04",
-  "disposition": "CP04 documentation candidate published to the current Arena execution branch. This readback does not constitute Central acceptance of CP04, central integration, production/runtime qualification, final M5 acceptance, deployment, merge, or physical validation. CP05 remains unauthorized.",
+  "checkpoint": "P8_CP04_CP05_BOUNDED_HANDOFF",
   "execution_ref": "refs/heads/arena/21be6054-agrisence",
-  "manifest_scope": "299 explicitly listed candidate files; manifest and this post-publication receipt are the two declared exclusions. 88 ignored-by-rule test/evidence logs are explicitly listed and included. Nine interpreter-cache artifacts are explicitly path-enumerated as excluded.",
-  "readback_utc": "2026-12-15T00:10:33.301125+00:00",
-  "record_type": "post-publication authenticated candidate readback; excluded from CP04_CANDIDATE_MANIFEST.json to avoid circular identity",
+  "final_disposition": "P8_BOUNDED_RELEASE_PREPARATION_COMPLETE_PENDING_INDEPENDENT_CENTRAL_REVIEW",
+  "official_p8_ref": {
+    "advanced": false,
+    "commit": "629ea02f6af32b5ebeeaf288c84c258a7fed4a95",
+    "name": "refs/heads/parallel/p8-m5-release-preparation",
+    "unchanged": true
+  },
+  "owner_decisions_pending": [
+    "FINAL_DATABASE_ENGINE",
+    "BACKUP_STORAGE_LOCATION",
+    "BACKUP_ENCRYPTION_AND_KEY_CUSTODY",
+    "BACKUP_RETENTION",
+    "RPO",
+    "RTO",
+    "ACTUAL_BACKUP_SCHEDULE",
+    "PRODUCTION_RESTORE_AUTHORIZATION",
+    "DEPLOYMENT_PROFILE"
+  ],
+  "part_a_cp04_closeout": {
+    "candidate_manifest_sha256": "c33a7b82778fcc4b6e6e05d735a8b02550c82f5043537585ebe25385fde142a1",
+    "candidate_readback_commit": "f1b8e9b15865ae616d792c2380109dce220e585e",
+    "cp04_formal_acceptance": false,
+    "manifest_paths_verified": 370,
+    "status": "PASS"
+  },
+  "part_b_cp05_bounded_handoff": {
+    "candidate_readback_commit": "e604992266f8b2ab1b2f5ddacdd062c8679dc5b1",
+    "closeout_status_commit": "bed7b9bb2b515396a950d196f28fa4ee71792f80",
+    "cp05_formal_acceptance": false,
+    "manifest_paths_verified": 375,
+    "status": "PASS"
+  },
+  "receipt_commit_note": "This receipt is excluded from the package manifest to avoid circular identity. It is committed as a receipt-only follow-up whose parent is candidate_subject.commit; its own commit identity is read back from the remote ref and reported separately.",
+  "record_type": "post-publication authenticated final package readback receipt",
   "repository": {
     "name": "abdelrahmanmohamedhafez7-droid/Agrisence",
-    "repository_id": 1465939392
+    "repository_id": 1465939392,
+    "visibility": "public"
   },
-  "schema_version": 1
+  "schema_version": 1,
+  "separate_approvals_pending": [
+    "FINAL_DEPLOYMENT_AND_RELEASE",
+    "MERGE_OR_TAG",
+    "EXTERNAL_TARGET_ACCESS",
+    "PHYSICAL_COMMISSIONING"
+  ]
 }
