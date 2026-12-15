@@ -1,0 +1,51 @@
+# Directive 04 — RESUME 01 recovery receipt (Case A: local environment survived)
+# Recorded 2026-12-15 (UTC) after sandbox reset to initial base 3649cc69.
+entry_base_commit=3649cc69e16ecd49d80ca08a0bf806738a1f888f
+recovered_published_head=aa043b904ff5821ee6fb8fe30856edecd276d8e2
+recovered_published_tree=b448b376646225e5689f1faeca597ceb2bbccdad
+recovered_published_parent=a83a5fcbdb99ce7a02f02fcfebd5d63ad0605e76
+official_ref=parallel/p5-g01-storage-auth
+execution_ref=arena/f5cabea4-agrisence
+official_ref_at_recovery=aa043b904ff5821ee6fb8fe30856edecd276d8e2
+execution_ref_at_recovery=aa043b904ff5821ee6fb8fe30856edecd276d8e2
+backup_ref=refs/backup/recovery-pre-a1043=3649cc69e16ecd49d80ca08a0bf806738a1f888f
+branch_chain=5c2602786f454da8815ccc84c6067a756c2faa04 -> 7ea1a98c578033982e84122e323b7dd9593faf51 -> a83a5fcbdb99ce7a02f02fcfebd5d63ad0605e76 -> aa043b904ff5821ee6fb8fe30856edecd276d8e2
+recovery_case=A (working tree carried the 6 unpublished CP04 modules; recovery patch NOT re-applied)
+recovery_artifact=/tmp/arena-coding-uploads/P5_CP04_unpublished_recovery_only.txt
+recovery_artifact_bytes=174359
+recovery_artifact_sha256=a15dc85cd21113f1d081128d2660fa206c949533e689ae3405330f95170675f4
+recovery_artifact_expected_sha256=a15dc85cd21113f1d081128d2660fa206c949533e689ae3405330f95170675f4
+recovery_artifact_match=true
+recovery_artifact_applied_to_repo=false
+published_manifest_entries_at_recovery=200
+published_manifest_sha256_at_recovery=03a8f5671304aa1da1af0c30b5d50b79994faa06efaa0da61fb49fec4c949cda
+working_tree_vs_published_head=byte-identical for all 201 published files (0 mismatches)
+# Recovered CP04 modules (sha256 verified EXACT against the recovery artifact manifest)
+cp04_a6_adoption.py sha256=06152fab99f2140f5d6fe6105bbc294f848742c2b5eba1460c205e7f89d7f9fa match=true
+cp04_backup.py sha256=e255d1892b0e96aab79cb458847bb38f55241b92699fd0d34564e2a4dc96c370 match=true
+cp04_backup_controls.py sha256=317793ef5909e6715f56bbad527af6576c7ee4fa047cd4948da05927de000f4e match=true
+cp04_history.py sha256=911b6e0856683b7a5e1636a27243d7b8e742a3660db6890a2b220436dc68012a match=true
+cp04_interface.py sha256=56794ca42d71a92be26f821dfedf9280d97dab36602683f95a3ed682713f6b19 match=true
+cp04_restore.py sha256=032f0cc8a59ccccf8ca5e97c3469842897667c694e74ff458ed73bb8057f3164 match=true
+# Runtime restored (bounded disposable venv, repo-pinned deps only)
+runtime_os=Debian GNU/Linux 12 (bookworm)
+runtime_arch=x86_64
+runtime_kernel=Linux 6.1.158+ x86_64
+runtime_python=/tmp/p5venv/bin/python (CPython 3.11.2)
+runtime_sqlite=3.40.1
+runtime_openssl=OpenSSL 3.0.20
+runtime_pytest=9.2.0
+runtime_rfc8785=0.1.4
+runtime_pip_freeze=iniconfig==2.3.1, packaging==26.4, pluggy==1.7.0, Pygments==2.21.0, pytest==9.2.0, rfc8785==0.1.4
+# Control re-execution on recovered source (smoke, NOT final CP04 evidence)
+backup_controls=7/7 passed
+history_controls=8/8 passed
+a6_reconcile_actual_cp04_artifacts all_passed=true (49 attestations)
+# Status after recovery
+CP04_STATUS=IN_PROGRESS
+CP04_RECOVERED_SOURCE=PERSISTED_UNQUALIFIED (committed this increment; tests/causal/runner/docs/evidence pending)
+CP05_AUTHORIZATION=false
+MERGE_AUTHORIZATION=false
+CENTRAL_INTEGRATION_AUTHORIZATION=false
+PRODUCTION_AUTHORIZATION=false
+OWNER_DATABASE_AUTHORIZATION=false
