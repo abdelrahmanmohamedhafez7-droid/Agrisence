@@ -1141,7 +1141,7 @@
   "final_acceptance": "PENDING_AT_AUTHORIZATION_SNAPSHOT; current disposition is recorded in directive_06_r3_closeout",
   "authorization_snapshot_status": "HISTORICAL_PRE_RUN_SNAPSHOT; superseded by directive_06_r3_closeout"
  },
- "current_d06_r3_manifest_coverage_expected": 2211,
+ "current_d06_r3_manifest_coverage_expected": 2212,
  "cpu_negative_control": "PASS: incompatible CPU policy rejected (1 passed, 0 skipped); CP05/07; no model execution",
  "directive_06_r3_closeout": {
   "decision_id": "P6_D06_R3_RUNTIME_ADJUDICATION_01",
@@ -1322,27 +1322,35 @@
    "Events remain proposal-only; retention remains dry-run-only"
   ],
   "publication": {
-   "status": "PENDING_NON_FORCE_PUSH_AND_AUTHENTICATED_READBACK",
+   "status": "INITIAL_PACKET_NON_FORCE_PUSHED_AND_AUTHENTICATED_READBACK_VERIFIED; THIS_FOLLOWUP_PUBLISHES_READBACK_RECORD_AND_REFRESHED_MANIFEST",
    "execution_ref": "refs/heads/arena/05177125-agrisence",
+   "initial_packet_commit": "c87d0c5358d8cdb1c94c84fba9889ccfeb1ccfc3",
+   "initial_packet_tree": "22b76e8831ad94203ce7fb3492e3f7b6d8587ad8",
+   "readback_record": {
+    "path": "evidence/CP05/31_D06R3_PUBLICATION_READBACK.txt",
+    "bytes": 2100,
+    "sha256": "d7b558c14d09326a086e1429f9a87ff1510d4c1caa3e8e0dfa17492d7f503202"
+   },
+   "initial_manifest_entries": 2211,
+   "followup_manifest_entries": 2212,
    "protected_official_ref": "refs/heads/parallel/p6-g03-camera-inference",
-   "protected_official_head": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
-   "readback_record_planned": "evidence/CP05/31_D06R3_PUBLICATION_READBACK.txt"
+   "protected_official_head": "3649cc69e16ecd49d80ca08a0bf806738a1f888f"
   },
   "manifest": {
    "path": "docs/M3/parallel/P6-camera-inference/HANDOFF_MANIFEST.json",
-   "entry_count": 2211,
-   "coverage": "2211/2211",
+   "entry_count": 2212,
+   "coverage": "2212/2212",
    "generated_from": "staged Git index blobs using p6_manifest_tool.py --ref INDEX",
    "verification": "PASS: no missing/unexpected/forbidden paths or hash/byte/blob mismatches",
    "manifest_self_hashed": false,
-   "snapshot": "pre-readback packet publication; refreshed after adding CP05/31"
+   "refresh_includes_readback_record": true
   },
   "handoff_identity": {
    "path": "docs/M3/parallel/P6-camera-inference/FINAL_CENTRAL_HANDOFF.md",
-   "bytes": 19859,
-   "sha256": "21b96235696a8618ba364fc720ccb1722a58fd44e03a2cc080ca3a22fb5d7baf",
-   "git_blob_sha1": "7d28ea31b8c74abf37cf8c82ad6159f44bb9bc6a"
+   "bytes": 20170,
+   "sha256": "6adc5ec698934796a185594ea272d4f29ebc7a52f59a01d2bd09f07d8a461110",
+   "git_blob_sha1": "3057ebb9b9afe93f129ccd13aa980807333ace20"
   }
  },
- "current_d06_r3_manifest_coverage_verified": 2211
+ "current_d06_r3_manifest_coverage_verified": 2212
 }

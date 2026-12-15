@@ -1,0 +1,22 @@
+P6 D06-R3 — PACKET PUBLICATION AND AUTHENTICATED REMOTE READBACK
+=================================================================
+
+readback_utc=2026-12-15T15:44:02Z
+repository=abdelrahmanmohamedhafez7-droid/Agrisence
+published_ref=refs/heads/arena/05177125-agrisence
+publication_method=git push origin arena/05177125-agrisence (non-force)
+push_result=PASS; fast-forward f0b1909ff92024321634932f0ffd7a2d8fdf2f32 -> c87d0c5358d8cdb1c94c84fba9889ccfeb1ccfc3
+
+Authenticated remote readback:
+- `git ls-remote` returned `c87d0c5358d8cdb1c94c84fba9889ccfeb1ccfc3` for the execution ref.
+- A fresh `git fetch --no-tags origin refs/heads/arena/05177125-agrisence` set FETCH_HEAD to the same commit.
+- Fetched commit tree: `22b76e8831ad94203ce7fb3492e3f7b6d8587ad8`.
+- The four core packet files fetched from FETCH_HEAD are byte-identical to the published working-tree files:
+  - `docs/M3/parallel/P6-camera-inference/STATUS.md`: 42,690 bytes; SHA-256 `788a5038e93d39f2e278195974dd2d667e00f0a9feced10153d61aa25762619e`.
+  - `docs/M3/parallel/P6-camera-inference/STATUS.json`: 58,972 bytes; SHA-256 `81287e862beb7758c6e79c7263907dd7ba999c33b113962ee8d9645a878babf3`.
+  - `docs/M3/parallel/P6-camera-inference/FINAL_CENTRAL_HANDOFF.md`: 19,859 bytes; SHA-256 `21b96235696a8618ba364fc720ccb1722a58fd44e03a2cc080ca3a22fb5d7baf`.
+  - `docs/M3/parallel/P6-camera-inference/HANDOFF_MANIFEST.json`: 1,004,141 bytes; SHA-256 `20fb40c0397c8a86653e6502bc9610234897bc706c2cc33180ccfab8f166c826`.
+- Manifest verification was run against fetched commit `FETCH_HEAD`: PASS, 2,211/2,211 expected P6 namespace paths; zero missing, unexpected, forbidden, hash, byte-count, or Git-blob mismatches.
+- Protected official ref `refs/heads/parallel/p6-g03-camera-inference` remains `3649cc69e16ecd49d80ca08a0bf806738a1f888f`; it was not advanced.
+
+This file records readback of the initial complete closeout packet commit. The subsequent follow-up publication adds this readback record, updates publication status, and refreshes the index-derived manifest. The final execution-ref head is verified again after that follow-up push.
