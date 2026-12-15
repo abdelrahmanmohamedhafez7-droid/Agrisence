@@ -1,4 +1,16 @@
 {
+  "authenticated_publication_readback": {
+    "allowed_tree_paths_verified": 405,
+    "commit": "d53b77256aea84eed5017c293d39edcdc58750ec",
+    "manifest_files_verified": 403,
+    "manifest_sha256": "c46f9f60440ef69dee0347479b97da195b69a3883c4f8f728c8b5c586454607d",
+    "official_p8_commit_unchanged": "629ea02f6af32b5ebeeaf288c84c258a7fed4a95",
+    "official_p8_ref": "refs/heads/parallel/p8-m5-release-preparation",
+    "parent": "edfed691032870a62ccebd95783ed43d301f5d5b",
+    "readback_authenticated": true,
+    "ref": "refs/heads/arena/21be6054-agrisence",
+    "tree": "567fbe6a819561f45116befcdd870a0a8793435a"
+  },
   "candidate_commit_at_audit": "edfed691032870a62ccebd95783ed43d301f5d5b",
   "candidate_tree_at_audit": "589077c7ff7f22534c6d699dc1ec60f5ab686b32",
   "current_prepublication_audit": {
@@ -37,5 +49,6 @@
     "ref": "refs/heads/arena/21be6054-agrisence",
     "tree": "b9864dd9c7e3597f4ebd5b8136473143c1f18a68"
   },
+  "receipt_note": "This receipt is intentionally outside canonical manifest membership to avoid circular digesting. It authenticates the latest tested published subject; the receipt-only follow-up commit is independently discoverable as the execution-ref tip.",
   "status": "PASS"
 }
