@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="p7_alerts_notifications.cp02_mutation_trusted_scope_authorization_bypass_baseline" tests="1" failures="0" errors="0" skipped="0" time="0.014435">
+  <testcase classname="test_cp02_lifecycle.CP02LifecycleControlTests" name="test_C13_tenant_resource_and_actor_scope_isolation_fail_closed" time="0.014435">
+  </testcase>
+</testsuite>

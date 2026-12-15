@@ -87,14 +87,14 @@ class JUnitTextResult(unittest.TextTestResult):
         self._record(test, "unexpected_success", "unexpected success", "UnexpectedSuccess")
 
 
-def _write_junit(path: Path, result: JUnitTextResult) -> None:
+def _write_junit(path: Path, result: JUnitTextResult, suite_name: str) -> None:
     failures = sum(case["outcome"] == "failure" for case in result.cases)
     errors = sum(case["outcome"] == "error" for case in result.cases)
     skipped = sum(case["outcome"] == "skipped" for case in result.cases)
     elapsed = sum(case["time"] for case in result.cases)
     lines = [
         '<?xml version="1.0" encoding="UTF-8"?>',
-        (f'<testsuite name="p7_alerts_notifications.cp01" tests="{len(result.cases)}" '
+        (f'<testsuite name="{html.escape(suite_name, quote=True)}" tests="{len(result.cases)}" '
          f'failures="{failures}" errors="{errors}" skipped="{skipped}" '
          f'time="{elapsed:.6f}">'),
     ]
@@ -123,27 +123,56 @@ def _write_junit(path: Path, result: JUnitTextResult) -> None:
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--junit", required=True, help="write a JUnit XML report at this path")
+    parser.add_argument("--junit-suite", default="p7_alerts_notifications.dedicated",
+                        help="JUnit testsuite name (default: %(default)s)")
+    parser.add_argument(
+        "--group",
+        choices=("cp01_regression", "cp02_controls", "cp02_r1_corrections", "dedicated", "complete"),
+        default="dedicated",
+        help="bounded suite selection; dedicated preserves the historical 65-node group",
+    )
     parser.add_argument("--test", help="optional unittest load name for one exact node")
     args = parser.parse_args(argv)
 
+    if args.test and args.group != "dedicated":
+        parser.error("--test cannot be combined with a named --group")
     if args.test:
         suite = unittest.defaultTestLoader.loadTestsFromName(args.test)
         mode = f"single-node:{args.test}"
+    elif args.group == "cp01_regression":
+        suite = unittest.TestSuite((
+            unittest.defaultTestLoader.loadTestsFromName("test_adapter"),
+            unittest.defaultTestLoader.loadTestsFromName("test_r1_seams"),
+        ))
+        mode = "cp01-preserved-45-node-regression"
+    elif args.group == "cp02_controls":
+        suite = unittest.defaultTestLoader.loadTestsFromName("test_cp02_lifecycle")
+        mode = "cp02-c01-c20-controls"
+    elif args.group == "cp02_r1_corrections":
+        suite = unittest.defaultTestLoader.loadTestsFromName("test_cp02_r1")
+        mode = "cp02-r1-finite-correction-controls"
+    elif args.group == "dedicated":
+        suite = unittest.TestSuite((
+            unittest.defaultTestLoader.loadTestsFromName("test_adapter"),
+            unittest.defaultTestLoader.loadTestsFromName("test_r1_seams"),
+            unittest.defaultTestLoader.loadTestsFromName("test_cp02_lifecycle"),
+        ))
+        mode = "historical-dedicated-65-node-regression"
     else:
         suite = unittest.defaultTestLoader.discover(
             start_dir=str(TEST_ROOT), pattern="test_*.py", top_level_dir=str(TEST_ROOT)
         )
-        mode = "dedicated-discovery"
+        mode = "complete-discovery-including-cp02-r1"
 
     junit_path = Path(args.junit).resolve()
-    print(f"P7_CP01_TEST_MODE={mode}")
+    print(f"P7_TEST_MODE={mode}")
     print(f"PYTHON={sys.executable}")
     print(f"PYTHON_VERSION={sys.version.split()[0]}")
     print(f"TEST_ROOT={TEST_ROOT}")
     print(f"JUNIT={junit_path}")
     runner = unittest.TextTestRunner(stream=sys.stdout, verbosity=2, resultclass=JUnitTextResult)
     result = runner.run(suite)
-    _write_junit(junit_path, result)
+    _write_junit(junit_path, result, args.junit_suite)
     print(f"NODE_COUNT={len(result.cases)}")
     print(f"FAILURES={len(result.failures)}")
     print(f"ERRORS={len(result.errors)}")

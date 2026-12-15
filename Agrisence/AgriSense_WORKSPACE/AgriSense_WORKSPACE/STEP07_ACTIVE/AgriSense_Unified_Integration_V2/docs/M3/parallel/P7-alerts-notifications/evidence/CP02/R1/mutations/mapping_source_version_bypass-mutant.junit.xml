@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="p7_alerts_notifications.cp02_mutation_mapping_source_version_bypass_mutant" tests="1" failures="1" errors="0" skipped="0" time="0.009904">
+  <testcase classname="test_cp02_r1.CP02R1FiniteCorrectionTests" name="test_R1_02_mappings_bind_source_ref_version_blob_and_provenance [mismatch=1]" time="0.009904">
+    <failure type="AssertionError" message="Traceback (most recent call last):
+  File &quot;/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications/test_cp02_r1.py&quot;, line 323, in test_R1_02_mappings_bind_source_ref_version_blob_and_provenance
+    with self.assertRaises(PolicyMappingRefused):
+AssertionError: PolicyMappingRefused not raised
+">Traceback (most recent call last):
+  File &quot;/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications/test_cp02_r1.py&quot;, line 323, in test_R1_02_mappings_bind_source_ref_version_blob_and_provenance
+    with self.assertRaises(PolicyMappingRefused):
+AssertionError: PolicyMappingRefused not raised
+</failure>
+  </testcase>
+</testsuite>

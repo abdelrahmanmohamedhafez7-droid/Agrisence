@@ -1,0 +1,27 @@
+P7_TEST_MODE=single-node:test_cp02_r1.CP02R1FiniteCorrectionTests.test_R1_02_unrelated_clocks_are_unordered_but_valid_newer_clock_can_resolve_and_recur
+PYTHON=/tmp/p7-r1-final-qualification/venv/bin/python
+PYTHON_VERSION=3.11.2
+TEST_ROOT=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications
+JUNIT=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP02/R1/mutations/source_clock_ordering_bypass-mutant.junit.xml
+test_R1_02_unrelated_clocks_are_unordered_but_valid_newer_clock_can_resolve_and_recur (test_cp02_r1.CP02R1FiniteCorrectionTests.test_R1_02_unrelated_clocks_are_unordered_but_valid_newer_clock_can_resolve_and_recur) ... FAIL
+
+======================================================================
+FAIL: test_R1_02_unrelated_clocks_are_unordered_but_valid_newer_clock_can_resolve_and_recur (test_cp02_r1.CP02R1FiniteCorrectionTests.test_R1_02_unrelated_clocks_are_unordered_but_valid_newer_clock_can_resolve_and_recur)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications/test_cp02_r1.py", line 369, in test_R1_02_unrelated_clocks_are_unordered_but_valid_newer_clock_can_resolve_and_recur
+    self.assertEqual(unrelated_fault.decision, "UNORDERED_SOURCE_CLOCK_PRESERVED")
+AssertionError: 'SEVERITY_ESCALATED' != 'UNORDERED_SOURCE_CLOCK_PRESERVED'
+- SEVERITY_ESCALATED
++ UNORDERED_SOURCE_CLOCK_PRESERVED
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.019s
+
+FAILED (failures=1)
+NODE_COUNT=1
+FAILURES=1
+ERRORS=0
+SKIPPED=0
+EXIT_CODE=1

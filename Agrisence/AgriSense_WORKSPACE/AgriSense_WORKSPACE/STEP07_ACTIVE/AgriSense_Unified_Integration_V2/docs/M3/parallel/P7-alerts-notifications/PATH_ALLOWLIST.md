@@ -18,3 +18,11 @@ The P7 docs, scripts, and tests namespaces were absent in the entry tree. No fil
 - Git fetch/deepen/unshallow actions were read-only history retrieval in local Git metadata. CP01 did not move P7/Central refs; historical snapshots and ancestry are preserved in `evidence/CP01/`.
 - The literal untracked paths `.../STATUS.md` and `...R1_SOURCE_COVERAGE_MATRIX.md` were verified to contain only `...`, archived byte-for-byte in `evidence/R1/UNEXPECTED_PATHS_RECOVERY.md`, then removed; neither entered the index or manifest.
 - Final R1 allowlist verification reports zero changed paths outside the three roots. The allowlist is a write-scope boundary, not proof of G04 acceptance or production qualification. Any later changed path outside these subtrees is a stop-and-review condition.
+
+## Directive 05 CP02 write boundary
+
+Directive 05 extended work only within the same three roots: `docs/M3/parallel/P7-alerts-notifications/**`, `scripts/parallel/p7_alerts_notifications/**`, and `tests/parallel/p7_alerts_notifications/**`. CP02 added the isolated synthetic-only lifecycle candidate, its dedicated tests/qualification driver, and CP02 evidence. Production/shared routes, workers, databases/migrations, registries, dependencies, central docs, other lanes, CI/release/deployment, and physical paths remain read-only. The two untracked historical R1 recovery patches are deliberately excluded from staging, manifests, and publication; fresh before/after protected-ref snapshots are recorded under `evidence/CP02/`.
+
+## Directive 06 CP02-R1 write and publication boundary
+
+Directive 06 keeps the exact same three active-root allowlist and authorizes only finite CP02-R1 corrections, their isolated tests/qualification evidence, a separate R1 manifest envelope, and scoped publication of the qualified increment to `refs/heads/arena/f1a30657-agrisence` without force. The official `refs/heads/parallel/p7-g04-alerts-notifications` must remain at accepted CP01 unless separately authorized. CP03/CP04/CP05, production/shared paths, canonical-runtime changes, Central integration, PR/merge, and physical paths remain outside scope. The pre-R1 CP02 manifest and its artifacts are byte-preserved. Both historical R1 recovery patches remain untracked, unstaged, and excluded from the current manifest and any publication.

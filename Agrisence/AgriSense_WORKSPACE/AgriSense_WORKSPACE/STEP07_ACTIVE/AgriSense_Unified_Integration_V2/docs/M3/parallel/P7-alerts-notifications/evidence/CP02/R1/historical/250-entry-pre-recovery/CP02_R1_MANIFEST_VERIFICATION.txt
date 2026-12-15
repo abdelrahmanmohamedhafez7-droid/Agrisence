@@ -1,0 +1,58 @@
+P7_CP02_R1_HANDOFF_MANIFEST_VERIFICATION
+{
+  "P7_CP02_R1_MANIFEST_VERIFICATION": "PASS",
+  "changed_paths_outside_allowlist": 0,
+  "checkpoint": "P7_CP02_R1_FINITE_CORRECTION",
+  "current_pointer_path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP02/CURRENT_HANDOFF_MANIFEST.json",
+  "manifest_entries_verified": 250,
+  "manifest_entry_failures": 0,
+  "manifest_path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP02/CP02_R1_HANDOFF_MANIFEST.json",
+  "manifest_sha256": "2ee2924f827adc81430db1f6686b623239ee0f422b206b5e1ecff36428ab79cb",
+  "namespace_readback_count": 3,
+  "namespace_readback_expected": 3,
+  "namespaces": [
+    "docs/M3/parallel/P7-alerts-notifications",
+    "scripts/parallel/p7_alerts_notifications",
+    "tests/parallel/p7_alerts_notifications"
+  ],
+  "preserved_pre_r1_manifest_artifacts": [
+    {
+      "bytes": 51649,
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP02/CP02_HANDOFF_MANIFEST.json",
+      "preserved_byte_identically": true,
+      "sha256": "cc4af2b5cdd87a8fb02e8cb324c14be5c3ecb9f64df1016cfe99f553ed6545e3"
+    },
+    {
+      "bytes": 224,
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP02/CP02_HANDOFF_MANIFEST_SHA256.txt",
+      "preserved_byte_identically": true,
+      "sha256": "28d796f0e409b003bc47b7a5052199bbfab96e00847f9c202a063d420e07b6aa"
+    },
+    {
+      "bytes": 1391,
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP02/CP02_MANIFEST_VERIFICATION.txt",
+      "preserved_byte_identically": true,
+      "sha256": "15007038cee14981c0ef846fe792e6557b22e8f5307e68372cd8674ea8b908b0"
+    }
+  ],
+  "recovery_sidecars_preserved_untracked": [
+    {
+      "bytes": 537018,
+      "git_status": "??",
+      "manifest_included": false,
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/R1/R1_RECOVERY_EXPORT.patch",
+      "sha256": "c3a72514efc55ed55335dacfe360d4a26f36489cb9e11bb7557d1a8ce56d701b",
+      "tracked_or_staged": false
+    },
+    {
+      "bytes": 623192,
+      "git_status": "??",
+      "manifest_included": false,
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/R1/R1_FINAL_QUALIFICATION_RECOVERY_EXPORT.patch",
+      "sha256": "801d1e840f4a8578cde34614d4ada0f5b1adf78fc077d4fe1c70fe5d6b825a44",
+      "tracked_or_staged": false
+    }
+  ],
+  "self_hash_included": false,
+  "verified_at_utc": "2026-12-15T00:14:40.045632+00:00"
+}

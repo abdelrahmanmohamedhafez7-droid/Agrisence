@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="p7_alerts_notifications.cp02_r1_finite_corrections" tests="7" failures="0" errors="0" skipped="0" time="0.221230">
+  <testcase classname="test_cp02_r1.CP02R1FiniteCorrectionTests" name="test_R1_01_versioned_fixture_mappings_cover_degradation_families" time="0.062393">
+  </testcase>
+  <testcase classname="test_cp02_r1.CP02R1FiniteCorrectionTests" name="test_R1_02_mappings_bind_source_ref_version_blob_and_provenance" time="0.007052">
+  </testcase>
+  <testcase classname="test_cp02_r1.CP02R1FiniteCorrectionTests" name="test_R1_02_unrelated_clocks_are_unordered_but_valid_newer_clock_can_resolve_and_recur" time="0.035165">
+  </testcase>
+  <testcase classname="test_cp02_r1.CP02R1FiniteCorrectionTests" name="test_R1_03_fixture_time_consistency_gates_open_escalate_and_recovery" time="0.034222">
+  </testcase>
+  <testcase classname="test_cp02_r1.CP02R1FiniteCorrectionTests" name="test_R1_03_invalid_and_unavailable_source_timing_never_authorizes_state" time="0.021661">
+  </testcase>
+  <testcase classname="test_cp02_r1.CP02R1FiniteCorrectionTests" name="test_R1_04_consumer_reads_and_aggregates_are_isolated_between_two_tenants" time="0.044707">
+  </testcase>
+  <testcase classname="test_cp02_r1.CP02R1FiniteCorrectionTests" name="test_R1_04_every_read_boundary_requires_all_five_scope_dimensions" time="0.016030">
+  </testcase>
+</testsuite>

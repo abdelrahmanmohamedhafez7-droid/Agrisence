@@ -1,0 +1,27 @@
+P7_TEST_MODE=single-node:test_cp02_lifecycle.CP02LifecycleControlTests.test_C05_exact_replay_is_suppressed_without_new_event_or_audit
+PYTHON=/tmp/p7-r1-final-qualification/venv/bin/python
+PYTHON_VERSION=3.11.2
+TEST_ROOT=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications
+JUNIT=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP02/R1/mutations/deduplication_bypass-mutant.junit.xml
+test_C05_exact_replay_is_suppressed_without_new_event_or_audit (test_cp02_lifecycle.CP02LifecycleControlTests.test_C05_exact_replay_is_suppressed_without_new_event_or_audit) ... FAIL
+
+======================================================================
+FAIL: test_C05_exact_replay_is_suppressed_without_new_event_or_audit (test_cp02_lifecycle.CP02LifecycleControlTests.test_C05_exact_replay_is_suppressed_without_new_event_or_audit)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications/test_cp02_lifecycle.py", line 384, in test_C05_exact_replay_is_suppressed_without_new_event_or_audit
+    self.assertEqual(replay.decision, "REPLAY_SUPPRESSED")
+AssertionError: 'REPLAY_ADMITTED_NOT_SUPPRESSED' != 'REPLAY_SUPPRESSED'
+- REPLAY_ADMITTED_NOT_SUPPRESSED
++ REPLAY_SUPPRESSED
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.016s
+
+FAILED (failures=1)
+NODE_COUNT=1
+FAILURES=1
+ERRORS=0
+SKIPPED=0
+EXIT_CODE=1

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="p7_alerts_notifications.cp02_mutation_deduplication_bypass_mutant" tests="1" failures="1" errors="0" skipped="0" time="0.013758">
+  <testcase classname="test_cp02_lifecycle.CP02LifecycleControlTests" name="test_C05_exact_replay_is_suppressed_without_new_event_or_audit" time="0.013758">
+    <failure type="AssertionError" message="Traceback (most recent call last):
+  File &quot;/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications/test_cp02_lifecycle.py&quot;, line 345, in test_C05_exact_replay_is_suppressed_without_new_event_or_audit
+    self.assertEqual(replay.decision, &quot;REPLAY_SUPPRESSED&quot;)
+AssertionError: &#x27;REPLAY_ADMITTED_NOT_SUPPRESSED&#x27; != &#x27;REPLAY_SUPPRESSED&#x27;
+- REPLAY_ADMITTED_NOT_SUPPRESSED
++ REPLAY_SUPPRESSED
+
+">Traceback (most recent call last):
+  File &quot;/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications/test_cp02_lifecycle.py&quot;, line 345, in test_C05_exact_replay_is_suppressed_without_new_event_or_audit
+    self.assertEqual(replay.decision, &quot;REPLAY_SUPPRESSED&quot;)
+AssertionError: &#x27;REPLAY_ADMITTED_NOT_SUPPRESSED&#x27; != &#x27;REPLAY_SUPPRESSED&#x27;
+- REPLAY_ADMITTED_NOT_SUPPRESSED
++ REPLAY_SUPPRESSED
+
+</failure>
+  </testcase>
+</testsuite>

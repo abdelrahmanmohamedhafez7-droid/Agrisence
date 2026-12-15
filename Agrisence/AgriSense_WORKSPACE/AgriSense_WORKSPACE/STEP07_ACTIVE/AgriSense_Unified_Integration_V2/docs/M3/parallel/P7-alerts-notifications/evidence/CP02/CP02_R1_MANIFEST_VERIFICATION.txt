@@ -1,0 +1,181 @@
+P7_CP02_R1_HANDOFF_MANIFEST_VERIFICATION
+{
+  "P7_CP02_R1_MANIFEST_VERIFICATION": "PASS",
+  "changed_paths_outside_allowlist": 0,
+  "checkpoint": "P7_CP02_R1_FINITE_CORRECTION",
+  "current_pointer_path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP02/CURRENT_HANDOFF_MANIFEST.json",
+  "fresh_cp02_test_execution_claimed": false,
+  "manifest_entries_verified": 248,
+  "manifest_entry_failures": 0,
+  "manifest_path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP02/CP02_R1_HANDOFF_MANIFEST.json",
+  "manifest_sha256": "709e033c8e0c4d2c8ed768c36a6d69c3782c5075b19408d624ebe9d0ee69b1f0",
+  "namespace_readback_count": 3,
+  "namespace_readback_expected": 3,
+  "namespaces": [
+    "docs/M3/parallel/P7-alerts-notifications",
+    "scripts/parallel/p7_alerts_notifications",
+    "tests/parallel/p7_alerts_notifications"
+  ],
+  "packaging_exclusion_policy": {
+    "excluded_database_sidecars": [
+      "-wal",
+      "-shm",
+      "-journal"
+    ],
+    "excluded_directory_components": [
+      ".aws",
+      ".cache",
+      ".coverage",
+      ".gnupg",
+      ".mypy_cache",
+      ".next",
+      ".nox",
+      ".pytest_cache",
+      ".ruff_cache",
+      ".ssh",
+      ".tox",
+      ".turbo",
+      ".venv",
+      "__pycache__",
+      "build",
+      "coverage",
+      "credentials",
+      "dist",
+      "node_modules",
+      "out",
+      "private",
+      "private_keys",
+      "secrets",
+      "target",
+      "temp",
+      "tmp",
+      "token_cache",
+      "venv",
+      "virtualenv"
+    ],
+    "excluded_exact_filenames": [
+      ".DS_Store",
+      ".coverage",
+      ".env",
+      "Thumbs.db",
+      "credentials",
+      "id_ed25519",
+      "id_rsa",
+      "secrets"
+    ],
+    "excluded_file_suffixes": [
+      ".a",
+      ".bak",
+      ".class",
+      ".db",
+      ".db3",
+      ".dll",
+      ".exe",
+      ".jks",
+      ".key",
+      ".keystore",
+      ".o",
+      ".p12",
+      ".pem",
+      ".pfx",
+      ".pyc",
+      ".pyo",
+      ".so",
+      ".sqlite",
+      ".sqlite3",
+      ".swo",
+      ".swp",
+      ".temp",
+      ".tmp"
+    ],
+    "excluded_filename_markers": [
+      "credential",
+      "secret",
+      "private-key",
+      "private_key",
+      "service-account",
+      "token-cache",
+      "token_cache"
+    ],
+    "excluded_filename_prefixes": [
+      ".env."
+    ],
+    "explicit_manifest_and_recovery_paths": [
+      "docs/M3/parallel/P7-alerts-notifications/evidence/CP02/CP02_R1_HANDOFF_MANIFEST.json",
+      "docs/M3/parallel/P7-alerts-notifications/evidence/CP02/CP02_R1_HANDOFF_MANIFEST_SHA256.txt",
+      "docs/M3/parallel/P7-alerts-notifications/evidence/CP02/CP02_R1_MANIFEST_VERIFICATION.txt",
+      "docs/M3/parallel/P7-alerts-notifications/evidence/CP02/CP02_R1_PUBLICATION_READBACK.txt",
+      "docs/M3/parallel/P7-alerts-notifications/evidence/CP02/CURRENT_HANDOFF_MANIFEST.json",
+      "docs/M3/parallel/P7-alerts-notifications/evidence/R1/R1_FINAL_QUALIFICATION_RECOVERY_EXPORT.patch",
+      "docs/M3/parallel/P7-alerts-notifications/evidence/R1/R1_RECOVERY_EXPORT.patch"
+    ],
+    "raw_qualification_logs_preserved": true,
+    "scope": "lane-local CP02 handoff inventory only; repository ignore configuration unchanged"
+  },
+  "preserved_pre_r1_manifest_artifacts": [
+    {
+      "bytes": 51649,
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP02/CP02_HANDOFF_MANIFEST.json",
+      "preserved_byte_identically": true,
+      "sha256": "cc4af2b5cdd87a8fb02e8cb324c14be5c3ecb9f64df1016cfe99f553ed6545e3"
+    },
+    {
+      "bytes": 224,
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP02/CP02_HANDOFF_MANIFEST_SHA256.txt",
+      "preserved_byte_identically": true,
+      "sha256": "28d796f0e409b003bc47b7a5052199bbfab96e00847f9c202a063d420e07b6aa"
+    },
+    {
+      "bytes": 1391,
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP02/CP02_MANIFEST_VERIFICATION.txt",
+      "preserved_byte_identically": true,
+      "sha256": "15007038cee14981c0ef846fe792e6557b22e8f5307e68372cd8674ea8b908b0"
+    }
+  ],
+  "qualification_identity_reconciliation": {
+    "fresh_candidate_test_execution_claimed": false,
+    "historical_before_after_captures_match": true,
+    "historical_frozen_file_count": 13,
+    "post_qualification_packaging_tool_revision": {
+      "candidate_lifecycle_or_test_source_changed": false,
+      "current_identity": {
+        "bytes": 42237,
+        "git_blob_sha1": "9945f885957f391c8703175840e6c5ab10c84b14",
+        "path": "scripts/parallel/p7_alerts_notifications/cp02_manifest.py",
+        "sha256": "3c2c115e93ccfe26423b15051c52aa3dd9cce289459481fe1f5ee379714d97d0"
+      },
+      "fresh_qualification_rerun_performed": false,
+      "historical_frozen_identity": {
+        "bytes": 33849,
+        "git_blob_sha1": "e003513d7ed623c7473578bfe3a495b20b1377bf",
+        "path": "scripts/parallel/p7_alerts_notifications/cp02_manifest.py",
+        "sha256": "4d715ba7994ebfa362bcdfc469adc7e09bce05968261f7a386be97f3b35d0171"
+      },
+      "path": "scripts/parallel/p7_alerts_notifications/cp02_manifest.py",
+      "scope": "lane-local handoff inventory exclusions only"
+    },
+    "unchanged_current_qualification_source_test_count": 12,
+    "unchanged_current_qualification_source_test_identities_match": true
+  },
+  "recovery_sidecars_preserved_untracked": [
+    {
+      "bytes": 537018,
+      "git_status": "??",
+      "manifest_included": false,
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/R1/R1_RECOVERY_EXPORT.patch",
+      "sha256": "c3a72514efc55ed55335dacfe360d4a26f36489cb9e11bb7557d1a8ce56d701b",
+      "tracked_or_staged": false
+    },
+    {
+      "bytes": 623192,
+      "git_status": "??",
+      "manifest_included": false,
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/R1/R1_FINAL_QUALIFICATION_RECOVERY_EXPORT.patch",
+      "sha256": "801d1e840f4a8578cde34614d4ada0f5b1adf78fc077d4fe1c70fe5d6b825a44",
+      "tracked_or_staged": false
+    }
+  ],
+  "self_hash_included": false,
+  "timestamp_note": "UTC date follows system context; exact wall-clock time intentionally omitted.",
+  "verified_on_utc_date": "2026-12-14"
+}

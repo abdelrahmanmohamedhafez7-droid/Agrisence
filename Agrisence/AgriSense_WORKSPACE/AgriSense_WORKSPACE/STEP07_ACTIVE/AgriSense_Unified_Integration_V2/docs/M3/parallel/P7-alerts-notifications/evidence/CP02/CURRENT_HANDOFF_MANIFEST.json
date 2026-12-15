@@ -1,0 +1,8 @@
+{
+  "checkpoint": "P7_CP02_R1_FINITE_CORRECTION",
+  "manifest_path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP02/CP02_R1_HANDOFF_MANIFEST.json",
+  "manifest_sha256": "709e033c8e0c4d2c8ed768c36a6d69c3782c5075b19408d624ebe9d0ee69b1f0",
+  "schema": "p7-current-handoff-manifest-pointer/1",
+  "self_hash_included": false,
+  "status": "CURRENT"
+}

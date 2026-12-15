@@ -1,0 +1,30 @@
+P7_TEST_MODE=single-node:test_cp02_r1.CP02R1FiniteCorrectionTests.test_R1_04_consumer_reads_and_aggregates_are_isolated_between_two_tenants
+PYTHON=/tmp/p7-r1-final-qualification/venv/bin/python
+PYTHON_VERSION=3.11.2
+TEST_ROOT=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications
+JUNIT=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP02/R1/mutations/consumer_aggregate_scope_filter_bypass-mutant.junit.xml
+test_R1_04_consumer_reads_and_aggregates_are_isolated_between_two_tenants (test_cp02_r1.CP02R1FiniteCorrectionTests.test_R1_04_consumer_reads_and_aggregates_are_isolated_between_two_tenants) ... FAIL
+
+======================================================================
+FAIL: test_R1_04_consumer_reads_and_aggregates_are_isolated_between_two_tenants (test_cp02_r1.CP02R1FiniteCorrectionTests.test_R1_04_consumer_reads_and_aggregates_are_isolated_between_two_tenants)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications/test_cp02_r1.py", line 635, in test_R1_04_consumer_reads_and_aggregates_are_isolated_between_two_tenants
+    self.assertEqual(self.store.counts(**read_a), expected)
+AssertionError: {'events': 2, 'attempts': 2, 'incidents': 1, 'audit': 1, 'interactions': 2} != {'events': 1, 'attempts': 2, 'incidents': 1, 'audit': 1, 'interactions': 2}
+- {'attempts': 2, 'audit': 1, 'events': 2, 'incidents': 1, 'interactions': 2}
+?                                       ^
+
++ {'attempts': 2, 'audit': 1, 'events': 1, 'incidents': 1, 'interactions': 2}
+?                                       ^
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.046s
+
+FAILED (failures=1)
+NODE_COUNT=1
+FAILURES=1
+ERRORS=0
+SKIPPED=0
+EXIT_CODE=1

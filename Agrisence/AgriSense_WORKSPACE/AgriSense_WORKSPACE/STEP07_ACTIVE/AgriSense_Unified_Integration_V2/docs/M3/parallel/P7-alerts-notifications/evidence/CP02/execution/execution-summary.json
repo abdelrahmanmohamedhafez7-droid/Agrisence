@@ -1,0 +1,328 @@
+{
+  "checkpoint": "P7_CP02_FAULT_AND_INCIDENT_LIFECYCLE",
+  "completed_at_utc": "2026-12-14T23:41:36.912207+00:00",
+  "cp01_preserved_45_regression": {
+    "command_argv": [
+      "/tmp/p7-r1-final-qualification/venv/bin/python",
+      "scripts/parallel/p7_alerts_notifications/run_tests.py",
+      "--junit",
+      "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP02/execution/cp01-preserved-45-regression.junit.xml",
+      "--junit-suite",
+      "p7_alerts_notifications.cp01_preserved_regression",
+      "--group",
+      "cp01_regression"
+    ],
+    "command_shell_display": "PYTHONDONTWRITEBYTECODE=1 /tmp/p7-r1-final-qualification/venv/bin/python scripts/parallel/p7_alerts_notifications/run_tests.py --junit /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP02/execution/cp01-preserved-45-regression.junit.xml --junit-suite p7_alerts_notifications.cp01_preserved_regression --group cp01_regression",
+    "junit": {
+      "bytes": 6779,
+      "errors": 0,
+      "failures": 0,
+      "node_ids": [
+        "test_adapter.AdapterTests.test_ack_read_and_mute_are_inert_interaction_intents",
+        "test_adapter.AdapterTests.test_acknowledged_command_is_not_resolution_evidence",
+        "test_adapter.AdapterTests.test_adapter_imports_no_io_provider_or_production_route",
+        "test_adapter.AdapterTests.test_bad_optional_candidate_does_not_mutate_an_independent_candidate",
+        "test_adapter.AdapterTests.test_candidate_key_matches_contract_vector",
+        "test_adapter.AdapterTests.test_command_ack_is_not_measured_flow",
+        "test_adapter.AdapterTests.test_conflicting_same_identity_has_same_key_but_distinct_fingerprint",
+        "test_adapter.AdapterTests.test_delivery_evidence_stages_remain_distinct",
+        "test_adapter.AdapterTests.test_distinct_source_events_are_not_ordered_or_erased_by_the_adapter",
+        "test_adapter.AdapterTests.test_each_scope_dimension_is_required_and_unverified",
+        "test_adapter.AdapterTests.test_exact_replay_produces_equal_deterministic_candidate",
+        "test_adapter.AdapterTests.test_f02c_vocabulary_rejects_unapproved_normal_alias",
+        "test_adapter.AdapterTests.test_indicator_colour_is_unavailable_until_p4_reconciliation",
+        "test_adapter.AdapterTests.test_interaction_rejects_resolution_and_malformed_actions",
+        "test_adapter.AdapterTests.test_offline_liveness_is_not_promoted_to_stopped",
+        "test_adapter.AdapterTests.test_provider_error_is_not_delivery",
+        "test_adapter.AdapterTests.test_resolution_fails_closed_without_approved_recovery_contract",
+        "test_adapter.AdapterTests.test_synthetic_camera_source_stays_unclassified",
+        "test_adapter.AdapterTests.test_unknown_and_unavailable_freshness_are_not_normal",
+        "test_adapter.AdapterTests.test_unknown_liveness_remains_unknown_and_unclassified",
+        "test_adapter.AdapterTests.test_unrecognized_delivery_claim_is_unknown_not_delivered",
+        "test_adapter.AdapterTests.test_upload_evidence_is_not_inference_or_diagnosis",
+        "test_r1_seams.R1EvidenceProposalTests.test_f01_explicit_synthetic_fixture_is_labeled_synthetic",
+        "test_r1_seams.R1EvidenceProposalTests.test_f01_missing_trusted_deployment_context_is_unavailable",
+        "test_r1_seams.R1EvidenceProposalTests.test_f01_raw_type_errors_fail_safely",
+        "test_r1_seams.R1EvidenceProposalTests.test_f01_rejects_invalid_timestamp_and_provenance",
+        "test_r1_seams.R1EvidenceProposalTests.test_f01_strict_parser_rejects_duplicate_keys",
+        "test_r1_seams.R1EvidenceProposalTests.test_f01_unknown_quality_is_unknown_not_healthy",
+        "test_r1_seams.R1EvidenceProposalTests.test_f01_unsupported_or_mismatched_version_is_not_reinterpreted",
+        "test_r1_seams.R1EvidenceProposalTests.test_f02c_offline_is_a_label_not_a_physical_state",
+        "test_r1_seams.R1EvidenceProposalTests.test_f02c_unknown_and_unavailable_remain_unknown_not_fresh",
+        "test_r1_seams.R1EvidenceProposalTests.test_malformed_record_and_payload_authority_fail_safely",
+        "test_r1_seams.R1EvidenceProposalTests.test_recognized_f02c_source_requires_exact_entry_blob_and_version",
+        "test_r1_seams.R1EvidenceProposalTests.test_source_vocabulary_and_shape_errors_are_invalid",
+        "test_r1_seams.R1EvidenceProposalTests.test_unknown_source_or_blob_version_is_not_source_backed",
+        "test_r1_seams.R1EvidenceProposalTests.test_validated_f01_operation_evidence_is_source_backed_not_authorized",
+        "test_r1_seams.R1ScopeTests.test_blank_and_malformed_scope_context_is_rejected",
+        "test_r1_seams.R1ScopeTests.test_each_scope_dimension_mismatch_is_rejected",
+        "test_r1_seams.R1ScopeTests.test_forged_authority_in_caller_payload_is_rejected",
+        "test_r1_seams.R1ScopeTests.test_missing_context_and_each_missing_dimension_fail_closed",
+        "test_r1_seams.R1ScopeTests.test_nested_and_flat_conflicting_scope_is_rejected",
+        "test_r1_seams.R1ScopeTests.test_nested_scope_with_cross_tenant_claim_is_rejected",
+        "test_r1_seams.R1ScopeTests.test_scope_match_is_explicitly_synthetic_and_non_dispatchable",
+        "test_r1_seams.R1ScopeTests.test_scope_payload_is_not_mutated_and_device_stays_distinct",
+        "test_r1_seams.R1ScopeTests.test_unverified_context_cannot_authorize_matching_claims"
+      ],
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP02/execution/cp01-preserved-45-regression.junit.xml",
+      "sha256": "42844d56e906859f2cb69238fd5122c1ed0d549c768942f81ed778c2931b77c4",
+      "skipped": 0,
+      "suite_name": "p7_alerts_notifications.cp01_preserved_regression",
+      "tests": 45
+    },
+    "process_exit_code": 0,
+    "stderr": {
+      "bytes": 0,
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP02/execution/cp01-preserved-45-regression.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout": {
+      "bytes": 7341,
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP02/execution/cp01-preserved-45-regression.stdout.txt",
+      "sha256": "6237b347d44ae738b13d180ba32bb267fab47bff3ec35f1e6f8b073f71a2766d"
+    }
+  },
+  "cp02_c01_c20_controls": {
+    "command_argv": [
+      "/tmp/p7-r1-final-qualification/venv/bin/python",
+      "scripts/parallel/p7_alerts_notifications/run_tests.py",
+      "--junit",
+      "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP02/execution/cp02-c01-c20-controls.junit.xml",
+      "--junit-suite",
+      "p7_alerts_notifications.cp02_c01_c20_controls",
+      "--group",
+      "cp02_controls"
+    ],
+    "command_shell_display": "PYTHONDONTWRITEBYTECODE=1 /tmp/p7-r1-final-qualification/venv/bin/python scripts/parallel/p7_alerts_notifications/run_tests.py --junit /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP02/execution/cp02-c01-c20-controls.junit.xml --junit-suite p7_alerts_notifications.cp02_c01_c20_controls --group cp02_controls",
+    "junit": {
+      "bytes": 3689,
+      "errors": 0,
+      "failures": 0,
+      "node_ids": [
+        "test_cp02_lifecycle.CP02LifecycleControlTests.test_C01_low_tank_and_no_flow_have_distinct_scoped_incidents",
+        "test_cp02_lifecycle.CP02LifecycleControlTests.test_C02_unknown_window_and_offline_are_distinct_nonphysical_evidence",
+        "test_cp02_lifecycle.CP02LifecycleControlTests.test_C03_invalid_and_stale_sensor_evidence_never_becomes_healthy",
+        "test_cp02_lifecycle.CP02LifecycleControlTests.test_C04_camera_receipt_is_not_inference_or_disease_and_optional_failure_isolated",
+        "test_cp02_lifecycle.CP02LifecycleControlTests.test_C05_exact_replay_is_suppressed_without_new_event_or_audit",
+        "test_cp02_lifecycle.CP02LifecycleControlTests.test_C06_same_event_id_with_conflicting_payload_is_refused_atomically",
+        "test_cp02_lifecycle.CP02LifecycleControlTests.test_C07_duplicate_storm_correlates_to_one_episode_and_one_open_audit",
+        "test_cp02_lifecycle.CP02LifecycleControlTests.test_C08_out_of_order_fault_and_recovery_are_preserved_without_state_rollback",
+        "test_cp02_lifecycle.CP02LifecycleControlTests.test_C09_severity_escalation_is_monotonic_and_audited",
+        "test_cp02_lifecycle.CP02LifecycleControlTests.test_C10_valid_versioned_recovery_evidence_resolves_only_in_synthetic_fixture",
+        "test_cp02_lifecycle.CP02LifecycleControlTests.test_C11_missing_stale_or_mismatched_recovery_cannot_clear",
+        "test_cp02_lifecycle.CP02LifecycleControlTests.test_C12_ack_read_mute_are_append_only_history_not_resolution",
+        "test_cp02_lifecycle.CP02LifecycleControlTests.test_C13_tenant_resource_and_actor_scope_isolation_fail_closed",
+        "test_cp02_lifecycle.CP02LifecycleControlTests.test_C14_restart_preserves_incident_identity_and_event_replay_state",
+        "test_cp02_lifecycle.CP02LifecycleControlTests.test_C15_separate_process_duplicate_admission_is_durable_and_idempotent",
+        "test_cp02_lifecycle.CP02LifecycleControlTests.test_C16_lifecycle_write_rolls_back_atomically_on_audit_failure",
+        "test_cp02_lifecycle.CP02LifecycleControlTests.test_C17_recurrence_creates_new_episode_only_after_evidence_resolution",
+        "test_cp02_lifecycle.CP02LifecycleControlTests.test_C18_unknown_policy_and_missing_context_fail_closed",
+        "test_cp02_lifecycle.CP02LifecycleControlTests.test_C19_optional_camera_failure_does_not_change_independent_fault_lifecycle",
+        "test_cp02_lifecycle.CP02LifecycleControlTests.test_C20_dedup_false_clear_and_trusted_scope_guards_hold_together"
+      ],
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP02/execution/cp02-c01-c20-controls.junit.xml",
+      "sha256": "d9f20d7d3a9c342ac8c339da1a55afa32fc03aa3529ed5d499682405412a5681",
+      "skipped": 0,
+      "suite_name": "p7_alerts_notifications.cp02_c01_c20_controls",
+      "tests": 20
+    },
+    "process_exit_code": 0,
+    "stderr": {
+      "bytes": 0,
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP02/execution/cp02-c01-c20-controls.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout": {
+      "bytes": 4452,
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP02/execution/cp02-c01-c20-controls.stdout.txt",
+      "sha256": "1304a019f1c1bc77b2b63f37b065522e5f99304e1b93508600d2f366d06e43d6"
+    }
+  },
+  "final_frozen_source_dedicated_suite": {
+    "command_argv": [
+      "/tmp/p7-r1-final-qualification/venv/bin/python",
+      "scripts/parallel/p7_alerts_notifications/run_tests.py",
+      "--junit",
+      "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP02/execution/cp02-final-frozen-dedicated-suite.junit.xml",
+      "--junit-suite",
+      "p7_alerts_notifications.cp02_final_frozen_dedicated",
+      "--group",
+      "dedicated"
+    ],
+    "command_shell_display": "PYTHONDONTWRITEBYTECODE=1 /tmp/p7-r1-final-qualification/venv/bin/python scripts/parallel/p7_alerts_notifications/run_tests.py --junit /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP02/execution/cp02-final-frozen-dedicated-suite.junit.xml --junit-suite p7_alerts_notifications.cp02_final_frozen_dedicated --group dedicated",
+    "junit": {
+      "bytes": 10290,
+      "errors": 0,
+      "failures": 0,
+      "node_ids": [
+        "test_adapter.AdapterTests.test_ack_read_and_mute_are_inert_interaction_intents",
+        "test_adapter.AdapterTests.test_acknowledged_command_is_not_resolution_evidence",
+        "test_adapter.AdapterTests.test_adapter_imports_no_io_provider_or_production_route",
+        "test_adapter.AdapterTests.test_bad_optional_candidate_does_not_mutate_an_independent_candidate",
+        "test_adapter.AdapterTests.test_candidate_key_matches_contract_vector",
+        "test_adapter.AdapterTests.test_command_ack_is_not_measured_flow",
+        "test_adapter.AdapterTests.test_conflicting_same_identity_has_same_key_but_distinct_fingerprint",
+        "test_adapter.AdapterTests.test_delivery_evidence_stages_remain_distinct",
+        "test_adapter.AdapterTests.test_distinct_source_events_are_not_ordered_or_erased_by_the_adapter",
+        "test_adapter.AdapterTests.test_each_scope_dimension_is_required_and_unverified",
+        "test_adapter.AdapterTests.test_exact_replay_produces_equal_deterministic_candidate",
+        "test_adapter.AdapterTests.test_f02c_vocabulary_rejects_unapproved_normal_alias",
+        "test_adapter.AdapterTests.test_indicator_colour_is_unavailable_until_p4_reconciliation",
+        "test_adapter.AdapterTests.test_interaction_rejects_resolution_and_malformed_actions",
+        "test_adapter.AdapterTests.test_offline_liveness_is_not_promoted_to_stopped",
+        "test_adapter.AdapterTests.test_provider_error_is_not_delivery",
+        "test_adapter.AdapterTests.test_resolution_fails_closed_without_approved_recovery_contract",
+        "test_adapter.AdapterTests.test_synthetic_camera_source_stays_unclassified",
+        "test_adapter.AdapterTests.test_unknown_and_unavailable_freshness_are_not_normal",
+        "test_adapter.AdapterTests.test_unknown_liveness_remains_unknown_and_unclassified",
+        "test_adapter.AdapterTests.test_unrecognized_delivery_claim_is_unknown_not_delivered",
+        "test_adapter.AdapterTests.test_upload_evidence_is_not_inference_or_diagnosis",
+        "test_cp02_lifecycle.CP02LifecycleControlTests.test_C01_low_tank_and_no_flow_have_distinct_scoped_incidents",
+        "test_cp02_lifecycle.CP02LifecycleControlTests.test_C02_unknown_window_and_offline_are_distinct_nonphysical_evidence",
+        "test_cp02_lifecycle.CP02LifecycleControlTests.test_C03_invalid_and_stale_sensor_evidence_never_becomes_healthy",
+        "test_cp02_lifecycle.CP02LifecycleControlTests.test_C04_camera_receipt_is_not_inference_or_disease_and_optional_failure_isolated",
+        "test_cp02_lifecycle.CP02LifecycleControlTests.test_C05_exact_replay_is_suppressed_without_new_event_or_audit",
+        "test_cp02_lifecycle.CP02LifecycleControlTests.test_C06_same_event_id_with_conflicting_payload_is_refused_atomically",
+        "test_cp02_lifecycle.CP02LifecycleControlTests.test_C07_duplicate_storm_correlates_to_one_episode_and_one_open_audit",
+        "test_cp02_lifecycle.CP02LifecycleControlTests.test_C08_out_of_order_fault_and_recovery_are_preserved_without_state_rollback",
+        "test_cp02_lifecycle.CP02LifecycleControlTests.test_C09_severity_escalation_is_monotonic_and_audited",
+        "test_cp02_lifecycle.CP02LifecycleControlTests.test_C10_valid_versioned_recovery_evidence_resolves_only_in_synthetic_fixture",
+        "test_cp02_lifecycle.CP02LifecycleControlTests.test_C11_missing_stale_or_mismatched_recovery_cannot_clear",
+        "test_cp02_lifecycle.CP02LifecycleControlTests.test_C12_ack_read_mute_are_append_only_history_not_resolution",
+        "test_cp02_lifecycle.CP02LifecycleControlTests.test_C13_tenant_resource_and_actor_scope_isolation_fail_closed",
+        "test_cp02_lifecycle.CP02LifecycleControlTests.test_C14_restart_preserves_incident_identity_and_event_replay_state",
+        "test_cp02_lifecycle.CP02LifecycleControlTests.test_C15_separate_process_duplicate_admission_is_durable_and_idempotent",
+        "test_cp02_lifecycle.CP02LifecycleControlTests.test_C16_lifecycle_write_rolls_back_atomically_on_audit_failure",
+        "test_cp02_lifecycle.CP02LifecycleControlTests.test_C17_recurrence_creates_new_episode_only_after_evidence_resolution",
+        "test_cp02_lifecycle.CP02LifecycleControlTests.test_C18_unknown_policy_and_missing_context_fail_closed",
+        "test_cp02_lifecycle.CP02LifecycleControlTests.test_C19_optional_camera_failure_does_not_change_independent_fault_lifecycle",
+        "test_cp02_lifecycle.CP02LifecycleControlTests.test_C20_dedup_false_clear_and_trusted_scope_guards_hold_together",
+        "test_r1_seams.R1EvidenceProposalTests.test_f01_explicit_synthetic_fixture_is_labeled_synthetic",
+        "test_r1_seams.R1EvidenceProposalTests.test_f01_missing_trusted_deployment_context_is_unavailable",
+        "test_r1_seams.R1EvidenceProposalTests.test_f01_raw_type_errors_fail_safely",
+        "test_r1_seams.R1EvidenceProposalTests.test_f01_rejects_invalid_timestamp_and_provenance",
+        "test_r1_seams.R1EvidenceProposalTests.test_f01_strict_parser_rejects_duplicate_keys",
+        "test_r1_seams.R1EvidenceProposalTests.test_f01_unknown_quality_is_unknown_not_healthy",
+        "test_r1_seams.R1EvidenceProposalTests.test_f01_unsupported_or_mismatched_version_is_not_reinterpreted",
+        "test_r1_seams.R1EvidenceProposalTests.test_f02c_offline_is_a_label_not_a_physical_state",
+        "test_r1_seams.R1EvidenceProposalTests.test_f02c_unknown_and_unavailable_remain_unknown_not_fresh",
+        "test_r1_seams.R1EvidenceProposalTests.test_malformed_record_and_payload_authority_fail_safely",
+        "test_r1_seams.R1EvidenceProposalTests.test_recognized_f02c_source_requires_exact_entry_blob_and_version",
+        "test_r1_seams.R1EvidenceProposalTests.test_source_vocabulary_and_shape_errors_are_invalid",
+        "test_r1_seams.R1EvidenceProposalTests.test_unknown_source_or_blob_version_is_not_source_backed",
+        "test_r1_seams.R1EvidenceProposalTests.test_validated_f01_operation_evidence_is_source_backed_not_authorized",
+        "test_r1_seams.R1ScopeTests.test_blank_and_malformed_scope_context_is_rejected",
+        "test_r1_seams.R1ScopeTests.test_each_scope_dimension_mismatch_is_rejected",
+        "test_r1_seams.R1ScopeTests.test_forged_authority_in_caller_payload_is_rejected",
+        "test_r1_seams.R1ScopeTests.test_missing_context_and_each_missing_dimension_fail_closed",
+        "test_r1_seams.R1ScopeTests.test_nested_and_flat_conflicting_scope_is_rejected",
+        "test_r1_seams.R1ScopeTests.test_nested_scope_with_cross_tenant_claim_is_rejected",
+        "test_r1_seams.R1ScopeTests.test_scope_match_is_explicitly_synthetic_and_non_dispatchable",
+        "test_r1_seams.R1ScopeTests.test_scope_payload_is_not_mutated_and_device_stays_distinct",
+        "test_r1_seams.R1ScopeTests.test_unverified_context_cannot_authorize_matching_claims"
+      ],
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP02/execution/cp02-final-frozen-dedicated-suite.junit.xml",
+      "sha256": "5278bc036e5e8281038edb8768c2d51067ed8681d3ab279816e813dd0eb30e9a",
+      "skipped": 0,
+      "suite_name": "p7_alerts_notifications.cp02_final_frozen_dedicated",
+      "tests": 65
+    },
+    "process_exit_code": 0,
+    "stderr": {
+      "bytes": 0,
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP02/execution/cp02-final-frozen-dedicated-suite.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout": {
+      "bytes": 11130,
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP02/execution/cp02-final-frozen-dedicated-suite.stdout.txt",
+      "sha256": "e80d786df2424e3085d1a889cc7c7d54a627492ae942b10dc482b4a3da388ac2"
+    }
+  },
+  "frozen_source_identities": {
+    "after": "docs/M3/parallel/P7-alerts-notifications/evidence/CP02/execution/FROZEN_SOURCE_IDENTITIES_AFTER_FINAL.txt",
+    "before": "docs/M3/parallel/P7-alerts-notifications/evidence/CP02/execution/FROZEN_SOURCE_IDENTITIES_BEFORE_FINAL.txt",
+    "file_count": 10,
+    "matched": true
+  },
+  "overall_status": "PASS",
+  "python_executable": "/tmp/p7-r1-final-qualification/venv/bin/python",
+  "python_version": "3.11.2",
+  "qualification_counts": {
+    "cp01_nodes": 45,
+    "cp02_nodes": 20,
+    "final_errors": 0,
+    "final_failures": 0,
+    "final_nodes": 65,
+    "final_process_exit_code": 0,
+    "final_skipped": 0
+  },
+  "rfc8785_version": "0.1.4",
+  "rfc8785_wheel_sha256": "520d690b448ecf0703691c76e1a34a24ddcd4fc5bc41d589cb7c58ec651bcd48",
+  "runtime_classification": "BOUNDED_P7_PURE_PYTHON_DEVELOPMENT",
+  "runtime_probe": {
+    "command_argv": [
+      "/tmp/p7-r1-final-qualification/venv/bin/python",
+      "-c",
+      "import importlib.metadata, json, sys; print(json.dumps({'executable':sys.executable,'version':sys.version.split()[0],'rfc8785_version':importlib.metadata.version('rfc8785')}))"
+    ],
+    "command_shell_display": "PYTHONDONTWRITEBYTECODE=1 /tmp/p7-r1-final-qualification/venv/bin/python -c 'import importlib.metadata, json, sys; print(json.dumps({'\"'\"'executable'\"'\"':sys.executable,'\"'\"'version'\"'\"':sys.version.split()[0],'\"'\"'rfc8785_version'\"'\"':importlib.metadata.version('\"'\"'rfc8785'\"'\"')}))'",
+    "details": {
+      "executable": "/tmp/p7-r1-final-qualification/venv/bin/python",
+      "rfc8785_version": "0.1.4",
+      "version": "3.11.2"
+    },
+    "process_exit_code": 0,
+    "stderr": {
+      "bytes": 0,
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP02/execution/runtime-probe.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout": {
+      "bytes": 114,
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP02/execution/runtime-probe.stdout.txt",
+      "sha256": "bd44490bf598c1b742248dfc5d040925c8d0cdd24685908db4334d6e5f7839fa"
+    }
+  },
+  "schema": "p7-cp02-execution-summary/1",
+  "scope_limits": {
+    "canonical_runtime_qualified": false,
+    "central_integration_or_physical_operation_performed": false,
+    "cp04_cp05_executed": false,
+    "full_p7_t01_t13_control_pass_claimed": false,
+    "production_storage_qualified": false,
+    "provider_delivery_or_cp03_outbox_implemented": false,
+    "unrelated_broad_tests_run": false
+  },
+  "started_at_utc": "2026-12-14T23:41:33.646148+00:00",
+  "three_causal_mutation_campaigns": {
+    "command_argv": [
+      "/tmp/p7-r1-final-qualification/venv/bin/python",
+      "scripts/parallel/p7_alerts_notifications/cp02_mutation_probe.py",
+      "--python",
+      "/tmp/p7-r1-final-qualification/venv/bin/python",
+      "--evidence",
+      "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP02/mutations"
+    ],
+    "command_shell_display": "PYTHONDONTWRITEBYTECODE=1 /tmp/p7-r1-final-qualification/venv/bin/python scripts/parallel/p7_alerts_notifications/cp02_mutation_probe.py --python /tmp/p7-r1-final-qualification/venv/bin/python --evidence /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP02/mutations",
+    "process_exit_code": 0,
+    "report": {
+      "bytes": 24573,
+      "campaign_count": 3,
+      "campaigns_passed": 3,
+      "overall_status": "PASS",
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP02/mutations/mutation-report.json",
+      "sha256": "62a7da433c5d8ca9e19b301684195eb1579904d45c3d60709780f3b6a5906d16"
+    },
+    "stderr": {
+      "bytes": 0,
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP02/execution/cp02-three-mutation-campaigns.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout": {
+      "bytes": 699,
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP02/execution/cp02-three-mutation-campaigns.stdout.txt",
+      "sha256": "6e040fcb2de99227d34e8399ca40b74239548b8f26cb79dbf248a7496f3005ae"
+    }
+  }
+}

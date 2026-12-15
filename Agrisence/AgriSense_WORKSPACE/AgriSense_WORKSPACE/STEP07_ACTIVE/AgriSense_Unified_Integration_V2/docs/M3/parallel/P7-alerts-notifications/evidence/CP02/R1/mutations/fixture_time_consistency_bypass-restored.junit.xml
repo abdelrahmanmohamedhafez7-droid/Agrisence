@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="p7_alerts_notifications.cp02_mutation_fixture_time_consistency_bypass_restored" tests="1" failures="0" errors="0" skipped="0" time="0.031377">
+  <testcase classname="test_cp02_r1.CP02R1FiniteCorrectionTests" name="test_R1_03_fixture_time_consistency_gates_open_escalate_and_recovery" time="0.031377">
+  </testcase>
+</testsuite>

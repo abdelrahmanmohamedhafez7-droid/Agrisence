@@ -1,69 +1,53 @@
-# P7 G04 Alerts & Notifications — CP01-R1 final qualification status
+# P7 G04 Alerts & Notifications — CP02-R1 candidate status
 
-**Status:** `CP01_R1_BOUNDED_PYTHON_FINAL_QUALIFICATION_PASS_INDEPENDENT_FINAL_REVIEW_PENDING`
-**As-of:** 2026-12-14 UTC
+**Checkpoint:** `P7_CP02_R1_FINITE_CORRECTION`
+**Status:** `CP02_R1_CANDIDATE_QUALIFIED_INDEPENDENT_REVIEW_PENDING`
+**As-of:** 2026-12-14 UTC (system date); exact execution/ref-capture timestamps are preserved in their evidence records.
 **Execution branch:** `arena/f1a30657-agrisence`
-**Entry HEAD/tree/parent:** `3649cc69e16ecd49d80ca08a0bf806738a1f888f` / `f41eca13b8091dca88b2c2395d10127f47ee8036` / `e9f8ada7969c141a99df2984c30967f60226b2f1`
-**Candidate scope:** CP01-R1 only. CP02 remains unauthorized.
-**Ref snapshot:** The prepublication readback recorded official P7 at the entry commit and the exact execution ref absent. Commit/push and ref readback are performed only after candidate-freeze gates; the final publication outcome is reported in the Directive 04 disposition.
+**Candidate base HEAD/tree:** `09c9a5cc4441e54886e920a12a42e2679e54b733` / `e06ccd9e6ee20068d06f31371ed53ee5035a363e`
+**Independent CP02 acceptance:** pending; this candidate is not accepted.
 
-## R1 implementation boundary
+## CP01 disposition and authority boundary
 
-The original CP01 adapter, tests, and historical evidence are preserved. R1 adds `scripts/parallel/p7_alerts_notifications/r1_seams.py` and its adversarial test file. The seam keeps `tenant_id`, `farm_id`, `plot_id`, `crop_id`, and `device_id` separate; caller claims are compared with separately supplied **synthetic fixture** context only. Missing context, missing/malformed dimensions, mismatch in any dimension, inconsistent nested/flat scope, or caller-supplied authority claims fail closed. A match is `SYNTHETIC_FIXTURE_ONLY`, never production authentication or dispatch permission.
+Independent Central accepted CP01-R1 as `ACCEPTED_BOUNDED` for its isolated, non-dispatchable evidence-proposal and synthetic-scope comparison seams only. See `evidence/CP01/INDEPENDENT_CENTRAL_ACCEPTANCE.json`; Central reviewed the evidence but did not rerun the 45-node suite. CP01 acceptance is not full P7/G04 acceptance.
 
-Versioned evidence proposals pin the inspected F01/F02-C source identities, validate source/version, provenance, state, and F01 timestamps, and keep authority `unverified_authority`, `dispatch_permitted=false`, persistence false, and lifecycle effect false. The seam adds no alert policy, event kinds, freshness thresholds, workers, routes, persistence, providers, retries, indicators, physical commands, or production integration. See `evidence/R1/R1_SOURCE_COVERAGE_MATRIX.md` and `REQUIREMENT_MATRIX.csv` for the source-backed G04 crosswalk and Directive 04’s authoritative P7-T01–T13 definitions mapped to exact partial CP01/R1 results and remaining phase gates.
+Directive 05 authorized the bounded CP02 candidate; Directive 06 authorized the finite CP02-R1 corrections and scoped candidate publication. This status records only a synthetic-only local SQLite lifecycle candidate and bounded test evidence. It does not assert production source contracts, policy, identity/tenant authority, storage, freshness thresholds, recovery authority, provider, route, worker, outbox, delivery, physical behavior, or full-control acceptance. CP03/CP04/CP05 remain unauthorized.
 
-## Actual verification results
+## Directive 06 corrections
 
-- Inventory: **22 original CP01 + 23 R1 = 45 collected** by the dedicated runner.
-- The initial R1 attempt is preserved unchanged: 45 collected, 31 passed, 0 assertion failures, 14 setup errors, 0 skipped, exit 1 because the unmodified interpreter lacked `rfc8785`. That was a dependency blocker and is superseded by the final qualification below; it is not represented as a pass.
-- Only the exact P1-locked `rfc8785==0.1.4` wheel was approved for this unblock. Its 9,240 bytes and SHA-256 `520d690b448ecf0703691c76e1a34a24ddcd4fc5bc41d589cb7c58ec651bcd48` were verified against the pinned lock before installation with `--no-index --no-deps` into `/tmp/p7-r1-final-qualification/venv`. No global install, dependency repin, unrelated package, substitute serializer, or canonical runtime rebuild occurred.
-- Final runtime class: `BOUNDED_P7_PURE_PYTHON_DEVELOPMENT`; Python 3.11.2. This is not canonical P1/P7 runtime qualification.
-- Final command from the active root: `PYTHONDONTWRITEBYTECODE=1 /tmp/p7-r1-final-qualification/venv/bin/python scripts/parallel/p7_alerts_notifications/run_tests.py --junit docs/M3/parallel/P7-alerts-notifications/evidence/R1/r1-final-qualification.directive04.junit.xml`.
-- Final result: **45 passed, 0 failures, 0 errors, 0 skipped; runner process exit 0**. Fresh stdout/stderr/JUnit are captured with byte counts and SHA-256 in `evidence/R1/r1-final-qualification-execution.txt`; runtime/dependency capture is in the sibling `r1-final-qualification-*` records.
-- The initial capture’s tool-level `functions.bash` result reported exit 1 despite its captured runner exit, stdout summary, and JUnit all reporting 0. This wrapper discrepancy was not hidden. A second direct runner invocation independently returned process and shell exit 0 with 45/45 and matching zero-error JUnit counts. Both captures are reconciled in `evidence/R1/r1-final-qualification-exit-reconciliation.txt`; the second output remains in `/tmp` to preserve the original evidence.
-- Two causal mutation campaigns were reused after verifying the current adapter, seam, and runner hashes against the restoration record and checking each baseline/mutant/restored JUnit. Both had baseline pass, intended assertion-failing mutant, byte-identical source restoration, and restored-target pass. This is narrow causal-seam evidence, not a full suppression/dedup/authorization campaign; details are in `r1-final-qualification-causal-controls.txt`.
-- The exact original F01 and F02-C Git blobs were independently verified unchanged in the index and working tree. Historical CP01’s 22/22 result and logs remain separate and identity-checked.
+The finite correction set binds mappings to exact source family/ref/version/blob/provenance; separates producer event IDs from fixture source-clock identities; refuses to order lifecycle evidence across unrelated clocks; checks source-observation, receipt, processing, and trusted-simulation time consistency before lifecycle effects; applies all five synthetic scope dimensions to consumer reads and aggregates; and separates camera receipt/missing inference from a distinct completed synthetic inference fixture. Interaction IDs are scoped to the complete synthetic scope, avoiding cross-scope ID collisions as an existence probe. The detailed controls and limits are in `evidence/CP02/CP02_P7_T01_T13_CROSSWALK.md` and the Directive 06 addendum in `evidence/R1/R1_SOURCE_COVERAGE_MATRIX.md`.
 
-## P7-T01–T13 and downstream coverage
+## Final bounded qualification
 
-Directive 04 §5 supplies the authoritative lane-specific P7-T01–T13 definitions. They are mapped in the requirement matrix and source-coverage matrix to actual CP01/R1 nodes and bounded seam results. **No P7-T row is declared a complete control pass.** The record distinguishes actual tests from missing incident/service behavior:
+All runs used `PYTHONDONTWRITEBYTECODE=1` and `/tmp/p7-r1-final-qualification/venv/bin/python` (Python 3.11.2, `rfc8785==0.1.4`, approved wheel SHA-256 `520d690b448ecf0703691c76e1a34a24ddcd4fc5bc41d589cb7c58ec651bcd48`).
 
-- CP02 lifecycle work is pending and unauthorized.
-- CP03 durable outbox/retry/backoff/restart work remains pending.
-- CP04 interface, recipient-facing behavior, per-node indicator and buzzer work remains pending as applicable.
-- CP05 final integrated regression remains pending.
-- External/integrated/provider and physical qualification was not performed.
+| Gate | Result | Evidence |
+|---|---|---|
+| Preserved CP01/R1 regression | 45/45; 0 failures, errors, skips; exit 0 | `evidence/CP02/R1/execution/cp01-preserved-45-regression.junit.xml` |
+| CP02 controls C01–C20 | 20/20; 0 failures, errors, skips; exit 0 | `evidence/CP02/R1/execution/cp02-c01-c20-controls.junit.xml` |
+| CP02-R1 correction controls | 7/7; 0 failures, errors, skips; exit 0 | `evidence/CP02/R1/execution/cp02-r1-finite-correction-controls.junit.xml` |
+| Causal mutation campaigns | 8/8; baseline/restored pass, one intended assertion-only failure per mutant, exact byte restoration; 0 errors/skips | `evidence/CP02/R1/mutations/mutation-report.json` |
+| Preserved historical dedicated suite | 65/65; 0 failures, errors, skips; exit 0 | `evidence/CP02/R1/execution/cp02-preserved-historical-dedicated-65-suite.junit.xml` |
+| Final complete discovery | 72/72; 0 failures, errors, skips; exit 0 | `evidence/CP02/R1/execution/cp02-r1-final-complete-suite.junit.xml` |
 
-P7-T13 has only two verified causal mutants (candidate identity and a `farm_id` scope mismatch); it does not establish complete suppression, durable deduplication, or authentication behavior. T01–T12 similarly retain their row-specific missing controls and limits in the matrix.
+Thirteen frozen source/test/fixture/qualification identities matched before and after the 65- and 72-node runs. The execution-summary SHA-256 is `329c74982f555b54b87ce2bff53bc2ac5066ea38b8be5fc0df32c679eee1e9e4`; the structured eight-campaign mutation-report SHA-256 is `17b6584015ca60137cfc3d79266a66deaf9981b16c04fc82e5ad631cd504735a`. Full node lists, commands, stdout/stderr, JUnit hashes, runtime probe, and source identities are under `evidence/CP02/R1/`.
 
-## Source and upstream disposition reconciliation
+## Handoff and publication boundary
 
-- Dec 11 source verified locally at `/tmp/arena-coding-uploads/AGRISENSE_NEW_CENTRAL_MASTER_HANDOFF_20261211.md`: **235,553 bytes**, SHA-256 `3013e429f08edce9bbd54e3af6df6c496fab397c91abd821700dc06fe8219904`. The relevant G04 material is at source lines 426 and 436. Earlier unsuccessful repository/Drive searches remain historical in `evidence/CP01/DEC_11_SCOPE_CHECK.md`; they are superseded by the local checksum match, not rewritten as successful searches.
-- P1 dispositions were checked against direct pinned records. P1-04’s separate General Central record at pinned ref `ad830a796473485dc0ca9c15db4dd8ba842e5fb4` (blob `2c562b4523e1b6227453fd0235dc8742f7661215`) says `P1_04_FINAL_DISPOSITION=ACCEPTED` prospectively for its pinned current P1 state only; historical promotion authorization/owner approval remain unestablished. P1-05’s CP09 validation and requirements matrix pass and state `P1_FINAL_CANDIDATE_READY_FOR_INDEPENDENT_ACCEPTANCE`; separate P1-05 final independent acceptance remains pending. Details: `evidence/R1/r1-final-qualification-p1-dispositions.txt`.
-- P4 CP08 is accepted within its bounded handoff scope; its `lane_accepted=true` applies to that P4 record, while project acceptance, physical qualification, merge, and G03/G04/F05 remain false/pending. P4’s future G04 contract remains `PENDING_NOT_IMPLEMENTED_NOT_ACCEPTED`.
-- A4 P12/A4_INT_01 is candidate-specifically accepted with qualifications; general reusable-runner conformance remains separate. A5_R1_Q02 and A6_INT_01 remain mandatory before applicable authoritative reuse. CP01-R1 does not reuse or close those gates by analogy.
+The prepublication authenticated protected-ref snapshot is `evidence/CP02/PROTECTED_REFS_BEFORE_R1_PUBLICATION.txt` (SHA-256 `4cb2c51833907212716bcffc7d7c5b69fca01c18144d8542cb34653652f838c4`). At that readback, both `refs/heads/arena/f1a30657-agrisence` and `refs/heads/parallel/p7-g04-alerts-notifications` were at accepted CP01 `09c9a5cc4441e54886e920a12a42e2679e54b733`. The prepublication readback is a point-in-time record; any later scoped publication state must be read from `evidence/CP02/CP02_R1_PUBLICATION_READBACK.txt` when that record exists.
 
-## Remaining gates and authorization
+The pre-R1 CP02 manifest, sidecar, and verification record remain historical and byte-preserved. Directive 06 uses a separate `CP02_R1_*` manifest, sidecar, verification record, and `CURRENT_HANDOFF_MANIFEST.json` pointer. Publication is limited to the qualified increment on the execution branch, without force; the official P7 ref stays at accepted CP01 unless separately authorized. Candidate publication does not equal Independent Central acceptance. Consult `evidence/CP02/CP02_R1_MANIFEST_VERIFICATION.txt` and the publication readback record for the final artifact/ref outcomes.
 
-1. The bounded CP01-R1 dedicated Python suite passes. Canonical P1/P7 runtime qualification, integrated service/provider behavior, live checks, and physical checks were not authorized or performed.
-2. Independent Central **final CP01 acceptance remains pending**; no self-approval or full G04/P7 acceptance is claimed.
-3. The P7-T01–T13 definitions are mapped, but only the named CP01/R1 seams were exercised. CP02 is unauthorized; CP03, CP04, CP05, and external/integrated/physical qualifications remain pending as listed above.
-4. P5/G01 production identity authority, F02 production thresholds, accepted recipient/recovery/provider policies, durable storage/outbox/worker, indicators, live delivery, and physical acceptance remain outside CP01-R1.
+No PR/merge, official P7 advancement, Central integration, canonical-runtime qualification, production operation, live notification, provider delivery, physical command, actuation, or physical qualification is claimed here.
 
-| Field | Value at candidate freeze |
-|---|---|
-| Historical CP01 suite | `22 passed; exit 0` |
-| Final CP01-R1 dedicated suite | `45 collected; 45 passed; 0 failures; 0 errors; 0 skipped; runner exit 0` |
-| Exact dependency unblock | `rfc8785==0.1.4`; verified wheel; isolated private venv; no repin |
-| Causal mutation campaigns | `2/2 pass with intended fail-and-byte-identical-restore controls` |
-| Independent Central acceptance | `PENDING` |
-| P7/G04 full lane acceptance | `false` |
-| CP02 authorized | `false` |
-| Commit/push at candidate freeze | `false` / `false` |
-| Official P7 ref at prepublication readback | entry commit; no advancement recorded at candidate freeze |
-| Production/merge/central integration/live delivery/physical actuation | `false` / `false` / `false` / `false` / `false` |
+## Directive 07 final recovery and publication preparation
 
-The final identity envelope lists every manifested file and excludes both recovery patch sidecars. The original prequalification sidecar `evidence/R1/R1_RECOVERY_EXPORT.patch` is preserved byte-for-byte (537,018 bytes; SHA-256 `c3a72514efc55ed55335dacfe360d4a26f36489cb9e11bb7557d1a8ce56d701b`; reconstructs prequalification tree `c075f14ec80ddc2c239918bc29abceec63604fed`). A separate final-qualification recovery patch reconstructs the completed staged candidate; both remain outside the candidate and manifest.
+**Review date:** 2026-12-14 UTC (system date). The Directive 07 preflight classified the workspace as `B_SOURCE_SURVIVED_RUNTIME_LOST`. The exact recovery delta was verified but not applied; the private qualification venv was absent. No CP02 suite or mutation campaign was re-executed during recovery. The D06 qualification records remain historical evidence, not fresh runs.
 
-**Exact next acceptance action:** `INDEPENDENT_CENTRAL_FINAL_CP01_REVIEW`. Do not start CP02.
+Before replacing the authoritative current R1 envelope, its 250-entry manifest, SHA-256 sidecar, verification receipt, and current pointer were copied byte-for-byte to `evidence/CP02/R1/historical/250-entry-pre-recovery/`. The original receipt is retained as a historical point-in-time receipt. Seven `.pyc` paths it referenced were absent; no bytecode or cache was recreated. The current manifest now uses lane-local packaging exclusions for generated/runtime caches, bytecode, temporary databases, virtual environments, sensitive-material paths, and the two recovery exports. Repository-level ignore rules are unchanged. The recovery exports remain untracked and excluded.
+
+The packaging-only update to `cp02_manifest.py` is recorded separately from qualification: the historical 13-file before/after captures remain byte-preserved; the 12 non-manifest-tool source/test/fixture identities still match; no lifecycle or test source changed, and no fresh CP02 tests are claimed. D06 date references were checked against the system date and remain 2026-12-14 UTC.
+
+A focused in-memory SQLite DDL probe confirmed that `CREATE TABLE IF NOT EXISTS` does not migrate a legacy global `interaction_id` primary key to `(interaction_id, scope_json)`. Existing databases with the old key therefore do not support scoped reuse of one opaque interaction ID. No migration or existing-data compatibility qualification was performed. The captured `mapping_source_version_bypass-mutant.stdout.txt` is preserved byte-for-byte (SHA-256 `270e02f6751678e61e21eb9640b7d6ab1b4ffe38cacdf730d307bd14623ad556`); its single trailing space at line 6 is part of the captured output and was not normalized.
+
+The prepublication authenticated readback remained at CP01 for both execution and official P7 refs. Any authorized publication is limited to `refs/heads/arena/f1a30657-agrisence`, without force; official P7 must remain at `09c9a5cc4441e54886e920a12a42e2679e54b733`. CP02 Independent Central acceptance remains pending.

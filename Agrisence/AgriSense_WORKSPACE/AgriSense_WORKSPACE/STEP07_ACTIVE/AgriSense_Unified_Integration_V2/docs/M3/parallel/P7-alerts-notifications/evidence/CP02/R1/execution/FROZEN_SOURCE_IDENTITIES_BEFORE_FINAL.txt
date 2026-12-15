@@ -1,0 +1,82 @@
+P7_CP02_R1_SOURCE_FREEZE_BEFORE_HISTORICAL_AND_COMPLETE_SUITES
+CAPTURED_AT_UTC=2026-12-15T00:13:10.326747+00:00
+[
+  {
+    "bytes": 8757,
+    "git_blob_sha1": "614de0827690af0eda05f8be997bf569fd3c8620",
+    "path": "scripts/parallel/p7_alerts_notifications/adapter.py",
+    "sha256": "3eb90d1ff577ab876171b43838984d0b505b07a2078b93c8b22220aa3ce561bc"
+  },
+  {
+    "bytes": 25872,
+    "git_blob_sha1": "f464d31e9677253815186fc0c1372a8f1ede367d",
+    "path": "scripts/parallel/p7_alerts_notifications/r1_seams.py",
+    "sha256": "d4b6b3db581c94e5a3168fd4b19dbb6b23b9615501f5aa9c7210479d71fba9cc"
+  },
+  {
+    "bytes": 97539,
+    "git_blob_sha1": "4e5dea200ebf5829a339af1c556327a05e698472",
+    "path": "scripts/parallel/p7_alerts_notifications/cp02_lifecycle.py",
+    "sha256": "8a215cdbb954a890e4dbd20a5866260157ec7bd37c6cca9f79b727d87c36e589"
+  },
+  {
+    "bytes": 13071,
+    "git_blob_sha1": "50f2ac4c703024900d73c895d5f3c95e3bac074e",
+    "path": "scripts/parallel/p7_alerts_notifications/cp02_mutation_probe.py",
+    "sha256": "8af9236d0232462b0d2a9420dfce526b9421777f76a238372da18e1325a16598"
+  },
+  {
+    "bytes": 15495,
+    "git_blob_sha1": "4f0026d61aa35013a139caa35a918df9b94bed9a",
+    "path": "scripts/parallel/p7_alerts_notifications/cp02_qualification.py",
+    "sha256": "3082c709f2fd52fdb7dce07e0d5720af38632a1d01b430877d1046c15fe8011b"
+  },
+  {
+    "bytes": 33849,
+    "git_blob_sha1": "e003513d7ed623c7473578bfe3a495b20b1377bf",
+    "path": "scripts/parallel/p7_alerts_notifications/cp02_manifest.py",
+    "sha256": "4d715ba7994ebfa362bcdfc469adc7e09bce05968261f7a386be97f3b35d0171"
+  },
+  {
+    "bytes": 7992,
+    "git_blob_sha1": "d9004a4fbe3a144a3604cae4149a51c7bc354c12",
+    "path": "scripts/parallel/p7_alerts_notifications/run_tests.py",
+    "sha256": "6e30ad8b57358675ae9d7ba03a87ba3b91f0865b194faa692aa48c6101b7ecdb"
+  },
+  {
+    "bytes": 11467,
+    "git_blob_sha1": "8311820a3e93c9e896bf05149b1e1d7f3ea497d3",
+    "path": "tests/parallel/p7_alerts_notifications/test_adapter.py",
+    "sha256": "23f56ae1fc5ae0df3b5f9752f63870232c6834d8d1bed63d2e8d1d261c327ca6"
+  },
+  {
+    "bytes": 16848,
+    "git_blob_sha1": "054dd7cd1ce40a0dd782119f223b4407a87f0f3c",
+    "path": "tests/parallel/p7_alerts_notifications/test_r1_seams.py",
+    "sha256": "1730c039bb1b86368fa6b0e9f1e0dace6f51a1ef7bf4b93c7527cfa3c61231d6"
+  },
+  {
+    "bytes": 37418,
+    "git_blob_sha1": "3e5cb25a4601dbe9e1b916a6fa4c1e72d0ea90db",
+    "path": "tests/parallel/p7_alerts_notifications/test_cp02_lifecycle.py",
+    "sha256": "be3f3e768a2a4dbddd8d03a14ff57ef33b84a5cbe117a5c9813a525b511335f5"
+  },
+  {
+    "bytes": 37603,
+    "git_blob_sha1": "6a0c2dfceb8d5f1bae7ef11e1db60dc91049b3fc",
+    "path": "tests/parallel/p7_alerts_notifications/test_cp02_r1.py",
+    "sha256": "6aa955763498a10c54d16480f4b0679c1846045dacd254ccd06e903694fbad5d"
+  },
+  {
+    "bytes": 992,
+    "git_blob_sha1": "28a81b8f888c24f0527f65f98f85f1bb225f03ed",
+    "path": "tests/parallel/p7_alerts_notifications/fixtures/cp02_source_inventory_v1.json",
+    "sha256": "c1c89f220e82af4c16aac6f6bee1f36339eab097e89d1eb8d5179c37c8e8792c"
+  },
+  {
+    "bytes": 355,
+    "git_blob_sha1": "065c6a1c66c310f3bc63d30f75820b831cc09664",
+    "path": "tests/parallel/p7_alerts_notifications/fixtures/cp02_disease_inference_completed_v1.json",
+    "sha256": "1bf217caf0af2acbe96aacbecfc045451ad7e9358ccdc794ca9081fc5842ec02"
+  }
+]

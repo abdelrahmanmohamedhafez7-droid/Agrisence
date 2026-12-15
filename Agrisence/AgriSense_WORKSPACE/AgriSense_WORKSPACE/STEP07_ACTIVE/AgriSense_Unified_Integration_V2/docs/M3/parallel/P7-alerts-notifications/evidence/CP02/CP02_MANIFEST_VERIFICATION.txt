@@ -1,0 +1,36 @@
+P7_CP02_HANDOFF_MANIFEST_VERIFICATION
+{
+  "P7_CP02_MANIFEST_VERIFICATION": "PASS",
+  "changed_paths_outside_allowlist": 0,
+  "manifest_entries_verified": 141,
+  "manifest_entry_failures": 0,
+  "manifest_path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP02/CP02_HANDOFF_MANIFEST.json",
+  "manifest_sha256": "cc4af2b5cdd87a8fb02e8cb324c14be5c3ecb9f64df1016cfe99f553ed6545e3",
+  "namespace_readback_count": 3,
+  "namespace_readback_expected": 3,
+  "namespaces": [
+    "docs/M3/parallel/P7-alerts-notifications",
+    "scripts/parallel/p7_alerts_notifications",
+    "tests/parallel/p7_alerts_notifications"
+  ],
+  "recovery_sidecars_preserved_untracked": [
+    {
+      "bytes": 537018,
+      "git_status": "??",
+      "manifest_included": false,
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/R1/R1_RECOVERY_EXPORT.patch",
+      "sha256": "c3a72514efc55ed55335dacfe360d4a26f36489cb9e11bb7557d1a8ce56d701b",
+      "tracked_or_staged": false
+    },
+    {
+      "bytes": 623192,
+      "git_status": "??",
+      "manifest_included": false,
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/R1/R1_FINAL_QUALIFICATION_RECOVERY_EXPORT.patch",
+      "sha256": "801d1e840f4a8578cde34614d4ada0f5b1adf78fc077d4fe1c70fe5d6b825a44",
+      "tracked_or_staged": false
+    }
+  ],
+  "self_hash_included": false,
+  "verified_at_utc": "2026-12-14T23:47:48.956626+00:00"
+}

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="p7_alerts_notifications.cp02_mutation_consumer_aggregate_scope_filter_bypass_mutant" tests="1" failures="1" errors="0" skipped="0" time="0.045598">
+  <testcase classname="test_cp02_r1.CP02R1FiniteCorrectionTests" name="test_R1_04_consumer_reads_and_aggregates_are_isolated_between_two_tenants" time="0.045598">
+    <failure type="AssertionError" message="Traceback (most recent call last):
+  File &quot;/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications/test_cp02_r1.py&quot;, line 635, in test_R1_04_consumer_reads_and_aggregates_are_isolated_between_two_tenants
+    self.assertEqual(self.store.counts(**read_a), expected)
+AssertionError: {&#x27;events&#x27;: 2, &#x27;attempts&#x27;: 2, &#x27;incidents&#x27;: 1, &#x27;audit&#x27;: 1, &#x27;interactions&#x27;: 2} != {&#x27;events&#x27;: 1, &#x27;attempts&#x27;: 2, &#x27;incidents&#x27;: 1, &#x27;audit&#x27;: 1, &#x27;interactions&#x27;: 2}
+- {&#x27;attempts&#x27;: 2, &#x27;audit&#x27;: 1, &#x27;events&#x27;: 2, &#x27;incidents&#x27;: 1, &#x27;interactions&#x27;: 2}
+?                                       ^
+
++ {&#x27;attempts&#x27;: 2, &#x27;audit&#x27;: 1, &#x27;events&#x27;: 1, &#x27;incidents&#x27;: 1, &#x27;interactions&#x27;: 2}
+?                                       ^
+
+">Traceback (most recent call last):
+  File &quot;/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications/test_cp02_r1.py&quot;, line 635, in test_R1_04_consumer_reads_and_aggregates_are_isolated_between_two_tenants
+    self.assertEqual(self.store.counts(**read_a), expected)
+AssertionError: {&#x27;events&#x27;: 2, &#x27;attempts&#x27;: 2, &#x27;incidents&#x27;: 1, &#x27;audit&#x27;: 1, &#x27;interactions&#x27;: 2} != {&#x27;events&#x27;: 1, &#x27;attempts&#x27;: 2, &#x27;incidents&#x27;: 1, &#x27;audit&#x27;: 1, &#x27;interactions&#x27;: 2}
+- {&#x27;attempts&#x27;: 2, &#x27;audit&#x27;: 1, &#x27;events&#x27;: 2, &#x27;incidents&#x27;: 1, &#x27;interactions&#x27;: 2}
+?                                       ^
+
++ {&#x27;attempts&#x27;: 2, &#x27;audit&#x27;: 1, &#x27;events&#x27;: 1, &#x27;incidents&#x27;: 1, &#x27;interactions&#x27;: 2}
+?                                       ^
+
+</failure>
+  </testcase>
+</testsuite>

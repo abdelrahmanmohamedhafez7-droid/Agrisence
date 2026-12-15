@@ -1,0 +1,10 @@
+{
+  "schema_version": "p7-cp02-disease-inference/1",
+  "provenance": "synthetic_fixture",
+  "inference_status": "completed",
+  "finding_kind": "synthetic_disease_inference_finding",
+  "source_state": "completed_with_synthetic_disease_finding",
+  "clinical_diagnosis": false,
+  "missing_or_inconclusive_is_disease": false,
+  "production_approved": false
+}

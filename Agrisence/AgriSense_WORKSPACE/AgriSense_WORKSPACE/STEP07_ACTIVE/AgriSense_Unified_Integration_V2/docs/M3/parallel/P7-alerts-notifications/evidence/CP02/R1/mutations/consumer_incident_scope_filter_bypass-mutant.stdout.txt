@@ -1,0 +1,24 @@
+P7_TEST_MODE=single-node:test_cp02_r1.CP02R1FiniteCorrectionTests.test_R1_04_consumer_reads_and_aggregates_are_isolated_between_two_tenants
+PYTHON=/tmp/p7-r1-final-qualification/venv/bin/python
+PYTHON_VERSION=3.11.2
+TEST_ROOT=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications
+JUNIT=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP02/R1/mutations/consumer_incident_scope_filter_bypass-mutant.junit.xml
+test_R1_04_consumer_reads_and_aggregates_are_isolated_between_two_tenants (test_cp02_r1.CP02R1FiniteCorrectionTests.test_R1_04_consumer_reads_and_aggregates_are_isolated_between_two_tenants) ... FAIL
+
+======================================================================
+FAIL: test_R1_04_consumer_reads_and_aggregates_are_isolated_between_two_tenants (test_cp02_r1.CP02R1FiniteCorrectionTests.test_R1_04_consumer_reads_and_aggregates_are_isolated_between_two_tenants)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications/test_cp02_r1.py", line 609, in test_R1_04_consumer_reads_and_aggregates_are_isolated_between_two_tenants
+    self.assertIsNone(self.store.get_incident(admitted_b.incident_id, admitted_b.episode_id, **read_a))
+AssertionError: IncidentSnapshot(incident_id='p7i-6b5072ab7c1df8a526c18874d13dd8c989aa7d3b23c0e0291fc31f4e68cbcd44', episode_id='p7i-6b5072ab7c1df8a526c18874d13dd8c989aa7d3b23c0e0291fc31f4e68cbcd44-e000001', incident_key='p7ik-6b5072ab7c1df8a526c18874d13dd8c989aa7d3b23c0e0291fc31f4e68cbcd44', episode=1, status='ACTIVE', severity='S1', severity_rank=1, scope={'crop_id': 'crop-fixture-b', 'device_id': 'device-fixture-b', 'farm_id': 'farm-fixture-b', 'plot_id': 'plot-fixture-b', 'tenant_id': 'tenant-fixture-b'}, resource_type='pump', resource_id='pump-shared-label', fault_code='NO_FLOW', policy_id='cp02.fixture.no_flow.v1', policy_version='p7-cp02-synthetic-policy/1', policy_status='SYNTHETIC_FIXTURE_POLICY_UNAPPROVED_FOR_PRODUCTION', opened_event_id='p7e-a1113d4849bfc32a5294f3ac202401829ca7e853f4d302f774f8ab13c1d18702', opened_simulation_at='2026-12-14T10:00:03Z', latest_evidence_simulation_at='2026-12-14T10:00:03Z', latest_source_observed_at='2026-12-14T10:00:00Z', latest_source_family='fixture.pump_result', resolution_status='UNAVAILABLE', resolved_event_id=None, resolved_simulation_at=None, resolution_observed_at=None, production_approved=False, authority_class='SYNTHETIC_FIXTURE_ONLY') is not None
+
+----------------------------------------------------------------------
+Ran 1 test in 0.026s
+
+FAILED (failures=1)
+NODE_COUNT=1
+FAILURES=1
+ERRORS=0
+SKIPPED=0
+EXIT_CODE=1

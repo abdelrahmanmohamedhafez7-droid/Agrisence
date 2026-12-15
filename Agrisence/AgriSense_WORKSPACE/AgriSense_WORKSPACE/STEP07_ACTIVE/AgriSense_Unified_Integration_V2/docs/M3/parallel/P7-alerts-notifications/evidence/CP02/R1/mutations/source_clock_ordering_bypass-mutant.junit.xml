@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="p7_alerts_notifications.cp02_mutation_source_clock_ordering_bypass_mutant" tests="1" failures="1" errors="0" skipped="0" time="0.018400">
+  <testcase classname="test_cp02_r1.CP02R1FiniteCorrectionTests" name="test_R1_02_unrelated_clocks_are_unordered_but_valid_newer_clock_can_resolve_and_recur" time="0.018400">
+    <failure type="AssertionError" message="Traceback (most recent call last):
+  File &quot;/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications/test_cp02_r1.py&quot;, line 369, in test_R1_02_unrelated_clocks_are_unordered_but_valid_newer_clock_can_resolve_and_recur
+    self.assertEqual(unrelated_fault.decision, &quot;UNORDERED_SOURCE_CLOCK_PRESERVED&quot;)
+AssertionError: &#x27;SEVERITY_ESCALATED&#x27; != &#x27;UNORDERED_SOURCE_CLOCK_PRESERVED&#x27;
+- SEVERITY_ESCALATED
++ UNORDERED_SOURCE_CLOCK_PRESERVED
+
+">Traceback (most recent call last):
+  File &quot;/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications/test_cp02_r1.py&quot;, line 369, in test_R1_02_unrelated_clocks_are_unordered_but_valid_newer_clock_can_resolve_and_recur
+    self.assertEqual(unrelated_fault.decision, &quot;UNORDERED_SOURCE_CLOCK_PRESERVED&quot;)
+AssertionError: &#x27;SEVERITY_ESCALATED&#x27; != &#x27;UNORDERED_SOURCE_CLOCK_PRESERVED&#x27;
+- SEVERITY_ESCALATED
++ UNORDERED_SOURCE_CLOCK_PRESERVED
+
+</failure>
+  </testcase>
+</testsuite>

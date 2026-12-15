@@ -1,0 +1,22 @@
+P7_TEST_MODE=cp02-r1-finite-correction-controls
+PYTHON=/tmp/p7-r1-final-qualification/venv/bin/python
+PYTHON_VERSION=3.11.2
+TEST_ROOT=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications
+JUNIT=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP02/R1/execution/cp02-r1-finite-correction-controls.junit.xml
+test_R1_01_versioned_fixture_mappings_cover_degradation_families (test_cp02_r1.CP02R1FiniteCorrectionTests.test_R1_01_versioned_fixture_mappings_cover_degradation_families) ... ok
+test_R1_02_mappings_bind_source_ref_version_blob_and_provenance (test_cp02_r1.CP02R1FiniteCorrectionTests.test_R1_02_mappings_bind_source_ref_version_blob_and_provenance) ... ok
+test_R1_02_unrelated_clocks_are_unordered_but_valid_newer_clock_can_resolve_and_recur (test_cp02_r1.CP02R1FiniteCorrectionTests.test_R1_02_unrelated_clocks_are_unordered_but_valid_newer_clock_can_resolve_and_recur) ... ok
+test_R1_03_fixture_time_consistency_gates_open_escalate_and_recovery (test_cp02_r1.CP02R1FiniteCorrectionTests.test_R1_03_fixture_time_consistency_gates_open_escalate_and_recovery) ... ok
+test_R1_03_invalid_and_unavailable_source_timing_never_authorizes_state (test_cp02_r1.CP02R1FiniteCorrectionTests.test_R1_03_invalid_and_unavailable_source_timing_never_authorizes_state) ... ok
+test_R1_04_consumer_reads_and_aggregates_are_isolated_between_two_tenants (test_cp02_r1.CP02R1FiniteCorrectionTests.test_R1_04_consumer_reads_and_aggregates_are_isolated_between_two_tenants) ... ok
+test_R1_04_every_read_boundary_requires_all_five_scope_dimensions (test_cp02_r1.CP02R1FiniteCorrectionTests.test_R1_04_every_read_boundary_requires_all_five_scope_dimensions) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.222s
+
+OK
+NODE_COUNT=7
+FAILURES=0
+ERRORS=0
+SKIPPED=0
+EXIT_CODE=0

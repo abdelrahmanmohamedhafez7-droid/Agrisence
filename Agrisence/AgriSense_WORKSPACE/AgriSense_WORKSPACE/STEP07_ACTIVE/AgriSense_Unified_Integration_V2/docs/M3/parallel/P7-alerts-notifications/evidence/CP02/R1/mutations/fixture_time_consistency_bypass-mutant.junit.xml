@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="p7_alerts_notifications.cp02_mutation_fixture_time_consistency_bypass_mutant" tests="1" failures="1" errors="0" skipped="0" time="0.010263">
+  <testcase classname="test_cp02_r1.CP02R1FiniteCorrectionTests" name="test_R1_03_fixture_time_consistency_gates_open_escalate_and_recovery" time="0.010263">
+    <failure type="AssertionError" message="Traceback (most recent call last):
+  File &quot;/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications/test_cp02_r1.py&quot;, line 421, in test_R1_03_fixture_time_consistency_gates_open_escalate_and_recovery
+    self.assertEqual(
+AssertionError: &#x27;INCIDENT_OPENED&#x27; != &#x27;FUTURE_SOURCE_OBSERVATION_PRESERVED_NO_LIFECYCLE_EFFECT&#x27;
+- INCIDENT_OPENED
++ FUTURE_SOURCE_OBSERVATION_PRESERVED_NO_LIFECYCLE_EFFECT
+
+">Traceback (most recent call last):
+  File &quot;/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications/test_cp02_r1.py&quot;, line 421, in test_R1_03_fixture_time_consistency_gates_open_escalate_and_recovery
+    self.assertEqual(
+AssertionError: &#x27;INCIDENT_OPENED&#x27; != &#x27;FUTURE_SOURCE_OBSERVATION_PRESERVED_NO_LIFECYCLE_EFFECT&#x27;
+- INCIDENT_OPENED
++ FUTURE_SOURCE_OBSERVATION_PRESERVED_NO_LIFECYCLE_EFFECT
+
+</failure>
+  </testcase>
+</testsuite>

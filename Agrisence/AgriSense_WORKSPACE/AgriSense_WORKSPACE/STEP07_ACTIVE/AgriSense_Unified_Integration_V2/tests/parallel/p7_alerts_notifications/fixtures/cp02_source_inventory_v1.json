@@ -1,0 +1,23 @@
+{
+  "schema_version": "p7-cp02-fixture/1",
+  "fixture_only": true,
+  "production_approved": false,
+  "source_families": {
+    "fixture.water_source": ["faulted", "available"],
+    "fixture.pump_result": ["flow_fault", "confirmed"],
+    "fixture.ventilation_window": ["unknown_window"],
+    "fixture.sensor": ["invalid", "STALE"],
+    "fixture.camera.capture": ["captured", "failed"],
+    "fixture.camera.inference": ["unavailable", "failed"],
+    "fixture.optional_component": ["degraded"]
+  },
+  "limitations": [
+    "unknown window is not a known position or safe state",
+    "offline is not a stopped-device observation",
+    "invalid and stale are not healthy or fresh measurements",
+    "camera receipt is not inference or disease evidence",
+    "missing, unavailable, failed, or inconclusive inference is not disease evidence",
+    "fixture severity labels have no production meaning",
+    "no production trigger, recovery predicate, agronomic rule, or physical state is defined"
+  ]
+}

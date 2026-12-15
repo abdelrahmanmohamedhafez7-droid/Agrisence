@@ -1,0 +1,64 @@
+P7_CP02_FINAL_SOURCE_FREEZE_BEFORE_DEDICATED_SUITE
+CAPTURED_AT_UTC=2026-12-14T23:41:36.011125+00:00
+[
+  {
+    "bytes": 8757,
+    "git_blob_sha1": "614de0827690af0eda05f8be997bf569fd3c8620",
+    "path": "scripts/parallel/p7_alerts_notifications/adapter.py",
+    "sha256": "3eb90d1ff577ab876171b43838984d0b505b07a2078b93c8b22220aa3ce561bc"
+  },
+  {
+    "bytes": 25872,
+    "git_blob_sha1": "f464d31e9677253815186fc0c1372a8f1ede367d",
+    "path": "scripts/parallel/p7_alerts_notifications/r1_seams.py",
+    "sha256": "d4b6b3db581c94e5a3168fd4b19dbb6b23b9615501f5aa9c7210479d71fba9cc"
+  },
+  {
+    "bytes": 77368,
+    "git_blob_sha1": "c79fb74c3c1a1cb58df231d1a80c34c678719037",
+    "path": "scripts/parallel/p7_alerts_notifications/cp02_lifecycle.py",
+    "sha256": "908a88364a277fe49d87fb1b81d0eac981f18d0539cc50caaa4f8b2782850b26"
+  },
+  {
+    "bytes": 10496,
+    "git_blob_sha1": "305698bdf9d6c676bbb012348f28bab45d29eb5a",
+    "path": "scripts/parallel/p7_alerts_notifications/cp02_mutation_probe.py",
+    "sha256": "364fd80099c5e2cbae8ae2c2efbdd4d9e24453cdff412195b28e812a43737acd"
+  },
+  {
+    "bytes": 14230,
+    "git_blob_sha1": "6bbef518d6eb0f3b35fa5f9bbe5e4686f9c0c4af",
+    "path": "scripts/parallel/p7_alerts_notifications/cp02_qualification.py",
+    "sha256": "1be0b609ce9a632bf997d0f32f395ab30ec658f62cbd7ec1de93102bcff275d6"
+  },
+  {
+    "bytes": 15491,
+    "git_blob_sha1": "f7697fd4fe9420da857630ccd51dc1820eedbc61",
+    "path": "scripts/parallel/p7_alerts_notifications/cp02_manifest.py",
+    "sha256": "f6315a60f074c409848c364334cee4bf51ba8591da4814e2941f5a7f17cd4a41"
+  },
+  {
+    "bytes": 7329,
+    "git_blob_sha1": "6ffe5687807708dc1ab98d1886b01196073fb0e6",
+    "path": "scripts/parallel/p7_alerts_notifications/run_tests.py",
+    "sha256": "7718624e230a07de05ba7b526645cbaccbeba6e52348649adf58e2158225328b"
+  },
+  {
+    "bytes": 11467,
+    "git_blob_sha1": "8311820a3e93c9e896bf05149b1e1d7f3ea497d3",
+    "path": "tests/parallel/p7_alerts_notifications/test_adapter.py",
+    "sha256": "23f56ae1fc5ae0df3b5f9752f63870232c6834d8d1bed63d2e8d1d261c327ca6"
+  },
+  {
+    "bytes": 16848,
+    "git_blob_sha1": "054dd7cd1ce40a0dd782119f223b4407a87f0f3c",
+    "path": "tests/parallel/p7_alerts_notifications/test_r1_seams.py",
+    "sha256": "1730c039bb1b86368fa6b0e9f1e0dace6f51a1ef7bf4b93c7527cfa3c61231d6"
+  },
+  {
+    "bytes": 36050,
+    "git_blob_sha1": "1978ee86f2f428326d2f5c60eec4bbb1c7bb14f6",
+    "path": "tests/parallel/p7_alerts_notifications/test_cp02_lifecycle.py",
+    "sha256": "1909c1651cc2372ea30de9682213d5ab7f3c53779f838797e57e1586821d2fd3"
+  }
+]

@@ -1,0 +1,25 @@
+P7_TEST_MODE=single-node:test_cp02_r1.CP02R1FiniteCorrectionTests.test_R1_02_mappings_bind_source_ref_version_blob_and_provenance
+PYTHON=/tmp/p7-r1-final-qualification/venv/bin/python
+PYTHON_VERSION=3.11.2
+TEST_ROOT=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications
+JUNIT=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP02/R1/mutations/mapping_source_version_bypass-mutant.junit.xml
+test_R1_02_mappings_bind_source_ref_version_blob_and_provenance (test_cp02_r1.CP02R1FiniteCorrectionTests.test_R1_02_mappings_bind_source_ref_version_blob_and_provenance) ... 
+  test_R1_02_mappings_bind_source_ref_version_blob_and_provenance (test_cp02_r1.CP02R1FiniteCorrectionTests.test_R1_02_mappings_bind_source_ref_version_blob_and_provenance) (mismatch=1) ... FAIL
+
+======================================================================
+FAIL: test_R1_02_mappings_bind_source_ref_version_blob_and_provenance (test_cp02_r1.CP02R1FiniteCorrectionTests.test_R1_02_mappings_bind_source_ref_version_blob_and_provenance) (mismatch=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications/test_cp02_r1.py", line 323, in test_R1_02_mappings_bind_source_ref_version_blob_and_provenance
+    with self.assertRaises(PolicyMappingRefused):
+AssertionError: PolicyMappingRefused not raised
+
+----------------------------------------------------------------------
+Ran 1 test in 0.012s
+
+FAILED (failures=1)
+NODE_COUNT=1
+FAILURES=1
+ERRORS=0
+SKIPPED=0
+EXIT_CODE=1

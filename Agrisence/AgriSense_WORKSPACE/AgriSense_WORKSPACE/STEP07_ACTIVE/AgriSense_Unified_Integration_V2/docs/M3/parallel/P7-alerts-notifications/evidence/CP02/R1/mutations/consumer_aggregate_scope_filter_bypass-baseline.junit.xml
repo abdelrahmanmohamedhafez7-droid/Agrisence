@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="p7_alerts_notifications.cp02_mutation_consumer_aggregate_scope_filter_bypass_baseline" tests="1" failures="0" errors="0" skipped="0" time="0.036455">
+  <testcase classname="test_cp02_r1.CP02R1FiniteCorrectionTests" name="test_R1_04_consumer_reads_and_aggregates_are_isolated_between_two_tenants" time="0.036455">
+  </testcase>
+</testsuite>

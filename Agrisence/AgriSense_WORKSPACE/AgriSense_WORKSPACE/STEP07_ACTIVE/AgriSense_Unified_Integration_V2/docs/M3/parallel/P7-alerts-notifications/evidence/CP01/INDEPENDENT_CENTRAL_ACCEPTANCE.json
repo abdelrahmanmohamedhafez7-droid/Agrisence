@@ -1,0 +1,85 @@
+{
+  "schema": "p7-cp01-independent-central-acceptance/1",
+  "acceptance_record": "P7_CP01_R1_INDEPENDENT_CENTRAL_ACCEPTANCE",
+  "decision": "ACCEPTED_BOUNDED",
+  "accepted_at_utc_date": "2026-12-14",
+  "accepted_scope": "CP01-R1 isolated non-dispatchable evidence proposal and synthetic-scope comparison seams only",
+  "accepted_subject": {
+    "repository": "abdelrahmanmohamedhafez7-droid/Agrisence",
+    "execution_ref": "refs/heads/arena/f1a30657-agrisence",
+    "official_p7_ref": "refs/heads/parallel/p7-g04-alerts-notifications",
+    "head": "09c9a5cc4441e54886e920a12a42e2679e54b733",
+    "tree": "e06ccd9e6ee20068d06f31371ed53ee5035a363e",
+    "parent": "3649cc69e16ecd49d80ca08a0bf806738a1f888f"
+  },
+  "independent_review": {
+    "reviewer": "Independent Central",
+    "reviewed_authenticated_evidence_and_artifacts": true,
+    "independently_reran_cp01_suite": false,
+    "review_basis": "Authenticated artifact, manifest, execution evidence, and publication readback review; test execution results are those captured by the bounded CP01-R1 candidate and were not independently rerun by Central.",
+    "p7_t01_t13_full_control_pass_claimed": false,
+    "production_or_g04_lane_acceptance_claimed": false
+  },
+  "qualification_reviewed": {
+    "runtime_classification": "BOUNDED_P7_PURE_PYTHON_DEVELOPMENT",
+    "python_version": "3.11.2",
+    "dedicated_suite": {
+      "collected": 45,
+      "passed": 45,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "runner_exit_code": 0,
+      "evidence_directory": "evidence/R1/"
+    },
+    "causal_mutation_campaigns": {
+      "count": 2,
+      "passed": 2,
+      "scope": "candidate-identity and synthetic trusted-scope comparison seams only"
+    },
+    "manifest": {
+      "sha256": "16263950e55f1caa28a8f5bc98dbd1232ff230feba6fbaeb6e34a881d32bf1a1",
+      "files_verified": 80,
+      "files_expected": 80
+    },
+    "namespace_readback": {
+      "verified": 3,
+      "expected": 3,
+      "namespaces": [
+        "docs/M3/parallel/P7-alerts-notifications",
+        "scripts/parallel/p7_alerts_notifications",
+        "tests/parallel/p7_alerts_notifications"
+      ]
+    },
+    "subtree_git_trees": {
+      "docs": "cdfb16c7fc156c50b8b00dafaa713649997245d1",
+      "scripts": "98a83e3502cd1929e093f2558c420a93d4c684ca",
+      "tests": "bf18cae8825e4d79237d9defa2d434ff7f068f01"
+    }
+  },
+  "publication": {
+    "official_ref_update_actor": "Independent Central",
+    "official_ref_update_mode": "NON_FORCE",
+    "official_ref_previous_head": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+    "official_ref_accepted_head": "09c9a5cc4441e54886e920a12a42e2679e54b733",
+    "official_ref_authenticated_readback_verified": true,
+    "execution_ref_at_cp02_entry": "09c9a5cc4441e54886e920a12a42e2679e54b733",
+    "official_ref_remains_at_cp01_during_cp02": true
+  },
+  "limitations": {
+    "P7_T01_T13_disposition": "PARTIAL_CP01_R1_SEAM_COVERAGE_ONLY; no full-control pass",
+    "production_authority": false,
+    "production_policy_approved": false,
+    "production_storage_qualified": false,
+    "provider_delivery_or_outbox_implemented": false,
+    "canonical_runtime_qualified": false,
+    "integration_or_physical_qualification_performed": false,
+    "CP03_CP04_CP05_authorized_by_this_record": false
+  },
+  "subsequent_authorization": {
+    "directive": "Directive 05 — P7_CP02_FAULT_AND_INCIDENT_LIFECYCLE",
+    "cp02_implementation_and_scoped_publication_authorized": true,
+    "cp02_independent_acceptance": "PENDING",
+    "cp03_cp04_cp05_authorized": false
+  }
+}
