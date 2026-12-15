@@ -1,0 +1,28 @@
+{
+  "actual_bytes": 169884119,
+  "actual_sha256": "25e30a8a7323935d4ad0340b95a0b69926eee755767e8e0b1cf8dd85b197d3fd",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 233662662,
+  "compatible_tags": [
+    "py3-none-manylinux2014_x86_64"
+  ],
+  "declared_bytes": 169884119,
+  "dist_info": "nvidia_cusparselt_cu13-0.8.0.dist-info",
+  "download_attempts": 1,
+  "expected_bytes": null,
+  "expected_bytes_source": null,
+  "expected_sha256": "25e30a8a7323935d4ad0340b95a0b69926eee755767e8e0b1cf8dd85b197d3fd",
+  "filename": "nvidia_cusparselt_cu13-0.8.0-py3-none-manylinux2014_x86_64.whl",
+  "final_url": "https://files.pythonhosted.org/packages/fd/53/43b0d71f4e702fa9733f8b4571fdca50a8813f1e450b656c239beff12315/nvidia_cusparselt_cu13-0.8.0-py3-none-manylinux2014_x86_64.whl",
+  "metadata_name": "nvidia-cusparselt-cu13",
+  "metadata_version": "0.8.0",
+  "pin": "nvidia-cusparselt-cu13==0.8.0",
+  "redirect_chain": [],
+  "size_source": "HTTPS_Content-Length",
+  "source_url": "https://files.pythonhosted.org/packages/fd/53/43b0d71f4e702fa9733f8b4571fdca50a8813f1e450b656c239beff12315/nvidia_cusparselt_cu13-0.8.0-py3-none-manylinux2014_x86_64.whl",
+  "status": "PASS",
+  "wheel_index": 60,
+  "wheel_tags": [
+    "py3-none-manylinux2014_x86_64"
+  ]
+}

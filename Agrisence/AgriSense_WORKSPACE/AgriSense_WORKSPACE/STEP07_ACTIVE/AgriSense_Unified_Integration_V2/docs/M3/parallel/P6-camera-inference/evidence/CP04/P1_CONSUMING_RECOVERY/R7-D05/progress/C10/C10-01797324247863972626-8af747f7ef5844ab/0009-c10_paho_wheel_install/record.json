@@ -1,0 +1,21 @@
+{
+  "attempt_id": "C10-01797324247863972626-8af747f7ef5844ab",
+  "created_ns": 1797324264137121426,
+  "operation": "c10_paho_wheel_install",
+  "payload_bytes": 2660,
+  "payload_sha256": "1ef3f00abb5bc02737d9992152bb5c814e073bcfc0c70b8eea91788d63f5a323",
+  "schema": "p1-cold-progress-record-v1",
+  "seq": 9,
+  "source_contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+  "source_execution_subject": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+  "stage": "C10",
+  "status": "PASS",
+  "target_bytes": 222,
+  "target_mapping": {
+    "broker": "/home/user/p1-d05-broker",
+    "contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+    "entry": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+    "runtime": "/home/user/p1-d05-runtime"
+  },
+  "target_sha256": "bb0fc636bff693b6a37e59c8e356b86d502524cc661bb1d4250d3def1e75a7c4"
+}

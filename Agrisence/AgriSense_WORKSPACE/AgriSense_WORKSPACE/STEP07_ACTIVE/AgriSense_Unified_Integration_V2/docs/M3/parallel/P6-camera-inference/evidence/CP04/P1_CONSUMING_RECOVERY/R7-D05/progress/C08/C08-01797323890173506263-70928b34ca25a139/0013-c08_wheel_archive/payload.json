@@ -1,0 +1,28 @@
+{
+  "actual_bytes": 99167436,
+  "actual_sha256": "35a70d32809a21d06dc0ba161bafdd0450ea71fe176a12ee85d7535883b22624",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 307965669,
+  "compatible_tags": [
+    "cp312-cp312-manylinux2014_x86_64"
+  ],
+  "declared_bytes": 99167436,
+  "dist_info": "catboost-1.2.8.dist-info",
+  "download_attempts": 1,
+  "expected_bytes": null,
+  "expected_bytes_source": null,
+  "expected_sha256": "35a70d32809a21d06dc0ba161bafdd0450ea71fe176a12ee85d7535883b22624",
+  "filename": "catboost-1.2.8-cp312-cp312-manylinux2014_x86_64.whl",
+  "final_url": "https://files.pythonhosted.org/packages/ce/39/22643f61f2b6526f5fe5985b4e3ea1596fc5c8dbe635cd88e8ebbd2dfcb7/catboost-1.2.8-cp312-cp312-manylinux2014_x86_64.whl",
+  "metadata_name": "catboost",
+  "metadata_version": "1.2.8",
+  "pin": "catboost==1.2.8",
+  "redirect_chain": [],
+  "size_source": "HTTPS_Content-Length",
+  "source_url": "https://files.pythonhosted.org/packages/ce/39/22643f61f2b6526f5fe5985b4e3ea1596fc5c8dbe635cd88e8ebbd2dfcb7/catboost-1.2.8-cp312-cp312-manylinux2014_x86_64.whl",
+  "status": "PASS",
+  "wheel_index": 7,
+  "wheel_tags": [
+    "cp312-cp312-manylinux2014_x86_64"
+  ]
+}

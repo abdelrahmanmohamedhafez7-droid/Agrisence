@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 27082,
+  "archive_payload_sha256": "2b74dd96464900ddd507e8add1c8f8d2e23254e69d13e7e8b61744667e2ccac3",
+  "archive_record_sha256": "7dd27ea252dc88174d4c3beec28ccce6051557ccd20d78344e72235c072f49c4",
+  "archive_seq": 151,
+  "archive_sha256": "7dd7b0d8832ba3cb632c306926ded123429211b83641b35dc5c41ad2d34f9bec",
+  "filename": "pluggy-1.7.0-py3-none-any.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/home/user/p1-d05-runtime/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/home/user/p1-d05-runtime/.p1-wheel-install-i15d82ga/wheelhouse",
+      "-r",
+      "/home/user/p1-d05-runtime/.p1-wheel-install-i15d82ga/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 350,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "17367a6fd185b3d81d016853cbf0d3005a7036b9b5350c0a9017d6ec5f9a4e0c",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 13499887616,
+      "installation_expansion_reserve_bytes": 164202,
+      "reserved_free_bytes": 805470570
+    },
+    "requirement_lines": [
+      "pluggy==1.7.0 --hash=sha256:7dd7b0d8832ba3cb632c306926ded123429211b83641b35dc5c41ad2d34f9bec"
+    ],
+    "requirements_sha256": "72f17e82965e571802a433220d00b7c44869f9d70018632747004b300643cadf",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "pluggy",
+        "installed_version": "1.7.0",
+        "pin": "pluggy==1.7.0"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "pluggy==1.7.0",
+  "status": "PASS",
+  "wheel_index": 76
+}

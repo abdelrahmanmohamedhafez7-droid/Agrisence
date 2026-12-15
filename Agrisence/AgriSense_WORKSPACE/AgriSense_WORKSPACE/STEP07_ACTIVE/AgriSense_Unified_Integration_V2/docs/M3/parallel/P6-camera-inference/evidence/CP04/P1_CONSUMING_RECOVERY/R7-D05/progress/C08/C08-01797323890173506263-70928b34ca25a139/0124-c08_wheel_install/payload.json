@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 336541086,
+  "archive_payload_sha256": "d767a604eeca5692e66b22b3f4a2a1d8d382568d081279296d0a61d1b89891d1",
+  "archive_record_sha256": "07c17c754c379645fcdf544bce5dd70a7266595ef1566c1905dee21a22031fa5",
+  "archive_seq": 123,
+  "archive_sha256": "2a6e6d5ddfc08970eca872be3dfa2650b24fa10a2043974465a9cae9c64ed6d8",
+  "filename": "nvidia_nccl_cu12-2.32.6-py3-none-manylinux_2_27_x86_64.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/home/user/p1-d05-runtime/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/home/user/p1-d05-runtime/.p1-wheel-install-q3guh386/wheelhouse",
+      "-r",
+      "/home/user/p1-d05-runtime/.p1-wheel-install-q3guh386/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 400,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "d6c30cdf4e961b8f5d3ab9c8b32adba45c589f16a8389d69a55c69edce105f99",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 14058024960,
+      "installation_expansion_reserve_bytes": 873661620,
+      "reserved_free_bytes": 1678967988
+    },
+    "requirement_lines": [
+      "nvidia-nccl-cu12==2.32.6 --hash=sha256:2a6e6d5ddfc08970eca872be3dfa2650b24fa10a2043974465a9cae9c64ed6d8"
+    ],
+    "requirements_sha256": "34852666024d11061eb7b5b3c50bcbb00a421b92edb21cca36a1bea6e4f3ce16",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "nvidia-nccl-cu12",
+        "installed_version": "2.32.6",
+        "pin": "nvidia-nccl-cu12==2.32.6"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "nvidia-nccl-cu12==2.32.6",
+  "status": "PASS",
+  "wheel_index": 62
+}

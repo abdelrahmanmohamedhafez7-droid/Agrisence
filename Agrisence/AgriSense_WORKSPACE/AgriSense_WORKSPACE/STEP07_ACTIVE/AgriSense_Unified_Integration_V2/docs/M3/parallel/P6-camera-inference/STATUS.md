@@ -1,7 +1,7 @@
 # P6 / G03 Camera & Inference Lane — Status
 
 **Checkpoint (current):** `P6_CP04_CAMERA_LIFECYCLE`
-**Disposition:** `P6_D05_SOURCE_RECOVERED_PUBLISHED_FINAL_TESTS_PENDING` (Directive 05-R1 recovery/preservation checkpoint; recovered source + evidence published; final frozen-subject acceptance and real-runtime status recorded separately)
+**Disposition:** `P6_CP03_CORRECTED_CP04_FINAL_ACCEPTANCE_PASS_PENDING_PUBLICATION` (Directive 05-R1; runtime recovered/qualified; frozen subject 52/52; 518 passed / 1 by-design skip / 0 failed in the qualified runtime; publication + readback in the follow-up commits)
 **Prior checkpoints (preserved in history):** `P6_CP01_SOURCE_AND_CONTRACT_INVENTORY` (`051c8124…`); `P6_CP01_CORRECTED_CP02_PROTECTED_UPLOAD_AND_CAPTURE_RECEIPT` (`c4a80c63…`); `P6_CP02_PROTECTED_UPLOAD_AND_CAPTURE_RECEIPT` (`7f2c4ee8…`, manifest refresh `3e64ed1d…`); `P6_CP02_CORRECTIVE_CLOSURE` (`de534d4a…`, readback `9540eb0d…`, manifest refresh `be5ba554…`, entry `682090a3…`); `P6_CP03_INFERENCE_WORKER` (`07252997…`, readback `7dedba6f…`, manifest refresh `59563c79…` 1162 entries)
 **Lane:** independent P6 engineering lane (`parallel/p6-g03-camera-inference` official ref; session execution `arena/05177125-agrisence`)
 **Authority:** independent P6 Central (Directive 05, authority `INDEPENDENT_P6_CENTRAL`). General Central owns F04/F05, final shared integration and integrated acceptance.
@@ -43,11 +43,29 @@ Evidence: `evidence/CP03_CORRECTIVE/01..04` (verification script sha `76e02e87�
 | Restart-safe correlation / dedup | **CLOSED (isolated candidate)** | durable stores are truth; duplicate phase1 → one receipt; concurrent consumers → exactly one terminal publication; fresh-process verify | 03; group F 8 (real processes) |
 | Failure/degradation taxonomy | **CLOSED** | explicit fail-closed codes; device failure/unknown/timeout/expired/conflict rejected; unavailable inference ≠ healthy | 03; group C |
 | Event proposals (4 lifecycle events; stable dedup; receipt≠inference) | **PROPOSAL_ONLY** | `p6_cp04_events.py` (`p6-cp04-lifecycle-event-proposal/1.0`, `PROPOSED_NOT_EMITTED_NOT_DELIVERED`) | 06; group D 8 |
-| Yellow-LED policy (verified durable receipt only; 2 s owner policy; never GPIO) | **PROPOSAL_ONLY** | `yellow_led_eligibility`; never claimed/actuated | 06; group E |
+| Yellow-LED policy (verified durable receipt only; approved nonblocking 2-second pulse after durable receipt — duration, not delay; never GPIO) | **PROPOSAL_ONLY** | `yellow_led_eligibility` (`YELLOW_POLICY_PULSE_SECONDS=2.0`); never claimed/actuated | 06; group E |
 | Retention proposal usage (dry-run report only; owner durations only) | **PROPOSAL_ONLY** | `p6_cp04_retention.py` (`p6-cp04-retention-proposal/1.0`); deletes nothing | 06; group E |
 | Degraded-camera independence | **COVERED_ISOLATED_CANDIDATE (structural)** | no coupling to irrigation/ventilation/actuator modules in the lane; camera failure never gates other subsystems | 07; groups A/C |
 | Real approved-model lifecycle (cucumber + tomato) | **DONE — ACTUAL_APPROVED_MODEL_EXECUTION** | group G in qualified runtime (CPU-masked): full lifecycle through approved path; `declared_matches_trusted=True`; digest-verified readback; skip w/o torch (never faked) | 05; group G |
 | Interface proposals G02 / P7-G04 / Central-P5-G01 | **PROPOSED** | `INTERFACE_REGISTER.md` IF-P6-CP04-01..03 | register |
+
+## 0c. Directive 05-R1 — runtime revalidation + final frozen-subject acceptance (CURRENT numbers)
+
+| Run | Command | Result |
+|---|---|---|
+| **P6 final acceptance** (frozen subject 52, qualified runtime `/home/user/p1-d05-runtime`, CPU-masked) | `python -IB -m pytest tests/parallel/p6_camera_inference -q -p no:cacheprovider --junitxml=…/evidence/CP04/10_CP04_FINAL_ACCEPTANCE_JUNIT.xml` | **518 passed, 1 skipped, 0 failed, 0 errors** (519 collected; `time=65.170`; JUnit sha `dacde6f0…`) |
+| Frozen-subject integrity | `evidence/CP04/09_CP04_FROZEN_EXECUTABLE_SUBJECT.tsv` (52: 14 scripts + 38 tests) | **52/52 unchanged after the run** (0 changed, 0 missing; TSV sha `dfd028a1…`) |
+| CP04 lifecycle verify (real models) | `/tmp/d05_cp04_verify.py` in recovered runtime | `CP04_VERIFY_OK` — cucumber `Gummy_Stem_Blight` 0.3979 / tomato `Tomato___Late_blight` 0.415376; consumer SUCCEEDED; controls fail-closed; yellow pulse reconciled; retention DRY_RUN 0 deletions (`evidence/CP04/05`) |
+| Corrective R10–R13 | `pytest test_p6_cp03_corrective_r10..r13` (CP01 venv) | **84 passed** |
+| CP04 groups A–G | `pytest test_p6_cp04_group_{a..g}` (CP01 venv) | **64 passed, 2 skipped** (real-model group G skips w/o torch; never faked) |
+| P6 suite (CP01 disposable venv) | `pytest tests/parallel/p6_camera_inference` (CPython 3.11.2) | **512 passed, 7 skipped** (real-model tests skip; never faked) |
+| F01 accepted frozen suites | `pytest tests/test_f01_d1_contracts.py … e2r1_contracts.py` | **601 passed** (F01 blob 33b3d633… unchanged) |
+| F04 camera node | `pytest tests/test_f04_camera_node.py` | **9 passed, 1 skipped** (no mosquitto) |
+| P1 real-model suite | `pytest tests/test_m3_b_real_models.py` (recovered runtime) | **18 passed** |
+
+The 1 skipped test in the final acceptance is the *by-design negative control* `test_cp04_g2_cpu_policy_violation_refuses_real_model` (it skips when the CPU-masked policy is already satisfied in the environment). The positive real-model tests ran under the approved path and are `ACTUAL_APPROVED_MODEL_EXECUTION`.
+
+**Yellow-pulse semantics reconciliation (Directive 05-R1):** approved contract = *"yellow nonblocking 2-second pulse after backend durable upload receipt (not model accuracy)"* → 2 s is the **pulse DURATION after the durable receipt**, not a delay. Corrected: `YELLOW_POLICY_DELAY_SECONDS` → `YELLOW_POLICY_PULSE_SECONDS=2.0`, `YellowLedProposal.policy_delay_seconds` → `pulse_seconds` (+ `nonblocking=True`); receipt commit instant is the trigger; trusted clock before commit fails closed (`YELLOW_TIME_BEFORE_COMMIT`); `YELLOW_DELAY_NOT_ELAPSED` retired; group E updated; docs/evidence/matrix/interface register reconciled. A new frozen subject was generated because code changed.
 
 ---
 
@@ -134,11 +152,17 @@ Breakdown (369): seam 62, manifest 8, jpeg 19, admission 20, storage 12, idempot
 | P6-T13 causal validation/dedup mutation | COVERED_ISOLATED_CANDIDATE (worker mutants fence-ignoring, receipt-compare-skipping, label-fabricating) |
 | P6-T12 (Directive 05) | CP04 PROPOSAL_ONLY: 4 lifecycle event proposals + yellow policy + retention dry-run; degraded-camera independence structural; see `evidence/CP04/04_CP04_REQUIREMENT_COVERAGE.txt` and `REQUIREMENT_MATRIX.csv` CP04Status column |
 
-## 6. Runtime identity (Directive 04)
+## 6. Runtime identity
 
-Qualified consuming runtime `/home/user/p1-d04-runtime`: CPython 3.12.12, sqlite 3.50.4, openssl 3.0.20, zlib 1.3.1; torch 2.11.0+cu130, torchvision 0.26.0, tensorflow 2.20.0, ultralytics 8.4.192, numpy 2.1.3, Pillow 13.0.0, fastapi 0.165.0, httpx 0.29.0, rfc8785 0.1.4, jsonschema 4.26.0; 123-package freeze sha `75d305cf`; COLD_RUNTIME_QUALIFIED `dc180f1b…cfcc`. P6 imports and passes under `env -i … -IB`; decoder identity approved (`cc04bc42…`, API 6.2, turbo 3.2.0); CPU-masked policy enforced. Runtime/venv lives outside Git. DISPOSABLE CP01 venv `/tmp/agrisense_p6_cp01_venv` (CPython 3.11.2) for contract tests.
+**Directive 05-R1 (CURRENT):** recovered qualified consuming runtime `/home/user/p1-d05-runtime` (recovery campaign `d05-20261215` / `R7-D05`): CPython 3.12.12, sqlite 3.50.4, torch 2.11.0+cu130, torchvision 0.26.0+cu130, ultralytics 8.4.192, numpy 2.1.3, Pillow 13.0.0 (libjpeg-turbo 3.2.0, jpg 6.2, decoder approved=True), pytest 9.2.0; 123-package freeze sha `75d305cf…` (= P1 lock unchanged; no dependency repinned); NEW fingerprint `ab466400…a4bc`; `COLD_RUNTIME_QUALIFIED`; CPU-masked env enforced. Runtime/venv lives outside Git. See `evidence/CP04/13_D05R1_RUNTIME_AND_FINAL_ACCEPTANCE.txt`.
 
-## 7. P1 consuming-allocation recovery (bounded, once)
+**Directive 04 (historical; runtime lost in the interruption):** `/home/user/p1-d04-runtime`: CPython 3.12.12, sqlite 3.50.4, openssl 3.0.20, zlib 1.3.1; torch 2.11.0+cu130, torchvision 0.26.0, tensorflow 2.20.0, ultralytics 8.4.192, numpy 2.1.3, Pillow 13.0.0, fastapi 0.165.0, httpx 0.29.0, rfc8785 0.1.4, jsonschema 4.26.0; 123-package freeze sha `75d305cf`; COLD_RUNTIME_QUALIFIED `dc180f1b…cfcc`. P6 imports and passes under `env -i … -IB`; decoder identity approved (`cc04bc42…`, API 6.2, turbo 3.2.0); CPU-masked policy enforced. Runtime/venv lives outside Git. DISPOSABLE CP01 venv `/tmp/agrisense_p6_cp01_venv` (CPython 3.11.2) for contract tests.
+
+## 7. P1 consuming-allocation recovery (bounded)
+
+**Directive 05-R1 (CURRENT):** the historical Directive 04 runtime was ABSENT at continuation start (all `/home/user/p1-d04-*` dirs and `/tmp/agrisense_p6_cp01_venv` gone). ONE new bounded P6 consuming-runtime recovery campaign was run: separate detached checkout `/home/user/p1-d05-exec`, immutable P1 executable entry `f2b79f45…` (tree `00fbfa90…`; never P1_FINAL `ad830a79`), disjoint owner-private roots `/home/user/p1-d05-{runtime,broker,evidence,logs}`, positional prefix (never `--prefix`), live gates passed (disk ~18.6 GiB ≥ 15 GiB floor; RAM 3.7 GB ≥ 2.5M KiB; affinity 2; inodes 5.68M ≥ 100k). Staged C01–C03 (exit 10) → C04–C07 (exit 10) → C08 122 sequential wheels (exit 10) → C09–C10 qualify+broker (exit 10) → C11–C13 exit 0 `COLD_RUNTIME_QUALIFIED`, NEW fingerprint `ab466400…` (never reused `dc180f1b`). Export: `evidence/CP04/P1_CONSUMING_RECOVERY/R7-D05/` 971 files, manifest `21553175…`, exact-byte verified PASS. P1 source/refs/evidence read-only.
+
+**Directive 04 (historical):**
 
 `evidence/CP03/06_P1_CONSUMING_RECOVERY.txt`: single bounded campaign against immutable P1 executable commit `f2b79f45…` (never P1_FINAL `ad830a79`); separate detached checkout `/home/user/p1-d04-exec`; stages C03/C07/C08/C10/C13 → COLD_RUNTIME_QUALIFIED; full resume exit 0; export 1054 files (text/JSON, no binaries) with manifest `ecad5d9e…`, PASS 22:53:25Z. P1 source/refs read-only; no P1 evidence modified; exported copy under `evidence/CP03/P1_CONSUMING_RECOVERY/R7-EXP/`.
 
@@ -150,25 +174,27 @@ See `INTERFACE_REGISTER.md` IF-P6-CP03-01 (worker + handoff revalidation), IF-P6
 
 `AGRISENSE_NEW_CENTRAL_MASTER_HANDOFF_20261211.md` (SHA256 `3013e429…`) remains absent from all fetched refs; its G03 wording was not recovered and is not invented.
 
-## 10. Publication record (Directive 05-R1 recovery/preservation)
+## 10. Publication record (Directive 05-R1 final)
 
 | Field | Value |
 |---|---|
 | Execution branch | `arena/05177125-agrisence` (only ref pushed; non-force FF) |
-| Entry / verified remote head | `7dedba6fa196aa2116b367b0e919d77096352a11` (tree `9501c858…`, parent `07252997…`) — Directive 04 readback head |
-| Recovery scenario | **A — all source and evidence survived**; 52/52 frozen-subject files verified; surviving snapshot byte-identical to Central's independent reconstruction (1192/1192) |
-| Recovery patch | NOT applied (Scenario A); identity verified read-only: 514806 B, sha256 `33f8cd02acf2217038e84642b347c8bc906db70a1d8c499e86020a33f3139854`, 45 changed files (29 added + 16 modified) |
-| Source-preservation commit | (SHA recorded in the readback follow-up commit and the Directive 05-R1 final report; not self-referenced) |
-| Push | FF non-force to `refs/heads/arena/05177125-agrisence`; `parallel/p6-g03-camera-inference` left at `3649cc69…` (not advanced); `main`/`central-integration`/`p1-runtime-recovery` untouched |
-| Runtime | historical `/home/user/p1-d04-*` and disposable venv ABSENT after the interruption; qualification status in `evidence/CP04/13_D05R1_RUNTIME_AND_FINAL_ACCEPTANCE.txt` |
-| Recovery record | `evidence/CP04/12_D05R1_RECOVERY_RECORD.txt` |
-| Frozen subject | `evidence/CP04/09_CP04_FROZEN_EXECUTABLE_SUBJECT.tsv` (52 files, verified 52/52) |
-| Final acceptance | `evidence/CP04/13_D05R1_RUNTIME_AND_FINAL_ACCEPTANCE.txt` + `10_CP04_FINAL_ACCEPTANCE_JUNIT.xml` (see that record for actual interpreter/result) |
-| Authenticated readback | `evidence/CP04/11_AUTHENTICATED_READBACK.txt` |
-| Manifest | regenerated from Git index/tree blobs after the preservation commit; exact coverage recorded below |
+| Verified remote head at continuation | `7dedba6fa196aa2116b367b0e919d77096352a11` (tree `9501c858…`) — Directive 04 readback head |
+| Recovery scenario | **A — all source and evidence survived**; 52/52 frozen-subject files verified; surviving snapshot byte-identical to Central's reconstruction (1192/1192); recovery patch NOT applied (verified read-only: 514806 B, sha256 `33f8cd02…`) |
+| Source-preservation commit | `3635269ae6b3fe99be63e77959758c383e697fa8` (tree `ddfbdc5af406edc28b8287c87a9e04861a0549c8`, parent `7dedba6f…`) — pushed + verified remote (FF `7dedba6f..3635269a`) |
+| Runtime | recovered + qualified `/home/user/p1-d05-runtime`; NEW fingerprint `ab466400326b5f0bbcff441b0f15297dd9c468969c88aa882281bdf80c6ba4bc`; one bootstrapping campaign (`d05-20261215`/`R7-D05`), export 971 files exact-byte PASS `21553175…` |
+| Yellow-pulse reconciliation | approved contract = nonblocking 2-second PULSE after the durable receipt (duration, not delay); code/docs/tests reconciled (`YELLOW_POLICY_PULSE_SECONDS=2.0`, `pulse_seconds`, `nonblocking=True`, `YELLOW_TIME_BEFORE_COMMIT`; delay constant retired); new frozen subject generated because code changed |
+| Frozen subject | `evidence/CP04/09_CP04_FROZEN_EXECUTABLE_SUBJECT.tsv` (52 entries: 14 scripts + 38 tests; TSV sha256 `dfd028a1…`); verified 52/52 UNCHANGED after the acceptance run |
+| Final acceptance (qualified runtime, CPU-masked) | **518 passed, 1 skipped, 0 failed, 0 errors** (519 collected; time 65.170 s); JUnit `evidence/CP04/10_CP04_FINAL_ACCEPTANCE_JUNIT.xml` sha256 `dacde6f0…`; the 1 skip is the by-design negative control (`test_cp04_g2_cpu_policy_violation_refuses_real_model` skips because the CPU-masked policy is already satisfied) |
+| CP04 lifecycle verify (recovered runtime) | `evidence/CP04/05_CP04_LIFECYCLE_VERIFICATION.txt` — `CP04_VERIFY_OK`; cucumber `Gummy_Stem_Blight` 0.3979, tomato `Tomato___Late_blight` 0.415376 (`ACTUAL_APPROVED_MODEL_EXECUTION`, declared_matches_trusted=True); consumer SUCCEEDED published=True; controls fail-closed; yellow at commit eligible=True pulse 2.0 s; retention DRY_RUN 0 deletions |
+| Cross-lane re-check (recovered runtime) | F01 601 passed; F04 camera 9 passed / 1 skipped; P1 real-model 18 passed — `evidence/CP04/14_D05R1_CROSS_LANE_AND_REAL_MODEL_RECHECK.txt` |
+| Recovery/runtime evidence | `evidence/CP04/12_D05R1_RECOVERY_RECORD.txt`, `13_D05R1_RUNTIME_AND_FINAL_ACCEPTANCE.txt`, `CP04/P1_CONSUMING_RECOVERY/R7-D05/` |
+| Push of final acceptance commit | FF non-force to `refs/heads/arena/05177125-agrisence`; official `parallel/p6-g03-camera-inference` left at `3649cc69…`; `main`/`central-integration`/`p1-runtime-recovery` untouched |
+| Authenticated readback | `evidence/CP04/11_AUTHENTICATED_READBACK.txt` (publication follow-up commit; SHA in the final report — not self-referenced) |
+| Manifest | regenerated from Git index/tree blobs at the final acceptance commit; exact coverage in `HANDOFF_MANIFEST.json` |
 
 `NO_MERGE=true NO_PRODUCTION=true NO_PHYSICAL_ACTUATION=true NO_EVENT_EMISSION=true NO_GPIO_LED=true NO_RETENTION_EXECUTION=true NO_OTHER_LANE_MODIFICATION=true NO_DEPENDENCY_REPIN=true NO_MODEL_RETRAINING=true NO_OFFICIAL_REF_ADVANCEMENT=true NO_SHARED_PATH_MODIFICATION=true`
 
 ## 11. Next checkpoint
 
-Independent Central review of the Directive 05 candidate (`P6_CP03_CORRECTED_CP04_PUBLISHED_PENDING_INDEPENDENT_REVIEW`). Open obligations in `evidence/CP04/08_CP04_OPEN_OBLIGATIONS.txt`: G01/G02 authority + camera-job interface absent (lane-local fixtures); scheduling owner G02; event delivery owner P7/G04 (4 events PROPOSED_NOT_EMITTED_NOT_DELIVERED); yellow LED / GPIO owner absent (policy proposal only); retention executor absent (dry-run only); P2 DTO / G03 integration; runtime provisioning (qualified but not deployed; model release development-only); no physical capture/diagnosis; exactly-once computation NOT claimed; power-loss NOT claimed; G03 integrated acceptance NOT claimed.
+Independent Central review of the Directive 05 final candidate (`P6_CP03_CORRECTED_CP04_FINAL_ACCEPTANCE_PASS_PENDING_PUBLICATION`; final acceptance PASS on the recovered qualified runtime). Open obligations in `evidence/CP04/08_CP04_OPEN_OBLIGATIONS.txt`: G01/G02 authority + camera-job interface absent (lane-local fixtures); scheduling owner G02; event delivery owner P7/G04 (4 events PROPOSED_NOT_EMITTED_NOT_DELIVERED); yellow LED / GPIO owner absent (policy proposal only); retention executor absent (dry-run only); P2 DTO / G03 integration; runtime provisioning (qualified but not deployed; model release development-only); no physical capture/diagnosis; exactly-once computation NOT claimed; power-loss NOT claimed; G03 integrated acceptance NOT claimed.

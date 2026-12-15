@@ -1,0 +1,84 @@
+{
+  "archive_bytes": 67219,
+  "archive_payload_sha256": "61f93cf107416fbe6b2163c7fa03fe65ac75113f05a61245a1837f29e4579a8a",
+  "archive_record_sha256": "84be49f1dec4bcf6ce099573070239f6277d1d68f70518d6fbd40d26a02e7395",
+  "archive_seq": 8,
+  "archive_sha256": "6db9ba9b34ed5bc6b6e3812718c7e06e2fd7444540df2455d2c51bd58808feee",
+  "filename": "paho_mqtt-2.1.0-py3-none-any.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/home/user/p1-d05-broker/client/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/home/user/p1-d05-broker/.p1-wheel-install-uvr8y7mn/wheelhouse",
+      "-r",
+      "/home/user/p1-d05-broker/.p1-wheel-install-uvr8y7mn/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 356,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "269e98551942f845c2c19f1d0d08387a2cb1daef4990bbb74be462deba13cab3",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 8889552896,
+      "installation_expansion_reserve_bytes": 579928,
+      "reserved_free_bytes": 537450840
+    },
+    "requirement_lines": [
+      "paho-mqtt==2.1.0 --hash=sha256:6db9ba9b34ed5bc6b6e3812718c7e06e2fd7444540df2455d2c51bd58808feee"
+    ],
+    "requirements_sha256": "553686768dd144cd26d3110cd109f6852fc526de0a5c07a6d082f737e800a0f7",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "paho-mqtt",
+        "installed_version": "2.1.0",
+        "pin": "paho-mqtt==2.1.0"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "paho-mqtt==2.1.0",
+  "status": "PASS"
+}

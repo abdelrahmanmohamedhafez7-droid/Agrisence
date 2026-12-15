@@ -95,7 +95,7 @@ Common rules across every proposal:
 | Field | Value |
 |---|---|
 | Source pin | P4 `CAMERA_CAPTURE_STATE_MACHINE.md`, `CAMERA_RECOVERY_MATRIX.json`, `CS-…` indicator rows; CAMERA_IDENTITY contract |
-| Existing vs proposed | **Proposed**: a bounded "notice/yellow" indicator may fire only after a durable upload receipt (P4 CAMERA_CAPTURE_STATE_MACHINE / P4-CAM-01). It is **never** inference completion and never from a contradiction/expired yellow. |
+| Existing vs proposed | **Proposed**: a bounded "notice/yellow" indicator may fire only after a durable upload receipt (P4 CAMERA_CAPTURE_STATE_MACHINE / P4-CAM-01): master-plan contract = nonblocking 2-second pulse after the backend durable upload receipt (pulse duration, not a delay). It is **never** inference completion and never from a contradiction/expired yellow. |
 | Producer / consumer | Producer: P6 durable receipt owner (future). Consumer: P4 indicator HAL (device) and P7/G04 events. |
 | Identity / scope / version / UTC | Bound to exact receipt_id + capture_id; monotonic qualified time required (P4-CAM-02). |
 | Idempotency / dedup | Repeated receipt does not re-fire indicator; contradiction does not produce yellow. |
@@ -304,7 +304,7 @@ production contract. Source pins: F01 blob `33b3d633…` (unchanged); model_regi
 | Field | Value |
 |---|---|
 | Source pin | CP01 `IF-P7/G04-01` (`camera.inference_status`); CP02 `p6_p7_event_proposal` (`G03.IMAGE_UPLOAD.DURABLE_RECEIPT`); CP03 `IF-P6-CP03-04` |
-| Existing vs proposed | **Proposed to P7/G04**: four lifecycle events — `G03.CAMERA.CAPTURE_REQUESTED`, `G03.CAMERA.DURABLE_UPLOAD_RECEIPT`, `G03.CAMERA.INFERENCE_STATUS_OR_RESULT`, `G03.CAMERA.CAMERA_FAILURE_OR_DEGRADED`; status `PROPOSED_NOT_EMITTED_NOT_DELIVERED`. Yellow-LED policy proposal: verified durable receipt only, after owner 2 s delay, never metadata-only/uncommitted/conflicting/inference-derived, never GPIO. |
+| Existing vs proposed | **Proposed to P7/G04**: four lifecycle events — `G03.CAMERA.CAPTURE_REQUESTED`, `G03.CAMERA.DURABLE_UPLOAD_RECEIPT`, `G03.CAMERA.INFERENCE_STATUS_OR_RESULT`, `G03.CAMERA.CAMERA_FAILURE_OR_DEGRADED`; status `PROPOSED_NOT_EMITTED_NOT_DELIVERED`. Yellow-LED policy proposal: verified durable receipt only; approved contract wording = nonblocking 2-second PULSE after backend durable upload receipt (pulse DURATION, not a delay — Directive 05-R1 reconciliation, `YELLOW_POLICY_PULSE_SECONDS=2.0`, `pulse_seconds` + `nonblocking`); never metadata-only/uncommitted/conflicting/inference-derived; a trusted clock before the commit instant fails closed (`YELLOW_TIME_BEFORE_COMMIT`); never GPIO. |
 | Identity / scope / version / UTC | `dedup_key = sha256(rfc8785(trusted identity fields))` — no wall clock, no random value, no untrusted input; scope carried as in P2. |
 | Idempotency / dedup | Re-observing the same durable fact yields the same dedup key; adopting consumer deduplicates exactly. |
 | Failure / degradation | A durable receipt is NOT inference completion; a degraded camera is advisory only and must not block irrigation/ventilation; no LED/actuator drive from P6. |

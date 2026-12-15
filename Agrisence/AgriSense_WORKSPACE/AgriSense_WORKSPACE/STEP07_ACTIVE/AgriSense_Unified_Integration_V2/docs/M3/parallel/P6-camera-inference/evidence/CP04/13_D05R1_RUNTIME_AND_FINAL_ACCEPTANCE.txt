@@ -1,0 +1,91 @@
+P6 Directive 05-R1 — runtime revalidation/recovery and final frozen-subject acceptance
+date_utc=2026-12-15T08:55:00Z
+
+== 1. Runtime status at continuation start ==
+ABSENT: /home/user/p1-d04-runtime, /home/user/p1-d04-broker, /home/user/p1-d04-evidence,
+        /home/user/p1-d04-exec, /home/user/p1-d04-logs, /tmp/agrisense_p6_cp01_venv
+=> The Directive 04 qualified runtime (fingerprint dc180f1b…cfcc) did NOT survive.
+
+== 2. Resource gates (live measurement, 2026-12-15T08:30Z) ==
+disk_free=19,530,816 KiB (~18.6 GiB)              C02 floor 15 GiB  PASS
+ram_available=3,745,416 KiB                       C02 floor 2,500,000 KiB  PASS
+cpu_affinity=2                                    C02 floor 2       PASS
+free_inodes=5,685,555                             C02 floor 100,000 PASS
+host=Linux x86_64 glibc 2.36; gcc/cc/make/git/tar/curl/perl/readelf/ldd/bash/dpkg-query/python3.11 present
+libffi8=3.4.4-1 liblzma5=5.4.1-1 libffi.so.8/liblzma.so.5/libX11.so.6/libXext.so.6 present
+C08 wheel host files.pythonhosted.org reachable; C03 archive host codeload.github.com reachable
+
+== 3. Single bounded P6 consuming-runtime recovery campaign (Directive 05-R1) ==
+This is the ONE new P6 consuming-runtime recovery campaign authorized for this directive.
+Not P1-owned; executed from a separate detached checkout so no P1 source/ref/evidence was modified.
+detached_exec_checkout=/home/user/p1-d05-exec
+  git clone --no-checkout; fetch origin f2b79f4580686f2c9b71614b335bb06bd35d9e1f and 0f04da11ac2de0dd74ea87dc9fcfd8ea07b7361f
+  checkout --detach f2b79f4580686f2c9b71614b335bb06bd35d9e1f -> HEAD_OK TREE_OK (00fbfa908edb1cc0da76b8ddca8ef21e2c68f1d7)
+  C01 ancestry 0f04da11… present and ancestor -> ANCESTRY_OK; git status clean
+  P1_FINAL doc commit ad830a79 was NOT used as --entry; no --prefix; no global install; no cross-lane runtime copy
+disjoint 0700 roots allocated:
+  runtime=/home/user/p1-d05-runtime
+  broker=/home/user/p1-d05-broker
+  evidence=/home/user/p1-d05-evidence
+  logs=/home/user/p1-d05-logs
+controller=scripts/parallel/p1-runtime/recover_runtime.py (from the P1 executable tree f2b79f45…)
+
+Stage results (staged boundary pattern, positional prefix, never --prefix):
+  recover  --cold --stop-after C03 -> exit 10 PARTIAL_STOPPED_AFTER_C03  C01,C02,C03 PASS
+  resume   --cold --stop-after C07 -> exit 10 PARTIAL_STOPPED_AFTER_C07  C04,C05,C06,C07 PASS
+  resume   --cold --stop-after C08 -> exit 10 PARTIAL_STOPPED_AFTER_C08  C08 PASS (122 sequential wheel archive+install records)
+  resume   --cold --stop-after C10 -> exit 10 PARTIAL_STOPPED_AFTER_C10  C09,C10 PASS (qualify_packages --new-runtime + Mosquitto broker + Paho client venv)
+  resume   --cold --stop-after C13 -> exit  0 COLD_RUNTIME_QUALIFIED    C11,C12,C13 PASS
+All stage receipts: /home/user/p1-d05-evidence/C01..C13.json status=PASS (attempt ids recorded).
+
+Runtime identity after recovery:
+  runtime_fingerprint=ab466400326b5f0bbcff441b0f15297dd9c468969c88aa882281bdf80c6ba4bc (NEW; never reused dc180f1b)
+  executable entry=f2b79f4580686f2c9b71614b335bb06bd35d9e1f tree=00fbfa908edb1cc0da76b8ddca8ef21e2c68f1d7
+  CPython 3.12.12; sqlite 3.50.4; torch 2.11.0+cu130; torchvision 0.26.0+cu130; ultralytics 8.4.192;
+  numpy 2.1.3; Pillow 13.0.0 (jpg 6.2; libjpeg-turbo 3.2.0); pytest 9.2.0;
+  scientific freeze sha256=75d305cf99f971a5aa434f532cb5b4be1be62551b4deb0796e61f7a1ed339597 (= P1 lock, unchanged)
+  decoder_identity().approved=True; CPU-masked env applied to every P6 real-model run
+  No dependency repinned; no wheel replaced; wheel population/versions identical to the P1 lock.
+
+Recovery evidence export (P1 export_cold_evidence.py; exact-byte verified):
+  dest=docs/M3/parallel/P6-camera-inference/evidence/CP04/P1_CONSUMING_RECOVERY/R7-D05
+  export_rc=0 EXPORTED; exported_file_count=971; evidence_origin=ACTUAL_RUNTIME_EVIDENCE
+  manifest_sha256=215531756f7fbef2bc4daefeb4b71e33efec9ac5d40350e548c340391d0615a6
+  export verification: exact_byte_identity_verified=true, manifest_coverage_exact=true, verified_file_count=971, status=PASS
+  publication_repo_head at export=3635269ae6b3fe99be63e77959758c383e697fa8
+  Honest limit: R7-D05 is the unmodified P1 campaign evidence committed as runtime-origin audit trail;
+  it is NOT P6 model-execution evidence by itself (P6 real-model evidence = 05 + group G in 10).
+
+== 4. Final frozen-subject acceptance (qualified runtime, CPU-masked env) ==
+frozen_executable_subject=evidence/CP04/09_CP04_FROZEN_EXECUTABLE_SUBJECT.tsv (52 entries: 14 scripts + 38 tests)
+  regenerated after the Directive 05-R1 yellow-pulse code reconciliation (a code change, so a new frozen subject was required)
+  sha256(tsv)=dfd028a199b7d5ff837318198a870361f76fd723267d2ec9b657934cead55cea
+  verified 52/52 unchanged AFTER the acceptance run (UNCHANGED_AFTER_FINAL_RUN=True)
+
+command:
+  env -i PATH=/usr/bin:/bin HOME=/tmp TMPDIR=/tmp LD_LIBRARY_PATH=$R/deps/lib:$R/deps/lib64 \
+    PYTHONDONTWRITEBYTECODE=1 CUDA_VISIBLE_DEVICES=-1 YOLO_AUTOINSTALL=False AGRISENSE_TORCH_THREADS=1 \
+    OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONPATH=$ROOT \
+    $R/venv/bin/python -IB -m pytest tests/parallel/p6_camera_inference -q -p no:cacheprovider \
+    --junitxml=docs/M3/parallel/P6-camera-inference/evidence/CP04/10_CP04_FINAL_ACCEPTANCE_JUNIT.xml
+result: 518 passed, 1 skipped, 0 failed, 0 errors  (519 tests; time=65.170)
+junit_sha256=dacde6f02b5b3b4ca42dafb9fdfb75e352f495992ab97cb6ea98563ea1e383d2
+skip: test_cp04_g2_cpu_policy_violation_refuses_real_model — the negative control skips when the
+  CPU-masked policy is already satisfied in the environment (by design; the positive real-model
+  tests ran: group G cucumber+tomato ACTUAL_APPROVED_MODEL_EXECUTION).
+The frozen-subject acceptance is REAL and complete; no test was skipped to hide a failure.
+
+CP04 lifecycle verification re-run under the recovered runtime: evidence/CP04/05 (CP04_VERIFY_OK):
+  cucumber -> predicted_class=Gummy_Stem_Blight confidence=0.3979 model_version=cucumber-model-v1.0.0
+  tomato   -> predicted_class=Tomato___Late_blight confidence=0.415376 model_version=tomato-model-v1.0.0-integration
+  both ACTUAL_APPROVED_MODEL_EXECUTION, declared_matches_trusted=True, result_readable/digest_ok
+  consumer process_persisted_job SUCCEEDED published=True; read_terminal_result authorized OK
+  controls: TIMEOUT / CAPTURED_NOT_STORED / CAPTURE_FAILED / CAMERA_DEGRADED / UPLOAD_REJECTED:JPEG_DECODER_WARNINGS
+  yellow (reconciled): at commit eligible=True pulse_seconds=2.0 nonblocking=True; -1s -> YELLOW_TIME_BEFORE_COMMIT
+  retention dry-run: mutated=False deletions=0; not-yet-eligible at age 0, eligible at age 3600s (report only)
+
+Cross-lane suites re-checked in the recovered runtime: evidence/CP04/14 (F01 601 passed; F04 camera 9 passed/1 skipped; P1 real-model 18 passed).
+
+== 5. Disposition ==
+runtime_status=RECOVERED_QUALIFIED (new fingerprint ab466400…; only ONE recovery campaign run)
+final_acceptance=PASS (frozen subject 52/52, 518 passed / 1 by-design skip / 0 failed on the qualified runtime)

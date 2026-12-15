@@ -18,9 +18,14 @@ same key, so an adopting consumer can deduplicate exactly.
 
 YELLOW LED POLICY (PROPOSAL ONLY; NEVER GPIO)
 ---------------------------------------------
-A yellow indication is proposed ONLY for a VERIFIED durable receipt and only
-after the owner policy delay (2 seconds by default — an owner/G03 policy, not
-an enforced behaviour here). It is NEVER derived from metadata only, an
+The approved contract wording is: "yellow nonblocking 2-second pulse after
+backend durable upload receipt (not model accuracy)" (AGRISENSE master plan;
+F01 communication contract: image_receipt returned only after verified bytes
+are durable and committed). The 2 seconds is the PULSE DURATION, NOT a delay:
+a verified durable receipt is the trigger, and the proposed indication is a
+nonblocking 2-second pulse immediately after that committed receipt. P6
+proposes the shape only — it never sleeps, never timers, never drives an LED
+or GPIO. A yellow indication is NEVER derived from metadata only, an
 uncommitted/provisional receipt, a conflicting capture, or any inference
 status/result. CP04 claims no LED/GPIO actuation whatsoever.
 """
@@ -48,9 +53,11 @@ EVENT_NAMES = (
     EVENT_CAMERA_FAILURE_OR_DEGRADED,
 )
 
-#: Owner/G03 policy delay for the yellow indication after a verified durable
-#: receipt. A POLICY PROPOSAL, not an enforced timer; CP04 never sleeps/waits.
-YELLOW_POLICY_DELAY_SECONDS = 2.0
+#: Approved contract pulse DURATION (2 seconds, nonblocking) for the yellow
+#: indication AFTER a verified durable upload receipt — a pulse duration, not
+#: a delay before eligibility. A POLICY PROPOSAL only; CP04 never sleeps,
+#: never timers, and never actuates an LED/GPIO.
+YELLOW_POLICY_PULSE_SECONDS = 2.0
 
 
 def _canonical_sha256(obj) -> str:
@@ -211,13 +218,18 @@ def propose_camera_failure_or_degraded(
 
 @dataclass(frozen=True)
 class YellowLedProposal:
-    """Proposal-only yellow-indication eligibility (NEVER GPIO/actuation)."""
+    """Proposal-only yellow-indication eligibility (NEVER GPIO/actuation).
+
+    ``pulse_seconds`` is the approved nonblocking pulse DURATION after the
+    durable receipt (contract wording), not a delay before eligibility.
+    """
 
     eligible: bool
     reason_code: str
     receipt_id: Optional[str]
-    policy_delay_seconds: float
-    seconds_since_receipt: Optional[float]
+    pulse_seconds: float
+    nonblocking: bool = True
+    seconds_since_receipt: Optional[float] = None
     yellow_led_claimed: bool = False
     physical_actuation_claimed: bool = False
 
@@ -230,14 +242,18 @@ def yellow_led_eligibility(
 ) -> YellowLedProposal:
     """Decide whether a yellow indication is PROPOSED (never actuated).
 
-    Yellow is eligible ONLY for a verified durable receipt after the policy
-    delay (2 s). NEVER for metadata-only, uncommitted/provisional, conflicting
-    or inference-derived subjects, and CP04 never drives a GPIO/LED.
+    Approved contract (master plan): "yellow nonblocking 2-second pulse after
+    backend durable upload receipt (not model accuracy)". The committed
+    durable receipt is the trigger, so eligibility holds immediately at/after
+    the receipt commit instant; the 2 seconds is the pulse DURATION, not a
+    delay. NEVER for metadata-only, uncommitted/provisional, conflicting or
+    inference-derived subjects, and CP04 never drives a GPIO/LED. A trusted
+    clock earlier than the commit instant fails closed (no proposal).
     """
     def _no(reason: str, seconds: Optional[float] = None) -> YellowLedProposal:
         return YellowLedProposal(
             eligible=False, reason_code=reason, receipt_id=None,
-            policy_delay_seconds=YELLOW_POLICY_DELAY_SECONDS,
+            pulse_seconds=YELLOW_POLICY_PULSE_SECONDS,
             seconds_since_receipt=seconds,
         )
 
@@ -260,16 +276,16 @@ def yellow_led_eligibility(
     except Exception:
         return _no("YELLOW_INVALID_TRUSTED_TIME")
     elapsed = (now - at).total_seconds()
-    if elapsed < YELLOW_POLICY_DELAY_SECONDS:
+    if elapsed < 0:
         return YellowLedProposal(
-            eligible=False, reason_code="YELLOW_DELAY_NOT_ELAPSED",
+            eligible=False, reason_code="YELLOW_TIME_BEFORE_COMMIT",
             receipt_id=verified_durable_receipt.receipt_id,
-            policy_delay_seconds=YELLOW_POLICY_DELAY_SECONDS,
+            pulse_seconds=YELLOW_POLICY_PULSE_SECONDS,
             seconds_since_receipt=elapsed,
         )
     return YellowLedProposal(
         eligible=True, reason_code="YELLOW_ELIGIBLE_PROPOSAL_ONLY",
         receipt_id=verified_durable_receipt.receipt_id,
-        policy_delay_seconds=YELLOW_POLICY_DELAY_SECONDS,
+        pulse_seconds=YELLOW_POLICY_PULSE_SECONDS,
         seconds_since_receipt=elapsed,
     )

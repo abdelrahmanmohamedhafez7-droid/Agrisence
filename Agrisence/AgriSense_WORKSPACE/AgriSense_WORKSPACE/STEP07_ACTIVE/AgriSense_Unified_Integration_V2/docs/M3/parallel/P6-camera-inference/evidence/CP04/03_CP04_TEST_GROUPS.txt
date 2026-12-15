@@ -32,9 +32,11 @@ Group D (8) event proposals: proposal-only surface; durable receipt proposal ded
   inference proposal only from persisted state; camera failure proposal; no event claims
   delivery/actuation; receipt event never implies inference completion.
 
-Group E (10) yellow policy + retention: eligible only after 2 s policy delay for verified
+Group E (10) yellow policy + retention: proposed only for verified durable receipt; 2 s is
+  the nonblocking pulse DURATION after the durable receipt (not a delay); clock before commit
   durable receipt; never metadata-only/uncommitted/conflicting/inference-dependent;
-  requires real receipt object; lifecycle never claims yellow/GPIO; policy delay constant;
+  fails closed (YELLOW_TIME_BEFORE_COMMIT); requires real receipt object; lifecycle never
+  claims yellow/GPIO; pulse-duration constant = 2.0;
   retention not implemented explicit; policy rejects invalid class/duration; dry-run invents
   no duration and mutates nothing; owner duration eligibility report-only; unknown subject
   time not guessed.

@@ -1,9 +1,15 @@
 """P6 CP04 (Directive 05 Part B) — Group E: yellow-LED policy + retention.
 
+Approved contract wording (master plan / F01 communication contract): "yellow
+nonblocking 2-second pulse after backend durable upload receipt (not model
+accuracy)". The committed durable receipt is the trigger; the 2 seconds is the
+pulse DURATION, not a delay before eligibility (Directive 05-R1 reconciliation).
+
 Proves:
-* a yellow indication is PROPOSED ONLY for a verified durable receipt after the
-  owner policy delay (2 s) — never metadata-only, never uncommitted, never
-  conflicting, never inference-derived, and NEVER actuated (no GPIO/LED);
+* a yellow indication is PROPOSED ONLY for a verified durable receipt — never
+  metadata-only, never uncommitted, never conflicting, never inference-derived,
+  and NEVER actuated (no GPIO/LED); a trusted clock earlier than the commit
+  instant fails closed;
 * the lifecycle never claims or drives an LED;
 * retention is a PROPOSAL + DRY-RUN report only: it deletes nothing, invents
   no durations, and a missing owner duration stays unconfigured.
@@ -33,22 +39,27 @@ def _stored(tmp_path):
 
 
 # --------------------------------------------------------------------------- #
-# E1 — yellow eligible ONLY for verified durable receipt after policy delay
+# E1 — yellow proposed for a verified durable receipt: the 2 s is the pulse
+#      DURATION after the durable receipt, NOT a delay before eligibility
 # --------------------------------------------------------------------------- #
-def test_cp04_e1_yellow_eligible_after_policy_delay(tmp_path):
+def test_cp04_e1_yellow_pulse_after_durable_receipt_not_a_delay(tmp_path):
     env, run = _stored(tmp_path)
     committed = run.receipt.receipt_time_utc
+    # The durable receipt is the trigger: eligible immediately at commit.
     p = EV.yellow_led_eligibility(
         verified_durable_receipt=run.receipt,
         now_utc=committed,  # zero elapsed
     )
-    assert p.eligible is False
-    assert p.reason_code == "YELLOW_DELAY_NOT_ELAPSED"
-    # 2s later -> eligible (still a proposal only)
-    from scripts.parallel.p6_camera_inference import p6_inference_worker as W
-    after = W._utc_iso_local_shift(committed, 2) if hasattr(W, "_utc_iso_local_shift") else None
-    # compute 2s later deterministically
+    assert p.eligible is True
+    assert p.reason_code == "YELLOW_ELIGIBLE_PROPOSAL_ONLY"
+    assert p.pulse_seconds == 2.0
+    assert p.nonblocking is True
+    assert p.yellow_led_claimed is False
+    assert p.physical_actuation_claimed is False
+    # still eligible after the pulse window (the pulse is nonblocking; the
+    # proposal never expires and never blocks anything).
     import datetime
+    from scripts.parallel.p6_camera_inference import p6_inference_worker as W
     t = W.parse_utc(committed) + datetime.timedelta(seconds=2)
     after_iso = t.strftime("%Y-%m-%dT%H:%M:%SZ")
     p2 = EV.yellow_led_eligibility(
@@ -56,8 +67,18 @@ def test_cp04_e1_yellow_eligible_after_policy_delay(tmp_path):
     )
     assert p2.eligible is True
     assert p2.reason_code == "YELLOW_ELIGIBLE_PROPOSAL_ONLY"
+    assert p2.pulse_seconds == 2.0
     assert p2.yellow_led_claimed is False
     assert p2.physical_actuation_claimed is False
+    # a trusted clock BEFORE the commit instant fails closed
+    before_iso = (W.parse_utc(committed) - datetime.timedelta(seconds=1)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    p3 = EV.yellow_led_eligibility(
+        verified_durable_receipt=run.receipt, now_utc=before_iso,
+    )
+    assert p3.eligible is False
+    assert p3.reason_code == "YELLOW_TIME_BEFORE_COMMIT"
+    assert p3.yellow_led_claimed is False
+    assert p3.physical_actuation_claimed is False
 
 
 def test_cp04_e2_yellow_never_for_metadata_only_or_uncommitted_or_conflicting(tmp_path):
@@ -100,8 +121,9 @@ def test_cp04_e4_lifecycle_never_claims_yellow_or_gpio(tmp_path):
     assert rec.yellow_led_eligible in (True, False)
 
 
-def test_cp04_e5_yellow_policy_delay_is_owner_policy_constant():
-    assert EV.YELLOW_POLICY_DELAY_SECONDS == 2.0
+def test_cp04_e5_yellow_policy_pulse_is_contract_duration_constant():
+    assert EV.YELLOW_POLICY_PULSE_SECONDS == 2.0
+    assert not hasattr(EV, "YELLOW_POLICY_DELAY_SECONDS")
 
 
 # --------------------------------------------------------------------------- #

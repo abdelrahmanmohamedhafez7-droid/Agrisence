@@ -18,7 +18,8 @@ RESTART RECOVERY / DEDUPLICATION (durable stores are the truth; one receipt one 
   ................................................................ COVERED_ISOLATED_CANDIDATE (groups C/F)
 EVENT PROPOSALS (4 lifecycle events; stable trusted-fact dedup key; PROPOSAL ONLY;
   no emission/delivery; receipt != inference) .................... PROPOSAL_ONLY (group D 8; 06)
-YELLOW-LED POLICY (proposal only; verified durable receipt only; 2 s owner policy;
+YELLOW-LED POLICY (proposal only; verified durable receipt only; approved nonblocking 2 s
+pulse DURATION after the durable receipt, not a delay;
   NEVER metadata-only/uncommitted/conflicting/inference-derived; NEVER GPIO)
   ................................................................ PROPOSAL_ONLY (group E; 06)
 RETENTION PROPOSAL USAGE (dry-run report only; owner durations only; deletes nothing)

@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 104169,
+  "archive_payload_sha256": "396b9bc16ebd27f918a44cb71e7c445ffb1a7dbb1068d9a7aaaecb350506007e",
+  "archive_record_sha256": "82e3460f7dc0da8bfc989704f84f4e87eee3a327f1713237747a0ffcc23aa3f8",
+  "archive_seq": 223,
+  "archive_sha256": "35949abf66de70920dbd6f6434857b003a067df403209400b6c4ce692c52d9b8",
+  "filename": "ultralytics_platform-0.1.121-py3-none-any.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/home/user/p1-d05-runtime/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/home/user/p1-d05-runtime/.p1-wheel-install-x12oavyj/wheelhouse",
+      "-r",
+      "/home/user/p1-d05-runtime/.p1-wheel-install-x12oavyj/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 396,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "e1d02e03b96b7605a9ed70039130d4c945e6783523c767767d7c8492f98f17b2",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 9172549632,
+      "installation_expansion_reserve_bytes": 1296726,
+      "reserved_free_bytes": 806603094
+    },
+    "requirement_lines": [
+      "ultralytics-platform==0.1.121 --hash=sha256:35949abf66de70920dbd6f6434857b003a067df403209400b6c4ce692c52d9b8"
+    ],
+    "requirements_sha256": "16feb1a19ed46a89c204ea835741496865ebcac3c28127e03eacb2b73b0515fb",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "ultralytics-platform",
+        "installed_version": "0.1.121",
+        "pin": "ultralytics-platform==0.1.121"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "ultralytics-platform==0.1.121",
+  "status": "PASS",
+  "wheel_index": 112
+}

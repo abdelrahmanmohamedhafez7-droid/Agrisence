@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 7522205,
+  "archive_payload_sha256": "8a4b2986b06456c30732fdc1054baf86393725c4b6c44201a32521d02e40875a",
+  "archive_record_sha256": "f8c4de6cdfe79da6ffb6d30049e7f38b2b18ee385718d47fc44029b97853aa3c",
+  "archive_seq": 211,
+  "archive_sha256": "d61a5abb6b42a0c0c311996c2ac4b83a94418a97182c83b055a2a4ae985e05aa",
+  "filename": "torchvision-0.26.0-cp312-cp312-manylinux_2_28_x86_64.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/home/user/p1-d05-runtime/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/home/user/p1-d05-runtime/.p1-wheel-install-5ulypope/wheelhouse",
+      "-r",
+      "/home/user/p1-d05-runtime/.p1-wheel-install-5ulypope/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 388,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "566244ea166ceeb2617799bf4556012afe4c540227388b6c3c655af299aa9431",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 9874583552,
+      "installation_expansion_reserve_bytes": 40449002,
+      "reserved_free_bytes": 845755370
+    },
+    "requirement_lines": [
+      "torchvision==0.26.0 --hash=sha256:d61a5abb6b42a0c0c311996c2ac4b83a94418a97182c83b055a2a4ae985e05aa"
+    ],
+    "requirements_sha256": "00b3a7d94260668e5954bbac42c3117b4080797242fee1ebc0915dff29c5aec1",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "torchvision",
+        "installed_version": "0.26.0",
+        "pin": "torchvision==0.26.0"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "torchvision==0.26.0",
+  "status": "PASS",
+  "wheel_index": 106
+}

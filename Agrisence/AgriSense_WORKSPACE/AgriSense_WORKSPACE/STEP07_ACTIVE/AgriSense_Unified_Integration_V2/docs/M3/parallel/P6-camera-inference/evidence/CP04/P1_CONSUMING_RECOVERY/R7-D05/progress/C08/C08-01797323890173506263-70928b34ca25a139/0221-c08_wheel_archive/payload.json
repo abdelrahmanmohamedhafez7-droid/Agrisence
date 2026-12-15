@@ -1,0 +1,28 @@
+{
+  "actual_bytes": 1434172,
+  "actual_sha256": "ebca69963cdd07e5a197a25dd04f8db9a685f947143b8defefc75c868bdfdb4d",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 4315764,
+  "compatible_tags": [
+    "py3-none-any"
+  ],
+  "declared_bytes": 1434172,
+  "dist_info": "ultralytics-8.4.192.dist-info",
+  "download_attempts": 1,
+  "expected_bytes": null,
+  "expected_bytes_source": null,
+  "expected_sha256": "ebca69963cdd07e5a197a25dd04f8db9a685f947143b8defefc75c868bdfdb4d",
+  "filename": "ultralytics-8.4.192-py3-none-any.whl",
+  "final_url": "https://files.pythonhosted.org/packages/63/c1/c023a32dbc9c8da751478e32b62e95d1c57f30da3419578eb895d7fe4464/ultralytics-8.4.192-py3-none-any.whl",
+  "metadata_name": "ultralytics",
+  "metadata_version": "8.4.192",
+  "pin": "ultralytics==8.4.192",
+  "redirect_chain": [],
+  "size_source": "HTTPS_Content-Length",
+  "source_url": "https://files.pythonhosted.org/packages/63/c1/c023a32dbc9c8da751478e32b62e95d1c57f30da3419578eb895d7fe4464/ultralytics-8.4.192-py3-none-any.whl",
+  "status": "PASS",
+  "wheel_index": 111,
+  "wheel_tags": [
+    "py3-none-any"
+  ]
+}

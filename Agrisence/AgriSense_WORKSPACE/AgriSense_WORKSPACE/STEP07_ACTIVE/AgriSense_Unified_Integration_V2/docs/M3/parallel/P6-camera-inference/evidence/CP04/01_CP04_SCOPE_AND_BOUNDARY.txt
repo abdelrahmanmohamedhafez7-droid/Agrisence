@@ -45,7 +45,8 @@ EVENT_STATUS=PROPOSED_NOT_EMITTED_NOT_DELIVERED
  G03.CAMERA.INFERENCE_STATUS_OR_RESULT, G03.CAMERA.CAMERA_FAILURE_OR_DEGRADED
  dedup_key = sha256(rfc8785(trusted-identity-fields)) — no wall clock, no random value
  receipt event carries NO inference state; inference-completion NOT established by a receipt
- yellow-LED: proposal only, verified durable receipt + owner 2 s policy delay, NEVER GPIO
+ yellow-LED: proposal only, verified durable receipt only; approved contract = nonblocking
+  2-second PULSE DURATION after the durable receipt (not a delay; D05-R1 reconciliation), NEVER GPIO
 
 == retention (p6_cp04_retention.py) — PROPOSAL ONLY ==
 CP04_RETENTION_PROPOSAL_VERSION=p6-cp04-retention-proposal/1.0

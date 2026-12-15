@@ -27,13 +27,15 @@ retention_status=PROPOSED_NOT_IMPLEMENTED_NOT_AUTHORIZED
 All: delivery_claimed=False physical_actuation_claimed=False yellow_led_claimed=False.
 
 == yellow-LED policy (PROPOSAL ONLY; NEVER GPIO) ==
-YELLOW_POLICY_DELAY_SECONDS=2.0  (owner/G03 policy proposal; no timer/sleep enforced)
+YELLOW_POLICY_PULSE_SECONDS=2.0  (approved contract: nonblocking 2-second pulse DURATION
+  after durable receipt, NOT a delay; proposal only; no timer/sleep enforced)
 eligible ONLY when: verified durable receipt AND no metadata_only/uncommitted/conflicting/
-inference_dependent flag AND (now - commit) >= 2 s.
+inference_dependent flag AND trusted now >= commit instant; 2 s is the pulse duration
+(proposal field pulse_seconds=2.0, nonblocking=True).
 Refusal reasons: YELLOW_NOT_METADATA_ONLY, YELLOW_NOT_UNCOMMITTED_RECEIPT,
 YELLOW_NOT_CONFLICTING_CAPTURE, YELLOW_NOT_INFERENCE_DEPENDENT,
 YELLOW_REQUIRES_VERIFIED_DURABLE_RECEIPT, YELLOW_NO_COMMIT_INSTANT,
-YELLOW_INVALID_TRUSTED_TIME, YELLOW_DELAY_NOT_ELAPSED.
+YELLOW_INVALID_TRUSTED_TIME, YELLOW_TIME_BEFORE_COMMIT (clock earlier than commit).
 No GPIO/LED module imported; no physical actuation exists in the lane.
 
 == retention proposal surfaces ==

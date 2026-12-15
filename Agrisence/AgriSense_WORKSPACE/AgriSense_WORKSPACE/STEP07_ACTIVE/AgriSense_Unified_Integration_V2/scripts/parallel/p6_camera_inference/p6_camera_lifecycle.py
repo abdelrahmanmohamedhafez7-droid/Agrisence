@@ -860,7 +860,7 @@ class CameraLifecycleOrchestrator:
             upload_bytes_sha256=receipt.bytes_sha256,
             upload_byte_length=receipt.byte_length,
         )
-        # yellow: eligible only 2s after verified durable receipt, never claimed.
+        # yellow: proposed only for a verified durable receipt (nonblocking 2 s pulse, never claimed).
         yellow_eligible = self._yellow_eligible(receipt)
         stored_kwargs["yellow_led_eligible"] = yellow_eligible
         stored_kwargs["yellow_led_claimed"] = False
@@ -976,8 +976,10 @@ class CameraLifecycleOrchestrator:
 
     # -- yellow LED applicability (proposal-only; never claimed) -------- #
     def _yellow_eligible(self, receipt) -> bool:
-        """Yellow is proposed ONLY for a verified durable receipt (forever 2s
-        delay is an owner/G03 policy; CP04 claims NO LED and NO GPIO)."""
+        """Yellow is proposed ONLY for a verified durable receipt: the approved
+        contract is a nonblocking 2-second pulse AFTER the backend durable
+        upload receipt (duration, not a delay; never inference/model accuracy).
+        CP04 claims NO LED and NO GPIO."""
         try:
             proposal = P7EVENT.build_durable_receipt_event_proposal(receipt)
             return bool(proposal.durable and not proposal.yellow_led_claimed)

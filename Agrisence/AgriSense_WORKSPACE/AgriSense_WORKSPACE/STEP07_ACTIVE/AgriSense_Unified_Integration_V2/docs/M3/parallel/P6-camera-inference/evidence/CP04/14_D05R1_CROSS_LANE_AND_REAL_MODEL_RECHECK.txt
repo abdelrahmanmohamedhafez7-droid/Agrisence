@@ -1,0 +1,27 @@
+P6 Directive 05-R1 — accepted F01/F04/P1-real-model suites re-check (recovered qualified runtime)
+date_utc=2026-12-15T08:52:56Z
+entry_head=3635269ae6b3fe99be63e77959758c383e697fa8
+runtime=/home/user/p1-d05-runtime (CPython 3.12.12, CPU-masked env; fingerprint ab466400326b5f0bbcff441b0f15297dd9c468969c88aa882281bdf80c6ba4bc)
+f01_sha256=2798037d7aad2626723f629da272a2e69f1ff33de180b95a8661a8f9b0a58452
+f01_blob=33b3d6330de56f6df14e97790a25e30c21a0f45f
+
+== P6 final acceptance (frozen subject, qualified runtime) ==
+command: pytest tests/parallel/p6_camera_inference -q -p no:cacheprovider --junitxml=.../10_CP04_FINAL_ACCEPTANCE_JUNIT.xml
+result: 518 passed, 1 skipped, 0 failed, 0 errors (519 tests, time=65.170; junit sha256 dacde6f02b5b3b4ca42dafb9fdfb75e352f495992ab97cb6ea98563ea1e383d2)
+skip: test_cp04_g2_cpu_policy_violation_refuses_real_model (negative control skips when CPU-masked policy is already satisfied — by design)
+
+== F01 accepted frozen suites ==
+command: pytest tests/test_f01_d1_contracts.py tests/test_f01_d2_contracts.py tests/test_f01_e2a_contracts.py tests/test_f01_e2b_artifacts.py tests/test_f01_e2r1_contracts.py -q -p no:cacheprovider
+601 passed in 1.65s (exit 0)
+
+== F04 camera node suite ==
+command: pytest tests/test_f04_camera_node.py -q -p no:cacheprovider
+9 passed, 1 skipped in 0.42s (exit 0; skip = no mosquitto in this allocation)
+
+== P1 real-model suite (identical to P1 executable tree) ==
+command: pytest tests/test_m3_b_real_models.py -q -p no:cacheprovider
+18 passed, 1 warning in 11.76s (exit 0)
+
+== CP01 disposable venv (CPython 3.11.2) P6 suite (for the record; NOT the runtime) ==
+command: pytest tests/parallel/p6_camera_inference -q -p no:cacheprovider (venv /tmp/agrisense_p6_cp01_venv)
+result: 512 passed, 7 skipped (the 7 real-model tests skip — approved runtime absent in that venv; never faked)

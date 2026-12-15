@@ -10,7 +10,8 @@ P6 Directive 05 Part B — CP04 open obligations (not closed by this directive)
    schema, severity, dedup, ack and emission are P7/G04's. Inferencing completion is NOT established
    by a durable receipt.
 4. YELLOW LED / GPIO OWNER: policy proposal only; no LED/GPIO module exists in the lane. Any
-   physical yellow indication is a future G04/owner hardware decision; 2 s delay is an owner policy.
+   physical yellow indication is a future G04/owner hardware decision; the approved 2 s is a
+   nonblocking pulse DURATION after the durable receipt (not a delay).
 5. RETENTION OWNER: dry-run report only; no deletions, no scheduler, no invented durations. A
    retention executor is a Central/P5/G01 decision (IF-P6-CP04-02).
 6. P2 DTO / G03 INTEGRATION: no HTTP/Flutter/GUI/Swagger; no integrated acceptance. P2 consumes

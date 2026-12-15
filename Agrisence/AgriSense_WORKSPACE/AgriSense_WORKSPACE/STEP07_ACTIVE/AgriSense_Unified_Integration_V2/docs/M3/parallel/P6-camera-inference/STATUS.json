@@ -2,7 +2,7 @@
  "lane": "P6",
  "group": "G03",
  "checkpoint": "P6_CP04_CAMERA_LIFECYCLE",
- "disposition": "P6_D05_SOURCE_RECOVERED_PUBLISHED_FINAL_TESTS_PENDING",
+ "disposition": "P6_CP03_CORRECTED_CP04_FINAL_ACCEPTANCE_PASS_PENDING_PUBLICATION",
  "prior_checkpoints": {
   "P6_CP01_SOURCE_AND_CONTRACT_INVENTORY": {
    "published_head": "051c8124ca84a79101fea4ac4606e64b49eb38f1",
@@ -174,6 +174,29 @@
   "model_release_status": {
    "cucumber": "development_only_external_validation_pending",
    "tomato": "validation_blocked_development_only"
+  },
+  "qualified_consuming_runtime_d05_r1": {
+   "path": "/home/user/p1-d05-runtime (not committed)",
+   "python": "3.12.12",
+   "torch": "2.11.0+cu130",
+   "torch_cuda_available": false,
+   "ultralytics": "8.4.192",
+   "numpy": "2.1.3",
+   "Pillow": "13.0.0",
+   "libjpeg_turbo": "3.2.0",
+   "jpg_api": "6.2",
+   "decoder_approved": true,
+   "sqlite3": "3.50.4",
+   "freeze_packages": 123,
+   "freeze_sha256": "75d305cf99f971a5aa434f532cb5b4be1be62551b4deb0796e61f7a1ed339597",
+   "fingerprint": "ab466400326b5f0bbcff441b0f15297dd9c468969c88aa882281bdf80c6ba4bc",
+   "cpu_masked_env": {
+    "CUDA_VISIBLE_DEVICES": "-1",
+    "YOLO_AUTOINSTALL": "False",
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "AGRISENSE_TORCH_THREADS": "1"
+   }
   }
  },
  "tests": {
@@ -246,42 +269,60 @@
   "accepted_f01_suites_recheck": {
    "collected": 601,
    "passed": 601,
-   "failed": 0
+   "failed": 0,
+   "d05_r1_rerun": "601 passed in 1.65s (exit 0)"
   },
   "existing_f04_camera_node": {
    "collected": 10,
    "passed": 9,
    "failed": 0,
    "skipped": 1,
-   "skip_reason": "no mosquitto source tree to build the forwarding plugin from"
+   "skip_reason": "no mosquitto source tree to build the forwarding plugin from",
+   "d05_r1_rerun": "9 passed, 1 skipped in 0.42s (exit 0; skip = no mosquitto in this allocation)"
   },
   "p1_real_model_suite_under_runtime": {
    "file": "tests/test_m3_b_real_models.py",
    "sha256": "628be25102df6113655cf18b3744b557a6fe9fb632c9b39f5b764667b7fd6eac",
    "collected": 18,
    "passed": 18,
-   "failed": 0
+   "failed": 0,
+   "d05_r1_rerun": "18 passed, 1 warning in 11.76s (exit 0)"
   },
   "directive_05_part_b_acceptance": {
    "frozen_subject_file": "evidence/CP04/09_CP04_FROZEN_EXECUTABLE_SUBJECT.tsv",
-   "frozen_subject_entries": 0,
+   "frozen_subject_entries": 52,
    "frozen_subject_changed_after_run": 0,
    "command": "qualified runtime CPU-masked env + python -IB -m pytest tests/parallel/p6_camera_inference -q -p no:cacheprovider --junitxml=docs/M3/parallel/P6-camera-inference/evidence/CP04/10_CP04_FINAL_ACCEPTANCE_JUNIT.xml",
-   "collected": 0,
-   "passed": 0,
+   "collected": 519,
+   "passed": 518,
    "failed": 0,
-   "skipped": 0,
+   "skipped": 1,
    "errors": 0,
    "cf01_disposable_venv": {
-    "collected": 0,
-    "passed": 0,
-    "skipped": 0
+    "collected": 519,
+    "passed": 512,
+    "skipped": 7,
+    "note": "CPython 3.11.2 venv /tmp/agrisense_p6_cp01_venv; the 7 real-model tests skip (approved runtime absent there); never faked"
    },
    "evidence_label": [
     "ACTUAL_ISOLATED_IMPLEMENTATION",
     "SYNTHETIC_FIXTURE_CONTROL",
     "ACTUAL_APPROVED_MODEL_EXECUTION"
-   ]
+   ],
+   "frozen_subject_scripts": 14,
+   "frozen_subject_tests": 38,
+   "frozen_subject_tsv_sha256": "dfd028a199b7d5ff837318198a870361f76fd723267d2ec9b657934cead55cea",
+   "frozen_subject_unchanged_after_run": true,
+   "skip_reason": "test_cp04_g2_cpu_policy_violation_refuses_real_model \u2014 negative control skips when the CPU-masked policy is already satisfied in the environment (by design)",
+   "duration_seconds": 65.17,
+   "junit_file": "evidence/CP04/10_CP04_FINAL_ACCEPTANCE_JUNIT.xml",
+   "junit_sha256": "dacde6f02b5b3b4ca42dafb9fdfb75e352f495992ab97cb6ea98563ea1e383d2",
+   "runtime": "/home/user/p1-d05-runtime (fingerprint ab466400326b5f0bbcff441b0f15297dd9c468969c88aa882281bdf80c6ba4bc; CPython-3.12.12; CPU-masked env)"
+  },
+  "d05_r1_lifecycle_verify": {
+   "evidence": "evidence/CP04/05_CP04_LIFECYCLE_VERIFICATION.txt",
+   "result": "CP04_VERIFY_OK under recovered runtime; cucumber Gummy_Stem_Blight 0.3979; tomato Tomato___Late_blight 0.415376; consumer SUCCEEDED published=True; controls all fail-closed; yellow pulse semantics reconciled; retention dry-run 0 deletions",
+   "script_sha256": "537b7c27d2da8254ef989132877fc574a7fee044ba67c09262bf94083919b19d"
   }
  },
  "coverage_controls": {
@@ -339,7 +380,11 @@
   "evidence/CP04/08_CP04_OPEN_OBLIGATIONS.txt",
   "evidence/CP04/09_CP04_FROZEN_EXECUTABLE_SUBJECT.tsv",
   "evidence/CP04/10_CP04_FINAL_ACCEPTANCE_JUNIT.xml",
-  "evidence/CP04/12_D05R1_RECOVERY_RECORD.txt"
+  "evidence/CP04/12_D05R1_RECOVERY_RECORD.txt",
+  "evidence/CP04/11_AUTHENTICATED_READBACK.txt",
+  "evidence/CP04/13_D05R1_RUNTIME_AND_FINAL_ACCEPTANCE.txt",
+  "evidence/CP04/14_D05R1_CROSS_LANE_AND_REAL_MODEL_RECHECK.txt",
+  "evidence/CP04/P1_CONSUMING_RECOVERY/R7-D05/ (973 files)"
  ],
  "source_gaps": [
   "AGRISENSE_NEW_CENTRAL_MASTER_HANDOFF_20261211.md (SHA256 3013e429...) absent from all fetched refs; G03 wording not recovered, not invented"
@@ -360,7 +405,7 @@
   "physical_led_gpio_authorized": false,
   "retention_execution_authorized": false
  },
- "next_checkpoint": "FINAL FROZEN-SUBJECT ACCEPTANCE + AUTHENTICATED PUBLICATION (Directive 05-R1)",
+ "next_checkpoint": "INDEPENDENT_CENTRAL_REVIEW (Directive 05 final candidate; G03 integrated acceptance NOT claimed)",
  "readback_head_note": "readback evidence committed in the publication follow-up commit; its SHA is reported in the Directive 04 final report (not self-referenced inside the same commit)",
  "remote_readback": {
   "evidence": "evidence/CP03/14_AUTHENTICATED_READBACK.txt",
@@ -411,9 +456,11 @@
     "G03.CAMERA.INFERENCE_STATUS_OR_RESULT",
     "G03.CAMERA.CAMERA_FAILURE_OR_DEGRADED"
    ],
-   "yellow_policy_delay_seconds": 2.0,
    "yellow_led_claimed": false,
-   "physical_actuation_claimed": false
+   "physical_actuation_claimed": false,
+   "yellow_policy_pulse_seconds": 2.0,
+   "yellow_pulse_nonblocking": true,
+   "yellow_semantics": "nonblocking 2-second pulse AFTER verified durable upload receipt (pulse duration, not a delay; approved master-plan/F01 wording; Directive 05-R1 reconciliation)"
   },
   "retention": {
    "proposal_version": "p6-cp04-retention-proposal/1.0",
@@ -452,7 +499,15 @@
    "no deployed G01/G02 authority (lane-local fixtures)",
    "no physical capture / GPIO / LED actuation",
    "no event emission/delivery"
-  ]
+  ],
+  "yellow_semantics_reconciliation": {
+   "directive": "05-R1",
+   "approved_contract": "yellow nonblocking 2-second pulse after backend durable upload receipt (not model accuracy) \u2014 master plan; F01 F01-B communication contract",
+   "misinterpretation_corrected": "the recovered code treated 2 s as a DELAY before eligibility (YELLOW_POLICY_DELAY_SECONDS); the approved wording is a pulse DURATION after the committed durable receipt",
+   "code_change": "p6_cp04_events.py: YELLOW_POLICY_DELAY_SECONDS -> YELLOW_POLICY_PULSE_SECONDS=2.0; YellowLedProposal.policy_delay_seconds -> pulse_seconds (+ nonblocking=True); eligible immediately at/after commit; clock before commit fails closed (YELLOW_TIME_BEFORE_COMMIT); YELLOW_DELAY_NOT_ELAPSED retired",
+   "tests": "group E updated (E1 pulse-not-delay + before-commit fail-closed; E5 pulse constant=2.0, delay constant removed)",
+   "new_frozen_subject": "evidence/CP04/09_CP04_FROZEN_EXECUTABLE_SUBJECT.tsv regenerated (52 entries) because code changed; final acceptance re-run against it"
+  }
  },
  "recovery_record": {
   "directive": "05-R1",
@@ -478,6 +533,32 @@
   "frozen_subject_match": "52/52",
   "runtime_survival": "ABSENT (all /home/user/p1-d04-* dirs and /tmp/agrisense_p6_cp01_venv absent)",
   "preservation_disposition": "P6_D05_SOURCE_RECOVERED_PUBLISHED_FINAL_TESTS_PENDING",
-  "record": "evidence/CP04/12_D05R1_RECOVERY_RECORD.txt"
+  "record": "evidence/CP04/12_D05R1_RECOVERY_RECORD.txt",
+  "final_acceptance": "PASS \u2014 frozen subject 52/52; 518 passed / 1 by-design skip / 0 failed in the recovered qualified runtime",
+  "runtime_recovery": {
+   "status": "RECOVERED_QUALIFIED",
+   "campaign_count": 1,
+   "controller": "scripts/parallel/p1-runtime/recover_runtime.py (P1 executable tree f2b79f45\u2026)",
+   "detached_checkout": "/home/user/p1-d05-exec",
+   "entry": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+   "entry_tree": "00fbfa908edb1cc0da76b8ddca8ef21e2c68f1d7",
+   "roots": {
+    "runtime": "/home/user/p1-d05-runtime",
+    "broker": "/home/user/p1-d05-broker",
+    "evidence": "/home/user/p1-d05-evidence",
+    "logs": "/home/user/p1-d05-logs"
+   },
+   "stages": "C01-C03 exit 10; C04-C07 exit 10; C08 exit 10; C09-C10 exit 10; C11-C13 exit 0 COLD_RUNTIME_QUALIFIED",
+   "fingerprint": "ab466400326b5f0bbcff441b0f15297dd9c468969c88aa882281bdf80c6ba4bc",
+   "fingerprint_note": "NEW fingerprint; the historical dc180f1b was NOT reused",
+   "scientific_freeze_sha256": "75d305cf99f971a5aa434f532cb5b4be1be62551b4deb0796e61f7a1ed339597",
+   "freeze_matches_p1_lock": true,
+   "no_dependency_repin": true,
+   "export_dest": "evidence/CP04/P1_CONSUMING_RECOVERY/R7-D05",
+   "export_files": 971,
+   "export_manifest_sha256": "215531756f7fbef2bc4daefeb4b71e33efec9ac5d40350e548c340391d0615a6",
+   "export_verification": "PASS exact_byte_identity_verified=true manifest_coverage_exact=true",
+   "evidence_record": "evidence/CP04/13_D05R1_RUNTIME_AND_FINAL_ACCEPTANCE.txt"
+  }
  }
 }

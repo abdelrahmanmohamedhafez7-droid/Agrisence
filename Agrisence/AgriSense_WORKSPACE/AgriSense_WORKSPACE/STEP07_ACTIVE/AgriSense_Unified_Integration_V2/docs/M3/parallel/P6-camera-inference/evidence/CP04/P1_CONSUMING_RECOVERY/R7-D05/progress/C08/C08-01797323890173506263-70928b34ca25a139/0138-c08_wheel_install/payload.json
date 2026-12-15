@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 71932,
+  "archive_payload_sha256": "558f62e72a5e409c4906a96bc7e0b9cf9c179011f774fba8853926610ea9edd6",
+  "archive_record_sha256": "3a8ee88b2c0b3cc9c859f415ba3b75d0be03fd0b16e84343c76216975efcb810",
+  "archive_seq": 137,
+  "archive_sha256": "69bb92469f86a1565195ece4ac0323943e83477171b91d24c35afe028a90d7cd",
+  "filename": "opt_einsum-3.4.0-py3-none-any.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/home/user/p1-d05-runtime/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/home/user/p1-d05-runtime/.p1-wheel-install-fgfluq8x/wheelhouse",
+      "-r",
+      "/home/user/p1-d05-runtime/.p1-wheel-install-fgfluq8x/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 362,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "5b023ed378e27a567665e860bb4809933aee9d5adeba35ec65c30b62d478cb98",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 13677912064,
+      "installation_expansion_reserve_bytes": 495528,
+      "reserved_free_bytes": 805801896
+    },
+    "requirement_lines": [
+      "opt_einsum==3.4.0 --hash=sha256:69bb92469f86a1565195ece4ac0323943e83477171b91d24c35afe028a90d7cd"
+    ],
+    "requirements_sha256": "5976cb49ec2559d2606fec6d7584a2ff7f53be99531b2b00739cc797e16d4850",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "opt_einsum",
+        "installed_version": "3.4.0",
+        "pin": "opt_einsum==3.4.0"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "opt_einsum==3.4.0",
+  "status": "PASS",
+  "wheel_index": 69
+}

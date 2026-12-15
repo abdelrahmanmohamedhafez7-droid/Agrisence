@@ -1,0 +1,28 @@
+{
+  "actual_bytes": 501718,
+  "actual_sha256": "1c69b3dc30240f6e848c5a673cafc86affa44184ecce721e25b7194663ad10dc",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 2121026,
+  "compatible_tags": [
+    "py3-none-any"
+  ],
+  "declared_bytes": 501718,
+  "dist_info": "narwhals-2.29.0.dist-info",
+  "download_attempts": 1,
+  "expected_bytes": null,
+  "expected_bytes_source": null,
+  "expected_sha256": "1c69b3dc30240f6e848c5a673cafc86affa44184ecce721e25b7194663ad10dc",
+  "filename": "narwhals-2.29.0-py3-none-any.whl",
+  "final_url": "https://files.pythonhosted.org/packages/9e/2b/20b4b463c3795dc390db8fa6ec2b5c3e0aea90a760f813305da4c33dd814/narwhals-2.29.0-py3-none-any.whl",
+  "metadata_name": "narwhals",
+  "metadata_version": "2.29.0",
+  "pin": "narwhals==2.29.0",
+  "redirect_chain": [],
+  "size_source": "HTTPS_Content-Length",
+  "source_url": "https://files.pythonhosted.org/packages/9e/2b/20b4b463c3795dc390db8fa6ec2b5c3e0aea90a760f813305da4c33dd814/narwhals-2.29.0-py3-none-any.whl",
+  "status": "PASS",
+  "wheel_index": 47,
+  "wheel_tags": [
+    "py3-none-any"
+  ]
+}
