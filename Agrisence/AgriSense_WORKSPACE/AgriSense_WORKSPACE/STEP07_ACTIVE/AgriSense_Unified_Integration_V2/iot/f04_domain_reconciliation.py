@@ -1466,17 +1466,24 @@ def reconcile_pump(*, link, kind, outcome, event_id, binding, now_utc,
         # overrun branch throw instead of failing the operation, so a genuinely
         # over-running run was never actually dispositioned. The reason names the
         # measurement and the bound it exceeded -- both real numbers, neither invented.
-        after = service.transition(
-            link.operation_id, event_type='fail', event_id=f'{event_id}:overrun',
-            expected_version=service.get(link.operation_id)['version'],
-            evidence={'source': 'f04_coordinator', 'quality': 'fault',
-                      'reason': (f'device-measured run {execution_duration_s:.1f}s '
-                                 f'exceeded the authorized runtime '
-                                 f'{authorized_runtime:.1f}s'),
-                      'execution_duration_s': execution_duration_s,
-                      'authorized_runtime_s': authorized_runtime},
-            farm=binding['farm'], plot=binding['plot'],
-            simulation=True, simulation_confirmed=True, now=t_end)
+        # Check current status at t_end first: if the pump owner's own lazy runtime
+        # reconciliation already transitioned the running operation to terminal 'failed',
+        # preserve that fail-closed state instead of raising PumpSimulationError.
+        current = service.get(link.operation_id, now=t_end)
+        if current.get('status') == 'failed':
+            after = current
+        else:
+            after = service.transition(
+                link.operation_id, event_type='fail', event_id=f'{event_id}:overrun',
+                expected_version=current['version'],
+                evidence={'source': 'f04_coordinator', 'quality': 'fault',
+                          'reason': (f'device-measured run {execution_duration_s:.1f}s '
+                                     f'exceeded the authorized runtime '
+                                     f'{authorized_runtime:.1f}s'),
+                          'execution_duration_s': execution_duration_s,
+                          'authorized_runtime_s': authorized_runtime},
+                farm=binding['farm'], plot=binding['plot'],
+                simulation=True, simulation_confirmed=True, now=t_end)
         return {'domain_advanced': True, 'axis': 'measured_run_exceeded_authorization',
                 'status': after.get('status'), 'device_outcome': outcome,
                 'execution_duration_s': execution_duration_s,

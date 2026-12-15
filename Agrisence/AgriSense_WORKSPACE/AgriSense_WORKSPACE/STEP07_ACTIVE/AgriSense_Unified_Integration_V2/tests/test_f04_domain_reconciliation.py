@@ -831,27 +831,27 @@ def test_R6_crash_after_possible_transmission_is_uncertain_not_retryable(tmp_pat
     authority = _prepare_pump(ledger, service, 'req-r6', now=_live_iso())
     command = _issue(ledger, authority, 'req-r6')
 
-    class _AmbiguousTransport:
-        """Transmits, then fails in a way that does NOT prove non-delivery."""
-        class _config:
-            trusted_prefix = L.TRUSTED
-            require_trusted_forwarding = False
+    from iot.f04_transport import TransportError, UnavailableTransport
 
-        def dispatch(self, frame, **kw):
-            # The adapter classifies on TransportError: it is the only signal that means
-            # "the adapter raised before establishing whether anything left". A bare
-            # exception here would escape as a gateway fault instead of an uncertain send.
-            from iot.f04_transport import TransportError
-            raise TransportError('no reply; the frame may or may not have arrived')
+    ambiguous = UnavailableTransport()
 
-        def receive(self, timeout_s):
-            return None
+    class _cfg:
+        trusted_prefix = L.TRUSTED
+        require_trusted_forwarding = False
 
-        def close(self):
-            pass
+    def _ambiguous_dispatch(frame, **kw):
+        # The adapter classifies on TransportError: it is the only signal that means
+        # "the adapter raised before establishing whether anything left". A bare
+        # exception here would escape as a gateway fault instead of an uncertain send.
+        raise TransportError('no reply; the frame may or may not have arrived')
+
+    ambiguous._config = _cfg
+    ambiguous.dispatch = _ambiguous_dispatch
+    ambiguous.receive = lambda timeout_s: None
+    ambiguous.close = lambda: None
 
     gateway = Gateway(executor=None, environment=BROKER_ENV,
-                      transport=_AmbiguousTransport(), clock=lambda: clock(),
+                      transport=ambiguous, clock=lambda: clock(),
                       ledger_conn=ledger, backend_root=None, enforce_preflight=False,
                       node_topics={'up': 'agrisense/up/{node_id}',
                                    'down': 'agrisense/down/{node_id}'},
@@ -982,7 +982,9 @@ def test_R7_crash_after_receipt_before_domain_reconciliation_resumes_without_res
             assert after['status'] != 'confirmed', (
                 f'the resumed reconciliation confirmed without execution evidence: '
                 f'{after["status"]!r} from {resumed}')
-            assert after['status'] == 'awaiting_confirmation', (
+            # Post-D33 (b4c57a8): a pump_run result evidences running state only;
+            # awaiting_confirmation requires an authenticated pump_stop.
+            assert after['status'] == 'simulated_running', (
                 f'the resumed reconciliation did not reach the furthest supportable '
                 f'state: {after["status"]!r} from {resumed}')
 
@@ -1154,25 +1156,25 @@ def test_R9_revoked_authority_stops_dispatch_but_cannot_un_deliver(tmp_path):
     command = _issue(ledger, authority, 'req-r9')
 
     sent = []
+    from iot.f04_transport import TransportError, UnavailableTransport
 
-    class _AmbiguousTransport:
-        class _config:
-            trusted_prefix = L.TRUSTED
-            require_trusted_forwarding = False
+    ambiguous = UnavailableTransport()
 
-        def dispatch(self, frame, **kw):
-            sent.append(1)
-            from iot.f04_transport import TransportError
-            raise TransportError('ambiguous')
+    class _cfg:
+        trusted_prefix = L.TRUSTED
+        require_trusted_forwarding = False
 
-        def receive(self, timeout_s):
-            return None
+    def _ambiguous_dispatch(frame, **kw):
+        sent.append(1)
+        raise TransportError('ambiguous')
 
-        def close(self):
-            pass
+    ambiguous._config = _cfg
+    ambiguous.dispatch = _ambiguous_dispatch
+    ambiguous.receive = lambda timeout_s: None
+    ambiguous.close = lambda: None
 
     gateway = Gateway(executor=None, environment=BROKER_ENV,
-                      transport=_AmbiguousTransport(), clock=lambda: clock(),
+                      transport=ambiguous, clock=lambda: clock(),
                       ledger_conn=ledger, backend_root=None, enforce_preflight=False,
                       node_topics={'up': 'agrisense/up/{node_id}',
                                    'down': 'agrisense/down/{node_id}'},
