@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="p7_alerts_notifications.cp04_mutation_critical_suppressed_receipt_replay_rearm_bypass_mutant" tests="1" failures="1" errors="0" skipped="0" time="0.029149">
+  <testcase classname="test_cp04_indicators.CP04IndicatorAndCrossLaneTests" name="test_19_receipt_consumed_while_critical_cannot_rearm_yellow_on_replay" time="0.029149">
+    <failure type="AssertionError" message="Traceback (most recent call last):
+  File &quot;/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications/test_cp04_indicators.py&quot;, line 976, in test_19_receipt_consumed_while_critical_cannot_rearm_yellow_on_replay
+    self.assertEqual(replayed.indicator_state, &quot;GREEN_HEALTHY&quot;)
+AssertionError: &#x27;YELLOW_NOTICE&#x27; != &#x27;GREEN_HEALTHY&#x27;
+- YELLOW_NOTICE
++ GREEN_HEALTHY
+
+">Traceback (most recent call last):
+  File &quot;/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications/test_cp04_indicators.py&quot;, line 976, in test_19_receipt_consumed_while_critical_cannot_rearm_yellow_on_replay
+    self.assertEqual(replayed.indicator_state, &quot;GREEN_HEALTHY&quot;)
+AssertionError: &#x27;YELLOW_NOTICE&#x27; != &#x27;GREEN_HEALTHY&#x27;
+- YELLOW_NOTICE
++ GREEN_HEALTHY
+
+</failure>
+  </testcase>
+</testsuite>

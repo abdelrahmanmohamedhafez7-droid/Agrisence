@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="p7_alerts_notifications.cp04_mutation_cp03_attempt_time_fence_fail_closed_bypass_mutant" tests="1" failures="1" errors="0" skipped="0" time="0.061380">
+  <testcase classname="test_cp04_indicators.CP04IndicatorAndCrossLaneTests" name="test_23_cp03_provider_receipt_must_match_dispatch_attempt_time_fences" time="0.061380">
+    <failure type="AssertionError" message="Traceback (most recent call last):
+  File &quot;/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications/test_cp04_indicators.py&quot;, line 1018, in test_23_cp03_provider_receipt_must_match_dispatch_attempt_time_fences
+    self.assertEqual(result.indicator_state, &quot;RED_UNAVAILABLE&quot;)
+AssertionError: &#x27;GREEN_HEALTHY&#x27; != &#x27;RED_UNAVAILABLE&#x27;
+- GREEN_HEALTHY
++ RED_UNAVAILABLE
+
+">Traceback (most recent call last):
+  File &quot;/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications/test_cp04_indicators.py&quot;, line 1018, in test_23_cp03_provider_receipt_must_match_dispatch_attempt_time_fences
+    self.assertEqual(result.indicator_state, &quot;RED_UNAVAILABLE&quot;)
+AssertionError: &#x27;GREEN_HEALTHY&#x27; != &#x27;RED_UNAVAILABLE&#x27;
+- GREEN_HEALTHY
++ RED_UNAVAILABLE
+
+</failure>
+  </testcase>
+</testsuite>

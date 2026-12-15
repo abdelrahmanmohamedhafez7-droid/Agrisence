@@ -1,0 +1,91 @@
+{
+  "arena_session_date_utc": "2026-12-14",
+  "causal_mutation_report": {
+    "bytes": 68748,
+    "campaigns": 8,
+    "overall_status": "PASS",
+    "passed": 8,
+    "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/mutation-report.json",
+    "sha256": "98d2a3eafecbeed978bc568b690d6cf19725aa9f34039d4d200e876bcff67f3d",
+    "source_sha256_after_all_restores": "010316de81d16bd92c9afef32751fc88508bdcfdd96f0b2bf0b24ab299a36c38"
+  },
+  "checkpoint": "P7_CP04_FINAL_FINITE_CLOSURE",
+  "complete_dynamic_regression": {
+    "bytes": 26053,
+    "errors": 0,
+    "failures": 0,
+    "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/complete-regression.junit.xml",
+    "sha256": "8949992cc2ff3a01ee5cd1cc296e3ad8d4ff6fd021e7746bd5db9dbd84c70189",
+    "skipped": 0,
+    "tests": 153
+  },
+  "complete_log": {
+    "bytes": 28551,
+    "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/complete-regression.log",
+    "sha256": "064811fa5279b955449ef50d00fbd23827b9479a084961382a889b3f657a77ae"
+  },
+  "focused_cp04": {
+    "bytes": 7477,
+    "errors": 0,
+    "failures": 0,
+    "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/focused-cp04.junit.xml",
+    "sha256": "a0aa1bf1e238d554e1b92e010a05d2c4ed894813afd5512bf4ea724ed1433e8c",
+    "skipped": 0,
+    "tests": 39
+  },
+  "focused_log": {
+    "bytes": 8735,
+    "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/focused-cp04.log",
+    "sha256": "2de8a6fec022f490e591dfe0a8840948014d450e3df13342c77cf4c3b8fbe227"
+  },
+  "freeze_boundary": "The three frozen_sources are the CP04 qualified behavior subject. cp04_manifest.py is an evidence-packaging utility, not part of the behavior/test subject; it is separately included in the final namespace inventory.",
+  "frozen_sources": [
+    {
+      "bytes": 154430,
+      "lines": 2922,
+      "path": "scripts/parallel/p7_alerts_notifications/cp04_indicators.py",
+      "sha256": "010316de81d16bd92c9afef32751fc88508bdcfdd96f0b2bf0b24ab299a36c38"
+    },
+    {
+      "bytes": 78509,
+      "lines": 1522,
+      "path": "tests/parallel/p7_alerts_notifications/test_cp04_indicators.py",
+      "sha256": "0193c2245f099db4dcd7a5c7bfdffcf1a821a6fbf81bd38028ffb78300dfb704"
+    },
+    {
+      "bytes": 13203,
+      "lines": 239,
+      "path": "scripts/parallel/p7_alerts_notifications/cp04_mutation_probe.py",
+      "sha256": "abd6fb0d49116f8c0b8e00e68389a103b1ba6a3d7961e84ebf0e00cf0d65a8b1"
+    }
+  ],
+  "observed_at_sandbox_utc": "2026-12-15T14:41:52Z",
+  "qualification_harness": {
+    "complete_command": "PYTHONDONTWRITEBYTECODE=1 /tmp/p7-cp03-bounded/venv/bin/python scripts/parallel/p7_alerts_notifications/run_tests.py --group complete --junit evidence/CP04/qualification/D13/final/complete-regression.junit.xml --junit-suite p7_alerts_notifications.cp04_directive13_complete",
+    "focused_command": "PYTHONDONTWRITEBYTECODE=1 /tmp/p7-cp03-bounded/venv/bin/python scripts/parallel/p7_alerts_notifications/run_tests.py --test test_cp04_indicators --junit evidence/CP04/qualification/D13/final/focused-cp04.junit.xml --junit-suite p7_alerts_notifications.cp04_directive13_focused",
+    "runner": {
+      "bytes": 8920,
+      "lines": 199,
+      "path": "scripts/parallel/p7_alerts_notifications/run_tests.py",
+      "sha256": "d5d1ed41d27b706ab171cd5fe76b095d7dc2a12df52ccaaa2ee544fbb3f835a1"
+    },
+    "runtime": {
+      "implementation": "cpython",
+      "openssl": "OpenSSL 3.0.20 7 Apr 2026",
+      "private_environment_outside_repository": true,
+      "python": "3.11.2",
+      "python_dontwritebytecode": true,
+      "python_executable": "/tmp/p7-cp03-bounded/venv/bin/python",
+      "rfc8785": "0.1.4",
+      "rfc8785_module": "/tmp/p7-cp03-bounded/venv/lib/python3.11/site-packages/rfc8785/__init__.py",
+      "sqlite": "3.40.1"
+    }
+  },
+  "qualification_limits": {
+    "cp04_independent_acceptance": "PENDING",
+    "p7_t01_t13_full_control_acceptance": false,
+    "production_or_physical_qualification": false,
+    "synthetic_candidate_only": true
+  },
+  "schema": "p7-cp04-directive13-source-freeze/1"
+}

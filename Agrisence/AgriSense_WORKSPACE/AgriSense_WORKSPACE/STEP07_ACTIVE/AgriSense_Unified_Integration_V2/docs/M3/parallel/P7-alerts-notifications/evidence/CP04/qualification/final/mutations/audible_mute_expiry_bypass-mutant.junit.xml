@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="p7_alerts_notifications.cp04_mutation_audible_mute_expiry_bypass_mutant" tests="1" failures="1" errors="0" skipped="0" time="0.034366">
+  <testcase classname="test_cp04_indicators.CP04IndicatorAndCrossLaneTests" name="test_04_audible_mute_is_separately_authorized_expiring_and_buzzer_only" time="0.034366">
+    <failure type="AssertionError" message="Traceback (most recent call last):
+  File &quot;/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications/test_cp04_indicators.py&quot;, line 516, in test_04_audible_mute_is_separately_authorized_expiring_and_buzzer_only
+    self.assertFalse(expired.mute_active)
+AssertionError: True is not false
+">Traceback (most recent call last):
+  File &quot;/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications/test_cp04_indicators.py&quot;, line 516, in test_04_audible_mute_is_separately_authorized_expiring_and_buzzer_only
+    self.assertFalse(expired.mute_active)
+AssertionError: True is not false
+</failure>
+  </testcase>
+</testsuite>

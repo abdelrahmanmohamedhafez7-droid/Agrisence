@@ -1,0 +1,3 @@
+AST_TEXT_PASS scripts/parallel/p7_alerts_notifications/cp04_indicators.py lines=2752
+AST_TEXT_PASS tests/parallel/p7_alerts_notifications/test_cp04_indicators.py lines=1322
+AST_TEXT_PASS scripts/parallel/p7_alerts_notifications/cp04_mutation_probe.py lines=232

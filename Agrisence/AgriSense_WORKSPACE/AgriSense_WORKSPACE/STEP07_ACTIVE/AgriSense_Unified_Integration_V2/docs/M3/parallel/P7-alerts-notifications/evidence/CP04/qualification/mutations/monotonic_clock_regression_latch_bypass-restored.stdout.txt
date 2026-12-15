@@ -1,0 +1,16 @@
+P7_TEST_MODE=single-node:test_cp04_indicators.CP04IndicatorAndCrossLaneTests.test_21_backward_time_on_restart_latches_projection_unavailable
+PYTHON=/tmp/p7-cp03-bounded/venv/bin/python
+PYTHON_VERSION=3.11.2
+TEST_ROOT=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications
+JUNIT=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/mutations/monotonic_clock_regression_latch_bypass-restored.junit.xml
+test_21_backward_time_on_restart_latches_projection_unavailable (test_cp04_indicators.CP04IndicatorAndCrossLaneTests.test_21_backward_time_on_restart_latches_projection_unavailable) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.016s
+
+OK
+NODE_COUNT=1
+FAILURES=0
+ERRORS=0
+SKIPPED=0
+EXIT_CODE=0

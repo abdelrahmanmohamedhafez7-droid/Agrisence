@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="p7_alerts_notifications.cp04_mutation_monotonic_clock_regression_latch_bypass_mutant" tests="1" failures="1" errors="0" skipped="0" time="0.017805">
+  <testcase classname="test_cp04_indicators.CP04IndicatorAndCrossLaneTests" name="test_21_backward_time_on_restart_latches_projection_unavailable" time="0.017805">
+    <failure type="AssertionError" message="Traceback (most recent call last):
+  File &quot;/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications/test_cp04_indicators.py&quot;, line 981, in test_21_backward_time_on_restart_latches_projection_unavailable
+    self.assertEqual(refused.indicator_state, &quot;RED_UNAVAILABLE&quot;)
+AssertionError: &#x27;GREEN_HEALTHY&#x27; != &#x27;RED_UNAVAILABLE&#x27;
+- GREEN_HEALTHY
++ RED_UNAVAILABLE
+
+">Traceback (most recent call last):
+  File &quot;/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications/test_cp04_indicators.py&quot;, line 981, in test_21_backward_time_on_restart_latches_projection_unavailable
+    self.assertEqual(refused.indicator_state, &quot;RED_UNAVAILABLE&quot;)
+AssertionError: &#x27;GREEN_HEALTHY&#x27; != &#x27;RED_UNAVAILABLE&#x27;
+- GREEN_HEALTHY
++ RED_UNAVAILABLE
+
+</failure>
+  </testcase>
+</testsuite>

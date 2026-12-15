@@ -33,6 +33,7 @@ from scripts.parallel.p7_alerts_notifications.cp03_outbox import (
     DeliveryConfirmationRecord,
     NotificationOutbox,
     NotificationView,
+    MAX_READ_LIMIT,
     OutboxError,
     ReceiptRecord,
     RecipientError,
@@ -46,15 +47,16 @@ from scripts.parallel.p7_alerts_notifications.r1_seams import (
 )
 
 
-CP04_POLICY_VERSION = "p7-cp04-synthetic-indicator-policy/1"
-CP04_HEALTH_POLICY_VERSION = "p7-cp04-synthetic-required-health/1"
+CP04_POLICY_VERSION = "p7-cp04-synthetic-indicator-policy/2"
+CP04_HEALTH_POLICY_VERSION = "p7-cp04-synthetic-required-health/2"
 CP04_SEVERITY_MAP_VERSION = "p7-cp04-cp02-indicator-severity-map/1"
 CP04_P2_DTO_VERSION = "p2-g04-proposed/1.0.0"
 CP04_P2_MAPPING_VERSION = "p7-cp04-p2-synthetic-mapping/1"
 CP04_ADOPTION_VERSION = "p7-cp04-adoption-assessment/1"
 CP04_CAPTURE_DESCRIPTOR_FIXTURE_VERSION = "p7-cp04-capture-descriptor-fixture/1"
-CP04_P6_RECEIPT_FIXTURE_VERSION = "p7-cp04-p6-receipt-fixture/1"
-CP04_SCHEMA_VERSION = 1
+CP04_UPLOAD_ATTEMPT_FIXTURE_VERSION = "p7-cp04-upload-attempt-fixture/1"
+CP04_P6_RECEIPT_FIXTURE_VERSION = "p7-cp04-p6-receipt-fixture/2"
+CP04_SCHEMA_VERSION = 2
 CP04_APPLICATION_ID = 0x50374334  # ASCII-ish "P7C4" marker, not an owner identifier.
 CP04_P6_RECEIPT_FIXTURE_STATE = "SYNTHETIC_DURABLE_RECEIPT_FIXTURE"
 YELLOW_DURATION_SECONDS = 2
@@ -117,6 +119,13 @@ _IDENTIFIER = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$", re.ASCII)
 _CP03_IDENTIFIER = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,159}$", re.ASCII)
 _CP03_DESTINATION = re.compile(r"^synthetic-destination:[A-Za-z0-9][A-Za-z0-9._:-]{0,95}$", re.ASCII)
 _CP03_CHANNELS = frozenset({"synthetic_in_app", "synthetic_push", "synthetic_email", "synthetic_sms"})
+# P4 proposal vocabulary is copied only into local synthetic evidence. These are
+# not approved P6/F01 wire states or a production upload state machine.
+_CP04_PROPOSED_UPLOAD_ATTEMPT_OUTCOMES = frozenset({
+    "RESERVED_BEFORE_HANDOFF", "POSSIBLY_HANDED_OFF", "HANDED_OFF",
+    "INDETERMINATE", "DEFINITELY_REFUSED", "DEFINITELY_NOT_HANDED_OFF",
+})
+_CP04_RECEIPT_ELIGIBLE_ATTEMPT_OUTCOMES = frozenset({"HANDED_OFF", "INDETERMINATE"})
 _P2_ALERT_ID = re.compile(r"^alt-[a-z0-9][a-z0-9-]{2,60}$", re.ASCII)
 _P2_FARM_ID = re.compile(r"^farm-[a-z0-9][a-z0-9-]{2,60}$", re.ASCII)
 _P2_UNIT_ID = re.compile(r"^unit-[a-z0-9][a-z0-9-]{2,60}$", re.ASCII)
@@ -163,8 +172,60 @@ class RecipientReadUnavailable(CP04Error):
 
 
 @dataclass(frozen=True)
+class RequiredHealthPolicy:
+    """Separately versioned synthetic policy for the exact required health set.
+
+    The policy is deliberately independent from a health snapshot: a snapshot
+    cannot declare fewer requirements and thereby make itself green. The
+    fixture policy remains a candidate, not an owner-approved production list.
+    """
+
+    policy_id: str
+    node_id: str
+    scope_identity: ScopeIdentity
+    required_components: tuple[str, ...]
+    optional_components: tuple[str, ...] = ()
+    version: str = CP04_HEALTH_POLICY_VERSION
+    provenance: str = "synthetic_fixture"
+    production_approved: bool = False
+
+    def __post_init__(self) -> None:
+        _required_identifier(self.policy_id, "required health policy ID")
+        _required_identifier(self.node_id, "required health policy node ID")
+        if type(self.scope_identity) is not ScopeIdentity or self.node_id != self.scope_identity.device_id:
+            raise EvidenceRefused("required health policy must bind the exact synthetic node scope")
+        if (not isinstance(self.required_components, tuple) or not self.required_components
+                or any(not isinstance(item, str) or not _IDENTIFIER.fullmatch(item)
+                       for item in self.required_components)
+                or len(set(self.required_components)) != len(self.required_components)):
+            raise EvidenceRefused("required health policy component set is malformed")
+        if (not isinstance(self.optional_components, tuple)
+                or any(not isinstance(item, str) or not _IDENTIFIER.fullmatch(item)
+                       for item in self.optional_components)
+                or len(set(self.optional_components)) != len(self.optional_components)
+                or set(self.required_components).intersection(self.optional_components)):
+            raise EvidenceRefused("optional health policy component set is malformed")
+        if (self.version != CP04_HEALTH_POLICY_VERSION
+                or self.provenance != "synthetic_fixture" or self.production_approved is not False):
+            raise EvidenceRefused("required health policy must remain synthetic and version-pinned")
+
+    @property
+    def fingerprint_sha256(self) -> str:
+        return _sha256(_canonical_bytes({
+            "schema": self.version,
+            "policy_id": self.policy_id,
+            "node_id": self.node_id,
+            "scope": _scope_payload(self.scope_identity),
+            "required_components": sorted(self.required_components),
+            "optional_components": sorted(self.optional_components),
+            "provenance": self.provenance,
+            "production_approved": self.production_approved,
+        }))
+
+
+@dataclass(frozen=True)
 class HealthSnapshot:
-    """A complete/incomplete synthetic health fixture for one scoped node.
+    """A synthetic health observation that binds to a separate policy fixture.
 
     ``fresh_until`` is supplied by the fixture and is not calculated from an
     unapproved production freshness threshold. The component inventory and all
@@ -184,6 +245,8 @@ class HealthSnapshot:
     inhibited: bool | None
     clock_trusted: bool
     policy_version: str = CP04_HEALTH_POLICY_VERSION
+    policy_id: str = ""
+    policy_sha256: str = ""
     provenance: str = "synthetic_fixture"
     production_approved: bool = False
 
@@ -195,13 +258,14 @@ class HealthSnapshot:
         _parse_utc(self.observed_at, "health observed_at")
         _parse_utc(self.fresh_until, "health fresh_until")
         if (not isinstance(self.required_components, tuple) or not self.required_components
-                or any(not isinstance(item, str) or not item.strip() for item in self.required_components)
+                or any(not isinstance(item, str) or not _IDENTIFIER.fullmatch(item)
+                       for item in self.required_components)
                 or len(set(self.required_components)) != len(self.required_components)):
             raise EvidenceRefused("required-health component inventory is malformed")
         if not isinstance(self.component_states, Mapping):
             raise EvidenceRefused("component health evidence must be a mapping")
         states = dict(self.component_states)
-        if any(not isinstance(key, str) or not key.strip() for key in states):
+        if any(not isinstance(key, str) or not _IDENTIFIER.fullmatch(key) for key in states):
             raise EvidenceRefused("component health identity is malformed")
         if any(not isinstance(value, str) or value not in _COMPONENT_STATES for value in states.values()):
             raise EvidenceRefused("component health state is outside the synthetic vocabulary")
@@ -214,8 +278,11 @@ class HealthSnapshot:
             raise EvidenceRefused("network availability must be explicit boolean or unknown")
         if self.inhibited is not None and type(self.inhibited) is not bool:
             raise EvidenceRefused("inhibit state must be explicit boolean or unknown")
-        if type(self.clock_trusted) is not bool or self.policy_version != CP04_HEALTH_POLICY_VERSION:
-            raise EvidenceRefused("health fixture policy or clock marker is unsupported")
+        if (type(self.clock_trusted) is not bool
+                or self.policy_version != CP04_HEALTH_POLICY_VERSION
+                or not isinstance(self.policy_id, str) or not _IDENTIFIER.fullmatch(self.policy_id)
+                or not isinstance(self.policy_sha256, str) or not _HEX64.fullmatch(self.policy_sha256)):
+            raise EvidenceRefused("health fixture policy binding or clock marker is unsupported")
         if self.provenance != "synthetic_fixture" or self.production_approved is not False:
             raise EvidenceRefused("only explicitly synthetic, non-production health fixtures are accepted")
 
@@ -523,18 +590,101 @@ class CaptureDescriptorFixture:
                 or self.production_approved is not False):
             raise EvidenceRefused("capture descriptor fixture must remain versioned and synthetic")
 
+    @property
+    def fingerprint_sha256(self) -> str:
+        """Content identity for the complete descriptor, including all five scope fields."""
+        return _sha256(_canonical_bytes({
+            "schema_version": self.schema_version,
+            "capture_id": self.capture_id,
+            "node_id": self.node_id,
+            "scope": _scope_payload(self.scope_identity),
+            "bytes_sha256": self.bytes_sha256,
+            "byte_length": self.byte_length,
+            "media_type": self.media_type,
+            "resource_id": self.resource_id,
+            "captured_at": self.captured_at,
+            "provenance": self.provenance,
+            "synthetic": self.synthetic,
+            "production_approved": self.production_approved,
+        }))
+
+
+@dataclass(frozen=True)
+class UploadAttemptEvidenceFixture:
+    """Versioned synthetic attempt history for one exact capture descriptor.
+
+    The six outcome labels reproduce P4 proposal vocabulary only. They are not
+    approved P6/F01 wire states. Only a separate P6ReceiptFixture, paired with
+    retained HANDED_OFF or INDETERMINATE evidence, can support this bounded
+    candidate's yellow notice.
+    """
+
+    attempt_id: str
+    capture_id: str
+    node_id: str
+    scope_identity: ScopeIdentity
+    descriptor_fingerprint_sha256: str
+    outcome: str
+    started_at: str
+    completed_at: str
+    schema_version: str = CP04_UPLOAD_ATTEMPT_FIXTURE_VERSION
+    provenance: str = "synthetic_fixture"
+    synthetic: bool = True
+    production_approved: bool = False
+
+    def __post_init__(self) -> None:
+        _required_identifier(self.attempt_id, "upload attempt ID")
+        _required_identifier(self.capture_id, "upload attempt capture ID")
+        _required_identifier(self.node_id, "upload attempt node ID")
+        if type(self.scope_identity) is not ScopeIdentity or self.node_id != self.scope_identity.device_id:
+            raise EvidenceRefused("upload attempt fixture requires the complete synthetic node scope")
+        if (not isinstance(self.descriptor_fingerprint_sha256, str)
+                or not _HEX64.fullmatch(self.descriptor_fingerprint_sha256)):
+            raise EvidenceRefused("upload attempt descriptor fingerprint is malformed")
+        if (not isinstance(self.outcome, str)
+                or self.outcome not in _CP04_PROPOSED_UPLOAD_ATTEMPT_OUTCOMES):
+            raise EvidenceRefused("upload attempt outcome is outside the local proposal vocabulary")
+        _parse_utc(self.started_at, "upload attempt started_at")
+        _parse_utc(self.completed_at, "upload attempt completed_at")
+        if (self.schema_version != CP04_UPLOAD_ATTEMPT_FIXTURE_VERSION
+                or self.provenance != "synthetic_fixture" or self.synthetic is not True
+                or self.production_approved is not False):
+            raise EvidenceRefused("upload attempt fixture must remain versioned and explicitly synthetic")
+
+    @property
+    def evidence_material(self) -> dict[str, Any]:
+        return {
+            "schema_version": self.schema_version,
+            "attempt_id": self.attempt_id,
+            "capture_id": self.capture_id,
+            "node_id": self.node_id,
+            "scope": _scope_payload(self.scope_identity),
+            "descriptor_fingerprint_sha256": self.descriptor_fingerprint_sha256,
+            "outcome": self.outcome,
+            "started_at": self.started_at,
+            "completed_at": self.completed_at,
+            "provenance": self.provenance,
+            "synthetic": self.synthetic,
+            "production_approved": self.production_approved,
+        }
+
+    @property
+    def evidence_sha256(self) -> str:
+        return _sha256(_canonical_bytes(self.evidence_material))
+
 
 @dataclass(frozen=True)
 class P6ReceiptFixture:
     """Explicit local fixture for an unavailable authoritative P6 receipt contract.
 
     The fixture marker and field set are CP04-local test vocabulary, not a
-    claim about P6/G03's wire schema or result authority. A capture descriptor,
-    inference, handoff, or CP03 provider result is never upgraded into this
-    separately supplied synthetic receipt object.
+    claim about P6/G03's wire schema or result authority. The version-2 fixture
+    binds one separate receipt to a retained upload attempt; neither a handoff
+    label nor a CP03 provider result is promoted into this receipt.
     """
 
     receipt_id: str
+    attempt_id: str
     capture_id: str
     node_id: str
     scope_identity: ScopeIdentity
@@ -551,6 +701,7 @@ class P6ReceiptFixture:
 
     def __post_init__(self) -> None:
         _required_identifier(self.receipt_id, "receipt_id")
+        _required_identifier(self.attempt_id, "receipt upload attempt ID")
         _required_identifier(self.capture_id, "capture_id")
         _required_identifier(self.node_id, "node_id")
         _required_identifier(self.resource_id, "resource_id")
@@ -658,6 +809,9 @@ _DDL = (
         incident_ids_json TEXT NOT NULL,
         severity_labels_json TEXT NOT NULL,
         health_snapshot_id TEXT,
+        health_policy_id TEXT,
+        health_policy_sha256 TEXT,
+        health_fresh_until TEXT,
         notice_token TEXT,
         notice_started_at TEXT,
         notice_until TEXT,
@@ -692,6 +846,38 @@ _DDL = (
         version INTEGER NOT NULL CHECK (version >= 1),
         PRIMARY KEY (scope_json,node_id)
     )""",
+    """CREATE TABLE cp04_critical_latch (
+        scope_json TEXT NOT NULL,
+        node_id TEXT NOT NULL,
+        incident_id TEXT NOT NULL,
+        episode_id TEXT NOT NULL,
+        severity TEXT NOT NULL CHECK (severity='S2'),
+        fault_code TEXT NOT NULL,
+        resource_id TEXT NOT NULL,
+        opened_event_id TEXT NOT NULL,
+        opened_at TEXT NOT NULL,
+        state TEXT NOT NULL CHECK (state IN ('ACTIVE','RECOVERED')),
+        resolution_event_id TEXT,
+        resolved_at TEXT,
+        resolution_observed_at TEXT,
+        PRIMARY KEY (scope_json,node_id,incident_id,episode_id),
+        CHECK ((state='ACTIVE' AND resolution_event_id IS NULL AND resolved_at IS NULL
+                 AND resolution_observed_at IS NULL)
+            OR (state='RECOVERED' AND resolution_event_id IS NOT NULL AND resolved_at IS NOT NULL
+                 AND resolution_observed_at IS NOT NULL))
+    )""",
+    """CREATE TRIGGER cp04_critical_latch_recovery_guard BEFORE UPDATE ON cp04_critical_latch
+       WHEN OLD.state!='ACTIVE' OR NEW.state!='RECOVERED'
+         OR NEW.scope_json!=OLD.scope_json OR NEW.node_id!=OLD.node_id
+         OR NEW.incident_id!=OLD.incident_id OR NEW.episode_id!=OLD.episode_id
+         OR NEW.severity!=OLD.severity OR NEW.fault_code!=OLD.fault_code
+         OR NEW.resource_id!=OLD.resource_id OR NEW.opened_event_id!=OLD.opened_event_id
+         OR NEW.opened_at!=OLD.opened_at
+         OR NEW.resolution_event_id IS NULL OR NEW.resolved_at IS NULL
+         OR NEW.resolution_observed_at IS NULL
+       BEGIN SELECT RAISE(ABORT,'critical latch only clears by a complete same-episode recovery'); END""",
+    """CREATE TRIGGER cp04_critical_latch_no_delete BEFORE DELETE ON cp04_critical_latch
+       BEGIN SELECT RAISE(ABORT,'critical latch history is retained'); END""",
     """CREATE TABLE cp04_audit (
         audit_seq INTEGER PRIMARY KEY AUTOINCREMENT,
         audit_id TEXT NOT NULL UNIQUE,
@@ -723,21 +909,31 @@ _EXPECTED_OBJECTS = {
 
 def _is_healthy_snapshot(
     snapshot: HealthSnapshot | None,
-    *, node_id: str,
+    *, policy: RequiredHealthPolicy | None,
+    node_id: str,
     identity: ScopeIdentity,
     now: datetime,
 ) -> tuple[bool, str]:
     if type(snapshot) is not HealthSnapshot:
         return False, "HEALTH_CONTEXT_MISSING"
+    if type(policy) is not RequiredHealthPolicy:
+        return False, "HEALTH_REQUIRED_POLICY_MISSING"
+    if (policy.node_id != node_id or policy.scope_identity != identity
+            or policy.provenance != "synthetic_fixture" or policy.production_approved is not False):
+        return False, "HEALTH_REQUIRED_POLICY_SCOPE_INVALID"
     if (snapshot.node_id != node_id or snapshot.scope_identity != identity
             or snapshot.provenance != "synthetic_fixture" or snapshot.production_approved is not False):
         return False, "HEALTH_SCOPE_OR_PROVENANCE_INVALID"
-    if set(snapshot.component_states) != set(snapshot.required_components):
+    if (snapshot.policy_version != policy.version or snapshot.policy_id != policy.policy_id
+            or snapshot.policy_sha256 != policy.fingerprint_sha256
+            or snapshot.required_components != policy.required_components):
+        return False, "HEALTH_REQUIRED_POLICY_BINDING_MISMATCH"
+    allowed_components = set(policy.required_components).union(policy.optional_components)
+    if (not set(policy.required_components).issubset(snapshot.component_states)
+            or set(snapshot.component_states).difference(allowed_components)):
         return False, "HEALTH_COMPONENT_SET_INCOMPLETE"
-    if not snapshot.required_components or any(
-        snapshot.component_states[name] != "HEALTHY" for name in snapshot.required_components
-    ):
-        return False, "HEALTH_COMPONENT_NOT_HEALTHY"
+    if any(snapshot.component_states[name] != "HEALTHY" for name in policy.required_components):
+        return False, "HEALTH_REQUIRED_COMPONENT_NOT_HEALTHY"
     if (snapshot.liveness_state != "ONLINE" or snapshot.freshness_state != "FRESH"
             or snapshot.network_available is not True or snapshot.inhibited is not False
             or snapshot.clock_trusted is not True):
@@ -767,7 +963,12 @@ def _inspect_incidents(
                 or not isinstance(snapshot.incident_id, str)
                 or not _IDENTIFIER.fullmatch(snapshot.incident_id)
                 or not isinstance(snapshot.episode_id, str)
-                or not _IDENTIFIER.fullmatch(snapshot.episode_id)):
+                or not _IDENTIFIER.fullmatch(snapshot.episode_id)
+                or not all(isinstance(value, str) and _IDENTIFIER.fullmatch(value)
+                           for value in (snapshot.opened_event_id, snapshot.resource_type,
+                                         snapshot.resource_id, snapshot.fault_code,
+                                         snapshot.policy_id, snapshot.latest_source_family))
+                or not isinstance(snapshot.policy_version, str) or not snapshot.policy_version):
             return "RED_UNAVAILABLE", (), (), "LIFECYCLE_SNAPSHOT_INVALID", False
         if not isinstance(snapshot.scope, Mapping) or dict(snapshot.scope) != _scope_payload(identity):
             return "RED_UNAVAILABLE", (), (), "LIFECYCLE_SCOPE_MISMATCH", False
@@ -784,6 +985,7 @@ def _inspect_incidents(
             if (type(snapshot.severity_rank) is not int or snapshot.severity_rank not in (1, 2)
                     or snapshot.severity not in {"S1", "S2"}
                     or (snapshot.severity == "S1") != (snapshot.severity_rank == 1)
+                    or snapshot.resolution_status != "UNAVAILABLE"
                     or snapshot.resolved_event_id is not None
                     or snapshot.resolved_simulation_at is not None
                     or snapshot.resolution_observed_at is not None):
@@ -793,6 +995,10 @@ def _inspect_incidents(
             severities.append(snapshot.severity)
         elif snapshot.status == "RESOLVED":
             if (snapshot.resolution_status != "SYNTHETIC_POLICY_EVIDENCE_ACCEPTED"
+                    or type(snapshot.severity_rank) is not int
+                    or snapshot.severity_rank not in (1, 2)
+                    or snapshot.severity not in {"S1", "S2"}
+                    or (snapshot.severity == "S1") != (snapshot.severity_rank == 1)
                     or not isinstance(snapshot.resolved_event_id, str)
                     or not _IDENTIFIER.fullmatch(snapshot.resolved_event_id)
                     or snapshot.resolved_simulation_at is None
@@ -821,14 +1027,17 @@ def _inspect_incidents(
 
 def _inspect_p6_receipt_fixtures(
     capture_descriptors: Sequence[CaptureDescriptorFixture],
+    upload_attempts: Sequence[UploadAttemptEvidenceFixture],
     receipts: Sequence[P6ReceiptFixture],
     *, identity: ScopeIdentity, node_id: str, now: datetime,
 ) -> tuple[list[dict[str, str]], bool]:
-    """Correlate explicit CP04-only receipt fixtures; never promote another stage."""
+    """Require a correlated synthetic attempt and a distinct receipt fixture."""
     if (not isinstance(capture_descriptors, (tuple, list))
+            or not isinstance(upload_attempts, (tuple, list))
             or not isinstance(receipts, (tuple, list))):
         return [], True
     descriptors: dict[str, CaptureDescriptorFixture] = {}
+    descriptor_fingerprints: dict[str, str] = {}
     corrupted = False
     for descriptor in capture_descriptors:
         if (type(descriptor) is not CaptureDescriptorFixture
@@ -854,21 +1063,67 @@ def _inspect_p6_receipt_fixtures(
             continue
         try:
             captured_at = _parse_utc(descriptor.captured_at, "capture descriptor fixture time")
-        except EvidenceRefused:
+            descriptor_fingerprint = descriptor.fingerprint_sha256
+        except (EvidenceRefused, TypeError, ValueError):
             corrupted = True
             continue
         if captured_at > now:
             corrupted = True
             continue
         descriptors[descriptor.capture_id] = descriptor
+        descriptor_fingerprints[descriptor.capture_id] = descriptor_fingerprint
+
+    attempts_by_id: dict[str, UploadAttemptEvidenceFixture] = {}
+    for attempt in upload_attempts:
+        if (type(attempt) is not UploadAttemptEvidenceFixture
+                or not isinstance(attempt.attempt_id, str)
+                or not _CP03_IDENTIFIER.fullmatch(attempt.attempt_id)
+                or attempt.attempt_id in attempts_by_id
+                or not isinstance(attempt.capture_id, str)
+                or not _CP03_IDENTIFIER.fullmatch(attempt.capture_id)
+                or not isinstance(attempt.node_id, str)
+                or attempt.node_id != node_id
+                or type(attempt.scope_identity) is not ScopeIdentity
+                or attempt.scope_identity != identity
+                or not isinstance(attempt.descriptor_fingerprint_sha256, str)
+                or not _HEX64.fullmatch(attempt.descriptor_fingerprint_sha256)
+                or not isinstance(attempt.outcome, str)
+                or attempt.outcome not in _CP04_PROPOSED_UPLOAD_ATTEMPT_OUTCOMES
+                or attempt.schema_version != CP04_UPLOAD_ATTEMPT_FIXTURE_VERSION
+                or attempt.provenance != "synthetic_fixture"
+                or attempt.synthetic is not True
+                or attempt.production_approved is not False):
+            corrupted = True
+            continue
+        descriptor = descriptors.get(attempt.capture_id)
+        if (descriptor is None
+                or attempt.descriptor_fingerprint_sha256
+                != descriptor_fingerprints.get(attempt.capture_id)):
+            corrupted = True
+            continue
+        try:
+            captured_at = _parse_utc(descriptor.captured_at, "capture descriptor fixture time")
+            started_at = _parse_utc(attempt.started_at, "upload attempt started_at")
+            completed_at = _parse_utc(attempt.completed_at, "upload attempt completed_at")
+            attempt.evidence_sha256
+        except (EvidenceRefused, TypeError, ValueError):
+            corrupted = True
+            continue
+        if (started_at < captured_at or completed_at < started_at or completed_at > now):
+            corrupted = True
+            continue
+        attempts_by_id[attempt.attempt_id] = attempt
 
     seen_receipts: set[str] = set()
+    seen_attempt_receipts: set[str] = set()
     candidates: list[dict[str, str]] = []
     for receipt in receipts:
         if (type(receipt) is not P6ReceiptFixture
                 or not isinstance(receipt.receipt_id, str)
                 or not _CP03_IDENTIFIER.fullmatch(receipt.receipt_id)
                 or receipt.receipt_id in seen_receipts
+                or not isinstance(receipt.attempt_id, str)
+                or not _CP03_IDENTIFIER.fullmatch(receipt.attempt_id)
                 or not isinstance(receipt.capture_id, str)
                 or not _CP03_IDENTIFIER.fullmatch(receipt.capture_id)
                 or not isinstance(receipt.node_id, str)
@@ -890,14 +1145,28 @@ def _inspect_p6_receipt_fixtures(
             corrupted = True
             continue
         seen_receipts.add(receipt.receipt_id)
+        if receipt.attempt_id in seen_attempt_receipts:
+            corrupted = True
+            continue
         descriptor = descriptors.get(receipt.capture_id)
-        if descriptor is None:
+        attempt = attempts_by_id.get(receipt.attempt_id)
+        if descriptor is None or attempt is None:
+            corrupted = True
+            continue
+        if (attempt.capture_id != receipt.capture_id
+                or attempt.node_id != receipt.node_id
+                or attempt.scope_identity != receipt.scope_identity
+                or attempt.descriptor_fingerprint_sha256
+                != descriptor_fingerprints.get(receipt.capture_id)):
             corrupted = True
             continue
         try:
             captured_at = _parse_utc(descriptor.captured_at, "capture descriptor fixture time")
+            started_at = _parse_utc(attempt.started_at, "upload attempt started_at")
+            completed_at = _parse_utc(attempt.completed_at, "upload attempt completed_at")
             observed_at = _parse_utc(receipt.observed_at, "P6 receipt fixture observed_at")
-        except EvidenceRefused:
+            attempt_sha256 = attempt.evidence_sha256
+        except (EvidenceRefused, TypeError, ValueError):
             corrupted = True
             continue
         if (receipt.scope_identity != descriptor.scope_identity
@@ -906,14 +1175,25 @@ def _inspect_p6_receipt_fixtures(
                 or receipt.byte_length != descriptor.byte_length
                 or receipt.media_type != descriptor.media_type
                 or receipt.resource_id != descriptor.resource_id
-                or observed_at < captured_at or observed_at > now):
+                or started_at < captured_at or completed_at < started_at
+                or observed_at < completed_at or observed_at > now):
             corrupted = True
             continue
+        # Keep the P4 proposal's two eligible historical outcomes, while never
+        # treating any proposal label alone as a durable receipt or a P6 wire enum.
+        if attempt.outcome not in _CP04_RECEIPT_ELIGIBLE_ATTEMPT_OUTCOMES:
+            corrupted = True
+            continue
+        seen_attempt_receipts.add(receipt.attempt_id)
         receipt_material = {
             "schema_version": CP04_P6_RECEIPT_FIXTURE_VERSION,
             "fixture_state": CP04_P6_RECEIPT_FIXTURE_STATE,
             "receipt_id": receipt.receipt_id,
+            "attempt_id": receipt.attempt_id,
+            "upload_attempt_evidence_sha256": attempt_sha256,
+            "upload_attempt_evidence": attempt.evidence_material,
             "capture_id": receipt.capture_id,
+            "descriptor_fingerprint_sha256": descriptor_fingerprints[receipt.capture_id],
             "node_id": receipt.node_id,
             "scope": _scope_payload(identity),
             "bytes_sha256": receipt.bytes_sha256,
@@ -928,9 +1208,10 @@ def _inspect_p6_receipt_fixtures(
         }
         fixture_sha256 = _sha256(_canonical_bytes(receipt_material))
         notice_token = _sha256(_canonical_bytes([
-            "p7-cp04-p6-receipt-notice/1", _scope_text(identity), node_id,
-            receipt.capture_id, receipt.receipt_id, receipt.bytes_sha256,
-            fixture_sha256, receipt.observed_at,
+            "p7-cp04-p6-receipt-notice/2", _scope_text(identity), node_id,
+            receipt.capture_id, receipt.attempt_id, attempt_sha256,
+            descriptor_fingerprints[receipt.capture_id], receipt.receipt_id,
+            receipt.bytes_sha256, fixture_sha256, receipt.observed_at,
         ]))
         candidates.append({
             "notice_token": notice_token,
@@ -1040,15 +1321,20 @@ def _inspect_cp03_confirmation_context(
     notifications: Sequence[NotificationView],
     receipts: Sequence[ReceiptRecord],
     confirmations: Sequence[DeliveryConfirmationRecord],
+    attempts: Sequence[Mapping[str, Any]] | None,
     *, incidents: Sequence[IncidentSnapshot], identity: ScopeIdentity, now: datetime,
 ) -> bool:
     """Validate CP03 transport facts without treating them as P4/P6 receipts."""
     if (not all(isinstance(items, (tuple, list)) for items in (notifications, receipts, confirmations))
+            or (attempts is not None and not isinstance(attempts, (tuple, list)))
+            or (attempts is None and bool(notifications or receipts or confirmations))
             or not isinstance(incidents, (tuple, list))
             or any(type(item) is not IncidentSnapshot for item in incidents)):
         return True
+    attempts = () if attempts is None else attempts
     views: dict[str, NotificationView] = {}
     receipts_by_id: dict[str, ReceiptRecord] = {}
+    attempts_by_id: dict[str, Mapping[str, Any]] = {}
     confirmations_by_notification: dict[str, list[DeliveryConfirmationRecord]] = {}
     corrupted = False
     for view in notifications:
@@ -1062,15 +1348,149 @@ def _inspect_cp03_confirmation_context(
                 or view.channel not in _CP03_CHANNELS):
             corrupted = True
             continue
+        try:
+            if _parse_utc(view.created_at, "CP03 notification created_at") > now:
+                corrupted = True
+                continue
+            if view.next_attempt_at is not None:
+                _parse_utc(view.next_attempt_at, "CP03 notification next_attempt_at")
+        except EvidenceRefused:
+            corrupted = True
+            continue
         views[view.notification_id] = view
+    for attempt in attempts:
+        if (not isinstance(attempt, Mapping)
+                or not all(isinstance(attempt.get(key), str)
+                           and _CP03_IDENTIFIER.fullmatch(attempt[key]) is not None
+                           for key in ("attempt_id", "notification_id"))
+                or attempt["attempt_id"] in attempts_by_id
+                or attempt["notification_id"] not in views):
+            corrupted = True
+            continue
+        outcome = attempt.get("outcome")
+        receipt_id = attempt.get("receipt_id")
+        completed_at = attempt.get("completed_at")
+        dispatch_at = attempt.get("dispatch_authorized_at")
+        try:
+            claimed_at = _parse_utc(attempt.get("claimed_at"), "CP03 attempt claimed_at")
+            lease_until = _parse_utc(attempt.get("lease_until"), "CP03 attempt lease_until")
+            if dispatch_at is not None:
+                dispatch_at = _parse_utc(dispatch_at, "CP03 attempt dispatch time")
+            if completed_at is not None:
+                completed_at = _parse_utc(completed_at, "CP03 attempt completion time")
+        except (EvidenceRefused, TypeError):
+            corrupted = True
+            continue
+        closure_class = attempt.get("closure_class")
+        if (lease_until <= claimed_at or claimed_at > now
+                or (dispatch_at is not None and (
+                    not claimed_at <= dispatch_at < lease_until or dispatch_at > now
+                ))
+                or (completed_at is not None and completed_at > now)):
+            corrupted = True
+            continue
+        if closure_class is None:
+            if outcome is not None or receipt_id is not None or completed_at is not None:
+                corrupted = True
+                continue
+        elif closure_class == "cancelled_pre_dispatch":
+            # CP03 may close a pre-dispatch attempt after lease expiry or at a
+            # later suppression/revocation point; this remains no-send evidence.
+            if (outcome is not None or receipt_id is not None or completed_at is None
+                    or dispatch_at is not None or not claimed_at <= completed_at):
+                corrupted = True
+                continue
+        elif closure_class == "uncertain_post_dispatch":
+            # Suppression can linearize before or after lease expiry. Once a
+            # dispatch was authorized, a missing provider result stays unknown.
+            if (outcome != "unknown" or receipt_id is not None or completed_at is None
+                    or dispatch_at is None or completed_at < dispatch_at):
+                corrupted = True
+                continue
+        elif closure_class == "provider_result":
+            if (outcome not in {"accepted", "retryable_failure", "permanent_failure", "unknown"}
+                    or not isinstance(receipt_id, str)
+                    or _CP03_IDENTIFIER.fullmatch(receipt_id) is None
+                    or completed_at is None or dispatch_at is None
+                    or not dispatch_at <= completed_at < lease_until):
+                corrupted = True
+                continue
+        else:
+            corrupted = True
+            continue
+        attempts_by_id[attempt["attempt_id"]] = attempt
     for receipt in receipts:
         if (type(receipt) is not ReceiptRecord
                 or not isinstance(receipt.receipt_id, str)
                 or _CP03_IDENTIFIER.fullmatch(receipt.receipt_id) is None
-                or receipt.receipt_id in receipts_by_id):
+                or receipt.receipt_id in receipts_by_id
+                or not isinstance(receipt.attempt_id, str)
+                or receipt.attempt_id not in attempts_by_id
+                or not _cp03_receipt_integrity(receipt)
+                or receipt.scope_sha256 != _sha256(_scope_text(identity).encode("utf-8"))):
+            corrupted = True
+            continue
+        attempt = attempts_by_id[receipt.attempt_id]
+        try:
+            reported_at = _parse_utc(receipt.reported_at, "CP03 receipt reported_at")
+            claimed_at = _parse_utc(attempt["claimed_at"], "CP03 attempt claimed_at")
+            lease_until = _parse_utc(attempt["lease_until"], "CP03 attempt lease_until")
+            dispatch_at = _parse_utc(attempt["dispatch_authorized_at"], "CP03 attempt dispatch time")
+            completed_at = _parse_utc(attempt["completed_at"], "CP03 attempt completion time")
+        except (EvidenceRefused, TypeError):
+            corrupted = True
+            continue
+        if (attempt.get("closure_class") != "provider_result"
+                or attempt["notification_id"] != receipt.notification_id
+                or attempt["outcome"] != receipt.outcome
+                or attempt["receipt_id"] != receipt.receipt_id
+                or attempt["completed_at"] != receipt.reported_at
+                or not claimed_at <= dispatch_at <= reported_at < lease_until
+                or reported_at > now or completed_at != reported_at):
             corrupted = True
             continue
         receipts_by_id[receipt.receipt_id] = receipt
+    receipt_attempt_ids = [item.attempt_id for item in receipts_by_id.values()]
+    if len(receipt_attempt_ids) != len(set(receipt_attempt_ids)):
+        corrupted = True
+    for attempt in attempts_by_id.values():
+        if (attempt.get("closure_class") == "provider_result"
+                and attempt.get("receipt_id") not in receipts_by_id):
+            corrupted = True
+    for notification_id, view in views.items():
+        if view.last_outcome is not None and view.last_outcome not in {
+                "accepted", "retryable_failure", "permanent_failure", "unknown"}:
+            corrupted = True
+            continue
+        related = [item for item in receipts_by_id.values()
+                   if item.notification_id == notification_id]
+        if related and view.last_outcome is None:
+            corrupted = True
+            continue
+        if view.last_outcome is not None and related:
+            latest_time = max(_parse_utc(item.reported_at, "CP03 receipt reported_at") for item in related)
+            latest_outcomes = {item.outcome for item in related
+                               if _parse_utc(item.reported_at, "CP03 receipt reported_at") == latest_time}
+            if view.last_outcome not in latest_outcomes:
+                corrupted = True
+        elif view.last_outcome in {"accepted", "retryable_failure", "permanent_failure"}:
+            corrupted = True
+        elif view.last_outcome == "unknown" and not any(
+                item.get("notification_id") == notification_id
+                and item.get("closure_class") == "uncertain_post_dispatch"
+                for item in attempts_by_id.values()):
+            corrupted = True
+        allowed_states = {
+            "accepted": {"PROVIDER_ACCEPTED", "DELIVERED", "SUPPRESSED"},
+            "retryable_failure": {"RETRY_WAIT", "LEASED", "FAILED", "SUPPRESSED"},
+            "permanent_failure": {"FAILED", "SUPPRESSED"},
+            "unknown": {"UNKNOWN", "SUPPRESSED"},
+        }
+        if (view.last_outcome is not None
+                and view.state not in allowed_states[view.last_outcome]):
+            corrupted = True
+        if view.state in {"PROVIDER_ACCEPTED", "DELIVERED"} and view.last_outcome != "accepted":
+            corrupted = True
     for confirmation in confirmations:
         if (type(confirmation) is not DeliveryConfirmationRecord
                 or not isinstance(confirmation.notification_id, str)
@@ -1330,6 +1750,120 @@ class IndicatorStore:
         """Mute suppresses only buzzer intent; the indicator state is immutable here."""
         return state, state == "RED_CRITICAL" and not mute_active
 
+    @staticmethod
+    def _refresh_critical_latches(
+        connection: sqlite3.Connection,
+        *, scope_json: str,
+        node_id: str,
+        incidents: Sequence[IncidentSnapshot],
+        lifecycle_available: bool,
+        source_valid: bool,
+        now: str,
+    ) -> tuple[tuple[str, ...], bool]:
+        """Retain CP02 S2 faults until the same episode carries accepted recovery."""
+        active_current: set[tuple[str, str]] = set()
+        integrity_fault = False
+        if lifecycle_available and source_valid:
+            for snapshot in incidents:
+                if type(snapshot) is not IncidentSnapshot or snapshot.severity != "S2":
+                    continue
+                key = (snapshot.incident_id, snapshot.episode_id)
+                row = connection.execute(
+                    """SELECT * FROM cp04_critical_latch
+                       WHERE scope_json=? AND node_id=? AND incident_id=? AND episode_id=?""",
+                    (scope_json, node_id, *key),
+                ).fetchone()
+                immutable_match = row is None or (
+                    row["severity"] == snapshot.severity
+                    and row["fault_code"] == snapshot.fault_code
+                    and row["resource_id"] == snapshot.resource_id
+                    and row["opened_event_id"] == snapshot.opened_event_id
+                    and row["opened_at"] == snapshot.opened_simulation_at
+                )
+                if not immutable_match:
+                    integrity_fault = True
+                    continue
+                if snapshot.status == "ACTIVE":
+                    active_current.add(key)
+                    if row is None:
+                        connection.execute(
+                            """INSERT INTO cp04_critical_latch(
+                               scope_json,node_id,incident_id,episode_id,severity,fault_code,
+                               resource_id,opened_event_id,opened_at,state,resolution_event_id,
+                               resolved_at,resolution_observed_at)
+                               VALUES(?,?,?,?,?,?,?,?,?,'ACTIVE',NULL,NULL,NULL)""",
+                            (scope_json, node_id, snapshot.incident_id, snapshot.episode_id,
+                             snapshot.severity, snapshot.fault_code, snapshot.resource_id,
+                             snapshot.opened_event_id, snapshot.opened_simulation_at),
+                        )
+                        IndicatorStore._put_audit(
+                            connection, scope_json=scope_json, node_id=node_id,
+                            actor_id="system-fixture-worker", action="CRITICAL_FAULT_LATCHED",
+                            occurred_at=now,
+                            details={"incident_id": snapshot.incident_id,
+                                     "episode_id": snapshot.episode_id,
+                                     "fault_code": snapshot.fault_code,
+                                     "severity": "S2", "source": "CP02_SYNTHETIC_CANDIDATE",
+                                     "retained_until_same_episode_recovery": True},
+                        )
+                    elif row["state"] != "ACTIVE":
+                        integrity_fault = True
+                elif snapshot.status == "RESOLVED" and row is not None:
+                    resolution = (
+                        snapshot.resolution_status == "SYNTHETIC_POLICY_EVIDENCE_ACCEPTED"
+                        and isinstance(snapshot.resolved_event_id, str)
+                        and _IDENTIFIER.fullmatch(snapshot.resolved_event_id) is not None
+                        and isinstance(snapshot.resolved_simulation_at, str)
+                        and isinstance(snapshot.resolution_observed_at, str)
+                    )
+                    if not resolution:
+                        integrity_fault = True
+                        continue
+                    if row["state"] == "ACTIVE":
+                        connection.execute(
+                            """UPDATE cp04_critical_latch SET state='RECOVERED',
+                               resolution_event_id=?,resolved_at=?,resolution_observed_at=?
+                               WHERE scope_json=? AND node_id=? AND incident_id=? AND episode_id=?
+                               AND state='ACTIVE'""",
+                            (snapshot.resolved_event_id, snapshot.resolved_simulation_at,
+                             snapshot.resolution_observed_at, scope_json, node_id, *key),
+                        )
+                        IndicatorStore._put_audit(
+                            connection, scope_json=scope_json, node_id=node_id,
+                            actor_id="system-fixture-worker", action="CRITICAL_FAULT_RECOVERED",
+                            occurred_at=now,
+                            details={"incident_id": snapshot.incident_id,
+                                     "episode_id": snapshot.episode_id,
+                                     "resolution_event_id": snapshot.resolved_event_id,
+                                     "resolved_at": snapshot.resolved_simulation_at,
+                                     "resolution_observed_at": snapshot.resolution_observed_at,
+                                     "source": "CP02_SYNTHETIC_CANDIDATE",
+                                     "same_episode_recovery_required": True},
+                        )
+                    elif (row["resolution_event_id"] != snapshot.resolved_event_id
+                          or row["resolved_at"] != snapshot.resolved_simulation_at
+                          or row["resolution_observed_at"] != snapshot.resolution_observed_at):
+                        integrity_fault = True
+
+        rows = connection.execute(
+            """SELECT incident_id,episode_id FROM cp04_critical_latch
+               WHERE scope_json=? AND node_id=? AND state='ACTIVE'
+               ORDER BY incident_id,episode_id""",
+            (scope_json, node_id),
+        ).fetchall()
+        active = tuple((row["incident_id"], row["episode_id"]) for row in rows)
+        for incident_id, episode_id in active:
+            if (incident_id, episode_id) not in active_current:
+                IndicatorStore._put_audit(
+                    connection, scope_json=scope_json, node_id=node_id,
+                    actor_id="system-fixture-worker", action="CRITICAL_FAULT_RETAINED",
+                    occurred_at=now,
+                    details={"incident_id": incident_id, "episode_id": episode_id,
+                             "source_context_valid": bool(lifecycle_available and source_valid),
+                             "lifecycle_absence_is_not_recovery": True},
+                )
+        return active, integrity_fault
+
     def set_audible_mute(
         self,
         node_id: str,
@@ -1431,10 +1965,13 @@ class IndicatorStore:
         now: str,
         health_snapshot: HealthSnapshot | None,
         incidents: Sequence[IncidentSnapshot],
+        required_health_policy: RequiredHealthPolicy | None = None,
         notifications: Sequence[NotificationView] = (),
         receipts: Sequence[ReceiptRecord] = (),
         confirmations: Sequence[DeliveryConfirmationRecord] = (),
+        attempts: Sequence[Mapping[str, Any]] | None = None,
         capture_descriptors: Sequence[CaptureDescriptorFixture] = (),
+        upload_attempts: Sequence[UploadAttemptEvidenceFixture] = (),
         p6_receipts: Sequence[P6ReceiptFixture] = (),
         lifecycle_available: bool = False,
         outbox_available: bool = False,
@@ -1460,7 +1997,8 @@ class IndicatorStore:
                     incidents, identity=identity, now=now_dt,
                 )
             health_ok, health_reason = _is_healthy_snapshot(
-                health_snapshot, node_id=node_id, identity=identity, now=now_dt,
+                health_snapshot, policy=required_health_policy,
+                node_id=node_id, identity=identity, now=now_dt,
             )
             if base_state is None:
                 if not health_ok:
@@ -1470,13 +2008,13 @@ class IndicatorStore:
             if not outbox_available and base_state != "RED_CRITICAL":
                 base_state, reason = "RED_UNAVAILABLE", "CP03_OUTBOX_CONTEXT_UNAVAILABLE"
             p6_candidates, p6_corrupt = _inspect_p6_receipt_fixtures(
-                capture_descriptors, p6_receipts,
+                capture_descriptors, upload_attempts, p6_receipts,
                 identity=identity, node_id=node_id, now=now_dt,
             )
-            cp03_rows_supplied = bool(notifications or receipts or confirmations)
+            cp03_rows_supplied = bool(notifications or receipts or confirmations or attempts)
             if outbox_available and lifecycle_available and source_valid:
                 outbox_corrupt = _inspect_cp03_confirmation_context(
-                    notifications, receipts, confirmations,
+                    notifications, receipts, confirmations, attempts,
                     incidents=incidents, identity=identity, now=now_dt,
                 )
             else:
@@ -1491,6 +2029,21 @@ class IndicatorStore:
                     "SELECT * FROM cp04_indicator_projection WHERE scope_json=? AND node_id=?",
                     (scope_json, node_id),
                 ).fetchone()
+                active_latches, latch_integrity_fault = self._refresh_critical_latches(
+                    connection, scope_json=scope_json, node_id=node_id,
+                    incidents=incidents, lifecycle_available=lifecycle_available,
+                    source_valid=source_valid, now=now_text,
+                )
+                if active_latches:
+                    incident_ids = tuple(sorted(set(incident_ids).union(
+                        incident_id for incident_id, _episode_id in active_latches
+                    )))
+                    severity_labels = tuple(sorted(set(severity_labels).union({"S2"})))
+                    if not (base_state == "RED_CRITICAL" and reason == "ACTIVE_CP02_S2"):
+                        reason = "RETAINED_CP02_CRITICAL_FAULT"
+                    base_state = "RED_CRITICAL"
+                elif latch_integrity_fault and base_state not in {"RED_CRITICAL", "RED_UNAVAILABLE"}:
+                    base_state, reason = "RED_UNAVAILABLE", "CRITICAL_LATCH_INTEGRITY_INVALID"
                 current_notice: dict[str, str] | None = None
                 if existing is not None and existing["notice_token"] is not None:
                     current_notice = {
@@ -1561,6 +2114,14 @@ class IndicatorStore:
                 indicator_state, audible_intent = self._apply_audible_mute(base_state, mute_active)
                 version = int(existing["version"]) + 1 if existing else 1
                 health_id = health_snapshot.snapshot_id if type(health_snapshot) is HealthSnapshot else None
+                policy_id = (required_health_policy.policy_id
+                             if type(required_health_policy) is RequiredHealthPolicy else None)
+                policy_sha256 = (required_health_policy.fingerprint_sha256
+                                 if type(required_health_policy) is RequiredHealthPolicy else None)
+                health_fresh_until = (
+                    health_snapshot.fresh_until
+                    if health_ok and type(health_snapshot) is HealthSnapshot else None
+                )
                 notice_token = current_notice["notice_token"] if current_notice else None
                 notice_started = current_notice["observed_at"] if current_notice else None
                 notice_until = current_notice["expires_at"] if current_notice else None
@@ -1568,18 +2129,24 @@ class IndicatorStore:
                     """INSERT INTO cp04_indicator_projection(
                        scope_json,node_id,indicator_state,reason_code,evaluated_at,
                        incident_ids_json,severity_labels_json,health_snapshot_id,
+                       health_policy_id,health_policy_sha256,health_fresh_until,
                        notice_token,notice_started_at,notice_until,version)
-                       VALUES(?,?,?,?,?,?,?,?,?,?,?,?)
+                       VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
                        ON CONFLICT(scope_json,node_id) DO UPDATE SET
                        indicator_state=excluded.indicator_state,reason_code=excluded.reason_code,
                        evaluated_at=excluded.evaluated_at,incident_ids_json=excluded.incident_ids_json,
                        severity_labels_json=excluded.severity_labels_json,
-                       health_snapshot_id=excluded.health_snapshot_id,notice_token=excluded.notice_token,
+                       health_snapshot_id=excluded.health_snapshot_id,
+                       health_policy_id=excluded.health_policy_id,
+                       health_policy_sha256=excluded.health_policy_sha256,
+                       health_fresh_until=excluded.health_fresh_until,
+                       notice_token=excluded.notice_token,
                        notice_started_at=excluded.notice_started_at,notice_until=excluded.notice_until,
                        version=excluded.version""",
                     (scope_json, node_id, indicator_state, reason or "NO_REASON", now_text,
                      _canonical_bytes(list(incident_ids)).decode("utf-8"),
                      _canonical_bytes(list(severity_labels)).decode("utf-8"), health_id,
+                     policy_id, policy_sha256, health_fresh_until,
                      notice_token, notice_started, notice_until, version),
                 )
                 self._put_audit(
@@ -1588,6 +2155,11 @@ class IndicatorStore:
                     occurred_at=now_text,
                     details={"indicator_state": indicator_state,
                              "reason_code": reason or "NO_REASON",
+                             "health_snapshot_id": health_id,
+                             "health_policy_id": policy_id,
+                             "health_policy_sha256": policy_sha256,
+                             "health_fresh_until": health_fresh_until,
+                             "critical_latch_count": len(active_latches),
                              "notice_token": notice_token,
                              "notice_started_at": notice_started,
                              "notice_until": notice_until,
@@ -1618,51 +2190,227 @@ class IndicatorStore:
         finally:
             connection.close()
 
+    def evaluate_from_candidates(
+        self,
+        node_id: str,
+        *,
+        cp02_store: IncidentStore,
+        cp03_outbox: NotificationOutbox,
+        trusted_scope: TrustedScopeContext,
+        caller_scope_claims: Mapping[str, Any],
+        now: str,
+        health_snapshot: HealthSnapshot | None,
+        required_health_policy: RequiredHealthPolicy | None,
+        capture_descriptors: Sequence[CaptureDescriptorFixture] = (),
+        upload_attempts: Sequence[UploadAttemptEvidenceFixture] = (),
+        p6_receipts: Sequence[P6ReceiptFixture] = (),
+    ) -> IndicatorIntent:
+        """Read the actual scoped CP02/CP03 candidates, then evaluate inert intent.
+
+        This remains local-file candidate composition: it adds no cross-database
+        transaction, production service graph, recipient authority, or dispatch.
+        A failed candidate read becomes unavailable rather than an empty/healthy
+        substitute.
+        """
+        incidents: tuple[IncidentSnapshot, ...] = ()
+        lifecycle_available = False
+        if type(cp02_store) is IncidentStore:
+            try:
+                lifecycle_counts = cp02_store.counts(
+                    trusted_scope=trusted_scope, caller_scope_claims=caller_scope_claims,
+                )
+                incident_count = lifecycle_counts.get("incidents") if isinstance(lifecycle_counts, Mapping) else None
+                # CP02's current incident list API is not paged. Use its scoped
+                # aggregate to avoid materializing a ceiling-sized result, then
+                # reject count/read drift instead of calling it a complete snapshot.
+                if type(incident_count) is int and 0 <= incident_count < MAX_READ_LIMIT:
+                    incidents = cp02_store.incidents(
+                        trusted_scope=trusted_scope, caller_scope_claims=caller_scope_claims,
+                    )
+                    lifecycle_available = (
+                        len(incidents) == incident_count and len(incidents) < MAX_READ_LIMIT
+                    )
+            except Exception:
+                incidents = ()
+
+        notifications: tuple[NotificationView, ...] = ()
+        receipts: tuple[ReceiptRecord, ...] = ()
+        confirmations: tuple[DeliveryConfirmationRecord, ...] = ()
+        attempts: tuple[Mapping[str, Any], ...] = ()
+        outbox_available = False
+        if type(cp03_outbox) is NotificationOutbox:
+            try:
+                outbox_counts = cp03_outbox.counts(
+                    trusted_scope=trusted_scope, caller_scope_claims=caller_scope_claims,
+                )
+                count_keys = ("notifications", "receipts", "confirmations", "attempts")
+                expected_counts = tuple(
+                    outbox_counts.get(key) if isinstance(outbox_counts, Mapping) else None
+                    for key in count_keys
+                )
+                # CP03 notification/receipt list reads are SQL-limited; its
+                # confirmation/attempt-history APIs are currently unpaged.
+                # Scoped counts keep all four candidates below the shared read
+                # ceiling before materialization. Separate API reads are not a
+                # cross-method transaction, so any count/read drift fails closed.
+                if all(type(count) is int and 0 <= count < MAX_READ_LIMIT
+                       for count in expected_counts):
+                    notifications = cp03_outbox.inspect_notifications(
+                        trusted_scope=trusted_scope, caller_scope_claims=caller_scope_claims,
+                        limit=MAX_READ_LIMIT,
+                    )
+                    receipts = cp03_outbox.inspect_receipts(
+                        trusted_scope=trusted_scope, caller_scope_claims=caller_scope_claims,
+                        limit=MAX_READ_LIMIT,
+                    )
+                    confirmations = cp03_outbox.inspect_confirmations(
+                        trusted_scope=trusted_scope, caller_scope_claims=caller_scope_claims,
+                    )
+                    attempts = cp03_outbox.attempt_history(
+                        trusted_scope=trusted_scope, caller_scope_claims=caller_scope_claims,
+                    )
+                    outbox_available = all(
+                        len(rows) == expected_count
+                        for rows, expected_count in zip(
+                            (notifications, receipts, confirmations, attempts), expected_counts,
+                        )
+                    )
+            except Exception:
+                notifications, receipts, confirmations, attempts = (), (), (), ()
+
+        return self.evaluate(
+            node_id, trusted_scope=trusted_scope, caller_scope_claims=caller_scope_claims,
+            now=now, health_snapshot=health_snapshot, incidents=incidents,
+            required_health_policy=required_health_policy,
+            notifications=notifications, receipts=receipts, confirmations=confirmations,
+            attempts=attempts,
+            capture_descriptors=capture_descriptors, upload_attempts=upload_attempts,
+            p6_receipts=p6_receipts,
+            lifecycle_available=lifecycle_available, outbox_available=outbox_available,
+        )
+
     def read_projection(
         self,
         node_id: str,
         *,
         trusted_scope: TrustedScopeContext,
         caller_scope_claims: Mapping[str, Any],
+        now: str,
     ) -> IndicatorIntent | None:
+        """Read at an explicit monotonic fixture time and expire stale intent safely."""
         identity = _validated_scope(trusted_scope, caller_scope_claims)
         _required_identifier(node_id, "node_id")
         if node_id != identity.device_id:
             raise ScopeRefused("per-node indicator is unavailable in this scope")
         scope_json = _scope_text(identity)
+        scope_digest = _sha256(scope_json.encode("utf-8"))
         connection = self._connect()
         try:
-            meta = connection.execute("SELECT clock_fault,clock_high_water FROM cp04_meta WHERE singleton=1").fetchone()
-            if meta is None:
-                raise StoreSchemaError("CP04 clock metadata is unavailable")
-            if meta["clock_fault"]:
+            try:
+                now_dt = self._advance_clock(connection, now)
+                now_text = _format_utc(now_dt)
+            except ClockRefused:
+                meta = connection.execute(
+                    "SELECT clock_high_water FROM cp04_meta WHERE singleton=1",
+                ).fetchone()
+                if meta is None:
+                    raise StoreSchemaError("CP04 clock metadata is unavailable")
+                latches = connection.execute(
+                    """SELECT incident_id FROM cp04_critical_latch
+                       WHERE scope_json=? AND node_id=? AND state='ACTIVE'
+                       ORDER BY incident_id,episode_id""",
+                    (scope_json, node_id),
+                ).fetchall()
+                critical_latched = bool(latches)
                 return IndicatorIntent(
-                    node_id=node_id, scope_sha256=_sha256(scope_json.encode("utf-8")),
-                    indicator_state="RED_UNAVAILABLE", audible_intent=False,
+                    node_id=node_id, scope_sha256=scope_digest,
+                    indicator_state="RED_CRITICAL" if critical_latched else "RED_UNAVAILABLE",
+                    audible_intent=critical_latched,
                     reason_code="CLOCK_INVALID_FAIL_CLOSED",
                     evaluated_at=meta["clock_high_water"], notice_started_at=None,
                     notice_until=None, notice_token=None, mute_active=False,
-                    incident_ids=(), severity_labels=(),
+                    incident_ids=tuple(sorted({row["incident_id"] for row in latches})),
+                    severity_labels=("S2",) if critical_latched else (),
                 )
             row = connection.execute(
                 "SELECT * FROM cp04_indicator_projection WHERE scope_json=? AND node_id=?",
                 (scope_json, node_id),
             ).fetchone()
-            if row is None:
+            latch_rows = connection.execute(
+                """SELECT incident_id,episode_id FROM cp04_critical_latch
+                   WHERE scope_json=? AND node_id=? AND state='ACTIVE'
+                   ORDER BY incident_id,episode_id""",
+                (scope_json, node_id),
+            ).fetchall()
+            latch_ids = tuple(sorted({item["incident_id"] for item in latch_rows}))
+            if row is None and not latch_rows:
                 return None
-            now = _parse_utc(row["evaluated_at"], "stored projection time")
             mute_active, _ = self._current_mute(
-                connection, scope_json=scope_json, node_id=node_id, now=now,
+                connection, scope_json=scope_json, node_id=node_id, now=now_dt,
             )
-            state, audible = self._apply_audible_mute(row["indicator_state"], mute_active)
+            if row is None:
+                return IndicatorIntent(
+                    node_id=node_id, scope_sha256=scope_digest,
+                    indicator_state="RED_CRITICAL",
+                    audible_intent=not mute_active,
+                    reason_code="RETAINED_CP02_CRITICAL_FAULT",
+                    evaluated_at=now_text, notice_started_at=None,
+                    notice_until=None, notice_token=None, mute_active=mute_active,
+                    incident_ids=latch_ids, severity_labels=("S2",),
+                )
+            state = row["indicator_state"]
+            reason = row["reason_code"]
+            incident_ids = tuple(json.loads(row["incident_ids_json"]))
+            severity_labels = tuple(json.loads(row["severity_labels_json"]))
+            notice_started = row["notice_started_at"]
+            notice_until = row["notice_until"]
+            notice_token = row["notice_token"]
+            fresh_until_text = row["health_fresh_until"]
+            policy_id = row["health_policy_id"]
+            policy_sha256 = row["health_policy_sha256"]
+            if (policy_id is None) != (policy_sha256 is None):
+                raise StoreSchemaError("stored required-health policy binding is incomplete")
+            if policy_id is not None and (
+                    not _IDENTIFIER.fullmatch(policy_id)
+                    or not isinstance(policy_sha256, str)
+                    or not _HEX64.fullmatch(policy_sha256)):
+                raise StoreSchemaError("stored required-health policy binding is malformed")
+            if latch_rows:
+                state = "RED_CRITICAL"
+                reason = "RETAINED_CP02_CRITICAL_FAULT"
+                incident_ids = tuple(sorted(set(incident_ids).union(latch_ids)))
+                severity_labels = tuple(sorted(set(severity_labels).union({"S2"})))
+                notice_started = notice_until = notice_token = None
+            elif state in {"GREEN_HEALTHY", "YELLOW_NOTICE"}:
+                if policy_id is None:
+                    state, reason = "RED_UNAVAILABLE", "HEALTH_POLICY_BINDING_MISSING"
+                elif fresh_until_text is None:
+                    state, reason = "RED_UNAVAILABLE", "HEALTH_FRESHNESS_HORIZON_MISSING"
+                else:
+                    fresh_until = _parse_utc(fresh_until_text, "stored health fresh_until")
+                    if now_dt >= fresh_until:
+                        state, reason = "RED_UNAVAILABLE", "HEALTH_CONTEXT_STALE"
+            if state == "YELLOW_NOTICE":
+                if notice_started is None or notice_until is None or notice_token is None:
+                    state, reason = "RED_UNAVAILABLE", "NOTICE_TIMING_CONTEXT_INVALID"
+                else:
+                    started = _parse_utc(notice_started, "stored notice start")
+                    expires = _parse_utc(notice_until, "stored notice expiry")
+                    if expires - started != timedelta(seconds=YELLOW_DURATION_SECONDS):
+                        raise StoreSchemaError("stored synthetic notice duration is invalid")
+                    if not started <= now_dt < expires:
+                        state, reason = "GREEN_HEALTHY", "SYNTHETIC_NOTICE_EXPIRED"
+                        if fresh_until_text is None or now_dt >= _parse_utc(
+                                fresh_until_text, "stored health fresh_until"):
+                            state, reason = "RED_UNAVAILABLE", "HEALTH_CONTEXT_STALE"
+            effective_state, audible = self._apply_audible_mute(state, mute_active)
             return IndicatorIntent(
-                node_id=node_id, scope_sha256=_sha256(scope_json.encode("utf-8")),
-                indicator_state=state, audible_intent=audible,
-                reason_code=row["reason_code"], evaluated_at=row["evaluated_at"],
-                notice_started_at=row["notice_started_at"], notice_until=row["notice_until"],
-                notice_token=row["notice_token"], mute_active=mute_active,
-                incident_ids=tuple(json.loads(row["incident_ids_json"])),
-                severity_labels=tuple(json.loads(row["severity_labels_json"])),
+                node_id=node_id, scope_sha256=scope_digest,
+                indicator_state=effective_state, audible_intent=audible,
+                reason_code=reason, evaluated_at=now_text,
+                notice_started_at=notice_started, notice_until=notice_until,
+                notice_token=notice_token, mute_active=mute_active,
+                incident_ids=incident_ids, severity_labels=severity_labels,
             )
         finally:
             connection.close()

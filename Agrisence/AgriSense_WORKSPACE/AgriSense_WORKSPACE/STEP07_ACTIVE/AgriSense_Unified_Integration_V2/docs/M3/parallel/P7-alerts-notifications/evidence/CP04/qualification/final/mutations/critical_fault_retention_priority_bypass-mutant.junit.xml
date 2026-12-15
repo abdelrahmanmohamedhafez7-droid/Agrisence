@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="p7_alerts_notifications.cp04_mutation_critical_fault_retention_priority_bypass_mutant" tests="1" failures="1" errors="0" skipped="0" time="0.032269">
+  <testcase classname="test_cp04_indicators.CP04IndicatorAndCrossLaneTests" name="test_16_critical_fault_latches_across_missing_context_and_restart_until_cp02_recovery" time="0.032269">
+    <failure type="AssertionError" message="Traceback (most recent call last):
+  File &quot;/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications/test_cp04_indicators.py&quot;, line 881, in test_16_critical_fault_latches_across_missing_context_and_restart_until_cp02_recovery
+    self.assertEqual(unavailable.indicator_state, &quot;RED_CRITICAL&quot;)
+AssertionError: &#x27;RED_UNAVAILABLE&#x27; != &#x27;RED_CRITICAL&#x27;
+- RED_UNAVAILABLE
++ RED_CRITICAL
+
+">Traceback (most recent call last):
+  File &quot;/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications/test_cp04_indicators.py&quot;, line 881, in test_16_critical_fault_latches_across_missing_context_and_restart_until_cp02_recovery
+    self.assertEqual(unavailable.indicator_state, &quot;RED_CRITICAL&quot;)
+AssertionError: &#x27;RED_UNAVAILABLE&#x27; != &#x27;RED_CRITICAL&#x27;
+- RED_UNAVAILABLE
++ RED_CRITICAL
+
+</failure>
+  </testcase>
+</testsuite>

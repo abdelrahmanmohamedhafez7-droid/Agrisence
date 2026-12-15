@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="p7_alerts_notifications.cp04_test30" tests="1" failures="0" errors="0" skipped="0" time="0.130852">
+  <testcase classname="test_cp04_indicators.CP04IndicatorAndCrossLaneTests" name="test_30_cp03_expired_cancellation_and_post_dispatch_uncertainty_are_valid_history" time="0.130852">
+  </testcase>
+</testsuite>

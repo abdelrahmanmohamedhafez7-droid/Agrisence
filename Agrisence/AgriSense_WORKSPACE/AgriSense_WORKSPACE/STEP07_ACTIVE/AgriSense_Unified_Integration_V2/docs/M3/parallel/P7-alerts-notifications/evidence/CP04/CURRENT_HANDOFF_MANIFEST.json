@@ -1,0 +1,13 @@
+{
+  "authorized_execution_ref": "refs/heads/arena/f1a30657-agrisence",
+  "checkpoint": "P7_CP04_FINAL_FINITE_CLOSURE",
+  "entry_count": 695,
+  "historical_cp03_scoped_pointer_preserved": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/CURRENT_HANDOFF_MANIFEST.json",
+  "manifest_path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/CP04_FINAL_HANDOFF_MANIFEST.json",
+  "manifest_sha256": "97422f69f57e542dc38fef3d64ed4a3f0d8de17ceef41e2319663611a562f898",
+  "official_p7_hold": "aebf94ddf6d4da34532708b4d9648c22bdb2446e",
+  "recovery_sidecars_included": false,
+  "schema": "p7-current-handoff-manifest-pointer/1",
+  "self_hash_included": false,
+  "status": "CURRENT"
+}

@@ -1,0 +1,27 @@
+P7_TEST_MODE=single-node:test_cp04_indicators.CP04IndicatorAndCrossLaneTests.test_15_required_health_policy_is_independent_and_optional_components_do_not_block
+PYTHON=/tmp/p7-cp03-bounded/venv/bin/python
+PYTHON_VERSION=3.11.2
+TEST_ROOT=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications
+JUNIT=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/final/mutations/required_health_policy_binding_bypass-mutant.junit.xml
+test_15_required_health_policy_is_independent_and_optional_components_do_not_block (test_cp04_indicators.CP04IndicatorAndCrossLaneTests.test_15_required_health_policy_is_independent_and_optional_components_do_not_block) ... FAIL
+
+======================================================================
+FAIL: test_15_required_health_policy_is_independent_and_optional_components_do_not_block (test_cp04_indicators.CP04IndicatorAndCrossLaneTests.test_15_required_health_policy_is_independent_and_optional_components_do_not_block)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications/test_cp04_indicators.py", line 832, in test_15_required_health_policy_is_independent_and_optional_components_do_not_block
+    self.assertEqual(mismatch.indicator_state, "RED_UNAVAILABLE")
+AssertionError: 'GREEN_HEALTHY' != 'RED_UNAVAILABLE'
+- GREEN_HEALTHY
++ RED_UNAVAILABLE
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.017s
+
+FAILED (failures=1)
+NODE_COUNT=1
+FAILURES=1
+ERRORS=0
+SKIPPED=0
+EXIT_CODE=1

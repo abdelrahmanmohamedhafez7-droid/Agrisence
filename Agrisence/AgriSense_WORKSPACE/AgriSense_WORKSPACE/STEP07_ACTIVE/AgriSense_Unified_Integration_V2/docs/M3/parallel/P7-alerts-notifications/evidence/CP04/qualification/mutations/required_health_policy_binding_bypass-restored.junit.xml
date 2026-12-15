@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="p7_alerts_notifications.cp04_mutation_required_health_policy_binding_bypass_restored" tests="1" failures="0" errors="0" skipped="0" time="0.016482">
+  <testcase classname="test_cp04_indicators.CP04IndicatorAndCrossLaneTests" name="test_15_required_health_policy_is_independent_and_optional_components_do_not_block" time="0.016482">
+  </testcase>
+</testsuite>

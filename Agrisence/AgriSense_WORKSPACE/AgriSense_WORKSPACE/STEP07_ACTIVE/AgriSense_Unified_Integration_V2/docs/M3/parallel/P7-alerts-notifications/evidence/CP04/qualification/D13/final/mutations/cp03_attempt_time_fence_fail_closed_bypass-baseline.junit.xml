@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="p7_alerts_notifications.cp04_mutation_cp03_attempt_time_fence_fail_closed_bypass_baseline" tests="1" failures="0" errors="0" skipped="0" time="0.068513">
+  <testcase classname="test_cp04_indicators.CP04IndicatorAndCrossLaneTests" name="test_23_cp03_provider_receipt_must_match_dispatch_attempt_time_fences" time="0.068513">
+  </testcase>
+</testsuite>

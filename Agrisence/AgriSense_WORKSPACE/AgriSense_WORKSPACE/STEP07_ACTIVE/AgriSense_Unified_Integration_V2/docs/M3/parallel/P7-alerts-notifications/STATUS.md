@@ -1,3 +1,33 @@
+# P7 G04 Alerts & Notifications — Directive 13 CP04 finite-closure status
+
+**Checkpoint:** `P7_CP04_FINAL_FINITE_CLOSURE`
+
+**Status:** CP04 bounded synthetic candidate, crosswalks, 695-entry manifest/current pointer, and staged identity/scope verification are PASS. The verifier receipt is `evidence/CP04/CP04_MANIFEST_VERIFICATION.json`; publication is limited to the existing execution ref. CP04 independent review is pending.
+
+**As-of:** 2026-12-14 UTC (Arena session date). Sandbox observations use their recorded 2026-12-15 timestamps; no evidence was re-dated.
+
+**Execution branch/ref:** `arena/f1a30657-agrisence` / `refs/heads/arena/f1a30657-agrisence`; candidate ancestry continues from published partial checkpoint `3d6739aa419eecf0a1e941ab22276886dc58a6b8`, parent `aebf94ddf6d4da34532708b4d9648c22bdb2446e`.
+
+**Authenticated prepublication refs:** execution `3d6739aa419eecf0a1e941ab22276886dc58a6b8`; official P7 `aebf94ddf6d4da34532708b4d9648c22bdb2446e`; main `d80f903eb4d980c8e21d64447c31fc904f860a86`. The final live readback and timestamp are captured in the CP04 manifest.
+
+**Accepted baseline:** CP03 `ACCEPTED_BOUNDED` at head `aebf94ddf6d4da34532708b4d9648c22bdb2446e`, tree `31ab7318f50d58f42d1148df88b0121328fc33bf`. The local `evidence/CP03/INDEPENDENT_CENTRAL_ACCEPTANCE.json` is a hash-checked transcription of supplied bounded facts, not itself an independent decision.
+
+**Official P7 hold:** `refs/heads/parallel/p7-g04-alerts-notifications` remains at accepted CP03; `main` is unchanged. CP04 work is scoped to the existing execution ref only.
+
+**Final-subject evidence:** CP04 focused **39/39**, dynamically discovered complete regression **153/153**, and causal mutations **8/8**, with zero failures/errors/skips and exit 0. Source freeze and fresh evidence are under `evidence/CP04/qualification/D13/final/`.
+
+**Crosswalks and matrix:** CP04-C01–C30, synthetic upload-attempt controls A–H, and P7-T01–T13 are crosswalked in `evidence/CP04/`; `REQUIREMENT_MATRIX.csv` contains 30 CP04 and 13 P7-T rows. P7-T remains partial candidate coverage only, not full-control acceptance.
+
+**Finite causal correction:** attempt evidence is explicitly synthetic/versioned and bound to attempt, capture, complete scope, descriptor fingerprint, proposal outcome, and timestamps; a separate correlated synthetic receipt is mandatory. P4 outcome labels are not adopted as P6/F01 wire states. Preserve red/critical priority, two-second logical yellow, duplicate suppression, and schema-v1 refusal without migration.
+
+**Manifest/current pointer:** `evidence/CP04/CP04_FINAL_HANDOFF_MANIFEST.json`, sidecar `CP04_FINAL_HANDOFF_MANIFEST_SHA256.txt`, pointer `CURRENT_HANDOFF_MANIFEST.json`, and verifier receipt `CP04_MANIFEST_VERIFICATION.json`. The CP03 pointer and historical evidence remain separate and unchanged; both R1 recovery patch sidecars are preserved but excluded from the CP04 payload and publication.
+
+**Non-claims:** no CP04 acceptance, full P7/G04 acceptance, production operation, CP05, Central integration, route/worker/scheduler, migration, provider/live notification, GPIO, or physical actuation.
+
+## Historical CP03-R1 status snapshot (retained, not current)
+
+The following CP03-R1 status narrative is preserved as history. Current CP03 acceptance, CP04 qualification, and publication status are stated in the Directive 13 summary above and in the CP04 evidence envelope.
+
 # P7 G04 Alerts & Notifications — CP03-R1 bounded candidate status
 
 **Checkpoint:** `P7_CP03_R1_FINAL_RECOVERY_AND_PUBLICATION` (qualification checkpoint: `P7_CP03_R1_FINITE_CORRECTION`)

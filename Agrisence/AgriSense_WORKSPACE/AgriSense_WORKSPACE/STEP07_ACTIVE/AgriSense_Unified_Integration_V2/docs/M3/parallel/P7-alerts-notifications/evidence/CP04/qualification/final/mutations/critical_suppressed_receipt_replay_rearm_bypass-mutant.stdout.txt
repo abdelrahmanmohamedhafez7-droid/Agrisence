@@ -1,0 +1,27 @@
+P7_TEST_MODE=single-node:test_cp04_indicators.CP04IndicatorAndCrossLaneTests.test_19_receipt_consumed_while_critical_cannot_rearm_yellow_on_replay
+PYTHON=/tmp/p7-cp03-bounded/venv/bin/python
+PYTHON_VERSION=3.11.2
+TEST_ROOT=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications
+JUNIT=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/final/mutations/critical_suppressed_receipt_replay_rearm_bypass-mutant.junit.xml
+test_19_receipt_consumed_while_critical_cannot_rearm_yellow_on_replay (test_cp04_indicators.CP04IndicatorAndCrossLaneTests.test_19_receipt_consumed_while_critical_cannot_rearm_yellow_on_replay) ... FAIL
+
+======================================================================
+FAIL: test_19_receipt_consumed_while_critical_cannot_rearm_yellow_on_replay (test_cp04_indicators.CP04IndicatorAndCrossLaneTests.test_19_receipt_consumed_while_critical_cannot_rearm_yellow_on_replay)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications/test_cp04_indicators.py", line 955, in test_19_receipt_consumed_while_critical_cannot_rearm_yellow_on_replay
+    self.assertEqual(replayed.indicator_state, "GREEN_HEALTHY")
+AssertionError: 'YELLOW_NOTICE' != 'GREEN_HEALTHY'
+- YELLOW_NOTICE
++ GREEN_HEALTHY
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.033s
+
+FAILED (failures=1)
+NODE_COUNT=1
+FAILURES=1
+ERRORS=0
+SKIPPED=0
+EXIT_CODE=1

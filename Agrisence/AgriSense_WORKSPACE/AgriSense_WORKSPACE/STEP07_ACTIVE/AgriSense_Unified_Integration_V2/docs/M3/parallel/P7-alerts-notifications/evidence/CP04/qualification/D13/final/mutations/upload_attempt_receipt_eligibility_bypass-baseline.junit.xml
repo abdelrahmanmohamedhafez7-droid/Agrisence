@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="p7_alerts_notifications.cp04_mutation_upload_attempt_receipt_eligibility_bypass_baseline" tests="1" failures="0" errors="0" skipped="0" time="0.030223">
+  <testcase classname="test_cp04_indicators.CP04IndicatorAndCrossLaneTests" name="test_36_upload_attempt_control_e_only_handed_off_or_indeterminate_is_receipt_eligible" time="0.030223">
+  </testcase>
+</testsuite>

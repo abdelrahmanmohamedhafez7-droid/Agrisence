@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="p7_alerts_notifications.cp04_mutation_p6_capture_receipt_digest_binding_bypass_restored" tests="1" failures="0" errors="0" skipped="0" time="0.043397">
+  <testcase classname="test_cp04_indicators.CP04IndicatorAndCrossLaneTests" name="test_13_p6_receipt_fixtures_are_independent_correlated_and_fault_preempted" time="0.043397">
+  </testcase>
+</testsuite>

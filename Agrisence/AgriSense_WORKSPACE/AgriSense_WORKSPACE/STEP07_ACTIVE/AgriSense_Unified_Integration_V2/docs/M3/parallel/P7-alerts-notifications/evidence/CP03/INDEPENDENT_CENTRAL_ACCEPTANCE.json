@@ -1,0 +1,67 @@
+{
+  "schema": "p7-cp03-independent-central-acceptance-record/1",
+  "checkpoint": "P7_CP03_R1_FINAL_RECOVERY_AND_PUBLICATION",
+  "record_created_under": "Directive 13 — P7_CP04_FINAL_FINITE_CLOSURE",
+  "disposition": "ACCEPTED_BOUNDED",
+  "accepting_authority": "Independent Central",
+  "acceptance_timestamp_utc": null,
+  "acceptance_timestamp_disposition": "Not present in the supplied acceptance facts; not reconstructed or inferred.",
+  "accepted_candidate": {
+    "head": "aebf94ddf6d4da34532708b4d9648c22bdb2446e",
+    "tree": "31ab7318f50d58f42d1148df88b0121328fc33bf",
+    "manifest_path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/CP03_R1_HANDOFF_MANIFEST.json",
+    "manifest_sha256": "59b2034e67335a0ff390d3813f67893f82a9c3694d04449692f16b5aacba2c24",
+    "manifest_entry_count": 453,
+    "execution_ref": "refs/heads/arena/f1a30657-agrisence",
+    "official_p7_ref": "refs/heads/parallel/p7-g04-alerts-notifications"
+  },
+  "reviewed_historical_evidence": {
+    "complete_discovery": {
+      "result": "114/114",
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "record": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/execution/qualification.json",
+      "junit": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/execution/cp03-r1-combined-complete-discovery.junit.xml"
+    },
+    "causal_mutations": {
+      "result": "11/11",
+      "intended_assertion_failures": 11,
+      "exact_source_restores": 11,
+      "exit_code": 0,
+      "report": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/mutation-report.json",
+      "report_sha256": "6d2e412cd645b8270545f7e5082e9439a045ee88af6aaf8089b939244ca11eb8"
+    },
+    "review_method": "Independent Central parsed the preserved historical JUnit and mutation records; the historical qualification was not rerun as part of the acceptance decision or this record's authoring."
+  },
+  "accepted_scope": {
+    "classification": "BOUNDED_SYNTHETIC_CANDIDATE_ONLY",
+    "isolated_disposable_sqlite": true,
+    "production_source_contract": false,
+    "production_principal_or_recipient_authority": false,
+    "production_route_worker_or_scheduler": false,
+    "live_provider_or_network_delivery": false,
+    "cross_database_atomicity": false,
+    "exactly_once_delivery": false,
+    "physical_operation_or_actuation": false,
+    "full_p7_g04_acceptance": false,
+    "p7_t01_t13_full_control_acceptance": false,
+    "cp04_or_cp05_acceptance": false,
+    "central_integration": false
+  },
+  "ref_disposition": {
+    "official_p7_advanced_by_independent_central": true,
+    "accepted_official_p7_head": "aebf94ddf6d4da34532708b4d9648c22bdb2446e",
+    "main_modified_by_this_record": false,
+    "execution_ref_must_remain_scoped_to_later_candidate_publication": true
+  },
+  "recording_boundary": {
+    "historical_evidence_modified": false,
+    "historical_evidence_reconstructed": false,
+    "acceptance_retroactively_extended_to_cp04": false,
+    "self_approval": false,
+    "new_independent_cp04_review": "PENDING"
+  },
+  "source_note": "This local acceptance record transcribes the CP03 bounded acceptance facts supplied for Directive 13. It does not itself create an acceptance decision, alter CP03 evidence, or extend acceptance to CP04, P7/G04, production, or physical operation."
+}

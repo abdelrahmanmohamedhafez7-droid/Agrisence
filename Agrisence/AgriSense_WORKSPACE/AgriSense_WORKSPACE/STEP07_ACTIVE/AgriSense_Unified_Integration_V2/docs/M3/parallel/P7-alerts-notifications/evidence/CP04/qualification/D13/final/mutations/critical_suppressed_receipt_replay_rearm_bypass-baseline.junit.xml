@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="p7_alerts_notifications.cp04_mutation_critical_suppressed_receipt_replay_rearm_bypass_baseline" tests="1" failures="0" errors="0" skipped="0" time="0.035943">
+  <testcase classname="test_cp04_indicators.CP04IndicatorAndCrossLaneTests" name="test_19_receipt_consumed_while_critical_cannot_rearm_yellow_on_replay" time="0.035943">
+  </testcase>
+</testsuite>
