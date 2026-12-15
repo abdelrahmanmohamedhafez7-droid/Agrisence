@@ -26,16 +26,16 @@
   "file_count": 26,
   "files": [
     {
-      "bytes": 3155,
+      "bytes": 3379,
       "mode": "100644",
       "path": "docs/M3/parallel/P8-release-preparation/STATUS.md",
-      "sha256": "b3a266f32c5821f49949d4551e025735ed5cb7790173b7b09075e99595995ca8"
+      "sha256": "146081a4af02ff527254fa375fbefae146ca11b621020ab91f8531292897b6ef"
     },
     {
-      "bytes": 11253,
+      "bytes": 11671,
       "mode": "100644",
       "path": "docs/M3/parallel/P8-release-preparation/STATUS.json",
-      "sha256": "4c9a1a9e226b01dc566d3608663c40eebb44afb720de1376e849b4f25212f948"
+      "sha256": "7ef6b312938c973d8aa13b8430934f0238ea8bd9c4118dbe5568b725ac1eee93"
     },
     {
       "bytes": 4719,
@@ -68,10 +68,10 @@
       "sha256": "3b298b999ab1464ed35ed1ec713c2799209fd172987a0a9c982c6b41d536361b"
     },
     {
-      "bytes": 4374,
+      "bytes": 4541,
       "mode": "100644",
       "path": "docs/M3/parallel/P8-release-preparation/CP05_BOUNDED_HANDOFF.md",
-      "sha256": "e115a74db1e6c51df26c00ff94d1c439d486186f625822417d6ad9c77bdc73b6"
+      "sha256": "545b744b4c30fac695b2f863cef1fa5966aea7735543bfddf62b9fda737a106c"
     },
     {
       "bytes": 7443,
@@ -176,10 +176,10 @@
       "sha256": "e8b50655c94bb9d90292ab127e27e97d70a6a763d310d60cc55a5c164239b7ea"
     },
     {
-      "bytes": 1454,
+      "bytes": 2160,
       "mode": "100644",
       "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-10/D09_CP05_CLOSEOUT.json",
-      "sha256": "14712e6036b090db68f8a00bb4ff689681c4d083a9cb8d17682e5f8dd533e013"
+      "sha256": "d962fefee9389a4483724a215109363ab8e836f15864420593728b9044b7df38"
     }
   ],
   "official_ref": {

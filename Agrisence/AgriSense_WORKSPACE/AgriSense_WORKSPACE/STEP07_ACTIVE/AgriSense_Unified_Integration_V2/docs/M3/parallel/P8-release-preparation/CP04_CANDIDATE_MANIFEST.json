@@ -172,12 +172,12 @@
       },
       {
         "base_blob": null,
-        "bytes": 4374,
+        "bytes": 4541,
         "candidate_state": "new",
         "ignored_by_repository_rule": false,
         "mode": "100644",
         "path": "docs/M3/parallel/P8-release-preparation/CP05_BOUNDED_HANDOFF.md",
-        "sha256": "e115a74db1e6c51df26c00ff94d1c439d486186f625822417d6ad9c77bdc73b6"
+        "sha256": "545b744b4c30fac695b2f863cef1fa5966aea7735543bfddf62b9fda737a106c"
       },
       {
         "base_blob": null,
@@ -186,7 +186,7 @@
         "ignored_by_repository_rule": false,
         "mode": "100644",
         "path": "docs/M3/parallel/P8-release-preparation/CP05_BOUNDED_HANDOFF_MANIFEST.json",
-        "sha256": "db3bb84e47f55adbde6b3cb4637300d26674a5d6a2e3b60e307080dba805ca15"
+        "sha256": "711b8aad086b43243627c437a06b53c08f2eed790958b24a60b293593e3f59df"
       },
       {
         "base_blob": null,
@@ -352,21 +352,21 @@
       },
       {
         "base_blob": "ffa4f18ed6cada312fdfd709981d165e88fcd061",
-        "bytes": 11253,
+        "bytes": 11671,
         "candidate_state": "modified",
         "ignored_by_repository_rule": false,
         "mode": "100644",
         "path": "docs/M3/parallel/P8-release-preparation/STATUS.json",
-        "sha256": "4c9a1a9e226b01dc566d3608663c40eebb44afb720de1376e849b4f25212f948"
+        "sha256": "7ef6b312938c973d8aa13b8430934f0238ea8bd9c4118dbe5568b725ac1eee93"
       },
       {
         "base_blob": "48eafdb1ab7e5e3ab10667adaa4f344937ec3c01",
-        "bytes": 3155,
+        "bytes": 3379,
         "candidate_state": "modified",
         "ignored_by_repository_rule": false,
         "mode": "100644",
         "path": "docs/M3/parallel/P8-release-preparation/STATUS.md",
-        "sha256": "b3a266f32c5821f49949d4551e025735ed5cb7790173b7b09075e99595995ca8"
+        "sha256": "146081a4af02ff527254fa375fbefae146ca11b621020ab91f8531292897b6ef"
       },
       {
         "base_blob": null,
@@ -3232,12 +3232,12 @@
       },
       {
         "base_blob": null,
-        "bytes": 1454,
+        "bytes": 2160,
         "candidate_state": "new",
         "ignored_by_repository_rule": false,
         "mode": "100644",
         "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-10/D09_CP05_CLOSEOUT.json",
-        "sha256": "14712e6036b090db68f8a00bb4ff689681c4d083a9cb8d17682e5f8dd533e013"
+        "sha256": "d962fefee9389a4483724a215109363ab8e836f15864420593728b9044b7df38"
       },
       {
         "base_blob": null,

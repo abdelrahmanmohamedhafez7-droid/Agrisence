@@ -12,7 +12,20 @@
   "central_integration": false,
   "deployment": false,
   "directive": "09",
-  "final_package_readback": "PENDING",
+  "final_disposition_conditions_met_for_candidate": true,
+  "final_package_readback": {
+    "candidate_commit": "e604992266f8b2ab1b2f5ddacdd062c8679dc5b1",
+    "candidate_tree": "caac318d4b8d9c0de90d89b12f925adfe99d9397",
+    "cp05_subset_files_verified": 26,
+    "execution_ref": "refs/heads/arena/21be6054-agrisence",
+    "method": "non-force push; authenticated ls-remote and fetch; remote Git tree/blob/mode/size/SHA-256 checks for all manifest paths",
+    "official_p8_unchanged": "629ea02f6af32b5ebeeaf288c84c258a7fed4a95",
+    "outer_manifest_bytes": 176819,
+    "outer_manifest_listed_files_verified": 375,
+    "outer_manifest_sha256": "fcdf9390c8409cdd83fa97bab0a326f9c8c20a5cde87971abc7d746fbea1b504",
+    "parent": "f1b8e9b15865ae616d792c2380109dce220e585e",
+    "status": "PASS"
+  },
   "formal_cp04_acceptance": false,
   "formal_cp05_acceptance": false,
   "gate_sw_full": false,
@@ -41,5 +54,5 @@
     "EXTERNAL_TARGET_ACCESS",
     "PHYSICAL_COMMISSIONING"
   ],
-  "status": "BOUNDED_HANDOFF_PREPARED_PENDING_FINAL_PACKAGE_READBACK"
+  "status": "PASS"
 }

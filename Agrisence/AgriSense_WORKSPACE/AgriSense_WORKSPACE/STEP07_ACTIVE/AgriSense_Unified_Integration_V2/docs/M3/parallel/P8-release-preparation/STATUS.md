@@ -1,6 +1,6 @@
 # P8 bounded release-preparation status — Directive 09
 
-**Current state:** Part 0 safe recovery passed. Part A CP04 finite closeout passed, including non-force publication and authenticated remote readback. CP05 bounded handoff documentation is prepared. The final package readback is pending. No CP04/CP05 formal acceptance, M5, Gate SW/FULL, runtime qualification, production release, deployment, merge/tag, Central integration, or physical commissioning is claimed.
+**Current disposition:** `P8_BOUNDED_RELEASE_PREPARATION_COMPLETE_PENDING_INDEPENDENT_CENTRAL_REVIEW`. Part 0 safe recovery and Part A CP04 finite closeout passed. The bounded CP05 handoff candidate `e604992266f8b2ab1b2f5ddacdd062c8679dc5b1` was authenticated and read back with all 375 manifest paths verified; official P8 remains unchanged. CP04/CP05 formal acceptance, M5, Gate SW/FULL, runtime qualification, production release, deployment, merge/tag, Central integration, and physical commissioning are not claimed.
 
 ## Identity and protection
 
@@ -12,7 +12,7 @@
 
 - CP04's historical attempt-12 result remains historical. Directive 09 runs, including initial incomplete environment attempts, are separately retained under `evidence/P8-CP04/directive-09-attempt-*/`; nothing was overwritten.
 - Part A record: [D09 CP04 closeout](evidence/P8-CP04/directive-09-attempt-07/D09_CP04_CLOSEOUT.json). All predicates passed, including authenticated readback of candidate `f1b8e9b15865ae616d792c2380109dce220e585e`; its fresh validation report and logs are adjacent. This gate authorizes only bounded CP05 documentation/handoff work.
-- CP05 artifacts: [bounded handoff](CP05_BOUNDED_HANDOFF.md), [subset manifest](CP05_BOUNDED_HANDOFF_MANIFEST.json), [closeout record](evidence/P8-CP04/directive-09-attempt-10/D09_CP05_CLOSEOUT.json). Final package publication/readback remains pending.
+- CP05 artifacts: [bounded handoff](CP05_BOUNDED_HANDOFF.md), [subset manifest](CP05_BOUNDED_HANDOFF_MANIFEST.json), [closeout record](evidence/P8-CP04/directive-09-attempt-10/D09_CP05_CLOSEOUT.json). Final candidate manifest identity is tracked by the excluded active-manifest receipt; the verified CP05 package subject is recorded above and in the D09 CP05 closeout.
 - Authenticated final package readback is recorded in [active manifest identity receipt](evidence/P8-CP04/ACTIVE_MANIFEST_IDENTITY.json) after publication.
 
 ## Preserved limits

@@ -1,13 +1,15 @@
 {
   "checkpoint": "P8_CP04_CLOSEOUT_AND_CP05_BOUNDED_HANDOFF",
   "directive": "Directive 09",
-  "disposition": "DIRECTIVE_09_PART_A_PASS; CP05_BOUNDED_HANDOFF_PREPARED; FINAL_PACKAGE_READBACK_PENDING",
+  "disposition": "P8_BOUNDED_RELEASE_PREPARATION_COMPLETE_PENDING_INDEPENDENT_CENTRAL_REVIEW",
   "entry_subject": {
     "commit": "c1bcc253974691e0118d96453bb81d928b82bd27",
     "parent": "c9a8f9515e1dad7ab8e7bb6a2be3d4e55c204c62",
     "tree": "06e34ade1f0dfcc29470429c3631a31d57b8ba5c"
   },
   "execution_ref": "refs/heads/arena/21be6054-agrisence",
+  "final_disposition": "P8_BOUNDED_RELEASE_PREPARATION_COMPLETE_PENDING_INDEPENDENT_CENTRAL_REVIEW",
+  "final_disposition_readback_subject": "e604992266f8b2ab1b2f5ddacdd062c8679dc5b1",
   "historical_directive_07_record": {
     "arena_prior_r1_result": {
       "cp01": "28/28 passed",
@@ -268,11 +270,17 @@
   },
   "part_b_cp05_bounded_handoff": {
     "authorization": "AUTHORIZED_AFTER_ALL_PART_A_PREDICATES_AND_CP04_AUTHENTICATED_READBACK_PASSED",
-    "final_package_readback": "PENDING",
-    "handoff": "CP05_BOUNDED_HANDOFF.md",
-    "manifest": "CP05_BOUNDED_HANDOFF_MANIFEST.json",
+    "final_package_readback": {
+      "candidate_commit": "e604992266f8b2ab1b2f5ddacdd062c8679dc5b1",
+      "cp05_subset_files": 26,
+      "manifest_sha256": "fcdf9390c8409cdd83fa97bab0a326f9c8c20a5cde87971abc7d746fbea1b504",
+      "parent": "f1b8e9b15865ae616d792c2380109dce220e585e",
+      "status": "PASS",
+      "tree": "caac318d4b8d9c0de90d89b12f925adfe99d9397",
+      "verified_files": 375
+    },
     "record": "evidence/P8-CP04/directive-09-attempt-10/D09_CP05_CLOSEOUT.json",
-    "status": "BOUNDED_HANDOFF_PREPARED"
+    "status": "PASS"
   },
   "schema_version": 1,
   "separate_approvals_pending": [
