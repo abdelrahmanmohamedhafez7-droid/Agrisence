@@ -78,40 +78,153 @@ A5_CP03_OE_AMENDED_PINS = {
     'iot/f03_inbox.py': '42e17ef9',
 }
 
+#: Protected unchanged anchors verified by General Central under D55
+#: (``F04_D55_A5_EXACT_BOUNDED_PIN_AMENDMENT_01``). Full 40-char Git blob SHA-1
+#: identities — never prefix-loosened or auto-repinned.
+A5_PROTECTED_UNCHANGED_ANCHORS = {
+    'iot/f01_contracts.py': '33b3d6330de56f6df14e97790a25e30c21a0f45f',
+    'iot/f02_ingest.py': '8d42790ced6b202bf4705d02aaa2d951c66239d1',
+    'iot/f02_sessions.py': 'bcead1bf72989914e2ec3cb73ac03e0d02223b6f',
+    'iot/f03_contracts.py': '7276cc8e6e02c01c830c9f0b876b2679d9dd6794',
+}
 
-def test_a5_relevant_blobs_are_unchanged_by_cp02():
-    """A5's basis holds for every pinned module outside the bounded D1 amendment."""
-    for rel, prefix in A5_CP02_PINS.items():
-        if rel in A5_CP03_D1_AMENDED_PINS:
-            continue
+#: Exact six current F03 source blobs authorized by General Central under D55
+#: (``F04_D55_A5_EXACT_BOUNDED_PIN_AMENDMENT_01`` /
+#: ``RECORD_EXACT_CURRENT_CP03_SOURCE_BASIS``). All historical CP02, D1 and OE
+#: dictionaries above remain verbatim. Recording these exact identities preserves
+#: source-basis traceability and does NOT infer reusable A5 mechanism acceptance.
+A5_CP03_D55_AMENDED_PINS = {
+    'iot/f03_connected.py': '7635843784afdfe6e356321f6823dcfc5f469512',
+    'iot/f03_inbox.py': '5eb034d20dc2afdd9809b364055db190e5cc7adf',
+    'iot/f03_schema.py': '63bf999b60a0ee34043c626dca95774a39a0b4ee',
+    'iot/f03_wire.py': '254a0a96407add4b077b06fe4e01ca8cff20b621',
+    'iot/f03_ledger.py': '56148f146bd7d3265cac2bb8f51eaf7b5885f69c',
+    'iot/f03_outbox.py': 'a297c66a00dbf0137d5749da6574745f1cfafae5',
+}
+
+_AUTHORIZED_D55_SET = frozenset({
+    'iot/f03_connected.py',
+    'iot/f03_inbox.py',
+    'iot/f03_schema.py',
+    'iot/f03_wire.py',
+    'iot/f03_ledger.py',
+    'iot/f03_outbox.py',
+})
+
+
+def _assert_full_sha1(rel: str, digest: str) -> None:
+    assert len(digest) == 40 and all(c in '0123456789abcdef' for c in digest), (
+        f'{rel} pin {digest!r} must be a full lowercase 40-char Git blob SHA-1')
+
+
+def _verify_a5_unchanged_anchors(blob_fn=_blob) -> None:
+    """Verify every protected unchanged anchor against its exact full 40-char SHA-1."""
+    assert set(A5_PROTECTED_UNCHANGED_ANCHORS).isdisjoint(A5_CP03_D55_AMENDED_PINS), (
+        'protected unchanged anchors must stay disjoint from the D55 amended set')
+    for rel, expected_full in A5_PROTECTED_UNCHANGED_ANCHORS.items():
+        _assert_full_sha1(rel, expected_full)
         path = BACKEND / rel
         assert path.exists(), rel
-        assert _blob(rel).startswith(prefix), (
-            f'{rel} changed: {_blob(rel)[:16]} does not start with {prefix}. Any CP02 '
-            f'change to a pinned protected module invalidates the reuse disposition '
-            f'and must be reported, not absorbed.')
+        actual = blob_fn(rel)
+        assert actual == expected_full, (
+            f'{rel} changed: {actual!r} != {expected_full!r}. Any unauthorized change '
+            f'to a protected unchanged anchor invalidates the A5 source basis and must '
+            f'fail closed.')
+        if rel in A5_CP02_PINS:
+            assert actual.startswith(A5_CP02_PINS[rel]), rel
+        if rel in A5_CP03_OE_AMENDED_PINS:
+            assert actual.startswith(A5_CP03_OE_AMENDED_PINS[rel]), rel
+
+
+def _verify_a5_d55_amended_set(blob_fn=_blob) -> None:
+    """Verify the exact 6-file D55 amended set against full 40-char SHA-1 identities."""
+    assert set(A5_CP03_D55_AMENDED_PINS) == _AUTHORIZED_D55_SET, (
+        'D55 A5 amendment must cover exactly the six Central-authorized F03 modules')
+    for rel, expected_full in A5_CP03_D55_AMENDED_PINS.items():
+        _assert_full_sha1(rel, expected_full)
+        path = BACKEND / rel
+        assert path.exists(), rel
+        actual = blob_fn(rel)
+        assert actual == expected_full, (
+            f'{rel} drifted from Central-authorized D55 blob {expected_full!r}: '
+            f'got {actual!r}. Drift inside the amended set must fail closed.')
+
+
+def test_a5_relevant_blobs_are_unchanged_by_cp02():
+    """A5's unchanged protected anchors hold at exact full 40-char SHA-1 identities."""
+    # Every CP02 pinned module is either an unchanged protected anchor or explicitly
+    # listed in the bounded Central-authorized D55 amendment set -- nothing unmapped.
+    assert set(A5_CP02_PINS).issubset(
+        set(A5_PROTECTED_UNCHANGED_ANCHORS) | set(A5_CP03_D55_AMENDED_PINS))
+    _verify_a5_unchanged_anchors(_blob)
 
 
 def test_a5_basis_is_amended_only_where_cp03_d1_was_authorized():
-    """Exactly the three authorized F03 files moved, and nothing else did.
+    """Historical D1/OE records remain verbatim and current blobs match exact D55 pins.
 
-    This is the half that keeps the tripwire strict: the amendment is bounded to the
-    three files Central named, and each must match its recorded D1 blob. A change
-    outside that set, or a further unreported change INSIDE it, still fails.
+    This keeps the tripwire strict: historical CP02/D1/OE maps are preserved as facts,
+    and current source is verified at exact full 40-char SHA-1 identity for ONLY the
+    six Central-authorized F03 modules under F04_D55_A5_EXACT_BOUNDED_PIN_AMENDMENT_01.
+    Any change outside that set, or any drift inside it, fails closed.
     """
     assert set(A5_CP03_D1_AMENDED_PINS) == {
         'iot/f03_connected.py', 'iot/f03_contracts.py', 'iot/f03_inbox.py'}, (
-        'the D1 amendment must remain confined to the three authorized F03 files')
-    # The CURRENT blob must match the LATEST authorized amendment -- CP03 operation
-    # evidence. The D1 pins above stay as the historical record; this is the pair that
-    # says what the files are NOW, so any further unreported drift still fails.
+        'the D1 amendment record must remain confined to its three historical F03 files')
     assert set(A5_CP03_OE_AMENDED_PINS) == set(A5_CP03_D1_AMENDED_PINS), (
-        'the OE amendment must cover exactly the same three authorized F03 files')
-    for rel, prefix in A5_CP03_OE_AMENDED_PINS.items():
-        assert _blob(rel).startswith(prefix), (
-            f'{rel} has drifted from the OE-amended blob {prefix}: '
-            f'{_blob(rel)[:16]}. An unreported change inside the amended set is exactly '
-            f'what this control exists to catch.')
+        'the OE amendment record must cover exactly its three historical F03 files')
+    _verify_a5_unchanged_anchors(_blob)
+    _verify_a5_d55_amended_set(_blob)
+
+
+def test_a5_d55_causal_discriminator_rejects_unauthorized_drift_outside_amended_set():
+    """Causal control: even a 1-nibble drift past prefix on a protected anchor fails closed."""
+    for target in A5_PROTECTED_UNCHANGED_ANCHORS:
+        real = A5_PROTECTED_UNCHANGED_ANCHORS[target]
+        # Preserve the first 8 hex chars to prove full 40-char equality, not prefix matching.
+        flipped = real[:8] + ('0' if real[8] != '0' else '1') + real[9:]
+        fake_lookup = lambda rel, t=target, f=flipped: f if rel == t else _blob(rel)
+        with pytest.raises(AssertionError, match='protected unchanged anchor'):
+            _verify_a5_unchanged_anchors(fake_lookup)
+
+
+def test_a5_d55_causal_discriminator_rejects_drift_inside_amended_set():
+    """Causal control: even a 1-nibble drift inside the 6-file D55 set fails closed."""
+    for target in A5_CP03_D55_AMENDED_PINS:
+        real = A5_CP03_D55_AMENDED_PINS[target]
+        flipped = real[:8] + ('0' if real[8] != '0' else '1') + real[9:]
+        fake_lookup = lambda rel, t=target, f=flipped: f if rel == t else _blob(rel)
+        with pytest.raises(AssertionError, match='Drift inside the amended set'):
+            _verify_a5_d55_amended_set(fake_lookup)
+
+
+def test_a5_d55_historical_pins_remain_preserved_and_non_conflated():
+    """All CP02, D1, and OE historical pin tables stay verbatim; pins != A5 reuse approval."""
+    assert A5_CP02_PINS == {
+        'iot/f01_contracts.py': '33b3d633',
+        'iot/f02_ingest.py': '8d42790c',
+        'iot/f02_sessions.py': 'bcead1bf',
+        'iot/f03_connected.py': '5142eea4',
+        'iot/f03_schema.py': '076f9773',
+        'iot/f03_wire.py': 'da9f8d5b',
+        'iot/f03_ledger.py': 'c7f87495',
+        'iot/f03_outbox.py': '4b8340b9',
+    }
+    assert A5_CP03_D1_AMENDED_PINS == {
+        'iot/f03_connected.py': 'e0f924b9',
+        'iot/f03_contracts.py': '0a3c491e',
+        'iot/f03_inbox.py': 'cd330708',
+    }
+    assert A5_CP03_OE_AMENDED_PINS == {
+        'iot/f03_connected.py': '19ea616c',
+        'iot/f03_contracts.py': '7276cc8e',
+        'iot/f03_inbox.py': '42e17ef9',
+    }
+    # Every D55-amended module genuinely moved from its historical CP02/OE pin.
+    for rel, full_sha in A5_CP03_D55_AMENDED_PINS.items():
+        if rel in A5_CP02_PINS:
+            assert not full_sha.startswith(A5_CP02_PINS[rel]), rel
+        if rel in A5_CP03_OE_AMENDED_PINS:
+            assert not full_sha.startswith(A5_CP03_OE_AMENDED_PINS[rel]), rel
 
 
 def test_a5_protected_f01_and_f02_are_still_byte_unchanged_by_d1():

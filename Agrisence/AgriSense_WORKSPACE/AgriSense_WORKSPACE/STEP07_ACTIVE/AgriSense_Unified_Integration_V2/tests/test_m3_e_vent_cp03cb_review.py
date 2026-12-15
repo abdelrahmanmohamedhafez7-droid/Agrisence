@@ -510,6 +510,63 @@ def test_b_r3_migration_recheck_inside_txn_no_reseed_of_new_operations(tmp_path)
     assert "op-created-after-migration" not in ledger
 
 
+AUTHORIZED_F04_ADDITIVE_PUMP_TABLES = frozenset({
+    "pump_measurement_provenance",
+    "pump_stop_admissions",
+    "pump_stop_authorizations",
+    "pump_stop_command_bindings",
+    "pump_stop_publication_admissions",
+    "pump_stop_publication_consumptions",
+    "pump_stop_publication_intents",
+    "pump_stop_receipt_provenance",
+})
+
+
+def _snapshot_pump_tables_and_rows(conn):
+    tables = sorted(
+        r[0] for r in conn.execute(
+            "SELECT name FROM sqlite_master WHERE type='table' AND name LIKE 'pump%'"))
+    rows = {
+        tbl: conn.execute(f'SELECT * FROM "{tbl}"').fetchall()
+        for tbl in tables
+    }
+    return tables, rows
+
+
+def _assert_pump_tables_and_history_conserved(
+    conn, pristine_pump_tables, pristine_pump_rows
+):
+    """Exact D55 M3-E additive-schema & history conservation predicate
+    (``F04_D55_M3E_ADDITIVE_SCHEMA_AMENDMENT_01``)."""
+    actual_tables = sorted(
+        r[0] for r in conn.execute(
+            "SELECT name FROM sqlite_master WHERE type='table' AND name LIKE 'pump%'"))
+    pristine_set = set(pristine_pump_tables)
+    actual_set = set(actual_tables)
+    expected_set = pristine_set | AUTHORIZED_F04_ADDITIVE_PUMP_TABLES
+
+    missing_original = pristine_set - actual_set
+    assert not missing_original, (
+        f"original fixture pump tables missing: {sorted(missing_original)}")
+    unknown_tables = actual_set - expected_set
+    assert not unknown_tables, (
+        f"unexpected pump tables present: {sorted(unknown_tables)}")
+    assert actual_set == expected_set, (
+        f"pump table population {sorted(actual_set)} != expected "
+        f"{sorted(expected_set)}")
+
+    for tbl in sorted(AUTHORIZED_F04_ADDITIVE_PUMP_TABLES - pristine_set):
+        cnt = conn.execute(f'SELECT COUNT(*) FROM "{tbl}"').fetchone()[0]
+        assert cnt == 0, (
+            f"newly initialized additive table {tbl!r} has {cnt} rows; expected 0")
+
+    for tbl in pristine_pump_tables:
+        actual_rows = conn.execute(f'SELECT * FROM "{tbl}"').fetchall()
+        assert actual_rows == pristine_pump_rows[tbl], (
+            f"original pump table {tbl!r} contents changed: "
+            f"{len(actual_rows)} vs {len(pristine_pump_rows[tbl])} rows")
+
+
 def test_b_r3_concurrent_store_initialization_is_safe_and_preserves_history(tmp_path):
     """Real thread race: several stores open the same legacy database at
     once; history, fingerprints and pump/irrigation records survive, the
@@ -524,9 +581,7 @@ def test_b_r3_concurrent_store_initialization_is_safe_and_preserves_history(tmp_
     pristine_op = pristine.execute(
         "SELECT payload FROM vent_simulation_operations WHERE operation_id='vent-op-fx-c1'"
     ).fetchone()[0]
-    pristine_pump_tables = sorted(
-        r[0] for r in pristine.execute(
-            "SELECT name FROM sqlite_master WHERE type='table' AND name LIKE 'pump%'"))
+    pristine_pump_tables, pristine_pump_rows = _snapshot_pump_tables_and_rows(pristine)
     pristine.close()
 
     n = 4
@@ -545,6 +600,7 @@ def test_b_r3_concurrent_store_initialization_is_safe_and_preserves_history(tmp_
         th.start()
     for th in threads:
         th.join(timeout=30)
+        assert not th.is_alive(), "store initialization thread failed to terminate"
     assert errors == []
 
     with sqlite3.connect(str(db)) as conn:
@@ -554,9 +610,8 @@ def test_b_r3_concurrent_store_initialization_is_safe_and_preserves_history(tmp_
         payload = conn.execute(
             "SELECT payload FROM vent_simulation_operations WHERE operation_id='vent-op-fx-c1'"
         ).fetchone()[0]
-        pump_tables = sorted(
-            r[0] for r in conn.execute(
-                "SELECT name FROM sqlite_master WHERE type='table' AND name LIKE 'pump%'"))
+        _assert_pump_tables_and_history_conserved(
+            conn, pristine_pump_tables, pristine_pump_rows)
         # A NEW operation created after the settled migration...
         conn.execute(
             """INSERT INTO vent_simulation_operations
@@ -573,16 +628,75 @@ def test_b_r3_concurrent_store_initialization_is_safe_and_preserves_history(tmp_
     # Exactly the fixture's pre-migration non-terminal operation — nothing
     # reseeded, nothing duplicated, the late operation never added.
     assert ledger == {"vent-op-fx-c3"}
-    # Historical payload byte-identical; pump tables untouched.
+    # Historical payload byte-identical.
     assert payload == pristine_op
-    assert pump_tables == pristine_pump_tables
 
-    # A further store open (restart) must not reseed the late operation.
+    # A further store open (restart) must not reseed the late operation
+    # and must preserve the exact pump-table population and history.
     GreenhouseStore(str(db))
     with sqlite3.connect(str(db)) as conn:
+        assert int(conn.execute("PRAGMA user_version").fetchone()[0]) == 2
         ledger2 = {r[0] for r in conn.execute(
             "SELECT operation_id FROM vent_legacy_reconciliation")}
+        payload2 = conn.execute(
+            "SELECT payload FROM vent_simulation_operations WHERE operation_id='vent-op-fx-c1'"
+        ).fetchone()[0]
+        _assert_pump_tables_and_history_conserved(
+            conn, pristine_pump_tables, pristine_pump_rows)
     assert ledger2 == {"vent-op-fx-c3"}
+    assert payload2 == pristine_op
+
+
+def test_b_r3_d55_negative_discriminator_rejects_unexpected_pump_table_or_lost_history(
+    tmp_path,
+):
+    """Narrow causal controls: unexpected pump tables, lost original pump rows,
+    or non-empty newly initialized additive tables must all fail closed."""
+    pristine_copy = tmp_path / "pristine.sqlite3"
+    _copy_fixture("vent_legacy_v1_moving.sqlite3", pristine_copy)
+    with sqlite3.connect(str(pristine_copy)) as pconn:
+        pristine_pump_tables, pristine_pump_rows = _snapshot_pump_tables_and_rows(pconn)
+
+    # 1. Unexpected extra pump table is rejected.
+    db_extra = tmp_path / "extra.sqlite3"
+    _copy_fixture("vent_legacy_v1_moving.sqlite3", db_extra)
+    GreenhouseStore(str(db_extra))
+    with sqlite3.connect(str(db_extra)) as conn:
+        _assert_pump_tables_and_history_conserved(
+            conn, pristine_pump_tables, pristine_pump_rows)
+        conn.execute("CREATE TABLE pump_unauthorized_extra (id INTEGER PRIMARY KEY)")
+        conn.commit()
+        with pytest.raises(AssertionError, match="unexpected pump tables"):
+            _assert_pump_tables_and_history_conserved(
+                conn, pristine_pump_tables, pristine_pump_rows)
+
+    # 2. Lost or altered historical pump row is rejected.
+    db_lost = tmp_path / "lost.sqlite3"
+    _copy_fixture("vent_legacy_v1_moving.sqlite3", db_lost)
+    GreenhouseStore(str(db_lost))
+    with sqlite3.connect(str(db_lost)) as conn:
+        conn.execute("DELETE FROM pump_simulation_events")
+        conn.commit()
+        with pytest.raises(AssertionError, match="contents changed"):
+            _assert_pump_tables_and_history_conserved(
+                conn, pristine_pump_tables, pristine_pump_rows)
+
+    # 3. Non-empty newly initialized additive table is rejected.
+    db_nonempty = tmp_path / "nonempty.sqlite3"
+    _copy_fixture("vent_legacy_v1_moving.sqlite3", db_nonempty)
+    GreenhouseStore(str(db_nonempty))
+    with sqlite3.connect(str(db_nonempty)) as conn:
+        cols = [r[1] for r in conn.execute(
+            "PRAGMA table_info(pump_stop_admissions)").fetchall()]
+        conn.execute("PRAGMA foreign_keys = OFF")
+        conn.execute(
+            f"INSERT INTO pump_stop_admissions ({','.join(cols)}) VALUES (?,?)",
+            ("auth-stray", "digest-stray"),
+        )
+        conn.commit()
+        with pytest.raises(AssertionError, match="expected 0"):
+            _assert_pump_tables_and_history_conserved(
+                conn, pristine_pump_tables, pristine_pump_rows)
 
 
 def _copy_fixture(name, dest: Path):
