@@ -12,9 +12,11 @@
 - Acceptance authority, explicit decision, timestamp and authenticated readback: `TBD`
 - Scope claim and non-claims: `TBD`
 
-## 1. G01 — central architecture and shared contract integration
+## 1. G01 — durable scoped storage and authorization
 
-Evidence: same versioned service/contracts used by Flutter, engineering GUI and embedded/transport seams; API request/response schemas and authentication; server-owned identity, tenant/resource scope and policy; error/version negotiation; no duplicate client policy. Attach exact OpenAPI/contracts, client builds, tests, HTTP transcripts, identity/scope refusal records, logs, source/tree and reviewer. Mark each client `MOCK_ONLY`, `SOURCE_ONLY`, `INTEGRATED_TESTED` or `NOT_RUN`.
+**Gate definition:** G01 is the downstream integrated backend gate for durable, tenant/resource-scoped storage and server-enforced authorization. It is not the historical A1/A2 G01/G02 work and must not be relabeled as central architecture/shared-contract integration.
+
+Evidence required: exact tested storage engine/schema/migration and durable commit/restart behavior; tenant and resource isolation; authenticated principal binding; server-side authorization on every read/write path; deny-by-default and cross-tenant/resource negative cases; audit trail; transaction/concurrency behavior; exact source/tree, test population, logs and independent review. Record each condition as `NOT_EXECUTED`, `PASS` or `FAIL` on the exact subject. No production database access or owner authorization is implied. Shared API/client contract interoperability remains a separate dependency and must not be claimed by G01.
 
 ## 2. G02 — durable autonomous operation independent of manual endpoints
 
@@ -77,3 +79,17 @@ No production deployment or backup/restore assertion may proceed while its requi
 - Approver / date / exact subject readback: `TBD`
 
 A final acceptance statement must name only the validated immutable subject and its bounded scope. No inherited historical evidence silently substitutes for this exact-subject proof.
+
+
+## 10. Downstream integrated gate traceability (pending)
+
+| Gate | Required bounded subject | Current disposition |
+|---|---|---|
+| G01 | Durable scoped storage, authentication and server-side authorization | NOT_EXECUTED / pending integrated backend |
+| G02 | Autonomous durable workers, retries, leases and restart recovery | NOT_EXECUTED / pending integrated backend |
+| G03 | Camera capture, durable receipt and inference lifecycle | NOT_EXECUTED / pending camera and inference integration |
+| G04 | Durable incidents, alert and notification lifecycle | NOT_EXECUTED / pending alert integration |
+| G05 | Executable MOD-01–MOD-12 modularity qualification | NOT_EXECUTED / pending integrated candidate |
+| G06 | Integrated J1–J6 user journeys | NOT_EXECUTED / pending Central/client integration |
+
+G01–G06 are downstream integrated backend gates. Historical A1/A2 G01/G02 results are not substitutes. Reuse of A5 wrappers or A6 reconciliation requires their lane-specific qualifications before that reuse; no frozen lane is reopened by this handoff.

@@ -1,292 +1,62 @@
 {
-  "checkpoint": "P8_CP04_CLOSEOUT_AND_CP05_BOUNDED_HANDOFF",
-  "directive": "Directive 09",
-  "disposition": "P8_BOUNDED_RELEASE_PREPARATION_COMPLETE_PENDING_INDEPENDENT_CENTRAL_REVIEW",
-  "entry_subject": {
-    "commit": "c1bcc253974691e0118d96453bb81d928b82bd27",
-    "parent": "c9a8f9515e1dad7ab8e7bb6a2be3d4e55c204c62",
-    "tree": "06e34ade1f0dfcc29470429c3631a31d57b8ba5c"
+  "acceptance": {
+    "CP04_FORMAL_ACCEPTANCE": false,
+    "CP05_FORMAL_ACCEPTANCE": false,
+    "GATE_FULL_ACCEPTED": false,
+    "GATE_SW_ACCEPTED": false,
+    "M5_ACCEPTED": false,
+    "central_integration_or_adoption": false,
+    "physical_qualification": false,
+    "production_qualification": false
   },
-  "execution_ref": "refs/heads/arena/21be6054-agrisence",
-  "final_disposition": "P8_BOUNDED_RELEASE_PREPARATION_COMPLETE_PENDING_INDEPENDENT_CENTRAL_REVIEW",
-  "final_disposition_readback_subject": "e604992266f8b2ab1b2f5ddacdd062c8679dc5b1",
-  "historical_directive_07_record": {
-    "arena_prior_r1_result": {
-      "cp01": "28/28 passed",
-      "cp02_r1": "26/26 passed",
-      "distinct_from_central": true
+  "bounded_local_results": {
+    "canonical_manifest_audit": "PASS_403_FILES_EXACT_MEMBERSHIP_MODE_SIZE_SHA256",
+    "documentation_matrix_validator": "PASS_STATIC_DOCUMENTATION_ONLY",
+    "evidence_root": "evidence/P8-CP05-FINAL/",
+    "groups": {
+      "CP01": 28,
+      "CP02_R2": 37,
+      "CP03_R1": 62,
+      "CP04_original_documentation": 8,
+      "Directive10_causal_controls": 3,
+      "Directive10_negative_controls": 15
     },
-    "arena_r2_local_results": {
-      "causal_controls": "3 disposable in-memory counterfactual guard-bypass mutations rejected by assertions",
-      "cp01_regression": {
-        "collected": 28,
-        "errors": 0,
-        "failures": 0,
-        "junit": "evidence/P8-CP02-R2/cp01_regression.junit.xml",
-        "passed": 28,
-        "skipped": 0
-      },
-      "focused_controls": {
-        "collected": 37,
-        "errors": 0,
-        "failures": 0,
-        "junit": "evidence/P8-CP02-R2/focused_tests.junit.xml",
-        "passed": 37,
-        "skipped": 0
-      },
-      "full_backend_regression": "NOT_RUN"
-    },
-    "central_review": {
-      "r1_user_reported": {
-        "classification": "environment-related incomplete independent result; not a complete pass",
-        "cp01_passed": 28,
-        "cp02_r1_failures": 1,
-        "cp02_r1_passed": 25,
-        "failure_cause": "FileNotFoundError in documentation/source consistency test because patch-only checkout lacked protected backend main.py"
-      },
-      "r2": {
-        "central_tests": {
-          "collected": 65,
-          "errors": 1,
-          "failures": 0,
-          "passed": 64,
-          "skipped": 0
-        },
-        "disposition": "BOUNDED_TECHNICAL_ACCEPTANCE_GRANTED",
-        "error_cause": "Patch-only checkout lacked protected backend main.py; subsequent authenticated GitHub inspection confirmed five static source assertions. Not a complete 65/65 independent executable pass.",
-        "review_record": "evidence/P8-CP02-R2/INDEPENDENT_CENTRAL_TECHNICAL_ACCEPTANCE.md",
-        "reviewed_head": "9f572a1371339c5c632c29ed70fdd93b4cec425e",
-        "reviewed_parent": "f0ce9ddf798cd32e4a9865fc59699f384fd42fe2",
-        "reviewed_tree": "cabcc13f954980d7c13e6ab2c3df25b286ba3620"
-      }
-    },
-    "checkpoint": "P8_CP03_R1",
-    "correction_matrix": "CP02_R2_CORRECTION_MATRIX.md",
-    "cp02_formal_acceptance_record": "evidence/P8-CP02-R2/INDEPENDENT_CENTRAL_FORMAL_ACCEPTANCE.md",
-    "cp02_record_reconciliation": {
-      "central_r2_technical_acceptance": "GRANTED",
-      "cp01_nodes": 28,
-      "cp02_r2_nodes": 37,
-      "current_unique_nodes": 65,
-      "entry_manifest_identity": {
-        "bytes": 30001,
-        "sha256": "90db411968a07c03c64b0a9ac097ba25b13aac6d6884b571f01aa8b2a86b0ba9"
-      },
-      "formal_acceptance": "GRANTED_BY_INDEPENDENT_CENTRAL",
-      "historical_cp02_r1_arena_nodes": 26,
-      "historical_initial_cp02_nodes": 19,
-      "production_inventory_validation": "PASS; 118 source records; 65 current unique test nodes; 15 explicit exclusions",
-      "reconciliation_record": "evidence/P8-CP02-R2/CP02_RECORD_RECONCILIATION.json",
-      "source_records": 118,
-      "state": "PASS",
-      "test_exclusions": 15
-    },
-    "cp03_execution": {
-      "actual_staging": false,
-      "authorization": "CONDITIONALLY_AUTHORIZED_BY_DIRECTIVE_07",
-      "directive_07_record": "evidence/P8-CP03-R1/CP03_VALIDATION_REPORT.md",
-      "entry_gate": "PART_A_ALL_PREDICATES_PASSED_AND_AUTHENTICATED_READBACK_COMPLETED",
-      "execution_record": "evidence/P8-CP03-R1/EXECUTION_RECORD.json",
-      "final_release_acceptance": false,
-      "formal_cp03_acceptance": false,
-      "junit": "evidence/P8-CP03-R1/cp03_r1.junit.xml",
-      "m5_completion": false,
-      "native_runtime_recovery": false,
-      "new_unique_test_nodes": 50,
-      "official_p8_advanced": false,
-      "official_p8_current_head": "3940e1e678c112503a020900d9057a44a0edf4ef",
-      "owner_database_access": false,
-      "owner_decisions_pending": [
-        "FINAL_DATABASE_ENGINE",
-        "BACKUP_STORAGE_LOCATION",
-        "BACKUP_ENCRYPTION_AND_KEY_CUSTODY",
-        "BACKUP_RETENTION",
-        "RPO",
-        "RTO",
-        "ACTUAL_BACKUP_SCHEDULE",
-        "PRODUCTION_RESTORE_AUTHORIZATION",
-        "DEPLOYMENT_PROFILE"
-      ],
-      "package_installation": false,
-      "production_deployment": false,
-      "publication_readback": {
-        "commit": "19648040635ee45b4d6f495fb492457848e160aa",
-        "cp03_accepted": false,
-        "manifest_bytes": 42268,
-        "manifest_sha256": "cda3a663f0217ed1da6fdba7635ee96a6d9f372cc68acf4f03c53680c506ab8d",
-        "method": "non-force git push followed by authenticated fetch and byte-level remote manifest readback",
-        "official_p8_head_unchanged": "3940e1e678c112503a020900d9057a44a0edf4ef",
-        "parent": "6f4e1b071cb82925b56cc2e891b8ff02b7b7d4d5",
-        "ref": "refs/heads/arena/21be6054-agrisence",
-        "tree": "943ab0a8282f465d98524628917d677f52a24b7f"
-      },
-      "rehearsal_record": "evidence/P8-CP03-R1/synthetic_rehearsal.json",
-      "scope": "executed disposable synthetic SQLite WAL backup/restore and bounded artifact verifier only",
-      "state": "P8_CP03_R1_PUBLISHED_PENDING_INDEPENDENT_REVIEW",
-      "test_nodes": 62,
-      "tests_errored": 0,
-      "tests_failed": 0,
-      "tests_passed": 62,
-      "tests_skipped": 0
-    },
-    "directive": "Directive 07",
-    "directive_07_regression": {
-      "cp01": {
-        "collected": 28,
-        "errors": 0,
-        "failed": 0,
-        "junit": "evidence/P8-CP03-R1/cp01_regression.junit.xml",
-        "passed": 28,
-        "skipped": 0
-      },
-      "cp02_r2": {
-        "collected": 37,
-        "errors": 0,
-        "failed": 0,
-        "junit": "evidence/P8-CP03-R1/cp02_r2_regression.junit.xml",
-        "passed": 37,
-        "skipped": 0
-      },
-      "cp03_r1_suite": {
-        "collected": 62,
-        "errors": 0,
-        "failed": 0,
-        "junit": "evidence/P8-CP03-R1/cp03_r1.junit.xml",
-        "new_unique_nodes": 50,
-        "passed": 62,
-        "skipped": 0
-      },
-      "python": "3.11.2",
-      "resource_warning_policy": "PYTHONWARNINGS=error::ResourceWarning",
-      "source_inventory_validation": "PASS; 118 sources; 127 test nodes; 15 exclusions",
-      "sqlite": "3.40.1",
-      "synthetic_rehearsal": "PASS; private synthetic SQLite WAL fixture only; release qualification false",
-      "total_errors": 0,
-      "total_failed": 0,
-      "total_passed": 127,
-      "total_skipped": 0,
-      "total_unique_collected": 127,
-      "unique_current_nodes": 127
-    },
-    "disposition": "CP01_CP02_FORMALLY_ACCEPTED; CP03_R1_PUBLISHED_PENDING_INDEPENDENT_REVIEW; CP03_NOT_ACCEPTED; NO_M5_OR_FINAL_RELEASE_ACCEPTANCE",
-    "entry_subject": {
-      "head": "6f4e1b071cb82925b56cc2e891b8ff02b7b7d4d5",
-      "parent": "3940e1e678c112503a020900d9057a44a0edf4ef",
-      "tree": "483d5d20a1f07c3891857884c65f2bcaff79a87d"
-    },
-    "execution_ref": "refs/heads/arena/21be6054-agrisence",
-    "formal_acceptance": false,
-    "official_p8_advanced": false,
-    "official_ref": {
-      "advanced_to_cp02_by_independent_central": true,
-      "entry_head": "3940e1e678c112503a020900d9057a44a0edf4ef",
-      "entry_parent": "9f572a1371339c5c632c29ed70fdd93b4cec425e",
-      "entry_tree": "ca117aa63636412dfbf5b823b8f76a64f9e067c7",
-      "further_advance_authorized": false,
-      "name": "refs/heads/parallel/p8-m5-release-preparation"
-    },
-    "preservation": {
-      "cp01_acceptance": "evidence/P8-CP01/INDEPENDENT_ACCEPTANCE.json",
-      "cp01_original_manifest": {
-        "bytes": 29835,
-        "path": "evidence/P8-CP01/HANDOFF_MANIFEST_CP01.json",
-        "sha256": "690e4902458ff04259140133258f3ea235ef5df1abb4a8efabe98a89afcfd69e"
-      },
-      "cp02_original_manifest_identity": {
-        "historical_bytes": 47767,
-        "historical_sha256": "cd0f28804e587d441b75dbf6ce9dbf270a4f0ecccc7854b55db834fb8e5ae4c1",
-        "preserved_in_git_history": true
-      },
-      "cp02_r1_evidence": "evidence/P8-CP02-R1/"
-    },
-    "prohibited_actions_not_performed": {
-      "actual_staging": true,
-      "full_backend_regression": true,
-      "merge": true,
-      "native_recovery": true,
-      "owner_database_access": true,
-      "package_installation": true,
-      "physical_actuation": true,
-      "production_deployment": true,
-      "secret_store_access": true
-    },
-    "qualification_claimed": false,
-    "r2_evidence_directory": "evidence/P8-CP02-R2/",
-    "resource_and_runtime_boundary": {
-      "c08_per_wheel_768_mib": "NOT_EXECUTED; UNAVAILABLE",
-      "cgroup_unknown_fallback": false,
-      "distribution_qualification": "NOT_CLAIMED",
-      "host_readings_are_allocation": false,
-      "runtime_qualification": "NOT_QUALIFIED"
-    },
-    "schema_version": 2
+    "production_inventory_verifier": "PASS",
+    "regression": "PASS",
+    "synthetic_backup_restore": "PASS_DISPOSABLE_FIXTURE_ONLY",
+    "total_unique_nodes": 153
   },
-  "nonclaims": {
-    "arena_python_qualified_p1_runtime": false,
-    "central_integration": false,
-    "cp04_formal_acceptance": false,
-    "cp05_formal_acceptance": false,
-    "deployed": false,
-    "gate_sw_full": false,
-    "m5_complete": false,
-    "physical_commissioning": false,
-    "production_release": false,
-    "production_runtime_qualified": false
+  "checkpoint": "P8_FINAL_CLOSEOUT",
+  "constraints": {
+    "NO_INSTALLATION": true,
+    "NO_MERGE": true,
+    "NO_NATIVE_RECOVERY": true,
+    "NO_OWNER_DATABASE_ACCESS": true,
+    "NO_PHYSICAL_ACTUATION": true,
+    "NO_PRODUCTION": true,
+    "full_backend_suite_run": false,
+    "real_model_execution": false,
+    "services_or_broker_started": false
   },
-  "official_ref": {
-    "advance_authorized": false,
-    "must_remain_at": "629ea02f6af32b5ebeeaf288c84c258a7fed4a95",
-    "name": "refs/heads/parallel/p8-m5-release-preparation"
-  },
-  "owner_decisions_pending": [
-    "FINAL_DATABASE_ENGINE",
-    "BACKUP_STORAGE_LOCATION",
-    "BACKUP_ENCRYPTION_AND_KEY_CUSTODY",
-    "BACKUP_RETENTION",
-    "RPO",
-    "RTO",
-    "ACTUAL_BACKUP_SCHEDULE",
-    "PRODUCTION_RESTORE_AUTHORIZATION",
-    "DEPLOYMENT_PROFILE"
+  "directive": 10,
+  "disposition": "P8_FINAL_CLOSEOUT_INCOMPLETE_PENDING_PUBLICATION_AND_INDEPENDENT_REVIEW",
+  "historical_status_snapshot": "evidence/P8-CP05-FINAL/STATUS_JSON_PRE_D10.json",
+  "pending": [
+    "freeze tested subject",
+    "commit and non-force push only to the session execution ref",
+    "authenticated remote commit/tree/parent/manifest-membership readback",
+    "reconcile the exact nineteen Directive 10 predicates without substitution",
+    "independent Central review and adoption decision"
   ],
-  "part_0_safe_recovery": {
-    "method": "separate isolated worktree; original checkout and evidence preserved",
-    "record": "evidence/P8-CP04/directive-09-attempt-04/D09_RECOVERY_ATTESTATION.json",
-    "status": "PASS"
+  "repository": {
+    "entry_commit": "e01edbd7de927e13286c5a7b3eb094ceae62bb1e",
+    "entry_parent": "bed7b9bb2b515396a950d196f28fa4ee71792f80",
+    "entry_tree": "74f08cfdf48a30657c35a60ef3c061f237658eec",
+    "execution_ref": "refs/heads/arena/21be6054-agrisence",
+    "id": 1465939392,
+    "name": "abdelrahmanmohamedhafez7-droid/Agrisence",
+    "official_p8_commit_must_remain": "629ea02f6af32b5ebeeaf288c84c258a7fed4a95",
+    "official_p8_ref": "refs/heads/parallel/p8-m5-release-preparation"
   },
-  "part_a_cp04_closeout": {
-    "fresh_validation": "evidence/P8-CP04/directive-09-attempt-07/CP04_VALIDATION_REPORT.json",
-    "independent_central_formal_acceptance": false,
-    "official_p8_advanced": false,
-    "publication_readback": {
-      "commit": "f1b8e9b15865ae616d792c2380109dce220e585e",
-      "manifest_sha256": "c33a7b82778fcc4b6e6e05d735a8b02550c82f5043537585ebe25385fde142a1",
-      "parent": "c1bcc253974691e0118d96453bb81d928b82bd27",
-      "tree": "6522b5f55070100a9b930a0a8fd28ffc3fe411f5",
-      "verified_files": 370
-    },
-    "record": "evidence/P8-CP04/directive-09-attempt-07/D09_CP04_CLOSEOUT.json",
-    "status": "PASS"
-  },
-  "part_b_cp05_bounded_handoff": {
-    "authorization": "AUTHORIZED_AFTER_ALL_PART_A_PREDICATES_AND_CP04_AUTHENTICATED_READBACK_PASSED",
-    "final_package_readback": {
-      "candidate_commit": "e604992266f8b2ab1b2f5ddacdd062c8679dc5b1",
-      "cp05_subset_files": 26,
-      "manifest_sha256": "fcdf9390c8409cdd83fa97bab0a326f9c8c20a5cde87971abc7d746fbea1b504",
-      "parent": "f1b8e9b15865ae616d792c2380109dce220e585e",
-      "status": "PASS",
-      "tree": "caac318d4b8d9c0de90d89b12f925adfe99d9397",
-      "verified_files": 375
-    },
-    "record": "evidence/P8-CP04/directive-09-attempt-10/D09_CP05_CLOSEOUT.json",
-    "status": "PASS"
-  },
-  "schema_version": 1,
-  "separate_approvals_pending": [
-    "FINAL_DEPLOYMENT_AND_RELEASE",
-    "MERGE_OR_TAG",
-    "EXTERNAL_TARGET_ACCESS",
-    "PHYSICAL_COMMISSIONING"
-  ]
+  "schema_version": 1
 }

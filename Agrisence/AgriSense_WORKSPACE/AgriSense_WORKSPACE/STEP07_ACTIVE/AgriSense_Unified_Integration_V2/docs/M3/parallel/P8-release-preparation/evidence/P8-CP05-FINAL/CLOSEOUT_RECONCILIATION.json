@@ -1,0 +1,42 @@
+{
+  "checkpoint": "P8_FINAL_CLOSEOUT",
+  "completed_bounded_evidence": {
+    "F01_canonical_manifest": "PASS_403_PATHS_EXACT_MEMBERSHIP_MODE_SIZE_SHA256",
+    "F02_inventory": "PASS_153_NODES_15_EXCLUSIONS",
+    "F03_gate_traceability": "PASS_STATIC_G01_G06_J1_J6_MOD01_12_M5_01_05",
+    "F04_negative_controls": "PASS_15_INDIVIDUAL_CONTROLS",
+    "F05_causal_controls": "PASS_3_CAUSAL_COUNTERFACTUAL_CONTROLS",
+    "F06_self_contained_handoff": "PRESENT_WITH_BOUNDED_RESULTS_AND_PENDING_GATES",
+    "current_docs_matrix_validator": "PASS_STATIC_ONLY",
+    "production_inventory_verifier": "PASS",
+    "regression": "PASS_153_UNIQUE_TESTS",
+    "synthetic_backup_restore": "PASS_DISPOSABLE_FIXTURE_ONLY"
+  },
+  "disposition": "INCOMPLETE_PENDING_EXACT_PREDICATE_RECONCILIATION_AND_AUTHENTICATED_PUBLICATION",
+  "evidence_root": "evidence/P8-CP05-FINAL/",
+  "limits": [
+    "no CP04/CP05 acceptance",
+    "no M5/Gate SW/Gate FULL acceptance",
+    "no integrated backend gates",
+    "no installation or native recovery",
+    "no owner DB",
+    "no deployment or merge",
+    "no Central adoption",
+    "no physical actuation"
+  ],
+  "pending": "tested-subject freeze; commit and non-force push; authenticated remote readback; exact predicate reconciliation; independent Central review",
+  "predicate_contract": {
+    "evaluated_predicates": 0,
+    "exact_predicate_identifiers_and_definitions_available_in_current_task_context": false,
+    "required_predicate_count": 19,
+    "rule": "Do not invent, rename, reorder, or substitute predicates; absent evidence is not PASS. Obtain the exact original predicate list before asserting per-predicate states."
+  },
+  "required_acceptance_flags": {
+    "CP04_FORMAL_ACCEPTANCE": false,
+    "CP05_FORMAL_ACCEPTANCE": false,
+    "GATE_FULL_ACCEPTED": false,
+    "GATE_SW_ACCEPTED": false,
+    "M5_ACCEPTED": false
+  },
+  "schema_version": 1
+}

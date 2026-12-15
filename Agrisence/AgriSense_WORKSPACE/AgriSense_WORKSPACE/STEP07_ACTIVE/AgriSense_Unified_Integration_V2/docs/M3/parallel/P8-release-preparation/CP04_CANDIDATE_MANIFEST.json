@@ -15,6 +15,16 @@
     "tree": "9367f34d82eeb11c41491ae0592214856eeb15dc"
   },
   "checkpoint": "P8_CP04_CP05_BOUNDED_HANDOFF",
+  "directive10_reconciliation": {
+    "acceptance_claim": false,
+    "pre_directive10_manifest_snapshot": "evidence/P8-CP05-FINAL/CP04_CANDIDATE_MANIFEST_PRE_D10.json",
+    "purpose": "Refresh affected active path hashes so the unchanged original CP04 documentation controls can verify the current candidate workspace. This is not CP04 acceptance and does not replace the preserved pre-Directive-10 manifest snapshot.",
+    "refreshed_paths": [
+      "docs/M3/parallel/P8-release-preparation/HANDOFF_MANIFEST.json",
+      "docs/M3/parallel/P8-release-preparation/STATUS.json",
+      "docs/M3/parallel/P8-release-preparation/STATUS.md"
+    ]
+  },
   "directive_09": {
     "cp05_scope": "bounded documentation/evidence handoff only",
     "part_a_cp04_gate": "PASS; authenticated readback recorded in evidence/P8-CP04/directive-09-attempt-07/D09_CP04_CLOSEOUT.json"
@@ -226,21 +236,21 @@
       },
       {
         "base_blob": null,
-        "bytes": 6366,
-        "candidate_state": "new",
+        "bytes": 7841,
+        "candidate_state": "modified",
         "ignored_by_repository_rule": false,
         "mode": "100644",
         "path": "docs/M3/parallel/P8-release-preparation/FINAL_INTEGRATED_QUALIFICATION_TEMPLATE.md",
-        "sha256": "326d88344e14bcd941a88f56301b28087c4c304f5feb32608858885a8aa25c5a"
+        "sha256": "ead7ff1937749d53865f7d0a5cb9dfcca20d700292f35935c030786baf0fa136"
       },
       {
         "base_blob": "7bef9aca83d15e4d9927821dc60483c0a0954484",
-        "bytes": 42267,
-        "candidate_state": "inherited",
+        "bytes": 100468,
+        "candidate_state": "modified",
         "ignored_by_repository_rule": false,
         "mode": "100644",
         "path": "docs/M3/parallel/P8-release-preparation/HANDOFF_MANIFEST.json",
-        "sha256": "1a8faf8f86582a58b1ed67f765db16afcf724d125e3a4b1eab0196df6f4c898f"
+        "sha256": "0a52f2debcf77d84261f7ec01d4679e35916de3d99dac8353e4b3208f63ed79b"
       },
       {
         "base_blob": "741d77ad2017a2b6eb5f9f5106646da90753ce25",
@@ -334,39 +344,39 @@
       },
       {
         "base_blob": "eccd38d5b6a6e01f954c975023604c343959743c",
-        "bytes": 207830,
-        "candidate_state": "inherited",
+        "bytes": 223381,
+        "candidate_state": "modified",
         "ignored_by_repository_rule": false,
         "mode": "100644",
         "path": "docs/M3/parallel/P8-release-preparation/SOURCE_INVENTORY.json",
-        "sha256": "3b298b999ab1464ed35ed1ec713c2799209fd172987a0a9c982c6b41d536361b"
+        "sha256": "f1184170c9ce6818c55a0ca6eb79c534b57581ce68b5f256b7894c2bbb50820e"
       },
       {
         "base_blob": "29a757f6b5014824fddd4793c9783982d22cadb8",
-        "bytes": 10969,
+        "bytes": 1743,
         "candidate_state": "modified",
         "ignored_by_repository_rule": false,
         "mode": "100644",
         "path": "docs/M3/parallel/P8-release-preparation/SOURCE_INVENTORY.md",
-        "sha256": "ebc47bbb636547f7076e060718b2b2ac26d693bfe90e80d723ef84715fe15373"
+        "sha256": "3c738a729af3b4ee105d111b5c2f456c1fd3c6e2ebe00a9acdf2c939ea52de9e"
       },
       {
         "base_blob": "ffa4f18ed6cada312fdfd709981d165e88fcd061",
-        "bytes": 11671,
+        "bytes": 2324,
         "candidate_state": "modified",
         "ignored_by_repository_rule": false,
         "mode": "100644",
         "path": "docs/M3/parallel/P8-release-preparation/STATUS.json",
-        "sha256": "7ef6b312938c973d8aa13b8430934f0238ea8bd9c4118dbe5568b725ac1eee93"
+        "sha256": "8d60e111b64dcbab51164c36242b03d25b57513044f083eece7f8ae438ae09cc"
       },
       {
         "base_blob": "48eafdb1ab7e5e3ab10667adaa4f344937ec3c01",
-        "bytes": 3379,
+        "bytes": 3465,
         "candidate_state": "modified",
         "ignored_by_repository_rule": false,
         "mode": "100644",
         "path": "docs/M3/parallel/P8-release-preparation/STATUS.md",
-        "sha256": "146081a4af02ff527254fa375fbefae146ca11b621020ab91f8531292897b6ef"
+        "sha256": "c91985a1509db8bc2e10666a515f1e4a21c850cdc813b6e836d194f21b428a4c"
       },
       {
         "base_blob": null,

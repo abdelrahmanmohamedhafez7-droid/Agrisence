@@ -1,0 +1,10 @@
+Directive 10 bounded local commands (run from isolated recovery repository root):
+python scripts/parallel/p8_release_preparation/run_cp04_validation.py --project <project-root> --evidence <package>/evidence/P8-CP05-FINAL/regression-base
+python scripts/parallel/p8_release_preparation/run_directive10_controls.py --tests <project-root>/tests/parallel/p8_release_preparation --junit <package>/evidence/P8-CP05-FINAL/FINAL_CONTROLS.junit.xml
+python scripts/parallel/p8_release_preparation/run_synthetic_rehearsal.py
+python scripts/parallel/p8_release_preparation/validate_inventory.py --inventory <package>/SOURCE_INVENTORY.json --repo-root <isolated-repository-root>
+python scripts/parallel/p8_release_preparation/audit_handoff_manifest.py build
+python scripts/parallel/p8_release_preparation/validate_final_closeout_docs.py
+python scripts/parallel/p8_release_preparation/audit_handoff_manifest.py build
+python scripts/parallel/p8_release_preparation/audit_handoff_manifest.py audit
+Environment: /usr/bin/python, CPython 3.11.2; PYTHONDONTWRITEBYTECODE=1. No package installation, network service, database, model, hardware, or production operation.

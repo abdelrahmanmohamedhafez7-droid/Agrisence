@@ -1,0 +1,4054 @@
+{
+  "boundaries": {
+    "CP05_authorized": true,
+    "CP05_formal_acceptance": false,
+    "central_integration": false,
+    "deployment": false,
+    "final_M5_acceptance": false,
+    "merge": false,
+    "physical_validation": false,
+    "production_runtime_qualification": false
+  },
+  "branch_entry_subject": {
+    "commit": "629ea02f6af32b5ebeeaf288c84c258a7fed4a95",
+    "parent": "19648040635ee45b4d6f495fb492457848e160aa",
+    "tree": "9367f34d82eeb11c41491ae0592214856eeb15dc"
+  },
+  "checkpoint": "P8_CP04_CP05_BOUNDED_HANDOFF",
+  "directive_09": {
+    "cp05_scope": "bounded documentation/evidence handoff only",
+    "part_a_cp04_gate": "PASS; authenticated readback recorded in evidence/P8-CP04/directive-09-attempt-07/D09_CP04_CLOSEOUT.json"
+  },
+  "execution_ref": "refs/heads/arena/21be6054-agrisence",
+  "manifest_exclusions": {
+    "docs/M3/parallel/P8-release-preparation/CP04_CANDIDATE_MANIFEST.json": "self-reference; active SHA-256 and byte length are in the post-publication identity receipt",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/ACTIVE_MANIFEST_IDENTITY.json": "post-publication readback receipt; records candidate commit/tree and manifest identity after authenticated remote readback"
+  },
+  "manifest_kind": "bounded CP04 closeout and CP05 handoff candidate; not Central acceptance or production qualification",
+  "official_ref": {
+    "advance_authorized": false,
+    "must_remain_at": "629ea02f6af32b5ebeeaf288c84c258a7fed4a95",
+    "name": "refs/heads/parallel/p8-m5-release-preparation"
+  },
+  "repository": {
+    "name": "abdelrahmanmohamedhafez7-droid/Agrisence",
+    "repository_id": 1465939392
+  },
+  "schema_version": 1,
+  "scope": {
+    "allowed_namespaces": [
+      "docs/M3/parallel/P8-release-preparation/",
+      "scripts/parallel/p8_release_preparation/",
+      "tests/parallel/p8_release_preparation/"
+    ],
+    "candidate_file_count": 375,
+    "excluded_ignored_artifacts": [],
+    "files": [
+      {
+        "base_blob": null,
+        "bytes": 5319,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/ACADEMIC_REPORT_AND_DEMONSTRATION_PLAN.md",
+        "sha256": "4eed290ec4ef072287e14aef4ccfbfa77e946f0c609c548270dc78956b8d677f"
+      },
+      {
+        "base_blob": null,
+        "bytes": 6674,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/API_AND_INTERFACE_REGISTER.md",
+        "sha256": "1cf027ccc91e076c67023be75b58fae875d4da9cb3b5e7a0c329b8cdce000936"
+      },
+      {
+        "base_blob": null,
+        "bytes": 42512,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/API_ROUTE_INVENTORY.json",
+        "sha256": "2093076051c1878b643ea0c2dc289f5ceadec17d02c6c9596eff593b9efc1a6e"
+      },
+      {
+        "base_blob": null,
+        "bytes": 10184,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/ARCHITECTURE_SOURCE_REGISTER.json",
+        "sha256": "1ae43ec449bb1ce79f9294e48708f1005c8a896c1e680fb432073be12eefb6a2"
+      },
+      {
+        "base_blob": "d20aad0beae3b67a59f9f996810bf821365bcf8c",
+        "bytes": 6700,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/BACKUP_AND_RESTORE_PREPARATION.md",
+        "sha256": "1f53421efb6b718a31a418ccc81bc82d7b2e4fd603b1659afa3348d5abe56649"
+      },
+      {
+        "base_blob": "4cd903414d52d8ef9bf435dbced7717eeb7976dd",
+        "bytes": 3561,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/BACKUP_RESTORE_FIXTURE_QUALIFICATION.md",
+        "sha256": "ec40335b177e8d79da74739beea5ccd3abef3f7743fe806cc88d6be6a78cb2b9"
+      },
+      {
+        "base_blob": "03c5a50c01ca1513512d13c9e809c97d1139598d",
+        "bytes": 6996,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/CHANGELOG.md",
+        "sha256": "e63aa677f359fe5f3d12fcdb99adedba9c6905172489cde5c91baa8e7bf6864a"
+      },
+      {
+        "base_blob": null,
+        "bytes": 7151,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/CLAIM_TRACEABILITY.md",
+        "sha256": "590e989600a980e907650771bf8c1cc5368c4c7588405e715fe18b07b7650ca6"
+      },
+      {
+        "base_blob": "ee8532d31caa60c1974b547a85b344bf77d1b4ad",
+        "bytes": 19338,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/CP02_INSTALLATION_AND_STAGING_PREPARATION.md",
+        "sha256": "5897aa282b3529a91ef8384cd705b75109427ca10d12e559c1c2988c349e4edf"
+      },
+      {
+        "base_blob": "d980a541190408802ef435c163caab589fe01c49",
+        "bytes": 4656,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/CP02_R2_CORRECTION_MATRIX.md",
+        "sha256": "5ec4b62e826b023ab4406334e546a84ccb0003b0d242bda45acf95a87c80c190"
+      },
+      {
+        "base_blob": "15315b5ceaeac2e0ff9043f82b4fd9e241e22f0f",
+        "bytes": 9335,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/CP03_VALIDATION_REPORT.md",
+        "sha256": "bdc869299f74bf249877cb68fa050ccb3e4ae6e248d12b881f1773d0e37be8da"
+      },
+      {
+        "base_blob": null,
+        "bytes": 4719,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/CP04_DOCUMENTATION_INDEX.md",
+        "sha256": "743d9d476164b8ae20a066c1c0b359d18625d9a54fa046214f8963f5ef465271"
+      },
+      {
+        "base_blob": null,
+        "bytes": 129129,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/CP04_TEST_INVENTORY.json",
+        "sha256": "aad9783d99146edb7732c9cd5a9ace2e795a3d924a520478b2a61690ec9f14d9"
+      },
+      {
+        "base_blob": null,
+        "bytes": 4799,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/CP04_TEST_RECONCILIATION.md",
+        "sha256": "ebf5a58e113eeec5356ec6bdf0c861569661b955e906043354a9101037e5e470"
+      },
+      {
+        "base_blob": null,
+        "bytes": 4541,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/CP05_BOUNDED_HANDOFF.md",
+        "sha256": "545b744b4c30fac695b2f863cef1fa5966aea7735543bfddf62b9fda737a106c"
+      },
+      {
+        "base_blob": null,
+        "bytes": 7941,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/CP05_BOUNDED_HANDOFF_MANIFEST.json",
+        "sha256": "711b8aad086b43243627c437a06b53c08f2eed790958b24a60b293593e3f59df"
+      },
+      {
+        "base_blob": null,
+        "bytes": 7150,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/CURRENT_BACKEND_ARCHITECTURE.md",
+        "sha256": "a8ef8b7554079c767d492cd383e7f2314878f2f3b22da3ef9ccf6a0a38cba3d9"
+      },
+      {
+        "base_blob": null,
+        "bytes": 27968,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/DATA_DICTIONARY.md",
+        "sha256": "42c7a782c4302bc86f720bd47403d154cd9e769c99b93661f5461f1d3796fae5"
+      },
+      {
+        "base_blob": null,
+        "bytes": 3141,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/DATA_MODEL_OVERVIEW.md",
+        "sha256": "d3fa2e73c1f0d52ae19826ac1c7e62af3d3bca855b53da271df4352da34a0a21"
+      },
+      {
+        "base_blob": null,
+        "bytes": 172135,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/DATA_MODEL_SOURCE.json",
+        "sha256": "37d79d33bfcf6d8032140ea60759ad0fedefb954d4d04971b31ed2589220b9b1"
+      },
+      {
+        "base_blob": null,
+        "bytes": 6366,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/FINAL_INTEGRATED_QUALIFICATION_TEMPLATE.md",
+        "sha256": "326d88344e14bcd941a88f56301b28087c4c304f5feb32608858885a8aa25c5a"
+      },
+      {
+        "base_blob": "7bef9aca83d15e4d9927821dc60483c0a0954484",
+        "bytes": 42267,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/HANDOFF_MANIFEST.json",
+        "sha256": "1a8faf8f86582a58b1ed67f765db16afcf724d125e3a4b1eab0196df6f4c898f"
+      },
+      {
+        "base_blob": "741d77ad2017a2b6eb5f9f5106646da90753ce25",
+        "bytes": 11031,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/INTERFACE_REGISTER.md",
+        "sha256": "d9c2da69022cf742c074e9fef36947601738c2877dd6b5ee83eaee9b46cc8426"
+      },
+      {
+        "base_blob": null,
+        "bytes": 6345,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/J1-J6_QUALIFICATION_TEMPLATES.md",
+        "sha256": "daf32b6ca8af8a6fc53584d2dfab7ae2ca0a55579e32d3616f44c0ec00edc13f"
+      },
+      {
+        "base_blob": null,
+        "bytes": 5414,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/MODULARITY_MOD01-MOD12_QUALIFICATION_TEMPLATE.md",
+        "sha256": "dbe4ff7702f6ad7ff78d4ccbbd9a3f92cf066da9e4a38e272380b15d1f9ca0db"
+      },
+      {
+        "base_blob": null,
+        "bytes": 7443,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/OPERATIONS_RUNBOOK.md",
+        "sha256": "e3d6d025148d0dd41390c3b4573f57ae4116cce943f0ccdb2c99fcdee42edb64"
+      },
+      {
+        "base_blob": "f7f9f32498716ca33c4484fe3b46b4cac0485710",
+        "bytes": 1369,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/PATH_ALLOWLIST.md",
+        "sha256": "8020a1b5fb119a47926d06bf683546ad6603134568c6007e488fd206dd189294"
+      },
+      {
+        "base_blob": "d3633b85b7114bd2c1be8c9586dcf3bf0b71705b",
+        "bytes": 2714,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/RELEASE_MANIFEST_SCHEMA.json",
+        "sha256": "54373e6a500844c6225c525d1bf1c70622f6a53b9ac7443a21e864b3b5ffbe94"
+      },
+      {
+        "base_blob": "b130b754a7400f32ba6025a185b9ec263ae871de",
+        "bytes": 3836,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/RELEASE_VERIFICATION_GUIDE.md",
+        "sha256": "31161f45c36287e746d0286d046aa5c445bee9eeec218d00c4702ee2a2c1110f"
+      },
+      {
+        "base_blob": "93858b79dfe7ce5557368c05c94be6348fc2caf2",
+        "bytes": 12039,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/REQUIREMENT_MATRIX.json",
+        "sha256": "94d14159b22c71af5a89427d171f16ae601ae19724d3e8605a228cd802577520"
+      },
+      {
+        "base_blob": "63437895a03d0bc38ade7a4d1a1109b383e07b74",
+        "bytes": 3575,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/ROLLBACK_AND_RETENTION_PREPARATION.md",
+        "sha256": "02dcd1760a7beed2ede552f1c33afb04a0a5e9cc8985eca03efc66c432488dd8"
+      },
+      {
+        "base_blob": null,
+        "bytes": 6676,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/SCIENTIFIC_MODEL_RULE_INVENTORY.md",
+        "sha256": "39e0664b3ed2c3472281570e2d3ed4119998b912f7df7504fb9f763b8923b3df"
+      },
+      {
+        "base_blob": "eccd38d5b6a6e01f954c975023604c343959743c",
+        "bytes": 207830,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/SOURCE_INVENTORY.json",
+        "sha256": "3b298b999ab1464ed35ed1ec713c2799209fd172987a0a9c982c6b41d536361b"
+      },
+      {
+        "base_blob": "29a757f6b5014824fddd4793c9783982d22cadb8",
+        "bytes": 10969,
+        "candidate_state": "modified",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/SOURCE_INVENTORY.md",
+        "sha256": "ebc47bbb636547f7076e060718b2b2ac26d693bfe90e80d723ef84715fe15373"
+      },
+      {
+        "base_blob": "ffa4f18ed6cada312fdfd709981d165e88fcd061",
+        "bytes": 11671,
+        "candidate_state": "modified",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/STATUS.json",
+        "sha256": "7ef6b312938c973d8aa13b8430934f0238ea8bd9c4118dbe5568b725ac1eee93"
+      },
+      {
+        "base_blob": "48eafdb1ab7e5e3ab10667adaa4f344937ec3c01",
+        "bytes": 3379,
+        "candidate_state": "modified",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/STATUS.md",
+        "sha256": "146081a4af02ff527254fa375fbefae146ca11b621020ab91f8531292897b6ef"
+      },
+      {
+        "base_blob": null,
+        "bytes": 7319,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/TARGET_INTEGRATED_ARCHITECTURE.md",
+        "sha256": "33a78d55c003953ca2920dfb579a094904e5b73f22ec120240b9948aff517ba3"
+      },
+      {
+        "base_blob": null,
+        "bytes": 1455,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/diagrams/A_overall_product.mmd",
+        "sha256": "b6362b56b72d498768159ecf3e5cc19389d66b63bfbdd4b657498c6c89c7ba32"
+      },
+      {
+        "base_blob": null,
+        "bytes": 1179,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/diagrams/B_current_backend.mmd",
+        "sha256": "e0bcb5036bdc36ff62bd94ccb480b7467b2017cf7881353eb1b4eebebd285a8a"
+      },
+      {
+        "base_blob": null,
+        "bytes": 1693,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/diagrams/C_target_integrated_architecture.mmd",
+        "sha256": "c1a44e654e759c86dbf6d6cd866d96bdc9f4c7e226813bbf30191905dfda19e8"
+      },
+      {
+        "base_blob": null,
+        "bytes": 1248,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/diagrams/D_api_authority.mmd",
+        "sha256": "11a273b4dabf252cf5d3a780fead5aa859fc6460117177d80f5e19bb2b884c53"
+      },
+      {
+        "base_blob": null,
+        "bytes": 1159,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/diagrams/E_models_rules_workflow.mmd",
+        "sha256": "5db8cf2d89c3de523252430b6935fb2c11d837b99f2aac619453182fc852ad3f"
+      },
+      {
+        "base_blob": null,
+        "bytes": 877,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/diagrams/F_autonomous_worker_lifecycle.mmd",
+        "sha256": "3859f06f7c2b05e08f8ef1ae2173deb3ae63e1e47812b5e7b0a81567a1859ac9"
+      },
+      {
+        "base_blob": null,
+        "bytes": 1003,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/diagrams/G_telemetry_command_result.mmd",
+        "sha256": "312acb3217c2ac053b5c295cca1e387c6a5e8c1c6386fa977023f559708a68b9"
+      },
+      {
+        "base_blob": null,
+        "bytes": 902,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/diagrams/H_camera_capture_inference.mmd",
+        "sha256": "b4d4694c78158b08dcd2fb0ec723b140973319d353c4d59329c22ee80b78d237"
+      },
+      {
+        "base_blob": null,
+        "bytes": 1029,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/diagrams/I_alert_delivery.mmd",
+        "sha256": "8b7169294e76aded4bed5cfd713f2ec7b7a6579c97d365d39c5fd471197121c2"
+      },
+      {
+        "base_blob": null,
+        "bytes": 987,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/diagrams/J_deployment_runtime.mmd",
+        "sha256": "b7fc9ee3409fcbba84b4a76f8f71b5163f27838b0c9b023c750a2f6b643136e4"
+      },
+      {
+        "base_blob": null,
+        "bytes": 1111,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/diagrams/K_backup_restore_rollback.mmd",
+        "sha256": "6a91c009e1df8c3d8fb615cf99639828c6905286f2e217e3b542fe9331a9c4c0"
+      },
+      {
+        "base_blob": null,
+        "bytes": 952,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/diagrams/L_F02_registry_ingest_model.mmd",
+        "sha256": "9adc8067ead3ff40723fee2d885ee752e4536c45920a0e67b500076f7a9d75bb"
+      },
+      {
+        "base_blob": null,
+        "bytes": 568,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/diagrams/M_F02C_projection_model.mmd",
+        "sha256": "0e79fc5d1d0650842c740645c6c6a699d3a5706507e5d5cdd1abdee9ce793bd4"
+      },
+      {
+        "base_blob": null,
+        "bytes": 829,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/diagrams/N_F03_command_ledger_model.mmd",
+        "sha256": "29da126f400795c4d4b88275d7ee842e8fec94f1a05e31bae4abfbc3e3cc6993"
+      },
+      {
+        "base_blob": "fbce6d78117f41c9f37c386b51ca8464e718f0fe",
+        "bytes": 2163,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/causal_controls.json",
+        "sha256": "1ad922a37059dad6a17aa01be870eba1fdffe3261bf056cd41ec9674508dabe9"
+      },
+      {
+        "base_blob": "188afdf88b9eaa9b717e0922925a618310040142",
+        "bytes": 2666,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/causal_controls_driver.txt",
+        "sha256": "cd38eb624b6839452cbe710681aa17614c00756b1d404bcdc61b04594fdb6727"
+      },
+      {
+        "base_blob": "85e1bb65a6c9c56b98b506a3e0d3feaf5f347814",
+        "bytes": 1376,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/classification_audit.json",
+        "sha256": "25d788f6b0bfa05473035700ce341718cdcdb178f699a7186abbb52e51cb6e82"
+      },
+      {
+        "base_blob": "833aabf9645ca7f38356dfc572328e519861b0bd",
+        "bytes": 5411,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/continuation_preflight.json",
+        "sha256": "8f9494630bbfa200c29f93e9eacbc270223a9d663fff3567a625ac03b1314308"
+      },
+      {
+        "base_blob": "8a92e33e5accade589720c98e057297362fd43dc",
+        "bytes": 5390,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/failed_attempts.json",
+        "sha256": "ce6de4bf6ba7aa937e6adad3b07b01dda1340668fb0ecfe05a3c8c10d46ae918"
+      },
+      {
+        "base_blob": "ebbc36594ba5f84b535752d2cc87e73398b3c472",
+        "bytes": 5356,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/junit.xml",
+        "sha256": "852656cff776cca5575369a7f4565c7aa8a41ec9bad6a9f9e4e5113b48407af6"
+      },
+      {
+        "base_blob": "057b92653351511ff3164a9b83dcedc62b6a4855",
+        "bytes": 8016,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/pre_r1_candidate_snapshot.json",
+        "sha256": "e7c1176732d14e24bbd70c227646e5edbf031fb57d9d03868cde658510863868"
+      },
+      {
+        "base_blob": "9a7ef44b1fce602f179ce58d69a4370f2f606520",
+        "bytes": 348160,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/pre_r1_candidate_snapshot.tar",
+        "sha256": "8813ab1a980b09c816107c408de306f2810bbbe34566dcf7dd90e1853d9e958e"
+      },
+      {
+        "base_blob": "9f10b19b5315bd7c6f64bd4c15470ae167fa6570",
+        "bytes": 681,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/production_inventory_validation.log",
+        "sha256": "2ed558d44dc8b38a724169201c19a7d2a749351d9b439ff9331d0ec610dbe014"
+      },
+      {
+        "base_blob": "fb6fd8e4d83a7ddad287f0d1b7e9e051dcb4aec6",
+        "bytes": 3766,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/publication_observation.json",
+        "sha256": "2ec219148ba54b7a474dc15f15696401021247b1c93da604ef1daa6b4aad33e0"
+      },
+      {
+        "base_blob": "e7ea7311ca5b0ce032c8bfd520b0c75427021f3f",
+        "bytes": 2628,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/recovered_evidence.json",
+        "sha256": "72c252149b988478e8c7ea9fd0ca3672861bb090d8c2d13918b40c50b7be029c"
+      },
+      {
+        "base_blob": "f24664b61c01b1d0908c03fa91c3bb4830cf7dde",
+        "bytes": 4437,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/run_identity.json",
+        "sha256": "c670060ec62a302dd5b8f2dcfaf2069a509df94d2ad1f3bdbf6ef950738fa447"
+      },
+      {
+        "base_blob": "40d597c02a36c68490017c8e3746517f40abb732",
+        "bytes": 2790,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/test_collection.txt",
+        "sha256": "1da5fda2b4cc0b614fc840b3c7fd2594f0465ff53b4c97de140aa58ee6101cb6"
+      },
+      {
+        "base_blob": "e2838f5e062ff1b55aaa6b7bc43adf6826d201ea",
+        "bytes": 4304,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/test_console.log",
+        "sha256": "9128e387383714c11d7af0a35300ad51ce043017955bfd4c463eabd059cd354c"
+      },
+      {
+        "base_blob": "98aa4fa49737dee7b788c6b5636605f3761f779f",
+        "bytes": 29835,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/HANDOFF_MANIFEST_CP01.json",
+        "sha256": "690e4902458ff04259140133258f3ea235ef5df1abb4a8efabe98a89afcfd69e"
+      },
+      {
+        "base_blob": "e4f4eea5acb4f49152249ca32b980599215d2f60",
+        "bytes": 2902,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/INDEPENDENT_ACCEPTANCE.json",
+        "sha256": "3db56bc13f9d370910de5b74b7bfc41f1123f7b027ac72ea769fcbe093f91ed7"
+      },
+      {
+        "base_blob": "f0dc9873b8e88c7e36d2169d51c7abdb31ba8194",
+        "bytes": 9371,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/REQUIREMENT_MATRIX_CP01.json",
+        "sha256": "369e895bd94958ea1ad7ae2c6f614f24bedad009d51d5540fa19fc9b8e97186d"
+      },
+      {
+        "base_blob": "9bfc1c0dcb2eb6ac351db611ddb8536f41ffd98a",
+        "bytes": 115558,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/SOURCE_INVENTORY_CP01.json",
+        "sha256": "fe3357b8ec7e9ff4b5f20b611072c5cc953ec8ec672ebf5991f375ffe24dd3e1"
+      },
+      {
+        "base_blob": "b4237f42e70e20bff968d6b95bc86b078f7f969b",
+        "bytes": 49181,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/dependency_pins.json",
+        "sha256": "3e8e94b49b94cf600abfa9b9c5df7058f0984dfee0e4f408590f67c2b134af9f"
+      },
+      {
+        "base_blob": "205fb9b3b491f196ed03a982cff08ead204d8d08",
+        "bytes": 4843,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/entry_receipt.json",
+        "sha256": "2629dcfddf24bb263e321659aae27ad4751d5cda4416e9e0ee924eec0e96e6ba"
+      },
+      {
+        "base_blob": "08bd4976594bc71b0de1bd4f354e40abe45cfed1",
+        "bytes": 3452,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/environment.json",
+        "sha256": "ac1cde0409c8effc08dc8824671f5a6af8666acb5f5ca01367c85e585790c8fd"
+      },
+      {
+        "base_blob": "f7b36fba9de08caa7dd0ad642f33783367289fd6",
+        "bytes": 7419,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/failed_attempts.json",
+        "sha256": "8debc60e23eda2f3d94a3bce97d69fac69e8e2ed8f455a40b37bccd08c5c9376"
+      },
+      {
+        "base_blob": "c66675b46a10ffd4d4b141f7b5e40cd0f1053741",
+        "bytes": 570,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/inventory_positive.log",
+        "sha256": "cc9a1546bf5abecfbf4bda9cb98c8067d003236cb58d7db8884d9aaf2c793a13"
+      },
+      {
+        "base_blob": "1114c4fc5ee307d2b678045bf92025833f3995f1",
+        "bytes": 4308,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/junit-attempt01.xml",
+        "sha256": "0d0456d7d610a47064ff77b6092726008e10c66ac1e59637cfa1bc9eea394b36"
+      },
+      {
+        "base_blob": "d4424e427e5bc9031572f5ba4ee126036ebd3c97",
+        "bytes": 4827,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/junit-attempt02.xml",
+        "sha256": "9a7beeea57df733582c7078855694377b3f673a0eea223e827632b9873465dac"
+      },
+      {
+        "base_blob": "17897637cb6766f635b39b1710c7f2e7724f3b9d",
+        "bytes": 4052,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/junit.xml",
+        "sha256": "fbf7517e578bbc07495f46b299d33e5c990636daba831bd820328d7deafe3d43"
+      },
+      {
+        "base_blob": "966b135bb7d3be25c978abc608cab76583420d76",
+        "bytes": 518,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/manifest_identity.txt",
+        "sha256": "1293572ad89e0b1dac7526814a674c79be9eacf92cc022417203abe47792310b"
+      },
+      {
+        "base_blob": "f7f8ecbc6fe7c07aa1fbf9031a2b1cb40292cd7c",
+        "bytes": 5306,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/negative_controls.json",
+        "sha256": "f13f2d25d1a0c91aaae33245b2a40df42d2e729976bf5afeca124cf0c03158f4"
+      },
+      {
+        "base_blob": "e4567695e42de773cc36cfe0a921048898542741",
+        "bytes": 3444,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/pinned_lane_identity.log",
+        "sha256": "aefc77879ae7dbc9cfa5eade372f2ccba9b6a571b72c0d454ca9d31cedaac6da"
+      },
+      {
+        "base_blob": "dcecf6bcc2244225bc555081f10e54795844963b",
+        "bytes": 956,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/protected_refs_before.txt",
+        "sha256": "8b960211f29f6ccaf18797d23cb0d99f204e8381291a7da705c66c14ce960c27"
+      },
+      {
+        "base_blob": "01d1a8bfdc9e026f5073a02337a234a3c69b41da",
+        "bytes": 709,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/publication_preflight.json",
+        "sha256": "a0131fee4d5629a7eb4b50ca4370143be1773a6813d739a41f16a69897226a20"
+      },
+      {
+        "base_blob": "33df85cb05b24bd9c3a6d98fea968532022b9506",
+        "bytes": 135,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/repository_readback.json",
+        "sha256": "9356eccbd13d9ea118767b3e3f8daa6d6f7a099d8804a8fe0c074557a72b4a0c"
+      },
+      {
+        "base_blob": "c063798f9718783e8556514f1b154f8c368a4775",
+        "bytes": 1053,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/source_discovery.log",
+        "sha256": "2e7d0aa5621984b1dc43ee9ebbbebab617b0d233c07fba1821165f05189fce44"
+      },
+      {
+        "base_blob": "c66675b46a10ffd4d4b141f7b5e40cd0f1053741",
+        "bytes": 570,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/source_identity_verification.log",
+        "sha256": "cc9a1546bf5abecfbf4bda9cb98c8067d003236cb58d7db8884d9aaf2c793a13"
+      },
+      {
+        "base_blob": "4e4732e49ad0e952e46c05cd76578391175895e7",
+        "bytes": 2898,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/test_collection.txt",
+        "sha256": "0a5e805c955dcdc99fd1b13907d6331f7fa77aa67d74a31aea4fc2b0f9b9e9cb"
+      },
+      {
+        "base_blob": "a36d65304ee04b6e4ac49be24dcd5e8ebb758895",
+        "bytes": 3289,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/test_console.log",
+        "sha256": "cf8221c744b8823ed05453d19bd87dee4a3f740f06322f6c192eb007bf0a4fe3"
+      },
+      {
+        "base_blob": "839d4d2e23b9caeb60d65be03a933d8e3c926564",
+        "bytes": 4456,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/test_console_attempt01.log",
+        "sha256": "698a95d94d57d567d3ed0bd453afd8ded64ea15a17b84df0c5bed39c6121cee9"
+      },
+      {
+        "base_blob": "4baa872190e644aeb4acd0b2e82dad332127ea02",
+        "bytes": 4834,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/test_console_attempt02.log",
+        "sha256": "9825739ebb2033ad7dbf26c8267d547fe9aeb43e04d2d4f182edd85515ae7907"
+      },
+      {
+        "base_blob": "215b0dcce5fa45b5031d2c2036b821546ddaf543",
+        "bytes": 8597,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R1/CONFIGURATION_SOURCE_REGISTER.json",
+        "sha256": "dc60bffab2a7bc53ee9ef4b01afaee360c1cdb52227c4aea6fc09c4730b0878d"
+      },
+      {
+        "base_blob": "646b050091eef45b24c14315b540af5a337a6f38",
+        "bytes": 1374,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R1/PUBLIC_REPOSITORY_SENSITIVITY_REVIEW.json",
+        "sha256": "a438c40f240254853b15f1040fbfeb5a05103a9a1e356903023ef339d3a33810"
+      },
+      {
+        "base_blob": "e3d643f2adf70ebf4ea5586227c27eee0f278da2",
+        "bytes": 2023,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R1/R1_EVIDENCE_MANIFEST.json",
+        "sha256": "e0c524a6ce2c0670394f736d2c750ca9918b458c254c4b1706c62af8d64b208f"
+      },
+      {
+        "base_blob": "d8442907b6fb0a9bcf51d1dad702e88ea24a25c9",
+        "bytes": 4023,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R1/R1_EXECUTION_RECORD.json",
+        "sha256": "8f7015f71beb2706c5169281b66017aa57f9cb43fea6057e2dd59350efe0cfd1"
+      },
+      {
+        "base_blob": "5ba5ddf3b8f9b06460c32ba0f5bfd4f3985fb2c8",
+        "bytes": 715,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R1/configuration_controls.json",
+        "sha256": "b237dbe48e3ff3af1327c5b03cb810eaaa3fa6c9ba3ca80bb7e6ce9e08792f06"
+      },
+      {
+        "base_blob": "f47e3c91a90fe5324c62da044e65be249f5bf030",
+        "bytes": 6888,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R1/cp01_regression.console.log",
+        "sha256": "3043762158a5f6b79826de49c67cc13efc35eeaa86d75fe8d8451fb7ade8dfce"
+      },
+      {
+        "base_blob": "54d60a8b5045f6f94b1a458ad9b2f6fd1bb6e5c3",
+        "bytes": 5357,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R1/cp01_regression.junit.xml",
+        "sha256": "fec215a976369ebd8100714a2328e65383accb00e869f1aade014399aaba1afd"
+      },
+      {
+        "base_blob": "d00491fd7e5bb6fa28c517a0bb32b8b506539d4d",
+        "bytes": 2,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R1/resource_preflight.exit_code",
+        "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+      },
+      {
+        "base_blob": "06b83057d171c623f3023ffbbd2188be8ecae621",
+        "bytes": 2997,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R1/resource_preflight.json",
+        "sha256": "f3217cffd79fb1db4d7340e458f10e5cc2bf3683b02de8c5e4b32049e23cad38"
+      },
+      {
+        "base_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "bytes": 0,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R1/resource_preflight.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "base_blob": "e4bb80f83dc2d079ee564bd7f52bf7678a94d86f",
+        "bytes": 7368,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R1/staging_tests.console.log",
+        "sha256": "22f48710333c3c85d8fa9abda7dd5641897e749e88839e40b8a0db75db16970e"
+      },
+      {
+        "base_blob": "659bfb25ecaa9e117f112b817837afa83a0035b0",
+        "bytes": 5358,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R1/staging_tests.junit.xml",
+        "sha256": "db9e6cf3d9428b60c076f8886d2419c3c91603bac1f08523a46daa4a95b85e20"
+      },
+      {
+        "base_blob": "b3ab46d05f5a52235c1cbf9e6fffed271b1f63ac",
+        "bytes": 395,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R2/ACTIVE_MANIFEST_IDENTITY.json",
+        "sha256": "ae809cbc6cbcaf7e6a8cea47e8c3b05a21ac8c7944423b14ac65e3a5a047ea49"
+      },
+      {
+        "base_blob": "3934f44435ac50250170124291f8ac0b1c0de7bd",
+        "bytes": 175,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R2/CP02_RECORD_INVENTORY_VALIDATION.log",
+        "sha256": "dd60bcc4b1a7b599a704f1a1da057dee2211c67a8bd2e7613bf300903a65f0ad"
+      },
+      {
+        "base_blob": "283b8ec3483683179f3511089287e4ad6a03c21a",
+        "bytes": 15359,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R2/CP02_RECORD_RECONCILIATION.json",
+        "sha256": "42064dc637a8398d765b489a0f372501c831ebb6389edcd80db4768d3424ea61"
+      },
+      {
+        "base_blob": "62c12d22867906a68a079ab816fcd6064bdaedaf",
+        "bytes": 2345,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R2/INDEPENDENT_CENTRAL_FORMAL_ACCEPTANCE.md",
+        "sha256": "c7d84f4b6d06cceb5baa50f91ced9c9ce9d6ae14bee6c0eb268bc9eb6a81cd27"
+      },
+      {
+        "base_blob": "13bdea8168b9f0c06e1c7fe33606dafd0585ed3e",
+        "bytes": 4450,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R2/INDEPENDENT_CENTRAL_TECHNICAL_ACCEPTANCE.md",
+        "sha256": "260eff08dba1b6db2509ce533275c9a3d1534304a48bec7b87fcbacfd47a90af"
+      },
+      {
+        "base_blob": "d9b68b45ae5f7d65e6a05bc78e2f488937309b3b",
+        "bytes": 1154,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R2/PROTECTED_REFS_BEFORE_CLOSEOUT.txt",
+        "sha256": "aca89c20f9be4bd650e97a4f6d348b7ee8f54350950cbe5940c9416b27d9ef86"
+      },
+      {
+        "base_blob": "ebc7b8cb105da3a54fd9446f943ee57c429b0726",
+        "bytes": 1654,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R2/PUBLIC_REPOSITORY_SENSITIVITY_SCAN.json",
+        "sha256": "c7c2cac52d522f4b4a8aea18197440ee1272f08659cdc781ffc114100a64817a"
+      },
+      {
+        "base_blob": "4c0f7c66c79bfd704fb1c68fb549e75690476f65",
+        "bytes": 2820,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R2/R2_EVIDENCE_MANIFEST.json",
+        "sha256": "2f65cb9029b5e31cdbc16d2cef5a737eaa53da8809ac0acbeb3814545d9d893c"
+      },
+      {
+        "base_blob": "9f56e656f7a1d557fbcf28bad1987404861fb2d5",
+        "bytes": 6004,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R2/R2_EXECUTION_RECORD.json",
+        "sha256": "a2a17c9aabd62906cd20c2068fa11cb01a6ce531b157b461a599cf9aa1f064ba"
+      },
+      {
+        "base_blob": "5850c32784b74232dd577fcd884f2b7c957074b6",
+        "bytes": 1689,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R2/README.md",
+        "sha256": "b3cd47323e3b18245449b98c4c4766365391a378f1f4374dc79a6ffdc0a7f62a"
+      },
+      {
+        "base_blob": "df10aea81b16b491ca50b548d55b952b9d0edf25",
+        "bytes": 1044,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R2/causal_controls.json",
+        "sha256": "9bc9fca4e6dda98f682e86bd68959233cc4df71bc97620a5fb7e1213e9186bb5"
+      },
+      {
+        "base_blob": "1a97a4a34273ddd055755214d0518dfcc13af8d8",
+        "bytes": 26615,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R2/configuration_register.json",
+        "sha256": "61397492695ad5ed882f186ad67b961f4d9c82ae7de30fadde772a3ca0b602fa"
+      },
+      {
+        "base_blob": "a06241a46bee5ea3cdcf5fa103fc41a44c541ffc",
+        "bytes": 622,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R2/cp01_regression.command.txt",
+        "sha256": "12b2b4d1b8e0e05f6f8f6784e7657f74c5e34d9a377c1b8e9eab7fbb3481953f"
+      },
+      {
+        "base_blob": "714ad78de7bf3395e454f8fc903697ee3bb0adb3",
+        "bytes": 6909,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R2/cp01_regression.console.log",
+        "sha256": "03c234a306ac8ba1f7ce70177ea364bad052a50abd6bd849484861d232d14039"
+      },
+      {
+        "base_blob": "573541ac9702dd3969c9bc859d2b91ec1f7e6e56",
+        "bytes": 2,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R2/cp01_regression.exit_code",
+        "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+      },
+      {
+        "base_blob": "dc2e3cddc0f4dd0c5784a85aced35a0c56415e19",
+        "bytes": 5357,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R2/cp01_regression.junit.xml",
+        "sha256": "3e161899bfc9fe0c2a147c86bb5924d1817c7f71fbc0da8d515442e8789d0d36"
+      },
+      {
+        "base_blob": "9f6716b8ef5f763ebb8866755c59127af7a1e8a8",
+        "bytes": 618,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R2/focused_tests.command.txt",
+        "sha256": "a4c57b23891b951c4b97d38efcf722903d2a362c0fabbf5b2b306aa8e49cad8a"
+      },
+      {
+        "base_blob": "00625dc57f4eab08fe43775d0c23d31d91e96fb7",
+        "bytes": 10403,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R2/focused_tests.console.log",
+        "sha256": "327db4b494b6d4fd7e91eebca603ae8d2df7d58759f3c81f9615c9a04a1b9855"
+      },
+      {
+        "base_blob": "573541ac9702dd3969c9bc859d2b91ec1f7e6e56",
+        "bytes": 2,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R2/focused_tests.exit_code",
+        "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+      },
+      {
+        "base_blob": "cb2f60ff6c69ef9db15f0367007b6785fd035409",
+        "bytes": 7602,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R2/focused_tests.junit.xml",
+        "sha256": "b92ffc2e3e625ef7286808df855b8370c73387269ebc8c6e61fdf8e9dc3b3dca"
+      },
+      {
+        "base_blob": "75a9e5ae3cca33820cfe747ab196bb7fb704dc3d",
+        "bytes": 222,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R2/runtime_observations.command.txt",
+        "sha256": "4563bd581805f27bdd0a8b35a86ee5b59c8d6fd1e575e26a7a3edceb77d9d79d"
+      },
+      {
+        "base_blob": "94f1ca5b52710e2b3bf38630128471f8e52a2df8",
+        "bytes": 6805,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R2/runtime_observations.json",
+        "sha256": "1c7fdb1b85227d1c9c8eca065eaf92d34e75fdf927a189a91a7adc19e778eba6"
+      },
+      {
+        "base_blob": "93b20c096c6391679dcf74ada4f09b78ce4955a8",
+        "bytes": 235553,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/AGRISENSE_NEW_CENTRAL_MASTER_HANDOFF_20261211.md",
+        "sha256": "3013e429f08edce9bbd54e3af6df6c496fab397c91abd821700dc06fe8219904"
+      },
+      {
+        "base_blob": "865cc1ecddd6757dacf6216295a167e5b888f563",
+        "bytes": 6190,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/P8_CP02_REQUIREMENTS_MATRIX.json",
+        "sha256": "ede9b9d308d2c6c86eae64d3e118013832bef96731736ad613e818498598f770"
+      },
+      {
+        "base_blob": "5b79de0234f5dc286d311b1b69aab0831969d57d",
+        "bytes": 1017,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/SUPPLEMENTAL_HANDOFF_IDENTITY.json",
+        "sha256": "53c41401ff1e384e179752ea33d5419a60fac477ceacdc1d3f5beda07e0421d8"
+      },
+      {
+        "base_blob": "7514a02785c6c086f36333710fde4746f442aac6",
+        "bytes": 6671,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/TEST_EXECUTION_RECORD.json",
+        "sha256": "6dc1d9f0cdb5e5f898228177b8880109f55ffb3eaf76d046c8e4a33c34ccc443"
+      },
+      {
+        "base_blob": "a4aabc247169f1496d03e2873d209a3b42f7dc63",
+        "bytes": 1377,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/cp01_regression.console.log",
+        "sha256": "9cefe2542cca853d9369b4346af9dcae547dd62ce2fe67e53dfe2f0c045262fe"
+      },
+      {
+        "base_blob": "b104aab032546a5537ca5c815342fe20532bd6de",
+        "bytes": 1086,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/cp01_regression.junit.xml",
+        "sha256": "dcf078e53536748727ceb293e89fa6ab0fc4822e8706a69e985c99b095c2e392"
+      },
+      {
+        "base_blob": "23dfa4c652cce7fd7c906fb3dae0efe814be16fa",
+        "bytes": 6798,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/cp01_regression_attempt02.console.log",
+        "sha256": "348a6d8cc0c8c8d0dce0830fe219067dd81624c25d120cef9416dfda6601ab7f"
+      },
+      {
+        "base_blob": "fbdb541565465850c4953d64b6784fa2f1a9a3ed",
+        "bytes": 5357,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/cp01_regression_attempt02.junit.xml",
+        "sha256": "ede9812151f5be0815f89c35b30e762b77479653d43ceac9b598206604579e22"
+      },
+      {
+        "base_blob": "7a429cbae6f834ae3f3540927e5724be242ef4a1",
+        "bytes": 6794,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/cp01_regression_final.console.log",
+        "sha256": "95e98a83ae09f00fcb6574ddc00ae3d90a90218ff3723148fb1a571866eca081"
+      },
+      {
+        "base_blob": "930cae6f5e95c44c3077d7cdedf1e5fc6c30dc71",
+        "bytes": 5357,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/cp01_regression_final.junit.xml",
+        "sha256": "051239bbaee36b0472c4bdad0e543cdcdcfa15acd9c5c9604ebc220f6a386305"
+      },
+      {
+        "base_blob": "476ad7f65d3221cd87a560c2b08fc94e8c3cbaca",
+        "bytes": 459,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/manifest_identity.txt",
+        "sha256": "9dac67c016f97f4cad476ae121b5e1e2fdf2803c4b909991abddf43eae913189"
+      },
+      {
+        "base_blob": "f6b0de1a026bf22834cdb3f7ac2cb3a477ab327b",
+        "bytes": 175,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/production_inventory_validation.log",
+        "sha256": "ce94dfdd9c359ea63f0d59583d24ef67de85602190e78d2b03da91d50297f5ac"
+      },
+      {
+        "base_blob": "d008e6df0954694b88a4d80b7b2d3d7b212ab181",
+        "bytes": 4148,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/publication_preflight.json",
+        "sha256": "3ec78bb36bbf05a7a2213cdea7b71893c87b20f514b4e9dcb61bf5fc98112573"
+      },
+      {
+        "base_blob": "5012ead91aa63629c5132276f1b680f67fc48ecf",
+        "bytes": 958,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/resource_preflight.command.txt",
+        "sha256": "a63ed3d1c3057299c824113e709f02b3c25373dd79703cb6806bc6287f4f1199"
+      },
+      {
+        "base_blob": "dea8fcb1f40fc56c8974c480b05915ec325939d3",
+        "bytes": 2507,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/resource_preflight.json",
+        "sha256": "4a52e0e517e01d1bb37f84e3346468369808d4f6d33d40b0751489700bb34652"
+      },
+      {
+        "base_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "bytes": 0,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/resource_preflight.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "base_blob": "4a0c9c5d939913daf52b78659c728832615dc0d6",
+        "bytes": 20406,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/staging_tests.console.log",
+        "sha256": "81bf3cc56c3e0fdd360abf3a0f77569148f4db0eefaf68e853f2a32be6ab1540"
+      },
+      {
+        "base_blob": "e41aa5096bbaca5df38bcaa80095ad4d4955a51a",
+        "bytes": 18605,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/staging_tests.junit.xml",
+        "sha256": "ca04f07636e57eedfa8c43f6b1d861f0c9ea0d14d7865f55c08eb8e1bf679072"
+      },
+      {
+        "base_blob": "97d9c935745b63a1f630e8ee54a0b64ad20a9cd5",
+        "bytes": 5246,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/staging_tests_attempt02.console.log",
+        "sha256": "f4fa3b5bc99a9643cea476a9f600a12540be1eb132c12e256eff789eacb19a91"
+      },
+      {
+        "base_blob": "f0017101ed993eef8c5e2e1f7818e49b0be834bd",
+        "bytes": 3892,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/staging_tests_attempt02.junit.xml",
+        "sha256": "21b5425086a79c700633deaeae66dec54a75390101a1d771e9593b3f88eb8a2b"
+      },
+      {
+        "base_blob": "da9db1120a05301d3df0e4c86604f7f3399af9a4",
+        "bytes": 5242,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/staging_tests_final.console.log",
+        "sha256": "3409bfb1ab78e72691094db464381096024f2c4975e963f3f8cdb0f05a473a9c"
+      },
+      {
+        "base_blob": "4af6cdb24da06b7f44fa4edb8c61d904a0cd7e91",
+        "bytes": 3892,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/staging_tests_final.junit.xml",
+        "sha256": "8967c188aa3ebcaa4d84c77ebe727498ea85440cd4a65db1342544fded262e1f"
+      },
+      {
+        "base_blob": "799639a35a9572287d0c8be703294ff3a54e518c",
+        "bytes": 3679,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/template_config_validation.json",
+        "sha256": "aa2dfc477ce863880d5f332231837ff274d6f2fc3237a8b9ae586be02129b5c1"
+      },
+      {
+        "base_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "bytes": 0,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/template_config_validation.stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "base_blob": "1bdbb1905fef0369e788e7e36f5627b54c7a4e3d",
+        "bytes": 9016,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP03-R1/CP03_R1_CORRECTION_MATRIX.md",
+        "sha256": "e05ab43a5a4be8b14ca582e0e1bd677f74a1d0db6fc120e12f0fe2bde1e5eb50"
+      },
+      {
+        "base_blob": "7a2639c15035f557e094251ba43b83174f2ff06f",
+        "bytes": 40701,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP03-R1/EXECUTION_RECORD.json",
+        "sha256": "8e458588d7ed652f6e7f11fe69b1ab9be83ddd22c1c0aab65f4fc705fbe1a742"
+      },
+      {
+        "base_blob": null,
+        "bytes": 4253,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP03-R1/INDEPENDENT_CENTRAL_FORMAL_ACCEPTANCE.md",
+        "sha256": "998cbb346f6c7cc27b00a40781fe477802282e154c42c046c6b93901bda2e931"
+      },
+      {
+        "base_blob": "cd3eaccc81fff79b5033a7f7599fee32a9a719c4",
+        "bytes": 3147,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP03-R1/PROTECTED_REFS_BEFORE_R1.tsv",
+        "sha256": "02edada7d3b2bc5f172863c2b91b87c48be82041d4257ca3f32b6f09af046624"
+      },
+      {
+        "base_blob": "fe67c36f46ed67350678d6a83c831c2e7e9663ba",
+        "bytes": 415,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP03-R1/cp01_regression.command.txt",
+        "sha256": "334817bde569de409034f8437419f9aa2b6fa973d0221479ed75e52a5093d6d2"
+      },
+      {
+        "base_blob": null,
+        "bytes": 6888,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP03-R1/cp01_regression.console.log",
+        "sha256": "142bd6026a9cb40219b1913e643994eea717a239130572756cbd1cdb9f7b2dba"
+      },
+      {
+        "base_blob": "85a88d55d13044fdc16cc68dd30d40e61c6733f8",
+        "bytes": 6888,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP03-R1/cp01_regression.console.txt",
+        "sha256": "142bd6026a9cb40219b1913e643994eea717a239130572756cbd1cdb9f7b2dba"
+      },
+      {
+        "base_blob": "06cde41fa7e3e2dda32f561df761e18216a1c1f7",
+        "bytes": 5357,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP03-R1/cp01_regression.junit.xml",
+        "sha256": "4665d644acde1e5a090843cb0e30f846dccbbb9053ebe37d974018ad4d346428"
+      },
+      {
+        "base_blob": "7fe1b8afe086c8246ca75946a5e4068eddbe45ed",
+        "bytes": 416,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP03-R1/cp02_r2_regression.command.txt",
+        "sha256": "5385efd07f84a5461b5e7a39022df4bd7434bec7289c7ee28d7803e56990cc05"
+      },
+      {
+        "base_blob": null,
+        "bytes": 10387,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP03-R1/cp02_r2_regression.console.log",
+        "sha256": "ef1c1f3d65e71584ef5275b180d3e4696eeed60df60742cb62911c2d0d64fdcd"
+      },
+      {
+        "base_blob": "13e9a871c38fd9b0a9ccd718e61d39322b6518d6",
+        "bytes": 10387,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP03-R1/cp02_r2_regression.console.txt",
+        "sha256": "ef1c1f3d65e71584ef5275b180d3e4696eeed60df60742cb62911c2d0d64fdcd"
+      },
+      {
+        "base_blob": "e4aac5f1226d9687c5827ea0e0c254c0d9c6c4f8",
+        "bytes": 7602,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP03-R1/cp02_r2_regression.junit.xml",
+        "sha256": "8c5e0452f00852d9cada076d01efd7fe443ad946dc9fcbd7bf959209821c760a"
+      },
+      {
+        "base_blob": "6a457b93ddfbe1e19b88ab95a643fe4784fda6bd",
+        "bytes": 381,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP03-R1/cp03_r1.command.txt",
+        "sha256": "497ffb7f97c760d88aab93acf2490c2e6d184babb0f2fbfdad1313664e161335"
+      },
+      {
+        "base_blob": null,
+        "bytes": 17848,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP03-R1/cp03_r1.console.log",
+        "sha256": "f5e38e87bb3f03439a70aa2bc003faaa284ef5a06f4797b2ab6a880b54ae4ed5"
+      },
+      {
+        "base_blob": "fd80d9b100378f725ca91503533908e796dea547",
+        "bytes": 17848,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP03-R1/cp03_r1.console.txt",
+        "sha256": "f5e38e87bb3f03439a70aa2bc003faaa284ef5a06f4797b2ab6a880b54ae4ed5"
+      },
+      {
+        "base_blob": "4fb4e992b09fe42c8d494edfb213d754e50d953f",
+        "bytes": 12966,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP03-R1/cp03_r1.junit.xml",
+        "sha256": "a4f94226ea9aa0b6fde3227ec755cf2f8f9a7d9a85c0948a9d468385448b7382"
+      },
+      {
+        "base_blob": "149b278f9833f8b019b87bbbab2d505c8447bff0",
+        "bytes": 229,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP03-R1/inventory_validation.command.txt",
+        "sha256": "1f2639c2c9cf635cfa188aaa6437dc222bf65fcdfe9a2f1c48f7a1a42d0acc87"
+      },
+      {
+        "base_blob": null,
+        "bytes": 176,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP03-R1/inventory_validation.log",
+        "sha256": "4e5405c6c8301d9de94134588337203719714fa8ab142022aacd12bc474e3f09"
+      },
+      {
+        "base_blob": "60a1a6a3bff7aec8cda9cc928559db771944cc16",
+        "bytes": 176,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP03-R1/inventory_validation.txt",
+        "sha256": "4e5405c6c8301d9de94134588337203719714fa8ab142022aacd12bc474e3f09"
+      },
+      {
+        "base_blob": "c73ccfc2aeb8a0ae52c0464c8e84fdf01a144828",
+        "bytes": 282,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP03-R1/runtime.txt",
+        "sha256": "2fc8ce8124f6dfafa16a8f319d9a7d2aaf3a3266aa453b3512a5468c37c6100d"
+      },
+      {
+        "base_blob": "a40c70131ab8e1aba11b2f4e3726545eaad11c04",
+        "bytes": 269,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP03-R1/synthetic_rehearsal.command.txt",
+        "sha256": "bc7a4324bfe932979400d5e3c55f74da79f13dc7faeb77ddc6b4704de192d1a3"
+      },
+      {
+        "base_blob": "b16822d14312b943dfa02ba356e2eb3e92ae7e7d",
+        "bytes": 4027,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP03-R1/synthetic_rehearsal.json",
+        "sha256": "8cb64940af8796bf467cb8b6d64d8a735d2206277ee04bd6dc1577ae15e742a2"
+      },
+      {
+        "base_blob": "b1c35f370ce6ba246ea0bae98a057ab619ca8c75",
+        "bytes": 3609,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP03-SYNTHETIC/EXECUTION_RECORD.json",
+        "sha256": "e493fe5ba1ade3dd57855585977693bcc8fba58b8b18e8eb343eca5deb5f489a"
+      },
+      {
+        "base_blob": "ed5f46ccb6277ee10df64ff23c556e8d362b3e31",
+        "bytes": 3143,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP03-SYNTHETIC/README.md",
+        "sha256": "e8fff3d911f2b41e353b356b5bdd9e718c7e8676066dcbed436d8a9f3ba57b6b"
+      },
+      {
+        "base_blob": "6bcfaa246f5c8f0b9152d12cead91b400a829c92",
+        "bytes": 212,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP03-SYNTHETIC/cp03_synthetic.command.txt",
+        "sha256": "622cea936a64479af1f8834cdae3ff1df19c4920eeffd2d9b160ccc6d0a812fd"
+      },
+      {
+        "base_blob": "0f164295bb3b7a9321daac9625e463cd785ad583",
+        "bytes": 3523,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP03-SYNTHETIC/cp03_synthetic.console.log",
+        "sha256": "ea4adf0c4281b8bfc636095845f13a7074691265b97adc46ace6a0af8bda616b"
+      },
+      {
+        "base_blob": "0cfeebe014fcafbee3f140fd713aa40250d2331b",
+        "bytes": 2605,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP03-SYNTHETIC/cp03_synthetic.junit.xml",
+        "sha256": "60b4abd09afc5f40802a6f72b5351d16063abb0b78722fcaf1ba96d171298e2e"
+      },
+      {
+        "base_blob": "f98072a685662c248e6ad23e150a216724fc45b5",
+        "bytes": 175,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP03-SYNTHETIC/inventory_validation.log",
+        "sha256": "10eced5d72745d17a858e88a84ddf3b297e648488a89618e4c2ead4051731e1f"
+      },
+      {
+        "base_blob": "d80c4ffa91aecbb37c87d2f611c752accd43e785",
+        "bytes": 74,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP03-SYNTHETIC/synthetic_rehearsal.command.txt",
+        "sha256": "f89c8ea0846136f96eadf31143dec0bf5baf2a2b4586ed9852d3e7d14562ed83"
+      },
+      {
+        "base_blob": "1c2d5c457261c97c97b410b1432b2199ac8f7544",
+        "bytes": 1623,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP03-SYNTHETIC/synthetic_rehearsal.json",
+        "sha256": "22a6c1bae0c3b6b132294f88ef9590230c0b7ebf4ae0d01edf7f639c1a7a451b"
+      },
+      {
+        "base_blob": null,
+        "bytes": 5357,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/CP01.junit.xml",
+        "sha256": "5854e8e5e2c60cb34009383b543a84b1b98a327d4923973fd5ac3a71baefb854"
+      },
+      {
+        "base_blob": null,
+        "bytes": 7602,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/CP02-R2.junit.xml",
+        "sha256": "716922774afbc6b10793bd82ad51bb9c8b92d29c04871fd72338ed60921819f5"
+      },
+      {
+        "base_blob": null,
+        "bytes": 12966,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/CP03-R1.junit.xml",
+        "sha256": "131469e5a8f59773d57c9e3ee8b63ae883ce1d185b076acc46a0fca22ceb731e"
+      },
+      {
+        "base_blob": null,
+        "bytes": 33750,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/CP04_VALIDATION_REPORT.json",
+        "sha256": "781a8befafeb7a2b47ca9396d14c625e39443af6457fbe879de74ba72adb8632"
+      },
+      {
+        "base_blob": null,
+        "bytes": 5357,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-02/CP01.junit.xml",
+        "sha256": "b95fb7f65b92cd807265158e54ad35d8ccf425677dd25367b52aba131c37c76d"
+      },
+      {
+        "base_blob": null,
+        "bytes": 7602,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-02/CP02-R2.junit.xml",
+        "sha256": "beb896baec77c4002e3a538ea2363697db48740dea584186a0a169a9d100ace4"
+      },
+      {
+        "base_blob": null,
+        "bytes": 12966,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-02/CP03-R1.junit.xml",
+        "sha256": "7851dd6259c3a046087367bda6982d0dfd18731a7271fedd1140f38bda6f6190"
+      },
+      {
+        "base_blob": null,
+        "bytes": 34621,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-02/CP04_VALIDATION_REPORT.json",
+        "sha256": "2071a6ec5d5882d1c9f93396e5a7807370db76ab713e2a684dc092c55d3bd539"
+      },
+      {
+        "base_blob": null,
+        "bytes": 6906,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-02/cp01_accepted_28.log",
+        "sha256": "fb76711c957aa1efeae6a4e0022143572f3b1f893ed6ea3b1971fc1a9e248fed"
+      },
+      {
+        "base_blob": null,
+        "bytes": 10405,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-02/cp02_r2_accepted_37.log",
+        "sha256": "d53deeb5574903bd5fda0b056c2c8e0ceb21844d09683a8670ec732c674ec8c7"
+      },
+      {
+        "base_blob": null,
+        "bytes": 17877,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-02/cp03_r1_accepted_62.log",
+        "sha256": "6959c996cb711f1eb838782c0ce506dacae19f3f03c088738b770a2ae97450e5"
+      },
+      {
+        "base_blob": null,
+        "bytes": 1212,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-02/cp04_documentation_7.log",
+        "sha256": "b9d35866077669e5073ba1486cfb3d9d8bb63f257cfc49bb350065ac677493a1"
+      },
+      {
+        "base_blob": null,
+        "bytes": 176,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-02/production_source_inventory_git_objects.log",
+        "sha256": "4e5405c6c8301d9de94134588337203719714fa8ab142022aacd12bc474e3f09"
+      },
+      {
+        "base_blob": null,
+        "bytes": 5357,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-03/CP01.junit.xml",
+        "sha256": "319b4f77324b67052abec4efe63fbb1f028680e581c2f74ac68b153a5991ea5a"
+      },
+      {
+        "base_blob": null,
+        "bytes": 7602,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-03/CP02-R2.junit.xml",
+        "sha256": "e86e084a5899ccb2c1d73d0a9fb3cc6f8c5059af6782f0d42e5b90f1f04ba258"
+      },
+      {
+        "base_blob": null,
+        "bytes": 12966,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-03/CP03-R1.junit.xml",
+        "sha256": "9c2c9be170e7efbfcb4e2bda25ad7996caa6dc594d25f0dcac8e0a98dc62d688"
+      },
+      {
+        "base_blob": null,
+        "bytes": 34621,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-03/CP04_VALIDATION_REPORT.json",
+        "sha256": "4befe1a2959c28bad354dae5da66b542e7dbe59ec4098862837c834341db5798"
+      },
+      {
+        "base_blob": null,
+        "bytes": 6906,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-03/cp01_accepted_28.log",
+        "sha256": "822e218e2bb3c45f936343c46ebc5a79319e00015b12852e7d98863e5feb307d"
+      },
+      {
+        "base_blob": null,
+        "bytes": 10405,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-03/cp02_r2_accepted_37.log",
+        "sha256": "0512955907ee4c78071a260035bac95251eaac713995531e1edbb8dac9e6d4f4"
+      },
+      {
+        "base_blob": null,
+        "bytes": 17877,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-03/cp03_r1_accepted_62.log",
+        "sha256": "7537ae849e2b7183f58f670637898f85049ed03e68e5e70bbb2226e6a7748689"
+      },
+      {
+        "base_blob": null,
+        "bytes": 1212,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-03/cp04_documentation_7.log",
+        "sha256": "3a24a44ab522589a1ea6ed7a5af1b55b82b26cbd42f9f804e2747023a0557d98"
+      },
+      {
+        "base_blob": null,
+        "bytes": 176,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-03/production_source_inventory_git_objects.log",
+        "sha256": "4e5405c6c8301d9de94134588337203719714fa8ab142022aacd12bc474e3f09"
+      },
+      {
+        "base_blob": null,
+        "bytes": 5357,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-04/CP01.junit.xml",
+        "sha256": "ea9ec8adf352995856e873b65e59357da996283c8cc833c77663c31eea254bcc"
+      },
+      {
+        "base_blob": null,
+        "bytes": 7602,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-04/CP02-R2.junit.xml",
+        "sha256": "0a8f82246eeda57aa585cc7b145ef6f7c277c5299da84e97a2792304ccb4c50d"
+      },
+      {
+        "base_blob": null,
+        "bytes": 12966,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-04/CP03-R1.junit.xml",
+        "sha256": "b1b304ae8634a49a4f537144d47c3b4f0dd20ee4fb429f1c427c765fe40e82a8"
+      },
+      {
+        "base_blob": null,
+        "bytes": 37186,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-04/CP04_VALIDATION_REPORT.json",
+        "sha256": "38c37f8945fcdcf074c45c6802ed737fd789648b1464aec4d8e84644eee137cc"
+      },
+      {
+        "base_blob": null,
+        "bytes": 6906,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-04/cp01_accepted_28.log",
+        "sha256": "b9a81ee721e3109a4e4abdcee9edc0435832d6672feb7ad2ac8500747f94257b"
+      },
+      {
+        "base_blob": null,
+        "bytes": 10405,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-04/cp02_r2_accepted_37.log",
+        "sha256": "39726a89f5329f383ff7f68de99af5eb034f02827cf9ef808004eb7608fa1492"
+      },
+      {
+        "base_blob": null,
+        "bytes": 17877,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-04/cp03_r1_accepted_62.log",
+        "sha256": "b0b18b7ffb167129045f25d5c5283612bbea5c50c1f7b5e634a39375514dfc7e"
+      },
+      {
+        "base_blob": null,
+        "bytes": 1212,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-04/cp04_documentation_7.log",
+        "sha256": "5237426940aee6f76c6dff118eb8a3ae210cebe8186d6d4a809012ca8b59b502"
+      },
+      {
+        "base_blob": null,
+        "bytes": 176,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-04/production_source_inventory_git_objects.log",
+        "sha256": "4e5405c6c8301d9de94134588337203719714fa8ab142022aacd12bc474e3f09"
+      },
+      {
+        "base_blob": null,
+        "bytes": 5357,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-05/CP01.junit.xml",
+        "sha256": "d188444fc8b66b267b689d59a5f50da15811d274759319cf297b39cfb3f3911a"
+      },
+      {
+        "base_blob": null,
+        "bytes": 7602,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-05/CP02-R2.junit.xml",
+        "sha256": "33a0021cc7e81ff15154ba60bd9adee9bd139ed1b9161450310ed52d4c9f1f16"
+      },
+      {
+        "base_blob": null,
+        "bytes": 12966,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-05/CP03-R1.junit.xml",
+        "sha256": "ca236f5f65bbf86ee1b268c0d8fb3675265ef004fcb2a4b1f0dbbda855863174"
+      },
+      {
+        "base_blob": null,
+        "bytes": 37186,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-05/CP04_VALIDATION_REPORT.json",
+        "sha256": "49c14b1b18b60f232f3b84e699c50eeaff19049afba59811b841510478256d45"
+      },
+      {
+        "base_blob": null,
+        "bytes": 6906,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-05/cp01_accepted_28.log",
+        "sha256": "1fd7413ba762417db2f149846d0e85ecee99b05b44b90ce614e37d9b6b7ee2f6"
+      },
+      {
+        "base_blob": null,
+        "bytes": 10405,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-05/cp02_r2_accepted_37.log",
+        "sha256": "db5a81f27268da5fca1097532d17beccf0a7e4a6ece69f044e2907672ce26550"
+      },
+      {
+        "base_blob": null,
+        "bytes": 17877,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-05/cp03_r1_accepted_62.log",
+        "sha256": "7b85c112901a34f4fb4dd7ba7f3dd5f67f8c8e6efdc0c219ef40f20aac08a0c6"
+      },
+      {
+        "base_blob": null,
+        "bytes": 1212,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-05/cp04_documentation_7.log",
+        "sha256": "a32706ee972441a3a06d406a2e9d7c41329a531ba9ff81d948593653266001db"
+      },
+      {
+        "base_blob": null,
+        "bytes": 176,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-05/production_source_inventory_git_objects.log",
+        "sha256": "4e5405c6c8301d9de94134588337203719714fa8ab142022aacd12bc474e3f09"
+      },
+      {
+        "base_blob": null,
+        "bytes": 5357,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-06/CP01.junit.xml",
+        "sha256": "6a574e5d6c209114ad301ef7731172ddb5439bd8e1ffcbdfde4fc32ecf86b2c8"
+      },
+      {
+        "base_blob": null,
+        "bytes": 7602,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-06/CP02-R2.junit.xml",
+        "sha256": "b013336578c7dd4d0dd1dc6ecd704bf988fa33c980d7a0c9bd0918c86127b462"
+      },
+      {
+        "base_blob": null,
+        "bytes": 12966,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-06/CP03-R1.junit.xml",
+        "sha256": "c523310f3018262dd917532949ba320453487e4d3a4658eb2c512ea1cb4fe8f1"
+      },
+      {
+        "base_blob": null,
+        "bytes": 37507,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-06/CP04_VALIDATION_REPORT.json",
+        "sha256": "6b19f5f46a2c53161faad6fa31cdc6265c0fa3f58a8d8f249b7f693c36af4d5a"
+      },
+      {
+        "base_blob": null,
+        "bytes": 6906,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-06/cp01_accepted_28.log",
+        "sha256": "6014c0a208d0f928eaeeb6eb1358bc4cb5e1f8c91ecf98e2d5d507ded3ac94bd"
+      },
+      {
+        "base_blob": null,
+        "bytes": 10405,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-06/cp02_r2_accepted_37.log",
+        "sha256": "45926ef4f09f97c56a8621dcb11579a28c7a2a5d3a29ebeeac5413c073279f89"
+      },
+      {
+        "base_blob": null,
+        "bytes": 17877,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-06/cp03_r1_accepted_62.log",
+        "sha256": "0fc55313619518ca550aa552ef77cc7f546302a8c815769139ffcfb37f6f880b"
+      },
+      {
+        "base_blob": null,
+        "bytes": 1372,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-06/cp04_documentation_7.log",
+        "sha256": "382998cd28f4150161a19144b5431410efb8ddc50284df142a7e1b75b5d291df"
+      },
+      {
+        "base_blob": null,
+        "bytes": 176,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-06/production_source_inventory_git_objects.log",
+        "sha256": "4e5405c6c8301d9de94134588337203719714fa8ab142022aacd12bc474e3f09"
+      },
+      {
+        "base_blob": null,
+        "bytes": 5357,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-07/CP01.junit.xml",
+        "sha256": "1c85dc65714396fa521507f589c25e50f798202febba50e5a1b964a687528673"
+      },
+      {
+        "base_blob": null,
+        "bytes": 7602,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-07/CP02-R2.junit.xml",
+        "sha256": "76f3950aca6a5711645ab0a68209fa001e5135b9f43c39720bc8f7dcfddcb0b5"
+      },
+      {
+        "base_blob": null,
+        "bytes": 12966,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-07/CP03-R1.junit.xml",
+        "sha256": "5941844fab74f89f7f2399f06f25a484ca512b930804fb394a00545b46909cd6"
+      },
+      {
+        "base_blob": null,
+        "bytes": 37510,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-07/CP04_VALIDATION_REPORT.json",
+        "sha256": "41c7fc30a7f36a23973cff19e4d0abc99fe53fa6f8ce16a19050df69372d4790"
+      },
+      {
+        "base_blob": null,
+        "bytes": 6906,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-07/cp01_accepted_28.log",
+        "sha256": "1c5efde4e6b3c9c907545b91c84607e49341af4baaa0f6cd9ba8b42199f1e758"
+      },
+      {
+        "base_blob": null,
+        "bytes": 10405,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-07/cp02_r2_accepted_37.log",
+        "sha256": "649569e273ab6cb5cb8d9b66c9916700021f4e9f03a7e0f2ebab385e6aeaea0e"
+      },
+      {
+        "base_blob": null,
+        "bytes": 17877,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-07/cp03_r1_accepted_62.log",
+        "sha256": "88a8fb38c038cdd65d167b7e24804c3fcd67d190d44fcfef15c61b9a08c489db"
+      },
+      {
+        "base_blob": null,
+        "bytes": 1372,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-07/cp04_documentation_8.log",
+        "sha256": "274b931571503616c5580aba413d5ce6e6630253fb1d073f25b810e35e766ede"
+      },
+      {
+        "base_blob": null,
+        "bytes": 176,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-07/production_source_inventory_git_objects.log",
+        "sha256": "4e5405c6c8301d9de94134588337203719714fa8ab142022aacd12bc474e3f09"
+      },
+      {
+        "base_blob": null,
+        "bytes": 5357,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-08/CP01.junit.xml",
+        "sha256": "f21891d1bd4cf03cba98fa942f261ef3790f78de87a1bf4f3b2eea075c23ecc6"
+      },
+      {
+        "base_blob": null,
+        "bytes": 7602,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-08/CP02-R2.junit.xml",
+        "sha256": "1883b25dc1c79731e0c735ef3187828352fab1f96c13f5e669e82939cd3f8f91"
+      },
+      {
+        "base_blob": null,
+        "bytes": 12966,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-08/CP03-R1.junit.xml",
+        "sha256": "2f3c8c1097d4ac732ed2994831f14caf55030e29eb79d18bb575fd3db3bbf83a"
+      },
+      {
+        "base_blob": null,
+        "bytes": 37509,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-08/CP04_VALIDATION_REPORT.json",
+        "sha256": "ab02253e3eb53198c92a6bd4454cd3a77d959748837b0656eeee6cc7de44b2ac"
+      },
+      {
+        "base_blob": null,
+        "bytes": 6906,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-08/cp01_accepted_28.log",
+        "sha256": "5c6a5bdaf10891227b5371148e0557484d80cf81c0e0bf128d1197f937fc7214"
+      },
+      {
+        "base_blob": null,
+        "bytes": 10405,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-08/cp02_r2_accepted_37.log",
+        "sha256": "80828a35b3369542ad1235bd48627245f6882a1da8e086fe68db9a93d62ffaca"
+      },
+      {
+        "base_blob": null,
+        "bytes": 17877,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-08/cp03_r1_accepted_62.log",
+        "sha256": "e89c507f8fb2372c1b38d869a08ac9a06d4c04a0a957c4052a27b5998d2220bf"
+      },
+      {
+        "base_blob": null,
+        "bytes": 1372,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-08/cp04_documentation_8.log",
+        "sha256": "0943cc8a497a70a3f43f21aa0b0079a0839c62770f07c78c36592d67546f6c06"
+      },
+      {
+        "base_blob": null,
+        "bytes": 176,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-08/production_source_inventory_git_objects.log",
+        "sha256": "4e5405c6c8301d9de94134588337203719714fa8ab142022aacd12bc474e3f09"
+      },
+      {
+        "base_blob": null,
+        "bytes": 5357,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-09/CP01.junit.xml",
+        "sha256": "52d06d40f2e38867b9b4abc76cdc4701b32d05ddaff50793880ad22dda249a18"
+      },
+      {
+        "base_blob": null,
+        "bytes": 7602,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-09/CP02-R2.junit.xml",
+        "sha256": "02d4d5071dc4b894a4fcce6646fc78d21c5e638598964567de62b8c54f46cd89"
+      },
+      {
+        "base_blob": null,
+        "bytes": 12966,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-09/CP03-R1.junit.xml",
+        "sha256": "b323cc503d5a7b3e9639971e48a798b3e898b2233f314f3b2f92e90c6374e835"
+      },
+      {
+        "base_blob": null,
+        "bytes": 37493,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-09/CP04_VALIDATION_REPORT.json",
+        "sha256": "5608db626ae5855a099dfcc07c75bce275c16787619ff46ad2dfa54cef0927e1"
+      },
+      {
+        "base_blob": null,
+        "bytes": 6906,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-09/cp01_accepted_28.log",
+        "sha256": "5b7178843ef75ea7adc631b58cfb1914ea4e83150135e42ff4cffa6a9bb3489c"
+      },
+      {
+        "base_blob": null,
+        "bytes": 10405,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-09/cp02_r2_accepted_37.log",
+        "sha256": "d74282360e288cc5c25033e2f311e2dcb95da724595dc9e64543c3fa832047ea"
+      },
+      {
+        "base_blob": null,
+        "bytes": 17877,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-09/cp03_r1_accepted_62.log",
+        "sha256": "62a0fcb66196b22c9e6e169bf0376cf75de26ec2c36014bd54f51f94aafd8cd8"
+      },
+      {
+        "base_blob": null,
+        "bytes": 1372,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-09/cp04_documentation_8.log",
+        "sha256": "1b3b0cf97ceccd07f9178aaf4cd850f93e88e42f5b78595dd83b33f71a88f7a3"
+      },
+      {
+        "base_blob": null,
+        "bytes": 176,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-09/production_source_inventory_git_objects.log",
+        "sha256": "4e5405c6c8301d9de94134588337203719714fa8ab142022aacd12bc474e3f09"
+      },
+      {
+        "base_blob": null,
+        "bytes": 5357,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-10/CP01.junit.xml",
+        "sha256": "7c96c8461bbfc6c2d040000a4c454b329744c525082969f65c4b6ed23e2cd901"
+      },
+      {
+        "base_blob": null,
+        "bytes": 7602,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-10/CP02-R2.junit.xml",
+        "sha256": "c575ca26d634610337d4d1c8586d03fb86ebd3d358278b35136d0262148c9958"
+      },
+      {
+        "base_blob": null,
+        "bytes": 12966,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-10/CP03-R1.junit.xml",
+        "sha256": "b602c8283c128445a41e779ae098fde58d450cb95d9f8f20dd7134956df7b0c3"
+      },
+      {
+        "base_blob": null,
+        "bytes": 36666,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-10/CP04_VALIDATION_REPORT.json",
+        "sha256": "2435a064169091da0666963b2ff8152b937862aaab8ac3ddab8260b6c5152da4"
+      },
+      {
+        "base_blob": null,
+        "bytes": 6906,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-10/cp01_accepted_28.log",
+        "sha256": "a572e080c07af8d891f8a1f732ebcf3bb59f970dae9160d51cbf5ea655d3aba6"
+      },
+      {
+        "base_blob": null,
+        "bytes": 10405,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-10/cp02_r2_accepted_37.log",
+        "sha256": "23babe54de1ed1d4d2df042bb93bd3e04cf89ad82377eca0fb6c123c615fa3a4"
+      },
+      {
+        "base_blob": null,
+        "bytes": 17877,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-10/cp03_r1_accepted_62.log",
+        "sha256": "28b0e6523c247199a097b793d50c055045bdb941d40459acfb66af3ec06d564e"
+      },
+      {
+        "base_blob": null,
+        "bytes": 1372,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-10/cp04_documentation_8.log",
+        "sha256": "1cc4c480174447d4ddce90093d340247e9db11adfddd370a843f4b3bafc1fb9b"
+      },
+      {
+        "base_blob": null,
+        "bytes": 176,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-10/production_source_inventory_git_objects.log",
+        "sha256": "4e5405c6c8301d9de94134588337203719714fa8ab142022aacd12bc474e3f09"
+      },
+      {
+        "base_blob": null,
+        "bytes": 5357,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-11/CP01.junit.xml",
+        "sha256": "8a987c512c43e988de07249de19c4092ba86866a4d6bb64559b4f37f4fb9b701"
+      },
+      {
+        "base_blob": null,
+        "bytes": 7602,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-11/CP02-R2.junit.xml",
+        "sha256": "91546ab0ae869d4b33da2ad96339d2358e40906b0c90c979000a552bfbd15910"
+      },
+      {
+        "base_blob": null,
+        "bytes": 12966,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-11/CP03-R1.junit.xml",
+        "sha256": "7da502d843f34daddf94c61f8a10aa1aa5d406f78ccdfa6e7d6ba5b5c677a231"
+      },
+      {
+        "base_blob": null,
+        "bytes": 35785,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-11/CP04_VALIDATION_REPORT.json",
+        "sha256": "df5ed4e0d3507fc56c9a5c6d38bbf42a3a2f2e91de561ff1eb4199b9fac274c0"
+      },
+      {
+        "base_blob": null,
+        "bytes": 6906,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-11/cp01_accepted_28.log",
+        "sha256": "70fad7d97676dec7c0aec5b7dbb1951c2d24dd4f27ae0cbecebef4565ba4b733"
+      },
+      {
+        "base_blob": null,
+        "bytes": 10405,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-11/cp02_r2_accepted_37.log",
+        "sha256": "c69a5ee1474dfec0bf53d07e65a1f55c598d518f330c771f1543e82e10eea51d"
+      },
+      {
+        "base_blob": null,
+        "bytes": 17877,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-11/cp03_r1_accepted_62.log",
+        "sha256": "9a376814c0d08d9e190b5fab7652ffd5864595d9dc736210ed9c25eed478e8f4"
+      },
+      {
+        "base_blob": null,
+        "bytes": 2048,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-11/cp04_documentation_8.log",
+        "sha256": "72ae06ef120b92a34974cb5c2e0c9f3ea281ee004b1bb08f8052d440d352e036"
+      },
+      {
+        "base_blob": null,
+        "bytes": 5357,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-12/CP01.junit.xml",
+        "sha256": "a8549f3f2ec43f5b4cedacf47d822bc4fcde0f457c908616cd4df04ad132254a"
+      },
+      {
+        "base_blob": null,
+        "bytes": 7602,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-12/CP02-R2.junit.xml",
+        "sha256": "d02e389ef891f73b79cd509243c4cb11dbf44900a4d646ad19562e4beabd28f0"
+      },
+      {
+        "base_blob": null,
+        "bytes": 12966,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-12/CP03-R1.junit.xml",
+        "sha256": "7838a3003f4dec02f851bc440c4056a87eb22df11339cf236cda98fd89d6bf3e"
+      },
+      {
+        "base_blob": null,
+        "bytes": 36668,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-12/CP04_VALIDATION_REPORT.json",
+        "sha256": "e30c4a9cdea8e7421e96f20dde141af59823664cb5ba7604e213404291ecbf11"
+      },
+      {
+        "base_blob": null,
+        "bytes": 6906,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-12/cp01_accepted_28.log",
+        "sha256": "c0a73584602f893c264b740d3d803be67566192450a98a07ee952522de0e1ef4"
+      },
+      {
+        "base_blob": null,
+        "bytes": 10405,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-12/cp02_r2_accepted_37.log",
+        "sha256": "8f7dca5a0f6a4a5eb3edb3b67c37afbf5206502dded021eb986709b2e2b04c03"
+      },
+      {
+        "base_blob": null,
+        "bytes": 17877,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-12/cp03_r1_accepted_62.log",
+        "sha256": "535588880477e92bac24e75947a5fc756882fa120ef517fa784a6994d9771269"
+      },
+      {
+        "base_blob": null,
+        "bytes": 1372,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-12/cp04_documentation_8.log",
+        "sha256": "3bbab295297189a6896f184e545cd54b12d5a13bf148cbd58b5e82655b58ee3b"
+      },
+      {
+        "base_blob": null,
+        "bytes": 176,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-12/production_source_inventory_git_objects.log",
+        "sha256": "4e5405c6c8301d9de94134588337203719714fa8ab142022aacd12bc474e3f09"
+      },
+      {
+        "base_blob": null,
+        "bytes": 6895,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/cp01_accepted_28.log",
+        "sha256": "14647e3146fbdd7200ba9245c0961ef49b06b15a1582109aad1165deff6d82e9"
+      },
+      {
+        "base_blob": null,
+        "bytes": 10394,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/cp02_r2_accepted_37.log",
+        "sha256": "5e2a80fe738a8e5c0f01f4015840d7502b77c1b94a55b725cc0d94a7d185d2e7"
+      },
+      {
+        "base_blob": null,
+        "bytes": 17866,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/cp03_r1_accepted_62.log",
+        "sha256": "065a749b7bc47249d595141b88642ddbced231edce426662c0b5ecb1aab58f58"
+      },
+      {
+        "base_blob": null,
+        "bytes": 1263,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/cp04_documentation_7.log",
+        "sha256": "d075874a2f4bbff76df7cb1f696f74f522df6a261f4f0003a4910d66af4bccd7"
+      },
+      {
+        "base_blob": null,
+        "bytes": 5357,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-01/CP01.junit.xml",
+        "sha256": "5f5efb46ba8233e0c794290577810e8ec351157222a2ea3a231e1a3dbc5261e5"
+      },
+      {
+        "base_blob": null,
+        "bytes": 7602,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-01/CP02-R2.junit.xml",
+        "sha256": "8072358213209abb801b6d7dca9504cbba05295c3e95b1596959d1cc316cb9d5"
+      },
+      {
+        "base_blob": null,
+        "bytes": 12966,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-01/CP03-R1.junit.xml",
+        "sha256": "a2a305f4e56e6468e4dda5e95427399c0018bacd291136641883c19ad67284d4"
+      },
+      {
+        "base_blob": null,
+        "bytes": 36023,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-01/CP04_VALIDATION_REPORT.json",
+        "sha256": "d2d0c47e0b4bd6b65faf251c606d451c95fe4b7fbb64f50ebdbfcefcc7705b5e"
+      },
+      {
+        "base_blob": null,
+        "bytes": 6939,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-01/cp01_accepted_28.log",
+        "sha256": "3dffabcdeea862e6fdeefe4ce8a9831fcc6ca7cdfc6a26d63f2c79300def2f4a"
+      },
+      {
+        "base_blob": null,
+        "bytes": 10438,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-01/cp02_r2_accepted_37.log",
+        "sha256": "fe9c039aaded0da498689d7e6cc99068feafd63584eeeb0f06398327b0d95eef"
+      },
+      {
+        "base_blob": null,
+        "bytes": 17910,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-01/cp03_r1_accepted_62.log",
+        "sha256": "7c68c3cee0b205bdd743dbe153331f129473c8d63eb186db3d16be7b763e09d2"
+      },
+      {
+        "base_blob": null,
+        "bytes": 2199,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-01/cp04_documentation_8.log",
+        "sha256": "dd72364ba5d808fc7e3b90259a82437771de79025ac11502881c92a6984fe2ce"
+      },
+      {
+        "base_blob": null,
+        "bytes": 5357,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-02/CP01.junit.xml",
+        "sha256": "0ab4a3ad32516dc60f15a111ff6308e1cfd34c5394da7ececd75452db5891a02"
+      },
+      {
+        "base_blob": null,
+        "bytes": 7602,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-02/CP02-R2.junit.xml",
+        "sha256": "2fddaf0ba7f9de0b9567a9958a13dda360136a5d0b521c9154ac7c3ef5a2e3d1"
+      },
+      {
+        "base_blob": null,
+        "bytes": 12966,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-02/CP03-R1.junit.xml",
+        "sha256": "23e1ede460bebb64f062c4b494f0356ad1acf2616297ec0d5c582e1348548e77"
+      },
+      {
+        "base_blob": null,
+        "bytes": 36980,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-02/CP04_VALIDATION_REPORT.json",
+        "sha256": "d467610388a2b14cecdf3c628c16f4bc9016862e858170012b32b19c317f0071"
+      },
+      {
+        "base_blob": null,
+        "bytes": 6939,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-02/cp01_accepted_28.log",
+        "sha256": "036bd9d2cbb553c22dda450bc5fd0fefa475a9a0e4923b1ea8f17f2dfe97934f"
+      },
+      {
+        "base_blob": null,
+        "bytes": 10438,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-02/cp02_r2_accepted_37.log",
+        "sha256": "cd91a5e4ce24af8128a105d61ced5c5459589e2dfb468adbaff979b00f0ce78a"
+      },
+      {
+        "base_blob": null,
+        "bytes": 17910,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-02/cp03_r1_accepted_62.log",
+        "sha256": "ad96b42fd67773dc842c0c6896622eb3fba2b33ba8a8c71308f22f91ec4d0850"
+      },
+      {
+        "base_blob": null,
+        "bytes": 1372,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-02/cp04_documentation_8.log",
+        "sha256": "45acb25297fe8737204d4d0ccbfa35704607aa37930c8b4ca80007c83189f096"
+      },
+      {
+        "base_blob": null,
+        "bytes": 318,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-02/production_source_inventory_git_objects.log",
+        "sha256": "533b59d59f282d2aded9fc7bcbd39fd7be87ba089edceab7095739f226fd6942"
+      },
+      {
+        "base_blob": null,
+        "bytes": 5357,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-03/CP01.junit.xml",
+        "sha256": "d6056ac76ebd1150788aaa3855caa47a699466324b5be52a9343bacf2f8370b3"
+      },
+      {
+        "base_blob": null,
+        "bytes": 7602,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-03/CP02-R2.junit.xml",
+        "sha256": "aa5d29ba90f4b0f143fdb26d0a668583b542cfbea45d1bf82e69ab95bfb78e6c"
+      },
+      {
+        "base_blob": null,
+        "bytes": 12966,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-03/CP03-R1.junit.xml",
+        "sha256": "0d857c23cd12e3bd6f1d784c27d2b358c8ed1f07121a4bb6deab84f23098a133"
+      },
+      {
+        "base_blob": null,
+        "bytes": 36981,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-03/CP04_VALIDATION_REPORT.json",
+        "sha256": "1f21b544ff667e65fc52f39ced512f9fd0639c5182bdbb437f09860a8a08bd50"
+      },
+      {
+        "base_blob": null,
+        "bytes": 6939,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-03/cp01_accepted_28.log",
+        "sha256": "9dba23698d1bbeddd867e69bc440cadb3d550f3a21004c8c61dfe2db388e6997"
+      },
+      {
+        "base_blob": null,
+        "bytes": 10438,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-03/cp02_r2_accepted_37.log",
+        "sha256": "2e1db6deab69794a4406b09ffbae4ad239699d1620af4224219956e596a7f11c"
+      },
+      {
+        "base_blob": null,
+        "bytes": 17910,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-03/cp03_r1_accepted_62.log",
+        "sha256": "60850e408acf48ac8155e03ad32da4f0b5c47753bc5be245b08a2cc0663134df"
+      },
+      {
+        "base_blob": null,
+        "bytes": 1372,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-03/cp04_documentation_8.log",
+        "sha256": "382998cd28f4150161a19144b5431410efb8ddc50284df142a7e1b75b5d291df"
+      },
+      {
+        "base_blob": null,
+        "bytes": 73,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-03/production_source_inventory_git_objects.log",
+        "sha256": "9388b5a9317495cae2494fd59739c6fdd6783737ede8af809aff81b8b01158ca"
+      },
+      {
+        "base_blob": null,
+        "bytes": 5357,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-04/CP01.junit.xml",
+        "sha256": "69900a028112512239f2d30fbfdd4d71316f5529a25abce31f8fe7561467e007"
+      },
+      {
+        "base_blob": null,
+        "bytes": 7602,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-04/CP02-R2.junit.xml",
+        "sha256": "906a3c07a5aee49ccbeee69887da952091f48344913221afafdfebb41ed2610e"
+      },
+      {
+        "base_blob": null,
+        "bytes": 12966,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-04/CP03-R1.junit.xml",
+        "sha256": "9dd448d1816816f1a25b7cc7782e162c75f9878acd6d2c7e827538ecccc32700"
+      },
+      {
+        "base_blob": null,
+        "bytes": 36967,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-04/CP04_VALIDATION_REPORT.json",
+        "sha256": "3d680000204f735b7c30eaae479b1d467c8b592c0f45319fb3d174445f1e3e78"
+      },
+      {
+        "base_blob": null,
+        "bytes": 3851,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-04/D09_RECOVERY_ATTESTATION.json",
+        "sha256": "3e097008fbe96b7b0e4beb406206e0ae3eedad4dd24a7ab7a4e41740e23fdda4"
+      },
+      {
+        "base_blob": null,
+        "bytes": 6939,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-04/cp01_accepted_28.log",
+        "sha256": "465aa8ac7c99fa1d3e27aa91826ac108bce4d7286e7655df2b9d26fee4e04722"
+      },
+      {
+        "base_blob": null,
+        "bytes": 10438,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-04/cp02_r2_accepted_37.log",
+        "sha256": "78bf392c2922a34d94a44713325c968de9c44c5480765324f708a93cd79d7778"
+      },
+      {
+        "base_blob": null,
+        "bytes": 17910,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-04/cp03_r1_accepted_62.log",
+        "sha256": "18265d1fce5c3aa822bcfcc3036a737aeb58dbc6279c5896de782efa108f2640"
+      },
+      {
+        "base_blob": null,
+        "bytes": 1372,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-04/cp04_documentation_8.log",
+        "sha256": "eab6e847cc3babe91e20f769e21d2f8568167503bff16d69607cefce65503da9"
+      },
+      {
+        "base_blob": null,
+        "bytes": 176,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-04/production_source_inventory_git_objects.log",
+        "sha256": "4e5405c6c8301d9de94134588337203719714fa8ab142022aacd12bc474e3f09"
+      },
+      {
+        "base_blob": null,
+        "bytes": 5357,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-05/CP01.junit.xml",
+        "sha256": "732745a329faefc5593288651b53af6ddff40ec66a9c3a38e33de59f77f378b7"
+      },
+      {
+        "base_blob": null,
+        "bytes": 7602,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-05/CP02-R2.junit.xml",
+        "sha256": "cf037f718a34692c34a4dabb38fd3ff43961ee0c4719a705ecfd21114638889c"
+      },
+      {
+        "base_blob": null,
+        "bytes": 12966,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-05/CP03-R1.junit.xml",
+        "sha256": "faaed92021bdaf7e61f187d30a5a8396a82e7ff7b858dc4ba5da83f6eba13687"
+      },
+      {
+        "base_blob": null,
+        "bytes": 36022,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-05/CP04_VALIDATION_REPORT.json",
+        "sha256": "e87dd924b532dd58965b18a2fd1ee8f05669e78085359fda3f02550c9487784d"
+      },
+      {
+        "base_blob": null,
+        "bytes": 740,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-05/D09_CP04_CLOSEOUT.json",
+        "sha256": "95ddd7b358bee1b427008eff07755658781cc77dc003ce0f69b903a9000fb111"
+      },
+      {
+        "base_blob": null,
+        "bytes": 6939,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-05/cp01_accepted_28.log",
+        "sha256": "3e6668fb17f0d35f3b4a633a6930bb953d0c02cffa719e952abd6f878a1b5bbc"
+      },
+      {
+        "base_blob": null,
+        "bytes": 10438,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-05/cp02_r2_accepted_37.log",
+        "sha256": "4ea9d81743b7a798df9bca08d7eed036855140ff84964e5451669ce6b02d032c"
+      },
+      {
+        "base_blob": null,
+        "bytes": 17910,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-05/cp03_r1_accepted_62.log",
+        "sha256": "b1c310f5c9967ad2eb5cfa9a467e26906084a16978e3e174da390299dca8939b"
+      },
+      {
+        "base_blob": null,
+        "bytes": 2152,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-05/cp04_documentation_8.log",
+        "sha256": "55a0f3da5ee5de73145d57137d33e02c8fd7178a60a094f7c9d0f81fe894ff6e"
+      },
+      {
+        "base_blob": null,
+        "bytes": 5357,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-06/CP01.junit.xml",
+        "sha256": "88eec42382599a0835ae212718551758f61867db10425b883a6d6c27d9515f49"
+      },
+      {
+        "base_blob": null,
+        "bytes": 7602,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-06/CP02-R2.junit.xml",
+        "sha256": "4edb369b1c6788b1b56d55b41b563b8daf7939ccef22bebc4991867267100da9"
+      },
+      {
+        "base_blob": null,
+        "bytes": 12966,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-06/CP03-R1.junit.xml",
+        "sha256": "1e70a60d9e7119f371f11b9f0213c935932fca649a2a7a46c040ebcaac437b16"
+      },
+      {
+        "base_blob": null,
+        "bytes": 36965,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-06/CP04_VALIDATION_REPORT.json",
+        "sha256": "f6618068b9600f23c9d0440bf7494c5e149a6e644043b696f6cfdb974e9ee3a0"
+      },
+      {
+        "base_blob": null,
+        "bytes": 4584,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-06/D09_CP04_CLOSEOUT.json",
+        "sha256": "d1cb8ce07ef206d8f5a51a9a3f0bcaf261864b088e9d0d4ffdc48165f6d94f7e"
+      },
+      {
+        "base_blob": null,
+        "bytes": 6939,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-06/cp01_accepted_28.log",
+        "sha256": "836367b4ad1e39c25b46af2615f9410f86e4373f0dfb47fbbdb1191aedf2f692"
+      },
+      {
+        "base_blob": null,
+        "bytes": 10438,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-06/cp02_r2_accepted_37.log",
+        "sha256": "2023666bf8753f1c3706d3a7388ff0bd749c9b5180783d1d67c0003be7c82364"
+      },
+      {
+        "base_blob": null,
+        "bytes": 17910,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-06/cp03_r1_accepted_62.log",
+        "sha256": "aac0d7b79ccaaf85eac975633ea205cf5257cbff51fe8f28c68e2a3fa11b0cda"
+      },
+      {
+        "base_blob": null,
+        "bytes": 1372,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-06/cp04_documentation_8.log",
+        "sha256": "4048d6326a2d19bd67ad7bc5b8f4ff1e51ccd7a6e3bf83efa5962cd1d20b5a3e"
+      },
+      {
+        "base_blob": null,
+        "bytes": 176,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-06/production_source_inventory_git_objects.log",
+        "sha256": "4e5405c6c8301d9de94134588337203719714fa8ab142022aacd12bc474e3f09"
+      },
+      {
+        "base_blob": null,
+        "bytes": 5357,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-07/CP01.junit.xml",
+        "sha256": "8a8e492b54b332d8c5ace78ae15f88339460d143cbaedae806a6920826098f54"
+      },
+      {
+        "base_blob": null,
+        "bytes": 7602,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-07/CP02-R2.junit.xml",
+        "sha256": "2732ba8016054bfd3f3610071b68da60e0b697f345c52223a6161e8026775a1a"
+      },
+      {
+        "base_blob": null,
+        "bytes": 12966,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-07/CP03-R1.junit.xml",
+        "sha256": "72a91fc1150b125c0b09125499d8f3fee8b76cd7ed984880e89ccbc30d73e4c6"
+      },
+      {
+        "base_blob": null,
+        "bytes": 36966,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-07/CP04_VALIDATION_REPORT.json",
+        "sha256": "e8b50655c94bb9d90292ab127e27e97d70a6a763d310d60cc55a5c164239b7ea"
+      },
+      {
+        "base_blob": null,
+        "bytes": 20825,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-07/D09_CP04_CLOSEOUT.json",
+        "sha256": "f4bca8146df32259cb54049561cbf24bc311bdaf9db255576816b1e71b62fa21"
+      },
+      {
+        "base_blob": null,
+        "bytes": 6939,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-07/cp01_accepted_28.log",
+        "sha256": "f134c3bd55d3c9d1e818354724f00336b688a5cb19577f204f9118ef9f810041"
+      },
+      {
+        "base_blob": null,
+        "bytes": 10438,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-07/cp02_r2_accepted_37.log",
+        "sha256": "86a682804e08cf12cc7c6f310f08112a0d33f6a0832bdd8b5d3adec29cc8d988"
+      },
+      {
+        "base_blob": null,
+        "bytes": 17910,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-07/cp03_r1_accepted_62.log",
+        "sha256": "de0a1ff587e54e7388d5b729ac802cebf60cac5e35f94f2433409785890ebb70"
+      },
+      {
+        "base_blob": null,
+        "bytes": 1372,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-07/cp04_documentation_8.log",
+        "sha256": "dedf5be914b4cfa4660903e8dfcb83896baf2f595aa5e48d3e9d6da89b93a805"
+      },
+      {
+        "base_blob": null,
+        "bytes": 176,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-07/production_source_inventory_git_objects.log",
+        "sha256": "4e5405c6c8301d9de94134588337203719714fa8ab142022aacd12bc474e3f09"
+      },
+      {
+        "base_blob": null,
+        "bytes": 128,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-08/cp04_documentation_final.command.txt",
+        "sha256": "86208ee48c43ef9cb194aa5b2c5bd7dbff9e3d0470cabd2f0accdecc56c00471"
+      },
+      {
+        "base_blob": null,
+        "bytes": 2435,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-08/cp04_documentation_final.log",
+        "sha256": "d7266857ac45c999a6247139daa0be78cb623c125d52196e01b79b5bd2cc6a86"
+      },
+      {
+        "base_blob": null,
+        "bytes": 201,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-08/inventory_validation_final.command.txt",
+        "sha256": "bd1f9d65f14e52eeffcb5867b67ff9a6501ad0d2cb45ba7b58782c88dd007702"
+      },
+      {
+        "base_blob": null,
+        "bytes": 176,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-08/inventory_validation_final.log",
+        "sha256": "4e5405c6c8301d9de94134588337203719714fa8ab142022aacd12bc474e3f09"
+      },
+      {
+        "base_blob": null,
+        "bytes": 128,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-09/cp04_documentation_final.command.txt",
+        "sha256": "86208ee48c43ef9cb194aa5b2c5bd7dbff9e3d0470cabd2f0accdecc56c00471"
+      },
+      {
+        "base_blob": null,
+        "bytes": 1372,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-09/cp04_documentation_final.log",
+        "sha256": "5d9a50f8eac2ae7bc05991d2e3909ee465b008e5625dcc28096dd8925d58888d"
+      },
+      {
+        "base_blob": null,
+        "bytes": 2160,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-10/D09_CP05_CLOSEOUT.json",
+        "sha256": "d962fefee9389a4483724a215109363ab8e836f15864420593728b9044b7df38"
+      },
+      {
+        "base_blob": null,
+        "bytes": 128,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-10/cp04_docs_after_cp05.command.txt",
+        "sha256": "86208ee48c43ef9cb194aa5b2c5bd7dbff9e3d0470cabd2f0accdecc56c00471"
+      },
+      {
+        "base_blob": null,
+        "bytes": 1372,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-10/cp04_docs_after_cp05.log",
+        "sha256": "dd801b9004e8c3dafc9e4a57dc1c2b949d6271718fb0cb3438d9b427ca115f1a"
+      },
+      {
+        "base_blob": "ec9cde13ddaf3339e6f38bc4130b6cf1a964e2f1",
+        "bytes": 967,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/templates/backend-install.env.example",
+        "sha256": "647c4d470b743668a83101df6cb95afd40bfb3c99aa5f62dbc42d3c92bbd6755"
+      },
+      {
+        "base_blob": null,
+        "bytes": 6187,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "scripts/parallel/p8_release_preparation/build_cp04_candidate_manifest.py",
+        "sha256": "3dd3bf6d342d4254cea688ef633205cfea707c3c84aa0c4b00e9040961645c23"
+      },
+      {
+        "base_blob": null,
+        "bytes": 9204,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "scripts/parallel/p8_release_preparation/extract_cp04_source_catalog.py",
+        "sha256": "53085f8b9b98e0681cb24edc112dcd9281df50248b243e087e763ffa2dc8ba8e"
+      },
+      {
+        "base_blob": "5f810f952c952d1f9e73edd185429e4707acb898",
+        "bytes": 21525,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "scripts/parallel/p8_release_preparation/release_artifact_verifier.py",
+        "sha256": "66c6b0644f6c713f14db1ab659eeae8fda03e0d6d03d6bae12affbef185f7c4d"
+      },
+      {
+        "base_blob": "b51d46ad92c192665c2f7819535903cfb839e6b9",
+        "bytes": 2901,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "scripts/parallel/p8_release_preparation/run_cp01_regression.py",
+        "sha256": "34abee00597cfd541a26107e698d9e45a90254250835c6fdbb7d854bc0a4c55f"
+      },
+      {
+        "base_blob": "eaead95a368deb61c2b89c19234aca98ce5ea310",
+        "bytes": 2940,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "scripts/parallel/p8_release_preparation/run_cp03_synthetic_tests.py",
+        "sha256": "e7a88c6b23e202f98b86930c4ee1ea64371ae4c73a1a6f22aabe9880f8a88dc7"
+      },
+      {
+        "base_blob": null,
+        "bytes": 5671,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "scripts/parallel/p8_release_preparation/run_cp04_validation.py",
+        "sha256": "2c3fe58365d17697ee3a99f3c75a7845a13ab0c39dc6fc5baa44ece05defde3c"
+      },
+      {
+        "base_blob": "1bcf5f2d1e549a3f1cb3fc9fffe16b1b3a8d6b26",
+        "bytes": 2690,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "scripts/parallel/p8_release_preparation/run_inventory_tests.py",
+        "sha256": "0f28f95c8b1c3d51eee10b4acd7f7fab62bda76bf411249aa38a84dd1202eb18"
+      },
+      {
+        "base_blob": "8951e71180bf0a67c46e49cd859865923b5d2bd4",
+        "bytes": 2819,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "scripts/parallel/p8_release_preparation/run_staging_tests.py",
+        "sha256": "77086c5a4d5fb234ec2011e0193ce68b3af1eb81b4a32ae54396311dafa3dd8d"
+      },
+      {
+        "base_blob": "9cd518ba0ec4ddc2987b60ad1af2f872b2bfc7a2",
+        "bytes": 9162,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "scripts/parallel/p8_release_preparation/run_synthetic_rehearsal.py",
+        "sha256": "3ae9fc14cca7d127914e2fc1fb7b54094ef7745fe1346ce75293a251bdffe69c"
+      },
+      {
+        "base_blob": "758228b69561df9f9fa8f026dfb14100c048e1da",
+        "bytes": 70507,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "scripts/parallel/p8_release_preparation/staging_preflight.py",
+        "sha256": "ded87c6715af373e7c69b2d0c508177efde0ae53b310e936b9c30b4fc9ce7c55"
+      },
+      {
+        "base_blob": "4c6d3bb3eb2d5e598f35c56603d61ecb9bcb6de6",
+        "bytes": 32220,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "scripts/parallel/p8_release_preparation/synthetic_sqlite_rehearsal.py",
+        "sha256": "55cc1eaf06c9e289d2780e01fe7ebb862e2ade18a07de794fb1a2677a2f8081e"
+      },
+      {
+        "base_blob": "336758d8fd795f04e83e87d0f64f663cf50404de",
+        "bytes": 20032,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "scripts/parallel/p8_release_preparation/validate_inventory.py",
+        "sha256": "4e469d1a4dec2ac4dbdbb6ba981cebd04dabe8fdde5581735755185c241c776c"
+      },
+      {
+        "base_blob": "8265bd1f86064b9791f3a8b5453b4c0a18087860",
+        "bytes": 41,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "tests/parallel/p8_release_preparation/__init__.py",
+        "sha256": "1c0c30c80d374fdacb10c9c44fbd57e08a43c78748a0795df7214dca2a5e1856"
+      },
+      {
+        "base_blob": "c7452c7f52185db04ad9b0c0a2193d83195cdd5d",
+        "bytes": 38090,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "tests/parallel/p8_release_preparation/test_cp03_synthetic.py",
+        "sha256": "c6f57b3d4616b8b01c89ca9d5df61f2036c1ca77086851f7f30f5428b466bb17"
+      },
+      {
+        "base_blob": null,
+        "bytes": 7275,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "tests/parallel/p8_release_preparation/test_cp04_documentation.py",
+        "sha256": "5eb585ce2db034e67c7ca5c57ad6ef4e36ced3ec0d5f43a982565186fd4585be"
+      },
+      {
+        "base_blob": "30ed8e0800d3adce9c03a4dec8e8cb7857df2d5a",
+        "bytes": 24447,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "tests/parallel/p8_release_preparation/test_staging_preflight.py",
+        "sha256": "16a3895f56dc3cf59d70f1aee8e2a3465c9a970b2772c9d001fb1b19d4e03e11"
+      },
+      {
+        "base_blob": "ee3fbac0a96af11712bc34fce6256ce129021a2a",
+        "bytes": 11436,
+        "candidate_state": "inherited",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "tests/parallel/p8_release_preparation/test_validate_inventory.py",
+        "sha256": "c3b7bfdc48236527ba651abb15d442eb7fe8db86846d8aa03d37cbcc00b4017a"
+      }
+    ],
+    "ignored_evidence_included": [
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/production_inventory_validation.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/test_console.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/inventory_positive.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/pinned_lane_identity.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/source_discovery.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/source_identity_verification.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/test_console.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/test_console_attempt01.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/test_console_attempt02.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R1/cp01_regression.console.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R1/resource_preflight.stderr.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R1/staging_tests.console.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R2/CP02_RECORD_INVENTORY_VALIDATION.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R2/cp01_regression.console.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R2/focused_tests.console.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/cp01_regression.console.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/cp01_regression_attempt02.console.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/cp01_regression_final.console.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/production_inventory_validation.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/resource_preflight.stderr.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/staging_tests.console.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/staging_tests_attempt02.console.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/staging_tests_final.console.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/template_config_validation.stderr.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP03-R1/cp01_regression.console.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP03-R1/cp02_r2_regression.console.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP03-R1/cp03_r1.console.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP03-R1/inventory_validation.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP03-SYNTHETIC/cp03_synthetic.console.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP03-SYNTHETIC/inventory_validation.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-02/cp01_accepted_28.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-02/cp02_r2_accepted_37.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-02/cp03_r1_accepted_62.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-02/cp04_documentation_7.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-02/production_source_inventory_git_objects.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-03/cp01_accepted_28.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-03/cp02_r2_accepted_37.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-03/cp03_r1_accepted_62.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-03/cp04_documentation_7.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-03/production_source_inventory_git_objects.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-04/cp01_accepted_28.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-04/cp02_r2_accepted_37.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-04/cp03_r1_accepted_62.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-04/cp04_documentation_7.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-04/production_source_inventory_git_objects.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-05/cp01_accepted_28.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-05/cp02_r2_accepted_37.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-05/cp03_r1_accepted_62.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-05/cp04_documentation_7.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-05/production_source_inventory_git_objects.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-06/cp01_accepted_28.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-06/cp02_r2_accepted_37.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-06/cp03_r1_accepted_62.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-06/cp04_documentation_7.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-06/production_source_inventory_git_objects.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-07/cp01_accepted_28.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-07/cp02_r2_accepted_37.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-07/cp03_r1_accepted_62.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-07/cp04_documentation_8.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-07/production_source_inventory_git_objects.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-08/cp01_accepted_28.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-08/cp02_r2_accepted_37.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-08/cp03_r1_accepted_62.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-08/cp04_documentation_8.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-08/production_source_inventory_git_objects.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-09/cp01_accepted_28.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-09/cp02_r2_accepted_37.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-09/cp03_r1_accepted_62.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-09/cp04_documentation_8.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-09/production_source_inventory_git_objects.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-10/cp01_accepted_28.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-10/cp02_r2_accepted_37.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-10/cp03_r1_accepted_62.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-10/cp04_documentation_8.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-10/production_source_inventory_git_objects.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-11/cp01_accepted_28.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-11/cp02_r2_accepted_37.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-11/cp03_r1_accepted_62.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-11/cp04_documentation_8.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-12/cp01_accepted_28.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-12/cp02_r2_accepted_37.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-12/cp03_r1_accepted_62.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-12/cp04_documentation_8.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-12/production_source_inventory_git_objects.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/cp01_accepted_28.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/cp02_r2_accepted_37.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/cp03_r1_accepted_62.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/cp04_documentation_7.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-01/cp01_accepted_28.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-01/cp02_r2_accepted_37.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-01/cp03_r1_accepted_62.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-01/cp04_documentation_8.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-02/cp01_accepted_28.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-02/cp02_r2_accepted_37.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-02/cp03_r1_accepted_62.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-02/cp04_documentation_8.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-02/production_source_inventory_git_objects.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-03/cp01_accepted_28.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-03/cp02_r2_accepted_37.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-03/cp03_r1_accepted_62.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-03/cp04_documentation_8.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-03/production_source_inventory_git_objects.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-04/cp01_accepted_28.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-04/cp02_r2_accepted_37.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-04/cp03_r1_accepted_62.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-04/cp04_documentation_8.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-04/production_source_inventory_git_objects.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-05/cp01_accepted_28.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-05/cp02_r2_accepted_37.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-05/cp03_r1_accepted_62.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-05/cp04_documentation_8.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-06/cp01_accepted_28.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-06/cp02_r2_accepted_37.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-06/cp03_r1_accepted_62.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-06/cp04_documentation_8.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-06/production_source_inventory_git_objects.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-07/cp01_accepted_28.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-07/cp02_r2_accepted_37.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-07/cp03_r1_accepted_62.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-07/cp04_documentation_8.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-07/production_source_inventory_git_objects.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-08/cp04_documentation_final.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-08/inventory_validation_final.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-09/cp04_documentation_final.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/directive-09-attempt-10/cp04_docs_after_cp05.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      }
+    ],
+    "listed_file_count": 375
+  },
+  "session_declared_base_commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+  "test_evidence": "CP04_TEST_INVENTORY.json plus exact logs/JUnit files are enumerated. Repeated attempts and initial failed import are preserved, not silently overwritten."
+}

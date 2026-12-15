@@ -1,25 +1,24 @@
-# P8 bounded release-preparation status — Directive 09
+# P8 final closeout status — Directive 10
 
-**Current disposition:** `P8_BOUNDED_RELEASE_PREPARATION_COMPLETE_PENDING_INDEPENDENT_CENTRAL_REVIEW`. Part 0 safe recovery and Part A CP04 finite closeout passed. The bounded CP05 handoff candidate `e604992266f8b2ab1b2f5ddacdd062c8679dc5b1` was authenticated and read back with all 375 manifest paths verified; official P8 remains unchanged. CP04/CP05 formal acceptance, M5, Gate SW/FULL, runtime qualification, production release, deployment, merge/tag, Central integration, and physical commissioning are not claimed.
+**Current disposition:** `P8_FINAL_CLOSEOUT_INCOMPLETE_PENDING_PUBLICATION_AND_INDEPENDENT_REVIEW`. The bounded local regression, negative/causal controls, synthetic backup/restore rehearsal, inventory verifier, and current documentation/matrix checks have completed. The tested subject is not yet frozen or published; authenticated remote readback and exact predicate reconciliation remain pending. No CP04/CP05 formal acceptance or M5/Gate SW/Gate FULL acceptance is claimed.
 
-## Identity and protection
+## Current execution snapshot
 
-- Session execution ref: `refs/heads/arena/21be6054-agrisence`. Recovered entry subject: commit `c1bcc253974691e0118d96453bb81d928b82bd27`, tree `06e34ade1f0dfcc29470429c3631a31d57b8ba5c`, parent `c9a8f9515e1dad7ab8e7bb6a2be3d4e55c204c62`.
-- Official P8 ref `refs/heads/parallel/p8-m5-release-preparation` remains at `629ea02f6af32b5ebeeaf288c84c258a7fed4a95`; no advancement is authorized.
-- Safe recovery record: [D09 recovery attestation](evidence/P8-CP04/directive-09-attempt-04/D09_RECOVERY_ATTESTATION.json). It documents the separate isolated worktree, exact subject, file preservation and read-only ref checks.
+- Recovery worktree: `.arena/d09-recovery`, entry commit `e01edbd7de927e13286c5a7b3eb094ceae62bb1e`, tree `74f08cfdf48a30657c35a60ef3c061f237658eec`, parent `bed7b9bb2b515396a950d196f28fa4ee71792f80`.
+- Session execution ref: `refs/heads/arena/21be6054-agrisence`; repository `abdelrahmanmohamedhafez7-droid/Agrisence` (ID `1465939392`). Official P8 ref remains `629ea02f6af32b5ebeeaf288c84c258a7fed4a95`, and must not advance.
+- Current regression: **153/153 unique nodes passed**: 28 CP01 + 37 CP02-R2 + 62 CP03-R1 + 8 original CP04 documentation checks + 15 new negative controls + 3 causal controls. Results are bounded to these stdlib/synthetic checks.
+- Synthetic backup/restore rehearsal: PASS on disposable SQLite WAL fixture only; restored logical state matches; uncommitted row excluded; raw-main-file-only control differs; release fixture remains unqualified.
+- Production source inventory verifier: PASS; 118 source records, 15 execution subjects, 11 assertions, 5 M5 requirements, 153 test nodes, 15 exclusions.
+- Current docs/matrix validator and exact canonical manifest audit remain to be finalized and recorded after all artifacts stop changing.
 
-## Directive 09 closeout
+## Evidence index
 
-- CP04's historical attempt-12 result remains historical. Directive 09 runs, including initial incomplete environment attempts, are separately retained under `evidence/P8-CP04/directive-09-attempt-*/`; nothing was overwritten.
-- Part A record: [D09 CP04 closeout](evidence/P8-CP04/directive-09-attempt-07/D09_CP04_CLOSEOUT.json). All predicates passed, including authenticated readback of candidate `f1b8e9b15865ae616d792c2380109dce220e585e`; its fresh validation report and logs are adjacent. This gate authorizes only bounded CP05 documentation/handoff work.
-- CP05 artifacts: [bounded handoff](CP05_BOUNDED_HANDOFF.md), [subset manifest](CP05_BOUNDED_HANDOFF_MANIFEST.json), [closeout record](evidence/P8-CP04/directive-09-attempt-10/D09_CP05_CLOSEOUT.json). Final candidate manifest identity is tracked by the excluded active-manifest receipt; the verified CP05 package subject is recorded above and in the D09 CP05 closeout.
-- Authenticated final package readback is recorded in [active manifest identity receipt](evidence/P8-CP04/ACTIVE_MANIFEST_IDENTITY.json) after publication.
+All new closeout evidence is under `evidence/P8-CP05-FINAL/`: `FINAL_REGRESSION.json`, `FINAL_CONTROLS.junit.xml`, `synthetic_backup_restore.json`, `production_inventory_verifier.log`, `regression-base/`, and the separate manifest identity receipt. The original CP04 candidate manifest is preserved as `CP04_CANDIDATE_MANIFEST_PRE_D10.json`; current CP04 checks remain unchanged and were rerun against the reconciled active inventory.
 
-## Preserved limits
+## Pending / nonclaims
 
-All nine owner decisions remain pending: `FINAL_DATABASE_ENGINE`, `BACKUP_STORAGE_LOCATION`, `BACKUP_ENCRYPTION_AND_KEY_CUSTODY`, `BACKUP_RETENTION`, `RPO`, `RTO`, `ACTUAL_BACKUP_SCHEDULE`, `PRODUCTION_RESTORE_AUTHORIZATION`, and `DEPLOYMENT_PROFILE`. Separate final release/deployment, merge/tag, external target access and physical commissioning approvals also remain pending. No owner DB, package installation, native-runtime recovery, staging, production deployment, physical actuation, or Central integration is performed. Arena Python is not qualified as the P1 runtime.
+The canonical current-file manifest and exact local membership audit now pass (403 listed files; two justified self/receipt exclusions). The tested-subject freeze, commit/non-force publication to the session ref, authenticated remote readback of commit/tree/parent/manifest membership, and final predicate reconciliation remain pending. The nineteen exact Directive 10 predicates must not be inferred or substituted; an absent predicate definition/evidence is not PASS. CP04/CP05 formal acceptance, M5 acceptance, Gate SW/FULL, Central integration/adoption, full backend suite, native/runtime recovery, real-model inference, owner DB, staging/deployment, production, merge, and physical actuation are not claimed.
 
-The prior Directive 07 snapshot is preserved verbatim as `historical_directive_07_record` in `STATUS.json`; historical accepted CP01–CP03 executable files and evidence are unchanged.
+`NO_INSTALLATION=TRUE` · `NO_NATIVE_RECOVERY=TRUE` · `NO_OWNER_DATABASE_ACCESS=TRUE` · `NO_MERGE=TRUE` · `NO_PRODUCTION=TRUE` · `NO_PHYSICAL_ACTUATION=TRUE`.
 
-
-The machine-readable CP05 record is [D09_CP05_CLOSEOUT.json](evidence/P8-CP04/directive-09-attempt-10/D09_CP05_CLOSEOUT.json); it records the Part A authorization basis and leaves final package readback pending until authenticated remote verification.
+The current G/M5/J/MOD static documentation validator has passed. The exact nineteen predicate identifiers/definitions are not present in the available Directive 10 task context; no substitute list is being invented. Predicate-level acceptance remains unreconciled and incomplete until the exact authoritative list is available. See `evidence/P8-CP05-FINAL/CLOSEOUT_RECONCILIATION.json`.

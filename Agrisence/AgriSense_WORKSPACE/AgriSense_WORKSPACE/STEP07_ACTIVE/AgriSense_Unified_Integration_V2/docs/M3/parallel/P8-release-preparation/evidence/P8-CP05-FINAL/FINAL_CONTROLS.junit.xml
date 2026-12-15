@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuites>
+  <testsuite name="p8_directive10_negative_and_causal_controls" tests="18" failures="0" errors="0" skipped="0" time="1.859826">
+    <testcase classname="test_directive10_controls.Directive10CausalControls" name="test_directive10_controls.Directive10CausalControls.test_CC01_source_identity_mutation_is_causally_rejected" time="0" />
+    <testcase classname="test_directive10_controls.Directive10CausalControls" name="test_directive10_controls.Directive10CausalControls.test_CC02_duplicate_collected_node_is_causally_rejected" time="0" />
+    <testcase classname="test_directive10_controls.Directive10CausalControls" name="test_directive10_controls.Directive10CausalControls.test_CC03_artifact_byte_mutation_is_causally_rejected" time="0" />
+    <testcase classname="test_directive10_controls.Directive10NegativeControls" name="test_directive10_controls.Directive10NegativeControls.test_NC01_absolute_path_rejected" time="0" />
+    <testcase classname="test_directive10_controls.Directive10NegativeControls" name="test_directive10_controls.Directive10NegativeControls.test_NC02_parent_traversal_rejected" time="0" />
+    <testcase classname="test_directive10_controls.Directive10NegativeControls" name="test_directive10_controls.Directive10NegativeControls.test_NC03_backslash_path_rejected" time="0" />
+    <testcase classname="test_directive10_controls.Directive10NegativeControls" name="test_directive10_controls.Directive10NegativeControls.test_NC04_protected_service_path_rejected" time="0" />
+    <testcase classname="test_directive10_controls.Directive10NegativeControls" name="test_directive10_controls.Directive10NegativeControls.test_NC05_wrong_trusted_repository_name_rejected" time="0" />
+    <testcase classname="test_directive10_controls.Directive10NegativeControls" name="test_directive10_controls.Directive10NegativeControls.test_NC06_wrong_trusted_repository_id_rejected" time="0" />
+    <testcase classname="test_directive10_controls.Directive10NegativeControls" name="test_directive10_controls.Directive10NegativeControls.test_NC07_noncanonical_namespace_allowlist_rejected" time="0" />
+    <testcase classname="test_directive10_controls.Directive10NegativeControls" name="test_directive10_controls.Directive10NegativeControls.test_NC08_duplicate_test_record_id_rejected" time="0" />
+    <testcase classname="test_directive10_controls.Directive10NegativeControls" name="test_directive10_controls.Directive10NegativeControls.test_NC09_malformed_test_node_identifier_rejected" time="0" />
+    <testcase classname="test_directive10_controls.Directive10NegativeControls" name="test_directive10_controls.Directive10NegativeControls.test_NC10_unknown_test_state_rejected" time="0" />
+    <testcase classname="test_directive10_controls.Directive10NegativeControls" name="test_directive10_controls.Directive10NegativeControls.test_NC11_exclusion_cannot_be_marked_passed" time="0" />
+    <testcase classname="test_directive10_controls.Directive10NegativeControls" name="test_directive10_controls.Directive10NegativeControls.test_NC12_missing_test_exclusion_population_rejected" time="0" />
+    <testcase classname="test_directive10_controls.Directive10NegativeControls" name="test_directive10_controls.Directive10NegativeControls.test_NC13_missing_M5_requirement_record_rejected" time="0" />
+    <testcase classname="test_directive10_controls.Directive10NegativeControls" name="test_directive10_controls.Directive10NegativeControls.test_NC14_invalid_proposed_write_path_rejected" time="0" />
+    <testcase classname="test_directive10_controls.Directive10NegativeControls" name="test_directive10_controls.Directive10NegativeControls.test_NC15_empty_test_scope_rejected" time="0" />
+  </testsuite>
+</testsuites>
