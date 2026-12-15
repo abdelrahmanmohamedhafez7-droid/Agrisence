@@ -669,6 +669,9 @@ def activate_restored_authority(restored_conn, *, manifest: dict | None = None,
     # ACTIVE; a quarantined/refused classification leaves PENDING; a non-CP02
     # structural restore is STRUCTURAL_ONLY and never authorizes CP02 use.
     restore_gate.persist_activation_marker(restored_conn, classification)
+    if classification['activation_state'] == iface.ACTIVATION_VERIFIED_EQUALS_CURRENT:
+        restore_gate.bind_restored_fixture(
+            restore_gate._main_database_path(restored_conn), current_authority_path)
     if classification['activation_state'] in (
             iface.ACTIVATION_NOT_APPLICABLE,
             iface.ACTIVATION_VERIFIED_EQUALS_CURRENT,
@@ -833,7 +836,11 @@ def restore_backup(backup_root: str | Path, *, target_root: str | Path | None = 
         raise iface.RestoreRefusedError(
             'backup artifact changed during restore (refused)')
 
+    trusted_binding = False
+    if activation['activation_state'] == iface.ACTIVATION_VERIFIED_EQUALS_CURRENT:
+        trusted_binding = restore_gate.bind_restored_fixture(restored_path, current_authority_path)
     return {
+        'trusted_fixture_binding_established': trusted_binding,
         'restored_root': target,
         'restored_db_path': restored_path,
         'exposed': True,

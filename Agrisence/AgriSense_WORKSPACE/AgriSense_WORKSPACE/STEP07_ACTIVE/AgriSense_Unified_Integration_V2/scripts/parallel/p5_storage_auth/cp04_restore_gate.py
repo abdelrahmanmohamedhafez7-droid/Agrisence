@@ -260,3 +260,147 @@ __all__ = [
     'marker_state_for_activation', 'persist_activation_marker',
     'BLOCKED_DISPOSITIONS',
 ]
+
+# Trusted fixture lifecycle registry is deliberately process-local. Nothing in a
+# request, a database header, or a persisted path can populate this registry.
+import functools
+import hashlib
+import json
+import os
+import threading
+from scripts.parallel.p5_storage_auth import cp03_interface as cp03_iface
+
+_registry_lock = threading.RLock()
+_registry_pid = os.getpid()
+_fixture_sources = {}
+_bindings = {}
+_operation = threading.local()
+_AUTHORITY_TABLES = ('c02_tenant', 'c02_farm', 'c02_plot', 'c02_crop_session',
+                     'c02_device', 'c02_user', 'c02_auth_session',
+                     'c02_membership', 'c02_device_grant', 'c02_record')
+
+
+def _check_pid():
+    global _registry_pid
+    if _registry_pid != os.getpid():
+        _fixture_sources.clear()
+        _bindings.clear()
+        _registry_pid = os.getpid()
+
+
+def _identity(path):
+    import stat
+    p = Path(os.path.abspath(path))
+    st = p.lstat()
+    if (p.resolve(strict=True) != p or not stat.S_ISREG(st.st_mode)
+            or st.st_nlink != 1 or st.st_uid != os.geteuid()):
+        raise ValueError('fixture database must be a private singly linked regular file')
+    return str(p), st.st_dev, st.st_ino
+
+
+def register_created_fixture(path):
+    '''Called only by trusted fixture creation, never by a protected request.'''
+    identity = _identity(path)
+    with _registry_lock:
+        _check_pid()
+        _fixture_sources[identity[0]] = identity
+
+
+def bind_restored_fixture(restored_path, current_path):
+    '''Bind only to a source created by this process's trusted fixture lifecycle.
+
+    This is a same-process test harness boundary, not protection against an
+    unrestricted in-process administrator. Bindings disappear on restart/fork.
+    '''
+    if current_path is None:
+        return False
+    try:
+        target = _identity(restored_path)
+        source = _identity(current_path)
+        with _registry_lock:
+            _check_pid()
+            if source == target or _fixture_sources.get(source[0]) != source:
+                return False
+            _bindings[target[0]] = (target, source)
+        return True
+    except (OSError, ValueError):
+        return False
+
+
+def _authority_snapshot(conn):
+    # Schema is validated against the accepted CP03 producer reference, and the
+    # full relevant principal, grant, membership, scope and resource inventory
+    # is compared. A target update may conservatively make later operations deny.
+    from scripts.parallel.p5_storage_auth import cp03_migration as mig
+    old = conn.row_factory
+    conn.row_factory = None
+    try:
+        desc = mig.describe(conn)
+        if desc['source']['family'] != 'cp02_candidate_fixture':
+            raise ValueError('unsupported authority family')
+        state = []
+        for table in _AUTHORITY_TABLES:
+            rows = conn.execute(f'SELECT * FROM "{table}"').fetchall()
+            encoded = sorted(json.dumps(list(row), separators=(',', ':'),
+                                        ensure_ascii=True, default=str) for row in rows)
+            state.append((table, encoded))
+        return hashlib.sha256(json.dumps(state, separators=(',', ':')).encode()).digest()
+    finally:
+        conn.row_factory = old
+
+
+def protected_operation(fn):
+    '''Source BEGIN IMMEDIATE precedes target transactions; release after return.
+
+    In WAL mode a read lock alone does not prevent source revocations. An
+    IMMEDIATE transaction reserves SQLite's writer slot throughout precheck,
+    final target selection/mutation and target commit. No cross-database write
+    atomicity is claimed. Lock failure and missing binding fail closed.
+    '''
+    @functools.wraps(fn)
+    def guarded(conn, *args, **kwargs):
+        previous = getattr(_operation, 'guard', None)
+        source_conn = None
+        _operation.guard = None
+        try:
+            try:
+                marker = classify_marker(read_marker(conn))
+                if marker == 'ACTIVE_EQUALS_CURRENT':
+                    target = _identity(_main_database_path(conn))
+                    with _registry_lock:
+                        _check_pid()
+                        binding = _bindings.get(target[0])
+                        if binding is None or binding[0] != target:
+                            raise ValueError('trusted binding missing')
+                        source = binding[1]
+                        if _fixture_sources.get(source[0]) != source or _identity(source[0]) != source:
+                            raise ValueError('current authority unavailable')
+                    source_conn = sqlite3.connect('file:' + source[0] + '?mode=rw', uri=True,
+                                                  isolation_level=None, timeout=0.2)
+                    source_conn.execute('PRAGMA foreign_keys=ON')
+                    source_conn.execute('BEGIN IMMEDIATE')
+                    if _identity(source[0]) != source or read_marker(source_conn) != 0 or _is_lane_restore_layout(source_conn):
+                        raise ValueError('current authority is not an ordinary fixture')
+                    _operation.guard = (conn, _authority_snapshot(source_conn), source)
+            except (OSError, ValueError, TypeError, sqlite3.Error, cp03_iface.Cp03StorageError):
+                # Leave guard absent; the normal pipeline records a typed denial.
+                _operation.guard = None
+            return fn(conn, *args, **kwargs)
+        finally:
+            _operation.guard = previous
+            if source_conn is not None:
+                try:
+                    if source_conn.in_transaction:
+                        source_conn.execute('ROLLBACK')
+                finally:
+                    source_conn.close()
+    return guarded
+
+
+def freshness_verified(conn):
+    try:
+        guard = getattr(_operation, 'guard', None)
+        return bool(guard and guard[0] is conn and _identity(guard[2][0]) == guard[2]
+                    and _authority_snapshot(conn) == guard[1])
+    except (OSError, ValueError, TypeError, sqlite3.Error, cp03_iface.Cp03StorageError):
+        return False

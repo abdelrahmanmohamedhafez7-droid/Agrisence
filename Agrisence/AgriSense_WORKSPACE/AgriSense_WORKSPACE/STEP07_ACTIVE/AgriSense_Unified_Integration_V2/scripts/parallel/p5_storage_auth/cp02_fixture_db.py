@@ -301,6 +301,8 @@ def create_fixture(root: Path | None = None) -> dict:
         _seed(conn)
     finally:
         conn.close()
+    from scripts.parallel.p5_storage_auth import cp04_restore_gate
+    cp04_restore_gate.register_created_fixture(db_path)
     return {'root': root, 'db_path': db_path, 'now_tick': DEFAULT_NOW_TICK}
 
 

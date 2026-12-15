@@ -472,6 +472,8 @@ def _authorize(conn, ev: _Evaluation, *, provider, context_ref, now_tick,
     gate_disposition = restore_gate.marker_gate_disposition(conn)
     if gate_disposition in restore_gate.BLOCKED_DISPOSITIONS:
         return DENY_RESTORED_AUTHORITY_NOT_ACTIVATED, {}
+    if gate_disposition == 'ACTIVE_EQUALS_CURRENT' and not restore_gate.freshness_verified(conn):
+        return DENY_RESTORED_AUTHORITY_NOT_ACTIVATED, {}
 
     try:
         principal: ResolvedPrincipal = resolve_principal(
@@ -602,6 +604,7 @@ def _scoped_records(conn, scope: dict, *, include_archived: bool = False) -> lis
     return rows
 
 
+@restore_gate.protected_operation
 def _run_read(conn, *, action: str, provider, context_ref, claims, now_tick,
               correlation_id, reader: Callable[[dict], Any],
               operation_check: Callable[[dict], str | None] | None = None,
@@ -821,6 +824,7 @@ def op_paginate(conn, *, provider, context_ref, claims, now_tick, correlation_id
 # --------------------------------------------------------------------------- #
 
 
+@restore_gate.protected_operation
 def _run_mutation(conn, *, action: str, provider, context_ref, claims, now_tick,
                   correlation_id, mutation: Callable[[_Evaluation, dict], Any],
                   operation_check: Callable[[dict], str | None] | None = None,
