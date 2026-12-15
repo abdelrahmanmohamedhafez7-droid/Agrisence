@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 145942937,
+  "archive_payload_sha256": "cb4d4c9a17d97f33c3cec5ded1e6c432726b06556d5fa9d9a76633da167e29f9",
+  "archive_record_sha256": "42ab20a772b18e9ed613ce91ad8680d4337a26c5fc1f3664badae4217d8da9fd",
+  "archive_seq": 117,
+  "archive_sha256": "2b3c89c88d01ee0e477cb7f82ef60a11a4bcd57b6b87c33f789350b59759360b",
+  "filename": "nvidia_cusparse-12.6.3.3-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/home/user/p1-runtime-d51/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/home/user/p1-runtime-d51/.p1-wheel-install-l232jp20/wheelhouse",
+      "-r",
+      "/home/user/p1-runtime-d51/.p1-wheel-install-l232jp20/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 422,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "bd4eb1846669c55dc3dd441f4a27c78d389a813c2e536bf1f1dd49d514adc879",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 14682615808,
+      "installation_expansion_reserve_bytes": 325853134,
+      "reserved_free_bytes": 1131159502
+    },
+    "requirement_lines": [
+      "nvidia-cusparse==12.6.3.3 --hash=sha256:2b3c89c88d01ee0e477cb7f82ef60a11a4bcd57b6b87c33f789350b59759360b"
+    ],
+    "requirements_sha256": "2bb54c6acbcb02eae6e999dcf6c04e5e057f820ee52f23a0475436c1dfd17a3c",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "nvidia-cusparse",
+        "installed_version": "12.6.3.3",
+        "pin": "nvidia-cusparse==12.6.3.3"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "nvidia-cusparse==12.6.3.3",
+  "status": "PASS",
+  "wheel_index": 59
+}

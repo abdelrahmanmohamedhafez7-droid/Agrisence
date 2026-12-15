@@ -1,0 +1,142 @@
+{
+  "stage": "C04",
+  "attempt_id": "C04-01797323710228512934-1bb4ebad51d47685",
+  "contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+  "attempt_started": true,
+  "status": "PASS",
+  "commands": [
+    {
+      "argv": [
+        "/home/user/p1-runtime-d51/build-tools/bin/python",
+        "-IB",
+        "-m",
+        "pip",
+        "freeze",
+        "--all"
+      ],
+      "exit": 0,
+      "seconds": 0.366,
+      "raw_output_bytes": 96,
+      "raw_output_sha256": "60a5bf7f3d0c5bace4d07a23c08c9d21c39782512d821e07b113bc17d6ec8dd2",
+      "tail": "meson==1.9.2\nninja==1.13.0\npip==23.0.1\npkgconf==3.0.7.post0\npkgconfig==1.5.5\nsetuptools==66.1.1\n",
+      "tail_bytes": 96,
+      "tail_truncated": false,
+      "preview_truncated_8mib": false,
+      "decoded_with_replacement": false,
+      "redacted": false,
+      "classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES"
+    },
+    {
+      "argv": [
+        "/home/user/p1-runtime-d51/build-tools/bin/python",
+        "-IB",
+        "-m",
+        "pip",
+        "check"
+      ],
+      "exit": 0,
+      "seconds": 0.416,
+      "raw_output_bytes": 30,
+      "raw_output_sha256": "9261363b733079a641c2e4cc9bc46ffa1d8336945a87f807b6cf68847dbc9b09",
+      "tail": "No broken requirements found.\n",
+      "tail_bytes": 30,
+      "tail_truncated": false,
+      "preview_truncated_8mib": false,
+      "decoded_with_replacement": false,
+      "redacted": false,
+      "classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES"
+    },
+    {
+      "argv": [
+        "/home/user/p1-runtime-d51/build-tools/bin/python",
+        "-IB",
+        "-c",
+        "import sys; assert sys.version_info[:2]==(3,11) and sys.prefix==sys.argv[1]",
+        "/home/user/p1-runtime-d51/build-tools"
+      ],
+      "exit": 0,
+      "seconds": 0.016,
+      "raw_output_bytes": 0,
+      "raw_output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tail": "",
+      "tail_bytes": 0,
+      "tail_truncated": false,
+      "preview_truncated_8mib": false,
+      "decoded_with_replacement": false,
+      "redacted": false,
+      "classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES"
+    },
+    {
+      "argv": [
+        "/home/user/p1-runtime-d51/build-tools/bin/meson",
+        "--version"
+      ],
+      "exit": 0,
+      "seconds": 0.265,
+      "raw_output_bytes": 6,
+      "raw_output_sha256": "bb59919018ee76482c23f1ce44219ce4c9c6393c65ef0ddae40d32d79d413bb5",
+      "tail": "1.9.2\n",
+      "tail_bytes": 6,
+      "tail_truncated": false,
+      "preview_truncated_8mib": false,
+      "decoded_with_replacement": false,
+      "redacted": false,
+      "classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES"
+    },
+    {
+      "argv": [
+        "/home/user/p1-runtime-d51/build-tools/bin/ninja",
+        "--version"
+      ],
+      "exit": 0,
+      "seconds": 0.004,
+      "raw_output_bytes": 36,
+      "raw_output_sha256": "9c46b773819ff3ae8b121720c79fb91cde59f3159650bc30e67537dca71a542c",
+      "tail": "1.13.0.git.kitware.jobserver-pipe-1\n",
+      "tail_bytes": 36,
+      "tail_truncated": false,
+      "preview_truncated_8mib": false,
+      "decoded_with_replacement": false,
+      "redacted": false,
+      "classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES"
+    },
+    {
+      "argv": [
+        "/home/user/p1-runtime-d51/build-tools/bin/pkgconf",
+        "--version"
+      ],
+      "exit": 0,
+      "seconds": 0.115,
+      "raw_output_bytes": 469,
+      "raw_output_sha256": "2e3a64bbef62b7705b93ab231ebe17c90cce44ab247cf5d81c22a47614669fb5",
+      "tail": "/home/user/p1-runtime-d51/build-tools/bin/pkgconf:8: UserWarning: PKG_CONFIG_PATH not specified, and the system is unavailable! The 'pkgconf' executable provided by pkgconf-pypi does not support searching for system-level .pc files, you must provide a search path instead. If you want the search path to be computed from the installed Python packages, please use the 'pkgconf-pypi' executable instead, or set FORCE_PKGCONF_PYPI.\n  sys.exit(_vanilla_entrypoint())\n3.0.7\n",
+      "tail_bytes": 469,
+      "tail_truncated": false,
+      "preview_truncated_8mib": false,
+      "decoded_with_replacement": false,
+      "redacted": false,
+      "classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES"
+    },
+    {
+      "argv": [
+        "/home/user/p1-runtime-d51/build-tools/bin/pkg-config",
+        "--version"
+      ],
+      "exit": 0,
+      "seconds": 0.115,
+      "raw_output_bytes": 472,
+      "raw_output_sha256": "5efc6da3e6e440786fdb9d9f8d694f49d55d75580522beb9803d52ead0a6bd65",
+      "tail": "/home/user/p1-runtime-d51/build-tools/bin/pkg-config:8: UserWarning: PKG_CONFIG_PATH not specified, and the system is unavailable! The 'pkgconf' executable provided by pkgconf-pypi does not support searching for system-level .pc files, you must provide a search path instead. If you want the search path to be computed from the installed Python packages, please use the 'pkgconf-pypi' executable instead, or set FORCE_PKGCONF_PYPI.\n  sys.exit(_vanilla_entrypoint())\n3.0.7\n",
+      "tail_bytes": 472,
+      "tail_truncated": false,
+      "preview_truncated_8mib": false,
+      "decoded_with_replacement": false,
+      "redacted": false,
+      "classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES"
+    }
+  ],
+  "prior_status": "PASS",
+  "data": {
+    "action": "REUSE"
+  }
+}

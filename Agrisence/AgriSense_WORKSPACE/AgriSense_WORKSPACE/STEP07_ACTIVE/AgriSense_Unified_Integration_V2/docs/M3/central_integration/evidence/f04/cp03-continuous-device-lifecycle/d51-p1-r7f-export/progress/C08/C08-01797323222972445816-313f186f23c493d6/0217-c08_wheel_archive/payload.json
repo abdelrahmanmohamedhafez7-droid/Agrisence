@@ -1,0 +1,28 @@
+{
+  "actual_bytes": 45571,
+  "actual_sha256": "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 182767,
+  "compatible_tags": [
+    "py3-none-any"
+  ],
+  "declared_bytes": 45571,
+  "dist_info": "typing_extensions-4.16.0.dist-info",
+  "download_attempts": 1,
+  "expected_bytes": null,
+  "expected_bytes_source": null,
+  "expected_sha256": "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8",
+  "filename": "typing_extensions-4.16.0-py3-none-any.whl",
+  "final_url": "https://files.pythonhosted.org/packages/49/d3/b8441a820a491ddfc024b0b0cf0393375b75ea13866d9c66727e54c2fc80/typing_extensions-4.16.0-py3-none-any.whl",
+  "metadata_name": "typing_extensions",
+  "metadata_version": "4.16.0",
+  "pin": "typing_extensions==4.16.0",
+  "redirect_chain": [],
+  "size_source": "HTTPS_Content-Length",
+  "source_url": "https://files.pythonhosted.org/packages/49/d3/b8441a820a491ddfc024b0b0cf0393375b75ea13866d9c66727e54c2fc80/typing_extensions-4.16.0-py3-none-any.whl",
+  "status": "PASS",
+  "wheel_index": 109,
+  "wheel_tags": [
+    "py3-none-any"
+  ]
+}

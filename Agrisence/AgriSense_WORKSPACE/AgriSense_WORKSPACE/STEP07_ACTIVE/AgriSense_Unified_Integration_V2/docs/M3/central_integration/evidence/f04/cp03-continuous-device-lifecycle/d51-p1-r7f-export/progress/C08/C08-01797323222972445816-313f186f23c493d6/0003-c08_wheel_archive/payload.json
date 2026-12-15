@@ -1,0 +1,28 @@
+{
+  "actual_bytes": 5286,
+  "actual_sha256": "6bc31bbbec6dfaaedc1676dbc11dbda96fe22a2b5c400e9ebad113fec44a9dc6",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 9448,
+  "compatible_tags": [
+    "py3-none-any"
+  ],
+  "declared_bytes": 5286,
+  "dist_info": "annotated_doc-0.0.7.dist-info",
+  "download_attempts": 1,
+  "expected_bytes": null,
+  "expected_bytes_source": null,
+  "expected_sha256": "6bc31bbbec6dfaaedc1676dbc11dbda96fe22a2b5c400e9ebad113fec44a9dc6",
+  "filename": "annotated_doc-0.0.7-py3-none-any.whl",
+  "final_url": "https://files.pythonhosted.org/packages/5e/b1/9530d6bee606979d54501adcc767d958a38929827f11a524b0d93429d2ad/annotated_doc-0.0.7-py3-none-any.whl",
+  "metadata_name": "annotated-doc",
+  "metadata_version": "0.0.7",
+  "pin": "annotated-doc==0.0.7",
+  "redirect_chain": [],
+  "size_source": "HTTPS_Content-Length",
+  "source_url": "https://files.pythonhosted.org/packages/5e/b1/9530d6bee606979d54501adcc767d958a38929827f11a524b0d93429d2ad/annotated_doc-0.0.7-py3-none-any.whl",
+  "status": "PASS",
+  "wheel_index": 2,
+  "wheel_tags": [
+    "py3-none-any"
+  ]
+}

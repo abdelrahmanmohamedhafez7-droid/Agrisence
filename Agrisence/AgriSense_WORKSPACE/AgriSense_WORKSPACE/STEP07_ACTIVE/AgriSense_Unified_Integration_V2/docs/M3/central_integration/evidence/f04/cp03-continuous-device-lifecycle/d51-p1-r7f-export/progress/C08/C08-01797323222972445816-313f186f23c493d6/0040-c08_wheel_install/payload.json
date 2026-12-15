@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 221738,
+  "archive_payload_sha256": "66083f0ae162c8edfbbba0b6097c239948b05d5fd585900860ea46d5930dca4f",
+  "archive_record_sha256": "e4d223e9223f97071661476486a72cbdcae29ff36a5588775bbf6412ea54dcc6",
+  "archive_seq": 39,
+  "archive_sha256": "8dd6e646e99ea382bd85f97a45e6b526a442d79423a7dc673f1e2756d05fcb5f",
+  "filename": "fsspec-2026.9.0-py3-none-any.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/home/user/p1-runtime-d51/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/home/user/p1-runtime-d51/.p1-wheel-install-8a5_ovza/wheelhouse",
+      "-r",
+      "/home/user/p1-runtime-d51/.p1-wheel-install-8a5_ovza/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 356,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "2c96cd354765d816af4b40a22a843e965d1714728da86ea3268437caaeb66d1d",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 17159888896,
+      "installation_expansion_reserve_bytes": 1621164,
+      "reserved_free_bytes": 806927532
+    },
+    "requirement_lines": [
+      "fsspec==2026.9.0 --hash=sha256:8dd6e646e99ea382bd85f97a45e6b526a442d79423a7dc673f1e2756d05fcb5f"
+    ],
+    "requirements_sha256": "cb432b3e73961dcfc0b479df5790763ba1d3f1374d5cab41ebbdb97b684f06f0",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "fsspec",
+        "installed_version": "2026.9.0",
+        "pin": "fsspec==2026.9.0"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "fsspec==2026.9.0",
+  "status": "PASS",
+  "wheel_index": 20
+}

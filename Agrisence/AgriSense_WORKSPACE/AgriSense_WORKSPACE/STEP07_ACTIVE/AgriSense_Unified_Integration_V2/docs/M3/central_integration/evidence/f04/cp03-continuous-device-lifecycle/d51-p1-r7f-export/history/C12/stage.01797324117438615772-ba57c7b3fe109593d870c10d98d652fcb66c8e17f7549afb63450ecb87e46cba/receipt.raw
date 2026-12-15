@@ -1,0 +1,402 @@
+{
+  "stage": "C12",
+  "attempt_id": "C12-01797323831935024592-8da56229c9ebfdd7",
+  "contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+  "attempt_started": true,
+  "status": "PASS",
+  "commands": [
+    {
+      "argv": [
+        "/home/user/p1-runtime-d51/venv/bin/python",
+        "-IB",
+        "/home/user/p1-exec-d51/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p1-runtime/model_smoke.py",
+        "1"
+      ],
+      "exit": 0,
+      "seconds": 18.194,
+      "raw_output_bytes": 1342,
+      "raw_output_sha256": "47c497d1767601f7fc3d72e46cd6fefc0385613a6a2ad88ea4e46d01be8642bb",
+      "tail": ".                                                                        [100%]\n=============================== warnings summary ===============================\n../../../../../../p1-runtime-d51/venv/lib/python3.12/site-packages/fastapi/testclient.py:1\n  /home/user/p1-runtime-d51/venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n1 passed, 1 warning in 15.45s\nSMOKE_RESULT={\"node\": \"test_tomato_climate_real_pipeline_loads_and_predicts\", \"outputs\": [{\"source\": \"models/prediction_pipeline.py\", \"values\": {\"Current_Rhair\": 78.9, \"Current_Tair\": 23.6, \"Predicted_Rhair\": 79.34280899167061, \"Predicted_Tair\": 23.6, \"Predicted_Tair_CatBoost\": 23.63269347838821, \"input_diagnostics\": {\"has_distribution_shift_warning\": false, \"out_of_training_range\": {}}, \"temperature_forecast_method\": \"persistence_fallback\"}, \"sha256\": \"fa8f35976f1c2208afa064c69c45285bd2122ab105d868a2abb57dd60299ee97\"}], \"executable\": \"/home/user/p1-runtime-d51/venv/bin/python\", \"resolved\": \"/home/user/p1-runtime-d51/python312/bin/python3.12\", \"exit\": 0, \"seconds\": 16.291599113000075, \"max_rss_kib\": 1264320}\n",
+      "tail_bytes": 1342,
+      "tail_truncated": false,
+      "preview_truncated_8mib": false,
+      "decoded_with_replacement": false,
+      "redacted": false,
+      "classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES"
+    },
+    {
+      "argv": [
+        "/home/user/p1-runtime-d51/venv/bin/python",
+        "-IB",
+        "/home/user/p1-exec-d51/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p1-runtime/model_smoke.py",
+        "2"
+      ],
+      "exit": 0,
+      "seconds": 10.257,
+      "raw_output_bytes": 1314,
+      "raw_output_sha256": "71f4ce7108aacdd1b0ce11bc991994e6ca4dae5ef085491467ed9adf14ff6534",
+      "tail": ".                                                                        [100%]\n=============================== warnings summary ===============================\n../../../../../../p1-runtime-d51/venv/lib/python3.12/site-packages/fastapi/testclient.py:1\n  /home/user/p1-runtime-d51/venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n1 passed, 1 warning in 8.25s\nSMOKE_RESULT={\"node\": \"test_cucumber_climate_real_inference\", \"outputs\": [{\"source\": \"models/cucumber_prediction_pipeline.py\", \"values\": {\"Current_Rhair\": 83.8, \"Current_Tair\": 19.9, \"Predicted_Rhair\": 83.91680405100635, \"Predicted_Tair\": 19.917275375609464, \"input_diagnostics\": {\"crop_model\": \"cucumber_ensemble_v1_native\", \"feature_count\": 122, \"model_artifacts\": \"native_json_text_npz\", \"rain_binary_encoded\": true}}, \"sha256\": \"b04ec4767283d5e2f0fa47d022956b1674b5913b54f45f18f4b5597ccd04da18\"}], \"executable\": \"/home/user/p1-runtime-d51/venv/bin/python\", \"resolved\": \"/home/user/p1-runtime-d51/python312/bin/python3.12\", \"exit\": 0, \"seconds\": 8.924186575000022, \"max_rss_kib\": 881884}\n",
+      "tail_bytes": 1314,
+      "tail_truncated": false,
+      "preview_truncated_8mib": false,
+      "decoded_with_replacement": false,
+      "redacted": false,
+      "classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES"
+    },
+    {
+      "argv": [
+        "/home/user/p1-runtime-d51/venv/bin/python",
+        "-IB",
+        "/home/user/p1-exec-d51/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p1-runtime/model_smoke.py",
+        "3"
+      ],
+      "exit": 0,
+      "seconds": 9.454,
+      "raw_output_bytes": 1654,
+      "raw_output_sha256": "7067619d6cbd9eb80699b11534ae42cfd574d25c9babe99af8c92a8b358da18d",
+      "tail": ".                                                                        [100%]\n=============================== warnings summary ===============================\n../../../../../../p1-runtime-d51/venv/lib/python3.12/site-packages/fastapi/testclient.py:1\n  /home/user/p1-runtime-d51/venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n1 passed, 1 warning in 7.66s\nSMOKE_RESULT={\"node\": \"test_tomato_disease_real_inference_real_weights\", \"outputs\": [{\"source\": \"agrisense/adapters.py\", \"values\": {\"confidence\": 0.4643312692642212, \"model_version\": \"tomato-model-v1.0.0-integration\", \"predicted_class\": \"Tomato___Leaf_Mold\", \"status\": \"accepted\"}, \"sha256\": \"0a763a518372cbeb317f21d1f943e3c5b562b986dc990c4d95346ce627569726\"}, {\"source\": \"agrisense/adapters.py\", \"values\": {\"confidence\": 0.464331, \"crop_type\": \"tomato\", \"model_registry_key\": \"v1\", \"model_release_status\": \"validation_blocked_development_only\", \"model_version\": \"tomato-model-v1.0.0-integration\", \"predicted_class\": \"Tomato___Leaf_Mold\", \"raw_predicted_class\": \"Tomato___Leaf_Mold\", \"raw_status\": \"accepted\", \"rule_label\": \"leaf_mold\", \"status\": \"classified\"}, \"sha256\": \"51250693d9a940813d6029adb4e1b2849c0a30f19afb91d4f13e15311624f1d7\"}], \"executable\": \"/home/user/p1-runtime-d51/venv/bin/python\", \"resolved\": \"/home/user/p1-runtime-d51/python312/bin/python3.12\", \"exit\": 0, \"seconds\": 8.261459349999996, \"max_rss_kib\": 722504}\n",
+      "tail_bytes": 1654,
+      "tail_truncated": false,
+      "preview_truncated_8mib": false,
+      "decoded_with_replacement": false,
+      "redacted": false,
+      "classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES"
+    },
+    {
+      "argv": [
+        "/home/user/p1-runtime-d51/venv/bin/python",
+        "-IB",
+        "/home/user/p1-exec-d51/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p1-runtime/model_smoke.py",
+        "4"
+      ],
+      "exit": 0,
+      "seconds": 9.653,
+      "raw_output_bytes": 1625,
+      "raw_output_sha256": "5d58d277f8dda53c873e8cc9447f00e48dc4f028cc6bc8629699ca75c5a25871",
+      "tail": ".                                                                        [100%]\n=============================== warnings summary ===============================\n../../../../../../p1-runtime-d51/venv/lib/python3.12/site-packages/fastapi/testclient.py:1\n  /home/user/p1-runtime-d51/venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n1 passed, 1 warning in 7.76s\nSMOKE_RESULT={\"node\": \"test_cucumber_disease_real_inference_real_weights\", \"outputs\": [{\"source\": \"agrisense/adapters.py\", \"values\": {\"confidence\": 21.45, \"model_version\": \"cucumber-model-v1.0.0\", \"predicted_class\": \"Powdery_Mildew\", \"status\": \"accepted\"}, \"sha256\": \"2b826235ecd68d74e5f6f83f96c441c098d095e7c109d5c6b5567ce74d8d6e05\"}, {\"source\": \"agrisense/adapters.py\", \"values\": {\"confidence\": 0.2145, \"crop_type\": \"cucumber\", \"model_registry_key\": \"v1\", \"model_release_status\": \"development_only_external_validation_pending\", \"model_version\": \"cucumber-model-v1.0.0\", \"predicted_class\": \"Powdery_Mildew\", \"raw_predicted_class\": \"Powdery_Mildew\", \"raw_status\": \"accepted\", \"rule_label\": \"powdery_mildew\", \"status\": \"classified\"}, \"sha256\": \"f10350b29cd37c11f3d4e498285aaf5a9b3bab5487b1fde20aec1ffbb98527dc\"}], \"executable\": \"/home/user/p1-runtime-d51/venv/bin/python\", \"resolved\": \"/home/user/p1-runtime-d51/python312/bin/python3.12\", \"exit\": 0, \"seconds\": 8.398614740000085, \"max_rss_kib\": 805792}\n",
+      "tail_bytes": 1625,
+      "tail_truncated": false,
+      "preview_truncated_8mib": false,
+      "decoded_with_replacement": false,
+      "redacted": false,
+      "classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES"
+    },
+    {
+      "argv": [
+        "/home/user/p1-runtime-d51/venv/bin/python",
+        "-IB",
+        "/home/user/p1-exec-d51/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p1-runtime/model_smoke.py",
+        "5"
+      ],
+      "exit": 0,
+      "seconds": 17.883,
+      "raw_output_bytes": 1348,
+      "raw_output_sha256": "9279cf4d53e151c1d1214600d88020fb88e9830b54fb56c404779d27f9d54abc",
+      "tail": ".                                                                        [100%]\n=============================== warnings summary ===============================\n../../../../../../p1-runtime-d51/venv/lib/python3.12/site-packages/fastapi/testclient.py:1\n  /home/user/p1-runtime-d51/venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n1 passed, 1 warning in 15.10s\nSMOKE_RESULT={\"node\": \"test_tomato_gru_real_inference_does_not_silently_fall_back\", \"outputs\": [{\"source\": \"models/prediction_pipeline.py\", \"values\": {\"Current_Rhair\": 78.9, \"Current_Tair\": 23.6, \"Predicted_Rhair\": 79.34280899167061, \"Predicted_Tair\": 23.6, \"Predicted_Tair_CatBoost\": 23.63269347838821, \"input_diagnostics\": {\"has_distribution_shift_warning\": false, \"out_of_training_range\": {}}, \"temperature_forecast_method\": \"persistence_fallback\"}, \"sha256\": \"fa8f35976f1c2208afa064c69c45285bd2122ab105d868a2abb57dd60299ee97\"}], \"executable\": \"/home/user/p1-runtime-d51/venv/bin/python\", \"resolved\": \"/home/user/p1-runtime-d51/python312/bin/python3.12\", \"exit\": 0, \"seconds\": 15.903813582000112, \"max_rss_kib\": 1264080}\n",
+      "tail_bytes": 1348,
+      "tail_truncated": false,
+      "preview_truncated_8mib": false,
+      "decoded_with_replacement": false,
+      "redacted": false,
+      "classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES"
+    },
+    {
+      "argv": [
+        "/home/user/p1-runtime-d51/venv/bin/python",
+        "-IB",
+        "/home/user/p1-exec-d51/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p1-runtime/model_smoke.py",
+        "6"
+      ],
+      "exit": 0,
+      "seconds": 7.45,
+      "raw_output_bytes": 905,
+      "raw_output_sha256": "c6979fd6f5eb992794847fef5dc1b2fbe48c6300a137f7860048e3c5ecc6b9d2",
+      "tail": ".                                                                        [100%]\n=============================== warnings summary ===============================\n../../../../../../p1-runtime-d51/venv/lib/python3.12/site-packages/fastapi/testclient.py:1\n  /home/user/p1-runtime-d51/venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n1 passed, 1 warning in 5.80s\nSMOKE_RESULT={\"node\": \"test_cucumber_pipeline_missing_artifact_fails_closed\", \"outputs\": [], \"executable\": \"/home/user/p1-runtime-d51/venv/bin/python\", \"resolved\": \"/home/user/p1-runtime-d51/python312/bin/python3.12\", \"exit\": 0, \"seconds\": 6.377275689000044, \"max_rss_kib\": 659100}\n",
+      "tail_bytes": 905,
+      "tail_truncated": false,
+      "preview_truncated_8mib": false,
+      "decoded_with_replacement": false,
+      "redacted": false,
+      "classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES"
+    },
+    {
+      "argv": [
+        "/home/user/p1-runtime-d51/venv/bin/python",
+        "-IB",
+        "/home/user/p1-exec-d51/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p1-runtime/model_smoke.py",
+        "7"
+      ],
+      "exit": 0,
+      "seconds": 7.641,
+      "raw_output_bytes": 889,
+      "raw_output_sha256": "5df5de54c5a0b9ac5d98a8ab1f65014b6fabbc36f9f1afaac90dbb200fe7e2cb",
+      "tail": ".                                                                        [100%]\n=============================== warnings summary ===============================\n../../../../../../p1-runtime-d51/venv/lib/python3.12/site-packages/fastapi/testclient.py:1\n  /home/user/p1-runtime-d51/venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n1 passed, 1 warning in 5.96s\nSMOKE_RESULT={\"node\": \"test_missing_gru_artifact_fails_closed\", \"outputs\": [], \"executable\": \"/home/user/p1-runtime-d51/venv/bin/python\", \"resolved\": \"/home/user/p1-runtime-d51/python312/bin/python3.12\", \"exit\": 0, \"seconds\": 6.5469591640001, \"max_rss_kib\": 659192}\n",
+      "tail_bytes": 889,
+      "tail_truncated": false,
+      "preview_truncated_8mib": false,
+      "decoded_with_replacement": false,
+      "redacted": false,
+      "classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES"
+    },
+    {
+      "argv": [
+        "/home/user/p1-runtime-d51/venv/bin/python",
+        "-IB",
+        "/home/user/p1-exec-d51/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p1-runtime/model_smoke.py",
+        "8"
+      ],
+      "exit": 0,
+      "seconds": 16.223,
+      "raw_output_bytes": 904,
+      "raw_output_sha256": "fcf75854765a0c586a8e8d11c5118ae2a973b9183e4d8da65040ab0a1f006b2d",
+      "tail": ".                                                                        [100%]\n=============================== warnings summary ===============================\n../../../../../../p1-runtime-d51/venv/lib/python3.12/site-packages/fastapi/testclient.py:1\n  /home/user/p1-runtime-d51/venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n1 passed, 1 warning in 13.73s\nSMOKE_RESULT={\"node\": \"test_tomato_pipeline_rejects_wrong_reading_count\", \"outputs\": [], \"executable\": \"/home/user/p1-runtime-d51/venv/bin/python\", \"resolved\": \"/home/user/p1-runtime-d51/python312/bin/python3.12\", \"exit\": 0, \"seconds\": 14.510385958000143, \"max_rss_kib\": 1247900}\n",
+      "tail_bytes": 904,
+      "tail_truncated": false,
+      "preview_truncated_8mib": false,
+      "decoded_with_replacement": false,
+      "redacted": false,
+      "classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES"
+    },
+    {
+      "argv": [
+        "/home/user/p1-runtime-d51/venv/bin/python",
+        "-IB",
+        "/home/user/p1-exec-d51/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p1-runtime/model_smoke.py",
+        "9"
+      ],
+      "exit": 0,
+      "seconds": 7.391,
+      "raw_output_bytes": 902,
+      "raw_output_sha256": "7bee9d577c3db57eae5801705ed2660a919f3e6313e867bbffadd4de7cc14b28",
+      "tail": ".                                                                        [100%]\n=============================== warnings summary ===============================\n../../../../../../p1-runtime-d51/venv/lib/python3.12/site-packages/fastapi/testclient.py:1\n  /home/user/p1-runtime-d51/venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n1 passed, 1 warning in 5.75s\nSMOKE_RESULT={\"node\": \"test_disease_endpoint_rejects_unsupported_crop_422\", \"outputs\": [], \"executable\": \"/home/user/p1-runtime-d51/venv/bin/python\", \"resolved\": \"/home/user/p1-runtime-d51/python312/bin/python3.12\", \"exit\": 0, \"seconds\": 6.31320123799992, \"max_rss_kib\": 666656}\n",
+      "tail_bytes": 902,
+      "tail_truncated": false,
+      "preview_truncated_8mib": false,
+      "decoded_with_replacement": false,
+      "redacted": false,
+      "classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES"
+    },
+    {
+      "argv": [
+        "/home/user/p1-runtime-d51/venv/bin/python",
+        "-IB",
+        "/home/user/p1-exec-d51/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p1-runtime/model_smoke.py",
+        "10"
+      ],
+      "exit": 0,
+      "seconds": 9.194,
+      "raw_output_bytes": 901,
+      "raw_output_sha256": "a768602908f1f995ff126fa795c1f0417e298e68d28821a240c63bde3a0d7379",
+      "tail": ".                                                                        [100%]\n=============================== warnings summary ===============================\n../../../../../../p1-runtime-d51/venv/lib/python3.12/site-packages/fastapi/testclient.py:1\n  /home/user/p1-runtime-d51/venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n    from starlette.testclient import TestClient as TestClient  # noqa\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n1 passed, 1 warning in 7.14s\nSMOKE_RESULT={\"node\": \"test_disease_endpoint_real_end_to_end_both_crops\", \"outputs\": [], \"executable\": \"/home/user/p1-runtime-d51/venv/bin/python\", \"resolved\": \"/home/user/p1-runtime-d51/python312/bin/python3.12\", \"exit\": 0, \"seconds\": 7.792853792999949, \"max_rss_kib\": 855628}\n",
+      "tail_bytes": 901,
+      "tail_truncated": false,
+      "preview_truncated_8mib": false,
+      "decoded_with_replacement": false,
+      "redacted": false,
+      "classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES"
+    }
+  ],
+  "prior_status": null,
+  "free_bytes": 8924925952,
+  "data": {
+    "action": "EXECUTE",
+    "fingerprint": "830362d492aaa6502c58711fcfe9229cb635bcee468fcdc0f2e07a2de44c90ac",
+    "model_cases": [
+      {
+        "node": "test_tomato_climate_real_pipeline_loads_and_predicts",
+        "outputs": [
+          {
+            "source": "models/prediction_pipeline.py",
+            "values": {
+              "Current_Rhair": 78.9,
+              "Current_Tair": 23.6,
+              "Predicted_Rhair": 79.34280899167061,
+              "Predicted_Tair": 23.6,
+              "Predicted_Tair_CatBoost": 23.63269347838821,
+              "input_diagnostics": {
+                "has_distribution_shift_warning": false,
+                "out_of_training_range": {}
+              },
+              "temperature_forecast_method": "persistence_fallback"
+            },
+            "sha256": "fa8f35976f1c2208afa064c69c45285bd2122ab105d868a2abb57dd60299ee97"
+          }
+        ],
+        "executable": "/home/user/p1-runtime-d51/venv/bin/python",
+        "resolved": "/home/user/p1-runtime-d51/python312/bin/python3.12",
+        "exit": 0,
+        "seconds": 16.291599113000075,
+        "max_rss_kib": 1264320
+      },
+      {
+        "node": "test_cucumber_climate_real_inference",
+        "outputs": [
+          {
+            "source": "models/cucumber_prediction_pipeline.py",
+            "values": {
+              "Current_Rhair": 83.8,
+              "Current_Tair": 19.9,
+              "Predicted_Rhair": 83.91680405100635,
+              "Predicted_Tair": 19.917275375609464,
+              "input_diagnostics": {
+                "crop_model": "cucumber_ensemble_v1_native",
+                "feature_count": 122,
+                "model_artifacts": "native_json_text_npz",
+                "rain_binary_encoded": true
+              }
+            },
+            "sha256": "b04ec4767283d5e2f0fa47d022956b1674b5913b54f45f18f4b5597ccd04da18"
+          }
+        ],
+        "executable": "/home/user/p1-runtime-d51/venv/bin/python",
+        "resolved": "/home/user/p1-runtime-d51/python312/bin/python3.12",
+        "exit": 0,
+        "seconds": 8.924186575000022,
+        "max_rss_kib": 881884
+      },
+      {
+        "node": "test_tomato_disease_real_inference_real_weights",
+        "outputs": [
+          {
+            "source": "agrisense/adapters.py",
+            "values": {
+              "confidence": 0.4643312692642212,
+              "model_version": "tomato-model-v1.0.0-integration",
+              "predicted_class": "Tomato___Leaf_Mold",
+              "status": "accepted"
+            },
+            "sha256": "0a763a518372cbeb317f21d1f943e3c5b562b986dc990c4d95346ce627569726"
+          },
+          {
+            "source": "agrisense/adapters.py",
+            "values": {
+              "confidence": 0.464331,
+              "crop_type": "tomato",
+              "model_registry_key": "v1",
+              "model_release_status": "validation_blocked_development_only",
+              "model_version": "tomato-model-v1.0.0-integration",
+              "predicted_class": "Tomato___Leaf_Mold",
+              "raw_predicted_class": "Tomato___Leaf_Mold",
+              "raw_status": "accepted",
+              "rule_label": "leaf_mold",
+              "status": "classified"
+            },
+            "sha256": "51250693d9a940813d6029adb4e1b2849c0a30f19afb91d4f13e15311624f1d7"
+          }
+        ],
+        "executable": "/home/user/p1-runtime-d51/venv/bin/python",
+        "resolved": "/home/user/p1-runtime-d51/python312/bin/python3.12",
+        "exit": 0,
+        "seconds": 8.261459349999996,
+        "max_rss_kib": 722504
+      },
+      {
+        "node": "test_cucumber_disease_real_inference_real_weights",
+        "outputs": [
+          {
+            "source": "agrisense/adapters.py",
+            "values": {
+              "confidence": 21.45,
+              "model_version": "cucumber-model-v1.0.0",
+              "predicted_class": "Powdery_Mildew",
+              "status": "accepted"
+            },
+            "sha256": "2b826235ecd68d74e5f6f83f96c441c098d095e7c109d5c6b5567ce74d8d6e05"
+          },
+          {
+            "source": "agrisense/adapters.py",
+            "values": {
+              "confidence": 0.2145,
+              "crop_type": "cucumber",
+              "model_registry_key": "v1",
+              "model_release_status": "development_only_external_validation_pending",
+              "model_version": "cucumber-model-v1.0.0",
+              "predicted_class": "Powdery_Mildew",
+              "raw_predicted_class": "Powdery_Mildew",
+              "raw_status": "accepted",
+              "rule_label": "powdery_mildew",
+              "status": "classified"
+            },
+            "sha256": "f10350b29cd37c11f3d4e498285aaf5a9b3bab5487b1fde20aec1ffbb98527dc"
+          }
+        ],
+        "executable": "/home/user/p1-runtime-d51/venv/bin/python",
+        "resolved": "/home/user/p1-runtime-d51/python312/bin/python3.12",
+        "exit": 0,
+        "seconds": 8.398614740000085,
+        "max_rss_kib": 805792
+      },
+      {
+        "node": "test_tomato_gru_real_inference_does_not_silently_fall_back",
+        "outputs": [
+          {
+            "source": "models/prediction_pipeline.py",
+            "values": {
+              "Current_Rhair": 78.9,
+              "Current_Tair": 23.6,
+              "Predicted_Rhair": 79.34280899167061,
+              "Predicted_Tair": 23.6,
+              "Predicted_Tair_CatBoost": 23.63269347838821,
+              "input_diagnostics": {
+                "has_distribution_shift_warning": false,
+                "out_of_training_range": {}
+              },
+              "temperature_forecast_method": "persistence_fallback"
+            },
+            "sha256": "fa8f35976f1c2208afa064c69c45285bd2122ab105d868a2abb57dd60299ee97"
+          }
+        ],
+        "executable": "/home/user/p1-runtime-d51/venv/bin/python",
+        "resolved": "/home/user/p1-runtime-d51/python312/bin/python3.12",
+        "exit": 0,
+        "seconds": 15.903813582000112,
+        "max_rss_kib": 1264080
+      },
+      {
+        "node": "test_cucumber_pipeline_missing_artifact_fails_closed",
+        "outputs": [],
+        "executable": "/home/user/p1-runtime-d51/venv/bin/python",
+        "resolved": "/home/user/p1-runtime-d51/python312/bin/python3.12",
+        "exit": 0,
+        "seconds": 6.377275689000044,
+        "max_rss_kib": 659100
+      },
+      {
+        "node": "test_missing_gru_artifact_fails_closed",
+        "outputs": [],
+        "executable": "/home/user/p1-runtime-d51/venv/bin/python",
+        "resolved": "/home/user/p1-runtime-d51/python312/bin/python3.12",
+        "exit": 0,
+        "seconds": 6.5469591640001,
+        "max_rss_kib": 659192
+      },
+      {
+        "node": "test_tomato_pipeline_rejects_wrong_reading_count",
+        "outputs": [],
+        "executable": "/home/user/p1-runtime-d51/venv/bin/python",
+        "resolved": "/home/user/p1-runtime-d51/python312/bin/python3.12",
+        "exit": 0,
+        "seconds": 14.510385958000143,
+        "max_rss_kib": 1247900
+      },
+      {
+        "node": "test_disease_endpoint_rejects_unsupported_crop_422",
+        "outputs": [],
+        "executable": "/home/user/p1-runtime-d51/venv/bin/python",
+        "resolved": "/home/user/p1-runtime-d51/python312/bin/python3.12",
+        "exit": 0,
+        "seconds": 6.31320123799992,
+        "max_rss_kib": 666656
+      },
+      {
+        "node": "test_disease_endpoint_real_end_to_end_both_crops",
+        "outputs": [],
+        "executable": "/home/user/p1-runtime-d51/venv/bin/python",
+        "resolved": "/home/user/p1-runtime-d51/python312/bin/python3.12",
+        "exit": 0,
+        "seconds": 7.792853792999949,
+        "max_rss_kib": 855628
+      }
+    ]
+  }
+}

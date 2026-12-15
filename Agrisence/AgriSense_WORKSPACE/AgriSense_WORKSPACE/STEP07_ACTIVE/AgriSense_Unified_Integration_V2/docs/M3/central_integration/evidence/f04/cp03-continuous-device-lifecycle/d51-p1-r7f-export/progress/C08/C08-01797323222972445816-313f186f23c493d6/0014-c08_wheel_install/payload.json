@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 99167436,
+  "archive_payload_sha256": "3557038fe1677b2037fb4a96caa2a524369f5d2e2951784608d41450aada22f5",
+  "archive_record_sha256": "5129a1559d2cb66c6b14f83c92f0e1949770323b45311188d70fa3b3e5550a29",
+  "archive_seq": 13,
+  "archive_sha256": "35a70d32809a21d06dc0ba161bafdd0450ea71fe176a12ee85d7535883b22624",
+  "filename": "catboost-1.2.8-cp312-cp312-manylinux2014_x86_64.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/home/user/p1-runtime-d51/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/home/user/p1-runtime-d51/.p1-wheel-install-xw8t_gw4/wheelhouse",
+      "-r",
+      "/home/user/p1-runtime-d51/.p1-wheel-install-xw8t_gw4/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 376,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "48f4a2eaf3d0a1350cdf59a498064fcf6458724dce95264f7415c8840ef79d1c",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 17448263680,
+      "installation_expansion_reserve_bytes": 615931338,
+      "reserved_free_bytes": 1421237706
+    },
+    "requirement_lines": [
+      "catboost==1.2.8 --hash=sha256:35a70d32809a21d06dc0ba161bafdd0450ea71fe176a12ee85d7535883b22624"
+    ],
+    "requirements_sha256": "55c7aea39cdad372ae9098b65454b91322ab31f7b01b0885ab3ec6be25f0899e",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "catboost",
+        "installed_version": "1.2.8",
+        "pin": "catboost==1.2.8"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "catboost==1.2.8",
+  "status": "PASS",
+  "wheel_index": 7
+}

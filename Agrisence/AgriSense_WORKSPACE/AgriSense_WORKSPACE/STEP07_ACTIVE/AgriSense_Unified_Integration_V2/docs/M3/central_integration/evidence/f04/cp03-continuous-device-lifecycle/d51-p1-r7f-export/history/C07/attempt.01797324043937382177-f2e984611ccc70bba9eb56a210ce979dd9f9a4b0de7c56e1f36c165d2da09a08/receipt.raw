@@ -1,0 +1,31 @@
+{
+  "stage": "C07",
+  "attempt_id": "C07-01797323712002797068-4ffe2e01835148dc",
+  "contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+  "attempt_started": true,
+  "status": "PASS",
+  "commands": [
+    {
+      "argv": [
+        "bash",
+        "/home/user/p1-exec-d51/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p1-runtime/native_stage.sh",
+        "gl-check"
+      ],
+      "exit": 0,
+      "seconds": 0.366,
+      "raw_output_bytes": 4474,
+      "raw_output_sha256": "1b17f0ed1d1786186cc979cf1daed100c1dc33fab09e0b860ef7c59c730f037e",
+      "tail": "Project version: 1.6.0\nX11/Xlib.h: OK\nX11/extensions/Xext.h: OK\nxcb/xcb.h: OK\nlibx11-6:amd64\t2:1.8.4-2+deb12u2\nlibxext6:amd64\t2:1.3.4-1+b1\n-I/home/user/p1-runtime-d51/deps/include -L/home/user/p1-runtime-d51/deps/lib -lX11 -lXext\n\tlinux-vdso.so.1 (0x00007ffcfaf5b000)\n\tlibX11.so.6 => /lib/x86_64-linux-gnu/libX11.so.6 (0x00007f20d3047000)\n\tlibXext.so.6 => /lib/x86_64-linux-gnu/libXext.so.6 (0x00007f20d3032000)\n\tlibGL.so.1 => /home/user/p1-runtime-d51/deps/lib/libGL.so.1 (0x00007f20d2fab000)\n\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f20d2dc9000)\n\tlibxcb.so.1 => /lib/x86_64-linux-gnu/libxcb.so.1 (0x00007f20d2d9f000)\n\tlibGLdispatch.so.0 => /home/user/p1-runtime-d51/deps/lib/libGLdispatch.so.0 (0x00007f20d2ce4000)\n\tlibGLX.so.0 => /home/user/p1-runtime-d51/deps/lib/libGLX.so.0 (0x00007f20d2ca7000)\n\t/lib64/ld-linux-x86-64.so.2 (0x00007f20d3194000)\n\tlibXau.so.6 => /lib/x86_64-linux-gnu/libXau.so.6 (0x00007f20d2ca2000)\n\tlibXdmcp.so.6 => /lib/x86_64-linux-gnu/libXdmcp.so.6 (0x00007f20d2a00000)\n\tlibbsd.so.0 => /lib/x86_64-linux-gnu/libbsd.so.0 (0x00007f20d2c8c000)\n\tlibmd.so.0 => /lib/x86_64-linux-gnu/libmd.so.0 (0x00007f20d2c7d000)\nX11/Xext calls and headless GLX symbol resolution passed; no display opened\n74b167738f6dc0883eed66fee7c301db89d80fd88193ed7b29963a57c0b35a12  /home/user/p1-runtime-d51/deps/lib/libGL.so.1\n\tlinux-vdso.so.1 (0x00007ffdc7bf6000)\n\tlibGLdispatch.so.0 => /home/user/p1-runtime-d51/deps/lib/libGLdispatch.so.0 (0x00007f8bcf742000)\n\tlibGLX.so.0 => /home/user/p1-runtime-d51/deps/lib/libGLX.so.0 (0x00007f8bcf705000)\n\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f8bcf51f000)\n\tlibX11.so.6 => /lib/x86_64-linux-gnu/libX11.so.6 (0x00007f8bcf3dd000)\n\t/lib64/ld-linux-x86-64.so.2 (0x00007f8bcf884000)\n\tlibxcb.so.1 => /lib/x86_64-linux-gnu/libxcb.so.1 (0x00007f8bcf3b1000)\n\tlibXau.so.6 => /lib/x86_64-linux-gnu/libXau.so.6 (0x00007f8bcf3ac000)\n\tlibXdmcp.so.6 => /lib/x86_64-linux-gnu/libXdmcp.so.6 (0x00007f8bcf000000)\n\tlibbsd.so.0 => /lib/x86_64-linux-gnu/libbsd.so.0 (0x00007f8bcf396000)\n\tlibmd.so.0 => /lib/x86_64-linux-gnu/libmd.so.0 (0x00007f8bcf389000)\n 0x0000000000000001 (NEEDED)             Shared library: [libGLdispatch.so.0]\n 0x0000000000000001 (NEEDED)             Shared library: [libGLX.so.0]\n 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]\n 0x000000000000000e (SONAME)             Library soname: [libGL.so.1]\n 0x000000000000001d (RUNPATH)            Library runpath: [/home/user/p1-runtime-d51/deps/lib:/home/user/p1-runtime-d51/deps/lib64]\n91722144bbc60f93cd2a84d6b2d0f4a5a3fa338e7f8c0c4a23ba48a73b4ba895  /home/user/p1-runtime-d51/deps/lib/libGLX.so.0\n\tlinux-vdso.so.1 (0x00007fffa2b0b000)\n\tlibGLdispatch.so.0 => /home/user/p1-runtime-d51/deps/lib/libGLdispatch.so.0 (0x00007f59eec5f000)\n\tlibX11.so.6 => /lib/x86_64-linux-gnu/libX11.so.6 (0x00007f59eeb19000)\n\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f59ee937000)\n\tlibxcb.so.1 => /lib/x86_64-linux-gnu/libxcb.so.1 (0x00007f59ee90d000)\n\t/lib64/ld-linux-x86-64.so.2 (0x00007f59eed57000)\n\tlibXau.so.6 => /lib/x86_64-linux-gnu/libXau.so.6 (0x00007f59ee906000)\n\tlibXdmcp.so.6 => /lib/x86_64-linux-gnu/libXdmcp.so.6 (0x00007f59ee600000)\n\tlibbsd.so.0 => /lib/x86_64-linux-gnu/libbsd.so.0 (0x00007f59ee8f0000)\n\tlibmd.so.0 => /lib/x86_64-linux-gnu/libmd.so.0 (0x00007f59ee8e3000)\n 0x0000000000000001 (NEEDED)             Shared library: [libGLdispatch.so.0]\n 0x0000000000000001 (NEEDED)             Shared library: [libX11.so.6]\n 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]\n 0x000000000000000e (SONAME)             Library soname: [libGLX.so.0]\n 0x000000000000001d (RUNPATH)            Library runpath: [/home/user/p1-runtime-d51/deps/lib:/home/user/p1-runtime-d51/deps/lib64]\nefb344c1ee3cfefc41e8493f1e7af2a70c7c2087f4f51e024c6f5f88aaab4ace  /home/user/p1-runtime-d51/deps/lib/libGLdispatch.so.0\n\tlinux-vdso.so.1 (0x00007ffd841c3000)\n\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f7f1eaab000)\n\t/lib64/ld-linux-x86-64.so.2 (0x00007f7f1ed4c000)\n 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]\n 0x000000000000000e (SONAME)             Library soname: [libGLdispatch.so.0]\n 0x000000000000001d (RUNPATH)            Library runpath: [/home/user/p1-runtime-d51/deps/lib:/home/user/p1-runtime-d51/deps/lib64]\n\tlibGLX.so.0 => /home/user/p1-runtime-d51/deps/lib/libGLX.so.0 (0x00007fb937607000)\n\tlibGLdispatch.so.0 => /home/user/p1-runtime-d51/deps/lib/libGLdispatch.so.0 (0x00007fcc3522c000)\n",
+      "tail_bytes": 4474,
+      "tail_truncated": false,
+      "preview_truncated_8mib": false,
+      "decoded_with_replacement": false,
+      "redacted": false,
+      "classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES"
+    }
+  ],
+  "prior_status": "PASS",
+  "data": {
+    "action": "REUSE"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "actual_bytes": 126163,
+  "actual_sha256": "8bb5376d2006950386f8c6427613334a2acadc5f559cb80e638d00b4df957e37",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 449840,
+  "compatible_tags": [
+    "py3-none-any"
+  ],
+  "declared_bytes": 126163,
+  "dist_info": "click-8.5.1.dist-info",
+  "download_attempts": 1,
+  "expected_bytes": null,
+  "expected_bytes_source": null,
+  "expected_sha256": "8bb5376d2006950386f8c6427613334a2acadc5f559cb80e638d00b4df957e37",
+  "filename": "click-8.5.1-py3-none-any.whl",
+  "final_url": "https://files.pythonhosted.org/packages/31/7d/164b7ffc8624fe9efb4221bf9af485d5c1e41b9ae118045d2b6dc5457d8b/click-8.5.1-py3-none-any.whl",
+  "metadata_name": "click",
+  "metadata_version": "8.5.1",
+  "pin": "click==8.5.1",
+  "redirect_chain": [],
+  "size_source": "HTTPS_Content-Length",
+  "source_url": "https://files.pythonhosted.org/packages/31/7d/164b7ffc8624fe9efb4221bf9af485d5c1e41b9ae118045d2b6dc5457d8b/click-8.5.1-py3-none-any.whl",
+  "status": "PASS",
+  "wheel_index": 10,
+  "wheel_tags": [
+    "py3-none-any"
+  ]
+}

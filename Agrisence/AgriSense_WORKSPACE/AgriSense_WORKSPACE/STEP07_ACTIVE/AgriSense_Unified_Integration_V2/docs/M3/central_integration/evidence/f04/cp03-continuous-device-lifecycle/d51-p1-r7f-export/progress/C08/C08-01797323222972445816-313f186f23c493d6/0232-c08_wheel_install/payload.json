@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 4532597,
+  "archive_payload_sha256": "232fc3d5ce373f987209569ae72e698d8de1853aaae95c700ba1913762753927",
+  "archive_record_sha256": "b2f15e2da4043132248ca7b68692ebda00ce24e21e35300dfa2122e677aca212",
+  "archive_seq": 231,
+  "archive_sha256": "090865d8ce7a03986755a3ce711b7dd0d4b44eb14ab74368b717f3fad1180208",
+  "filename": "uvloop-0.23.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/home/user/p1-runtime-d51/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/home/user/p1-runtime-d51/.p1-wheel-install-c7fijcux/wheelhouse",
+      "-r",
+      "/home/user/p1-runtime-d51/.p1-wheel-install-c7fijcux/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 416,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "988d2e9b999bc2f02bcb59cdfa7027a83d8ad6da1bef4714484d1b2875321935",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 9201082368,
+      "installation_expansion_reserve_bytes": 33152018,
+      "reserved_free_bytes": 838458386
+    },
+    "requirement_lines": [
+      "uvloop==0.23.0 --hash=sha256:090865d8ce7a03986755a3ce711b7dd0d4b44eb14ab74368b717f3fad1180208"
+    ],
+    "requirements_sha256": "1dc580b76ccd8524d977db64019a1a5acdf002d87e855d569d20ec94095503fc",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "uvloop",
+        "installed_version": "0.23.0",
+        "pin": "uvloop==0.23.0"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "uvloop==0.23.0",
+  "status": "PASS",
+  "wheel_index": 116
+}

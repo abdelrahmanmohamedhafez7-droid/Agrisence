@@ -1,0 +1,28 @@
+{
+  "actual_bytes": 27082,
+  "actual_sha256": "7dd7b0d8832ba3cb632c306926ded123429211b83641b35dc5c41ad2d34f9bec",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 82101,
+  "compatible_tags": [
+    "py3-none-any"
+  ],
+  "declared_bytes": 27082,
+  "dist_info": "pluggy-1.7.0.dist-info",
+  "download_attempts": 1,
+  "expected_bytes": null,
+  "expected_bytes_source": null,
+  "expected_sha256": "7dd7b0d8832ba3cb632c306926ded123429211b83641b35dc5c41ad2d34f9bec",
+  "filename": "pluggy-1.7.0-py3-none-any.whl",
+  "final_url": "https://files.pythonhosted.org/packages/40/9e/2b38731e0fc536806f16490e1a12d7f0dc2a1235aa8cc07bcc75416a7daa/pluggy-1.7.0-py3-none-any.whl",
+  "metadata_name": "pluggy",
+  "metadata_version": "1.7.0",
+  "pin": "pluggy==1.7.0",
+  "redirect_chain": [],
+  "size_source": "HTTPS_Content-Length",
+  "source_url": "https://files.pythonhosted.org/packages/40/9e/2b38731e0fc536806f16490e1a12d7f0dc2a1235aa8cc07bcc75416a7daa/pluggy-1.7.0-py3-none-any.whl",
+  "status": "PASS",
+  "wheel_index": 76,
+  "wheel_tags": [
+    "py3-none-any"
+  ]
+}
