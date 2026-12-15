@@ -1,3 +1,5 @@
+> **CP05 R1 update:** CP05 per-T01..T12 actual bounded test mapping and seven separated dimensions are in REQUIREMENT_MATRIX.json/csv; full collected node IDs are in evidence/CP05/01_collection.txt.
+
 # CP02 Requirement-to-Test Crosswalk (restored control baseline)
 
 Maps the restored P5-T01..P5-T12 controls (`authority/P5_CONTROL_BASELINE_V1.json`)

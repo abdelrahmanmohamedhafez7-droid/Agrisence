@@ -1,0 +1,30 @@
+HEAD=35667a14965daa19f6edab97628c30f23ca0929c
+TREE=df935acc37e06e5e318af6f7803959d6647a711c
+PARENT=385631256ffc6619db97cdff6c5d3d217c6c8eef
+PYTHON= 3.11.2 (main, Apr  8 2026, 01:58:00) [GCC 12.2.0]
+SQLITE= 3.40.1
+PLATFORM= Linux-6.1.158+-x86_64-with-glibc2.36
+PYTEST= 9.2.0
+annotated-doc==0.0.7
+annotated-types==0.8.0
+anyio==4.16.0
+certifi==2026.11.20
+fastapi==0.168.1
+h11==0.16.0
+httpcore==1.0.9
+httpx==0.29.0
+idna==3.22
+iniconfig==2.3.1
+opentelemetry-api==1.46.1
+packaging==26.4
+pillow==13.0.0
+pluggy==1.7.0
+pydantic==2.14.4
+pydantic_core==2.50.5
+Pygments==2.21.0
+pytest==9.2.0
+python-multipart==0.0.34
+rfc8785==0.1.4
+starlette==1.10.0
+typing-inspection==0.4.5
+typing_extensions==4.16.0

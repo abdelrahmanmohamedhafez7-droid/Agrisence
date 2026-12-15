@@ -1,3 +1,5 @@
+> **CP05 R1 update:** CP05 R1 changes remain confined to the existing P5 docs/scripts/tests fence; no shared patch applied.
+
 # P5 — Write allowlist and fence verification (CP01/CP02)
 
 **Checkpoint:** `P5_CP02_AUTHORIZATION_AND_MEMBERSHIP_CORE` (corrects `P5_CP01_SOURCE_AND_CONTRACT_INVENTORY`)

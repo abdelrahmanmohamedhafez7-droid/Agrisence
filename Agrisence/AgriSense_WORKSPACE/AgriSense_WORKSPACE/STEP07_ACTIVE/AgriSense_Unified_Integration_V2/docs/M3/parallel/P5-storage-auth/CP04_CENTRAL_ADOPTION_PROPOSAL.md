@@ -1,3 +1,5 @@
+> **CP05 R1 update:** SUPERSEDING SECURITY NOTICE: section 3 historical description allowing self-declared divergent reconciliation is invalid. R1 Option A refuses divergent self-declarations; equal marker is only a prerequisite to trusted live freshness verification. See CP04_TARGETED_CORRECTION_REPORT.md.
+
 # CP04 Central Adoption Proposal (source-pinned; UNAPPLIED)
 
 **Checkpoint:** `P5_CP04_BACKUP_RESTORE_HISTORY_AND_AUDIT` (Directive 04 §20)

@@ -1,3 +1,5 @@
+> **CP05 R1 PARTIAL:** bounded freshness correction tested; 326 lane tests passed. Two governing A5 pin checks failed and three A6 broker probes skipped; no acceptance claimed. See CP05_FINAL_REGRESSION_REPORT.md. Historical notices below are retained.
+
 # P5 — G01 storage, identity, authorization, data isolation
 
 > **Directive 05 correction BLOCKED:** a revocation committed after equal-current restore activation is not enforced by the restored subject. The intentionally failing regression and exact next steps are in [CP04_TARGETED_CORRECTION_REPORT.md](CP04_TARGETED_CORRECTION_REPORT.md). The historical 308-pass run preceded this regression test. CP05 is not started; no acceptance is claimed. Historical checkpoint text below is retained as historical evidence.

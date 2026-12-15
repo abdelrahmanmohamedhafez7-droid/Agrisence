@@ -1,0 +1,55 @@
+....ss.s..FF.....                                                        [100%]
+=================================== FAILURES ===================================
+_________________ test_a5_relevant_blobs_are_unchanged_by_cp02 _________________
+
+    def test_a5_relevant_blobs_are_unchanged_by_cp02():
+        """A5's basis holds for every pinned module outside the bounded D1 amendment."""
+        for rel, prefix in A5_CP02_PINS.items():
+            if rel in A5_CP03_D1_AMENDED_PINS:
+                continue
+            path = BACKEND / rel
+            assert path.exists(), rel
+>           assert _blob(rel).startswith(prefix), (
+                f'{rel} changed: {_blob(rel)[:16]} does not start with {prefix}. Any CP02 '
+                f'change to a pinned protected module invalidates the reuse disposition '
+                f'and must be reported, not absorbed.')
+E           AssertionError: iot/f03_wire.py changed: 254a0a96407add4b does not start with da9f8d5b. Any CP02 change to a pinned protected module invalidates the reuse disposition and must be reported, not absorbed.
+E           assert False
+E            +  where False = <built-in method startswith of str object at 0x7f7195e23930>('da9f8d5b')
+E            +    where <built-in method startswith of str object at 0x7f7195e23930> = '254a0a96407add4b077b06fe4e01ca8cff20b621'.startswith
+E            +      where '254a0a96407add4b077b06fe4e01ca8cff20b621' = _blob('iot/f03_wire.py')
+
+tests/test_f04_reuse_predicates.py:89: AssertionError
+__________ test_a5_basis_is_amended_only_where_cp03_d1_was_authorized __________
+
+    def test_a5_basis_is_amended_only_where_cp03_d1_was_authorized():
+        """Exactly the three authorized F03 files moved, and nothing else did.
+    
+        This is the half that keeps the tripwire strict: the amendment is bounded to the
+        three files Central named, and each must match its recorded D1 blob. A change
+        outside that set, or a further unreported change INSIDE it, still fails.
+        """
+        assert set(A5_CP03_D1_AMENDED_PINS) == {
+            'iot/f03_connected.py', 'iot/f03_contracts.py', 'iot/f03_inbox.py'}, (
+            'the D1 amendment must remain confined to the three authorized F03 files')
+        # The CURRENT blob must match the LATEST authorized amendment -- CP03 operation
+        # evidence. The D1 pins above stay as the historical record; this is the pair that
+        # says what the files are NOW, so any further unreported drift still fails.
+        assert set(A5_CP03_OE_AMENDED_PINS) == set(A5_CP03_D1_AMENDED_PINS), (
+            'the OE amendment must cover exactly the same three authorized F03 files')
+        for rel, prefix in A5_CP03_OE_AMENDED_PINS.items():
+>           assert _blob(rel).startswith(prefix), (
+                f'{rel} has drifted from the OE-amended blob {prefix}: '
+                f'{_blob(rel)[:16]}. An unreported change inside the amended set is exactly '
+                f'what this control exists to catch.')
+E           AssertionError: iot/f03_connected.py has drifted from the OE-amended blob 19ea616c: f798df56b311815e. An unreported change inside the amended set is exactly what this control exists to catch.
+E           assert False
+E            +  where False = <built-in method startswith of str object at 0x7f7195dee910>('19ea616c')
+E            +    where <built-in method startswith of str object at 0x7f7195dee910> = 'f798df56b311815eeddd4a3c3aa6cff5f18fd0ab'.startswith
+E            +      where 'f798df56b311815eeddd4a3c3aa6cff5f18fd0ab' = _blob('iot/f03_connected.py')
+
+tests/test_f04_reuse_predicates.py:111: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_f04_reuse_predicates.py::test_a5_relevant_blobs_are_unchanged_by_cp02
+FAILED tests/test_f04_reuse_predicates.py::test_a5_basis_is_amended_only_where_cp03_d1_was_authorized
+2 failed, 12 passed, 3 skipped in 0.22s

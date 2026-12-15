@@ -1,0 +1,4 @@
+baseline titles: 12/12 exact ignoring terminal period
+dimensions: 12 x 7 present
+CSV/JSON dimensions: 12/12 match (lists joined by semicolon)
+statuses: 12 BOUNDED_CANDIDATE_PARTIAL; production/integration not verified

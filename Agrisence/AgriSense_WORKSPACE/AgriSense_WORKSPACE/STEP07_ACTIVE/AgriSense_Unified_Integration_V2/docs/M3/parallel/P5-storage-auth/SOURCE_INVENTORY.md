@@ -1,3 +1,5 @@
+> **CP05 R1 update:** CP05 frozen executable 35667a14965daa19f6edab97628c30f23ca0929c. Added lane-local freshness causal module and fixture lifecycle binding; shared source unchanged.
+
 # P5 — Backend source inventory relevant to G01 (storage, identity, authorization, data isolation)
 
 **Checkpoint:** `P5_CP01_SOURCE_AND_CONTRACT_INVENTORY`

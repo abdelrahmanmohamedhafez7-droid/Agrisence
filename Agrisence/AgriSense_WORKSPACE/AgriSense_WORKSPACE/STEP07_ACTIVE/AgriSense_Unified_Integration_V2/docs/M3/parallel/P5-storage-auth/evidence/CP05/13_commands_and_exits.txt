@@ -1,0 +1,12 @@
+Subject: 35667a14965daa19f6edab97628c30f23ca0929c
+Working directory: ACTIVE_ROOT; PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=.; interpreter /tmp/p5venv/bin/python.
+-m pytest --collect-only -q tests/parallel/p5_storage_auth: exit 0, 326 collected.
+-m pytest -q tests/parallel/p5_storage_auth --junitxml=<02_lane_junit.xml>: exit 0, 326 passed.
+-B scripts/parallel/p5_storage_auth/run_cp01.py --repo-root /home/user/Agrisence --output <03_cp01.json>: exit 0.
+-B scripts/parallel/p5_storage_auth/run_cp02.py --repo-root /home/user/Agrisence --output <04_cp02.json>: exit 0.
+-B scripts/parallel/p5_storage_auth/run_cp03.py --repo-root /home/user/Agrisence --output <05_cp03.json>: exit 0.
+-B scripts/parallel/p5_storage_auth/run_cp04.py --repo-root /home/user/Agrisence --output <06_cp04.json>: exit 0.
+Freshness and correction campaign module run_campaign('/home/user/Agrisence'): both exit 0, two mutants each detected and rebuilt; JSON 09 and 10.
+-m pytest tests/test_m3_e_vent_dual_window_migration.py tests/test_m3_e_vent_dual_window.py tests/test_m3_e_vent_persistence.py tests/test_f03_cp02_isolated.py tests/test_f02_b2_2_registry.py tests/test_f02_b2_3_sessions.py tests/test_f02_b2_managed_database.py tests/test_f01_d1_contracts.py tests/test_f03_b07_matrix.py -q --junitxml=<07_governing_junit.xml>: exit 0, 266 passed, one warning.
+-m pytest -q tests/test_m3_e_vent_cp03cb_review.py::test_b_r3_concurrent_store_initialization_is_safe_and_preserves_history --junitxml=<08_vent_junit.xml>: exit 1, known failure.
+-m pytest -q tests/test_f04_a5_a6_discharge.py tests/test_f04_reuse_predicates.py --junitxml=<11_a6_governing_junit.xml>: exit 1, 12 passed, 2 failed, 3 skipped.

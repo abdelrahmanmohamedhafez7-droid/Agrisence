@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="3" tests="17" time="0.222" timestamp="2026-12-15T13:22:47.130851+00:00" hostname="e2b.local"><testcase classname="tests.test_f04_a5_a6_discharge" name="test_A5_1_the_reusable_wrapper_refuses_before_any_isolation" time="0.029" /><testcase classname="tests.test_f04_a5_a6_discharge" name="test_A5_2_an_untrusted_operation_token_is_refused_before_execution" time="0.001" /><testcase classname="tests.test_f04_a5_a6_discharge" name="test_A5_3_the_executor_is_contained_and_failures_propagate_attributably" time="0.001" /><testcase classname="tests.test_f04_a5_a6_discharge" name="test_A5_4_a_broker_scoped_probe_is_not_a_wrapper_discharge" time="0.000" /><testcase classname="tests.test_f04_a5_a6_discharge" name="test_A6_1_connection_open_accounting_comes_from_the_broker_not_the_test" time="0.002"><skipped type="pytest.skip" message="no mosquitto source tree to build the forwarding plugin from">/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f04_a5_a6_discharge.py:191: no mosquitto source tree to build the forwarding plugin from</skipped></testcase><testcase classname="tests.test_f04_a5_a6_discharge" name="test_A6_2_attestation_completeness_every_delivery_carries_an_attestation" time="0.001"><skipped type="pytest.skip" message="no mosquitto source tree to build the forwarding plugin from">/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f04_a5_a6_discharge.py:300: no mosquitto source tree to build the forwarding plugin from</skipped></testcase><testcase classname="tests.test_f04_a5_a6_discharge" name="test_A6_3_a_stray_attestation_is_not_accepted_as_its_own_proof" time="0.027" /><testcase classname="tests.test_f04_a5_a6_discharge" name="test_A6_4_parent_child_population_conservation_is_read_from_the_journal" time="0.001"><skipped type="pytest.skip" message="no mosquitto source tree to build the forwarding plugin from">/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/test_f04_a5_a6_discharge.py:375: no mosquitto source tree to build the forwarding plugin from</skipped></testcase><testcase classname="tests.test_f04_a5_a6_discharge" name="test_A6_5_node_counts_are_not_connection_conservation" time="0.003" /><testcase classname="tests.test_f04_a5_a6_discharge" name="test_C06_states_its_own_boundary" time="0.000" /><testcase classname="tests.test_f04_reuse_predicates" name="test_a5_relevant_blobs_are_unchanged_by_cp02" time="0.011"><failure message="AssertionError: iot/f03_wire.py changed: 254a0a96407add4b does not start with da9f8d5b. Any CP02 change to a pinned protected module invalidates the reuse disposition and must be reported, not absorbed.&#10;assert False&#10; +  where False = &lt;built-in method startswith of str object at 0x7f7195e23930&gt;('da9f8d5b')&#10; +    where &lt;built-in method startswith of str object at 0x7f7195e23930&gt; = '254a0a96407add4b077b06fe4e01ca8cff20b621'.startswith&#10;[+1 more line; full report in element text]">def test_a5_relevant_blobs_are_unchanged_by_cp02():
+        """A5's basis holds for every pinned module outside the bounded D1 amendment."""
+        for rel, prefix in A5_CP02_PINS.items():
+            if rel in A5_CP03_D1_AMENDED_PINS:
+                continue
+            path = BACKEND / rel
+            assert path.exists(), rel
+&gt;           assert _blob(rel).startswith(prefix), (
+                f'{rel} changed: {_blob(rel)[:16]} does not start with {prefix}. Any CP02 '
+                f'change to a pinned protected module invalidates the reuse disposition '
+                f'and must be reported, not absorbed.')
+E           AssertionError: iot/f03_wire.py changed: 254a0a96407add4b does not start with da9f8d5b. Any CP02 change to a pinned protected module invalidates the reuse disposition and must be reported, not absorbed.
+E           assert False
+E            +  where False = &lt;built-in method startswith of str object at 0x7f7195e23930&gt;('da9f8d5b')
+E            +    where &lt;built-in method startswith of str object at 0x7f7195e23930&gt; = '254a0a96407add4b077b06fe4e01ca8cff20b621'.startswith
+E            +      where '254a0a96407add4b077b06fe4e01ca8cff20b621' = _blob('iot/f03_wire.py')
+
+tests/test_f04_reuse_predicates.py:89: AssertionError</failure></testcase><testcase classname="tests.test_f04_reuse_predicates" name="test_a5_basis_is_amended_only_where_cp03_d1_was_authorized" time="0.004"><failure message="AssertionError: iot/f03_connected.py has drifted from the OE-amended blob 19ea616c: f798df56b311815e. An unreported change inside the amended set is exactly what this control exists to catch.&#10;assert False&#10; +  where False = &lt;built-in method startswith of str object at 0x7f7195dee910&gt;('19ea616c')&#10; +    where &lt;built-in method startswith of str object at 0x7f7195dee910&gt; = 'f798df56b311815eeddd4a3c3aa6cff5f18fd0ab'.startswith&#10;[+1 more line; full report in element text]">def test_a5_basis_is_amended_only_where_cp03_d1_was_authorized():
+        """Exactly the three authorized F03 files moved, and nothing else did.
+    
+        This is the half that keeps the tripwire strict: the amendment is bounded to the
+        three files Central named, and each must match its recorded D1 blob. A change
+        outside that set, or a further unreported change INSIDE it, still fails.
+        """
+        assert set(A5_CP03_D1_AMENDED_PINS) == {
+            'iot/f03_connected.py', 'iot/f03_contracts.py', 'iot/f03_inbox.py'}, (
+            'the D1 amendment must remain confined to the three authorized F03 files')
+        # The CURRENT blob must match the LATEST authorized amendment -- CP03 operation
+        # evidence. The D1 pins above stay as the historical record; this is the pair that
+        # says what the files are NOW, so any further unreported drift still fails.
+        assert set(A5_CP03_OE_AMENDED_PINS) == set(A5_CP03_D1_AMENDED_PINS), (
+            'the OE amendment must cover exactly the same three authorized F03 files')
+        for rel, prefix in A5_CP03_OE_AMENDED_PINS.items():
+&gt;           assert _blob(rel).startswith(prefix), (
+                f'{rel} has drifted from the OE-amended blob {prefix}: '
+                f'{_blob(rel)[:16]}. An unreported change inside the amended set is exactly '
+                f'what this control exists to catch.')
+E           AssertionError: iot/f03_connected.py has drifted from the OE-amended blob 19ea616c: f798df56b311815e. An unreported change inside the amended set is exactly what this control exists to catch.
+E           assert False
+E            +  where False = &lt;built-in method startswith of str object at 0x7f7195dee910&gt;('19ea616c')
+E            +    where &lt;built-in method startswith of str object at 0x7f7195dee910&gt; = 'f798df56b311815eeddd4a3c3aa6cff5f18fd0ab'.startswith
+E            +      where 'f798df56b311815eeddd4a3c3aa6cff5f18fd0ab' = _blob('iot/f03_connected.py')
+
+tests/test_f04_reuse_predicates.py:111: AssertionError</failure></testcase><testcase classname="tests.test_f04_reuse_predicates" name="test_a5_protected_f01_and_f02_are_still_byte_unchanged_by_d1" time="0.020" /><testcase classname="tests.test_f04_reuse_predicates" name="test_the_frozen_ledger_schema_is_unchanged" time="0.001" /><testcase classname="tests.test_f04_reuse_predicates" name="test_cp02_new_modules_consume_no_a6_mechanism" time="0.001" /><testcase classname="tests.test_f04_reuse_predicates" name="test_the_a06_file_is_not_cited_as_a6_evidence_in_cp02" time="0.003" /><testcase classname="tests.test_f04_reuse_predicates" name="test_preserved_a6_facts_are_still_stated_where_they_belong" time="0.001" /></testsuite></testsuites>

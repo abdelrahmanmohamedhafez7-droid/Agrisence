@@ -1,3 +1,5 @@
+> **CP05 R1 update:** CP05 R1: process-local trusted fixture freshness binding and SQLite writer guard; 326 P5 tests pass. F04 governing pin checks fail (2), broker probes skipped (3); no acceptance claimed.
+
 # P5 — CHANGELOG
 
 ## CP01 — `P5_CP01_SOURCE_AND_CONTRACT_INVENTORY` (bounded synthetic-only)

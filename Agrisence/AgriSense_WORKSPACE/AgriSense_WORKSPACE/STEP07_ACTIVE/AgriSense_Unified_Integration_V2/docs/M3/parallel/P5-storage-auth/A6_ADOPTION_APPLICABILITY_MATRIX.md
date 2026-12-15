@@ -1,3 +1,5 @@
+> **CP05 R1 update:** CP05 actual A6_INT_01 remains OPEN_BLOCKING_APPLICABLE_REUSE, B23_SPECIFIC_NEGATIVE_CAUSE NOT_ESTABLISHED. F04 governing suite had two A5 pin failures and three broker-prerequisite skips; see CP05_FINAL_REGRESSION_REPORT.
+
 # A6 Adoption Applicability Matrix (A6_INT_01 over CP02 artifacts)
 
 **Classification:** bounded verification; A6_INT_01 is **NOT** globally closed.

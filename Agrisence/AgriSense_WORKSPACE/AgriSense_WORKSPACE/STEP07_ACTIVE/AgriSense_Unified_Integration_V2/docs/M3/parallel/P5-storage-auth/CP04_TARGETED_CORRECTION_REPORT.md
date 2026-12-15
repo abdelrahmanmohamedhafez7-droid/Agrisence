@@ -1,23 +1,59 @@
-# CP04 targeted correction — BLOCKED, not a final acceptance
+# CP04 targeted correction — R1 bounded fixture correction verified
 
-Directive 05 entry: `72f23bf90bee5f4e4ff78526ad5ff6a1535b457b`.
-Original source pins: `cp04_restore.py` blob `833a7e36521631781657f5a721cb08e24147702e`, SHA256 `032f0cc8a59ccccf8ca5e97c3469842897667c694e74ff458ed73bb8057f3164`; `cp04_backup.py` blob `0b012bd137bcdd544ee1571e94b71357347eb95c`, SHA256 `e255d1892b0e96aab79cb458847bb38f55241b92699fd0d34564e2a4dc96c370`.
-Original reproduction and runnable source are in `evidence/CP04-correction/01_original_defect_reproduction.txt` and `repro_original_defect.py`.
+Original independent findings and pinned source identities are retained in
+`evidence/CP04-correction/01_original_defect_reproduction.txt`, `02_original_defect_receipt.txt`,
+`03_full_lane_pytest.txt`, `04_post_activation_security_failure.txt`. The blocked
+subject `fc7817858491df730e820bb7fcf02b4acd9ca614` was independently
+reproduced here: one failure, raw `R1/01_blocked_subject.txt`. The historical
+308-pass test preceded that failure and is not the CP05 result.
 
-## Candidate increment and test results
+Executable tested: `35667a14965daa19f6edab97628c30f23ca0929c`, tree
+`df935acc37e06e5e318af6f7803959d6647a711c`, parent `385631256ffc6619db97cdff6c5d3d217c6c8eef`.
 
-Candidate code commit `90cfddbd6d862af9dab0260db54ab2d5f6063f1e` adds a versioned SQLite header marker, a common authorization gate, Option A refusal of self-declared divergent reconciliation, and structural-only F02/F03 classification. A fresh equal-current snapshot permits Carol and continues to deny Bob when Bob was already revoked. Pending restored snapshots deny the nine supported protected operations and emit matching denial audits. F02 lease and F03 current-authority refusal were exercised. No production policy is approved.
+## C04-R1/R2 and R1 mechanism
 
-At that commit the full lane returned **308 passed**, including the two new causal controls and existing CP04 causal campaign, before the additional post-activation regression test existed. Raw receipt: `evidence/CP04-correction/03_full_lane_pytest.txt`. This is not a final lane result and does not establish correction completion.
+CP02 operations use a common marker gate; pending, structural-only, missing
+required and ambiguous states deny. Self-declared divergent reconciliation stays
+pending (Option A), never applies current authority. Equal current is only a
+prerequisite: a trusted same-process fixture lifecycle registers a source and
+binds actual source and restored file device/inode/path identities. An arbitrary
+restore `current_authority_path` alone never creates authority. The guarded
+operation obtains `BEGIN IMMEDIATE` on that trusted source, validates supported
+CP02 schema and compares current/restored principal, session, membership, role,
+grant, tenant, ancestry, device and record inventory. The reservation is held
+across the restored target's authorization, selection or mutation commit. Source
+lock acquired before target transaction; it is released in `finally`, after
+target commit/denial/error. SQLite WAL readers do not prevent writers, hence a
+read transaction alone is insufficient. No cross-database write atomicity is
+claimed. Divergence, unavailable source, missing binding or lock failure deny;
+no caller claim can supply the binding. Process restart loses it and denies.
+Scope: same-process trusted disposable fixtures, not tamper-proof against an
+unrestricted administrator; no current authority or crypto production approval.
+The inventory is conservative: a target-only record change can make later
+operations deny until an approved reconciliation exists.
 
-## Blocking security failure
+The original post-activation membership regression passes on the frozen
+subject, as do role/principal/grant changes, nine operation types, denied audit,
+no domain mutation, untrusted source, process restart, missing source and both
+deterministic source-writer orderings (`test_cp04_freshness.py`). Normal
+non-restored fixture behavior and independent permitted/revoked principals are
+covered. F02/F03 restore is structural only, not device or command authority;
+F04/F05 shared ownership and trusted authority integration remain required.
 
-The equal-current marker records a past comparison, not a live guarantee about the independent current database. Starting from equal source and backup, activate the restore, revoke Bob on the source, and perform the same `op_detail` against both. The current source returns `DENY_MEMBERSHIP_REVOKED`, but the restored copy returns `ALLOW` and the protected record. Thus a later authoritative revocation can be bypassed and the no-cached-authority requirement is not established. The exact intentionally failing test is `tests/parallel/p5_storage_auth/test_cp04_correction_post_activation.py::test_current_revocation_after_equal_current_activation_is_enforced`; actual run exit 1, **1 failed**, raw output `evidence/CP04-correction/04_post_activation_security_failure.txt`.
+## Actual test results and retries
 
-The header marker also assumes a trustworthy current source and an independently protected fixture lifecycle; it is not a cryptographic defense against a trusted process with unrestricted SQLite access. The code is a development candidate, **not a safe production restore gate**.
+Focused affected run: 63 passed (`R1/03_focused_final.txt`). Initial focused
+attempt had one unrelated test setup failure: copied source outside the
+required direct temporary-root layout; corrected test then passed. New
+freshness causal controls 2/2 detected and restored (`CP05/09_freshness_causal.json`).
+Original correction causal controls 2/2 (`CP05/10_correction_causal.json`).
+An initial old correction mutant was masked by the new independent freshness
+defense (`R1/04_causal.txt`); its existing operation assertion was retained and
+a stale-classification assertion added; the retry `R1/05_causal_retry.txt`
+passed. Prior CP04 causal 7/7 also passes. Full lane 326 passed on the frozen
+subject (`CP05/02_lane_test.txt`, JUnit alongside).
 
-## Next action and outstanding work
-
-Design and implement a bounded mechanism that prevents authorization based on a stale activation comparison when current authority changes, including appropriate concurrency/linearization or a proven authority handover/fencing mechanism. Do not treat a caller-supplied "current" source or a single previous digest as a durable live authority guarantee. Add a passing actual-operation test for the reproduced failure, including concurrent revocation and restart, and rerun the affected tests, full lane, CP04 runner and causal campaigns. Re-evaluate F02/F03 applicability. Only after all mandatory correction gates pass proceed to Directive 05 Part B, CP05 closure matrix, full final regression and handoff.
-
-No final CP05 regression, final handoff, bounded acceptance, integrated acceptance, production approval, or General Central approval is claimed. No merge has been performed.
+**Disposition:** bounded fixture freshness correction verified, not production.
+CP05 remains partial because separate applicable A5/F04 pin checks failed and
+broker-dependent governing A6 probes were skipped. See CP05 report. No
+production, G01, General Central, or lane acceptance is asserted.

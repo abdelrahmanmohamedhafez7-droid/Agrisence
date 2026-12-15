@@ -1,0 +1,54 @@
+{
+  "mutant_count": 2,
+  "mutants": [
+    {
+      "mutant_id": "C1_COMMON_GATE_REMOVED",
+      "description": "Remove the common consumption gate",
+      "target_relative": "scripts/parallel/p5_storage_auth/cp02_authorization.py",
+      "discriminating_test": "test_cp04dc_correction_pending_gate",
+      "expected_detection_reason": "pending protected read allowed",
+      "mutated_paths": [
+        "scripts/parallel/p5_storage_auth/cp02_authorization.py"
+      ],
+      "pristine_exit": 0,
+      "pristine_output": ".                                                                        [100%]\n1 passed in 0.17s",
+      "mutant_exit": 1,
+      "mutant_output": "ms=C(**TA, record_id='rec-1'), now_tick=50,\n                                      correlation_id='dc-c1')\n>               assert result.allowed is False and result.value is None\nE               AssertionError: assert (True is False)\nE                +  where True = OpResult(decision=Decision(allowed=True, reason_class='ALLOW'), audit=AuditContext(audit_id='88058f69d6c140eeaf95f5e3a...ssion_id': 'c1', 'kind': 'soil', 'value': 'moisture=0.31', 'status': 'active', 'created_tick': 15, 'updated_tick': 15}).allowed\n\ntests/parallel/p5_storage_auth/test_cp04dc_causal_subject.py:242: AssertionError\n=========================== short test summary info ============================\nFAILED tests/parallel/p5_storage_auth/test_cp04dc_causal_subject.py::test_cp04dc_correction_pending_gate\n1 failed in 0.20s",
+      "mutant_distinguishable_unrelated_error": false,
+      "rebuilt_exit": 0,
+      "rebuilt_output": ".                                                                        [100%]\n1 passed in 0.20s",
+      "rebuilt_matches_pristine": true,
+      "mutant_committed": false,
+      "restored_identity": {
+        "pristine_tree_sha256": "6a06c735f020bc9e9b92de2190a4039aafa0f83383e89d3614560445e6a4b778",
+        "rebuilt_matches_pristine": true
+      }
+    },
+    {
+      "mutant_id": "C2_SELF_DECLARED_STALE_ACCEPTED",
+      "description": "Accept self-declared divergent reconciliation",
+      "target_relative": "scripts/parallel/p5_storage_auth/cp04_restore.py",
+      "discriminating_test": "test_cp04dc_correction_self_declaration",
+      "expected_detection_reason": "stale protected read allowed",
+      "mutated_paths": [
+        "scripts/parallel/p5_storage_auth/cp04_restore.py"
+      ],
+      "pristine_exit": 0,
+      "pristine_output": ".                                                                        [100%]\n1 passed in 0.19s",
+      "mutant_exit": 1,
+      "mutant_output": "econciliation_record=record)\n            # Freshness is now an independent defence even when classification is\n            # broken. Test both the stale classification and protected behavior.\n>           assert restored['activation']['activation_state'] == iface.ACTIVATION_PENDING\nE           AssertionError: assert 'ACTIVE_AFTER...ECONCILIATION' == 'PENDING_AUTH...ECONCILIATION'\nE             \nE             - PENDING_AUTHORITATIVE_RECONCILIATION\nE             + ACTIVE_AFTER_VERIFIED_BOUNDED_RECONCILIATION\n\ntests/parallel/p5_storage_auth/test_cp04dc_causal_subject.py:266: AssertionError\n=========================== short test summary info ============================\nFAILED tests/parallel/p5_storage_auth/test_cp04dc_causal_subject.py::test_cp04dc_correction_self_declaration\n1 failed in 0.20s",
+      "mutant_distinguishable_unrelated_error": false,
+      "rebuilt_exit": 0,
+      "rebuilt_output": ".                                                                        [100%]\n1 passed in 0.21s",
+      "rebuilt_matches_pristine": true,
+      "mutant_committed": false,
+      "restored_identity": {
+        "pristine_tree_sha256": "6a06c735f020bc9e9b92de2190a4039aafa0f83383e89d3614560445e6a4b778",
+        "rebuilt_matches_pristine": true
+      }
+    }
+  ],
+  "all_detected": true,
+  "all_restored": true,
+  "mutant_committed": false
+}

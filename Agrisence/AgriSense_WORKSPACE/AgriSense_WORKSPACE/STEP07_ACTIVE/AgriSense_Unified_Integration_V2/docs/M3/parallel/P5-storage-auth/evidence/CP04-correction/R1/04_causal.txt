@@ -1,0 +1,96 @@
+.F..                                                                     [100%]
+=================================== FAILURES ===================================
+_______________________ test_correction_causal_campaign ________________________
+
+    def test_correction_causal_campaign():
+        root = Path(subprocess.check_output(['git', 'rev-parse', '--show-toplevel'], text=True).strip())
+>       record = causal.run_campaign(root)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/parallel/p5_storage_auth/test_cp04_correction_causal.py:8: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/parallel/p5_storage_auth/cp04_correction_causal.py:82: in run_campaign
+    records = [base.run_mutant(repo_root, definition) for definition in MUTANTS]
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/parallel/p5_storage_auth/cp04_correction_causal.py:82: in <listcomp>
+    records = [base.run_mutant(repo_root, definition) for definition in MUTANTS]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+repo_root = PosixPath('/home/user/Agrisence')
+definition = {'mutant_id': 'C2_SELF_DECLARED_STALE_ACCEPTED', 'description': 'Accept self-declared divergent reconciliation', 'targ...se,\n            'evidence': {\n                'reason': 'self-declared reconciliation record cannot activate '", ...}
+
+    def run_mutant(repo_root: str | Path, definition: dict) -> dict:
+        repo_root = Path(repo_root).resolve()
+        workdir = Path(tempfile.mkdtemp(prefix='p5-cp04dc-causal-'))
+        try:
+            pristine = workdir / 'pristine'
+            subject_pristine = _extract_subject(repo_root, pristine)
+            pristine_hash = _hash_tree(subject_pristine)
+            rc_pos, out_pos, err_pos = _run_test(subject_pristine, definition['test_name'])
+    
+            mutant = workdir / 'mutant'
+            subject_mutant = _extract_subject(repo_root, mutant)
+            target = subject_mutant / definition['target_relative']
+            original_text = target.read_text(encoding='utf-8')
+            if definition['original'] not in original_text:
+                raise RuntimeError(f"anchor not found for {definition['mutant_id']}")
+            mutated_text = original_text.replace(
+                definition['original'], definition['mutant'], 1)
+            if mutated_text == original_text:
+                raise RuntimeError(
+                    f"mutant substitution changed nothing for {definition['mutant_id']}")
+            target.write_text(mutated_text, encoding='utf-8')
+            mutant_hash = _hash_tree(subject_mutant)
+            rc_mut, out_mut, err_mut = _run_test(subject_mutant, definition['test_name'])
+    
+            rebuilt = workdir / 'rebuilt'
+            subject_rebuilt = _extract_subject(repo_root, rebuilt)
+            rebuilt_hash = _hash_tree(subject_rebuilt)
+            rc_reb, out_reb, err_reb = _run_test(subject_rebuilt, definition['test_name'])
+    
+            changed_paths = sorted(
+                k for k in set(pristine_hash) | set(mutant_hash)
+                if pristine_hash.get(k) != mutant_hash.get(k)
+            )
+            combined_mut = out_mut + '\n' + err_mut
+            unrelated_error = bool(_UNRELATED_ERROR_RE.search(combined_mut))
+            detected = rc_mut != 0 and 'FAILED' in out_mut and not unrelated_error
+    
+            record = {
+                'mutant_id': definition['mutant_id'],
+                'description': definition['description'],
+                'target_relative': definition['target_relative'],
+                'discriminating_test': definition['test_name'],
+                'expected_detection_reason': definition['expected_detection'],
+                'mutated_paths': changed_paths,
+                'pristine_exit': rc_pos,
+                'pristine_output': out_pos[-400:],
+                'mutant_exit': rc_mut,
+                'mutant_output': out_mut[-800:],
+                'mutant_distinguishable_unrelated_error': unrelated_error,
+                'rebuilt_exit': rc_reb,
+                'rebuilt_output': out_reb[-400:],
+                'rebuilt_matches_pristine': rebuilt_hash == pristine_hash,
+                'mutant_committed': False,
+                'restored_identity': {
+                    'pristine_tree_sha256': hashlib.sha256(
+                        hashlib.sha256(str(sorted(pristine_hash.items())).encode()).digest()
+                    ).hexdigest(),
+                    'rebuilt_matches_pristine': rebuilt_hash == pristine_hash,
+                },
+            }
+            if rc_pos != 0:
+                raise AssertionError(
+                    f"{definition['mutant_id']}: pristine test did not pass: {out_pos} {err_pos}")
+            if not detected:
+>               raise AssertionError(
+                    f"{definition['mutant_id']}: mutant not detected as a behavioural failure "
+                    f"(exit={rc_mut}, unrelated_error={unrelated_error}): {out_mut} {err_mut}")
+E                   AssertionError: C2_SELF_DECLARED_STALE_ACCEPTED: mutant not detected as a behavioural failure (exit=0, unrelated_error=False): .                                                                        [100%]
+E                   1 passed in 0.25s
+
+scripts/parallel/p5_storage_auth/cp04_causal.py:537: AssertionError
+=========================== short test summary info ============================
+FAILED tests/parallel/p5_storage_auth/test_cp04_correction_causal.py::test_correction_causal_campaign
+1 failed, 3 passed in 22.69s

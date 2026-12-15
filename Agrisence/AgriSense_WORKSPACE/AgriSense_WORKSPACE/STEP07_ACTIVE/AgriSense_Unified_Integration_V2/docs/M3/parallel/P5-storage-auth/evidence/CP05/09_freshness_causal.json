@@ -1,0 +1,54 @@
+{
+  "mutant_count": 2,
+  "mutants": [
+    {
+      "mutant_id": "F1_FRESHNESS_COMPARISON_REMOVED",
+      "description": "Use activation marker without checking current authority",
+      "target_relative": "scripts/parallel/p5_storage_auth/cp04_restore_gate.py",
+      "discriminating_test": "test_cp04dc_freshness_required",
+      "expected_detection_reason": "stale authority incorrectly allows read",
+      "mutated_paths": [
+        "scripts/parallel/p5_storage_auth/cp04_restore_gate.py"
+      ],
+      "pristine_exit": 0,
+      "pristine_output": ".                                                                        [100%]\n1 passed in 0.17s",
+      "mutant_exit": 1,
+      "mutant_output": "onn,provider=PROVIDER,context_ref=fx.CTX_BOB,claims=C(**TA,record_id='rec-1'),now_tick=50,correlation_id='fresh-causal')\n>               assert not result.allowed and result.value is None\nE               AssertionError: assert (not True)\nE                +  where True = OpResult(decision=Decision(allowed=True, reason_class='ALLOW'), audit=AuditContext(audit_id='4f6cf9d88e3d4744b0c65d0d3...ssion_id': 'c1', 'kind': 'soil', 'value': 'moisture=0.31', 'status': 'active', 'created_tick': 15, 'updated_tick': 15}).allowed\n\ntests/parallel/p5_storage_auth/test_cp04dc_causal_subject.py:240: AssertionError\n=========================== short test summary info ============================\nFAILED tests/parallel/p5_storage_auth/test_cp04dc_causal_subject.py::test_cp04dc_freshness_required\n1 failed in 0.19s",
+      "mutant_distinguishable_unrelated_error": false,
+      "rebuilt_exit": 0,
+      "rebuilt_output": ".                                                                        [100%]\n1 passed in 0.18s",
+      "rebuilt_matches_pristine": true,
+      "mutant_committed": false,
+      "restored_identity": {
+        "pristine_tree_sha256": "a4714a1ae705dfc71bb499dd6b46b09d5ffa8cb05cd7ad7f061077fb4501ef06",
+        "rebuilt_matches_pristine": true
+      }
+    },
+    {
+      "mutant_id": "F2_WRITER_EXCLUSION_REMOVED",
+      "description": "Replace source IMMEDIATE writer reservation by an ordinary WAL read transaction",
+      "target_relative": "scripts/parallel/p5_storage_auth/cp04_restore_gate.py",
+      "discriminating_test": "test_cp04dc_freshness_guard_writer_exclusion",
+      "expected_detection_reason": "concurrent source writer admitted during protected read",
+      "mutated_paths": [
+        "scripts/parallel/p5_storage_auth/cp04_restore_gate.py"
+      ],
+      "pristine_exit": 0,
+      "pristine_output": ".                                                                        [100%]\n1 passed in 0.20s",
+      "mutant_exit": 1,
+      "mutant_output": "te.py:388: in guarded\n    return fn(conn, *args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\nscripts/parallel/p5_storage_auth/cp02_authorization.py:657: in _run_read\n    in_finalize_hook()\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\n    def hook():\n        writer=sqlite3.connect(str(fixture['db_path']),isolation_level=None,timeout=0)\n        try:\n>           with pytest.raises(sqlite3.OperationalError,match='locked'):\nE           Failed: DID NOT RAISE OperationalError\n\ntests/parallel/p5_storage_auth/test_cp04dc_causal_subject.py:256: Failed\n=========================== short test summary info ============================\nFAILED tests/parallel/p5_storage_auth/test_cp04dc_causal_subject.py::test_cp04dc_freshness_guard_writer_exclusion\n1 failed in 0.22s",
+      "mutant_distinguishable_unrelated_error": false,
+      "rebuilt_exit": 0,
+      "rebuilt_output": ".                                                                        [100%]\n1 passed in 0.18s",
+      "rebuilt_matches_pristine": true,
+      "mutant_committed": false,
+      "restored_identity": {
+        "pristine_tree_sha256": "a4714a1ae705dfc71bb499dd6b46b09d5ffa8cb05cd7ad7f061077fb4501ef06",
+        "rebuilt_matches_pristine": true
+      }
+    }
+  ],
+  "all_detected": true,
+  "all_restored": true,
+  "mutant_committed": false
+}

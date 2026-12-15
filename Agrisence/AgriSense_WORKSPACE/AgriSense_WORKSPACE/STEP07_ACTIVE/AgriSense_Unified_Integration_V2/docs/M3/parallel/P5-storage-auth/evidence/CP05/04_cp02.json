@@ -1,0 +1,1231 @@
+{
+  "a6_adoption": {
+    "a6_int_01_status": "OPEN_BLOCKING_APPLICABLE_REUSE",
+    "actual_cp02_case_reconciliation": {
+      "control": "a6_int_01_reconcile_actual_cp02_case_records",
+      "failed_predicates": [],
+      "group_counts": {
+        "aux": 11,
+        "t01": 10,
+        "t02": 20,
+        "t03": 11,
+        "t04": 13,
+        "t05": 4,
+        "t06": 5,
+        "t07": 6
+      },
+      "notes": [],
+      "passed": true,
+      "population": 80
+    },
+    "applicability_summary": {
+      "P1": {
+        "applicable_kinds": [
+          "cp02_cases_result_records",
+          "cp02_runner_result_json",
+          "cp02_junit_xml",
+          "cp02_causal_campaign_record"
+        ],
+        "not_applicable_kinds": [
+          "cp02_revocation_control_records",
+          "cp02_audit_rows"
+        ],
+        "title": "Authorized test-local exceptions only."
+      },
+      "P2": {
+        "applicable_kinds": [
+          "cp02_cases_result_records",
+          "cp02_runner_result_json",
+          "cp02_junit_xml",
+          "cp02_causal_campaign_record",
+          "cp02_revocation_control_records",
+          "cp02_audit_rows"
+        ],
+        "not_applicable_kinds": [],
+        "title": "Every authoritative open failure fails."
+      },
+      "P3": {
+        "applicable_kinds": [
+          "cp02_cases_result_records",
+          "cp02_runner_result_json",
+          "cp02_junit_xml",
+          "cp02_causal_campaign_record",
+          "cp02_revocation_control_records",
+          "cp02_audit_rows"
+        ],
+        "not_applicable_kinds": [],
+        "title": "Missing authoritative attestations fail."
+      },
+      "P4": {
+        "applicable_kinds": [
+          "cp02_cases_result_records",
+          "cp02_runner_result_json",
+          "cp02_junit_xml",
+          "cp02_causal_campaign_record",
+          "cp02_revocation_control_records",
+          "cp02_audit_rows"
+        ],
+        "not_applicable_kinds": [],
+        "title": "Exact identity and outcome correspondence."
+      },
+      "P5": {
+        "applicable_kinds": [
+          "cp02_cases_result_records",
+          "cp02_runner_result_json",
+          "cp02_junit_xml",
+          "cp02_causal_campaign_record",
+          "cp02_revocation_control_records",
+          "cp02_audit_rows"
+        ],
+        "not_applicable_kinds": [],
+        "title": "Duplicate, contradictory, malformed and unmatched records fail."
+      },
+      "P6": {
+        "applicable_kinds": [
+          "cp02_cases_result_records",
+          "cp02_runner_result_json",
+          "cp02_junit_xml",
+          "cp02_causal_campaign_record",
+          "cp02_revocation_control_records",
+          "cp02_audit_rows"
+        ],
+        "not_applicable_kinds": [],
+        "title": "Every material invalid record affects the verdict."
+      },
+      "P7": {
+        "applicable_kinds": [
+          "cp02_cases_result_records",
+          "cp02_runner_result_json",
+          "cp02_junit_xml",
+          "cp02_causal_campaign_record",
+          "cp02_revocation_control_records",
+          "cp02_audit_rows"
+        ],
+        "not_applicable_kinds": [],
+        "title": "Parent/child attribution and population conservation."
+      }
+    },
+    "b23_specific_negative_cause": "NOT_ESTABLISHED",
+    "global_closure_claimed": false,
+    "predicate_enforcement": {
+      "all_negative_controls_fail": true,
+      "positive_passed": true,
+      "results": {
+        "p1_authorized_exception_honored": {
+          "passed": true
+        },
+        "p2_open_failure_fails": {
+          "failed": [
+            "P2",
+            "P4"
+          ],
+          "passed": false
+        },
+        "p3_missing_attestation_fails": {
+          "failed": [
+            "P3"
+          ],
+          "passed": false
+        },
+        "p4_identity_outcome_fails": {
+          "failed": [
+            "P2",
+            "P4"
+          ],
+          "passed": false
+        },
+        "p5_duplicate_fails": {
+          "failed": [
+            "P5"
+          ],
+          "passed": false
+        },
+        "p6_material_invalid_fails": {
+          "failed": [
+            "P6"
+          ],
+          "passed": false
+        },
+        "p7_parent_attribution_fails": {
+          "failed": [
+            "P7"
+          ],
+          "passed": false
+        },
+        "p7_population_conservation_fails": {
+          "failed": [
+            "P7"
+          ],
+          "passed": false
+        },
+        "positive_clean": {
+          "failed": [],
+          "passed": true
+        }
+      }
+    }
+  },
+  "audit": {
+    "completeness_and_immutability": {
+      "allow_outcome": "allowed",
+      "allow_reason_class": "ALLOW",
+      "allow_row": {
+        "action": "detail",
+        "actor": "alice",
+        "actor_domain": "human_fixture",
+        "audit_id": "1a9d7fca1ae246a5aeb08b2fb6ca12d0",
+        "audit_seq": 1,
+        "auth_session_ref": "p5-fsess-alice",
+        "clock_source": "fixture_tick",
+        "clock_value": "fixture-tick:60",
+        "correlation_id": "audit-allow-1",
+        "extra_json": "{}",
+        "grant_state": "none",
+        "membership_state": "active:owner",
+        "outcome": "allowed",
+        "principal_provenance": "cp02_fixture_auth_session",
+        "public_reason": "allowed",
+        "reason_class": "ALLOW",
+        "requested_scope": "p5-ta/f1/p1/c1/None/rec-1",
+        "resolved_scope": "p5-ta/f1/p1/crop:c1/record:rec-1"
+      },
+      "audit_rows": 2,
+      "control": "audit_completeness_and_immutability",
+      "delete_refused_by_trigger": true,
+      "deny_clock_value": "fixture-tick:61",
+      "deny_correlation_id": "audit-deny-1",
+      "deny_membership_state": "active:viewer",
+      "deny_outcome": "denied",
+      "deny_public_reason": "forbidden",
+      "deny_reason_class": "DENY_ROLE_LACKS_PERMISSION",
+      "deny_row": {
+        "action": "update",
+        "actor": "carol",
+        "actor_domain": "human_fixture",
+        "audit_id": "5597b9c459c7473ebeb2c41652289f98",
+        "audit_seq": 2,
+        "auth_session_ref": "p5-fsess-carol",
+        "clock_source": "fixture_tick",
+        "clock_value": "fixture-tick:61",
+        "correlation_id": "audit-deny-1",
+        "extra_json": "{}",
+        "grant_state": "not_evaluated",
+        "membership_state": "active:viewer",
+        "outcome": "denied",
+        "principal_provenance": "cp02_fixture_auth_session",
+        "public_reason": "forbidden",
+        "reason_class": "DENY_ROLE_LACKS_PERMISSION",
+        "requested_scope": "p5-ta/f1/p1/c1/None/rec-2",
+        "resolved_scope": "p5-ta/f1/p1/crop:c1/record:rec-2"
+      },
+      "missing_audit_fields": [],
+      "update_refused_by_trigger": true
+    },
+    "non_disclosure": {
+      "control": "non_disclosure",
+      "cross_tenant_and_nonmember_same_public": true,
+      "existing_internal": "DENY_MEMBERSHIP_ABSENT",
+      "existing_public": {
+        "allowed": false,
+        "error": "forbidden"
+      },
+      "nonexistent_internal": "DENY_UNRESOLVED_RESOURCE",
+      "nonexistent_public": {
+        "allowed": false,
+        "error": "forbidden"
+      },
+      "nonmember_public": {
+        "allowed": false,
+        "error": "forbidden"
+      },
+      "public_view_has_no_internal_reason": true,
+      "public_views_identical_existing_vs_nonexistent": true,
+      "unauth_public": {
+        "allowed": false,
+        "error": "unauthenticated"
+      },
+      "values_never_returned": true
+    },
+    "refused_mutation_no_state_change": {
+      "audit_rows": [
+        {
+          "correlation_id": "refuse-update",
+          "outcome": "denied",
+          "reason_class": "DENY_ROLE_LACKS_PERMISSION"
+        },
+        {
+          "correlation_id": "refuse-delete",
+          "outcome": "denied",
+          "reason_class": "DENY_ROLE_LACKS_PERMISSION"
+        }
+      ],
+      "control": "refused_mutation_no_state_change",
+      "domain_unchanged": true,
+      "history_rows_after": 1,
+      "history_rows_before": 1,
+      "record_value_after": {
+        "updated_tick": 16,
+        "value": "moisture=0.34"
+      },
+      "record_value_before": {
+        "updated_tick": 16,
+        "value": "moisture=0.34"
+      },
+      "refused_delete_allowed": false,
+      "refused_delete_reason": "DENY_ROLE_LACKS_PERMISSION",
+      "refused_update_allowed": false,
+      "refused_update_reason": "DENY_ROLE_LACKS_PERMISSION"
+    }
+  },
+  "cases": {
+    "aux_ambiguous_scope": {
+      "allowed": false,
+      "audit_matches_decision": true,
+      "audit_rows_added": 1,
+      "domain_unchanged": true,
+      "expected_reason": "DENY_AMBIGUOUS_SCOPE",
+      "ok": true,
+      "public_reason": "invalid_request",
+      "reason_class": "DENY_AMBIGUOUS_SCOPE"
+    },
+    "aux_history_empty_for_scope_cross": {
+      "allowed": false,
+      "audit_matches_decision": true,
+      "audit_rows_added": 1,
+      "domain_unchanged": true,
+      "expected_reason": "DENY_MEMBERSHIP_ABSENT",
+      "ok": true,
+      "public_reason": "forbidden",
+      "reason_class": "DENY_MEMBERSHIP_ABSENT"
+    },
+    "aux_invalid_update_empty_value": {
+      "allowed": false,
+      "audit_matches_decision": true,
+      "audit_rows_added": 1,
+      "domain_unchanged": true,
+      "expected_reason": "DENY_MALFORMED_REQUEST",
+      "ok": true,
+      "public_reason": "invalid_request",
+      "reason_class": "DENY_MALFORMED_REQUEST"
+    },
+    "aux_invalid_update_nonstring_value": {
+      "allowed": false,
+      "audit_matches_decision": true,
+      "audit_rows_added": 1,
+      "domain_unchanged": true,
+      "expected_reason": "DENY_MALFORMED_REQUEST",
+      "ok": true,
+      "public_reason": "invalid_request",
+      "reason_class": "DENY_MALFORMED_REQUEST"
+    },
+    "aux_missing_correlation_id": {
+      "allowed": false,
+      "audit_matches_decision": true,
+      "audit_rows_added": 1,
+      "domain_unchanged": true,
+      "expected_reason": "DENY_MALFORMED_REQUEST",
+      "ok": true,
+      "public_reason": "invalid_request",
+      "reason_class": "DENY_MALFORMED_REQUEST"
+    },
+    "aux_pagination_bad_limit": {
+      "allowed": false,
+      "audit_matches_decision": true,
+      "audit_rows_added": 1,
+      "domain_unchanged": true,
+      "expected_reason": "DENY_MALFORMED_REQUEST",
+      "ok": true,
+      "public_reason": "invalid_request",
+      "reason_class": "DENY_MALFORMED_REQUEST"
+    },
+    "aux_pagination_default": {
+      "allowed": true,
+      "audit_matches_decision": true,
+      "audit_rows_added": 1,
+      "domain_unchanged": true,
+      "expected_reason": "ALLOW",
+      "ok": true,
+      "public_reason": "allowed",
+      "reason_class": "ALLOW"
+    },
+    "aux_pagination_scope_key_denied": {
+      "allowed": false,
+      "audit_matches_decision": true,
+      "audit_rows_added": 1,
+      "domain_unchanged": true,
+      "expected_reason": "DENY_PAGINATION_SCOPE",
+      "ok": true,
+      "public_reason": "forbidden",
+      "reason_class": "DENY_PAGINATION_SCOPE"
+    },
+    "aux_pagination_string_type": {
+      "allowed": false,
+      "audit_matches_decision": true,
+      "audit_rows_added": 1,
+      "domain_unchanged": true,
+      "expected_reason": "DENY_MALFORMED_REQUEST",
+      "ok": true,
+      "public_reason": "invalid_request",
+      "reason_class": "DENY_MALFORMED_REQUEST"
+    },
+    "aux_pagination_valid": {
+      "allowed": true,
+      "audit_matches_decision": true,
+      "audit_rows_added": 1,
+      "domain_unchanged": true,
+      "expected_reason": "ALLOW",
+      "ok": true,
+      "public_reason": "allowed",
+      "reason_class": "ALLOW"
+    },
+    "aux_pagination_wrong_type": {
+      "allowed": false,
+      "audit_matches_decision": true,
+      "audit_rows_added": 1,
+      "domain_unchanged": true,
+      "expected_reason": "DENY_MALFORMED_REQUEST",
+      "ok": true,
+      "public_reason": "invalid_request",
+      "reason_class": "DENY_MALFORMED_REQUEST"
+    },
+    "t01_operator_write": {
+      "allowed": true,
+      "audit_matches_decision": true,
+      "audit_rows_added": 1,
+      "domain_unchanged": false,
+      "expected_reason": "ALLOW",
+      "ok": true,
+      "public_reason": "allowed",
+      "reason_class": "ALLOW"
+    },
+    "t01_owner_delete_disposable": {
+      "allowed": true,
+      "audit_matches_decision": true,
+      "audit_rows_added": 1,
+      "domain_unchanged": false,
+      "expected_reason": "ALLOW",
+      "ok": true,
+      "public_reason": "allowed",
+      "reason_class": "ALLOW"
+    },
+    "t01_owner_download": {
+      "allowed": true,
+      "audit_matches_decision": true,
+      "audit_rows_added": 1,
+      "domain_unchanged": true,
+      "expected_reason": "ALLOW",
+      "ok": true,
+      "public_reason": "allowed",
+      "reason_class": "ALLOW"
+    },
+    "t01_owner_export": {
+      "allowed": true,
+      "audit_matches_decision": true,
+      "audit_rows_added": 1,
+      "domain_unchanged": true,
+      "expected_reason": "ALLOW",
+      "ok": true,
+      "public_reason": "allowed",
+      "reason_class": "ALLOW"
+    },
+    "t01_owner_history": {
+      "allowed": true,
+      "audit_matches_decision": true,
+      "audit_rows_added": 1,
+      "domain_unchanged": true,
+      "expected_reason": "ALLOW",
+      "ok": true,
+      "public_reason": "allowed",
+      "reason_class": "ALLOW"
+    },
+    "t01_owner_list": {
+      "allowed": true,
+      "audit_matches_decision": true,
+      "audit_rows_added": 1,
+      "domain_unchanged": true,
+      "expected_reason": "ALLOW",
+      "ok": true,
+      "public_reason": "allowed",
+      "reason_class": "ALLOW"
+    },
+    "t01_owner_nested_lookup": {
+      "allowed": true,
+      "audit_matches_decision": true,
+      "audit_rows_added": 1,
+      "domain_unchanged": true,
+      "expected_reason": "ALLOW",
+      "ok": true,
+      "public_reason": "allowed",
+      "reason_class": "ALLOW"
+    },
+    "t01_owner_read_detail": {
+      "allowed": true,
+      "audit_matches_decision": true,
+      "audit_rows_added": 1,
+      "domain_unchanged": true,
+      "expected_reason": "ALLOW",
+      "ok": true,
+      "public_reason": "allowed",
+      "reason_class": "ALLOW"
+    },
+    "t01_owner_update": {
+      "allowed": true,
+      "audit_matches_decision": true,
+      "audit_rows_added": 1,
+      "domain_unchanged": false,
+      "expected_reason": "ALLOW",
+      "ok": true,
+      "public_reason": "allowed",
+      "reason_class": "ALLOW"
+    },
+    "t01_viewer_read": {
+      "allowed": true,
+      "audit_matches_decision": true,
+      "audit_rows_added": 1,
+      "domain_unchanged": true,
+      "expected_reason": "ALLOW",
+      "ok": true,
+      "public_reason": "allowed",
+      "reason_class": "ALLOW"
+    },
+    "t02_actor_claim_refused": {
+      "allowed": false,
+      "audit_matches_decision": true,
+      "audit_rows_added": 1,
+      "domain_unchanged": true,
+      "expected_reason": "DENY_REQUEST_AUTHORITY_FIELD",
+      "ok": true,
+      "public_reason": "forbidden",
+      "reason_class": "DENY_REQUEST_AUTHORITY_FIELD"
+    },
+    "t02_disabled_user": {
+      "allowed": false,
+      "audit_matches_decision": true,
+      "audit_rows_added": 1,
+      "domain_unchanged": true,
+      "expected_reason": "DENY_ACCOUNT_INACTIVE",
+      "ok": true,
+      "public_reason": "unauthenticated",
+      "reason_class": "DENY_ACCOUNT_INACTIVE"
+    },
+    "t02_disallowed_device_action": {
+      "allowed": false,
+      "audit_matches_decision": true,
+      "audit_rows_added": 1,
+      "domain_unchanged": true,
+      "expected_reason": "DENY_UNSUPPORTED_ACTION",
+      "ok": true,
+      "public_reason": "invalid_request",
+      "reason_class": "DENY_UNSUPPORTED_ACTION"
+    },
+    "t02_empty_context": {
+      "allowed": false,
+      "audit_matches_decision": true,
+      "audit_rows_added": 1,
+      "domain_unchanged": true,
+      "expected_reason": "DENY_CONTEXT_MISSING",
+      "ok": true,
+      "public_reason": "unauthenticated",
+      "reason_class": "DENY_CONTEXT_MISSING"
+    },
+    "t02_expired_fixture_session": {
+      "allowed": false,
+      "audit_matches_decision": true,
+      "audit_rows_added": 1,
+      "domain_unchanged": true,
+      "expected_reason": "DENY_CONTEXT_EXPIRED_FIXTURE",
+      "ok": true,
+      "public_reason": "unauthenticated",
+      "reason_class": "DENY_CONTEXT_EXPIRED_FIXTURE"
+    },
+    "t02_inactive_auth_session": {
+      "allowed": false,
+      "audit_matches_decision": true,
+      "audit_rows_added": 1,
+      "domain_unchanged": true,
+      "expected_reason": "DENY_CONTEXT_INACTIVE",
+      "ok": true,
+      "public_reason": "unauthenticated",
+      "reason_class": "DENY_CONTEXT_INACTIVE"
+    },
+    "t02_malformed_claim_type": {
+      "allowed": false,
+      "audit_matches_decision": true,
+      "audit_rows_added": 1,
+      "domain_unchanged": true,
+      "expected_reason": "DENY_MALFORMED_CLAIM",
+      "ok": true,
+      "public_reason": "invalid_request",
+      "reason_class": "DENY_MALFORMED_CLAIM"
+    },
+    "t02_malformed_context": {
+      "allowed": false,
+      "audit_matches_decision": true,
+      "audit_rows_added": 1,
+      "domain_unchanged": true,
+      "expected_reason": "DENY_CONTEXT_MALFORMED",
+      "ok": true,
+      "public_reason": "unauthenticated",
+      "reason_class": "DENY_CONTEXT_MALFORMED"
+    },
+    "t02_missing_context": {
+      "allowed": false,
+      "audit_matches_decision": true,
+      "audit_rows_added": 1,
+      "domain_unchanged": true,
+      "expected_reason": "DENY_CONTEXT_MISSING",
+      "ok": true,
+      "public_reason": "unauthenticated",
+      "reason_class": "DENY_CONTEXT_MISSING"
+    },
+    "t02_missing_record_id": {
+      "allowed": false,
+      "audit_matches_decision": true,
+      "audit_rows_added": 1,
+      "domain_unchanged": true,
+      "expected_reason": "DENY_MALFORMED_REQUEST",
+      "ok": true,
+      "public_reason": "invalid_request",
+      "reason_class": "DENY_MALFORMED_REQUEST"
+    },
+    "t02_no_provider": {
+      "allowed": false,
+      "audit_matches_decision": true,
+      "audit_rows_added": 1,
+      "domain_unchanged": true,
+      "expected_reason": "DENY_AUTHORITY_UNAVAILABLE",
+      "ok": true,
+      "public_reason": "unauthenticated",
+      "reason_class": "DENY_AUTHORITY_UNAVAILABLE"
+    },
+    "t02_permission_claim_refused": {
+      "allowed": false,
+      "audit_matches_decision": true,
+      "audit_rows_added": 1,
+      "domain_unchanged": true,
+      "expected_reason": "DENY_REQUEST_AUTHORITY_FIELD",
+      "ok": true,
+      "public_reason": "forbidden",
+      "reason_class": "DENY_REQUEST_AUTHORITY_FIELD"
+    },
+    "t02_revoked_auth_session": {
+      "allowed": false,
+      "audit_matches_decision": true,
+      "audit_rows_added": 1,
+      "domain_unchanged": true,
+      "expected_reason": "DENY_CONTEXT_REVOKED",
+      "ok": true,
+      "public_reason": "unauthenticated",
+      "reason_class": "DENY_CONTEXT_REVOKED"
+    },
+    "t02_role_claim_refused": {
+      "allowed": false,
+      "audit_matches_decision": true,
+      "audit_rows_added": 1,
+      "domain_unchanged": true,
+      "expected_reason": "DENY_REQUEST_AUTHORITY_FIELD",
+      "ok": true,
+      "public_reason": "forbidden",
+      "reason_class": "DENY_REQUEST_AUTHORITY_FIELD"
+    },
+    "t02_scope_claim_refused": {
+      "allowed": false,
+      "audit_matches_decision": true,
+      "audit_rows_added": 1,
+      "domain_unchanged": true,
+      "expected_reason": "DENY_REQUEST_AUTHORITY_FIELD",
+      "ok": true,
+      "public_reason": "forbidden",
+      "reason_class": "DENY_REQUEST_AUTHORITY_FIELD"
+    },
+    "t02_unknown_action": {
+      "allowed": false,
+      "audit_matches_decision": true,
+      "audit_rows_added": 1,
+      "domain_unchanged": true,
+      "expected_reason": "DENY_UNKNOWN_ACTION",
+      "ok": true,
+      "public_reason": "invalid_request",
+      "reason_class": "DENY_UNKNOWN_ACTION"
+    },
+    "t02_unknown_context": {
+      "allowed": false,
+      "audit_matches_decision": true,
+      "audit_rows_added": 1,
+      "domain_unchanged": true,
+      "expected_reason": "DENY_CONTEXT_UNKNOWN",
+      "ok": true,
+      "public_reason": "unauthenticated",
+      "reason_class": "DENY_CONTEXT_UNKNOWN"
+    },
+    "t02_unsupported_provider": {
+      "allowed": false,
+      "audit_matches_decision": true,
+      "audit_rows_added": 1,
+      "domain_unchanged": true,
+      "expected_reason": "DENY_PRINCIPAL_PROVIDER_UNSUPPORTED",
+      "ok": true,
+      "public_reason": "unauthenticated",
+      "reason_class": "DENY_PRINCIPAL_PROVIDER_UNSUPPORTED"
+    },
+    "t02_user_id_claim_refused": {
+      "allowed": false,
+      "audit_matches_decision": true,
+      "audit_rows_added": 1,
+      "domain_unchanged": true,
+      "expected_reason": "DENY_REQUEST_AUTHORITY_FIELD",
+      "ok": true,
+      "public_reason": "forbidden",
+      "reason_class": "DENY_REQUEST_AUTHORITY_FIELD"
+    },
+    "t02_wrong_type_context": {
+      "allowed": false,
+      "audit_matches_decision": true,
+      "audit_rows_added": 1,
+      "domain_unchanged": true,
+      "expected_reason": "DENY_CONTEXT_MISSING",
+      "ok": true,
+      "public_reason": "unauthenticated",
+      "reason_class": "DENY_CONTEXT_MISSING"
+    },
+    "t03_cross_tenant_claim_by_tenant_a_user": {
+      "allowed": false,
+      "audit_matches_decision": true,
+      "audit_rows_added": 1,
+      "domain_unchanged": true,
+      "expected_reason": "DENY_MEMBERSHIP_ABSENT",
+      "ok": true,
+      "public_reason": "forbidden",
+      "reason_class": "DENY_MEMBERSHIP_ABSENT"
+    },
+    "t03_cross_tenant_delete": {
+      "allowed": false,
+      "audit_matches_decision": true,
+      "audit_rows_added": 1,
+      "domain_unchanged": true,
+      "expected_reason": "DENY_MEMBERSHIP_ABSENT",
+      "ok": true,
+      "public_reason": "forbidden",
+      "reason_class": "DENY_MEMBERSHIP_ABSENT"
+    },
+    "t03_cross_tenant_detail": {
+      "allowed": false,
+      "audit_matches_decision": true,
+      "audit_rows_added": 1,
+      "domain_unchanged": true,
+      "expected_reason": "DENY_MEMBERSHIP_ABSENT",
+      "ok": true,
+      "public_reason": "forbidden",
+      "reason_class": "DENY_MEMBERSHIP_ABSENT"
+    },
+    "t03_cross_tenant_download": {
+      "allowed": false,
+      "audit_matches_decision": true,
+      "audit_rows_added": 1,
+      "domain_unchanged": true,
+      "expected_reason": "DENY_MEMBERSHIP_ABSENT",
+      "ok": true,
+      "public_reason": "forbidden",
+      "reason_class": "DENY_MEMBERSHIP_ABSENT"
+    },
+    "t03_cross_tenant_export": {
+      "allowed": false,
+      "audit_matches_decision": true,
+      "audit_rows_added": 1,
+      "domain_unchanged": true,
+      "expected_reason": "DENY_MEMBERSHIP_ABSENT",
+      "ok": true,
+      "public_reason": "forbidden",
+      "reason_class": "DENY_MEMBERSHIP_ABSENT"
+    },
+    "t03_cross_tenant_list": {
+      "allowed": false,
+      "audit_matches_decision": true,
+      "audit_rows_added": 1,
+      "domain_unchanged": true,
+      "expected_reason": "DENY_MEMBERSHIP_ABSENT",
+      "ok": true,
+      "public_reason": "forbidden",
+      "reason_class": "DENY_MEMBERSHIP_ABSENT"
+    },
+    "t03_cross_tenant_update": {
+      "allowed": false,
+      "audit_matches_decision": true,
+      "audit_rows_added": 1,
+      "domain_unchanged": true,
+      "expected_reason": "DENY_MEMBERSHIP_ABSENT",
+      "ok": true,
+      "public_reason": "forbidden",
+      "reason_class": "DENY_MEMBERSHIP_ABSENT"
+    },
+    "t03_overlapping_local_ids_tenant_a_list": {
+      "allowed": true,
+      "audit_matches_decision": true,
+      "audit_rows_added": 1,
+      "domain_unchanged": true,
+      "expected_reason": "ALLOW",
+      "ok": true,
+      "public_reason": "allowed",
+      "reason_class": "ALLOW"
+    },
+    "t03_overlapping_local_ids_tenant_b_list": {
+      "allowed": true,
+      "audit_matches_decision": true,
+      "audit_rows_added": 1,
+      "domain_unchanged": true,
+      "expected_reason": "ALLOW",
+      "ok": true,
+      "public_reason": "allowed",
+      "reason_class": "ALLOW"
+    },
+    "t03_record_from_other_tenant": {
+      "allowed": false,
+      "audit_matches_decision": true,
+      "audit_rows_added": 1,
+      "domain_unchanged": true,
+      "expected_reason": "DENY_NESTED_MISMATCH",
+      "ok": true,
+      "public_reason": "forbidden",
+      "reason_class": "DENY_NESTED_MISMATCH"
+    },
+    "t03_tenant_b_owner_own_scope": {
+      "allowed": true,
+      "audit_matches_decision": true,
+      "audit_rows_added": 1,
+      "domain_unchanged": true,
+      "expected_reason": "ALLOW",
+      "ok": true,
+      "public_reason": "allowed",
+      "reason_class": "ALLOW"
+    },
+    "t04_archived_record_delete_refused": {
+      "allowed": false,
+      "audit_matches_decision": true,
+      "audit_rows_added": 1,
+      "domain_unchanged": true,
+      "expected_reason": "DENY_RESOURCE_INACTIVE",
+      "ok": true,
+      "public_reason": "forbidden",
+      "reason_class": "DENY_RESOURCE_INACTIVE"
+    },
+    "t04_archived_record_detail_allowed": {
+      "allowed": true,
+      "audit_matches_decision": true,
+      "audit_rows_added": 1,
+      "domain_unchanged": true,
+      "expected_reason": "ALLOW",
+      "ok": true,
+      "public_reason": "allowed",
+      "reason_class": "ALLOW"
+    },
+    "t04_archived_record_update_refused": {
+      "allowed": false,
+      "audit_matches_decision": true,
+      "audit_rows_added": 1,
+      "domain_unchanged": true,
+      "expected_reason": "DENY_RESOURCE_INACTIVE",
+      "ok": true,
+      "public_reason": "forbidden",
+      "reason_class": "DENY_RESOURCE_INACTIVE"
+    },
+    "t04_crop_under_wrong_plot": {
+      "allowed": false,
+      "audit_matches_decision": true,
+      "audit_rows_added": 1,
+      "domain_unchanged": true,
+      "expected_reason": "DENY_NESTED_MISMATCH",
+      "ok": true,
+      "public_reason": "forbidden",
+      "reason_class": "DENY_NESTED_MISMATCH"
+    },
+    "t04_device_under_wrong_plot": {
+      "allowed": false,
+      "audit_matches_decision": true,
+      "audit_rows_added": 1,
+      "domain_unchanged": true,
+      "expected_reason": "DENY_NESTED_MISMATCH",
+      "ok": true,
+      "public_reason": "forbidden",
+      "reason_class": "DENY_NESTED_MISMATCH"
+    },
+    "t04_farm_plot_mismatch": {
+      "allowed": false,
+      "audit_matches_decision": true,
+      "audit_rows_added": 1,
+      "domain_unchanged": true,
+      "expected_reason": "DENY_UNRESOLVED_RESOURCE",
+      "ok": true,
+      "public_reason": "forbidden",
+      "reason_class": "DENY_UNRESOLVED_RESOURCE"
+    },
+    "t04_inactive_farm": {
+      "allowed": false,
+      "audit_matches_decision": true,
+      "audit_rows_added": 1,
+      "domain_unchanged": true,
+      "expected_reason": "DENY_RESOURCE_INACTIVE",
+      "ok": true,
+      "public_reason": "forbidden",
+      "reason_class": "DENY_RESOURCE_INACTIVE"
+    },
+    "t04_inactive_plot": {
+      "allowed": false,
+      "audit_matches_decision": true,
+      "audit_rows_added": 1,
+      "domain_unchanged": true,
+      "expected_reason": "DENY_RESOURCE_INACTIVE",
+      "ok": true,
+      "public_reason": "forbidden",
+      "reason_class": "DENY_RESOURCE_INACTIVE"
+    },
+    "t04_plot_under_other_farm": {
+      "allowed": false,
+      "audit_matches_decision": true,
+      "audit_rows_added": 1,
+      "domain_unchanged": true,
+      "expected_reason": "DENY_SCOPE_SUBSTITUTION",
+      "ok": true,
+      "public_reason": "forbidden",
+      "reason_class": "DENY_SCOPE_SUBSTITUTION"
+    },
+    "t04_record_under_wrong_crop": {
+      "allowed": false,
+      "audit_matches_decision": true,
+      "audit_rows_added": 1,
+      "domain_unchanged": true,
+      "expected_reason": "DENY_NESTED_MISMATCH",
+      "ok": true,
+      "public_reason": "forbidden",
+      "reason_class": "DENY_NESTED_MISMATCH"
+    },
+    "t04_record_under_wrong_plot": {
+      "allowed": false,
+      "audit_matches_decision": true,
+      "audit_rows_added": 1,
+      "domain_unchanged": true,
+      "expected_reason": "DENY_NESTED_MISMATCH",
+      "ok": true,
+      "public_reason": "forbidden",
+      "reason_class": "DENY_NESTED_MISMATCH"
+    },
+    "t04_unresolved_crop": {
+      "allowed": false,
+      "audit_matches_decision": true,
+      "audit_rows_added": 1,
+      "domain_unchanged": true,
+      "expected_reason": "DENY_UNRESOLVED_RESOURCE",
+      "ok": true,
+      "public_reason": "forbidden",
+      "reason_class": "DENY_UNRESOLVED_RESOURCE"
+    },
+    "t04_unresolved_farm": {
+      "allowed": false,
+      "audit_matches_decision": true,
+      "audit_rows_added": 1,
+      "domain_unchanged": true,
+      "expected_reason": "DENY_UNRESOLVED_RESOURCE",
+      "ok": true,
+      "public_reason": "forbidden",
+      "reason_class": "DENY_UNRESOLVED_RESOURCE"
+    },
+    "t05_inactive_membership_detail": {
+      "allowed": false,
+      "audit_matches_decision": true,
+      "audit_rows_added": 1,
+      "domain_unchanged": true,
+      "expected_reason": "DENY_MEMBERSHIP_INACTIVE",
+      "ok": true,
+      "public_reason": "forbidden",
+      "reason_class": "DENY_MEMBERSHIP_INACTIVE"
+    },
+    "t05_no_membership_detail": {
+      "allowed": false,
+      "audit_matches_decision": true,
+      "audit_rows_added": 1,
+      "domain_unchanged": true,
+      "expected_reason": "DENY_MEMBERSHIP_ABSENT",
+      "ok": true,
+      "public_reason": "forbidden",
+      "reason_class": "DENY_MEMBERSHIP_ABSENT"
+    },
+    "t05_revoked_device_grant": {
+      "allowed": false,
+      "audit_matches_decision": true,
+      "audit_rows_added": 1,
+      "domain_unchanged": true,
+      "expected_reason": "DENY_DEVICE_GRANT_REVOKED",
+      "ok": true,
+      "public_reason": "forbidden",
+      "reason_class": "DENY_DEVICE_GRANT_REVOKED"
+    },
+    "t05_revoked_membership_detail": {
+      "allowed": false,
+      "audit_matches_decision": true,
+      "audit_rows_added": 1,
+      "domain_unchanged": true,
+      "expected_reason": "DENY_MEMBERSHIP_REVOKED",
+      "ok": true,
+      "public_reason": "forbidden",
+      "reason_class": "DENY_MEMBERSHIP_REVOKED"
+    },
+    "t06_forged_actor_field_refused": {
+      "allowed": false,
+      "audit_matches_decision": true,
+      "audit_rows_added": 1,
+      "domain_unchanged": true,
+      "expected_reason": "DENY_REQUEST_AUTHORITY_FIELD",
+      "ok": true,
+      "public_reason": "forbidden",
+      "reason_class": "DENY_REQUEST_AUTHORITY_FIELD"
+    },
+    "t06_operator_delete_refused": {
+      "allowed": false,
+      "audit_matches_decision": true,
+      "audit_rows_added": 1,
+      "domain_unchanged": true,
+      "expected_reason": "DENY_ROLE_LACKS_PERMISSION",
+      "ok": true,
+      "public_reason": "forbidden",
+      "reason_class": "DENY_ROLE_LACKS_PERMISSION"
+    },
+    "t06_unknown_role_refused": {
+      "allowed": false,
+      "audit_matches_decision": true,
+      "audit_rows_added": 1,
+      "domain_unchanged": true,
+      "expected_reason": "DENY_ROLE_UNKNOWN",
+      "ok": true,
+      "public_reason": "forbidden",
+      "reason_class": "DENY_ROLE_UNKNOWN"
+    },
+    "t06_viewer_delete_refused": {
+      "allowed": false,
+      "audit_matches_decision": true,
+      "audit_rows_added": 1,
+      "domain_unchanged": true,
+      "expected_reason": "DENY_ROLE_LACKS_PERMISSION",
+      "ok": true,
+      "public_reason": "forbidden",
+      "reason_class": "DENY_ROLE_LACKS_PERMISSION"
+    },
+    "t06_viewer_update_refused": {
+      "allowed": false,
+      "audit_matches_decision": true,
+      "audit_rows_added": 1,
+      "domain_unchanged": true,
+      "expected_reason": "DENY_ROLE_LACKS_PERMISSION",
+      "ok": true,
+      "public_reason": "forbidden",
+      "reason_class": "DENY_ROLE_LACKS_PERMISSION"
+    },
+    "t07_device_session_refused_as_human": {
+      "allowed": false,
+      "audit_matches_decision": true,
+      "audit_rows_added": 1,
+      "domain_unchanged": true,
+      "expected_reason": "DENY_PRINCIPAL_DOMAIN_WRONG",
+      "ok": true,
+      "public_reason": "unauthenticated",
+      "reason_class": "DENY_PRINCIPAL_DOMAIN_WRONG"
+    },
+    "t07_human_cannot_use_device_id_as_authority": {
+      "allowed": false,
+      "audit_matches_decision": true,
+      "audit_rows_added": 1,
+      "domain_unchanged": true,
+      "expected_reason": "DENY_PRINCIPAL_DOMAIN_WRONG",
+      "ok": true,
+      "public_reason": "unauthenticated",
+      "reason_class": "DENY_PRINCIPAL_DOMAIN_WRONG"
+    },
+    "t07_human_claiming_device_requires_grant_active": {
+      "allowed": true,
+      "audit_matches_decision": true,
+      "audit_rows_added": 1,
+      "domain_unchanged": true,
+      "expected_reason": "ALLOW",
+      "ok": true,
+      "public_reason": "allowed",
+      "reason_class": "ALLOW"
+    },
+    "t07_human_claiming_device_without_grant": {
+      "allowed": false,
+      "audit_matches_decision": true,
+      "audit_rows_added": 1,
+      "domain_unchanged": true,
+      "expected_reason": "DENY_DEVICE_GRANT_ABSENT",
+      "ok": true,
+      "public_reason": "forbidden",
+      "reason_class": "DENY_DEVICE_GRANT_ABSENT"
+    },
+    "t07_human_claiming_second_device_without_grant": {
+      "allowed": false,
+      "audit_matches_decision": true,
+      "audit_rows_added": 1,
+      "domain_unchanged": true,
+      "expected_reason": "DENY_DEVICE_GRANT_ABSENT",
+      "ok": true,
+      "public_reason": "forbidden",
+      "reason_class": "DENY_DEVICE_GRANT_ABSENT"
+    },
+    "t07_viewer_with_device_grant_still_read_only": {
+      "allowed": true,
+      "audit_matches_decision": true,
+      "audit_rows_added": 1,
+      "domain_unchanged": true,
+      "expected_reason": "ALLOW",
+      "ok": true,
+      "public_reason": "allowed",
+      "reason_class": "ALLOW"
+    }
+  },
+  "causal": {
+    "all_detected": true,
+    "all_restored": true,
+    "campaign": "cp02_causal_authorization_mutations",
+    "mutant_committed": false,
+    "mutant_count": 3,
+    "mutants": [
+      {
+        "description": "missing tenant boundary enforcement: membership lookup drops the tenant predicate so another tenant's membership covers the claim",
+        "discriminating_test": "test_cross_tenant_scope_is_denied",
+        "expected_detection_reason": "cross-tenant claim covered by another tenant's membership (tenant boundary missing)",
+        "mutant_committed": false,
+        "mutant_distinguishable_unrelated_error": false,
+        "mutant_exit": 1,
+        "mutant_id": "M1_TENANT_BOUNDARY_REMOVED",
+        "mutant_output": "),\n                                  context_ref=fx.CTX_DAVE, claims=claims, now_tick=50,\n                                  correlation_id='causal-m1')\n>           assert result.allowed is False\nE           AssertionError: assert True is False\nE            +  where True = OpResult(decision=Decision(allowed=True, reason_class='ALLOW'), audit=AuditContext(audit_id='14444fe06097411c9e995c2c4...ssion_id': 'c1', 'kind': 'soil', 'value': 'moisture=0.31', 'status': 'active', 'created_tick': 15, 'updated_tick': 15}).allowed\n\ntests/parallel/p5_storage_auth/test_cp02_causal_subject.py:34: AssertionError\n=========================== short test summary info ============================\nFAILED tests/parallel/p5_storage_auth/test_cp02_causal_subject.py::test_cross_tenant_scope_is_denied\n1 failed in 0.27s",
+        "mutated_paths": [
+          "scripts/parallel/p5_storage_auth/cp02_authorization.py"
+        ],
+        "pristine_exit": 0,
+        "pristine_output": ".                                                                        [100%]\n1 passed in 0.15s",
+        "rebuilt_exit": 0,
+        "rebuilt_matches_pristine": true,
+        "rebuilt_output": ".                                                                        [100%]\n1 passed in 0.20s",
+        "restored_identity": {
+          "pristine_tree_sha256": "f9770e927ed2d2777111e06a9352c3a0f49fc4d2097347a6c70270bec6ed8880",
+          "rebuilt_matches_pristine": true
+        },
+        "target_relative": "scripts/parallel/p5_storage_auth/cp02_authorization.py"
+      },
+      {
+        "description": "missing current membership/revocation enforcement: revoked counts as active",
+        "discriminating_test": "test_revoked_membership_is_denied",
+        "expected_detection_reason": "revoked membership authorized",
+        "mutant_committed": false,
+        "mutant_distinguishable_unrelated_error": false,
+        "mutant_exit": 1,
+        "mutant_id": "M2_REVOKED_MEMBERSHIP_ACCEPTED",
+        "mutant_output": "),\n                                  context_ref=fx.CTX_ERIN, claims=claims, now_tick=50,\n                                  correlation_id='causal-m2')\n>           assert result.allowed is False\nE           AssertionError: assert True is False\nE            +  where True = OpResult(decision=Decision(allowed=True, reason_class='ALLOW'), audit=AuditContext(audit_id='86a5ccc059f546e8a00835ac0...ssion_id': 'c1', 'kind': 'soil', 'value': 'moisture=0.31', 'status': 'active', 'created_tick': 15, 'updated_tick': 15}).allowed\n\ntests/parallel/p5_storage_auth/test_cp02_causal_subject.py:51: AssertionError\n=========================== short test summary info ============================\nFAILED tests/parallel/p5_storage_auth/test_cp02_causal_subject.py::test_revoked_membership_is_denied\n1 failed in 0.22s",
+        "mutated_paths": [
+          "scripts/parallel/p5_storage_auth/cp02_authorization.py"
+        ],
+        "pristine_exit": 0,
+        "pristine_output": ".                                                                        [100%]\n1 passed in 0.09s",
+        "rebuilt_exit": 0,
+        "rebuilt_matches_pristine": true,
+        "rebuilt_output": ".                                                                        [100%]\n1 passed in 0.23s",
+        "restored_identity": {
+          "pristine_tree_sha256": "f9770e927ed2d2777111e06a9352c3a0f49fc4d2097347a6c70270bec6ed8880",
+          "rebuilt_matches_pristine": true
+        },
+        "target_relative": "scripts/parallel/p5_storage_auth/cp02_authorization.py"
+      },
+      {
+        "description": "wrong principal-domain acceptance: device_fixture session treated as human",
+        "discriminating_test": "test_device_domain_cannot_act_as_human",
+        "expected_detection_reason": "device-domain session accepted as a human principal",
+        "mutant_committed": false,
+        "mutant_distinguishable_unrelated_error": false,
+        "mutant_exit": 1,
+        "mutant_id": "M3_DEVICE_DOMAIN_ACCEPTED_AS_HUMAN",
+        "mutant_output": "                      context_ref=fx.CTX_DEVICE_SESSION, claims=claims,\n                                  now_tick=50, correlation_id='causal-m3')\n>           assert result.allowed is False\nE           AssertionError: assert True is False\nE            +  where True = OpResult(decision=Decision(allowed=True, reason_class='ALLOW'), audit=AuditContext(audit_id='7771fc9f05304d7a8d9980fa4...ssion_id': 'c1', 'kind': 'soil', 'value': 'moisture=0.31', 'status': 'active', 'created_tick': 15, 'updated_tick': 15}).allowed\n\ntests/parallel/p5_storage_auth/test_cp02_causal_subject.py:66: AssertionError\n=========================== short test summary info ============================\nFAILED tests/parallel/p5_storage_auth/test_cp02_causal_subject.py::test_device_domain_cannot_act_as_human\n1 failed in 0.16s",
+        "mutated_paths": [
+          "scripts/parallel/p5_storage_auth/cp02_principal.py"
+        ],
+        "pristine_exit": 0,
+        "pristine_output": ".                                                                        [100%]\n1 passed in 0.37s",
+        "rebuilt_exit": 0,
+        "rebuilt_matches_pristine": true,
+        "rebuilt_output": ".                                                                        [100%]\n1 passed in 0.21s",
+        "restored_identity": {
+          "pristine_tree_sha256": "f9770e927ed2d2777111e06a9352c3a0f49fc4d2097347a6c70270bec6ed8880",
+          "rebuilt_matches_pristine": true
+        },
+        "target_relative": "scripts/parallel/p5_storage_auth/cp02_principal.py"
+      }
+    ]
+  },
+  "checkpoint": "P5_CP02_AUTHORIZATION_AND_MEMBERSHIP_CORE",
+  "classification": "PROPOSED_BOUNDED_CANDIDATE",
+  "interface_version": "p5-cp02-interface/0.1.2",
+  "not_claimed": [
+    "PRODUCTION_AUTHENTICATION",
+    "PRODUCTION_AUTHORIZATION",
+    "PRODUCTION_IDENTITY_STORE",
+    "PRODUCTION_MIGRATION",
+    "G01_INTEGRATED_ACCEPTANCE",
+    "A6_INT_01_CLOSURE"
+  ],
+  "not_production_authentication": true,
+  "not_shared_api_implementation": true,
+  "ok": true,
+  "revocation": {
+    "before_linearization": {
+      "control": "revocation_before_linearization",
+      "linearization": "revocation_commit_before_operation_write_lock",
+      "operation_allowed": false,
+      "operation_reason": "DENY_MEMBERSHIP_REVOKED",
+      "writer_committed": true,
+      "writer_error": []
+    },
+    "device_grant_revocation": {
+      "after_allowed": false,
+      "after_reason": "DENY_DEVICE_GRANT_REVOKED",
+      "before_allowed": true,
+      "control": "device_grant_revocation"
+    },
+    "in_flight_after_linearization": {
+      "control": "in_flight_revocation_after_linearization",
+      "in_flight_operation_allowed": true,
+      "in_flight_operation_reason": "ALLOW",
+      "in_flight_updated_value": "moisture=0.36",
+      "linearization": "operation_commit_before_revocation_commit",
+      "next_operation_allowed": false,
+      "next_operation_reason": "DENY_MEMBERSHIP_REVOKED",
+      "revoker_completed": true,
+      "revoker_errors": []
+    },
+    "persists_across_restart": {
+      "audit_rows_after_before": 1,
+      "before_revocation_allowed": true,
+      "before_revocation_reason": "ALLOW",
+      "control": "revocation_at_operation_time_and_restart",
+      "revoked_after_restart_allowed": false,
+      "revoked_after_restart_reason": "DENY_MEMBERSHIP_REVOKED",
+      "revoked_immediate_allowed": false,
+      "revoked_immediate_reason": "DENY_MEMBERSHIP_REVOKED"
+    },
+    "role_downgrade": {
+      "after_allowed": false,
+      "after_reason": "DENY_ROLE_LACKS_PERMISSION",
+      "before_allowed": true,
+      "control": "role_downgrade_invalidates"
+    },
+    "unrelated_tenant_unaffected": {
+      "control": "unrelated_tenant_unaffected",
+      "other_tenant_user_allowed": true,
+      "other_tenant_user_reason": "ALLOW",
+      "revoked_user_tenant_a_allowed": false,
+      "revoked_user_tenant_a_reason": "DENY_MEMBERSHIP_REVOKED"
+    }
+  },
+  "runtime": {
+    "machine": "x86_64",
+    "platform": "Linux-6.1.158+-x86_64-with-glibc2.36",
+    "python_executable": "/tmp/p5venv/bin/python",
+    "python_version": "3.11.2 (main, Apr  8 2026, 01:58:00) [GCC 12.2.0]",
+    "sqlite_version": "3.40.1"
+  }
+}

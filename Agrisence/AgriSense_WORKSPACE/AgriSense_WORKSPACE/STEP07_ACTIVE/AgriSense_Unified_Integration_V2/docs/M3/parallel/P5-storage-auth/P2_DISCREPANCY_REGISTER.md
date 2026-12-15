@@ -1,3 +1,5 @@
+> **CP05 R1 update:** CP05: P2 DTOs remain draft-only; role/session/error/USER-scope discrepancies are unresolved. Fixture freshness does not supply a P2 login or an API contract.
+
 # P5 — P2 DTO discrepancy register (CP01)
 
 **Checkpoint:** `P5_CP01_SOURCE_AND_CONTRACT_INVENTORY`

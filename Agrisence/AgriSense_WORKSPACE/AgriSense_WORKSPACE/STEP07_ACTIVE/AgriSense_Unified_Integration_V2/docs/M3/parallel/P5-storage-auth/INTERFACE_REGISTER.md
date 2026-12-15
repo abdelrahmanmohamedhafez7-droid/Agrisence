@@ -1,3 +1,5 @@
+> **CP05 R1 update:** IR-06/IR-09 R1: `cp02_interface/0.1.2`, `cp04_interface/0.1.1`; per-operation process-local trusted fixture freshness, not a deployable authority API. Missing binding denies; F02/F03 structural only.
+
 # P5 — Versioned interface register for P6 / P7 / G02 consumers
 
 **Checkpoint:** `P5_CP02_AUTHORIZATION_AND_MEMBERSHIP_CORE` (CP01 entries preserved)

@@ -1,3 +1,5 @@
+> **CP05 R1 update:** CP05 R1 recovered 6540 exact published worktree objects, rebuilt exact-pinned disposable venv, and retained reports/evidence. Resume from the current execution ref; do not reset or overwrite cumulative files.
+
 # P5 — RECOVERY (reproduce CP01/CP02 in a disposable environment)
 
 **Checkpoint:** `P5_CP02_AUTHORIZATION_AND_MEMBERSHIP_CORE` (CP01 preserved)

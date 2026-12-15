@@ -1,8 +1,8 @@
 {
  "lane": "P5",
  "group": "G01",
- "checkpoint": "P5_CP04_BACKUP_RESTORE_HISTORY_AND_AUDIT",
- "status": "CP04_TARGETED_CORRECTION_BLOCKED_POST_ACTIVATION_REVOCATION",
+ "checkpoint": "P5_CP05_FOCUSED_REGRESSION_AND_BOUNDED_HANDOFF",
+ "status": "PARTIAL_GOVERNING_A5_REUSE_PINS_AND_A6_BROKER_PREREQUISITES",
  "classification": "PROPOSED_BOUNDED_CANDIDATE",
  "not_production_authentication": true,
  "not_shared_api_implementation": true,
@@ -33,8 +33,8 @@
   "CP03_TARGETED_CORRECTION": "COMPLETE_BOUNDED",
   "CP04_EXECUTABLE_EVIDENCE": "BOUNDED_SYNTHETIC_COMPLETE",
   "CP04_CLASSIFICATION": "PROPOSED_BOUNDED_CANDIDATE",
-  "CP04_VS_CP05": "CP04_CORRECTION_BLOCKED_CP05_NOT_STARTED",
-  "CP04_TARGETED_CORRECTION": "BLOCKED_POST_ACTIVATION_REVOCATION"
+  "CP04_VS_CP05": "CP05_PARTIAL_GOVERNING_TESTS_UNRESOLVED",
+  "CP04_TARGETED_CORRECTION": "BOUNDED_FIXTURE_FRESHNESS_VERIFIED"
  },
  "lane_accepted": false,
  "project_accepted": false,
@@ -60,7 +60,7 @@
   "CP03_TARGETED_CORRECTION_COMPLETE": true,
   "P5_CP04_EXECUTABLE_COMPLETE": true,
   "CP04_RECOVERED_SOURCE_PERSISTED": true,
-  "CP05_AUTHORIZATION": false,
+  "CP05_AUTHORIZATION": true,
   "NOT_PRODUCTION_BACKUP_RESTORE_POLICY": true
  },
  "cp01_execution_reference": {
@@ -386,6 +386,20 @@
   "test": "tests/parallel/p5_storage_auth/test_cp04_correction_post_activation.py::test_current_revocation_after_equal_current_activation_is_enforced",
   "result": "FAILED_CURRENT_DENIED_RESTORED_ALLOWED",
   "report": "CP04_TARGETED_CORRECTION_REPORT.md",
-  "preceding_lane_result": "308 passed before blocker test was added"
+  "preceding_lane_result": "308 passed before blocker test was added",
+  "historical": true,
+  "resolved_in_bounded_fixture": true
+ },
+ "cp05": {
+  "tested_executable": "35667a14965daa19f6edab97628c30f23ca0929c",
+  "lane_collected": 326,
+  "lane_passed": 326,
+  "governing_passed": 266,
+  "a5_a6_passed": 12,
+  "a5_a6_failed": 2,
+  "a5_a6_skipped": 3,
+  "known_vent_failed": 1,
+  "disposition": "PARTIAL",
+  "acceptance_claimed": false
  }
 }

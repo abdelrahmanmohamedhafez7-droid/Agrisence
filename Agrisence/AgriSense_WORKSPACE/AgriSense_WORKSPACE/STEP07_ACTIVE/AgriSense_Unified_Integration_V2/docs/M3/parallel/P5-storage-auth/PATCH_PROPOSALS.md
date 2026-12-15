@@ -1,3 +1,5 @@
+> **CP05 R1 update:** CP05: no safe exact shared patch before F05/owner authority decisions. Affected paths and behavioral acceptance tests are listed in CP05_CENTRAL_ADOPTION_ORDER.md.
+
 # P5 — Unapplied shared-change patch proposals (CP01)
 
 **Checkpoint:** `P5_CP01_SOURCE_AND_CONTRACT_INVENTORY`

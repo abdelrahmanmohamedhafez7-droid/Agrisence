@@ -240,3 +240,36 @@ is intentionally failing (not xfail); raw receipt
 308-pass run preceded this test and is not a final pass. `CP04_TARGETED_CORRECTION_REPORT.md`
 contains the exact blocker and next executable node. Stop before CP05 per
 Directive 05 §9; do not claim corrected restore security or bounded acceptance.
+
+### Continuation R1 — executable candidate, before causal verification
+
+Execution ref and 6,540 worktree blobs/modes were authenticated against
+`fc7817858491df730e820bb7fcf02b4acd9ca614`; recovery used index/ref update
+without overwriting working files. Official stayed `72f23bf`. The recorded
+CP04 environment was rebuilt from exact `evidence/CP04/16_environment_packages.txt`
+pins in an isolated venv. Blocked-subject test reproduced (1 failed) in
+`evidence/CP04-correction/R1/01_blocked_subject.txt`.
+
+A candidate process-local fixture lifecycle binding, per-operation source
+`BEGIN IMMEDIATE` writer reservation, target/source authority inventory
+comparison and fail-closed unbound behavior were implemented. An initial
+focused 63-test attempt had one test setup failure: the copied test source was
+outside the admissible direct `/tmp` private-root layout (not a security pass);
+the test was corrected to use a disposable admissible root and 63 passed, see
+`R1/02_focused.txt`. An additional focused run after identity checks: 32 passed.
+Next: commit executable, run committed-subject causal campaigns and complete
+all remaining gates; current result is NOT a correction acceptance or CP05.
+
+### Continuation R1 — frozen executable and partial CP05
+
+Frozen executable `35667a14965daa19f6edab97628c30f23ca0929c`, tree
+`df935acc37e06e5e318af6f7803959d6647a711c`, parent `385631256ffc6619db97cdff6c5d3d217c6c8eef`.
+P5 collection and lane 326/326; CP01–CP04 runners pass; freshness/correction
+causal campaigns 2/2 each; 266 governing tests pass. Known vent regression
+still fails. Additional F04 A5/A6 governing run: 12 passed, two pin failures,
+three broker-prerequisite skips. Those two source blobs and the pin test blob
+are identical at initial base and frozen executable; no native rebuild was
+authorized. Details and raw receipts in CP05_FINAL_REGRESSION_REPORT.md and
+evidence/CP05/. CP05 status PARTIAL, not bounded acceptance. Next: Central
+resolve or classify source pin drift, supply authorized broker prerequisites,
+then rerun governing controls and decide acceptance; do not hide skips/failures.

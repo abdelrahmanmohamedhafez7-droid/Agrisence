@@ -1,0 +1,8 @@
+Compared git objects at initial base 3649cc69, entry fc781785 and frozen executable 35667a14; all three identities identical:
+iot/f03_wire.py 254a0a96407add4b077b06fe4e01ca8cff20b621
+iot/f03_connected.py f798df56b311815eeddd4a3c3aa6cff5f18fd0ab
+tests/test_f04_reuse_predicates.py 53221ab689f8592ca15ebf88b88e1fa9e6bebd85
+tests/test_f04_a5_a6_discharge.py 6bd1847b172c2885014af069b6bce900e0523498
+services/persistence.py 18cba2a37597fe061242392793b1277768287f76
+tests/test_m3_e_vent_cp03cb_review.py 77b07b2552b9c62ceeae3be6d3035e18d3c03eeb
+Original CP04-correction 01..04 file git blobs identical to fc781785; no evidence rewritten.

@@ -1,0 +1,10 @@
+entry=fc7817858491df730e820bb7fcf02b4acd9ca614
+tree=53f98a8da99f190177ac2779fa458c31f9ed4e0d
+parent=90cfddbd6d862af9dab0260db54ab2d5f6063f1e
+official=72f23bf90bee5f4e4ff78526ad5ff6a1535b457b
+worktree_blob_mode_comparison=6540 matched, 0 unexpected
+python=3.11.2
+sqlite=3.40.1
+platform=Linux-6.1.158+-x86_64-with-glibc2.36
+venv=rebuilt from evidence/CP04/16_environment_packages.txt exact pins
+blocked test=1 failed, exit 1
