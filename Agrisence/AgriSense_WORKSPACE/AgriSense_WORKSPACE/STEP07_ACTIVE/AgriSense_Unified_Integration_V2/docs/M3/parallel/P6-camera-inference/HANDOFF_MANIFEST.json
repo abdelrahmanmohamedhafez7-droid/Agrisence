@@ -3,7 +3,7 @@
   "checkpoint": "P6_CP04_CAMERA_LIFECYCLE",
   "generated_from": "git_tree_blobs_not_filesystem_walk",
   "manifest_self_hashed": false,
-  "entry_count": 2168,
+  "entry_count": 2169,
   "entries": [
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P6-camera-inference/CHANGELOG.md",
@@ -37,15 +37,15 @@
     },
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P6-camera-inference/STATUS.json",
-      "blob": "ff2e41457f11095bc7e47d8d767b85a6f992f62c",
-      "bytes": 26256,
-      "sha256": "f44aee6f6b0c8e5d23da9a3e8d97dd085d5405b38fd64b82ff21f3e97cd41ae0"
+      "blob": "519bea8a1d9cd2b5c6a32f1616fd43746cad9c28",
+      "bytes": 26918,
+      "sha256": "7f0b7cb3c3f53157cd56a8a6ee09a39686eabd3d6c19aff3fa9754590b983834"
     },
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P6-camera-inference/STATUS.md",
-      "blob": "7f304dd56e3175c4ca82254fc55bf4bea854ca35",
-      "bytes": 28165,
-      "sha256": "aa2aa833354252d960c4a755d4128f2f92f801a2b9dc060fbba3379140fc27e9"
+      "blob": "d0575b53e35f340220d8a5c2d8114fa2c527a403",
+      "bytes": 28779,
+      "sha256": "75703835032ef155e8d07b6c74d1832431b300c713998666dd1c063f86b40ea0"
     },
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P6-camera-inference/evidence/CP01/01_ENTRY_BINDING.txt",
@@ -6844,6 +6844,12 @@
       "blob": "aeb687d3a133fc424ae11b9c798406df2dca3f24",
       "bytes": 94350,
       "sha256": "dacde6f02b5b3b4ca42dafb9fdfb75e352f495992ab97cb6ea98563ea1e383d2"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P6-camera-inference/evidence/CP04/11_AUTHENTICATED_READBACK.txt",
+      "blob": "7949611b2cdd34ab297d67105a1745e65936faf6",
+      "bytes": 3496,
+      "sha256": "309af56bb50986475d2e5d05fa8a1fcef77843db84b8e023bf4bc3ae19a3b39b"
     },
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P6-camera-inference/evidence/CP04/12_D05R1_RECOVERY_RECORD.txt",
