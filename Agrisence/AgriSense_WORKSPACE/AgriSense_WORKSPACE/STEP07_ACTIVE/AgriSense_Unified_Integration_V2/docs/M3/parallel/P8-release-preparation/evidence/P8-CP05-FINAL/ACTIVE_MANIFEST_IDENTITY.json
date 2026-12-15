@@ -322,6 +322,18 @@
     "tests/parallel/p8_release_preparation/": 6
   },
   "official_ref_must_remain": "629ea02f6af32b5ebeeaf288c84c258a7fed4a95",
+  "postpublication_status_reconciliation": {
+    "authoritative_current_state": "authoritative_predicate_states and authenticated_publication_readback in this excluded identity receipt",
+    "frozen_candidate_documents": [
+      "docs/M3/parallel/P8-release-preparation/STATUS.md",
+      "docs/M3/parallel/P8-release-preparation/STATUS.json",
+      "docs/M3/parallel/P8-release-preparation/FINAL_CENTRAL_HANDOFF.md",
+      "docs/M3/parallel/P8-release-preparation/evidence/P8-CP05-FINAL/DIRECTIVE10_EXACT_PREDICATE_GATE.json",
+      "docs/M3/parallel/P8-release-preparation/evidence/P8-CP05-FINAL/DIRECTIVE10_EXACT_PREDICATE_GATE.txt"
+    ],
+    "interpretation": "Those manifest-bound files describe the candidate at the prepublication freeze and therefore retain P18/P19 as pending in their embedded prepublication gate snapshot. After remote publication/readback, this separate excluded receipt records P18/P19 PASS and supersedes that snapshot for final Directive 10 predicate disposition. This does not change or contradict pending Independent Central CP04/CP05 acceptance.",
+    "status": "FINAL_RECEIPT_SUPERSEDES_PREPUBLICATION_SNAPSHOT"
+  },
   "readback_attempts": [
     {
       "candidate": "9ea67af0107642cee851bec4ccd8f30cc13c9976",
