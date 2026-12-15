@@ -157,7 +157,9 @@ stays `NOT_ESTABLISHED`; `global_closure_claimed=false`. See
 `CP04_BACKUP_RESTORE_ARCHITECTURE.md`, `CP04_BACKUP_MANIFEST_CONTRACT.md`,
 `CP04_WAL_SNAPSHOT_POLICY.md`, `CP04_RESTORE_AND_REVOCATION_POLICY.md`,
 `CP04_HISTORY_AND_AUDIT_MATRIX.md`, `CP04_CENTRAL_ADOPTION_PROPOSAL.md`,
-`CP04_FINAL_REPORT.md`.
+`CP04_FINAL_REPORT.md`. Published: packet commit `8612a42` (docs-only, parent
+`dbf36d10`), both refs at `8612a42` via guarded non-force fast-forward with
+authenticated readback; executable subtrees byte-identical to `dbf36d10`.
 
 ## Requirement status roll-up (CP04)
 

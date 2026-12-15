@@ -335,6 +335,21 @@
    "sqlite": "3.40.1",
    "openssl": "OpenSSL 3.0.20 7 Apr 2026",
    "venv": "/tmp/p5venv (bounded disposable; NOT a P1 rebuild)"
+  },
+  "published": {
+   "packet_commit": "8612a42537c164124fbd7e79dddc053832d7906c",
+   "packet_tree": "f6ea0617abfc578132ad193e4106caab2f22c902",
+   "parent": "dbf36d1088f523880bc8dc18f4cc4d68ff622d9f",
+   "files": 37,
+   "docs_only": true,
+   "previous_published_head": "dbf36d1088f523880bc8dc18f4cc4d68ff622d9f",
+   "refs_after": {
+    "arena/f5cabea4-agrisence": "8612a42537c164124fbd7e79dddc053832d7906c",
+    "parallel/p5-g01-storage-auth": "8612a42537c164124fbd7e79dddc053832d7906c"
+   },
+   "guarded_non_force_fast_forward": true,
+   "authenticated_readback": true,
+   "executable_subtrees_identical": true
   }
  },
  "cp04_requirement_counts": {

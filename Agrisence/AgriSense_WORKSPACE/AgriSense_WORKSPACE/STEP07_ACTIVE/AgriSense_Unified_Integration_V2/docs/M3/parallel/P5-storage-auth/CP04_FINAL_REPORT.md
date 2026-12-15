@@ -250,3 +250,34 @@ production migration maintenance (A6-D10) pending owner/Central; production
 authentication/migration not claimed; independent Central review of CP04
 required before CP05.
 `EXACT_NEXT_CP=P5_CP05_FOCUSED_REGRESSION_AND_BOUNDED_HANDOFF` (NOT begun).
+
+---
+
+## Publication addendum (authenticated readback)
+
+- **TESTED_EXECUTABLE_COMMIT/TREE** (unchanged by the docs-only packet commit):
+  `dbf36d1088f523880bc8dc18f4cc4d68ff622d9f` / `64503b3d1cbd80e56410ce624f089f017072dd18`
+  (parent `2ededf90283fd4a89da67c5cab7d75ecb4c62f91`).
+- **CP04 packet commit (docs-only):** `8612a42537c164124fbd7e79dddc053832d7906c`
+  (tree `f6ea0617abfc578132ad193e4106caab2f22c902`, parent `dbf36d10…`),
+  **37 files changed**, all under `docs/M3/parallel/P5-storage-auth/**`;
+  executable subtree OIDs identical to `dbf36d10`
+  (`scripts/parallel/p5_storage_auth` `120c4d15…`, `tests/parallel/p5_storage_auth`
+  `aa89856c…`); `git diff dbf36d10..8612a42 -- scripts tests` empty.
+- **PUBLISHED_HEAD/TREE/PARENT:** `8612a42…` / `f6ea0617…` / `dbf36d10…`.
+- **PROTECTED_REFS_BEFORE_AFTER:** both `arena/f5cabea4-agrisence` and
+  `parallel/p5-g01-storage-auth` advanced `dbf36d10` → `8612a42` by guarded
+  **non-force** fast-forward (no force, no history rewrite, no merge).
+- **AUTHENTICATED_READBACK (gh api):**
+  - `git/ref/heads/arena/f5cabea4-agrisence` → `8612a42537c164124fbd7e79dddc053832d7906c`
+  - `git/ref/heads/parallel/p5-g01-storage-auth` → `8612a42537c164124fbd7e79dddc053832d7906c`
+  - `git/commits/8612a42…` → tree `f6ea0617…`, parent `dbf36d10…`, 37 files;
+    no file under `scripts/` or `tests/`.
+- **OFFICIAL_REF_FINAL_HEAD = EXECUTION_REF_FINAL_HEAD = `8612a42537c164124fbd7e79dddc053832d7906c`.**
+- **MANIFEST:** `HANDOFF_MANIFEST.json` (regenerated after this addendum by the
+  final docs-only commit; 240 entries pre-addendum; self-hash and own final
+  commit SHA excluded).
+- **MERGE_PERFORMED=FALSE**, **PRODUCTION_APPROVED=FALSE**,
+  **GENERAL_CENTRAL_APPROVAL=FALSE**, **G01_INTEGRATED_ACCEPTANCE=FALSE**.
+- **EXACT_NEXT_ACTION:** independent Central review of CP04 before any CP05 work.
+- **EXACT_NEXT_CP = `P5_CP05_FOCUSED_REGRESSION_AND_BOUNDED_HANDOFF`** (not started).
