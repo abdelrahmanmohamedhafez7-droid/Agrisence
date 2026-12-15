@@ -1,0 +1,101 @@
+P6 DIRECTIVE 06-R2 — FOCUSED CP05 / CP04 A–G REGRESSION
+========================================================
+
+DISPOSITION_AT_THIS_RECORD: FOCUSED_PASS_ONLY; NOT FINAL ACCEPTANCE
+CHECKPOINT: P6_CP05
+EARLY_SOURCE_PRESERVATION_COMMIT: 0a01e2a8cc52722ff2a11921b5ebdb6e6678f8f4
+EARLY_SOURCE_PRESERVATION_TREE: c0ae0b585eff43335f23b7c7a1f8921e228656a1
+OFFICIAL_P6_REF: refs/heads/parallel/p6-g03-camera-inference at 3649cc69e16ecd49d80ca08a0bf806738a1f888f (unchanged)
+
+R14 — RECEIPT-FIRST RECOVERY
+----------------------------
+`CameraLifecycleOrchestrator.run_once()` now resolves a scoped durable receipt
+before constructing a capture request, querying capture status, or calling the
+payload provider. The row is checked against the CP02 receipt-identity policy
+and the current trusted owner capture identity. Its exact object is re-read and
+checked for scope, digest, byte length, and approved JPEG validity. A persisted
+receipt can resume through the separate owner inference grant after capture and
+upload authorization expiry; the original receipt/job identities are retained.
+An explicit caller payload that conflicts with the durable object is refused;
+the payload provider is never required or called on this path. Missing,
+corrupt, invalid, or inconsistent persisted data fails closed. Receipt-first
+resume performs no new capture/status/upload transition.
+
+Focused controls in `test_p6_cp05_corrective_regressions.py` cover expired
+capture/upload authority with a valid inference grant, unavailable payload and
+status providers, reconstructed orchestrator/worker around a persisted pending
+job, conflicting owner receipt identity and tampered persisted job identity,
+and missing/corrupt stored bytes. The existing replay expectation was corrected:
+replay now asserts `PERSISTED_RECEIPT_RECONCILED` and absence of
+`UPLOAD_IDEMPOTENT_REPLAY` / capture/upload transitions. This is a requirement
+correction to true receipt-first recovery, not weaker receipt integrity.
+The CP04 A6b/C4 controls were reconciled likewise: replay does not call a new
+payload provider or upload; explicitly supplied conflicting bytes are still
+rejected against the immutable receipt.
+
+R15 — ACTUAL PERSISTED TERMINAL STATE
+------------------------------------
+The lifecycle replay classifier uses `WorkerRun.state` from the persisted job,
+not a successful-looking generic `ALREADY_TERMINAL` label. `SUCCEEDED` remains
+`INFERENCE_TERMINAL_RESULT_PERSISTED`; `INCONCLUSIVE` is represented by the
+new distinct lifecycle status `INFERENCE_TERMINAL_INCONCLUSIVE`;
+`UNAVAILABLE_OR_DEGRADED` and `TERMINAL_FAILURE` remain distinct non-success
+outcomes. `inference_healthy` is documented as a technical-result signal only:
+True means a `SUCCEEDED` inference result was persisted, False means unavailable
+or terminal failure, and None means inconclusive/not classified. It does not
+state plant health or disease status; only an authorized prediction carries a
+model output. A result is marked readable only when the explicit read-result
+grant is authorized, digest verification passes, and the persisted result
+state agrees with the job state. `read_result=False`, missing/unauthorized
+readback, and digest-tampered readback do not produce a readable result.
+
+R16 — DISTINCT EVENT JOB IDENTITIES
+-----------------------------------
+The proposal schema is explicitly versioned to
+`p6-cp04-lifecycle-event-proposal/2.0`. For inference proposals, generic
+`job_id` and `capture_job_id` identify the upstream capture job from the
+persisted receipt; `inference_job_id` identifies the separate deterministic
+worker job. The dedup identity binds `capture_id`, both job IDs, `receipt_id`,
+actual persisted state, result digest (when terminal), scope, and trusted
+persisted transition UTC. Replaying the same store state yields the same
+proposal/dedup key. Historical CP04 evidence remains a record of schema 1.0;
+no event is emitted or delivered, and no LED/GPIO is actuated. Yellow remains a
+verified durable-receipt-only, nonblocking 2-second pulse-duration proposal;
+retention remains scoped, dry-run-only, and rejects boolean durations.
+
+FOCUSED EXECUTION
+-----------------
+Observed sandbox clock: `2026-12-15T14:11:19Z` (`date -u`; note the session
+system date is 2026-12-14 UTC, so this timestamp is recorded as the runtime's
+observed clock and is not used for policy decisions).
+Working directory: `/home/user/Agrisence`
+Python: `/tmp/agrisense_p6_cp01_venv/bin/python` — CPython 3.11.2
+pytest: 9.2.0
+Environment: `PYTHONPATH=<ACTIVE_ROOT>`, `PYTHONDONTWRITEBYTECODE=1`; no torch
+in this ordinary contract-test environment.
+
+Command:
+`/tmp/agrisense_p6_cp01_venv/bin/python -m pytest "$ROOT"/tests/parallel/p6_camera_inference/test_p6_cp04_group_*.py "$ROOT/tests/parallel/p6_camera_inference/test_p6_cp05_corrective_regressions.py" -q -p no:cacheprovider --tb=short --junitxml="$JUNIT"`
+where `ROOT=Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2` and
+`JUNIT=$ROOT/docs/M3/parallel/P6-camera-inference/evidence/CP05/03_D06R2_FOCUSED_JUNIT.xml`.
+
+Collected: 86
+Passed: 84
+Skipped: 2
+Failed: 0
+Errors: 0
+
+The two skips are the approved-model lifecycle cases for cucumber and tomato;
+both explicitly skipped because `torch` is absent from the ordinary contract
+environment. They are NOT counted as real-model executions. This focused run
+does not replace the complete final P6/F01/F04/P1 regression, the qualified
+CPU-masked real-model lifecycle, the separate incompatible-CPU-policy negative
+control, final source freeze, or Central handoff.
+
+JUnit: `evidence/CP05/03_D06R2_FOCUSED_JUNIT.xml`
+Bytes: 25598
+SHA-256: d44c36145fea91497aae1e8d6b07f16c5ab0eae2214d7d240a92944d037c51cf
+
+No P1 runtime recovery campaign has started. The historical D05 campaign is
+not repeated. No integrated G03, production, notification, retention deletion,
+model accuracy, physical-capture, or physical-actuation claim is made.

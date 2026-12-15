@@ -62,6 +62,36 @@ def _read_grant_id(env, job_id):
     )
 
 
+def _restart_lifecycle_without_capture_providers(env):
+    """Rebuild the consumer/orchestrator around the persisted SQLite stores."""
+    record = env["record"]
+    calls = {"payload": 0, "status": 0}
+
+    def forbidden_payload(_record):
+        calls["payload"] += 1
+        raise RuntimeError("payload provider must not be used for a persisted receipt")
+
+    def forbidden_status(_record):
+        calls["status"] += 1
+        raise RuntimeError("capture status must not be queried for a persisted receipt")
+
+    worker = SUP03.make_worker(
+        env["service"], env["bs"], env["rs"], env["js"], env["clock"],
+        authority=env["iface"].capture_authority(record),
+        inference_authority=env["ga"], predictor=SUP03.FixturePredictor(),
+        enforce_cpu_policy=False,
+    )
+    orch = LC.CameraLifecycleOrchestrator(
+        interface=env["iface"], worker=worker, service=env["service"],
+        clock=env["clock"], inference_authority=env["ga"],
+        payload_provider=forbidden_payload, status_provider=forbidden_status,
+    )
+    env["worker"] = worker
+    env["orch"] = orch
+    env["restart_provider_calls"] = calls
+    return worker, orch
+
+
 def test_cp05_r14_a_identity_policy_ignores_legacy_metadata_but_rejects_identity_tamper(tmp_path):
     env, _phase1, handoff = _stored_env(tmp_path)
 
@@ -234,7 +264,7 @@ def test_cp05_r15_e_unconfigured_service_is_explicit_owner_seam_not_worker_autho
     assert exc.value.code == "INFERENCE_AUTHORITY_OVERRIDE_REFUSED"
 
 
-def test_cp05_r15_f_already_terminal_honors_read_result_false_and_replays_from_scratch(tmp_path):
+def test_cp05_r15_f_already_terminal_honors_read_result_false_and_resumes_receipt_first(tmp_path):
     env = CS.make_lifecycle(tmp_path)
     first = env["orch"].run_once(env["record"], run_inference=False)
     assert first.receipt is not None
@@ -248,19 +278,50 @@ def test_cp05_r15_f_already_terminal_honors_read_result_false_and_replays_from_s
     assert completed.record.result_readable is True
     receipt_id = completed.record.durable_receipt_id
 
-    # Full run_once path executes again (idempotent upload and deterministic
-    # job), but the terminal branch must not secretly read when disabled.
+    # Requirement correction: a persisted receipt is reconciled BEFORE any
+    # capture/upload transition. It is not weakened into another idempotent
+    # upload attempt; the same receipt/job identities are resumed directly.
+    # The terminal branch must still honor read_result=False without a hidden
+    # result read.
     replay = env["orch"].run_once(env["record"], read_result=False)
     assert replay.record.reason_code == "ALREADY_TERMINAL"
     assert replay.record.durable_receipt_id == receipt_id
     assert replay.record.inference_job_id == job_id
-    assert "UPLOAD_IDEMPOTENT_REPLAY" in replay.record.ledger
+    assert "PERSISTED_RECEIPT_RECONCILED" in replay.record.ledger
+    assert "UPLOAD_IDEMPOTENT_REPLAY" not in replay.record.ledger
+    assert "CAPTURE_REQUEST_VALIDATED" not in replay.record.ledger
+    assert "UPLOAD_CLAIM_VALIDATED" not in replay.record.ledger
     assert replay.record.result_readable is False
     assert replay.record.result_digest_ok is False
     assert replay.result_payload is None
     assert not any(item.startswith("RESULT_RETRIEVAL:") for item in replay.record.ledger)
     assert "RESULT_RETRIEVED:OK" not in replay.record.ledger
     assert env["js"].job_count() == 1
+
+    unauthorized = env["orch"].run_once(
+        env["record"], read_result=True, read_grant_id="grant-not-owned",
+    )
+    assert unauthorized.record.inference_state == W.STATE_SUCCEEDED
+    assert unauthorized.record.status == LC.ST_INFERENCE_DONE
+    assert unauthorized.record.result_readable is False
+    assert unauthorized.record.result_digest_ok is False
+    assert unauthorized.result_payload is None
+
+    # Digest-tampered readback is not surfaced as readable even though the
+    # persisted worker row remains terminal SUCCEEDED.
+    with env["js"]._lock:
+        env["js"]._conn.execute(
+            "UPDATE inference_results SET result_digest=? WHERE job_id=?",
+            ("0" * 64, job_id),
+        )
+    tampered = env["orch"].run_once(
+        env["record"], read_result=True, read_grant_id=read_id,
+    )
+    assert tampered.record.inference_state == W.STATE_SUCCEEDED
+    assert tampered.record.status == LC.ST_INFERENCE_DONE
+    assert tampered.record.result_readable is False
+    assert tampered.record.result_digest_ok is False
+    assert tampered.result_payload is None
 
 
 def test_cp05_r16_f_durable_and_yellow_proposals_require_persisted_receipt(tmp_path):
@@ -364,9 +425,20 @@ def test_cp05_r16_inference_proposal_binds_stored_digest_state_and_transition_ut
     proposal = EV.propose_inference_status_or_result(
         job_id=job_id, job_store=env["js"], receipt_store=env["rs"],
     )
+    receipt = env["rs"].lookup_by_receipt_id(job.receipt_id)
+    assert receipt is not None
     assert proposal.inference_state == job.state == result.state
     assert proposal.result_digest == result.result_digest
     assert proposal.transition_at_utc == result.published_at_utc == job.updated_at_utc
+    assert proposal.capture_job_id == receipt.job_id
+    assert proposal.job_id == receipt.job_id
+    assert proposal.inference_job_id == job.job_id
+    assert proposal.capture_job_id != proposal.inference_job_id
+    replay = EV.propose_inference_status_or_result(
+        job_id=job_id, job_store=env["js"], receipt_store=env["rs"],
+    )
+    assert replay.as_dict() == proposal.as_dict()
+    assert replay.dedup_key == proposal.dedup_key
 
     # A corrupted persisted digest is not proposed as a trusted result.
     with env["js"]._lock:
@@ -390,3 +462,192 @@ def test_cp05_r16_inference_proposal_binds_stored_digest_state_and_transition_ut
         EV.propose_inference_status_or_result(
             job_id=job_id, job_store=env["js"], receipt_store=env["rs"],
         )
+
+
+def test_cp05_r14_persisted_receipt_resumes_after_capture_and_upload_expiry(tmp_path):
+    env, phase1, handoff = _stored_env(tmp_path)
+    receipt = phase1.receipt
+    accepted = env["worker"].accept_handoff(handoff)
+    assert accepted.accepted and accepted.job is not None
+    job_id = accepted.job.job_id
+    assert accepted.job.state == W.STATE_PENDING
+
+    # The upload/capture authority has expired; the independent inference
+    # grant remains valid and must be the only byte-read authorization used.
+    env["clock"].set(W._utc_iso(env["clock"].now() + datetime.timedelta(hours=2)))
+    with pytest.raises(STORE.StorageError) as upload_read:
+        env["service"].read_scoped_bytes(
+            admission=LC.build_admission_for(env["record"]),
+            receipt_id=receipt.receipt_id,
+            authority=env["iface"].capture_authority(env["record"]),
+        )
+    assert upload_read.value.code == "READ_NOT_AUTHORIZED"
+    assert "CAPTURE_EXPIRED" in upload_read.value.detail or "AUTHORIZATION_EXPIRED" in upload_read.value.detail
+
+    _worker, orch = _restart_lifecycle_without_capture_providers(env)
+    read_id = _read_grant_id(env, job_id)
+    resumed = orch.run_once(env["record"], read_grant_id=read_id)
+    assert resumed.record.status == LC.ST_INFERENCE_DONE
+    assert resumed.record.inference_state == W.STATE_SUCCEEDED
+    assert resumed.record.durable_receipt_id == receipt.receipt_id
+    assert resumed.record.inference_job_id == job_id
+    assert resumed.record.result_readable is True
+    assert "PERSISTED_RECEIPT_RECONCILED" in resumed.record.ledger
+    assert "CAPTURE_REQUEST_VALIDATED" not in resumed.record.ledger
+    assert not any(item.startswith("CAPTURE_STATUS:") for item in resumed.record.ledger)
+    assert "UPLOAD_CLAIM_VALIDATED" not in resumed.record.ledger
+    assert "UPLOAD_IDEMPOTENT_REPLAY" not in resumed.record.ledger
+    assert env["rs"].lookup(env["record"].scope, env["record"].capture_id).receipt_id == receipt.receipt_id
+    assert env["js"].job_count() == 1 and env["js"].result_count() == 1
+    assert env["restart_provider_calls"] == {"payload": 0, "status": 0}
+
+
+def test_cp05_r14_verified_persisted_image_does_not_require_payload_provider(tmp_path):
+    env, phase1, _handoff = _stored_env(tmp_path)
+    receipt = phase1.receipt
+    job_id, _identity = W.deterministic_job_id(
+        receipt, ADM.REGISTRY_ACTIVE_VERSIONS[receipt.scope[3]],
+    )
+    _worker, orch = _restart_lifecycle_without_capture_providers(env)
+    resumed = orch.run_once(env["record"], read_grant_id=_read_grant_id(env, job_id))
+    assert resumed.record.status == LC.ST_INFERENCE_DONE
+    assert resumed.record.durable_receipt_id == receipt.receipt_id
+    assert resumed.record.inference_job_id == job_id
+    assert env["restart_provider_calls"] == {"payload": 0, "status": 0}
+
+
+def test_cp05_r14_restart_resumes_persisted_pending_inference_job(tmp_path):
+    env, phase1, handoff = _stored_env(tmp_path)
+    receipt = phase1.receipt
+    pending = env["worker"].accept_handoff(handoff)
+    assert pending.accepted and pending.created and pending.job is not None
+    assert pending.job.state == W.STATE_PENDING
+    job_id = pending.job.job_id
+
+    worker, orch = _restart_lifecycle_without_capture_providers(env)
+    assert worker.job_store.get_job(job_id).state == W.STATE_PENDING
+    resumed = orch.run_once(env["record"], read_grant_id=_read_grant_id(env, job_id))
+    assert resumed.record.inference_job_id == job_id
+    assert resumed.record.durable_receipt_id == receipt.receipt_id
+    assert resumed.record.inference_state == W.STATE_SUCCEEDED
+    assert resumed.record.status == LC.ST_INFERENCE_DONE
+    assert env["js"].job_count() == 1 and env["js"].result_count() == 1
+    assert env["restart_provider_calls"] == {"payload": 0, "status": 0}
+
+
+def test_cp05_r14_persisted_receipt_and_job_identity_conflicts_refuse_resume(tmp_path):
+    env, _phase1, _handoff = _stored_env(tmp_path / "receipt-conflict")
+    conflicting_record = dataclasses.replace(
+        env["record"], capture_job_id="capture-job-conflict",
+    )
+    refused_receipt = env["orch"].run_once(conflicting_record, read_result=False)
+    assert refused_receipt.record.status == LC.ST_UPLOAD_REJECTED
+    assert refused_receipt.record.reason_code == "PERSISTED_RECEIPT_IDENTITY_MISMATCH"
+    assert "job_id" in refused_receipt.record.detail
+    assert "CAPTURE_REQUEST_VALIDATED" not in refused_receipt.record.ledger
+
+    env2, _phase2, handoff2 = _stored_env(tmp_path / "job-conflict")
+    accepted = env2["worker"].accept_handoff(handoff2)
+    assert accepted.accepted and accepted.job is not None
+    job_id = accepted.job.job_id
+    with sqlite3.connect(str(env2["js"].path)) as conn:
+        conn.execute(
+            "UPDATE inference_jobs SET job_identity_sha256=? WHERE job_id=?",
+            ("0" * 64, job_id),
+        )
+    _worker, orch = _restart_lifecycle_without_capture_providers(env2)
+    refused_job = orch.run_once(env2["record"], read_result=False)
+    assert refused_job.record.status == LC.ST_STORED
+    assert "JOB_IDENTITY_CONFLICT" in refused_job.record.reason_code
+    assert refused_job.record.inference_registered is False
+    assert env2["js"].result_count() == 0
+    assert env2["restart_provider_calls"] == {"payload": 0, "status": 0}
+
+
+@pytest.mark.parametrize(
+    ("object_state", "expected_code"),
+    (("missing", "MISSING_OBJECT"), ("corrupt", "CORRUPT_STORED_BYTES")),
+)
+def test_cp05_r14_missing_or_corrupt_persisted_bytes_refuse_resume(
+    tmp_path, object_state, expected_code,
+):
+    env, phase1, _handoff = _stored_env(tmp_path)
+    obj = env["bs"].root / phase1.receipt.storage_object_key
+    if object_state == "missing":
+        obj.unlink()
+    else:
+        obj.write_bytes(b"not-the-committed-jpeg")
+    _worker, orch = _restart_lifecycle_without_capture_providers(env)
+    refused = orch.run_once(env["record"], read_result=False)
+    assert refused.record.status == LC.ST_UPLOAD_REJECTED
+    assert refused.record.reason_code == expected_code
+    assert refused.record.durable_receipt is False
+    assert "PERSISTED_RECEIPT_RECONCILED" not in refused.record.ledger
+    assert env["js"].job_count() == 0
+    assert env["restart_provider_calls"] == {"payload": 0, "status": 0}
+
+
+@pytest.mark.parametrize("outcome", ("success", "inconclusive", "failure", "unavailable"))
+def test_cp05_r15_replay_preserves_actual_terminal_or_unavailable_state(tmp_path, outcome):
+    if outcome == "success":
+        predictor = SUP03.FixturePredictor()
+        expected_state = W.STATE_SUCCEEDED
+        expected_status = LC.ST_INFERENCE_DONE
+        expected_health = True
+        expected_terminal = True
+        expected_readable = True
+    elif outcome == "inconclusive":
+        prediction = SUP03.cucumber_prediction(
+            predicted_class=None, raw_predicted_class=None, rule_label=None,
+            confidence=0.0, status="inconclusive", raw_status="inconclusive",
+        )
+        predictor = SUP03.FixturePredictor(prediction=prediction)
+        expected_state = W.STATE_INCONCLUSIVE
+        expected_status = LC.ST_INFERENCE_INCONCLUSIVE
+        expected_health = None
+        expected_terminal = True
+        expected_readable = True
+    elif outcome == "failure":
+        predictor = SUP03.FixturePredictor(prediction={})
+        expected_state = W.STATE_TERMINAL_FAILURE
+        expected_status = LC.ST_INFERENCE_FAILED
+        expected_health = False
+        expected_terminal = True
+        expected_readable = True
+    else:
+        predictor = SUP03.FixturePredictor(
+            error=W.APPROVED_ADAPTERS.ModelUnavailable("fixture model unavailable"),
+        )
+        expected_state = W.STATE_UNAVAILABLE
+        expected_status = LC.ST_INFERENCE_UNAVAILABLE
+        expected_health = False
+        expected_terminal = False
+        expected_readable = False
+
+    env = CS.make_lifecycle(tmp_path, predictor=predictor)
+    phase1 = env["orch"].run_once(env["record"], run_inference=False)
+    assert phase1.receipt is not None
+    CS.add_grants_for_receipt(env, phase1.receipt)
+    job_id, _identity = W.deterministic_job_id(
+        phase1.receipt, ADM.REGISTRY_ACTIVE_VERSIONS[phase1.receipt.scope[3]],
+    )
+    read_id = _read_grant_id(env, job_id)
+
+    first = env["orch"].run_once(env["record"], read_grant_id=read_id)
+    assert first.record.inference_state == expected_state
+    assert first.record.status == expected_status
+    assert first.record.inference_terminal is expected_terminal
+    assert first.record.inference_healthy is expected_health
+    assert first.record.result_readable is expected_readable
+
+    replay = env["orch"].run_once(env["record"], read_grant_id=read_id)
+    assert replay.record.inference_job_id == job_id
+    assert replay.record.durable_receipt_id == phase1.receipt.receipt_id
+    assert replay.record.inference_state == expected_state
+    assert replay.record.status == expected_status
+    assert replay.record.inference_terminal is expected_terminal
+    assert replay.record.inference_healthy is expected_health
+    assert replay.record.result_readable is expected_readable
+    if outcome in ("success", "inconclusive", "failure"):
+        assert replay.inference_run.outcome == "ALREADY_TERMINAL"
+    assert replay.record.status != LC.ST_INFERENCE_DONE or outcome == "success"

@@ -84,26 +84,33 @@ def test_cp04_c3_request_context_mismatch_stops_before_upload(tmp_path):
 # --------------------------------------------------------------------------- #
 # C4 — conflicting capture: same capture_id with different bytes is rejected
 # --------------------------------------------------------------------------- #
-def test_cp04_c4_conflicting_capture_bytes_never_overwrites_receipt(tmp_path):
+def test_cp04_c4_conflicting_explicit_bytes_never_overwrite_persisted_receipt(tmp_path):
     env = CS.make_lifecycle(tmp_path)
     first = env["orch"].run_once(env["record"], run_inference=False)
     assert first.record.durable_receipt is True
     original_id = first.record.durable_receipt_id
     original_sha = first.record.upload_bytes_sha256
-    # A different deterministic JPEG for the same capture id -> conflict.
-    env["orch"]._payload_provider = lambda r: CS.SUP03.generate_valid_jpeg(
-        width=200, height=100, color=(10, 200, 10))
-    second = env["orch"].run_once(env["record"], run_inference=False)
+    # Requirement correction (Directive 06-R2): a persisted receipt is
+    # reconciled before invoking a provider or attempting another upload.
+    # Explicitly supplied conflicting bytes still fail closed against that
+    # immutable receipt, without repeating capture/upload transitions.
+    conflicting = CS.SUP03.generate_valid_jpeg(
+        width=200, height=100, color=(10, 200, 10),
+    )
+    second = env["orch"].run_once(
+        env["record"], run_inference=False, payload=conflicting,
+    )
     rec = second.record
     assert rec.status == LC.ST_UPLOAD_REJECTED
     assert rec.upload_rejected is True
-    assert "UPLOAD_CONFLICT" in rec.reason_code
+    assert rec.reason_code == "PERSISTED_RECEIPT_BYTES_CONFLICT"
+    assert "CAPTURE_REQUEST_VALIDATED" not in rec.ledger
+    assert "UPLOAD_CLAIM_VALIDATED" not in rec.ledger
     # The committed durable receipt is unchanged (no overwrite).
     row = env["service"].receipt_store.lookup(env["record"].scope, "cap-1")
     assert row.receipt_id == original_id
     assert row.bytes_sha256 == original_sha
-    # A conflict row was durably recorded by the service.
-    assert second.receipt is None or second.receipt.receipt_id == original_id
+    assert second.receipt is not None and second.receipt.receipt_id == original_id
 
 
 # --------------------------------------------------------------------------- #

@@ -43,7 +43,9 @@ from scripts.parallel.p6_camera_inference import p6_inference_worker as W
 STORE = W.STORE
 _HEX64 = re.compile(r"^[0-9a-f]{64}$")
 
-EVENT_PROPOSAL_VERSION = "p6-cp04-lifecycle-event-proposal/1.0"
+# Version 2.0 makes capture_job_id and inference_job_id distinct and
+# redefines generic job_id on the inference event as the upstream capture job.
+EVENT_PROPOSAL_VERSION = "p6-cp04-lifecycle-event-proposal/2.0"
 EVENT_STATUS = "PROPOSED_NOT_EMITTED_NOT_DELIVERED"
 
 EVENT_CAPTURE_REQUESTED = "G03.CAMERA.CAPTURE_REQUESTED"
@@ -83,6 +85,9 @@ class LifecycleEventProposal:
     farm_id: str
     plot_id: str
     crop: str
+    # Inference-status schema v2.0 binds the upstream capture job separately
+    # from the worker's deterministic inference job.
+    capture_job_id: Optional[str] = None
     receipt_id: Optional[str] = None
     receipt_durable: bool = False
     inference_job_id: Optional[str] = None
@@ -107,6 +112,7 @@ class LifecycleEventProposal:
             "job_id": self.job_id, "capture_id": self.capture_id,
             "tenant_id": self.tenant_id, "farm_id": self.farm_id,
             "plot_id": self.plot_id, "crop": self.crop,
+            "capture_job_id": self.capture_job_id,
             "receipt_id": self.receipt_id, "receipt_durable": self.receipt_durable,
             "inference_job_id": self.inference_job_id,
             "inference_state": self.inference_state,
@@ -304,9 +310,17 @@ def propose_inference_status_or_result(
         raise ValueError("persisted inference transition UTC is invalid") from exc
 
     tenant_id, farm_id, plot_id, crop = tuple(job.scope)
+    capture_job_id = receipt.job_id
+    inference_job_id = job.job_id
+    if not isinstance(capture_job_id, str) or not capture_job_id:
+        raise ValueError("persisted receipt lacks its upstream capture-job identity")
     identity = {
         "event_name": EVENT_INFERENCE_STATUS_OR_RESULT,
-        "job_id": job.job_id,
+        # Schema v2.0: generic job_id retains the upstream capture-job meaning;
+        # the deterministic worker identity is always inference_job_id.
+        "job_id": capture_job_id,
+        "capture_job_id": capture_job_id,
+        "inference_job_id": inference_job_id,
         "capture_id": job.capture_id,
         "receipt_id": receipt.receipt_id,
         "scope": [tenant_id, farm_id, plot_id, crop],
@@ -318,10 +332,11 @@ def propose_inference_status_or_result(
     return LifecycleEventProposal(
         event_version=EVENT_PROPOSAL_VERSION, status=EVENT_STATUS,
         event_name=EVENT_INFERENCE_STATUS_OR_RESULT, dedup_key=key,
-        job_id=job.job_id, capture_id=job.capture_id,
+        job_id=capture_job_id, capture_id=job.capture_id,
         tenant_id=tenant_id, farm_id=farm_id, plot_id=plot_id, crop=crop,
+        capture_job_id=capture_job_id,
         receipt_id=receipt.receipt_id, receipt_durable=True,
-        inference_job_id=job.job_id, inference_state=state,
+        inference_job_id=inference_job_id, inference_state=state,
         result_digest=result_digest, transition_at_utc=transition_at_utc,
         yellow_led_eligible=False,
     )

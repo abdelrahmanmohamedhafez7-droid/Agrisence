@@ -40,7 +40,7 @@ def _stored(tmp_path):
 def test_cp04_d1_event_proposal_surface_is_proposal_only():
     assert EV.EVENT_STATUS == "PROPOSED_NOT_EMITTED_NOT_DELIVERED"
     assert len(EV.EVENT_NAMES) == 4
-    assert EV.EVENT_PROPOSAL_VERSION.endswith("/1.0")
+    assert EV.EVENT_PROPOSAL_VERSION.endswith("/2.0")
     assert "EMISSION" not in EV.EVENT_STATUS and "DELIVERED" in EV.EVENT_STATUS
 
 
@@ -106,14 +106,24 @@ def test_cp04_d5_inference_proposal_binds_persisted_result_and_transition(tmp_pa
     assert p1.dedup_key == p2.dedup_key
     assert p1.event_name == EV.EVENT_INFERENCE_STATUS_OR_RESULT
     assert p1.yellow_led_eligible is False
+    persisted_receipt = env["rs"].lookup_by_receipt_id(persisted_job.receipt_id)
+    assert persisted_receipt is not None
     assert p1.inference_state == persisted_job.state == persisted_result.state
     assert p1.result_digest == persisted_result.result_digest
     assert p1.transition_at_utc == persisted_result.published_at_utc
     assert p1.as_dict()["transition_at_utc"] == persisted_result.published_at_utc
-    # The trusted persisted transition instant participates in event identity.
+    # Schema v2.0 binds the capture-job and inference-job identities separately.
+    assert p1.job_id == p1.capture_job_id == persisted_receipt.job_id
+    assert p1.inference_job_id == persisted_job.job_id
+    assert p1.capture_job_id != p1.inference_job_id
+    assert p1.as_dict()["capture_job_id"] == persisted_receipt.job_id
+    # The persisted identities and trusted transition instant participate in
+    # event identity; replay returns the same proposal/dedup key.
     assert p1.dedup_key == EV._canonical_sha256({
         "event_name": EV.EVENT_INFERENCE_STATUS_OR_RESULT,
-        "job_id": persisted_job.job_id,
+        "job_id": persisted_receipt.job_id,
+        "capture_job_id": persisted_receipt.job_id,
+        "inference_job_id": persisted_job.job_id,
         "capture_id": persisted_job.capture_id,
         "receipt_id": persisted_job.receipt_id,
         "scope": list(persisted_job.scope),

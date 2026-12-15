@@ -1,9 +1,9 @@
 {
   "lane": "P6",
-  "checkpoint": "P6_CP05_D06_R2_PARTIAL_PRESERVATION",
+  "checkpoint": "P6_CP05_D06_R2_FOCUSED_CORRECTIVE_PASS",
   "generated_from": "git_tree_blobs_not_filesystem_walk",
   "manifest_self_hashed": false,
-  "entry_count": 2172,
+  "entry_count": 2174,
   "entries": [
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P6-camera-inference/CHANGELOG.md",
@@ -43,9 +43,9 @@
     },
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P6-camera-inference/STATUS.md",
-      "blob": "0685c46ee2a8113a4f4f1f5113fe1dc8898d360c",
-      "bytes": 31112,
-      "sha256": "608b1cf62b43e4fb8d8d4a4ee39de6b5af3e35d9c6e4752d81ab93a9b8f20784"
+      "blob": "f789d0800e97ae6f4602bf2fb46a0e4c05b43355",
+      "bytes": 32359,
+      "sha256": "5135527074298e7cff6fad3304c7ccc5a19506a9ee7a9fe6284110984f5168a8"
     },
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P6-camera-inference/evidence/CP01/01_ENTRY_BINDING.txt",
@@ -12720,6 +12720,18 @@
       "sha256": "d0757cc2b27b0942e68b294273fd10260b0506aab3839b05dbb3c1034cc9d578"
     },
     {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P6-camera-inference/evidence/CP05/03_D06R2_FOCUSED_ACCEPTANCE.txt",
+      "blob": "b9809bc2b5390f6737cb16b2b62b38d52ef9972d",
+      "bytes": 5940,
+      "sha256": "85e8f57f0dbdf771d219aff6b41d5734394b45816bd0bd6f4c4ff42d7060692f"
+    },
+    {
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P6-camera-inference/evidence/CP05/03_D06R2_FOCUSED_JUNIT.xml",
+      "blob": "e81acc71df0ccaeafe6fb3639be05f0766775ef4",
+      "bytes": 25598,
+      "sha256": "d44c36145fea91497aae1e8d6b07f16c5ab0eae2214d7d240a92944d037c51cf"
+    },
+    {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p6_camera_inference/__init__.py",
       "blob": "ed654a7d1c9b573777fdeef8d8140222ddb945b7",
       "bytes": 211,
@@ -12727,9 +12739,9 @@
     },
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p6_camera_inference/p6_camera_lifecycle.py",
-      "blob": "65fe90a1b73626a989929fa8bb73977f0be01807",
-      "bytes": 47256,
-      "sha256": "7e2d3e437e8293946cabd04d9fdae540ce93b671ca92b19d8cb7fb827522e1ab"
+      "blob": "27ef00b36a7fa1d30b2d8707d21f001d98c64a9a",
+      "bytes": 56573,
+      "sha256": "d71a9611034b5816d0c4dad65ccd4b504236aebef608ee0e1a654a25e843c505"
     },
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p6_camera_inference/p6_capture_admission.py",
@@ -12745,9 +12757,9 @@
     },
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p6_camera_inference/p6_cp04_events.py",
-      "blob": "1063cf6b842c243eda053f3cb9ca22b1abb05745",
-      "bytes": 19047,
-      "sha256": "494e3b6d9240d518b6a05490c0f0a5a7fff9a8a2f541b24c291d517dbcc776df"
+      "blob": "f068bd01359257810997ebfea83909f6364cf9b6",
+      "bytes": 19932,
+      "sha256": "82617f4d989e1640b91fbf7e35bdbac13d74a336d5a9f1d9041680c146e6d429"
     },
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p6_camera_inference/p6_cp04_retention.py",
@@ -12991,9 +13003,9 @@
     },
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p6_camera_inference/test_p6_cp04_group_a_capture_upload_lifecycle.py",
-      "blob": "f325f1d53217c625e78b863744d59eb1218a8680",
-      "bytes": 13626,
-      "sha256": "a5b7e76ae9b83c715bcf783ba056af3d2295eddd2b3b1f895c3b1d5b1f83a2a2"
+      "blob": "72b5c93ce87b7fd23908adda13f062c2951a318a",
+      "bytes": 14016,
+      "sha256": "5e71a1011ed591518dea0928a27e7fb65f1bd2d8b2d6cf06822754ba3c2e4a94"
     },
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p6_camera_inference/test_p6_cp04_group_b_inference_handoff_and_consumer.py",
@@ -13003,15 +13015,15 @@
     },
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p6_camera_inference/test_p6_cp04_group_c_failure_taxonomy_and_degradation.py",
-      "blob": "7222b0d067915a6d28ed5a21f99843eed8bb8e15",
-      "bytes": 9498,
-      "sha256": "9e3593132539dcebefe0142a604afe1d09c9bb11e10cb5d3408c6f473a50656d"
+      "blob": "ccf59ab2d104e2350fa0089bd4a8a82f5b491988",
+      "bytes": 9814,
+      "sha256": "11b8c2d3d728731bcb046f3eebf3d647a522f54ea6d0a4095622b08aec268310"
     },
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p6_camera_inference/test_p6_cp04_group_d_event_proposals.py",
-      "blob": "e216f5df69fd5829a12baa3219d6cf05d29e5bb2",
-      "bytes": 6610,
-      "sha256": "7451c49f72b9d68a45928c6a48f648fdc1c0c38da1058a9ce2a69f3fb7c32473"
+      "blob": "eb3aef026eca55b5f1abd00f0ffcd0d4499b813e",
+      "bytes": 7230,
+      "sha256": "de449bc6d38a3314ab3eef3f5c52551a4ab8f75006fa9dad5adbf6c9ab4df9d8"
     },
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p6_camera_inference/test_p6_cp04_group_e_yellow_policy_and_retention.py",
@@ -13033,9 +13045,9 @@
     },
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p6_camera_inference/test_p6_cp05_corrective_regressions.py",
-      "blob": "4c5be792cb2cb22198e13884a105f04eedf3a701",
-      "bytes": 16983,
-      "sha256": "88698ab15756ae48ef4b181666ae0f0a25ab49de13692b34e3d532dfb2e82071"
+      "blob": "7c3cba9c511f8f1f54f8088bda6551ea806044a2",
+      "bytes": 29447,
+      "sha256": "66d8701516551ae0e975482578b71b58bddcab0e3a6153c8fc7cb3afd8b9e0a5"
     }
   ]
 }

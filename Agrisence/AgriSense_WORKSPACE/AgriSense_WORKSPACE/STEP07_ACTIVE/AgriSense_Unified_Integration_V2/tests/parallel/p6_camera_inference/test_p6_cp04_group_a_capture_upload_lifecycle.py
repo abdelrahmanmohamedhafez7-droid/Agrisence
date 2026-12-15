@@ -240,15 +240,21 @@ def test_cp04_a6_corrupt_payload_rejected_no_durable_receipt(tmp_path):
     assert env["bs"].find_orphan_objects(env["record"].scope) == []
 
 
-def test_cp04_a6b_upload_idempotent_replay_reuses_durable_receipt(tmp_path):
+def test_cp04_a6b_receipt_first_replay_reuses_durable_receipt(tmp_path):
     env = CS.make_lifecycle(tmp_path)
     r1 = env["orch"].run_once(env["record"], run_inference=False).record
     assert r1.durable_receipt is True
+    # Requirement correction (Directive 06-R2): once a verified durable
+    # receipt exists, replay reconciles it before capture/upload instead of
+    # repeating an idempotent upload transition. The receipt remains stable.
     r2 = env["orch"].run_once(env["record"], run_inference=False).record
     assert r2.durable_receipt is True
     assert r2.durable_receipt_id == r1.durable_receipt_id
-    assert "UPLOAD_IDEMPOTENT_REPLAY" in r2.ledger
-    # exactly one receipt row for this capture
+    assert "PERSISTED_RECEIPT_RECONCILED" in r2.ledger
+    assert "UPLOAD_IDEMPOTENT_REPLAY" not in r2.ledger
+    assert "CAPTURE_REQUEST_VALIDATED" not in r2.ledger
+    assert "UPLOAD_CLAIM_VALIDATED" not in r2.ledger
+    # Exactly one receipt row for this capture.
     rows = env["service"].receipt_store
     assert rows.lookup(env["record"].scope, "cap-1").receipt_id == r1.durable_receipt_id
 

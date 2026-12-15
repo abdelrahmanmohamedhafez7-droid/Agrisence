@@ -78,6 +78,7 @@ from iot import f01_contracts as F01
 from scripts.parallel.p6_camera_inference import p6_capture_admission as ADM
 from scripts.parallel.p6_camera_inference import p6_contract_seam as SEAM
 from scripts.parallel.p6_camera_inference import p6_inference_worker as W
+from scripts.parallel.p6_camera_inference import p6_jpeg_validator as JPEG
 from scripts.parallel.p6_camera_inference import p6_protected_storage as STORE
 from scripts.parallel.p6_camera_inference import p6_upload_service as SVC
 from scripts.parallel.p6_camera_inference import p6_cp04_events as EV
@@ -105,6 +106,7 @@ ST_UPLOAD_REJECTED = "UPLOAD_REJECTED"
 ST_STORED = "DURABLE_RECEIPT_STORED"
 ST_INFERENCE_PENDING = "INFERENCE_JOB_REGISTERED"
 ST_INFERENCE_DONE = "INFERENCE_TERMINAL_RESULT_PERSISTED"
+ST_INFERENCE_INCONCLUSIVE = "INFERENCE_TERMINAL_INCONCLUSIVE"
 ST_INFERENCE_UNAVAILABLE = "INFERENCE_UNAVAILABLE_OR_DEGRADED"
 ST_INFERENCE_FAILED = "INFERENCE_TERMINAL_FAILURE"
 
@@ -112,12 +114,12 @@ LIFECYCLE_STATES: Tuple[str, ...] = (
     ST_REQUESTED, ST_CAPTURING, ST_CAPTURE_FAILED, ST_CAPTURE_DEGRADED,
     ST_CAPTURE_TIMEOUT, ST_CAPTURE_EXPIRED, ST_CAPTURED, ST_UPLOAD_REJECTED,
     ST_STORED, ST_INFERENCE_PENDING, ST_INFERENCE_DONE,
-    ST_INFERENCE_UNAVAILABLE, ST_INFERENCE_FAILED,
+    ST_INFERENCE_INCONCLUSIVE, ST_INFERENCE_UNAVAILABLE, ST_INFERENCE_FAILED,
 )
 TERMINAL_LIFECYCLE_STATES: Tuple[str, ...] = (
     ST_CAPTURE_FAILED, ST_CAPTURE_DEGRADED, ST_CAPTURE_TIMEOUT,
     ST_CAPTURE_EXPIRED, ST_UPLOAD_REJECTED, ST_INFERENCE_DONE,
-    ST_INFERENCE_UNAVAILABLE, ST_INFERENCE_FAILED,
+    ST_INFERENCE_INCONCLUSIVE, ST_INFERENCE_UNAVAILABLE, ST_INFERENCE_FAILED,
 )
 
 
@@ -441,6 +443,10 @@ class LifecycleRecord:
     inference_terminal: bool = False
     inference_state: Optional[str] = None
     inference_unavailable: bool = False
+    # Legacy technical-outcome signal only: True means a SUCCEEDED inference
+    # output was persisted; False means unavailable/terminal failure; None
+    # means inconclusive or not yet classified. It NEVER describes plant
+    # health or disease state (which lives only in the authorized prediction).
     inference_healthy: Optional[bool] = None
     result_readable: bool = False
     result_digest_ok: bool = False
@@ -679,11 +685,203 @@ class CameraLifecycleOrchestrator:
             return LifecycleRun(record=LifecycleRecord(**base), receipt=receipt,
                                 inference_run=inference_run, result_payload=result_payload)
 
+        def continue_from_receipt(receipt, handoff, stored_kwargs) -> LifecycleRun:
+            """Register/consume inference from one already verified receipt.
+
+            Both fresh uploads and restart recovery use this exact path. The
+            receipt/job identity remains authoritative; readback is separately
+            authorized and never inferred from worker success.
+            """
+            if not run_inference:
+                return finish_clean(
+                    ST_STORED, reason_code="OK",
+                    detail="durable receipt verified; inference not requested in this run",
+                    receipt=receipt, **stored_kwargs,
+                )
+            if not isinstance(handoff, dict):
+                return finish_clean(
+                    ST_STORED, reason_code="INFERENCE_HANDOFF_MISSING",
+                    detail="no internal handoff is available for the verified receipt",
+                    receipt=receipt, **stored_kwargs,
+                )
+
+            grant_authority = self._grant_authority(record)
+            acc = self.worker.accept_handoff(
+                handoff, admission=admission, authority=authority,
+                inference_authority=grant_authority,
+            )
+            if not acc.accepted or acc.job is None:
+                ledger.append(f"INFERENCE_REGISTRATION_REFUSED:{acc.reason_code}")
+                return finish_clean(
+                    ST_STORED, reason_code=f"INFERENCE_REGISTRATION_REFUSED: {acc.reason_code}",
+                    detail=acc.detail, receipt=receipt, **stored_kwargs,
+                )
+            job_id = acc.job.job_id
+            ledger.append("INFERENCE_JOB_REGISTERED")
+            stored_kwargs.update(inference_job_id=job_id, inference_registered=True)
+            self._seen[record.capture_id] = job_id
+
+            # Consume only the persisted job. Upload/capture authorization is
+            # deliberately not re-run on this path.
+            run = self.worker.process_persisted_job(
+                job_id, inference_authority=grant_authority,
+            )
+            ledger.append(f"INFERENCE_RUN:{run.outcome}")
+            actual_state = run.state if run.outcome == "ALREADY_TERMINAL" else run.outcome
+            result_payload = None
+            result_readable = False
+            result_digest_ok = False
+            result_readback = None
+            if read_result and run.job_id is not None:
+                result_readback = self.worker.read_terminal_result(
+                    job_id, grant_id=read_grant_id,
+                )
+                rb_payload = result_readback.payload
+                rb_state_matches = (
+                    result_readback.state == actual_state
+                    and isinstance(rb_payload, dict)
+                    and rb_payload.get("state") == actual_state
+                )
+                if (
+                    result_readback.found and result_readback.authorized
+                    and result_readback.digest_ok and rb_state_matches
+                ):
+                    result_payload = rb_payload
+                    result_readable = True
+                    result_digest_ok = True
+                    ledger.append("RESULT_RETRIEVED:OK")
+                else:
+                    rb_code = result_readback.reason_code or result_readback.error or "UNKNOWN"
+                    if result_readback.found and result_readback.digest_ok and not rb_state_matches:
+                        rb_code = "RESULT_STATE_MISMATCH"
+                    ledger.append("RESULT_RETRIEVAL:" + rb_code)
+
+            readback_detail = ""
+            if result_readback is not None and not result_readable:
+                readback_detail = result_readback.error or result_readback.reason_code
+
+            if run.outcome == "ALREADY_TERMINAL" and actual_state not in W.TERMINAL_STATES:
+                return finish_clean(
+                    ST_INFERENCE_FAILED, inference_terminal=True,
+                    inference_state=actual_state, inference_healthy=False,
+                    uploaded_not_inferred=False, reason_code="PERSISTED_TERMINAL_STATE_INVALID",
+                    detail="worker reported ALREADY_TERMINAL with an unknown/nonterminal persisted state",
+                    receipt=receipt, inference_run=run, result_payload=None,
+                    **stored_kwargs,
+                )
+            if actual_state == W.STATE_SUCCEEDED:
+                reason = (
+                    result_readback.reason_code or result_readback.error
+                    if result_readback is not None and not result_readable
+                    else (run.reason_code or ("ALREADY_TERMINAL" if run.outcome == "ALREADY_TERMINAL" else "OK"))
+                )
+                return finish_clean(
+                    ST_INFERENCE_DONE, inference_terminal=True,
+                    inference_state=W.STATE_SUCCEEDED, inference_healthy=True,
+                    result_readable=result_readable, result_digest_ok=result_digest_ok,
+                    uploaded_not_inferred=False, reason_code=reason,
+                    detail=readback_detail or run.detail,
+                    receipt=receipt, inference_run=run, result_payload=result_payload,
+                    **stored_kwargs,
+                )
+            if actual_state == W.STATE_INCONCLUSIVE:
+                reason = (
+                    result_readback.reason_code or result_readback.error
+                    if result_readback is not None and not result_readable
+                    else (run.reason_code or "INCONCLUSIVE_MODEL_ABSTENTION")
+                )
+                return finish_clean(
+                    ST_INFERENCE_INCONCLUSIVE, inference_terminal=True,
+                    inference_state=W.STATE_INCONCLUSIVE, inference_healthy=None,
+                    result_readable=result_readable, result_digest_ok=result_digest_ok,
+                    uploaded_not_inferred=False, reason_code=reason,
+                    detail=readback_detail or run.detail,
+                    receipt=receipt, inference_run=run, result_payload=result_payload,
+                    **stored_kwargs,
+                )
+            if actual_state == W.STATE_UNAVAILABLE:
+                return finish_clean(
+                    ST_INFERENCE_UNAVAILABLE, inference_terminal=False,
+                    inference_state=W.STATE_UNAVAILABLE, inference_unavailable=True,
+                    inference_healthy=False, uploaded_not_inferred=True,
+                    degraded=True, degradation_code=run.reason_code,
+                    reason_code=run.reason_code, detail=run.detail,
+                    receipt=receipt, inference_run=run, result_payload=None,
+                    **stored_kwargs,
+                )
+            if actual_state == W.STATE_TERMINAL_FAILURE or run.outcome in ("REFUSED", "REJECTED"):
+                return finish_clean(
+                    ST_INFERENCE_FAILED,
+                    inference_terminal=(actual_state == W.STATE_TERMINAL_FAILURE),
+                    inference_state=actual_state, inference_healthy=False,
+                    result_readable=result_readable, result_digest_ok=result_digest_ok,
+                    uploaded_not_inferred=False,
+                    degraded=(run.outcome == "REFUSED"),
+                    degradation_code=(run.reason_code if run.outcome == "REFUSED" else ""),
+                    reason_code=run.reason_code, detail=run.detail or readback_detail,
+                    receipt=receipt, inference_run=run,
+                    result_payload=(result_payload if result_readable else None),
+                    **stored_kwargs,
+                )
+            # RETRY_PENDING / LEASE_HELD / FENCED_OUT etc.: no terminal result.
+            return finish_clean(
+                ST_INFERENCE_PENDING, inference_terminal=False,
+                inference_state=actual_state, uploaded_not_inferred=True,
+                reason_code=run.reason_code, detail=run.detail,
+                receipt=receipt, inference_run=run, result_payload=None,
+                **stored_kwargs,
+            )
+
         now_iso = self._now_iso()
         authority = self._authority(record)
         admission = self._admission(record)
         deployment = self.interface.deployment
         protocol = record.protocol_version
+
+        # Durable state is authoritative before any new capture request/status
+        # or payload-provider call. A verified receipt resumes from its exact
+        # persisted bytes and inference job; original upload/capture expiry is
+        # irrelevant to a separately authorized inference grant.
+        persisted, persisted_code, persisted_detail = self._resolve_existing_receipt(record)
+        if persisted_code:
+            ledger.append(f"PERSISTED_RECEIPT_REFUSED:{persisted_code}")
+            return finish_clean(
+                ST_UPLOAD_REJECTED, capture_requested=False, upload_rejected=True,
+                reason_code=persisted_code, detail=persisted_detail,
+            )
+        if persisted is not None:
+            stored_kwargs = dict(
+                capture_requested=False, capture_status_claim=None,
+                capture_status_verified=False, captured_claimed=False,
+                captured_not_stored=False, durable_receipt=True,
+                durable_receipt_id=persisted.receipt_id,
+                upload_bytes_sha256=persisted.bytes_sha256,
+                upload_byte_length=persisted.byte_length,
+                yellow_led_eligible=self._yellow_eligible(persisted),
+                yellow_led_claimed=False,
+            )
+            if payload is not None:
+                if not isinstance(payload, (bytes, bytearray)):
+                    payload_digest = ""
+                    payload_length = -1
+                else:
+                    payload_digest = hashlib.sha256(bytes(payload)).hexdigest()
+                    payload_length = len(payload)
+                if (
+                    payload_length != persisted.byte_length
+                    or payload_digest != persisted.bytes_sha256
+                ):
+                    ledger.append("PERSISTED_RECEIPT_CONFLICTING_BYTES")
+                    return finish_clean(
+                        ST_UPLOAD_REJECTED, upload_rejected=True,
+                        reason_code="PERSISTED_RECEIPT_BYTES_CONFLICT",
+                        detail=("explicit caller bytes differ from the immutable persisted "
+                                "receipt; no capture or upload transition was attempted"),
+                        receipt=persisted, **stored_kwargs,
+                    )
+            ledger.append("PERSISTED_RECEIPT_RECONCILED")
+            handoff = self.service._cp03_handoff(persisted, authority)
+            return continue_from_receipt(persisted, handoff, stored_kwargs)
 
         # ---- 1. capture request (validated against trusted context) ---- #
         req_raw = build_capture_request(
@@ -872,122 +1070,7 @@ class CameraLifecycleOrchestrator:
         stored_kwargs["yellow_led_eligible"] = yellow_eligible
         stored_kwargs["yellow_led_claimed"] = False
 
-        if not run_inference:
-            return finish_clean(
-                ST_STORED, reason_code="OK",
-                detail="durable receipt stored; inference not requested in this run",
-                receipt=receipt, **stored_kwargs,
-            )
-
-        # ---- 4. separate inference job (deterministic identity) -------- #
-        grant_authority = self._grant_authority(record)
-        acc = self.worker.accept_handoff(
-            ingest.handoff, admission=admission, authority=authority,
-            inference_authority=grant_authority,
-        )
-        if not acc.accepted or acc.job is None:
-            ledger.append(f"INFERENCE_REGISTRATION_REFUSED:{acc.reason_code}")
-            return finish_clean(
-                ST_STORED, reason_code=f"INFERENCE_REGISTRATION_REFUSED: {acc.reason_code}",
-                detail=acc.detail, receipt=receipt, **stored_kwargs,
-            )
-        job_id = acc.job.job_id
-        ledger.append("INFERENCE_JOB_REGISTERED")
-        stored_kwargs.update(
-            inference_job_id=job_id, inference_registered=True,
-        )
-        self._seen[record.capture_id] = job_id
-
-        # ---- 5. independent consumer consumes persisted job by id ------ #
-        run = self.worker.process_persisted_job(
-            job_id, inference_authority=grant_authority,
-        )
-        ledger.append(f"INFERENCE_RUN:{run.outcome}")
-        result_payload = None
-        result_readable = False
-        result_digest_ok = False
-        result_readback = None
-        if read_result and run.job_id is not None:
-            result_readback = self.worker.read_terminal_result(
-                job_id, grant_id=read_grant_id,
-            )
-            if result_readback.found and result_readback.digest_ok:
-                result_payload = result_readback.payload
-                result_readable = True
-                result_digest_ok = True
-                ledger.append("RESULT_RETRIEVED:OK")
-            else:
-                ledger.append(
-                    "RESULT_RETRIEVAL:"
-                    + (result_readback.reason_code or result_readback.error or "UNKNOWN")
-                )
-
-        # ---- classify distinct inference states (never collapse) ------- #
-        if run.outcome == W.STATE_SUCCEEDED:
-            return finish_clean(
-                ST_INFERENCE_DONE, inference_terminal=True,
-                inference_state=run.outcome, inference_healthy=True,
-                result_readable=result_readable, result_digest_ok=result_digest_ok,
-                uploaded_not_inferred=False, reason_code="OK",
-                receipt=receipt, inference_run=run, result_payload=result_payload,
-                **stored_kwargs,
-            )
-        if run.outcome == W.STATE_INCONCLUSIVE:
-            return finish_clean(
-                ST_INFERENCE_DONE, inference_terminal=True,
-                inference_state=run.outcome, inference_healthy=True,
-                result_readable=result_readable, result_digest_ok=result_digest_ok,
-                uploaded_not_inferred=False, reason_code=run.reason_code,
-                detail=run.detail,
-                receipt=receipt, inference_run=run, result_payload=result_payload,
-                **stored_kwargs,
-            )
-        if run.outcome == W.STATE_UNAVAILABLE:
-            return finish_clean(
-                ST_INFERENCE_UNAVAILABLE, inference_terminal=False,
-                inference_state=run.outcome, inference_unavailable=True,
-                inference_healthy=False, uploaded_not_inferred=True,
-                degraded=True, degradation_code=run.reason_code,
-                reason_code=run.reason_code, detail=run.detail,
-                receipt=receipt, inference_run=run, result_payload=None,
-                **stored_kwargs,
-            )
-        if run.outcome in ("ALREADY_TERMINAL",):
-            # A prior run already published the terminal result. Reuse only the
-            # optional read requested above; never bypass read_result=False or
-            # perform a second implicit read in this branch.
-            rb = result_readback
-            return finish_clean(
-                ST_INFERENCE_DONE, inference_terminal=True,
-                inference_state=((rb.state if rb is not None else None) or run.state),
-                inference_healthy=True,
-                result_readable=bool(rb and rb.found and rb.digest_ok),
-                result_digest_ok=bool(rb and rb.digest_ok),
-                uploaded_not_inferred=False,
-                reason_code="ALREADY_TERMINAL",
-                receipt=receipt, inference_run=run,
-                result_payload=(rb.payload if rb and rb.found and rb.digest_ok else None),
-                **stored_kwargs,
-            )
-        if run.outcome in (W.STATE_TERMINAL_FAILURE, "REFUSED", "REJECTED"):
-            return finish_clean(
-                ST_INFERENCE_FAILED, inference_terminal=(run.outcome == W.STATE_TERMINAL_FAILURE),
-                inference_state=run.outcome,
-                inference_healthy=False, uploaded_not_inferred=False,
-                degraded=(run.outcome == "REFUSED"),
-                degradation_code=(run.reason_code if run.outcome == "REFUSED" else ""),
-                reason_code=run.reason_code, detail=run.detail,
-                receipt=receipt, inference_run=run, result_payload=None,
-                **stored_kwargs,
-            )
-        # RETRY_PENDING / LEASE_HELD / FENCED_OUT etc.: no terminal result yet.
-        return finish_clean(
-            ST_INFERENCE_PENDING, inference_terminal=False,
-            inference_state=run.outcome, uploaded_not_inferred=True,
-            reason_code=run.reason_code, detail=run.detail,
-            receipt=receipt, inference_run=run, result_payload=None,
-            **stored_kwargs,
-        )
+        return continue_from_receipt(receipt, ingest.handoff, stored_kwargs)
 
     # -- yellow LED applicability (proposal-only; never claimed) -------- #
     def _yellow_eligible(self, receipt) -> bool:
@@ -1010,9 +1093,86 @@ class CameraLifecycleOrchestrator:
         except Exception:
             return False
 
-    def _existing_receipt_id(self, record: CameraJobRecord, admission, authority):
-        existing = self.service.receipt_store.lookup(record.scope, record.capture_id)
-        return existing.receipt_id if existing is not None else ""
+    def _resolve_existing_receipt(self, record: CameraJobRecord):
+        """Resolve and verify the durable receipt before any new capture.
+
+        The CP02 identity policy is compared to the owner record, then the
+        exact scoped object is re-read and digest/length/JPEG checked. Upload
+        lease/capture expiry is deliberately not consulted here; inference
+        authorization is checked separately by the worker's grant seam.
+
+        Returns ``(receipt, code, detail)``; no row is ``(None, "", "")``.
+        """
+        store = self.service.receipt_store
+        try:
+            candidate = store.lookup(record.scope, record.capture_id)
+        except Exception as exc:
+            return None, "PERSISTED_RECEIPT_LOOKUP_FAILED", f"{type(exc).__name__}: {exc}"
+        if candidate is None:
+            return None, "", ""
+        if not isinstance(candidate, STORE.CommittedReceipt):
+            return None, "PERSISTED_RECEIPT_INVALID", "receipt store returned an invalid row type"
+        if candidate.status != "durable":
+            return None, "PERSISTED_RECEIPT_NOT_DURABLE", f"persisted receipt status is {candidate.status!r}"
+        try:
+            persisted = store.lookup_by_receipt_id(candidate.receipt_id)
+        except Exception as exc:
+            return None, "PERSISTED_RECEIPT_LOOKUP_FAILED", f"{type(exc).__name__}: {exc}"
+        if not isinstance(persisted, STORE.CommittedReceipt) or persisted.status != "durable":
+            return None, "PERSISTED_RECEIPT_NOT_PERSISTED", "receipt id did not resolve to a durable row"
+        if (
+            candidate.receipt_id != persisted.receipt_id
+            or candidate.receipt_time_utc != persisted.receipt_time_utc
+            or STORE.identity_mismatch_fields(
+                STORE.receipt_identity_of(candidate), STORE.receipt_identity_of(persisted),
+            )
+        ):
+            return None, "PERSISTED_RECEIPT_IDENTITY_MISMATCH", "receipt reference differs from its persisted row"
+        try:
+            expected_key = STORE.ProtectedByteStore.object_key_for(
+                record.scope, persisted.bytes_sha256,
+            )
+            expected_identity = STORE.request_identity(
+                scope=record.scope,
+                capture_id=record.capture_id,
+                job_id=record.capture_job_id,
+                node_id=record.node_id,
+                boot_id=record.boot_id,
+                binding_revision=record.binding_revision,
+                protocol_version=record.protocol_version,
+                image_contract_version=record.protocol_version,
+                media_type=JPEG.ALLOWED_MEDIA_TYPE,
+                byte_length=persisted.byte_length,
+                bytes_sha256=persisted.bytes_sha256,
+                storage_object_key=expected_key,
+            )
+        except (STORE.StorageError, TypeError, ValueError) as exc:
+            return None, "PERSISTED_RECEIPT_IDENTITY_MISMATCH", f"cannot derive expected object identity: {exc}"
+        mismatches = STORE.identity_mismatch_fields(
+            expected_identity, STORE.receipt_identity_of(persisted),
+        )
+        if mismatches:
+            return None, "PERSISTED_RECEIPT_IDENTITY_MISMATCH", (
+                "persisted receipt differs from the owner capture identity at fields: "
+                + ", ".join(mismatches)
+            )
+        try:
+            data = self.service.byte_store.get_bytes(record.scope, persisted.bytes_sha256)
+        except STORE.StorageError as exc:
+            return None, exc.code, exc.detail
+        except Exception as exc:
+            return None, "PERSISTED_RECEIPT_BYTES_READ_FAILED", f"{type(exc).__name__}: {exc}"
+        if len(data) != persisted.byte_length:
+            return None, "PERSISTED_RECEIPT_BYTES_LENGTH_MISMATCH", (
+                f"stored bytes length {len(data)} != receipt length {persisted.byte_length}"
+            )
+        jpeg = JPEG.inspect_jpeg_bytes(
+            data, expected_length=persisted.byte_length,
+            expected_sha256=persisted.bytes_sha256,
+        )
+        if not jpeg.accepted:
+            return None, "PERSISTED_RECEIPT_BYTES_INVALID", f"{jpeg.reason_code}: {jpeg.detail}"
+        return persisted, "", ""
 
     # -- bounded batch seams -------------------------------------------- #
     def drain(self, **kwargs) -> List[LifecycleRun]:
