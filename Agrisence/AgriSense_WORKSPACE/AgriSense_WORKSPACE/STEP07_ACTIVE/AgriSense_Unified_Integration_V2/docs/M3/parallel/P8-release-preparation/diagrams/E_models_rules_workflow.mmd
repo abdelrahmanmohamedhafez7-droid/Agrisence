@@ -1,0 +1,20 @@
+flowchart TD
+  Req[WorkflowRequest environment + scenario] --> Graph[Validated six-plan workflow graph]
+  Graph --> Pre[Pre-planting: Rule 1 soil evidence]
+  Pre --> R2[Rule 2 crop profile suitability / coverage]
+  Graph --> Monitor[Monitoring existing crop]
+  Monitor --> Climate[Climate route only for supported crop and valid window]
+  Climate --> R3[Rule 3 greenhouse advisory]
+  Monitor --> R4[Rule 4 irrigation advisory / isolated simulation; independent inputs]
+  Monitor --> Disease[Optional uploaded image]
+  Disease --> Registry[Explicit disease crop/version registry]
+  Registry --> R5[Rule 5 advisory guidance]
+  Profile[Profile catalog eligibility] --> R2
+  ModelReg[Climate crop_models registry<br/>tomato/cucumber] --> Climate
+  R2 -. no plant permission .-> Output[Advisory plus evidence / skipped reasons]
+  R3 -. never actuator authorization .-> Output
+  R4 -. pump_on remains false .-> Output
+  R5 -. not diagnosis or treatment .-> Output
+  classDef implemented fill:#d8f3dc,stroke:#287d3c
+  classDef pending fill:#fff1cc,stroke:#b7791f
+  class Req,Graph,Pre,R2,Monitor,Climate,R3,R4,Disease,Registry,R5,Profile,ModelReg,Output implemented

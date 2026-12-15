@@ -1,0 +1,13 @@
+test_all_nine_owner_decisions_explicit_and_cp04_limits_present (test_cp04_documentation.CP04DocumentationTests.test_all_nine_owner_decisions_explicit_and_cp04_limits_present) ... ok
+test_api_route_records_have_exact_source_bindings (test_cp04_documentation.CP04DocumentationTests.test_api_route_records_have_exact_source_bindings) ... ok
+test_baseline_and_source_git_blobs_are_reproducible (test_cp04_documentation.CP04DocumentationTests.test_baseline_and_source_git_blobs_are_reproducible) ... ok
+test_candidate_manifest_enumerates_scope_and_hashes (test_cp04_documentation.CP04DocumentationTests.test_candidate_manifest_enumerates_scope_and_hashes) ... ok
+test_modularity_matrix_and_journeys_are_complete_templates (test_cp04_documentation.CP04DocumentationTests.test_modularity_matrix_and_journeys_are_complete_templates) ... ok
+test_required_docs_and_diagrams_present (test_cp04_documentation.CP04DocumentationTests.test_required_docs_and_diagrams_present) ... ok
+test_schema_inventory_is_exactly_source_baselined (test_cp04_documentation.CP04DocumentationTests.test_schema_inventory_is_exactly_source_baselined) ... ok
+test_traceability_links_resolve_within_package (test_cp04_documentation.CP04DocumentationTests.test_traceability_links_resolve_within_package) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.308s
+
+OK

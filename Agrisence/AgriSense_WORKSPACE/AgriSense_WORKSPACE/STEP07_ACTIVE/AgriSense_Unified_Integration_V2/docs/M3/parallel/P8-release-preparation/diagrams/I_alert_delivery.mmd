@@ -1,0 +1,16 @@
+flowchart TD
+  Signal[Model / rule / device fault signal] --> Classify[Proposed incident policy and severity]
+  Classify --> Record[Proposed durable incident record]
+  Record --> Queue[Proposed transactional notification outbox]
+  Queue --> Provider[External provider adapter; not configured/qualified]
+  Provider --> Receipt[Provider acceptance / delivery receipt]
+  Receipt --> History[Durable delivery attempt and user-visible status]
+  Record --> Dashboard[Future backend/API projection]
+  Failure[Provider failure / timeout] --> Retry[Bounded retry with idempotency]
+  Retry --> Queue
+  Offline[Device offline] --> Unknown[Do not assert stopped or safe]
+  Current[Current source: request logs, guidance and local component status only] -. does not equal .-> Record
+  classDef implemented fill:#d8f3dc,stroke:#287d3c
+  classDef proposed fill:#fff1cc,stroke:#b7791f,stroke-dasharray:5 5
+  class Current implemented
+  class Signal,Classify,Record,Queue,Provider,Receipt,History,Dashboard,Failure,Retry,Offline,Unknown proposed

@@ -1,0 +1,42 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuites>
+  <testsuite name="p8_cp02_read_only_staging" tests="37" failures="0" errors="0" skipped="0" time="0.171908">
+    <testcase classname="test_staging_preflight.DocumentationConsistencyTests" name="test_staging_preflight.DocumentationConsistencyTests.test_docs_and_entrypoint_are_linked_and_no_execution_claim" time="0" />
+    <testcase classname="test_staging_preflight.DocumentationConsistencyTests" name="test_staging_preflight.DocumentationConsistencyTests.test_documentation_entrypoints_match_source" time="0" />
+    <testcase classname="test_staging_preflight.IdentityAndConfigurationTests" name="test_staging_preflight.IdentityAndConfigurationTests.test_actual_git_and_artifact_identity_are_read_not_caller_claimed" time="0" />
+    <testcase classname="test_staging_preflight.IdentityAndConfigurationTests" name="test_staging_preflight.IdentityAndConfigurationTests.test_allocation_limits_bound_host_cpu_and_memory" time="0" />
+    <testcase classname="test_staging_preflight.IdentityAndConfigurationTests" name="test_staging_preflight.IdentityAndConfigurationTests.test_artifact_length_and_path_safety_are_independently_enforced" time="0" />
+    <testcase classname="test_staging_preflight.IdentityAndConfigurationTests" name="test_staging_preflight.IdentityAndConfigurationTests.test_cli_configuration_failure_not_masked_by_unavailable_resources" time="0" />
+    <testcase classname="test_staging_preflight.IdentityAndConfigurationTests" name="test_staging_preflight.IdentityAndConfigurationTests.test_db_path_must_be_absolute_and_outside_checkout" time="0" />
+    <testcase classname="test_staging_preflight.IdentityAndConfigurationTests" name="test_staging_preflight.IdentityAndConfigurationTests.test_deterministic_resource_configuration_result_precedence" time="0" />
+    <testcase classname="test_staging_preflight.IdentityAndConfigurationTests" name="test_staging_preflight.IdentityAndConfigurationTests.test_disposable_counterfactual_mutations_trip_regression_assertions" time="0" />
+    <testcase classname="test_staging_preflight.IdentityAndConfigurationTests" name="test_staging_preflight.IdentityAndConfigurationTests.test_docs_head_and_wrong_tree_are_rejected" time="0" />
+    <testcase classname="test_staging_preflight.IdentityAndConfigurationTests" name="test_staging_preflight.IdentityAndConfigurationTests.test_dotenv_rejects_duplicate_and_unquoted_value_not_interpolated" time="0" />
+    <testcase classname="test_staging_preflight.IdentityAndConfigurationTests" name="test_staging_preflight.IdentityAndConfigurationTests.test_exact_p1_executable_identity_passes" time="0" />
+    <testcase classname="test_staging_preflight.IdentityAndConfigurationTests" name="test_staging_preflight.IdentityAndConfigurationTests.test_invalid_tensorflow_log_level_rejected" time="0" />
+    <testcase classname="test_staging_preflight.IdentityAndConfigurationTests" name="test_staging_preflight.IdentityAndConfigurationTests.test_invalid_timezone_name_rejected" time="0" />
+    <testcase classname="test_staging_preflight.IdentityAndConfigurationTests" name="test_staging_preflight.IdentityAndConfigurationTests.test_non_mapping_configuration_is_structured_and_does_not_raise" time="0" />
+    <testcase classname="test_staging_preflight.IdentityAndConfigurationTests" name="test_staging_preflight.IdentityAndConfigurationTests.test_nonplaceholder_secret_is_not_claimed_as_verified_credential" time="0" />
+    <testcase classname="test_staging_preflight.IdentityAndConfigurationTests" name="test_staging_preflight.IdentityAndConfigurationTests.test_placeholder_secret_rejected_without_echoing_value" time="0" />
+    <testcase classname="test_staging_preflight.IdentityAndConfigurationTests" name="test_staging_preflight.IdentityAndConfigurationTests.test_profiles_require_explicit_profile_and_required_guarded_values" time="0" />
+    <testcase classname="test_staging_preflight.IdentityAndConfigurationTests" name="test_staging_preflight.IdentityAndConfigurationTests.test_relative_mosquitto_executable_rejected" time="0" />
+    <testcase classname="test_staging_preflight.IdentityAndConfigurationTests" name="test_staging_preflight.IdentityAndConfigurationTests.test_relative_openssl_configuration_rejected" time="0" />
+    <testcase classname="test_staging_preflight.IdentityAndConfigurationTests" name="test_staging_preflight.IdentityAndConfigurationTests.test_runtime_observations_are_read_only_and_do_not_claim_qualification" time="0" />
+    <testcase classname="test_staging_preflight.IdentityAndConfigurationTests" name="test_staging_preflight.IdentityAndConfigurationTests.test_source_commit_and_tree_must_both_match_reviewed_release" time="0" />
+    <testcase classname="test_staging_preflight.IdentityAndConfigurationTests" name="test_staging_preflight.IdentityAndConfigurationTests.test_source_ranges_and_guarded_path_relations" time="0" />
+    <testcase classname="test_staging_preflight.IdentityAndConfigurationTests" name="test_staging_preflight.IdentityAndConfigurationTests.test_traversal_run_identifier_rejected" time="0" />
+    <testcase classname="test_staging_preflight.IdentityAndConfigurationTests" name="test_staging_preflight.IdentityAndConfigurationTests.test_typed_numeric_and_placeholder_values_fail_closed" time="0" />
+    <testcase classname="test_staging_preflight.IdentityAndConfigurationTests" name="test_staging_preflight.IdentityAndConfigurationTests.test_unknown_cgroup_constraints_never_fall_back_to_host_capacity" time="0" />
+    <testcase classname="test_staging_preflight.IdentityAndConfigurationTests" name="test_staging_preflight.IdentityAndConfigurationTests.test_unsafe_bind_weather_cors_and_forbidden_db_alias_rejected" time="0" />
+    <testcase classname="test_staging_preflight.IdentityAndConfigurationTests" name="test_staging_preflight.IdentityAndConfigurationTests.test_untrusted_library_search_path_rejected" time="0" />
+    <testcase classname="test_staging_preflight.ResourceGateTests" name="test_staging_preflight.ResourceGateTests.test_each_floor_fails_just_below_exact_value" time="0" />
+    <testcase classname="test_staging_preflight.ResourceGateTests" name="test_staging_preflight.ResourceGateTests.test_exact_thresholds_pass_except_per_wheel_not_measured" time="0" />
+    <testcase classname="test_staging_preflight.ResourceGateTests" name="test_staging_preflight.ResourceGateTests.test_measurement_path_must_already_exist" time="0" />
+    <testcase classname="test_staging_preflight.ResourceGateTests" name="test_staging_preflight.ResourceGateTests.test_unknown_is_unavailable_not_zero" time="0" />
+    <testcase classname="test_staging_preflight.ResourceGateTests" name="test_staging_preflight.ResourceGateTests.test_wrong_platform_and_glibc_fail" time="0" />
+    <testcase classname="test_staging_preflight.StagingAndRollbackGateTests" name="test_staging_preflight.StagingAndRollbackGateTests.test_all_explicit_staging_evidence_passes_design_gate_only" time="0" />
+    <testcase classname="test_staging_preflight.StagingAndRollbackGateTests" name="test_staging_preflight.StagingAndRollbackGateTests.test_all_future_staging_gates_required" time="0" />
+    <testcase classname="test_staging_preflight.StagingAndRollbackGateTests" name="test_staging_preflight.StagingAndRollbackGateTests.test_rollback_is_blocked_without_each_prerequisite" time="0" />
+    <testcase classname="test_staging_preflight.StagingAndRollbackGateTests" name="test_staging_preflight.StagingAndRollbackGateTests.test_rollback_prerequisites_are_explicit_and_nonexecuting" time="0" />
+  </testsuite>
+</testsuites>

@@ -1,0 +1,22 @@
+test_cp04_documentation (unittest.loader._FailedTest.test_cp04_documentation) ... ERROR
+
+======================================================================
+ERROR: test_cp04_documentation (unittest.loader._FailedTest.test_cp04_documentation)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_cp04_documentation
+Traceback (most recent call last):
+  File "/usr/lib/python3.11/unittest/loader.py", line 407, in _find_test_path
+    module = self._get_module_from_name(name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.11/unittest/loader.py", line 350, in _get_module_from_name
+    __import__(name)
+  File "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p8_release_preparation/test_cp04_documentation.py", line 41
+    raw=subprocess.check_output(['git','-C',str(ROOT),'show',f"{BASELINE}:{src['path']}")
+                                                                                        ^
+SyntaxError: closing parenthesis ')' does not match opening parenthesis '['
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (errors=1)

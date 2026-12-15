@@ -1,0 +1,16 @@
+sequenceDiagram
+  participant C as Camera node / isolated simulator
+  participant F as F01/F04 identity and transport boundary
+  participant R as Durable capture receipt (G03 proposed)
+  participant U as Existing /api/v1/disease/predict upload path
+  participant M as Disease registry + model adapter
+  participant G as Rule 5 advisory
+  C->>F: capture status / image bytes (F04 lane seam)
+  F->>R: authenticated scoped receipt, content digest, durable object ref (future integration)
+  Note over F,R: Current source does not demonstrate an end-to-end durable capture receipt service.
+  C->>U: multipart image upload + crop type (source endpoint)
+  U->>U: type, 15 MiB, 20 MP and minimum-side validation
+  U->>M: selected registered crop/version
+  M-->>U: prediction or explicit unavailable/error
+  U->>G: prediction, stage, setting
+  G-->>C: advisory result; no diagnosis, treatment dose or actuation

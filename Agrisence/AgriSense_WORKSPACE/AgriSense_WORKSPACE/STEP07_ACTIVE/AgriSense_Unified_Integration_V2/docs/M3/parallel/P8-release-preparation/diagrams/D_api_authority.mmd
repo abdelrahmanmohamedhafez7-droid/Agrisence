@@ -1,0 +1,19 @@
+flowchart LR
+  Untrusted[Client payload: crop, farm/plot, claimed state] --> Validate[Schema and input validation]
+  Validate --> Scope[Server resolves route scope]
+  Token[Trusted adapter token in configured secret + dedicated header] --> Gate[Selected dose/state mutation guard]
+  Gate --> Persist[Authoritative event/state store]
+  Scope --> Rules[Server registry and domain policy]
+  Persist --> Rules
+  Rules --> Advisory[Advisory / simulation response]
+  Advisory --> Client[Client renders; no policy authority]
+  Client -. never treated as .-> Authority[Authenticated principal / owner authority]
+  Device[Device principal / session] -. F01/F02/F04 seam; integration pending .-> Ingress[Authenticated ingress boundary]
+  Ingress --> Ledger[F03 authority + command ledger]
+  Ledger --> Operation[Desired / authorized / outbox state]
+  Operation -. ack is not physical effect .-> Effect[Observed effect requires actual feedback]
+  Offline[Offline or stale] --> Unknown[State unknown; do not infer stopped]
+  classDef implemented fill:#d8f3dc,stroke:#287d3c
+  classDef pending fill:#fff1cc,stroke:#b7791f,stroke-dasharray:5 5
+  class Validate,Scope,Rules,Persist,Advisory,Gate implemented
+  class Device,Ingress,Ledger,Operation,Effect pending

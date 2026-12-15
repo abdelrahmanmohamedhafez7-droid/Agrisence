@@ -1,0 +1,15 @@
+flowchart TD
+  Source[Application DB owned by approved engine] --> Select[Future qualified consistent snapshot mechanism]
+  Select --> Artifact[Encrypted/authenticated backup at owner location]
+  Artifact --> Verify[Independent manifest identity, integrity, schema and logical checks]
+  Verify --> Stage[Isolated restore stage; no overwrite]
+  Stage --> Reconcile[Owner-approved restore validation and audit]
+  Reconcile --> Promote[Authorized atomic promotion after approvals]
+  Promote --> Observe[Monitoring, rollback window and retention]
+  Fail[Failure / mismatch] --> Quarantine[Fail closed; preserve source and previous target]
+  Test[CP03 synthetic-only fixture] -. verifies helper boundaries only .-> Verify
+  Decision[Engine, storage, encryption, keys, retention, RPO/RTO and schedule pending owner] --> Block[No production backup/restore qualified]
+  classDef synthetic fill:#dbeafe,stroke:#2563eb
+  classDef proposed fill:#fff1cc,stroke:#b7791f,stroke-dasharray:5 5
+  class Test synthetic
+  class Source,Select,Artifact,Verify,Stage,Reconcile,Promote,Observe,Fail,Quarantine,Decision,Block proposed

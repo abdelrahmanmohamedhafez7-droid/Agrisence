@@ -1,0 +1,15 @@
+flowchart LR
+  Dev[Current development source tree] --> FastAPI[FastAPI app source; not started in CP04]
+  FastAPI --> Local[Local SQLite code paths; owner chooses final engine]
+  Registry[Versioned model/rule/config artifacts] --> FastAPI
+  P1[P1 qualified runtime / RT02] -. exact compatible build gate pending .-> Image[Future immutable runtime image]
+  Image --> Host[Future clean host / service supervision]
+  Host --> TLS[Owner-approved TLS / ACL / secrets]
+  TLS --> Client[Flutter / GUI clients]
+  TLS --> Broker[Approved MQTT/HTTPS ingress]
+  Broker --> Devices[Commissioned hardware only after separate authorization]
+  Runtime[Current qualification status: NOT_QUALIFIED] --> Block[No staging or production deployment from this checkpoint]
+  classDef implemented fill:#d8f3dc,stroke:#287d3c
+  classDef pending fill:#fff1cc,stroke:#b7791f,stroke-dasharray:5 5
+  class Dev,FastAPI,Local,Registry,Runtime,Block implemented
+  class P1,Image,Host,TLS,Client,Broker,Devices pending

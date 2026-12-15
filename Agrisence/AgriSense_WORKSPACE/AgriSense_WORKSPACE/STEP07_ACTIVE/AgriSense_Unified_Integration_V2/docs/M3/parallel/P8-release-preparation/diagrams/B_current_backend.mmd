@@ -1,0 +1,23 @@
+flowchart TD
+  Req[HTTP request] --> App[api.app FastAPI application]
+  App --> MainRoutes[api/app.py handlers]
+  App --> Router[api/unified_workflow.py router<br/>/api/v1/workflow]
+  App --> Disease[Selected agrisense.api routes<br/>models / guidance / image / predict]
+  MainRoutes --> Models[settings + DataBuffer + ModelManager]
+  MainRoutes --> Store[GreenhouseStore<br/>SQLite file selected by config]
+  Router --> Graph[config/workflow_graph.json<br/>services/workflow_graph.py]
+  Router --> Profile[ProfileService]
+  Router --> Core[core_component_registry.invoke]
+  Core --> R1[Rule 1]
+  Core --> R2[Rule 2]
+  Router --> Climate[CropModelRouter<br/>tomato / cucumber config]
+  Router --> Pump[PumpSimulation / Rule 4 simulation]
+  Router --> Vent[VentSimulation / Rule 3 advisory]
+  Disease --> Image[15 MiB / 20 MP validation]
+  Image --> DiseaseModel[Explicit disease registry and adapters]
+  DiseaseModel --> R5[Rule 5 guidance]
+  Core --> Store
+  MainRoutes --> Store
+  Router --> Store
+  classDef implemented fill:#d8f3dc,stroke:#287d3c
+  class App,MainRoutes,Router,Disease,Models,Store,Graph,Profile,Core,R1,R2,Climate,Pump,Vent,Image,DiseaseModel,R5 implemented

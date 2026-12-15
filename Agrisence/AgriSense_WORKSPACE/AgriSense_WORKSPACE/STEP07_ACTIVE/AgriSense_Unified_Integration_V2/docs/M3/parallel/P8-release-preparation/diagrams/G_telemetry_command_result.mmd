@@ -1,0 +1,19 @@
+sequenceDiagram
+  participant D as Device principal (F01/F04 seam)
+  participant T as Transport / broker (integration pending)
+  participant I as F02 admission + F03 ledger
+  participant A as Backend authority / API
+  participant O as Outbox worker (future integrated worker)
+  D->>T: signed/canonical telemetry or heartbeat with identity, session, sequence
+  T->>I: authenticated delivery (duplicates possible)
+  I->>I: validate raw UTF-8 JSON, schema, digest, replay, binding, scope
+  I-->>D: receipt/admission result (not physical state)
+  A->>I: create requested operation
+  I->>I: authoritative authorization and durable ledger/outbox
+  O->>T: dispatch non-retained, scoped command
+  T->>D: command
+  D->>T: ACK (acceptance, not completion)
+  D->>T: result/feedback
+  T->>I: result receipt; dedupe and correlate
+  I->>A: reported state/evidence; reconcile desired vs reported
+  Note over A,I: Offline means state unknown; never confirmed stopped. Physical effect needs independent sensor feedback.

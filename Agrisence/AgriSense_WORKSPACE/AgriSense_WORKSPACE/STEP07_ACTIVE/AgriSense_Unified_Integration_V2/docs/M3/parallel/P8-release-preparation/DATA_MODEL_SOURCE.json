@@ -1,0 +1,5609 @@
+{
+  "baseline_commit": "629ea02f6af32b5ebeeaf288c84c258a7fed4a95",
+  "schemas": {
+    "Backend GreenhouseStore literal DDL": {
+      "extraction": "AST string literals beginning CREATE TABLE executed individually on ephemeral SQLite :memory:; no GreenhouseStore object initialized",
+      "source": {
+        "blob": "18cba2a37597fe061242392793b1277768287f76",
+        "bytes": 69044,
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/services/persistence.py",
+        "sha256": "6e13f02d92180180ffd7352f9ec71cff7c9cfdff6bebf9e05723c328e25827e9"
+      },
+      "tables": [
+        {
+          "columns": [
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "event_id",
+              "not_null": false,
+              "primary_key_position": 1
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "state_key",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "timestamp_utc",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "payload",
+              "not_null": true,
+              "primary_key_position": 0
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "state_key",
+              "on_delete": "NO ACTION",
+              "on_update": "NO ACTION",
+              "references_column": "state_key",
+              "references_table": "irrigation_states"
+            }
+          ],
+          "source_line": 200,
+          "table": "irrigation_events"
+        },
+        {
+          "columns": [
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "state_key",
+              "not_null": false,
+              "primary_key_position": 1
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "crop",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "medium",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "method",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "payload",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "updated_at",
+              "not_null": true,
+              "primary_key_position": 0
+            }
+          ],
+          "foreign_keys": [],
+          "source_line": 192,
+          "table": "irrigation_states"
+        },
+        {
+          "columns": [
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "kind",
+              "not_null": true,
+              "primary_key_position": 1
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "timestamp_utc",
+              "not_null": true,
+              "primary_key_position": 2
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": "''",
+              "name": "farm",
+              "not_null": true,
+              "primary_key_position": 3
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": "''",
+              "name": "plot",
+              "not_null": true,
+              "primary_key_position": 4
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "payload",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "created_at",
+              "not_null": true,
+              "primary_key_position": 0
+            }
+          ],
+          "foreign_keys": [],
+          "source_line": 892,
+          "table": "light_samples"
+        },
+        {
+          "columns": [
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "kind",
+              "not_null": true,
+              "primary_key_position": 1
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "timestamp_utc",
+              "not_null": true,
+              "primary_key_position": 2
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": "''",
+              "name": "farm",
+              "not_null": true,
+              "primary_key_position": 3
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": "''",
+              "name": "plot",
+              "not_null": true,
+              "primary_key_position": 4
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "payload",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "created_at",
+              "not_null": true,
+              "primary_key_position": 0
+            }
+          ],
+          "foreign_keys": [],
+          "source_line": 903,
+          "table": "light_samples_mig"
+        },
+        {
+          "columns": [
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "receipt_id",
+              "not_null": true,
+              "primary_key_position": 1
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "run_command_id",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "stop_command_id",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "authorization_id",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "INTEGER",
+              "default_sql": null,
+              "name": "version",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "BLOB",
+              "default_sql": null,
+              "name": "raw_message",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "evidence_json",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "evidence_sha256",
+              "not_null": true,
+              "primary_key_position": 0
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "authorization_id",
+              "on_delete": "NO ACTION",
+              "on_update": "NO ACTION",
+              "references_column": "authorization_id",
+              "references_table": "pump_stop_publication_consumptions"
+            }
+          ],
+          "source_line": 717,
+          "table": "pump_measurement_provenance"
+        },
+        {
+          "columns": [
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "resource_key",
+              "not_null": true,
+              "primary_key_position": 1
+            },
+            {
+              "declared_type": "INTEGER",
+              "default_sql": null,
+              "name": "cycle_number",
+              "not_null": true,
+              "primary_key_position": 2
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": "'active'",
+              "name": "status",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "REAL",
+              "default_sql": null,
+              "name": "budget_ml",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "REAL",
+              "default_sql": "0",
+              "name": "wait_s",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "opened_at",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "closed_at",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "completion_reason",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "REAL",
+              "default_sql": "0",
+              "name": "unresolved_uncertainty_ml",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "notes",
+              "not_null": false,
+              "primary_key_position": 0
+            }
+          ],
+          "foreign_keys": [],
+          "source_line": 552,
+          "table": "pump_simulation_cycles"
+        },
+        {
+          "columns": [
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "event_id",
+              "not_null": false,
+              "primary_key_position": 1
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "operation_id",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "resource_key",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "event_type",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "INTEGER",
+              "default_sql": null,
+              "name": "expected_version",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "timestamp_utc",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "outcome",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "INTEGER",
+              "default_sql": "1",
+              "name": "cycle_number",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "payload",
+              "not_null": true,
+              "primary_key_position": 0
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "operation_id",
+              "on_delete": "NO ACTION",
+              "on_update": "NO ACTION",
+              "references_column": "operation_id",
+              "references_table": "pump_simulation_operations"
+            }
+          ],
+          "source_line": 495,
+          "table": "pump_simulation_events"
+        },
+        {
+          "columns": [
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "operation_id",
+              "not_null": false,
+              "primary_key_position": 1
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "resource_key",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "farm",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "plot",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "crop",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "medium",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "method",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "environment",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "status",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "INTEGER",
+              "default_sql": "0",
+              "name": "version",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "REAL",
+              "default_sql": null,
+              "name": "proposed_dose_ml",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "REAL",
+              "default_sql": null,
+              "name": "estimated_run_s",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "REAL",
+              "default_sql": null,
+              "name": "nominal_flow_ml_per_min",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "REAL",
+              "default_sql": "0",
+              "name": "reservation_ml",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "REAL",
+              "default_sql": "0",
+              "name": "delivered_ml",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "REAL",
+              "default_sql": "0",
+              "name": "uncertain_ml",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "created_by_event_id",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "created_at",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "updated_at",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "INTEGER",
+              "default_sql": "1",
+              "name": "cycle_number",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "payload",
+              "not_null": true,
+              "primary_key_position": 0
+            }
+          ],
+          "foreign_keys": [],
+          "source_line": 472,
+          "table": "pump_simulation_operations"
+        },
+        {
+          "columns": [
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "resource_key",
+              "not_null": false,
+              "primary_key_position": 1
+            },
+            {
+              "declared_type": "REAL",
+              "default_sql": null,
+              "name": "max_daily_ml",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "REAL",
+              "default_sql": null,
+              "name": "max_cycle_ml",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "REAL",
+              "default_sql": null,
+              "name": "max_run_s",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "REAL",
+              "default_sql": null,
+              "name": "nominal_flow_ml_per_min",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "REAL",
+              "default_sql": "15.0",
+              "name": "tolerance_pct",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "configured_by_event_id",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "configured_at",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": "'[]'",
+              "name": "changes_audit",
+              "not_null": true,
+              "primary_key_position": 0
+            }
+          ],
+          "foreign_keys": [],
+          "source_line": 512,
+          "table": "pump_simulation_policies"
+        },
+        {
+          "columns": [
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "authorization_id",
+              "not_null": true,
+              "primary_key_position": 1
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "admission_digest",
+              "not_null": true,
+              "primary_key_position": 0
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "authorization_id",
+              "on_delete": "NO ACTION",
+              "on_update": "NO ACTION",
+              "references_column": "authorization_id",
+              "references_table": "pump_stop_authorizations"
+            }
+          ],
+          "source_line": 529,
+          "table": "pump_stop_admissions"
+        },
+        {
+          "columns": [
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "authorization_id",
+              "not_null": true,
+              "primary_key_position": 1
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "request_key",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "run_command_id",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "device_operation_id",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "domain_operation_id",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "INTEGER",
+              "default_sql": null,
+              "name": "owner_version",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "creation_event_id",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "resource_key",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "deployment_mode",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "deployment_environment",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "tenant_id",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "node_id",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "issuance_session_id",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "expires_at_utc",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "request_digest",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "state",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "created_at_utc",
+              "not_null": true,
+              "primary_key_position": 0
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "domain_operation_id",
+              "on_delete": "NO ACTION",
+              "on_update": "NO ACTION",
+              "references_column": "operation_id",
+              "references_table": "pump_simulation_operations"
+            }
+          ],
+          "source_line": 752,
+          "table": "pump_stop_authorizations"
+        },
+        {
+          "columns": [
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "authorization_id",
+              "not_null": true,
+              "primary_key_position": 1
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "command_id",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "wire_sha256",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "INTEGER",
+              "default_sql": null,
+              "name": "authority_revision",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "session_id",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "bound_at_utc",
+              "not_null": true,
+              "primary_key_position": 0
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "authorization_id",
+              "on_delete": "NO ACTION",
+              "on_update": "NO ACTION",
+              "references_column": "authorization_id",
+              "references_table": "pump_stop_authorizations"
+            }
+          ],
+          "source_line": 569,
+          "table": "pump_stop_command_bindings"
+        },
+        {
+          "columns": [
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "authorization_id",
+              "not_null": true,
+              "primary_key_position": 1
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "command_id",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "wire_sha256",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "wrapper_sha256",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "INTEGER",
+              "default_sql": null,
+              "name": "attempt_no",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "owner_token_sha256",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "reserved_at_utc",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "admitted_at_utc",
+              "not_null": true,
+              "primary_key_position": 0
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "authorization_id",
+              "on_delete": "NO ACTION",
+              "on_update": "NO ACTION",
+              "references_column": "authorization_id",
+              "references_table": "pump_stop_publication_intents"
+            }
+          ],
+          "source_line": 627,
+          "table": "pump_stop_publication_admissions"
+        },
+        {
+          "columns": [
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "authorization_id",
+              "not_null": true,
+              "primary_key_position": 1
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "command_id",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "consumed_at_utc",
+              "not_null": true,
+              "primary_key_position": 0
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "authorization_id",
+              "on_delete": "NO ACTION",
+              "on_update": "NO ACTION",
+              "references_column": "authorization_id",
+              "references_table": "pump_stop_publication_admissions"
+            }
+          ],
+          "source_line": 660,
+          "table": "pump_stop_publication_consumptions"
+        },
+        {
+          "columns": [
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "authorization_id",
+              "not_null": true,
+              "primary_key_position": 1
+            },
+            {
+              "declared_type": "INTEGER",
+              "default_sql": null,
+              "name": "attempt_no",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "owner_token_sha256",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "entered_at_utc",
+              "not_null": true,
+              "primary_key_position": 0
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "authorization_id",
+              "on_delete": "NO ACTION",
+              "on_update": "NO ACTION",
+              "references_column": "authorization_id",
+              "references_table": "pump_stop_command_bindings"
+            }
+          ],
+          "source_line": 578,
+          "table": "pump_stop_publication_intents"
+        },
+        {
+          "columns": [
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "receipt_id",
+              "not_null": true,
+              "primary_key_position": 1
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "command_id",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "INTEGER",
+              "default_sql": null,
+              "name": "version",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "BLOB",
+              "default_sql": null,
+              "name": "raw_message",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "evidence_json",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "evidence_sha256",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "authorization_id",
+              "not_null": true,
+              "primary_key_position": 0
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "authorization_id",
+              "on_delete": "NO ACTION",
+              "on_update": "NO ACTION",
+              "references_column": "authorization_id",
+              "references_table": "pump_stop_publication_consumptions"
+            }
+          ],
+          "source_line": 687,
+          "table": "pump_stop_receipt_provenance"
+        },
+        {
+          "columns": [
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "operation_id",
+              "not_null": false,
+              "primary_key_position": 1
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "blocked_at",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "reason",
+              "not_null": true,
+              "primary_key_position": 0
+            }
+          ],
+          "foreign_keys": [],
+          "source_line": 281,
+          "table": "vent_legacy_reconciliation"
+        },
+        {
+          "columns": [
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "event_id",
+              "not_null": false,
+              "primary_key_position": 1
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "override_id",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "event_type",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "INTEGER",
+              "default_sql": null,
+              "name": "version",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "at",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "payload",
+              "not_null": true,
+              "primary_key_position": 0
+            }
+          ],
+          "foreign_keys": [],
+          "source_line": 449,
+          "table": "vent_override_events"
+        },
+        {
+          "columns": [
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "override_id",
+              "not_null": false,
+              "primary_key_position": 1
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "farm",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "plot",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "scope",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "requested_position",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "operator",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "reason",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "status",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "INTEGER",
+              "default_sql": null,
+              "name": "version",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "REAL",
+              "default_sql": null,
+              "name": "duration_s",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "activated_at",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "expires_at",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "released_at",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "created_by_event_id",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "payload",
+              "not_null": true,
+              "primary_key_position": 0
+            }
+          ],
+          "foreign_keys": [],
+          "source_line": 432,
+          "table": "vent_overrides"
+        },
+        {
+          "columns": [
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "event_id",
+              "not_null": false,
+              "primary_key_position": 1
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "operation_id",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "resource_key",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "event_type",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "INTEGER",
+              "default_sql": null,
+              "name": "expected_version",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "timestamp_utc",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "outcome",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "payload",
+              "not_null": true,
+              "primary_key_position": 0
+            }
+          ],
+          "foreign_keys": [],
+          "source_line": 415,
+          "table": "vent_simulation_events"
+        },
+        {
+          "columns": [
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "operation_id",
+              "not_null": false,
+              "primary_key_position": 1
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "resource_key",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "farm",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "plot",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "status",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "INTEGER",
+              "default_sql": "0",
+              "name": "version",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "desired_state",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "previous_reported_state",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "created_by_event_id",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "created_at",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "ack_at",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "movement_started_at",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "result_pending_at",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "confirmed_at",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "expired_at",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "failed_at",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "cancelled_at",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "payload",
+              "not_null": true,
+              "primary_key_position": 0
+            }
+          ],
+          "foreign_keys": [],
+          "source_line": 395,
+          "table": "vent_simulation_operations"
+        },
+        {
+          "columns": [
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "resource_key",
+              "not_null": false,
+              "primary_key_position": 1
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "farm",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "plot",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "reported_state",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "reported_quality",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "initialization_timestamp",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "last_confirmed_transition_at",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "desired_state",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "active_command_identity",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "active_ventilation_reasons",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "INTEGER",
+              "default_sql": "1",
+              "name": "state_version",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "policy_identity",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "updated_at",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "payload",
+              "not_null": true,
+              "primary_key_position": 0
+            }
+          ],
+          "foreign_keys": [],
+          "source_line": 379,
+          "table": "vent_simulation_states"
+        }
+      ]
+    },
+    "F02 simulation admission": {
+      "source": {
+        "blob": "6cc8bef382b91b583f295f1449488cb0dea3a45c",
+        "bytes": 28547,
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f02_schema.py",
+        "sha256": "527def199f1aa4b752b7955be7fe8842f213b80b3e322f847a70320047ef97c3"
+      },
+      "tables": [
+        {
+          "columns": [
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "mode",
+              "not_null": true,
+              "primary_key_position": 1
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "environment",
+              "not_null": true,
+              "primary_key_position": 2
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "node_id",
+              "not_null": true,
+              "primary_key_position": 3
+            },
+            {
+              "declared_type": "INTEGER",
+              "default_sql": null,
+              "name": "binding_revision",
+              "not_null": true,
+              "primary_key_position": 4
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "tenant_id",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "status",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "created_at_utc",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "superseded_at_utc",
+              "not_null": false,
+              "primary_key_position": 0
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "mode",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "mode",
+              "references_table": "iot_node"
+            },
+            {
+              "column": "environment",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "environment",
+              "references_table": "iot_node"
+            },
+            {
+              "column": "node_id",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "node_id",
+              "references_table": "iot_node"
+            },
+            {
+              "column": "tenant_id",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "tenant_id",
+              "references_table": "iot_node"
+            }
+          ],
+          "table": "iot_binding_revision"
+        },
+        {
+          "columns": [
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "mode",
+              "not_null": true,
+              "primary_key_position": 1
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "environment",
+              "not_null": true,
+              "primary_key_position": 2
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "node_id",
+              "not_null": true,
+              "primary_key_position": 3
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "boot_id",
+              "not_null": true,
+              "primary_key_position": 4
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "state",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "created_at_utc",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "superseded_at_utc",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "INTEGER",
+              "default_sql": null,
+              "name": "cursor_manifest_version",
+              "not_null": true,
+              "primary_key_position": 0
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "mode",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "mode",
+              "references_table": "iot_node"
+            },
+            {
+              "column": "environment",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "environment",
+              "references_table": "iot_node"
+            },
+            {
+              "column": "node_id",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "node_id",
+              "references_table": "iot_node"
+            }
+          ],
+          "table": "iot_boot"
+        },
+        {
+          "columns": [
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "mode",
+              "not_null": true,
+              "primary_key_position": 1
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "environment",
+              "not_null": true,
+              "primary_key_position": 2
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "node_id",
+              "not_null": true,
+              "primary_key_position": 3
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "channel_id",
+              "not_null": true,
+              "primary_key_position": 4
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "created_at_utc",
+              "not_null": true,
+              "primary_key_position": 0
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "mode",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "mode",
+              "references_table": "iot_node"
+            },
+            {
+              "column": "environment",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "environment",
+              "references_table": "iot_node"
+            },
+            {
+              "column": "node_id",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "node_id",
+              "references_table": "iot_node"
+            }
+          ],
+          "table": "iot_channel"
+        },
+        {
+          "columns": [
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "mode",
+              "not_null": true,
+              "primary_key_position": 1
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "environment",
+              "not_null": true,
+              "primary_key_position": 2
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "node_id",
+              "not_null": true,
+              "primary_key_position": 3
+            },
+            {
+              "declared_type": "INTEGER",
+              "default_sql": null,
+              "name": "binding_revision",
+              "not_null": true,
+              "primary_key_position": 4
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "channel_id",
+              "not_null": true,
+              "primary_key_position": 5
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "grant_kind",
+              "not_null": true,
+              "primary_key_position": 6
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "status",
+              "not_null": true,
+              "primary_key_position": 0
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "mode",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "mode",
+              "references_table": "iot_channel_revision"
+            },
+            {
+              "column": "environment",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "environment",
+              "references_table": "iot_channel_revision"
+            },
+            {
+              "column": "node_id",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "node_id",
+              "references_table": "iot_channel_revision"
+            },
+            {
+              "column": "binding_revision",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "binding_revision",
+              "references_table": "iot_channel_revision"
+            },
+            {
+              "column": "channel_id",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "channel_id",
+              "references_table": "iot_channel_revision"
+            }
+          ],
+          "table": "iot_channel_grant"
+        },
+        {
+          "columns": [
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "mode",
+              "not_null": true,
+              "primary_key_position": 1
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "environment",
+              "not_null": true,
+              "primary_key_position": 2
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "node_id",
+              "not_null": true,
+              "primary_key_position": 3
+            },
+            {
+              "declared_type": "INTEGER",
+              "default_sql": null,
+              "name": "binding_revision",
+              "not_null": true,
+              "primary_key_position": 4
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "channel_id",
+              "not_null": true,
+              "primary_key_position": 5
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "tenant_id",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "farm_key",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "plot_key",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "measurement_type",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "declared_unit",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "method",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "calibration_ref",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "verification_status",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "status",
+              "not_null": true,
+              "primary_key_position": 0
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "mode",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "mode",
+              "references_table": "iot_plot"
+            },
+            {
+              "column": "environment",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "environment",
+              "references_table": "iot_plot"
+            },
+            {
+              "column": "tenant_id",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "tenant_id",
+              "references_table": "iot_plot"
+            },
+            {
+              "column": "farm_key",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "farm_key",
+              "references_table": "iot_plot"
+            },
+            {
+              "column": "plot_key",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "plot_key",
+              "references_table": "iot_plot"
+            },
+            {
+              "column": "mode",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "mode",
+              "references_table": "iot_channel"
+            },
+            {
+              "column": "environment",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "environment",
+              "references_table": "iot_channel"
+            },
+            {
+              "column": "node_id",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "node_id",
+              "references_table": "iot_channel"
+            },
+            {
+              "column": "channel_id",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "channel_id",
+              "references_table": "iot_channel"
+            },
+            {
+              "column": "mode",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "mode",
+              "references_table": "iot_binding_revision"
+            },
+            {
+              "column": "environment",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "environment",
+              "references_table": "iot_binding_revision"
+            },
+            {
+              "column": "node_id",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "node_id",
+              "references_table": "iot_binding_revision"
+            },
+            {
+              "column": "binding_revision",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "binding_revision",
+              "references_table": "iot_binding_revision"
+            },
+            {
+              "column": "tenant_id",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "tenant_id",
+              "references_table": "iot_binding_revision"
+            }
+          ],
+          "table": "iot_channel_revision"
+        },
+        {
+          "columns": [
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "mode",
+              "not_null": true,
+              "primary_key_position": 1
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "environment",
+              "not_null": true,
+              "primary_key_position": 2
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "node_id",
+              "not_null": true,
+              "primary_key_position": 3
+            },
+            {
+              "declared_type": "INTEGER",
+              "default_sql": null,
+              "name": "credential_version",
+              "not_null": true,
+              "primary_key_position": 4
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "principal_ref",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "status",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "created_at_utc",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "revoked_at_utc",
+              "not_null": false,
+              "primary_key_position": 0
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "mode",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "mode",
+              "references_table": "iot_node"
+            },
+            {
+              "column": "environment",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "environment",
+              "references_table": "iot_node"
+            },
+            {
+              "column": "node_id",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "node_id",
+              "references_table": "iot_node"
+            }
+          ],
+          "table": "iot_credential_ref"
+        },
+        {
+          "columns": [
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "mode",
+              "not_null": true,
+              "primary_key_position": 1
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "environment",
+              "not_null": true,
+              "primary_key_position": 2
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "status",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "created_at_utc",
+              "not_null": true,
+              "primary_key_position": 0
+            }
+          ],
+          "foreign_keys": [],
+          "table": "iot_deployment"
+        },
+        {
+          "columns": [
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "mode",
+              "not_null": true,
+              "primary_key_position": 1
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "environment",
+              "not_null": true,
+              "primary_key_position": 2
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "node_id",
+              "not_null": true,
+              "primary_key_position": 3
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "boot_id",
+              "not_null": true,
+              "primary_key_position": 4
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "stream",
+              "not_null": true,
+              "primary_key_position": 5
+            },
+            {
+              "declared_type": "INTEGER",
+              "default_sql": null,
+              "name": "sequence",
+              "not_null": true,
+              "primary_key_position": 6
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "event_id",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "protocol_version",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "content_sha256",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "session_id",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "INTEGER",
+              "default_sql": null,
+              "name": "credential_version",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "INTEGER",
+              "default_sql": null,
+              "name": "binding_revision",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "tenant_id",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "farm_key",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "plot_key",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "kind",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "BLOB",
+              "default_sql": null,
+              "name": "raw_utf8",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "received_at_utc",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "disposition",
+              "not_null": true,
+              "primary_key_position": 0
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "mode",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "mode",
+              "references_table": "iot_plot"
+            },
+            {
+              "column": "environment",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "environment",
+              "references_table": "iot_plot"
+            },
+            {
+              "column": "tenant_id",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "tenant_id",
+              "references_table": "iot_plot"
+            },
+            {
+              "column": "farm_key",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "farm_key",
+              "references_table": "iot_plot"
+            },
+            {
+              "column": "plot_key",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "plot_key",
+              "references_table": "iot_plot"
+            },
+            {
+              "column": "mode",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "mode",
+              "references_table": "iot_binding_revision"
+            },
+            {
+              "column": "environment",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "environment",
+              "references_table": "iot_binding_revision"
+            },
+            {
+              "column": "node_id",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "node_id",
+              "references_table": "iot_binding_revision"
+            },
+            {
+              "column": "binding_revision",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "binding_revision",
+              "references_table": "iot_binding_revision"
+            },
+            {
+              "column": "tenant_id",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "tenant_id",
+              "references_table": "iot_binding_revision"
+            },
+            {
+              "column": "mode",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "mode",
+              "references_table": "iot_session"
+            },
+            {
+              "column": "environment",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "environment",
+              "references_table": "iot_session"
+            },
+            {
+              "column": "node_id",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "node_id",
+              "references_table": "iot_session"
+            },
+            {
+              "column": "session_id",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "session_id",
+              "references_table": "iot_session"
+            },
+            {
+              "column": "boot_id",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "boot_id",
+              "references_table": "iot_session"
+            },
+            {
+              "column": "credential_version",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "credential_version",
+              "references_table": "iot_session"
+            },
+            {
+              "column": "binding_revision",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "binding_revision",
+              "references_table": "iot_session"
+            },
+            {
+              "column": "mode",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "mode",
+              "references_table": "iot_stream_cursor"
+            },
+            {
+              "column": "environment",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "environment",
+              "references_table": "iot_stream_cursor"
+            },
+            {
+              "column": "node_id",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "node_id",
+              "references_table": "iot_stream_cursor"
+            },
+            {
+              "column": "boot_id",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "boot_id",
+              "references_table": "iot_stream_cursor"
+            },
+            {
+              "column": "stream",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "stream",
+              "references_table": "iot_stream_cursor"
+            }
+          ],
+          "table": "iot_event"
+        },
+        {
+          "columns": [
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "mode",
+              "not_null": true,
+              "primary_key_position": 1
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "environment",
+              "not_null": true,
+              "primary_key_position": 2
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "node_id",
+              "not_null": true,
+              "primary_key_position": 3
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "boot_id",
+              "not_null": true,
+              "primary_key_position": 4
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "stream",
+              "not_null": true,
+              "primary_key_position": 5
+            },
+            {
+              "declared_type": "INTEGER",
+              "default_sql": null,
+              "name": "sequence",
+              "not_null": true,
+              "primary_key_position": 6
+            },
+            {
+              "declared_type": "INTEGER",
+              "default_sql": null,
+              "name": "binding_revision",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "status",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "firmware_version",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "sent_at_wire",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "sent_at_utc",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "received_at_utc",
+              "not_null": true,
+              "primary_key_position": 0
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "mode",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "mode",
+              "references_table": "iot_event"
+            },
+            {
+              "column": "environment",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "environment",
+              "references_table": "iot_event"
+            },
+            {
+              "column": "node_id",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "node_id",
+              "references_table": "iot_event"
+            },
+            {
+              "column": "boot_id",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "boot_id",
+              "references_table": "iot_event"
+            },
+            {
+              "column": "stream",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "stream",
+              "references_table": "iot_event"
+            },
+            {
+              "column": "sequence",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "sequence",
+              "references_table": "iot_event"
+            },
+            {
+              "column": "binding_revision",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "binding_revision",
+              "references_table": "iot_event"
+            }
+          ],
+          "table": "iot_heartbeat"
+        },
+        {
+          "columns": [
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "attempt_id",
+              "not_null": true,
+              "primary_key_position": 1
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "mode",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "environment",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "node_id",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "session_id",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "boot_id",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "stream",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "INTEGER",
+              "default_sql": null,
+              "name": "sequence",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "event_id",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "content_sha256",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "received_at_utc",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "disposition",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "reason_code",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "accepted_event_key",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "accepted_node_id",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "accepted_boot_id",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "accepted_stream",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "INTEGER",
+              "default_sql": null,
+              "name": "accepted_sequence",
+              "not_null": false,
+              "primary_key_position": 0
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "mode",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "mode",
+              "references_table": "iot_event"
+            },
+            {
+              "column": "environment",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "environment",
+              "references_table": "iot_event"
+            },
+            {
+              "column": "accepted_node_id",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "node_id",
+              "references_table": "iot_event"
+            },
+            {
+              "column": "accepted_boot_id",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "boot_id",
+              "references_table": "iot_event"
+            },
+            {
+              "column": "accepted_stream",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "stream",
+              "references_table": "iot_event"
+            },
+            {
+              "column": "accepted_sequence",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "sequence",
+              "references_table": "iot_event"
+            },
+            {
+              "column": "mode",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "mode",
+              "references_table": "iot_deployment"
+            },
+            {
+              "column": "environment",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "environment",
+              "references_table": "iot_deployment"
+            }
+          ],
+          "table": "iot_ingest_attempt"
+        },
+        {
+          "columns": [
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "mode",
+              "not_null": true,
+              "primary_key_position": 1
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "environment",
+              "not_null": true,
+              "primary_key_position": 2
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "node_id",
+              "not_null": true,
+              "primary_key_position": 3
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "tenant_id",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "node_role",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "lifecycle",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "inventory_ref",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "created_at_utc",
+              "not_null": true,
+              "primary_key_position": 0
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "mode",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "mode",
+              "references_table": "iot_tenant"
+            },
+            {
+              "column": "environment",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "environment",
+              "references_table": "iot_tenant"
+            },
+            {
+              "column": "tenant_id",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "tenant_id",
+              "references_table": "iot_tenant"
+            }
+          ],
+          "table": "iot_node"
+        },
+        {
+          "columns": [
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "mode",
+              "not_null": true,
+              "primary_key_position": 1
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "environment",
+              "not_null": true,
+              "primary_key_position": 2
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "node_id",
+              "not_null": true,
+              "primary_key_position": 3
+            },
+            {
+              "declared_type": "INTEGER",
+              "default_sql": null,
+              "name": "binding_revision",
+              "not_null": true,
+              "primary_key_position": 4
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "grant_kind",
+              "not_null": true,
+              "primary_key_position": 5
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "status",
+              "not_null": true,
+              "primary_key_position": 0
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "mode",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "mode",
+              "references_table": "iot_binding_revision"
+            },
+            {
+              "column": "environment",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "environment",
+              "references_table": "iot_binding_revision"
+            },
+            {
+              "column": "node_id",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "node_id",
+              "references_table": "iot_binding_revision"
+            },
+            {
+              "column": "binding_revision",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "binding_revision",
+              "references_table": "iot_binding_revision"
+            }
+          ],
+          "table": "iot_node_grant"
+        },
+        {
+          "columns": [
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "mode",
+              "not_null": true,
+              "primary_key_position": 1
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "environment",
+              "not_null": true,
+              "primary_key_position": 2
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "node_id",
+              "not_null": true,
+              "primary_key_position": 3
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "boot_id",
+              "not_null": true,
+              "primary_key_position": 4
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "stream",
+              "not_null": true,
+              "primary_key_position": 5
+            },
+            {
+              "declared_type": "INTEGER",
+              "default_sql": null,
+              "name": "sequence",
+              "not_null": true,
+              "primary_key_position": 6
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "channel_id",
+              "not_null": true,
+              "primary_key_position": 7
+            },
+            {
+              "declared_type": "INTEGER",
+              "default_sql": null,
+              "name": "binding_revision",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "tenant_id",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "farm_key",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "plot_key",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "measurement_type",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "REAL",
+              "default_sql": null,
+              "name": "wire_value",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "wire_unit",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "method",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "quality",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "provenance",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "calibration_ref",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "verification_status",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "observed_at_wire",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "observed_at_utc",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "received_at_utc",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "normalization_status",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "REAL",
+              "default_sql": null,
+              "name": "normalized_value",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "normalized_unit",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "calibration_profile_id",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "calibration_profile_version",
+              "not_null": false,
+              "primary_key_position": 0
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "mode",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "mode",
+              "references_table": "iot_plot"
+            },
+            {
+              "column": "environment",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "environment",
+              "references_table": "iot_plot"
+            },
+            {
+              "column": "tenant_id",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "tenant_id",
+              "references_table": "iot_plot"
+            },
+            {
+              "column": "farm_key",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "farm_key",
+              "references_table": "iot_plot"
+            },
+            {
+              "column": "plot_key",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "plot_key",
+              "references_table": "iot_plot"
+            },
+            {
+              "column": "mode",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "mode",
+              "references_table": "iot_channel_revision"
+            },
+            {
+              "column": "environment",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "environment",
+              "references_table": "iot_channel_revision"
+            },
+            {
+              "column": "node_id",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "node_id",
+              "references_table": "iot_channel_revision"
+            },
+            {
+              "column": "binding_revision",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "binding_revision",
+              "references_table": "iot_channel_revision"
+            },
+            {
+              "column": "channel_id",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "channel_id",
+              "references_table": "iot_channel_revision"
+            },
+            {
+              "column": "tenant_id",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "tenant_id",
+              "references_table": "iot_channel_revision"
+            },
+            {
+              "column": "farm_key",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "farm_key",
+              "references_table": "iot_channel_revision"
+            },
+            {
+              "column": "plot_key",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "plot_key",
+              "references_table": "iot_channel_revision"
+            },
+            {
+              "column": "mode",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "mode",
+              "references_table": "iot_event"
+            },
+            {
+              "column": "environment",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "environment",
+              "references_table": "iot_event"
+            },
+            {
+              "column": "node_id",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "node_id",
+              "references_table": "iot_event"
+            },
+            {
+              "column": "boot_id",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "boot_id",
+              "references_table": "iot_event"
+            },
+            {
+              "column": "stream",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "stream",
+              "references_table": "iot_event"
+            },
+            {
+              "column": "sequence",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "sequence",
+              "references_table": "iot_event"
+            },
+            {
+              "column": "binding_revision",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "binding_revision",
+              "references_table": "iot_event"
+            },
+            {
+              "column": "tenant_id",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "tenant_id",
+              "references_table": "iot_event"
+            },
+            {
+              "column": "farm_key",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "farm_key",
+              "references_table": "iot_event"
+            },
+            {
+              "column": "plot_key",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "plot_key",
+              "references_table": "iot_event"
+            }
+          ],
+          "table": "iot_observation"
+        },
+        {
+          "columns": [
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "mode",
+              "not_null": true,
+              "primary_key_position": 1
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "environment",
+              "not_null": true,
+              "primary_key_position": 2
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "tenant_id",
+              "not_null": true,
+              "primary_key_position": 3
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "farm_key",
+              "not_null": true,
+              "primary_key_position": 4
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "plot_key",
+              "not_null": true,
+              "primary_key_position": 5
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "status",
+              "not_null": true,
+              "primary_key_position": 0
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "mode",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "mode",
+              "references_table": "iot_tenant"
+            },
+            {
+              "column": "environment",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "environment",
+              "references_table": "iot_tenant"
+            },
+            {
+              "column": "tenant_id",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "tenant_id",
+              "references_table": "iot_tenant"
+            }
+          ],
+          "table": "iot_plot"
+        },
+        {
+          "columns": [
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "audit_id",
+              "not_null": true,
+              "primary_key_position": 1
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "mode",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "environment",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "node_id",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "action",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "actor_ref",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "occurred_at_utc",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "details_json",
+              "not_null": true,
+              "primary_key_position": 0
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "mode",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "mode",
+              "references_table": "iot_node"
+            },
+            {
+              "column": "environment",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "environment",
+              "references_table": "iot_node"
+            },
+            {
+              "column": "node_id",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "node_id",
+              "references_table": "iot_node"
+            },
+            {
+              "column": "mode",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "mode",
+              "references_table": "iot_deployment"
+            },
+            {
+              "column": "environment",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "environment",
+              "references_table": "iot_deployment"
+            }
+          ],
+          "table": "iot_registry_audit"
+        },
+        {
+          "columns": [
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "mode",
+              "not_null": true,
+              "primary_key_position": 1
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "environment",
+              "not_null": true,
+              "primary_key_position": 2
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "node_id",
+              "not_null": true,
+              "primary_key_position": 3
+            },
+            {
+              "declared_type": "INTEGER",
+              "default_sql": null,
+              "name": "binding_revision",
+              "not_null": true,
+              "primary_key_position": 4
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "tenant_id",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "farm_key",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "plot_key",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "resource_type",
+              "not_null": true,
+              "primary_key_position": 5
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "resource_key",
+              "not_null": true,
+              "primary_key_position": 6
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "window_id",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "status",
+              "not_null": true,
+              "primary_key_position": 0
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "mode",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "mode",
+              "references_table": "iot_plot"
+            },
+            {
+              "column": "environment",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "environment",
+              "references_table": "iot_plot"
+            },
+            {
+              "column": "tenant_id",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "tenant_id",
+              "references_table": "iot_plot"
+            },
+            {
+              "column": "farm_key",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "farm_key",
+              "references_table": "iot_plot"
+            },
+            {
+              "column": "plot_key",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "plot_key",
+              "references_table": "iot_plot"
+            },
+            {
+              "column": "mode",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "mode",
+              "references_table": "iot_binding_revision"
+            },
+            {
+              "column": "environment",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "environment",
+              "references_table": "iot_binding_revision"
+            },
+            {
+              "column": "node_id",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "node_id",
+              "references_table": "iot_binding_revision"
+            },
+            {
+              "column": "binding_revision",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "binding_revision",
+              "references_table": "iot_binding_revision"
+            },
+            {
+              "column": "tenant_id",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "tenant_id",
+              "references_table": "iot_binding_revision"
+            }
+          ],
+          "table": "iot_resource_binding"
+        },
+        {
+          "columns": [
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "mode",
+              "not_null": true,
+              "primary_key_position": 1
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "environment",
+              "not_null": true,
+              "primary_key_position": 2
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "node_id",
+              "not_null": true,
+              "primary_key_position": 3
+            },
+            {
+              "declared_type": "INTEGER",
+              "default_sql": null,
+              "name": "binding_revision",
+              "not_null": true,
+              "primary_key_position": 4
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "resource_type",
+              "not_null": true,
+              "primary_key_position": 5
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "resource_key",
+              "not_null": true,
+              "primary_key_position": 6
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "grant_kind",
+              "not_null": true,
+              "primary_key_position": 7
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "status",
+              "not_null": true,
+              "primary_key_position": 0
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "mode",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "mode",
+              "references_table": "iot_resource_binding"
+            },
+            {
+              "column": "environment",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "environment",
+              "references_table": "iot_resource_binding"
+            },
+            {
+              "column": "node_id",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "node_id",
+              "references_table": "iot_resource_binding"
+            },
+            {
+              "column": "binding_revision",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "binding_revision",
+              "references_table": "iot_resource_binding"
+            },
+            {
+              "column": "resource_type",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "resource_type",
+              "references_table": "iot_resource_binding"
+            },
+            {
+              "column": "resource_key",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "resource_key",
+              "references_table": "iot_resource_binding"
+            }
+          ],
+          "table": "iot_resource_grant"
+        },
+        {
+          "columns": [
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "component",
+              "not_null": true,
+              "primary_key_position": 1
+            },
+            {
+              "declared_type": "INTEGER",
+              "default_sql": null,
+              "name": "version",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "migrated_at_utc",
+              "not_null": true,
+              "primary_key_position": 0
+            }
+          ],
+          "foreign_keys": [],
+          "table": "iot_schema_meta"
+        },
+        {
+          "columns": [
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "mode",
+              "not_null": true,
+              "primary_key_position": 1
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "environment",
+              "not_null": true,
+              "primary_key_position": 2
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "node_id",
+              "not_null": true,
+              "primary_key_position": 3
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "boot_id",
+              "not_null": true,
+              "primary_key_position": 4
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "stream",
+              "not_null": true,
+              "primary_key_position": 5
+            },
+            {
+              "declared_type": "INTEGER",
+              "default_sql": null,
+              "name": "first_missing",
+              "not_null": true,
+              "primary_key_position": 6
+            },
+            {
+              "declared_type": "INTEGER",
+              "default_sql": null,
+              "name": "last_missing",
+              "not_null": true,
+              "primary_key_position": 7
+            },
+            {
+              "declared_type": "INTEGER",
+              "default_sql": null,
+              "name": "detected_by_sequence",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "detected_at_utc",
+              "not_null": true,
+              "primary_key_position": 0
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "mode",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "mode",
+              "references_table": "iot_stream_cursor"
+            },
+            {
+              "column": "environment",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "environment",
+              "references_table": "iot_stream_cursor"
+            },
+            {
+              "column": "node_id",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "node_id",
+              "references_table": "iot_stream_cursor"
+            },
+            {
+              "column": "boot_id",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "boot_id",
+              "references_table": "iot_stream_cursor"
+            },
+            {
+              "column": "stream",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "stream",
+              "references_table": "iot_stream_cursor"
+            }
+          ],
+          "table": "iot_sequence_gap"
+        },
+        {
+          "columns": [
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "mode",
+              "not_null": true,
+              "primary_key_position": 1
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "environment",
+              "not_null": true,
+              "primary_key_position": 2
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "node_id",
+              "not_null": true,
+              "primary_key_position": 3
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "session_id",
+              "not_null": true,
+              "primary_key_position": 4
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "boot_id",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "INTEGER",
+              "default_sql": null,
+              "name": "credential_version",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "INTEGER",
+              "default_sql": null,
+              "name": "binding_revision",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "state",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "created_at_utc",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "superseded_at_utc",
+              "not_null": false,
+              "primary_key_position": 0
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "mode",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "mode",
+              "references_table": "iot_binding_revision"
+            },
+            {
+              "column": "environment",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "environment",
+              "references_table": "iot_binding_revision"
+            },
+            {
+              "column": "node_id",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "node_id",
+              "references_table": "iot_binding_revision"
+            },
+            {
+              "column": "binding_revision",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "binding_revision",
+              "references_table": "iot_binding_revision"
+            },
+            {
+              "column": "mode",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "mode",
+              "references_table": "iot_credential_ref"
+            },
+            {
+              "column": "environment",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "environment",
+              "references_table": "iot_credential_ref"
+            },
+            {
+              "column": "node_id",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "node_id",
+              "references_table": "iot_credential_ref"
+            },
+            {
+              "column": "credential_version",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "credential_version",
+              "references_table": "iot_credential_ref"
+            },
+            {
+              "column": "mode",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "mode",
+              "references_table": "iot_boot"
+            },
+            {
+              "column": "environment",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "environment",
+              "references_table": "iot_boot"
+            },
+            {
+              "column": "node_id",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "node_id",
+              "references_table": "iot_boot"
+            },
+            {
+              "column": "boot_id",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "boot_id",
+              "references_table": "iot_boot"
+            }
+          ],
+          "table": "iot_session"
+        },
+        {
+          "columns": [
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "mode",
+              "not_null": true,
+              "primary_key_position": 1
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "environment",
+              "not_null": true,
+              "primary_key_position": 2
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "node_id",
+              "not_null": true,
+              "primary_key_position": 3
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "boot_id",
+              "not_null": true,
+              "primary_key_position": 4
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "stream",
+              "not_null": true,
+              "primary_key_position": 5
+            },
+            {
+              "declared_type": "INTEGER",
+              "default_sql": null,
+              "name": "last_sequence",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "initialized_at_utc",
+              "not_null": true,
+              "primary_key_position": 0
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "mode",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "mode",
+              "references_table": "iot_boot"
+            },
+            {
+              "column": "environment",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "environment",
+              "references_table": "iot_boot"
+            },
+            {
+              "column": "node_id",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "node_id",
+              "references_table": "iot_boot"
+            },
+            {
+              "column": "boot_id",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "boot_id",
+              "references_table": "iot_boot"
+            }
+          ],
+          "table": "iot_stream_cursor"
+        },
+        {
+          "columns": [
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "mode",
+              "not_null": true,
+              "primary_key_position": 1
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "environment",
+              "not_null": true,
+              "primary_key_position": 2
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "tenant_id",
+              "not_null": true,
+              "primary_key_position": 3
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "status",
+              "not_null": true,
+              "primary_key_position": 0
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "mode",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "mode",
+              "references_table": "iot_deployment"
+            },
+            {
+              "column": "environment",
+              "on_delete": "RESTRICT",
+              "on_update": "RESTRICT",
+              "references_column": "environment",
+              "references_table": "iot_deployment"
+            }
+          ],
+          "table": "iot_tenant"
+        }
+      ]
+    },
+    "F02-C status projection": {
+      "source": {
+        "blob": "aa5e130f055ec3cd702a89a9c9f4a67f3249c2ba",
+        "bytes": 12234,
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f02c_schema.py",
+        "sha256": "dadc2dbc3ba3ff8387694ce6a2d9bd958629a120ad33791b8692eceaf68b78dc"
+      },
+      "tables": [
+        {
+          "columns": [
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "mode",
+              "not_null": true,
+              "primary_key_position": 1
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "environment",
+              "not_null": true,
+              "primary_key_position": 2
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "node_id",
+              "not_null": true,
+              "primary_key_position": 3
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "channel_id",
+              "not_null": true,
+              "primary_key_position": 4
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "tenant_id",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "farm_key",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "plot_key",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "measurement_type",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "freshness",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "reason_code",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "selected_boot_id",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "INTEGER",
+              "default_sql": null,
+              "name": "selected_sequence",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "selected_event_id",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "selected_received_at_utc",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "selected_observed_at_utc",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "REAL",
+              "default_sql": null,
+              "name": "selected_normalized_value",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "selected_normalized_unit",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "INTEGER",
+              "default_sql": null,
+              "name": "selected_binding_revision",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "selected_event_identity",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "selected_quality",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "selected_verification_status",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "selected_profile_id",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "selected_profile_version",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "INTEGER",
+              "default_sql": "0",
+              "name": "current_available",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "last_known_observed_at_utc",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "REAL",
+              "default_sql": null,
+              "name": "last_known_normalized_value",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "last_known_normalized_unit",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "last_known_boot_id",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "INTEGER",
+              "default_sql": null,
+              "name": "last_known_sequence",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "last_attempt_normalization",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "last_attempt_received_at_utc",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "policy_id",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "INTEGER",
+              "default_sql": null,
+              "name": "policy_version",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "evaluated_at_utc",
+              "not_null": true,
+              "primary_key_position": 0
+            }
+          ],
+          "foreign_keys": [],
+          "table": "f02c_channel_freshness"
+        },
+        {
+          "columns": [
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "mode",
+              "not_null": true,
+              "primary_key_position": 1
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "environment",
+              "not_null": true,
+              "primary_key_position": 2
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "node_id",
+              "not_null": true,
+              "primary_key_position": 3
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "claim_kind",
+              "not_null": true,
+              "primary_key_position": 4
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": "''",
+              "name": "channel_id",
+              "not_null": true,
+              "primary_key_position": 5
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "claimed_value",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "authority",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "source_boot_id",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "INTEGER",
+              "default_sql": null,
+              "name": "source_sequence",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "source_timestamp",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "receipt_timestamp",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "session_id",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "INTEGER",
+              "default_sql": null,
+              "name": "credential_version",
+              "not_null": false,
+              "primary_key_position": 0
+            }
+          ],
+          "foreign_keys": [],
+          "table": "f02c_device_claim"
+        },
+        {
+          "columns": [
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "cycle_id",
+              "not_null": true,
+              "primary_key_position": 3
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "mode",
+              "not_null": true,
+              "primary_key_position": 1
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "environment",
+              "not_null": true,
+              "primary_key_position": 2
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "started_at_utc",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "finished_at_utc",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "outcome",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "reason_code",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "INTEGER",
+              "default_sql": "0",
+              "name": "nodes_evaluated",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "INTEGER",
+              "default_sql": "0",
+              "name": "channels_evaluated",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "INTEGER",
+              "default_sql": "0",
+              "name": "clock_regressed",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "policy_id",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "INTEGER",
+              "default_sql": null,
+              "name": "policy_version",
+              "not_null": false,
+              "primary_key_position": 0
+            }
+          ],
+          "foreign_keys": [],
+          "table": "f02c_evaluation_cycle"
+        },
+        {
+          "columns": [
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "mode",
+              "not_null": true,
+              "primary_key_position": 1
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "environment",
+              "not_null": true,
+              "primary_key_position": 2
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "node_id",
+              "not_null": true,
+              "primary_key_position": 3
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "tenant_id",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "liveness",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "reason_code",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "last_accepted_receipt_at_utc",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "last_accepted_event_id",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "session_id",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "boot_id",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "INTEGER",
+              "default_sql": null,
+              "name": "binding_revision",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "policy_id",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "INTEGER",
+              "default_sql": null,
+              "name": "policy_version",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "evaluated_at_utc",
+              "not_null": true,
+              "primary_key_position": 0
+            }
+          ],
+          "foreign_keys": [],
+          "table": "f02c_node_liveness"
+        },
+        {
+          "columns": [
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "policy_id",
+              "not_null": true,
+              "primary_key_position": 1
+            },
+            {
+              "declared_type": "INTEGER",
+              "default_sql": null,
+              "name": "version",
+              "not_null": true,
+              "primary_key_position": 2
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "configuration_digest",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "qualification",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "INTEGER",
+              "default_sql": null,
+              "name": "approved",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "registered_at_utc",
+              "not_null": true,
+              "primary_key_position": 0
+            }
+          ],
+          "foreign_keys": [],
+          "table": "f02c_policy_registry"
+        },
+        {
+          "columns": [
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "component",
+              "not_null": true,
+              "primary_key_position": 1
+            },
+            {
+              "declared_type": "INTEGER",
+              "default_sql": null,
+              "name": "version",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "installed_at_utc",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "clock_high_water_utc",
+              "not_null": false,
+              "primary_key_position": 0
+            }
+          ],
+          "foreign_keys": [],
+          "table": "f02c_projection_meta"
+        }
+      ]
+    },
+    "F03 isolated command ledger": {
+      "source": {
+        "blob": "076f9773d4ff9afdd050f250f118ee499b5c8883",
+        "bytes": 63419,
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f03_schema.py",
+        "sha256": "6e49a1edcc5bc84d392b6417f819ae7f4ee0f011f3ba24d7f1b3c170113e8eae"
+      },
+      "tables": [
+        {
+          "columns": [
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "command_id",
+              "not_null": true,
+              "primary_key_position": 1
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "request_id",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "request_digest",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "mode",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "environment",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "tenant_id",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "farm",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "plot",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "node_id",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "device_id",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "resource_type",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "resource_key",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "window_id",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "intent",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "parameters_json",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "operation_id",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "INTEGER",
+              "default_sql": null,
+              "name": "operation_version",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "command_sha256",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "wire_sha256",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "BLOB",
+              "default_sql": null,
+              "name": "wire_payload",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "wire_payload_sha256",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "wire_bound_at_utc",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "INTEGER",
+              "default_sql": null,
+              "name": "wire_authority_revision",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "wire_session_id",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "wire_credential_id",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "wire_device_id",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "wire_issuer_node",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "wire_scope",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "expires_at_utc",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "authorized_at_utc",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "authorization_provenance",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "authorization_reference",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "disposition",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "created_at_utc",
+              "not_null": true,
+              "primary_key_position": 0
+            }
+          ],
+          "foreign_keys": [],
+          "table": "f03_command_ledger"
+        },
+        {
+          "columns": [
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "command_id",
+              "not_null": true,
+              "primary_key_position": 1
+            },
+            {
+              "declared_type": "INTEGER",
+              "default_sql": null,
+              "name": "attempt_no",
+              "not_null": true,
+              "primary_key_position": 2
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "state",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "claimed_at_utc",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "sent_at_utc",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "failure_reason",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "owner_token",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "reserved_at_utc",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "reserved_by",
+              "not_null": false,
+              "primary_key_position": 0
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "command_id",
+              "on_delete": "NO ACTION",
+              "on_update": "NO ACTION",
+              "references_column": "command_id",
+              "references_table": "f03_command_ledger"
+            }
+          ],
+          "table": "f03_command_outbox"
+        },
+        {
+          "columns": [
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "node_id",
+              "not_null": true,
+              "primary_key_position": 1
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "device_id",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "boot_id",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "session_id",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "credential_id",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "INTEGER",
+              "default_sql": null,
+              "name": "binding_revision",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "INTEGER",
+              "default_sql": null,
+              "name": "authority_revision",
+              "not_null": true,
+              "primary_key_position": 2
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "effective_at_utc",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "superseded_at_utc",
+              "not_null": false,
+              "primary_key_position": 0
+            }
+          ],
+          "foreign_keys": [],
+          "table": "f03_current_authority"
+        },
+        {
+          "columns": [
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "command_id",
+              "not_null": true,
+              "primary_key_position": 1
+            },
+            {
+              "declared_type": "INTEGER",
+              "default_sql": null,
+              "name": "attempt_no",
+              "not_null": true,
+              "primary_key_position": 2
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "decided_at_utc",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "decision",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "reason_code",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "history",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "INTEGER",
+              "default_sql": null,
+              "name": "seq",
+              "not_null": true,
+              "primary_key_position": 3
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "command_id",
+              "on_delete": "NO ACTION",
+              "on_update": "NO ACTION",
+              "references_column": "command_id",
+              "references_table": "f03_command_outbox"
+            },
+            {
+              "column": "attempt_no",
+              "on_delete": "NO ACTION",
+              "on_update": "NO ACTION",
+              "references_column": "attempt_no",
+              "references_table": "f03_command_outbox"
+            }
+          ],
+          "table": "f03_dispatch_attempt"
+        },
+        {
+          "columns": [
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "command_id",
+              "not_null": true,
+              "primary_key_position": 1
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "operation_id",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "resource_key",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "event_id",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "INTEGER",
+              "default_sql": null,
+              "name": "resolved",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "INTEGER",
+              "default_sql": null,
+              "name": "duplicate",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "linked_at_utc",
+              "not_null": true,
+              "primary_key_position": 0
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "command_id",
+              "on_delete": "NO ACTION",
+              "on_update": "NO ACTION",
+              "references_column": "command_id",
+              "references_table": "f03_command_ledger"
+            }
+          ],
+          "table": "f03_domain_link"
+        },
+        {
+          "columns": [
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "component",
+              "not_null": true,
+              "primary_key_position": 1
+            },
+            {
+              "declared_type": "INTEGER",
+              "default_sql": null,
+              "name": "schema_version",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "installed_at_utc",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "environment",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "trusted_high_water_utc",
+              "not_null": false,
+              "primary_key_position": 0
+            }
+          ],
+          "foreign_keys": [],
+          "table": "f03_ledger_meta"
+        },
+        {
+          "columns": [
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "receipt_id",
+              "not_null": true,
+              "primary_key_position": 1
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "kind",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "command_id",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "command_sha256",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "payload_json",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "payload_sha256",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "received_at_utc",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "INTEGER",
+              "default_sql": null,
+              "name": "applied",
+              "not_null": true,
+              "primary_key_position": 0
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "command_id",
+              "on_delete": "NO ACTION",
+              "on_update": "NO ACTION",
+              "references_column": "command_id",
+              "references_table": "f03_command_ledger"
+            }
+          ],
+          "table": "f03_operation_inbox"
+        },
+        {
+          "columns": [
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "request_id",
+              "not_null": true,
+              "primary_key_position": 1
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "environment",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "resource_key",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "event_id",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "domain_operation_id",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "INTEGER",
+              "default_sql": null,
+              "name": "domain_operation_version",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "REAL",
+              "default_sql": null,
+              "name": "authorized_runtime_s",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "authorization_json",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "command_id",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "expires_at_utc",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "abandoned_at_utc",
+              "not_null": false,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "state",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "created_at_utc",
+              "not_null": true,
+              "primary_key_position": 0
+            },
+            {
+              "declared_type": "TEXT",
+              "default_sql": null,
+              "name": "updated_at_utc",
+              "not_null": true,
+              "primary_key_position": 0
+            }
+          ],
+          "foreign_keys": [],
+          "table": "f03_preparation_intent"
+        }
+      ]
+    }
+  }
+}

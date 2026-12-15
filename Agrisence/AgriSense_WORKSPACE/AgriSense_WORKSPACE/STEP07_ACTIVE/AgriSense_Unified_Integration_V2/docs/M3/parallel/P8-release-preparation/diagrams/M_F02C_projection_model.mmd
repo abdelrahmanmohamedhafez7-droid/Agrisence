@@ -1,0 +1,11 @@
+erDiagram
+  NODE_LIVENESS ||--o{ EVALUATION_CYCLE : selected_by
+  CHANNEL_FRESHNESS ||--o{ EVALUATION_CYCLE : selected_by
+  POLICY_REGISTRY ||--o{ NODE_LIVENESS : qualifies
+  POLICY_REGISTRY ||--o{ CHANNEL_FRESHNESS : qualifies
+  DEVICE_CLAIM }o..|| NODE_LIVENESS : projected_from
+  NODE_LIVENESS { text environment PK text node_id PK text liveness }
+  CHANNEL_FRESHNESS { text channel_id PK text freshness }
+  EVALUATION_CYCLE { text cycle_id PK text outcome }
+  DEVICE_CLAIM { text claim_kind text authority }
+  POLICY_REGISTRY { text policy_id PK integer version }

@@ -1,0 +1,26 @@
+erDiagram
+  DEPLOYMENT ||--o{ TENANT : contains
+  TENANT ||--o{ PLOT : scopes
+  TENANT ||--o{ NODE : owns
+  NODE ||--o{ CREDENTIAL_REF : versions
+  NODE ||--o{ BINDING_REVISION : changes
+  NODE ||--o{ CHANNEL : declares
+  BINDING_REVISION ||--o{ CHANNEL_REVISION : configures
+  BINDING_REVISION ||--o{ RESOURCE_BINDING : maps
+  BINDING_REVISION ||--o{ CHANNEL_GRANT : grants
+  BINDING_REVISION ||--o{ NODE_GRANT : grants
+  BINDING_REVISION ||--o{ RESOURCE_GRANT : grants
+  NODE ||--o{ BOOT : boots
+  BOOT ||--o{ SESSION : sessions
+  BOOT ||--o{ STREAM_CURSOR : orders
+  BOOT ||--o{ EVENT : records
+  EVENT ||--o{ OBSERVATION : decodes
+  EVENT ||--o| HEARTBEAT : decodes
+  EVENT ||--o{ INGEST_ATTEMPT : receives
+  BOOT ||--o{ SEQUENCE_GAP : detects
+  NODE ||--o{ REGISTRY_AUDIT : audits
+  TENANT { text tenant_id PK }
+  NODE { text node_id PK }
+  EVENT { text event_id }
+  OBSERVATION { text measurement_type }
+  CHANNEL_REVISION { text declared_unit }

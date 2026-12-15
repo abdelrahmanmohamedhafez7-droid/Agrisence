@@ -1,0 +1,866 @@
+{
+  "baseline_commit": "629ea02f6af32b5ebeeaf288c84c258a7fed4a95",
+  "extraction": "AST decorator inventory; no import, OpenAPI construction or server startup",
+  "notes": [
+    "Only direct literal route decorators are included. Mounted disease routes are individually present as a separate app and only the explicit allow-listed path subset is appended by api/app.py; this static table does not infer middleware transfer.",
+    "Workflow router prefix is /api/v1/workflow in api/app.py; local route fragments are prefixed for readability.",
+    "Request/response schemas, authentication behavior, runtime reachability and success semantics must be reviewed at the handler lines; they are not inferred from path strings.",
+    "CP04 did not start API, broker, device or worker."
+  ],
+  "routes": [
+    {
+      "handler": "root",
+      "line": 441,
+      "method": "GET",
+      "module_source": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+      "path": "/",
+      "registration": "direct decorator; static source only",
+      "source": {
+        "blob": "3f06c080619ecc19c8b9220e908daebf52ed6cb3",
+        "bytes": 120634,
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+        "sha256": "8fb3ad2c70a9c22ec2a86f74dc744fcfe1187be9a2f7154abd9afbcbf20245be"
+      }
+    },
+    {
+      "handler": "unified_component_status",
+      "line": 2704,
+      "method": "GET",
+      "module_source": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+      "path": "/api/v1/components",
+      "registration": "direct decorator; static source only",
+      "source": {
+        "blob": "3f06c080619ecc19c8b9220e908daebf52ed6cb3",
+        "bytes": 120634,
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+        "sha256": "8fb3ad2c70a9c22ec2a86f74dc744fcfe1187be9a2f7154abd9afbcbf20245be"
+      }
+    },
+    {
+      "handler": "config",
+      "line": 499,
+      "method": "GET",
+      "module_source": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+      "path": "/api/v1/config",
+      "registration": "direct decorator; static source only",
+      "source": {
+        "blob": "3f06c080619ecc19c8b9220e908daebf52ed6cb3",
+        "bytes": 120634,
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+        "sha256": "8fb3ad2c70a9c22ec2a86f74dc744fcfe1187be9a2f7154abd9afbcbf20245be"
+      }
+    },
+    {
+      "handler": "run_cycle",
+      "line": 2399,
+      "method": "POST",
+      "module_source": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+      "path": "/api/v1/cycle",
+      "registration": "direct decorator; static source only",
+      "source": {
+        "blob": "3f06c080619ecc19c8b9220e908daebf52ed6cb3",
+        "bytes": 120634,
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+        "sha256": "8fb3ad2c70a9c22ec2a86f74dc744fcfe1187be9a2f7154abd9afbcbf20245be"
+      }
+    },
+    {
+      "handler": "health",
+      "line": 446,
+      "method": "GET",
+      "module_source": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+      "path": "/api/v1/health",
+      "registration": "direct decorator; static source only",
+      "source": {
+        "blob": "3f06c080619ecc19c8b9220e908daebf52ed6cb3",
+        "bytes": 120634,
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+        "sha256": "8fb3ad2c70a9c22ec2a86f74dc744fcfe1187be9a2f7154abd9afbcbf20245be"
+      }
+    },
+    {
+      "handler": "unified_integration_status",
+      "line": 2690,
+      "method": "GET",
+      "module_source": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+      "path": "/api/v1/integration/status",
+      "registration": "direct decorator; static source only",
+      "source": {
+        "blob": "3f06c080619ecc19c8b9220e908daebf52ed6cb3",
+        "bytes": 120634,
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+        "sha256": "8fb3ad2c70a9c22ec2a86f74dc744fcfe1187be9a2f7154abd9afbcbf20245be"
+      }
+    },
+    {
+      "handler": "iot_contracts",
+      "line": 488,
+      "method": "GET",
+      "module_source": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+      "path": "/api/v1/iot/contracts",
+      "registration": "direct decorator; static source only",
+      "source": {
+        "blob": "3f06c080619ecc19c8b9220e908daebf52ed6cb3",
+        "bytes": 120634,
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+        "sha256": "8fb3ad2c70a9c22ec2a86f74dc744fcfe1187be9a2f7154abd9afbcbf20245be"
+      }
+    },
+    {
+      "handler": "iot_status",
+      "line": 482,
+      "method": "GET",
+      "module_source": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+      "path": "/api/v1/iot/status",
+      "registration": "direct decorator; static source only",
+      "source": {
+        "blob": "3f06c080619ecc19c8b9220e908daebf52ed6cb3",
+        "bytes": 120634,
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+        "sha256": "8fb3ad2c70a9c22ec2a86f74dc744fcfe1187be9a2f7154abd9afbcbf20245be"
+      }
+    },
+    {
+      "handler": "record_confirmed_irrigation",
+      "line": 775,
+      "method": "POST",
+      "module_source": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+      "path": "/api/v1/irrigation/confirmed-dose",
+      "registration": "direct decorator; static source only",
+      "source": {
+        "blob": "3f06c080619ecc19c8b9220e908daebf52ed6cb3",
+        "bytes": 120634,
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+        "sha256": "8fb3ad2c70a9c22ec2a86f74dc744fcfe1187be9a2f7154abd9afbcbf20245be"
+      }
+    },
+    {
+      "handler": "get_irrigation_state",
+      "line": 820,
+      "method": "GET",
+      "module_source": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+      "path": "/api/v1/irrigation/state",
+      "registration": "direct decorator; static source only",
+      "source": {
+        "blob": "3f06c080619ecc19c8b9220e908daebf52ed6cb3",
+        "bytes": 120634,
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+        "sha256": "8fb3ad2c70a9c22ec2a86f74dc744fcfe1187be9a2f7154abd9afbcbf20245be"
+      }
+    },
+    {
+      "handler": "put_irrigation_state",
+      "line": 748,
+      "method": "PUT",
+      "module_source": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+      "path": "/api/v1/irrigation/state",
+      "registration": "direct decorator; static source only",
+      "source": {
+        "blob": "3f06c080619ecc19c8b9220e908daebf52ed6cb3",
+        "bytes": 120634,
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+        "sha256": "8fb3ad2c70a9c22ec2a86f74dc744fcfe1187be9a2f7154abd9afbcbf20245be"
+      }
+    },
+    {
+      "handler": "get_crop_model_registry",
+      "line": 585,
+      "method": "GET",
+      "module_source": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+      "path": "/api/v1/models/crops",
+      "registration": "direct decorator; static source only",
+      "source": {
+        "blob": "3f06c080619ecc19c8b9220e908daebf52ed6cb3",
+        "bytes": 120634,
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+        "sha256": "8fb3ad2c70a9c22ec2a86f74dc744fcfe1187be9a2f7154abd9afbcbf20245be"
+      }
+    },
+    {
+      "handler": "delete_crop_model",
+      "line": 566,
+      "method": "DELETE",
+      "module_source": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+      "path": "/api/v1/models/crops/{crop_id}",
+      "registration": "direct decorator; static source only",
+      "source": {
+        "blob": "3f06c080619ecc19c8b9220e908daebf52ed6cb3",
+        "bytes": 120634,
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+        "sha256": "8fb3ad2c70a9c22ec2a86f74dc744fcfe1187be9a2f7154abd9afbcbf20245be"
+      }
+    },
+    {
+      "handler": "upsert_crop_model",
+      "line": 549,
+      "method": "PUT",
+      "module_source": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+      "path": "/api/v1/models/crops/{crop_id}",
+      "registration": "direct decorator; static source only",
+      "source": {
+        "blob": "3f06c080619ecc19c8b9220e908daebf52ed6cb3",
+        "bytes": 120634,
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+        "sha256": "8fb3ad2c70a9c22ec2a86f74dc744fcfe1187be9a2f7154abd9afbcbf20245be"
+      }
+    },
+    {
+      "handler": "get_model_registry",
+      "line": 524,
+      "method": "GET",
+      "module_source": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+      "path": "/api/v1/models/registry",
+      "registration": "direct decorator; static source only",
+      "source": {
+        "blob": "3f06c080619ecc19c8b9220e908daebf52ed6cb3",
+        "bytes": 120634,
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+        "sha256": "8fb3ad2c70a9c22ec2a86f74dc744fcfe1187be9a2f7154abd9afbcbf20245be"
+      }
+    },
+    {
+      "handler": "reload_crop_models",
+      "line": 598,
+      "method": "POST",
+      "module_source": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+      "path": "/api/v1/models/reload",
+      "registration": "direct decorator; static source only",
+      "source": {
+        "blob": "3f06c080619ecc19c8b9220e908daebf52ed6cb3",
+        "bytes": 120634,
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+        "sha256": "8fb3ad2c70a9c22ec2a86f74dc744fcfe1187be9a2f7154abd9afbcbf20245be"
+      }
+    },
+    {
+      "handler": "evaluate_pre_planting",
+      "line": 667,
+      "method": "POST",
+      "module_source": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+      "path": "/api/v1/pre-planting/evaluate",
+      "registration": "direct decorator; static source only",
+      "source": {
+        "blob": "3f06c080619ecc19c8b9220e908daebf52ed6cb3",
+        "bytes": 120634,
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+        "sha256": "8fb3ad2c70a9c22ec2a86f74dc744fcfe1187be9a2f7154abd9afbcbf20245be"
+      }
+    },
+    {
+      "handler": "list_crops",
+      "line": 679,
+      "method": "GET",
+      "module_source": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+      "path": "/api/v1/profiles/crops",
+      "registration": "direct decorator; static source only",
+      "source": {
+        "blob": "3f06c080619ecc19c8b9220e908daebf52ed6cb3",
+        "bytes": 120634,
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+        "sha256": "8fb3ad2c70a9c22ec2a86f74dc744fcfe1187be9a2f7154abd9afbcbf20245be"
+      }
+    },
+    {
+      "handler": "delete_crop",
+      "line": 705,
+      "method": "DELETE",
+      "module_source": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+      "path": "/api/v1/profiles/crops/{crop_id}",
+      "registration": "direct decorator; static source only",
+      "source": {
+        "blob": "3f06c080619ecc19c8b9220e908daebf52ed6cb3",
+        "bytes": 120634,
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+        "sha256": "8fb3ad2c70a9c22ec2a86f74dc744fcfe1187be9a2f7154abd9afbcbf20245be"
+      }
+    },
+    {
+      "handler": "get_crop",
+      "line": 684,
+      "method": "GET",
+      "module_source": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+      "path": "/api/v1/profiles/crops/{crop_id}",
+      "registration": "direct decorator; static source only",
+      "source": {
+        "blob": "3f06c080619ecc19c8b9220e908daebf52ed6cb3",
+        "bytes": 120634,
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+        "sha256": "8fb3ad2c70a9c22ec2a86f74dc744fcfe1187be9a2f7154abd9afbcbf20245be"
+      }
+    },
+    {
+      "handler": "upsert_crop",
+      "line": 692,
+      "method": "PUT",
+      "module_source": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+      "path": "/api/v1/profiles/crops/{crop_id}",
+      "registration": "direct decorator; static source only",
+      "source": {
+        "blob": "3f06c080619ecc19c8b9220e908daebf52ed6cb3",
+        "bytes": 120634,
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+        "sha256": "8fb3ad2c70a9c22ec2a86f74dc744fcfe1187be9a2f7154abd9afbcbf20245be"
+      }
+    },
+    {
+      "handler": "reload_profiles",
+      "line": 719,
+      "method": "POST",
+      "module_source": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+      "path": "/api/v1/profiles/reload",
+      "registration": "direct decorator; static source only",
+      "source": {
+        "blob": "3f06c080619ecc19c8b9220e908daebf52ed6cb3",
+        "bytes": 120634,
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+        "sha256": "8fb3ad2c70a9c22ec2a86f74dc744fcfe1187be9a2f7154abd9afbcbf20245be"
+      }
+    },
+    {
+      "handler": "get_api_providers",
+      "line": 519,
+      "method": "GET",
+      "module_source": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+      "path": "/api/v1/providers",
+      "registration": "direct decorator; static source only",
+      "source": {
+        "blob": "3f06c080619ecc19c8b9220e908daebf52ed6cb3",
+        "bytes": 120634,
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+        "sha256": "8fb3ad2c70a9c22ec2a86f74dc744fcfe1187be9a2f7154abd9afbcbf20245be"
+      }
+    },
+    {
+      "handler": "get_pump_simulation_accounting",
+      "line": 996,
+      "method": "GET",
+      "module_source": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+      "path": "/api/v1/pump-simulation/accounting",
+      "registration": "direct decorator; static source only",
+      "source": {
+        "blob": "3f06c080619ecc19c8b9220e908daebf52ed6cb3",
+        "bytes": 120634,
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+        "sha256": "8fb3ad2c70a9c22ec2a86f74dc744fcfe1187be9a2f7154abd9afbcbf20245be"
+      }
+    },
+    {
+      "handler": "list_pump_simulation_operations",
+      "line": 989,
+      "method": "GET",
+      "module_source": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+      "path": "/api/v1/pump-simulation/operations",
+      "registration": "direct decorator; static source only",
+      "source": {
+        "blob": "3f06c080619ecc19c8b9220e908daebf52ed6cb3",
+        "bytes": 120634,
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+        "sha256": "8fb3ad2c70a9c22ec2a86f74dc744fcfe1187be9a2f7154abd9afbcbf20245be"
+      }
+    },
+    {
+      "handler": "create_pump_simulation_operation",
+      "line": 872,
+      "method": "POST",
+      "module_source": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+      "path": "/api/v1/pump-simulation/operations",
+      "registration": "direct decorator; static source only",
+      "source": {
+        "blob": "3f06c080619ecc19c8b9220e908daebf52ed6cb3",
+        "bytes": 120634,
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+        "sha256": "8fb3ad2c70a9c22ec2a86f74dc744fcfe1187be9a2f7154abd9afbcbf20245be"
+      }
+    },
+    {
+      "handler": "get_pump_simulation_operation",
+      "line": 976,
+      "method": "GET",
+      "module_source": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+      "path": "/api/v1/pump-simulation/operations/{operation_id}",
+      "registration": "direct decorator; static source only",
+      "source": {
+        "blob": "3f06c080619ecc19c8b9220e908daebf52ed6cb3",
+        "bytes": 120634,
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+        "sha256": "8fb3ad2c70a9c22ec2a86f74dc744fcfe1187be9a2f7154abd9afbcbf20245be"
+      }
+    },
+    {
+      "handler": "record_pump_simulation_transition",
+      "line": 931,
+      "method": "POST",
+      "module_source": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+      "path": "/api/v1/pump-simulation/operations/{operation_id}/transitions",
+      "registration": "direct decorator; static source only",
+      "source": {
+        "blob": "3f06c080619ecc19c8b9220e908daebf52ed6cb3",
+        "bytes": 120634,
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+        "sha256": "8fb3ad2c70a9c22ec2a86f74dc744fcfe1187be9a2f7154abd9afbcbf20245be"
+      }
+    },
+    {
+      "handler": "clear_readings",
+      "line": 2659,
+      "method": "DELETE",
+      "module_source": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+      "path": "/api/v1/readings",
+      "registration": "direct decorator; static source only",
+      "source": {
+        "blob": "3f06c080619ecc19c8b9220e908daebf52ed6cb3",
+        "bytes": 120634,
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+        "sha256": "8fb3ad2c70a9c22ec2a86f74dc744fcfe1187be9a2f7154abd9afbcbf20245be"
+      }
+    },
+    {
+      "handler": "add_reading",
+      "line": 2278,
+      "method": "POST",
+      "module_source": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+      "path": "/api/v1/readings",
+      "registration": "direct decorator; static source only",
+      "source": {
+        "blob": "3f06c080619ecc19c8b9220e908daebf52ed6cb3",
+        "bytes": 120634,
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+        "sha256": "8fb3ad2c70a9c22ec2a86f74dc744fcfe1187be9a2f7154abd9afbcbf20245be"
+      }
+    },
+    {
+      "handler": "add_readings_batch",
+      "line": 2289,
+      "method": "POST",
+      "module_source": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+      "path": "/api/v1/readings/batch",
+      "registration": "direct decorator; static source only",
+      "source": {
+        "blob": "3f06c080619ecc19c8b9220e908daebf52ed6cb3",
+        "bytes": 120634,
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+        "sha256": "8fb3ad2c70a9c22ec2a86f74dc744fcfe1187be9a2f7154abd9afbcbf20245be"
+      }
+    },
+    {
+      "handler": "evaluate_disease_rule_only",
+      "line": 2682,
+      "method": "POST",
+      "module_source": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+      "path": "/api/v1/rules/5/evaluate",
+      "registration": "direct decorator; static source only",
+      "source": {
+        "blob": "3f06c080619ecc19c8b9220e908daebf52ed6cb3",
+        "bytes": 120634,
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+        "sha256": "8fb3ad2c70a9c22ec2a86f74dc744fcfe1187be9a2f7154abd9afbcbf20245be"
+      }
+    },
+    {
+      "handler": "get_feature_mapping",
+      "line": 616,
+      "method": "GET",
+      "module_source": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+      "path": "/api/v1/sensors/mapping",
+      "registration": "direct decorator; static source only",
+      "source": {
+        "blob": "3f06c080619ecc19c8b9220e908daebf52ed6cb3",
+        "bytes": 120634,
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+        "sha256": "8fb3ad2c70a9c22ec2a86f74dc744fcfe1187be9a2f7154abd9afbcbf20245be"
+      }
+    },
+    {
+      "handler": "get_sensor_registry",
+      "line": 611,
+      "method": "GET",
+      "module_source": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+      "path": "/api/v1/sensors/registry",
+      "registration": "direct decorator; static source only",
+      "source": {
+        "blob": "3f06c080619ecc19c8b9220e908daebf52ed6cb3",
+        "bytes": 120634,
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+        "sha256": "8fb3ad2c70a9c22ec2a86f74dc744fcfe1187be9a2f7154abd9afbcbf20245be"
+      }
+    },
+    {
+      "handler": "delete_sensor",
+      "line": 635,
+      "method": "DELETE",
+      "module_source": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+      "path": "/api/v1/sensors/registry/{sensor_id}",
+      "registration": "direct decorator; static source only",
+      "source": {
+        "blob": "3f06c080619ecc19c8b9220e908daebf52ed6cb3",
+        "bytes": 120634,
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+        "sha256": "8fb3ad2c70a9c22ec2a86f74dc744fcfe1187be9a2f7154abd9afbcbf20245be"
+      }
+    },
+    {
+      "handler": "upsert_sensor",
+      "line": 621,
+      "method": "PUT",
+      "module_source": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+      "path": "/api/v1/sensors/registry/{sensor_id}",
+      "registration": "direct decorator; static source only",
+      "source": {
+        "blob": "3f06c080619ecc19c8b9220e908daebf52ed6cb3",
+        "bytes": 120634,
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+        "sha256": "8fb3ad2c70a9c22ec2a86f74dc744fcfe1187be9a2f7154abd9afbcbf20245be"
+      }
+    },
+    {
+      "handler": "reload_sensor_configuration",
+      "line": 650,
+      "method": "POST",
+      "module_source": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+      "path": "/api/v1/sensors/reload",
+      "registration": "direct decorator; static source only",
+      "source": {
+        "blob": "3f06c080619ecc19c8b9220e908daebf52ed6cb3",
+        "bytes": 120634,
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+        "sha256": "8fb3ad2c70a9c22ec2a86f74dc744fcfe1187be9a2f7154abd9afbcbf20245be"
+      }
+    },
+    {
+      "handler": "evaluate_vent_simulation",
+      "line": 1925,
+      "method": "POST",
+      "module_source": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+      "path": "/api/v1/vent-simulation/evaluate",
+      "registration": "direct decorator; static source only",
+      "source": {
+        "blob": "3f06c080619ecc19c8b9220e908daebf52ed6cb3",
+        "bytes": 120634,
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+        "sha256": "8fb3ad2c70a9c22ec2a86f74dc744fcfe1187be9a2f7154abd9afbcbf20245be"
+      }
+    },
+    {
+      "handler": "initialize_vent_simulation",
+      "line": 1903,
+      "method": "POST",
+      "module_source": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+      "path": "/api/v1/vent-simulation/initialize",
+      "registration": "direct decorator; static source only",
+      "source": {
+        "blob": "3f06c080619ecc19c8b9220e908daebf52ed6cb3",
+        "bytes": 120634,
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+        "sha256": "8fb3ad2c70a9c22ec2a86f74dc744fcfe1187be9a2f7154abd9afbcbf20245be"
+      }
+    },
+    {
+      "handler": "create_vent_simulation_operation",
+      "line": 1965,
+      "method": "POST",
+      "module_source": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+      "path": "/api/v1/vent-simulation/operations",
+      "registration": "direct decorator; static source only",
+      "source": {
+        "blob": "3f06c080619ecc19c8b9220e908daebf52ed6cb3",
+        "bytes": 120634,
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+        "sha256": "8fb3ad2c70a9c22ec2a86f74dc744fcfe1187be9a2f7154abd9afbcbf20245be"
+      }
+    },
+    {
+      "handler": "get_vent_simulation_operation",
+      "line": 2091,
+      "method": "GET",
+      "module_source": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+      "path": "/api/v1/vent-simulation/operations/{operation_id}",
+      "registration": "direct decorator; static source only",
+      "source": {
+        "blob": "3f06c080619ecc19c8b9220e908daebf52ed6cb3",
+        "bytes": 120634,
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+        "sha256": "8fb3ad2c70a9c22ec2a86f74dc744fcfe1187be9a2f7154abd9afbcbf20245be"
+      }
+    },
+    {
+      "handler": "observe_vent_operation_safety",
+      "line": 2070,
+      "method": "POST",
+      "module_source": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+      "path": "/api/v1/vent-simulation/operations/{operation_id}/safety",
+      "registration": "direct decorator; static source only",
+      "source": {
+        "blob": "3f06c080619ecc19c8b9220e908daebf52ed6cb3",
+        "bytes": 120634,
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+        "sha256": "8fb3ad2c70a9c22ec2a86f74dc744fcfe1187be9a2f7154abd9afbcbf20245be"
+      }
+    },
+    {
+      "handler": "transition_vent_simulation_operation",
+      "line": 2000,
+      "method": "POST",
+      "module_source": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+      "path": "/api/v1/vent-simulation/operations/{operation_id}/transitions",
+      "registration": "direct decorator; static source only",
+      "source": {
+        "blob": "3f06c080619ecc19c8b9220e908daebf52ed6cb3",
+        "bytes": 120634,
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+        "sha256": "8fb3ad2c70a9c22ec2a86f74dc744fcfe1187be9a2f7154abd9afbcbf20245be"
+      }
+    },
+    {
+      "handler": "list_vent_overrides",
+      "line": 2215,
+      "method": "GET",
+      "module_source": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+      "path": "/api/v1/vent-simulation/overrides",
+      "registration": "direct decorator; static source only",
+      "source": {
+        "blob": "3f06c080619ecc19c8b9220e908daebf52ed6cb3",
+        "bytes": 120634,
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+        "sha256": "8fb3ad2c70a9c22ec2a86f74dc744fcfe1187be9a2f7154abd9afbcbf20245be"
+      }
+    },
+    {
+      "handler": "activate_vent_override",
+      "line": 2142,
+      "method": "POST",
+      "module_source": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+      "path": "/api/v1/vent-simulation/overrides",
+      "registration": "direct decorator; static source only",
+      "source": {
+        "blob": "3f06c080619ecc19c8b9220e908daebf52ed6cb3",
+        "bytes": 120634,
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+        "sha256": "8fb3ad2c70a9c22ec2a86f74dc744fcfe1187be9a2f7154abd9afbcbf20245be"
+      }
+    },
+    {
+      "handler": "get_vent_override",
+      "line": 2187,
+      "method": "GET",
+      "module_source": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+      "path": "/api/v1/vent-simulation/overrides/{override_id}",
+      "registration": "direct decorator; static source only",
+      "source": {
+        "blob": "3f06c080619ecc19c8b9220e908daebf52ed6cb3",
+        "bytes": 120634,
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+        "sha256": "8fb3ad2c70a9c22ec2a86f74dc744fcfe1187be9a2f7154abd9afbcbf20245be"
+      }
+    },
+    {
+      "handler": "release_vent_override",
+      "line": 2165,
+      "method": "POST",
+      "module_source": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+      "path": "/api/v1/vent-simulation/overrides/{override_id}/release",
+      "registration": "direct decorator; static source only",
+      "source": {
+        "blob": "3f06c080619ecc19c8b9220e908daebf52ed6cb3",
+        "bytes": 120634,
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+        "sha256": "8fb3ad2c70a9c22ec2a86f74dc744fcfe1187be9a2f7154abd9afbcbf20245be"
+      }
+    },
+    {
+      "handler": "get_vent_simulation_state",
+      "line": 2120,
+      "method": "GET",
+      "module_source": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+      "path": "/api/v1/vent-simulation/state",
+      "registration": "direct decorator; static source only",
+      "source": {
+        "blob": "3f06c080619ecc19c8b9220e908daebf52ed6cb3",
+        "bytes": 120634,
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+        "sha256": "8fb3ad2c70a9c22ec2a86f74dc744fcfe1187be9a2f7154abd9afbcbf20245be"
+      }
+    },
+    {
+      "handler": "workflow_active_dependencies",
+      "line": 2728,
+      "method": "GET",
+      "module_source": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+      "path": "/api/v1/workflow/dependencies",
+      "registration": "direct decorator; static source only",
+      "source": {
+        "blob": "3f06c080619ecc19c8b9220e908daebf52ed6cb3",
+        "bytes": 120634,
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+        "sha256": "8fb3ad2c70a9c22ec2a86f74dc744fcfe1187be9a2f7154abd9afbcbf20245be"
+      }
+    },
+    {
+      "handler": "read_workflow_plan",
+      "line": 2723,
+      "method": "GET",
+      "module_source": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+      "path": "/api/v1/workflow/plan",
+      "registration": "direct decorator; static source only",
+      "source": {
+        "blob": "3f06c080619ecc19c8b9220e908daebf52ed6cb3",
+        "bytes": 120634,
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+        "sha256": "8fb3ad2c70a9c22ec2a86f74dc744fcfe1187be9a2f7154abd9afbcbf20245be"
+      }
+    },
+    {
+      "handler": "legacy_disease_health",
+      "line": 465,
+      "method": "GET",
+      "module_source": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+      "path": "/health",
+      "registration": "direct decorator; static source only",
+      "source": {
+        "blob": "3f06c080619ecc19c8b9220e908daebf52ed6cb3",
+        "bytes": 120634,
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+        "sha256": "8fb3ad2c70a9c22ec2a86f74dc744fcfe1187be9a2f7154abd9afbcbf20245be"
+      }
+    },
+    {
+      "handler": "evaluate_workflow",
+      "line": 1406,
+      "method": "POST",
+      "module_source": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/unified_workflow.py",
+      "path": "/api/v1/workflow/evaluate",
+      "registration": "direct decorator; static source only",
+      "source": {
+        "blob": "448f4a6886b82eeddbf38cc2b6f895c36f25c849",
+        "bytes": 86235,
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/unified_workflow.py",
+        "sha256": "21f036b97bb7352347fb691256506f1586dffb750c8446b3cea9d4a5923118ad"
+      }
+    },
+    {
+      "handler": "monitor_with_optional_image",
+      "line": 1419,
+      "method": "POST",
+      "module_source": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/unified_workflow.py",
+      "path": "/api/v1/workflow/monitor",
+      "registration": "direct decorator; static source only",
+      "source": {
+        "blob": "448f4a6886b82eeddbf38cc2b6f895c36f25c849",
+        "bytes": 86235,
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/unified_workflow.py",
+        "sha256": "21f036b97bb7352347fb691256506f1586dffb750c8446b3cea9d4a5923118ad"
+      }
+    },
+    {
+      "handler": "components",
+      "line": 49,
+      "method": "GET",
+      "module_source": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/agrisense/api.py",
+      "path": "/api/v1/components",
+      "registration": "direct decorator; static source only",
+      "source": {
+        "blob": "e9c8084498353f2f21e910a047a6fd201c714136",
+        "bytes": 6412,
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/agrisense/api.py",
+        "sha256": "4142d3052fd316f243e6c303075781fdee6682801eb7edea9cb397b638d0c8b4"
+      }
+    },
+    {
+      "handler": "disease_predict",
+      "line": 67,
+      "method": "POST",
+      "module_source": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/agrisense/api.py",
+      "path": "/api/v1/disease/predict",
+      "registration": "direct decorator; static source only",
+      "source": {
+        "blob": "e9c8084498353f2f21e910a047a6fd201c714136",
+        "bytes": 6412,
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/agrisense/api.py",
+        "sha256": "4142d3052fd316f243e6c303075781fdee6682801eb7edea9cb397b638d0c8b4"
+      }
+    },
+    {
+      "handler": "coverage",
+      "line": 53,
+      "method": "GET",
+      "module_source": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/agrisense/api.py",
+      "path": "/api/v1/guidance/coverage",
+      "registration": "direct decorator; static source only",
+      "source": {
+        "blob": "e9c8084498353f2f21e910a047a6fd201c714136",
+        "bytes": 6412,
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/agrisense/api.py",
+        "sha256": "4142d3052fd316f243e6c303075781fdee6682801eb7edea9cb397b638d0c8b4"
+      }
+    },
+    {
+      "handler": "get_image_guidance",
+      "line": 58,
+      "method": "GET",
+      "module_source": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/agrisense/api.py",
+      "path": "/api/v1/image-guidance/{crop_type}",
+      "registration": "direct decorator; static source only",
+      "source": {
+        "blob": "e9c8084498353f2f21e910a047a6fd201c714136",
+        "bytes": 6412,
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/agrisense/api.py",
+        "sha256": "4142d3052fd316f243e6c303075781fdee6682801eb7edea9cb397b638d0c8b4"
+      }
+    },
+    {
+      "handler": "models",
+      "line": 45,
+      "method": "GET",
+      "module_source": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/agrisense/api.py",
+      "path": "/api/v1/models",
+      "registration": "direct decorator; static source only",
+      "source": {
+        "blob": "e9c8084498353f2f21e910a047a6fd201c714136",
+        "bytes": 6412,
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/agrisense/api.py",
+        "sha256": "4142d3052fd316f243e6c303075781fdee6682801eb7edea9cb397b638d0c8b4"
+      }
+    },
+    {
+      "handler": "rule_evaluate",
+      "line": 104,
+      "method": "POST",
+      "module_source": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/agrisense/api.py",
+      "path": "/api/v1/rules/{rule_number}/evaluate",
+      "registration": "direct decorator; static source only",
+      "source": {
+        "blob": "e9c8084498353f2f21e910a047a6fd201c714136",
+        "bytes": 6412,
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/agrisense/api.py",
+        "sha256": "4142d3052fd316f243e6c303075781fdee6682801eb7edea9cb397b638d0c8b4"
+      }
+    },
+    {
+      "handler": "simulation_evaluate",
+      "line": 116,
+      "method": "POST",
+      "module_source": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/agrisense/api.py",
+      "path": "/api/v1/simulation/evaluate",
+      "registration": "direct decorator; static source only",
+      "source": {
+        "blob": "e9c8084498353f2f21e910a047a6fd201c714136",
+        "bytes": 6412,
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/agrisense/api.py",
+        "sha256": "4142d3052fd316f243e6c303075781fdee6682801eb7edea9cb397b638d0c8b4"
+      }
+    },
+    {
+      "handler": "health",
+      "line": 38,
+      "method": "GET",
+      "module_source": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/agrisense/api.py",
+      "path": "/health",
+      "registration": "direct decorator; static source only",
+      "source": {
+        "blob": "e9c8084498353f2f21e910a047a6fd201c714136",
+        "bytes": 6412,
+        "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/agrisense/api.py",
+        "sha256": "4142d3052fd316f243e6c303075781fdee6682801eb7edea9cb397b638d0c8b4"
+      }
+    }
+  ]
+}

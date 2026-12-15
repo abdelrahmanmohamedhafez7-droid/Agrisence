@@ -1,0 +1,24 @@
+flowchart LR
+  Client[External Flutter client<br/>historical handoff; not live-integrated] -. proposed REST .-> API[FastAPI backend<br/>source implemented]
+  GUI[P3 engineering GUI<br/>bounded MOCK evidence] -. proposed same REST .-> API
+  Firmware[P4 embedded handoff<br/>development contract] -. proposed MQTT / HTTPS .-> Ingress[F02 / F04 ingress<br/>isolated source and lane evidence]
+  API --> Domain[Workflow and domain services]
+  Domain --> Rules[Rule registry and advisory rules]
+  Domain --> Models[Versioned model registries]
+  Domain --> Store[Backend SQLite persistence code<br/>engine owner decision]
+  Ingress --> IoTStore[F02 / F03 isolated stores<br/>not backend schema]
+  Domain -. future G02-G04 .-> Workers[Autonomous jobs / camera / alerts<br/>integration pending]
+  Workers -. intended .-> Store
+  Rules --> Advisory[Advisory response / history]
+  Models --> Advisory
+  subgraph Authority[Decision and trust authority]
+    Server[Backend registries, policy and scoped persistence]
+  end
+  Server -. owns domain decision .-> Domain
+  Physical[Real pump / windows / devices] -. NOT connected or authorized .-> Firmware
+  classDef implemented fill:#d8f3dc,stroke:#287d3c,color:#123
+  classDef accepted fill:#dbeafe,stroke:#2563eb,color:#123
+  classDef pending fill:#fff1cc,stroke:#b7791f,color:#123
+  class API,Domain,Rules,Models,Store implemented
+  class Ingress,IoTStore accepted
+  class Client,GUI,Firmware,Workers,Physical pending

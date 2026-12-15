@@ -1,0 +1,16 @@
+stateDiagram-v2
+  [*] --> RequestAccepted: current API/source service call
+  RequestAccepted --> DurableJob: proposed G02 durable job store
+  DurableJob --> Claimed: atomic lease / idempotency, future integration
+  Claimed --> Running: worker independent of Flutter/Swagger
+  Running --> Completed: durable result + evidence
+  Running --> Retryable: classified transient error
+  Retryable --> Claimed: bounded retry / lease recovery
+  Running --> Failed: permanent or exhausted error
+  Claimed --> Unknown: process dies after external effect boundary
+  Unknown --> Reconciled: reconcile with domain ledger; never assume no effect
+  note right of DurableJob
+    Source contains F02-C projection worker and F03 outbox mechanisms.
+    No accepted general-purpose production scheduler/job queue exists here.
+    G02 integration and independent operation remain pending.
+  end note

@@ -1,0 +1,26 @@
+flowchart LR
+  Flutter[Flutter client<br/>external team] -. versioned API .-> Edge[Authenticated API boundary<br/>proposed Central integration]
+  GUI[Engineering GUI / simulator<br/>P3 mock; actual backend conformance pending] -. same contract .-> Edge
+  Device[Main node] -. F01 / F04 transport .-> Gateway[Approved TLS/ACL broker or HTTPS gateway<br/>F04/F05 integration pending]
+  Camera[Camera node] -. capture contract .-> Gateway
+  Edge --> Workflow[Backend workflow and domain services<br/>single policy authority]
+  Gateway --> Ingress[Canonical identity, scope, replay and schema admission]
+  Ingress --> Workflow
+  Workflow --> Rules[Rules 1-5 with versioned registry]
+  Workflow --> Models[Supported real model registry]
+  Workflow --> DomainDB[Owner-approved authoritative domain storage]
+  Workflow --> Queue[Durable job/outbox boundary<br/>G02/G03/G04 pending]
+  Queue --> Worker[Client-independent workers]
+  Worker --> CameraReceipt[Durable image receipt then inference]
+  Worker --> Alerts[Incident / delivery state]
+  Worker --> DomainDB
+  Workflow --> Operation[Requested -> authorized -> dispatched -> ack -> result]
+  Operation --> Ledger[F03 authority / outbox / inbox integration]
+  Ledger --> Ingress
+  Operation -. no inference .-> Physical[Physical effect only after commissioning and independent safeguards]
+  classDef implemented fill:#d8f3dc,stroke:#287d3c
+  classDef bounded fill:#dbeafe,stroke:#2563eb
+  classDef proposed fill:#fff1cc,stroke:#b7791f,stroke-dasharray:5 5
+  class Workflow,Rules,Models implemented
+  class Ingress,Ledger bounded
+  class Flutter,GUI,Edge,Device,Camera,Gateway,DomainDB,Queue,Worker,CameraReceipt,Alerts,Operation,Physical proposed

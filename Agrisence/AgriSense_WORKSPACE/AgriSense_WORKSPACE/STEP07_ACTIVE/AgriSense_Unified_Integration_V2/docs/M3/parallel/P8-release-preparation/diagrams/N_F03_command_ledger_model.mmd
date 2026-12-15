@@ -1,0 +1,15 @@
+erDiagram
+  COMMAND_LEDGER ||--o{ COMMAND_OUTBOX : dispatches
+  COMMAND_LEDGER ||--o{ DISPATCH_ATTEMPT : records
+  COMMAND_LEDGER ||--o| DOMAIN_LINK : reconciles
+  COMMAND_LEDGER ||--o{ OPERATION_INBOX : receives
+  CURRENT_AUTHORITY ||--o{ COMMAND_LEDGER : bounds
+  PREPARATION_INTENT ||--o| COMMAND_LEDGER : authorizes
+  LEDGER_META ||--o{ COMMAND_LEDGER : scopes
+  COMMAND_LEDGER { text command_id PK text request_id text disposition }
+  COMMAND_OUTBOX { text command_id PK integer attempt_no PK text state }
+  DISPATCH_ATTEMPT { text command_id PK integer attempt_no PK text decision }
+  OPERATION_INBOX { text receipt_id PK text kind text payload_sha256 }
+  CURRENT_AUTHORITY { text node_id text authority_revision }
+  PREPARATION_INTENT { text request_id PK text state }
+  LEDGER_META { text component PK text environment }

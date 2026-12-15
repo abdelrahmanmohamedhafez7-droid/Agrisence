@@ -1,0 +1,193 @@
+{
+  "baseline_commit": "629ea02f6af32b5ebeeaf288c84c258a7fed4a95",
+  "evidence_boundary": "Exact tree entry and blob IDs are immutable Git object identities; SHA-256 and byte counts are independently computed from git show HEAD:path. This records source identity only, not execution or claim correctness.",
+  "sources": [
+    {
+      "blob": "3f06c080619ecc19c8b9220e908daebf52ed6cb3",
+      "bytes": 120634,
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/app.py",
+      "sha256": "8fb3ad2c70a9c22ec2a86f74dc744fcfe1187be9a2f7154abd9afbcbf20245be"
+    },
+    {
+      "blob": "448f4a6886b82eeddbf38cc2b6f895c36f25c849",
+      "bytes": 86235,
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/api/unified_workflow.py",
+      "sha256": "21f036b97bb7352347fb691256506f1586dffb750c8446b3cea9d4a5923118ad"
+    },
+    {
+      "blob": "06752ec2a9a58bff44fad4feac47332d6b0bd448",
+      "bytes": 4557,
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/services/workflow_graph.py",
+      "sha256": "53b7a3547c06c042928e4c2f8705c9bf4760bb93b3bc2c997420a6761680414c"
+    },
+    {
+      "blob": "78699d1d2da93a4d07b05ec379962a2fb3f84e06",
+      "bytes": 2301,
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/config/workflow_graph.json",
+      "sha256": "1ff2c55ce6beb966ebb9bf534066628e8c582ef8c1b69b3b43f03ed42512c49e"
+    },
+    {
+      "blob": "16b7244c8cbc435d286ceb15c30685a6c914d816",
+      "bytes": 13025,
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/services/core_component_registry.py",
+      "sha256": "1023e21c7273e22de5e9eafadc7309ec26d8887295a0fd1e54d7536c62a22d28"
+    },
+    {
+      "blob": "b98d2878dbb8a00b727783469f5f47680b8e290f",
+      "bytes": 3001,
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/config/core_component_registry.json",
+      "sha256": "f3e2ebe7ea5e1e6d58ebfa6b4df7a07373480fc124594815f32f9635026c891b"
+    },
+    {
+      "blob": "3e50ac8dfe0ece2c443882b0e24eb4c249f0e884",
+      "bytes": 4394,
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/agrisense/component_registry.py",
+      "sha256": "44b52c08a542704fc9c9f2a50209c03baa97369f915da7f83661a97000bcc7f3"
+    },
+    {
+      "blob": "098a8d959419dadabd4dc414c0f706902266aa24",
+      "bytes": 16746,
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/agrisense/component_lifecycle.py",
+      "sha256": "0b5f08bb9d1f108522dcf73e04639d6120b718e87c60ebc25e9ac05b86c2f6dc"
+    },
+    {
+      "blob": "c0990f68910af5966cb5689d403d1f5eee18327a",
+      "bytes": 3659,
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/agrisense/registry.py",
+      "sha256": "029d485ecf62c5adbb0cfc60ee27be36c07f2c99038bdeb4e66cff496fb67af4"
+    },
+    {
+      "blob": "0b002bfc617017c78a62a191ca0b6881887b97ac",
+      "bytes": 2514,
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/model_registry.json",
+      "sha256": "293a96280fc05aacbd3383640ad7ff40878654a10c75a8c222a1ef42f6b2bab8"
+    },
+    {
+      "blob": "c833c5e5ee55de09a30f282265344fb6b8f79b90",
+      "bytes": 612,
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/config/crop_models.json",
+      "sha256": "6963a26342df6f1d1cab41a0a7889be4f399820d97057954d9560ff8851104f3"
+    },
+    {
+      "blob": "a6f6b0967739688fa347caddb807e300f1787d28",
+      "bytes": 2113,
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/config/sensors_registry.json",
+      "sha256": "52b7e4ddc51e5977f0318a8078295a4faef5fb36b9e82d32089d57231d91b72c"
+    },
+    {
+      "blob": "33b3d6330de56f6df14e97790a25e30c21a0f45f",
+      "bytes": 32912,
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f01_contracts.py",
+      "sha256": "2798037d7aad2626723f629da272a2e69f1ff33de180b95a8661a8f9b0a58452"
+    },
+    {
+      "blob": "6cc8bef382b91b583f295f1449488cb0dea3a45c",
+      "bytes": 28547,
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f02_schema.py",
+      "sha256": "527def199f1aa4b752b7955be7fe8842f213b80b3e322f847a70320047ef97c3"
+    },
+    {
+      "blob": "844c43acc52f9a2eabd18f9e79a4b569f92e823a",
+      "bytes": 26380,
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f02_registry.py",
+      "sha256": "82b544fafa2cc1f11752a9fceba2a5a96ce53b5c1e604b96ca794b1062ae7021"
+    },
+    {
+      "blob": "aa5e130f055ec3cd702a89a9c9f4a67f3249c2ba",
+      "bytes": 12234,
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f02c_schema.py",
+      "sha256": "dadc2dbc3ba3ff8387694ce6a2d9bd958629a120ad33791b8692eceaf68b78dc"
+    },
+    {
+      "blob": "a047b0bbe9e80be41ef72931ce1d8cb29d0827e3",
+      "bytes": 24837,
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f02c_worker.py",
+      "sha256": "e4a537968b6de9dc485b936673cb4d77efb53f91eb951f3bdefde0df5c71c417"
+    },
+    {
+      "blob": "076f9773d4ff9afdd050f250f118ee499b5c8883",
+      "bytes": 63419,
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f03_schema.py",
+      "sha256": "6e49a1edcc5bc84d392b6417f819ae7f4ee0f011f3ba24d7f1b3c170113e8eae"
+    },
+    {
+      "blob": "a297c66a00dbf0137d5749da6574745f1cfafae5",
+      "bytes": 36999,
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f03_outbox.py",
+      "sha256": "380c5835071fa74b616458e723721464cf4298e889554e8e02b84547f116daa0"
+    },
+    {
+      "blob": "91ac0906f71bc7c5402fa2feab2bbcc7835cd507",
+      "bytes": 20774,
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_transport.py",
+      "sha256": "bae17f345f0e7644c1a57241823cbc38012221dd241bcb2d31f2d885d58a9f67"
+    },
+    {
+      "blob": "d6555e2cee58485ed1cf9aa6b4ac704de0c3bb22",
+      "bytes": 34723,
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_runtime.py",
+      "sha256": "f8d4a823dc2dcaffb6354cf7161bcdb0877d314249b153a69399bbfbf3ce7aeb"
+    },
+    {
+      "blob": "b84872b5ded4b5f9669c0be8153eebf3459d6403",
+      "bytes": 53938,
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_main_node.py",
+      "sha256": "7c8f1e12ab79528712afb893b6dd39c610587914b433e23e2ad4ccd062e9ba4d"
+    },
+    {
+      "blob": "5dd07a894b0df2278c4438da5daa951b49d779db",
+      "bytes": 13461,
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/iot/f04_camera_node.py",
+      "sha256": "7d2fc2e7fc277bc4f54e39ba5515c1c21f57094abb4868729c6b949328833e91"
+    },
+    {
+      "blob": "18cba2a37597fe061242392793b1277768287f76",
+      "bytes": 69044,
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/services/persistence.py",
+      "sha256": "6e13f02d92180180ffd7352f9ec71cff7c9cfdff6bebf9e05723c328e25827e9"
+    },
+    {
+      "blob": "c8f9461a1f1ee5f4217c3cfd761b1f13c8ba80ed",
+      "bytes": 3238,
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/agrisense/images.py",
+      "sha256": "fdaf1aa3524050a60a1f8ec078d2028d0ec2d35e93717ca07b8bb37ac0e87f3f"
+    },
+    {
+      "blob": "6043f9bb3ffa76d7d010a4358142b8bcee1c07b3",
+      "bytes": 6331,
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/rules/rule1_soil_analysis.py",
+      "sha256": "ca8d32c62640c2718c81535221eafd36b75ec7c797453b3d3293b7f0868ca089"
+    },
+    {
+      "blob": "25bb91145808361ea2826692fccd2eee658790eb",
+      "bytes": 12915,
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/rules/rule2_crop_suitability.py",
+      "sha256": "2b8db1ca580a1d3beb9f44d399aa8100326d9b588eb7db8e27f933b03435aed2"
+    },
+    {
+      "blob": "5e898d120da87ed0832246f01cbb16e4533ae8f4",
+      "bytes": 24076,
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/rules/rule3_dynamic.py",
+      "sha256": "d97194000f3db6070013a7c86320d6a7fe04d2db7c4cc55f361947b50b64784b"
+    },
+    {
+      "blob": "be810d42f173b09e20a33b05f6d6470d971e6404",
+      "bytes": 21100,
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/rules/rule4_dynamic.py",
+      "sha256": "50a24cd1af93b495da066fcc133f31f8acd23ee328840ef794729a5f871802d2"
+    },
+    {
+      "blob": "4c12097fe3628a1317f9483fd5191428272f287f",
+      "bytes": 5176,
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/agrisense/rule5_guidance.py",
+      "sha256": "013516d5ac3e9cab602456babf24d64d0f86424948552f0cd4e1a5101490c31d"
+    },
+    {
+      "blob": "93b20c096c6391679dcf74ada4f09b78ce4955a8",
+      "bytes": 235553,
+      "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/AGRISENSE_NEW_CENTRAL_MASTER_HANDOFF_20261211.md",
+      "sha256": "3013e429f08edce9bbd54e3af6df6c496fab397c91abd821700dc06fe8219904"
+    }
+  ],
+  "tree": "9367f34d82eeb11c41491ae0592214856eeb15dc"
+}
