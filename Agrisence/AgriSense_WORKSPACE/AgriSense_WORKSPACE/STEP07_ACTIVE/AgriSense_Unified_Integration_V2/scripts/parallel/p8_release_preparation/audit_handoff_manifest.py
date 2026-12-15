@@ -14,6 +14,7 @@ ENTRY = {"commit": "e01edbd7de927e13286c5a7b3eb094ceae62bb1e", "tree": "74f08cfd
 
 def sha(data: bytes) -> str: return hashlib.sha256(data).hexdigest()
 def mode(path: Path) -> str: return f"{stat.S_IMODE(path.stat().st_mode):04o}"
+def git_mode(path: Path) -> str: return "100755" if path.stat().st_mode & 0o111 else "100644"
 def exclusions():
     return {
       MANIFEST.relative_to(PROJECT).as_posix(): "Canonical manifest self-reference; exact manifest bytes and SHA-256 are recorded in the separate active identity receipt.",
@@ -34,7 +35,7 @@ def enumerate_files():
                     generated.append({"path":rel,"reason":"derived interpreter bytecode; not source or execution evidence"}); continue
                 if rel in exclusions(): continue
                 data=p.read_bytes()
-                files.append({"path":rel,"mode":mode(p),"bytes":len(data),"sha256":sha(data)})
+                files.append({"path":rel,"mode":mode(p),"git_mode":git_mode(p),"bytes":len(data),"sha256":sha(data)})
     return sorted(files,key=lambda x:x["path"]), sorted(generated,key=lambda x:x["path"])
 def build():
     files,generated=enumerate_files()
@@ -61,7 +62,7 @@ def audit():
       "manifest_sha256":sha(mbytes),"listed_files":len(current),"listed_bytes":sum(r["bytes"] for r in current),
       "namespace_counts":{prefix:sum(r["path"].startswith(prefix) for r in current) for prefix in PREFIXES},
       "excluded_paths":exclusions(),"excluded_derived_artifacts":generated,
-      "exact_membership":"PASS","mode_size_sha256":"PASS","official_ref_must_remain":"629ea02f6af32b5ebeeaf288c84c258a7fed4a95"}
+      "exact_membership":"PASS","mode_size_sha256":"PASS","git_mode_semantics":"PASS: regular-file Git modes 100644/100755 are explicitly recorded and later verified against the published Git tree","official_ref_must_remain":"629ea02f6af32b5ebeeaf288c84c258a7fed4a95"}
     head=subprocess.check_output(["git","-C",str(ROOT),"rev-parse","HEAD"],text=True).strip()
     tree=subprocess.check_output(["git","-C",str(ROOT),"rev-parse","HEAD^{tree}"],text=True).strip()
     report.update({"candidate_commit_at_audit":head,"candidate_tree_at_audit":tree,"identity_state":"PRE_PUBLICATION_AUDIT_ONLY"})

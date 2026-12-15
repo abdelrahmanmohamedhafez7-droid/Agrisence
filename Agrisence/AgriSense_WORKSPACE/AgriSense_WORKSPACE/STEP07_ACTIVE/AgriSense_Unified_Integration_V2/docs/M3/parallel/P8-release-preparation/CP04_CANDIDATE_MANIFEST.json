@@ -240,12 +240,12 @@
       },
       {
         "base_blob": null,
-        "bytes": 7841,
+        "bytes": 8151,
         "candidate_state": "modified",
         "ignored_by_repository_rule": false,
         "mode": "100644",
         "path": "docs/M3/parallel/P8-release-preparation/FINAL_INTEGRATED_QUALIFICATION_TEMPLATE.md",
-        "sha256": "ead7ff1937749d53865f7d0a5cb9dfcca20d700292f35935c030786baf0fa136"
+        "sha256": "1d55fff90cc1dc4b2eb9e2c287e6319f83f360472537a139e655db852c0a8515"
       },
       {
         "base_blob": "741d77ad2017a2b6eb5f9f5106646da90753ce25",
@@ -339,12 +339,12 @@
       },
       {
         "base_blob": "eccd38d5b6a6e01f954c975023604c343959743c",
-        "bytes": 223381,
+        "bytes": 229004,
         "candidate_state": "modified",
         "ignored_by_repository_rule": false,
         "mode": "100644",
         "path": "docs/M3/parallel/P8-release-preparation/SOURCE_INVENTORY.json",
-        "sha256": "f1184170c9ce6818c55a0ca6eb79c534b57581ce68b5f256b7894c2bbb50820e"
+        "sha256": "944e6cf1871a6a6f31756848f574c4acac16390c9d9fd0742ceb5620de724202"
       },
       {
         "base_blob": "29a757f6b5014824fddd4793c9783982d22cadb8",
@@ -357,21 +357,21 @@
       },
       {
         "base_blob": "ffa4f18ed6cada312fdfd709981d165e88fcd061",
-        "bytes": 2463,
+        "bytes": 3023,
         "candidate_state": "modified",
         "ignored_by_repository_rule": false,
         "mode": "100644",
         "path": "docs/M3/parallel/P8-release-preparation/STATUS.json",
-        "sha256": "527e4cb4d828da06a5c7c2843c82cdb235a1dfabe9a5286d19171287bc0e8f58"
+        "sha256": "567486eeaa920223310e1e1f111f28ebcf78b041267edf6ef0ac61c3555ab654"
       },
       {
         "base_blob": "48eafdb1ab7e5e3ab10667adaa4f344937ec3c01",
-        "bytes": 3255,
+        "bytes": 3596,
         "candidate_state": "modified",
         "ignored_by_repository_rule": false,
         "mode": "100644",
         "path": "docs/M3/parallel/P8-release-preparation/STATUS.md",
-        "sha256": "346fd30eb2391fbb885436cd38c4bc6eeec166bf35563c6eacf570590a43f44a"
+        "sha256": "ccf96f389075c22afec08752b5e9c9ed2fb7d46bbf22385c0820ecfab60a60f5"
       },
       {
         "base_blob": null,

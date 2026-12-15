@@ -1,0 +1,67 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuites>
+  <testsuite name="p8_cp03_synthetic_rehearsal" tests="62" failures="0" errors="0" skipped="0" time="0.519681">
+    <testcase classname="test_cp03_synthetic.BackupNegativeControlTests" name="test_cp03_synthetic.BackupNegativeControlTests.test_causal_destination_containment_and_no_overwrite_gate" time="0" />
+    <testcase classname="test_cp03_synthetic.BackupNegativeControlTests" name="test_cp03_synthetic.BackupNegativeControlTests.test_causal_expected_artifact_set_gate_detects_manifest_reduction" time="0" />
+    <testcase classname="test_cp03_synthetic.BackupNegativeControlTests" name="test_cp03_synthetic.BackupNegativeControlTests.test_causal_relational_logical_verification_rejects_valid_outer_hash_orphan" time="0" />
+    <testcase classname="test_cp03_synthetic.BackupNegativeControlTests" name="test_cp03_synthetic.BackupNegativeControlTests.test_causal_schema_contract_version_gate_detects_mutated_identity" time="0" />
+    <testcase classname="test_cp03_synthetic.BackupNegativeControlTests" name="test_cp03_synthetic.BackupNegativeControlTests.test_causal_trusted_artifact_digest_gate_detects_mutated_expectation" time="0" />
+    <testcase classname="test_cp03_synthetic.BackupNegativeControlTests" name="test_cp03_synthetic.BackupNegativeControlTests.test_causal_trusted_byte_length_gate_detects_mutated_expectation" time="0" />
+    <testcase classname="test_cp03_synthetic.BackupNegativeControlTests" name="test_cp03_synthetic.BackupNegativeControlTests.test_causal_wal_snapshot_gate_differs_from_raw_main_copy" time="0" />
+    <testcase classname="test_cp03_synthetic.BoundedReleaseArtifactVerifierTests" name="test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_absolute_artifact_path_is_rejected" time="0" />
+    <testcase classname="test_cp03_synthetic.BoundedReleaseArtifactVerifierTests" name="test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_boolean_repository_id_is_rejected_even_when_equal_to_integer" time="0" />
+    <testcase classname="test_cp03_synthetic.BoundedReleaseArtifactVerifierTests" name="test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_boolean_schema_version_is_not_accepted_as_integer" time="0" />
+    <testcase classname="test_cp03_synthetic.BoundedReleaseArtifactVerifierTests" name="test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_caller_authorization_flag_cannot_promote_release_or_deployment" time="0" />
+    <testcase classname="test_cp03_synthetic.BoundedReleaseArtifactVerifierTests" name="test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_duplicate_json_keys_are_rejected" time="0" />
+    <testcase classname="test_cp03_synthetic.BoundedReleaseArtifactVerifierTests" name="test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_duplicate_manifest_entries_are_rejected" time="0" />
+    <testcase classname="test_cp03_synthetic.BoundedReleaseArtifactVerifierTests" name="test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_exact_manifest_and_artifact_are_accepted_read_only" time="0" />
+    <testcase classname="test_cp03_synthetic.BoundedReleaseArtifactVerifierTests" name="test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_incomplete_trusted_expectations_fail_closed" time="0" />
+    <testcase classname="test_cp03_synthetic.BoundedReleaseArtifactVerifierTests" name="test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_manifest_self_declared_reduced_artifact_set_is_rejected" time="0" />
+    <testcase classname="test_cp03_synthetic.BoundedReleaseArtifactVerifierTests" name="test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_missing_qualification_evidence_prevents_verified_release_identity" time="0" />
+    <testcase classname="test_cp03_synthetic.BoundedReleaseArtifactVerifierTests" name="test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_missing_required_artifact_is_rejected" time="0" />
+    <testcase classname="test_cp03_synthetic.BoundedReleaseArtifactVerifierTests" name="test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_modified_file_fails_digest_check" time="0" />
+    <testcase classname="test_cp03_synthetic.BoundedReleaseArtifactVerifierTests" name="test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_noncanonical_path_alias_is_rejected" time="0" />
+    <testcase classname="test_cp03_synthetic.BoundedReleaseArtifactVerifierTests" name="test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_symlink_anywhere_in_artifact_tree_is_rejected" time="0" />
+    <testcase classname="test_cp03_synthetic.BoundedReleaseArtifactVerifierTests" name="test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_total_byte_bound_is_enforced" time="0" />
+    <testcase classname="test_cp03_synthetic.BoundedReleaseArtifactVerifierTests" name="test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_traversal_path_is_rejected" time="0" />
+    <testcase classname="test_cp03_synthetic.BoundedReleaseArtifactVerifierTests" name="test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_unexpected_artifact_is_rejected" time="0" />
+    <testcase classname="test_cp03_synthetic.BoundedReleaseArtifactVerifierTests" name="test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_unlisted_file_fails_exact_membership" time="0" />
+    <testcase classname="test_cp03_synthetic.BoundedReleaseArtifactVerifierTests" name="test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_unsafe_relative_path_is_rejected" time="0" />
+    <testcase classname="test_cp03_synthetic.BoundedReleaseArtifactVerifierTests" name="test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_valid_explicitly_bound_synthetic_release_identity_is_verified" time="0" />
+    <testcase classname="test_cp03_synthetic.BoundedReleaseArtifactVerifierTests" name="test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_valid_file_hashes_and_synthetic_evidence_do_not_qualify_release" time="0" />
+    <testcase classname="test_cp03_synthetic.BoundedReleaseArtifactVerifierTests" name="test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_wrong_artifact_length_is_rejected" time="0" />
+    <testcase classname="test_cp03_synthetic.BoundedReleaseArtifactVerifierTests" name="test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_wrong_artifact_mode_or_type_is_rejected" time="0" />
+    <testcase classname="test_cp03_synthetic.BoundedReleaseArtifactVerifierTests" name="test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_wrong_artifact_sha256_is_rejected" time="0" />
+    <testcase classname="test_cp03_synthetic.BoundedReleaseArtifactVerifierTests" name="test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_wrong_contract_or_registry_identity_is_rejected" time="0" />
+    <testcase classname="test_cp03_synthetic.BoundedReleaseArtifactVerifierTests" name="test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_wrong_release_identifier_is_rejected" time="0" />
+    <testcase classname="test_cp03_synthetic.BoundedReleaseArtifactVerifierTests" name="test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_wrong_release_manifest_schema_version_is_rejected" time="0" />
+    <testcase classname="test_cp03_synthetic.BoundedReleaseArtifactVerifierTests" name="test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_wrong_release_version_is_rejected" time="0" />
+    <testcase classname="test_cp03_synthetic.BoundedReleaseArtifactVerifierTests" name="test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_wrong_repository_identity_is_rejected" time="0" />
+    <testcase classname="test_cp03_synthetic.BoundedReleaseArtifactVerifierTests" name="test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_wrong_source_commit_or_tree_is_rejected" time="0" />
+    <testcase classname="test_cp03_synthetic.SyntheticSqliteRehearsalTests" name="test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_arbitrary_existing_root_is_not_an_authorized_campaign_allocation" time="0" />
+    <testcase classname="test_cp03_synthetic.SyntheticSqliteRehearsalTests" name="test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_committed_wal_is_captured_uncommitted_record_is_excluded_and_source_preserved" time="0" />
+    <testcase classname="test_cp03_synthetic.SyntheticSqliteRehearsalTests" name="test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_controlled_restore_interruption_cleans_only_owned_stage" time="0" />
+    <testcase classname="test_cp03_synthetic.SyntheticSqliteRehearsalTests" name="test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_corruption_truncation_fails_from_trusted_length_and_hash" time="0" />
+    <testcase classname="test_cp03_synthetic.SyntheticSqliteRehearsalTests" name="test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_existing_destination_is_never_overwritten" time="0" />
+    <testcase classname="test_cp03_synthetic.SyntheticSqliteRehearsalTests" name="test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_existing_restore_destination_is_unchanged" time="0" />
+    <testcase classname="test_cp03_synthetic.SyntheticSqliteRehearsalTests" name="test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_foreign_key_inconsistency_fails_even_when_integrity_and_outer_hash_are_valid" time="0" />
+    <testcase classname="test_cp03_synthetic.SyntheticSqliteRehearsalTests" name="test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_malformed_trusted_backup_metadata_is_refused" time="0" />
+    <testcase classname="test_cp03_synthetic.SyntheticSqliteRehearsalTests" name="test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_missing_backup_is_refused_without_creating_restore_destination" time="0" />
+    <testcase classname="test_cp03_synthetic.SyntheticSqliteRehearsalTests" name="test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_missing_trusted_backup_metadata_is_refused" time="0" />
+    <testcase classname="test_cp03_synthetic.SyntheticSqliteRehearsalTests" name="test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_non_sqlite_input_leaves_no_failed_destination_or_stage" time="0" />
+    <testcase classname="test_cp03_synthetic.SyntheticSqliteRehearsalTests" name="test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_online_backup_captures_committed_wal_content_without_copying_sidecars" time="0" />
+    <testcase classname="test_cp03_synthetic.SyntheticSqliteRehearsalTests" name="test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_outside_root_restore_destination_is_rejected" time="0" />
+    <testcase classname="test_cp03_synthetic.SyntheticSqliteRehearsalTests" name="test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_raw_main_file_only_copy_is_not_equivalent_to_wal_aware_snapshot" time="0" />
+    <testcase classname="test_cp03_synthetic.SyntheticSqliteRehearsalTests" name="test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_recomputed_outer_hash_does_not_hide_logical_corruption" time="0" />
+    <testcase classname="test_cp03_synthetic.SyntheticSqliteRehearsalTests" name="test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_restore_creates_new_database_with_matching_logical_digest" time="0" />
+    <testcase classname="test_cp03_synthetic.SyntheticSqliteRehearsalTests" name="test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_source_and_backup_files_are_conserved_across_restore" time="0" />
+    <testcase classname="test_cp03_synthetic.SyntheticSqliteRehearsalTests" name="test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_supported_fixture_has_related_constraints_and_expected_inventory" time="0" />
+    <testcase classname="test_cp03_synthetic.SyntheticSqliteRehearsalTests" name="test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_symlinked_destination_and_traversal_are_rejected" time="0" />
+    <testcase classname="test_cp03_synthetic.SyntheticSqliteRehearsalTests" name="test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_traversal_and_outside_root_sources_are_rejected" time="0" />
+    <testcase classname="test_cp03_synthetic.SyntheticSqliteRehearsalTests" name="test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_trusted_logical_inventory_mismatch_is_rejected" time="0" />
+    <testcase classname="test_cp03_synthetic.SyntheticSqliteRehearsalTests" name="test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_unsupported_schema_version_is_rejected_before_restore_publication" time="0" />
+    <testcase classname="test_cp03_synthetic.SyntheticSqliteRehearsalTests" name="test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_wrong_expected_backup_byte_length_fails_before_sqlite_or_destination" time="0" />
+    <testcase classname="test_cp03_synthetic.SyntheticSqliteRehearsalTests" name="test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_wrong_expected_backup_sha256_fails_before_sqlite_or_destination" time="0" />
+    <testcase classname="test_cp03_synthetic.SyntheticSqliteRehearsalTests" name="test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_wrong_fixture_schema_version_is_rejected_before_backup_destination" time="0" />
+  </testsuite>
+</testsuites>

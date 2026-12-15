@@ -8,12 +8,100 @@
   },
   "checkpoint": "P8_FINAL_CLOSEOUT",
   "count": 153,
-  "evidence": {
-    "base_regression": "evidence/P8-CP05-FINAL/regression-base/CP04_VALIDATION_REPORT.json",
-    "new_controls": "evidence/P8-CP05-FINAL/FINAL_CONTROLS.junit.xml",
-    "production_inventory_verifier": "evidence/P8-CP05-FINAL/production_inventory_verifier.log",
-    "synthetic_backup_restore": "evidence/P8-CP05-FINAL/synthetic_backup_restore.json"
-  },
+  "errors": 0,
+  "executions": [
+    {
+      "command": [
+        "/usr/bin/python",
+        "/home/user/Agrisence/.arena/d09-recovery/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p8_release_preparation/run_cp01_regression.py",
+        "--tests",
+        "/home/user/Agrisence/.arena/d09-recovery/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p8_release_preparation",
+        "--junit",
+        "/home/user/Agrisence/.arena/d09-recovery/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P8-release-preparation/evidence/P8-CP05-FINAL/regression-final/CP01.junit.xml"
+      ],
+      "group": "cp01_accepted_28",
+      "log": "evidence/P8-CP05-FINAL/regression-final/cp01_accepted_28.log",
+      "log_sha256": "b1b591c1dde303b4b3d820c368bfb1d0388caf0c4116254f58d895ba34ff35a4",
+      "node_count": 28,
+      "returncode": 0
+    },
+    {
+      "command": [
+        "/usr/bin/python",
+        "/home/user/Agrisence/.arena/d09-recovery/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p8_release_preparation/run_staging_tests.py",
+        "--tests",
+        "/home/user/Agrisence/.arena/d09-recovery/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p8_release_preparation",
+        "--junit",
+        "/home/user/Agrisence/.arena/d09-recovery/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P8-release-preparation/evidence/P8-CP05-FINAL/regression-final/CP02-R2.junit.xml"
+      ],
+      "group": "cp02_r2_accepted_37",
+      "log": "evidence/P8-CP05-FINAL/regression-final/cp02_r2_accepted_37.log",
+      "log_sha256": "f5d41c61ff8c8ad8098424c2d9e1df857daeba86b8809020dc04f6129016b36e",
+      "node_count": 37,
+      "returncode": 0
+    },
+    {
+      "command": [
+        "/usr/bin/python",
+        "/home/user/Agrisence/.arena/d09-recovery/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p8_release_preparation/run_cp03_synthetic_tests.py",
+        "--project-root",
+        "/home/user/Agrisence/.arena/d09-recovery/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2",
+        "--junit",
+        "/home/user/Agrisence/.arena/d09-recovery/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P8-release-preparation/evidence/P8-CP05-FINAL/regression-final/CP03-R1.junit.xml"
+      ],
+      "group": "cp03_r1_accepted_62",
+      "log": "evidence/P8-CP05-FINAL/regression-final/cp03_r1_accepted_62.log",
+      "log_sha256": "66e49dcb204b23e731e1f2f85fca6a27798f2a19e87217b950493f6a5e385b7c",
+      "node_count": 62,
+      "returncode": 0
+    },
+    {
+      "command": [
+        "/usr/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "/home/user/Agrisence/.arena/d09-recovery/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p8_release_preparation",
+        "-p",
+        "test_cp04_documentation.py",
+        "-v"
+      ],
+      "group": "cp04_documentation_8",
+      "log": "evidence/P8-CP05-FINAL/regression-final/cp04_documentation_8.log",
+      "log_sha256": "fb66c038aaeb9fece69ab1a1e43d10860046f6d1bcd229ddf1ef8f104b050911",
+      "node_count": 8,
+      "returncode": 0
+    },
+    {
+      "command": [
+        "/usr/bin/python",
+        "/home/user/Agrisence/.arena/d09-recovery/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p8_release_preparation/run_directive10_controls.py",
+        "--tests",
+        "/home/user/Agrisence/.arena/d09-recovery/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p8_release_preparation",
+        "--junit",
+        "/home/user/Agrisence/.arena/d09-recovery/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P8-release-preparation/evidence/P8-CP05-FINAL/FINAL_CONTROLS.junit.xml"
+      ],
+      "group": "Directive10 controls",
+      "junit": "evidence/P8-CP05-FINAL/FINAL_CONTROLS.junit.xml",
+      "junit_sha256": "ef126a917fc35f0b9ee46e0db5aa473fa86380f212f7b92b87e505faac507939",
+      "log": "evidence/P8-CP05-FINAL/final_controls.console.log",
+      "node_count": 18,
+      "returncode": 0
+    }
+  ],
+  "explicitly_not_run": [
+    "full backend suite",
+    "Flutter/client builds",
+    "embedded firmware/target build",
+    "real model inference",
+    "external APIs/providers",
+    "server/broker/worker startup",
+    "owner database",
+    "staging/production deployment",
+    "physical validation"
+  ],
+  "failures": 0,
   "groups": {
     "CP01_accepted": 28,
     "CP02_R2_accepted": 37,
@@ -22,7 +110,12 @@
     "Directive10_causal_controls": 3,
     "Directive10_negative_controls": 15
   },
-  "limitations": "Passing bounded regression is not acceptance of CP04/CP05, M5, integrated gates, production, restore, deployment or physical operation.",
+  "interpreter": {
+    "executable": "/usr/bin/python",
+    "implementation": "CPython",
+    "platform": "Linux-6.1.158+-x86_64-with-glibc2.36",
+    "version": "3.11.2 (main, Apr  8 2026, 01:58:00) [GCC 12.2.0]"
+  },
   "node_ids": [
     "test_validate_inventory.InventoryValidationTests.test_duplicate_source_id_is_rejected",
     "test_validate_inventory.InventoryValidationTests.test_duplicate_test_node_id_is_rejected",
@@ -159,36 +252,36 @@
     "test_cp04_documentation.CP04DocumentationTests.test_required_docs_and_diagrams_present",
     "test_cp04_documentation.CP04DocumentationTests.test_schema_inventory_is_exactly_source_baselined",
     "test_cp04_documentation.CP04DocumentationTests.test_traceability_links_resolve_within_package",
-    "test_directive10_controls.Directive10CausalControls.test_CC01_source_identity_mutation_is_causally_rejected",
-    "test_directive10_controls.Directive10CausalControls.test_CC02_duplicate_collected_node_is_causally_rejected",
-    "test_directive10_controls.Directive10CausalControls.test_CC03_artifact_byte_mutation_is_causally_rejected",
-    "test_directive10_controls.Directive10NegativeControls.test_NC01_absolute_path_rejected",
-    "test_directive10_controls.Directive10NegativeControls.test_NC02_parent_traversal_rejected",
-    "test_directive10_controls.Directive10NegativeControls.test_NC03_backslash_path_rejected",
-    "test_directive10_controls.Directive10NegativeControls.test_NC04_protected_service_path_rejected",
-    "test_directive10_controls.Directive10NegativeControls.test_NC05_wrong_trusted_repository_name_rejected",
-    "test_directive10_controls.Directive10NegativeControls.test_NC06_wrong_trusted_repository_id_rejected",
-    "test_directive10_controls.Directive10NegativeControls.test_NC07_noncanonical_namespace_allowlist_rejected",
-    "test_directive10_controls.Directive10NegativeControls.test_NC08_duplicate_test_record_id_rejected",
-    "test_directive10_controls.Directive10NegativeControls.test_NC09_malformed_test_node_identifier_rejected",
-    "test_directive10_controls.Directive10NegativeControls.test_NC10_unknown_test_state_rejected",
-    "test_directive10_controls.Directive10NegativeControls.test_NC11_exclusion_cannot_be_marked_passed",
-    "test_directive10_controls.Directive10NegativeControls.test_NC12_missing_test_exclusion_population_rejected",
-    "test_directive10_controls.Directive10NegativeControls.test_NC13_missing_M5_requirement_record_rejected",
-    "test_directive10_controls.Directive10NegativeControls.test_NC14_invalid_proposed_write_path_rejected",
-    "test_directive10_controls.Directive10NegativeControls.test_NC15_empty_test_scope_rejected"
+    "test_directive10_controls.Directive10CausalControls.test_CC01_required_ID_membership_guard_detects_mutation",
+    "test_directive10_controls.Directive10CausalControls.test_CC02_future_qualification_state_guard_detects_mutation",
+    "test_directive10_controls.Directive10CausalControls.test_CC03_manifest_integrity_guard_detects_mutation",
+    "test_directive10_controls.Directive10NegativeControls.test_NC01_missing_required_document_rejected",
+    "test_directive10_controls.Directive10NegativeControls.test_NC02_broken_internal_link_rejected",
+    "test_directive10_controls.Directive10NegativeControls.test_NC03_incorrect_pinned_source_identity_rejected",
+    "test_directive10_controls.Directive10NegativeControls.test_NC04_missing_or_wrong_artifact_identity_version_rejected",
+    "test_directive10_controls.Directive10NegativeControls.test_NC05_duplicate_requirement_id_rejected",
+    "test_directive10_controls.Directive10NegativeControls.test_NC06_missing_J1_J6_requirement_rejected",
+    "test_directive10_controls.Directive10NegativeControls.test_NC07_missing_MOD01_MOD12_requirement_rejected",
+    "test_directive10_controls.Directive10NegativeControls.test_NC08_missing_M5_requirement_rejected",
+    "test_directive10_controls.Directive10NegativeControls.test_NC09_missing_mandatory_integration_dependency_rejected",
+    "test_directive10_controls.Directive10NegativeControls.test_NC10_unexecuted_future_requirement_marked_PASS_rejected",
+    "test_directive10_controls.Directive10NegativeControls.test_NC11_unsupported_source_implemented_claim_rejected",
+    "test_directive10_controls.Directive10NegativeControls.test_NC12_unexpected_file_in_exact_manifest_scope_rejected",
+    "test_directive10_controls.Directive10NegativeControls.test_NC13_wrong_manifest_byte_length_rejected",
+    "test_directive10_controls.Directive10NegativeControls.test_NC14_wrong_manifest_SHA256_rejected",
+    "test_directive10_controls.Directive10NegativeControls.test_NC15_wrong_manifest_mode_rejected"
   ],
   "schema_version": 1,
+  "scope_limitation": "Freshly rerun exact bounded P8 regression/control population; not integrated gate, CP04/CP05 acceptance, production, deployment or hardware qualification.",
+  "skipped": 0,
+  "started_utc": "2026-12-15T09:24:58.305260+00:00",
   "status": "PASS_FOR_BOUNDED_LOCAL_TEST_SCOPE_ONLY",
-  "unexecuted_limits": [
-    "full backend suite",
-    "real model inference",
-    "native rebuild/recovery",
-    "server/broker/staging",
-    "owner database",
-    "deployment",
-    "Central integration/adoption",
-    "physical actuation"
-  ],
+  "supporting_evidence": {
+    "accepted_executable_comparison": "evidence/P8-CP05-FINAL/accepted_executable_comparison.json",
+    "base_runner_report": "evidence/P8-CP05-FINAL/regression-final/CP04_VALIDATION_REPORT.json",
+    "docs_validation": "evidence/P8-CP05-FINAL/current_documentation_matrix_validator.log",
+    "inventory_validation": "evidence/P8-CP05-FINAL/production_inventory_verifier.log",
+    "synthetic_rehearsal": "evidence/P8-CP05-FINAL/synthetic_backup_restore.json"
+  },
   "unique_node_count": 153
 }

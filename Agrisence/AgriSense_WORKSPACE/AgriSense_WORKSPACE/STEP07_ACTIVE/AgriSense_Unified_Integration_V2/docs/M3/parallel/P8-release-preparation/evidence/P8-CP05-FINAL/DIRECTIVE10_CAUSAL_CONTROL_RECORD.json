@@ -1,0 +1,38 @@
+{
+  "controls": [
+    {
+      "guard": "validate_requirement_ids exact required-ID membership",
+      "id": "CC01",
+      "mutated_condition": "remove M5-03 from a disposable deep copy",
+      "observed_detection": "CloseoutValidationError: missing requirement ID(s): M5-03",
+      "original_guard": "all mandatory M5 IDs are present",
+      "restoration_or_disposal": "mutated deep copy discarded; canonical matrix unchanged",
+      "result": "PASS",
+      "test_node_id": "test_directive10_controls.Directive10CausalControls.test_CC01_required_ID_membership_guard_detects_mutation"
+    },
+    {
+      "guard": "validate_future_states fail-closed execution state",
+      "id": "CC02",
+      "mutated_condition": "set G01 current_acceptance_state to PASS while execution_status is NOT_EXECUTED",
+      "observed_detection": "CloseoutValidationError reports unexecuted future qualification incorrectly marked PASS",
+      "original_guard": "unexecuted G01 must remain pending",
+      "restoration_or_disposal": "mutated deep copy discarded; canonical matrix unchanged",
+      "result": "PASS",
+      "test_node_id": "test_directive10_controls.Directive10CausalControls.test_CC02_future_qualification_state_guard_detects_mutation"
+    },
+    {
+      "guard": "validate_manifest_entry bytes/SHA256 integrity",
+      "id": "CC03",
+      "mutated_condition": "tamper disposable artifact bytes after a valid baseline check",
+      "observed_detection": "CloseoutValidationError reports manifest SHA256 mismatch",
+      "original_guard": "trusted row binds regular-file mode, byte length and SHA256",
+      "restoration_or_disposal": "TemporaryDirectory removed after assertion",
+      "result": "PASS",
+      "test_node_id": "test_directive10_controls.Directive10CausalControls.test_CC03_manifest_integrity_guard_detects_mutation"
+    }
+  ],
+  "count": 3,
+  "schema_version": 1,
+  "scope": "private disposable inputs only; no candidate, production, database, service or hardware mutation",
+  "status": "PASS"
+}

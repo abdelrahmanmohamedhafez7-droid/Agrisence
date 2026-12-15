@@ -1,0 +1,80 @@
+DIRECTIVE 10 — EXACT PREDICATE GATE RECORD
+Specification: evidence/P8-CP05-FINAL/P8_Directive_10_Authoritative_Predicates.md
+Gate: INCOMPLETE — final publication and authenticated readback are still pending. PENDING is not PASS.
+
+F01_CANONICAL_HANDOFF_MANIFEST=PASS
+  EVIDENCE: HANDOFF_MANIFEST.json
+  COMMAND: cd <recovery-root> && python <project-root>/scripts/parallel/p8_release_preparation/audit_handoff_manifest.py build && python <project-root>/scripts/parallel/p8_release_preparation/audit_handoff_manifest.py audit
+  RESULT/BLOCKER: Canonical audit passed: exact membership, regular-file Git-mode identity, bytes/SHA-256 and justified exclusions. Final digest and full count are recorded in ACTIVE_MANIFEST_IDENTITY.json.
+F02_CANONICAL_CURRENT_TEST_INVENTORY=PASS
+  EVIDENCE: SOURCE_INVENTORY.json; evidence/P8-CP05-FINAL/FINAL_REGRESSION.json
+  COMMAND: python scripts/parallel/p8_release_preparation/validate_inventory.py --inventory docs/M3/parallel/P8-release-preparation/SOURCE_INVENTORY.json --repo-root <recovery-root>
+  RESULT/BLOCKER: 153 current unique nodes: 127 accepted + 8 original CP04 + 18 Directive 10; 15 exclusions; inventory validator PASS.
+F03_G01_AUTHORITY_CORRECTED=PASS
+  EVIDENCE: FINAL_QUALIFICATION_MATRIX.json#G01; FINAL_CENTRAL_HANDOFF.md
+  COMMAND: python scripts/parallel/p8_release_preparation/validate_final_closeout_docs.py
+  RESULT/BLOCKER: G01 authority representation explicitly corrected; execution and acceptance remain NOT_EXECUTED/PENDING.
+F03_M5_01_05_EXACT_COVERAGE=PASS
+  EVIDENCE: FINAL_QUALIFICATION_MATRIX.json#M5-01..M5-05
+  COMMAND: python scripts/parallel/p8_release_preparation/validate_final_closeout_docs.py
+  RESULT/BLOCKER: Five exact individually identifiable requirements and pending states; docs validator PASS.
+F03_EXTERNAL_GATE_TRACEABILITY=PASS
+  EVIDENCE: FINAL_QUALIFICATION_MATRIX.json#G01..OWNER_APPROVALS; FINAL_CLAIM_TRACEABILITY.json
+  COMMAND: python scripts/parallel/p8_release_preparation/validate_final_closeout_docs.py
+  RESULT/BLOCKER: G01-G06, J1-J6, MOD-01..12, A5/A6/F03/F04/F05/P1/RT02/M4/Gate SW/FULL and connected obligations represented with fields; static traceability only.
+F04_ALL_REQUIRED_NEGATIVE_CONTROLS=PASS
+  EVIDENCE: evidence/P8-CP05-FINAL/DIRECTIVE10_NEGATIVE_CONTROL_RECORD.json; evidence/P8-CP05-FINAL/FINAL_CONTROLS.junit.xml
+  COMMAND: python scripts/parallel/p8_release_preparation/run_directive10_controls.py --tests tests/parallel/p8_release_preparation --junit docs/M3/parallel/P8-release-preparation/evidence/P8-CP05-FINAL/FINAL_CONTROLS.junit.xml
+  RESULT/BLOCKER: 15 individually named negative controls PASS; original eight CP04 controls preserved and pass.
+F05_ALL_THREE_CAUSAL_CONTROLS=PASS
+  EVIDENCE: evidence/P8-CP05-FINAL/DIRECTIVE10_CAUSAL_CONTROL_RECORD.json; evidence/P8-CP05-FINAL/FINAL_CONTROLS.junit.xml
+  COMMAND: python scripts/parallel/p8_release_preparation/run_directive10_controls.py --tests tests/parallel/p8_release_preparation --junit docs/M3/parallel/P8-release-preparation/evidence/P8-CP05-FINAL/FINAL_CONTROLS.junit.xml
+  RESULT/BLOCKER: Three disposable causal mutation controls PASS with original guard, mutation, detection and disposal evidence.
+F06_FINAL_CENTRAL_HANDOFF_EXISTS=PASS
+  EVIDENCE: docs/M3/parallel/P8-release-preparation/FINAL_CENTRAL_HANDOFF.md
+  COMMAND: test_cp04_documentation.CP04DocumentationTests.test_required_docs_and_diagrams_present
+  RESULT/BLOCKER: File exists; current CP04 docs test PASS.
+F06_FINAL_HANDOFF_REQUIRED_CONTENT=PASS
+  EVIDENCE: docs/M3/parallel/P8-release-preparation/FINAL_CENTRAL_HANDOFF.md; evidence/P8-CP05-FINAL/DIRECTIVE10_EXACT_PREDICATE_GATE.json
+  COMMAND: python scripts/parallel/p8_release_preparation/validate_final_closeout_docs.py
+  RESULT/BLOCKER: Self-contained CP01-CP05/correction history, identities, tools, evidence, tests, limitations, owner decisions, recovery and General Central adoption instructions; acceptance boundaries explicit.
+P8_T01_T11_COVERAGE=PASS
+  EVIDENCE: FINAL_QUALIFICATION_MATRIX.json#p8_control_coverage
+  COMMAND: python scripts/parallel/p8_release_preparation/validate_final_closeout_docs.py
+  RESULT/BLOCKER: 11 controls mapped to implementation, test nodes, evidence; validator reports 11.
+FULL_CURRENT_LANE_REGRESSION=PASS
+  EVIDENCE: evidence/P8-CP05-FINAL/FINAL_REGRESSION.json; evidence/P8-CP05-FINAL/regression-final/CP04_VALIDATION_REPORT.json; evidence/P8-CP05-FINAL/FINAL_CONTROLS.junit.xml
+  COMMAND: python scripts/parallel/p8_release_preparation/run_cp04_validation.py --project <project-root> --evidence <P8-package>/evidence/P8-CP05-FINAL/regression-final; python scripts/parallel/p8_release_preparation/run_directive10_controls.py --tests <project-root>/tests/parallel/p8_release_preparation --junit <P8-package>/evidence/P8-CP05-FINAL/FINAL_CONTROLS.junit.xml
+  RESULT/BLOCKER: All 153 unique nodes pass, zero failures/errors/skips; CP01 28, CP02-R2 37, CP03-R1 62, CP04 8, new controls 18; CP04 wrapper report status PASS.
+FINAL_SYNTHETIC_REHEARSAL=PASS
+  EVIDENCE: evidence/P8-CP05-FINAL/synthetic_backup_restore.json
+  COMMAND: python scripts/parallel/p8_release_preparation/run_synthetic_rehearsal.py
+  RESULT/BLOCKER: PASS disposable SQLite WAL fixture only; no owner DB or production qualification.
+PRODUCTION_INVENTORY_VALIDATION=PASS
+  EVIDENCE: evidence/P8-CP05-FINAL/production_inventory_verifier.log
+  COMMAND: python scripts/parallel/p8_release_preparation/validate_inventory.py --inventory <P8-package>/SOURCE_INVENTORY.json --repo-root <recovery-root>
+  RESULT/BLOCKER: INVENTORY_VALID: 118 source records, 15 execution subjects, 11 assertions, 5 requirements, 153 tests, 15 exclusions.
+CURRENT_DOCUMENTATION_VALIDATION=PASS
+  EVIDENCE: evidence/P8-CP05-FINAL/current_documentation_matrix_validator.log
+  COMMAND: python scripts/parallel/p8_release_preparation/validate_final_closeout_docs.py
+  RESULT/BLOCKER: PASS: 47 requirements, 11 P8 controls, 62 source pins, 15 exclusions, 153 inventory entries; acceptance flags false.
+EXACT_CANONICAL_MANIFEST_AUDIT=PASS
+  EVIDENCE: HANDOFF_MANIFEST.json; evidence/P8-CP05-FINAL/ACTIVE_MANIFEST_IDENTITY.json
+  COMMAND: cd <recovery-root> && python <project-root>/scripts/parallel/p8_release_preparation/audit_handoff_manifest.py build && python <project-root>/scripts/parallel/p8_release_preparation/audit_handoff_manifest.py audit
+  RESULT/BLOCKER: Canonical audit passed: exact membership, regular-file Git-mode identity, bytes/SHA-256 and justified exclusions. Final digest and full count are recorded in ACTIVE_MANIFEST_IDENTITY.json.
+ACCEPTED_CP01_CP02_CP03_EXECUTABLES_UNCHANGED=PASS
+  EVIDENCE: evidence/P8-CP05-FINAL/accepted_executable_comparison.json
+  COMMAND: python scripts/parallel/p8_release_preparation/compare_accepted_executables.py
+  RESULT/BLOCKER: Git comparison against immutable accepted subjects: CP01 4/4, CP02 8/8, CP03 13/13 unchanged; 10 post-CP03 Python additions separately enumerated.
+PATH_ALLOWLIST=PASS
+  EVIDENCE: evidence/P8-CP05-FINAL/path_allowlist_audit.log; <recovery-root> git status
+  COMMAND: git -C <recovery-root> status --porcelain --untracked-files=all
+  RESULT/BLOCKER: Cumulative changed paths are confined to authorized docs/scripts/tests P8 namespaces.
+FINAL_PUBLICATION=PENDING
+  EVIDENCE: evidence/P8-CP05-FINAL/ACTIVE_MANIFEST_IDENTITY.json#authenticated_publication_readback
+  COMMAND: git push origin arena/21be6054-agrisence
+  RESULT/BLOCKER: Final candidate publication not yet performed.
+AUTHENTICATED_READBACK=PENDING
+  EVIDENCE: evidence/P8-CP05-FINAL/ACTIVE_MANIFEST_IDENTITY.json#authenticated_publication_readback
+  COMMAND: git ls-remote origin refs/heads/arena/21be6054-agrisence refs/heads/parallel/p8-m5-release-preparation; git fetch origin arena/21be6054-agrisence
+  RESULT/BLOCKER: Final candidate readback not yet performed.

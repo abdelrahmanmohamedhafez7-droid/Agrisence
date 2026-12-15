@@ -149,13 +149,23 @@
     "cp03_r1_skipped": 0,
     "cp03_synthetic_evidence": "evidence/P8-CP03-SYNTHETIC/cp03_synthetic.junit.xml",
     "cp03_synthetic_nodes": 12,
+    "cp04_original_documentation_nodes": 8,
+    "directive10_causal_controls": 3,
+    "directive10_evidence": "evidence/P8-CP05-FINAL/FINAL_REGRESSION.json",
+    "directive10_negative_controls": 15,
     "errors": 0,
     "failures": 0,
     "interpreter": "/usr/bin/python3 3.11.2",
+    "latest_checkpoint": "P8_FINAL_CLOSEOUT",
     "overlap_deduplicated": true,
     "runner": "stdlib unittest",
     "skipped": 0,
-    "unique_node_count": 127
+    "unique_node_count": 153
+  },
+  "directive10_authoritative_predicates_spec": {
+    "bytes": 10226,
+    "path": "evidence/P8-CP05-FINAL/P8_Directive_10_Authoritative_Predicates.md",
+    "sha256": "4cae818ca26541039c57e546784f257be9b412c05219f5e44df16485ab8dec62"
   },
   "execution_subjects": [
     {
@@ -534,11 +544,16 @@
       "skipped": 0
     }
   },
-  "inventory_scope": "Directive 10 P8_FINAL_CLOSEOUT: preserve 127 historically accepted CP01\u2013CP03 nodes, enumerate original 8 CP04 documentation nodes and 18 newly implemented/executed negative and causal controls; no runtime, deployment, production, owner DB, Central integration or physical qualification.",
+  "inventory_scope": "Directive 10 P8_FINAL_CLOSEOUT: 127 accepted CP01\u2013CP03 nodes, eight original CP04 controls, exactly 15 required Directive 10 negative controls and three causal controls; all 153 current unique nodes enumerated, with 15 justified exclusions retained.",
   "proposed_write_paths": [
     "docs/M3/parallel/P8-release-preparation/CHANGELOG.md",
     "docs/M3/parallel/P8-release-preparation/CP02_INSTALLATION_AND_STAGING_PREPARATION.md",
     "docs/M3/parallel/P8-release-preparation/CP02_R2_CORRECTION_MATRIX.md",
+    "docs/M3/parallel/P8-release-preparation/CP04_CANDIDATE_MANIFEST.json",
+    "docs/M3/parallel/P8-release-preparation/FINAL_CENTRAL_HANDOFF.md",
+    "docs/M3/parallel/P8-release-preparation/FINAL_CLAIM_TRACEABILITY.json",
+    "docs/M3/parallel/P8-release-preparation/FINAL_INTEGRATED_QUALIFICATION_TEMPLATE.md",
+    "docs/M3/parallel/P8-release-preparation/FINAL_QUALIFICATION_MATRIX.json",
     "docs/M3/parallel/P8-release-preparation/HANDOFF_MANIFEST.json",
     "docs/M3/parallel/P8-release-preparation/INTERFACE_REGISTER.md",
     "docs/M3/parallel/P8-release-preparation/PATH_ALLOWLIST.md",
@@ -616,7 +631,47 @@
     "docs/M3/parallel/P8-release-preparation/evidence/P8-CP03-SYNTHETIC/inventory_validation.log",
     "docs/M3/parallel/P8-release-preparation/evidence/P8-CP03-SYNTHETIC/synthetic_rehearsal.command.txt",
     "docs/M3/parallel/P8-release-preparation/evidence/P8-CP03-SYNTHETIC/synthetic_rehearsal.json",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP05-FINAL/ACTIVE_MANIFEST_IDENTITY.json",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP05-FINAL/CLOSEOUT_RECONCILIATION.json",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP05-FINAL/DIRECTIVE10_CAUSAL_CONTROL_RECORD.json",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP05-FINAL/DIRECTIVE10_EXACT_PREDICATE_GATE.json",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP05-FINAL/DIRECTIVE10_EXACT_PREDICATE_GATE.txt",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP05-FINAL/DIRECTIVE10_NEGATIVE_CONTROL_RECORD.json",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP05-FINAL/EXECUTION_COMMANDS.txt",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP05-FINAL/FINAL_CONTROLS.junit.xml",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP05-FINAL/FINAL_REGRESSION.json",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP05-FINAL/P8_Directive_10_Authoritative_Predicates.md",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP05-FINAL/accepted_executable_comparison.json",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP05-FINAL/attempts/attempt-01-inventory-allowlist-rejection/regression-base/CP01.junit.xml",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP05-FINAL/attempts/attempt-01-inventory-allowlist-rejection/regression-base/CP02-R2.junit.xml",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP05-FINAL/attempts/attempt-01-inventory-allowlist-rejection/regression-base/CP03-R1.junit.xml",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP05-FINAL/attempts/attempt-01-inventory-allowlist-rejection/regression-base/CP04_VALIDATION_REPORT.json",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP05-FINAL/attempts/attempt-02-stale-CP04-status-hash/regression-final/CP01.junit.xml",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP05-FINAL/attempts/attempt-02-stale-CP04-status-hash/regression-final/CP02-R2.junit.xml",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP05-FINAL/attempts/attempt-02-stale-CP04-status-hash/regression-final/CP03-R1.junit.xml",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP05-FINAL/attempts/attempt-02-stale-CP04-status-hash/regression-final/CP04_VALIDATION_REPORT.json",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP05-FINAL/attempts/attempt-03-inventory-allowlist-refresh/CP04_VALIDATION_REPORT.json",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP05-FINAL/current_documentation_matrix_validator.log",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP05-FINAL/final_controls.console.log",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP05-FINAL/path_allowlist_audit.log",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP05-FINAL/regression-base.console.log",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP05-FINAL/regression-base/CP01.junit.xml",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP05-FINAL/regression-base/CP02-R2.junit.xml",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP05-FINAL/regression-base/CP03-R1.junit.xml",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP05-FINAL/regression-base/CP04_VALIDATION_REPORT.json",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP05-FINAL/regression-base/cp01_accepted_28.log",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP05-FINAL/regression-base/cp02_r2_accepted_37.log",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP05-FINAL/regression-base/cp03_r1_accepted_62.log",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP05-FINAL/regression-base/cp04_documentation_8.log",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP05-FINAL/regression-base/production_source_inventory_git_objects.log",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP05-FINAL/regression-final/CP01.junit.xml",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP05-FINAL/regression-final/CP02-R2.junit.xml",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP05-FINAL/regression-final/CP03-R1.junit.xml",
+    "docs/M3/parallel/P8-release-preparation/evidence/P8-CP05-FINAL/regression-final/CP04_VALIDATION_REPORT.json",
     "docs/M3/parallel/P8-release-preparation/templates/backend-install.env.example",
+    "scripts/parallel/p8_release_preparation/audit_handoff_manifest.py",
+    "scripts/parallel/p8_release_preparation/closeout_guard.py",
+    "scripts/parallel/p8_release_preparation/compare_accepted_executables.py",
     "scripts/parallel/p8_release_preparation/release_artifact_verifier.py",
     "scripts/parallel/p8_release_preparation/run_cp01_regression.py",
     "scripts/parallel/p8_release_preparation/run_cp03_synthetic_tests.py",
@@ -624,7 +679,9 @@
     "scripts/parallel/p8_release_preparation/run_synthetic_rehearsal.py",
     "scripts/parallel/p8_release_preparation/staging_preflight.py",
     "scripts/parallel/p8_release_preparation/synthetic_sqlite_rehearsal.py",
+    "scripts/parallel/p8_release_preparation/validate_final_closeout_docs.py",
     "tests/parallel/p8_release_preparation/test_cp03_synthetic.py",
+    "tests/parallel/p8_release_preparation/test_directive10_controls.py",
     "tests/parallel/p8_release_preparation/test_staging_preflight.py"
   ],
   "protected_paths": [
@@ -4129,7 +4186,7 @@
         "counted_as_new_unique_node": true,
         "outcome": "PASS"
       },
-      "node_id": "test_directive10_controls.Directive10NegativeControls.test_NC01_absolute_path_rejected",
+      "node_id": "test_directive10_controls.Directive10CausalControls.test_CC01_required_ID_membership_guard_detects_mutation",
       "outcome": "PASS",
       "scope": "Directive 10 individually identifiable negative/counterfactual enforcement control; synthetic disposable inputs only.",
       "status": "EXECUTED"
@@ -4142,7 +4199,7 @@
         "counted_as_new_unique_node": true,
         "outcome": "PASS"
       },
-      "node_id": "test_directive10_controls.Directive10NegativeControls.test_NC02_parent_traversal_rejected",
+      "node_id": "test_directive10_controls.Directive10CausalControls.test_CC02_future_qualification_state_guard_detects_mutation",
       "outcome": "PASS",
       "scope": "Directive 10 individually identifiable negative/counterfactual enforcement control; synthetic disposable inputs only.",
       "status": "EXECUTED"
@@ -4155,7 +4212,7 @@
         "counted_as_new_unique_node": true,
         "outcome": "PASS"
       },
-      "node_id": "test_directive10_controls.Directive10NegativeControls.test_NC03_backslash_path_rejected",
+      "node_id": "test_directive10_controls.Directive10CausalControls.test_CC03_manifest_integrity_guard_detects_mutation",
       "outcome": "PASS",
       "scope": "Directive 10 individually identifiable negative/counterfactual enforcement control; synthetic disposable inputs only.",
       "status": "EXECUTED"
@@ -4168,7 +4225,7 @@
         "counted_as_new_unique_node": true,
         "outcome": "PASS"
       },
-      "node_id": "test_directive10_controls.Directive10NegativeControls.test_NC04_protected_service_path_rejected",
+      "node_id": "test_directive10_controls.Directive10NegativeControls.test_NC01_missing_required_document_rejected",
       "outcome": "PASS",
       "scope": "Directive 10 individually identifiable negative/counterfactual enforcement control; synthetic disposable inputs only.",
       "status": "EXECUTED"
@@ -4181,7 +4238,7 @@
         "counted_as_new_unique_node": true,
         "outcome": "PASS"
       },
-      "node_id": "test_directive10_controls.Directive10NegativeControls.test_NC05_wrong_trusted_repository_name_rejected",
+      "node_id": "test_directive10_controls.Directive10NegativeControls.test_NC02_broken_internal_link_rejected",
       "outcome": "PASS",
       "scope": "Directive 10 individually identifiable negative/counterfactual enforcement control; synthetic disposable inputs only.",
       "status": "EXECUTED"
@@ -4194,7 +4251,7 @@
         "counted_as_new_unique_node": true,
         "outcome": "PASS"
       },
-      "node_id": "test_directive10_controls.Directive10NegativeControls.test_NC06_wrong_trusted_repository_id_rejected",
+      "node_id": "test_directive10_controls.Directive10NegativeControls.test_NC03_incorrect_pinned_source_identity_rejected",
       "outcome": "PASS",
       "scope": "Directive 10 individually identifiable negative/counterfactual enforcement control; synthetic disposable inputs only.",
       "status": "EXECUTED"
@@ -4207,7 +4264,7 @@
         "counted_as_new_unique_node": true,
         "outcome": "PASS"
       },
-      "node_id": "test_directive10_controls.Directive10NegativeControls.test_NC07_noncanonical_namespace_allowlist_rejected",
+      "node_id": "test_directive10_controls.Directive10NegativeControls.test_NC04_missing_or_wrong_artifact_identity_version_rejected",
       "outcome": "PASS",
       "scope": "Directive 10 individually identifiable negative/counterfactual enforcement control; synthetic disposable inputs only.",
       "status": "EXECUTED"
@@ -4220,7 +4277,7 @@
         "counted_as_new_unique_node": true,
         "outcome": "PASS"
       },
-      "node_id": "test_directive10_controls.Directive10NegativeControls.test_NC08_duplicate_test_record_id_rejected",
+      "node_id": "test_directive10_controls.Directive10NegativeControls.test_NC05_duplicate_requirement_id_rejected",
       "outcome": "PASS",
       "scope": "Directive 10 individually identifiable negative/counterfactual enforcement control; synthetic disposable inputs only.",
       "status": "EXECUTED"
@@ -4233,7 +4290,7 @@
         "counted_as_new_unique_node": true,
         "outcome": "PASS"
       },
-      "node_id": "test_directive10_controls.Directive10NegativeControls.test_NC09_malformed_test_node_identifier_rejected",
+      "node_id": "test_directive10_controls.Directive10NegativeControls.test_NC06_missing_J1_J6_requirement_rejected",
       "outcome": "PASS",
       "scope": "Directive 10 individually identifiable negative/counterfactual enforcement control; synthetic disposable inputs only.",
       "status": "EXECUTED"
@@ -4246,7 +4303,7 @@
         "counted_as_new_unique_node": true,
         "outcome": "PASS"
       },
-      "node_id": "test_directive10_controls.Directive10NegativeControls.test_NC10_unknown_test_state_rejected",
+      "node_id": "test_directive10_controls.Directive10NegativeControls.test_NC07_missing_MOD01_MOD12_requirement_rejected",
       "outcome": "PASS",
       "scope": "Directive 10 individually identifiable negative/counterfactual enforcement control; synthetic disposable inputs only.",
       "status": "EXECUTED"
@@ -4259,7 +4316,7 @@
         "counted_as_new_unique_node": true,
         "outcome": "PASS"
       },
-      "node_id": "test_directive10_controls.Directive10NegativeControls.test_NC11_exclusion_cannot_be_marked_passed",
+      "node_id": "test_directive10_controls.Directive10NegativeControls.test_NC08_missing_M5_requirement_rejected",
       "outcome": "PASS",
       "scope": "Directive 10 individually identifiable negative/counterfactual enforcement control; synthetic disposable inputs only.",
       "status": "EXECUTED"
@@ -4272,7 +4329,7 @@
         "counted_as_new_unique_node": true,
         "outcome": "PASS"
       },
-      "node_id": "test_directive10_controls.Directive10NegativeControls.test_NC12_missing_test_exclusion_population_rejected",
+      "node_id": "test_directive10_controls.Directive10NegativeControls.test_NC09_missing_mandatory_integration_dependency_rejected",
       "outcome": "PASS",
       "scope": "Directive 10 individually identifiable negative/counterfactual enforcement control; synthetic disposable inputs only.",
       "status": "EXECUTED"
@@ -4285,7 +4342,7 @@
         "counted_as_new_unique_node": true,
         "outcome": "PASS"
       },
-      "node_id": "test_directive10_controls.Directive10NegativeControls.test_NC13_missing_M5_requirement_record_rejected",
+      "node_id": "test_directive10_controls.Directive10NegativeControls.test_NC10_unexecuted_future_requirement_marked_PASS_rejected",
       "outcome": "PASS",
       "scope": "Directive 10 individually identifiable negative/counterfactual enforcement control; synthetic disposable inputs only.",
       "status": "EXECUTED"
@@ -4298,7 +4355,7 @@
         "counted_as_new_unique_node": true,
         "outcome": "PASS"
       },
-      "node_id": "test_directive10_controls.Directive10NegativeControls.test_NC14_invalid_proposed_write_path_rejected",
+      "node_id": "test_directive10_controls.Directive10NegativeControls.test_NC11_unsupported_source_implemented_claim_rejected",
       "outcome": "PASS",
       "scope": "Directive 10 individually identifiable negative/counterfactual enforcement control; synthetic disposable inputs only.",
       "status": "EXECUTED"
@@ -4311,7 +4368,7 @@
         "counted_as_new_unique_node": true,
         "outcome": "PASS"
       },
-      "node_id": "test_directive10_controls.Directive10NegativeControls.test_NC15_empty_test_scope_rejected",
+      "node_id": "test_directive10_controls.Directive10NegativeControls.test_NC12_unexpected_file_in_exact_manifest_scope_rejected",
       "outcome": "PASS",
       "scope": "Directive 10 individually identifiable negative/counterfactual enforcement control; synthetic disposable inputs only.",
       "status": "EXECUTED"
@@ -4324,7 +4381,7 @@
         "counted_as_new_unique_node": true,
         "outcome": "PASS"
       },
-      "node_id": "test_directive10_controls.Directive10CausalControls.test_CC01_source_identity_mutation_is_causally_rejected",
+      "node_id": "test_directive10_controls.Directive10NegativeControls.test_NC13_wrong_manifest_byte_length_rejected",
       "outcome": "PASS",
       "scope": "Directive 10 individually identifiable negative/counterfactual enforcement control; synthetic disposable inputs only.",
       "status": "EXECUTED"
@@ -4337,7 +4394,7 @@
         "counted_as_new_unique_node": true,
         "outcome": "PASS"
       },
-      "node_id": "test_directive10_controls.Directive10CausalControls.test_CC02_duplicate_collected_node_is_causally_rejected",
+      "node_id": "test_directive10_controls.Directive10NegativeControls.test_NC14_wrong_manifest_SHA256_rejected",
       "outcome": "PASS",
       "scope": "Directive 10 individually identifiable negative/counterfactual enforcement control; synthetic disposable inputs only.",
       "status": "EXECUTED"
@@ -4350,7 +4407,7 @@
         "counted_as_new_unique_node": true,
         "outcome": "PASS"
       },
-      "node_id": "test_directive10_controls.Directive10CausalControls.test_CC03_artifact_byte_mutation_is_causally_rejected",
+      "node_id": "test_directive10_controls.Directive10NegativeControls.test_NC15_wrong_manifest_mode_rejected",
       "outcome": "PASS",
       "scope": "Directive 10 individually identifiable negative/counterfactual enforcement control; synthetic disposable inputs only.",
       "status": "EXECUTED"

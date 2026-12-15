@@ -1,18 +1,22 @@
 {
   "checkpoint": "P8_FINAL_CLOSEOUT",
   "completed_bounded_evidence": {
-    "F01_canonical_manifest": "PASS_403_PATHS_EXACT_MEMBERSHIP_MODE_SIZE_SHA256",
-    "F02_inventory": "PASS_153_NODES_15_EXCLUSIONS",
-    "F03_gate_traceability": "PASS_STATIC_G01_G06_J1_J6_MOD01_12_M5_01_05",
-    "F04_negative_controls": "PASS_15_INDIVIDUAL_CONTROLS",
-    "F05_causal_controls": "PASS_3_CAUSAL_COUNTERFACTUAL_CONTROLS",
-    "F06_self_contained_handoff": "PRESENT_WITH_BOUNDED_RESULTS_AND_PENDING_GATES",
-    "current_docs_matrix_validator": "PASS_STATIC_ONLY",
-    "production_inventory_verifier": "PASS",
-    "regression": "PASS_153_UNIQUE_TESTS",
-    "synthetic_backup_restore": "PASS_DISPOSABLE_FIXTURE_ONLY"
+    "F02_inventory": "PASS_153_UNIQUE_NODES_15_EXCLUSIONS",
+    "F03_G01_authority_representation": "PASS_CORRECTED_AND_PENDING_EXECUTION",
+    "F03_M5_01_05_exact_coverage": "PASS_FIVE_EXACT_PENDING_ROWS",
+    "F03_external_gate_traceability": "PASS_STATIC_MATRIX_COVERAGE_ONLY",
+    "F04_negative_controls": "PASS_15_EXACT_CONTROLS_AND_8_ORIGINAL_CP04",
+    "F05_causal_controls": "PASS_3_DISPOSABLE_CAUSAL_CONTROLS",
+    "F06_final_handoff": "PASS_EXISTS_AND_REQUIRED_CONTENT_PRESENT",
+    "P8_T01_T11": "PASS_11_MAPPED_CONTROLS",
+    "accepted_executables_unchanged": "PASS_CP01_4_CP02_8_CP03_13",
+    "current_documentation_validation": "PASS_47_REQUIREMENTS_11_CONTROLS_62_PINS_153_NODES",
+    "final_synthetic_rehearsal": "PASS_DISPOSABLE_SQLITE_WAL_FIXTURE_ONLY",
+    "full_current_lane_regression": "PASS_153_UNIQUE_ZERO_FAILURES_ERRORS_SKIPS",
+    "path_allowlist": "PASS_ALL_CUMULATIVE_CHANGES_WITHIN_AUTHORIZED_NAMESPACES",
+    "production_inventory_validation": "PASS_CURRENT_SOURCE_AND_GIT_OBJECT_VALIDATION"
   },
-  "disposition": "INCOMPLETE_PENDING_EXACT_PREDICATE_RECONCILIATION_AND_AUTHENTICATED_PUBLICATION",
+  "disposition": "FINAL_CANONICALIZATION_AND_PUBLICATION_PENDING",
   "evidence_root": "evidence/P8-CP05-FINAL/",
   "limits": [
     "no CP04/CP05 acceptance",
@@ -24,12 +28,24 @@
     "no Central adoption",
     "no physical actuation"
   ],
-  "pending": "exact 19 predicate reconciliation; independent Central review",
+  "pending": [
+    "non-force publish the complete audited candidate to refs/heads/arena/21be6054-agrisence",
+    "authenticate and verify remote HEAD/tree/parent/manifest/complete boundary and unchanged official P8 ref",
+    "write final 19-predicate states and exact readback identity in the separate identity receipt"
+  ],
   "predicate_contract": {
-    "evaluated_predicates": 0,
-    "exact_predicate_identifiers_and_definitions_available_in_current_task_context": false,
+    "authoritative_specification_path": "evidence/P8-CP05-FINAL/P8_Directive_10_Authoritative_Predicates.md",
+    "bytes": 10226,
+    "exact_identifiers_preserved": true,
+    "per_predicate_states": "evidence/P8-CP05-FINAL/ACTIVE_MANIFEST_IDENTITY.json#authoritative_predicate_states",
     "required_predicate_count": 19,
-    "rule": "Do not invent, rename, reorder, or substitute predicates; absent evidence is not PASS. Obtain the exact original predicate list before asserting per-predicate states."
+    "rule": "Do not combine, rename, redefine or omit any of the original 19 predicates.",
+    "sha256": "4cae818ca26541039c57e546784f257be9b412c05219f5e44df16485ab8dec62"
+  },
+  "predicate_counts": {
+    "PASS": 17,
+    "PENDING": 2,
+    "required_total": 19
   },
   "published_candidate": {
     "commit": "04dda7351f4b9a0e890cde621094fa9a17203138",

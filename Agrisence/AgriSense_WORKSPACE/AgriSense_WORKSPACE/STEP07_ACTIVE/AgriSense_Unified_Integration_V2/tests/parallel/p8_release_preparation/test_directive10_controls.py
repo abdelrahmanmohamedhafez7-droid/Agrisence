@@ -1,139 +1,101 @@
-"""Directive 10 individually named negative and causal enforcement controls.
+"""Directive 10 exact negative and causal enforcement controls.
 
-All fixtures are disposable synthetic data. These tests do not access external
-systems, production databases, services, native runtimes, or physical devices.
+Inputs are temporary disposable fixtures only. No services, owner database,
+network, production runtime, real model, or hardware is accessed.
 """
 from __future__ import annotations
-
-import copy
-import hashlib
-import json
-import sys
-import tempfile
-import unittest
+import copy,hashlib,json,sys,tempfile,unittest
 from pathlib import Path
+PROJECT=Path(__file__).resolve().parents[3];REPO_ROOT=PROJECT.parents[4]
+DOCS=PROJECT/'docs/M3/parallel/P8-release-preparation';SCRIPTS=PROJECT/'scripts/parallel/p8_release_preparation'
+sys.path.insert(0,str(SCRIPTS));sys.path.insert(0,str(PROJECT))
+from closeout_guard import (CloseoutValidationError,require_documents,validate_links,validate_source_identity,
+    validate_requirement_ids,validate_dependency_rows,validate_future_states,validate_claim_sources,
+    validate_exact_manifest_membership,validate_manifest_entry,validate_artifact_identity)
+from release_artifact_verifier import ArtifactVerificationError,verify_release_candidate
 
-PROJECT = Path(__file__).resolve().parents[3]
-REPO_ROOT = PROJECT.parents[4]
-DOCS = PROJECT / "docs/M3/parallel/P8-release-preparation"
-SCRIPTS = PROJECT / "scripts/parallel/p8_release_preparation"
-sys.path.insert(0, str(SCRIPTS))
-from validate_inventory import InventoryError, check_relative_path, validate_inventory
-from release_artifact_verifier import ArtifactVerificationError, verify_release_candidate
+REPO_NAME='abdelrahmanmohamedhafez7-droid/Agrisence';REPO_ID=1465939392
 
-REPO_NAME = "abdelrahmanmohamedhafez7-droid/Agrisence"
-REPO_ID = 1465939392
+def load_inventory():return json.loads((DOCS/'SOURCE_INVENTORY.json').read_text(encoding='utf-8'))
+def load_matrix():return json.loads((DOCS/'FINAL_QUALIFICATION_MATRIX.json').read_text(encoding='utf-8'))
+def req_ids(key):return load_matrix()['required_requirement_sets'][key]
 
+def record(path,body,*,evidence=False,evidence_id='q-1'):
+ r={'path':path,'bytes':len(body),'sha256':hashlib.sha256(body).hexdigest(),'mode':'0644','type':'regular-file'}
+ if evidence:r.update({'evidence_id':evidence_id,'classification':'SYNTHETIC_FIXTURE_RESULT'})
+ return r
 
-def load_inventory():
-    return json.loads((DOCS / "SOURCE_INVENTORY.json").read_text(encoding="utf-8"))
-
-
-def reject_inventory(change):
-    data = copy.deepcopy(load_inventory())
-    change(data)
-    with unittest.TestCase().assertRaises(InventoryError):
-        validate_inventory(data, REPO_ROOT, expected_repository_name=REPO_NAME,
-                           expected_repository_id=REPO_ID, verify_git=False)
-
-
-def record(path: str, body: bytes, *, evidence=False, evidence_id="q-1"):
-    row = {"path": path, "bytes": len(body), "sha256": hashlib.sha256(body).hexdigest(),
-           "mode": "0644", "type": "regular-file"}
-    if evidence:
-        row.update({"evidence_id": evidence_id, "classification": "SYNTHETIC_FIXTURE_RESULT"})
-    return row
-
-
-def release_fixture(root: Path):
-    payloads = {"contracts/c.json": b"contract", "registry/r.json": b"registry", "evidence/q.json": b"synthetic"}
-    rows = []
-    for name, body in payloads.items():
-        target = root / name
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(body)
-        rows.append(record(name, body, evidence=name.startswith("evidence/")))
-    artifacts, evidence = rows[:2], rows[2:]
-    identity = {"schema_version": 2, "release_id": "synthetic-d10", "release_version": "0.1.0-synthetic",
-        "repository": {"name": "fixture/repository", "id": 1},
-        "executable": {"commit": "a" * 40, "tree": "b" * 40},
-        "contract_sha256": artifacts[0]["sha256"], "registry_sha256": artifacts[1]["sha256"],
-        "required_artifacts": artifacts, "required_qualification_evidence": evidence}
-    manifest = {"schema_version": 2, "release_id": identity["release_id"],
-        "release_version": identity["release_version"], "repository": identity["repository"],
-        "executable": identity["executable"], "contract_sha256": identity["contract_sha256"],
-        "registry_sha256": identity["registry_sha256"], "artifacts": artifacts,
-        "qualification_evidence": evidence}
-    (root / "release-manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
-    return identity
-
+def release_fixture(root:Path):
+ contents={'contracts/c.json':b'contract','registry/r.json':b'registry','evidence/q.json':b'synthetic'};rows=[]
+ for name,body in contents.items():
+  p=root/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(body);rows.append(record(name,body,evidence=name.startswith('evidence/')))
+ arts,ev=rows[:2],rows[2:]
+ trusted={'schema_version':2,'release_id':'synthetic-d10','release_version':'0.1.0-synthetic','repository':{'name':'fixture/repository','id':1},'executable':{'commit':'a'*40,'tree':'b'*40},'contract_sha256':arts[0]['sha256'],'registry_sha256':arts[1]['sha256'],'required_artifacts':arts,'required_qualification_evidence':ev}
+ manifest={k:trusted[k] for k in ('schema_version','release_id','release_version','repository','executable','contract_sha256','registry_sha256')};manifest.update({'artifacts':arts,'qualification_evidence':ev});(root/'release-manifest.json').write_text(json.dumps(manifest),encoding='utf-8')
+ return manifest,trusted
 
 class Directive10NegativeControls(unittest.TestCase):
-    """Fifteen independent malformed/unsafe cases, with stable test identities."""
-    def test_NC01_absolute_path_rejected(self):
-        with self.assertRaises(ValueError): check_relative_path("/etc/passwd")
-    def test_NC02_parent_traversal_rejected(self):
-        with self.assertRaises(ValueError): check_relative_path("docs/../secrets")
-    def test_NC03_backslash_path_rejected(self):
-        with self.assertRaises(ValueError): check_relative_path("docs\\secret")
-    def test_NC04_protected_service_path_rejected(self):
-        with self.assertRaises(ValueError): check_relative_path("services/auth.py")
-    def test_NC05_wrong_trusted_repository_name_rejected(self):
-        reject_inventory(lambda d: d["repository"].update(name="attacker/repo"))
-    def test_NC06_wrong_trusted_repository_id_rejected(self):
-        reject_inventory(lambda d: d["repository"].update(repository_id=1))
-    def test_NC07_noncanonical_namespace_allowlist_rejected(self):
-        reject_inventory(lambda d: d["allowed_paths"].append("services/"))
-    def test_NC08_duplicate_test_record_id_rejected(self):
-        reject_inventory(lambda d: d["test_inventory"].append(copy.deepcopy(d["test_inventory"][0])))
-    def test_NC09_malformed_test_node_identifier_rejected(self):
-        reject_inventory(lambda d: d["test_inventory"][0].update(node_id="../escape"))
-    def test_NC10_unknown_test_state_rejected(self):
-        reject_inventory(lambda d: d["test_inventory"][0].update(status="PASS"))
-    def test_NC11_exclusion_cannot_be_marked_passed(self):
-        reject_inventory(lambda d: d["test_exclusions"][0].update(status="EXECUTED"))
-    def test_NC12_missing_test_exclusion_population_rejected(self):
-        reject_inventory(lambda d: d.update(test_exclusions=[]))
-    def test_NC13_missing_M5_requirement_record_rejected(self):
-        reject_inventory(lambda d: d.update(requirement_records=d["requirement_records"][:-1]))
-    def test_NC14_invalid_proposed_write_path_rejected(self):
-        reject_inventory(lambda d: d["proposed_write_paths"].append("api/unauthorized.py"))
-    def test_NC15_empty_test_scope_rejected(self):
-        reject_inventory(lambda d: d["test_inventory"][0].update(scope=""))
-
+ def test_NC01_missing_required_document_rejected(self):
+  with tempfile.TemporaryDirectory() as t:
+   with self.assertRaises(CloseoutValidationError):require_documents(Path(t),('FINAL_CENTRAL_HANDOFF.md',))
+ def test_NC02_broken_internal_link_rejected(self):
+  with tempfile.TemporaryDirectory() as t:
+   p=Path(t);(p/'index.md').write_text('[missing](absent.md)')
+   with self.assertRaises(CloseoutValidationError):validate_links(p)
+ def test_NC03_incorrect_pinned_source_identity_rejected(self):
+  reg=json.loads((DOCS/'ARCHITECTURE_SOURCE_REGISTER.json').read_text());row={**reg['sources'][0],'commit':reg['baseline_commit'],'blob':'0'*40}
+  with self.assertRaises(CloseoutValidationError):validate_source_identity(row,REPO_ROOT)
+ def test_NC04_missing_or_wrong_artifact_identity_version_rejected(self):
+  with tempfile.TemporaryDirectory() as t:
+   manifest,trusted=release_fixture(Path(t));manifest['release_version']='9.9.9'
+   with self.assertRaises(CloseoutValidationError):validate_artifact_identity(manifest,trusted)
+ def test_NC05_duplicate_requirement_id_rejected(self):
+  rows=copy.deepcopy(load_matrix()['requirements']);rows.append(copy.deepcopy(rows[0]))
+  with self.assertRaises(CloseoutValidationError):validate_requirement_ids(rows,req_ids('M5')+req_ids('G01_G06'))
+ def test_NC06_missing_J1_J6_requirement_rejected(self):
+  rows=copy.deepcopy(load_matrix()['requirements']);rows=[r for r in rows if r['id']!='J3']
+  with self.assertRaises(CloseoutValidationError):validate_requirement_ids(rows,req_ids('J1_J6'))
+ def test_NC07_missing_MOD01_MOD12_requirement_rejected(self):
+  rows=copy.deepcopy(load_matrix()['requirements']);rows=[r for r in rows if r['id']!='MOD-07']
+  with self.assertRaises(CloseoutValidationError):validate_requirement_ids(rows,req_ids('MOD_01_12'))
+ def test_NC08_missing_M5_requirement_rejected(self):
+  rows=copy.deepcopy(load_matrix()['requirements']);rows=[r for r in rows if r['id']!='M5-04']
+  with self.assertRaises(CloseoutValidationError):validate_requirement_ids(rows,req_ids('M5'))
+ def test_NC09_missing_mandatory_integration_dependency_rejected(self):
+  rows=copy.deepcopy(load_matrix()['requirements']);rows[0]['dependencies']=[]
+  with self.assertRaises(CloseoutValidationError):validate_dependency_rows(rows)
+ def test_NC10_unexecuted_future_requirement_marked_PASS_rejected(self):
+  rows=copy.deepcopy(load_matrix()['requirements']);rows[0]['current_acceptance_state']='PASS'
+  with self.assertRaises(CloseoutValidationError):validate_future_states(rows)
+ def test_NC11_unsupported_source_implemented_claim_rejected(self):
+  claims=json.loads((DOCS/'FINAL_CLAIM_TRACEABILITY.json').read_text())['claims'];bad=copy.deepcopy(claims);bad[0]['classification']='SOURCE_IMPLEMENTED';bad[0]['source_refs']=[]
+  with self.assertRaises(CloseoutValidationError):validate_claim_sources(bad,{r['id'] for r in json.loads((DOCS/'FINAL_CLAIM_TRACEABILITY.json').read_text())['source_records']})
+ def test_NC12_unexpected_file_in_exact_manifest_scope_rejected(self):
+  with self.assertRaises(CloseoutValidationError):validate_exact_manifest_membership(['a.txt'],['a.txt','unexpected.txt'])
+ def test_NC13_wrong_manifest_byte_length_rejected(self):
+  with tempfile.TemporaryDirectory() as t:
+   p=Path(t)/'a';p.write_bytes(b'abc');row=record('a',b'abc');row['bytes']=2
+   with self.assertRaises(CloseoutValidationError):validate_manifest_entry(Path(t),row)
+ def test_NC14_wrong_manifest_SHA256_rejected(self):
+  with tempfile.TemporaryDirectory() as t:
+   p=Path(t)/'a';p.write_bytes(b'abc');row=record('a',b'abc');row['sha256']='0'*64
+   with self.assertRaises(CloseoutValidationError):validate_manifest_entry(Path(t),row)
+ def test_NC15_wrong_manifest_mode_rejected(self):
+  with tempfile.TemporaryDirectory() as t:
+   p=Path(t)/'a';p.write_bytes(b'abc');p.chmod(0o600);row=record('a',b'abc');row['mode']='0644'
+   with self.assertRaises(CloseoutValidationError):validate_manifest_entry(Path(t),row)
 
 class Directive10CausalControls(unittest.TestCase):
-    """Three positive/counterfactual pairs prove enforcement causes rejection."""
-    def test_CC01_source_identity_mutation_is_causally_rejected(self):
-        original = load_inventory()
-        validate_inventory(original, REPO_ROOT, expected_repository_name=REPO_NAME,
-                           expected_repository_id=REPO_ID, verify_git=True)
-        altered = copy.deepcopy(original)
-        altered["source_records"][0]["blob"] = "0" * 40
-        with self.assertRaises(InventoryError):
-            validate_inventory(altered, REPO_ROOT, expected_repository_name=REPO_NAME,
-                               expected_repository_id=REPO_ID, verify_git=True)
+ def test_CC01_required_ID_membership_guard_detects_mutation(self):
+  rows=copy.deepcopy(load_matrix()['requirements']);required=req_ids('M5');validate_requirement_ids(rows,required)
+  mutated=[r for r in rows if r['id']!='M5-03']
+  with self.assertRaises(CloseoutValidationError):validate_requirement_ids(mutated,required)
+ def test_CC02_future_qualification_state_guard_detects_mutation(self):
+  rows=copy.deepcopy(load_matrix()['requirements']);validate_future_states(rows);target=next(r for r in rows if r['id']=='G01');target['current_acceptance_state']='PASS'
+  with self.assertRaises(CloseoutValidationError):validate_future_states(rows)
+ def test_CC03_manifest_integrity_guard_detects_mutation(self):
+  with tempfile.TemporaryDirectory(prefix='p8-d10-causal-') as t:
+   root=Path(t);target=root/'artifact.bin';target.write_bytes(b'original');row=record('artifact.bin',b'original');validate_manifest_entry(root,row);target.write_bytes(b'tampered')
+   with self.assertRaises(CloseoutValidationError):validate_manifest_entry(root,row)
 
-    def test_CC02_duplicate_collected_node_is_causally_rejected(self):
-        original = load_inventory()
-        validate_inventory(original, REPO_ROOT, expected_repository_name=REPO_NAME,
-                           expected_repository_id=REPO_ID, verify_git=False)
-        altered = copy.deepcopy(original)
-        altered["test_inventory"].append(copy.deepcopy(altered["test_inventory"][0]))
-        with self.assertRaises(InventoryError):
-            validate_inventory(altered, REPO_ROOT, expected_repository_name=REPO_NAME,
-                               expected_repository_id=REPO_ID, verify_git=False)
-
-    def test_CC03_artifact_byte_mutation_is_causally_rejected(self):
-        with tempfile.TemporaryDirectory(prefix="p8-d10-causal-") as tmp:
-            root = Path(tmp)
-            identity = release_fixture(root)
-            accepted = verify_release_candidate(root, trusted_expected_identity=identity)
-            self.assertEqual(accepted["state"], "PASS")
-            target = root / "contracts/c.json"
-            target.write_bytes(target.read_bytes() + b"-mutated")
-            with self.assertRaises(ArtifactVerificationError):
-                verify_release_candidate(root, trusted_expected_identity=identity)
-
-if __name__ == "__main__":
-    unittest.main()
+if __name__=='__main__':unittest.main()

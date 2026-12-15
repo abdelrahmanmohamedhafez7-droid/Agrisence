@@ -1,0 +1,1185 @@
+{
+  "authority": "Authoritative Directive 10 and verified Central master handoff; references do not grant execution authority.",
+  "checkpoint": "P8_FINAL_CLOSEOUT",
+  "formal_acceptance": {
+    "CP04": false,
+    "CP05": false,
+    "GATE_FULL": false,
+    "GATE_SW": false,
+    "M5": false
+  },
+  "p8_control_coverage": [
+    {
+      "current_state": "EXECUTED_BOUNDED_TESTS; DOES_NOT_ASSERT_GATE_ACCEPTANCE",
+      "evidence_paths": [
+        "HANDOFF_MANIFEST.json",
+        "evidence/P8-CP05-FINAL/ACTIVE_MANIFEST_IDENTITY.json"
+      ],
+      "id": "P8-T01",
+      "implemented_by": [
+        "scripts/parallel/p8_release_preparation/closeout_guard.py",
+        "scripts/parallel/p8_release_preparation/audit_handoff_manifest.py"
+      ],
+      "requirement": "Manifest membership, paths, sizes, hashes and tamper refusal",
+      "test_node_ids": [
+        "test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_exact_manifest_and_artifact_are_accepted_read_only",
+        "test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_unlisted_file_fails_exact_membership",
+        "test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_wrong_artifact_length_is_rejected",
+        "test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_wrong_artifact_sha256_is_rejected"
+      ]
+    },
+    {
+      "current_state": "EXECUTED_BOUNDED_TESTS; DOES_NOT_ASSERT_GATE_ACCEPTANCE",
+      "evidence_paths": [
+        "evidence/P8-CP05-FINAL/regression-base/CP02-R2.junit.xml",
+        "evidence/P8-CP05-FINAL/regression-base/CP03-R1.junit.xml"
+      ],
+      "id": "P8-T02",
+      "implemented_by": [
+        "scripts/parallel/p8_release_preparation/closeout_guard.py",
+        "scripts/parallel/p8_release_preparation/audit_handoff_manifest.py"
+      ],
+      "requirement": "Wrong source/ref/ABI and unsupported host",
+      "test_node_ids": [
+        "test_staging_preflight.IdentityAndConfigurationTests.test_source_commit_and_tree_must_both_match_reviewed_release",
+        "test_staging_preflight.ResourceGateTests.test_wrong_platform_and_glibc_fail",
+        "test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_wrong_source_commit_or_tree_is_rejected"
+      ]
+    },
+    {
+      "current_state": "EXECUTED_BOUNDED_TESTS; DOES_NOT_ASSERT_GATE_ACCEPTANCE",
+      "evidence_paths": [
+        "evidence/P8-CP05-FINAL/regression-base/CP02-R2.junit.xml"
+      ],
+      "id": "P8-T03",
+      "implemented_by": [
+        "scripts/parallel/p8_release_preparation/closeout_guard.py",
+        "scripts/parallel/p8_release_preparation/audit_handoff_manifest.py"
+      ],
+      "requirement": "Configuration and secret-placeholder rejection",
+      "test_node_ids": [
+        "test_staging_preflight.IdentityAndConfigurationTests.test_placeholder_secret_rejected_without_echoing_value",
+        "test_staging_preflight.IdentityAndConfigurationTests.test_unsafe_bind_weather_cors_and_forbidden_db_alias_rejected"
+      ]
+    },
+    {
+      "current_state": "EXECUTED_BOUNDED_TESTS; DOES_NOT_ASSERT_GATE_ACCEPTANCE",
+      "evidence_paths": [
+        "evidence/P8-CP05-FINAL/regression-base/CP02-R2.junit.xml"
+      ],
+      "id": "P8-T04",
+      "implemented_by": [
+        "scripts/parallel/p8_release_preparation/closeout_guard.py",
+        "scripts/parallel/p8_release_preparation/audit_handoff_manifest.py"
+      ],
+      "requirement": "Read-only resource preflight",
+      "test_node_ids": [
+        "test_staging_preflight.ResourceGateTests.test_exact_thresholds_pass_except_per_wheel_not_measured",
+        "test_staging_preflight.ResourceGateTests.test_each_floor_fails_just_below_exact_value",
+        "test_staging_preflight.ResourceGateTests.test_unknown_is_unavailable_not_zero"
+      ]
+    },
+    {
+      "current_state": "EXECUTED_BOUNDED_TESTS; DOES_NOT_ASSERT_GATE_ACCEPTANCE",
+      "evidence_paths": [
+        "evidence/P8-CP05-FINAL/synthetic_backup_restore.json",
+        "evidence/P8-CP05-FINAL/regression-base/CP03-R1.junit.xml"
+      ],
+      "id": "P8-T05",
+      "implemented_by": [
+        "scripts/parallel/p8_release_preparation/closeout_guard.py",
+        "scripts/parallel/p8_release_preparation/audit_handoff_manifest.py"
+      ],
+      "requirement": "WAL-aware synthetic backup/restore and corruption refusal",
+      "test_node_ids": [
+        "test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_committed_wal_is_captured_uncommitted_record_is_excluded_and_source_preserved",
+        "test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_online_backup_captures_committed_wal_content_without_copying_sidecars",
+        "test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_recomputed_outer_hash_does_not_hide_logical_corruption",
+        "test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_foreign_key_inconsistency_fails_even_when_integrity_and_outer_hash_are_valid"
+      ]
+    },
+    {
+      "current_state": "EXECUTED_BOUNDED_TESTS; DOES_NOT_ASSERT_GATE_ACCEPTANCE",
+      "evidence_paths": [
+        "evidence/P8-CP05-FINAL/regression-base/CP03-R1.junit.xml"
+      ],
+      "id": "P8-T06",
+      "implemented_by": [
+        "scripts/parallel/p8_release_preparation/closeout_guard.py",
+        "scripts/parallel/p8_release_preparation/audit_handoff_manifest.py"
+      ],
+      "requirement": "Version and contract mismatch refusal",
+      "test_node_ids": [
+        "test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_wrong_release_manifest_schema_version_is_rejected",
+        "test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_wrong_release_version_is_rejected",
+        "test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_wrong_contract_or_registry_identity_is_rejected"
+      ]
+    },
+    {
+      "current_state": "EXECUTED_BOUNDED_TESTS; DOES_NOT_ASSERT_GATE_ACCEPTANCE",
+      "evidence_paths": [
+        "evidence/P8-CP05-FINAL/regression-base/cp04_documentation_8.log",
+        "evidence/P8-CP05-FINAL/current_documentation_matrix_validator.log"
+      ],
+      "id": "P8-T07",
+      "implemented_by": [
+        "scripts/parallel/p8_release_preparation/closeout_guard.py",
+        "scripts/parallel/p8_release_preparation/audit_handoff_manifest.py"
+      ],
+      "requirement": "Documentation, links, entrypoints and artifact consistency",
+      "test_node_ids": [
+        "test_cp04_documentation.CP04DocumentationTests.test_required_docs_and_diagrams_present",
+        "test_cp04_documentation.CP04DocumentationTests.test_traceability_links_resolve_within_package",
+        "test_staging_preflight.DocumentationConsistencyTests.test_docs_and_entrypoint_are_linked_and_no_execution_claim"
+      ]
+    },
+    {
+      "current_state": "EXECUTED_BOUNDED_TESTS; DOES_NOT_ASSERT_GATE_ACCEPTANCE",
+      "evidence_paths": [
+        "evidence/P8-CP05-FINAL/regression-base/CP02-R2.junit.xml",
+        "evidence/P8-CP05-FINAL/regression-base/CP03-R1.junit.xml"
+      ],
+      "id": "P8-T08",
+      "implemented_by": [
+        "scripts/parallel/p8_release_preparation/closeout_guard.py",
+        "scripts/parallel/p8_release_preparation/audit_handoff_manifest.py"
+      ],
+      "requirement": "Rollback safety and immutable evidence",
+      "test_node_ids": [
+        "test_staging_preflight.StagingAndRollbackGateTests.test_rollback_is_blocked_without_each_prerequisite",
+        "test_cp03_synthetic.SyntheticSqliteRehearsalTests.test_existing_destination_is_never_overwritten"
+      ]
+    },
+    {
+      "current_state": "EXECUTED_BOUNDED_TESTS; DOES_NOT_ASSERT_GATE_ACCEPTANCE",
+      "evidence_paths": [
+        "SOURCE_INVENTORY.json",
+        "evidence/P8-CP05-FINAL/production_inventory_verifier.log"
+      ],
+      "id": "P8-T09",
+      "implemented_by": [
+        "scripts/parallel/p8_release_preparation/closeout_guard.py",
+        "scripts/parallel/p8_release_preparation/audit_handoff_manifest.py"
+      ],
+      "requirement": "Unique test inventory and justified exclusions",
+      "test_node_ids": [
+        "test_validate_inventory.InventoryValidationTests.test_duplicate_test_node_id_is_rejected",
+        "test_validate_inventory.InventoryValidationTests.test_test_exclusions_require_explicit_scope_and_reason"
+      ]
+    },
+    {
+      "current_state": "EXECUTED_BOUNDED_TESTS; DOES_NOT_ASSERT_GATE_ACCEPTANCE",
+      "evidence_paths": [
+        "evidence/P8-CP05-FINAL/FINAL_CONTROLS.junit.xml"
+      ],
+      "id": "P8-T10",
+      "implemented_by": [
+        "scripts/parallel/p8_release_preparation/closeout_guard.py",
+        "scripts/parallel/p8_release_preparation/audit_handoff_manifest.py"
+      ],
+      "requirement": "Causal fail-closed enforcement",
+      "test_node_ids": [
+        "test_directive10_controls.Directive10CausalControls.test_CC01_required_ID_membership_guard_detects_mutation",
+        "test_directive10_controls.Directive10CausalControls.test_CC02_future_qualification_state_guard_detects_mutation",
+        "test_directive10_controls.Directive10CausalControls.test_CC03_manifest_integrity_guard_detects_mutation"
+      ]
+    },
+    {
+      "current_state": "EXECUTED_BOUNDED_TESTS; DOES_NOT_ASSERT_GATE_ACCEPTANCE",
+      "evidence_paths": [
+        "evidence/P8-CP05-FINAL/regression-base/CP03-R1.junit.xml",
+        "evidence/P8-CP05-FINAL/regression-base/CP02-R2.junit.xml"
+      ],
+      "id": "P8-T11",
+      "implemented_by": [
+        "scripts/parallel/p8_release_preparation/closeout_guard.py",
+        "scripts/parallel/p8_release_preparation/audit_handoff_manifest.py"
+      ],
+      "requirement": "Synthetic versus actual deployment qualification separation",
+      "test_node_ids": [
+        "test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_valid_file_hashes_and_synthetic_evidence_do_not_qualify_release",
+        "test_cp03_synthetic.BoundedReleaseArtifactVerifierTests.test_caller_authorization_flag_cannot_promote_release_or_deployment",
+        "test_staging_preflight.StagingAndRollbackGateTests.test_all_explicit_staging_evidence_passes_design_gate_only"
+      ]
+    }
+  ],
+  "required_requirement_sets": {
+    "G01_G06": [
+      "G01",
+      "G02",
+      "G03",
+      "G04",
+      "G05",
+      "G06"
+    ],
+    "J1_J6": [
+      "J1",
+      "J2",
+      "J3",
+      "J4",
+      "J5",
+      "J6"
+    ],
+    "M5": [
+      "M5-01",
+      "M5-02",
+      "M5-03",
+      "M5-04",
+      "M5-05"
+    ],
+    "MOD_01_12": [
+      "MOD-01",
+      "MOD-02",
+      "MOD-03",
+      "MOD-04",
+      "MOD-05",
+      "MOD-06",
+      "MOD-07",
+      "MOD-08",
+      "MOD-09",
+      "MOD-10",
+      "MOD-11",
+      "MOD-12"
+    ],
+    "P8_T01_T11": [
+      "P8-T01",
+      "P8-T02",
+      "P8-T03",
+      "P8-T04",
+      "P8-T05",
+      "P8-T06",
+      "P8-T07",
+      "P8-T08",
+      "P8-T09",
+      "P8-T10",
+      "P8-T11"
+    ]
+  },
+  "requirements": [
+    {
+      "authority": "Central master handoff \u00a79.5 M5-01",
+      "current_acceptance_state": "PENDING",
+      "dependencies": [
+        "G01",
+        "G02",
+        "G03",
+        "G04",
+        "G05",
+        "G06",
+        "owner approvals"
+      ],
+      "evidence_paths": [
+        "REQUIREMENT_MATRIX.json",
+        "SOURCE_INVENTORY.json",
+        "FINAL_CENTRAL_HANDOFF.md"
+      ],
+      "execution_status": "NOT_EXECUTED",
+      "failure_criteria": "Missing evidence, failed required test, unresolved authority, or unapproved side effect blocks acceptance.",
+      "future_execution_subject": "Future exact approved integrated release candidate, separately authorized for the relevant gate",
+      "id": "M5-01",
+      "pass_criteria": "Reproducible clean installation and exact runtime/artifact identity. Evidence must bind the exact approved subject; required owner/Central decisions remain separate and explicitly pending.",
+      "responsible_authority": "Independent Central and designated owner authorities"
+    },
+    {
+      "authority": "Central master handoff \u00a79.5 M5-02",
+      "current_acceptance_state": "PENDING",
+      "dependencies": [
+        "G01",
+        "G02",
+        "G03",
+        "G04",
+        "G05",
+        "G06",
+        "owner approvals"
+      ],
+      "evidence_paths": [
+        "REQUIREMENT_MATRIX.json",
+        "SOURCE_INVENTORY.json",
+        "FINAL_CENTRAL_HANDOFF.md"
+      ],
+      "execution_status": "PARTIAL",
+      "failure_criteria": "Missing evidence, failed required test, unresolved authority, or unapproved side effect blocks acceptance.",
+      "future_execution_subject": "Future exact approved integrated release candidate, separately authorized for the relevant gate",
+      "id": "M5-02",
+      "pass_criteria": "Approved deployment preparation, security, backup/restore and operations. Evidence must bind the exact approved subject; required owner/Central decisions remain separate and explicitly pending.",
+      "responsible_authority": "Independent Central and designated owner authorities"
+    },
+    {
+      "authority": "Central master handoff \u00a79.5 M5-03",
+      "current_acceptance_state": "PENDING",
+      "dependencies": [
+        "G01",
+        "G02",
+        "G03",
+        "G04",
+        "G05",
+        "G06",
+        "owner approvals"
+      ],
+      "evidence_paths": [
+        "REQUIREMENT_MATRIX.json",
+        "SOURCE_INVENTORY.json",
+        "FINAL_CENTRAL_HANDOFF.md"
+      ],
+      "execution_status": "NOT_EXECUTED",
+      "failure_criteria": "Missing evidence, failed required test, unresolved authority, or unapproved side effect blocks acceptance.",
+      "future_execution_subject": "Future exact approved integrated release candidate, separately authorized for the relevant gate",
+      "id": "M5-03",
+      "pass_criteria": "Integrated journeys, simulation, fault/restart, modularity and test evidence. Evidence must bind the exact approved subject; required owner/Central decisions remain separate and explicitly pending.",
+      "responsible_authority": "Independent Central and designated owner authorities"
+    },
+    {
+      "authority": "Central master handoff \u00a79.5 M5-04",
+      "current_acceptance_state": "PENDING",
+      "dependencies": [
+        "G01",
+        "G02",
+        "G03",
+        "G04",
+        "G05",
+        "G06",
+        "owner approvals"
+      ],
+      "evidence_paths": [
+        "REQUIREMENT_MATRIX.json",
+        "SOURCE_INVENTORY.json",
+        "FINAL_CENTRAL_HANDOFF.md"
+      ],
+      "execution_status": "PARTIAL",
+      "failure_criteria": "Missing evidence, failed required test, unresolved authority, or unapproved side effect blocks acceptance.",
+      "future_execution_subject": "Future exact approved integrated release candidate, separately authorized for the relevant gate",
+      "id": "M5-04",
+      "pass_criteria": "Complete engineering and academic documentation. Evidence must bind the exact approved subject; required owner/Central decisions remain separate and explicitly pending.",
+      "responsible_authority": "Independent Central and designated owner authorities"
+    },
+    {
+      "authority": "Central master handoff \u00a79.5 M5-05",
+      "current_acceptance_state": "PENDING",
+      "dependencies": [
+        "G01",
+        "G02",
+        "G03",
+        "G04",
+        "G05",
+        "G06",
+        "owner approvals"
+      ],
+      "evidence_paths": [
+        "REQUIREMENT_MATRIX.json",
+        "SOURCE_INVENTORY.json",
+        "FINAL_CENTRAL_HANDOFF.md"
+      ],
+      "execution_status": "NOT_EXECUTED",
+      "failure_criteria": "Missing evidence, failed required test, unresolved authority, or unapproved side effect blocks acceptance.",
+      "future_execution_subject": "Future exact approved integrated release candidate, separately authorized for the relevant gate",
+      "id": "M5-05",
+      "pass_criteria": "Exact release candidate manifest and independent/owner acceptance. Evidence must bind the exact approved subject; required owner/Central decisions remain separate and explicitly pending.",
+      "responsible_authority": "Independent Central and designated owner authorities"
+    },
+    {
+      "authority": "Verified Dec 11 Central master handoff; applicable lane authority and owner approvals remain controlling. downstream integrated backend gate",
+      "current_acceptance_state": "PENDING",
+      "dependencies": [
+        "approved shared backend",
+        "exact integrated candidate",
+        "Central review"
+      ],
+      "evidence_paths": [
+        "FINAL_INTEGRATED_QUALIFICATION_TEMPLATE.md",
+        "FINAL_CENTRAL_HANDOFF.md"
+      ],
+      "execution_status": "NOT_EXECUTED",
+      "failure_criteria": "Any missing scope/auth/dependency evidence, failed journey, unsafe side effect, or absent authority blocks the gate.",
+      "future_execution_subject": "Future immutable integrated backend subject with authorized client/firmware/hardware scope",
+      "id": "G01",
+      "pass_criteria": "G01 authority correctly covers durable repository and storage; users, roles and memberships; farms, plots and crop sessions; ownership and grants; authenticated scope, tenant isolation, IDOR and revocation; transactions and relational constraints; migrations and rollback; nonempty restore; and applicable A6 reconciliation. Each assertion requires exact-subject evidence and independent review; present acceptance remains PENDING and execution NOT_EXECUTED.",
+      "responsible_authority": "Central integration authority and responsible backend/client owners"
+    },
+    {
+      "authority": "Verified Dec 11 Central master handoff; applicable lane authority and owner approvals remain controlling. downstream integrated backend gate",
+      "current_acceptance_state": "PENDING",
+      "dependencies": [
+        "approved shared backend",
+        "exact integrated candidate",
+        "Central review"
+      ],
+      "evidence_paths": [
+        "FINAL_INTEGRATED_QUALIFICATION_TEMPLATE.md",
+        "FINAL_CENTRAL_HANDOFF.md"
+      ],
+      "execution_status": "NOT_EXECUTED",
+      "failure_criteria": "Any missing scope/auth/dependency evidence, failed journey, unsafe side effect, or absent authority blocks the gate.",
+      "future_execution_subject": "Future immutable integrated backend subject with authorized client/firmware/hardware scope",
+      "id": "G02",
+      "pass_criteria": "durable autonomous workers with atomic claim, leases, idempotency, bounded retry and restart/unknown-effect recovery passes exact-subject tests and review.",
+      "responsible_authority": "Central integration authority and responsible backend/client owners"
+    },
+    {
+      "authority": "Verified Dec 11 Central master handoff; applicable lane authority and owner approvals remain controlling. downstream integrated backend gate",
+      "current_acceptance_state": "PENDING",
+      "dependencies": [
+        "approved shared backend",
+        "exact integrated candidate",
+        "Central review"
+      ],
+      "evidence_paths": [
+        "FINAL_INTEGRATED_QUALIFICATION_TEMPLATE.md",
+        "FINAL_CENTRAL_HANDOFF.md"
+      ],
+      "execution_status": "NOT_EXECUTED",
+      "failure_criteria": "Any missing scope/auth/dependency evidence, failed journey, unsafe side effect, or absent authority blocks the gate.",
+      "future_execution_subject": "Future immutable integrated backend subject with authorized client/firmware/hardware scope",
+      "id": "G03",
+      "pass_criteria": "camera identity/capture receipt, durable bytes/digest, retention and receipt-to-inference/model lifecycle passes exact-subject tests and review.",
+      "responsible_authority": "Central integration authority and responsible backend/client owners"
+    },
+    {
+      "authority": "Verified Dec 11 Central master handoff; applicable lane authority and owner approvals remain controlling. downstream integrated backend gate",
+      "current_acceptance_state": "PENDING",
+      "dependencies": [
+        "approved shared backend",
+        "exact integrated candidate",
+        "Central review"
+      ],
+      "evidence_paths": [
+        "FINAL_INTEGRATED_QUALIFICATION_TEMPLATE.md",
+        "FINAL_CENTRAL_HANDOFF.md"
+      ],
+      "execution_status": "NOT_EXECUTED",
+      "failure_criteria": "Any missing scope/auth/dependency evidence, failed journey, unsafe side effect, or absent authority blocks the gate.",
+      "future_execution_subject": "Future immutable integrated backend subject with authorized client/firmware/hardware scope",
+      "id": "G04",
+      "pass_criteria": "durable incidents, deduplication, acknowledgement/mute/resolution and notification outbox/provider lifecycle passes exact-subject tests and review.",
+      "responsible_authority": "Central integration authority and responsible backend/client owners"
+    },
+    {
+      "authority": "Verified Dec 11 Central master handoff; applicable lane authority and owner approvals remain controlling. downstream integrated backend gate",
+      "current_acceptance_state": "PENDING",
+      "dependencies": [
+        "approved shared backend",
+        "exact integrated candidate",
+        "Central review"
+      ],
+      "evidence_paths": [
+        "FINAL_INTEGRATED_QUALIFICATION_TEMPLATE.md",
+        "FINAL_CENTRAL_HANDOFF.md"
+      ],
+      "execution_status": "NOT_EXECUTED",
+      "failure_criteria": "Any missing scope/auth/dependency evidence, failed journey, unsafe side effect, or absent authority blocks the gate.",
+      "future_execution_subject": "Future immutable integrated backend subject with authorized client/firmware/hardware scope",
+      "id": "G05",
+      "pass_criteria": "executable integrated MOD-01\u2013MOD-12 qualification and stable contract snapshots passes exact-subject tests and review.",
+      "responsible_authority": "Central integration authority and responsible backend/client owners"
+    },
+    {
+      "authority": "Verified Dec 11 Central master handoff; applicable lane authority and owner approvals remain controlling. downstream integrated backend gate",
+      "current_acceptance_state": "PENDING",
+      "dependencies": [
+        "approved shared backend",
+        "exact integrated candidate",
+        "Central review"
+      ],
+      "evidence_paths": [
+        "FINAL_INTEGRATED_QUALIFICATION_TEMPLATE.md",
+        "FINAL_CENTRAL_HANDOFF.md"
+      ],
+      "execution_status": "NOT_EXECUTED",
+      "failure_criteria": "Any missing scope/auth/dependency evidence, failed journey, unsafe side effect, or absent authority blocks the gate.",
+      "future_execution_subject": "Future immutable integrated backend subject with authorized client/firmware/hardware scope",
+      "id": "G06",
+      "pass_criteria": "approved clients and shared backend executing J1\u2013J6 with persisted evidence and degraded cases passes exact-subject tests and review.",
+      "responsible_authority": "Central integration authority and responsible backend/client owners"
+    },
+    {
+      "authority": "Verified Dec 11 Central master handoff; applicable lane authority and owner approvals remain controlling. J1\u2013J6 journey definitions",
+      "current_acceptance_state": "PENDING",
+      "dependencies": [
+        "G01",
+        "G02",
+        "G03",
+        "G04",
+        "approved client",
+        "shared backend"
+      ],
+      "evidence_paths": [
+        "J1-J6_QUALIFICATION_TEMPLATES.md",
+        "FINAL_CENTRAL_HANDOFF.md"
+      ],
+      "execution_status": "NOT_EXECUTED",
+      "failure_criteria": "Wrong scope/state, missing persistence, unavailable rendered as success, or forbidden actuation fails.",
+      "future_execution_subject": "Future exact shared-backend/client build, approved fixture and authorized journey run",
+      "id": "J1",
+      "pass_criteria": "J1 exact expected and forbidden effects are asserted with persisted evidence.",
+      "responsible_authority": "Central integration authority and journey owner"
+    },
+    {
+      "authority": "Verified Dec 11 Central master handoff; applicable lane authority and owner approvals remain controlling. J1\u2013J6 journey definitions",
+      "current_acceptance_state": "PENDING",
+      "dependencies": [
+        "G01",
+        "G02",
+        "G03",
+        "G04",
+        "approved client",
+        "shared backend"
+      ],
+      "evidence_paths": [
+        "J1-J6_QUALIFICATION_TEMPLATES.md",
+        "FINAL_CENTRAL_HANDOFF.md"
+      ],
+      "execution_status": "NOT_EXECUTED",
+      "failure_criteria": "Wrong scope/state, missing persistence, unavailable rendered as success, or forbidden actuation fails.",
+      "future_execution_subject": "Future exact shared-backend/client build, approved fixture and authorized journey run",
+      "id": "J2",
+      "pass_criteria": "J2 exact expected and forbidden effects are asserted with persisted evidence.",
+      "responsible_authority": "Central integration authority and journey owner"
+    },
+    {
+      "authority": "Verified Dec 11 Central master handoff; applicable lane authority and owner approvals remain controlling. J1\u2013J6 journey definitions",
+      "current_acceptance_state": "PENDING",
+      "dependencies": [
+        "G01",
+        "G02",
+        "G03",
+        "G04",
+        "approved client",
+        "shared backend"
+      ],
+      "evidence_paths": [
+        "J1-J6_QUALIFICATION_TEMPLATES.md",
+        "FINAL_CENTRAL_HANDOFF.md"
+      ],
+      "execution_status": "NOT_EXECUTED",
+      "failure_criteria": "Wrong scope/state, missing persistence, unavailable rendered as success, or forbidden actuation fails.",
+      "future_execution_subject": "Future exact shared-backend/client build, approved fixture and authorized journey run",
+      "id": "J3",
+      "pass_criteria": "J3 exact expected and forbidden effects are asserted with persisted evidence.",
+      "responsible_authority": "Central integration authority and journey owner"
+    },
+    {
+      "authority": "Verified Dec 11 Central master handoff; applicable lane authority and owner approvals remain controlling. J1\u2013J6 journey definitions",
+      "current_acceptance_state": "PENDING",
+      "dependencies": [
+        "G01",
+        "G02",
+        "G03",
+        "G04",
+        "approved client",
+        "shared backend"
+      ],
+      "evidence_paths": [
+        "J1-J6_QUALIFICATION_TEMPLATES.md",
+        "FINAL_CENTRAL_HANDOFF.md"
+      ],
+      "execution_status": "NOT_EXECUTED",
+      "failure_criteria": "Wrong scope/state, missing persistence, unavailable rendered as success, or forbidden actuation fails.",
+      "future_execution_subject": "Future exact shared-backend/client build, approved fixture and authorized journey run",
+      "id": "J4",
+      "pass_criteria": "J4 exact expected and forbidden effects are asserted with persisted evidence.",
+      "responsible_authority": "Central integration authority and journey owner"
+    },
+    {
+      "authority": "Verified Dec 11 Central master handoff; applicable lane authority and owner approvals remain controlling. J1\u2013J6 journey definitions",
+      "current_acceptance_state": "PENDING",
+      "dependencies": [
+        "G01",
+        "G02",
+        "G03",
+        "G04",
+        "approved client",
+        "shared backend"
+      ],
+      "evidence_paths": [
+        "J1-J6_QUALIFICATION_TEMPLATES.md",
+        "FINAL_CENTRAL_HANDOFF.md"
+      ],
+      "execution_status": "NOT_EXECUTED",
+      "failure_criteria": "Wrong scope/state, missing persistence, unavailable rendered as success, or forbidden actuation fails.",
+      "future_execution_subject": "Future exact shared-backend/client build, approved fixture and authorized journey run",
+      "id": "J5",
+      "pass_criteria": "J5 exact expected and forbidden effects are asserted with persisted evidence.",
+      "responsible_authority": "Central integration authority and journey owner"
+    },
+    {
+      "authority": "Verified Dec 11 Central master handoff; applicable lane authority and owner approvals remain controlling. J1\u2013J6 journey definitions",
+      "current_acceptance_state": "PENDING",
+      "dependencies": [
+        "G01",
+        "G02",
+        "G03",
+        "G04",
+        "approved client",
+        "shared backend"
+      ],
+      "evidence_paths": [
+        "J1-J6_QUALIFICATION_TEMPLATES.md",
+        "FINAL_CENTRAL_HANDOFF.md"
+      ],
+      "execution_status": "NOT_EXECUTED",
+      "failure_criteria": "Wrong scope/state, missing persistence, unavailable rendered as success, or forbidden actuation fails.",
+      "future_execution_subject": "Future exact shared-backend/client build, approved fixture and authorized journey run",
+      "id": "J6",
+      "pass_criteria": "J6 exact expected and forbidden effects are asserted with persisted evidence.",
+      "responsible_authority": "Central integration authority and journey owner"
+    },
+    {
+      "authority": "Verified Dec 11 Central master handoff; applicable lane authority and owner approvals remain controlling. G05 modularity matrix",
+      "current_acceptance_state": "PENDING",
+      "dependencies": [
+        "G01",
+        "G02",
+        "G05",
+        "immutable contract snapshot"
+      ],
+      "evidence_paths": [
+        "MODULARITY_MOD01-MOD12_QUALIFICATION_TEMPLATE.md",
+        "FINAL_CENTRAL_HANDOFF.md"
+      ],
+      "execution_status": "NOT_EXECUTED",
+      "failure_criteria": "Unreviewed contract drift, hidden fallback, unsafe mutation, or missing evidence fails.",
+      "future_execution_subject": "Future exact integrated candidate with before/after contract snapshots",
+      "id": "MOD-01",
+      "pass_criteria": "MOD-01 scenario passes with only reviewed intended contract diffs.",
+      "responsible_authority": "Central integration authority and module owner"
+    },
+    {
+      "authority": "Verified Dec 11 Central master handoff; applicable lane authority and owner approvals remain controlling. G05 modularity matrix",
+      "current_acceptance_state": "PENDING",
+      "dependencies": [
+        "G01",
+        "G02",
+        "G05",
+        "immutable contract snapshot"
+      ],
+      "evidence_paths": [
+        "MODULARITY_MOD01-MOD12_QUALIFICATION_TEMPLATE.md",
+        "FINAL_CENTRAL_HANDOFF.md"
+      ],
+      "execution_status": "NOT_EXECUTED",
+      "failure_criteria": "Unreviewed contract drift, hidden fallback, unsafe mutation, or missing evidence fails.",
+      "future_execution_subject": "Future exact integrated candidate with before/after contract snapshots",
+      "id": "MOD-02",
+      "pass_criteria": "MOD-02 scenario passes with only reviewed intended contract diffs.",
+      "responsible_authority": "Central integration authority and module owner"
+    },
+    {
+      "authority": "Verified Dec 11 Central master handoff; applicable lane authority and owner approvals remain controlling. G05 modularity matrix",
+      "current_acceptance_state": "PENDING",
+      "dependencies": [
+        "G01",
+        "G02",
+        "G05",
+        "immutable contract snapshot"
+      ],
+      "evidence_paths": [
+        "MODULARITY_MOD01-MOD12_QUALIFICATION_TEMPLATE.md",
+        "FINAL_CENTRAL_HANDOFF.md"
+      ],
+      "execution_status": "NOT_EXECUTED",
+      "failure_criteria": "Unreviewed contract drift, hidden fallback, unsafe mutation, or missing evidence fails.",
+      "future_execution_subject": "Future exact integrated candidate with before/after contract snapshots",
+      "id": "MOD-03",
+      "pass_criteria": "MOD-03 scenario passes with only reviewed intended contract diffs.",
+      "responsible_authority": "Central integration authority and module owner"
+    },
+    {
+      "authority": "Verified Dec 11 Central master handoff; applicable lane authority and owner approvals remain controlling. G05 modularity matrix",
+      "current_acceptance_state": "PENDING",
+      "dependencies": [
+        "G01",
+        "G02",
+        "G05",
+        "immutable contract snapshot"
+      ],
+      "evidence_paths": [
+        "MODULARITY_MOD01-MOD12_QUALIFICATION_TEMPLATE.md",
+        "FINAL_CENTRAL_HANDOFF.md"
+      ],
+      "execution_status": "NOT_EXECUTED",
+      "failure_criteria": "Unreviewed contract drift, hidden fallback, unsafe mutation, or missing evidence fails.",
+      "future_execution_subject": "Future exact integrated candidate with before/after contract snapshots",
+      "id": "MOD-04",
+      "pass_criteria": "MOD-04 scenario passes with only reviewed intended contract diffs.",
+      "responsible_authority": "Central integration authority and module owner"
+    },
+    {
+      "authority": "Verified Dec 11 Central master handoff; applicable lane authority and owner approvals remain controlling. G05 modularity matrix",
+      "current_acceptance_state": "PENDING",
+      "dependencies": [
+        "G01",
+        "G02",
+        "G05",
+        "immutable contract snapshot"
+      ],
+      "evidence_paths": [
+        "MODULARITY_MOD01-MOD12_QUALIFICATION_TEMPLATE.md",
+        "FINAL_CENTRAL_HANDOFF.md"
+      ],
+      "execution_status": "NOT_EXECUTED",
+      "failure_criteria": "Unreviewed contract drift, hidden fallback, unsafe mutation, or missing evidence fails.",
+      "future_execution_subject": "Future exact integrated candidate with before/after contract snapshots",
+      "id": "MOD-05",
+      "pass_criteria": "MOD-05 scenario passes with only reviewed intended contract diffs.",
+      "responsible_authority": "Central integration authority and module owner"
+    },
+    {
+      "authority": "Verified Dec 11 Central master handoff; applicable lane authority and owner approvals remain controlling. G05 modularity matrix",
+      "current_acceptance_state": "PENDING",
+      "dependencies": [
+        "G01",
+        "G02",
+        "G05",
+        "immutable contract snapshot"
+      ],
+      "evidence_paths": [
+        "MODULARITY_MOD01-MOD12_QUALIFICATION_TEMPLATE.md",
+        "FINAL_CENTRAL_HANDOFF.md"
+      ],
+      "execution_status": "NOT_EXECUTED",
+      "failure_criteria": "Unreviewed contract drift, hidden fallback, unsafe mutation, or missing evidence fails.",
+      "future_execution_subject": "Future exact integrated candidate with before/after contract snapshots",
+      "id": "MOD-06",
+      "pass_criteria": "MOD-06 scenario passes with only reviewed intended contract diffs.",
+      "responsible_authority": "Central integration authority and module owner"
+    },
+    {
+      "authority": "Verified Dec 11 Central master handoff; applicable lane authority and owner approvals remain controlling. G05 modularity matrix",
+      "current_acceptance_state": "PENDING",
+      "dependencies": [
+        "G01",
+        "G02",
+        "G05",
+        "immutable contract snapshot"
+      ],
+      "evidence_paths": [
+        "MODULARITY_MOD01-MOD12_QUALIFICATION_TEMPLATE.md",
+        "FINAL_CENTRAL_HANDOFF.md"
+      ],
+      "execution_status": "NOT_EXECUTED",
+      "failure_criteria": "Unreviewed contract drift, hidden fallback, unsafe mutation, or missing evidence fails.",
+      "future_execution_subject": "Future exact integrated candidate with before/after contract snapshots",
+      "id": "MOD-07",
+      "pass_criteria": "MOD-07 scenario passes with only reviewed intended contract diffs.",
+      "responsible_authority": "Central integration authority and module owner"
+    },
+    {
+      "authority": "Verified Dec 11 Central master handoff; applicable lane authority and owner approvals remain controlling. G05 modularity matrix",
+      "current_acceptance_state": "PENDING",
+      "dependencies": [
+        "G01",
+        "G02",
+        "G05",
+        "immutable contract snapshot"
+      ],
+      "evidence_paths": [
+        "MODULARITY_MOD01-MOD12_QUALIFICATION_TEMPLATE.md",
+        "FINAL_CENTRAL_HANDOFF.md"
+      ],
+      "execution_status": "NOT_EXECUTED",
+      "failure_criteria": "Unreviewed contract drift, hidden fallback, unsafe mutation, or missing evidence fails.",
+      "future_execution_subject": "Future exact integrated candidate with before/after contract snapshots",
+      "id": "MOD-08",
+      "pass_criteria": "MOD-08 scenario passes with only reviewed intended contract diffs.",
+      "responsible_authority": "Central integration authority and module owner"
+    },
+    {
+      "authority": "Verified Dec 11 Central master handoff; applicable lane authority and owner approvals remain controlling. G05 modularity matrix",
+      "current_acceptance_state": "PENDING",
+      "dependencies": [
+        "G01",
+        "G02",
+        "G05",
+        "immutable contract snapshot"
+      ],
+      "evidence_paths": [
+        "MODULARITY_MOD01-MOD12_QUALIFICATION_TEMPLATE.md",
+        "FINAL_CENTRAL_HANDOFF.md"
+      ],
+      "execution_status": "NOT_EXECUTED",
+      "failure_criteria": "Unreviewed contract drift, hidden fallback, unsafe mutation, or missing evidence fails.",
+      "future_execution_subject": "Future exact integrated candidate with before/after contract snapshots",
+      "id": "MOD-09",
+      "pass_criteria": "MOD-09 scenario passes with only reviewed intended contract diffs.",
+      "responsible_authority": "Central integration authority and module owner"
+    },
+    {
+      "authority": "Verified Dec 11 Central master handoff; applicable lane authority and owner approvals remain controlling. G05 modularity matrix",
+      "current_acceptance_state": "PENDING",
+      "dependencies": [
+        "G01",
+        "G02",
+        "G05",
+        "immutable contract snapshot"
+      ],
+      "evidence_paths": [
+        "MODULARITY_MOD01-MOD12_QUALIFICATION_TEMPLATE.md",
+        "FINAL_CENTRAL_HANDOFF.md"
+      ],
+      "execution_status": "NOT_EXECUTED",
+      "failure_criteria": "Unreviewed contract drift, hidden fallback, unsafe mutation, or missing evidence fails.",
+      "future_execution_subject": "Future exact integrated candidate with before/after contract snapshots",
+      "id": "MOD-10",
+      "pass_criteria": "MOD-10 scenario passes with only reviewed intended contract diffs.",
+      "responsible_authority": "Central integration authority and module owner"
+    },
+    {
+      "authority": "Verified Dec 11 Central master handoff; applicable lane authority and owner approvals remain controlling. G05 modularity matrix",
+      "current_acceptance_state": "PENDING",
+      "dependencies": [
+        "G01",
+        "G02",
+        "G05",
+        "immutable contract snapshot"
+      ],
+      "evidence_paths": [
+        "MODULARITY_MOD01-MOD12_QUALIFICATION_TEMPLATE.md",
+        "FINAL_CENTRAL_HANDOFF.md"
+      ],
+      "execution_status": "NOT_EXECUTED",
+      "failure_criteria": "Unreviewed contract drift, hidden fallback, unsafe mutation, or missing evidence fails.",
+      "future_execution_subject": "Future exact integrated candidate with before/after contract snapshots",
+      "id": "MOD-11",
+      "pass_criteria": "MOD-11 scenario passes with only reviewed intended contract diffs.",
+      "responsible_authority": "Central integration authority and module owner"
+    },
+    {
+      "authority": "Verified Dec 11 Central master handoff; applicable lane authority and owner approvals remain controlling. G05 modularity matrix",
+      "current_acceptance_state": "PENDING",
+      "dependencies": [
+        "G01",
+        "G02",
+        "G05",
+        "immutable contract snapshot"
+      ],
+      "evidence_paths": [
+        "MODULARITY_MOD01-MOD12_QUALIFICATION_TEMPLATE.md",
+        "FINAL_CENTRAL_HANDOFF.md"
+      ],
+      "execution_status": "NOT_EXECUTED",
+      "failure_criteria": "Unreviewed contract drift, hidden fallback, unsafe mutation, or missing evidence fails.",
+      "future_execution_subject": "Future exact integrated candidate with before/after contract snapshots",
+      "id": "MOD-12",
+      "pass_criteria": "MOD-12 scenario passes with only reviewed intended contract diffs.",
+      "responsible_authority": "Central integration authority and module owner"
+    },
+    {
+      "authority": "A5 lane owner",
+      "current_acceptance_state": "PENDING",
+      "dependencies": [
+        "A5 qualified wrapper identity"
+      ],
+      "evidence_paths": [
+        "FINAL_CENTRAL_HANDOFF.md",
+        "STATUS.md"
+      ],
+      "execution_status": "NOT_EXECUTED",
+      "failure_criteria": "Absent owner authority, failed precondition, or missing evidence keeps the gate pending.",
+      "future_execution_subject": "Future explicitly authorized exact subject; no current execution authorized",
+      "id": "A5_WRAPPER_REUSE",
+      "pass_criteria": "A5 wrapper qualification, exact subject and compatibility review before reuse is completed and independently accepted.",
+      "responsible_authority": "A5 lane owner"
+    },
+    {
+      "authority": "A6 lane owner and Central",
+      "current_acceptance_state": "PENDING",
+      "dependencies": [
+        "A6_INT_01 strict reconciliation"
+      ],
+      "evidence_paths": [
+        "FINAL_CENTRAL_HANDOFF.md",
+        "STATUS.md"
+      ],
+      "execution_status": "NOT_EXECUTED",
+      "failure_criteria": "Absent owner authority, failed precondition, or missing evidence keeps the gate pending.",
+      "future_execution_subject": "Future explicitly authorized exact subject; no current execution authorized",
+      "id": "A6_INT_01_STRICT_RECONCILIATION_BEFORE_REUSE",
+      "pass_criteria": "Strict A6_INT_01 reconciliation accepted before any reuse is completed and independently accepted.",
+      "responsible_authority": "A6 lane owner and Central"
+    },
+    {
+      "authority": "F03 owner and Central",
+      "current_acceptance_state": "PENDING",
+      "dependencies": [
+        "F03 A06 exact subject"
+      ],
+      "evidence_paths": [
+        "FINAL_CENTRAL_HANDOFF.md",
+        "STATUS.md"
+      ],
+      "execution_status": "NOT_EXECUTED",
+      "failure_criteria": "Absent owner authority, failed precondition, or missing evidence keeps the gate pending.",
+      "future_execution_subject": "Future explicitly authorized exact subject; no current execution authorized",
+      "id": "F03_A06_OUTSTANDING",
+      "pass_criteria": "Outstanding F03 A06 closure and linked evidence is completed and independently accepted.",
+      "responsible_authority": "F03 owner and Central"
+    },
+    {
+      "authority": "F03 owner and Central",
+      "current_acceptance_state": "PENDING",
+      "dependencies": [
+        "F03 accepted implementation"
+      ],
+      "evidence_paths": [
+        "FINAL_CENTRAL_HANDOFF.md",
+        "STATUS.md"
+      ],
+      "execution_status": "NOT_EXECUTED",
+      "failure_criteria": "Absent owner authority, failed precondition, or missing evidence keeps the gate pending.",
+      "future_execution_subject": "Future explicitly authorized exact subject; no current execution authorized",
+      "id": "F03_CONNECTED_LIFECYCLE",
+      "pass_criteria": "Connected lifecycle integration and refusal/recovery evidence is completed and independently accepted.",
+      "responsible_authority": "F03 owner and Central"
+    },
+    {
+      "authority": "F04 owner and Central security authority",
+      "current_acceptance_state": "PENDING",
+      "dependencies": [
+        "owner-approved keys",
+        "security review"
+      ],
+      "evidence_paths": [
+        "FINAL_CENTRAL_HANDOFF.md",
+        "STATUS.md"
+      ],
+      "execution_status": "NOT_EXECUTED",
+      "failure_criteria": "Absent owner authority, failed precondition, or missing evidence keeps the gate pending.",
+      "future_execution_subject": "Future explicitly authorized exact subject; no current execution authorized",
+      "id": "F04_SECURITY_TLS_ACL",
+      "pass_criteria": "F04/F05 TLS, ACL, identity, trust and device security evidence is completed and independently accepted.",
+      "responsible_authority": "F04 owner and Central security authority"
+    },
+    {
+      "authority": "F05 owner and Central",
+      "current_acceptance_state": "PENDING",
+      "dependencies": [
+        "owner deployment profile"
+      ],
+      "evidence_paths": [
+        "FINAL_CENTRAL_HANDOFF.md",
+        "STATUS.md"
+      ],
+      "execution_status": "NOT_EXECUTED",
+      "failure_criteria": "Absent owner authority, failed precondition, or missing evidence keeps the gate pending.",
+      "future_execution_subject": "Future explicitly authorized exact subject; no current execution authorized",
+      "id": "F05_DEPLOYMENT_GUARDS",
+      "pass_criteria": "F05 deployment guards, authorization and no-effect evidence is completed and independently accepted.",
+      "responsible_authority": "F05 owner and Central"
+    },
+    {
+      "authority": "P1 owner",
+      "current_acceptance_state": "PENDING",
+      "dependencies": [
+        "P1 exact accepted subject"
+      ],
+      "evidence_paths": [
+        "FINAL_CENTRAL_HANDOFF.md",
+        "STATUS.md"
+      ],
+      "execution_status": "NOT_EXECUTED",
+      "failure_criteria": "Absent owner authority, failed precondition, or missing evidence keeps the gate pending.",
+      "future_execution_subject": "Future explicitly authorized exact subject; no current execution authorized",
+      "id": "P1_RUNTIME",
+      "pass_criteria": "P1 accepted runtime identity and release evidence is completed and independently accepted.",
+      "responsible_authority": "P1 owner"
+    },
+    {
+      "authority": "RT02 owner",
+      "current_acceptance_state": "PENDING",
+      "dependencies": [
+        "approved OS/ABI",
+        "runtime lock"
+      ],
+      "evidence_paths": [
+        "FINAL_CENTRAL_HANDOFF.md",
+        "STATUS.md"
+      ],
+      "execution_status": "NOT_EXECUTED",
+      "failure_criteria": "Absent owner authority, failed precondition, or missing evidence keeps the gate pending.",
+      "future_execution_subject": "Future explicitly authorized exact subject; no current execution authorized",
+      "id": "RT02_CLEAN_HOST",
+      "pass_criteria": "RT02 clean-host installation and test prerequisites is completed and independently accepted.",
+      "responsible_authority": "RT02 owner"
+    },
+    {
+      "authority": "M4 authority",
+      "current_acceptance_state": "PENDING",
+      "dependencies": [
+        "M4 owner approval"
+      ],
+      "evidence_paths": [
+        "FINAL_CENTRAL_HANDOFF.md",
+        "STATUS.md"
+      ],
+      "execution_status": "NOT_EXECUTED",
+      "failure_criteria": "Absent owner authority, failed precondition, or missing evidence keeps the gate pending.",
+      "future_execution_subject": "Future explicitly authorized exact subject; no current execution authorized",
+      "id": "M4_EXTERNAL",
+      "pass_criteria": "M4 exact external dependency and acceptance evidence is completed and independently accepted.",
+      "responsible_authority": "M4 authority"
+    },
+    {
+      "authority": "Central",
+      "current_acceptance_state": "PENDING",
+      "dependencies": [
+        "G01-G06",
+        "J1-J6",
+        "MOD-01-MOD12"
+      ],
+      "evidence_paths": [
+        "FINAL_CENTRAL_HANDOFF.md",
+        "STATUS.md"
+      ],
+      "execution_status": "NOT_EXECUTED",
+      "failure_criteria": "Absent owner authority, failed precondition, or missing evidence keeps the gate pending.",
+      "future_execution_subject": "Future explicitly authorized exact subject; no current execution authorized",
+      "id": "GATE_SW",
+      "pass_criteria": "Software gate evidence and explicit Central decision is completed and independently accepted.",
+      "responsible_authority": "Central"
+    },
+    {
+      "authority": "Central and owners",
+      "current_acceptance_state": "PENDING",
+      "dependencies": [
+        "Gate SW",
+        "owner approvals",
+        "hardware"
+      ],
+      "evidence_paths": [
+        "FINAL_CENTRAL_HANDOFF.md",
+        "STATUS.md"
+      ],
+      "execution_status": "NOT_EXECUTED",
+      "failure_criteria": "Absent owner authority, failed precondition, or missing evidence keeps the gate pending.",
+      "future_execution_subject": "Future explicitly authorized exact subject; no current execution authorized",
+      "id": "GATE_FULL",
+      "pass_criteria": "Gate-FULL including approved real systems/hardware/staging and owner authority is completed and independently accepted.",
+      "responsible_authority": "Central and owners"
+    },
+    {
+      "authority": "Central",
+      "current_acceptance_state": "PENDING",
+      "dependencies": [
+        "exact integrated candidate",
+        "approved test population"
+      ],
+      "evidence_paths": [
+        "FINAL_CENTRAL_HANDOFF.md",
+        "STATUS.md"
+      ],
+      "execution_status": "NOT_EXECUTED",
+      "failure_criteria": "Absent owner authority, failed precondition, or missing evidence keeps the gate pending.",
+      "future_execution_subject": "Future explicitly authorized exact subject; no current execution authorized",
+      "id": "INTEGRATED_REGRESSION",
+      "pass_criteria": "Full approved integrated backend/client/firmware/transport/native collection is completed and independently accepted.",
+      "responsible_authority": "Central"
+    },
+    {
+      "authority": "Model owners",
+      "current_acceptance_state": "PENDING",
+      "dependencies": [
+        "model artifacts",
+        "runtime authority"
+      ],
+      "evidence_paths": [
+        "FINAL_CENTRAL_HANDOFF.md",
+        "STATUS.md"
+      ],
+      "execution_status": "NOT_EXECUTED",
+      "failure_criteria": "Absent owner authority, failed precondition, or missing evidence keeps the gate pending.",
+      "future_execution_subject": "Future explicitly authorized exact subject; no current execution authorized",
+      "id": "REAL_MODELS",
+      "pass_criteria": "Authorized exact real-model artifacts and inference qualification is completed and independently accepted.",
+      "responsible_authority": "Model owners"
+    },
+    {
+      "authority": "Flutter owner",
+      "current_acceptance_state": "PENDING",
+      "dependencies": [
+        "shared contract",
+        "G01"
+      ],
+      "evidence_paths": [
+        "FINAL_CENTRAL_HANDOFF.md",
+        "STATUS.md"
+      ],
+      "execution_status": "NOT_EXECUTED",
+      "failure_criteria": "Absent owner authority, failed precondition, or missing evidence keeps the gate pending.",
+      "future_execution_subject": "Future explicitly authorized exact subject; no current execution authorized",
+      "id": "FLUTTER_CLIENT",
+      "pass_criteria": "Approved Flutter build and API/shared-state journey tests is completed and independently accepted.",
+      "responsible_authority": "Flutter owner"
+    },
+    {
+      "authority": "Firmware owner",
+      "current_acceptance_state": "PENDING",
+      "dependencies": [
+        "transport contract",
+        "hardware authority"
+      ],
+      "evidence_paths": [
+        "FINAL_CENTRAL_HANDOFF.md",
+        "STATUS.md"
+      ],
+      "execution_status": "NOT_EXECUTED",
+      "failure_criteria": "Absent owner authority, failed precondition, or missing evidence keeps the gate pending.",
+      "future_execution_subject": "Future explicitly authorized exact subject; no current execution authorized",
+      "id": "FIRMWARE",
+      "pass_criteria": "Approved firmware/transport identity and interoperability tests is completed and independently accepted.",
+      "responsible_authority": "Firmware owner"
+    },
+    {
+      "authority": "Deployment owner",
+      "current_acceptance_state": "PENDING",
+      "dependencies": [
+        "deployment profile",
+        "security approval"
+      ],
+      "evidence_paths": [
+        "FINAL_CENTRAL_HANDOFF.md",
+        "STATUS.md"
+      ],
+      "execution_status": "NOT_EXECUTED",
+      "failure_criteria": "Absent owner authority, failed precondition, or missing evidence keeps the gate pending.",
+      "future_execution_subject": "Future explicitly authorized exact subject; no current execution authorized",
+      "id": "STAGING",
+      "pass_criteria": "Separately authorized isolated staging and security qualification is completed and independently accepted.",
+      "responsible_authority": "Deployment owner"
+    },
+    {
+      "authority": "Hardware owner",
+      "current_acceptance_state": "PENDING",
+      "dependencies": [
+        "written hardware authorization"
+      ],
+      "evidence_paths": [
+        "FINAL_CENTRAL_HANDOFF.md",
+        "STATUS.md"
+      ],
+      "execution_status": "NOT_EXECUTED",
+      "failure_criteria": "Absent owner authority, failed precondition, or missing evidence keeps the gate pending.",
+      "future_execution_subject": "Future explicitly authorized exact subject; no current execution authorized",
+      "id": "HARDWARE",
+      "pass_criteria": "Approved hardware interlock and no-effect/actuation test scope is completed and independently accepted.",
+      "responsible_authority": "Hardware owner"
+    },
+    {
+      "authority": "Named product/data/security/deployment owners",
+      "current_acceptance_state": "PENDING",
+      "dependencies": [
+        "all nine unresolved owner decisions"
+      ],
+      "evidence_paths": [
+        "FINAL_CENTRAL_HANDOFF.md",
+        "STATUS.md"
+      ],
+      "execution_status": "NOT_EXECUTED",
+      "failure_criteria": "Absent owner authority, failed precondition, or missing evidence keeps the gate pending.",
+      "future_execution_subject": "Future explicitly authorized exact subject; no current execution authorized",
+      "id": "OWNER_APPROVALS",
+      "pass_criteria": "Written decisions for DB, storage, keys, retention, RPO/RTO, schedule, restore and deployment is completed and independently accepted.",
+      "responsible_authority": "Named product/data/security/deployment owners"
+    }
+  ],
+  "schema_version": 1,
+  "scope_note": "This structured matrix records exact future acceptance requirements and current pending state. Design/static/synthetic evidence is not integrated gate acceptance."
+}

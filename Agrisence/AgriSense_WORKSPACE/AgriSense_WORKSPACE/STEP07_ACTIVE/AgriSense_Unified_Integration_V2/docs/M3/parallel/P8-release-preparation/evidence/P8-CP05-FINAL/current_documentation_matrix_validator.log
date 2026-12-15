@@ -1,17 +1,12 @@
 {
   "checks": {
-    "153_test_nodes_in_inventory": true,
-    "15_exclusions_retained": true,
-    "G01_durable_scope_corrected": true,
-    "G01_through_G06_present": true,
-    "J1_through_6_present": true,
-    "M5_01_through_05_present": true,
-    "MOD01_through_12_present": true,
-    "acceptance_nonclaims_preserved": true,
-    "manifest_not_claiming_acceptance": true
+    "acceptance_flags_false": true,
+    "p8_controls": 11,
+    "requirements": 47,
+    "source_pins_verified": 62,
+    "test_exclusions": 15,
+    "test_inventory": 153
   },
-  "limits": "Static document/matrix validation only; no integrated gates accepted.",
-  "status": "PASS",
-  "test_exclusions": 15,
-  "test_inventory_nodes": 153
+  "limits": "Static documentation/matrix/source identity validation only; no integrated gate acceptance.",
+  "status": "PASS"
 }

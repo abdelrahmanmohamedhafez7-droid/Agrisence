@@ -1,0 +1,36 @@
+{
+  "comparison_subject": "working tree relative to exact immutable accepted Git subjects",
+  "milestones": {
+    "CP01": {
+      "accepted_subject": "1e7880fb94c1114c6f06cf39a3ba97c8210e618c",
+      "changed": [],
+      "python_paths": 4,
+      "unchanged": 4
+    },
+    "CP02": {
+      "accepted_subject": "3940e1e678c112503a020900d9057a44a0edf4ef",
+      "changed": [],
+      "python_paths": 8,
+      "unchanged": 8
+    },
+    "CP03": {
+      "accepted_subject": "629ea02f6af32b5ebeeaf288c84c258a7fed4a95",
+      "changed": [],
+      "python_paths": 13,
+      "unchanged": 13
+    }
+  },
+  "post_CP03_python_additions": [
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p8_release_preparation/audit_handoff_manifest.py",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p8_release_preparation/build_cp04_candidate_manifest.py",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p8_release_preparation/closeout_guard.py",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p8_release_preparation/compare_accepted_executables.py",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p8_release_preparation/extract_cp04_source_catalog.py",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p8_release_preparation/run_cp04_validation.py",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p8_release_preparation/run_directive10_controls.py",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p8_release_preparation/validate_final_closeout_docs.py",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p8_release_preparation/test_cp04_documentation.py",
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p8_release_preparation/test_directive10_controls.py"
+  ],
+  "status": "PASS"
+}

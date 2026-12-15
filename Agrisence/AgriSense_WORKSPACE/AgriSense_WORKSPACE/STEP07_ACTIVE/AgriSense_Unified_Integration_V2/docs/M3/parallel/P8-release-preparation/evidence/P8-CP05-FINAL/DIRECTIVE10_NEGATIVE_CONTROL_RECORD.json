@@ -1,0 +1,143 @@
+{
+  "controls": [
+    {
+      "evidence": "evidence/P8-CP05-FINAL/FINAL_CONTROLS.junit.xml",
+      "execution": "PASS",
+      "expected": "mutation is refused with CloseoutValidationError or ArtifactVerificationError",
+      "guard": "closeout_guard.py or release_artifact_verifier.py",
+      "id": "NC01",
+      "required_negative_case": "missing required document",
+      "test_node_id": "test_directive10_controls.Directive10NegativeControls.test_NC01_missing_required_document_rejected"
+    },
+    {
+      "evidence": "evidence/P8-CP05-FINAL/FINAL_CONTROLS.junit.xml",
+      "execution": "PASS",
+      "expected": "mutation is refused with CloseoutValidationError or ArtifactVerificationError",
+      "guard": "closeout_guard.py or release_artifact_verifier.py",
+      "id": "NC02",
+      "required_negative_case": "broken internal link",
+      "test_node_id": "test_directive10_controls.Directive10NegativeControls.test_NC02_broken_internal_link_rejected"
+    },
+    {
+      "evidence": "evidence/P8-CP05-FINAL/FINAL_CONTROLS.junit.xml",
+      "execution": "PASS",
+      "expected": "mutation is refused with CloseoutValidationError or ArtifactVerificationError",
+      "guard": "closeout_guard.py or release_artifact_verifier.py",
+      "id": "NC03",
+      "required_negative_case": "incorrect pinned source identity",
+      "test_node_id": "test_directive10_controls.Directive10NegativeControls.test_NC03_incorrect_pinned_source_identity_rejected"
+    },
+    {
+      "evidence": "evidence/P8-CP05-FINAL/FINAL_CONTROLS.junit.xml",
+      "execution": "PASS",
+      "expected": "mutation is refused with CloseoutValidationError or ArtifactVerificationError",
+      "guard": "closeout_guard.py or release_artifact_verifier.py",
+      "id": "NC04",
+      "required_negative_case": "missing or incorrect artifact identity/version",
+      "test_node_id": "test_directive10_controls.Directive10NegativeControls.test_NC04_missing_or_wrong_artifact_identity_version_rejected"
+    },
+    {
+      "evidence": "evidence/P8-CP05-FINAL/FINAL_CONTROLS.junit.xml",
+      "execution": "PASS",
+      "expected": "mutation is refused with CloseoutValidationError or ArtifactVerificationError",
+      "guard": "closeout_guard.py or release_artifact_verifier.py",
+      "id": "NC05",
+      "required_negative_case": "duplicate requirement ID",
+      "test_node_id": "test_directive10_controls.Directive10NegativeControls.test_NC05_duplicate_requirement_id_rejected"
+    },
+    {
+      "evidence": "evidence/P8-CP05-FINAL/FINAL_CONTROLS.junit.xml",
+      "execution": "PASS",
+      "expected": "mutation is refused with CloseoutValidationError or ArtifactVerificationError",
+      "guard": "closeout_guard.py or release_artifact_verifier.py",
+      "id": "NC06",
+      "required_negative_case": "missing J1\u2013J6 requirement",
+      "test_node_id": "test_directive10_controls.Directive10NegativeControls.test_NC06_missing_J1_J6_requirement_rejected"
+    },
+    {
+      "evidence": "evidence/P8-CP05-FINAL/FINAL_CONTROLS.junit.xml",
+      "execution": "PASS",
+      "expected": "mutation is refused with CloseoutValidationError or ArtifactVerificationError",
+      "guard": "closeout_guard.py or release_artifact_verifier.py",
+      "id": "NC07",
+      "required_negative_case": "missing MOD-01\u2013MOD-12 requirement",
+      "test_node_id": "test_directive10_controls.Directive10NegativeControls.test_NC07_missing_MOD01_MOD12_requirement_rejected"
+    },
+    {
+      "evidence": "evidence/P8-CP05-FINAL/FINAL_CONTROLS.junit.xml",
+      "execution": "PASS",
+      "expected": "mutation is refused with CloseoutValidationError or ArtifactVerificationError",
+      "guard": "closeout_guard.py or release_artifact_verifier.py",
+      "id": "NC08",
+      "required_negative_case": "missing M5-01\u2013M5-05 requirement",
+      "test_node_id": "test_directive10_controls.Directive10NegativeControls.test_NC08_missing_M5_requirement_rejected"
+    },
+    {
+      "evidence": "evidence/P8-CP05-FINAL/FINAL_CONTROLS.junit.xml",
+      "execution": "PASS",
+      "expected": "mutation is refused with CloseoutValidationError or ArtifactVerificationError",
+      "guard": "closeout_guard.py or release_artifact_verifier.py",
+      "id": "NC09",
+      "required_negative_case": "missing mandatory integration dependency",
+      "test_node_id": "test_directive10_controls.Directive10NegativeControls.test_NC09_missing_mandatory_integration_dependency_rejected"
+    },
+    {
+      "evidence": "evidence/P8-CP05-FINAL/FINAL_CONTROLS.junit.xml",
+      "execution": "PASS",
+      "expected": "mutation is refused with CloseoutValidationError or ArtifactVerificationError",
+      "guard": "closeout_guard.py or release_artifact_verifier.py",
+      "id": "NC10",
+      "required_negative_case": "unexecuted future requirement incorrectly marked PASS",
+      "test_node_id": "test_directive10_controls.Directive10NegativeControls.test_NC10_unexecuted_future_requirement_marked_PASS_rejected"
+    },
+    {
+      "evidence": "evidence/P8-CP05-FINAL/FINAL_CONTROLS.junit.xml",
+      "execution": "PASS",
+      "expected": "mutation is refused with CloseoutValidationError or ArtifactVerificationError",
+      "guard": "closeout_guard.py or release_artifact_verifier.py",
+      "id": "NC11",
+      "required_negative_case": "unsupported SOURCE_IMPLEMENTED claim",
+      "test_node_id": "test_directive10_controls.Directive10NegativeControls.test_NC11_unsupported_source_implemented_claim_rejected"
+    },
+    {
+      "evidence": "evidence/P8-CP05-FINAL/FINAL_CONTROLS.junit.xml",
+      "execution": "PASS",
+      "expected": "mutation is refused with CloseoutValidationError or ArtifactVerificationError",
+      "guard": "closeout_guard.py or release_artifact_verifier.py",
+      "id": "NC12",
+      "required_negative_case": "unexpected file in exact manifest scope",
+      "test_node_id": "test_directive10_controls.Directive10NegativeControls.test_NC12_unexpected_file_in_exact_manifest_scope_rejected"
+    },
+    {
+      "evidence": "evidence/P8-CP05-FINAL/FINAL_CONTROLS.junit.xml",
+      "execution": "PASS",
+      "expected": "mutation is refused with CloseoutValidationError or ArtifactVerificationError",
+      "guard": "closeout_guard.py or release_artifact_verifier.py",
+      "id": "NC13",
+      "required_negative_case": "wrong manifest byte length",
+      "test_node_id": "test_directive10_controls.Directive10NegativeControls.test_NC13_wrong_manifest_byte_length_rejected"
+    },
+    {
+      "evidence": "evidence/P8-CP05-FINAL/FINAL_CONTROLS.junit.xml",
+      "execution": "PASS",
+      "expected": "mutation is refused with CloseoutValidationError or ArtifactVerificationError",
+      "guard": "closeout_guard.py or release_artifact_verifier.py",
+      "id": "NC14",
+      "required_negative_case": "wrong manifest SHA256",
+      "test_node_id": "test_directive10_controls.Directive10NegativeControls.test_NC14_wrong_manifest_SHA256_rejected"
+    },
+    {
+      "evidence": "evidence/P8-CP05-FINAL/FINAL_CONTROLS.junit.xml",
+      "execution": "PASS",
+      "expected": "mutation is refused with CloseoutValidationError or ArtifactVerificationError",
+      "guard": "closeout_guard.py or release_artifact_verifier.py",
+      "id": "NC15",
+      "required_negative_case": "wrong manifest mode",
+      "test_node_id": "test_directive10_controls.Directive10NegativeControls.test_NC15_wrong_manifest_mode_rejected"
+    }
+  ],
+  "count": 15,
+  "preserved_original_CP04_controls": 8,
+  "schema_version": 1,
+  "status": "PASS"
+}

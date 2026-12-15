@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <testsuites>
-  <testsuite name="p8_cp01_regression" tests="28" failures="0" errors="0" skipped="0" time="0.664309">
+  <testsuite name="p8_cp01_regression" tests="28" failures="0" errors="0" skipped="0" time="0.726785">
     <testcase classname="test_validate_inventory.InventoryValidationTests" name="test_validate_inventory.InventoryValidationTests.test_duplicate_source_id_is_rejected" time="0" />
     <testcase classname="test_validate_inventory.InventoryValidationTests" name="test_validate_inventory.InventoryValidationTests.test_duplicate_test_node_id_is_rejected" time="0" />
     <testcase classname="test_validate_inventory.InventoryValidationTests" name="test_validate_inventory.InventoryValidationTests.test_duplicate_test_record_id_is_rejected" time="0" />

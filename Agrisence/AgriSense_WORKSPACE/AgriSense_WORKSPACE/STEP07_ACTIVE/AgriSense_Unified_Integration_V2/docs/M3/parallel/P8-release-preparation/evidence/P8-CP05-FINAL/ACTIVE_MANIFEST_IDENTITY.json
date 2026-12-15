@@ -1,24 +1,28 @@
 {
-  "authenticated_publication_readback": {
-    "allowed_tree_paths_verified": 405,
-    "commit": "d53b77256aea84eed5017c293d39edcdc58750ec",
-    "manifest_files_verified": 403,
-    "manifest_sha256": "c46f9f60440ef69dee0347479b97da195b69a3883c4f8f728c8b5c586454607d",
-    "official_p8_commit_unchanged": "629ea02f6af32b5ebeeaf288c84c258a7fed4a95",
-    "official_p8_ref": "refs/heads/parallel/p8-m5-release-preparation",
-    "parent": "edfed691032870a62ccebd95783ed43d301f5d5b",
-    "readback_authenticated": true,
-    "ref": "refs/heads/arena/21be6054-agrisence",
-    "tree": "567fbe6a819561f45116befcdd870a0a8793435a"
-  },
-  "candidate_commit_at_audit": "edfed691032870a62ccebd95783ed43d301f5d5b",
-  "candidate_tree_at_audit": "589077c7ff7f22534c6d699dc1ec60f5ab686b32",
+  "candidate_commit_at_audit": "7a5cf6b68e464893287fe223658b306a6f425bb7",
+  "candidate_tree_at_audit": "e14cb226960941ba8b1819aba0dbbab2a20859c3",
   "current_prepublication_audit": {
-    "candidate_parent": "edfed691032870a62ccebd95783ed43d301f5d5b",
-    "candidate_parent_tree": "589077c7ff7f22534c6d699dc1ec60f5ab686b32",
+    "candidate_parent_commit": "7a5cf6b68e464893287fe223658b306a6f425bb7",
+    "candidate_parent_tree": "e14cb226960941ba8b1819aba0dbbab2a20859c3",
+    "exact_membership": "PASS",
+    "excluded_paths": {
+      "docs/M3/parallel/P8-release-preparation/HANDOFF_MANIFEST.json": "Canonical manifest self-reference; exact manifest bytes and SHA-256 are recorded in the separate active identity receipt.",
+      "docs/M3/parallel/P8-release-preparation/evidence/P8-CP05-FINAL/ACTIVE_MANIFEST_IDENTITY.json": "Separate post-generation identity/audit receipt, excluded to avoid circular manifest digesting; it binds the manifest digest and immutable candidate/remote identities."
+    },
+    "git_mode_semantics": "PASS: regular-file Git modes 100644/100755 are explicitly recorded and later verified against the published Git tree",
     "identity_state": "PRE_PUBLICATION_AUDIT_ONLY",
-    "manifest_files": 403,
-    "manifest_sha256": "c46f9f60440ef69dee0347479b97da195b69a3883c4f8f728c8b5c586454607d",
+    "listed_bytes": 5364288,
+    "listed_files": 446,
+    "manifest_bytes": 124938,
+    "manifest_path": "docs/M3/parallel/P8-release-preparation/HANDOFF_MANIFEST.json",
+    "manifest_sha256": "5aa644fbca1cd0ace867ad6bf6f285303c407c53a3c9054e1169f54c86fc2ee9",
+    "mode_size_sha256": "PASS",
+    "namespace_counts": {
+      "docs/M3/parallel/P8-release-preparation/": 423,
+      "scripts/parallel/p8_release_preparation/": 17,
+      "tests/parallel/p8_release_preparation/": 6
+    },
+    "official_ref_must_remain": "629ea02f6af32b5ebeeaf288c84c258a7fed4a95",
     "status": "PASS"
   },
   "exact_membership": "PASS",
@@ -27,28 +31,39 @@
     "docs/M3/parallel/P8-release-preparation/HANDOFF_MANIFEST.json": "Canonical manifest self-reference; exact manifest bytes and SHA-256 are recorded in the separate active identity receipt.",
     "docs/M3/parallel/P8-release-preparation/evidence/P8-CP05-FINAL/ACTIVE_MANIFEST_IDENTITY.json": "Separate post-generation identity/audit receipt, excluded to avoid circular manifest digesting; it binds the manifest digest and immutable candidate/remote identities."
   },
+  "git_mode_semantics": "PASS: regular-file Git modes 100644/100755 are explicitly recorded and later verified against the published Git tree",
+  "historical_publications": [
+    {
+      "authenticated_readback": true,
+      "commit": "d53b77256aea84eed5017c293d39edcdc58750ec",
+      "manifest_sha256": "c46f9f60440ef69dee0347479b97da195b69a3883c4f8f728c8b5c586454607d",
+      "official_p8_unchanged": "629ea02f6af32b5ebeeaf288c84c258a7fed4a95",
+      "parent": "edfed691032870a62ccebd95783ed43d301f5d5b",
+      "source": "preserved prior Directive 10 identity receipt, recorded in session continuation summary",
+      "tree": "567fbe6a819561f45116befcdd870a0a8793435a"
+    },
+    {
+      "authenticated_readback": true,
+      "commit": "04dda7351f4b9a0e890cde621094fa9a17203138",
+      "manifest_sha256": "a493be8822318e36584ca4e106843dd5bb7b7391fcace621ff7b157cc41775e2",
+      "official_p8_unchanged": "629ea02f6af32b5ebeeaf288c84c258a7fed4a95",
+      "parent": "b2f8537e8c808e6236a2e85327900698f3a6d41e",
+      "source": "CLOSEOUT_RECONCILIATION.json historical publication record",
+      "tree": "4c0474f6184035a50c2f0b3fe7c011f95e4c7e50"
+    }
+  ],
   "identity_state": "PRE_PUBLICATION_AUDIT_ONLY",
-  "listed_bytes": 4871206,
-  "listed_files": 403,
-  "manifest_bytes": 100468,
+  "listed_bytes": 5364288,
+  "listed_files": 446,
+  "manifest_bytes": 124938,
   "manifest_path": "docs/M3/parallel/P8-release-preparation/HANDOFF_MANIFEST.json",
-  "manifest_sha256": "c46f9f60440ef69dee0347479b97da195b69a3883c4f8f728c8b5c586454607d",
+  "manifest_sha256": "5aa644fbca1cd0ace867ad6bf6f285303c407c53a3c9054e1169f54c86fc2ee9",
   "mode_size_sha256": "PASS",
   "namespace_counts": {
-    "docs/M3/parallel/P8-release-preparation/": 382,
-    "scripts/parallel/p8_release_preparation/": 15,
+    "docs/M3/parallel/P8-release-preparation/": 423,
+    "scripts/parallel/p8_release_preparation/": 17,
     "tests/parallel/p8_release_preparation/": 6
   },
   "official_ref_must_remain": "629ea02f6af32b5ebeeaf288c84c258a7fed4a95",
-  "previous_authenticated_publication": {
-    "authenticated": true,
-    "commit": "1bad277f52d0373d322eb644938dd778e4e5cc20",
-    "manifest_files_verified": 403,
-    "manifest_sha256": "e4413729870aa8df7f21a73a0cdeefdc93f774b0af8c94c55bd7027370aaf105",
-    "parent": "04dda7351f4b9a0e890cde621094fa9a17203138",
-    "ref": "refs/heads/arena/21be6054-agrisence",
-    "tree": "b9864dd9c7e3597f4ebd5b8136473143c1f18a68"
-  },
-  "receipt_note": "This receipt is intentionally outside canonical manifest membership to avoid circular digesting. It authenticates the latest tested published subject; the receipt-only follow-up commit is independently discoverable as the execution-ref tip.",
-  "status": "PASS"
+  "status": "PREPUBLICATION_AUDIT_PASS"
 }
