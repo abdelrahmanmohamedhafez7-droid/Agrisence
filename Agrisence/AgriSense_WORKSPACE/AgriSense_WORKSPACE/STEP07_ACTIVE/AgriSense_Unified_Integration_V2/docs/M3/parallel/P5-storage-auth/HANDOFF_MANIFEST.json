@@ -16,7 +16,7 @@
     "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel": "42c7bb84f3ef4b8e9f1df83ab5a462d347632458",
     "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel": "d6a21805bbb523e283855a7bfa76a88a60a5b5c2"
   },
-  "published_executable_commit": "dbf36d1088f523880bc8dc18f4cc4d68ff622d9f",
+  "published_executable_commit": "35667a14965daa19f6edab97628c30f23ca0929c",
   "self_hash_excluded": true,
   "qualification": "Bounded fixture freshness tested; CP05 PARTIAL due to two applicable A5/F04 source-pin failures and three skipped A6 broker probes. No production, integrated or General Central approval.",
   "counts": {
@@ -265,8 +265,8 @@
     },
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P5-storage-auth/authority/DIRECTIVE_05_RESUME_01.md",
-      "bytes": 4196,
-      "sha256": "434cd4acb1a74bfb1bfee5491fec13dd680bd2e6061912bc657827b8ee12d0de"
+      "bytes": 19326,
+      "sha256": "bed919356d2e53191932367139773e540b4fb595fb6ced2986d7a1c78912c30e"
     },
     {
       "path": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P5-storage-auth/authority/P5_CONTROL_BASELINE_V1.json",
