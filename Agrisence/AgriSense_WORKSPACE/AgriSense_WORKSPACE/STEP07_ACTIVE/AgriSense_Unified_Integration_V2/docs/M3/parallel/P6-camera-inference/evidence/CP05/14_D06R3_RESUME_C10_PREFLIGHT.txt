@@ -1,0 +1,39 @@
+P6 D06-R3 — SAME-TARGET P1 RESUME THROUGH C10 PREFLIGHT
+=============================================================
+
+Central decision: P6_D06_R3_RUNTIME_ADJUDICATION_01
+Assessment UTC: 2026-12-15T15:07:31Z
+Execution ref: refs/heads/arena/05177125-agrisence; local/remote entry f0b1909ff92024321634932f0ffd7a2d8fdf2f32 (817c73b518b7a2ad4c4572a63b06e649253b9a5b) MATCH
+Official P6 ref: 3649cc69e16ecd49d80ca08a0bf806738a1f888f; unchanged
+P1 detached execution checkout: f2b79f4580686f2c9b71614b335bb06bd35d9e1f / tree 00fbfa908edb1cc0da76b8ddca8ef21e2c68f1d7; clean
+
+Target mapping: {"broker": "/home/user/p1-d06-r2-broker", "contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a", "entry": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f", "runtime": "/home/user/p1-d06-r2-runtime"}
+All four private roots remain owner UID 1001, mode 0700, disjoint: YES
+C01-C08 stage receipts and attempt journals: PASS, same contract
+C09/C10 receipts and attempt journals: absent; next resume will run C09 then C10
+C08 122-wheel install evidence: 245/245 progress records PASS; C08 native environment identity validated
+
+C09/C10 storage/host snapshot: affinity=[0, 1]; available RAM=3646764 KiB; free disk=9024753664 bytes; free inodes=5558667
+Minimum before C09/C10: 536870912 bytes free; gate=PASS
+C10 Mosquitto repository host=github.com; P1 pins annotated tag aa1797e4103765c2c854aaa4248ff06820d7818d and peeled commit 4a757270c88123d2ea24614e6aea49ed993cca84
+C10 Paho wheel source host=files.pythonhosted.org; both hosts are allowlisted
+Mosquitto archive already present=False; immutable P1 controller will clone only the pinned v2.0.23 tag from GitHub and verify tag/commit/archive before building
+C08 installed all 122 locked wheel URLs from files.pythonhosted.org; no unapproved hosts used
+No recovery process or matching target/broker/evidence lock remains
+Independent incompatible-CPU negative control: PASS (one passed, no skip; no model call)
+
+Current C01-C08 receipt SHA-256s:
+  C01.json	798fa80d6784166a596968a574d696925dfbf2bc1014e5b35d595c8bdd8673c3	PASS
+  C02.json	afe6b359444aa3bda1f9765a7fb118c7b30fff893834c3ef6da771807f1b1817	PASS
+  C03.json	0ca3351292773e1d032b82e0cbb6818367a272abfefa3b4966c8fea54d7a3b29	PASS
+  C04.json	af13fa384417a21c1e31500fe1ce73b0598868381e4c28422081db52795f9b0e	PASS
+  C05.json	20fc53fda9e859cde9b96f9bb502d93164384e24e002f0a495e15dac97367a72	PASS
+  C06.json	2aaeca51843df4caf3ef0b30bdf354e195fc604dbf905a511b34951f7dfa42a8	PASS
+  C07.json	0c85f3118092565c38c2022f7dcf4418bf3b2e7178ef8b651780f7d8557b2c26	PASS
+  C08.json	938df9e6df5f63328f6d2639958b1162d90b62d9e52ccb4f298df1eb077db7e3	PASS
+
+Next exact command (same target, --stop-after C10; expected exit 10 for bounded stop):
+python3 -B /home/user/p1-d06-r2-exec/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p1-runtime/recover_runtime.py resume /home/user/p1-d06-r2-runtime --cold --broker /home/user/p1-d06-r2-broker --evidence /home/user/p1-d06-r2-evidence --entry f2b79f4580686f2c9b71614b335bb06bd35d9e1f --stop-after C10
+Working directory: /home/user/p1-d06-r2-exec/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2
+Parent environment: PYTHONDONTWRITEBYTECODE=1
+No recover operation, replacement campaign, manual receipt changes, or concurrent controller. Preserve all quarantined outputs. Final runtime remains unqualified pending C09-C13 and final same-target resume.

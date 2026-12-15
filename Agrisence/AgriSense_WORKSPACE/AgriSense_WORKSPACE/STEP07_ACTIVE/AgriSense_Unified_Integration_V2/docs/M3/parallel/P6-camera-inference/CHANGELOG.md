@@ -183,3 +183,24 @@ Independent Central review. G03 integrated acceptance NOT claimed; CP04 (events/
 - **`REQUIREMENT_MATRIX.csv`**: added `CP04Status` column for T01–T13 (T08 PASS_ISOLATED_REAL_MODEL_CANDIDATE; T12 PROPOSAL_ONLY; others COVERED_ISOLATED_CANDIDATE).
 - **`evidence/CP04/`**: 01 scope/boundary, 02 modules+surfaces, 03 test groups A–G, 04 requirement coverage, 05 lifecycle verification (qualified runtime, real model, script sha `b30cf0e9…`), 06 event/retention surfaces, 07 scheduled-vs-on-demand + degraded-camera independence, 08 open obligations, 09 frozen executable subject, 10 final acceptance JUnit.
 - Disposition: `P6_CP03_CORRECTED_CP04_PUBLISHED_PENDING_INDEPENDENT_REVIEW`.
+
+---
+
+# Directive 06-R3 authorization snapshot — Central runtime adjudication (historical pre-run state)
+
+- Central decision `P6_D06_R3_RUNTIME_ADJUDICATION_01` explicitly authorizes continuation of the retained D06-R2 same-target P1 attempt. The prior unauthorized invocation remains a started campaign, is not retrospectively certified, and remains preserved in `evidence/CP05/04_FINAL_GATE_BLOCKER.txt` and Git history.
+- Read-only verification matched the P6 entry/remote head and protected official ref. The P1 execution checkout and bound target are intact; C01–C04 PASS receipts and the C05 `RUNNING`/zero-command journal match their recorded SHA-256s; no controller or target lock remains. Same-target continuation is selected; no replacement campaign has been started.
+- A pre-test frozen subject was generated from the exact Git tree: 14 P6 script Python files + 39 P6 test/support Python files = 53 entries, each with mode, bytes, SHA-256, and Git blob (`evidence/CP05/06_D06R3_PRETEST_EXECUTABLE_SUBJECT.tsv`). Central authorization/preflight is recorded at `evidence/CP05/05_D06R3_CENTRAL_AUTHORIZATION.txt`.
+- The independent incompatible-CPU policy negative control passed (1 passed, 0 skipped) under `CUDA_VISIBLE_DEVICES=0`; it refused the incompatible policy without executing a model. The exact command, CP01 test interpreter fingerprint, CPU environment, stdout, and JUnit are recorded at `evidence/CP05/07_D06R3_CPU_NEGATIVE_CONTROL.txt` and `_JUNIT.xml`.
+- At this authorization-time checkpoint the D06-R3 same-target runtime resume and final regression had not yet run. Final acceptance remained blocked; no CP06 or integrated G03 acceptance was claimed.
+
+---
+
+# Directive 06-R3 — final-runtime qualification and suite-evidence reconciliation
+
+- Authorized immutable P1 same-target continuation completed C01–C13 with controller exit 0, `COLD_RUNTIME_QUALIFIED`, and scratch removed. Final fingerprint `e9af7eb5ff63563e7351167cfc90f89fab45948b67abe95fe8c6fb8e5f35745d` was independently recomputed using P1's exact algorithm and matched C11/C12/C13.
+- Post-run audit `evidence/CP05/30_D06R3_POSTRUN_VERIFICATION.txt` verifies P1 runtime survival, the clean detached P1 checkout, all current receipts, frozen source, approved model hashes in ACTIVE/P1 trees, and final suite JUnits. Audit bytes 26,676; SHA-256 `1f96f57b2051911e2f82809ad3ed83ad48ba9e9cccf7ffe352fc89e370eeeebe`.
+- Digest domains reconciled: `06_D06R3_PRETEST_EXECUTABLE_SUBJECT.tsv` is 53 entries / 15,630 bytes / SHA-256 `5cc84e807ddf2576cf3730b49fd9866c0637d036bef1b5f39d3b12b512e79b8d`; the distinct 123-package scientific-venv `pip freeze --all` is SHA-256 `75d305cf99f971a5aa434f532cb5b4be1be62551b4deb0796e61f7a1ed339597`. 53/53 frozen files matched their post-run worktree size/SHA, Git-index mode/blob and `git hash-object`. These digests identify different artifacts; neither substitutes for the other.
+- Final JUnit matrix: P6 539 passed/1 in-policy skip; F01 601 passed; separate accepted F04 rerun 10 passed; immutable P1 approved real-model 18 passed; cucumber/tomato observed lifecycle 2 passed; independent incompatible-CPU-policy negative control 1 passed/0 skipped.
+- The original sequential executor remains historical at overall exit 1 because its first F04 invocation had a setup error. CP05/27 separately reran F04 with `OPENSSL_CONF=/etc/ssl/openssl.cnf` and the already locked P1 C10 client-venv Paho 2.1.0 via test-process-only `sys.path`; 10/10 passed. The scientific runtime remains Paho-free, and no package was installed there. CP05/28 documents the non-executed ancillary path/freeze display error. The component suite evidence is green and reconciled; no single all-green aggregate executor exit 0 is claimed.
+- The cucumber/tomato results are generated-fixture lifecycle tests, not physical-crop images or field-accuracy evidence. Cucumber remains development-only/external-validation pending; tomato remains validation-blocked/development-only. Integrated G03, production, hardware/physical actuation, event delivery and retention deletion are not claimed.

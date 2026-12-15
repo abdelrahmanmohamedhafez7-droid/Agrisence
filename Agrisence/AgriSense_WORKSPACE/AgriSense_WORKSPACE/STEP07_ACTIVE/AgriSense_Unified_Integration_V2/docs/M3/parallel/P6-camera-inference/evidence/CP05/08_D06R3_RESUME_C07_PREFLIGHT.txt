@@ -1,0 +1,53 @@
+P6 D06-R3 — SAME-TARGET P1 RESUME AFTER-C07 PREFLIGHT
+============================================================
+
+Central decision: P6_D06_R3_RUNTIME_ADJUDICATION_01
+Assessment UTC: 2026-12-15T14:48:40Z
+P6 execution ref: refs/heads/arena/05177125-agrisence
+P6 local/remote head: f0b1909ff92024321634932f0ffd7a2d8fdf2f32 (tree 817c73b518b7a2ad4c4572a63b06e649253b9a5b); MATCH
+Official P6 ref: 3649cc69e16ecd49d80ca08a0bf806738a1f888f; unchanged
+P1 immutable execution checkout: /home/user/p1-d06-r2-exec at f2b79f4580686f2c9b71614b335bb06bd35d9e1f (tree 00fbfa908edb1cc0da76b8ddca8ef21e2c68f1d7); clean
+Working-tree dirty paths are all under authorized P6 documentation/evidence: YES
+
+Target mapping: {"broker": "/home/user/p1-d06-r2-broker", "contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a", "entry": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f", "runtime": "/home/user/p1-d06-r2-runtime"}
+Target/evidence roots owner UID 1001, mode 0700, disjoint: YES
+Controller/recovery process: NONE
+Matching runtime/broker/evidence lock: NONE
+
+Resource gates: affinity=[0, 1], MemAvailable=3629696 KiB, free_disk=18674290688 bytes, free_inodes=5658157
+Required minima: >=2 CPUs, >=2500000 KiB RAM, >=16106127360 bytes disk, >=100000 inodes
+Resource gates: PASS
+
+All 11 locked C03 input archives locally SHA-256/byte-size verified: YES (resume will not need network acquisition)
+  src/chromium-net.tar.gz	323070038	cb742411df4f6ad5ebcfc67ab7248a144bd1978bb389e166bbf2aefc604f6e01
+  cpython-3.12.12.tar.gz	27742753	75fb57ada69fbd9c95964508a0ebb37aa4086dde48debb22771cd8cc4338226c
+  src/glvnd.tar.gz	832902	e31dd71441604cf7467397e740af8070caa84133b5ed71241d3d5ca84c950baf
+  src/xorgproto.tar.gz	981361	78217ba3acd517ed5b12933ee24e5c41fb7409ced8e9b4c0fa7bf08464e6d675
+  src/zlib.tar.gz	1572744	17e88863f3600672ab49182f217281b6fc4d3c762bde361935e436a95214d05c
+  src/openssl.tar.gz	15432105	ae5ca65c744cc402e49dadd6c2bce599cb6601687898bef79cc783f1ef801ece
+  src/sqlite.tar.gz	4450968	33b67f7b24829f36517922892089d0038c05f2a673b527f02be64552a5f2a1e4
+  src/sqlite-header.tar.gz	122998606	6791cbe6a8232acd046dca71e70f44a287620e68066e2897c79f91932e926e9d
+  src/bzip.tar.gz	365300	db106b740252669664fd8f3a1c69fe7f689d5cd4b132f82ba82b9afba27627df
+  src/xz.tar.gz	1231671	65909aecb4a82556b19cead60ea6b10ae93332162ad2406f9639c10ac62d2ad1
+  src/ffi.tar.gz	574196	828639972716ed18833df7b659b32060591fe0eb625a8d34078920d33c2dc867
+
+Retained target/receipt SHA-256 rechecks:
+  target.json	b7a66528f69cda75a317b494a2e184be8fa018efd3eb69379324b359034bf244	MATCH
+  C01.json	7473eb1fe404a44fe3e24610b98170098c05c838258d4b72c5d958dde35a4c22	MATCH
+  C02.json	42eb5718fca915006c5b1a8ad88f08aa0e737e73c1987242df0ea7101140cc04	MATCH
+  C03.json	be3f552ff42365d20c6111b72d971a182410f6d587be6988f73f650bff516163	MATCH
+  C04.json	54f65a0825d13766b9be5003e1076587bad89a43582c02d111fbde23d0a09db5	MATCH
+  C05.attempt.json	7455fcb09297598517316cce4f4d7c325e31f7b3ffaf43750c93092766de3370	MATCH
+C01–C04 PASS receipts still bind the same target/contract: YES
+C05: RUNNING attempt journal, zero commands; no C05 PASS receipt; no manual mutation
+C06–C13: NOT_REACHED
+
+Pre-test executable freeze: 53/53 entries match file bytes, SHA-256, Git index mode/blob; SHA-256 5cc84e807ddf2576cf3730b49fd9866c0637d036bef1b5f39d3b12b512e79b8d
+Independent CPU-policy negative control: PASS, 1 test / 1 passed / 0 skipped / no model execution
+
+AUTHORIZED NEXT COMMAND (single target, no replacement; expect exit 10 for bounded partial stop):
+python3 -B /home/user/p1-d06-r2-exec/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p1-runtime/recover_runtime.py resume /home/user/p1-d06-r2-runtime --cold --broker /home/user/p1-d06-r2-broker --evidence /home/user/p1-d06-r2-evidence --entry f2b79f4580686f2c9b71614b335bb06bd35d9e1f --stop-after C07
+Working directory: /home/user/p1-d06-r2-exec/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2
+Parent environment: PYTHONDONTWRITEBYTECODE=1
+Execution may revalidate C01–C04 and controller-manage same-contract C05 quarantine/rebuild. No recover operation, replacement campaign, manual receipt edit, or concurrent controller is authorized.
+No D06-R3 recovery command has started at the time of this preflight.

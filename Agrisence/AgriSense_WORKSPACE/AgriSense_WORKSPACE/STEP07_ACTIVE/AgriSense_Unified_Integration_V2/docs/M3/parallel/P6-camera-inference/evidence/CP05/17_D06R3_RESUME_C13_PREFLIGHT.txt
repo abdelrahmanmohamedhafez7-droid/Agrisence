@@ -1,0 +1,50 @@
+P6 D06-R3 — SAME-TARGET P1 RESUME THROUGH C13 PREFLIGHT
+=============================================================
+
+Central decision: P6_D06_R3_RUNTIME_ADJUDICATION_01
+Assessment UTC: 2026-12-15T15:10:23Z
+Execution ref: refs/heads/arena/05177125-agrisence; local/remote entry f0b1909ff92024321634932f0ffd7a2d8fdf2f32 (817c73b518b7a2ad4c4572a63b06e649253b9a5b) MATCH
+Official P6 ref: 3649cc69e16ecd49d80ca08a0bf806738a1f888f; unchanged
+P1 detached executable checkout: f2b79f4580686f2c9b71614b335bb06bd35d9e1f / tree 00fbfa908edb1cc0da76b8ddca8ef21e2c68f1d7; clean
+
+Target mapping: {"broker": "/home/user/p1-d06-r2-broker", "contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a", "entry": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f", "runtime": "/home/user/p1-d06-r2-runtime"}
+Private roots: owner UID 1001, mode 0700, disjoint: PASS
+C01-C10 current receipts and attempts: all PASS under same target contract
+C11-C13 receipts/attempts absent; authorized next resume is `--stop-after C13`
+C08 installation progress: 245 records present; C10 build progress: 10 records, all PASS
+C09 new-runtime qualification: PASS; result.json SHA-256=814c398c24262220d6f13b73df989f3afc17d7193c9c3c92233c0472e80b46ec
+C10 broker binaries, Mosquitto pinned archive, and Paho 2.1.0 client environment match C10 receipt hashes
+
+Resource snapshot: affinity=[0, 1]; available RAM=3623672 KiB; free disk=8991424512 bytes; free inodes=5556085
+C11/C12/C13 required disk minimum max=512 MiB; gate=PASS
+No controller process or matching target/broker/evidence lock remains; no Mosquitto service is running
+
+P1 immutable CP06-E artifact lock path=/home/user/p1-d06-r2-exec/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P1-runtime/evidence/CP06-E/artifacts.json; entries verified=29; lock SHA-256=be85bb3aa2657ec542c7ae2576e8d97417833f8927281ae45dcfb073c08e0e02
+All artifact-lock entries SHA-256/byte-size match the detached immutable P1 checkout; approved model execution has not yet occurred
+Three approved P6 real-model artifacts reverified in both P1 and active P6 checkout:
+  models/cucumber/v1/bestmodel.pt	16367321 bytes	SHA-256=22b80a1570ee071341eee00cb64b25834667388b0d97c08856721c93cb0bb0a0	P1+P6 MATCH
+  models/cucumber/v1/lesion_detector_yolo11n.pt	5505178 bytes	SHA-256=15d4399e4f20ff774969cab2c06495e13c96fb2365b707d3a278e54fcaf57ec2	P1+P6 MATCH
+  models/tomato/v1/best_finetuned_model.pth	16384581 bytes	SHA-256=b5c498e22a2162f6a6ba84e45a7747426f65f1181325594dc771f0a9fa1184c7	P1+P6 MATCH
+
+CPU runtime policy (immutable controller child environment): CUDA_VISIBLE_DEVICES=-1, YOLO_AUTOINSTALL=False, OMP_NUM_THREADS=1, OPENBLAS_NUM_THREADS=1; no weakening
+Independent incompatible-CPU G2 control: PASS (1 passed, 0 skipped); no model invocation
+C10 pinned Mosquitto fetch was from GitHub; pinned Paho source from files.pythonhosted.org; no unapproved network host
+
+Current C01-C10 stage receipt SHA-256s:
+  C01.json	a7efc2741dbfc039169e4629f5984635997f348ed8af74086c32f4decc28dbd3	PASS
+  C02.json	aa033f1500a34cc48b039c06794a16430f8fcaa1c9e75276c23f33ec125a6094	PASS
+  C03.json	1a591bd34242524368363a0114bcaeb55db4aed8562a2075ad4acd2bb9d1d35e	PASS
+  C04.json	9cf0f8a0422a7f619b78f3ac2bf926cfdb91615476e5566399c5d10157fe21dd	PASS
+  C05.json	82e2fd804fae5d4728824b95eda740cbe8ed2b803e266e2da3bd1e6ede09ad74	PASS
+  C06.json	f65bfa3c44d958bc966d57229d98fba26d602f4046d3c7305642246eb5dd766a	PASS
+  C07.json	798ba9efcc68c85e70df6e1c3c003abb583a95e31b07f81b60056469d657a6cb	PASS
+  C08.json	3ba177c6e4d2c5a7fb7c192c7820c7ead577c45885625bf61ac6a31665b6c4d0	PASS
+  C09.json	aa513b41e2477396886c8db15fcafd7830544c8566eeb32497e1dfe175ee03c5	PASS
+  C10.json	472b4f0d118f9aba49677152253f59c3ebedd328aff8e5fbcebb2e74c59e7100	PASS
+
+Next exact command (same target, --stop-after C13; controller returns exit 0 on qualified completion):
+python3 -B /home/user/p1-d06-r2-exec/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p1-runtime/recover_runtime.py resume /home/user/p1-d06-r2-runtime --cold --broker /home/user/p1-d06-r2-broker --evidence /home/user/p1-d06-r2-evidence --entry f2b79f4580686f2c9b71614b335bb06bd35d9e1f --stop-after C13
+Working directory: /home/user/p1-d06-r2-exec/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2
+Parent env: PYTHONDONTWRITEBYTECODE=1
+C11 runs the immutable P1 transport controls; C12 runs ten locked approved-model smoke cases under the controller CPU environment and verifies the artifact population before/after; C13 checks final preservation. This does not replace the separately required P6/F01/F04 regression after runtime qualification.
+No recover operation, replacement campaign, manual receipt edit, concurrent controller, production service, or external notification is permitted. Preserve all quarantines.

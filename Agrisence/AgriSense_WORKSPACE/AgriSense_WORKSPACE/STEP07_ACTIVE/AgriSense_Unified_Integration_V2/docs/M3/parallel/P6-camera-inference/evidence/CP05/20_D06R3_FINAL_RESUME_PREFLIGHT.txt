@@ -1,0 +1,44 @@
+P6 D06-R3 — FINAL FULL SAME-TARGET RESUME PREFLIGHT
+=======================================================
+
+Central decision: P6_D06_R3_RUNTIME_ADJUDICATION_01
+Assessment UTC: 2026-12-15T15:18:11Z
+Execution ref: refs/heads/arena/05177125-agrisence; local/remote head f0b1909ff92024321634932f0ffd7a2d8fdf2f32 / tree 817c73b518b7a2ad4c4572a63b06e649253b9a5b; MATCH
+Official P6 ref 3649cc69e16ecd49d80ca08a0bf806738a1f888f; unchanged
+P1 detached executable checkout f2b79f4580686f2c9b71614b335bb06bd35d9e1f / tree 00fbfa908edb1cc0da76b8ddca8ef21e2c68f1d7; clean
+
+Target mapping: {"broker": "/home/user/p1-d06-r2-broker", "contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a", "entry": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f", "runtime": "/home/user/p1-d06-r2-runtime"}
+Four target roots owner UID 1001, mode 0700, disjoint: YES
+C01-C13 receipts and attempt journals: 13/13 PASS, one target contract
+C13 disposition=COLD_RUNTIME_QUALIFIED; fingerprint=e9af7eb5ff63563e7351167cfc90f89fab45948b67abe95fe8c6fb8e5f35745d
+C11=PASS (5 transport tests, 0 skips; cleanup clean); C12=PASS (10 P1 approved-model smoke nodes, all exit 0; model/artifact hashes recorded); C13=PASS final preservation
+Original D06-R2 C05 RUNNING/zero-command receipt exact-byte archive retained; prior partial build quarantine retained
+No controller, Mosquitto process, or matching target lock remains
+
+Resource snapshot: affinity=[0, 1]; MemAvailable=3650636 KiB; free disk=8990908416 bytes; free inodes=5555984
+Final resume minimum is 512 MiB at C09/C12 and 64 MiB at C13; gates PASS
+
+P6 pre-test source freeze rechecked: 53/53 entries match bytes, SHA-256, Git index mode/blob; freeze SHA-256=5cc84e807ddf2576cf3730b49fd9866c0637d036bef1b5f39d3b12b512e79b8d
+Independent incompatible-CPU-policy control PASS (1 passed, 0 skipped); exact evidence CP05/07
+
+Current C01-C13 receipt SHA-256s:
+  C01.json	a6619be99b4157ffd28eb1552f22ef715fda81cd25605af453c987c5f0203708	PASS
+  C02.json	7f8e3d83e2c88dcab3b2caae9131b0c4b80b5314d9fcabb83af8edbcee9f5413	PASS
+  C03.json	1e6930bc8f777dc5bcec5953ff381349f7a4919cf3c538c94cd15fa526fca63a	PASS
+  C04.json	5dbf1e50367cca694eb1148999e22a30f32c7c16bebb291ef639999fe1201bb1	PASS
+  C05.json	546fa5364fd070f1b0eac416014bb1909c3eec0a519601be089b24a7415880e0	PASS
+  C06.json	4e97b6bf34bad55fa6ead3065adf5901163848a3fa50e93fd392292dde253c1b	PASS
+  C07.json	987c21c7ee207b3d3bb7218bd26022108e8dc6978e12210d69602dc00e6e7d3c	PASS
+  C08.json	2f8925b47e285df6c826a5cc4c6b48abbd4eb5c8eddd0425811e63022abcf3f3	PASS
+  C09.json	7d640e9f4a6bd38b53194d8be73fa2bbf03fd2e8472459ac1b4f4468d578fd98	PASS
+  C10.json	9aaa417d8f6bc2bb07780fa1baeed5ee0364574a888f420f070e654123d3be52	PASS
+  C11.json	56853c5cd350f6137e07220f89073000c6eb1a2dc80c4e184524e129a143ddcc	PASS
+  C12.json	1dd466ceae08770750be2d4bdffdc8d0a0039dc831b757f03b873aff88d6b23a	PASS
+  C13.json	19b5111b6dd2767396cf4b0bc3762d023ece6ff4324caf55716b6cd0983c944e	PASS
+
+Exact next command (complete resume; no stop-after; same target, no replacement):
+python3 -B /home/user/p1-d06-r2-exec/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p1-runtime/recover_runtime.py resume /home/user/p1-d06-r2-runtime --cold --broker /home/user/p1-d06-r2-broker --evidence /home/user/p1-d06-r2-evidence --entry f2b79f4580686f2c9b71614b335bb06bd35d9e1f
+Working directory: /home/user/p1-d06-r2-exec/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2
+Parent environment: PYTHONDONTWRITEBYTECODE=1
+Expected result=exit 0; COLD_RUNTIME_QUALIFIED. The controller will revalidate/reuse matching C01-C13 receipts and archive exact prior stage bytes; no model suite reruns unless immutable P1 controller predicates require it.
+No recover operation, replacement campaign, manual receipt edit, or concurrent controller. Preserve quarantines.

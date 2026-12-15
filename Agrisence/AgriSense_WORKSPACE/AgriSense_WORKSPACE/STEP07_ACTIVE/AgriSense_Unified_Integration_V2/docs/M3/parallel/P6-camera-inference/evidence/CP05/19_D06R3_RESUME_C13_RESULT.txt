@@ -1,0 +1,65 @@
+P6 D06-R3 — SAME-TARGET RUNTIME RESUME THROUGH C13: QUALIFIED
+====================================================================
+
+Central decision: P6_D06_R3_RUNTIME_ADJUDICATION_01
+Recorded UTC: 2026-12-15T15:17:48Z
+Target: /home/user/p1-d06-r2-runtime; broker: /home/user/p1-d06-r2-broker
+P1 immutable controller entry: f2b79f4580686f2c9b71614b335bb06bd35d9e1f
+Target contract: 52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a
+
+Command result:
+  operation=resume --cold --stop-after C13 (the immutable controller completes C13 rather than returning partial)
+  started_utc=2026-12-15T15:10:30Z
+  finished_utc=2026-12-15T15:16:20Z
+  elapsed=5m50s
+  process_exit=0
+  disposition=COLD_RUNTIME_QUALIFIED; stages C01-C13 PASS; scratch_removed=true
+  controller stdout=evidence/CP05/18_D06R3_RESUME_C13_RAW.txt
+  stdout_bytes=1133; stdout_sha256=138092ebb07e48579680ae4f53485dd29f48f6c9f5a178f913ce7c2111064de8
+
+Final immutable P1 runtime fingerprint: e9af7eb5ff63563e7351167cfc90f89fab45948b67abe95fe8c6fb8e5f35745d
+  CPython 3.12.12 executable SHA-256=2034450fda38b371e5ee0633eb3721ccb7991be2d6c4ffc19c7e19ab29dceb24; 31,457,248 bytes
+  SQLite=3.50.4 (source id 2025-07-30 19:33:53 4d8adfb30e03f9cf27f800a2c1ba3c48fb4ca1b08b0f5ed59a4d5ecbf45e20a3); OpenSSL=3.0.20; zlib compile/runtime=1.3.1
+  scientific venv freeze SHA-256=75d305cf99f971a5aa434f532cb5b4be1be62551b4deb0796e61f7a1ed339597
+  scientific venv content SHA-256=d58326c57cfe127f45287d7abc4d31c928328948ef77e428de085854d16feb61 (63,181 files, 4 symlinks, 8,440,848,516 bytes; no exclusions)
+  Mosquitto 2.0.23 archive SHA-256=891a7002b8b42c3509f0005005bcc2232152cbd1208b1d95199abe3912269b21; Paho 2.1.0 separate private client venv; forwarding plugin and broker binaries are C10-locked hashes (see evidence 16)
+  C09 new-runtime native binary probes and C13 final preservation matched all stage evidence.
+
+C11 transport controls: PASS
+  five tests passed, zero skipped, from immutable P1 `transport_controls.sh`; MQTT/TLS/ACL identity-fowarding controls on loopback only.
+  MQTT disposition=PASS; Mosquitto=mosquitto version 2.0.23; protocol v5, TLSv1.3 for d1/d2/gateway; puback=0; suback returned code 1 for authorized d1/d2 subscriptions.
+  rightfully received payload SHA-256=a9cab5750f7f270a7e3fac47485dd8d67bfc31c1299abdcf8b43740c5169adc6 matches expected a9cab5750f7f270a7e3fac47485dd8d67bfc31c1299abdcf8b43740c5169adc6; unauthorized_count=0; unauthorized_continuity=True
+  Broker stopped (exit 0; port released); no surviving PID/listener/connected socket; disposable PKI/scratch removed.
+  A3 startup probe disposition=PASS; health_status=200; repository databases unchanged; scratch removed.
+  C11 fingerprint=e9af7eb5ff63563e7351167cfc90f89fab45948b67abe95fe8c6fb8e5f35745d
+  C11 receipt SHA-256=56853c5cd350f6137e07220f89073000c6eb1a2dc80c4e184524e129a143ddcc
+
+C12 immutable P1 approved-model smoke: PASS
+  ten cases; every case exit=0 and resolved to /home/user/p1-d06-r2-runtime/python312/bin/python3.12
+  each case emits actual inference outputs only as observed test evidence; this is not a claim of diagnostic accuracy, external validation, or truth-label correctness.
+  locked P1 artifact manifest SHA-256=be85bb3aa2657ec542c7ae2576e8d97417833f8927281ae45dcfb073c08e0e02; entries verified by the immutable controller before and after all cases=29
+  P6 approved artifacts verified against both detached P1 tree and active P6 tree before runtime run:
+    models/cucumber/v1/bestmodel.pt	16367321 bytes	SHA-256=22b80a1570ee071341eee00cb64b25834667388b0d97c08856721c93cb0bb0a0
+    models/cucumber/v1/lesion_detector_yolo11n.pt	5505178 bytes	SHA-256=15d4399e4f20ff774969cab2c06495e13c96fb2365b707d3a278e54fcaf57ec2
+    models/tomato/v1/best_finetuned_model.pth	16384581 bytes	SHA-256=b5c498e22a2162f6a6ba84e45a7747426f65f1181325594dc771f0a9fa1184c7
+  C12 fingerprint=e9af7eb5ff63563e7351167cfc90f89fab45948b67abe95fe8c6fb8e5f35745d
+  C12 receipt SHA-256=1dd466ceae08770750be2d4bdffdc8d0a0039dc831b757f03b873aff88d6b23a
+  Verbose per-case P1 output/provenance rows (canonical JSON from the controller C12 receipt):
+    01	{"executable":"/home/user/p1-d06-r2-runtime/venv/bin/python","exit":0,"max_rss_kib":1265040,"node":"test_tomato_climate_real_pipeline_loads_and_predicts","outputs":[{"sha256":"fa8f35976f1c2208afa064c69c45285bd2122ab105d868a2abb57dd60299ee97","source":"models/prediction_pipeline.py","values":{"Current_Rhair":78.9,"Current_Tair":23.6,"Predicted_Rhair":79.34280899167061,"Predicted_Tair":23.6,"Predicted_Tair_CatBoost":23.63269347838821,"input_diagnostics":{"has_distribution_shift_warning":false,"out_of_training_range":{}},"temperature_forecast_method":"persistence_fallback"}}],"resolved":"/home/user/p1-d06-r2-runtime/python312/bin/python3.12","seconds":18.20867400499992}
+    02	{"executable":"/home/user/p1-d06-r2-runtime/venv/bin/python","exit":0,"max_rss_kib":881408,"node":"test_cucumber_climate_real_inference","outputs":[{"sha256":"b04ec4767283d5e2f0fa47d022956b1674b5913b54f45f18f4b5597ccd04da18","source":"models/cucumber_prediction_pipeline.py","values":{"Current_Rhair":83.8,"Current_Tair":19.9,"Predicted_Rhair":83.91680405100635,"Predicted_Tair":19.917275375609464,"input_diagnostics":{"crop_model":"cucumber_ensemble_v1_native","feature_count":122,"model_artifacts":"native_json_text_npz","rain_binary_encoded":true}}}],"resolved":"/home/user/p1-d06-r2-runtime/python312/bin/python3.12","seconds":9.159400537000693}
+    03	{"executable":"/home/user/p1-d06-r2-runtime/venv/bin/python","exit":0,"max_rss_kib":722780,"node":"test_tomato_disease_real_inference_real_weights","outputs":[{"sha256":"0a763a518372cbeb317f21d1f943e3c5b562b986dc990c4d95346ce627569726","source":"agrisense/adapters.py","values":{"confidence":0.4643312692642212,"model_version":"tomato-model-v1.0.0-integration","predicted_class":"Tomato___Leaf_Mold","status":"accepted"}},{"sha256":"51250693d9a940813d6029adb4e1b2849c0a30f19afb91d4f13e15311624f1d7","source":"agrisense/adapters.py","values":{"confidence":0.464331,"crop_type":"tomato","model_registry_key":"v1","model_release_status":"validation_blocked_development_only","model_version":"tomato-model-v1.0.0-integration","predicted_class":"Tomato___Leaf_Mold","raw_predicted_class":"Tomato___Leaf_Mold","raw_status":"accepted","rule_label":"leaf_mold","status":"classified"}}],"resolved":"/home/user/p1-d06-r2-runtime/python312/bin/python3.12","seconds":7.315493101999891}
+    04	{"executable":"/home/user/p1-d06-r2-runtime/venv/bin/python","exit":0,"max_rss_kib":803048,"node":"test_cucumber_disease_real_inference_real_weights","outputs":[{"sha256":"2b826235ecd68d74e5f6f83f96c441c098d095e7c109d5c6b5567ce74d8d6e05","source":"agrisense/adapters.py","values":{"confidence":21.45,"model_version":"cucumber-model-v1.0.0","predicted_class":"Powdery_Mildew","status":"accepted"}},{"sha256":"f10350b29cd37c11f3d4e498285aaf5a9b3bab5487b1fde20aec1ffbb98527dc","source":"agrisense/adapters.py","values":{"confidence":0.2145,"crop_type":"cucumber","model_registry_key":"v1","model_release_status":"development_only_external_validation_pending","model_version":"cucumber-model-v1.0.0","predicted_class":"Powdery_Mildew","raw_predicted_class":"Powdery_Mildew","raw_status":"accepted","rule_label":"powdery_mildew","status":"classified"}}],"resolved":"/home/user/p1-d06-r2-runtime/python312/bin/python3.12","seconds":8.565250378999735}
+    05	{"executable":"/home/user/p1-d06-r2-runtime/venv/bin/python","exit":0,"max_rss_kib":1265036,"node":"test_tomato_gru_real_inference_does_not_silently_fall_back","outputs":[{"sha256":"fa8f35976f1c2208afa064c69c45285bd2122ab105d868a2abb57dd60299ee97","source":"models/prediction_pipeline.py","values":{"Current_Rhair":78.9,"Current_Tair":23.6,"Predicted_Rhair":79.34280899167061,"Predicted_Tair":23.6,"Predicted_Tair_CatBoost":23.63269347838821,"input_diagnostics":{"has_distribution_shift_warning":false,"out_of_training_range":{}},"temperature_forecast_method":"persistence_fallback"}}],"resolved":"/home/user/p1-d06-r2-runtime/python312/bin/python3.12","seconds":14.911065528999643}
+    06	{"executable":"/home/user/p1-d06-r2-runtime/venv/bin/python","exit":0,"max_rss_kib":659456,"node":"test_cucumber_pipeline_missing_artifact_fails_closed","outputs":[],"resolved":"/home/user/p1-d06-r2-runtime/python312/bin/python3.12","seconds":6.307888711000487}
+    07	{"executable":"/home/user/p1-d06-r2-runtime/venv/bin/python","exit":0,"max_rss_kib":659508,"node":"test_missing_gru_artifact_fails_closed","outputs":[],"resolved":"/home/user/p1-d06-r2-runtime/python312/bin/python3.12","seconds":6.4962682479999785}
+    08	{"executable":"/home/user/p1-d06-r2-runtime/venv/bin/python","exit":0,"max_rss_kib":1248728,"node":"test_tomato_pipeline_rejects_wrong_reading_count","outputs":[],"resolved":"/home/user/p1-d06-r2-runtime/python312/bin/python3.12","seconds":16.061645974000385}
+    09	{"executable":"/home/user/p1-d06-r2-runtime/venv/bin/python","exit":0,"max_rss_kib":666748,"node":"test_disease_endpoint_rejects_unsupported_crop_422","outputs":[],"resolved":"/home/user/p1-d06-r2-runtime/python312/bin/python3.12","seconds":6.919414107999728}
+    10	{"executable":"/home/user/p1-d06-r2-runtime/venv/bin/python","exit":0,"max_rss_kib":883348,"node":"test_disease_endpoint_real_end_to_end_both_crops","outputs":[],"resolved":"/home/user/p1-d06-r2-runtime/python312/bin/python3.12","seconds":7.844011336999756}
+
+C13 final preservation: PASS
+  disposition=COLD_RUNTIME_QUALIFIED; subject=f2b79f4580686f2c9b71614b335bb06bd35d9e1f
+  C13 fingerprint=e9af7eb5ff63563e7351167cfc90f89fab45948b67abe95fe8c6fb8e5f35745d
+  C13 receipt SHA-256=19b5111b6dd2767396cf4b0bc3762d023ece6ff4324caf55716b6cd0983c944e
+  C13 attempt id=C13-01797347729997313965-6a77d99b48c3290e
+
+C11/C12/C13 passed. This is the same retained target; no replacement campaign started. The original D06-R2 C05 RUNNING/zero-command receipt remains preserved in history and all C05 quarantined partial outputs remain retained. Next required action is the final full same-target `resume` to revalidate and reuse the complete C01-C13 result. Final P6 regression and final post-run source freeze still remain pending.

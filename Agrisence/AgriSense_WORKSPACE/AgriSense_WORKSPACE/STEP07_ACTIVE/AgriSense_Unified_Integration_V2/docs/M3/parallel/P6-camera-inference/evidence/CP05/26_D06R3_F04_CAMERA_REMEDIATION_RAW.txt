@@ -1,0 +1,28 @@
+STAGE=F04_CAMERA_RETRY_AFTER_OPENSSL_CONFIG_DISCOVERY
+STARTED_UTC=2026-12-15T15:29:29Z
+WORKING_DIRECTORY=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2
+EXACT_COMMAND=env -i PATH=/usr/bin:/bin HOME=/tmp TMPDIR=/tmp LD_LIBRARY_PATH=/home/user/p1-d06-r2-runtime/deps/lib:/home/user/p1-d06-r2-runtime/deps/lib64 PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONPATH=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2 YOLO_CONFIG_DIR=/tmp/p6-d06-r3-ultralytics CUDA_VISIBLE_DEVICES=-1 YOLO_AUTOINSTALL=False OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 TF_NUM_INTRAOP_THREADS=1 TF_NUM_INTEROP_THREADS=1 AGRISENSE_TORCH_THREADS=1 F04_MOSQUITTO=/home/user/p1-d06-r2-broker/mosquitto-2.0.23/src/mosquitto F04_PLUGIN_DIR=/tmp/p6-d06-r3-final-f04-plugin-1528Z OPENSSL_CONF=/etc/ssl/openssl.cnf /home/user/p1-d06-r2-runtime/venv/bin/python -IB -m pytest -q -p no:cacheprovider --tb=short --junitxml=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P6-camera-inference/evidence/CP05/26_D06R3_F04_CAMERA_REMEDIATION_JUNIT.xml tests/test_f04_camera_node.py
+RUNTIME_FINGERPRINT=e9af7eb5ff63563e7351167cfc90f89fab45948b67abe95fe8c6fb8e5f35745d
+OPENSSL_CONF=/etc/ssl/openssl.cnf (system OpenSSL 3.0.20 config, selected because runtime-bundled OPENSSLDIR points to absent deps/ssl/openssl.cnf; no source/runtime mutation)
+F04_MOSQUITTO=/home/user/p1-d06-r2-broker/mosquitto-2.0.23/src/mosquitto
+F04_PLUGIN_DIR=/tmp/p6-d06-r3-final-f04-plugin-1528Z
+.........F                                                               [100%]
+=================================== FAILURES ===================================
+____ test_G5_j_a_camera_heartbeat_reaches_durable_f02_over_the_trusted_path ____
+iot/f04_mqtt_adapter.py:269: in connect
+    import paho.mqtt.client as mqtt
+E   ModuleNotFoundError: No module named 'paho'
+
+The above exception was the direct cause of the following exception:
+tests/test_f04_camera_node.py:212: in test_G5_j_a_camera_heartbeat_reaches_durable_f02_over_the_trusted_path
+    transport.connect()
+iot/f04_mqtt_adapter.py:271: in connect
+    raise MqttTransportUnavailable(
+E   iot.f04_mqtt_adapter.MqttTransportUnavailable: paho-mqtt is not installed in this environment; the adapter cannot reach a broker and will not pretend to
+=========================== short test summary info ============================
+FAILED tests/test_f04_camera_node.py::test_G5_j_a_camera_heartbeat_reaches_durable_f02_over_the_trusted_path
+1 failed, 9 passed in 1.94s
+
+EXIT_CODE=1
+FINISHED_UTC=2026-12-15T15:29:31Z
+F04_PLUGIN_SHA256=776d1c3bd16c7de5de2fd8d60e543c8ed8791f0851c5ced77a9321d53041c5fe  /tmp/p6-d06-r3-final-f04-plugin-1528Z/f04_identity_forward.so

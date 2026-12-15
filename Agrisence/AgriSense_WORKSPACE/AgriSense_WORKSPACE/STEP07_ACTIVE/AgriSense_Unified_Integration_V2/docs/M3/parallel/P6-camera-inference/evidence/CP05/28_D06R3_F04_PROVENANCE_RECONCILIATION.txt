@@ -1,0 +1,50 @@
+P6 D06-R3 — F04 P1 CLIENT-VENV PROVENANCE / RAW-COMMAND RECONCILIATION
+==========================================================================
+
+assessment_utc=2026-12-15T15:31:55.667130Z
+decision=P6_D06_R3_RUNTIME_ADJUDICATION_01
+
+F04 final accepted execution: 10 tests / 10 passed / 0 skipped / 0 failed / 0 errors; pytest exit 0.
+JUnit=CP05/27_D06R3_F04_CAMERA_FINAL_JUNIT.xml bytes=1593 sha256=0da6ceb2de6748d06c6fc8f62040c9c5eebebb557d15385e4cbea6501d7c89c3
+Raw process=CP05/27_D06R3_F04_CAMERA_FINAL_RAW.txt bytes=3885 sha256=b5d90c77d6449f155cb596546bd2678f7608d39d6eccfde21734ecb1160576ce
+Started UTC=2026-12-15T15:30:23Z; finished UTC=2026-12-15T15:30:43Z.
+The preceding F04 attempts remain retained: CP05/25 contains an OpenSSL configuration resolution failure; CP05/26 shows that after selecting the host OpenSSL 3.0.20 config, runtime package isolation correctly reports Paho absent. The final CP05/27 execution uses the already controller-locked C10 Paho 2.1.0 client environment and no runtime install or mutation.
+
+Correction of ancillary path-display error in CP05/27:
+The tested bootstrap (27_D06R3_F04_CAMERA_CLIENT_VENV_BOOTSTRAP.py) set CLIENT_SITE=/home/user/p1-d06-r2-broker/client/lib/python3.12/site-packages and its stdout independently verified the imported Paho module at that exact path, Paho 2.1.0, and the controller-locked wheel SHA. The line labelled EXACT_INNER_PYTEST in the wrapper log was a display-only interpolation error that appended /client to the Mosquitto binary path; it was not executed and does not describe the runtime import. The optional trailing P1_CLIENT_PAHO_FREEZE display command in that same log used the same incorrect variable and emitted “Not a directory” after pytest had already exited 0. The exact correct read-only freeze and import probes are captured below. No test command or result is rewritten.
+
+Correct read-only P1 C10 client probe:
+EXACT_ARGV=["/home/user/p1-d06-r2-broker/client/bin/python", "-IB", "-c", "import sys,sysconfig,importlib.metadata as m,paho.mqtt.client as p; print(\"executable=\"+sys.executable); print(\"prefix=\"+sys.prefix); print(\"base_prefix=\"+sys.base_prefix); print(\"site=\"+sysconfig.get_paths()[\"purelib\"]); print(\"paho_version=\"+m.version(\"paho-mqtt\")); print(\"paho_module=\"+p.__file__)"]
+STARTED_UTC=2026-12-15T15:31:55.300268Z
+FINISHED_UTC=2026-12-15T15:31:55.395800Z
+EXIT_CODE=0
+stdout:
+executable=/home/user/p1-d06-r2-broker/client/bin/python
+prefix=/home/user/p1-d06-r2-broker/client
+base_prefix=/home/user/p1-d06-r2-runtime/python312
+site=/home/user/p1-d06-r2-broker/client/lib/python3.12/site-packages
+paho_version=2.1.0
+paho_module=/home/user/p1-d06-r2-broker/client/lib/python3.12/site-packages/paho/mqtt/client.py
+stderr:
+(empty)
+
+Correct read-only P1 C10 client freeze:
+EXACT_ARGV=["/home/user/p1-d06-r2-broker/client/bin/python", "-IB", "-m", "pip", "freeze", "--all"]
+STARTED_UTC=2026-12-15T15:31:55.395848Z
+FINISHED_UTC=2026-12-15T15:31:55.651263Z
+EXIT_CODE=0
+stdout:
+paho-mqtt==2.1.0
+pip==25.0.1
+stderr:
+(empty)
+
+Qualified P1 runtime isolation after F04 test:
+EXACT_ARGV=["/home/user/p1-d06-r2-runtime/venv/bin/python", "-IB", "-c", "import importlib.util as u; assert u.find_spec(\"paho\") is None; print(\"qualified_runtime_paho_importable=False\")"]
+EXIT_CODE=0
+stdout=qualified_runtime_paho_importable=False
+Scientific runtime remains without paho; no package installed or copied. The locked private P1 client venv is a separate C10 output.
+
+C10 wheel lock SHA-256=6db9ba9b34ed5bc6b6e3812718c7e06e2fd7444540df2455d2c51bd58808feee; C10 receipt SHA-256=a2be92352d40dae375a1f45bf707313ecc0f184e77a2dfe4f7b23b0eca7f0587.
+Runtime fingerprint remains e9af7eb5ff63563e7351167cfc90f89fab45948b67abe95fe8c6fb8e5f35745d.
+F04 test-compiled plugin /tmp/p6-d06-r3-final-f04-plugin-1528Z/f04_identity_forward.so SHA-256=776d1c3bd16c7de5de2fd8d60e543c8ed8791f0851c5ced77a9321d53041c5fe; Mosquitto executable C10 binary SHA-256=85006f32ca8ef9c889e7516e61067846cffda41f71c3808f20d7064354bdc14f.

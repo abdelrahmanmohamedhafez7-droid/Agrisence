@@ -1,17 +1,31 @@
-# P6 CP05 / Directive 06-R2 — Final Central Handoff
+# P6 CP05 / Directive 06-R3 — Final Central Handoff
 
-**Final disposition:** `P6_FINAL_HANDOFF_BLOCKED_BY_EXACT_REMAINING_OBLIGATION`
-**Current checkpoint:** `P6_CP05_D06_R2_FINAL_GATE_BLOCKED`
-**Assessment date:** 2026-12-15 UTC
+## Current D06-R3 closeout — final isolated gate result
+
+**Disposition:** `P6_FINAL_GATE_PASS_BY_RECONCILED_ISOLATED_SUITE_EVIDENCE`. The P1 same-target resume completed C01–C13 with exit 0 and `COLD_RUNTIME_QUALIFIED`; final runtime fingerprint `e9af7eb5ff63563e7351167cfc90f89fab45948b67abe95fe8c6fb8e5f35745d`. Post-run audit recomputed the fingerprint and verified runtime survival, all 53 frozen executable subject rows, approved artifacts, and JUnit evidence: `evidence/CP05/30_D06R3_POSTRUN_VERIFICATION.txt` (SHA-256 `1f96f57b2051911e2f82809ad3ed83ad48ba9e9cccf7ffe352fc89e370eeeebe`).
+
+**Suite result:** P6 539 passed / 1 in-policy skip; five accepted F01 suites 601 passed; accepted standalone F04 rerun 10 passed; immutable P1 real-model suite 18 passed; cucumber/tomato approved-model lifecycle 2 passed; separate incompatible-CPU negative control 1 passed with no model execution. Exact JUnit hashes and counts are in `STATUS.md` §14 and CP05/30.
+
+**Digest reconciliation:** the 53-row pre-test subject TSV SHA-256 is `5cc84e807ddf2576cf3730b49fd9866c0637d036bef1b5f39d3b12b512e79b8d`; the separate 123-package scientific P1 `pip freeze --all` SHA-256 is `75d305cf99f971a5aa434f532cb5b4be1be62551b4deb0796e61f7a1ed339597`. These are different artifacts, not competing digests. The subject matched 53/53 after testing. The qualified scientific runtime remains Paho-free; no package was installed into it.
+
+**Aggregate-runner note:** CP05/25 remains immutable and records overall exit 1 from its initial F04 setup error. CP05/27 is the accepted standalone F04 rerun, using the existing locked P1 C10 client venv's Paho 2.1.0 through a test-process-only path addition and `OPENSSL_CONF=/etc/ssl/openssl.cnf`; it passed 10/10. CP05/28 reconciles an ancillary display-only logging error. CP05/30 validates the complete evidence matrix. The suite gates are reconciled green by their individual passing evidence; **no single unified executor exit 0 is claimed**.
+
+The original D06-R2 C05 `RUNNING`/zero-command attempt remains preserved and uncertified. Cucumber remains development-only pending external validation; tomato remains validation-blocked/development-only. These isolated tests do not establish field accuracy, production readiness, integrated G03 acceptance, physical capture, notification/event delivery, retention deletion, GPIO/LED actuation, or hardware execution. Existing ownership/interface gaps, proposal-only events and dry-run-only retention remain open. The staged-index manifest currently validates 2,211/2,211 P6 namespace paths with zero mismatches; it is not self-hashed. This pre-readback publication snapshot will be followed by a non-force push/readback record at `evidence/CP05/31_D06R3_PUBLICATION_READBACK.txt`, then a refreshed index-derived manifest.
+
+## Directive 06-R3 authorization addendum — historical pre-run snapshot (superseded above)
+
+Central decision `P6_D06_R3_RUNTIME_ADJUDICATION_01` prospectively adjudicates the prior campaign-budget error and authorizes continuation of the exact retained D06-R2 target. The original invocation remains a started campaign and is not retroactively certified; its blocked record and receipts remain preserved in Git history and `evidence/CP05/04_FINAL_GATE_BLOCKER.txt`. No replacement campaign is selected. The separate incompatible-CPU control passed (1 passed, 0 skipped) under `CUDA_VISIBLE_DEVICES=0`, and refused the incompatible policy without model execution; exact command, fingerprint, JUnit, and outputs are recorded in `evidence/CP05/07_D06R3_CPU_NEGATIVE_CONTROL.txt`. Same-target continuation and final regression remain authorized, but no D06-R3 recovery command or final acceptance has run as of this addendum. The prior no-resume direction below is superseded only as to recovery authorization; **the final disposition remains blocked until runtime qualification, complete final regression, and post-run final freeze verification pass.** See `evidence/CP05/05_D06R3_CENTRAL_AUTHORIZATION.txt` and `evidence/CP05/06_D06R3_PRETEST_EXECUTABLE_SUBJECT.tsv`.
+
+**Historical D06-R2 disposition (superseded by current D06-R3 closeout above):** `P6_FINAL_HANDOFF_BLOCKED_BY_EXACT_REMAINING_OBLIGATION`
+**Historical checkpoint:** `P6_CP05_D06_R2_FINAL_GATE_BLOCKED`
+**Assessment date of that snapshot:** 2026-12-15 UTC
 **Lane:** independent P6 engineering lane; this is not integrated G03 acceptance.
 
-## 1. Decision and exact blocker
+## 1. Historical D06-R2 blocker and D06-R3 authorization chronology (superseded by current closeout)
 
-The corrected R14–R16 source and focused regression are preserved and published, but the required final qualified acceptance cannot be claimed. No reusable qualified runtime was found at the recorded runtime targets, and the D06-R1 one-consuming-runtime-campaign budget was not verified. The approved-model positive lifecycle and separate incompatible-CPU-policy negative control therefore did not run, and neither did the complete final P6, five F01, F04-camera, or P1-real-model suites.
+**As-of D06-R2 snapshot only:** the corrected R14–R16 source and focused regression were preserved and published, but no final qualified acceptance could then be claimed. No reusable qualified runtime had been found and the D06-R1 one-consuming-runtime-campaign budget was not verified. The approved-model positive lifecycle, separate incompatible-CPU negative control, and complete final regression suites were not yet run.
 
-A P1 `recover --cold` controller invocation was started before that budget gate had been established. It was stopped after the controller recorded C01–C04 PASS and created a C05 `RUNNING` attempt with zero commands. This invocation is not authorized qualification evidence and did not produce a qualified runtime. Because the one-campaign allowance may have been consumed, **do not resume or start another recovery** unless Central reviews the retained partial attempt and explicitly establishes the remaining authorization and safe next action. All partial roots are retained; none were cleaned or deleted.
-
-This is the exact remaining obligation: **Central must adjudicate the D06-R1 consuming-runtime campaign budget and the preserved C01–C04/C05-RUNNING attempt, then provide an authorized qualified runtime path (reuse or an explicitly permitted continuation). Until then, final regression, approved-model execution, CPU negative control, final freeze, and acceptance remain blocked.** CP06 is not opened.
+A P1 `recover --cold` controller invocation had been started before that budget gate was established. It was stopped after C01–C04 PASS and a C05 `RUNNING` attempt with zero commands; this original invocation remains uncertified. At that time, the packet directed no resume absent Central adjudication. Central later issued decision `P6_D06_R3_RUNTIME_ADJUDICATION_01`, prospectively authorized continuation of this same target, and did not retroactively certify the earlier error. The authorized same-target continuation and final isolated suite evidence are now complete as documented in the current closeout above and in `STATUS.md` §14. The original partial records remain preserved; no replacement campaign or retroactive receipt rewrite occurred.
 
 ## 2. Published source checkpoint and repository identities
 
@@ -22,7 +36,7 @@ Source checkpoint tree: `2fe700cb88eb85c40b2930d28b3702c5588a7b47`
 Parent: `0a01e2a8cc52722ff2a11921b5ebdb6e6678f8f4`
 The corrected source checkpoint was non-force published and authenticated-readback verified before this final-gate continuation. The final handoff/docs publication is on the same execution ref; the official P6 ref remains protected and unchanged.
 
-The source-checkpoint manifest covered **2174/2174** indexed P6 paths, SHA-256 `4b0bc98fa18bf632fd958aff69ebf392f2948d618f3da989c50a7cdd6935d27b`, Git blob `4cccf79d8035bb94ccf7d0fb3dc3abd1f140ed19`. The final blocked-handoff manifest covers **2176/2176** indexed P6 paths (the 2174 existing paths plus this handoff and its gate record). It was generated from staged Git blobs and validated against every staged blob, byte count, SHA-256, and working-tree byte. The handoff file's own SHA-256 and Git blob are cross-recorded in `STATUS.json` and its row in `HANDOFF_MANIFEST.json`.
+The source-checkpoint manifest covered **2174/2174** indexed P6 paths, SHA-256 `4b0bc98fa18bf632fd958aff69ebf392f2948d618f3da989c50a7cdd6935d27b`, Git blob `4cccf79d8035bb94ccf7d0fb3dc3abd1f140ed19`. The D06-R2 blocked-handoff publication at entry `f0b1909ff92024321634932f0ffd7a2d8fdf2f32` covered **2176/2176** indexed P6 paths and was verified before push. At the authorization-time D06-R3 snapshot, the authorization and pre-test-freeze records raised coverage to 2178; that count is historical, not the final post-run manifest coverage. The final manifest coverage and handoff identity are recorded in the current D06-R3 closeout fields of `STATUS.json` and the corresponding Git-tree-derived `HANDOFF_MANIFEST.json` row.
 
 ### Corrected executable source and focused-test identities
 
@@ -58,9 +72,11 @@ The focused command ran CP04 groups A–G and the complete CP05 corrective modul
 
 These are focused source/control results only; they do not constitute final P6 acceptance, approved-model execution, runtime qualification, event delivery, integrated G03 acceptance, or production evidence.
 
-## 4. Runtime, CPU controls, and unrun final suites
+## 4. Historical D06-R2 runtime and unrun-suite snapshot (superseded by current closeout)
 
-No current D06 qualified runtime or runtime fingerprint is available. The historical D05 runtime fingerprint `ab466400326b5f0bbcff441b0f15297dd9c468969c88aa882281bdf80c6ba4bc` belongs to an absent, prior runtime and was not reused or rebound.
+The following status was accurate before the authorized D06-R3 continuation. It is retained as chronology only; current runtime, suite, and post-run verification results appear in the closeout at the top of this handoff and in `STATUS.md` §14.
+
+No current D06 qualified runtime or runtime fingerprint was available at that earlier checkpoint. The historical D05 runtime fingerprint `ab466400326b5f0bbcff441b0f15297dd9c468969c88aa882281bdf80c6ba4bc` belongs to an absent, prior runtime and was not reused or rebound.
 
 At continuation start, read-only checks had found `/home/user/p1-d05-runtime`, `/home/user/p1-d06-runtime`, `/home/user/p1-d06-r1-runtime`, `/home/user/p1-d06-r2-runtime`, `/home/user/p1-d06-exec`, `/home/user/p1-d06-broker`, `/home/user/p1-d06-evidence`, and `/home/user/p1-d06-logs` absent. After stopping the controller, additional read-only checks found the canonical P1 reuse candidates `/home/user/p1-runtime/candidate-p102` and `/home/user/p1-broker-cp05` absent, as well as the historical `/home/user/p1-cp06-r2-runtime.587XKmx3`, `/home/user/p1-cp06-r2-broker.vsZRsOTf`, and `/home/user/p1-cp06-r2-evidence.H2sLRfyY`. The stopped invocation created new roots `/home/user/p1-d06-r2-runtime`, `/home/user/p1-d06-r2-broker`, `/home/user/p1-d06-r2-evidence`, and `/home/user/p1-d06-r2-logs`; these are partial, unqualified roots, not reusable runtime evidence. The ordinary `/tmp/agrisense_p6_cp01_venv` is not a qualified model runtime.
 
@@ -102,13 +118,15 @@ The retained target roots are `/home/user/p1-d06-r2-runtime`, `/home/user/p1-d06
 
 The C01 attempt began at `2026-12-15T14:14:49Z`; C04 passed at `2026-12-15T14:17:08Z`; C05 journal start is `2026-12-15T14:17:08Z`. The retained C05 journal has no commands. The controller process is stopped. Captured controller stdout/stderr files are empty and the wrapper exit-code marker is absent because the process was terminated. These receipts are a partial, interrupted controller record, not a successful recovery campaign or runtime qualification.
 
-## 6. Protected refs, publication, and remaining obligations
+## 6. Historical D06-R2 protected-ref, publication, and open-obligation snapshot
+
+This section preserves publication and obligation status at the D06-R2 blocked-handoff checkpoint. Its 2176-path manifest count and then-open final-regression obligations are historical; use the current closeout and final manifest referenced at the top of this handoff for current state.
 
 - Execution work remains on `arena/05177125-agrisence`; publication is non-force to that execution ref only.
 - Protected official ref `refs/heads/parallel/p6-g03-camera-inference` remains `3649cc69e16ecd49d80ca08a0bf806738a1f888f`; it was not advanced.
 - No P1 ref, shared path, other lane, or official P6 ref was written. No merge, deployment, dependency repin, retraining, notification, retention deletion, or hardware actuation occurred.
 - The handoff's exact content SHA-256 and Git blob are recorded in `STATUS.json` and the matching `HANDOFF_MANIFEST.json` entry. The final manifest is Git-tree-derived and validated 2176/2176 against every covered path, byte count, SHA-256, index blob, and working-tree byte before publication.
 
-Remaining obligations include: (1) Central's D06-R1 budget/partial-attempt adjudication; (2) a permitted, verified qualified runtime and approved model hash verification; (3) both CPU-masked real-model crops and the separate incompatible-CPU negative control; (4) complete final P6, five F01, F04-camera, and P1-real-model suites; (5) final frozen-subject byte verification and a qualified runtime fingerprint; (6) final Central bounded acceptance. Inherited CP04 ownership/interface gaps remain: G01/G02 authority and camera-job contracts, G02 scheduler, P7/G04 event delivery, yellow LED/GPIO owner, retention executor, P2 DTO/G03 integration, production runtime provisioning, physical capture/diagnosis, exactly-once computation, power-loss durability, production observability, and integrated degraded-camera independence. Events remain proposals only; yellow is policy only; retention remains dry-run only.
+At the D06-R2 snapshot, the Central budget decision, qualified runtime, model hashes/lifecycle, negative control, regression suites, and post-run freeze checks listed there were still open. D06-R3 has now closed those isolated-lane execution gates as described above. Residual integration/ownership gaps remain: G01/G02 authority and camera-job contracts, G02 scheduler, P7/G04 event delivery, yellow LED/GPIO owner, retention executor, P2 DTO/G03 integration, production runtime provisioning, physical capture/diagnosis, exactly-once computation, power-loss durability, production observability, and integrated degraded-camera independence. Events remain proposals only; yellow is policy only; retention remains dry-run only.
 
-**No final acceptance is claimed.** Reopen only after Central has explicitly resolved the remaining authorization/runtime obligation; do not repeat CP01–CP04 or open CP06.
+The D06-R2 snapshot made no final acceptance claim; that specific execution blocker has since been closed under the prospective D06-R3 authorization. Current disposition and limits are stated in the closeout at the top of this handoff. No integrated G03 acceptance or production/hardware claim is made; do not repeat CP01–CP04 or open CP06 based solely on these isolated-lane results.

@@ -1,0 +1,67 @@
+P6 D06-R3 — POST-QUALIFICATION, PRE-REGRESSION ACCEPTANCE PREFLIGHT
+=======================================================================
+
+assessment_utc=2026-12-15T15:25:03Z
+decision=P6_D06_R3_RUNTIME_ADJUDICATION_01
+execution_branch=refs/heads/arena/05177125-agrisence
+execution_head=f0b1909ff92024321634932f0ffd7a2d8fdf2f32; official_p6_ref=3649cc69e16ecd49d80ca08a0bf806738a1f888f (unchanged)
+p1_exec_entry=f2b79f4580686f2c9b71614b335bb06bd35d9e1f; detached checkout clean
+target_contract=52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a
+target_binding={"broker": "/home/user/p1-d06-r2-broker", "contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a", "entry": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f", "runtime": "/home/user/p1-d06-r2-runtime"}
+final_same_target_resume_exit=0; disposition=COLD_RUNTIME_QUALIFIED; finished_utc=2026-12-15T15:21:28Z
+full_resume_raw=docs/M3/parallel/P6-camera-inference/evidence/CP05/21_D06R3_FINAL_RESUME_RAW.txt bytes=1089 sha256=6129a55438542255aeda2721a76b0aa0b11a62d705d53e995f6aeee635a05c74
+runtime_fingerprint=e9af7eb5ff63563e7351167cfc90f89fab45948b67abe95fe8c6fb8e5f35745d
+python_binary_sha256=2034450fda38b371e5ee0633eb3721ccb7991be2d6c4ffc19c7e19ab29dceb24 bytes=31457248
+freeze_sha256=75d305cf99f971a5aa434f532cb5b4be1be62551b4deb0796e61f7a1ed339597
+P1_CP06-E_artifact_lock_sha256=be85bb3aa2657ec542c7ae2576e8d97417833f8927281ae45dcfb073c08e0e02 entries=29
+runtime_probe_exact_argv=['/home/user/p1-d06-r2-runtime/venv/bin/python', '-IB', '-c', 'import importlib.metadata as m,os,platform,sys,torch,torchvision,sqlite3,ssl,zlib\nfrom pathlib import Path\np=Path(sys.executable).resolve(); print("executable="+str(sys.executable)); print("resolved_executable="+str(p)); print("python="+sys.version.replace("\\n"," ")); print("prefix="+sys.prefix); print("base_prefix="+sys.base_prefix); print("platform="+platform.platform()); print("sqlite="+sqlite3.sqlite_version); print("openssl="+ssl.OPENSSL_VERSION); print("zlib="+zlib.ZLIB_VERSION+"/"+zlib.ZLIB_RUNTIME_VERSION); print("torch="+torch.__version__); print("torchvision="+torchvision.__version__); print("numpy="+m.version("numpy")); print("Pillow="+m.version("Pillow")); print("ultralytics="+m.version("ultralytics")); print("pytest="+m.version("pytest")); print("torch_cuda_available="+str(torch.cuda.is_available())); print("torch_threads="+str(torch.get_num_threads())); print("cpu_policy_env="+repr({k:os.environ.get(k) for k in ("CUDA_VISIBLE_DEVICES","YOLO_AUTOINSTALL","OMP_NUM_THREADS","OPENBLAS_NUM_THREADS","TF_NUM_INTRAOP_THREADS","TF_NUM_INTEROP_THREADS","AGRISENSE_TORCH_THREADS")})); print("runtime_cache="+os.environ.get("YOLO_CONFIG_DIR"))']
+runtime_probe_exact_env={"AGRISENSE_TORCH_THREADS": "1", "CUDA_VISIBLE_DEVICES": "-1", "HOME": "/tmp", "LD_LIBRARY_PATH": "/home/user/p1-d06-r2-runtime/deps/lib:/home/user/p1-d06-r2-runtime/deps/lib64", "OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "PATH": "/usr/bin:/bin", "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1", "PYTHONDONTWRITEBYTECODE": "1", "PYTHONPATH": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2", "TF_NUM_INTEROP_THREADS": "1", "TF_NUM_INTRAOP_THREADS": "1", "TMPDIR": "/tmp", "YOLO_AUTOINSTALL": "False", "YOLO_CONFIG_DIR": "/tmp/p6-d06-r3-ultralytics"}
+runtime_probe_exit=0
+runtime_probe_output:
+executable=/home/user/p1-d06-r2-runtime/venv/bin/python
+resolved_executable=/home/user/p1-d06-r2-runtime/python312/bin/python3.12
+python=3.12.12 (main, Dec 15 2026, 14:54:54) [GCC 12.2.0]
+prefix=/home/user/p1-d06-r2-runtime/venv
+base_prefix=/home/user/p1-d06-r2-runtime/python312
+platform=Linux-6.1.158+-x86_64-with-glibc2.36
+sqlite=3.50.4
+openssl=OpenSSL 3.0.20 7 Apr 2026
+zlib=1.3.1/1.3.1
+torch=2.11.0+cu130
+torchvision=0.26.0+cu130
+numpy=2.1.3
+Pillow=13.0.0
+ultralytics=8.4.192
+pytest=9.2.0
+torch_cuda_available=False
+torch_threads=1
+cpu_policy_env={'CUDA_VISIBLE_DEVICES': '-1', 'YOLO_AUTOINSTALL': 'False', 'OMP_NUM_THREADS': '1', 'OPENBLAS_NUM_THREADS': '1', 'TF_NUM_INTRAOP_THREADS': '1', 'TF_NUM_INTEROP_THREADS': '1', 'AGRISENSE_TORCH_THREADS': '1'}
+runtime_cache=/tmp/p6-d06-r3-ultralytics
+
+resource_snapshot_affinity=[0, 1] MemAvailable_kib=3599232 free_disk_bytes=8990162944 free_inodes=5555835
+C01-C13 receipts and attempt journals=13/13 PASS; contract bound to target
+stage_receipt_sha256:
+  C01.json	ac1209c0a13e7a92b4463fcd58fd2bf7fc7675974b3b69785ba1b7f738987d38	C01-01797347914418464369-2bc23cbc97a1f764
+  C02.json	22265f23452cb70c1ad4d1c2f30d2a577b48adc337abdf9810a6b636d066de90	C02-01797347914516312830-6e7397a4e2c7b064
+  C03.json	c987825e4d23b2d94403ddc524881dbeb9702f22c7a0e75cf7358769d389f351	C03-01797347918742239885-459515710c6e0194
+  C04.json	cf95ce4773b0c56762eea9641315a9b866596d27362290593340d3f0591c197d	C04-01797347919974313251-a94116cbf4f27785
+  C05.json	5d907e8ae83bc13b130c0285455173b48b6e811f1588051a4eb8119703b94f07	C05-01797347922072305964-f3ae6ac53ee62d20
+  C06.json	b67e2879660caa9977674feb096896188ba771a5c2c837af91ba670252a1f8c1	C06-01797347922849297804-1a1b59ac1d874b31
+  C07.json	e3f3e7b9864f1af9daa041fda909b9b6035a7bc34399806492ada544103fc29f	C07-01797347922972882926-44d7473851603220
+  C08.json	b7d1bc7c624f26d3d6fa49ebe925b55712e773dc87f5315d70075990501f6634	C08-01797347923542384272-6a227b2321edd63c
+  C09.json	765a935d0f26340c69d2e93e29391c85efbb32c5c2c748a6bbf784a6c60425b8	C09-01797347952973300651-98f6633707b9e4ba
+  C10.json	a2be92352d40dae375a1f45bf707313ecc0f184e77a2dfe4f7b23b0eca7f0587	C10-01797347985036423822-5dd868efb7dde819
+  C11.json	72fb3075579471f63540630200f19fc5c53227cae1667c5e71533dfcd9c8f7ab	C11-01797347985563392045-0197babff684dfe8
+  C12.json	9a08d47862f60008be0dd3d6643795bd37d07dc0ebf4a1e7bcf8c05207b314cf	C12-01797348012315759730-bfbd374fba70176c
+  C13.json	1c60d2ff2f2f5812acde90bdac77cdefc2b5db9993b4de18a17aa51fa219fa17	C13-01797348037953345054-f8e32212d4dfe11a
+
+approved_artifact_hashes (verified pre-suite in ACTIVE P6 and immutable P1):
+  models/cucumber/v1/bestmodel.pt	16367321 bytes	SHA-256=22b80a1570ee071341eee00cb64b25834667388b0d97c08856721c93cb0bb0a0	ACTIVE=P1_MATCH
+  models/cucumber/v1/lesion_detector_yolo11n.pt	5505178 bytes	SHA-256=15d4399e4f20ff774969cab2c06495e13c96fb2365b707d3a278e54fcaf57ec2	ACTIVE=P1_MATCH
+  models/tomato/v1/best_finetuned_model.pth	16384581 bytes	SHA-256=b5c498e22a2162f6a6ba84e45a7747426f65f1181325594dc771f0a9fa1184c7	ACTIVE=P1_MATCH
+
+P6 pretest frozen subject=53 entries; every working-tree byte size/SHA256 equals frozen row; every Git index mode/blob and git hash-object equals frozen row. TSV 5cc84e807ddf2576cf3730b49fd9866c0637d036bef1b5f39d3b12b512e79b8d
+Mosquitto source for F04 suite=/home/user/p1-d06-r2-broker/mosquitto-2.0.23/src/mosquitto; plugin header present; source version 2.0.23, no broker service running.
+Original D06-R2 premature start remains historical and not Central-retro-certified. Its C05 RUNNING/zero-command receipt (historical archive sha256=7455fcb...) and C05 quarantine are preserved; current C01-C13 PASS receipts are distinct.
+Pre-regression acceptance tests will run sequentially under the qualified P1 venv, `env -i`, `python -IB`, disabled plugin autoload/cache, CPU mask and thread caps. Complete P6 suite includes the normal in-policy CP04-G2 skip; the separate incompatible-CPU control already PASSED one test / zero skips. No weakening.
+F04 source/plugin will use the existing qualified Mosquitto 2.0.23 source/binary and isolated plugin output under /tmp; no shared code will be changed.

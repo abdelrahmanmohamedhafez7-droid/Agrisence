@@ -1,0 +1,40 @@
+P6 D06-R3 — SAME-TARGET P1 RESUME C08 RESOURCE/INTEGRITY PREFLIGHT
+=====================================================================
+
+Central decision: P6_D06_R3_RUNTIME_ADJUDICATION_01
+Assessment UTC: 2026-12-15T14:58:47Z
+Execution ref: refs/heads/arena/05177125-agrisence; local/remote entry f0b1909ff92024321634932f0ffd7a2d8fdf2f32 (817c73b518b7a2ad4c4572a63b06e649253b9a5b) MATCH
+Protected official P6 ref: 3649cc69e16ecd49d80ca08a0bf806738a1f888f; unchanged
+P1 detached executable checkout: f2b79f4580686f2c9b71614b335bb06bd35d9e1f / tree 00fbfa908edb1cc0da76b8ddca8ef21e2c68f1d7; clean
+
+Target identity: {"broker": "/home/user/p1-d06-r2-broker", "contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a", "entry": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f", "runtime": "/home/user/p1-d06-r2-runtime"}
+Target/broker/evidence/log roots: owner UID 1001, mode 0700, disjoint: PASS
+C01-C07 current receipts: all PASS under the same contract
+C08 receipt/attempt: absent; C08 will be the next stage
+Original D06-R2 C05 RUNNING/zero-command receipt: preserved byte-for-byte in receipt history; SHA-256 7455fcb09297598517316cce4f4d7c325e31f7b3ffaf43750c93092766de3370
+Controller-managed C05 quarantine: retained at /home/user/p1-d06-r2-runtime/.quarantine-C05-qum2bew0; all 7 prior partial directories still present
+
+Resource snapshot: affinity=[0, 1]; available RAM=3618864 KiB; free disk=17617387520 bytes; free inodes=5630410
+C08 start minimum: 11811160064 bytes free; current gate=PASS
+
+C08 exact locked scientific wheel candidates=122; requirements lines=122
+Locked wheel source host set=['files.pythonhosted.org']; all hosts on permitted Python file host allowlist; no alternate host/direct index source selected
+C03 archives continue to exist and match all locked hashes/sizes locally; no network acquisition needed for C03
+Independent CPU-policy negative control: PASS, one test / zero skips; approved-model execution not performed
+No controller process or matching target lock remains
+
+Current C01-C07 stage receipt identities:
+  C01.json	6fd3404bafd63687fe3e3101d43d6e4d940edc8ddc2d4872d744f64e113a0294	PASS
+  C02.json	75a8b53ccc828459594b25fcfbcd8aa003ea72cef00f05f3e8feffb82b768d4b	PASS
+  C03.json	aec9658113c64eded5cc851232dd7dbc5623b5c2ac65d75e0009016b594f2f08	PASS
+  C04.json	5cd48bf5e0a33a4fec7a8b6ecfd7a39002b26a6056bbfd5161d950e4f25f9aaa	PASS
+  C05.json	bd660c34b8d7cd6a6c4434288fdfaab63012e1d7af250d1be7bc261f24ee65aa	PASS
+  C06.json	73495694b35d7afa0a60a09289baa6e6c139a862f754f01f099c2f8ef9ef5660	PASS
+  C07.json	0eb7350622e842c88c8361e41f5f3b7f48923207358a3a2674b13294a3c5e820	PASS
+
+Next exact command (same target; no replacement; expected exit 10 for bounded stop after C08):
+python3 -B /home/user/p1-d06-r2-exec/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p1-runtime/recover_runtime.py resume /home/user/p1-d06-r2-runtime --cold --broker /home/user/p1-d06-r2-broker --evidence /home/user/p1-d06-r2-evidence --entry f2b79f4580686f2c9b71614b335bb06bd35d9e1f --stop-after C08
+Working directory: /home/user/p1-d06-r2-exec/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2
+Parent env: PYTHONDONTWRITEBYTECODE=1
+Only immutable P1 controller-managed continuation is authorized; do not use recover, do not manually edit receipts, preserve all quarantine contents, do not start a concurrent controller.
+Final runtime remains unqualified until C13 and a complete same-target final resume pass.

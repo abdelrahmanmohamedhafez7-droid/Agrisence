@@ -1,0 +1,108 @@
+P6 DIRECTIVE 06-R3 — CENTRAL AUTHORIZATION AND SAME-TARGET RESUME GATE
+=======================================================================
+
+CENTRAL_DECISION_ID=P6_D06_R3_RUNTIME_ADJUDICATION_01
+AUTHORITY=INDEPENDENT_P6_CENTRAL
+ASSESSMENT_UTC=2026-12-15T14:43:01Z
+REPOSITORY=abdelrahmanmohamedhafez7-droid/Agrisence
+ORIGIN=https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git
+EXECUTION_REF=refs/heads/arena/05177125-agrisence
+OFFICIAL_REF=refs/heads/parallel/p6-g03-camera-inference
+ENTRY_HEAD=f0b1909ff92024321634932f0ffd7a2d8fdf2f32
+ENTRY_TREE=817c73b518b7a2ad4c4572a63b06e649253b9a5b
+LOCAL_BRANCH_AND_REMOTE_HEAD_MATCH=YES
+ENTRY_WORKTREE_CLEAN_BEFORE_THIS_RECORD=YES
+OFFICIAL_P6_HEAD=3649cc69e16ecd49d80ca08a0bf806738a1f888f (unchanged)
+REMOTE_MAIN_HEAD=d80f903eb4d980c8e21d64447c31fc904f860a86
+REMOTE_CENTRAL_INTEGRATION_REF=ABSENT
+REMOTE_P1_RUNTIME_RECOVERY_REF=ABSENT
+
+CENTRAL AUTHORIZATION (prospective; not retroactive)
+----------------------------------------------------
+SAME_TARGET_RUNTIME_RESUME_AUTHORIZED=true
+CONDITIONAL_REPLACEMENT_RUNTIME_AUTHORIZED=true
+MAXIMUM_REPLACEMENT_CAMPAIGNS=1
+APPROVED_MODEL_EXECUTION_AUTHORIZED=true
+FINAL_REGRESSION_AUTHORIZED=true
+FINAL_HANDOFF_COMPLETION_AUTHORIZED=true
+OFFICIAL_REF_ADVANCEMENT_AUTHORIZED=false
+SHARED_PATH_MODIFICATION_AUTHORIZED=false
+MERGE_AUTHORIZED=false
+MODEL_RETRAINING_AUTHORIZED=false
+DEPENDENCY_REPIN_AUTHORIZED=false
+PRODUCTION_AUTHORIZED=false
+PHYSICAL_ACTUATION_AUTHORIZED=false
+NOTIFICATION_DELIVERY_AUTHORIZED=false
+RETENTION_DELETION_AUTHORIZED=false
+
+Historical process error remains exactly preserved in
+`evidence/CP05/04_FINAL_GATE_BLOCKER.txt` (SHA-256
+`bb98921f097a93c3e55fbeaa77495f85bc5fd8046ac37d1d5bcf27aa2dfc4259`, Git blob
+`76724d4c7429d947834acd81a6a4a6ca2b5c878d`) and in published entry
+`f0b1909ff92024321634932f0ffd7a2d8fdf2f32`. Central acknowledges the prior
+error; it is counted as a started campaign, not unused. This decision does not
+retroactively authorize or certify that invocation.
+
+SURVIVAL / TARGET CHECKS (read-only; before any D06-R3 controller command)
+---------------------------------------------------------------------------
+Qualified P6-owned reusable runtime: NOT FOUND at the recorded locations.
+The historical D05 runtime and earlier D06 target roots were absent at the
+continuation-start check. The canonical `/home/user/p1-runtime/candidate-p102`
+and `/home/user/p1-broker-cp05` were confirmed absent after the prior process
+was stopped. No other active runtime was rebound.
+
+Selected path: SAME-TARGET continuation of the retained D06-R2 target; no
+replacement campaign is selected or started.
+P1_EXEC_REPO=/home/user/p1-d06-r2-exec
+P1_EXEC_HEAD=f2b79f4580686f2c9b71614b335bb06bd35d9e1f
+P1_EXEC_TREE=00fbfa908edb1cc0da76b8ddca8ef21e2c68f1d7
+P1_EXEC_WORKTREE_CLEAN=YES
+P1_EXEC_ORIGIN=https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git
+TARGET_RUNTIME=/home/user/p1-d06-r2-runtime
+TARGET_BROKER=/home/user/p1-d06-r2-broker
+TARGET_EVIDENCE=/home/user/p1-d06-r2-evidence
+TARGET_LOGS=/home/user/p1-d06-r2-logs
+TARGET_JSON_SHA256=b7a66528f69cda75a317b494a2e184be8fa018efd3eb69379324b359034bf244
+TARGET_BINDING=runtime,broker,entry match the recorded target.json
+TARGET_CONTRACT_SHA256=52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a
+ROOT_OWNER_UID=1001
+ROOT_MODE=0700 for runtime,broker,evidence,logs
+ROOT_PATHS_DISJOINT=YES
+ACTIVE_RECOVERY_PROCESS=NONE
+MATCHING_TARGET_LOCKS=NONE
+
+Retained receipt status/hashes:
+target.json: sha256=b7a66528f69cda75a317b494a2e184be8fa018efd3eb69379324b359034bf244 MATCH
+C01.json: sha256=7473eb1fe404a44fe3e24610b98170098c05c838258d4b72c5d958dde35a4c22 MATCH
+C02.json: sha256=42eb5718fca915006c5b1a8ad88f08aa0e737e73c1987242df0ea7101140cc04 MATCH
+C03.json: sha256=be3f552ff42365d20c6111b72d971a182410f6d587be6988f73f650bff516163 MATCH
+C04.json: sha256=54f65a0825d13766b9be5003e1076587bad89a43582c02d111fbde23d0a09db5 MATCH
+C05.attempt.json: sha256=7455fcb09297598517316cce4f4d7c325e31f7b3ffaf43750c93092766de3370 MATCH
+C01-C04=PASS
+C05=RUNNING journal, zero commands; contract and target match; not manually
+marked PASS
+C06-C13=NOT REACHED
+
+CURRENT RESOURCE SNAPSHOT
+-------------------------
+CPU_AFFINITY=[0, 1] (2 slots)
+MEM_AVAILABLE_KIB=3658316 (minimum 2500000)
+FREE_DISK_BYTES=18674556928 (C02 minimum 15 GiB; C08 start minimum 11 GiB)
+FREE_INODES=5658185 (minimum 100000)
+CURRENT_RESOURCE_GATES=PASS
+
+FROZEN SUBJECT / EXECUTION PLAN
+-------------------------------
+Pre-test source freeze is `evidence/CP05/06_D06R3_PRETEST_EXECUTABLE_SUBJECT.tsv`;
+it is generated from entry `f0b1909ff92024321634932f0ffd7a2d8fdf2f32` and inventories 53 Python files
+(14 script files, 39 test/support files) with path, mode, byte count, SHA-256,
+and Git blob. No P6 executable file changed from entry.
+
+Next action is the approved immutable P1 controller `resume` on the SAME roots,
+initially with `--stop-after C07`, then bounded stops at C08, C10, C13, and a
+final same-target full resume. Do not use `recover` on these roots, do not start
+a replacement concurrently, do not manually rewrite C05, and do not delete
+quarantined/interrupted outputs. If safe continuation is refused, record the
+exact blocker; only then re-evaluate conditional replacement authorization.
+
+No D06-R3 recovery or final test has executed at the time of this record.

@@ -1,0 +1,49 @@
+P6 D06-R3 — SAME-TARGET RUNTIME RESUME: BOUNDED C08 RESULT
+================================================================
+
+Central decision: P6_D06_R3_RUNTIME_ADJUDICATION_01
+Recorded UTC: 2026-12-15T15:07:00Z
+Target: /home/user/p1-d06-r2-runtime; broker: /home/user/p1-d06-r2-broker
+P1 immutable controller entry: f2b79f4580686f2c9b71614b335bb06bd35d9e1f
+Target contract: 52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a
+
+Command result:
+  operation=resume --cold --stop-after C08
+  started_utc=2026-12-15T14:58:54Z
+  finished_utc=2026-12-15T15:06:16Z
+  elapsed=7m22s
+  process_exit=10 (expected bounded-partial sentinel)
+  disposition=PARTIAL_STOPPED_AFTER_C08; partial=true; next_stage=C09; scratch_removed=true
+  C01-C08 all in completed stage list
+  raw controller output=evidence/CP05/12_D06R3_RESUME_C08_RAW.txt
+  output_bytes=1127; output_sha256=e723729b8c6028a450ef4544fe4a2a6fab4846fc81e256df35cca34e559bda5a
+
+C08 qualification/install record:
+  stage status=PASS; action=INSTALL; attempt_id=C08-01797346741472735071-b27d3376ee6e43a6
+  C08 stage receipt SHA-256=938df9e6df5f63328f6d2639958b1162d90b62d9e52ccb4f298df1eb077db7e3
+  C08 attempt journal SHA-256=938df9e6df5f63328f6d2639958b1162d90b62d9e52ccb4f298df1eb077db7e3
+  external scientific wheels installed=122 (exact locked requirements; no repin, no prefix install)
+  progress_dir=progress/C08/C08-01797346741472735071-b27d3376ee6e43a6
+  progress record count=245; operations={'c08_wheel_archive': 122, 'c08_wheel_install': 122, 'c08_environment_identity': 1}; all statuses PASS
+  last progress record SHA-256=6c352aa9e587a2e86a00abdefda8d671346d720505eee0746e3961b8c75b8581
+
+CPython / scientific venv identity (from P1 locked C08 receipt):
+  resolved interpreter=/home/user/p1-d06-r2-runtime/python312/bin/python3.12
+  CPython executable bytes=31457248; SHA-256=2034450fda38b371e5ee0633eb3721ccb7991be2d6c4ffc19c7e19ab29dceb24
+  venv prefix=/home/user/p1-d06-r2-runtime/venv
+  pip freeze SHA-256=75d305cf99f971a5aa434f532cb5b4be1be62551b4deb0796e61f7a1ed339597
+  distutils precedence PTH SHA-256=2638ce9e2500e572a5e0de7faed6661eb569d1b696fcba07b0dd223da5f5d224
+  venv tree content SHA-256=d58326c57cfe127f45287d7abc4d31c928328948ef77e428de085854d16feb61
+  venv files=63181; symlinks=4; total file bytes=8440848516; exclusions=[]
+
+The C08 stage validated every wheel against locked pin/hash/metadata and a private verified wheelhouse, installed one named pin at a time with pip isolated/no-index/no-deps/require-hashes/only-binary controls, and removed each private wheelhouse after installation. All locked C08 source URLs used files.pythonhosted.org. C08 is environment installation evidence, not runtime qualification; C09-C13 remain pending and no approved model run has occurred.
+  C01 receipt SHA-256=798fa80d6784166a596968a574d696925dfbf2bc1014e5b35d595c8bdd8673c3 (PASS)
+  C02 receipt SHA-256=afe6b359444aa3bda1f9765a7fb118c7b30fff893834c3ef6da771807f1b1817 (PASS)
+  C03 receipt SHA-256=0ca3351292773e1d032b82e0cbb6818367a272abfefa3b4966c8fea54d7a3b29 (PASS)
+  C04 receipt SHA-256=af13fa384417a21c1e31500fe1ce73b0598868381e4c28422081db52795f9b0e (PASS)
+  C05 receipt SHA-256=20fc53fda9e859cde9b96f9bb502d93164384e24e002f0a495e15dac97367a72 (PASS)
+  C06 receipt SHA-256=2aaeca51843df4caf3ef0b30bdf354e195fc604dbf905a511b34951f7dfa42a8 (PASS)
+  C07 receipt SHA-256=0c85f3118092565c38c2022f7dcf4418bf3b2e7178ef8b651780f7d8557b2c26 (PASS)
+  C08 receipt SHA-256=938df9e6df5f63328f6d2639958b1162d90b62d9e52ccb4f298df1eb077db7e3 (PASS)
+
+No replacement campaign was started. The historical D06-R2 C05 RUNNING/zero-command attempt remains in the controller-managed history archive; the C05 quarantine was not deleted.

@@ -1,0 +1,60 @@
+P6 D06-R3 — SAME-TARGET RUNTIME RESUME: BOUNDED C07 RESULT
+================================================================
+
+Central decision: P6_D06_R3_RUNTIME_ADJUDICATION_01
+Recorded UTC: 2026-12-15T14:57:00Z
+Target: /home/user/p1-d06-r2-runtime
+Broker: /home/user/p1-d06-r2-broker
+Evidence: /home/user/p1-d06-r2-evidence
+P1 immutable controller entry: f2b79f4580686f2c9b71614b335bb06bd35d9e1f
+Same target contract: 52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a
+
+Command result:
+  operation=resume --cold --stop-after C07
+  started_utc=2026-12-15T14:48:53Z
+  finished_utc=2026-12-15T14:55:49Z
+  elapsed=6m56s
+  process_exit=10 (expected bounded-partial sentinel)
+  disposition=PARTIAL_STOPPED_AFTER_C07
+  partial=true; next_stage=C08; scratch_removed=true
+  stage list=C01,C02,C03,C04,C05,C06,C07
+  controller stdout evidence=evidence/CP05/09_D06R3_RESUME_C07_RAW.txt
+  stdout_bytes=1116; stdout_sha256=21821deb8d9dc47d73d705ea9f3b0f62870e0036302c843c30240223eccf54dc
+
+Verified stage receipts (all current status PASS; same target contract):
+  C01.json: attempt_id=C01-01797346134017789382-5c6d1e3e47ab0e4a; sha256=6fd3404bafd63687fe3e3101d43d6e4d940edc8ddc2d4872d744f64e113a0294
+    result=PASS; immutable P1 entry/ancestor/clean-boundary checks revalidated.
+  C02.json: attempt_id=C02-01797346134077618655-30ddb792bd0e1a6f; sha256=75a8b53ccc828459594b25fcfbcd8aa003ea72cef00f05f3e8feffb82b768d4b
+    result=PASS; Linux/ABI/tools, affinity, RAM, and inode gates revalidated.
+  C03.json: attempt_id=C03-01797346137649575301-b09297bb5f9b48f5; sha256=aec9658113c64eded5cc851232dd7dbc5623b5c2ac65d75e0009016b594f2f08
+    result=PASS; all 11 exact locked source archives verified and REUSED; no network fetch.
+  C04.json: attempt_id=C04-01797346138707643709-599425f4dc64281b; sha256=5cd48bf5e0a33a4fec7a8b6ecfd7a39002b26a6056bbfd5161d950e4f25f9aaa
+    result=PASS; existing locked build-tools prefix REUSED after pip freeze/check and tool-identity probes.
+  C05.json: attempt_id=C05-01797346139971038508-d3ff16f0a033741c; sha256=bd660c34b8d7cd6a6c4434288fdfaab63012e1d7af250d1be7bc261f24ee65aa
+  C06.json: attempt_id=C06-01797346350923721548-9293aaa1b90433e6; sha256=73495694b35d7afa0a60a09289baa6e6c139a862f754f01f099c2f8ef9ef5660
+  C07.json: attempt_id=C07-01797346533097911375-2ef0619192402304; sha256=0eb7350622e842c88c8361e41f5f3b7f48923207358a3a2674b13294a3c5e820
+
+C05 interrupted-stage continuation details:
+  Original D06-R2 C05 attempt remains RUNNING/zero-command in history, exact raw receipt preserved at:
+  /home/user/p1-d06-r2-evidence/history/C05/attempt.01797346139975826717-7455fcb09297598517316cce4f4d7c325e31f7b3ffaf43750c93092766de3370/receipt.raw
+  original_attempt_sha256=7455fcb09297598517316cce4f4d7c325e31f7b3ffaf43750c93092766de3370
+  preserved_original_attempt_status=RUNNING
+  New immutable-controller C05 attempt_id=C05-01797346139971038508-d3ff16f0a033741c
+  C05 receipt status=PASS; action=BUILD; contract matches target.json
+  First foundation-check returned controller exit 12 because cp03-native.exit was absent (raw 194 bytes, sha256 1c65531dd24f1d53edb979bb28e8f5004bb621a4332e778c78d5b5ccabe1c963); this was the expected failed reuse probe, not a failed C05 stage.
+  Controller quarantined existing incomplete native outputs under /home/user/p1-d06-r2-runtime/.quarantine-C05-qum2bew0; preserved entries: deps, zlib, openssl, sqlite, bzip, xz, ffi. No quarantine content was deleted.
+  Immutable native build command exited 0 in 210.136 s; captured raw output 1,600,175 bytes; SHA-256 b7b11c3ace42d6b72bc3293335e34e04d3557cec114ce8c763282a4b21dbd6c7; controller preview marked truncated (raw hash/size retained in C05 receipt).
+  Final foundation-check exited 0 (2043 raw bytes; SHA-256 73c74ab0dea117734197c81e0e8116093c01a018e2efbb3ddcd4360b412a70ed).
+
+C06 native interpreter stage:
+  receipt status=PASS; action=BUILD; attempt_id=C06-01797346350923721548-9293aaa1b90433e6
+  configure command exit 0; 30.807 s; raw 28,909 bytes; sha256 33e86695b49f38d7d5615760385f89ed7d7543b218964d76a6f06829d88c41f3 (preview truncated).
+  Python build command exit 0; 150.786 s; raw 820,484 bytes; sha256 9347271f6e232849c2604d852b82d3f8c12a1a6879775d4c92fddcd6e2f2bc9c (preview truncated).
+  Live C06 probe exit 0; 0.065 s; raw output sha256 4b661b3ffd061a501841a5b4db9b869b18e455f308c5796d5ff59696b512ff46; verifies CPython 3.12.12, SQLite 3.50.4, OpenSSL 3.0.20, zlib 1.3.1 and target venv/base prefixes. Runtime qualification still pending C08-C13.
+
+C07 GL dependency stage:
+  receipt status=PASS; action=BUILD; attempt_id=C07-01797346533097911375-2ef0619192402304
+  GL build command exit 0; 15.849 s; raw 44,101 bytes; SHA-256 c4e44838e2981b906ebe222305011d19f55e38ea9d7901d6c597c92d068d7e6e; preview truncated.
+  Final gl-check exit 0; 0.315 s; raw 4,531 bytes; SHA-256 12c4e2cbce20ff6518b519d6a63150efb08f42772ff91389eeea0e2f4d86cbd9.
+
+This is a successful bounded resume, not a final qualified runtime: C08-C13 remain NOT_REACHED; no approved model or final suite has run. No replacement campaign was started. The original historical process error remains unaltered.

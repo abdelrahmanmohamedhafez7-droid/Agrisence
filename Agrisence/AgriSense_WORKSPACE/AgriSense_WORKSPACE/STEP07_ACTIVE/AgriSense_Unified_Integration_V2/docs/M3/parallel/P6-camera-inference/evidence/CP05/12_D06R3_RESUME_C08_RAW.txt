@@ -1,0 +1,30 @@
+CONTROLLER_STAGE=resume_same_target_stop_after_C08
+STARTED_UTC=2026-12-15T14:58:54Z
+WORKING_DIRECTORY=/home/user/p1-d06-r2-exec/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2
+EXACT_COMMAND=python3 -B /home/user/p1-d06-r2-exec/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p1-runtime/recover_runtime.py resume /home/user/p1-d06-r2-runtime --cold --broker /home/user/p1-d06-r2-broker --evidence /home/user/p1-d06-r2-evidence --entry f2b79f4580686f2c9b71614b335bb06bd35d9e1f --stop-after C08
+PARENT_ENV=PYTHONDONTWRITEBYTECODE=1
+
+{
+  "operation": "resume",
+  "subject": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+  "prefix": "/home/user/p1-d06-r2-runtime",
+  "disposition": "PARTIAL_STOPPED_AFTER_C08",
+  "partial": true,
+  "stopped_after": "C08",
+  "next_stage": "C09",
+  "stages": [
+    "C01",
+    "C02",
+    "C03",
+    "C04",
+    "C05",
+    "C06",
+    "C07",
+    "C08"
+  ],
+  "evidence": "/home/user/p1-d06-r2-evidence",
+  "scratch_removed": true
+}
+
+CONTROLLER_EXIT_CODE=10
+FINISHED_UTC=2026-12-15T15:06:16Z

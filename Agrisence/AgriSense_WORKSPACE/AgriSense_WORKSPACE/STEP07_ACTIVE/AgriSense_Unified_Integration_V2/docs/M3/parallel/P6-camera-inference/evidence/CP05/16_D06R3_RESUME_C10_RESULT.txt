@@ -1,0 +1,55 @@
+P6 D06-R3 — SAME-TARGET RUNTIME RESUME: BOUNDED C10 RESULT
+================================================================
+
+Central decision: P6_D06_R3_RUNTIME_ADJUDICATION_01
+Recorded UTC: 2026-12-15T15:09:30Z
+Target: /home/user/p1-d06-r2-runtime; broker: /home/user/p1-d06-r2-broker
+P1 immutable controller entry: f2b79f4580686f2c9b71614b335bb06bd35d9e1f
+Target contract: 52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a
+
+Command result:
+  operation=resume --cold --stop-after C10
+  started_utc=2026-12-15T15:07:38Z
+  finished_utc=2026-12-15T15:09:00Z
+  elapsed=1m22s
+  process_exit=10 (expected bounded-partial sentinel)
+  disposition=PARTIAL_STOPPED_AFTER_C10; partial=true; next_stage=C11; scratch_removed=true
+  raw output=evidence/CP05/15_D06R3_RESUME_C10_RAW.txt
+  output_bytes=1149; output_sha256=d25ec4d61789efc763884485eefab663ff1910b490ae1dcae1f26c6f505f8f9a
+
+C09: new-runtime semantic qualification PASS (not final C13 disposition)
+  attempt_id=C09-01797347291761132151-23c13798cf254cdd
+  C09 receipt SHA-256=aa513b41e2477396886c8db15fcafd7830544c8566eeb32497e1dfe175ee03c5
+  qualifier output qualification-gwcy_9vy/result.json SHA-256=814c398c24262220d6f13b73df989f3afc17d7193c9c3c92233c0472e80b46ec
+  qualification native probe exit=0; CPython 3.12.12; SQLite 3.50.4; OpenSSL 3.0.20; zlib 1.3.1; native `_ssl`, `_sqlite3`, `_ctypes`, `zlib` and dynamic linkage checked.
+  model artifacts checked by this qualification: none (approved model execution remains C12/final regression).
+
+C10: broker build PASS
+  attempt_id=C10-01797347324766420636-37cfdad661aa4978
+  C10 receipt SHA-256=472b4f0d118f9aba49677152253f59c3ebedd328aff8e5fbcebb2e74c59e7100
+  action=BUILD; progress records=10; all PASS; operation counts={'c10_mosquitto_archive': 1, 'c10_mosquitto_extract': 1, 'c10_mosquitto_build_lib': 1, 'c10_mosquitto_build_src': 1, 'c10_plugin_source_check': 1, 'c10_plugin_build': 1, 'c10_client_venv': 1, 'c10_paho_wheel_archive': 1, 'c10_paho_wheel_install': 1, 'c10_final_validation': 1}
+  progress_dir=progress/C10/C10-01797347324766420636-37cfdad661aa4978; last progress record SHA-256=d7775cd5d2fb0fc584728181c836bffcdd23c9bc5adca7eff743aa1b965c27c0
+  Mosquitto tag=v2.0.23; annotated tag=aa1797e4103765c2c854aaa4248ff06820d7818d; peeled commit=4a757270c88123d2ea24614e6aea49ed993cca84
+  archive was acquired from https://github.com/eclipse-mosquitto/mosquitto.git and pinned archive SHA-256=891a7002b8b42c3509f0005005bcc2232152cbd1208b1d95199abe3912269b21; actual archive SHA-256=891a7002b8b42c3509f0005005bcc2232152cbd1208b1d95199abe3912269b21; bytes=2175181
+  Paho source URL=https://files.pythonhosted.org/packages/c4/cb/00451c3cf31790287768bb12c6bec834f5d292eaf3022afc88e14b8afc94/paho_mqtt-2.1.0-py3-none-any.whl
+  Paho pin=paho-mqtt==2.1.0; wheel SHA-256=6db9ba9b34ed5bc6b6e3812718c7e06e2fd7444540df2455d2c51bd58808feee; verified and installed to separate private broker/client venv; install exit=0
+  Scientific venv excludes paho: True; Paho client Python binds to the same private CPython 3.12.12.
+  C10 did not start a Mosquitto service; controller checked its -h output, versions, and library linkage only.
+  Built binary hashes/sizes:
+    mosquitto-2.0.23/src/mosquitto	1633840 bytes	85006f32ca8ef9c889e7516e61067846cffda41f71c3808f20d7064354bdc14f
+    mosquitto-2.0.23/lib/libmosquitto.so.1	503632 bytes	54ab1c1c599b9f99a43acdc682cbe9595d97296625c384dd6f8366ec517dc040
+    f04_identity_forward.so	21136 bytes	776d1c3bd16c7de5de2fd8d60e543c8ed8791f0851c5ced77a9321d53041c5fe
+
+C01-C10 current stage receipts are all PASS under the same contract; exact current SHA-256s:
+  C01.json	a7efc2741dbfc039169e4629f5984635997f348ed8af74086c32f4decc28dbd3	PASS
+  C02.json	aa033f1500a34cc48b039c06794a16430f8fcaa1c9e75276c23f33ec125a6094	PASS
+  C03.json	1a591bd34242524368363a0114bcaeb55db4aed8562a2075ad4acd2bb9d1d35e	PASS
+  C04.json	9cf0f8a0422a7f619b78f3ac2bf926cfdb91615476e5566399c5d10157fe21dd	PASS
+  C05.json	82e2fd804fae5d4728824b95eda740cbe8ed2b803e266e2da3bd1e6ede09ad74	PASS
+  C06.json	f65bfa3c44d958bc966d57229d98fba26d602f4046d3c7305642246eb5dd766a	PASS
+  C07.json	798ba9efcc68c85e70df6e1c3c003abb583a95e31b07f81b60056469d657a6cb	PASS
+  C08.json	3ba177c6e4d2c5a7fb7c192c7820c7ead577c45885625bf61ac6a31665b6c4d0	PASS
+  C09.json	aa513b41e2477396886c8db15fcafd7830544c8566eeb32497e1dfe175ee03c5	PASS
+  C10.json	472b4f0d118f9aba49677152253f59c3ebedd328aff8e5fbcebb2e74c59e7100	PASS
+
+No replacement campaign was selected or started. The original C05 partial attempt remains byte-preserved in controller history, and the controller quarantine remains untouched. The runtime still requires C11 transport controls, C12 approved-model smoke, C13 final preservation, and final same-target resume; no final qualified runtime is claimed.

@@ -1,0 +1,65 @@
+P6 D06-R3 — INDEPENDENT INCOMPATIBLE CPU-POLICY NEGATIVE CONTROL
+==================================================================
+
+Decision: P6_D06_R3_RUNTIME_ADJUDICATION_01
+Status: PASS
+Started UTC: 2026-12-15T14:46:01Z
+Finished UTC: 2026-12-15T14:46:01Z
+
+Exact command (working directory = active P6 root):
+['/tmp/agrisense_p6_cp01_venv/bin/python', '-B', '-m', 'pytest', '-q', '-p', 'no:cacheprovider', '--junitxml=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P6-camera-inference/evidence/CP05/07_D06R3_CPU_NEGATIVE_CONTROL_JUNIT.xml', '--basetemp=/tmp/p6-r3-cp04-g2-z5tpdusk', '/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p6_camera_inference/test_p6_cp04_group_g_real_model_lifecycle.py::test_cp04_g2_cpu_policy_violation_refuses_real_model']
+Exit code: 0
+Collection/JUnit: tests=1 failures=0 errors=0 skipped=0; exactly one node executed (no skip)
+JUnit: evidence/CP05/07_D06R3_CPU_NEGATIVE_CONTROL_JUNIT.xml
+
+Test environment (private CP01 virtualenv; PYTHONNOUSERSITE=1; plugin autoload disabled):
+sys.executable=/tmp/agrisense_p6_cp01_venv/bin/python
+sys.version=3.11.2 (main, Apr  8 2026, 01:58:00) [GCC 12.2.0]
+platform=Linux-6.1.158+-x86_64-with-glibc2.36
+pytest=9.2.0
+interpreter_realpath=/usr/bin/python3.11
+interpreter_sha256=c6e1f1ef67ab331cbb83bfbd5bbb9b766fbb2228ce848b038141cb7d2cad3158
+
+CP01 virtualenv pip freeze --all (captured after the run; no package mutation):
+  attrs==26.1.0
+  iniconfig==2.3.1
+  jsonschema==4.25.1
+  jsonschema-specifications==2025.9.1
+  packaging==26.4
+  pillow==13.0.0
+  pip==23.0.1
+  pluggy==1.7.0
+  Pygments==2.21.0
+  pytest==9.2.0
+  referencing==0.37.0
+  rfc8785==0.1.4
+  rpds-py==2026.9.1
+  setuptools==66.1.1
+  typing_extensions==4.16.0
+
+CPU policy environment:
+CUDA_VISIBLE_DEVICES=0 (intentional incompatible GPU exposure value)
+YOLO_AUTOINSTALL=False
+OMP_NUM_THREADS=1
+OPENBLAS_NUM_THREADS=1
+AGRISENSE_TORCH_THREADS=1
+
+The selected test is the existing CP04 G2 synthetic-fixture control; it asserts
+that the CPU-policy violation is refused and no healthy/successful inference is
+recorded. It is not an approved-model execution. Only CUDA_VISIBLE_DEVICES was
+made incompatible; the positive CPU policy was not weakened or edited.
+
+Frozen entry subject identity (pre-test):
+freeze_sha256=5cc84e807ddf2576cf3730b49fd9866c0637d036bef1b5f39d3b12b512e79b8d
+test_path=Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p6_camera_inference/test_p6_cp04_group_g_real_model_lifecycle.py
+test_sha256=655299bbb2abe68a93921c1af37b9e48a2ae5085a512a935edae046144f83e3f
+test_git_blob_from_freeze=4a76bf7c9177d7d2c4c7b60d8561a78bda51c709
+worker_path=scripts/parallel/p6_camera_inference/p6_inference_worker.py
+worker_sha256=312e5d129e67b3afc61660fedfcfeecf955de54249f1979bd377ec63332cdea4
+
+stdout:
+.                                                                        [100%]
+1 passed in 0.28s
+
+stderr:
+
