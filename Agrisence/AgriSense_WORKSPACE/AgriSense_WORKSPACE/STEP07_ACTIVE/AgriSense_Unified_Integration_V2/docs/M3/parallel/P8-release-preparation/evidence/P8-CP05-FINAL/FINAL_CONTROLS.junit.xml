@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <testsuites>
-  <testsuite name="p8_directive10_negative_and_causal_controls" tests="18" failures="0" errors="0" skipped="0" time="1.857973">
+  <testsuite name="p8_directive10_negative_and_causal_controls" tests="18" failures="0" errors="0" skipped="0" time="1.946922">
     <testcase classname="test_directive10_controls.Directive10CausalControls" name="test_directive10_controls.Directive10CausalControls.test_CC01_source_identity_mutation_is_causally_rejected" time="0" />
     <testcase classname="test_directive10_controls.Directive10CausalControls" name="test_directive10_controls.Directive10CausalControls.test_CC02_duplicate_collected_node_is_causally_rejected" time="0" />
     <testcase classname="test_directive10_controls.Directive10CausalControls" name="test_directive10_controls.Directive10CausalControls.test_CC03_artifact_byte_mutation_is_causally_rejected" time="0" />

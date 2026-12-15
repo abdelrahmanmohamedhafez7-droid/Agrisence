@@ -58,7 +58,7 @@ test_wrong_trusted_repository_id_is_rejected (test_validate_inventory.InventoryV
 test_wrong_trusted_repository_name_is_rejected (test_validate_inventory.InventoryValidationTests.test_wrong_trusted_repository_name_is_rejected) ... ok
 
 ----------------------------------------------------------------------
-Ran 28 tests in 0.622s
+Ran 28 tests in 0.664s
 
 OK
 JUNIT_XML=/home/user/Agrisence/.arena/d09-recovery/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P8-release-preparation/evidence/P8-CP05-FINAL/regression-base/CP01.junit.xml

@@ -38,7 +38,7 @@ test_NC14_invalid_proposed_write_path_rejected (test_directive10_controls.Direct
 test_NC15_empty_test_scope_rejected (test_directive10_controls.Directive10NegativeControls.test_NC15_empty_test_scope_rejected) ... ok
 
 ----------------------------------------------------------------------
-Ran 18 tests in 1.858s
+Ran 18 tests in 1.947s
 
 OK
 JUNIT_XML=/home/user/Agrisence/.arena/d09-recovery/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P8-release-preparation/evidence/P8-CP05-FINAL/FINAL_CONTROLS.junit.xml

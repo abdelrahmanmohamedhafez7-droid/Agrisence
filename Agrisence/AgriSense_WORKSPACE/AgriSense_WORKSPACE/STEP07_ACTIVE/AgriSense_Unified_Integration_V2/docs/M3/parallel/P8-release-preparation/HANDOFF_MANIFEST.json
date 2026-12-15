@@ -101,10 +101,10 @@
       "sha256": "bdc869299f74bf249877cb68fa050ccb3e4ae6e248d12b881f1773d0e37be8da"
     },
     {
-      "bytes": 177383,
+      "bytes": 177446,
       "mode": "0644",
       "path": "docs/M3/parallel/P8-release-preparation/CP04_CANDIDATE_MANIFEST.json",
-      "sha256": "e7861db63083d37fe612ccb45685c760732d5694afd696bdea16c915384f0e83"
+      "sha256": "7aaad73b218d93212f2c42c44a858d52237f5b70b50f3bf88e3c6039e44e16fb"
     },
     {
       "bytes": 4719,
@@ -251,10 +251,10 @@
       "sha256": "527e4cb4d828da06a5c7c2843c82cdb235a1dfabe9a5286d19171287bc0e8f58"
     },
     {
-      "bytes": 3703,
+      "bytes": 3255,
       "mode": "0644",
       "path": "docs/M3/parallel/P8-release-preparation/STATUS.md",
-      "sha256": "e80d38e06a87d415f57378057d3387c19c8ac5b365b2c22e879d03418a0dac93"
+      "sha256": "346fd30eb2391fbb885436cd38c4bc6eeec166bf35563c6eacf570590a43f44a"
     },
     {
       "bytes": 7319,
@@ -2210,7 +2210,7 @@
       "bytes": 3770,
       "mode": "0644",
       "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP05-FINAL/FINAL_CONTROLS.junit.xml",
-      "sha256": "578990e072f0ec352a48a86b6f54a0af1242388ebd055215f71e8a792aed6473"
+      "sha256": "8925f0bdcf8ce511c1a10ba24b77bda86da15dfcfa83a1ee504223673d6561f4"
     },
     {
       "bytes": 18126,
@@ -2246,7 +2246,7 @@
       "bytes": 4979,
       "mode": "0644",
       "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP05-FINAL/final_controls.console.log",
-      "sha256": "2f9452e406072d6c8b3aa798a1d4cf3ef8621253d0e9e42120d4e9f54e6a839e"
+      "sha256": "87f78bbd68e20705a04fc2788a12e60045431ae357cefa86ec0ff445457d5d65"
     },
     {
       "bytes": 176,
@@ -2258,55 +2258,55 @@
       "bytes": 1759,
       "mode": "0644",
       "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP05-FINAL/regression-base.console.log",
-      "sha256": "f0f471bb1327e108d2294e2da1917bc33b1aa9be311a99d1300573677825f4bd"
+      "sha256": "f6700f6c356649c53e672f05392b199667e6c99cba963956998576f08e68aacd"
     },
     {
       "bytes": 5357,
       "mode": "0644",
       "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP05-FINAL/regression-base/CP01.junit.xml",
-      "sha256": "34cc5239c9034f3c968224e1dd5297ea20d1cfb82be011632ac4b3ea3977a9d7"
+      "sha256": "2b9f6305dc0a47f2dfe26deb7f859645f0c3c22017898eb17e93fa3187e89540"
     },
     {
       "bytes": 7602,
       "mode": "0644",
       "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP05-FINAL/regression-base/CP02-R2.junit.xml",
-      "sha256": "eb3a53eb20596492c98fcdf271fab3447e3bca63a7a9a7f3c660cca5d801f00c"
+      "sha256": "39335f721d11654fe08212b1c10ac5cfb1c8424471e54254510d8b66fde653d2"
     },
     {
       "bytes": 12966,
       "mode": "0644",
       "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP05-FINAL/regression-base/CP03-R1.junit.xml",
-      "sha256": "9f0746911d7ff62ef882f37f89451e2d060e53660ff50995278b1c157c2aa4c1"
+      "sha256": "d481c4a05c5defc838049dd864f5e607ebfb30e17d3f9af52c283d9436f9e2a2"
     },
     {
-      "bytes": 36961,
+      "bytes": 36960,
       "mode": "0644",
       "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP05-FINAL/regression-base/CP04_VALIDATION_REPORT.json",
-      "sha256": "44a8895a55f684c2bed8926184285ae122fe534e0336ce22dd6b50a2c14953eb"
+      "sha256": "93d9df947701aecf4f846f6a069c5586df83b88304cb10ae4c8704eaf230d778"
     },
     {
       "bytes": 6937,
       "mode": "0644",
       "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP05-FINAL/regression-base/cp01_accepted_28.log",
-      "sha256": "c2ec5a215017fced43c21959eaea7a59fd3f1550d58684bba26632f33c1b9977"
+      "sha256": "b561bc43ceecb1792582c874f1983895501d1f4dd70aee3a932bceeac9d5db7c"
     },
     {
       "bytes": 10436,
       "mode": "0644",
       "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP05-FINAL/regression-base/cp02_r2_accepted_37.log",
-      "sha256": "e0b8bb9acd3d843c1f417e3f33933472364c266c317a7c8bcc6c15384ac3732a"
+      "sha256": "fa81211c43ad521a0fad5cecd697df68e475605ccd6fff2ab89411dd1ad297fd"
     },
     {
       "bytes": 17908,
       "mode": "0644",
       "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP05-FINAL/regression-base/cp03_r1_accepted_62.log",
-      "sha256": "ff65cf2952d29c0514a118fad7906869d0ad9793ad84a9b53cf259c94090be1f"
+      "sha256": "4738c247b20f2d1501867dd3f94ba722f53ecee744e9f358ba267ea22965f227"
     },
     {
       "bytes": 1372,
       "mode": "0644",
       "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP05-FINAL/regression-base/cp04_documentation_8.log",
-      "sha256": "4e1619c05344213f2e9d5071e39c8d564aec39e60650ec862c80e59a468d7592"
+      "sha256": "cfc77dd9af77e3fd6a0a17ed97695653a8335405955453d3d6d4e8f033d7766e"
     },
     {
       "bytes": 176,

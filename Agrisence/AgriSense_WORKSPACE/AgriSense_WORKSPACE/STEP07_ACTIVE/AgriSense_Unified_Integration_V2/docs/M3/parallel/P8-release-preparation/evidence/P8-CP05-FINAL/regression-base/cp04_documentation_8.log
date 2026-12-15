@@ -8,6 +8,6 @@ test_schema_inventory_is_exactly_source_baselined (test_cp04_documentation.CP04D
 test_traceability_links_resolve_within_package (test_cp04_documentation.CP04DocumentationTests.test_traceability_links_resolve_within_package) ... ok
 
 ----------------------------------------------------------------------
-Ran 8 tests in 0.299s
+Ran 8 tests in 0.313s
 
 OK

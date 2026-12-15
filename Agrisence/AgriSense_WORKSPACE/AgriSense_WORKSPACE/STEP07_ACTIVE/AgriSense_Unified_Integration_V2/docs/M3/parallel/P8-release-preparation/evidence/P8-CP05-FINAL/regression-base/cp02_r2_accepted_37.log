@@ -76,7 +76,7 @@ test_rollback_is_blocked_without_each_prerequisite (test_staging_preflight.Stagi
 test_rollback_prerequisites_are_explicit_and_nonexecuting (test_staging_preflight.StagingAndRollbackGateTests.test_rollback_prerequisites_are_explicit_and_nonexecuting) ... ok
 
 ----------------------------------------------------------------------
-Ran 37 tests in 0.182s
+Ran 37 tests in 0.179s
 
 OK
 JUNIT_XML=/home/user/Agrisence/.arena/d09-recovery/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P8-release-preparation/evidence/P8-CP05-FINAL/regression-base/CP02-R2.junit.xml
