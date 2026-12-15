@@ -5,7 +5,7 @@
     "cp03_bounded_candidate_implemented": true,
     "cp03_bounded_qualification_passed": true,
     "cp03_independent_acceptance": true,
-    "cp04_cp05_started": true,
+    "cp04_cp05_started": false,
     "cross_database_atomicity_claimed": false,
     "exactly_once_provider_delivery_claimed": false,
     "external_provider_or_network_call": false,
@@ -31,9 +31,11 @@
     "cp04_staged_verification_passed": true,
     "official_p7_advanced": false,
     "main_modified": false,
-    "cp04_manifest_entry_count": 695,
+    "cp04_manifest_entry_count": 728,
     "cp04_scoped_execution_ref_publication_authorized": true,
-    "cp04_scoped_execution_ref_publication_performed_at_status_cut": false
+    "cp04_scoped_execution_ref_publication_performed_at_status_cut": true,
+    "cp04_authenticated_postpublication_readback": true,
+    "cp04_commit_created": true
   },
   "base": {
     "accepted_cp02_head": "9f73e248a72a3a0bb839b9f2a9ec2f62133d9d1f",
@@ -42,7 +44,7 @@
     "cp03_worktree_was_based_on_accepted_cp02": true,
     "execution_branch_head_at_cp03_preflight": "9f73e248a72a3a0bb839b9f2a9ec2f62133d9d1f"
   },
-  "checkpoint": "P7_CP04_FINAL_FINITE_CLOSURE",
+  "checkpoint": "P7_CP04_D14_FINAL_PUBLICATION",
   "cp02_guarded_publication": {
     "disposition": "VERIFIED_FROM_SUPPLIED_AUTHENTICATED_POST_UPDATE_READBACK",
     "entries_verified": 248,
@@ -241,8 +243,8 @@
     "three_authorized_namespaces_verified": true,
     "cp04_manifest": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/CP04_FINAL_HANDOFF_MANIFEST.json",
     "cp04_current_pointer": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/CURRENT_HANDOFF_MANIFEST.json",
-    "cp04_manifest_status": "VERIFIED_AND_STAGED; EXECUTION_REF_ONLY",
-    "cp04_manifest_self_hash_policy": "The CP04 manifest, sidecar, verifier receipt, and current pointer are excluded from the recursive CP04 inventory; R1 recovery sidecars are preserved and separately identity-recorded but excluded from payload and publication.",
+    "cp04_manifest_status": "VERIFIED_AND_PUBLISHED; EXECUTION_REF_ONLY; CP04_REVIEW_PENDING",
+    "cp04_manifest_self_hash_policy": "Current manifest, sidecar, verification receipt, and pointer are excluded from recursive inventory; the byte-preserved pre-STATUS.json D14 manifest is included as historical evidence; R1 recovery sidecars and recovery attachment are excluded.",
     "cp04_manifest_sha256_sidecar": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/CP04_FINAL_HANDOFF_MANIFEST_SHA256.txt",
     "cp04_manifest_verification": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/CP04_MANIFEST_VERIFICATION.json",
     "cp03_manifest_entry_head": "9f73e248a72a3a0bb839b9f2a9ec2f62133d9d1f",
@@ -250,25 +252,11 @@
     "cp03_accepted_candidate_head": "aebf94ddf6d4da34532708b4d9648c22bdb2446e",
     "cp03_accepted_candidate_tree": "31ab7318f50d58f42d1148df88b0121328fc33bf",
     "cp03_manifest_candidate_and_later_acceptance_distinct": true,
-    "cp04_manifest_entries": 695,
-    "cp04_manifest_total_bytes": 3632566,
-    "cp04_manifest_namespace_inventory": {
-      "docs/M3/parallel/P7-alerts-notifications": {
-        "file_count": 670,
-        "inventory_sha256": "13b1292971c7e91c60f6633c6e1350e8c4ee6864b564f2a71011ac27b6a4e569"
-      },
-      "scripts/parallel/p7_alerts_notifications": {
-        "file_count": 16,
-        "inventory_sha256": "a2da185f5e0c0a26a8ab3516cd269a63c10dd55c7acffda9ca5f5cabffbd2da0"
-      },
-      "tests/parallel/p7_alerts_notifications": {
-        "file_count": 9,
-        "inventory_sha256": "d3924bc8ed14fb3f9d6189594dd524abe24c5dfbc5074c331caf89b7346fa782"
-      }
-    },
+    "cp04_manifest_entries": 728,
     "cp04_manifest_generation_verification": "PASS",
-    "cp04_staged_scope_verification": "PASS; see evidence/CP04/CP04_MANIFEST_VERIFICATION.json",
-    "cp04_staged_verification_passed": true
+    "cp04_staged_scope_verification": "PASS; final staged identity/scope verification recorded in CP04_MANIFEST_VERIFICATION.json",
+    "cp04_staged_verification_passed": true,
+    "cp04_manifest_totals_and_namespace_inventories_recorded_in": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/CP04_FINAL_HANDOFF_MANIFEST.json"
   },
   "historical_directive07_status_snapshot": {
     "as_of_utc_date": "2026-12-14",
@@ -536,6 +524,13 @@
       "not_full_p7_g04_acceptance": true,
       "p7_t01_t13_full_control_acceptance": false,
       "cp04_acceptance_included": false
+    },
+    "cp04": {
+      "decision": "PENDING",
+      "record": null,
+      "not_full_p7_g04_acceptance": true,
+      "p7_t01_t13_full_control_acceptance": false,
+      "scope": "D14 bounded synthetic local qualification and semantic traceability only; Independent Central final CP04 review remains required."
     }
   },
   "last_authenticated_pre_cp03_ref_observation": {
@@ -548,7 +543,7 @@
     "official_p7_head": "9f73e248a72a3a0bb839b9f2a9ec2f62133d9d1f",
     "official_p7_ref": "refs/heads/parallel/p7-g04-alerts-notifications"
   },
-  "next_action": "Keep official P7 at accepted CP03 and seek separate CP04 independent review; the local candidate is verified for scoped execution-ref publication only.",
+  "next_action": "Independent Central final CP04 review; keep official P7 at accepted CP03; do not start CP05 or operational expansion.",
   "repository": "abdelrahmanmohamedhafez7-droid/Agrisence",
   "runtime_clock_alignment": {
     "arena_session_date_utc": "2026-12-14",
@@ -563,7 +558,7 @@
     "cp03_full_control_acceptance_claimed": false,
     "cp03_scope": "Create-new-only isolated SQLite outbox, synthetic fixture recipients/scope/preferences/mute, audit-derived CP02 handoff, deterministic worker claims and simulated outcomes/receipts, separate versioned content-bound synthetic confirmation, and grant-bound synthetic recipient reads.",
     "cp04_indicator_or_buzzer_work_started": true,
-    "official_p7_head_must_remain_at_cp02": true,
+    "official_p7_head_must_remain_at_cp02": false,
     "p7_t01_t13_full_control_passes_claimed": false,
     "write_allowlist": [
       "docs/M3/parallel/P7-alerts-notifications/**",
@@ -585,7 +580,7 @@
     "p5_classification": "Separate proposed bounded migration candidate; no production/shared storage adoption.",
     "p5_ref": "72f23bf90bee5f4e4ff78526ad5ff6a1535b457b"
   },
-  "status": "CP04_BOUNDED_SYNTHETIC_QUALIFICATION_AND_STAGED_MANIFEST_VERIFICATION_PASS; EXECUTION_REF_ONLY; CP04_REVIEW_PENDING",
+  "status": "D14_BOUNDED_SYNTHETIC_EVIDENCE_PUBLISHED_TO_EXECUTION_REF; CP04_INDEPENDENT_REVIEW_PENDING",
   "directive10_r1_coverage": {
     "source_file": "tests/parallel/p7_alerts_notifications/test_cp03_r1.py",
     "dedicated_junit": "evidence/CP03/R1/execution/cp03-r1-controls.junit.xml",
@@ -831,13 +826,19 @@
     }
   },
   "authority_and_compatibility_status": {
-    "cp04_c01_c30_authority": "REISSUED_BY_DIRECTIVE_13; 30 local predicates mapped and passed; independent acceptance pending",
-    "p7_t01_t13_crosswalk": "Complete candidate mapping; every P7-T row remains partial/full-control-not-passed",
+    "cp04_c01_c30_authority": "Directive 13 control authority preserved; D14 semantic traceability maps all 30 controls to local predicates and evidence; CP04 independent acceptance remains pending.",
+    "p7_t01_t13_crosswalk": "D14 semantic candidate mapping; every P7-T row remains partial; no full-control acceptance.",
     "p2_g04_material": "PROPOSED_MOCK_ONLY_NOT_ACCEPTED_P7_POLICY",
     "p4_g04_material": "PROPOSED_INTERNAL_ONLY_PENDING_NOT_ACCEPTED; labels remain synthetic fixture vocabulary",
     "p6_g03_durable_receipt_contract": "No authoritative contract adopted; separate CP04 synthetic receipt only",
     "schema_v1": "NOT_MIGRATED; metadata refused unchanged; existing-data migration unqualified and unauthorized",
-    "cp03_authority": "ACCEPTED_BOUNDED at aebf94ddf6d4da34532708b4d9648c22bdb2446e; no extension to CP04"
+    "cp03_authority": "ACCEPTED_BOUNDED at aebf94ddf6d4da34532708b4d9648c22bdb2446e; no extension to CP04",
+    "cp04_c23_inference_and_disease": "NEGATIVE_INFERENCE_DISEASE_SEPARATION_EXERCISED; ACTUAL_INFERENCE_INTEROPERABILITY_UNQUALIFIED",
+    "cp04_c29_worker_client_independence": "DIRECT_BOUNDED_EVALUATION_EXERCISED; DEPLOYED_WORKER_CLIENT_INDEPENDENCE_UNQUALIFIED",
+    "production_authorization": "UNAVAILABLE",
+    "canonical_runtime": "NOT_QUALIFIED",
+    "physical_qualification": "NOT_PERFORMED",
+    "existing_database_migration": "NOT_QUALIFIED"
   },
   "remaining_directive_12_obligations": [
     "Historical Directive 12 authority/recovery gaps are superseded by Directive 13; retain their prior record as history only."
@@ -847,5 +848,81 @@
     "Keep P7-T01–T13/full P7-G04 acceptance distinct and pending; do not infer it from CP04 candidate mappings.",
     "Do not start CP05, Central integration, production operation, live provider/notification, GPIO, or physical actuation."
   ],
-  "publication_status": "VERIFIED_READY_FOR_SCOPED_NON_FORCE_EXECUTION_REF_PUBLICATION; OFFICIAL_P7_HOLD; CP04_INDEPENDENT_ACCEPTANCE_PENDING"
+  "publication_status": "PUBLISHED_NON_FORCE_TO_AUTHORIZED_EXECUTION_REF; OFFICIAL_P7_HELD_AT_ACCEPTED_CP03; CP04_INDEPENDENT_ACCEPTANCE_PENDING",
+  "directive15_current": {
+    "directive": "Directive 15 — P7_CP04_D14_FINAL_PUBLICATION",
+    "classification": "SOURCE_AND_RUNTIME_SURVIVED",
+    "execution_ref": "refs/heads/arena/f1a30657-agrisence",
+    "expected_parent": "14a44313251e5cfb2ac00e548bca114ee672b403",
+    "official_p7_hold_head": "aebf94ddf6d4da34532708b4d9648c22bdb2446e",
+    "main_hold_head": "d80f903eb4d980c8e21d64447c31fc904f860a86",
+    "non_force_publication_performed": true,
+    "authenticated_postpublication_readback_performed": true,
+    "merge_or_pull_request_performed": false,
+    "status_json_reconciliation": "Current D15 fields updated; directive13_current and all D13 qualification/history records preserved unchanged.",
+    "previous_d14_manifest": {
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/historical/CP04_FINAL_HANDOFF_MANIFEST_PRE_STATUS_JSON.json",
+      "bytes": 309437,
+      "sha256": "5341a4588029e7ad8f23c561fd8ff33c436c513c625cf1c72b52a7c428585d78",
+      "entry_count": 727,
+      "checkpoint": "P7_CP04_DIRECTIVE14_TRACEABILITY_CLOSURE",
+      "archive_disposition": "BYTE_PRESERVED_HISTORICAL_MANIFEST_BEFORE_STATUS_JSON_RECONCILIATION"
+    },
+    "qualification": {
+      "focused_cp04": "44/44 PASS; historical evidence reused; no fresh tests executed for D15",
+      "complete_dynamic_regression": "158/158 PASS; historical evidence reused; no fresh tests executed for D15",
+      "new_causal_mutations": "2/2 PASS; historical evidence reused; no fresh mutation campaigns executed for D15",
+      "d13_historical_results": {
+        "focused_cp04": "39/39",
+        "complete_regression": "153/153",
+        "causal_mutations": "8/8"
+      }
+    },
+    "frozen_subject": {
+      "cp04_indicators_sha256": "010316de81d16bd92c9afef32751fc88508bdcfdd96f0b2bf0b24ab299a36c38",
+      "cp04_tests_sha256": "f3d0eff5fa4a3736a077846eb70e73b5a76d48febf20e8b1062ef19ca7e0c3ec",
+      "cp04_mutation_probe_sha256": "2231e6d337dbca2eebe772e122e273b30500101b25d2655b62a32f65fe43c184",
+      "indicator_implementation_changed": false
+    },
+    "historical_evidence": {
+      "focused_junit_sha256": "cd87420282d116a249d58f05edede5d277be8f472fd0cfb572ea2ca696e1317b",
+      "complete_junit_sha256": "d7425b5b4dc8e451155a9cd8ff5c10d206e7b0f302c8542aa6ee027da43b5c17",
+      "mutation_report_sha256": "902f5dad0ed9ab69086ffcd15c66d12425335e17177c56ca00f3054841a211f0",
+      "source_freeze_sha256": "96cff7830eb6375141b2f250e2be0478c2f42dc528986ffe5af36fcdade7daa9",
+      "qualification_sha256": "91a0dfe0e40d9ce38c4fbd84db47d44b2afe3eb4d31e53db99b91ff268ab10d6"
+    },
+    "missing_raw_logs_recovered": true,
+    "raw_log_identities_verified": true,
+    "recovery_delta": {
+      "path": "P7_CP04_D14_PARTIAL_RECOVERY_DELTA.txt",
+      "bytes": 568167,
+      "sha256": "905a37129ac93c2158101c705a0f5c1e9d207b6d160cac33cc2edf0307ee38f7",
+      "identity_verified": true,
+      "applied": false
+    },
+    "remaining_external_gates": {
+      "cp04_c23_inference_and_disease": "NEGATIVE_INFERENCE_DISEASE_SEPARATION_EXERCISED; ACTUAL_INFERENCE_INTEROPERABILITY_UNQUALIFIED",
+      "cp04_c29_worker_client_independence": "DIRECT_BOUNDED_EVALUATION_EXERCISED; DEPLOYED_WORKER_CLIENT_INDEPENDENCE_UNQUALIFIED",
+      "p2_p4_g04_contracts": "PROPOSED",
+      "p6_authoritative_receipt_contract": "UNAVAILABLE",
+      "production_authorization": "UNAVAILABLE",
+      "existing_database_migration": "NOT_QUALIFIED",
+      "canonical_runtime": "NOT_QUALIFIED",
+      "physical_qualification": "NOT_PERFORMED",
+      "p7_t01_t13_full_control_acceptance": "NOT_CLAIMED",
+      "cp05_central_live_operation": "NOT_STARTED_OR_AUTHORIZED"
+    },
+    "cp04_independent_acceptance": "PENDING",
+    "p7_t01_t13_full_control_acceptance": false,
+    "cp05_authorized": false,
+    "central_integration_authorized": false,
+    "production_authorized": false,
+    "gpio_or_physical_operation_authorized": false,
+    "live_notification_delivery_authorized": false
+  },
+  "remaining_directive_15_obligations": [
+    "Independent Central final CP04 review; local qualification and publication do not constitute CP04 acceptance.",
+    "Keep P7-T01–T13/full P7-G04 acceptance pending and distinct from the CP04 candidate.",
+    "Do not start CP05, Central integration, production operation, live notification, GPIO, or physical actuation."
+  ]
 }

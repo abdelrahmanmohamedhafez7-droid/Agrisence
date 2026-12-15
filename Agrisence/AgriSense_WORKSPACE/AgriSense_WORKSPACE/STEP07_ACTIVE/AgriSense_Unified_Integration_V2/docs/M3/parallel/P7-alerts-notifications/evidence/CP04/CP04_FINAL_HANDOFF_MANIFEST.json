@@ -11,30 +11,32 @@
   "arena_session_date_utc": "2026-12-14",
   "authenticated_prepublication_refs": {
     "execution_ref": "refs/heads/arena/f1a30657-agrisence",
-    "execution_ref_head": "3d6739aa419eecf0a1e941ab22276886dc58a6b8",
+    "execution_ref_head": "14a44313251e5cfb2ac00e548bca114ee672b403",
     "main_head": "d80f903eb4d980c8e21d64447c31fc904f860a86",
     "main_ref": "refs/heads/main",
     "method": "git ls-remote --heads origin <execution, official P7, main refs>",
     "official_p7_head": "aebf94ddf6d4da34532708b4d9648c22bdb2446e",
     "official_p7_ref": "refs/heads/parallel/p7-g04-alerts-notifications",
-    "readback_at_sandbox_utc": "2026-12-15T14:51:01Z"
+    "readback_at_sandbox_utc": "2026-12-15T15:48:09Z"
   },
   "authorized_execution_ref": "refs/heads/arena/f1a30657-agrisence",
   "branch": "arena/f1a30657-agrisence",
-  "checkpoint": "P7_CP04_FINAL_FINITE_CLOSURE",
+  "checkpoint": "P7_CP04_DIRECTIVE14_TRACEABILITY_CLOSURE",
+  "directive": 14,
   "entry": {
-    "head": "3d6739aa419eecf0a1e941ab22276886dc58a6b8",
-    "parent": "aebf94ddf6d4da34532708b4d9648c22bdb2446e",
-    "tree": "e4966a20e6f64508bca1c6a3469a59486c986735"
+    "head": "14a44313251e5cfb2ac00e548bca114ee672b403",
+    "parent": "3d6739aa419eecf0a1e941ab22276886dc58a6b8",
+    "role": "published D13 ancestor and D14 manifest prepublication base",
+    "tree": "76ec27d509cf23e24e6074370527ad69964084c9"
   },
-  "entry_count": 695,
+  "entry_count": 728,
   "files": [
     {
-      "git_blob_sha1": "c80c177635677dd080856a00150c55f3c7307793",
+      "git_blob_sha1": "136ef3d5891cace028a847cd9c3d2f32e4fc69e9",
       "git_mode": "100644",
       "path": "docs/M3/parallel/P7-alerts-notifications/CHANGELOG.md",
-      "sha256": "bf9dd0cdb3bebd36457bfe5f77d3731f56b7069e3c7317fc6fb3686a94c5c688",
-      "size": 28928
+      "sha256": "9c31f1f09c6a36a8b881ee0eecf90e352765eaa51dc3429746dcdfde3a3a0604",
+      "size": 30668
     },
     {
       "git_blob_sha1": "b3380a9cd271ef218f4766a90a3bdbe1c2e4870d",
@@ -65,11 +67,11 @@
       "size": 3932
     },
     {
-      "git_blob_sha1": "0d0718ea6aefd9a40034bcc1597eca584e7f7c8e",
+      "git_blob_sha1": "17d93ff15890e754cd1da0061f30cd0303719098",
       "git_mode": "100644",
       "path": "docs/M3/parallel/P7-alerts-notifications/REQUIREMENT_MATRIX.csv",
-      "sha256": "d8c09424a15dc5fc31eb03f366a1ec1894c9cf6fc1c6b78c97f312d2cfe84806",
-      "size": 110423
+      "sha256": "f51f814c217d39e5ff702c15a6ff2f791225705b57c02943ada30b79301608b5",
+      "size": 140975
     },
     {
       "git_blob_sha1": "05917d4cc4e8d497cb77bd0c430b95a9b8f5e3d1",
@@ -79,18 +81,18 @@
       "size": 27241
     },
     {
-      "git_blob_sha1": "c47539ea8dff9f8ec770f449eb35f5958e76e38b",
+      "git_blob_sha1": "bfba33f823d49e15988bd818f2be103fe07e9344",
       "git_mode": "100644",
       "path": "docs/M3/parallel/P7-alerts-notifications/STATUS.json",
-      "sha256": "b772af0e4d8979ba3f66ff8a8604d14d383eba6eafb3039a047b39e43e2c42b1",
-      "size": 43185
+      "sha256": "6b67834a6fcbbd8d8a28bffac8c0a695934c21e1f35697421e8df4cd16de1d07",
+      "size": 48037
     },
     {
-      "git_blob_sha1": "b54ee700f0554f6df780192716a561038d3f41da",
+      "git_blob_sha1": "8ed8c6ebbf735abc1218c6d1d5259b7e6bd350cb",
       "git_mode": "100644",
       "path": "docs/M3/parallel/P7-alerts-notifications/STATUS.md",
-      "sha256": "32204d8b0a81e7e1e821bf8cd1f2f27271bfe5a10b27a5b18c052b8a491f7679",
-      "size": 20526
+      "sha256": "5b383804b2ec0da26f1aa9c46cfbe9f1134b79a7b5cde930ea9345ef3388ca1a",
+      "size": 24309
     },
     {
       "git_blob_sha1": "258070c0d969938c45bdb28dbfe7b1d683e82b2d",
@@ -2774,18 +2776,18 @@
       "size": 939
     },
     {
-      "git_blob_sha1": "a2277ceef3f43eeed8fe1b9d26e43cc5c19311ff",
+      "git_blob_sha1": "9caf98f68cee61a0ab406ee6a5b1288c38ec85d7",
       "git_mode": "100644",
       "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/CP04_C01_C30_CROSSWALK.md",
-      "sha256": "4d8b1de90bb50fd2f8857d4af87b86d5bf437b39d5911a49f0d980e971dbbdab",
-      "size": 13772
+      "sha256": "1643ab2784936af22a97ee10b0562209fa84fd3aa55042981c8983dd5cd1d9ac",
+      "size": 30272
     },
     {
-      "git_blob_sha1": "bf05925032d759e67c5f990b622cc7b249ff7d74",
+      "git_blob_sha1": "0e01f5122b6e8853569df4dd3ff6168a779c4570",
       "git_mode": "100644",
       "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/CP04_P7_T01_T13_CROSSWALK.md",
-      "sha256": "6bff08bc8872771d6831924dfd33e0bdcc89821bb7f8ca08023eca53d064f5c9",
-      "size": 12621
+      "sha256": "13b61c42ed8f9bd5c1ac5933a4aab1df1cd65f715d0e0f44c4258b14f1178138",
+      "size": 19706
     },
     {
       "git_blob_sha1": "d54150bc997f96348d7e0553fa10f02b468b8268",
@@ -3346,6 +3348,237 @@
       "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/source_freeze.json",
       "sha256": "c3ff18fa875f94ed83a0a42905aa1226d92177ccb2b05c0bc9f44cf7b7a49733",
       "size": 4199
+    },
+    {
+      "git_blob_sha1": "6926a596a78bb856ac52beae9505a83a42736595",
+      "git_mode": "100644",
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/complete-regression-command.txt",
+      "sha256": "1092913b6b4b441b799a60f63237b15f64ecec2d09241a502492dd2877c17377",
+      "size": 366
+    },
+    {
+      "git_blob_sha1": "4b8e9d0f3f39b45816ec111a4a12a07a9b69bf7f",
+      "git_mode": "100644",
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/complete-regression.junit.xml",
+      "sha256": "d7425b5b4dc8e451155a9cd8ff5c10d206e7b0f302c8542aa6ee027da43b5c17",
+      "size": 26949
+    },
+    {
+      "git_blob_sha1": "65f4788d79d726b67e70a3c9185a4708b46582db",
+      "git_mode": "100644",
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/complete-regression.log",
+      "sha256": "65a2a5419c41d32ed6f4032ffe7a50ac36254fa56ed7279fc430e51916abf6d7",
+      "size": 29480
+    },
+    {
+      "git_blob_sha1": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "git_mode": "100644",
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/complete-regression.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    {
+      "git_blob_sha1": "2b6474a021aa09196c2427c1b5b5e678eb4bf9f1",
+      "git_mode": "100644",
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/focused-cp04-command.txt",
+      "sha256": "6b890e9921adce1c38c3cfb3df2b47d1a850b6029acfa7dd0986ec211c496935",
+      "size": 355
+    },
+    {
+      "git_blob_sha1": "ffe2c74e61ea9d94dc1795935c2af3db3d2d32cb",
+      "git_mode": "100644",
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/focused-cp04.junit.xml",
+      "sha256": "cd87420282d116a249d58f05edede5d277be8f472fd0cfb572ea2ca696e1317b",
+      "size": 8359
+    },
+    {
+      "git_blob_sha1": "630964f928712cc8da7bfb989aeeb95aadc9376b",
+      "git_mode": "100644",
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/focused-cp04.log",
+      "sha256": "adc5bcd2a38156d017d47a65e7313f98c2e419da9d298d91bca2331a9dac9a20",
+      "size": 9664
+    },
+    {
+      "git_blob_sha1": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "git_mode": "100644",
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/focused-cp04.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    {
+      "git_blob_sha1": "2b5c4e776411e0d0c53d447358313409cdc3762c",
+      "git_mode": "100644",
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/historical/CP04_FINAL_HANDOFF_MANIFEST_PRE_STATUS_JSON.json",
+      "sha256": "5341a4588029e7ad8f23c561fd8ff33c436c513c625cf1c72b52a7c428585d78",
+      "size": 309437
+    },
+    {
+      "git_blob_sha1": "72ae7919f58a3fc36aed6438e43ff7499762f663",
+      "git_mode": "100644",
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations/audible_mute_red_resolution_separation_bypass-baseline.junit.xml",
+      "sha256": "34feb0418443108313aff9aa97417303f337b9588c6026ee388f7795960ebd24",
+      "size": 411
+    },
+    {
+      "git_blob_sha1": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "git_mode": "100644",
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations/audible_mute_red_resolution_separation_bypass-baseline.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    {
+      "git_blob_sha1": "07c7924d070302f38f746aa57a88619e2b426806",
+      "git_mode": "100644",
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations/audible_mute_red_resolution_separation_bypass-baseline.stdout.txt",
+      "sha256": "b89ec36cc767bd668c0b38015b62a52198c9d6b9a29c9ab23f3ebb1d0b09d158",
+      "size": 1014
+    },
+    {
+      "git_blob_sha1": "609dfc2f5a5d8736d35e247f68d49afd0b011849",
+      "git_mode": "100644",
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations/audible_mute_red_resolution_separation_bypass-mutant.junit.xml",
+      "sha256": "cc60b44b8ee3b1a7cfb3a16aaecb9adba041c3fd4e9e72b9c13e4f5cb27e8aaf",
+      "size": 1450
+    },
+    {
+      "git_blob_sha1": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "git_mode": "100644",
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations/audible_mute_red_resolution_separation_bypass-mutant.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    {
+      "git_blob_sha1": "1af7bb607df8f73bd719bd0b3ef5752a0e09e99f",
+      "git_mode": "100644",
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations/audible_mute_red_resolution_separation_bypass-mutant.stdout.txt",
+      "sha256": "95e0249a38b7765d3b1d42e52fec8a8950c95971cf98b8c85f385a76500b847c",
+      "size": 1828
+    },
+    {
+      "git_blob_sha1": "ae0518b4990754461c947ef3b44c22305b90c5de",
+      "git_mode": "100644",
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations/audible_mute_red_resolution_separation_bypass-restored.junit.xml",
+      "sha256": "11393381e446d463aeb684b8dbf08bf88dc8931f99cdeb7bd6b28421e3d07c6c",
+      "size": 411
+    },
+    {
+      "git_blob_sha1": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "git_mode": "100644",
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations/audible_mute_red_resolution_separation_bypass-restored.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    {
+      "git_blob_sha1": "30ae4d52767eccc342e6f34c8a82cc84ead7018e",
+      "git_mode": "100644",
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations/audible_mute_red_resolution_separation_bypass-restored.stdout.txt",
+      "sha256": "9ffe8dba2ec98e4c75fc0271e7809a2213c89a9d864f3eeaabbb73e1163633a6",
+      "size": 1014
+    },
+    {
+      "git_blob_sha1": "7e88b94903d64cdfb8cb16a43bf5e5a2fb432781",
+      "git_mode": "100644",
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations/mutation-driver-command.txt",
+      "sha256": "0894557451d018f31aae26863b9c431b3e23b9907bf14dc034a114ff22c91498",
+      "size": 418
+    },
+    {
+      "git_blob_sha1": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "git_mode": "100644",
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations/mutation-driver.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    {
+      "git_blob_sha1": "d408d395c2ea9efaed6ca57c426cf89f55614fdc",
+      "git_mode": "100644",
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations/mutation-driver.stdout.log",
+      "sha256": "420943f6e5de51f6003bc1bc3e062e48828aea58da535c27ab0d37b395811006",
+      "size": 273
+    },
+    {
+      "git_blob_sha1": "4286b80ccf9e06ea610d9a462d8c9beee35f0afa",
+      "git_mode": "100644",
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations/mutation-report.json",
+      "sha256": "902f5dad0ed9ab69086ffcd15c66d12425335e17177c56ca00f3054841a211f0",
+      "size": 19478
+    },
+    {
+      "git_blob_sha1": "0ed5bd4afb45da0e31e596cc7fe75b9cf0a00ff5",
+      "git_mode": "100644",
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations/trusted_scope_node_authorization_bypass-baseline.junit.xml",
+      "sha256": "6a758f2378983b239797a289aa187395c47c10574efb06dcef62a2d9dc149e1e",
+      "size": 396
+    },
+    {
+      "git_blob_sha1": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "git_mode": "100644",
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations/trusted_scope_node_authorization_bypass-baseline.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    {
+      "git_blob_sha1": "4d10c09b3d1b3b788676bb48962925aa7f44a44d",
+      "git_mode": "100644",
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations/trusted_scope_node_authorization_bypass-baseline.stdout.txt",
+      "sha256": "de8620f1efd49e037f6f7f9c20b0e68619f4b19f46c97937c2bb047bd3a42f82",
+      "size": 981
+    },
+    {
+      "git_blob_sha1": "28b1a8c16ffd055954b86c2395eb570aa66c3ecc",
+      "git_mode": "100644",
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations/trusted_scope_node_authorization_bypass-mutant.junit.xml",
+      "sha256": "da72ae76d83c613068409605839afc7522a78ee38ff2dc1e2480572c4c323a2d",
+      "size": 1235
+    },
+    {
+      "git_blob_sha1": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "git_mode": "100644",
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations/trusted_scope_node_authorization_bypass-mutant.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    {
+      "git_blob_sha1": "d8eb20756fac6a12fb23b5543d531979cbb4783f",
+      "git_mode": "100644",
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations/trusted_scope_node_authorization_bypass-mutant.stdout.txt",
+      "sha256": "889f517c102129cf884a9288c4c0b5387b2e46f4508323cd091005ff9771bbd3",
+      "size": 1707
+    },
+    {
+      "git_blob_sha1": "9219e0b65b942306182566a4ae6a59b02fae4e80",
+      "git_mode": "100644",
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations/trusted_scope_node_authorization_bypass-restored.junit.xml",
+      "sha256": "0ddc3a774b6c14e96484a87921e754ebc17404a45d64da56a65cd57efb30f2c3",
+      "size": 396
+    },
+    {
+      "git_blob_sha1": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "git_mode": "100644",
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations/trusted_scope_node_authorization_bypass-restored.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    {
+      "git_blob_sha1": "f2bd516c3978c4cf47d1a4172a67d69e0f020903",
+      "git_mode": "100644",
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations/trusted_scope_node_authorization_bypass-restored.stdout.txt",
+      "sha256": "b11069d02795ba31df32a94111fccc3119a1fe07ed6ffdc91724a5c73fe7d7b4",
+      "size": 981
+    },
+    {
+      "git_blob_sha1": "db5c13ce37b5ce1dd73ab8316699177264221102",
+      "git_mode": "100644",
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/qualification.json",
+      "sha256": "91a0dfe0e40d9ce38c4fbd84db47d44b2afe3eb4d31e53db99b91ff268ab10d6",
+      "size": 23260
+    },
+    {
+      "git_blob_sha1": "9395c5ed7841fe3af7c01da122eacea30b325063",
+      "git_mode": "100644",
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/source_freeze.json",
+      "sha256": "96cff7830eb6375141b2f250e2be0478c2f42dc528986ffe5af36fcdade7daa9",
+      "size": 7753
     },
     {
       "git_blob_sha1": "8a61ddbc122a7f1deffda098560bdb4e98ce07e6",
@@ -4790,18 +5023,18 @@
       "size": 154430
     },
     {
-      "git_blob_sha1": "e6e69a492b372e35b19c96db60d66dba4f0c95cb",
+      "git_blob_sha1": "0ac57551a9ac5e5af780437f6967c3a7c9fb59a4",
       "git_mode": "100644",
       "path": "scripts/parallel/p7_alerts_notifications/cp04_manifest.py",
-      "sha256": "eca38d648117c18b56d8479633c0d90261c315e5389a5f2be3a9d895c944d251",
-      "size": 31945
+      "sha256": "f06e03231b27e0a5c8c1a798e2784def51aeb2e6b1b99a3c0376f71979dc5472",
+      "size": 52558
     },
     {
-      "git_blob_sha1": "e858f8432544030f30c0abb4fd5bbe60b0063024",
+      "git_blob_sha1": "f29093c2682b89e8cd9c5dbbfa7a1bcb4a1367ec",
       "git_mode": "100644",
       "path": "scripts/parallel/p7_alerts_notifications/cp04_mutation_probe.py",
-      "sha256": "abd6fb0d49116f8c0b8e00e68389a103b1ba6a3d7961e84ebf0e00cf0d65a8b1",
-      "size": 13203
+      "sha256": "2231e6d337dbca2eebe772e122e273b30500101b25d2655b62a32f65fe43c184",
+      "size": 16668
     },
     {
       "git_blob_sha1": "0d5cbef9c0e3c465231d3242728094e0b9567857",
@@ -4881,11 +5114,11 @@
       "size": 41255
     },
     {
-      "git_blob_sha1": "fa1774732464af33684713985fba511ccdf9a313",
+      "git_blob_sha1": "fa3aa288bdca97dd5b7c0e8aa3544d163ca49979",
       "git_mode": "100644",
       "path": "tests/parallel/p7_alerts_notifications/test_cp04_indicators.py",
-      "sha256": "0193c2245f099db4dcd7a5c7bfdffcf1a821a6fbf81bd38028ffb78300dfb704",
-      "size": 78509
+      "sha256": "f3d0eff5fa4a3736a077846eb70e73b5a76d48febf20e8b1062ef19ca7e0c3ec",
+      "size": 90293
     },
     {
       "git_blob_sha1": "054dd7cd1ce40a0dd782119f223b4407a87f0f3c",
@@ -4895,6 +5128,7 @@
       "size": 16848
     }
   ],
+  "follow_up_commit_parent": "14a44313251e5cfb2ac00e548bca114ee672b403",
   "generated_artifact_exclusions": [
     {
       "path": "scripts/parallel/p7_alerts_notifications/__pycache__/cp04_indicators.cpython-311.pyc",
@@ -4905,7 +5139,7 @@
       "reason": "generated/cache/database artifact"
     }
   ],
-  "generated_at_sandbox_utc": "2026-12-15T14:51:01Z",
+  "generated_at_sandbox_utc": "2026-12-15T15:48:09Z",
   "index_state_at_generation": "EMPTY",
   "manifest_envelope_exclusions": [
     {
@@ -4927,16 +5161,16 @@
   ],
   "namespace_inventory": {
     "docs/M3/parallel/P7-alerts-notifications": {
-      "file_count": 670,
-      "inventory_sha256": "e5e7c39ddc5c26979e89d872b29161ac6ac9657c95a1fed63e727ccaad62c984"
+      "file_count": 703,
+      "inventory_sha256": "38f95b2393d8a7ef3e026c4a2bc4cc436edbca099e232f37f53409fa46272148"
     },
     "scripts/parallel/p7_alerts_notifications": {
       "file_count": 16,
-      "inventory_sha256": "55d16e2a7f6195d7cde7a9a85f5f9a0c9e3c0dfdc4b0516e49ea72eb62f95aa2"
+      "inventory_sha256": "71e89aecacaa1691bf1349bff5273d40118882cf2f56c9fb15ef171e19b8d813"
     },
     "tests/parallel/p7_alerts_notifications": {
       "file_count": 9,
-      "inventory_sha256": "d3924bc8ed14fb3f9d6189594dd524abe24c5dfbc5074c331caf89b7346fa782"
+      "inventory_sha256": "324d70bdbb1528e7456850fb6f222f196f02a57b2b79cf03f7c8f48c43ae79dc"
     }
   },
   "preserved_sidecar_exclusions": [
@@ -4955,17 +5189,429 @@
       "sha256": "c3a72514efc55ed55335dacfe360d4a26f36489cb9e11bb7557d1a8ce56d701b"
     }
   ],
-  "publication_state_at_generation": "READY_FOR_SCOPED_NON_FORCE_EXECUTION_REF_PUBLICATION",
+  "previous_published_cp04_candidate": {
+    "disposition": "PUBLISHED_HISTORICAL_CANDIDATE_PRESERVED_AS_ANCESTOR",
+    "head": "14a44313251e5cfb2ac00e548bca114ee672b403",
+    "historical_final_evidence_files_verified": 78,
+    "historical_final_evidence_inventory": [
+      {
+        "bytes": 26053,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/complete-regression.junit.xml",
+        "sha256": "8949992cc2ff3a01ee5cd1cc296e3ad8d4ff6fd021e7746bd5db9dbd84c70189"
+      },
+      {
+        "bytes": 28551,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/complete-regression.log",
+        "sha256": "064811fa5279b955449ef50d00fbd23827b9479a084961382a889b3f657a77ae"
+      },
+      {
+        "bytes": 7477,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/focused-cp04.junit.xml",
+        "sha256": "a0aa1bf1e238d554e1b92e010a05d2c4ed894813afd5512bf4ea724ed1433e8c"
+      },
+      {
+        "bytes": 8735,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/focused-cp04.log",
+        "sha256": "2de8a6fec022f490e591dfe0a8840948014d450e3df13342c77cf4c3b8fbe227"
+      },
+      {
+        "bytes": 392,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/audible_mute_expiry_bypass-baseline.junit.xml",
+        "sha256": "eb07fa0e859e87b196508ca6ee12e421eafebe98d4bb838179384bf131e6f56d"
+      },
+      {
+        "bytes": 0,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/audible_mute_expiry_bypass-baseline.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "bytes": 995,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/audible_mute_expiry_bypass-baseline.stdout.txt",
+        "sha256": "0f8a4d9bc5cfd4d8392737a1f1872111e7fd907f426f5cbca3b00a7a9c19b602"
+      },
+      {
+        "bytes": 1239,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/audible_mute_expiry_bypass-mutant.junit.xml",
+        "sha256": "06074fefad1aca82c29b378b4e7e7d419f5fd4f6215dde21e281d23799d67a41"
+      },
+      {
+        "bytes": 0,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/audible_mute_expiry_bypass-mutant.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "bytes": 1743,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/audible_mute_expiry_bypass-mutant.stdout.txt",
+        "sha256": "4a7d0b213b91625bd66751a048292a9e47908037be1ca46ad6a19b5dd2fab356"
+      },
+      {
+        "bytes": 392,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/audible_mute_expiry_bypass-restored.junit.xml",
+        "sha256": "b4f737ebd4de05f979de730313597074912ce06be4ee3da3c4bfab673c155738"
+      },
+      {
+        "bytes": 0,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/audible_mute_expiry_bypass-restored.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "bytes": 995,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/audible_mute_expiry_bypass-restored.stdout.txt",
+        "sha256": "9ae5a004010bd1bbf31c872377860d5f578139920e398f08c39680db5889510a"
+      },
+      {
+        "bytes": 407,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/cp03_attempt_time_fence_fail_closed_bypass-baseline.junit.xml",
+        "sha256": "f87dac948a8a69b3c13709d94e8e0e5b6c7a03feac482fa5a069d512ecbb79ad"
+      },
+      {
+        "bytes": 0,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/cp03_attempt_time_fence_fail_closed_bypass-baseline.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "bytes": 1008,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/cp03_attempt_time_fence_fail_closed_bypass-baseline.stdout.txt",
+        "sha256": "eaadf836e7964ece29b4811c9142b272da1c067febd78b98d94197238f2f90c3"
+      },
+      {
+        "bytes": 1466,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/cp03_attempt_time_fence_fail_closed_bypass-mutant.junit.xml",
+        "sha256": "9856180ff548e749ff6427602478a9088b9d46af3a79eda6f6afab6fc32c6904"
+      },
+      {
+        "bytes": 0,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/cp03_attempt_time_fence_fail_closed_bypass-mutant.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "bytes": 1830,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/cp03_attempt_time_fence_fail_closed_bypass-mutant.stdout.txt",
+        "sha256": "83e6379bd775df710bb0307460d6887d41e4e28e824637aa6975e5df8cbf0506"
+      },
+      {
+        "bytes": 407,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/cp03_attempt_time_fence_fail_closed_bypass-restored.junit.xml",
+        "sha256": "42058c7b9cc1297e096b4c2d4af4223533067d85fd063036ab9b8803b249f827"
+      },
+      {
+        "bytes": 0,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/cp03_attempt_time_fence_fail_closed_bypass-restored.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "bytes": 1008,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/cp03_attempt_time_fence_fail_closed_bypass-restored.stdout.txt",
+        "sha256": "4306c4b17627bf31aa253006834c18beab89b7d3a9db652902e76a386b0780d1"
+      },
+      {
+        "bytes": 421,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/critical_fault_retention_priority_bypass-baseline.junit.xml",
+        "sha256": "ad302e445e38f5d77a642110fb087cdb944099d25d2463a8a5443462b7527ce1"
+      },
+      {
+        "bytes": 0,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/critical_fault_retention_priority_bypass-baseline.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "bytes": 1054,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/critical_fault_retention_priority_bypass-baseline.stdout.txt",
+        "sha256": "0c48828f118fb76017e88ee7819198416584c571bdca448da70ac2f6fcd180a6"
+      },
+      {
+        "bytes": 1510,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/critical_fault_retention_priority_bypass-mutant.junit.xml",
+        "sha256": "2bf7843206e40a4bbda63b0d616250260958291dbbf5ed9a52ec48003fe0b6b3"
+      },
+      {
+        "bytes": 0,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/critical_fault_retention_priority_bypass-mutant.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "bytes": 1923,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/critical_fault_retention_priority_bypass-mutant.stdout.txt",
+        "sha256": "35ea094556a0507b9951025e0b2b75c5db897e6b88021b77b6ca85d54c87d315"
+      },
+      {
+        "bytes": 421,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/critical_fault_retention_priority_bypass-restored.junit.xml",
+        "sha256": "c1ddd669800907ce7589e3a7162066bef9999529f09e70dd8416ab9311926194"
+      },
+      {
+        "bytes": 0,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/critical_fault_retention_priority_bypass-restored.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "bytes": 1054,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/critical_fault_retention_priority_bypass-restored.stdout.txt",
+        "sha256": "e728b12d6370d1f8cbfcc74dc1442c34d32765001f49d61f8bfb16a656660666"
+      },
+      {
+        "bytes": 412,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/critical_suppressed_receipt_replay_rearm_bypass-baseline.junit.xml",
+        "sha256": "6b43fe68cfe19650c15d5d629b547418c5f977d17997d753d680fbe6a91561a5"
+      },
+      {
+        "bytes": 0,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/critical_suppressed_receipt_replay_rearm_bypass-baseline.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "bytes": 1013,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/critical_suppressed_receipt_replay_rearm_bypass-baseline.stdout.txt",
+        "sha256": "5065bdd950fedb8d48f0e6f45cf6756383507d32cea6bef064a22e43a61315f0"
+      },
+      {
+        "bytes": 1461,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/critical_suppressed_receipt_replay_rearm_bypass-mutant.junit.xml",
+        "sha256": "62601102facf1ba66bad074130a394ecd066e66c16644bc1d5fe5c18b4af2350"
+      },
+      {
+        "bytes": 0,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/critical_suppressed_receipt_replay_rearm_bypass-mutant.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "bytes": 1830,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/critical_suppressed_receipt_replay_rearm_bypass-mutant.stdout.txt",
+        "sha256": "6e090a6f3fc83aadec594f9731adf9c389ae39464f432f3fdcec6c66d78eab9d"
+      },
+      {
+        "bytes": 412,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/critical_suppressed_receipt_replay_rearm_bypass-restored.junit.xml",
+        "sha256": "dc02cccfee597296839eaad284b473655f1cdb33aea82320d4360ec8e44d136e"
+      },
+      {
+        "bytes": 0,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/critical_suppressed_receipt_replay_rearm_bypass-restored.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "bytes": 1013,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/critical_suppressed_receipt_replay_rearm_bypass-restored.stdout.txt",
+        "sha256": "8bb7e4728bfb69064680f320de2de894cfb3a1a4b3aa4f40ba68b9bcf7669e58"
+      },
+      {
+        "bytes": 398,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/monotonic_clock_regression_latch_bypass-baseline.junit.xml",
+        "sha256": "8d0d3c8266a8e9c22047d835b9179155351184c596b578cb2e93e7e4c82255ad"
+      },
+      {
+        "bytes": 0,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/monotonic_clock_regression_latch_bypass-baseline.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "bytes": 987,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/monotonic_clock_regression_latch_bypass-baseline.stdout.txt",
+        "sha256": "0a48a4f1274fb34bf2c669be2e2a6c9f760627a0d581ed4c689ef0aa550c1750"
+      },
+      {
+        "bytes": 1447,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/monotonic_clock_regression_latch_bypass-mutant.junit.xml",
+        "sha256": "8cf4f95fd4531d17adbb8db41d26fcac463e4e8fd80d76e244b9d3724bbbdf32"
+      },
+      {
+        "bytes": 0,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/monotonic_clock_regression_latch_bypass-mutant.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "bytes": 1792,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/monotonic_clock_regression_latch_bypass-mutant.stdout.txt",
+        "sha256": "746ecdf1ffe647cabc603e6da5cc92a03edb5f7ae68feaed2e85ca99c63b8e24"
+      },
+      {
+        "bytes": 398,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/monotonic_clock_regression_latch_bypass-restored.junit.xml",
+        "sha256": "84efd0451e331c16e0890e431c0ecf0217c51c2a599924b58b5188cdf5298046"
+      },
+      {
+        "bytes": 0,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/monotonic_clock_regression_latch_bypass-restored.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "bytes": 987,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/monotonic_clock_regression_latch_bypass-restored.stdout.txt",
+        "sha256": "9f177ed69cb94ec94a5931c5719df8c896c827695ba821527faa83fbb65f6076"
+      },
+      {
+        "bytes": 68748,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/mutation-report.json",
+        "sha256": "98d2a3eafecbeed978bc568b690d6cf19725aa9f34039d4d200e876bcff67f3d"
+      },
+      {
+        "bytes": 410,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/p6_capture_receipt_digest_binding_bypass-baseline.junit.xml",
+        "sha256": "6c0130fd66f963451787f9d7c4304e111642af7494a58de61e5a94f5fb27e5fc"
+      },
+      {
+        "bytes": 0,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/p6_capture_receipt_digest_binding_bypass-baseline.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "bytes": 1021,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/p6_capture_receipt_digest_binding_bypass-baseline.stdout.txt",
+        "sha256": "a14ff17afcad3838afd78e1b7129371f7866fcd8b29aaa8daeec552791203f4f"
+      },
+      {
+        "bytes": 1479,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/p6_capture_receipt_digest_binding_bypass-mutant.junit.xml",
+        "sha256": "97c4d4fd110253c577b8c3d589fcc6357ebfbde5eb8b2e6bfc49558a345ade90"
+      },
+      {
+        "bytes": 0,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/p6_capture_receipt_digest_binding_bypass-mutant.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "bytes": 1858,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/p6_capture_receipt_digest_binding_bypass-mutant.stdout.txt",
+        "sha256": "96c6c3175c587a0c4ec05e979750725c0bb72f2c30bf611ba6d6309b4656a501"
+      },
+      {
+        "bytes": 410,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/p6_capture_receipt_digest_binding_bypass-restored.junit.xml",
+        "sha256": "869ef441ece84efe2a90479f494828b917110c2ebfc0732c114b6be0eac1ead2"
+      },
+      {
+        "bytes": 0,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/p6_capture_receipt_digest_binding_bypass-restored.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "bytes": 1021,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/p6_capture_receipt_digest_binding_bypass-restored.stdout.txt",
+        "sha256": "8c806507cf67d1ad920da792f042e64930d34fdc48be5f55f87c8366e620cce8"
+      },
+      {
+        "bytes": 415,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/required_health_policy_binding_bypass-baseline.junit.xml",
+        "sha256": "97a8b7ff5c0acf5dfca33c2b82ff98dec411bea301dbe36ab8b5670c12f950d4"
+      },
+      {
+        "bytes": 0,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/required_health_policy_binding_bypass-baseline.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "bytes": 1042,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/required_health_policy_binding_bypass-baseline.stdout.txt",
+        "sha256": "9b78bdb0037af528f6a5304aafd8741d6f175912ecf4eabad42c4556f70ca80f"
+      },
+      {
+        "bytes": 1502,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/required_health_policy_binding_bypass-mutant.junit.xml",
+        "sha256": "9c7e090874d1b515eb07adee50214ff03d26a8232abcec09c27e40bab9a7c3b8"
+      },
+      {
+        "bytes": 0,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/required_health_policy_binding_bypass-mutant.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "bytes": 1904,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/required_health_policy_binding_bypass-mutant.stdout.txt",
+        "sha256": "174120b981c2235c2c6b8bbb75b898dd496781ccca5a26cc6e2d8d30156ad581"
+      },
+      {
+        "bytes": 415,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/required_health_policy_binding_bypass-restored.junit.xml",
+        "sha256": "1013486b27a0c903d03f4252fd330b0e04f309b537eaa5468d35ab46efe366ae"
+      },
+      {
+        "bytes": 0,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/required_health_policy_binding_bypass-restored.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "bytes": 1042,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/required_health_policy_binding_bypass-restored.stdout.txt",
+        "sha256": "9b6a4d240ea2baa311025119ae3baca6300686fa3a3665077be15b1e60f6dc61"
+      },
+      {
+        "bytes": 422,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/upload_attempt_receipt_eligibility_bypass-baseline.junit.xml",
+        "sha256": "a1bd3479e0118fa52d0e9ff29f4ce3826a5307bbc46848c5d404240b7cc249c7"
+      },
+      {
+        "bytes": 0,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/upload_attempt_receipt_eligibility_bypass-baseline.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "bytes": 1055,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/upload_attempt_receipt_eligibility_bypass-baseline.stdout.txt",
+        "sha256": "45f24bd029b7b44d895c8deb69e9d73f659035696b232b030e9b9641e7c5a042"
+      },
+      {
+        "bytes": 1513,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/upload_attempt_receipt_eligibility_bypass-mutant.junit.xml",
+        "sha256": "e051c6350925e9b597e4a16e6a0909b064f764f7cb2fd4e8d0d3c17fcc4aaeff"
+      },
+      {
+        "bytes": 0,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/upload_attempt_receipt_eligibility_bypass-mutant.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "bytes": 1925,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/upload_attempt_receipt_eligibility_bypass-mutant.stdout.txt",
+        "sha256": "16cb39415b4c9224e5ddf6538e1bd266b7ea0ed3efa8df07163eaff6dcd951a6"
+      },
+      {
+        "bytes": 422,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/upload_attempt_receipt_eligibility_bypass-restored.junit.xml",
+        "sha256": "8b721297672bc56b8cc0c8e87a438cfcb9b1bd5132a4effc79a4dd2e526a4cf2"
+      },
+      {
+        "bytes": 0,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/upload_attempt_receipt_eligibility_bypass-restored.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "bytes": 1055,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/upload_attempt_receipt_eligibility_bypass-restored.stdout.txt",
+        "sha256": "63857a2d1087e1935e5c69c72cbb52e82e484a7220cc4fcdad5201ae4b484d32"
+      },
+      {
+        "bytes": 4199,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/source_freeze.json",
+        "sha256": "c3ff18fa875f94ed83a0a42905aa1226d92177ccb2b05c0bc9f44cf7b7a49733"
+      }
+    ],
+    "manifest_entry_count": 695,
+    "manifest_path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/CP04_FINAL_HANDOFF_MANIFEST.json",
+    "manifest_prepublication_entry": {
+      "head": "3d6739aa419eecf0a1e941ab22276886dc58a6b8",
+      "parent": "aebf94ddf6d4da34532708b4d9648c22bdb2446e",
+      "tree": "e4966a20e6f64508bca1c6a3469a59486c986735"
+    },
+    "manifest_sha256": "97422f69f57e542dc38fef3d64ed4a3f0d8de17ceef41e2319663611a562f898",
+    "old_crosswalk_and_matrix_hashes_verified": {
+      "docs/M3/parallel/P7-alerts-notifications/REQUIREMENT_MATRIX.csv": "d8c09424a15dc5fc31eb03f366a1ec1894c9cf6fc1c6b78c97f312d2cfe84806",
+      "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/CP04_C01_C30_CROSSWALK.md": "4d8b1de90bb50fd2f8857d4af87b86d5bf437b39d5911a49f0d980e971dbbdab",
+      "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/CP04_P7_T01_T13_CROSSWALK.md": "6bff08bc8872771d6831924dfd33e0bdcc89821bb7f8ca08023eca53d064f5c9"
+    },
+    "tree": "76ec27d509cf23e24e6074370527ad69964084c9"
+  },
+  "publication_state_at_generation": "READY_FOR_SCOPED_NON_FORCE_FOLLOW_UP_COMMIT_AND_EXECUTION_REF_PUBLICATION",
   "qualification_and_evidence": {
     "complete_dynamic_regression": {
-      "bytes": 26053,
+      "bytes": 26949,
       "errors": 0,
       "failures": 0,
-      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/complete-regression.junit.xml",
-      "sha256": "8949992cc2ff3a01ee5cd1cc296e3ad8d4ff6fd021e7746bd5db9dbd84c70189",
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/complete-regression.junit.xml",
+      "sha256": "d7425b5b4dc8e451155a9cd8ff5c10d206e7b0f302c8542aa6ee027da43b5c17",
       "skipped": 0,
-      "tests": 153
+      "tests": 158
     },
+    "complete_dynamic_test_nodes": 158,
     "cp03_acceptance_record": {
       "bytes": 3334,
       "disposition": "ACCEPTED_BOUNDED",
@@ -4977,6 +5623,7 @@
       "sha256": "9bec50f05a5c2e5f02509faf40d3c0de5f5cb481add484ba3658d6b8d7d98310",
       "tree": "31ab7318f50d58f42d1148df88b0121328fc33bf"
     },
+    "cp03_junit_references_verified": 15,
     "cp03_manifest_verification": {
       "accepted_cp03_head_is_separately_recorded": "aebf94ddf6d4da34532708b4d9648c22bdb2446e",
       "accepted_cp03_tree_is_separately_recorded": "31ab7318f50d58f42d1148df88b0121328fc33bf",
@@ -4991,16 +5638,22 @@
       "sidecar_path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/CP03_R1_HANDOFF_MANIFEST_SHA256.txt"
     },
     "cp04_crosswalk_control_count": 30,
+    "cp04_junit_references_verified": 44,
+    "directive14_source_freeze": {
+      "bytes": 7753,
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/source_freeze.json",
+      "sha256": "96cff7830eb6375141b2f250e2be0478c2f42dc528986ffe5af36fcdade7daa9"
+    },
     "focused_cp04": {
-      "bytes": 7477,
+      "bytes": 8359,
       "errors": 0,
       "failures": 0,
-      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/focused-cp04.junit.xml",
-      "sha256": "a0aa1bf1e238d554e1b92e010a05d2c4ed894813afd5512bf4ea724ed1433e8c",
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/focused-cp04.junit.xml",
+      "sha256": "cd87420282d116a249d58f05edede5d277be8f472fd0cfb572ea2ca696e1317b",
       "skipped": 0,
-      "tests": 39
+      "tests": 44
     },
-    "focused_test_nodes": 39,
+    "focused_test_nodes": 44,
     "frozen_sources": [
       {
         "bytes": 154430,
@@ -5008,14 +5661,14 @@
         "sha256": "010316de81d16bd92c9afef32751fc88508bdcfdd96f0b2bf0b24ab299a36c38"
       },
       {
-        "bytes": 78509,
+        "bytes": 90293,
         "path": "tests/parallel/p7_alerts_notifications/test_cp04_indicators.py",
-        "sha256": "0193c2245f099db4dcd7a5c7bfdffcf1a821a6fbf81bd38028ffb78300dfb704"
+        "sha256": "f3d0eff5fa4a3736a077846eb70e73b5a76d48febf20e8b1062ef19ca7e0c3ec"
       },
       {
-        "bytes": 13203,
+        "bytes": 16668,
         "path": "scripts/parallel/p7_alerts_notifications/cp04_mutation_probe.py",
-        "sha256": "abd6fb0d49116f8c0b8e00e68389a103b1ba6a3d7961e84ebf0e00cf0d65a8b1"
+        "sha256": "2231e6d337dbca2eebe772e122e273b30500101b25d2655b62a32f65fe43c184"
       }
     ],
     "historical_evidence_preserved": [
@@ -5041,15 +5694,469 @@
       }
     ],
     "mutation_report": {
-      "all_mutants_single_assertion_failure": true,
+      "all_mutants_single_intended_assertion_failure": true,
+      "all_mutants_zero_errors": true,
       "all_restores_byte_identical": true,
-      "bytes": 68748,
-      "campaigns": 8,
-      "campaigns_passed": 8,
-      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/mutation-report.json",
-      "sha256": "98d2a3eafecbeed978bc568b690d6cf19725aa9f34039d4d200e876bcff67f3d"
+      "bytes": 19478,
+      "campaign_names": [
+        "trusted_scope_node_authorization_bypass",
+        "audible_mute_red_resolution_separation_bypass"
+      ],
+      "campaigns": 2,
+      "campaigns_passed": 2,
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations/mutation-report.json",
+      "sha256": "902f5dad0ed9ab69086ffcd15c66d12425335e17177c56ca00f3054841a211f0",
+      "test_source_sha256": "f3d0eff5fa4a3736a077846eb70e73b5a76d48febf20e8b1062ef19ca7e0c3ec"
     },
-    "p7_crosswalk_control_count": 13
+    "p7_crosswalk_control_count": 13,
+    "pre_status_json_d14_manifest": {
+      "bytes": 309437,
+      "checkpoint": "P7_CP04_DIRECTIVE14_TRACEABILITY_CLOSURE",
+      "disposition": "BYTE_PRESERVED_HISTORICAL_MANIFEST_BEFORE_STATUS_JSON_RECONCILIATION",
+      "entry_count": 727,
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/historical/CP04_FINAL_HANDOFF_MANIFEST_PRE_STATUS_JSON.json",
+      "sha256": "5341a4588029e7ad8f23c561fd8ff33c436c513c625cf1c72b52a7c428585d78"
+    },
+    "published_d13_candidate": {
+      "disposition": "PUBLISHED_HISTORICAL_CANDIDATE_PRESERVED_AS_ANCESTOR",
+      "head": "14a44313251e5cfb2ac00e548bca114ee672b403",
+      "historical_final_evidence_files_verified": 78,
+      "historical_final_evidence_inventory": [
+        {
+          "bytes": 26053,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/complete-regression.junit.xml",
+          "sha256": "8949992cc2ff3a01ee5cd1cc296e3ad8d4ff6fd021e7746bd5db9dbd84c70189"
+        },
+        {
+          "bytes": 28551,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/complete-regression.log",
+          "sha256": "064811fa5279b955449ef50d00fbd23827b9479a084961382a889b3f657a77ae"
+        },
+        {
+          "bytes": 7477,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/focused-cp04.junit.xml",
+          "sha256": "a0aa1bf1e238d554e1b92e010a05d2c4ed894813afd5512bf4ea724ed1433e8c"
+        },
+        {
+          "bytes": 8735,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/focused-cp04.log",
+          "sha256": "2de8a6fec022f490e591dfe0a8840948014d450e3df13342c77cf4c3b8fbe227"
+        },
+        {
+          "bytes": 392,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/audible_mute_expiry_bypass-baseline.junit.xml",
+          "sha256": "eb07fa0e859e87b196508ca6ee12e421eafebe98d4bb838179384bf131e6f56d"
+        },
+        {
+          "bytes": 0,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/audible_mute_expiry_bypass-baseline.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "bytes": 995,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/audible_mute_expiry_bypass-baseline.stdout.txt",
+          "sha256": "0f8a4d9bc5cfd4d8392737a1f1872111e7fd907f426f5cbca3b00a7a9c19b602"
+        },
+        {
+          "bytes": 1239,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/audible_mute_expiry_bypass-mutant.junit.xml",
+          "sha256": "06074fefad1aca82c29b378b4e7e7d419f5fd4f6215dde21e281d23799d67a41"
+        },
+        {
+          "bytes": 0,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/audible_mute_expiry_bypass-mutant.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "bytes": 1743,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/audible_mute_expiry_bypass-mutant.stdout.txt",
+          "sha256": "4a7d0b213b91625bd66751a048292a9e47908037be1ca46ad6a19b5dd2fab356"
+        },
+        {
+          "bytes": 392,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/audible_mute_expiry_bypass-restored.junit.xml",
+          "sha256": "b4f737ebd4de05f979de730313597074912ce06be4ee3da3c4bfab673c155738"
+        },
+        {
+          "bytes": 0,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/audible_mute_expiry_bypass-restored.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "bytes": 995,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/audible_mute_expiry_bypass-restored.stdout.txt",
+          "sha256": "9ae5a004010bd1bbf31c872377860d5f578139920e398f08c39680db5889510a"
+        },
+        {
+          "bytes": 407,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/cp03_attempt_time_fence_fail_closed_bypass-baseline.junit.xml",
+          "sha256": "f87dac948a8a69b3c13709d94e8e0e5b6c7a03feac482fa5a069d512ecbb79ad"
+        },
+        {
+          "bytes": 0,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/cp03_attempt_time_fence_fail_closed_bypass-baseline.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "bytes": 1008,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/cp03_attempt_time_fence_fail_closed_bypass-baseline.stdout.txt",
+          "sha256": "eaadf836e7964ece29b4811c9142b272da1c067febd78b98d94197238f2f90c3"
+        },
+        {
+          "bytes": 1466,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/cp03_attempt_time_fence_fail_closed_bypass-mutant.junit.xml",
+          "sha256": "9856180ff548e749ff6427602478a9088b9d46af3a79eda6f6afab6fc32c6904"
+        },
+        {
+          "bytes": 0,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/cp03_attempt_time_fence_fail_closed_bypass-mutant.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "bytes": 1830,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/cp03_attempt_time_fence_fail_closed_bypass-mutant.stdout.txt",
+          "sha256": "83e6379bd775df710bb0307460d6887d41e4e28e824637aa6975e5df8cbf0506"
+        },
+        {
+          "bytes": 407,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/cp03_attempt_time_fence_fail_closed_bypass-restored.junit.xml",
+          "sha256": "42058c7b9cc1297e096b4c2d4af4223533067d85fd063036ab9b8803b249f827"
+        },
+        {
+          "bytes": 0,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/cp03_attempt_time_fence_fail_closed_bypass-restored.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "bytes": 1008,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/cp03_attempt_time_fence_fail_closed_bypass-restored.stdout.txt",
+          "sha256": "4306c4b17627bf31aa253006834c18beab89b7d3a9db652902e76a386b0780d1"
+        },
+        {
+          "bytes": 421,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/critical_fault_retention_priority_bypass-baseline.junit.xml",
+          "sha256": "ad302e445e38f5d77a642110fb087cdb944099d25d2463a8a5443462b7527ce1"
+        },
+        {
+          "bytes": 0,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/critical_fault_retention_priority_bypass-baseline.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "bytes": 1054,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/critical_fault_retention_priority_bypass-baseline.stdout.txt",
+          "sha256": "0c48828f118fb76017e88ee7819198416584c571bdca448da70ac2f6fcd180a6"
+        },
+        {
+          "bytes": 1510,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/critical_fault_retention_priority_bypass-mutant.junit.xml",
+          "sha256": "2bf7843206e40a4bbda63b0d616250260958291dbbf5ed9a52ec48003fe0b6b3"
+        },
+        {
+          "bytes": 0,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/critical_fault_retention_priority_bypass-mutant.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "bytes": 1923,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/critical_fault_retention_priority_bypass-mutant.stdout.txt",
+          "sha256": "35ea094556a0507b9951025e0b2b75c5db897e6b88021b77b6ca85d54c87d315"
+        },
+        {
+          "bytes": 421,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/critical_fault_retention_priority_bypass-restored.junit.xml",
+          "sha256": "c1ddd669800907ce7589e3a7162066bef9999529f09e70dd8416ab9311926194"
+        },
+        {
+          "bytes": 0,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/critical_fault_retention_priority_bypass-restored.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "bytes": 1054,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/critical_fault_retention_priority_bypass-restored.stdout.txt",
+          "sha256": "e728b12d6370d1f8cbfcc74dc1442c34d32765001f49d61f8bfb16a656660666"
+        },
+        {
+          "bytes": 412,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/critical_suppressed_receipt_replay_rearm_bypass-baseline.junit.xml",
+          "sha256": "6b43fe68cfe19650c15d5d629b547418c5f977d17997d753d680fbe6a91561a5"
+        },
+        {
+          "bytes": 0,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/critical_suppressed_receipt_replay_rearm_bypass-baseline.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "bytes": 1013,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/critical_suppressed_receipt_replay_rearm_bypass-baseline.stdout.txt",
+          "sha256": "5065bdd950fedb8d48f0e6f45cf6756383507d32cea6bef064a22e43a61315f0"
+        },
+        {
+          "bytes": 1461,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/critical_suppressed_receipt_replay_rearm_bypass-mutant.junit.xml",
+          "sha256": "62601102facf1ba66bad074130a394ecd066e66c16644bc1d5fe5c18b4af2350"
+        },
+        {
+          "bytes": 0,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/critical_suppressed_receipt_replay_rearm_bypass-mutant.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "bytes": 1830,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/critical_suppressed_receipt_replay_rearm_bypass-mutant.stdout.txt",
+          "sha256": "6e090a6f3fc83aadec594f9731adf9c389ae39464f432f3fdcec6c66d78eab9d"
+        },
+        {
+          "bytes": 412,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/critical_suppressed_receipt_replay_rearm_bypass-restored.junit.xml",
+          "sha256": "dc02cccfee597296839eaad284b473655f1cdb33aea82320d4360ec8e44d136e"
+        },
+        {
+          "bytes": 0,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/critical_suppressed_receipt_replay_rearm_bypass-restored.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "bytes": 1013,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/critical_suppressed_receipt_replay_rearm_bypass-restored.stdout.txt",
+          "sha256": "8bb7e4728bfb69064680f320de2de894cfb3a1a4b3aa4f40ba68b9bcf7669e58"
+        },
+        {
+          "bytes": 398,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/monotonic_clock_regression_latch_bypass-baseline.junit.xml",
+          "sha256": "8d0d3c8266a8e9c22047d835b9179155351184c596b578cb2e93e7e4c82255ad"
+        },
+        {
+          "bytes": 0,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/monotonic_clock_regression_latch_bypass-baseline.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "bytes": 987,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/monotonic_clock_regression_latch_bypass-baseline.stdout.txt",
+          "sha256": "0a48a4f1274fb34bf2c669be2e2a6c9f760627a0d581ed4c689ef0aa550c1750"
+        },
+        {
+          "bytes": 1447,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/monotonic_clock_regression_latch_bypass-mutant.junit.xml",
+          "sha256": "8cf4f95fd4531d17adbb8db41d26fcac463e4e8fd80d76e244b9d3724bbbdf32"
+        },
+        {
+          "bytes": 0,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/monotonic_clock_regression_latch_bypass-mutant.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "bytes": 1792,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/monotonic_clock_regression_latch_bypass-mutant.stdout.txt",
+          "sha256": "746ecdf1ffe647cabc603e6da5cc92a03edb5f7ae68feaed2e85ca99c63b8e24"
+        },
+        {
+          "bytes": 398,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/monotonic_clock_regression_latch_bypass-restored.junit.xml",
+          "sha256": "84efd0451e331c16e0890e431c0ecf0217c51c2a599924b58b5188cdf5298046"
+        },
+        {
+          "bytes": 0,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/monotonic_clock_regression_latch_bypass-restored.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "bytes": 987,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/monotonic_clock_regression_latch_bypass-restored.stdout.txt",
+          "sha256": "9f177ed69cb94ec94a5931c5719df8c896c827695ba821527faa83fbb65f6076"
+        },
+        {
+          "bytes": 68748,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/mutation-report.json",
+          "sha256": "98d2a3eafecbeed978bc568b690d6cf19725aa9f34039d4d200e876bcff67f3d"
+        },
+        {
+          "bytes": 410,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/p6_capture_receipt_digest_binding_bypass-baseline.junit.xml",
+          "sha256": "6c0130fd66f963451787f9d7c4304e111642af7494a58de61e5a94f5fb27e5fc"
+        },
+        {
+          "bytes": 0,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/p6_capture_receipt_digest_binding_bypass-baseline.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "bytes": 1021,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/p6_capture_receipt_digest_binding_bypass-baseline.stdout.txt",
+          "sha256": "a14ff17afcad3838afd78e1b7129371f7866fcd8b29aaa8daeec552791203f4f"
+        },
+        {
+          "bytes": 1479,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/p6_capture_receipt_digest_binding_bypass-mutant.junit.xml",
+          "sha256": "97c4d4fd110253c577b8c3d589fcc6357ebfbde5eb8b2e6bfc49558a345ade90"
+        },
+        {
+          "bytes": 0,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/p6_capture_receipt_digest_binding_bypass-mutant.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "bytes": 1858,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/p6_capture_receipt_digest_binding_bypass-mutant.stdout.txt",
+          "sha256": "96c6c3175c587a0c4ec05e979750725c0bb72f2c30bf611ba6d6309b4656a501"
+        },
+        {
+          "bytes": 410,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/p6_capture_receipt_digest_binding_bypass-restored.junit.xml",
+          "sha256": "869ef441ece84efe2a90479f494828b917110c2ebfc0732c114b6be0eac1ead2"
+        },
+        {
+          "bytes": 0,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/p6_capture_receipt_digest_binding_bypass-restored.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "bytes": 1021,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/p6_capture_receipt_digest_binding_bypass-restored.stdout.txt",
+          "sha256": "8c806507cf67d1ad920da792f042e64930d34fdc48be5f55f87c8366e620cce8"
+        },
+        {
+          "bytes": 415,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/required_health_policy_binding_bypass-baseline.junit.xml",
+          "sha256": "97a8b7ff5c0acf5dfca33c2b82ff98dec411bea301dbe36ab8b5670c12f950d4"
+        },
+        {
+          "bytes": 0,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/required_health_policy_binding_bypass-baseline.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "bytes": 1042,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/required_health_policy_binding_bypass-baseline.stdout.txt",
+          "sha256": "9b78bdb0037af528f6a5304aafd8741d6f175912ecf4eabad42c4556f70ca80f"
+        },
+        {
+          "bytes": 1502,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/required_health_policy_binding_bypass-mutant.junit.xml",
+          "sha256": "9c7e090874d1b515eb07adee50214ff03d26a8232abcec09c27e40bab9a7c3b8"
+        },
+        {
+          "bytes": 0,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/required_health_policy_binding_bypass-mutant.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "bytes": 1904,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/required_health_policy_binding_bypass-mutant.stdout.txt",
+          "sha256": "174120b981c2235c2c6b8bbb75b898dd496781ccca5a26cc6e2d8d30156ad581"
+        },
+        {
+          "bytes": 415,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/required_health_policy_binding_bypass-restored.junit.xml",
+          "sha256": "1013486b27a0c903d03f4252fd330b0e04f309b537eaa5468d35ab46efe366ae"
+        },
+        {
+          "bytes": 0,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/required_health_policy_binding_bypass-restored.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "bytes": 1042,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/required_health_policy_binding_bypass-restored.stdout.txt",
+          "sha256": "9b6a4d240ea2baa311025119ae3baca6300686fa3a3665077be15b1e60f6dc61"
+        },
+        {
+          "bytes": 422,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/upload_attempt_receipt_eligibility_bypass-baseline.junit.xml",
+          "sha256": "a1bd3479e0118fa52d0e9ff29f4ce3826a5307bbc46848c5d404240b7cc249c7"
+        },
+        {
+          "bytes": 0,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/upload_attempt_receipt_eligibility_bypass-baseline.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "bytes": 1055,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/upload_attempt_receipt_eligibility_bypass-baseline.stdout.txt",
+          "sha256": "45f24bd029b7b44d895c8deb69e9d73f659035696b232b030e9b9641e7c5a042"
+        },
+        {
+          "bytes": 1513,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/upload_attempt_receipt_eligibility_bypass-mutant.junit.xml",
+          "sha256": "e051c6350925e9b597e4a16e6a0909b064f764f7cb2fd4e8d0d3c17fcc4aaeff"
+        },
+        {
+          "bytes": 0,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/upload_attempt_receipt_eligibility_bypass-mutant.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "bytes": 1925,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/upload_attempt_receipt_eligibility_bypass-mutant.stdout.txt",
+          "sha256": "16cb39415b4c9224e5ddf6538e1bd266b7ea0ed3efa8df07163eaff6dcd951a6"
+        },
+        {
+          "bytes": 422,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/upload_attempt_receipt_eligibility_bypass-restored.junit.xml",
+          "sha256": "8b721297672bc56b8cc0c8e87a438cfcb9b1bd5132a4effc79a4dd2e526a4cf2"
+        },
+        {
+          "bytes": 0,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/upload_attempt_receipt_eligibility_bypass-restored.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "bytes": 1055,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/upload_attempt_receipt_eligibility_bypass-restored.stdout.txt",
+          "sha256": "63857a2d1087e1935e5c69c72cbb52e82e484a7220cc4fcdad5201ae4b484d32"
+        },
+        {
+          "bytes": 4199,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/source_freeze.json",
+          "sha256": "c3ff18fa875f94ed83a0a42905aa1226d92177ccb2b05c0bc9f44cf7b7a49733"
+        }
+      ],
+      "manifest_entry_count": 695,
+      "manifest_path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/CP04_FINAL_HANDOFF_MANIFEST.json",
+      "manifest_prepublication_entry": {
+        "head": "3d6739aa419eecf0a1e941ab22276886dc58a6b8",
+        "parent": "aebf94ddf6d4da34532708b4d9648c22bdb2446e",
+        "tree": "e4966a20e6f64508bca1c6a3469a59486c986735"
+      },
+      "manifest_sha256": "97422f69f57e542dc38fef3d64ed4a3f0d8de17ceef41e2319663611a562f898",
+      "old_crosswalk_and_matrix_hashes_verified": {
+        "docs/M3/parallel/P7-alerts-notifications/REQUIREMENT_MATRIX.csv": "d8c09424a15dc5fc31eb03f366a1ec1894c9cf6fc1c6b78c97f312d2cfe84806",
+        "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/CP04_C01_C30_CROSSWALK.md": "4d8b1de90bb50fd2f8857d4af87b86d5bf437b39d5911a49f0d980e971dbbdab",
+        "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/CP04_P7_T01_T13_CROSSWALK.md": "6bff08bc8872771d6831924dfd33e0bdcc89821bb7f8ca08023eca53d064f5c9"
+      },
+      "tree": "76ec27d509cf23e24e6074370527ad69964084c9"
+    },
+    "qualification_runner": {
+      "bytes": 8920,
+      "path": "scripts/parallel/p7_alerts_notifications/run_tests.py",
+      "sha256": "d5d1ed41d27b706ab171cd5fe76b095d7dc2a12df52ccaaa2ee544fbb3f835a1"
+    },
+    "remaining_external_gates": {
+      "canonical_runtime": "NOT_QUALIFIED",
+      "cp04_c23_inference_and_disease": "NEGATIVE_INFERENCE_DISEASE_SEPARATION_EXERCISED; ACTUAL_INFERENCE_INTEROPERABILITY_UNQUALIFIED",
+      "cp04_c29_worker_client_independence": "DIRECT_BOUNDED_EVALUATION_EXERCISED; DEPLOYED_WORKER_CLIENT_INDEPENDENCE_UNQUALIFIED",
+      "cp04_independent_acceptance": "PENDING_INDEPENDENT_CENTRAL_REVIEW",
+      "cp05_central_live_operation": "NOT_STARTED_OR_AUTHORIZED",
+      "existing_database_migration": "NOT_QUALIFIED",
+      "p2_p4_g04_contracts": "PROPOSED",
+      "p6_authoritative_receipt_contract": "UNAVAILABLE",
+      "p7_t01_t13_full_control_acceptance": "NOT_CLAIMED",
+      "physical_qualification": "NOT_PERFORMED",
+      "production_authorization": "UNAVAILABLE"
+    },
+    "runtime": {
+      "implementation": "cpython",
+      "private_environment_outside_repository": true,
+      "python": "3.11.2",
+      "python_dontwritebytecode": true,
+      "python_executable": "/tmp/p7-cp03-bounded/venv/bin/python",
+      "rfc8785": "0.1.4",
+      "rfc8785_module": "/tmp/p7-cp03-bounded/venv/lib/python3.11/site-packages/rfc8785/__init__.py",
+      "rfc8785_wheel_sha256": "520d690b448ecf0703691c76e1a34a24ddcd4fc5bc41d589cb7c58ec651bcd48",
+      "sqlite": "3.40.1"
+    }
   },
   "raw_historical_logs_rewritten": false,
   "recovery_delta_applied": false,
@@ -5073,5 +6180,5 @@
     "schema_v1_refusal_without_migration": true
   },
   "staged_path_count_at_generation": 0,
-  "total_bytes": 3639297
+  "total_bytes": 4187287
 }

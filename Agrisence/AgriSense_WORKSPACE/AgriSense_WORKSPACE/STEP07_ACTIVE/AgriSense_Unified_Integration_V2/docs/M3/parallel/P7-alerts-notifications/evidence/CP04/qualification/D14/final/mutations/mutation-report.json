@@ -1,0 +1,287 @@
+{
+  "campaign_count": 2,
+  "campaign_selection": [
+    "trusted_scope_node_authorization_bypass",
+    "audible_mute_red_resolution_separation_bypass"
+  ],
+  "campaigns": [
+    {
+      "anchor": "        if node_id != identity.device_id:\n            raise MuteRefused(\"audible-mute target is unavailable in this scope\")",
+      "baseline": {
+        "command_argv": [
+          "/tmp/p7-cp03-bounded/venv/bin/python",
+          "scripts/parallel/p7_alerts_notifications/run_tests.py",
+          "--junit",
+          "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations/trusted_scope_node_authorization_bypass-baseline.junit.xml",
+          "--junit-suite",
+          "p7_alerts_notifications.cp04_mutation_trusted_scope_node_authorization_bypass_baseline",
+          "--test",
+          "test_cp04_indicators.CP04IndicatorAndCrossLaneTests.test_40_audible_mute_refuses_untrusted_scope_and_foreign_node"
+        ],
+        "command_shell_display": "PYTHONDONTWRITEBYTECODE=1 /tmp/p7-cp03-bounded/venv/bin/python scripts/parallel/p7_alerts_notifications/run_tests.py --junit /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations/trusted_scope_node_authorization_bypass-baseline.junit.xml --junit-suite p7_alerts_notifications.cp04_mutation_trusted_scope_node_authorization_bypass_baseline --test test_cp04_indicators.CP04IndicatorAndCrossLaneTests.test_40_audible_mute_refuses_untrusted_scope_and_foreign_node",
+        "junit": {
+          "bytes": 396,
+          "case_names": [
+            "test_40_audible_mute_refuses_untrusted_scope_and_foreign_node"
+          ],
+          "error_types": [],
+          "errors": 0,
+          "failure_messages": [],
+          "failure_types": [],
+          "failures": 0,
+          "sha256": "6a758f2378983b239797a289aa187395c47c10574efb06dcef62a2d9dc149e1e",
+          "skipped": 0,
+          "tests": 1
+        },
+        "process_exit_code": 0,
+        "runtime_seconds": 0.238445,
+        "stderr": {
+          "bytes": 0,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations/trusted_scope_node_authorization_bypass-baseline.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 981,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations/trusted_scope_node_authorization_bypass-baseline.stdout.txt",
+          "sha256": "de8620f1efd49e037f6f7f9c20b0e68619f4b19f46c97937c2bb047bd3a42f82"
+        }
+      },
+      "intended_assertion": "Only the trusted five-field scope and its authorized node may receive audible mute; a foreign-node target is refused.",
+      "mutant": {
+        "command_argv": [
+          "/tmp/p7-cp03-bounded/venv/bin/python",
+          "scripts/parallel/p7_alerts_notifications/run_tests.py",
+          "--junit",
+          "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations/trusted_scope_node_authorization_bypass-mutant.junit.xml",
+          "--junit-suite",
+          "p7_alerts_notifications.cp04_mutation_trusted_scope_node_authorization_bypass_mutant",
+          "--test",
+          "test_cp04_indicators.CP04IndicatorAndCrossLaneTests.test_40_audible_mute_refuses_untrusted_scope_and_foreign_node"
+        ],
+        "command_shell_display": "PYTHONDONTWRITEBYTECODE=1 /tmp/p7-cp03-bounded/venv/bin/python scripts/parallel/p7_alerts_notifications/run_tests.py --junit /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations/trusted_scope_node_authorization_bypass-mutant.junit.xml --junit-suite p7_alerts_notifications.cp04_mutation_trusted_scope_node_authorization_bypass_mutant --test test_cp04_indicators.CP04IndicatorAndCrossLaneTests.test_40_audible_mute_refuses_untrusted_scope_and_foreign_node",
+        "junit": {
+          "bytes": 1235,
+          "case_names": [
+            "test_40_audible_mute_refuses_untrusted_scope_and_foreign_node"
+          ],
+          "error_types": [],
+          "errors": 0,
+          "failure_messages": [
+            "Traceback (most recent call last):   File \"/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications/test_cp04_indicators.py\", line 1593, in test_40_audible_mute_refuses_untrusted_scope_and_foreign_node     with self.assertRaises(MuteRefused): AssertionError: MuteRefused not raised "
+          ],
+          "failure_types": [
+            "AssertionError"
+          ],
+          "failures": 1,
+          "sha256": "da72ae76d83c613068409605839afc7522a78ee38ff2dc1e2480572c4c323a2d",
+          "skipped": 0,
+          "tests": 1
+        },
+        "process_exit_code": 1,
+        "runtime_seconds": 0.241509,
+        "stderr": {
+          "bytes": 0,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations/trusted_scope_node_authorization_bypass-mutant.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 1707,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations/trusted_scope_node_authorization_bypass-mutant.stdout.txt",
+          "sha256": "889f517c102129cf884a9288c4c0b5387b2e46f4508323cd091005ff9771bbd3"
+        }
+      },
+      "mutant_failure_signature": "MuteRefused not raised",
+      "mutant_source_sha256": "110e9c8c8327818a3232305226300923df0ec21a674efd488e74da42ebadd9dd",
+      "name": "trusted_scope_node_authorization_bypass",
+      "original_source_sha256": "010316de81d16bd92c9afef32751fc88508bdcfdd96f0b2bf0b24ab299a36c38",
+      "replacement": "        if False and node_id != identity.device_id:\n            raise MuteRefused(\"audible-mute target is unavailable in this scope\")",
+      "restored": {
+        "command_argv": [
+          "/tmp/p7-cp03-bounded/venv/bin/python",
+          "scripts/parallel/p7_alerts_notifications/run_tests.py",
+          "--junit",
+          "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations/trusted_scope_node_authorization_bypass-restored.junit.xml",
+          "--junit-suite",
+          "p7_alerts_notifications.cp04_mutation_trusted_scope_node_authorization_bypass_restored",
+          "--test",
+          "test_cp04_indicators.CP04IndicatorAndCrossLaneTests.test_40_audible_mute_refuses_untrusted_scope_and_foreign_node"
+        ],
+        "command_shell_display": "PYTHONDONTWRITEBYTECODE=1 /tmp/p7-cp03-bounded/venv/bin/python scripts/parallel/p7_alerts_notifications/run_tests.py --junit /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations/trusted_scope_node_authorization_bypass-restored.junit.xml --junit-suite p7_alerts_notifications.cp04_mutation_trusted_scope_node_authorization_bypass_restored --test test_cp04_indicators.CP04IndicatorAndCrossLaneTests.test_40_audible_mute_refuses_untrusted_scope_and_foreign_node",
+        "junit": {
+          "bytes": 396,
+          "case_names": [
+            "test_40_audible_mute_refuses_untrusted_scope_and_foreign_node"
+          ],
+          "error_types": [],
+          "errors": 0,
+          "failure_messages": [],
+          "failure_types": [],
+          "failures": 0,
+          "sha256": "0ddc3a774b6c14e96484a87921e754ebc17404a45d64da56a65cd57efb30f2c3",
+          "skipped": 0,
+          "tests": 1
+        },
+        "process_exit_code": 0,
+        "runtime_seconds": 0.241074,
+        "stderr": {
+          "bytes": 0,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations/trusted_scope_node_authorization_bypass-restored.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 981,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations/trusted_scope_node_authorization_bypass-restored.stdout.txt",
+          "sha256": "b11069d02795ba31df32a94111fccc3119a1fe07ed6ffdc91724a5c73fe7d7b4"
+        }
+      },
+      "restored_source_sha256": "010316de81d16bd92c9afef32751fc88508bdcfdd96f0b2bf0b24ab299a36c38",
+      "status": "PASS_CAUSAL_ASSERTION_ONLY_AND_EXACT_RESTORE",
+      "target_node": "test_cp04_indicators.CP04IndicatorAndCrossLaneTests.test_40_audible_mute_refuses_untrusted_scope_and_foreign_node",
+      "test_source_sha256": "f3d0eff5fa4a3736a077846eb70e73b5a76d48febf20e8b1062ef19ca7e0c3ec"
+    },
+    {
+      "anchor": "        return state, state == \"RED_CRITICAL\" and not mute_active",
+      "baseline": {
+        "command_argv": [
+          "/tmp/p7-cp03-bounded/venv/bin/python",
+          "scripts/parallel/p7_alerts_notifications/run_tests.py",
+          "--junit",
+          "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations/audible_mute_red_resolution_separation_bypass-baseline.junit.xml",
+          "--junit-suite",
+          "p7_alerts_notifications.cp04_mutation_audible_mute_red_resolution_separation_bypass_baseline",
+          "--test",
+          "test_cp04_indicators.CP04IndicatorAndCrossLaneTests.test_04_audible_mute_is_separately_authorized_expiring_and_buzzer_only"
+        ],
+        "command_shell_display": "PYTHONDONTWRITEBYTECODE=1 /tmp/p7-cp03-bounded/venv/bin/python scripts/parallel/p7_alerts_notifications/run_tests.py --junit /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations/audible_mute_red_resolution_separation_bypass-baseline.junit.xml --junit-suite p7_alerts_notifications.cp04_mutation_audible_mute_red_resolution_separation_bypass_baseline --test test_cp04_indicators.CP04IndicatorAndCrossLaneTests.test_04_audible_mute_is_separately_authorized_expiring_and_buzzer_only",
+        "junit": {
+          "bytes": 411,
+          "case_names": [
+            "test_04_audible_mute_is_separately_authorized_expiring_and_buzzer_only"
+          ],
+          "error_types": [],
+          "errors": 0,
+          "failure_messages": [],
+          "failure_types": [],
+          "failures": 0,
+          "sha256": "34feb0418443108313aff9aa97417303f337b9588c6026ee388f7795960ebd24",
+          "skipped": 0,
+          "tests": 1
+        },
+        "process_exit_code": 0,
+        "runtime_seconds": 0.287312,
+        "stderr": {
+          "bytes": 0,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations/audible_mute_red_resolution_separation_bypass-baseline.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 1014,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations/audible_mute_red_resolution_separation_bypass-baseline.stdout.txt",
+          "sha256": "b89ec36cc767bd668c0b38015b62a52198c9d6b9a29c9ab23f3ebb1d0b09d158"
+        }
+      },
+      "intended_assertion": "Mute suppresses only buzzer intent: the projected state stays RED_CRITICAL, while the separate same-episode CP02 status read remains ACTIVE.",
+      "mutant": {
+        "command_argv": [
+          "/tmp/p7-cp03-bounded/venv/bin/python",
+          "scripts/parallel/p7_alerts_notifications/run_tests.py",
+          "--junit",
+          "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations/audible_mute_red_resolution_separation_bypass-mutant.junit.xml",
+          "--junit-suite",
+          "p7_alerts_notifications.cp04_mutation_audible_mute_red_resolution_separation_bypass_mutant",
+          "--test",
+          "test_cp04_indicators.CP04IndicatorAndCrossLaneTests.test_04_audible_mute_is_separately_authorized_expiring_and_buzzer_only"
+        ],
+        "command_shell_display": "PYTHONDONTWRITEBYTECODE=1 /tmp/p7-cp03-bounded/venv/bin/python scripts/parallel/p7_alerts_notifications/run_tests.py --junit /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations/audible_mute_red_resolution_separation_bypass-mutant.junit.xml --junit-suite p7_alerts_notifications.cp04_mutation_audible_mute_red_resolution_separation_bypass_mutant --test test_cp04_indicators.CP04IndicatorAndCrossLaneTests.test_04_audible_mute_is_separately_authorized_expiring_and_buzzer_only",
+        "junit": {
+          "bytes": 1450,
+          "case_names": [
+            "test_04_audible_mute_is_separately_authorized_expiring_and_buzzer_only"
+          ],
+          "error_types": [],
+          "errors": 0,
+          "failure_messages": [
+            "Traceback (most recent call last):   File \"/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications/test_cp04_indicators.py\", line 527, in test_04_audible_mute_is_separately_authorized_expiring_and_buzzer_only     self.assertEqual(muted.indicator_state, \"RED_CRITICAL\") AssertionError: 'GREEN_HEALTHY' != 'RED_CRITICAL' - GREEN_HEALTHY + RED_CRITICAL  "
+          ],
+          "failure_types": [
+            "AssertionError"
+          ],
+          "failures": 1,
+          "sha256": "cc60b44b8ee3b1a7cfb3a16aaecb9adba041c3fd4e9e72b9c13e4f5cb27e8aaf",
+          "skipped": 0,
+          "tests": 1
+        },
+        "process_exit_code": 1,
+        "runtime_seconds": 0.325968,
+        "stderr": {
+          "bytes": 0,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations/audible_mute_red_resolution_separation_bypass-mutant.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 1828,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations/audible_mute_red_resolution_separation_bypass-mutant.stdout.txt",
+          "sha256": "95e0249a38b7765d3b1d42e52fec8a8950c95971cf98b8c85f385a76500b847c"
+        }
+      },
+      "mutant_failure_signature": "'GREEN_HEALTHY' != 'RED_CRITICAL'",
+      "mutant_source_sha256": "f28597325c9fa7aafc20f16d16ca580ab545ce07a74e4b10132f150880e154be",
+      "name": "audible_mute_red_resolution_separation_bypass",
+      "original_source_sha256": "010316de81d16bd92c9afef32751fc88508bdcfdd96f0b2bf0b24ab299a36c38",
+      "replacement": "        return (\"GREEN_HEALTHY\" if mute_active else state), state == \"RED_CRITICAL\" and not mute_active",
+      "restored": {
+        "command_argv": [
+          "/tmp/p7-cp03-bounded/venv/bin/python",
+          "scripts/parallel/p7_alerts_notifications/run_tests.py",
+          "--junit",
+          "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations/audible_mute_red_resolution_separation_bypass-restored.junit.xml",
+          "--junit-suite",
+          "p7_alerts_notifications.cp04_mutation_audible_mute_red_resolution_separation_bypass_restored",
+          "--test",
+          "test_cp04_indicators.CP04IndicatorAndCrossLaneTests.test_04_audible_mute_is_separately_authorized_expiring_and_buzzer_only"
+        ],
+        "command_shell_display": "PYTHONDONTWRITEBYTECODE=1 /tmp/p7-cp03-bounded/venv/bin/python scripts/parallel/p7_alerts_notifications/run_tests.py --junit /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations/audible_mute_red_resolution_separation_bypass-restored.junit.xml --junit-suite p7_alerts_notifications.cp04_mutation_audible_mute_red_resolution_separation_bypass_restored --test test_cp04_indicators.CP04IndicatorAndCrossLaneTests.test_04_audible_mute_is_separately_authorized_expiring_and_buzzer_only",
+        "junit": {
+          "bytes": 411,
+          "case_names": [
+            "test_04_audible_mute_is_separately_authorized_expiring_and_buzzer_only"
+          ],
+          "error_types": [],
+          "errors": 0,
+          "failure_messages": [],
+          "failure_types": [],
+          "failures": 0,
+          "sha256": "11393381e446d463aeb684b8dbf08bf88dc8931f99cdeb7bd6b28421e3d07c6c",
+          "skipped": 0,
+          "tests": 1
+        },
+        "process_exit_code": 0,
+        "runtime_seconds": 0.301316,
+        "stderr": {
+          "bytes": 0,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations/audible_mute_red_resolution_separation_bypass-restored.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 1014,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations/audible_mute_red_resolution_separation_bypass-restored.stdout.txt",
+          "sha256": "9ffe8dba2ec98e4c75fc0271e7809a2213c89a9d864f3eeaabbb73e1163633a6"
+        }
+      },
+      "restored_source_sha256": "010316de81d16bd92c9afef32751fc88508bdcfdd96f0b2bf0b24ab299a36c38",
+      "status": "PASS_CAUSAL_ASSERTION_ONLY_AND_EXACT_RESTORE",
+      "target_node": "test_cp04_indicators.CP04IndicatorAndCrossLaneTests.test_04_audible_mute_is_separately_authorized_expiring_and_buzzer_only",
+      "test_source_sha256": "f3d0eff5fa4a3736a077846eb70e73b5a76d48febf20e8b1062ef19ca7e0c3ec"
+    }
+  ],
+  "campaigns_available": 10,
+  "campaigns_passed": 2,
+  "overall_status": "PASS",
+  "runtime_python_executable": "/tmp/p7-cp03-bounded/venv/bin/python",
+  "runtime_python_version": "3.11.2",
+  "schema": "p7-cp04-causal-mutation-report/1",
+  "source_path": "scripts/parallel/p7_alerts_notifications/cp04_indicators.py",
+  "source_sha256_after_all_restores": "010316de81d16bd92c9afef32751fc88508bdcfdd96f0b2bf0b24ab299a36c38",
+  "test_source_path": "tests/parallel/p7_alerts_notifications/test_cp04_indicators.py",
+  "test_source_sha256": "f3d0eff5fa4a3736a077846eb70e73b5a76d48febf20e8b1062ef19ca7e0c3ec"
+}

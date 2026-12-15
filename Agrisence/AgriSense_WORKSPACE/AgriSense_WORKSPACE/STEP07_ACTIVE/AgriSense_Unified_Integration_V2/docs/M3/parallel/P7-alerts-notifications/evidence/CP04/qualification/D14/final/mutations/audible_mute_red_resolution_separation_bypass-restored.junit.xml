@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="p7_alerts_notifications.cp04_mutation_audible_mute_red_resolution_separation_bypass_restored" tests="1" failures="0" errors="0" skipped="0" time="0.037241">
+  <testcase classname="test_cp04_indicators.CP04IndicatorAndCrossLaneTests" name="test_04_audible_mute_is_separately_authorized_expiring_and_buzzer_only" time="0.037241">
+  </testcase>
+</testsuite>

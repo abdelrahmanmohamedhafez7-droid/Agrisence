@@ -1,0 +1,141 @@
+{
+  "arena_session_date_utc": "2026-12-14",
+  "causal_mutation_report": {
+    "bytes": 19478,
+    "campaign_names": [
+      "trusted_scope_node_authorization_bypass",
+      "audible_mute_red_resolution_separation_bypass"
+    ],
+    "campaigns": 2,
+    "campaigns_passed": 2,
+    "overall_status": "PASS",
+    "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations/mutation-report.json",
+    "sha256": "902f5dad0ed9ab69086ffcd15c66d12425335e17177c56ca00f3054841a211f0",
+    "source_sha256_after_all_restores": "010316de81d16bd92c9afef32751fc88508bdcfdd96f0b2bf0b24ab299a36c38",
+    "test_source_sha256": "f3d0eff5fa4a3736a077846eb70e73b5a76d48febf20e8b1062ef19ca7e0c3ec"
+  },
+  "checkpoint": "P7_CP04_FINAL_CONTROL_TRACEABILITY_CLOSURE",
+  "complete_dynamic_regression": {
+    "bytes": 26949,
+    "command": "PYTHONDONTWRITEBYTECODE=1 /tmp/p7-cp03-bounded/venv/bin/python scripts/parallel/p7_alerts_notifications/run_tests.py --group complete --junit docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/complete-regression.junit.xml --junit-suite p7_alerts_notifications.directive14_complete_dynamic_regression",
+    "command_file": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/complete-regression-command.txt",
+    "command_runtime_seconds": 5.678104,
+    "errors": 0,
+    "failures": 0,
+    "junit_suite_runtime_seconds": 5.375002,
+    "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/complete-regression.junit.xml",
+    "process_exit_code": 0,
+    "sha256": "d7425b5b4dc8e451155a9cd8ff5c10d206e7b0f302c8542aa6ee027da43b5c17",
+    "skipped": 0,
+    "stderr_log": {
+      "bytes": 0,
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/complete-regression.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout_log": {
+      "bytes": 29480,
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/complete-regression.log",
+      "sha256": "65a2a5419c41d32ed6f4032ffe7a50ac36254fa56ed7279fc430e51916abf6d7"
+    },
+    "tests": 158
+  },
+  "directive": 14,
+  "focused_cp04": {
+    "bytes": 8359,
+    "command": "PYTHONDONTWRITEBYTECODE=1 /tmp/p7-cp03-bounded/venv/bin/python scripts/parallel/p7_alerts_notifications/run_tests.py --test test_cp04_indicators --junit docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/focused-cp04.junit.xml --junit-suite p7_alerts_notifications.directive14_cp04_focused",
+    "command_file": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/focused-cp04-command.txt",
+    "command_runtime_seconds": 2.124374,
+    "errors": 0,
+    "failures": 0,
+    "junit_suite_runtime_seconds": 1.873143,
+    "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/focused-cp04.junit.xml",
+    "process_exit_code": 0,
+    "sha256": "cd87420282d116a249d58f05edede5d277be8f472fd0cfb572ea2ca696e1317b",
+    "skipped": 0,
+    "stderr_log": {
+      "bytes": 0,
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/focused-cp04.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout_log": {
+      "bytes": 9664,
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/focused-cp04.log",
+      "sha256": "adc5bcd2a38156d017d47a65e7313f98c2e419da9d298d91bca2331a9dac9a20"
+    },
+    "tests": 44
+  },
+  "freeze_boundary": "cp04_indicators.py, test_cp04_indicators.py, and cp04_mutation_probe.py are the frozen CP04 behavior/test/mutation subject. cp04_manifest.py is an evidence-packaging tool, not part of the behavior/test subject; it is separately inventoried in the handoff manifest.",
+  "frozen_sources": [
+    {
+      "bytes": 154430,
+      "lines": 2922,
+      "path": "scripts/parallel/p7_alerts_notifications/cp04_indicators.py",
+      "sha256": "010316de81d16bd92c9afef32751fc88508bdcfdd96f0b2bf0b24ab299a36c38"
+    },
+    {
+      "bytes": 90293,
+      "lines": 1766,
+      "path": "tests/parallel/p7_alerts_notifications/test_cp04_indicators.py",
+      "sha256": "f3d0eff5fa4a3736a077846eb70e73b5a76d48febf20e8b1062ef19ca7e0c3ec"
+    },
+    {
+      "bytes": 16668,
+      "lines": 287,
+      "path": "scripts/parallel/p7_alerts_notifications/cp04_mutation_probe.py",
+      "sha256": "2231e6d337dbca2eebe772e122e273b30500101b25d2655b62a32f65fe43c184"
+    }
+  ],
+  "observed_at_sandbox_utc": "2026-12-15T15:32:53Z",
+  "published_d13_candidate": {
+    "head": "14a44313251e5cfb2ac00e548bca114ee672b403",
+    "historical_evidence": {
+      "causal_mutations": 8,
+      "complete_tests": 153,
+      "focused_tests": 39,
+      "status": "PRESERVED_HISTORICAL_NOT_FRESH_D14"
+    },
+    "manifest_entry_count": 695,
+    "manifest_path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/CP04_FINAL_HANDOFF_MANIFEST.json",
+    "manifest_sha256": "97422f69f57e542dc38fef3d64ed4a3f0d8de17ceef41e2319663611a562f898",
+    "tree": "76ec27d509cf23e24e6074370527ad69964084c9"
+  },
+  "qualification_harness": {
+    "complete_command": "PYTHONDONTWRITEBYTECODE=1 /tmp/p7-cp03-bounded/venv/bin/python scripts/parallel/p7_alerts_notifications/run_tests.py --group complete --junit docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/complete-regression.junit.xml --junit-suite p7_alerts_notifications.directive14_complete_dynamic_regression",
+    "focused_command": "PYTHONDONTWRITEBYTECODE=1 /tmp/p7-cp03-bounded/venv/bin/python scripts/parallel/p7_alerts_notifications/run_tests.py --test test_cp04_indicators --junit docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/focused-cp04.junit.xml --junit-suite p7_alerts_notifications.directive14_cp04_focused",
+    "mutation_command": "PYTHONDONTWRITEBYTECODE=1 /tmp/p7-cp03-bounded/venv/bin/python scripts/parallel/p7_alerts_notifications/cp04_mutation_probe.py --python /tmp/p7-cp03-bounded/venv/bin/python --evidence docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations --campaign trusted_scope_node_authorization_bypass --campaign audible_mute_red_resolution_separation_bypass",
+    "runner": {
+      "bytes": 8920,
+      "path": "scripts/parallel/p7_alerts_notifications/run_tests.py",
+      "sha256": "d5d1ed41d27b706ab171cd5fe76b095d7dc2a12df52ccaaa2ee544fbb3f835a1"
+    },
+    "runtime": {
+      "implementation": "cpython",
+      "openssl": "OpenSSL 3.0.20 7 Apr 2026",
+      "private_environment_outside_repository": true,
+      "python": "3.11.2",
+      "python_dontwritebytecode": true,
+      "python_executable": "/tmp/p7-cp03-bounded/venv/bin/python",
+      "rfc8785": "0.1.4",
+      "rfc8785_module": "/tmp/p7-cp03-bounded/venv/lib/python3.11/site-packages/rfc8785/__init__.py",
+      "rfc8785_wheel_sha256": "520d690b448ecf0703691c76e1a34a24ddcd4fc5bc41d589cb7c58ec651bcd48",
+      "sqlite": "3.40.1"
+    }
+  },
+  "qualification_limits": {
+    "central_integration": false,
+    "cp04_independent_acceptance": "PENDING_INDEPENDENT_CENTRAL_REVIEW",
+    "cp05_started": false,
+    "gpio_or_physical_actuation": false,
+    "live_provider_or_notification_route": false,
+    "p7_t01_t13_full_control_acceptance": false,
+    "production_or_physical_qualification": false,
+    "synthetic_candidate_only": true
+  },
+  "schema": "p7-cp04-directive14-source-freeze/1",
+  "source_change_classification": {
+    "complete_dynamic_regression_rerun_after_restoration": true,
+    "mutation_probe_changed": true,
+    "production_indicator_source_changed": false,
+    "test_source_changed": true
+  }
+}

@@ -1,4 +1,4 @@
-"""Eight CP04 fail/mutate/assertion-fail/exact-restore causal campaigns."""
+"""CP04 fail/mutate/assertion-fail/exact-restore causal campaigns."""
 from __future__ import annotations
 
 import argparse
@@ -9,11 +9,13 @@ from pathlib import Path
 import shlex
 import subprocess
 import sys
+import time
 import xml.etree.ElementTree as ET
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 SOURCE = HERE / "cp04_indicators.py"
+TEST_SOURCE = ROOT / "tests/parallel/p7_alerts_notifications/test_cp04_indicators.py"
 RUNNER = HERE / "run_tests.py"
 DEFAULT_EVIDENCE = ROOT / "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/mutations"
 
@@ -74,6 +76,22 @@ CAMPAIGNS = (
         "mutant": "        if False:  # mutant accepts every retained proposal outcome\n",
         "assertion": "A separate synthetic receipt cannot be admitted from RESERVED, POSSIBLY_HANDED_OFF, or definite-refusal attempt history.",
     },
+    {
+        "name": "trusted_scope_node_authorization_bypass",
+        "node": "test_cp04_indicators.CP04IndicatorAndCrossLaneTests.test_40_audible_mute_refuses_untrusted_scope_and_foreign_node",
+        "anchor": "        if node_id != identity.device_id:\n            raise MuteRefused(\"audible-mute target is unavailable in this scope\")",
+        "mutant": "        if False and node_id != identity.device_id:\n            raise MuteRefused(\"audible-mute target is unavailable in this scope\")",
+        "assertion": "Only the trusted five-field scope and its authorized node may receive audible mute; a foreign-node target is refused.",
+        "mutant_failure_signature": "MuteRefused not raised",
+    },
+    {
+        "name": "audible_mute_red_resolution_separation_bypass",
+        "node": "test_cp04_indicators.CP04IndicatorAndCrossLaneTests.test_04_audible_mute_is_separately_authorized_expiring_and_buzzer_only",
+        "anchor": "        return state, state == \"RED_CRITICAL\" and not mute_active",
+        "mutant": "        return (\"GREEN_HEALTHY\" if mute_active else state), state == \"RED_CRITICAL\" and not mute_active",
+        "assertion": "Mute suppresses only buzzer intent: the projected state stays RED_CRITICAL, while the separate same-episode CP02 status read remains ACTIVE.",
+        "mutant_failure_signature": "'GREEN_HEALTHY' != 'RED_CRITICAL'",
+    },
 )
 
 
@@ -90,6 +108,7 @@ def _junit_summary(path: Path) -> dict:
         "errors": int(root.attrib.get("errors", "0")),
         "skipped": int(root.attrib.get("skipped", "0")),
         "failure_types": [node.attrib.get("type", "") for case in cases for node in case.findall("failure")],
+        "failure_messages": [node.attrib.get("message", "") for case in cases for node in case.findall("failure")],
         "error_types": [node.attrib.get("type", "") for case in cases for node in case.findall("error")],
         "case_names": [case.attrib.get("name", "") for case in cases],
         "bytes": path.stat().st_size,
@@ -108,10 +127,12 @@ def _run_node(*, python: str, evidence: Path, campaign: dict, phase: str) -> dic
     ]
     environment = os.environ.copy()
     environment["PYTHONDONTWRITEBYTECODE"] = "1"
+    started = time.monotonic()
     completed = subprocess.run(
         command, cwd=ROOT, env=environment,
         stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False,
     )
+    elapsed_seconds = time.monotonic() - started
     stdout_path.write_bytes(completed.stdout)
     stderr_path.write_bytes(completed.stderr)
     if not junit.is_file():
@@ -120,6 +141,7 @@ def _run_node(*, python: str, evidence: Path, campaign: dict, phase: str) -> dic
         "command_argv": command,
         "command_shell_display": "PYTHONDONTWRITEBYTECODE=1 " + shlex.join(command),
         "process_exit_code": completed.returncode,
+        "runtime_seconds": round(elapsed_seconds, 6),
         "stdout": {"path": str(stdout_path.relative_to(ROOT)),
                    "bytes": len(completed.stdout), "sha256": _sha256(completed.stdout)},
         "stderr": {"path": str(stderr_path.relative_to(ROOT)),
@@ -142,21 +164,37 @@ def _expect_assertion_failure(result: dict, campaign: dict) -> None:
             or summary["failures"] != 1 or summary["errors"] != 0 or summary["skipped"] != 0
             or summary["failure_types"] != ["AssertionError"]
             or summary["error_types"]
+            or len(summary["failure_messages"]) != 1
+            or (campaign.get("mutant_failure_signature") is not None
+                and campaign["mutant_failure_signature"] not in summary["failure_messages"][0])
             or not any(target_name in item for item in summary["case_names"])):
         raise RuntimeError(f"{campaign['name']} did not cause one intended assertion-only failure: {result}")
 
 
-def run(python: str, evidence: Path) -> dict:
+def run(python: str, evidence: Path, campaign_names: list[str] | None = None) -> dict:
     evidence.mkdir(parents=True, exist_ok=True)
-    if not SOURCE.resolve().is_relative_to(ROOT.resolve()):
-        raise RuntimeError("CP04 source escaped the active repository root")
+    if (not SOURCE.resolve().is_relative_to(ROOT.resolve())
+            or not TEST_SOURCE.resolve().is_relative_to(ROOT.resolve())):
+        raise RuntimeError("CP04 mutation subject escaped the active repository root")
+    test_original = TEST_SOURCE.read_bytes()
+    test_source_sha = _sha256(test_original)
+    if campaign_names is None:
+        selected = CAMPAIGNS
+    else:
+        requested = set(campaign_names)
+        known = {campaign["name"] for campaign in CAMPAIGNS}
+        if not requested or requested.difference(known) or len(requested) != len(campaign_names):
+            raise RuntimeError(f"invalid or repeated campaign selection: {campaign_names}")
+        selected = tuple(campaign for campaign in CAMPAIGNS if campaign["name"] in requested)
     original = SOURCE.read_bytes()
     original_sha = _sha256(original)
     original_text = original.decode("utf-8", "strict")
     records = []
-    for campaign in CAMPAIGNS:
+    for campaign in selected:
         if SOURCE.read_bytes() != original:
             raise RuntimeError("CP04 source was not exactly restored before a campaign")
+        if TEST_SOURCE.read_bytes() != test_original:
+            raise RuntimeError("CP04 test source changed during the mutation campaigns")
         if original_text.count(campaign["anchor"]) != 1:
             raise RuntimeError(
                 f"{campaign['name']}: mutation anchor count is "
@@ -184,10 +222,14 @@ def run(python: str, evidence: Path) -> dict:
                 raise RuntimeError(f"{campaign['name']}: source bytes did not restore exactly")
         restored_result = _run_node(python=python, evidence=evidence, campaign=campaign, phase="restored")
         _expect_pass(restored_result, campaign["name"] + " restored")
+        if TEST_SOURCE.read_bytes() != test_original:
+            raise RuntimeError("CP04 test source bytes changed during a mutation campaign")
         records.append({
             "name": campaign["name"],
             "target_node": campaign["node"],
             "intended_assertion": campaign["assertion"],
+            "mutant_failure_signature": campaign.get("mutant_failure_signature"),
+            "test_source_sha256": test_source_sha,
             "anchor": campaign["anchor"],
             "replacement": campaign["mutant"],
             "original_source_sha256": original_sha,
@@ -205,10 +247,14 @@ def run(python: str, evidence: Path) -> dict:
         "runtime_python_version": sys.version.split()[0],
         "source_path": str(SOURCE.relative_to(ROOT)),
         "source_sha256_after_all_restores": _sha256(SOURCE.read_bytes()),
+        "test_source_path": str(TEST_SOURCE.relative_to(ROOT)),
+        "test_source_sha256": _sha256(TEST_SOURCE.read_bytes()),
         "campaign_count": len(records),
         "campaigns_passed": len(records),
+        "campaign_selection": [item["name"] for item in selected],
+        "campaigns_available": len(CAMPAIGNS),
         "campaigns": records,
-        "overall_status": "PASS" if len(records) == len(CAMPAIGNS) else "FAIL",
+        "overall_status": "PASS" if len(records) == len(selected) else "FAIL",
     }
     report_path = evidence / "mutation-report.json"
     report_path.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
@@ -225,10 +271,12 @@ def main(argv: list[str] | None = None) -> int:
                         help="verified private bounded qualification interpreter")
     parser.add_argument("--evidence", type=Path, default=DEFAULT_EVIDENCE,
                         help="CP04 mutation evidence directory under the active docs tree")
+    parser.add_argument("--campaign", action="append", dest="campaigns",
+                        help="run only this named campaign; repeat for a finite selection")
     args = parser.parse_args(argv)
     evidence = args.evidence if args.evidence.is_absolute() else ROOT / args.evidence
     try:
-        report = run(args.python, evidence)
+        report = run(args.python, evidence, args.campaigns)
     except Exception as exc:
         print(f"CP04_MUTATION_DRIVER_FAILURE={type(exc).__name__}: {exc}", file=sys.stderr)
         return 1

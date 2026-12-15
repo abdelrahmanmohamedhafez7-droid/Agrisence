@@ -1,3 +1,31 @@
+# P7 G04 Alerts & Notifications — Directive 14 CP04 traceability-closure status
+
+**Checkpoint:** `P7_CP04_FINAL_CONTROL_TRACEABILITY_CLOSURE`
+
+**Status:** D14 semantic crosswalks and the 75-row requirement matrix are locally verified. The D14 evidence envelope contains 44/44 focused CP04 tests, 158/158 dynamically discovered regression tests, two additional causal mutation campaigns, and a verified 727-entry handoff manifest. CP04 remains a bounded synthetic candidate pending Independent Central review. The manifest is local/prepublication only: no commit, push, or publication was performed.
+
+**As-of:** 2026-12-14 UTC (Arena session date). Sandbox observations use their recorded 2026-12-15 timestamps; no evidence was re-dated.
+
+**Execution branch/ref:** `arena/f1a30657-agrisence` / `refs/heads/arena/f1a30657-agrisence`. The published D13 candidate `14a44313251e5cfb2ac00e548bca114ee672b403` remains the immutable base/ancestor; D14 working changes are uncommitted.
+
+**Authenticated prepublication refs:** execution `14a44313251e5cfb2ac00e548bca114ee672b403`; official P7 `aebf94ddf6d4da34532708b4d9648c22bdb2446e`; main `d80f903eb4d980c8e21d64447c31fc904f860a86`. The authenticated readback and timestamp are embedded in the local D14 manifest.
+
+**Accepted baseline:** CP03 `ACCEPTED_BOUNDED` at head `aebf94ddf6d4da34532708b4d9648c22bdb2446e`, tree `31ab7318f50d58f42d1148df88b0121328fc33bf`. The local `evidence/CP03/INDEPENDENT_CENTRAL_ACCEPTANCE.json` is a hash-checked transcription of supplied bounded facts, not itself an independent decision.
+
+**Official P7 hold:** `refs/heads/parallel/p7-g04-alerts-notifications` remains at accepted CP03; `main` is unchanged. No publication occurred; any future publication remains scoped to the existing execution ref.
+
+**D14 evidence:** CP04 focused **44/44**, dynamically discovered complete regression **158/158**, and two additional causal campaigns **2/2**, all with zero failures/errors/skips and exit 0. D14 source freeze, JUnit, command/log, mutation report, and qualification records are under `evidence/CP04/qualification/D14/final/`. The published D13 results (**39/39**, **153/153**, **8/8**) remain historical and byte-preserved; they are not represented as D14 evidence.
+
+**Traceability:** CP04-C01–C30 are mapped to local predicates and actual test nodes in `evidence/CP04/CP04_C01_C30_CROSSWALK.md`; P7-T01–T13 remain partial candidate seams in `evidence/CP04/CP04_P7_T01_T13_CROSSWALK.md`. `REQUIREMENT_MATRIX.csv` contains 30 CP04 and 13 P7-T D14 evidence mappings. CP04 acceptance and P7-T full-control acceptance are not claimed.
+
+**Manifest/current pointer:** `evidence/CP04/CP04_FINAL_HANDOFF_MANIFEST.json`, sidecar `CP04_FINAL_HANDOFF_MANIFEST_SHA256.txt`, pointer `CURRENT_HANDOFF_MANIFEST.json`, and verifier receipt `CP04_MANIFEST_VERIFICATION.json`. The CP03 pointer and historical evidence remain separate and unchanged; both R1 recovery patch sidecars are identity-checked, preserved, unstaged, and excluded from the CP04 payload.
+
+**Limitations/non-claims:** synthetic candidate only; CP04 acceptance remains pending Independent Central review. P2/P4 G04 materials remain proposals; P6's authoritative receipt contract, production authority, migration, canonical runtime, and physical qualification are unestablished/not qualified. No P7-T full-control acceptance, production operation, CP05, Central integration, live provider/notification route, GPIO, or physical actuation is claimed or started.
+
+## Historical Directive 13 status snapshot (retained, not current)
+
+The following top-level status was the point-in-time D13 candidate record. Its historical counts, identities, and scope are retained as authored; the current D14 record above supersedes it for the local worktree.
+
 # P7 G04 Alerts & Notifications — Directive 13 CP04 finite-closure status
 
 **Checkpoint:** `P7_CP04_FINAL_FINITE_CLOSURE`
@@ -26,7 +54,7 @@
 
 ## Historical CP03-R1 status snapshot (retained, not current)
 
-The following CP03-R1 status narrative is preserved as history. Current CP03 acceptance, CP04 qualification, and publication status are stated in the Directive 13 summary above and in the CP04 evidence envelope.
+The following CP03-R1 status narrative is preserved as history. Current CP03 acceptance, CP04 qualification, and local publication status are stated in the Directive 14 summary above and in the CP04 evidence envelope.
 
 # P7 G04 Alerts & Notifications — CP03-R1 bounded candidate status
 

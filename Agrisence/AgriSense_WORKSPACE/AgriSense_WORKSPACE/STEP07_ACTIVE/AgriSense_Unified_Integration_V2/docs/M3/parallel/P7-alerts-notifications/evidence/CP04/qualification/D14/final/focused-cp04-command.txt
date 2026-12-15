@@ -1,0 +1,3 @@
+PYTHONDONTWRITEBYTECODE=1 /tmp/p7-cp03-bounded/venv/bin/python scripts/parallel/p7_alerts_notifications/run_tests.py --test test_cp04_indicators --junit docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/focused-cp04.junit.xml --junit-suite p7_alerts_notifications.directive14_cp04_focused
+EXIT_CODE=0
+ELAPSED_SECONDS=2.124374

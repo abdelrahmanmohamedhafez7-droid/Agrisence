@@ -426,11 +426,14 @@ class CP04IndicatorAndCrossLaneTests(unittest.TestCase):
             now, required_components=("camera", "inference", "lifecycle"),
             component_states={"camera": "HEALTHY", "inference": "HEALTHY"},
         )
+        future = self._health(
+            now, observed_at=cp03_ts(1), fresh_until=cp03_ts(31),
+        )
         stale = self._health(now, fresh_until=now)
         unknown = self._health(now, liveness_state="UNKNOWN", freshness_state="UNKNOWN")
         inhibited = self._health(now, inhibited=True)
         offline = self._health(now, network_available=False)
-        for snapshot in (missing, stale, unknown, inhibited, offline):
+        for snapshot in (missing, future, stale, unknown, inhibited, offline):
             with self.subTest(snapshot=snapshot.snapshot_id, states=dict(snapshot.component_states)):
                 result = self._evaluate(now, health=snapshot)
                 self.assertEqual(result.indicator_state, "RED_UNAVAILABLE")
@@ -524,6 +527,12 @@ class CP04IndicatorAndCrossLaneTests(unittest.TestCase):
         self.assertEqual(muted.indicator_state, "RED_CRITICAL")
         self.assertTrue(muted.mute_active)
         self.assertFalse(muted.audible_intent)
+        still_active = self.cp02.get_incident(
+            snapshot.incident_id, snapshot.episode_id,
+            trusted_scope=self.trusted, caller_scope_claims=self.claims,
+        )
+        self.assertEqual(still_active.status, "ACTIVE")
+        self.assertEqual(still_active.episode_id, snapshot.episode_id)
         expired = self._evaluate(mute_until, incidents=(snapshot,))
         self.assertEqual(expired.indicator_state, "RED_CRITICAL")
         self.assertFalse(expired.mute_active)
@@ -653,11 +662,14 @@ class CP04IndicatorAndCrossLaneTests(unittest.TestCase):
         self.assertFalse(projections[0].alert_status_effect)
         self.assertFalse(receipt.delivery_confirmed)
 
-        # CP03's separate synthetic recipient confirmation is not a P4 camera
-        # receipt and cannot create a yellow indicator by implication.
+        # `inference=HEALTHY` is component availability, not a model result;
+        # neither that status nor CP03 delivery confirmation is a P6 receipt.
+        inference_health = self._health(cp03_ts(5))
+        self.assertEqual(inference_health.component_states["inference"], "HEALTHY")
         cp03_only = self._evaluate(
-            cp03_ts(5), incidents=(resolved,), notifications=(view,),
-            receipts=receipts, confirmations=confirmations, attempts=attempts,
+            cp03_ts(5), incidents=(resolved,), health=inference_health,
+            notifications=(view,), receipts=receipts,
+            confirmations=confirmations, attempts=attempts,
         )
         self.assertEqual(cp03_only.indicator_state, "GREEN_HEALTHY")
         self.assertIsNone(cp03_only.notice_token)
@@ -671,6 +683,7 @@ class CP04IndicatorAndCrossLaneTests(unittest.TestCase):
         )
         self.assertEqual(intent.indicator_state, "YELLOW_NOTICE")
         self.assertEqual(intent.reason_code, "P6_SYNTHETIC_RECEIPT_FIXTURE")
+        self.assertEqual(YELLOW_DURATION_SECONDS, 2)
         self.assertEqual(intent.notice_started_at, cp03_ts(4))
         self.assertEqual(intent.notice_until, cp03_ts(4 + YELLOW_DURATION_SECONDS))
         self.assertFalse(intent.audible_intent)
@@ -868,7 +881,6 @@ class CP04IndicatorAndCrossLaneTests(unittest.TestCase):
             now, health=optional_snapshot, required_health_policy=optional_policy,
         )
         self.assertEqual(optional_result.indicator_state, "GREEN_HEALTHY")
-
         incomplete = self._health(
             now, policy=optional_policy,
             component_states={"lifecycle": "HEALTHY", "camera": "UNAVAILABLE"},
@@ -880,6 +892,22 @@ class CP04IndicatorAndCrossLaneTests(unittest.TestCase):
         self.assertEqual(incomplete_result.reason_code, "HEALTH_COMPONENT_SET_INCOMPLETE")
         self.assertEqual(optional_policy.version, self.health_policy.version)
         self.assertNotEqual(optional_policy.fingerprint_sha256, self.health_policy.fingerprint_sha256)
+
+        active = self._open_incident("optional-camera-inference-degradation", escalated=True)
+        outbox = NotificationOutbox(
+            self.root / "optional-degradation-outbox.sqlite3",
+            initialized_at=CP03_BASE_TEXT,
+        )
+        independent_domain = self.indicators.evaluate_from_candidates(
+            self.identity.device_id, cp02_store=self.cp02, cp03_outbox=outbox,
+            trusted_scope=self.trusted, caller_scope_claims=self.claims,
+            now=now, health_snapshot=optional_snapshot,
+            required_health_policy=optional_policy,
+        )
+        self.assertEqual(independent_domain.indicator_state, "RED_CRITICAL")
+        self.assertEqual(independent_domain.incident_ids, (active.incident_id,))
+        self.assertEqual(independent_domain.severity_labels, ("S2",))
+        self.assertTrue(independent_domain.audible_intent)
 
     def test_16_critical_fault_latches_across_missing_context_and_restart_until_cp02_recovery(self):
         active = self._open_incident("critical-retained", escalated=True)
@@ -1006,6 +1034,14 @@ class CP04IndicatorAndCrossLaneTests(unittest.TestCase):
         self.assertEqual(expired_health.indicator_state, "RED_UNAVAILABLE")
         self.assertEqual(expired_health.reason_code, "HEALTH_CONTEXT_STALE")
         self.assertFalse(expired_health.audible_intent)
+        rolled_back_notice = self.indicators.read_projection(
+            self.identity.device_id, trusted_scope=self.trusted,
+            caller_scope_claims=self.claims,
+            now=shift_utc(yellow.notice_until, -1),
+        )
+        self.assertEqual(rolled_back_notice.indicator_state, "RED_UNAVAILABLE")
+        self.assertEqual(rolled_back_notice.reason_code, "CLOCK_INVALID_FAIL_CLOSED")
+        self.assertIsNone(rolled_back_notice.notice_token)
 
     def test_21_backward_time_on_restart_latches_projection_unavailable(self):
         self._evaluate(cp03_ts(2))
@@ -1516,6 +1552,214 @@ class CP04IndicatorAndCrossLaneTests(unittest.TestCase):
         )
         self.assertEqual(conflict.indicator_state, "RED_UNAVAILABLE")
         self.assertEqual(conflict.reason_code, "P4_RECEIPT_FIXTURE_REPLAY_CONFLICT")
+
+    def test_40_audible_mute_refuses_untrusted_scope_and_foreign_node(self):
+        authorization = AudibleMuteAuthorization(
+            principal_id="principal-fixture-user-cp04",
+            node_id=self.identity.device_id,
+            scope_identity=self.identity,
+            allowed_actions=frozenset({"audible_mute.set"}),
+            grant_id="grant-fixture-mute-refusal",
+        )
+        request = {
+            "mute_id": "mute-fixture-cp04-refusal",
+            "muted_until": cp03_ts(5),
+            "reason_code": "FIXTURE_AUDIBLE_USER_REQUEST",
+            "trusted_scope": self.trusted,
+            "caller_scope_claims": self.claims,
+            "now": cp03_ts(1),
+        }
+        with self.assertRaises(MuteRefused):
+            self.indicators.set_audible_mute(
+                self.identity.device_id, authorization=None, **request,
+            )
+
+        foreign_claims = dict(self.claims)
+        foreign_claims["farm_id"] = fixture_scope("b")["farm_id"]
+        with self.assertRaises(ScopeRefused):
+            self.indicators.set_audible_mute(
+                self.identity.device_id, authorization=authorization,
+                **{**request, "caller_scope_claims": foreign_claims},
+            )
+
+        foreign_node = fixture_scope("b")["device_id"]
+        foreign_authorization = AudibleMuteAuthorization(
+            principal_id="principal-fixture-user-cp04",
+            node_id=foreign_node,
+            scope_identity=self.identity,
+            allowed_actions=frozenset({"audible_mute.set"}),
+            grant_id="grant-fixture-mute-foreign-node",
+        )
+        with self.assertRaises(MuteRefused):
+            self.indicators.set_audible_mute(
+                foreign_node,
+                authorization=foreign_authorization,
+                **{**request, "mute_id": "mute-fixture-cp04-foreign-node"},
+            )
+        audit = self.indicators.audit_history(
+            trusted_scope=self.trusted, caller_scope_claims=self.claims,
+            node_id=self.identity.device_id,
+        )
+        self.assertFalse(any(item["action"] == "AUDIBLE_MUTE_SET" for item in audit))
+
+    def test_41_per_node_indicator_and_critical_latch_are_scope_isolated(self):
+        active_a = self._open_incident("two-node-isolation-a", escalated=True)
+        red_a = self._evaluate(cp03_ts(0), incidents=(active_a,))
+        self.assertEqual(red_a.indicator_state, "RED_CRITICAL")
+        self.assertEqual(red_a.incident_ids, (active_a.incident_id,))
+
+        claims_b = fixture_scope("b")
+        identity_b = ScopeIdentity.from_mapping(claims_b)
+        trusted_b = synthetic_scope_context(identity_b, context_ref="fixture-scope-cp04-node-b")
+        policy_b = RequiredHealthPolicy(
+            policy_id="health-policy-fixture-cp04-node-b",
+            node_id=identity_b.device_id,
+            scope_identity=identity_b,
+            required_components=self.health_policy.required_components,
+            optional_components=self.health_policy.optional_components,
+        )
+        now_b = cp03_ts(1)
+        health_b = HealthSnapshot(
+            node_id=identity_b.device_id,
+            scope_identity=identity_b,
+            snapshot_id="health-fixture-cp04-node-b",
+            observed_at=now_b,
+            fresh_until=shift_utc(now_b, 30),
+            required_components=policy_b.required_components,
+            component_states={name: "HEALTHY" for name in policy_b.required_components},
+            liveness_state="ONLINE",
+            freshness_state="FRESH",
+            network_available=True,
+            inhibited=False,
+            clock_trusted=True,
+            policy_version=policy_b.version,
+            policy_id=policy_b.policy_id,
+            policy_sha256=policy_b.fingerprint_sha256,
+        )
+        green_b = self.indicators.evaluate(
+            identity_b.device_id,
+            trusted_scope=trusted_b,
+            caller_scope_claims=claims_b,
+            now=now_b,
+            health_snapshot=health_b,
+            required_health_policy=policy_b,
+            incidents=(),
+            lifecycle_available=True,
+            outbox_available=True,
+        )
+        self.assertEqual(green_b.indicator_state, "GREEN_HEALTHY")
+        self.assertFalse(green_b.audible_intent)
+        self.assertEqual(green_b.incident_ids, ())
+        self.assertNotEqual(green_b.scope_sha256, red_a.scope_sha256)
+
+        projection_a = self.indicators.read_projection(
+            self.identity.device_id, trusted_scope=self.trusted,
+            caller_scope_claims=self.claims, now=cp03_ts(2),
+        )
+        projection_b = self.indicators.read_projection(
+            identity_b.device_id, trusted_scope=trusted_b,
+            caller_scope_claims=claims_b, now=cp03_ts(3),
+        )
+        self.assertEqual(projection_a.indicator_state, "RED_CRITICAL")
+        self.assertEqual(projection_a.incident_ids, (active_a.incident_id,))
+        self.assertEqual(projection_b.indicator_state, "GREEN_HEALTHY")
+        self.assertEqual(projection_b.incident_ids, ())
+
+    def test_42_cp03_provider_failure_does_not_change_cp02_incident_truth(self):
+        active = self._open_incident("provider-failure-domain-truth", escalated=True)
+        outbox, _recipient, view, receipts, _confirmations, _attempts, _receipt, _confirmation = self._cp03_delivery(
+            active, confirmed=False, suffix="provider-failure-domain-truth",
+            outcome="permanent_failure",
+        )
+        self.assertEqual(view.state, "FAILED")
+        self.assertEqual(len(receipts), 1)
+        self.assertEqual(receipts[0].outcome, "permanent_failure")
+        self.assertFalse(receipts[0].delivery_confirmed)
+        before = self.cp02.get_incident(
+            active.incident_id, active.episode_id,
+            trusted_scope=self.trusted, caller_scope_claims=self.claims,
+        )
+        self.assertEqual(before.status, "ACTIVE")
+
+        intent = self.indicators.evaluate_from_candidates(
+            self.identity.device_id,
+            cp02_store=self.cp02,
+            cp03_outbox=outbox,
+            trusted_scope=self.trusted,
+            caller_scope_claims=self.claims,
+            now=cp03_ts(5),
+            health_snapshot=self._health(cp03_ts(5)),
+            required_health_policy=self.health_policy,
+        )
+        after = self.cp02.get_incident(
+            active.incident_id, active.episode_id,
+            trusted_scope=self.trusted, caller_scope_claims=self.claims,
+        )
+        self.assertEqual(intent.indicator_state, "RED_CRITICAL")
+        self.assertEqual(intent.incident_ids, (active.incident_id,))
+        self.assertEqual(intent.severity_labels, ("S2",))
+        self.assertTrue(intent.audible_intent)
+        self.assertIsNone(intent.notice_token)
+        self.assertEqual(after.status, "ACTIVE")
+        self.assertEqual(after.episode_id, active.episode_id)
+        self.assertIsNone(after.resolved_event_id)
+
+    def test_43_foreign_scope_p6_receipt_is_refused_without_yellow(self):
+        descriptor, upload_attempt, receipt = self._p6_receipt_fixture("foreign-receipt")
+        foreign_identity = ScopeIdentity.from_mapping(fixture_scope("other"))
+        foreign_receipt = replace(
+            receipt, node_id=foreign_identity.device_id,
+            scope_identity=foreign_identity,
+        )
+        result = self._evaluate(
+            cp03_ts(5), capture_descriptors=(descriptor,),
+            upload_attempts=(upload_attempt,), p6_receipts=(foreign_receipt,),
+        )
+        self.assertEqual(result.indicator_state, "RED_UNAVAILABLE")
+        self.assertEqual(result.reason_code, "P4_RECEIPT_FIXTURE_CONTEXT_INCOMPATIBLE")
+        self.assertIsNone(result.notice_token)
+
+    def test_44_missing_or_invalid_retained_projection_fails_closed(self):
+        active = self._open_incident("retained-projection-missing", escalated=True)
+        initial = self._evaluate(cp03_ts(0), incidents=(active,))
+        self.assertEqual(initial.indicator_state, "RED_CRITICAL")
+        with sqlite3.connect(self.root / "indicators.sqlite3") as connection:
+            connection.execute(
+                "DELETE FROM cp04_indicator_projection WHERE node_id=?",
+                (self.identity.device_id,),
+            )
+            connection.commit()
+        missing = self.indicators.read_projection(
+            self.identity.device_id, trusted_scope=self.trusted,
+            caller_scope_claims=self.claims, now=cp03_ts(1),
+        )
+        self.assertEqual(missing.indicator_state, "RED_CRITICAL")
+        self.assertEqual(missing.reason_code, "RETAINED_CP02_CRITICAL_FAULT")
+        self.assertEqual(missing.incident_ids, (active.incident_id,))
+        self.assertTrue(missing.audible_intent)
+
+        invalid_path = self.root / "invalid-retained-projection.sqlite3"
+        invalid_store = IndicatorStore(invalid_path, initialized_at=CP03_BASE_TEXT)
+        now = cp03_ts(0)
+        valid = invalid_store.evaluate(
+            self.identity.device_id, trusted_scope=self.trusted,
+            caller_scope_claims=self.claims, now=now,
+            health_snapshot=self._health(now),
+            required_health_policy=self.health_policy,
+            incidents=(), lifecycle_available=True, outbox_available=True,
+        )
+        self.assertEqual(valid.indicator_state, "GREEN_HEALTHY")
+        with sqlite3.connect(invalid_path) as connection:
+            connection.execute(
+                "UPDATE cp04_indicator_projection SET health_policy_id=NULL WHERE node_id=?",
+                (self.identity.device_id,),
+            )
+            connection.commit()
+        with self.assertRaises(StoreSchemaError):
+            invalid_store.read_projection(
+                self.identity.device_id, trusted_scope=self.trusted,
+                caller_scope_claims=self.claims, now=cp03_ts(1),
+            )
 
 
 if __name__ == "__main__":

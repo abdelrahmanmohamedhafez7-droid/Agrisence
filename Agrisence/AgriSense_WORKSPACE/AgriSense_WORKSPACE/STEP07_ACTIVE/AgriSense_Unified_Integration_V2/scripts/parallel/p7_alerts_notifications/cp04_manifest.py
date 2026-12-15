@@ -1,7 +1,9 @@
-"""Generate and verify the Directive 13 CP04 scoped handoff envelope.
+"""Generate and verify the Directive 14 CP04 follow-up handoff envelope.
 
 This lane-local tool inventories only the three authorized P7 namespaces. It
 never stages, commits, pushes, changes refs, or rewrites qualification records.
+The published Directive 13 candidate and its historical evidence are verified
+from their immutable Git commit before a follow-up manifest can be generated.
 """
 from __future__ import annotations
 
@@ -9,11 +11,14 @@ import argparse
 import csv
 import datetime as dt
 import hashlib
+import importlib.metadata
+import importlib.util
 import json
 from pathlib import Path
 import re
 import subprocess
 import sys
+import sqlite3
 import xml.etree.ElementTree as ET
 
 HERE = Path(__file__).resolve().parent
@@ -26,8 +31,12 @@ ACTIVE_REL = ROOT.resolve().relative_to(REPO).as_posix()
 BRANCH = "arena/f1a30657-agrisence"
 EXECUTION_REF = "refs/heads/arena/f1a30657-agrisence"
 OFFICIAL_P7_REF = "refs/heads/parallel/p7-g04-alerts-notifications"
-EXPECTED_ENTRY_HEAD = "3d6739aa419eecf0a1e941ab22276886dc58a6b8"
-EXPECTED_ENTRY_PARENT = "aebf94ddf6d4da34532708b4d9648c22bdb2446e"
+EXPECTED_ENTRY_HEAD = "14a44313251e5cfb2ac00e548bca114ee672b403"
+EXPECTED_ENTRY_PARENT = "3d6739aa419eecf0a1e941ab22276886dc58a6b8"
+PUBLISHED_D13_HEAD = "14a44313251e5cfb2ac00e548bca114ee672b403"
+PUBLISHED_D13_TREE = "76ec27d509cf23e24e6074370527ad69964084c9"
+PUBLISHED_D13_MANIFEST_SHA256 = "97422f69f57e542dc38fef3d64ed4a3f0d8de17ceef41e2319663611a562f898"
+PUBLISHED_D13_MANIFEST_ENTRIES = 695
 ACCEPTED_CP03_HEAD = "aebf94ddf6d4da34532708b4d9648c22bdb2446e"
 ACCEPTED_CP03_TREE = "31ab7318f50d58f42d1148df88b0121328fc33bf"
 ACCEPTED_CP03_MANIFEST_SHA256 = "59b2034e67335a0ff390d3813f67893f82a9c3694d04449692f16b5aacba2c24"
@@ -53,6 +62,10 @@ RECOVERY_SIDECARS = (
     Path("docs/M3/parallel/P7-alerts-notifications/evidence/R1/R1_FINAL_QUALIFICATION_RECOVERY_EXPORT.patch"),
     Path("docs/M3/parallel/P7-alerts-notifications/evidence/R1/R1_RECOVERY_EXPORT.patch"),
 )
+RECOVERY_SIDECAR_SHA256 = {
+    RECOVERY_SIDECARS[0]: "801d1e840f4a8578cde34614d4ada0f5b1adf78fc077d4fe1c70fe5d6b825a44",
+    RECOVERY_SIDECARS[1]: "c3a72514efc55ed55335dacfe360d4a26f36489cb9e11bb7557d1a8ce56d701b",
+}
 GENERATED_COMPONENTS = {
     "__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cache", ".venv",
     "venv", "node_modules", "build", "dist", "target", ".cache",
@@ -61,10 +74,35 @@ GENERATED_SUFFIXES = {".pyc", ".pyo", ".sqlite", ".sqlite3", ".db", ".db-wal", "
 SOURCE_PATH = Path("scripts/parallel/p7_alerts_notifications/cp04_indicators.py")
 TEST_PATH = Path("tests/parallel/p7_alerts_notifications/test_cp04_indicators.py")
 MUTATION_PATH = Path("scripts/parallel/p7_alerts_notifications/cp04_mutation_probe.py")
-SOURCE_FREEZE_REL = CP04_EVIDENCE / "qualification/D13/final/source_freeze.json"
-FOCUSED_JUNIT_REL = CP04_EVIDENCE / "qualification/D13/final/focused-cp04.junit.xml"
-COMPLETE_JUNIT_REL = CP04_EVIDENCE / "qualification/D13/final/complete-regression.junit.xml"
-MUTATION_REPORT_REL = CP04_EVIDENCE / "qualification/D13/final/mutations/mutation-report.json"
+RUNNER_PATH = Path("scripts/parallel/p7_alerts_notifications/run_tests.py")
+SOURCE_FREEZE_REL = CP04_EVIDENCE / "qualification/D14/final/source_freeze.json"
+FOCUSED_JUNIT_REL = CP04_EVIDENCE / "qualification/D14/final/focused-cp04.junit.xml"
+COMPLETE_JUNIT_REL = CP04_EVIDENCE / "qualification/D14/final/complete-regression.junit.xml"
+MUTATION_REPORT_REL = CP04_EVIDENCE / "qualification/D14/final/mutations/mutation-report.json"
+D13_SOURCE_FREEZE_REL = CP04_EVIDENCE / "qualification/D13/final/source_freeze.json"
+D13_FOCUSED_JUNIT_REL = CP04_EVIDENCE / "qualification/D13/final/focused-cp04.junit.xml"
+D13_COMPLETE_JUNIT_REL = CP04_EVIDENCE / "qualification/D13/final/complete-regression.junit.xml"
+D13_MUTATION_REPORT_REL = CP04_EVIDENCE / "qualification/D13/final/mutations/mutation-report.json"
+D13_MANIFEST_REL = CP04_EVIDENCE / "CP04_FINAL_HANDOFF_MANIFEST.json"
+D14_PRE_STATUS_JSON_MANIFEST_REL = CP04_EVIDENCE / "qualification/D14/final/historical/CP04_FINAL_HANDOFF_MANIFEST_PRE_STATUS_JSON.json"
+D14_PRE_STATUS_JSON_MANIFEST_SHA256 = "5341a4588029e7ad8f23c561fd8ff33c436c513c625cf1c72b52a7c428585d78"
+D14_PRE_STATUS_JSON_MANIFEST_BYTES = 309437
+D14_PRE_STATUS_JSON_MANIFEST_ENTRIES = 727
+D13_HISTORICAL_DOCUMENTS = {
+    CP04_EVIDENCE / "CP04_C01_C30_CROSSWALK.md": "4d8b1de90bb50fd2f8857d4af87b86d5bf437b39d5911a49f0d980e971dbbdab",
+    CP04_EVIDENCE / "CP04_P7_T01_T13_CROSSWALK.md": "6bff08bc8872771d6831924dfd33e0bdcc89821bb7f8ca08023eca53d064f5c9",
+    Path("docs/M3/parallel/P7-alerts-notifications/REQUIREMENT_MATRIX.csv"): "d8c09424a15dc5fc31eb03f366a1ec1894c9cf6fc1c6b78c97f312d2cfe84806",
+}
+D14_CAMPAIGN_TARGETS = {
+    "trusted_scope_node_authorization_bypass": (
+        "test_cp04_indicators.CP04IndicatorAndCrossLaneTests.test_40_audible_mute_refuses_untrusted_scope_and_foreign_node",
+        "MuteRefused not raised",
+    ),
+    "audible_mute_red_resolution_separation_bypass": (
+        "test_cp04_indicators.CP04IndicatorAndCrossLaneTests.test_04_audible_mute_is_separately_authorized_expiring_and_buzzer_only",
+        "'GREEN_HEALTHY' != 'RED_CRITICAL'",
+    ),
+}
 HISTORICAL_IDENTITIES = {
     CP04_EVIDENCE / "qualification/final/focused-cp04.log": "60e76661d4e1f322d1f8d71ba269fb58e2879b7466d09b8c9b8340da68b63d52",
     CP04_EVIDENCE / "qualification/final/complete-regression.log": "88adda6c9058d4117c4bc025d7c3db3ec1dbe1f58e6252f7b085642f1fcbf8c0",
@@ -88,6 +126,14 @@ def _git(*argv: str) -> str:
         stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
     )
     return completed.stdout.strip()
+
+
+def _git_bytes(*argv: str) -> bytes:
+    completed = subprocess.run(
+        ["git", *argv], cwd=REPO, check=True,
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+    )
+    return completed.stdout
 
 
 def _repo_path(active_relative: Path) -> str:
@@ -186,6 +232,8 @@ def _inventory() -> tuple[list[dict], dict[str, dict], list[dict], list[dict]]:
         if not path.is_file():
             raise RuntimeError(f"required preserved R1 recovery sidecar is missing: {relative}")
         data = path.read_bytes()
+        if _sha256(data) != RECOVERY_SIDECAR_SHA256[relative]:
+            raise RuntimeError(f"preserved R1 recovery sidecar identity changed: {relative}")
         excluded_sidecars.append({
             "path": relative.as_posix(),
             "bytes": len(data),
@@ -266,9 +314,80 @@ def _junit_identity(relative: Path, expected: int) -> dict:
 
 
 def _verify_frozen_subject() -> dict:
+    # Verify the published D13 object and manifest by immutable Git identity,
+    # even though the D14 follow-up refreshes the current manifest pointer.
+    published_tree = _git("rev-parse", f"{PUBLISHED_D13_HEAD}^{{tree}}")
+    published_parents = _git("show", "-s", "--format=%P", PUBLISHED_D13_HEAD).split()
+    if published_tree != PUBLISHED_D13_TREE or published_parents != [EXPECTED_ENTRY_PARENT]:
+        raise RuntimeError("published D13 candidate ancestry/tree changed")
+    d13_manifest_data = _git_bytes(
+        "show", f"{PUBLISHED_D13_HEAD}:{_repo_path(D13_MANIFEST_REL)}",
+    )
+    d13_manifest_sha = _sha256(d13_manifest_data)
+    if d13_manifest_sha != PUBLISHED_D13_MANIFEST_SHA256:
+        raise RuntimeError("published D13 manifest identity changed")
+    d13_manifest = json.loads(d13_manifest_data)
+    d13_qualification = d13_manifest.get("qualification_and_evidence", {})
+    if (d13_manifest.get("entry_count") != PUBLISHED_D13_MANIFEST_ENTRIES
+            or len(d13_manifest.get("files", [])) != PUBLISHED_D13_MANIFEST_ENTRIES
+            or d13_qualification.get("focused_cp04", {}).get("tests") != 39
+            or d13_qualification.get("complete_dynamic_regression", {}).get("tests") != 153
+            or d13_qualification.get("mutation_report", {}).get("campaigns") != 8
+            or d13_qualification.get("mutation_report", {}).get("campaigns_passed") != 8):
+        raise RuntimeError("published D13 manifest no longer records its 39/153/8 historical evidence")
+    d13_files = d13_manifest["files"]
+    d13_final_prefix = "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/"
+    d13_final_evidence = []
+    for record in d13_files:
+        if not record["path"].startswith(d13_final_prefix):
+            continue
+        path = ROOT / record["path"]
+        data = path.read_bytes()
+        if (len(data) != record["size"] or _sha256(data) != record["sha256"]
+                or _git_blob_sha1(data) != record["git_blob_sha1"]
+                or _mode(path) != record["git_mode"]):
+            raise RuntimeError(f"published D13 final evidence changed: {record['path']}")
+        d13_final_evidence.append({"path": record["path"], "bytes": len(data), "sha256": _sha256(data)})
+    if not d13_final_evidence:
+        raise RuntimeError("published D13 manifest has no preserved final evidence inventory")
+    for relative, expected_sha in D13_HISTORICAL_DOCUMENTS.items():
+        historical_bytes = _git_bytes(
+            "show", f"{PUBLISHED_D13_HEAD}:{_repo_path(relative)}",
+        )
+        if _sha256(historical_bytes) != expected_sha:
+            raise RuntimeError(f"published D13 traceability document identity changed: {relative}")
+
+    d13_freeze_data = _git_bytes(
+        "show", f"{PUBLISHED_D13_HEAD}:{_repo_path(D13_SOURCE_FREEZE_REL)}",
+    )
+    d13_freeze = json.loads(d13_freeze_data)
+    if (d13_freeze.get("focused_cp04", {}).get("tests") != 39
+            or d13_freeze.get("complete_dynamic_regression", {}).get("tests") != 153
+            or d13_freeze.get("causal_mutation_report", {}).get("campaigns") != 8):
+        raise RuntimeError("D13 source freeze does not preserve its historical qualification counts")
+    for item in d13_freeze.get("frozen_sources", []):
+        blob = _git_bytes("show", f"{PUBLISHED_D13_HEAD}:{_repo_path(Path(item['path']))}")
+        if (len(blob) != item.get("bytes") or _sha256(blob) != item.get("sha256")):
+            raise RuntimeError(f"published D13 frozen source changed: {item.get('path')}")
+    if (d13_qualification.get("focused_cp04", {}).get("sha256")
+            != d13_freeze.get("focused_cp04", {}).get("sha256")
+            or d13_qualification.get("complete_dynamic_regression", {}).get("sha256")
+            != d13_freeze.get("complete_dynamic_regression", {}).get("sha256")
+            or d13_qualification.get("mutation_report", {}).get("sha256")
+            != d13_freeze.get("causal_mutation_report", {}).get("sha256")):
+        raise RuntimeError("D13 manifest and frozen evidence identity disagree")
+
+    historical = []
+    for relative, expected_sha in HISTORICAL_IDENTITIES.items():
+        data = (ROOT / relative).read_bytes()
+        if _sha256(data) != expected_sha:
+            raise RuntimeError(f"historical CP04 evidence identity changed: {relative}")
+        historical.append({"path": relative.as_posix(), "bytes": len(data), "sha256": expected_sha})
+
     freeze_path = ROOT / SOURCE_FREEZE_REL
-    freeze = json.loads(freeze_path.read_text(encoding="utf-8"))
-    frozen = {item["path"]: item for item in freeze["frozen_sources"]}
+    freeze_data = freeze_path.read_bytes()
+    freeze = json.loads(freeze_data)
+    frozen = {item["path"]: item for item in freeze.get("frozen_sources", [])}
     expected_paths = (SOURCE_PATH.as_posix(), TEST_PATH.as_posix(), MUTATION_PATH.as_posix())
     actual_sources = {}
     for relative in expected_paths:
@@ -278,41 +397,133 @@ def _verify_frozen_subject() -> dict:
         actual_sources[relative] = actual
         expected = frozen.get(relative)
         if expected is None or (expected.get("bytes"), expected.get("sha256")) != (len(data), actual["sha256"]):
-            raise RuntimeError(f"frozen source identity mismatch: {actual}")
+            raise RuntimeError(f"D14 frozen source identity mismatch: {actual}")
     source_hash = actual_sources[SOURCE_PATH.as_posix()]["sha256"]
-    focused = _junit_identity(FOCUSED_JUNIT_REL, 39)
-    complete = _junit_identity(COMPLETE_JUNIT_REL, 153)
+    test_hash = actual_sources[TEST_PATH.as_posix()]["sha256"]
+
+    runner_path = ROOT / RUNNER_PATH
+    runner_data = runner_path.read_bytes()
+    runner = {"path": RUNNER_PATH.as_posix(), "bytes": len(runner_data), "sha256": _sha256(runner_data)}
+    expected_runner = freeze.get("qualification_harness", {}).get("runner", {})
+    if (expected_runner.get("path"), expected_runner.get("bytes"), expected_runner.get("sha256")) != (
+            runner["path"], runner["bytes"], runner["sha256"]):
+        raise RuntimeError("D14 qualification runner identity differs from the source freeze")
+    runtime = freeze.get("qualification_harness", {}).get("runtime", {})
+    module_spec = importlib.util.find_spec("rfc8785")
+    try:
+        rfc_version = importlib.metadata.version("rfc8785")
+    except importlib.metadata.PackageNotFoundError as exc:
+        raise RuntimeError("approved bounded rfc8785 runtime is not installed in this interpreter") from exc
+    if (runtime.get("implementation") != "cpython"
+            or runtime.get("python") != sys.version.split()[0]
+            or runtime.get("python_executable") != sys.executable
+            or runtime.get("python_dontwritebytecode") is not True
+            or runtime.get("private_environment_outside_repository") is not True
+            or Path(sys.executable).resolve().is_relative_to(REPO)
+            or rfc_version != "0.1.4"
+            or runtime.get("rfc8785") != "0.1.4"
+            or module_spec is None or runtime.get("rfc8785_module") != module_spec.origin
+            or runtime.get("rfc8785_wheel_sha256") != "520d690b448ecf0703691c76e1a34a24ddcd4fc5bc41d589cb7c58ec651bcd48"
+            or runtime.get("sqlite") != sqlite3.sqlite_version
+            or sys.dont_write_bytecode is not True):
+        raise RuntimeError("D14 runtime is not the recorded private Python 3.11/rfc8785 bounded environment")
+
+    focused = _junit_identity(FOCUSED_JUNIT_REL, 44)
+    complete = _junit_identity(COMPLETE_JUNIT_REL, 158)
+    freeze_focused = freeze.get("focused_cp04", {})
+    freeze_complete = freeze.get("complete_dynamic_regression", {})
+    for label, expected, actual in (
+        ("focused", freeze_focused, focused),
+        ("complete", freeze_complete, complete),
+    ):
+        if any(expected.get(key) != actual.get(key) for key in ("path", "bytes", "sha256", "tests", "failures", "errors", "skipped")):
+            raise RuntimeError(f"D14 {label} JUnit differs from source-freeze identity")
+
     report_path = ROOT / MUTATION_REPORT_REL
     report_data = report_path.read_bytes()
     report = json.loads(report_data)
-    if (report.get("campaign_count") != 8 or report.get("campaigns_passed") != 8
+    expected_names = list(D14_CAMPAIGN_TARGETS)
+    if (report.get("campaign_count") != 2 or report.get("campaigns_passed") != 2
+            or report.get("campaign_selection") != expected_names
+            or report.get("campaigns_available") != 10
+            or report.get("runtime_python_executable") != sys.executable
+            or report.get("runtime_python_version") != sys.version.split()[0]
             or report.get("overall_status") != "PASS"
-            or report.get("source_sha256_after_all_restores") != source_hash):
-        raise RuntimeError("CP04 mutation report does not qualify the frozen final source")
-    for campaign in report.get("campaigns", []):
-        baseline = campaign["baseline"]["junit"]
-        mutant = campaign["mutant"]["junit"]
-        restored = campaign["restored"]["junit"]
-        if (baseline["tests"] != 1 or baseline["failures"] or baseline["errors"] or baseline["skipped"]
-                or mutant["tests"] != 1 or mutant["failures"] != 1 or mutant["errors"] or mutant["skipped"]
-                or mutant.get("failure_types") != ["AssertionError"]
-                or restored["tests"] != 1 or restored["failures"] or restored["errors"] or restored["skipped"]
+            or report.get("source_sha256_after_all_restores") != source_hash
+            or report.get("test_source_sha256") != test_hash
+            or report.get("source_path") != SOURCE_PATH.as_posix()
+            or report.get("test_source_path") != TEST_PATH.as_posix()):
+        raise RuntimeError("D14 causal mutation report does not qualify the frozen production/test source")
+    observed_names = [item.get("name") for item in report.get("campaigns", [])]
+    if observed_names != expected_names:
+        raise RuntimeError(f"D14 mutation campaign inventory mismatch: {observed_names}")
+    for campaign in report["campaigns"]:
+        target_node, failure_signature = D14_CAMPAIGN_TARGETS[campaign["name"]]
+        target_name = target_node.split(".")[-1]
+        if (campaign.get("target_node") != target_node
+                or campaign.get("mutant_failure_signature") != failure_signature
+                or campaign.get("test_source_sha256") != test_hash
                 or campaign.get("original_source_sha256") != source_hash
-                or campaign.get("restored_source_sha256") != source_hash):
-            raise RuntimeError(f"mutation phase identity failed: {campaign.get('name')}")
-    historical = []
-    for relative, expected_sha in HISTORICAL_IDENTITIES.items():
-        data = (ROOT / relative).read_bytes()
-        if _sha256(data) != expected_sha:
-            raise RuntimeError(f"historical CP04 evidence identity changed: {relative}")
-        historical.append({"path": relative.as_posix(), "bytes": len(data), "sha256": expected_sha})
+                or campaign.get("restored_source_sha256") != source_hash
+                or campaign.get("mutant_source_sha256") == source_hash
+                or campaign.get("status") != "PASS_CAUSAL_ASSERTION_ONLY_AND_EXACT_RESTORE"):
+            raise RuntimeError(f"D14 mutation source/target identity failed: {campaign.get('name')}")
+        for phase_name in ("baseline", "mutant", "restored"):
+            phase = campaign[phase_name]
+            summary = phase["junit"]
+            expected_exit = 1 if phase_name == "mutant" else 0
+            expected_failures = 1 if phase_name == "mutant" else 0
+            if (phase.get("process_exit_code") != expected_exit
+                    or summary.get("tests") != 1
+                    or summary.get("failures") != expected_failures
+                    or summary.get("errors") != 0
+                    or summary.get("skipped") != 0
+                    or summary.get("case_names") != [target_name]
+                    or (phase_name == "mutant" and (
+                        summary.get("failure_types") != ["AssertionError"]
+                        or len(summary.get("failure_messages", [])) != 1
+                        or failure_signature not in summary["failure_messages"][0]
+                        or summary.get("error_types")
+                    ))
+                    or (phase_name != "mutant" and (summary.get("failure_types") or summary.get("error_types")))):
+                raise RuntimeError(f"D14 mutation phase did not satisfy its exact pass/assertion-failure contract: {campaign['name']}/{phase_name}")
+            phase_junit = report_path.parent / f"{campaign['name']}-{phase_name}.junit.xml"
+            phase_junit_data = phase_junit.read_bytes()
+            if (len(phase_junit_data) != summary.get("bytes")
+                    or _sha256(phase_junit_data) != summary.get("sha256")):
+                raise RuntimeError(f"D14 mutation JUnit identity changed: {phase_junit}")
+            for stream_name in ("stdout", "stderr"):
+                stream = phase[stream_name]
+                stream_path = ROOT / stream["path"]
+                stream_data = stream_path.read_bytes()
+                if (len(stream_data) != stream.get("bytes")
+                        or _sha256(stream_data) != stream.get("sha256")):
+                    raise RuntimeError(f"D14 mutation {stream_name} identity changed: {stream_path}")
+    freeze_mutation = freeze.get("causal_mutation_report", {})
+    if (freeze_mutation.get("path") != MUTATION_REPORT_REL.as_posix()
+            or freeze_mutation.get("bytes") != len(report_data)
+            or freeze_mutation.get("sha256") != _sha256(report_data)
+            or freeze_mutation.get("campaigns") != 2
+            or freeze_mutation.get("overall_status") != "PASS"):
+        raise RuntimeError("D14 source freeze and causal mutation report identity disagree")
+
     expected_nodes = set(re.findall(
         r"^    def (test_[A-Za-z0-9_]+)\(",
         (ROOT / TEST_PATH).read_text(encoding="utf-8"), re.MULTILINE,
     ))
-    focused_names = {case.attrib.get("name", "") for case in ET.parse(ROOT / FOCUSED_JUNIT_REL).getroot().findall("testcase")}
-    if expected_nodes != focused_names:
-        raise RuntimeError("focused JUnit test-node inventory differs from CP04 test source")
+    focused_root = ET.parse(ROOT / FOCUSED_JUNIT_REL).getroot()
+    focused_cases = focused_root.findall("testcase")
+    focused_names = {case.attrib.get("name", "") for case in focused_cases}
+    if len(expected_nodes) != 44 or expected_nodes != focused_names:
+        raise RuntimeError("D14 focused JUnit test-node inventory differs from the frozen CP04 test source")
+    complete_root = ET.parse(ROOT / COMPLETE_JUNIT_REL).getroot()
+    complete_case_nodes = {
+        f"{case.attrib.get('classname', '')}.{case.attrib.get('name', '')}"
+        for case in complete_root.findall("testcase")
+    }
+    if len(complete_case_nodes) != 158:
+        raise RuntimeError("D14 complete JUnit case inventory is not 158 unique nodes")
+
     manifest_crosswalk = (ROOT / CP04_EVIDENCE / "CP04_C01_C30_CROSSWALK.md").read_text(encoding="utf-8")
     p7_crosswalk = (ROOT / CP04_EVIDENCE / "CP04_P7_T01_T13_CROSSWALK.md").read_text(encoding="utf-8")
     cp04_ids = re.findall(r"^\| `CP04-(C\d{2})` \|", manifest_crosswalk, re.MULTILINE)
@@ -321,15 +532,7 @@ def _verify_frozen_subject() -> dict:
         raise RuntimeError(f"CP04 crosswalk table rows are missing, duplicated, or out of order: {cp04_ids}")
     if p7_ids != [f"T{n:02d}" for n in range(1, 14)]:
         raise RuntimeError(f"P7 crosswalk table rows are missing, duplicated, or out of order: {p7_ids}")
-    crosswalk_text = manifest_crosswalk + p7_crosswalk
-    method_refs = set(re.findall(
-        r"test_cp04_indicators\.CP04IndicatorAndCrossLaneTests\.(test_[A-Za-z0-9_]+)",
-        crosswalk_text,
-    ))
-    unknown_refs = sorted(method_refs - expected_nodes)
-    bare_refs = re.findall(r"(?<![.A-Za-z0-9_])test_\d{2}_[A-Za-z0-9_]+", crosswalk_text)
-    if unknown_refs or bare_refs:
-        raise RuntimeError(f"crosswalk test references are not fully qualified/known: unknown={unknown_refs}, bare={bare_refs[:12]}")
+
     matrix_path = ROOT / "docs/M3/parallel/P7-alerts-notifications/REQUIREMENT_MATRIX.csv"
     with matrix_path.open(newline="", encoding="utf-8") as handle:
         matrix_rows = list(csv.DictReader(handle))
@@ -338,6 +541,59 @@ def _verify_frozen_subject() -> dict:
         raise RuntimeError("requirement matrix must contain exactly one row for each CP04-C01 through C30")
     if any(matrix_ids.count(f"P7-T{n:02d}") != 1 for n in range(1, 14)):
         raise RuntimeError("requirement matrix must contain exactly one row for each P7-T01 through T13")
+    matrix_by_id = {row["requirement_id"]: row for row in matrix_rows}
+    for number in range(1, 31):
+        key = f"CP04-C{number:02d}"
+        row = matrix_by_id[key]
+        if (not row.get("requirement_or_invariant", "").startswith(f"Directive 13 {key}:")
+                or "qualification/D14/final/" not in row.get("verification_or_evidence", "")
+                or "Independent Central review" not in row.get("limitation_and_next_gate", "")
+                or "evidence/CP04/CP04_C01_C30_CROSSWALK.md" not in row.get("p7_t_pending_cp04_interface_indicator_work", "")):
+            raise RuntimeError(f"requirement matrix semantic/evidence traceability incomplete for {key}")
+    for number in range(1, 14):
+        key = f"P7-T{number:02d}"
+        row = matrix_by_id[key]
+        value = row.get("p7_t_pending_cp04_interface_indicator_work", "")
+        if ("Directive 14 CP04 semantic traceability correction" not in value
+                or "evidence/CP04/CP04_P7_T01_T13_CROSSWALK.md" not in value
+                or "P7-T full-control acceptance remains pending" not in value):
+            raise RuntimeError(f"requirement matrix CP04-to-P7 mapping is incomplete for {key}")
+
+    crosswalk_text = manifest_crosswalk + p7_crosswalk
+    matrix_text = "\n".join(value for row in matrix_rows for value in row.values())
+    mapping_text = crosswalk_text + "\n" + matrix_text
+    cp04_refs = set(re.findall(
+        r"test_cp04_indicators\.CP04IndicatorAndCrossLaneTests\.(test_[A-Za-z0-9_]+)",
+        mapping_text,
+    ))
+    unknown_cp04_refs = sorted(cp04_refs - expected_nodes)
+    missing_cp04_evidence = sorted(
+        ref for ref in cp04_refs if ref.split(".")[-1] not in focused_names
+    )
+    cp03_refs = set(re.findall(
+        r"test_cp03_outbox\.CP03OutboxControlTests\.(test_C\d{2}_[A-Za-z0-9_]+)",
+        mapping_text,
+    ))
+    cp03_test_path = ROOT / "tests/parallel/p7_alerts_notifications/test_cp03_outbox.py"
+    cp03_test_nodes = set(re.findall(
+        r"^    def (test_C\d{2}_[A-Za-z0-9_]+)\(",
+        cp03_test_path.read_text(encoding="utf-8"), re.MULTILINE,
+    ))
+    unknown_cp03_refs = sorted(ref for ref in cp03_refs if ref not in cp03_test_nodes)
+    missing_cp03_evidence = sorted(
+        f"test_cp03_outbox.CP03OutboxControlTests.{ref}"
+        for ref in cp03_refs
+        if f"test_cp03_outbox.CP03OutboxControlTests.{ref}" not in complete_case_nodes
+    )
+    bare_refs = re.findall(r"(?<![.A-Za-z0-9_])test_\d{2}_[A-Za-z0-9_]+", mapping_text)
+    if (unknown_cp04_refs or missing_cp04_evidence or unknown_cp03_refs
+            or missing_cp03_evidence or bare_refs):
+        raise RuntimeError(
+            "crosswalk references are not fully qualified/known/present in D14 JUnit: "
+            f"unknown_cp04={unknown_cp04_refs}, missing_cp04={missing_cp04_evidence}, "
+            f"unknown_cp03={unknown_cp03_refs}, missing_cp03={missing_cp03_evidence}, bare={bare_refs[:12]}"
+        )
+
     acceptance_path = CP03_EVIDENCE / "INDEPENDENT_CENTRAL_ACCEPTANCE.json"
     acceptance_data = (ROOT / acceptance_path).read_bytes()
     cp03_acceptance = json.loads(acceptance_data)
@@ -362,8 +618,42 @@ def _verify_frozen_subject() -> dict:
             or cp03_pointer.get("manifest_sha256") != cp03_manifest_sha
             or cp03_pointer.get("entry_count") != 453):
         raise RuntimeError("CP03 bounded acceptance transcription/manifest/current-pointer identity failed verification")
+
+    archived_d14_manifest_data = (ROOT / D14_PRE_STATUS_JSON_MANIFEST_REL).read_bytes()
+    archived_d14_manifest = json.loads(archived_d14_manifest_data)
+    if (len(archived_d14_manifest_data) != D14_PRE_STATUS_JSON_MANIFEST_BYTES
+            or _sha256(archived_d14_manifest_data) != D14_PRE_STATUS_JSON_MANIFEST_SHA256
+            or archived_d14_manifest.get("entry_count") != D14_PRE_STATUS_JSON_MANIFEST_ENTRIES
+            or archived_d14_manifest.get("checkpoint") != "P7_CP04_DIRECTIVE14_TRACEABILITY_CLOSURE"):
+        raise RuntimeError("pre-STATUS.json D14 manifest historical identity changed")
+
     return {
+        "directive14_source_freeze": {
+            "path": SOURCE_FREEZE_REL.as_posix(),
+            "bytes": len(freeze_data),
+            "sha256": _sha256(freeze_data),
+        },
+        "pre_status_json_d14_manifest": {
+            "path": D14_PRE_STATUS_JSON_MANIFEST_REL.as_posix(),
+            "bytes": len(archived_d14_manifest_data),
+            "sha256": _sha256(archived_d14_manifest_data),
+            "entry_count": archived_d14_manifest["entry_count"],
+            "checkpoint": archived_d14_manifest["checkpoint"],
+            "disposition": "BYTE_PRESERVED_HISTORICAL_MANIFEST_BEFORE_STATUS_JSON_RECONCILIATION",
+        },
         "frozen_sources": [actual_sources[item] for item in expected_paths],
+        "qualification_runner": runner,
+        "runtime": {
+            "implementation": "cpython",
+            "python": sys.version.split()[0],
+            "python_executable": sys.executable,
+            "python_dontwritebytecode": sys.dont_write_bytecode is True,
+            "rfc8785": rfc_version,
+            "rfc8785_module": module_spec.origin,
+            "rfc8785_wheel_sha256": runtime["rfc8785_wheel_sha256"],
+            "sqlite": sqlite3.sqlite_version,
+            "private_environment_outside_repository": not Path(sys.executable).resolve().is_relative_to(REPO),
+        },
         "focused_cp04": focused,
         "complete_dynamic_regression": complete,
         "mutation_report": {
@@ -372,13 +662,46 @@ def _verify_frozen_subject() -> dict:
             "sha256": _sha256(report_data),
             "campaigns": report["campaign_count"],
             "campaigns_passed": report["campaigns_passed"],
-            "all_mutants_single_assertion_failure": True,
+            "campaign_names": observed_names,
+            "all_mutants_single_intended_assertion_failure": True,
+            "all_mutants_zero_errors": True,
             "all_restores_byte_identical": True,
+            "test_source_sha256": test_hash,
         },
         "focused_test_nodes": len(expected_nodes),
+        "complete_dynamic_test_nodes": len(complete_case_nodes),
         "cp04_crosswalk_control_count": 30,
         "p7_crosswalk_control_count": 13,
+        "cp04_junit_references_verified": len(cp04_refs),
+        "cp03_junit_references_verified": len(cp03_refs),
         "historical_evidence_preserved": historical,
+        "published_d13_candidate": {
+            "head": PUBLISHED_D13_HEAD,
+            "tree": PUBLISHED_D13_TREE,
+            "manifest_path": D13_MANIFEST_REL.as_posix(),
+            "manifest_sha256": d13_manifest_sha,
+            "manifest_entry_count": d13_manifest["entry_count"],
+            "manifest_prepublication_entry": d13_manifest["entry"],
+            "historical_final_evidence_files_verified": len(d13_final_evidence),
+            "historical_final_evidence_inventory": d13_final_evidence,
+            "old_crosswalk_and_matrix_hashes_verified": {
+                relative.as_posix(): expected for relative, expected in D13_HISTORICAL_DOCUMENTS.items()
+            },
+            "disposition": "PUBLISHED_HISTORICAL_CANDIDATE_PRESERVED_AS_ANCESTOR",
+        },
+        "remaining_external_gates": {
+            "cp04_c23_inference_and_disease": "NEGATIVE_INFERENCE_DISEASE_SEPARATION_EXERCISED; ACTUAL_INFERENCE_INTEROPERABILITY_UNQUALIFIED",
+            "cp04_c29_worker_client_independence": "DIRECT_BOUNDED_EVALUATION_EXERCISED; DEPLOYED_WORKER_CLIENT_INDEPENDENCE_UNQUALIFIED",
+            "p2_p4_g04_contracts": "PROPOSED",
+            "p6_authoritative_receipt_contract": "UNAVAILABLE",
+            "production_authorization": "UNAVAILABLE",
+            "existing_database_migration": "NOT_QUALIFIED",
+            "canonical_runtime": "NOT_QUALIFIED",
+            "physical_qualification": "NOT_PERFORMED",
+            "cp04_independent_acceptance": "PENDING_INDEPENDENT_CENTRAL_REVIEW",
+            "p7_t01_t13_full_control_acceptance": "NOT_CLAIMED",
+            "cp05_central_live_operation": "NOT_STARTED_OR_AUTHORIZED",
+        },
         "cp03_acceptance_record": {
             "path": acceptance_path.as_posix(),
             "bytes": len(acceptance_data),
@@ -447,8 +770,21 @@ def _verify_envelope(*, require_staged: bool = False) -> dict:
         raise RuntimeError("CP04 current pointer does not identify the authoritative manifest")
     if manifest.get("schema") != "p7-cp04-final-handoff-manifest/1":
         raise RuntimeError("unknown CP04 manifest schema")
+    entry = manifest.get("entry", {})
+    if (manifest.get("checkpoint") != "P7_CP04_DIRECTIVE14_TRACEABILITY_CLOSURE"
+            or manifest.get("directive") != 14
+            or entry.get("head") != PUBLISHED_D13_HEAD
+            or entry.get("tree") != PUBLISHED_D13_TREE
+            or entry.get("parent") != EXPECTED_ENTRY_PARENT
+            or manifest.get("follow_up_commit_parent") != PUBLISHED_D13_HEAD
+            or pointer.get("checkpoint") != manifest.get("checkpoint")
+            or pointer.get("directive") != 14
+            or pointer.get("previous_published_cp04_manifest_sha256") != PUBLISHED_D13_MANIFEST_SHA256):
+        raise RuntimeError("D14 manifest/pointer does not preserve the D13 ancestor identity")
     scope = _changed_path_scope(require_staged=require_staged)
     qualification = _verify_frozen_subject()
+    if manifest.get("previous_published_cp04_candidate") != qualification.get("published_d13_candidate"):
+        raise RuntimeError("D14 manifest does not embed the byte-verified D13 candidate identity")
     records, namespace_inventory, sidecars, generated_exclusions = _inventory()
     if records != manifest.get("files"):
         raise RuntimeError("authorized namespace inventory differs from the CP04 manifest")
@@ -502,13 +838,16 @@ def generate(args: argparse.Namespace) -> dict:
     records, namespace_inventory, sidecars, generated_exclusions = _inventory()
     manifest = {
         "schema": "p7-cp04-final-handoff-manifest/1",
-        "checkpoint": "P7_CP04_FINAL_FINITE_CLOSURE",
+        "checkpoint": "P7_CP04_DIRECTIVE14_TRACEABILITY_CLOSURE",
+        "directive": 14,
         "arena_session_date_utc": "2026-12-14",
         "generated_at_sandbox_utc": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
         "repository": "abdelrahmanmohamedhafez7-droid/Agrisence",
         "branch": BRANCH,
         "authorized_execution_ref": EXECUTION_REF,
-        "entry": {"head": head, "tree": tree, "parent": parents[0]},
+        "entry": {"head": head, "tree": tree, "parent": parents[0], "role": "published D13 ancestor and D14 manifest prepublication base"},
+        "follow_up_commit_parent": PUBLISHED_D13_HEAD,
+        "previous_published_cp04_candidate": qualification["published_d13_candidate"],
         "authenticated_prepublication_refs": refs,
         "accepted_cp03_baseline": {
             "head": ACCEPTED_CP03_HEAD,
@@ -547,7 +886,7 @@ def generate(args: argparse.Namespace) -> dict:
         "repository_ignore_rules_modified": False,
         "raw_historical_logs_rewritten": False,
         "recovery_delta_applied": False,
-        "publication_state_at_generation": "READY_FOR_SCOPED_NON_FORCE_EXECUTION_REF_PUBLICATION",
+        "publication_state_at_generation": "READY_FOR_SCOPED_NON_FORCE_FOLLOW_UP_COMMIT_AND_EXECUTION_REF_PUBLICATION",
     }
     _write_json(ROOT / MANIFEST_REL, manifest)
     manifest_bytes = (ROOT / MANIFEST_REL).read_bytes()
@@ -555,10 +894,13 @@ def generate(args: argparse.Namespace) -> dict:
     (ROOT / SIDECAR_REL).write_text(f"{manifest_sha}  {MANIFEST_REL.name}\n", encoding="ascii")
     pointer = {
         "schema": "p7-current-handoff-manifest-pointer/1",
-        "checkpoint": "P7_CP04_FINAL_FINITE_CLOSURE",
+        "checkpoint": "P7_CP04_DIRECTIVE14_TRACEABILITY_CLOSURE",
+        "directive": 14,
         "status": "CURRENT",
         "authorized_execution_ref": EXECUTION_REF,
         "official_p7_hold": ACCEPTED_CP03_HEAD,
+        "previous_published_cp04_manifest_sha256": PUBLISHED_D13_MANIFEST_SHA256,
+        "previous_published_cp04_candidate_head": PUBLISHED_D13_HEAD,
         "manifest_path": MANIFEST_REL.as_posix(),
         "manifest_sha256": manifest_sha,
         "entry_count": len(records),

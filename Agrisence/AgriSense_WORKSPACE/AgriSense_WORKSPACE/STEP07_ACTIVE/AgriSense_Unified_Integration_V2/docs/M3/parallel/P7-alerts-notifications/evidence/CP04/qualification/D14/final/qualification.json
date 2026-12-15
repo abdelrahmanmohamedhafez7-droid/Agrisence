@@ -1,0 +1,388 @@
+{
+  "causal_mutations": {
+    "all_mutants_zero_errors": true,
+    "all_restores_byte_identical": true,
+    "campaigns": [
+      {
+        "baseline": "PASS",
+        "command": {
+          "baseline": "PYTHONDONTWRITEBYTECODE=1 /tmp/p7-cp03-bounded/venv/bin/python scripts/parallel/p7_alerts_notifications/run_tests.py --junit /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations/trusted_scope_node_authorization_bypass-baseline.junit.xml --junit-suite p7_alerts_notifications.cp04_mutation_trusted_scope_node_authorization_bypass_baseline --test test_cp04_indicators.CP04IndicatorAndCrossLaneTests.test_40_audible_mute_refuses_untrusted_scope_and_foreign_node",
+          "mutant": "PYTHONDONTWRITEBYTECODE=1 /tmp/p7-cp03-bounded/venv/bin/python scripts/parallel/p7_alerts_notifications/run_tests.py --junit /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations/trusted_scope_node_authorization_bypass-mutant.junit.xml --junit-suite p7_alerts_notifications.cp04_mutation_trusted_scope_node_authorization_bypass_mutant --test test_cp04_indicators.CP04IndicatorAndCrossLaneTests.test_40_audible_mute_refuses_untrusted_scope_and_foreign_node",
+          "restored": "PYTHONDONTWRITEBYTECODE=1 /tmp/p7-cp03-bounded/venv/bin/python scripts/parallel/p7_alerts_notifications/run_tests.py --junit /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations/trusted_scope_node_authorization_bypass-restored.junit.xml --junit-suite p7_alerts_notifications.cp04_mutation_trusted_scope_node_authorization_bypass_restored --test test_cp04_indicators.CP04IndicatorAndCrossLaneTests.test_40_audible_mute_refuses_untrusted_scope_and_foreign_node"
+        },
+        "intended_assertion": "Only the trusted five-field scope and its authorized node may receive audible mute; a foreign-node target is refused.",
+        "junit": {
+          "baseline": {
+            "bytes": 396,
+            "case_names": [
+              "test_40_audible_mute_refuses_untrusted_scope_and_foreign_node"
+            ],
+            "error_types": [],
+            "errors": 0,
+            "failure_messages": [],
+            "failure_types": [],
+            "failures": 0,
+            "sha256": "6a758f2378983b239797a289aa187395c47c10574efb06dcef62a2d9dc149e1e",
+            "skipped": 0,
+            "tests": 1
+          },
+          "mutant": {
+            "bytes": 1235,
+            "case_names": [
+              "test_40_audible_mute_refuses_untrusted_scope_and_foreign_node"
+            ],
+            "error_types": [],
+            "errors": 0,
+            "failure_messages": [
+              "Traceback (most recent call last):   File \"/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications/test_cp04_indicators.py\", line 1593, in test_40_audible_mute_refuses_untrusted_scope_and_foreign_node     with self.assertRaises(MuteRefused): AssertionError: MuteRefused not raised "
+            ],
+            "failure_types": [
+              "AssertionError"
+            ],
+            "failures": 1,
+            "sha256": "da72ae76d83c613068409605839afc7522a78ee38ff2dc1e2480572c4c323a2d",
+            "skipped": 0,
+            "tests": 1
+          },
+          "restored": {
+            "bytes": 396,
+            "case_names": [
+              "test_40_audible_mute_refuses_untrusted_scope_and_foreign_node"
+            ],
+            "error_types": [],
+            "errors": 0,
+            "failure_messages": [],
+            "failure_types": [],
+            "failures": 0,
+            "sha256": "0ddc3a774b6c14e96484a87921e754ebc17404a45d64da56a65cd57efb30f2c3",
+            "skipped": 0,
+            "tests": 1
+          }
+        },
+        "mutant": "ONE_ASSERTION_FAILURE_ZERO_ERRORS",
+        "mutant_failure_signature": "MuteRefused not raised",
+        "mutated_source_sha256": "110e9c8c8327818a3232305226300923df0ec21a674efd488e74da42ebadd9dd",
+        "name": "trusted_scope_node_authorization_bypass",
+        "original_source_sha256": "010316de81d16bd92c9afef32751fc88508bdcfdd96f0b2bf0b24ab299a36c38",
+        "process_exit_code": {
+          "baseline": 0,
+          "mutant": 1,
+          "restored": 0
+        },
+        "restored": "PASS",
+        "restored_source_sha256": "010316de81d16bd92c9afef32751fc88508bdcfdd96f0b2bf0b24ab299a36c38",
+        "runtime_seconds": {
+          "baseline": 0.238445,
+          "mutant": 0.241509,
+          "restored": 0.241074
+        },
+        "stderr": {
+          "baseline": {
+            "bytes": 0,
+            "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations/trusted_scope_node_authorization_bypass-baseline.stderr.txt",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "mutant": {
+            "bytes": 0,
+            "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations/trusted_scope_node_authorization_bypass-mutant.stderr.txt",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "restored": {
+            "bytes": 0,
+            "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations/trusted_scope_node_authorization_bypass-restored.stderr.txt",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        },
+        "stdout": {
+          "baseline": {
+            "bytes": 981,
+            "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations/trusted_scope_node_authorization_bypass-baseline.stdout.txt",
+            "sha256": "de8620f1efd49e037f6f7f9c20b0e68619f4b19f46c97937c2bb047bd3a42f82"
+          },
+          "mutant": {
+            "bytes": 1707,
+            "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations/trusted_scope_node_authorization_bypass-mutant.stdout.txt",
+            "sha256": "889f517c102129cf884a9288c4c0b5387b2e46f4508323cd091005ff9771bbd3"
+          },
+          "restored": {
+            "bytes": 981,
+            "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations/trusted_scope_node_authorization_bypass-restored.stdout.txt",
+            "sha256": "b11069d02795ba31df32a94111fccc3119a1fe07ed6ffdc91724a5c73fe7d7b4"
+          }
+        },
+        "target_node": "test_cp04_indicators.CP04IndicatorAndCrossLaneTests.test_40_audible_mute_refuses_untrusted_scope_and_foreign_node",
+        "test_source_sha256": "f3d0eff5fa4a3736a077846eb70e73b5a76d48febf20e8b1062ef19ca7e0c3ec"
+      },
+      {
+        "baseline": "PASS",
+        "command": {
+          "baseline": "PYTHONDONTWRITEBYTECODE=1 /tmp/p7-cp03-bounded/venv/bin/python scripts/parallel/p7_alerts_notifications/run_tests.py --junit /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations/audible_mute_red_resolution_separation_bypass-baseline.junit.xml --junit-suite p7_alerts_notifications.cp04_mutation_audible_mute_red_resolution_separation_bypass_baseline --test test_cp04_indicators.CP04IndicatorAndCrossLaneTests.test_04_audible_mute_is_separately_authorized_expiring_and_buzzer_only",
+          "mutant": "PYTHONDONTWRITEBYTECODE=1 /tmp/p7-cp03-bounded/venv/bin/python scripts/parallel/p7_alerts_notifications/run_tests.py --junit /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations/audible_mute_red_resolution_separation_bypass-mutant.junit.xml --junit-suite p7_alerts_notifications.cp04_mutation_audible_mute_red_resolution_separation_bypass_mutant --test test_cp04_indicators.CP04IndicatorAndCrossLaneTests.test_04_audible_mute_is_separately_authorized_expiring_and_buzzer_only",
+          "restored": "PYTHONDONTWRITEBYTECODE=1 /tmp/p7-cp03-bounded/venv/bin/python scripts/parallel/p7_alerts_notifications/run_tests.py --junit /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations/audible_mute_red_resolution_separation_bypass-restored.junit.xml --junit-suite p7_alerts_notifications.cp04_mutation_audible_mute_red_resolution_separation_bypass_restored --test test_cp04_indicators.CP04IndicatorAndCrossLaneTests.test_04_audible_mute_is_separately_authorized_expiring_and_buzzer_only"
+        },
+        "intended_assertion": "Mute suppresses only buzzer intent: the projected state stays RED_CRITICAL, while the separate same-episode CP02 status read remains ACTIVE.",
+        "junit": {
+          "baseline": {
+            "bytes": 411,
+            "case_names": [
+              "test_04_audible_mute_is_separately_authorized_expiring_and_buzzer_only"
+            ],
+            "error_types": [],
+            "errors": 0,
+            "failure_messages": [],
+            "failure_types": [],
+            "failures": 0,
+            "sha256": "34feb0418443108313aff9aa97417303f337b9588c6026ee388f7795960ebd24",
+            "skipped": 0,
+            "tests": 1
+          },
+          "mutant": {
+            "bytes": 1450,
+            "case_names": [
+              "test_04_audible_mute_is_separately_authorized_expiring_and_buzzer_only"
+            ],
+            "error_types": [],
+            "errors": 0,
+            "failure_messages": [
+              "Traceback (most recent call last):   File \"/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications/test_cp04_indicators.py\", line 527, in test_04_audible_mute_is_separately_authorized_expiring_and_buzzer_only     self.assertEqual(muted.indicator_state, \"RED_CRITICAL\") AssertionError: 'GREEN_HEALTHY' != 'RED_CRITICAL' - GREEN_HEALTHY + RED_CRITICAL  "
+            ],
+            "failure_types": [
+              "AssertionError"
+            ],
+            "failures": 1,
+            "sha256": "cc60b44b8ee3b1a7cfb3a16aaecb9adba041c3fd4e9e72b9c13e4f5cb27e8aaf",
+            "skipped": 0,
+            "tests": 1
+          },
+          "restored": {
+            "bytes": 411,
+            "case_names": [
+              "test_04_audible_mute_is_separately_authorized_expiring_and_buzzer_only"
+            ],
+            "error_types": [],
+            "errors": 0,
+            "failure_messages": [],
+            "failure_types": [],
+            "failures": 0,
+            "sha256": "11393381e446d463aeb684b8dbf08bf88dc8931f99cdeb7bd6b28421e3d07c6c",
+            "skipped": 0,
+            "tests": 1
+          }
+        },
+        "mutant": "ONE_ASSERTION_FAILURE_ZERO_ERRORS",
+        "mutant_failure_signature": "'GREEN_HEALTHY' != 'RED_CRITICAL'",
+        "mutated_source_sha256": "f28597325c9fa7aafc20f16d16ca580ab545ce07a74e4b10132f150880e154be",
+        "name": "audible_mute_red_resolution_separation_bypass",
+        "original_source_sha256": "010316de81d16bd92c9afef32751fc88508bdcfdd96f0b2bf0b24ab299a36c38",
+        "process_exit_code": {
+          "baseline": 0,
+          "mutant": 1,
+          "restored": 0
+        },
+        "restored": "PASS",
+        "restored_source_sha256": "010316de81d16bd92c9afef32751fc88508bdcfdd96f0b2bf0b24ab299a36c38",
+        "runtime_seconds": {
+          "baseline": 0.287312,
+          "mutant": 0.325968,
+          "restored": 0.301316
+        },
+        "stderr": {
+          "baseline": {
+            "bytes": 0,
+            "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations/audible_mute_red_resolution_separation_bypass-baseline.stderr.txt",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "mutant": {
+            "bytes": 0,
+            "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations/audible_mute_red_resolution_separation_bypass-mutant.stderr.txt",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "restored": {
+            "bytes": 0,
+            "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations/audible_mute_red_resolution_separation_bypass-restored.stderr.txt",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        },
+        "stdout": {
+          "baseline": {
+            "bytes": 1014,
+            "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations/audible_mute_red_resolution_separation_bypass-baseline.stdout.txt",
+            "sha256": "b89ec36cc767bd668c0b38015b62a52198c9d6b9a29c9ab23f3ebb1d0b09d158"
+          },
+          "mutant": {
+            "bytes": 1828,
+            "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations/audible_mute_red_resolution_separation_bypass-mutant.stdout.txt",
+            "sha256": "95e0249a38b7765d3b1d42e52fec8a8950c95971cf98b8c85f385a76500b847c"
+          },
+          "restored": {
+            "bytes": 1014,
+            "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations/audible_mute_red_resolution_separation_bypass-restored.stdout.txt",
+            "sha256": "9ffe8dba2ec98e4c75fc0271e7809a2213c89a9d864f3eeaabbb73e1163633a6"
+          }
+        },
+        "target_node": "test_cp04_indicators.CP04IndicatorAndCrossLaneTests.test_04_audible_mute_is_separately_authorized_expiring_and_buzzer_only",
+        "test_source_sha256": "f3d0eff5fa4a3736a077846eb70e73b5a76d48febf20e8b1062ef19ca7e0c3ec"
+      }
+    ],
+    "driver_command": {
+      "command": "PYTHONDONTWRITEBYTECODE=1 /tmp/p7-cp03-bounded/venv/bin/python scripts/parallel/p7_alerts_notifications/cp04_mutation_probe.py --python /tmp/p7-cp03-bounded/venv/bin/python --evidence docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations --campaign trusted_scope_node_authorization_bypass --campaign audible_mute_red_resolution_separation_bypass",
+      "command_file": {
+        "bytes": 418,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations/mutation-driver-command.txt",
+        "sha256": "0894557451d018f31aae26863b9c431b3e23b9907bf14dc034a114ff22c91498"
+      },
+      "exit_code": 0,
+      "runtime_seconds": 1.697822
+    },
+    "driver_stderr": {
+      "bytes": 0,
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations/mutation-driver.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "driver_stdout": {
+      "bytes": 273,
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations/mutation-driver.stdout.log",
+      "sha256": "420943f6e5de51f6003bc1bc3e062e48828aea58da535c27ab0d37b395811006"
+    },
+    "report": {
+      "bytes": 19478,
+      "campaign_names": [
+        "trusted_scope_node_authorization_bypass",
+        "audible_mute_red_resolution_separation_bypass"
+      ],
+      "campaigns": 2,
+      "campaigns_passed": 2,
+      "overall_status": "PASS",
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations/mutation-report.json",
+      "sha256": "902f5dad0ed9ab69086ffcd15c66d12425335e17177c56ca00f3054841a211f0",
+      "source_sha256_after_all_restores": "010316de81d16bd92c9afef32751fc88508bdcfdd96f0b2bf0b24ab299a36c38",
+      "test_source_sha256": "f3d0eff5fa4a3736a077846eb70e73b5a76d48febf20e8b1062ef19ca7e0c3ec"
+    }
+  },
+  "checkpoint": "P7_CP04_FINAL_CONTROL_TRACEABILITY_CLOSURE",
+  "complete_dynamic_regression": {
+    "bytes": 26949,
+    "command": "PYTHONDONTWRITEBYTECODE=1 /tmp/p7-cp03-bounded/venv/bin/python scripts/parallel/p7_alerts_notifications/run_tests.py --group complete --junit docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/complete-regression.junit.xml --junit-suite p7_alerts_notifications.directive14_complete_dynamic_regression",
+    "command_file": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/complete-regression-command.txt",
+    "command_runtime_seconds": 5.678104,
+    "errors": 0,
+    "failures": 0,
+    "junit_suite_runtime_seconds": 5.375002,
+    "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/complete-regression.junit.xml",
+    "process_exit_code": 0,
+    "sha256": "d7425b5b4dc8e451155a9cd8ff5c10d206e7b0f302c8542aa6ee027da43b5c17",
+    "skipped": 0,
+    "stderr_log": {
+      "bytes": 0,
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/complete-regression.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout_log": {
+      "bytes": 29480,
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/complete-regression.log",
+      "sha256": "65a2a5419c41d32ed6f4032ffe7a50ac36254fa56ed7279fc430e51916abf6d7"
+    },
+    "tests": 158
+  },
+  "directive": 14,
+  "disposition": "BOUNDED_SYNTHETIC_CANDIDATE_CP04_ACCEPTANCE_PENDING",
+  "external_gates": {
+    "canonical_runtime": "NOT_QUALIFIED",
+    "migration": "NOT_QUALIFIED",
+    "p2_p4_g04_contracts": "PROPOSED",
+    "p6_authoritative_receipt_contract": "UNAVAILABLE",
+    "physical_qualification": "NOT_QUALIFIED",
+    "production_authority": "NOT_ESTABLISHED"
+  },
+  "focused_cp04": {
+    "bytes": 8359,
+    "command": "PYTHONDONTWRITEBYTECODE=1 /tmp/p7-cp03-bounded/venv/bin/python scripts/parallel/p7_alerts_notifications/run_tests.py --test test_cp04_indicators --junit docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/focused-cp04.junit.xml --junit-suite p7_alerts_notifications.directive14_cp04_focused",
+    "command_file": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/focused-cp04-command.txt",
+    "command_runtime_seconds": 2.124374,
+    "errors": 0,
+    "failures": 0,
+    "junit_suite_runtime_seconds": 1.873143,
+    "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/focused-cp04.junit.xml",
+    "process_exit_code": 0,
+    "sha256": "cd87420282d116a249d58f05edede5d277be8f472fd0cfb572ea2ca696e1317b",
+    "skipped": 0,
+    "stderr_log": {
+      "bytes": 0,
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/focused-cp04.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout_log": {
+      "bytes": 9664,
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/focused-cp04.log",
+      "sha256": "adc5bcd2a38156d017d47a65e7313f98c2e419da9d298d91bca2331a9dac9a20"
+    },
+    "tests": 44
+  },
+  "historical_d13_evidence": {
+    "candidate_head": "14a44313251e5cfb2ac00e548bca114ee672b403",
+    "causal_mutations": 8,
+    "classification": "PRESERVED_HISTORICAL_NOT_FRESH_D14",
+    "complete_tests": 153,
+    "focused_tests": 39,
+    "manifest_entries": 695,
+    "manifest_sha256": "97422f69f57e542dc38fef3d64ed4a3f0d8de17ceef41e2319663611a562f898"
+  },
+  "independent_acceptance": "PENDING_INDEPENDENT_CENTRAL_REVIEW",
+  "observed_at_sandbox_utc": "2026-12-15T15:32:53Z",
+  "qualification_harness": {
+    "complete_command": "PYTHONDONTWRITEBYTECODE=1 /tmp/p7-cp03-bounded/venv/bin/python scripts/parallel/p7_alerts_notifications/run_tests.py --group complete --junit docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/complete-regression.junit.xml --junit-suite p7_alerts_notifications.directive14_complete_dynamic_regression",
+    "focused_command": "PYTHONDONTWRITEBYTECODE=1 /tmp/p7-cp03-bounded/venv/bin/python scripts/parallel/p7_alerts_notifications/run_tests.py --test test_cp04_indicators --junit docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/focused-cp04.junit.xml --junit-suite p7_alerts_notifications.directive14_cp04_focused",
+    "mutation_command": "PYTHONDONTWRITEBYTECODE=1 /tmp/p7-cp03-bounded/venv/bin/python scripts/parallel/p7_alerts_notifications/cp04_mutation_probe.py --python /tmp/p7-cp03-bounded/venv/bin/python --evidence docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations --campaign trusted_scope_node_authorization_bypass --campaign audible_mute_red_resolution_separation_bypass",
+    "runner": {
+      "bytes": 8920,
+      "path": "scripts/parallel/p7_alerts_notifications/run_tests.py",
+      "sha256": "d5d1ed41d27b706ab171cd5fe76b095d7dc2a12df52ccaaa2ee544fbb3f835a1"
+    },
+    "runtime": {
+      "implementation": "cpython",
+      "openssl": "OpenSSL 3.0.20 7 Apr 2026",
+      "private_environment_outside_repository": true,
+      "python": "3.11.2",
+      "python_dontwritebytecode": true,
+      "python_executable": "/tmp/p7-cp03-bounded/venv/bin/python",
+      "rfc8785": "0.1.4",
+      "rfc8785_module": "/tmp/p7-cp03-bounded/venv/lib/python3.11/site-packages/rfc8785/__init__.py",
+      "rfc8785_wheel_sha256": "520d690b448ecf0703691c76e1a34a24ddcd4fc5bc41d589cb7c58ec651bcd48",
+      "sqlite": "3.40.1"
+    }
+  },
+  "schema": "p7-cp04-directive14-final-qualification/1",
+  "scope_exclusions": {
+    "central_integration": false,
+    "cp05_started": false,
+    "gpio": false,
+    "live_notification_or_provider_operation": false,
+    "physical_actuation": false,
+    "production_operations": false
+  },
+  "source_freeze": {
+    "bytes": 7753,
+    "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/source_freeze.json",
+    "sha256": "96cff7830eb6375141b2f250e2be0478c2f42dc528986ffe5af36fcdade7daa9"
+  },
+  "source_identities": [
+    {
+      "bytes": 154430,
+      "lines": 2922,
+      "path": "scripts/parallel/p7_alerts_notifications/cp04_indicators.py",
+      "sha256": "010316de81d16bd92c9afef32751fc88508bdcfdd96f0b2bf0b24ab299a36c38"
+    },
+    {
+      "bytes": 90293,
+      "lines": 1766,
+      "path": "tests/parallel/p7_alerts_notifications/test_cp04_indicators.py",
+      "sha256": "f3d0eff5fa4a3736a077846eb70e73b5a76d48febf20e8b1062ef19ca7e0c3ec"
+    },
+    {
+      "bytes": 16668,
+      "lines": 287,
+      "path": "scripts/parallel/p7_alerts_notifications/cp04_mutation_probe.py",
+      "sha256": "2231e6d337dbca2eebe772e122e273b30500101b25d2655b62a32f65fe43c184"
+    }
+  ]
+}

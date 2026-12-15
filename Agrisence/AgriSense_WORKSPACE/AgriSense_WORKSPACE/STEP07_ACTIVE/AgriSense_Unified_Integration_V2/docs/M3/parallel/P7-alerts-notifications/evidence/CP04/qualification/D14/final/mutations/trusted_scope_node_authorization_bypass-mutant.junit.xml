@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="p7_alerts_notifications.cp04_mutation_trusted_scope_node_authorization_bypass_mutant" tests="1" failures="1" errors="0" skipped="0" time="0.015779">
+  <testcase classname="test_cp04_indicators.CP04IndicatorAndCrossLaneTests" name="test_40_audible_mute_refuses_untrusted_scope_and_foreign_node" time="0.015779">
+    <failure type="AssertionError" message="Traceback (most recent call last):
+  File &quot;/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications/test_cp04_indicators.py&quot;, line 1593, in test_40_audible_mute_refuses_untrusted_scope_and_foreign_node
+    with self.assertRaises(MuteRefused):
+AssertionError: MuteRefused not raised
+">Traceback (most recent call last):
+  File &quot;/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications/test_cp04_indicators.py&quot;, line 1593, in test_40_audible_mute_refuses_untrusted_scope_and_foreign_node
+    with self.assertRaises(MuteRefused):
+AssertionError: MuteRefused not raised
+</failure>
+  </testcase>
+</testsuite>

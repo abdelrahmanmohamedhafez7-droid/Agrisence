@@ -1,0 +1,4 @@
+CP04_MUTATION_REPORT=docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations/mutation-report.json
+CP04_MUTATION_CAMPAIGNS=2
+CP04_MUTATION_PASSED=2
+CP04_SOURCE_SHA256_RESTORED=010316de81d16bd92c9afef32751fc88508bdcfdd96f0b2bf0b24ab299a36c38
