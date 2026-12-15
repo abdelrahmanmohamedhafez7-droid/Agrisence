@@ -76,12 +76,24 @@ def _reader(s, *, inference_authority, clock=None):
     )
 
 
+def _read_with_owner_grant(worker, job_id):
+    """Select the exact owner read grant and pass its id explicitly."""
+    authority = worker.inference_authority
+    grant = (
+        authority.find_grant_for_job(job_id, operation=ADM.GRANT_OPERATION_READ_RESULT)
+        if isinstance(authority, ADM.OwnerInferenceGrantAuthorityFixture) else None
+    )
+    return worker.read_terminal_result(
+        job_id, grant_id=(grant.grant_id if grant is not None else None),
+    )
+
+
 # --------------------------------------------------------------------------- #
 # Authorized read: the owner grant (read_result) authorizes exactly this job
 # --------------------------------------------------------------------------- #
 def test_r10_authorized_read_returns_digest_verified_payload(tmp_path):
     s = _processed(tmp_path)
-    rb = s["worker"].read_terminal_result(s["run"].job_id)
+    rb = _read_with_owner_grant(s["worker"], s["run"].job_id)
     assert rb.found is True, rb.error
     assert rb.authorized is True and rb.reason_code == "OK"
     assert rb.digest_ok is True
@@ -92,12 +104,22 @@ def test_r10_authorized_read_returns_digest_verified_payload(tmp_path):
     assert rb.payload["prediction"]["status"] == "classified"
 
 
+def test_r15_result_read_requires_explicit_grant_reference(tmp_path):
+    """A configured authority is not searched by job id for an ambient grant."""
+    s = _processed(tmp_path)
+    implicit = s["worker"].read_terminal_result(s["run"].job_id)
+    assert implicit.found is False and implicit.authorized is False
+    assert implicit.reason_code == "INFERENCE_GRANT_MISSING"
+    explicit = _read_with_owner_grant(s["worker"], s["run"].job_id)
+    assert explicit.found is True and explicit.digest_ok is True
+
+
 def test_r10_read_with_only_inference_authority_and_no_upload_authority(tmp_path):
     """The read needs ONLY the inference grant authority (R11 separation)."""
     s = _processed(tmp_path)
     ga = SUP03.default_inference_authority(s["result"].receipt)
     reader = _reader(s, inference_authority=ga)
-    rb = reader.read_terminal_result(s["run"].job_id)
+    rb = _read_with_owner_grant(reader, s["run"].job_id)
     assert rb.found is True and rb.authorized is True and rb.digest_ok is True
 
 
@@ -182,7 +204,7 @@ def test_r10_non_terminal_job_has_no_readable_result(tmp_path):
     )
     acc = worker.accept_handoff(result.handoff, admission=admission)
     assert acc.accepted is True
-    rb = worker.read_terminal_result(acc.job.job_id)
+    rb = _read_with_owner_grant(worker, acc.job.job_id)
     assert rb.found is False and rb.reason_code == "RESULT_NOT_PUBLISHED"
     assert rb.payload is None
 
@@ -208,7 +230,8 @@ def test_r10_wrong_scope_grant_refused(tmp_path, field, value):
             scope=ADM.ResourceScope(**scope_kw),
         )
     )
-    rb = _reader(s, inference_authority=wrong).read_terminal_result(s["run"].job_id)
+    reader = _reader(s, inference_authority=wrong)
+    rb = _read_with_owner_grant(reader, s["run"].job_id)
     assert rb.found is False and rb.authorized is False
     assert rb.reason_code == "INFERENCE_GRANT_SCOPE_MISMATCH"
     assert rb.payload is None
@@ -225,7 +248,8 @@ def test_r10_wrong_crop_grant_refused(tmp_path):
             inference_job_id=s["run"].job_id,
         )
     )
-    rb = _reader(s, inference_authority=wrong).read_terminal_result(s["run"].job_id)
+    reader = _reader(s, inference_authority=wrong)
+    rb = _read_with_owner_grant(reader, s["run"].job_id)
     assert rb.found is False and rb.authorized is False
     assert rb.reason_code == "INFERENCE_GRANT_SCOPE_MISMATCH"
 
@@ -297,7 +321,8 @@ def test_r10_revoked_grant_refused(tmp_path):
     for grant in list(ga.grants.values()):
         if grant.authorized_operation == ADM.GRANT_OPERATION_READ_RESULT:
             ga.revoke_grant(grant.grant_id)
-    rb = _reader(s, inference_authority=ga).read_terminal_result(s["run"].job_id)
+    reader = _reader(s, inference_authority=ga)
+    rb = _read_with_owner_grant(reader, s["run"].job_id)
     assert rb.found is False and rb.authorized is False
     assert rb.reason_code == "INFERENCE_GRANT_REVOKED"
     assert rb.payload is None
@@ -309,12 +334,13 @@ def test_r10_expired_grant_refused(tmp_path):
         s["result"].receipt, expires_at_utc="2026-12-14T12:00:30Z"
     )
     s["clock"].set("2026-12-14T12:00:31Z")
-    rb = _reader(s, inference_authority=ga).read_terminal_result(s["run"].job_id)
+    reader = _reader(s, inference_authority=ga)
+    rb = _read_with_owner_grant(reader, s["run"].job_id)
     assert rb.found is False and rb.authorized is False
     assert rb.reason_code == "INFERENCE_GRANT_EXPIRED"
     # Before expiry the same grant authorizes the read.
     s["clock"].set("2026-12-14T12:00:30Z".replace("30", "29"))
-    rb2 = _reader(s, inference_authority=ga).read_terminal_result(s["run"].job_id)
+    rb2 = _read_with_owner_grant(reader, s["run"].job_id)
     assert rb2.found is True and rb2.authorized is True
 
 
@@ -323,7 +349,7 @@ def test_r10_expired_grant_refused(tmp_path):
 # --------------------------------------------------------------------------- #
 def test_r10_tampered_payload_surfaces_digest_failure(tmp_path):
     s = _processed(tmp_path)
-    rb = s["worker"].read_terminal_result(s["run"].job_id)
+    rb = _read_with_owner_grant(s["worker"], s["run"].job_id)
     tampered = copy.deepcopy(rb.payload)
     tampered["prediction"]["predicted_class"] = "Anthracnose"
     with s["js"]._lock:
@@ -333,7 +359,7 @@ def test_r10_tampered_payload_surfaces_digest_failure(tmp_path):
             (json.dumps(tampered, sort_keys=True), s["run"].job_id),
         )
         s["js"]._conn.execute("COMMIT")
-    rb2 = s["worker"].read_terminal_result(s["run"].job_id)
+    rb2 = _read_with_owner_grant(s["worker"], s["run"].job_id)
     assert rb2.found is True
     assert rb2.digest_ok is False
     assert rb2.reason_code == "RESULT_DIGEST_MISMATCH"
@@ -347,7 +373,7 @@ def test_r10_tampered_stored_digest_surfaces_digest_failure(tmp_path):
             "UPDATE inference_results SET result_digest=? WHERE job_id=?",
             ("0" * 64, s["run"].job_id),
         )
-    rb = s["worker"].read_terminal_result(s["run"].job_id)
+    rb = _read_with_owner_grant(s["worker"], s["run"].job_id)
     assert rb.digest_ok is False and rb.reason_code == "RESULT_DIGEST_MISMATCH"
 
 
@@ -373,7 +399,7 @@ def test_r10_conflicting_job_receipt_reference_refused(tmp_path):
             "UPDATE inference_jobs SET receipt_id=? WHERE job_id=?",
             (other_receipt.receipt_id, s["run"].job_id),
         )
-    rb = s["worker"].read_terminal_result(s["run"].job_id)
+    rb = _read_with_owner_grant(s["worker"], s["run"].job_id)
     assert rb.found is False and rb.authorized is False
     assert rb.reason_code == "RESULT_IDENTITY_MISMATCH"
 
@@ -381,7 +407,7 @@ def test_r10_conflicting_job_receipt_reference_refused(tmp_path):
 def test_r10_payload_identity_conflict_refused(tmp_path):
     """A persisted payload whose job/capture identity differs is refused."""
     s = _processed(tmp_path)
-    rb = s["worker"].read_terminal_result(s["run"].job_id)
+    rb = _read_with_owner_grant(s["worker"], s["run"].job_id)
     conflicting = copy.deepcopy(rb.payload)
     conflicting["capture_id"] = "cap-CONFLICT"
     # Re-seal so the digest is valid; only the identity correspondence fails.
@@ -395,7 +421,7 @@ def test_r10_payload_identity_conflict_refused(tmp_path):
              s["run"].job_id),
         )
         s["js"]._conn.execute("COMMIT")
-    rb2 = s["worker"].read_terminal_result(s["run"].job_id)
+    rb2 = _read_with_owner_grant(s["worker"], s["run"].job_id)
     assert rb2.found is False and rb2.reason_code == "RESULT_IDENTITY_MISMATCH"
 
 
@@ -408,7 +434,7 @@ def test_r10_result_identity_is_checked_against_persisted_job_not_caller(tmp_pat
             "UPDATE inference_jobs SET terminal=0, state=? WHERE job_id=?",
             (W.STATE_CLAIMED, s["run"].job_id),
         )
-    rb = s["worker"].read_terminal_result(s["run"].job_id)
+    rb = _read_with_owner_grant(s["worker"], s["run"].job_id)
     assert rb.found is False and rb.reason_code == "RESULT_NOT_PUBLISHED"
 
 

@@ -192,6 +192,14 @@ def inference_authority_with(*grants):
     )
 
 
+def explicit_grant_id(authority, inference_job_id, *, operation):
+    """Return a fixture's grant reference for a caller to pass explicitly."""
+    if not isinstance(authority, ADM.OwnerInferenceGrantAuthorityFixture):
+        return None
+    grant = authority.find_grant_for_job(inference_job_id, operation=operation)
+    return grant.grant_id if grant is not None else None
+
+
 def default_inference_authority(receipt, *, expires_at_utc=None, include_read_result=True):
     """Lane-local owner inference authority granting `infer` (and `read_result`)."""
     grants = [grant_for_receipt(receipt, operation=ADM.GRANT_OPERATION_INFER,

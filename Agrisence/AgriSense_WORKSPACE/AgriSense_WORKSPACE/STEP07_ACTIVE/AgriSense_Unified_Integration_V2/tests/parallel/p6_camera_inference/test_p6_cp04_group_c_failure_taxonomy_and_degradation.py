@@ -114,7 +114,13 @@ def test_cp04_c5_restart_recovery_rederives_durable_state(tmp_path):
     first = env["orch"].run_once(env["record"], run_inference=False)
     assert first.record.durable_receipt is True
     CS.add_grants_for_receipt(env, first.receipt)
-    done = env["orch"].run_once(env["record"])
+    expected_job_id, _ = W.deterministic_job_id(
+        first.receipt, ADM.REGISTRY_ACTIVE_VERSIONS[first.receipt.scope[3]],
+    )
+    read_grant_id = CS.SUP03.explicit_grant_id(
+        env["ga"], expected_job_id, operation=ADM.GRANT_OPERATION_READ_RESULT,
+    )
+    done = env["orch"].run_once(env["record"], read_grant_id=read_grant_id)
     assert done.record.status == LC.ST_INFERENCE_DONE
     job_id = done.record.inference_job_id
     # Simulate a process restart: brand-new service/stores/worker/orchestrator
@@ -140,7 +146,7 @@ def test_cp04_c5_restart_recovery_rederives_durable_state(tmp_path):
         payload_provider=lambda r: env["payload"],
         status_provider=lambda r: "captured",
     )
-    again = orch2.run_once(env["record"])
+    again = orch2.run_once(env["record"], read_grant_id=read_grant_id)
     rec = again.record
     # No duplicate receipt; same durable identity; terminal result recovered.
     assert rec.durable_receipt is True

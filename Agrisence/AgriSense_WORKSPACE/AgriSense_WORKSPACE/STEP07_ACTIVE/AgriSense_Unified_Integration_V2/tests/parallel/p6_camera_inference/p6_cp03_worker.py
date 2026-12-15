@@ -140,7 +140,10 @@ def cmd_run(cfg: dict) -> int:
         before_publish_hook=_make_failpoint("before_publish") if stage == "before_publish" else None,
     )
     run = worker.process(ingest.handoff, admission=admission)
-    rb = worker.read_terminal_result(run.job_id) if run.job_id else None
+    read_grant_id = SUP03.explicit_grant_id(
+        inference_authority, run.job_id, operation=SUP03.ADM.GRANT_OPERATION_READ_RESULT,
+    ) if run.job_id else None
+    rb = worker.read_terminal_result(run.job_id, grant_id=read_grant_id) if run.job_id else None
     _emit({
         "ingest_accepted": True,
         "ingest_idempotent": ingest.idempotent,

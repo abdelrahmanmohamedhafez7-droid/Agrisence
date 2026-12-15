@@ -1565,8 +1565,10 @@ class P6InferenceWorker:
         capture/receipt/object identity, crop/model version and the
         deterministic inference job id are derived from the owner's grant
         record and the trusted stores, never from a caller-supplied result
-        object or handoff. The configured owner authority cannot be overridden
-        at the call site (`INFERENCE_AUTHORITY_OVERRIDE_REFUSED`). Digest-
+        object or handoff. The exact `read_result` grant_id must be supplied
+        explicitly; a job id never triggers ambient grant discovery. The
+        configured owner authority cannot be overridden at the call site
+        (`INFERENCE_AUTHORITY_OVERRIDE_REFUSED`). Digest-
         verified persisted identity — including the DETERMINISTIC job identity
         re-derived from the receipt and model pin (R15) — is revalidated
         before any payload is returned; every refusal returns `found=False`
@@ -1606,17 +1608,17 @@ class P6InferenceWorker:
                        "owner inference grant authority fixture required"),
                 reason_code="NO_TRUSTED_INFERENCE_AUTHORITY",
             )
+        # R15: a job id is not permission to discover whichever matching grant
+        # happens to be present in the ambient authority. The owner/caller must
+        # present the exact read_result grant reference explicitly.
+        if not isinstance(grant_id, str) or not grant_id:
+            return ResultReadback(
+                found=False, job_id=job_id,
+                error=("READ_NOT_AUTHORIZED: INFERENCE_GRANT_MISSING: "
+                       "an explicit owner read_result grant_id is required"),
+                reason_code="INFERENCE_GRANT_MISSING",
+            )
         effective_grant_id = grant_id
-        if effective_grant_id is None:
-            grant = eff_grant_authority.find_grant_for_job(job_id, operation=operation)
-            if grant is None:
-                return ResultReadback(
-                    found=False, job_id=job_id,
-                    error=("READ_NOT_AUTHORIZED: INFERENCE_GRANT_MISSING: "
-                           "no owner inference grant authorizes this result read"),
-                    reason_code="INFERENCE_GRANT_MISSING",
-                )
-            effective_grant_id = grant.grant_id
         job = self.job_store.get_job(job_id)
         if job is None:
             return ResultReadback(found=False, job_id=job_id, error="JOB_NOT_FOUND",
@@ -2072,14 +2074,30 @@ class P6InferenceWorker:
         # 4. Deterministic job identity (independent of handoff/clock/worker).
         job_id, identity_sha256 = deterministic_job_id(receipt, expected_version)
 
-        # 5. Worker byte retrieval through the SEPARATE inference-grant seam
+        # 5. Resolve one grant reference from the worker's already-configured
+        # owner authority (or use an explicitly supplied id), then pass that
+        # exact id into the service seam. The service never discovers a grant
+        # from an ambient job id; unconfigured direct service calls may still
+        # use an explicit owner authority plus explicit grant id (R15-E).
+        resolved_grant_id = grant_id
+        if resolved_grant_id is None:
+            resolved_grant = eff_grant_authority.find_grant_for_job(
+                job_id, operation=ADM.GRANT_OPERATION_INFER,
+            )
+            resolved_grant_id = resolved_grant.grant_id if resolved_grant is not None else ""
+        if not resolved_grant_id:
+            return self._reject(
+                "INFERENCE_GRANT_MISSING", "no explicit owner inference grant id is available",
+            )
+
+        # Worker byte retrieval through the SEPARATE inference-grant seam
         # (P6-R11): the owner grant authorizes this inference operation; the
         # upload lease/capture authorization is not consulted. Any refusal
         # returns the specific machine code and NO job is registered.
         try:
             data = self.service.read_bytes_for_inference(
                 grant_authority=eff_grant_authority,
-                grant_id=grant_id,
+                grant_id=resolved_grant_id,
                 receipt_id=receipt_id,
                 inference_job_id=job_id,
                 authorized_operation=ADM.GRANT_OPERATION_INFER,
@@ -2089,10 +2107,6 @@ class P6InferenceWorker:
             return self._reject(exc.code, exc.detail)
         except Exception as exc:  # fail closed on anything unexpected
             return self._reject("AUTHORITATIVE_READ_FAILED", f"{type(exc).__name__}: {exc}")
-        resolved_grant = eff_grant_authority.find_grant_for_job(
-            job_id, operation=ADM.GRANT_OPERATION_INFER
-        )
-        resolved_grant_id = grant_id or (resolved_grant.grant_id if resolved_grant else "")
         if len(data) != receipt.byte_length:
             return self._reject("BYTES_LENGTH_MISMATCH",
                                 f"reread bytes length {len(data)} != receipt {receipt.byte_length}")

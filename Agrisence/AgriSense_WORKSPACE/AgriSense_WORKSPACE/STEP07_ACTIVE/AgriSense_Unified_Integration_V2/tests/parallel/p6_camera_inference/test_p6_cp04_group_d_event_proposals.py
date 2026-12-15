@@ -46,8 +46,13 @@ def test_cp04_d1_event_proposal_surface_is_proposal_only():
 
 def test_cp04_d2_durable_upload_receipt_proposal_dedup_key_is_deterministic(tmp_path):
     env, run = _stored(tmp_path)
-    p1 = EV.propose_durable_upload_receipt(run.receipt)
-    p2 = EV.propose_durable_upload_receipt(run.receipt)
+    now_utc = W._utc_iso(env["clock"].now())
+    p1 = EV.propose_durable_upload_receipt(
+        run.receipt, receipt_store=env["rs"], now_utc=now_utc,
+    )
+    p2 = EV.propose_durable_upload_receipt(
+        run.receipt, receipt_store=env["rs"], now_utc=now_utc,
+    )
     assert p1.dedup_key == p2.dedup_key
     assert len(p1.dedup_key) == 64
     assert p1.event_name == EV.EVENT_DURABLE_UPLOAD_RECEIPT
@@ -65,7 +70,9 @@ def test_cp04_d3_durable_receipt_proposal_refuses_non_durable_receipt():
     class _Fake:
         status = "provisional"
     with pytest.raises(ValueError):
-        EV.propose_durable_upload_receipt(_Fake())
+        EV.propose_durable_upload_receipt(
+            _Fake(), receipt_store=object(), now_utc="2026-12-14T12:00:00Z",
+        )
 
 
 def test_cp04_d4_capture_requested_proposal_requires_digest_and_is_stable():
@@ -83,27 +90,37 @@ def test_cp04_d4_capture_requested_proposal_requires_digest_and_is_stable():
     assert other.dedup_key != p1.dedup_key
 
 
-def test_cp04_d5_inference_proposal_only_from_persisted_state():
+def test_cp04_d5_inference_proposal_binds_persisted_result_and_transition(tmp_path):
+    env = CS.make_lifecycle(tmp_path)
+    run = CS.run_lifecycle(env)
+    job_id = run.record.inference_job_id
+    persisted_job = env["js"].get_job(job_id)
+    persisted_result = env["js"].get_result(job_id)
+    assert persisted_job is not None and persisted_result is not None
     p1 = EV.propose_inference_status_or_result(
-        job_id="infjob-1", capture_id="cap-1",
-        scope=("tenant-a", "farm-1", "plot-1", "cucumber"),
-        state=W.STATE_SUCCEEDED, result_digest="a" * 64,
+        job_id=job_id, job_store=env["js"], receipt_store=env["rs"],
     )
     p2 = EV.propose_inference_status_or_result(
-        job_id="infjob-1", capture_id="cap-1",
-        scope=("tenant-a", "farm-1", "plot-1", "cucumber"),
-        state=W.STATE_SUCCEEDED, result_digest="a" * 64,
+        job_id=job_id, job_store=env["js"], receipt_store=env["rs"],
     )
     assert p1.dedup_key == p2.dedup_key
     assert p1.event_name == EV.EVENT_INFERENCE_STATUS_OR_RESULT
     assert p1.yellow_led_eligible is False
-    # a different state yields a different key
-    p3 = EV.propose_inference_status_or_result(
-        job_id="infjob-1", capture_id="cap-1",
-        scope=("tenant-a", "farm-1", "plot-1", "cucumber"),
-        state=W.STATE_INCONCLUSIVE, result_digest="a" * 64,
-    )
-    assert p3.dedup_key != p1.dedup_key
+    assert p1.inference_state == persisted_job.state == persisted_result.state
+    assert p1.result_digest == persisted_result.result_digest
+    assert p1.transition_at_utc == persisted_result.published_at_utc
+    assert p1.as_dict()["transition_at_utc"] == persisted_result.published_at_utc
+    # The trusted persisted transition instant participates in event identity.
+    assert p1.dedup_key == EV._canonical_sha256({
+        "event_name": EV.EVENT_INFERENCE_STATUS_OR_RESULT,
+        "job_id": persisted_job.job_id,
+        "capture_id": persisted_job.capture_id,
+        "receipt_id": persisted_job.receipt_id,
+        "scope": list(persisted_job.scope),
+        "state": persisted_job.state,
+        "result_digest": persisted_result.result_digest,
+        "transition_at_utc": persisted_result.published_at_utc,
+    })
 
 
 def test_cp04_d6_camera_failure_proposal_from_record():
@@ -122,7 +139,10 @@ def test_cp04_d6_camera_failure_proposal_from_record():
 def test_cp04_d7_no_event_claims_delivery_or_actuation(tmp_path):
     env, run = _stored(tmp_path)
     for proposal in (
-        EV.propose_durable_upload_receipt(run.receipt),
+        EV.propose_durable_upload_receipt(
+            run.receipt, receipt_store=env["rs"],
+            now_utc=W._utc_iso(env["clock"].now()),
+        ),
         EV.propose_camera_failure_or_degraded(
             env["record"], stage="s", reason_code="r"),
     ):
@@ -136,7 +156,10 @@ def test_cp04_d7_no_event_claims_delivery_or_actuation(tmp_path):
 def test_cp04_d8_receipt_event_never_implies_inference_completion(tmp_path):
     """A durable receipt event proposal is NOT an inference-completion event."""
     env, run = _stored(tmp_path)
-    receipt_event = EV.propose_durable_upload_receipt(run.receipt)
+    receipt_event = EV.propose_durable_upload_receipt(
+        run.receipt, receipt_store=env["rs"],
+        now_utc=W._utc_iso(env["clock"].now()),
+    )
     assert receipt_event.event_name == EV.EVENT_DURABLE_UPLOAD_RECEIPT
     assert receipt_event.inference_state is None
     assert receipt_event.inference_job_id is None

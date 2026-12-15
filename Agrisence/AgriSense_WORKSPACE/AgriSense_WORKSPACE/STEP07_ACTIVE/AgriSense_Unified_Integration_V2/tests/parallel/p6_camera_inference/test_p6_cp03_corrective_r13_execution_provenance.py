@@ -173,7 +173,10 @@ def test_r13_spoofed_fixture_labels_synthetic_and_flags_mismatch(tmp_path):
     # Trusted path says SYNTHETIC, not REAL — despite the declared attribute.
     assert run.execution_class == "SYNTHETIC_FIXTURE_CONTROL"
     assert run.execution_class != "ACTUAL_APPROVED_MODEL_EXECUTION"
-    rb = worker.read_terminal_result(run.job_id)
+    read_grant_id = SUP03.explicit_grant_id(
+        ga, run.job_id, operation=SUP03.ADM.GRANT_OPERATION_READ_RESULT,
+    )
+    rb = worker.read_terminal_result(run.job_id, grant_id=read_grant_id)
     persisted = rb.payload
     assert persisted["execution_class"] == "SYNTHETIC_FIXTURE_CONTROL"
     execution = persisted["execution"]

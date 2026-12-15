@@ -230,7 +230,10 @@ def cmd_phase2(cfg: dict) -> int:
         receipt, ADM.REGISTRY_ACTIVE_VERSIONS[receipt.scope[3]]
     )
     run = worker.process_persisted_job(job_id)
-    rb = worker.read_terminal_result(job_id) if run.job_id else None
+    read_grant_id = SUP03.explicit_grant_id(
+        ga, job_id, operation=ADM.GRANT_OPERATION_READ_RESULT,
+    )
+    rb = worker.read_terminal_result(job_id, grant_id=read_grant_id) if run.job_id else None
     _emit({
         "phase": "phase2",
         "job_id": job_id,
@@ -282,7 +285,10 @@ def cmd_verify(cfg: dict) -> int:
             inference_authority=ga,
             enforce_cpu_policy=False,
         )
-        rb = worker.read_terminal_result(job_id)
+        read_grant_id = SUP03.explicit_grant_id(
+            ga, job_id, operation=ADM.GRANT_OPERATION_READ_RESULT,
+        )
+        rb = worker.read_terminal_result(job_id, grant_id=read_grant_id)
         out["readback"] = {
             "found": rb.found, "digest_ok": rb.digest_ok,
             "authorized": rb.authorized, "reason_code": rb.reason_code,

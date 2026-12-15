@@ -33,7 +33,7 @@ owner-provided job records (``CameraJobRecord``) performs, per job:
    (``process_persisted_job``), never re-supplied an untrusted handoff.
 5. **terminal result + protected retrieval** — the persisted terminal result is
    read through the owner-authorized CP03 read seam
-   (``read_terminal_result`` with a ``read_result`` grant).
+   (``read_terminal_result`` with an explicit ``read_result`` grant id).
 
 LIFECYCLE DISTINCTIONS (never collapsed)
 ----------------------------------------
@@ -657,8 +657,14 @@ class CameraLifecycleOrchestrator:
         capture_request_sequence: int = 1,
         run_inference: bool = True,
         read_result: bool = True,
+        read_grant_id: Optional[str] = None,
     ) -> LifecycleRun:
-        """Run the full lifecycle for ONE owner job record (idempotent)."""
+        """Run the full lifecycle for ONE owner job record (idempotent).
+
+        Result retrieval is optional (`read_result`); when enabled, the caller
+        supplies the exact owner read credential with `read_grant_id`. The
+        worker never discovers a read grant from the deterministic job id.
+        """
         ledger: List[str] = []
 
         def finish_clean(status: str, *, receipt=None, inference_run=None,
@@ -900,15 +906,21 @@ class CameraLifecycleOrchestrator:
         result_payload = None
         result_readable = False
         result_digest_ok = False
+        result_readback = None
         if read_result and run.job_id is not None:
-            rb = self.worker.read_terminal_result(job_id)
-            if rb.found and rb.digest_ok:
-                result_payload = rb.payload
+            result_readback = self.worker.read_terminal_result(
+                job_id, grant_id=read_grant_id,
+            )
+            if result_readback.found and result_readback.digest_ok:
+                result_payload = result_readback.payload
                 result_readable = True
                 result_digest_ok = True
                 ledger.append("RESULT_RETRIEVED:OK")
             else:
-                ledger.append(f"RESULT_RETRIEVAL:{(rb.reason_code or rb.error or 'UNKNOWN')}")
+                ledger.append(
+                    "RESULT_RETRIEVAL:"
+                    + (result_readback.reason_code or result_readback.error or "UNKNOWN")
+                )
 
         # ---- classify distinct inference states (never collapse) ------- #
         if run.outcome == W.STATE_SUCCEEDED:
@@ -941,18 +953,20 @@ class CameraLifecycleOrchestrator:
                 **stored_kwargs,
             )
         if run.outcome in ("ALREADY_TERMINAL",):
-            # A prior run already published the terminal result.
-            rb = self.worker.read_terminal_result(job_id)
+            # A prior run already published the terminal result. Reuse only the
+            # optional read requested above; never bypass read_result=False or
+            # perform a second implicit read in this branch.
+            rb = result_readback
             return finish_clean(
                 ST_INFERENCE_DONE, inference_terminal=True,
-                inference_state=(rb.state if rb.found else run.state),
+                inference_state=((rb.state if rb is not None else None) or run.state),
                 inference_healthy=True,
-                result_readable=rb.found and rb.digest_ok,
-                result_digest_ok=rb.digest_ok,
+                result_readable=bool(rb and rb.found and rb.digest_ok),
+                result_digest_ok=bool(rb and rb.digest_ok),
                 uploaded_not_inferred=False,
                 reason_code="ALREADY_TERMINAL",
                 receipt=receipt, inference_run=run,
-                result_payload=(rb.payload if rb.found else None),
+                result_payload=(rb.payload if rb and rb.found and rb.digest_ok else None),
                 **stored_kwargs,
             )
         if run.outcome in (W.STATE_TERMINAL_FAILURE, "REFUSED", "REJECTED"):
@@ -988,7 +1002,9 @@ class CameraLifecycleOrchestrator:
         after the trusted clock is NOT eligible (fail closed)."""
         try:
             proposal = EV.yellow_led_eligibility(
-                verified_durable_receipt=receipt, now_utc=self._now_iso(),
+                verified_durable_receipt=receipt,
+                receipt_store=self.service.receipt_store,
+                now_utc=self._now_iso(),
             )
             return bool(proposal.eligible and not proposal.yellow_led_claimed)
         except Exception:

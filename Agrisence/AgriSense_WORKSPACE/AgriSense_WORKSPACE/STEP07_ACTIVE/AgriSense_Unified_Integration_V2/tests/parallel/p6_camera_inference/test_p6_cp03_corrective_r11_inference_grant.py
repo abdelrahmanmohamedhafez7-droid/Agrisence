@@ -71,6 +71,16 @@ def _setup(tmp_path, *, clock=None):
     }
 
 
+def _worker_with_authority(s, inference_authority):
+    """Bind the authority under test at worker construction, never per-call."""
+    return W.P6InferenceWorker(
+        byte_store=s["bs"], receipt_store=s["rs"], job_store=s["js"], clock=s["clock"],
+        authority=SUP03.default_authority(), inference_authority=inference_authority,
+        predictor=SUP03.FixturePredictor(), service=s["service"], enforce_cpu_policy=False,
+        execution_mode=W.EXECUTION_MODE_SYNTHETIC, permit_synthetic_fixture=True,
+    )
+
+
 def _job_id(s):
     return W.deterministic_job_id(s["result"].receipt, "cucumber-model-v1.0.0")[0]
 
@@ -146,7 +156,11 @@ def test_r11_expired_upload_admission_does_not_block_grant_but_upload_is_closed(
     assert "CAPTURE_EXPIRED" in exc.value.detail or "AUTHORIZATION_EXPIRED" in exc.value.detail
     # The worker-specific inference seam still authorizes via the grant.
     data = s["service"].read_bytes_for_inference(
-        grant_authority=s["grant_authority"], receipt_id=s["result"].receipt.receipt_id,
+        grant_authority=s["grant_authority"],
+        grant_id=SUP03.explicit_grant_id(
+            s["grant_authority"], _job_id(s), operation=ADM.GRANT_OPERATION_INFER,
+        ),
+        receipt_id=s["result"].receipt.receipt_id,
         inference_job_id=_job_id(s), authorized_operation=ADM.GRANT_OPERATION_INFER,
         model_version="cucumber-model-v1.0.0",
     )
@@ -186,7 +200,8 @@ def test_r11_upload_path_still_requires_upload_authority(tmp_path):
 def test_r11_missing_grant_rejected(tmp_path):
     s = _setup(tmp_path)
     empty = SUP03.inference_authority_with()
-    acc = s["worker"].accept_handoff(s["result"].handoff, inference_authority=empty)
+    worker = _worker_with_authority(s, empty)
+    acc = worker.accept_handoff(s["result"].handoff)
     assert acc.accepted is False
     assert acc.reason_code == "INFERENCE_GRANT_MISSING"
     assert s["js"].job_count() == 0
@@ -227,9 +242,8 @@ def test_r11_wrong_grant_rejected(tmp_path, override, code):
         s["result"].receipt, operation=ADM.GRANT_OPERATION_INFER, **override
     )
     wrong = SUP03.inference_authority_with(grant)
-    acc = s["worker"].accept_handoff(
-        s["result"].handoff, inference_authority=wrong, grant_id=grant.grant_id
-    )
+    worker = _worker_with_authority(s, wrong)
+    acc = worker.accept_handoff(s["result"].handoff, grant_id=grant.grant_id)
     assert acc.accepted is False
     assert acc.reason_code in (code, "INFERENCE_GRANT_JOB_MISMATCH"), acc.reason_code
     assert s["js"].job_count() == 0
@@ -265,7 +279,8 @@ def test_r11_expired_grant_rejected(tmp_path):
                                 expires_at_utc="2026-12-14T12:00:30Z")
     )
     clock2.advance(31)
-    acc2 = s2["worker"].accept_handoff(s2["result"].handoff, inference_authority=ga2)
+    worker2 = _worker_with_authority(s2, ga2)
+    acc2 = worker2.accept_handoff(s2["result"].handoff)
     assert acc2.accepted is False
     assert acc2.reason_code == "INFERENCE_GRANT_EXPIRED"
 
@@ -275,7 +290,8 @@ def test_r11_operation_mismatch_rejected(tmp_path):
     read_only = SUP03.inference_authority_with(
         SUP03.grant_for_receipt(s["result"].receipt, operation=ADM.GRANT_OPERATION_READ_RESULT)
     )
-    acc = s["worker"].accept_handoff(s["result"].handoff, inference_authority=read_only)
+    worker = _worker_with_authority(s, read_only)
+    acc = worker.accept_handoff(s["result"].handoff)
     assert acc.accepted is False
     assert acc.reason_code == "INFERENCE_GRANT_MISSING"
 
@@ -294,14 +310,15 @@ def test_r11_grant_renewal_preserves_job_identity(tmp_path):
     )
     assert old_grant.inference_job_id == new_grant.inference_job_id == _job_id(s)
     ga = SUP03.inference_authority_with(old_grant)
-    acc1 = s["worker"].accept_handoff(s["result"].handoff, inference_authority=ga)
+    worker = _worker_with_authority(s, ga)
+    acc1 = worker.accept_handoff(s["result"].handoff)
     assert acc1.accepted is True and acc1.created is True
     # Renewal: revoke the old grant, add a fresh one for the same job identity.
     ga.revoke_grant("grant-old")
-    refused = s["worker"].accept_handoff(s["result"].handoff, inference_authority=ga)
+    refused = worker.accept_handoff(s["result"].handoff)
     assert refused.accepted is False and refused.reason_code == "INFERENCE_GRANT_REVOKED"
     ga.add_grant(new_grant)
-    acc2 = s["worker"].accept_handoff(s["result"].handoff, inference_authority=ga)
+    acc2 = worker.accept_handoff(s["result"].handoff)
     assert acc2.accepted is True
     assert acc2.job.job_id == acc1.job.job_id == _job_id(s)
     assert acc2.created is False
@@ -315,8 +332,7 @@ def test_r11_grant_renewal_preserves_job_identity(tmp_path):
     assert claim2.ok is True and claim2.fencing_token == 2
     # Worker-2's claim expired at 12:02:00; at 12:02:01 the worker takes over.
     s["clock"].set("2026-12-14T12:02:01Z")
-    run = s["worker"].process(s["result"].handoff, inference_authority=ga,
-                              worker_id="worker-3")
+    run = worker.process(s["result"].handoff, worker_id="worker-3")
     assert run.outcome == W.STATE_SUCCEEDED, (run.reason_code, run.detail)
     assert run.job_id == _job_id(s)
     assert run.attempt == 3
@@ -339,7 +355,8 @@ def test_r11_forged_handoff_cannot_create_authority(tmp_path):
     # Handoff keys never authorize: with an EMPTY authority the forged grant
     # fields change nothing — the worker still refuses `INFERENCE_GRANT_MISSING`.
     empty = SUP03.inference_authority_with()
-    acc = s["worker"].accept_handoff(handoff, inference_authority=empty)
+    worker = _worker_with_authority(s, empty)
+    acc = worker.accept_handoff(handoff)
     assert acc.accepted is False
     assert acc.reason_code == "INFERENCE_GRANT_MISSING"
     assert s["js"].job_count() == 0

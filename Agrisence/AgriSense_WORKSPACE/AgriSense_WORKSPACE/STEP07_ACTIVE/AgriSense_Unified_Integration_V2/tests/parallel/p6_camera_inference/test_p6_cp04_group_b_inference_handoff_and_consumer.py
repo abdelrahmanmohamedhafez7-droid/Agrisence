@@ -135,7 +135,10 @@ def test_cp04_b3_independent_consumer_reads_persisted_job_by_id(tmp_path):
     assert run.outcome == W.STATE_SUCCEEDED, (run.outcome, run.reason_code, run.detail)
     assert run.job_id == job_id
     assert run.published is True
-    rb = consumer.read_terminal_result(job_id)
+    read_grant_id = CS.SUP03.explicit_grant_id(
+        env["ga"], job_id, operation=ADM.GRANT_OPERATION_READ_RESULT,
+    )
+    rb = consumer.read_terminal_result(job_id, grant_id=read_grant_id)
     assert rb.found and rb.digest_ok
     assert rb.payload["prediction"]["status"] == "classified"
 

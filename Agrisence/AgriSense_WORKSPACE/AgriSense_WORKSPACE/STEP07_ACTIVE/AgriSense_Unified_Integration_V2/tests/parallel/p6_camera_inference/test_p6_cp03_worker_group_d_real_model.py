@@ -243,7 +243,11 @@ def test_cp03_group_d_real_worker_path_cucumber(tmp_path, real_jpeg):
     assert run.outcome == W.STATE_SUCCEEDED, (run.reason_code, run.detail)
     assert run.published is True and run.execution_class == REAL_MODEL_PREDICTION
     assert run.attempt == 1
-    rb = worker.read_terminal_result(run.job_id)
+    read_grant_id = SUP03.explicit_grant_id(
+        worker.inference_authority, run.job_id,
+        operation=SUP03.ADM.GRANT_OPERATION_READ_RESULT,
+    )
+    rb = worker.read_terminal_result(run.job_id, grant_id=read_grant_id)
     assert rb.found is True and rb.digest_ok is True
     payload = rb.payload
     assert payload["execution_class"] == REAL_MODEL_PREDICTION
@@ -304,7 +308,11 @@ def test_cp03_group_d_real_worker_path_tomato(tmp_path, real_jpeg):
     run = worker.process(ingest.handoff, admission=admission)
     assert run.outcome == W.STATE_SUCCEEDED, (run.reason_code, run.detail)
     assert run.published is True and run.execution_class == REAL_MODEL_PREDICTION
-    rb = worker.read_terminal_result(run.job_id)
+    read_grant_id = SUP03.explicit_grant_id(
+        worker.inference_authority, run.job_id,
+        operation=SUP03.ADM.GRANT_OPERATION_READ_RESULT,
+    )
+    rb = worker.read_terminal_result(run.job_id, grant_id=read_grant_id)
     assert rb.found is True and rb.digest_ok is True
     payload = rb.payload
     assert payload["execution_class"] == REAL_MODEL_PREDICTION
@@ -351,7 +359,11 @@ def test_cp03_group_d_real_model_failure_never_fabricates_success(tmp_path, monk
     run = worker.process(ingest.handoff, admission=admission)
     assert run.outcome == W.STATE_TERMINAL_FAILURE
     assert run.reason_code == "PREDICTION_CONTRACT_VIOLATION"
-    rb = worker.read_terminal_result(run.job_id)
+    read_grant_id = SUP03.explicit_grant_id(
+        worker.inference_authority, run.job_id,
+        operation=SUP03.ADM.GRANT_OPERATION_READ_RESULT,
+    )
+    rb = worker.read_terminal_result(run.job_id, grant_id=read_grant_id)
     assert rb.found and rb.digest_ok
     assert rb.payload["prediction"] is None
     assert rb.payload["execution_class"] == REAL_MODEL_PREDICTION

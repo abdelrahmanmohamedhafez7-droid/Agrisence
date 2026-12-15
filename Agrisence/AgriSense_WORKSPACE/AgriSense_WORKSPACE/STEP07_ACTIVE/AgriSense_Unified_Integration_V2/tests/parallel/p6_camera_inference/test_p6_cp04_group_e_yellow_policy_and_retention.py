@@ -48,6 +48,7 @@ def test_cp04_e1_yellow_pulse_after_durable_receipt_not_a_delay(tmp_path):
     # The durable receipt is the trigger: eligible immediately at commit.
     p = EV.yellow_led_eligibility(
         verified_durable_receipt=run.receipt,
+        receipt_store=env["rs"],
         now_utc=committed,  # zero elapsed
     )
     assert p.eligible is True
@@ -63,7 +64,8 @@ def test_cp04_e1_yellow_pulse_after_durable_receipt_not_a_delay(tmp_path):
     t = W.parse_utc(committed) + datetime.timedelta(seconds=2)
     after_iso = t.strftime("%Y-%m-%dT%H:%M:%SZ")
     p2 = EV.yellow_led_eligibility(
-        verified_durable_receipt=run.receipt, now_utc=after_iso,
+        verified_durable_receipt=run.receipt,
+        receipt_store=env["rs"], now_utc=after_iso,
     )
     assert p2.eligible is True
     assert p2.reason_code == "YELLOW_ELIGIBLE_PROPOSAL_ONLY"
@@ -73,7 +75,8 @@ def test_cp04_e1_yellow_pulse_after_durable_receipt_not_a_delay(tmp_path):
     # a trusted clock BEFORE the commit instant fails closed
     before_iso = (W.parse_utc(committed) - datetime.timedelta(seconds=1)).strftime("%Y-%m-%dT%H:%M:%SZ")
     p3 = EV.yellow_led_eligibility(
-        verified_durable_receipt=run.receipt, now_utc=before_iso,
+        verified_durable_receipt=run.receipt,
+        receipt_store=env["rs"], now_utc=before_iso,
     )
     assert p3.eligible is False
     assert p3.reason_code == "YELLOW_TIME_BEFORE_COMMIT"
@@ -87,7 +90,9 @@ def test_cp04_e2_yellow_never_for_metadata_only_or_uncommitted_or_conflicting(tm
     from scripts.parallel.p6_camera_inference import p6_inference_worker as W
     after_iso = (W.parse_utc(run.receipt.receipt_time_utc)
                  + datetime.timedelta(seconds=10)).strftime("%Y-%m-%dT%H:%M:%SZ")
-    base = dict(verified_durable_receipt=run.receipt, now_utc=after_iso)
+    base = dict(
+        verified_durable_receipt=run.receipt, receipt_store=env["rs"], now_utc=after_iso,
+    )
     assert EV.yellow_led_eligibility(**base, metadata_only=True).reason_code == "YELLOW_NOT_METADATA_ONLY"
     assert EV.yellow_led_eligibility(**base, uncommitted=True).reason_code == "YELLOW_NOT_UNCOMMITTED_RECEIPT"
     assert EV.yellow_led_eligibility(**base, conflicting=True).reason_code == "YELLOW_NOT_CONFLICTING_CAPTURE"
@@ -106,7 +111,8 @@ def test_cp04_e3_yellow_requires_real_receipt_object():
         receipt_id = "r1"
         receipt_time_utc = "2026-12-14T12:00:00Z"
     p = EV.yellow_led_eligibility(
-        verified_durable_receipt=_Fake(), now_utc="2026-12-14T12:00:10Z",
+        verified_durable_receipt=_Fake(), receipt_store=object(),
+        now_utc="2026-12-14T12:00:10Z",
     )
     assert p.eligible is False
     assert p.reason_code == "YELLOW_REQUIRES_VERIFIED_DURABLE_RECEIPT"

@@ -142,5 +142,16 @@ def run_lifecycle(env, *, record=None, **kwargs):
             probe = SUP03.grant_for_receipt(receipt, operation=op)
             if probe.grant_id not in existing:
                 env["ga"].add_grant(probe)
-    second = env["orch"].run_once(record, **kwargs)
+    second_kwargs = dict(kwargs)
+    if "read_grant_id" not in second_kwargs and receipt is not None:
+        job_id, _ = W.deterministic_job_id(
+            receipt, ADM.REGISTRY_ACTIVE_VERSIONS[receipt.scope[3]],
+        )
+        read_grant = env["ga"].find_grant_for_job(
+            job_id, operation=ADM.GRANT_OPERATION_READ_RESULT,
+        )
+        # Pass the owner-selected credential explicitly. The worker read seam
+        # does not discover a grant from the job id.
+        second_kwargs["read_grant_id"] = read_grant.grant_id if read_grant else None
+    second = env["orch"].run_once(record, **second_kwargs)
     return second

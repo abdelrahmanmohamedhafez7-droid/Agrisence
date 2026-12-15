@@ -113,8 +113,9 @@ class P6UploadIngestionService:
         # to this service. When configured, `read_bytes_for_inference` uses
         # ONLY this authority; a caller-supplied different authority is refused
         # (`INFERENCE_AUTHORITY_OVERRIDE_REFUSED`). When unconfigured, the
-        # explicit `grant_authority` argument is the seam's trust anchor
-        # (owner-seam call; the worker always configures it).
+        # explicit `grant_authority` argument remains this internal seam's
+        # owner trust anchor; an explicit `grant_id` is still mandatory and
+        # worker-facing APIs always bind the configured authority.
         self.inference_authority = inference_authority
         # Test-only failpoints for crash-consistency demonstrations. None in production.
         self._before_receipt_commit = before_receipt_commit
@@ -453,9 +454,9 @@ class P6UploadIngestionService:
           authorization lifetime is NOT consulted, so a committed durable
           receipt stays inferable after the upload operation ended;
         * the caller supplies bounded untrusted references only (`receipt_id`,
-          deterministic `inference_job_id`, optional `grant_id`); the scope
+          deterministic `inference_job_id`, explicit `grant_id`); the scope
           comes from the OWNER's grant record, never from the caller and never
-          from a handoff;
+          from a handoff. A job id never triggers ambient grant discovery;
         * the receipt row is loaded from the trusted `ReceiptStore` and every
           immutable binding field (scope, capture id, capture job id, receipt
           id, canonical object key, crop, model version, job id) must equal the
@@ -493,22 +494,22 @@ class P6UploadIngestionService:
                 "NO_TRUSTED_INFERENCE_AUTHORITY",
                 "owner inference grant authority fixture required",
             )
+        # A job id is not a permission to discover an ambient grant. The
+        # owner/caller must pass the exact grant reference explicitly. An
+        # unconfigured service may still accept an explicit owner authority
+        # object as this internal seam's trust anchor (R11); the grant id is
+        # independently mandatory.
+        if not isinstance(grant_id, str) or not grant_id:
+            raise STORE.StorageError(
+                "INFERENCE_GRANT_MISSING",
+                "an explicit owner inference grant_id is required",
+            )
+        effective_grant_id = grant_id
         receipt = self.receipt_store.lookup_by_receipt_id(receipt_id)
         if receipt is None:
             raise STORE.StorageError("RECEIPT_NOT_FOUND", "no durable receipt for the reference")
         if receipt.status != "durable":
             raise STORE.StorageError("RECEIPT_NOT_DURABLE", "receipt is not durable")
-        effective_grant_id = grant_id
-        if effective_grant_id is None:
-            grant = grant_authority.find_grant_for_job(
-                inference_job_id, operation=authorized_operation
-            )
-            if grant is None:
-                raise STORE.StorageError(
-                    "INFERENCE_GRANT_MISSING",
-                    "no owner inference grant authorizes this inference job",
-                )
-            effective_grant_id = grant.grant_id
         ok, code, detail, scope = ADM.check_read_authorization_inference(
             grant_authority,
             grant_id=effective_grant_id,

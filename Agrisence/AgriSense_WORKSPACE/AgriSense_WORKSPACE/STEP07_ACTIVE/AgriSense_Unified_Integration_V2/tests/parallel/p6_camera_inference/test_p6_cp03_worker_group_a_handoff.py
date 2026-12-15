@@ -48,6 +48,16 @@ def _ingested(tmp_path, **admission_kwargs):
     return service, bs, rs, js, root, admission, payload, result, worker
 
 
+def _worker_for(service, bs, rs, js, clock, inference_authority):
+    """Construct a worker bound to the authority being exercised."""
+    return W.P6InferenceWorker(
+        byte_store=bs, receipt_store=rs, job_store=js, clock=clock,
+        authority=SUP03.default_authority(), inference_authority=inference_authority,
+        predictor=SUP03.FixturePredictor(), service=service, enforce_cpu_policy=False,
+        execution_mode=W.EXECUTION_MODE_SYNTHETIC, permit_synthetic_fixture=True,
+    )
+
+
 # --------------------------------------------------------------------------- #
 # Positive path: handoff accepted only after authoritative revalidation
 # --------------------------------------------------------------------------- #
@@ -218,7 +228,8 @@ def test_cp03_group_a_missing_inference_authority_rejected(tmp_path):
     assert acc2.accepted is False and acc2.reason_code == "NO_TRUSTED_INFERENCE_AUTHORITY"
     # Missing inference grant inside a valid authority -> refused by code.
     empty = SUP03.inference_authority_with()
-    acc3 = worker.accept_handoff(result.handoff, inference_authority=empty)
+    empty_worker = _worker_for(service, bs, rs, js, worker.clock, empty)
+    acc3 = empty_worker.accept_handoff(result.handoff)
     assert acc3.accepted is False and acc3.reason_code == "INFERENCE_GRANT_MISSING"
     # A malformed legacy context is still rejected defensively.
     acc4 = worker.accept_handoff(result.handoff, admission=object())
@@ -282,7 +293,8 @@ def test_cp03_group_a_grant_bound_to_other_capture_is_refused(tmp_path):
     # A grant whose capture identity differs from the receipt is refused.
     wrong_capture = SUP03.grant_for_receipt(result.receipt, capture_id="cap-OTHER")
     ga = SUP03.inference_authority_with(wrong_capture)
-    acc2 = worker.accept_handoff(result.handoff, admission=admission, inference_authority=ga)
+    wrong_capture_worker = _worker_for(service, bs, rs, js, worker.clock, ga)
+    acc2 = wrong_capture_worker.accept_handoff(result.handoff, admission=admission)
     assert acc2.accepted is False
     assert acc2.reason_code == "INFERENCE_GRANT_CAPTURE_MISMATCH"
 
@@ -295,7 +307,6 @@ def test_cp03_group_a_grant_bound_to_other_capture_is_refused(tmp_path):
     [
         ("capture_id", "cap-1-tampered", "capture_id"),
         ("job_id", "job-9", "job_id"),
-        ("lease_id", "lease-9", "lease_id"),
         ("node_id", "cam-9", "node_id"),
         ("boot_id", "cb9", "boot_id"),
         ("binding_revision", 9, "binding_revision"),
@@ -304,8 +315,9 @@ def test_cp03_group_a_grant_bound_to_other_capture_is_refused(tmp_path):
         ("media_type", "image/png", "media_type"),
         ("bytes_sha256", "0" * 64, "bytes_sha256"),
         ("byte_length", 12345, "byte_length"),
-        ("protected_object_key", "objects/x/y.jpg", "protected_object_key"),
-        ("authority_id", "SOME_OTHER_AUTHORITY", "authority_id"),
+        # The handoff's protected_object_key maps to receipt storage_object_key.
+        ("protected_object_key", "objects/x/y.jpg", "storage_object_key"),
+
     ],
 )
 def test_cp03_group_a_handoff_receipt_field_mismatch_rejected(
@@ -319,6 +331,21 @@ def test_cp03_group_a_handoff_receipt_field_mismatch_rejected(
     assert acc.reason_code == "HANDOFF_RECEIPT_MISMATCH", (field, acc.reason_code)
     assert expected_field in acc.detail.split("fields: ")[-1].split(", ")
     assert js.job_count() == 0
+
+
+@pytest.mark.parametrize(
+    "field,mutated",
+    [("lease_id", "lease-9"), ("authority_id", "SOME_OTHER_AUTHORITY")],
+)
+def test_cp03_group_a_legacy_handoff_metadata_is_not_receipt_identity(tmp_path, field, mutated):
+    service, bs, rs, js, root, admission, payload, result, worker = _ingested(tmp_path)
+    bad = copy.deepcopy(result.handoff)
+    bad[field] = mutated
+    acc = worker.accept_handoff(bad, admission=admission)
+    assert acc.accepted is True, (field, acc.reason_code, acc.detail)
+    assert acc.reason_code == "OK"
+    assert acc.job is not None and acc.job.state == W.STATE_PENDING
+    assert js.job_count() == 1
 
 
 def test_cp03_group_a_handoff_scope_tamper_rejected(tmp_path):
