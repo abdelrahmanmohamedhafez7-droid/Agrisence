@@ -1,0 +1,38 @@
+{
+  "acceptance_scope_and_residuals": [
+    "C23 inference interoperability remains open.",
+    "C29 deployed worker/client independence remains open.",
+    "P2/P4 production contracts remain pending adoption.",
+    "An accepted P6 durable receipt contract is a required adoption dependency; CP04 P6ReceiptFixture v2 remains synthetic and is not that wire contract.",
+    "Production principal/recipient authority is not established.",
+    "Live provider and external exactly-once delivery are not established.",
+    "Existing-data migration and canonical runtime are not qualified.",
+    "Physical qualification is not performed."
+  ],
+  "accepted_candidate": {
+    "branch": "arena/f1a30657-agrisence",
+    "head": "bf4883e76336ccb3c6ca07b33269916bffc1f87e",
+    "parent": "14a44313251e5cfb2ac00e548bca114ee672b403",
+    "tree": "99c4df317ea970683d08772d05aacc795811299a"
+  },
+  "accepted_manifest": {
+    "entry_count": 728,
+    "independently_reconciled_against_cp04_commit": true,
+    "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/CP04_FINAL_HANDOFF_MANIFEST.json",
+    "sha256": "e78bf9b41904b4187dbf6fc23187ae20e4c348b2e28b8ab5f1a31a5608bd6181"
+  },
+  "authority_and_provenance": {
+    "bounded_scope": "Accepted bounded synthetic candidate only; no general P7/G04, production, integrated, provider, or physical acceptance.",
+    "is_self_approval": false,
+    "local_cp04_manifest_verification_is_not_independent_acceptance": true,
+    "local_independent_central_signed_decision_file_in_cp04_evidence": false,
+    "source": "Directive 16 acceptance fact supplied in the Arena task/session context and explicitly required for CP05."
+  },
+  "checkpoint": "P7_CP04_FINAL_CONTROL_TRACEABILITY_CLOSURE",
+  "cp05_acceptance": "PENDING_INDEPENDENT_CENTRAL_REVIEW",
+  "directive": 16,
+  "disposition": "ACCEPTED_BOUNDED",
+  "general_central_acceptance": "PENDING_INDEPENDENT_REVIEW",
+  "recorded_at_sandbox_utc": "2026-12-15T16:07:34Z",
+  "schema": "p7-cp05-cp04-accepted-baseline/1"
+}

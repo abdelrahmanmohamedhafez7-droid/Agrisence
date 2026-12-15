@@ -1,0 +1,522 @@
+{
+  "all_historical_report_stdout_stderr_and_junit_hashes_verified": true,
+  "baseline_mutant_restored_triplets_verified": 30,
+  "baseline_pass_count": 10,
+  "byte_identical_source_restore_count": 10,
+  "campaigns": [
+    {
+      "intended_assertion": "A snapshot bound to another required-health policy must not authorize GREEN_HEALTHY.",
+      "mutant_failure_signature": null,
+      "mutant_source_sha256": "7e454092247f628c3431f09bf7ed3f350c60a604ed4d36e2662da6e7bd9f2106",
+      "name": "required_health_policy_binding_bypass",
+      "original_source_sha256": "010316de81d16bd92c9afef32751fc88508bdcfdd96f0b2bf0b24ab299a36c38",
+      "phase": "D13",
+      "phase_evidence": {
+        "baseline": {
+          "errors": 0,
+          "failure_types": [],
+          "failures": 0,
+          "junit_bytes": 415,
+          "junit_path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/required_health_policy_binding_bypass-baseline.junit.xml",
+          "junit_sha256": "97a8b7ff5c0acf5dfca33c2b82ff98dec411bea301dbe36ab8b5670c12f950d4",
+          "process_exit_code": 0,
+          "skipped": 0,
+          "tests": 1
+        },
+        "mutant": {
+          "errors": 0,
+          "failure_types": [
+            "AssertionError"
+          ],
+          "failures": 1,
+          "junit_bytes": 1502,
+          "junit_path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/required_health_policy_binding_bypass-mutant.junit.xml",
+          "junit_sha256": "9c7e090874d1b515eb07adee50214ff03d26a8232abcec09c27e40bab9a7c3b8",
+          "process_exit_code": 1,
+          "skipped": 0,
+          "tests": 1
+        },
+        "restored": {
+          "errors": 0,
+          "failure_types": [],
+          "failures": 0,
+          "junit_bytes": 415,
+          "junit_path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/required_health_policy_binding_bypass-restored.junit.xml",
+          "junit_sha256": "1013486b27a0c903d03f4252fd330b0e04f309b537eaa5468d35ab46efe366ae",
+          "process_exit_code": 0,
+          "skipped": 0,
+          "tests": 1
+        }
+      },
+      "restored_source_sha256": "010316de81d16bd92c9afef32751fc88508bdcfdd96f0b2bf0b24ab299a36c38",
+      "status": "BASELINE_PASS_ONE_ASSERTION_FAILURE_EXACT_RESTORE_RESTORED_PASS",
+      "target_node": "test_cp04_indicators.CP04IndicatorAndCrossLaneTests.test_15_required_health_policy_is_independent_and_optional_components_do_not_block"
+    },
+    {
+      "intended_assertion": "A persisted unresolved CP02 S2 latch remains RED_CRITICAL when lifecycle/outbox context disappears.",
+      "mutant_failure_signature": null,
+      "mutant_source_sha256": "94444ca8c719fc01f4ea2b763732905be84945d1d7c0543d14ef57d44e7dfe88",
+      "name": "critical_fault_retention_priority_bypass",
+      "original_source_sha256": "010316de81d16bd92c9afef32751fc88508bdcfdd96f0b2bf0b24ab299a36c38",
+      "phase": "D13",
+      "phase_evidence": {
+        "baseline": {
+          "errors": 0,
+          "failure_types": [],
+          "failures": 0,
+          "junit_bytes": 421,
+          "junit_path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/critical_fault_retention_priority_bypass-baseline.junit.xml",
+          "junit_sha256": "ad302e445e38f5d77a642110fb087cdb944099d25d2463a8a5443462b7527ce1",
+          "process_exit_code": 0,
+          "skipped": 0,
+          "tests": 1
+        },
+        "mutant": {
+          "errors": 0,
+          "failure_types": [
+            "AssertionError"
+          ],
+          "failures": 1,
+          "junit_bytes": 1510,
+          "junit_path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/critical_fault_retention_priority_bypass-mutant.junit.xml",
+          "junit_sha256": "2bf7843206e40a4bbda63b0d616250260958291dbbf5ed9a52ec48003fe0b6b3",
+          "process_exit_code": 1,
+          "skipped": 0,
+          "tests": 1
+        },
+        "restored": {
+          "errors": 0,
+          "failure_types": [],
+          "failures": 0,
+          "junit_bytes": 421,
+          "junit_path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/critical_fault_retention_priority_bypass-restored.junit.xml",
+          "junit_sha256": "c1ddd669800907ce7589e3a7162066bef9999529f09e70dd8416ab9311926194",
+          "process_exit_code": 0,
+          "skipped": 0,
+          "tests": 1
+        }
+      },
+      "restored_source_sha256": "010316de81d16bd92c9afef32751fc88508bdcfdd96f0b2bf0b24ab299a36c38",
+      "status": "BASELINE_PASS_ONE_ASSERTION_FAILURE_EXACT_RESTORE_RESTORED_PASS",
+      "target_node": "test_cp04_indicators.CP04IndicatorAndCrossLaneTests.test_16_critical_fault_latches_across_missing_context_and_restart_until_cp02_recovery"
+    },
+    {
+      "intended_assertion": "A P6-local synthetic receipt fixture must correlate to the exact capture descriptor digest.",
+      "mutant_failure_signature": null,
+      "mutant_source_sha256": "286224cd093f3a29dd83816c1bcc057c9740fbd038f409b62a38189ba1f7eda4",
+      "name": "p6_capture_receipt_digest_binding_bypass",
+      "original_source_sha256": "010316de81d16bd92c9afef32751fc88508bdcfdd96f0b2bf0b24ab299a36c38",
+      "phase": "D13",
+      "phase_evidence": {
+        "baseline": {
+          "errors": 0,
+          "failure_types": [],
+          "failures": 0,
+          "junit_bytes": 410,
+          "junit_path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/p6_capture_receipt_digest_binding_bypass-baseline.junit.xml",
+          "junit_sha256": "6c0130fd66f963451787f9d7c4304e111642af7494a58de61e5a94f5fb27e5fc",
+          "process_exit_code": 0,
+          "skipped": 0,
+          "tests": 1
+        },
+        "mutant": {
+          "errors": 0,
+          "failure_types": [
+            "AssertionError"
+          ],
+          "failures": 1,
+          "junit_bytes": 1479,
+          "junit_path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/p6_capture_receipt_digest_binding_bypass-mutant.junit.xml",
+          "junit_sha256": "97c4d4fd110253c577b8c3d589fcc6357ebfbde5eb8b2e6bfc49558a345ade90",
+          "process_exit_code": 1,
+          "skipped": 0,
+          "tests": 1
+        },
+        "restored": {
+          "errors": 0,
+          "failure_types": [],
+          "failures": 0,
+          "junit_bytes": 410,
+          "junit_path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/p6_capture_receipt_digest_binding_bypass-restored.junit.xml",
+          "junit_sha256": "869ef441ece84efe2a90479f494828b917110c2ebfc0732c114b6be0eac1ead2",
+          "process_exit_code": 0,
+          "skipped": 0,
+          "tests": 1
+        }
+      },
+      "restored_source_sha256": "010316de81d16bd92c9afef32751fc88508bdcfdd96f0b2bf0b24ab299a36c38",
+      "status": "BASELINE_PASS_ONE_ASSERTION_FAILURE_EXACT_RESTORE_RESTORED_PASS",
+      "target_node": "test_cp04_indicators.CP04IndicatorAndCrossLaneTests.test_13_p6_receipt_fixtures_are_independent_correlated_and_fault_preempted"
+    },
+    {
+      "intended_assertion": "A CP03 attempt/result time-fence violation is surfaced as RED_UNAVAILABLE rather than a healthy projection.",
+      "mutant_failure_signature": null,
+      "mutant_source_sha256": "709141406a66e68c5d8f3f1b9843f5f242db50b2ad348e558486f24351f262a8",
+      "name": "cp03_attempt_time_fence_fail_closed_bypass",
+      "original_source_sha256": "010316de81d16bd92c9afef32751fc88508bdcfdd96f0b2bf0b24ab299a36c38",
+      "phase": "D13",
+      "phase_evidence": {
+        "baseline": {
+          "errors": 0,
+          "failure_types": [],
+          "failures": 0,
+          "junit_bytes": 407,
+          "junit_path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/cp03_attempt_time_fence_fail_closed_bypass-baseline.junit.xml",
+          "junit_sha256": "f87dac948a8a69b3c13709d94e8e0e5b6c7a03feac482fa5a069d512ecbb79ad",
+          "process_exit_code": 0,
+          "skipped": 0,
+          "tests": 1
+        },
+        "mutant": {
+          "errors": 0,
+          "failure_types": [
+            "AssertionError"
+          ],
+          "failures": 1,
+          "junit_bytes": 1466,
+          "junit_path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/cp03_attempt_time_fence_fail_closed_bypass-mutant.junit.xml",
+          "junit_sha256": "9856180ff548e749ff6427602478a9088b9d46af3a79eda6f6afab6fc32c6904",
+          "process_exit_code": 1,
+          "skipped": 0,
+          "tests": 1
+        },
+        "restored": {
+          "errors": 0,
+          "failure_types": [],
+          "failures": 0,
+          "junit_bytes": 407,
+          "junit_path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/cp03_attempt_time_fence_fail_closed_bypass-restored.junit.xml",
+          "junit_sha256": "42058c7b9cc1297e096b4c2d4af4223533067d85fd063036ab9b8803b249f827",
+          "process_exit_code": 0,
+          "skipped": 0,
+          "tests": 1
+        }
+      },
+      "restored_source_sha256": "010316de81d16bd92c9afef32751fc88508bdcfdd96f0b2bf0b24ab299a36c38",
+      "status": "BASELINE_PASS_ONE_ASSERTION_FAILURE_EXACT_RESTORE_RESTORED_PASS",
+      "target_node": "test_cp04_indicators.CP04IndicatorAndCrossLaneTests.test_23_cp03_provider_receipt_must_match_dispatch_attempt_time_fences"
+    },
+    {
+      "intended_assertion": "A reopened CP04 store must reject a clock earlier than its durable high-water mark.",
+      "mutant_failure_signature": null,
+      "mutant_source_sha256": "a05b9226f9b0bc9fb99c0e9507b87c6e224ea20ee0086356405d48c455e467a7",
+      "name": "monotonic_clock_regression_latch_bypass",
+      "original_source_sha256": "010316de81d16bd92c9afef32751fc88508bdcfdd96f0b2bf0b24ab299a36c38",
+      "phase": "D13",
+      "phase_evidence": {
+        "baseline": {
+          "errors": 0,
+          "failure_types": [],
+          "failures": 0,
+          "junit_bytes": 398,
+          "junit_path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/monotonic_clock_regression_latch_bypass-baseline.junit.xml",
+          "junit_sha256": "8d0d3c8266a8e9c22047d835b9179155351184c596b578cb2e93e7e4c82255ad",
+          "process_exit_code": 0,
+          "skipped": 0,
+          "tests": 1
+        },
+        "mutant": {
+          "errors": 0,
+          "failure_types": [
+            "AssertionError"
+          ],
+          "failures": 1,
+          "junit_bytes": 1447,
+          "junit_path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/monotonic_clock_regression_latch_bypass-mutant.junit.xml",
+          "junit_sha256": "8cf4f95fd4531d17adbb8db41d26fcac463e4e8fd80d76e244b9d3724bbbdf32",
+          "process_exit_code": 1,
+          "skipped": 0,
+          "tests": 1
+        },
+        "restored": {
+          "errors": 0,
+          "failure_types": [],
+          "failures": 0,
+          "junit_bytes": 398,
+          "junit_path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/monotonic_clock_regression_latch_bypass-restored.junit.xml",
+          "junit_sha256": "84efd0451e331c16e0890e431c0ecf0217c51c2a599924b58b5188cdf5298046",
+          "process_exit_code": 0,
+          "skipped": 0,
+          "tests": 1
+        }
+      },
+      "restored_source_sha256": "010316de81d16bd92c9afef32751fc88508bdcfdd96f0b2bf0b24ab299a36c38",
+      "status": "BASELINE_PASS_ONE_ASSERTION_FAILURE_EXACT_RESTORE_RESTORED_PASS",
+      "target_node": "test_cp04_indicators.CP04IndicatorAndCrossLaneTests.test_21_backward_time_on_restart_latches_projection_unavailable"
+    },
+    {
+      "intended_assertion": "Mute expires at the exact finite deadline and cannot suppress the critical audible intent afterward.",
+      "mutant_failure_signature": null,
+      "mutant_source_sha256": "777d0618ad9e744a4eecda77625362559948534176a17c6b6225f593c0b61c37",
+      "name": "audible_mute_expiry_bypass",
+      "original_source_sha256": "010316de81d16bd92c9afef32751fc88508bdcfdd96f0b2bf0b24ab299a36c38",
+      "phase": "D13",
+      "phase_evidence": {
+        "baseline": {
+          "errors": 0,
+          "failure_types": [],
+          "failures": 0,
+          "junit_bytes": 392,
+          "junit_path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/audible_mute_expiry_bypass-baseline.junit.xml",
+          "junit_sha256": "eb07fa0e859e87b196508ca6ee12e421eafebe98d4bb838179384bf131e6f56d",
+          "process_exit_code": 0,
+          "skipped": 0,
+          "tests": 1
+        },
+        "mutant": {
+          "errors": 0,
+          "failure_types": [
+            "AssertionError"
+          ],
+          "failures": 1,
+          "junit_bytes": 1239,
+          "junit_path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/audible_mute_expiry_bypass-mutant.junit.xml",
+          "junit_sha256": "06074fefad1aca82c29b378b4e7e7d419f5fd4f6215dde21e281d23799d67a41",
+          "process_exit_code": 1,
+          "skipped": 0,
+          "tests": 1
+        },
+        "restored": {
+          "errors": 0,
+          "failure_types": [],
+          "failures": 0,
+          "junit_bytes": 392,
+          "junit_path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/audible_mute_expiry_bypass-restored.junit.xml",
+          "junit_sha256": "b4f737ebd4de05f979de730313597074912ce06be4ee3da3c4bfab673c155738",
+          "process_exit_code": 0,
+          "skipped": 0,
+          "tests": 1
+        }
+      },
+      "restored_source_sha256": "010316de81d16bd92c9afef32751fc88508bdcfdd96f0b2bf0b24ab299a36c38",
+      "status": "BASELINE_PASS_ONE_ASSERTION_FAILURE_EXACT_RESTORE_RESTORED_PASS",
+      "target_node": "test_cp04_indicators.CP04IndicatorAndCrossLaneTests.test_04_audible_mute_is_separately_authorized_expiring_and_buzzer_only"
+    },
+    {
+      "intended_assertion": "A receipt consumed while RED_CRITICAL cannot re-arm YELLOW_NOTICE on exact replay after recovery.",
+      "mutant_failure_signature": null,
+      "mutant_source_sha256": "3d20816f658cd09c76060263f711a22ee3dac3afcfbf2b62dc94d14d69df02cc",
+      "name": "critical_suppressed_receipt_replay_rearm_bypass",
+      "original_source_sha256": "010316de81d16bd92c9afef32751fc88508bdcfdd96f0b2bf0b24ab299a36c38",
+      "phase": "D13",
+      "phase_evidence": {
+        "baseline": {
+          "errors": 0,
+          "failure_types": [],
+          "failures": 0,
+          "junit_bytes": 412,
+          "junit_path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/critical_suppressed_receipt_replay_rearm_bypass-baseline.junit.xml",
+          "junit_sha256": "6b43fe68cfe19650c15d5d629b547418c5f977d17997d753d680fbe6a91561a5",
+          "process_exit_code": 0,
+          "skipped": 0,
+          "tests": 1
+        },
+        "mutant": {
+          "errors": 0,
+          "failure_types": [
+            "AssertionError"
+          ],
+          "failures": 1,
+          "junit_bytes": 1461,
+          "junit_path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/critical_suppressed_receipt_replay_rearm_bypass-mutant.junit.xml",
+          "junit_sha256": "62601102facf1ba66bad074130a394ecd066e66c16644bc1d5fe5c18b4af2350",
+          "process_exit_code": 1,
+          "skipped": 0,
+          "tests": 1
+        },
+        "restored": {
+          "errors": 0,
+          "failure_types": [],
+          "failures": 0,
+          "junit_bytes": 412,
+          "junit_path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/critical_suppressed_receipt_replay_rearm_bypass-restored.junit.xml",
+          "junit_sha256": "dc02cccfee597296839eaad284b473655f1cdb33aea82320d4360ec8e44d136e",
+          "process_exit_code": 0,
+          "skipped": 0,
+          "tests": 1
+        }
+      },
+      "restored_source_sha256": "010316de81d16bd92c9afef32751fc88508bdcfdd96f0b2bf0b24ab299a36c38",
+      "status": "BASELINE_PASS_ONE_ASSERTION_FAILURE_EXACT_RESTORE_RESTORED_PASS",
+      "target_node": "test_cp04_indicators.CP04IndicatorAndCrossLaneTests.test_19_receipt_consumed_while_critical_cannot_rearm_yellow_on_replay"
+    },
+    {
+      "intended_assertion": "A separate synthetic receipt cannot be admitted from RESERVED, POSSIBLY_HANDED_OFF, or definite-refusal attempt history.",
+      "mutant_failure_signature": null,
+      "mutant_source_sha256": "c077ea76bed8489e05957b6f29f4dfc9621210c2b17566536d488eea5c9f60d7",
+      "name": "upload_attempt_receipt_eligibility_bypass",
+      "original_source_sha256": "010316de81d16bd92c9afef32751fc88508bdcfdd96f0b2bf0b24ab299a36c38",
+      "phase": "D13",
+      "phase_evidence": {
+        "baseline": {
+          "errors": 0,
+          "failure_types": [],
+          "failures": 0,
+          "junit_bytes": 422,
+          "junit_path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/upload_attempt_receipt_eligibility_bypass-baseline.junit.xml",
+          "junit_sha256": "a1bd3479e0118fa52d0e9ff29f4ce3826a5307bbc46848c5d404240b7cc249c7",
+          "process_exit_code": 0,
+          "skipped": 0,
+          "tests": 1
+        },
+        "mutant": {
+          "errors": 0,
+          "failure_types": [
+            "AssertionError"
+          ],
+          "failures": 1,
+          "junit_bytes": 1513,
+          "junit_path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/upload_attempt_receipt_eligibility_bypass-mutant.junit.xml",
+          "junit_sha256": "e051c6350925e9b597e4a16e6a0909b064f764f7cb2fd4e8d0d3c17fcc4aaeff",
+          "process_exit_code": 1,
+          "skipped": 0,
+          "tests": 1
+        },
+        "restored": {
+          "errors": 0,
+          "failure_types": [],
+          "failures": 0,
+          "junit_bytes": 422,
+          "junit_path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/upload_attempt_receipt_eligibility_bypass-restored.junit.xml",
+          "junit_sha256": "8b721297672bc56b8cc0c8e87a438cfcb9b1bd5132a4effc79a4dd2e526a4cf2",
+          "process_exit_code": 0,
+          "skipped": 0,
+          "tests": 1
+        }
+      },
+      "restored_source_sha256": "010316de81d16bd92c9afef32751fc88508bdcfdd96f0b2bf0b24ab299a36c38",
+      "status": "BASELINE_PASS_ONE_ASSERTION_FAILURE_EXACT_RESTORE_RESTORED_PASS",
+      "target_node": "test_cp04_indicators.CP04IndicatorAndCrossLaneTests.test_36_upload_attempt_control_e_only_handed_off_or_indeterminate_is_receipt_eligible"
+    },
+    {
+      "intended_assertion": "Only the trusted five-field scope and its authorized node may receive audible mute; a foreign-node target is refused.",
+      "mutant_failure_signature": "MuteRefused not raised",
+      "mutant_source_sha256": "110e9c8c8327818a3232305226300923df0ec21a674efd488e74da42ebadd9dd",
+      "name": "trusted_scope_node_authorization_bypass",
+      "original_source_sha256": "010316de81d16bd92c9afef32751fc88508bdcfdd96f0b2bf0b24ab299a36c38",
+      "phase": "D14",
+      "phase_evidence": {
+        "baseline": {
+          "errors": 0,
+          "failure_types": [],
+          "failures": 0,
+          "junit_bytes": 396,
+          "junit_path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations/trusted_scope_node_authorization_bypass-baseline.junit.xml",
+          "junit_sha256": "6a758f2378983b239797a289aa187395c47c10574efb06dcef62a2d9dc149e1e",
+          "process_exit_code": 0,
+          "skipped": 0,
+          "tests": 1
+        },
+        "mutant": {
+          "errors": 0,
+          "failure_types": [
+            "AssertionError"
+          ],
+          "failures": 1,
+          "junit_bytes": 1235,
+          "junit_path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations/trusted_scope_node_authorization_bypass-mutant.junit.xml",
+          "junit_sha256": "da72ae76d83c613068409605839afc7522a78ee38ff2dc1e2480572c4c323a2d",
+          "process_exit_code": 1,
+          "skipped": 0,
+          "tests": 1
+        },
+        "restored": {
+          "errors": 0,
+          "failure_types": [],
+          "failures": 0,
+          "junit_bytes": 396,
+          "junit_path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations/trusted_scope_node_authorization_bypass-restored.junit.xml",
+          "junit_sha256": "0ddc3a774b6c14e96484a87921e754ebc17404a45d64da56a65cd57efb30f2c3",
+          "process_exit_code": 0,
+          "skipped": 0,
+          "tests": 1
+        }
+      },
+      "restored_source_sha256": "010316de81d16bd92c9afef32751fc88508bdcfdd96f0b2bf0b24ab299a36c38",
+      "status": "BASELINE_PASS_ONE_ASSERTION_FAILURE_EXACT_RESTORE_RESTORED_PASS",
+      "target_node": "test_cp04_indicators.CP04IndicatorAndCrossLaneTests.test_40_audible_mute_refuses_untrusted_scope_and_foreign_node"
+    },
+    {
+      "intended_assertion": "Mute suppresses only buzzer intent: the projected state stays RED_CRITICAL, while the separate same-episode CP02 status read remains ACTIVE.",
+      "mutant_failure_signature": "'GREEN_HEALTHY' != 'RED_CRITICAL'",
+      "mutant_source_sha256": "f28597325c9fa7aafc20f16d16ca580ab545ce07a74e4b10132f150880e154be",
+      "name": "audible_mute_red_resolution_separation_bypass",
+      "original_source_sha256": "010316de81d16bd92c9afef32751fc88508bdcfdd96f0b2bf0b24ab299a36c38",
+      "phase": "D14",
+      "phase_evidence": {
+        "baseline": {
+          "errors": 0,
+          "failure_types": [],
+          "failures": 0,
+          "junit_bytes": 411,
+          "junit_path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations/audible_mute_red_resolution_separation_bypass-baseline.junit.xml",
+          "junit_sha256": "34feb0418443108313aff9aa97417303f337b9588c6026ee388f7795960ebd24",
+          "process_exit_code": 0,
+          "skipped": 0,
+          "tests": 1
+        },
+        "mutant": {
+          "errors": 0,
+          "failure_types": [
+            "AssertionError"
+          ],
+          "failures": 1,
+          "junit_bytes": 1450,
+          "junit_path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations/audible_mute_red_resolution_separation_bypass-mutant.junit.xml",
+          "junit_sha256": "cc60b44b8ee3b1a7cfb3a16aaecb9adba041c3fd4e9e72b9c13e4f5cb27e8aaf",
+          "process_exit_code": 1,
+          "skipped": 0,
+          "tests": 1
+        },
+        "restored": {
+          "errors": 0,
+          "failure_types": [],
+          "failures": 0,
+          "junit_bytes": 411,
+          "junit_path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations/audible_mute_red_resolution_separation_bypass-restored.junit.xml",
+          "junit_sha256": "11393381e446d463aeb684b8dbf08bf88dc8931f99cdeb7bd6b28421e3d07c6c",
+          "process_exit_code": 0,
+          "skipped": 0,
+          "tests": 1
+        }
+      },
+      "restored_source_sha256": "010316de81d16bd92c9afef32751fc88508bdcfdd96f0b2bf0b24ab299a36c38",
+      "status": "BASELINE_PASS_ONE_ASSERTION_FAILURE_EXACT_RESTORE_RESTORED_PASS",
+      "target_node": "test_cp04_indicators.CP04IndicatorAndCrossLaneTests.test_04_audible_mute_is_separately_authorized_expiring_and_buzzer_only"
+    }
+  ],
+  "campaigns_D13": 8,
+  "campaigns_D14_additional": 2,
+  "campaigns_total": 10,
+  "classification": "AUDITED_HISTORICAL_CP04_CAMPAIGNS_NOT_RERUN_IN_CP05",
+  "directive": 16,
+  "intended_assertion_only_mutant_failure_count": 10,
+  "limitations": "This audits preserved D13 8/8 and D14 2/2 failure-and-restore artifacts by re-parsing the report, each baseline/mutant/restored JUnit, and each recorded stdout/stderr hash. It does not claim fresh CP05 mutation campaigns or exhaustive P7-T13/production/security/physical mutation coverage.",
+  "mutant_error_count": 0,
+  "original_source_sha256_after_all_restores": "010316de81d16bd92c9afef32751fc88508bdcfdd96f0b2bf0b24ab299a36c38",
+  "overall_status": "PASS_AUDIT",
+  "recorded_at_sandbox_utc": "2026-12-15T16:07:34Z",
+  "reports": [
+    {
+      "bytes": 68748,
+      "campaign_count": 8,
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D13/final/mutations/mutation-report.json",
+      "phase": "D13",
+      "report_status": "PASS",
+      "sha256": "98d2a3eafecbeed978bc568b690d6cf19725aa9f34039d4d200e876bcff67f3d",
+      "source_sha256_after_all_restores": "010316de81d16bd92c9afef32751fc88508bdcfdd96f0b2bf0b24ab299a36c38"
+    },
+    {
+      "bytes": 19478,
+      "campaign_count": 2,
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/qualification/D14/final/mutations/mutation-report.json",
+      "phase": "D14",
+      "report_status": "PASS",
+      "sha256": "902f5dad0ed9ab69086ffcd15c66d12425335e17177c56ca00f3054841a211f0",
+      "source_sha256_after_all_restores": "010316de81d16bd92c9afef32751fc88508bdcfdd96f0b2bf0b24ab299a36c38"
+    }
+  ],
+  "restored_pass_count": 10,
+  "schema": "p7-cp05-causal-evidence-audit/1",
+  "test_source_sha256": "f3d0eff5fa4a3736a077846eb70e73b5a76d48febf20e8b1062ef19ca7e0c3ec"
+}

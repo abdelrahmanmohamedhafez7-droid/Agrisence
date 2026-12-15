@@ -1,0 +1,256 @@
+{
+  "accepted_namespace_tree_identities": {
+    "docs": "7b12b1d29df236aecaa68003373e4083666f2dee",
+    "scripts": "46cc4ee68b8c633733a73d55f78346b219eebc83",
+    "tests": "e40d0186a82139e8cc078c77ca3f226e2ac99238"
+  },
+  "accepted_subject_commit": "bf4883e76336ccb3c6ca07b33269916bffc1f87e",
+  "accepted_subject_tree": "99c4df317ea970683d08772d05aacc795811299a",
+  "arena_session_date_utc": "2026-12-14",
+  "bytecode_writes_disabled": true,
+  "checkpoint": "P7_CP05_FINAL_REGRESSION_AND_CENTRAL_HANDOFF",
+  "dependency_or_lock_changes": false,
+  "directive": 16,
+  "files": [
+    {
+      "bytes": 8757,
+      "git_blob_sha1": "614de0827690af0eda05f8be997bf569fd3c8620",
+      "git_mode": "100644",
+      "path": "scripts/parallel/p7_alerts_notifications/adapter.py",
+      "sha256": "3eb90d1ff577ab876171b43838984d0b505b07a2078b93c8b22220aa3ce561bc"
+    },
+    {
+      "bytes": 97539,
+      "git_blob_sha1": "4e5dea200ebf5829a339af1c556327a05e698472",
+      "git_mode": "100644",
+      "path": "scripts/parallel/p7_alerts_notifications/cp02_lifecycle.py",
+      "sha256": "8a215cdbb954a890e4dbd20a5866260157ec7bd37c6cca9f79b727d87c36e589"
+    },
+    {
+      "bytes": 42237,
+      "git_blob_sha1": "9945f885957f391c8703175840e6c5ab10c84b14",
+      "git_mode": "100644",
+      "path": "scripts/parallel/p7_alerts_notifications/cp02_manifest.py",
+      "sha256": "3c2c115e93ccfe26423b15051c52aa3dd9cce289459481fe1f5ee379714d97d0"
+    },
+    {
+      "bytes": 13071,
+      "git_blob_sha1": "50f2ac4c703024900d73c895d5f3c95e3bac074e",
+      "git_mode": "100644",
+      "path": "scripts/parallel/p7_alerts_notifications/cp02_mutation_probe.py",
+      "sha256": "8af9236d0232462b0d2a9420dfce526b9421777f76a238372da18e1325a16598"
+    },
+    {
+      "bytes": 15495,
+      "git_blob_sha1": "4f0026d61aa35013a139caa35a918df9b94bed9a",
+      "git_mode": "100644",
+      "path": "scripts/parallel/p7_alerts_notifications/cp02_qualification.py",
+      "sha256": "3082c709f2fd52fdb7dce07e0d5720af38632a1d01b430877d1046c15fe8011b"
+    },
+    {
+      "bytes": 51601,
+      "git_blob_sha1": "11aedefd202940ff1f7119a0df65a2a23d9c7543",
+      "git_mode": "100644",
+      "path": "scripts/parallel/p7_alerts_notifications/cp03_manifest.py",
+      "sha256": "c81dcc392f7a90ef606f1a306aea7e42fe6f53dc21fbcec514cb02cf78163810"
+    },
+    {
+      "bytes": 14312,
+      "git_blob_sha1": "49ea4f3c03e835c4c4b984445c865e7f94e455c9",
+      "git_mode": "100644",
+      "path": "scripts/parallel/p7_alerts_notifications/cp03_mutation_probe.py",
+      "sha256": "1ca93e23b0197d33b3c4a811a2d76fd376357335a826c15b31f0244c27a9ede7"
+    },
+    {
+      "bytes": 144302,
+      "git_blob_sha1": "f37c79dacb99022bb2d82a81bbce343bde8495b2",
+      "git_mode": "100644",
+      "path": "scripts/parallel/p7_alerts_notifications/cp03_outbox.py",
+      "sha256": "c808190891ce564f3e73e3275e1daa19d1cf1e05422cfe1fdf41742de32118a1"
+    },
+    {
+      "bytes": 14396,
+      "git_blob_sha1": "0a9a33460573d7a2c0229db47e0872b995b3e75c",
+      "git_mode": "100644",
+      "path": "scripts/parallel/p7_alerts_notifications/cp03_qualification.py",
+      "sha256": "9bf0e46ea89f1a40aee8d09a55adec4034d1aadc46d9fc675e2f04c7c40caa7f"
+    },
+    {
+      "bytes": 154430,
+      "git_blob_sha1": "b0a2e3b4bd222bfce022ba493210449ca37ed0ab",
+      "git_mode": "100644",
+      "path": "scripts/parallel/p7_alerts_notifications/cp04_indicators.py",
+      "sha256": "010316de81d16bd92c9afef32751fc88508bdcfdd96f0b2bf0b24ab299a36c38"
+    },
+    {
+      "bytes": 52558,
+      "git_blob_sha1": "0ac57551a9ac5e5af780437f6967c3a7c9fb59a4",
+      "git_mode": "100644",
+      "path": "scripts/parallel/p7_alerts_notifications/cp04_manifest.py",
+      "sha256": "f06e03231b27e0a5c8c1a798e2784def51aeb2e6b1b99a3c0376f71979dc5472"
+    },
+    {
+      "bytes": 16668,
+      "git_blob_sha1": "f29093c2682b89e8cd9c5dbbfa7a1bcb4a1367ec",
+      "git_mode": "100644",
+      "path": "scripts/parallel/p7_alerts_notifications/cp04_mutation_probe.py",
+      "sha256": "2231e6d337dbca2eebe772e122e273b30500101b25d2655b62a32f65fe43c184"
+    },
+    {
+      "bytes": 4089,
+      "git_blob_sha1": "0d5cbef9c0e3c465231d3242728094e0b9567857",
+      "git_mode": "100644",
+      "path": "scripts/parallel/p7_alerts_notifications/mutation_probe.py",
+      "sha256": "a1bfab58030184c87ab94f0fb9b9e826343046f052fccee379752be9d738702d"
+    },
+    {
+      "bytes": 6109,
+      "git_blob_sha1": "44b47c0096a3cf219d429541dfe6ed4cd78a98f5",
+      "git_mode": "100644",
+      "path": "scripts/parallel/p7_alerts_notifications/r1_mutation_probe.py",
+      "sha256": "342d3137ed3d258a5ba93256b26c0cb2337db8168d3c8c5fdfc622c47c12c38c"
+    },
+    {
+      "bytes": 25872,
+      "git_blob_sha1": "f464d31e9677253815186fc0c1372a8f1ede367d",
+      "git_mode": "100644",
+      "path": "scripts/parallel/p7_alerts_notifications/r1_seams.py",
+      "sha256": "d4b6b3db581c94e5a3168fd4b19dbb6b23b9615501f5aa9c7210479d71fba9cc"
+    },
+    {
+      "bytes": 8920,
+      "git_blob_sha1": "da6c426436aaf93de4f4f52edd44886f78ca18c7",
+      "git_mode": "100644",
+      "path": "scripts/parallel/p7_alerts_notifications/run_tests.py",
+      "sha256": "d5d1ed41d27b706ab171cd5fe76b095d7dc2a12df52ccaaa2ee544fbb3f835a1"
+    },
+    {
+      "bytes": 355,
+      "git_blob_sha1": "065c6a1c66c310f3bc63d30f75820b831cc09664",
+      "git_mode": "100644",
+      "path": "tests/parallel/p7_alerts_notifications/fixtures/cp02_disease_inference_completed_v1.json",
+      "sha256": "1bf217caf0af2acbe96aacbecfc045451ad7e9358ccdc794ca9081fc5842ec02"
+    },
+    {
+      "bytes": 992,
+      "git_blob_sha1": "28a81b8f888c24f0527f65f98f85f1bb225f03ed",
+      "git_mode": "100644",
+      "path": "tests/parallel/p7_alerts_notifications/fixtures/cp02_source_inventory_v1.json",
+      "sha256": "c1c89f220e82af4c16aac6f6bee1f36339eab097e89d1eb8d5179c37c8e8792c"
+    },
+    {
+      "bytes": 11467,
+      "git_blob_sha1": "8311820a3e93c9e896bf05149b1e1d7f3ea497d3",
+      "git_mode": "100644",
+      "path": "tests/parallel/p7_alerts_notifications/test_adapter.py",
+      "sha256": "23f56ae1fc5ae0df3b5f9752f63870232c6834d8d1bed63d2e8d1d261c327ca6"
+    },
+    {
+      "bytes": 37418,
+      "git_blob_sha1": "3e5cb25a4601dbe9e1b916a6fa4c1e72d0ea90db",
+      "git_mode": "100644",
+      "path": "tests/parallel/p7_alerts_notifications/test_cp02_lifecycle.py",
+      "sha256": "be3f3e768a2a4dbddd8d03a14ff57ef33b84a5cbe117a5c9813a525b511335f5"
+    },
+    {
+      "bytes": 37603,
+      "git_blob_sha1": "6a0c2dfceb8d5f1bae7ef11e1db60dc91049b3fc",
+      "git_mode": "100644",
+      "path": "tests/parallel/p7_alerts_notifications/test_cp02_r1.py",
+      "sha256": "6aa955763498a10c54d16480f4b0679c1846045dacd254ccd06e903694fbad5d"
+    },
+    {
+      "bytes": 37815,
+      "git_blob_sha1": "4839deac0ea14b611ba860843a591167e2ebdd31",
+      "git_mode": "100644",
+      "path": "tests/parallel/p7_alerts_notifications/test_cp03_outbox.py",
+      "sha256": "0a6938e15611672193db973e4fd0ac93dacee1a80884533ee14cb103eb28da16"
+    },
+    {
+      "bytes": 41255,
+      "git_blob_sha1": "94a991aa62b46dfaa8a9bde1c9185294dd2c7b63",
+      "git_mode": "100644",
+      "path": "tests/parallel/p7_alerts_notifications/test_cp03_r1.py",
+      "sha256": "402e819078d6697784fdd59d2d93be01b8367ffe6605554e800f696a52571353"
+    },
+    {
+      "bytes": 90293,
+      "git_blob_sha1": "fa3aa288bdca97dd5b7c0e8aa3544d163ca49979",
+      "git_mode": "100644",
+      "path": "tests/parallel/p7_alerts_notifications/test_cp04_indicators.py",
+      "sha256": "f3d0eff5fa4a3736a077846eb70e73b5a76d48febf20e8b1062ef19ca7e0c3ec"
+    },
+    {
+      "bytes": 16848,
+      "git_blob_sha1": "054dd7cd1ce40a0dd782119f223b4407a87f0f3c",
+      "git_mode": "100644",
+      "path": "tests/parallel/p7_alerts_notifications/test_r1_seams.py",
+      "sha256": "1730c039bb1b86368fa6b0e9f1e0dace6f51a1ef7bf4b93c7527cfa3c61231d6"
+    }
+  ],
+  "freeze_boundary": "Complete P7 executable candidate: all regular tracked files in scripts/parallel/p7_alerts_notifications/** and tests/parallel/p7_alerts_notifications/** including the two versioned JSON fixtures; no production/shared source or dependency files.",
+  "no_runtime_or_generated_subject_files_committed": true,
+  "reconciliation_timing": "This identity freeze was assembled after the sole fresh complete regression. The immutable accepted CP04 HEAD was already the local HEAD for the run; no tracked source changes occurred before the run, and post-run verification confirms every listed executable/test/fixture file matches the exact accepted commit bytes, Git blob, and mode. The freeze file does not claim it existed before the run.",
+  "recorded_at_sandbox_utc": "2026-12-15T16:07:34Z",
+  "regression_execution_binding": {
+    "all_cases_present_and_passed": true,
+    "junit_path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP05/qualification/complete-regression.junit.xml",
+    "junit_sha256": "c785d2522e075be2fa63497b98088876a3ca1891126b7042fe6167bedfe7b234",
+    "test_count": 158
+  },
+  "runner": {
+    "discovery": "unittest defaultTestLoader.discover(pattern=\"test_*.py\") across tests/parallel/p7_alerts_notifications",
+    "group": "complete",
+    "path": "scripts/parallel/p7_alerts_notifications/run_tests.py",
+    "sha256": "d5d1ed41d27b706ab171cd5fe76b095d7dc2a12df52ccaaa2ee544fbb3f835a1"
+  },
+  "runtime": {
+    "dont_write_bytecode": true,
+    "executable": "/tmp/p7-cp03-bounded/venv/bin/python",
+    "implementation": "cpython",
+    "openssl": "OpenSSL 3.0.20 7 Apr 2026",
+    "platform": "Linux-6.1.158+-x86_64-with-glibc2.36",
+    "private_environment_outside_repository": true,
+    "python": "3.11.2",
+    "rfc8785": "0.1.4",
+    "rfc8785_module": "/tmp/p7-cp03-bounded/venv/lib/python3.11/site-packages/rfc8785/__init__.py",
+    "rfc8785_wheel_sha256": "520d690b448ecf0703691c76e1a34a24ddcd4fc5bc41d589cb7c58ec651bcd48",
+    "sqlite": "3.40.1"
+  },
+  "schema": "p7-cp05-executable-subject-freeze/1",
+  "source_changed_by_cp05": false,
+  "test_sources_changed_by_cp05": false,
+  "tracked_executable_and_fixture_file_count": 25,
+  "versioned_interface_constants": {
+    "CP02": [
+      "p7-cp02-disease-inference/1",
+      "p7-cp02-fixture/1",
+      "p7-cp02-synthetic-policy/1",
+      "p7-cp02-synthetic-recovery-evidence/1",
+      "p7-cp02-synthetic-recovery-policy/1",
+      "p7-incident-event/1",
+      "p7-incident-interaction/1"
+    ],
+    "CP03": [
+      "p7-cp03-delivery-attempt/1",
+      "p7-cp03-lease-fence/1",
+      "p7-cp03-notification/1",
+      "p7-cp03-synthetic-delivery-confirmation/1",
+      "p7-cp03-synthetic-outbox-policy/2",
+      "p7-cp03-synthetic-provider-receipt/1",
+      "p7-cp03-synthetic-retry/1",
+      "p7-cp03-transition-handoff/1"
+    ],
+    "CP04": [
+      "p7-cp04-adoption-assessment/1",
+      "p7-cp04-capture-descriptor-fixture/1",
+      "p7-cp04-cp02-indicator-severity-map/1",
+      "p7-cp04-p2-synthetic-mapping/1",
+      "p7-cp04-p6-receipt-fixture/2",
+      "p7-cp04-p6-receipt-notice/2",
+      "p7-cp04-synthetic-indicator-policy/2",
+      "p7-cp04-synthetic-required-health/2",
+      "p7-cp04-upload-attempt-fixture/1"
+    ]
+  }
+}

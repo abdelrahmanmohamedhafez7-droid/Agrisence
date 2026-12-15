@@ -1,0 +1,59 @@
+{
+  "all_manifested_paths_within_allowlist": true,
+  "authoritative_lane_manifest_path": "docs/M3/parallel/P7-alerts-notifications/HANDOFF_MANIFEST.json",
+  "candidate_parent_expected": "bf4883e76336ccb3c6ca07b33269916bffc1f87e",
+  "changed_paths_outside_allowlist": 0,
+  "checkpoint": "P7_CP05_FINAL_REGRESSION_AND_CENTRAL_HANDOFF",
+  "current_pointer_matches_manifest_path_sha_and_count": true,
+  "entry_count": 745,
+  "historical_chain_and_manifests_verified": true,
+  "historical_chain_audit": "docs/M3/parallel/P7-alerts-notifications/evidence/CP05/CP05_CHECKPOINT_CHAIN_AUDIT.json",
+  "main_modified": false,
+  "manifest_copies_byte_identical": true,
+  "manifest_envelope_exclusions": [
+    "docs/M3/parallel/P7-alerts-notifications/HANDOFF_MANIFEST.json",
+    "docs/M3/parallel/P7-alerts-notifications/HANDOFF_MANIFEST_SHA256.txt",
+    "docs/M3/parallel/P7-alerts-notifications/evidence/CP05/CP05_FINAL_HANDOFF_MANIFEST.json",
+    "docs/M3/parallel/P7-alerts-notifications/evidence/CP05/CP05_FINAL_HANDOFF_MANIFEST_SHA256.txt",
+    "docs/M3/parallel/P7-alerts-notifications/evidence/CP05/CP05_MANIFEST_VERIFICATION.json",
+    "docs/M3/parallel/P7-alerts-notifications/evidence/CP05/CURRENT_HANDOFF_MANIFEST.json"
+  ],
+  "manifest_path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP05/CP05_FINAL_HANDOFF_MANIFEST.json",
+  "manifest_self_hash_included": false,
+  "manifest_sha256": "f23544a66cace7f9d87ecac602ee2c8e06e3bed5b5ed176512a9a0a5834cb5f9",
+  "namespace_inventory": {
+    "docs/M3/parallel/P7-alerts-notifications": {
+      "content_inventory_sha256": "8979b0198ced259deef8ea3486265ebc85c0068ec52a657c64cf383dec51d64f",
+      "file_count": 720,
+      "total_bytes": 3740022
+    },
+    "scripts/parallel/p7_alerts_notifications": {
+      "content_inventory_sha256": "71e89aecacaa1691bf1349bff5273d40118882cf2f56c9fb15ef171e19b8d813",
+      "file_count": 16,
+      "total_bytes": 670356
+    },
+    "tests/parallel/p7_alerts_notifications": {
+      "content_inventory_sha256": "324d70bdbb1528e7456850fb6f222f196f02a57b2b79cf03f7c8f48c43ae79dc",
+      "file_count": 9,
+      "total_bytes": 274046
+    }
+  },
+  "official_p7_advance": false,
+  "path_size_sha256_git_blob_sha1_and_mode_verified": true,
+  "publish_only_to_execution_ref": true,
+  "recovery_sidecars_applied": false,
+  "recovery_sidecars_published": false,
+  "recovery_sidecars_staged": false,
+  "schema": "p7-cp05-manifest-verification/1",
+  "sidecars_match_manifest_sha256": true,
+  "staged_changed_paths": 27,
+  "staged_index_tree_note": "The index is re-verified externally after this receipt is staged; its tree ID is not embedded in this self-referential receipt.",
+  "staged_index_tree_recorded": false,
+  "staged_index_verification": "PASS",
+  "staged_paths_outside_allowlist": 0,
+  "staged_payload_entries_match_manifest": true,
+  "total_bytes": 4684424,
+  "unstaged_tracked_diff_count": 0,
+  "verification_status": "PASS_STAGED_INDEX",
+  "verified_at_sandbox_utc": "2026-12-15T16:17:53Z"
+}

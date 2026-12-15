@@ -1,0 +1,319 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="cp05-preflight-count-only" tests="158" failures="0" errors="0" skipped="0" time="4.400257">
+  <testcase classname="test_adapter.AdapterTests" name="test_ack_read_and_mute_are_inert_interaction_intents" time="0.000309">
+  </testcase>
+  <testcase classname="test_adapter.AdapterTests" name="test_acknowledged_command_is_not_resolution_evidence" time="0.000179">
+  </testcase>
+  <testcase classname="test_adapter.AdapterTests" name="test_adapter_imports_no_io_provider_or_production_route" time="0.001750">
+  </testcase>
+  <testcase classname="test_adapter.AdapterTests" name="test_bad_optional_candidate_does_not_mutate_an_independent_candidate" time="0.000175">
+  </testcase>
+  <testcase classname="test_adapter.AdapterTests" name="test_candidate_key_matches_contract_vector" time="0.000080">
+  </testcase>
+  <testcase classname="test_adapter.AdapterTests" name="test_command_ack_is_not_measured_flow" time="0.000089">
+  </testcase>
+  <testcase classname="test_adapter.AdapterTests" name="test_conflicting_same_identity_has_same_key_but_distinct_fingerprint" time="0.000103">
+  </testcase>
+  <testcase classname="test_adapter.AdapterTests" name="test_delivery_evidence_stages_remain_distinct" time="0.000093">
+  </testcase>
+  <testcase classname="test_adapter.AdapterTests" name="test_distinct_source_events_are_not_ordered_or_erased_by_the_adapter" time="0.000135">
+  </testcase>
+  <testcase classname="test_adapter.AdapterTests" name="test_each_scope_dimension_is_required_and_unverified" time="0.000157">
+  </testcase>
+  <testcase classname="test_adapter.AdapterTests" name="test_exact_replay_produces_equal_deterministic_candidate" time="0.000081">
+  </testcase>
+  <testcase classname="test_adapter.AdapterTests" name="test_f02c_vocabulary_rejects_unapproved_normal_alias" time="0.000083">
+  </testcase>
+  <testcase classname="test_adapter.AdapterTests" name="test_indicator_colour_is_unavailable_until_p4_reconciliation" time="0.000153">
+  </testcase>
+  <testcase classname="test_adapter.AdapterTests" name="test_interaction_rejects_resolution_and_malformed_actions" time="0.000109">
+  </testcase>
+  <testcase classname="test_adapter.AdapterTests" name="test_offline_liveness_is_not_promoted_to_stopped" time="0.000064">
+  </testcase>
+  <testcase classname="test_adapter.AdapterTests" name="test_provider_error_is_not_delivery" time="0.000045">
+  </testcase>
+  <testcase classname="test_adapter.AdapterTests" name="test_resolution_fails_closed_without_approved_recovery_contract" time="0.000123">
+  </testcase>
+  <testcase classname="test_adapter.AdapterTests" name="test_synthetic_camera_source_stays_unclassified" time="0.000063">
+  </testcase>
+  <testcase classname="test_adapter.AdapterTests" name="test_unknown_and_unavailable_freshness_are_not_normal" time="0.000099">
+  </testcase>
+  <testcase classname="test_adapter.AdapterTests" name="test_unknown_liveness_remains_unknown_and_unclassified" time="0.000062">
+  </testcase>
+  <testcase classname="test_adapter.AdapterTests" name="test_unrecognized_delivery_claim_is_unknown_not_delivered" time="0.000052">
+  </testcase>
+  <testcase classname="test_adapter.AdapterTests" name="test_upload_evidence_is_not_inference_or_diagnosis" time="0.000065">
+  </testcase>
+  <testcase classname="test_cp02_lifecycle.CP02LifecycleControlTests" name="test_C01_low_tank_and_no_flow_have_distinct_scoped_incidents" time="0.014348">
+  </testcase>
+  <testcase classname="test_cp02_lifecycle.CP02LifecycleControlTests" name="test_C02_unknown_window_and_offline_are_distinct_nonphysical_evidence" time="0.012487">
+  </testcase>
+  <testcase classname="test_cp02_lifecycle.CP02LifecycleControlTests" name="test_C03_invalid_and_stale_sensor_evidence_never_becomes_healthy" time="0.011152">
+  </testcase>
+  <testcase classname="test_cp02_lifecycle.CP02LifecycleControlTests" name="test_C04_camera_receipt_is_not_inference_or_disease_and_optional_failure_isolated" time="0.014873">
+  </testcase>
+  <testcase classname="test_cp02_lifecycle.CP02LifecycleControlTests" name="test_C05_exact_replay_is_suppressed_without_new_event_or_audit" time="0.014586">
+  </testcase>
+  <testcase classname="test_cp02_lifecycle.CP02LifecycleControlTests" name="test_C06_same_event_id_with_conflicting_payload_is_refused_atomically" time="0.010501">
+  </testcase>
+  <testcase classname="test_cp02_lifecycle.CP02LifecycleControlTests" name="test_C07_duplicate_storm_correlates_to_one_episode_and_one_open_audit" time="0.343824">
+  </testcase>
+  <testcase classname="test_cp02_lifecycle.CP02LifecycleControlTests" name="test_C08_out_of_order_fault_and_recovery_are_preserved_without_state_rollback" time="0.015055">
+  </testcase>
+  <testcase classname="test_cp02_lifecycle.CP02LifecycleControlTests" name="test_C09_severity_escalation_is_monotonic_and_audited" time="0.017213">
+  </testcase>
+  <testcase classname="test_cp02_lifecycle.CP02LifecycleControlTests" name="test_C10_valid_versioned_recovery_evidence_resolves_only_in_synthetic_fixture" time="0.013091">
+  </testcase>
+  <testcase classname="test_cp02_lifecycle.CP02LifecycleControlTests" name="test_C11_missing_stale_or_mismatched_recovery_cannot_clear" time="0.018321">
+  </testcase>
+  <testcase classname="test_cp02_lifecycle.CP02LifecycleControlTests" name="test_C12_ack_read_mute_are_append_only_history_not_resolution" time="0.020224">
+  </testcase>
+  <testcase classname="test_cp02_lifecycle.CP02LifecycleControlTests" name="test_C13_tenant_resource_and_actor_scope_isolation_fail_closed" time="0.014395">
+  </testcase>
+  <testcase classname="test_cp02_lifecycle.CP02LifecycleControlTests" name="test_C14_restart_preserves_incident_identity_and_event_replay_state" time="0.014520">
+  </testcase>
+  <testcase classname="test_cp02_lifecycle.CP02LifecycleControlTests" name="test_C15_separate_process_duplicate_admission_is_durable_and_idempotent" time="0.166177">
+  </testcase>
+  <testcase classname="test_cp02_lifecycle.CP02LifecycleControlTests" name="test_C16_lifecycle_write_rolls_back_atomically_on_audit_failure" time="0.018503">
+  </testcase>
+  <testcase classname="test_cp02_lifecycle.CP02LifecycleControlTests" name="test_C17_recurrence_creates_new_episode_only_after_evidence_resolution" time="0.019445">
+  </testcase>
+  <testcase classname="test_cp02_lifecycle.CP02LifecycleControlTests" name="test_C18_unknown_policy_and_missing_context_fail_closed" time="0.008751">
+  </testcase>
+  <testcase classname="test_cp02_lifecycle.CP02LifecycleControlTests" name="test_C19_optional_camera_failure_does_not_change_independent_fault_lifecycle" time="0.011489">
+  </testcase>
+  <testcase classname="test_cp02_lifecycle.CP02LifecycleControlTests" name="test_C20_dedup_false_clear_and_trusted_scope_guards_hold_together" time="0.014986">
+  </testcase>
+  <testcase classname="test_cp02_r1.CP02R1FiniteCorrectionTests" name="test_R1_01_versioned_fixture_mappings_cover_degradation_families" time="0.058583">
+  </testcase>
+  <testcase classname="test_cp02_r1.CP02R1FiniteCorrectionTests" name="test_R1_02_mappings_bind_source_ref_version_blob_and_provenance" time="0.007604">
+  </testcase>
+  <testcase classname="test_cp02_r1.CP02R1FiniteCorrectionTests" name="test_R1_02_unrelated_clocks_are_unordered_but_valid_newer_clock_can_resolve_and_recur" time="0.036417">
+  </testcase>
+  <testcase classname="test_cp02_r1.CP02R1FiniteCorrectionTests" name="test_R1_03_fixture_time_consistency_gates_open_escalate_and_recovery" time="0.033144">
+  </testcase>
+  <testcase classname="test_cp02_r1.CP02R1FiniteCorrectionTests" name="test_R1_03_invalid_and_unavailable_source_timing_never_authorizes_state" time="0.018798">
+  </testcase>
+  <testcase classname="test_cp02_r1.CP02R1FiniteCorrectionTests" name="test_R1_04_consumer_reads_and_aggregates_are_isolated_between_two_tenants" time="0.038044">
+  </testcase>
+  <testcase classname="test_cp02_r1.CP02R1FiniteCorrectionTests" name="test_R1_04_every_read_boundary_requires_all_five_scope_dimensions" time="0.014571">
+  </testcase>
+  <testcase classname="test_cp03_outbox.CP03OutboxControlTests" name="test_C01_fresh_schema_is_versioned_and_reopens_without_migration" time="0.013771">
+  </testcase>
+  <testcase classname="test_cp03_outbox.CP03OutboxControlTests" name="test_C02_unknown_schema_version_fails_closed_without_repair" time="0.010631">
+  </testcase>
+  <testcase classname="test_cp03_outbox.CP03OutboxControlTests" name="test_C03_all_five_scope_claims_are_compared_and_reads_are_partitioned" time="0.022341">
+  </testcase>
+  <testcase classname="test_cp03_outbox.CP03OutboxControlTests" name="test_C04_transition_scope_cannot_replace_the_separate_trusted_scope" time="0.010318">
+  </testcase>
+  <testcase classname="test_cp03_outbox.CP03OutboxControlTests" name="test_C05_destination_rejects_live_address_and_registration_requires_actor_authority" time="0.010030">
+  </testcase>
+  <testcase classname="test_cp03_outbox.CP03OutboxControlTests" name="test_C06_same_recipient_key_isolated_by_complete_scope" time="0.024849">
+  </testcase>
+  <testcase classname="test_cp03_outbox.CP03OutboxControlTests" name="test_C07_unregistered_authorization_cannot_create_deliverable_notifications" time="0.023436">
+  </testcase>
+  <testcase classname="test_cp03_outbox.CP03OutboxControlTests" name="test_C08_revoking_authorization_suppresses_pending_notification" time="0.023842">
+  </testcase>
+  <testcase classname="test_cp03_outbox.CP03OutboxControlTests" name="test_C09_recipient_revocation_fences_an_active_worker_claim" time="0.029091">
+  </testcase>
+  <testcase classname="test_cp03_outbox.CP03OutboxControlTests" name="test_C10_disabled_preferences_suppress_without_erasing_the_transition" time="0.035475">
+  </testcase>
+  <testcase classname="test_cp03_outbox.CP03OutboxControlTests" name="test_C11_synthetic_mute_is_separate_from_lifecycle_interaction_history" time="0.042805">
+  </testcase>
+  <testcase classname="test_cp03_outbox.CP03OutboxControlTests" name="test_C12_handoff_uses_minimal_transition_metadata_and_scoped_cp02_mapper" time="0.025439">
+  </testcase>
+  <testcase classname="test_cp03_outbox.CP03OutboxControlTests" name="test_C13_exact_replay_and_reconciliation_are_durable_and_deduplicated" time="0.033077">
+  </testcase>
+  <testcase classname="test_cp03_outbox.CP03OutboxControlTests" name="test_C14_conflicting_source_content_is_refused_and_audited" time="0.024504">
+  </testcase>
+  <testcase classname="test_cp03_outbox.CP03OutboxControlTests" name="test_C15_restart_reconciliation_recovers_handoff_without_cross_database_claim" time="0.026461">
+  </testcase>
+  <testcase classname="test_cp03_outbox.CP03OutboxControlTests" name="test_C16_fault_after_notification_insert_rolls_back_entire_handoff" time="0.023115">
+  </testcase>
+  <testcase classname="test_cp03_outbox.CP03OutboxControlTests" name="test_C17_new_subprocess_reopens_and_reads_durable_candidate_state" time="0.158645">
+  </testcase>
+  <testcase classname="test_cp03_outbox.CP03OutboxControlTests" name="test_C18_two_processes_reconcile_one_transition_to_one_durable_handoff" time="0.200873">
+  </testcase>
+  <testcase classname="test_cp03_outbox.CP03OutboxControlTests" name="test_C19_parallel_workers_claim_distinct_due_notifications_atomically" time="0.193700">
+  </testcase>
+  <testcase classname="test_cp03_outbox.CP03OutboxControlTests" name="test_C20_claim_token_is_a_fencing_capability_not_a_plain_identifier" time="0.024768">
+  </testcase>
+  <testcase classname="test_cp03_outbox.CP03OutboxControlTests" name="test_C21_expired_lease_is_reclaimed_with_higher_fence_and_stale_worker_rejected" time="0.032317">
+  </testcase>
+  <testcase classname="test_cp03_outbox.CP03OutboxControlTests" name="test_C22_worker_time_and_batch_limits_are_explicit_and_bounded" time="0.009250">
+  </testcase>
+  <testcase classname="test_cp03_outbox.CP03OutboxControlTests" name="test_C23_synthetic_provider_acceptance_is_not_delivery_confirmation" time="0.027907">
+  </testcase>
+  <testcase classname="test_cp03_outbox.CP03OutboxControlTests" name="test_C24_receipt_binds_exact_attempt_notification_destination_and_scope" time="0.027722">
+  </testcase>
+  <testcase classname="test_cp03_outbox.CP03OutboxControlTests" name="test_C25_exact_provider_result_replay_is_idempotent_and_conflict_is_refused" time="0.034530">
+  </testcase>
+  <testcase classname="test_cp03_outbox.CP03OutboxControlTests" name="test_C26_retry_schedule_is_versioned_deterministic_and_not_jittered" time="0.033400">
+  </testcase>
+  <testcase classname="test_cp03_outbox.CP03OutboxControlTests" name="test_C27_permanent_and_exhausted_retry_failures_are_terminal" time="0.069039">
+  </testcase>
+  <testcase classname="test_cp03_outbox.CP03OutboxControlTests" name="test_C28_unknown_provider_result_is_terminal_uncertainty_not_automatic_retry" time="0.028647">
+  </testcase>
+  <testcase classname="test_cp03_outbox.CP03OutboxControlTests" name="test_C29_notification_receipt_and_aggregate_reads_are_scope_filtered" time="0.056156">
+  </testcase>
+  <testcase classname="test_cp03_outbox.CP03OutboxControlTests" name="test_C30_audit_and_receipt_rows_are_append_only_and_redacted" time="0.034486">
+  </testcase>
+  <testcase classname="test_cp03_outbox.CP03OutboxControlTests" name="test_C31_unexpected_schema_object_is_refused_without_silent_repair" time="0.011174">
+  </testcase>
+  <testcase classname="test_cp03_outbox.CP03OutboxControlTests" name="test_C32_immutable_transition_and_notification_identity_guards_hold" time="0.022928">
+  </testcase>
+  <testcase classname="test_cp03_r1.CP03R1FiniteCorrectionTests" name="test_R1_01_confirmation_is_a_separate_versioned_synthetic_transition" time="0.060909">
+  </testcase>
+  <testcase classname="test_cp03_r1.CP03R1FiniteCorrectionTests" name="test_R1_01_missing_forged_foreign_early_and_conflicting_confirmation_is_refused" time="0.049403">
+  </testcase>
+  <testcase classname="test_cp03_r1.CP03R1FiniteCorrectionTests" name="test_R1_02_cp02_scoped_source_handoff_covers_lifecycle_repeats_interactions_and_recovery" time="0.090945">
+  </testcase>
+  <testcase classname="test_cp03_r1.CP03R1FiniteCorrectionTests" name="test_R1_02_forged_audit_capability_is_rejected_before_handoff" time="0.018719">
+  </testcase>
+  <testcase classname="test_cp03_r1.CP03R1FiniteCorrectionTests" name="test_R1_03_result_time_is_bounded_by_claim_dispatch_and_lease_fences" time="0.048649">
+  </testcase>
+  <testcase classname="test_cp03_r1.CP03R1FiniteCorrectionTests" name="test_R1_03_retry_backoff_starts_at_result_time_and_has_no_early_claim" time="0.037013">
+  </testcase>
+  <testcase classname="test_cp03_r1.CP03R1FiniteCorrectionTests" name="test_R1_04_pre_dispatch_revocation_closes_fences_and_preserves_attempt_history" time="0.050597">
+  </testcase>
+  <testcase classname="test_cp03_r1.CP03R1FiniteCorrectionTests" name="test_R1_04_preferences_and_mute_after_dispatch_mark_uncertain_and_fence_completion" time="0.080235">
+  </testcase>
+  <testcase classname="test_cp03_r1.CP03R1FiniteCorrectionTests" name="test_R1_04_retry_attempt_can_be_cancelled_before_dispatch_without_losing_history" time="0.039373">
+  </testcase>
+  <testcase classname="test_cp03_r1.CP03R1FiniteCorrectionTests" name="test_R1_05_recipient_reads_require_active_grant_scope_and_exact_recipient_binding" time="0.067157">
+  </testcase>
+  <testcase classname="test_cp04_indicators.CP04IndicatorAndCrossLaneTests" name="test_01_green_requires_complete_fresh_scoped_health_and_inert_output" time="0.025318">
+  </testcase>
+  <testcase classname="test_cp04_indicators.CP04IndicatorAndCrossLaneTests" name="test_02_active_cp02_s1_s2_candidate_map_and_retained_fault_priority" time="0.029359">
+  </testcase>
+  <testcase classname="test_cp04_indicators.CP04IndicatorAndCrossLaneTests" name="test_03_scope_claims_are_never_authority_and_all_five_dimensions_are_checked" time="0.011432">
+  </testcase>
+  <testcase classname="test_cp04_indicators.CP04IndicatorAndCrossLaneTests" name="test_04_audible_mute_is_separately_authorized_expiring_and_buzzer_only" time="0.034975">
+  </testcase>
+  <testcase classname="test_cp04_indicators.CP04IndicatorAndCrossLaneTests" name="test_05_cp02_to_p2_projection_keeps_ack_distinct_and_refuses_unmapped_resolution" time="0.028971">
+  </testcase>
+  <testcase classname="test_cp04_indicators.CP04IndicatorAndCrossLaneTests" name="test_06_p2_proposed_request_validators_enforce_exact_bodies_and_replacement_preferences" time="0.008677">
+  </testcase>
+  <testcase classname="test_cp04_indicators.CP04IndicatorAndCrossLaneTests" name="test_07_cp03_provider_acceptance_is_not_confirmation_or_p4_yellow_notice" time="0.054581">
+  </testcase>
+  <testcase classname="test_cp04_indicators.CP04IndicatorAndCrossLaneTests" name="test_08_cp03_confirmation_stays_separate_from_p6_synthetic_receipt_notice" time="0.072485">
+  </testcase>
+  <testcase classname="test_cp04_indicators.CP04IndicatorAndCrossLaneTests" name="test_09_cp03_confirmation_hash_scope_and_delivered_guard_fail_closed" time="0.057109">
+  </testcase>
+  <testcase classname="test_cp04_indicators.CP04IndicatorAndCrossLaneTests" name="test_10_recipient_read_requires_cp03_active_grant_and_has_nondisclosing_refusal" time="0.068607">
+  </testcase>
+  <testcase classname="test_cp04_indicators.CP04IndicatorAndCrossLaneTests" name="test_11_store_schema_is_exact_and_unknown_database_is_not_repaired" time="0.014894">
+  </testcase>
+  <testcase classname="test_cp04_indicators.CP04IndicatorAndCrossLaneTests" name="test_12_monotonic_fixture_clock_latches_and_projection_fails_closed" time="0.022661">
+  </testcase>
+  <testcase classname="test_cp04_indicators.CP04IndicatorAndCrossLaneTests" name="test_13_p6_receipt_fixtures_are_independent_correlated_and_fault_preempted" time="0.029816">
+  </testcase>
+  <testcase classname="test_cp04_indicators.CP04IndicatorAndCrossLaneTests" name="test_14_adoption_assessment_keeps_all_external_gates_false" time="0.009163">
+  </testcase>
+  <testcase classname="test_cp04_indicators.CP04IndicatorAndCrossLaneTests" name="test_15_required_health_policy_is_independent_and_optional_components_do_not_block" time="0.042919">
+  </testcase>
+  <testcase classname="test_cp04_indicators.CP04IndicatorAndCrossLaneTests" name="test_16_critical_fault_latches_across_missing_context_and_restart_until_cp02_recovery" time="0.032274">
+  </testcase>
+  <testcase classname="test_cp04_indicators.CP04IndicatorAndCrossLaneTests" name="test_17_ack_and_invalid_recovery_cannot_clear_a_retained_critical_fault" time="0.029248">
+  </testcase>
+  <testcase classname="test_cp04_indicators.CP04IndicatorAndCrossLaneTests" name="test_18_p6_receipt_causality_requires_matching_descriptor_and_ordered_time" time="0.015978">
+  </testcase>
+  <testcase classname="test_cp04_indicators.CP04IndicatorAndCrossLaneTests" name="test_19_receipt_consumed_while_critical_cannot_rearm_yellow_on_replay" time="0.026707">
+  </testcase>
+  <testcase classname="test_cp04_indicators.CP04IndicatorAndCrossLaneTests" name="test_20_projection_read_expires_yellow_and_health_after_restart" time="0.017322">
+  </testcase>
+  <testcase classname="test_cp04_indicators.CP04IndicatorAndCrossLaneTests" name="test_21_backward_time_on_restart_latches_projection_unavailable" time="0.014631">
+  </testcase>
+  <testcase classname="test_cp04_indicators.CP04IndicatorAndCrossLaneTests" name="test_22_evaluator_consumes_actual_scoped_cp02_and_cp03_candidates" time="0.058850">
+  </testcase>
+  <testcase classname="test_cp04_indicators.CP04IndicatorAndCrossLaneTests" name="test_23_cp03_provider_receipt_must_match_dispatch_attempt_time_fences" time="0.054248">
+  </testcase>
+  <testcase classname="test_cp04_indicators.CP04IndicatorAndCrossLaneTests" name="test_24_schema_v1_is_not_repaired_and_critical_latch_is_retained" time="0.024313">
+  </testcase>
+  <testcase classname="test_cp04_indicators.CP04IndicatorAndCrossLaneTests" name="test_25_candidate_source_read_failures_never_substitute_empty_healthy_context" time="0.080081">
+  </testcase>
+  <testcase classname="test_cp04_indicators.CP04IndicatorAndCrossLaneTests" name="test_26_candidate_ceiling_rejects_cp02_and_each_cp03_history_category" time="0.097102">
+  </testcase>
+  <testcase classname="test_cp04_indicators.CP04IndicatorAndCrossLaneTests" name="test_27_unmapped_lifecycle_severity_without_prior_latch_fails_closed" time="0.015303">
+  </testcase>
+  <testcase classname="test_cp04_indicators.CP04IndicatorAndCrossLaneTests" name="test_28_clock_rollback_does_not_demote_an_unresolved_critical_latch" time="0.020740">
+  </testcase>
+  <testcase classname="test_cp04_indicators.CP04IndicatorAndCrossLaneTests" name="test_29_cp03_unknown_provider_result_is_valid_but_not_a_p6_notice" time="0.057185">
+  </testcase>
+  <testcase classname="test_cp04_indicators.CP04IndicatorAndCrossLaneTests" name="test_30_cp03_expired_cancellation_and_post_dispatch_uncertainty_are_valid_history" time="0.104842">
+  </testcase>
+  <testcase classname="test_cp04_indicators.CP04IndicatorAndCrossLaneTests" name="test_31_candidate_composition_accepts_complete_scoped_cp02_cp03_reads" time="0.066571">
+  </testcase>
+  <testcase classname="test_cp04_indicators.CP04IndicatorAndCrossLaneTests" name="test_32_upload_attempt_control_a_is_versioned_explicitly_synthetic_evidence" time="0.009266">
+  </testcase>
+  <testcase classname="test_cp04_indicators.CP04IndicatorAndCrossLaneTests" name="test_33_upload_attempt_control_b_binds_exact_attempt_and_capture_identity" time="0.015745">
+  </testcase>
+  <testcase classname="test_cp04_indicators.CP04IndicatorAndCrossLaneTests" name="test_34_upload_attempt_control_c_binds_all_five_scope_dimensions" time="0.027119">
+  </testcase>
+  <testcase classname="test_cp04_indicators.CP04IndicatorAndCrossLaneTests" name="test_35_upload_attempt_control_d_binds_exact_descriptor_fingerprint" time="0.018623">
+  </testcase>
+  <testcase classname="test_cp04_indicators.CP04IndicatorAndCrossLaneTests" name="test_36_upload_attempt_control_e_only_handed_off_or_indeterminate_is_receipt_eligible" time="0.022795">
+  </testcase>
+  <testcase classname="test_cp04_indicators.CP04IndicatorAndCrossLaneTests" name="test_37_upload_attempt_control_f_enforces_capture_attempt_receipt_time_order" time="0.019543">
+  </testcase>
+  <testcase classname="test_cp04_indicators.CP04IndicatorAndCrossLaneTests" name="test_38_upload_attempt_control_g_alone_never_substitutes_for_a_durable_receipt" time="0.022323">
+  </testcase>
+  <testcase classname="test_cp04_indicators.CP04IndicatorAndCrossLaneTests" name="test_39_upload_attempt_control_h_exact_replay_is_idempotent_and_conflict_fails_closed" time="0.017487">
+  </testcase>
+  <testcase classname="test_cp04_indicators.CP04IndicatorAndCrossLaneTests" name="test_40_audible_mute_refuses_untrusted_scope_and_foreign_node" time="0.008904">
+  </testcase>
+  <testcase classname="test_cp04_indicators.CP04IndicatorAndCrossLaneTests" name="test_41_per_node_indicator_and_critical_latch_are_scope_isolated" time="0.023980">
+  </testcase>
+  <testcase classname="test_cp04_indicators.CP04IndicatorAndCrossLaneTests" name="test_42_cp03_provider_failure_does_not_change_cp02_incident_truth" time="0.065333">
+  </testcase>
+  <testcase classname="test_cp04_indicators.CP04IndicatorAndCrossLaneTests" name="test_43_foreign_scope_p6_receipt_is_refused_without_yellow" time="0.012136">
+  </testcase>
+  <testcase classname="test_cp04_indicators.CP04IndicatorAndCrossLaneTests" name="test_44_missing_or_invalid_retained_projection_fails_closed" time="0.029095">
+  </testcase>
+  <testcase classname="test_r1_seams.R1EvidenceProposalTests" name="test_f01_explicit_synthetic_fixture_is_labeled_synthetic" time="0.000805">
+  </testcase>
+  <testcase classname="test_r1_seams.R1EvidenceProposalTests" name="test_f01_missing_trusted_deployment_context_is_unavailable" time="0.000461">
+  </testcase>
+  <testcase classname="test_r1_seams.R1EvidenceProposalTests" name="test_f01_raw_type_errors_fail_safely" time="0.000067">
+  </testcase>
+  <testcase classname="test_r1_seams.R1EvidenceProposalTests" name="test_f01_rejects_invalid_timestamp_and_provenance" time="0.000891">
+  </testcase>
+  <testcase classname="test_r1_seams.R1EvidenceProposalTests" name="test_f01_strict_parser_rejects_duplicate_keys" time="0.000476">
+  </testcase>
+  <testcase classname="test_r1_seams.R1EvidenceProposalTests" name="test_f01_unknown_quality_is_unknown_not_healthy" time="0.000547">
+  </testcase>
+  <testcase classname="test_r1_seams.R1EvidenceProposalTests" name="test_f01_unsupported_or_mismatched_version_is_not_reinterpreted" time="0.000499">
+  </testcase>
+  <testcase classname="test_r1_seams.R1EvidenceProposalTests" name="test_f02c_offline_is_a_label_not_a_physical_state" time="0.000420">
+  </testcase>
+  <testcase classname="test_r1_seams.R1EvidenceProposalTests" name="test_f02c_unknown_and_unavailable_remain_unknown_not_fresh" time="0.001013">
+  </testcase>
+  <testcase classname="test_r1_seams.R1EvidenceProposalTests" name="test_malformed_record_and_payload_authority_fail_safely" time="0.000106">
+  </testcase>
+  <testcase classname="test_r1_seams.R1EvidenceProposalTests" name="test_recognized_f02c_source_requires_exact_entry_blob_and_version" time="0.000368">
+  </testcase>
+  <testcase classname="test_r1_seams.R1EvidenceProposalTests" name="test_source_vocabulary_and_shape_errors_are_invalid" time="0.000895">
+  </testcase>
+  <testcase classname="test_r1_seams.R1EvidenceProposalTests" name="test_unknown_source_or_blob_version_is_not_source_backed" time="0.000491">
+  </testcase>
+  <testcase classname="test_r1_seams.R1EvidenceProposalTests" name="test_validated_f01_operation_evidence_is_source_backed_not_authorized" time="0.000579">
+  </testcase>
+  <testcase classname="test_r1_seams.R1ScopeTests" name="test_blank_and_malformed_scope_context_is_rejected" time="0.000198">
+  </testcase>
+  <testcase classname="test_r1_seams.R1ScopeTests" name="test_each_scope_dimension_mismatch_is_rejected" time="0.000208">
+  </testcase>
+  <testcase classname="test_r1_seams.R1ScopeTests" name="test_forged_authority_in_caller_payload_is_rejected" time="0.000109">
+  </testcase>
+  <testcase classname="test_r1_seams.R1ScopeTests" name="test_missing_context_and_each_missing_dimension_fail_closed" time="0.000139">
+  </testcase>
+  <testcase classname="test_r1_seams.R1ScopeTests" name="test_nested_and_flat_conflicting_scope_is_rejected" time="0.000069">
+  </testcase>
+  <testcase classname="test_r1_seams.R1ScopeTests" name="test_nested_scope_with_cross_tenant_claim_is_rejected" time="0.000086">
+  </testcase>
+  <testcase classname="test_r1_seams.R1ScopeTests" name="test_scope_match_is_explicitly_synthetic_and_non_dispatchable" time="0.000082">
+  </testcase>
+  <testcase classname="test_r1_seams.R1ScopeTests" name="test_scope_payload_is_not_mutated_and_device_stays_distinct" time="0.000074">
+  </testcase>
+  <testcase classname="test_r1_seams.R1ScopeTests" name="test_unverified_context_cannot_authorize_matching_claims" time="0.000062">
+  </testcase>
+</testsuite>

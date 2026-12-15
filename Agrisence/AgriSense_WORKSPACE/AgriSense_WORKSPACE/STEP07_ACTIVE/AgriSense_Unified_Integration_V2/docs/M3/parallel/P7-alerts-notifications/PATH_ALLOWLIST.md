@@ -1,4 +1,20 @@
-# P7 CP01/R1 path allowlist and write-boundary result
+# P7 path allowlist and Directive 16 CP05 write-boundary result
+
+## Current Directive 16 scope and result
+
+Only these active-root subtrees are authorized for CP05 deliverables and any scoped publication:
+
+1. `docs/M3/parallel/P7-alerts-notifications/**` — CP05 status, changelog, source/interface/requirement/path records, final handoff, and evidence/manifest envelopes.
+2. `scripts/parallel/p7_alerts_notifications/**` — existing bounded P7 executable subject; frozen and unchanged by CP05.
+3. `tests/parallel/p7_alerts_notifications/**` — existing bounded P7 tests/fixtures; frozen and unchanged by CP05.
+
+CP05 changed documentation/evidence only. No production route/worker/service, shared configuration/dependency, database/migration, CI/deployment, Central or other-lane path, protected state, or physical hardware was written. The one fresh complete run used `PYTHONDONTWRITEBYTECODE=1`; no executable or generated runtime artifacts were added.
+
+The candidate is staged and prepared for non-force publication only to the existing `refs/heads/arena/f1a30657-agrisence` execution ref; commit, push, and authenticated readback are still pending. The last prepublication read observed the official P7 ref at accepted CP04 `bf4883e76336ccb3c6ca07b33269916bffc1f87e` and `main` at `d80f903eb4d980c8e21d64447c31fc904f860a86`. Do not advance the official P7 ref. No PR, merge, Central integration, production operation, live delivery, GPIO, or physical actuation is authorized or claimed. This path boundary is not proof of full P7/G04 acceptance.
+
+The two untracked recovery patch sidecars remain byte-identical, unstaged, excluded from the CP05 manifest and publication; neither was applied. Historical CP01–CP04 scope/evidence sections below are preserved as point-in-time records and are superseded only for current CP05 status by this Directive 16 section.
+
+## Historical CP01/R1 allowlist snapshot (retained)
 
 ## Sole source-tree write allowlist
 

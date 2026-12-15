@@ -1,3 +1,25 @@
+# P7 G04 Alerts & Notifications — Directive 16 CP05 final regression and Central handoff
+
+- **Current checkpoint:** `P7_CP05_FINAL_REGRESSION_AND_CENTRAL_HANDOFF`
+- **Current disposition:** CP04 is `ACCEPTED_BOUNDED` at `bf4883e76336ccb3c6ca07b33269916bffc1f87e`. The CP05 bounded synthetic complete regression passed **158/158** with 0 failures, 0 errors, 0 skips, and exit 0; CP05 acceptance remains pending Independent Central review. General Central acceptance and integrated G04 acceptance remain pending.
+- **Execution branch/ref:** `arena/f1a30657-agrisence` / `refs/heads/arena/f1a30657-agrisence`; CP05 descends from accepted CP04. The staged candidate is prepared for non-force publication to this execution ref only; it is not yet committed or pushed. Authenticated remote readback is pending. At the last prepublication read, the execution and official P7 refs were both at accepted CP04 `bf4883e76336ccb3c6ca07b33269916bffc1f87e`; `main` was `d80f903eb4d980c8e21d64447c31fc904f860a86`. The official P7 ref must not advance.
+
+**Regression subject and evidence:** the complete P7 script/test/fixture subject (25 tracked files) is frozen against the accepted CP04 commit/tree and byte/blob/mode reconciled after the sole fresh complete run. JUnit is `evidence/CP05/qualification/complete-regression.junit.xml` (158/158; SHA-256 `c785d2522e075be2fa63497b98088876a3ca1891126b7042fe6167bedfe7b234`). The suite ran in CPython 3.11.2 with SQLite 3.40.1, OpenSSL 3.0.20, `rfc8785==0.1.4`, and `PYTHONDONTWRITEBYTECODE=1`. The run occurred once; its actual suite label `cp05-preflight-count-only` and the fact that full stdout/stderr were not retained (only `tail -20` was shown) are explicitly recorded. The full JUnit was preserved byte-identically; no retry or rerun was made.
+
+**Historical causal evidence:** CP04 D13’s 8 campaigns and D14’s 2 additional campaigns were audited from preserved baseline/mutant/restored JUnit and raw output hashes; 10/10 met their recorded one-assertion-failure/exact-restore shape. They were not rerun for CP05. See `evidence/CP05/CAUSAL_EVIDENCE_AUDIT.json`.
+
+**Thirteen-control coverage:** `evidence/CP05/CP05_P7_T01_T13_COVERAGE.csv` maps each authoritative P7-T01–T13 row to complete-suite nodes and unexecuted requirements. Every row remains `PARTIAL_CANDIDATE_ONLY_NO_FULL_CONTROL_PASS`; no full P7/G04 acceptance is inferred.
+
+**Accepted chain and manifest:** `evidence/CP05/CP05_CHECKPOINT_CHAIN_AUDIT.json` verifies the CP01–CP04 commit chain and historical manifests against actual refs/trees. The final authoritative lane manifest is `HANDOFF_MANIFEST.json`; the versioned CP05 manifest, sidecar, pointer, and verification receipt are under `evidence/CP05/`. Both untracked R1 recovery sidecars remain preserved, unstaged, and excluded.
+
+**Boundary and open gates:** CP05 adds documentation/evidence only; P7 scripts, tests, fixtures, production paths, dependency files, migrations, and other lanes are unchanged. P2/P4 production contracts remain pending adoption; an accepted P6 durable receipt contract is required; production principal/recipient authority is not established; C23 inference interoperability and C29 deployed worker/client independence remain open. Existing-data migration, canonical runtime, live provider/external exactly-once delivery, and physical qualification remain unestablished. No Central integration, production operation, live notification, GPIO, or physical actuation is claimed.
+
+**Review status:** CP05 and General Central acceptance remain pending independent review. The ordered adoption plan is `evidence/CP05/CENTRAL_ADOPTION_PLAN.md`. Only Independent Central may advance the official P7 ref.
+
+## Historical Directive 14 CP04 status snapshot (retained byte-for-byte in `evidence/CP05/historical/STATUS_D14.md`)
+
+The following status was current at the D14 snapshot and is retained as history. Its CP04-pending-review and prepublication-ref statements are not the current Directive 16 disposition.
+
 # P7 G04 Alerts & Notifications — Directive 14 CP04 traceability-closure status
 
 **Checkpoint:** `P7_CP04_FINAL_CONTROL_TRACEABILITY_CLOSURE`

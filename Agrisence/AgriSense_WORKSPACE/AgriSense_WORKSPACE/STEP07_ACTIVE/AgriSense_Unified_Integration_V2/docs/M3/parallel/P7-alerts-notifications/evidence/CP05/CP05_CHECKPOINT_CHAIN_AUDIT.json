@@ -1,0 +1,212 @@
+{
+  "accepted_cp04_namespace_tree_identities": {
+    "docs": "7b12b1d29df236aecaa68003373e4083666f2dee",
+    "scripts": "46cc4ee68b8c633733a73d55f78346b219eebc83",
+    "tests": "e40d0186a82139e8cc078c77ca3f226e2ac99238"
+  },
+  "all_named_checkpoints_verified_ancestor_of_accepted_cp04": true,
+  "ancestry_verification_method": "git merge-base --is-ancestor <checkpoint> bf4883e76336ccb3c6ca07b33269916bffc1f87e for all seven listed commits, including the base; all returned 0.",
+  "branch": "arena/f1a30657-agrisence",
+  "chain": [
+    {
+      "ancestor_of_accepted_cp04": true,
+      "checkpoint": "BASE",
+      "commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+      "parents": [],
+      "tree": "f41eca13b8091dca88b2c2395d10127f47ee8036"
+    },
+    {
+      "ancestor_of_accepted_cp04": true,
+      "checkpoint": "CP01",
+      "commit": "09c9a5cc4441e54886e920a12a42e2679e54b733",
+      "parents": [
+        "3649cc69e16ecd49d80ca08a0bf806738a1f888f"
+      ],
+      "tree": "e06ccd9e6ee20068d06f31371ed53ee5035a363e"
+    },
+    {
+      "ancestor_of_accepted_cp04": true,
+      "checkpoint": "CP02",
+      "commit": "9f73e248a72a3a0bb839b9f2a9ec2f62133d9d1f",
+      "parents": [
+        "09c9a5cc4441e54886e920a12a42e2679e54b733"
+      ],
+      "tree": "0086123917985ec164203509098498151d20c15b"
+    },
+    {
+      "ancestor_of_accepted_cp04": true,
+      "checkpoint": "CP03",
+      "commit": "aebf94ddf6d4da34532708b4d9648c22bdb2446e",
+      "parents": [
+        "9f73e248a72a3a0bb839b9f2a9ec2f62133d9d1f"
+      ],
+      "tree": "31ab7318f50d58f42d1148df88b0121328fc33bf"
+    },
+    {
+      "ancestor_of_accepted_cp04": true,
+      "checkpoint": "CP04_PARTIAL",
+      "commit": "3d6739aa419eecf0a1e941ab22276886dc58a6b8",
+      "parents": [
+        "aebf94ddf6d4da34532708b4d9648c22bdb2446e"
+      ],
+      "tree": "e4966a20e6f64508bca1c6a3469a59486c986735"
+    },
+    {
+      "ancestor_of_accepted_cp04": true,
+      "checkpoint": "CP04_D13",
+      "commit": "14a44313251e5cfb2ac00e548bca114ee672b403",
+      "parents": [
+        "3d6739aa419eecf0a1e941ab22276886dc58a6b8"
+      ],
+      "tree": "76ec27d509cf23e24e6074370527ad69964084c9"
+    },
+    {
+      "ancestor_of_accepted_cp04": true,
+      "checkpoint": "CP04_ACCEPTED",
+      "commit": "bf4883e76336ccb3c6ca07b33269916bffc1f87e",
+      "parents": [
+        "14a44313251e5cfb2ac00e548bca114ee672b403"
+      ],
+      "tree": "99c4df317ea970683d08772d05aacc795811299a"
+    }
+  ],
+  "cumulative_path_scope": {
+    "allowlist": [
+      "docs/M3/parallel/P7-alerts-notifications/",
+      "scripts/parallel/p7_alerts_notifications/",
+      "tests/parallel/p7_alerts_notifications/"
+    ],
+    "changed_paths": 281,
+    "from_accepted_cp03": "aebf94ddf6d4da34532708b4d9648c22bdb2446e",
+    "from_base_commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+    "outside_allowlist": 0,
+    "to_accepted_cp04": "bf4883e76336ccb3c6ca07b33269916bffc1f87e"
+  },
+  "directive": 16,
+  "historical_cp01_root_manifest_archived_at": "docs/M3/parallel/P7-alerts-notifications/evidence/CP05/historical/CP01_R1_ROOT_HANDOFF_MANIFEST.json",
+  "historical_cp01_root_manifest_sha256": "16263950e55f1caa28a8f5bc98dbd1232ff230feba6fbaeb6e34a881d32bf1a1",
+  "historical_manifests": [
+    {
+      "actual_authorized_tree_file_count": 83,
+      "checkpoint": "CP01",
+      "commit": "09c9a5cc4441e54886e920a12a42e2679e54b733",
+      "cp04_verification_receipt": "HISTORICAL_RECORD_PRESENT",
+      "current_pointer_sha256": "NOT_APPLICABLE",
+      "declared_envelope_exclusions_verified": [
+        "docs/M3/parallel/P7-alerts-notifications/HANDOFF_MANIFEST.json",
+        "docs/M3/parallel/P7-alerts-notifications/evidence/CP01/HANDOFF_MANIFEST_SHA256.txt",
+        "docs/M3/parallel/P7-alerts-notifications/evidence/CP01/PUBLISHED_IDENTITIES.txt"
+      ],
+      "entry_count": 80,
+      "entry_path_mode_git_blob_git_size_sha256_checks": "PASS",
+      "manifest_path": "docs/M3/parallel/P7-alerts-notifications/HANDOFF_MANIFEST.json",
+      "manifest_sha256": "16263950e55f1caa28a8f5bc98dbd1232ff230feba6fbaeb6e34a881d32bf1a1",
+      "sidecar_sha256": "PASS",
+      "total_entry_bytes": 493814
+    },
+    {
+      "actual_authorized_tree_file_count": 252,
+      "checkpoint": "CP02",
+      "commit": "9f73e248a72a3a0bb839b9f2a9ec2f62133d9d1f",
+      "cp04_verification_receipt": "HISTORICAL_RECORD_PRESENT",
+      "current_pointer_sha256": "PASS",
+      "declared_envelope_exclusions_verified": [
+        "docs/M3/parallel/P7-alerts-notifications/evidence/CP02/CP02_R1_HANDOFF_MANIFEST.json",
+        "docs/M3/parallel/P7-alerts-notifications/evidence/CP02/CP02_R1_HANDOFF_MANIFEST_SHA256.txt",
+        "docs/M3/parallel/P7-alerts-notifications/evidence/CP02/CP02_R1_MANIFEST_VERIFICATION.txt",
+        "docs/M3/parallel/P7-alerts-notifications/evidence/CP02/CURRENT_HANDOFF_MANIFEST.json"
+      ],
+      "entry_count": 248,
+      "entry_path_mode_git_blob_git_size_sha256_checks": "PASS",
+      "manifest_path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP02/CP02_R1_HANDOFF_MANIFEST.json",
+      "manifest_sha256": "709e033c8e0c4d2c8ed768c36a6d69c3782c5075b19408d624ebe9d0ee69b1f0",
+      "sidecar_sha256": "PASS",
+      "total_entry_bytes": 1440953
+    },
+    {
+      "actual_authorized_tree_file_count": 457,
+      "checkpoint": "CP03",
+      "commit": "aebf94ddf6d4da34532708b4d9648c22bdb2446e",
+      "cp04_verification_receipt": "HISTORICAL_RECORD_PRESENT",
+      "current_pointer_sha256": "PASS",
+      "declared_envelope_exclusions_verified": [
+        "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/CP03_R1_HANDOFF_MANIFEST.json",
+        "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/CP03_R1_HANDOFF_MANIFEST_SHA256.txt",
+        "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/CP03_R1_MANIFEST_VERIFICATION.txt",
+        "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/CURRENT_HANDOFF_MANIFEST.json"
+      ],
+      "entry_count": 453,
+      "entry_path_mode_git_blob_git_size_sha256_checks": "PASS",
+      "manifest_path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/CP03_R1_HANDOFF_MANIFEST.json",
+      "manifest_sha256": "59b2034e67335a0ff390d3813f67893f82a9c3694d04449692f16b5aacba2c24",
+      "sidecar_sha256": "PASS",
+      "total_entry_bytes": 2448308
+    },
+    {
+      "actual_authorized_tree_file_count": 732,
+      "checkpoint": "CP04",
+      "commit": "bf4883e76336ccb3c6ca07b33269916bffc1f87e",
+      "cp04_verification_receipt": "PASS",
+      "current_pointer_sha256": "PASS",
+      "declared_envelope_exclusions_verified": [
+        "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/CP04_FINAL_HANDOFF_MANIFEST.json",
+        "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/CP04_FINAL_HANDOFF_MANIFEST_SHA256.txt",
+        "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/CP04_MANIFEST_VERIFICATION.json",
+        "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/CURRENT_HANDOFF_MANIFEST.json"
+      ],
+      "entry_count": 728,
+      "entry_path_mode_git_blob_git_size_sha256_checks": "PASS",
+      "manifest_path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP04/CP04_FINAL_HANDOFF_MANIFEST.json",
+      "manifest_sha256": "e78bf9b41904b4187dbf6fc23187ae20e4c348b2e28b8ab5f1a31a5608bd6181",
+      "sidecar_sha256": "PASS",
+      "total_entry_bytes": 4187287
+    }
+  ],
+  "local_head_at_audit": "bf4883e76336ccb3c6ca07b33269916bffc1f87e",
+  "local_tree_at_audit": "99c4df317ea970683d08772d05aacc795811299a",
+  "no_main_update": true,
+  "no_official_p7_advance_in_cp05": true,
+  "prepublication_authenticated_remote_refs": {
+    "execution_head": "bf4883e76336ccb3c6ca07b33269916bffc1f87e",
+    "execution_ref": "refs/heads/arena/f1a30657-agrisence",
+    "main_head": "d80f903eb4d980c8e21d64447c31fc904f860a86",
+    "main_ref": "refs/heads/main",
+    "method": "git ls-remote --heads origin <execution, official P7, main>",
+    "official_p7_head": "bf4883e76336ccb3c6ca07b33269916bffc1f87e",
+    "official_p7_ref": "refs/heads/parallel/p7-g04-alerts-notifications",
+    "read_at_sandbox_utc": "2026-12-15T16:07:34Z"
+  },
+  "preserved_untracked_sidecars": [
+    {
+      "bytes": 623192,
+      "manifest_included": false,
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/R1/R1_FINAL_QUALIFICATION_RECOVERY_EXPORT.patch",
+      "published": false,
+      "sha256": "801d1e840f4a8578cde34614d4ada0f5b1adf78fc077d4fe1c70fe5d6b825a44",
+      "staged": false
+    },
+    {
+      "bytes": 537018,
+      "manifest_included": false,
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/R1/R1_RECOVERY_EXPORT.patch",
+      "published": false,
+      "sha256": "c3a72514efc55ed55335dacfe360d4a26f36489cb9e11bb7557d1a8ce56d701b",
+      "staged": false
+    }
+  ],
+  "recorded_at_sandbox_utc": "2026-12-15T16:07:34Z",
+  "schema": "p7-cp05-checkpoint-chain-audit/1",
+  "status": "PASS",
+  "status_history_snapshots": [
+    {
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP05/historical/STATUS_D14.md",
+      "sha256": "5b383804b2ec0da26f1aa9c46cfbe9f1134b79a7b5cde930ea9345ef3388ca1a"
+    },
+    {
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP05/historical/STATUS_D14.json",
+      "sha256": "6b67834a6fcbbd8d8a28bffac8c0a695934c21e1f35697421e8df4cd16de1d07"
+    }
+  ],
+  "unique_blob_bytes_sha256_verified": 4564562,
+  "unique_historical_git_blobs_verified": 560
+}

@@ -1,4 +1,20 @@
-# P7 G04 source and acceptance inventory — CP01/R1 baseline with CP03-R1 addendum
+# P7 G04 source and acceptance inventory — Directive 16 CP05
+
+## Current CP05 executable subject and acceptance snapshot
+
+- **Accepted baseline:** CP04 is `ACCEPTED_BOUNDED` at `bf4883e76336ccb3c6ca07b33269916bffc1f87e` / tree `99c4df317ea970683d08772d05aacc795811299a` / parent `14a44313251e5cfb2ac00e548bca114ee672b403`. The provenance of the supplied disposition is in `evidence/CP05/CP04_ACCEPTANCE_RECORD.json`; it is not a local Central signature.
+- **Executable subject:** 25 tracked files across `scripts/parallel/p7_alerts_notifications/**` and `tests/parallel/p7_alerts_notifications/**`, including the two JSON fixtures. Exact path, size, SHA-256, Git blob and mode identities are in `evidence/CP05/EXECUTABLE_SUBJECT_FREEZE.json` and match accepted CP04. The source/test/fixture subject was unchanged in CP05.
+- **Fresh complete regression:** one existing-runner `--group complete` invocation: **158/158**, 0 failures, 0 errors, 0 skips, exit 0. JUnit: `evidence/CP05/qualification/complete-regression.junit.xml`, SHA-256 `c785d2522e075be2fa63497b98088876a3ca1891126b7042fe6167bedfe7b234`. It ran with CPython 3.11.2, SQLite 3.40.1, OpenSSL 3.0.20, `rfc8785==0.1.4`, private environment outside the repository, and `PYTHONDONTWRITEBYTECODE=1`.
+- **Evidence chronology:** the one full run occurred during read-only preflight at accepted CP04 HEAD, before CP05 documents were written. The freeze file was compiled afterward by reconciling every executable/test/fixture byte to the immutable accepted commit; it explicitly does not claim a pre-run freeze file existed. The exact JUnit suite name `cp05-preflight-count-only` is retained. Raw full stdout/stderr were not persisted because only `tail -20` was displayed; this limitation is recorded. No second full run was made.
+- **Historical causal audit:** CP04 D13 8/8 and D14 2/2 mutation triplets were audited from preserved JUnit and stdout/stderr hashes, not rerun; see `evidence/CP05/CAUSAL_EVIDENCE_AUDIT.json`.
+- **Control status:** all 13 P7-T controls are mapped in `evidence/CP05/CP05_P7_T01_T13_COVERAGE.csv`; every row remains partial, with no full-control or integrated G04 pass claimed.
+- **Open acceptance/dependencies:** CP05 and General Central acceptance remain pending independent review. P2/P4 production contracts remain pending adoption; production principal/recipient authority is not established; the accepted P6 durable receipt contract is a required Central dependency; C23 inference interoperability and C29 deployed worker/client independence remain open. Canonical runtime, existing-data migration, live provider/external exactly-once delivery, and physical qualification are unestablished.
+- **Write scope:** CP05 documentation/evidence only within the lane. At the last authenticated prepublication ref read, the official P7 ref remained at accepted CP04; the CP05 candidate had not yet been pushed. No Central integration, production operation, live notification, GPIO, or physical actuation is claimed.
+
+## Historical inventory snapshots from CP01 through D14 (retained below)
+
+The following source/acceptance descriptions, pinned refs, and point-in-time gate statements are preserved as authored. Their historic “current” or “pending” labels do not override the Directive 16 summary above.
+
 
 **Original CP01/R1 inventory snapshot:** 2026-12-14 UTC
 **Directive 08 CP02/initial CP03 addendum:** preserved as the historical snapshot below

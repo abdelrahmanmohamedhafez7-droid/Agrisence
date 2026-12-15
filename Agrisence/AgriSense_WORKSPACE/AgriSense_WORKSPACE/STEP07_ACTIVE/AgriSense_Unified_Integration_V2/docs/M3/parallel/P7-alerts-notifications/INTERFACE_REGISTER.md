@@ -1,6 +1,28 @@
-# P7 G04 interface register — CP03-R1 bounded candidate
+# P7 G04 versioned interface register — Directive 16 CP05
 
-**Current gate:** CP02 is `ACCEPTED_BOUNDED` within its synthetic-development scope; CP03-R1 has passed bounded synthetic qualification and remains pending separate Independent Central review. This register preserves the earlier CP01/CP02/initial CP03 interfaces and records the D09 finite-correction overlay below.
+## Current CP05 interface/adoption snapshot
+
+CP04 is recorded `ACCEPTED_BOUNDED` at `bf4883e76336ccb3c6ca07b33269916bffc1f87e`. CP05 adds no executable interface, endpoint, wire schema, database schema, migration, or production behavior; it requalifies the unchanged bounded synthetic candidate and prepares a Central handoff. CP05 and General Central acceptance remain pending independent review.
+
+| Interface / version | Current local boundary | Adoption status and required gate |
+|---|---|---|
+| CP01 adapter / R1 proposal seams | Python in-memory candidate and evidence/scope proposal only; no route, persistence, queue, provider, or dispatch. | Not a P2 production API or P5/G01 authority contract. Caller scope remains an assertion. |
+| CP02 lifecycle schemas: `p7-incident-event/1`, `p7-incident-interaction/1`, `p7-cp02-synthetic-recovery-evidence/1`; policies `p7-cp02-synthetic-policy/1`, `p7-cp02-synthetic-recovery-policy/1`; SQLite schema v1 | Isolated synthetic lifecycle and fixture-only recovery on disposable candidate storage. | Bounded synthetic scope only; no production lifecycle, authority, existing-data adoption, or migration approval. |
+| CP03 outbox: schema/policy `p7-cp03-synthetic-outbox-policy/2`, retry `p7-cp03-synthetic-retry/1`, transition handoff `p7-cp03-transition-handoff/1`, attempt `p7-cp03-delivery-attempt/1`, synthetic provider receipt `p7-cp03-synthetic-provider-receipt/1`, synthetic confirmation `p7-cp03-synthetic-delivery-confirmation/1` | Create-new-only isolated SQLite candidate, synchronous test worker seams, synthetic receipts/confirmation, no cross-database atomicity, route, scheduler, live provider, or deployed worker. | Not a production service/outbox or external delivery contract. C29 deployed worker/client independence remains open; external exactly-once is not established. |
+| CP04 indicator candidate: indicator policy `p7-cp04-synthetic-indicator-policy/2`, required-health policy `p7-cp04-synthetic-required-health/2`, severity map `p7-cp04-cp02-indicator-severity-map/1`, P2 proposal label `p2-g04-proposed/1.0.0`, local mapping `p7-cp04-p2-synthetic-mapping/1`, adoption assessment `p7-cp04-adoption-assessment/1` | Local CP02/CP03 candidate projection; the P2 string is a proposal label and the mapping is synthetic. | P2/P4 production contracts remain pending adoption. No P2 endpoint or P4 firmware behavior is authorized. |
+| CP04 capture descriptor `p7-cp04-capture-descriptor-fixture/1`; upload attempt `p7-cp04-upload-attempt-fixture/1`; P6 receipt fixture `p7-cp04-p6-receipt-fixture/2`; local CP04 SQLite schema v2 | Inert synthetic fixtures bind descriptor, attempt, scope and causal times; a separate synthetic receipt is required. No camera/upload call occurs. | The accepted P6 durable receipt contract is a required Central dependency. The CP04 fixture is not that wire contract or an authoritative durable receipt. C23 inference interoperability remains open. |
+
+**CP05 qualification:** the unchanged 25-file executable/test/fixture subject passed the one fresh complete dynamic regression (158/158, zero failures/errors/skips). Freeze and JUnit identities are in `evidence/CP05/EXECUTABLE_SUBJECT_FREEZE.json` and `evidence/CP05/qualification/`. Every P7-T01–T13 row remains partial; see `evidence/CP05/CP05_P7_T01_T13_COVERAGE.csv`.
+
+**Ordered Central adoption:** review and pin owner-approved P2/P4/P5/P6 contracts, establish production authority, adopt lifecycle and durable receipt semantics, resolve C23/C29, implement only in authorized Central paths, qualify a canonical runtime and staging, then obtain a separate Independent Central integrated-G04 decision. Full sequence and stop conditions are in `evidence/CP05/CENTRAL_ADOPTION_PLAN.md`. This CP05 register grants none of those permissions.
+
+## Historical interface snapshots (CP01 through D14; retained below)
+
+The sections below preserve interface descriptions and gate statements from their respective checkpoints. Historic “current”/“pending” language is point-in-time context and does not override the Directive 16 summary above.
+
+# Historical interface register — CP03-R1 bounded candidate
+
+**Historical gate at that snapshot:** CP02 was `ACCEPTED_BOUNDED` within its synthetic-development scope; CP03-R1 had passed bounded synthetic qualification and remained pending separate Independent Central review. The register below preserves the earlier CP01/CP02/initial CP03 interfaces and D09 finite-correction overlay.
 
 The CP01 baseline adds one private Python seam at `scripts/parallel/p7_alerts_notifications/adapter.py`. It has no network, file/database, route, scheduler, worker, queue, live-provider, authority-registry, or actuation interface. Callers must supply already validated evidence; this module is not an API or a production contract.
 

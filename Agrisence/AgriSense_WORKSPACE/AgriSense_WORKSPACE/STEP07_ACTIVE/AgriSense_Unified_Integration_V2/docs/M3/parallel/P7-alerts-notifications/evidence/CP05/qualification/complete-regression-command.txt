@@ -1,0 +1,10 @@
+# Directive 16 CP05 complete regression command
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 /tmp/p7-cp03-bounded/venv/bin/python scripts/parallel/p7_alerts_notifications/run_tests.py --junit /tmp/p7-cp05-preflight-empty.xml --group complete --junit-suite cp05-preflight-count-only 2>&1 | tail -20
+```
+
+- The shell used `set -euo pipefail`; overall shell exit was 0. The runner summary in the captured tail reported 158 nodes, zero failures/errors/skips, and exit 0.
+- This was the single fresh complete regression invocation for Directive 16. It initially ran during read-only preflight while local HEAD was the accepted CP04 commit. The accepted HEAD and every executable/test/fixture Git blob are identical to the post-run freeze; no tracked CP05 code changes preceded or followed it.
+- The runner wrote JUnit first to `/tmp/p7-cp05-preflight-empty.xml`; it was copied byte-identically to `evidence/CP05/qualification/complete-regression.junit.xml` (SHA-256 `c785d2522e075be2fa63497b98088876a3ca1891126b7042fe6167bedfe7b234`). The JUnit suite name remains `cp05-preflight-count-only`; it has not been rewritten or relabelled.
+- The full raw runner stdout/stderr were not saved because the command used `tail -20`; this limitation is explicit in `qualification.json`. The JUnit XML is complete. No retries or failures occurred. No rerun was made to improve logging.
