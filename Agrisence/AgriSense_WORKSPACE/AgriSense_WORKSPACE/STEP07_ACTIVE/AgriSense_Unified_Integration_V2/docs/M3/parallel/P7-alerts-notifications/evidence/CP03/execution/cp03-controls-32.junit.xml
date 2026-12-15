@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="p7_alerts_notifications.cp03_cp03-controls-32" tests="32" failures="0" errors="0" skipped="0" time="1.126857">
+  <testcase classname="test_cp03_outbox.CP03OutboxControlTests" name="test_C01_fresh_schema_is_versioned_and_reopens_without_migration" time="0.014770">
+  </testcase>
+  <testcase classname="test_cp03_outbox.CP03OutboxControlTests" name="test_C02_unknown_schema_version_fails_closed_without_repair" time="0.010511">
+  </testcase>
+  <testcase classname="test_cp03_outbox.CP03OutboxControlTests" name="test_C03_all_five_scope_claims_are_compared_and_reads_are_partitioned" time="0.019958">
+  </testcase>
+  <testcase classname="test_cp03_outbox.CP03OutboxControlTests" name="test_C04_transition_scope_cannot_replace_the_separate_trusted_scope" time="0.009699">
+  </testcase>
+  <testcase classname="test_cp03_outbox.CP03OutboxControlTests" name="test_C05_destination_rejects_live_address_and_registration_requires_actor_authority" time="0.009477">
+  </testcase>
+  <testcase classname="test_cp03_outbox.CP03OutboxControlTests" name="test_C06_same_recipient_key_isolated_by_complete_scope" time="0.023051">
+  </testcase>
+  <testcase classname="test_cp03_outbox.CP03OutboxControlTests" name="test_C07_unregistered_authorization_cannot_create_deliverable_notifications" time="0.020028">
+  </testcase>
+  <testcase classname="test_cp03_outbox.CP03OutboxControlTests" name="test_C08_revoking_authorization_suppresses_pending_notification" time="0.024469">
+  </testcase>
+  <testcase classname="test_cp03_outbox.CP03OutboxControlTests" name="test_C09_recipient_revocation_fences_an_active_worker_claim" time="0.026446">
+  </testcase>
+  <testcase classname="test_cp03_outbox.CP03OutboxControlTests" name="test_C10_disabled_preferences_suppress_without_erasing_the_transition" time="0.020169">
+  </testcase>
+  <testcase classname="test_cp03_outbox.CP03OutboxControlTests" name="test_C11_synthetic_mute_is_separate_from_lifecycle_interaction_history" time="0.025339">
+  </testcase>
+  <testcase classname="test_cp03_outbox.CP03OutboxControlTests" name="test_C12_handoff_uses_minimal_transition_metadata_and_scoped_cp02_mapper" time="0.018933">
+  </testcase>
+  <testcase classname="test_cp03_outbox.CP03OutboxControlTests" name="test_C13_exact_replay_and_reconciliation_are_durable_and_deduplicated" time="0.026823">
+  </testcase>
+  <testcase classname="test_cp03_outbox.CP03OutboxControlTests" name="test_C14_conflicting_source_content_is_refused_and_audited" time="0.021330">
+  </testcase>
+  <testcase classname="test_cp03_outbox.CP03OutboxControlTests" name="test_C15_restart_reconciliation_recovers_handoff_without_cross_database_claim" time="0.030284">
+  </testcase>
+  <testcase classname="test_cp03_outbox.CP03OutboxControlTests" name="test_C16_fault_after_notification_insert_rolls_back_entire_handoff" time="0.022837">
+  </testcase>
+  <testcase classname="test_cp03_outbox.CP03OutboxControlTests" name="test_C17_new_subprocess_reopens_and_reads_durable_candidate_state" time="0.099805">
+  </testcase>
+  <testcase classname="test_cp03_outbox.CP03OutboxControlTests" name="test_C18_two_processes_reconcile_one_transition_to_one_durable_handoff" time="0.191230">
+  </testcase>
+  <testcase classname="test_cp03_outbox.CP03OutboxControlTests" name="test_C19_parallel_workers_claim_distinct_due_notifications_atomically" time="0.187555">
+  </testcase>
+  <testcase classname="test_cp03_outbox.CP03OutboxControlTests" name="test_C20_claim_token_is_a_fencing_capability_not_a_plain_identifier" time="0.021839">
+  </testcase>
+  <testcase classname="test_cp03_outbox.CP03OutboxControlTests" name="test_C21_expired_lease_is_reclaimed_with_higher_fence_and_stale_worker_rejected" time="0.028719">
+  </testcase>
+  <testcase classname="test_cp03_outbox.CP03OutboxControlTests" name="test_C22_worker_time_and_batch_limits_are_explicit_and_bounded" time="0.009121">
+  </testcase>
+  <testcase classname="test_cp03_outbox.CP03OutboxControlTests" name="test_C23_synthetic_provider_acceptance_is_not_delivery_confirmation" time="0.024785">
+  </testcase>
+  <testcase classname="test_cp03_outbox.CP03OutboxControlTests" name="test_C24_receipt_binds_exact_attempt_notification_destination_and_scope" time="0.022588">
+  </testcase>
+  <testcase classname="test_cp03_outbox.CP03OutboxControlTests" name="test_C25_exact_provider_result_replay_is_idempotent_and_conflict_is_refused" time="0.026081">
+  </testcase>
+  <testcase classname="test_cp03_outbox.CP03OutboxControlTests" name="test_C26_retry_schedule_is_versioned_deterministic_and_not_jittered" time="0.027025">
+  </testcase>
+  <testcase classname="test_cp03_outbox.CP03OutboxControlTests" name="test_C27_permanent_and_exhausted_retry_failures_are_terminal" time="0.045694">
+  </testcase>
+  <testcase classname="test_cp03_outbox.CP03OutboxControlTests" name="test_C28_unknown_provider_result_is_terminal_uncertainty_not_automatic_retry" time="0.027007">
+  </testcase>
+  <testcase classname="test_cp03_outbox.CP03OutboxControlTests" name="test_C29_notification_receipt_and_aggregate_reads_are_scope_filtered" time="0.038779">
+  </testcase>
+  <testcase classname="test_cp03_outbox.CP03OutboxControlTests" name="test_C30_audit_and_receipt_rows_are_append_only_and_redacted" time="0.022676">
+  </testcase>
+  <testcase classname="test_cp03_outbox.CP03OutboxControlTests" name="test_C31_unexpected_schema_object_is_refused_without_silent_repair" time="0.010219">
+  </testcase>
+  <testcase classname="test_cp03_outbox.CP03OutboxControlTests" name="test_C32_immutable_transition_and_notification_identity_guards_hold" time="0.019609">
+  </testcase>
+</testsuite>

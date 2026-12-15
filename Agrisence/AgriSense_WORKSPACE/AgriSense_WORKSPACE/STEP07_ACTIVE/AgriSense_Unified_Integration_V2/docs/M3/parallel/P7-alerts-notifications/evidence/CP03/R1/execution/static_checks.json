@@ -1,0 +1,50 @@
+{
+  "bytecode_files_found": 0,
+  "git_diff_check": {
+    "command": "git diff --check",
+    "exit_code": 0,
+    "result": "PASS",
+    "stderr": "",
+    "stdout": ""
+  },
+  "hash_register_current_before_this_record": true,
+  "json_parse": {
+    "files": [
+      "docs/M3/parallel/P7-alerts-notifications/STATUS.json",
+      "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/execution/qualification.json",
+      "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/execution/source_freeze.json",
+      "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/mutation-report.json",
+      "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/recovery/current_hashes.json"
+    ],
+    "result": "PASS"
+  },
+  "mutation_report": {
+    "campaigns": 11,
+    "overall_status": "PASS",
+    "result": "PASS"
+  },
+  "python_ast_parse": {
+    "files": [
+      "scripts/parallel/p7_alerts_notifications/cp03_outbox.py",
+      "scripts/parallel/p7_alerts_notifications/cp03_mutation_probe.py",
+      "scripts/parallel/p7_alerts_notifications/cp03_qualification.py",
+      "scripts/parallel/p7_alerts_notifications/run_tests.py",
+      "tests/parallel/p7_alerts_notifications/test_cp03_outbox.py",
+      "tests/parallel/p7_alerts_notifications/test_cp03_r1.py"
+    ],
+    "result": "PASS"
+  },
+  "qualification_status": "CP03_R1_BOUNDED_SYNTHETIC_QUALIFICATION_PASS_PENDING_PUBLICATION_AND_INDEPENDENT_REVIEW",
+  "requirement_matrix_csv": {
+    "columns": 13,
+    "result": "PASS",
+    "rows": 45
+  },
+  "schema": "p7-cp03-r1-static-checks/1",
+  "source_identity_recheck": {
+    "frozen_files": 8,
+    "matches_qualification": true,
+    "result": "PASS"
+  },
+  "status_checkpoint": "P7_CP03_R1_FINITE_CORRECTION"
+}

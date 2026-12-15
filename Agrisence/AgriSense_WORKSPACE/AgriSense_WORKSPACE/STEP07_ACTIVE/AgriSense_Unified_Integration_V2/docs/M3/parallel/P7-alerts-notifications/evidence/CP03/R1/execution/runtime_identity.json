@@ -1,0 +1,15 @@
+{
+  "approved_rfc8785_wheel_sha256": "520d690b448ecf0703691c76e1a34a24ddcd4fc5bc41d589cb7c58ec651bcd48",
+  "bytecode_writes_disabled": true,
+  "implementation": "CPython",
+  "observed_at_utc": "2026-12-15T09:48:23Z",
+  "openssl": "OpenSSL 3.0.20 7 Apr 2026",
+  "platform": "Linux-6.1.158+-x86_64-with-glibc2.36",
+  "python": "3.11.2",
+  "python_executable": "/tmp/p7-cp03-bounded/venv/bin/python",
+  "rfc8785": "0.1.4",
+  "rfc8785_module": "/tmp/p7-cp03-bounded/venv/lib/python3.11/site-packages/rfc8785/__init__.py",
+  "schema": "p7-cp03-runtime-identity/1",
+  "sqlite": "3.40.1",
+  "wheel_installation_note": "The exact approved wheel was hash-verified and installed offline into the private /tmp/p7-cp03-bounded/venv during preflight; no global installation or repository dependency change."
+}

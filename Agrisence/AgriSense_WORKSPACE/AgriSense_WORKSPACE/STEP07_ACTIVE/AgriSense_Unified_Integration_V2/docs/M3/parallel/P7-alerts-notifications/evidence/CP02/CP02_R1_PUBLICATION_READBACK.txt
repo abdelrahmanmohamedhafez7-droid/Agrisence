@@ -1,0 +1,34 @@
+P7_CP02_R1_AUTHENTICATED_PUBLICATION_READBACK
+
+Readback date: 2026-12-14 UTC (system date; exact wall-clock time omitted).
+Repository: abdelrahmanmohamedhafez7-droid/Agrisence
+Execution branch/ref: arena/f1a30657-agrisence / refs/heads/arena/f1a30657-agrisence
+Disposition: P7_CP02_R1_PUBLISHED_PENDING_INDEPENDENT_REVIEW
+
+Authenticated remote refs
+- refs/heads/arena/f1a30657-agrisence: 9f73e248a72a3a0bb839b9f2a9ec2f62133d9d1f
+- refs/heads/parallel/p7-g04-alerts-notifications: 09c9a5cc4441e54886e920a12a42e2679e54b733 (unchanged at accepted CP01)
+
+Published commit binding
+- Commit: 9f73e248a72a3a0bb839b9f2a9ec2f62133d9d1f
+- Parent: 09c9a5cc4441e54886e920a12a42e2679e54b733
+- Tree: 0086123917985ec164203509098498151d20c15b
+- Changed paths: 178; all are within the three authorized active-root namespaces; zero outside-allowlist paths.
+
+Remote handoff verification
+- Current CP02-R1 manifest: docs/M3/parallel/P7-alerts-notifications/evidence/CP02/CP02_R1_HANDOFF_MANIFEST.json
+- Manifest SHA-256: 709e033c8e0c4d2c8ed768c36a6d69c3782c5075b19408d624ebe9d0ee69b1f0
+- Entries verified against the fetched commit tree: 248; failures: 0; namespaces read back: 3/3.
+- Current pointer and SHA-256 sidecar identify the same manifest. The committed verification receipt is PASS.
+- Published docs subtree: 6860e6c1ddf13819a99dbb24a3aa3f517087b8fc
+- Published scripts subtree: 531358c13ad7490f0e24e25deba3a79f18ab16f8
+- Published tests subtree: b91d613965e8520f3c2663b4dfa76431cc860fd3
+- Thirteen current source identities were checked against the fetched tree. The 12 non-manifest-tool qualification source/test/fixture identities match the historical freeze; cp02_manifest.py is separately recorded as a post-qualification packaging-only revision.
+
+Qualification and scope
+- Historical results reused, not freshly executed during recovery: CP01 45/45; CP02 C01-C20 20/20; R1 controls 7/7; eight mutation campaigns; preserved dedicated suite 65/65; complete discovery 72/72.
+- CP02 Independent Central acceptance: PENDING. This publication is not Central integration, full P7/G04 acceptance, production qualification, live notification delivery, or physical actuation.
+- Official P7 remains at CP01. No PR, merge, force update, CP03, CP04, or CP05 action was performed.
+- The recovery delta was not applied; generated/runtime artifacts and the two byte-checked recovery-export patches were not published.
+
+This postpublication readback is intentionally excluded from the prepublication manifest and commit, as declared by the lane-local manifest utility.

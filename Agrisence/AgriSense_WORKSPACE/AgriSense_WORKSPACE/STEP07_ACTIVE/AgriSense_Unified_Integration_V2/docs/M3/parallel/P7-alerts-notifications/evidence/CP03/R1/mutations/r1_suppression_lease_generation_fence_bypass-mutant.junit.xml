@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="p7_alerts_notifications.cp03_mutation_r1_suppression_lease_generation_fence_bypass_mutant" tests="1" failures="1" errors="0" skipped="0" time="0.032517">
+  <testcase classname="test_cp03_r1.CP03R1FiniteCorrectionTests" name="test_R1_04_pre_dispatch_revocation_closes_fences_and_preserves_attempt_history" time="0.032517">
+    <failure type="AssertionError" message="Traceback (most recent call last):
+  File &quot;/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications/test_cp03_r1.py&quot;, line 576, in test_R1_04_pre_dispatch_revocation_closes_fences_and_preserves_attempt_history
+    self.assertEqual(item.lease_generation, generation + 1)
+AssertionError: 1 != 2
+">Traceback (most recent call last):
+  File &quot;/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications/test_cp03_r1.py&quot;, line 576, in test_R1_04_pre_dispatch_revocation_closes_fences_and_preserves_attempt_history
+    self.assertEqual(item.lease_generation, generation + 1)
+AssertionError: 1 != 2
+</failure>
+  </testcase>
+</testsuite>

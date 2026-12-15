@@ -1,0 +1,27 @@
+P7_TEST_MODE=single-node:test_cp03_outbox.CP03OutboxControlTests.test_C26_retry_schedule_is_versioned_deterministic_and_not_jittered
+PYTHON=/tmp/p7-cp03-bounded/venv/bin/python
+PYTHON_VERSION=3.11.2
+TEST_ROOT=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications
+JUNIT=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/mutations/deterministic_retry_backoff_bypass-mutant.junit.xml
+test_C26_retry_schedule_is_versioned_deterministic_and_not_jittered (test_cp03_outbox.CP03OutboxControlTests.test_C26_retry_schedule_is_versioned_deterministic_and_not_jittered) ... FAIL
+
+======================================================================
+FAIL: test_C26_retry_schedule_is_versioned_deterministic_and_not_jittered (test_cp03_outbox.CP03OutboxControlTests.test_C26_retry_schedule_is_versioned_deterministic_and_not_jittered)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications/test_cp03_outbox.py", line 624, in test_C26_retry_schedule_is_versioned_deterministic_and_not_jittered
+    second = self._one_claim(now=ts(8), worker="worker-fixture-retry")
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications/test_cp03_outbox.py", line 173, in _one_claim
+    self.assertTrue(result, "expected at least one due synthetic notification")
+AssertionError: () is not true : expected at least one due synthetic notification
+
+----------------------------------------------------------------------
+Ran 1 test in 0.032s
+
+FAILED (failures=1)
+NODE_COUNT=1
+FAILURES=1
+ERRORS=0
+SKIPPED=0
+EXIT_CODE=1

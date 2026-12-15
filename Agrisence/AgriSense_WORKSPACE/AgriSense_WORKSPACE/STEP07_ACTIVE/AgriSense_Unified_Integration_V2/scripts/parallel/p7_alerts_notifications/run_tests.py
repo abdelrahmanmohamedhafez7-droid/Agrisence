@@ -127,9 +127,9 @@ def main(argv=None) -> int:
                         help="JUnit testsuite name (default: %(default)s)")
     parser.add_argument(
         "--group",
-        choices=("cp01_regression", "cp02_controls", "cp02_r1_corrections", "dedicated", "complete"),
+        choices=("cp01_regression", "cp02_controls", "cp02_r1_corrections", "cp03_controls", "cp03_r1_controls", "dedicated", "cp01_cp02_preserved", "complete"),
         default="dedicated",
-        help="bounded suite selection; dedicated preserves the historical 65-node group",
+        help="bounded selection; dedicated stays at historical 65 nodes, cp01_cp02_preserved is 72, and complete discovers all CP01/CP02/CP03/R1 controls",
     )
     parser.add_argument("--test", help="optional unittest load name for one exact node")
     args = parser.parse_args(argv)
@@ -151,6 +151,12 @@ def main(argv=None) -> int:
     elif args.group == "cp02_r1_corrections":
         suite = unittest.defaultTestLoader.loadTestsFromName("test_cp02_r1")
         mode = "cp02-r1-finite-correction-controls"
+    elif args.group == "cp03_controls":
+        suite = unittest.defaultTestLoader.loadTestsFromName("test_cp03_outbox")
+        mode = "cp03-c01-c32-outbox-controls"
+    elif args.group == "cp03_r1_controls":
+        suite = unittest.defaultTestLoader.loadTestsFromName("test_cp03_r1")
+        mode = "cp03-r1-finite-correction-controls"
     elif args.group == "dedicated":
         suite = unittest.TestSuite((
             unittest.defaultTestLoader.loadTestsFromName("test_adapter"),
@@ -158,11 +164,19 @@ def main(argv=None) -> int:
             unittest.defaultTestLoader.loadTestsFromName("test_cp02_lifecycle"),
         ))
         mode = "historical-dedicated-65-node-regression"
+    elif args.group == "cp01_cp02_preserved":
+        suite = unittest.TestSuite((
+            unittest.defaultTestLoader.loadTestsFromName("test_adapter"),
+            unittest.defaultTestLoader.loadTestsFromName("test_r1_seams"),
+            unittest.defaultTestLoader.loadTestsFromName("test_cp02_lifecycle"),
+            unittest.defaultTestLoader.loadTestsFromName("test_cp02_r1"),
+        ))
+        mode = "preserved-72-node-cp01-cp02-regression"
     else:
         suite = unittest.defaultTestLoader.discover(
             start_dir=str(TEST_ROOT), pattern="test_*.py", top_level_dir=str(TEST_ROOT)
         )
-        mode = "complete-discovery-including-cp02-r1"
+        mode = "complete-discovery-including-cp02-r1-and-cp03"
 
     junit_path = Path(args.junit).resolve()
     print(f"P7_TEST_MODE={mode}")

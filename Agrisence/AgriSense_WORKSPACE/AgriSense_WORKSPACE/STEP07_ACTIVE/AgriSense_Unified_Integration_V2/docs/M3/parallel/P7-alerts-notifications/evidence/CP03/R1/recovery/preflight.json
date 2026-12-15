@@ -1,0 +1,89 @@
+{
+  "approved_wheel": {
+    "bytes": 9240,
+    "path": "/tmp/p7-cp03-bounded/rfc8785-0.1.4-py3-none-any.whl",
+    "sha256": "520d690b448ecf0703691c76e1a34a24ddcd4fc5bc41d589cb7c58ec651bcd48"
+  },
+  "classification": "SOURCE_AND_RUNTIME_SURVIVED",
+  "entry_head": "9f73e248a72a3a0bb839b9f2a9ec2f62133d9d1f",
+  "entry_is_shallow_boundary": true,
+  "entry_parent_raw": "09c9a5cc4441e54886e920a12a42e2679e54b733",
+  "entry_tree": "0086123917985ec164203509098498151d20c15b",
+  "execution_branch": "arena/f1a30657-agrisence",
+  "execution_ref": "refs/heads/arena/f1a30657-agrisence",
+  "existing_cp03_manifest": "NOT_PRESENT",
+  "index_clean": true,
+  "initial_documentation_changes_preserved": true,
+  "observed_at_utc": "2026-12-15T09:29:49Z",
+  "patch_transfer": {
+    "cumulative_patch_present_in_workspace": false,
+    "patch_was_not_applied": true
+  },
+  "pre_existing_worktree_status_lines": 86,
+  "pre_existing_worktree_status_sha256": "7ed009d537134b1ce6cdbd8cebcfe27268666dd368dad714dd9275b4ec7ed07b",
+  "publication_or_acceptance_changed": false,
+  "recovery_required": false,
+  "remote_readback": {
+    "execution_head": "9f73e248a72a3a0bb839b9f2a9ec2f62133d9d1f",
+    "main_head": "d80f903eb4d980c8e21d64447c31fc904f860a86",
+    "matches_directive_expected_heads": true,
+    "observed_at_utc": "2026-12-15T09:26:27Z",
+    "official_head": "9f73e248a72a3a0bb839b9f2a9ec2f62133d9d1f"
+  },
+  "remote_url": "https://github.com/abdelrahmanmohamedhafez7-droid/Agrisence.git",
+  "repository": "/home/user/Agrisence",
+  "runtime": {
+    "executable": "/tmp/p7-cp03-bounded/venv/bin/python",
+    "implementation": "CPython",
+    "openssl": "OpenSSL 3.0.20 7 Apr 2026",
+    "python": "3.11.2",
+    "rfc8785": "0.1.4",
+    "sqlite": "3.40.1"
+  },
+  "runtime_recovery_required": false,
+  "schema": "p7-cp03-r1-recovery-preflight/1",
+  "source_identity_checks": [
+    {
+      "bytes": 97075,
+      "expected_sha256": "ec24cf4094c34df0081c24826a6c73fa1a7de516a56481da46a859961894a0f3",
+      "matches": true,
+      "path": "scripts/parallel/p7_alerts_notifications/cp03_outbox.py",
+      "sha256": "ec24cf4094c34df0081c24826a6c73fa1a7de516a56481da46a859961894a0f3"
+    },
+    {
+      "bytes": 37206,
+      "expected_sha256": "98b9cfeca27c7caedb7d54b2c09d169d95f2411a0a4567df35eab78f38e049a3",
+      "matches": true,
+      "path": "tests/parallel/p7_alerts_notifications/test_cp03_outbox.py",
+      "sha256": "98b9cfeca27c7caedb7d54b2c09d169d95f2411a0a4567df35eab78f38e049a3"
+    },
+    {
+      "bytes": 11112,
+      "expected_sha256": "66a984ab12786236b2f28dd35a6f32b7965436e4e8daecb0672ea2a14164909d",
+      "matches": true,
+      "path": "scripts/parallel/p7_alerts_notifications/cp03_mutation_probe.py",
+      "sha256": "66a984ab12786236b2f28dd35a6f32b7965436e4e8daecb0672ea2a14164909d"
+    },
+    {
+      "bytes": 12819,
+      "expected_sha256": "fe7e3b45c22d336a66b9b30ab555556b66e037ac1a91d8f069751b6fca221fae",
+      "matches": true,
+      "path": "scripts/parallel/p7_alerts_notifications/cp03_qualification.py",
+      "sha256": "fe7e3b45c22d336a66b9b30ab555556b66e037ac1a91d8f069751b6fca221fae"
+    },
+    {
+      "bytes": 8710,
+      "expected_sha256": "673f0bdf9314d93d65c632a9b7dc7e17dc380ec6a566bbe23ccefe21154c99cb",
+      "matches": true,
+      "path": "scripts/parallel/p7_alerts_notifications/run_tests.py",
+      "sha256": "673f0bdf9314d93d65c632a9b7dc7e17dc380ec6a566bbe23ccefe21154c99cb"
+    },
+    {
+      "bytes": 97539,
+      "expected_sha256": "8a215cdbb954a890e4dbd20a5866260157ec7bd37c6cca9f79b727d87c36e589",
+      "matches": true,
+      "path": "scripts/parallel/p7_alerts_notifications/cp02_lifecycle.py",
+      "sha256": "8a215cdbb954a890e4dbd20a5866260157ec7bd37c6cca9f79b727d87c36e589"
+    }
+  ]
+}

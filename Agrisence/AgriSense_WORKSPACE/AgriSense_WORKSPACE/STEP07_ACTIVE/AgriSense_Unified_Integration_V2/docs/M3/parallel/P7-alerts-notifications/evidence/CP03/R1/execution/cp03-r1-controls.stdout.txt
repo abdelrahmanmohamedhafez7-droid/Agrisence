@@ -1,0 +1,25 @@
+P7_TEST_MODE=cp03-r1-finite-correction-controls
+PYTHON=/tmp/p7-cp03-bounded/venv/bin/python
+PYTHON_VERSION=3.11.2
+TEST_ROOT=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications
+JUNIT=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/execution/cp03-r1-controls.junit.xml
+test_R1_01_confirmation_is_a_separate_versioned_synthetic_transition (test_cp03_r1.CP03R1FiniteCorrectionTests.test_R1_01_confirmation_is_a_separate_versioned_synthetic_transition) ... ok
+test_R1_01_missing_forged_foreign_early_and_conflicting_confirmation_is_refused (test_cp03_r1.CP03R1FiniteCorrectionTests.test_R1_01_missing_forged_foreign_early_and_conflicting_confirmation_is_refused) ... ok
+test_R1_02_cp02_scoped_source_handoff_covers_lifecycle_repeats_interactions_and_recovery (test_cp03_r1.CP03R1FiniteCorrectionTests.test_R1_02_cp02_scoped_source_handoff_covers_lifecycle_repeats_interactions_and_recovery) ... ok
+test_R1_02_forged_audit_capability_is_rejected_before_handoff (test_cp03_r1.CP03R1FiniteCorrectionTests.test_R1_02_forged_audit_capability_is_rejected_before_handoff) ... ok
+test_R1_03_result_time_is_bounded_by_claim_dispatch_and_lease_fences (test_cp03_r1.CP03R1FiniteCorrectionTests.test_R1_03_result_time_is_bounded_by_claim_dispatch_and_lease_fences) ... ok
+test_R1_03_retry_backoff_starts_at_result_time_and_has_no_early_claim (test_cp03_r1.CP03R1FiniteCorrectionTests.test_R1_03_retry_backoff_starts_at_result_time_and_has_no_early_claim) ... ok
+test_R1_04_pre_dispatch_revocation_closes_fences_and_preserves_attempt_history (test_cp03_r1.CP03R1FiniteCorrectionTests.test_R1_04_pre_dispatch_revocation_closes_fences_and_preserves_attempt_history) ... ok
+test_R1_04_preferences_and_mute_after_dispatch_mark_uncertain_and_fence_completion (test_cp03_r1.CP03R1FiniteCorrectionTests.test_R1_04_preferences_and_mute_after_dispatch_mark_uncertain_and_fence_completion) ... ok
+test_R1_04_retry_attempt_can_be_cancelled_before_dispatch_without_losing_history (test_cp03_r1.CP03R1FiniteCorrectionTests.test_R1_04_retry_attempt_can_be_cancelled_before_dispatch_without_losing_history) ... ok
+test_R1_05_recipient_reads_require_active_grant_scope_and_exact_recipient_binding (test_cp03_r1.CP03R1FiniteCorrectionTests.test_R1_05_recipient_reads_require_active_grant_scope_and_exact_recipient_binding) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.568s
+
+OK
+NODE_COUNT=10
+FAILURES=0
+ERRORS=0
+SKIPPED=0
+EXIT_CODE=0

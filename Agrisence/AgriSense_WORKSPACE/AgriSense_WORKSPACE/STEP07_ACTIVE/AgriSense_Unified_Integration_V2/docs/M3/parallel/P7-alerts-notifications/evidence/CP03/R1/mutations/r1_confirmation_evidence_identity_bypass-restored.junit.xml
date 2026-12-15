@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="p7_alerts_notifications.cp03_mutation_r1_confirmation_evidence_identity_bypass_restored" tests="1" failures="0" errors="0" skipped="0" time="0.066223">
+  <testcase classname="test_cp03_r1.CP03R1FiniteCorrectionTests" name="test_R1_01_missing_forged_foreign_early_and_conflicting_confirmation_is_refused" time="0.066223">
+  </testcase>
+</testsuite>

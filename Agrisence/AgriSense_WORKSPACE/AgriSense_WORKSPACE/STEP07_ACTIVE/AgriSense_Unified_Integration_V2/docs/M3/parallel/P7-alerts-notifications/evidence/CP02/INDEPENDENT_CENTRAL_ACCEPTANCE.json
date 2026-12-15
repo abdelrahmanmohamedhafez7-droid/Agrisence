@@ -1,0 +1,102 @@
+{
+  "schema": "p7-cp02-independent-central-acceptance/1",
+  "recorded_at_utc": "2026-12-15T09:01:34Z",
+  "recording_disposition": "DURABLE_RECORD_OF_SUPPLIED_INDEPENDENT_CENTRAL_DECISION_AND_GUARDED_PUBLICATION_FACTS",
+  "not_a_new_review_or_historical_rerun": true,
+  "repository": "abdelrahmanmohamedhafe7-droid/Agrisence",
+  "execution_branch": "arena/f1a30657-agrisence",
+  "checkpoint": "P7_CP02_R1_FINITE_CORRECTION",
+  "independent_central": {
+    "decision": "ACCEPTED_BOUNDED",
+    "accepted_head": "9f73e248a72a3a0bb839b9f2a9ec2f62133d9d1f",
+    "accepted_tree": "0086123917985ec164203509098498151d20c15b",
+    "accepted_parent": "09c9a5cc4441e54886e920a12a42e2679e54b733",
+    "accepted_scope": "Isolated, non-dispatchable synthetic-development candidate behavior on newly initialized disposable SQLite databases only.",
+    "decision_basis": "Independent Central disposition supplied for Directive 08; the reviewer parsed the final JUnit and 24 baseline/mutant/restored mutation records, but did not independently rerun the 72-node CP01/CP02 suite.",
+    "independent_central_reran_72_node_suite": false,
+    "not_full_p7_g04_acceptance": true,
+    "p7_t01_t13_full_control_acceptance": false
+  },
+  "guarded_official_publication": {
+    "disposition": "PUBLISHED_AND_AUTHENTICATED_READ_BACK",
+    "publication_facts_source": "Prior authenticated post-update publication result supplied in the Directive 08 handoff; its historical publication command was not replayed during this recording.",
+    "update_method": "Normal non-force update guarded by an expected-SHA lease.",
+    "guarded_from_head": "09c9a5cc4441e54886e920a12a42e2679e54b733",
+    "published_head": "9f73e248a72a3a0bb839b9f2a9ec2f62133d9d1f",
+    "execution_ref": "refs/heads/arena/f1a30657-agrisence",
+    "official_p7_ref": "refs/heads/parallel/p7-g04-alerts-notifications",
+    "execution_ref_post_update_head": "9f73e248a72a3a0bb839b9f2a9ec2f62133d9d1f",
+    "official_p7_ref_post_update_head": "9f73e248a72a3a0bb839b9f2a9ec2f62133d9d1f",
+    "main_ref_post_update_head": "d80f903eb4d980c8e21d64447c31fc904f860a86",
+    "remote_compare_ahead": 1,
+    "remote_compare_behind": 0,
+    "published_patch_sha256": "4065d773a02e40f7228ade57b1acbfd9b2ad0e08e765485080a38466974ff259",
+    "changed_paths": 178,
+    "added_paths": 169,
+    "modified_paths": 9,
+    "paths_outside_allowlist": 0,
+    "generated_cache_or_recovery_sidecars_published": 0,
+    "publication_scope": "CP02-R1 qualified increment only; no force update, PR, merge, Central integration, production operation, live delivery, or physical action."
+  },
+  "surviving_local_publication_readback": {
+    "path": "evidence/CP02/CP02_R1_PUBLICATION_READBACK.txt",
+    "sha256": "844729c5b17dd715de2e210d8f542663f78b4d0b5ff5d247c72a042905e96b94",
+    "historical_readback_date": "2026-12-14",
+    "point_in_time_classification": "PRE_GUARDED_OFFICIAL_PUBLICATION_SNAPSHOT",
+    "execution_ref_at_that_snapshot": "9f73e248a72a3a0bb839b9f2a9ec2f62133d9d1f",
+    "official_p7_ref_at_that_snapshot": "09c9a5cc4441e54886e920a12a42e2679e54b733",
+    "interpretation": "Preserved byte-for-byte. This earlier snapshot showed the official ref still at CP01 and is not the post-update readback; it is not rewritten or re-dated as fresh evidence."
+  },
+  "current_pre_cp03_authenticated_observation": {
+    "observed_at_utc": "2026-12-15T09:01:34Z",
+    "method": "Authenticated git ls-remote --heads origin",
+    "execution_ref_head": "9f73e248a72a3a0bb839b9f2a9ec2f62133d9d1f",
+    "official_p7_ref_head": "9f73e248a72a3a0bb839b9f2a9ec2f62133d9d1f",
+    "main_ref_head": "d80f903eb4d980c8e21d64447c31fc904f860a86",
+    "scope": "Fresh pre-CP03 observation only; later CP03 publication is restricted to the execution branch and must leave official P7 at CP02."
+  },
+  "handoff_manifest": {
+    "path": "evidence/CP02/CP02_R1_HANDOFF_MANIFEST.json",
+    "sha256": "709e033c8e0c4d2c8ed768c36a6d69c3782c5075b19408d624ebe9d0ee69b1f0",
+    "entries": 248,
+    "independent_file_identity_checks": 248,
+    "identity_check_failures": 0,
+    "namespace_subtree_hashes": {
+      "docs": "6860e6c1ddf13819a99dbb24a3aa3f517087b8fc",
+      "scripts": "531358c13ad7490f0e24e25deba3a79f18ab16f8",
+      "tests": "b91d613965e8520f3c2663b4dfa76431cc860fd3"
+    },
+    "manifest_self_hash_included": false,
+    "execution_commit": "9f73e248a72a3a0bb839b9f2a9ec2f62133d9d1f"
+  },
+  "historical_bounded_qualification": {
+    "freshly_executed_while_recording_acceptance": false,
+    "runtime": {
+      "python": "3.11.2",
+      "sqlite": "3.40.1",
+      "openssl": "3.0.20",
+      "dependency": "rfc8785==0.1.4",
+      "approved_wheel_sha256": "520d690b448ecf0703691c76e1a34a24ddcd4fc5bc41d589cb7c58ec651bcd48"
+    },
+    "results": {
+      "cp01_regression": {"passed": 45, "tests": 45, "failures": 0, "errors": 0, "skipped": 0, "exit_code": 0},
+      "cp02_controls_c01_c20": {"passed": 20, "tests": 20, "failures": 0, "errors": 0, "skipped": 0, "exit_code": 0},
+      "cp02_r1_correction_controls": {"passed": 7, "tests": 7, "failures": 0, "errors": 0, "skipped": 0, "exit_code": 0},
+      "historical_dedicated_suite": {"passed": 65, "tests": 65, "failures": 0, "errors": 0, "skipped": 0, "exit_code": 0},
+      "historical_complete_cp01_cp02_suite": {"passed": 72, "tests": 72, "failures": 0, "errors": 0, "skipped": 0, "exit_code": 0},
+      "causal_mutation_campaigns": {"passed": 8, "campaigns": 8, "errors": 0, "skipped": 0}
+    },
+    "central_review_note": "The counts above are historical candidate qualification records, not a fresh CP02 run and not an Independent Central rerun of the 72-node suite."
+  },
+  "bounded_scope_limitations": [
+    "Lifecycle policy mappings and severities are explicitly versioned synthetic fixture proposals, not approved production G04 policy.",
+    "Production principal, recipient, tenant/farm/plot/crop/device authority, trusted clocks, and recovery authority are unestablished.",
+    "Mute interaction history is not an operational notification preference.",
+    "The legacy global interaction_id primary key is not migrated by CREATE TABLE IF NOT EXISTS; existing-data migration and compatibility were not qualified.",
+    "Acceptance applies only to newly initialized disposable candidate databases.",
+    "P7-T01 through P7-T13 remain partial candidate coverage; no complete lane/control acceptance follows from CP02 acceptance.",
+    "No shared migration, production database adoption, live FCM/email/SMS/push provider, external network call, production worker/scheduler/principal registry, physical effect, Central integration, or production operation is authorized or claimed.",
+    "No CP04 indicator or buzzer work is implemented or authorized by this acceptance record."
+  ],
+  "next_gate": "CP03 remains a separate bounded candidate and requires Independent Central review after qualification; CP04 must not start in this checkpoint."
+}

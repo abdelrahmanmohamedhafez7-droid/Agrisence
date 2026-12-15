@@ -1,0 +1,115 @@
+{
+  "after_final_combined_run": [
+    {
+      "bytes": 97075,
+      "path": "scripts/parallel/p7_alerts_notifications/cp03_outbox.py",
+      "sha256": "ec24cf4094c34df0081c24826a6c73fa1a7de516a56481da46a859961894a0f3"
+    },
+    {
+      "bytes": 11112,
+      "path": "scripts/parallel/p7_alerts_notifications/cp03_mutation_probe.py",
+      "sha256": "66a984ab12786236b2f28dd35a6f32b7965436e4e8daecb0672ea2a14164909d"
+    },
+    {
+      "bytes": 12819,
+      "path": "scripts/parallel/p7_alerts_notifications/cp03_qualification.py",
+      "sha256": "fe7e3b45c22d336a66b9b30ab555556b66e037ac1a91d8f069751b6fca221fae"
+    },
+    {
+      "bytes": 8710,
+      "path": "scripts/parallel/p7_alerts_notifications/run_tests.py",
+      "sha256": "673f0bdf9314d93d65c632a9b7dc7e17dc380ec6a566bbe23ccefe21154c99cb"
+    },
+    {
+      "bytes": 37206,
+      "path": "tests/parallel/p7_alerts_notifications/test_cp03_outbox.py",
+      "sha256": "98b9cfeca27c7caedb7d54b2c09d169d95f2411a0a4567df35eab78f38e049a3"
+    },
+    {
+      "bytes": 97539,
+      "path": "scripts/parallel/p7_alerts_notifications/cp02_lifecycle.py",
+      "sha256": "8a215cdbb954a890e4dbd20a5866260157ec7bd37c6cca9f79b727d87c36e589"
+    },
+    {
+      "bytes": 25872,
+      "path": "scripts/parallel/p7_alerts_notifications/r1_seams.py",
+      "sha256": "d4b6b3db581c94e5a3168fd4b19dbb6b23b9615501f5aa9c7210479d71fba9cc"
+    }
+  ],
+  "after_mutation_restore": [
+    {
+      "bytes": 97075,
+      "path": "scripts/parallel/p7_alerts_notifications/cp03_outbox.py",
+      "sha256": "ec24cf4094c34df0081c24826a6c73fa1a7de516a56481da46a859961894a0f3"
+    },
+    {
+      "bytes": 11112,
+      "path": "scripts/parallel/p7_alerts_notifications/cp03_mutation_probe.py",
+      "sha256": "66a984ab12786236b2f28dd35a6f32b7965436e4e8daecb0672ea2a14164909d"
+    },
+    {
+      "bytes": 12819,
+      "path": "scripts/parallel/p7_alerts_notifications/cp03_qualification.py",
+      "sha256": "fe7e3b45c22d336a66b9b30ab555556b66e037ac1a91d8f069751b6fca221fae"
+    },
+    {
+      "bytes": 8710,
+      "path": "scripts/parallel/p7_alerts_notifications/run_tests.py",
+      "sha256": "673f0bdf9314d93d65c632a9b7dc7e17dc380ec6a566bbe23ccefe21154c99cb"
+    },
+    {
+      "bytes": 37206,
+      "path": "tests/parallel/p7_alerts_notifications/test_cp03_outbox.py",
+      "sha256": "98b9cfeca27c7caedb7d54b2c09d169d95f2411a0a4567df35eab78f38e049a3"
+    },
+    {
+      "bytes": 97539,
+      "path": "scripts/parallel/p7_alerts_notifications/cp02_lifecycle.py",
+      "sha256": "8a215cdbb954a890e4dbd20a5866260157ec7bd37c6cca9f79b727d87c36e589"
+    },
+    {
+      "bytes": 25872,
+      "path": "scripts/parallel/p7_alerts_notifications/r1_seams.py",
+      "sha256": "d4b6b3db581c94e5a3168fd4b19dbb6b23b9615501f5aa9c7210479d71fba9cc"
+    }
+  ],
+  "captured_before_qualification": [
+    {
+      "bytes": 97075,
+      "path": "scripts/parallel/p7_alerts_notifications/cp03_outbox.py",
+      "sha256": "ec24cf4094c34df0081c24826a6c73fa1a7de516a56481da46a859961894a0f3"
+    },
+    {
+      "bytes": 11112,
+      "path": "scripts/parallel/p7_alerts_notifications/cp03_mutation_probe.py",
+      "sha256": "66a984ab12786236b2f28dd35a6f32b7965436e4e8daecb0672ea2a14164909d"
+    },
+    {
+      "bytes": 12819,
+      "path": "scripts/parallel/p7_alerts_notifications/cp03_qualification.py",
+      "sha256": "fe7e3b45c22d336a66b9b30ab555556b66e037ac1a91d8f069751b6fca221fae"
+    },
+    {
+      "bytes": 8710,
+      "path": "scripts/parallel/p7_alerts_notifications/run_tests.py",
+      "sha256": "673f0bdf9314d93d65c632a9b7dc7e17dc380ec6a566bbe23ccefe21154c99cb"
+    },
+    {
+      "bytes": 37206,
+      "path": "tests/parallel/p7_alerts_notifications/test_cp03_outbox.py",
+      "sha256": "98b9cfeca27c7caedb7d54b2c09d169d95f2411a0a4567df35eab78f38e049a3"
+    },
+    {
+      "bytes": 97539,
+      "path": "scripts/parallel/p7_alerts_notifications/cp02_lifecycle.py",
+      "sha256": "8a215cdbb954a890e4dbd20a5866260157ec7bd37c6cca9f79b727d87c36e589"
+    },
+    {
+      "bytes": 25872,
+      "path": "scripts/parallel/p7_alerts_notifications/r1_seams.py",
+      "sha256": "d4b6b3db581c94e5a3168fd4b19dbb6b23b9615501f5aa9c7210479d71fba9cc"
+    }
+  ],
+  "identical": true,
+  "schema": "p7-cp03-source-freeze/1"
+}

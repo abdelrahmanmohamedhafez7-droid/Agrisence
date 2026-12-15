@@ -1,0 +1,50 @@
+P7_CP03_R1_HANDOFF_MANIFEST_VERIFICATION
+{
+  "accepted_base_namespace_tree_identities": {
+    "docs/M3/parallel/P7-alerts-notifications": "6860e6c1ddf13819a99dbb24a3aa3f517087b8fc",
+    "scripts/parallel/p7_alerts_notifications": "531358c13ad7490f0e24e25deba3a79f18ab16f8",
+    "tests/parallel/p7_alerts_notifications": "b91d613965e8520f3c2663b4dfa76431cc860fd3"
+  },
+  "all_entries_verified": "size, SHA-256, Git blob SHA-1, and file mode",
+  "all_mutants_assertion_only_and_source_restored": true,
+  "all_mutation_phase_junit_and_raw_capture_identities_parsed": 33,
+  "cache_bytecode_database_venv_and_sensitive_exclusions_checked": true,
+  "changed_paths_outside_allowlist": 0,
+  "clock_note": "The Arena session date is 2026-12-14 UTC; the sandbox clock is observed on 2026-12-15 UTC. Historical qualification timestamps are preserved verbatim.",
+  "cp02_pointer_preserved": "docs/M3/parallel/P7-alerts-notifications/evidence/CP02/CURRENT_HANDOFF_MANIFEST.json",
+  "current_hash_register_stale_status_hash_refreshed": true,
+  "current_hash_register_static_checks_and_manifest_tool_registered": true,
+  "entry_count": 453,
+  "historical_frozen_sources_verified": 8,
+  "historical_qualification_reused_without_rerun": true,
+  "manifest_path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/CP03_R1_HANDOFF_MANIFEST.json",
+  "manifest_self_hash_included": false,
+  "manifest_sha256": "59b2034e67335a0ff390d3813f67893f82a9c3694d04449692f16b5aacba2c24",
+  "namespace_inventory_count": 3,
+  "namespace_inventory_identities": {
+    "docs/M3/parallel/P7-alerts-notifications": {
+      "git_tree_identity_at_entry": "6860e6c1ddf13819a99dbb24a3aa3f517087b8fc",
+      "inventory_sha256": "b5bb091b8b9126ce014dcc51bc53dddb558949483f42271c170045b892d91546",
+      "manifest_file_count": 432
+    },
+    "scripts/parallel/p7_alerts_notifications": {
+      "git_tree_identity_at_entry": "531358c13ad7490f0e24e25deba3a79f18ab16f8",
+      "inventory_sha256": "e436c8193b78be42946346133de46685499fd432a541fd3babf841c39ccdae90",
+      "manifest_file_count": 13
+    },
+    "tests/parallel/p7_alerts_notifications": {
+      "git_tree_identity_at_entry": "b91d613965e8520f3c2663b4dfa76431cc860fd3",
+      "inventory_sha256": "fde5b34b4f9b356ab0277d9ad4deb9d12fee5385889b67fe3116711669d4b0ec",
+      "manifest_file_count": 8
+    }
+  },
+  "post_push_namespace_tree_readback": "Verified separately after push; exact remote ref and subtree OIDs are in the D10 turn-closeout result.",
+  "publication_state_at_generation": "READY_FOR_SCOPED_PUBLICATION",
+  "r1_control_names_verified_in_dedicated_and_complete_junit": 10,
+  "r1_mutant_phase_junit_records_independently_parsed": 15,
+  "recovery_patch_sidecars_preserved_but_excluded": 2,
+  "schema": "p7-cp03-r1-manifest-verification/1",
+  "total_bytes": 2448308,
+  "verification_status": "PASS",
+  "verified_at_sandbox_utc": "2026-12-15T10:25:02Z"
+}

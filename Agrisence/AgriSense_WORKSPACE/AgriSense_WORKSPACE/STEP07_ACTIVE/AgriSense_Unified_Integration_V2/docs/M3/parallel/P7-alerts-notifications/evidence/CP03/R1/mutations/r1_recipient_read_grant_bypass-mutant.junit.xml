@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="p7_alerts_notifications.cp03_mutation_r1_recipient_read_grant_bypass_mutant" tests="1" failures="1" errors="0" skipped="0" time="0.066022">
+  <testcase classname="test_cp03_r1.CP03R1FiniteCorrectionTests" name="test_R1_05_recipient_reads_require_active_grant_scope_and_exact_recipient_binding" time="0.066022">
+    <failure type="AssertionError" message="Traceback (most recent call last):
+  File &quot;/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications/test_cp03_r1.py&quot;, line 824, in test_R1_05_recipient_reads_require_active_grant_scope_and_exact_recipient_binding
+    with self.assertRaises(RecipientError) as denied:
+AssertionError: RecipientError not raised
+">Traceback (most recent call last):
+  File &quot;/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications/test_cp03_r1.py&quot;, line 824, in test_R1_05_recipient_reads_require_active_grant_scope_and_exact_recipient_binding
+    with self.assertRaises(RecipientError) as denied:
+AssertionError: RecipientError not raised
+</failure>
+  </testcase>
+</testsuite>

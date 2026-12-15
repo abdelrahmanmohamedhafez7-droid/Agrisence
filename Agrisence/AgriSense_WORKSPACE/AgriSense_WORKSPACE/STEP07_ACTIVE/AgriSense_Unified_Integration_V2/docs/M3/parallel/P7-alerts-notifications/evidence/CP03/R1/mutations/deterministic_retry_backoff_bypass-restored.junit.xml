@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="p7_alerts_notifications.cp03_mutation_deterministic_retry_backoff_bypass_restored" tests="1" failures="0" errors="0" skipped="0" time="0.041321">
+  <testcase classname="test_cp03_outbox.CP03OutboxControlTests" name="test_C26_retry_schedule_is_versioned_deterministic_and_not_jittered" time="0.041321">
+  </testcase>
+</testsuite>

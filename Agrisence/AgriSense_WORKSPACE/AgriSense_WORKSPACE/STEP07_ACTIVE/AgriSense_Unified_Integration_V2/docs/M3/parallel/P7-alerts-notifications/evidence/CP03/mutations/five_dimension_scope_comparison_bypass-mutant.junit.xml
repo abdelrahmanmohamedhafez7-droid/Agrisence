@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="p7_alerts_notifications.cp03_mutation_five_dimension_scope_comparison_bypass_mutant" tests="1" failures="1" errors="0" skipped="0" time="0.022303">
+  <testcase classname="test_cp03_outbox.CP03OutboxControlTests" name="test_C03_all_five_scope_claims_are_compared_and_reads_are_partitioned" time="0.022303">
+    <failure type="AssertionError" message="Traceback (most recent call last):
+  File &quot;/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications/test_cp03_outbox.py&quot;, line 209, in test_C03_all_five_scope_claims_are_compared_and_reads_are_partitioned
+    with self.assertRaises(ScopeMismatch):
+AssertionError: ScopeMismatch not raised
+">Traceback (most recent call last):
+  File &quot;/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications/test_cp03_outbox.py&quot;, line 209, in test_C03_all_five_scope_claims_are_compared_and_reads_are_partitioned
+    with self.assertRaises(ScopeMismatch):
+AssertionError: ScopeMismatch not raised
+</failure>
+  </testcase>
+</testsuite>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="p7_alerts_notifications.cp03_cp03-r1-controls" tests="10" failures="0" errors="0" skipped="0" time="0.567402">
+  <testcase classname="test_cp03_r1.CP03R1FiniteCorrectionTests" name="test_R1_01_confirmation_is_a_separate_versioned_synthetic_transition" time="0.059053">
+  </testcase>
+  <testcase classname="test_cp03_r1.CP03R1FiniteCorrectionTests" name="test_R1_01_missing_forged_foreign_early_and_conflicting_confirmation_is_refused" time="0.051533">
+  </testcase>
+  <testcase classname="test_cp03_r1.CP03R1FiniteCorrectionTests" name="test_R1_02_cp02_scoped_source_handoff_covers_lifecycle_repeats_interactions_and_recovery" time="0.096324">
+  </testcase>
+  <testcase classname="test_cp03_r1.CP03R1FiniteCorrectionTests" name="test_R1_02_forged_audit_capability_is_rejected_before_handoff" time="0.019667">
+  </testcase>
+  <testcase classname="test_cp03_r1.CP03R1FiniteCorrectionTests" name="test_R1_03_result_time_is_bounded_by_claim_dispatch_and_lease_fences" time="0.049768">
+  </testcase>
+  <testcase classname="test_cp03_r1.CP03R1FiniteCorrectionTests" name="test_R1_03_retry_backoff_starts_at_result_time_and_has_no_early_claim" time="0.038787">
+  </testcase>
+  <testcase classname="test_cp03_r1.CP03R1FiniteCorrectionTests" name="test_R1_04_pre_dispatch_revocation_closes_fences_and_preserves_attempt_history" time="0.053739">
+  </testcase>
+  <testcase classname="test_cp03_r1.CP03R1FiniteCorrectionTests" name="test_R1_04_preferences_and_mute_after_dispatch_mark_uncertain_and_fence_completion" time="0.088362">
+  </testcase>
+  <testcase classname="test_cp03_r1.CP03R1FiniteCorrectionTests" name="test_R1_04_retry_attempt_can_be_cancelled_before_dispatch_without_losing_history" time="0.038656">
+  </testcase>
+  <testcase classname="test_cp03_r1.CP03R1FiniteCorrectionTests" name="test_R1_05_recipient_reads_require_active_grant_scope_and_exact_recipient_binding" time="0.071514">
+  </testcase>
+</testsuite>

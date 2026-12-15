@@ -1,0 +1,16 @@
+P7_TEST_MODE=single-node:test_cp03_outbox.CP03OutboxControlTests.test_C20_claim_token_is_a_fencing_capability_not_a_plain_identifier
+PYTHON=/tmp/p7-cp03-bounded/venv/bin/python
+PYTHON_VERSION=3.11.2
+TEST_ROOT=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications
+JUNIT=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/worker_fencing_token_bypass-restored.junit.xml
+test_C20_claim_token_is_a_fencing_capability_not_a_plain_identifier (test_cp03_outbox.CP03OutboxControlTests.test_C20_claim_token_is_a_fencing_capability_not_a_plain_identifier) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.028s
+
+OK
+NODE_COUNT=1
+FAILURES=0
+ERRORS=0
+SKIPPED=0
+EXIT_CODE=0

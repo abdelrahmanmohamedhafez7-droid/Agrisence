@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="p7_alerts_notifications.cp03_mutation_receipt_scope_binding_bypass_mutant" tests="1" failures="1" errors="0" skipped="0" time="0.035178">
+  <testcase classname="test_cp03_outbox.CP03OutboxControlTests" name="test_C24_receipt_binds_exact_attempt_notification_destination_and_scope" time="0.035178">
+    <failure type="AssertionError" message="Traceback (most recent call last):
+  File &quot;/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications/test_cp03_outbox.py&quot;, line 594, in test_C24_receipt_binds_exact_attempt_notification_destination_and_scope
+    self.assertEqual(receipt.scope_sha256, claim.scope_sha256)
+AssertionError: &#x27;0000000000000000000000000000000000000000000000000000000000000000&#x27; != &#x27;6378447a9acd4b9ef8e74fa1766c16f3e782b4bce7b350b45be25fa1d9dc72f6&#x27;
+- 0000000000000000000000000000000000000000000000000000000000000000
++ 6378447a9acd4b9ef8e74fa1766c16f3e782b4bce7b350b45be25fa1d9dc72f6
+
+">Traceback (most recent call last):
+  File &quot;/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications/test_cp03_outbox.py&quot;, line 594, in test_C24_receipt_binds_exact_attempt_notification_destination_and_scope
+    self.assertEqual(receipt.scope_sha256, claim.scope_sha256)
+AssertionError: &#x27;0000000000000000000000000000000000000000000000000000000000000000&#x27; != &#x27;6378447a9acd4b9ef8e74fa1766c16f3e782b4bce7b350b45be25fa1d9dc72f6&#x27;
+- 0000000000000000000000000000000000000000000000000000000000000000
++ 6378447a9acd4b9ef8e74fa1766c16f3e782b4bce7b350b45be25fa1d9dc72f6
+
+</failure>
+  </testcase>
+</testsuite>

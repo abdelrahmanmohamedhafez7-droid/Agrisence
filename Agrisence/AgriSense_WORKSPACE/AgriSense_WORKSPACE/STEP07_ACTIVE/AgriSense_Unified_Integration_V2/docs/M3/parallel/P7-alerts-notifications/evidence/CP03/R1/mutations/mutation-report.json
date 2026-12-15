@@ -1,0 +1,1376 @@
+{
+  "campaign_count": 11,
+  "campaigns": [
+    {
+      "anchor": "match = compare_scope_claims(trusted_context=trusted_scope, claims=caller_scope_claims)",
+      "baseline": {
+        "command_argv": [
+          "/tmp/p7-cp03-bounded/venv/bin/python",
+          "scripts/parallel/p7_alerts_notifications/run_tests.py",
+          "--junit",
+          "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/five_dimension_scope_comparison_bypass-baseline.junit.xml",
+          "--junit-suite",
+          "p7_alerts_notifications.cp03_mutation_five_dimension_scope_comparison_bypass_baseline",
+          "--test",
+          "test_cp03_outbox.CP03OutboxControlTests.test_C03_all_five_scope_claims_are_compared_and_reads_are_partitioned"
+        ],
+        "command_shell_display": "PYTHONDONTWRITEBYTECODE=1 /tmp/p7-cp03-bounded/venv/bin/python scripts/parallel/p7_alerts_notifications/run_tests.py --junit /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/five_dimension_scope_comparison_bypass-baseline.junit.xml --junit-suite p7_alerts_notifications.cp03_mutation_five_dimension_scope_comparison_bypass_baseline --test test_cp03_outbox.CP03OutboxControlTests.test_C03_all_five_scope_claims_are_compared_and_reads_are_partitioned",
+        "junit": {
+          "bytes": 391,
+          "case_ids": [
+            "test_C03_all_five_scope_claims_are_compared_and_reads_are_partitioned"
+          ],
+          "error_types": [],
+          "errors": 0,
+          "failure_types": [],
+          "failures": 0,
+          "sha256": "c8f925817cafe4be56f6caa571b5c7be96ee8772e69b383c782e6721d5ff6160",
+          "skipped": 0,
+          "tests": 1
+        },
+        "process_exit_code": 0,
+        "stderr": {
+          "bytes": 0,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/five_dimension_scope_comparison_bypass-baseline.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 959,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/five_dimension_scope_comparison_bypass-baseline.stdout.txt",
+          "sha256": "6c97f7fc298085fb4893b3b2a5d04409bb5f32a192783548796d963b93c1299d"
+        }
+      },
+      "intended_assertion": "C03 each caller claim dimension must match separately trusted scope",
+      "mutant": {
+        "command_argv": [
+          "/tmp/p7-cp03-bounded/venv/bin/python",
+          "scripts/parallel/p7_alerts_notifications/run_tests.py",
+          "--junit",
+          "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/five_dimension_scope_comparison_bypass-mutant.junit.xml",
+          "--junit-suite",
+          "p7_alerts_notifications.cp03_mutation_five_dimension_scope_comparison_bypass_mutant",
+          "--test",
+          "test_cp03_outbox.CP03OutboxControlTests.test_C03_all_five_scope_claims_are_compared_and_reads_are_partitioned"
+        ],
+        "command_shell_display": "PYTHONDONTWRITEBYTECODE=1 /tmp/p7-cp03-bounded/venv/bin/python scripts/parallel/p7_alerts_notifications/run_tests.py --junit /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/five_dimension_scope_comparison_bypass-mutant.junit.xml --junit-suite p7_alerts_notifications.cp03_mutation_five_dimension_scope_comparison_bypass_mutant --test test_cp03_outbox.CP03OutboxControlTests.test_C03_all_five_scope_claims_are_compared_and_reads_are_partitioned",
+        "junit": {
+          "bytes": 1244,
+          "case_ids": [
+            "test_C03_all_five_scope_claims_are_compared_and_reads_are_partitioned"
+          ],
+          "error_types": [],
+          "errors": 0,
+          "failure_types": [
+            "AssertionError"
+          ],
+          "failures": 1,
+          "sha256": "8c6e0482f67845c795ee5008b26e182895b19e870d3291a36647c8956c606da1",
+          "skipped": 0,
+          "tests": 1
+        },
+        "process_exit_code": 1,
+        "stderr": {
+          "bytes": 0,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/five_dimension_scope_comparison_bypass-mutant.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 1696,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/five_dimension_scope_comparison_bypass-mutant.stdout.txt",
+          "sha256": "d791ba46d3880389684a2090eb115f0cec957f9d258774de7e58c4580bccc5a3"
+        }
+      },
+      "mutant_source_sha256": "ad9d41218b1b09ee92e481a8868988b85458d100622db9e080c6952cb655f1e3",
+      "name": "five_dimension_scope_comparison_bypass",
+      "original_source_sha256": "c808190891ce564f3e73e3275e1daa19d1cf1e05422cfe1fdf41742de32118a1",
+      "replacement": "match = compare_scope_claims(trusted_context=trusted_scope, claims=_scope_dict(trusted_scope.identity))",
+      "restored": {
+        "command_argv": [
+          "/tmp/p7-cp03-bounded/venv/bin/python",
+          "scripts/parallel/p7_alerts_notifications/run_tests.py",
+          "--junit",
+          "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/five_dimension_scope_comparison_bypass-restored.junit.xml",
+          "--junit-suite",
+          "p7_alerts_notifications.cp03_mutation_five_dimension_scope_comparison_bypass_restored",
+          "--test",
+          "test_cp03_outbox.CP03OutboxControlTests.test_C03_all_five_scope_claims_are_compared_and_reads_are_partitioned"
+        ],
+        "command_shell_display": "PYTHONDONTWRITEBYTECODE=1 /tmp/p7-cp03-bounded/venv/bin/python scripts/parallel/p7_alerts_notifications/run_tests.py --junit /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/five_dimension_scope_comparison_bypass-restored.junit.xml --junit-suite p7_alerts_notifications.cp03_mutation_five_dimension_scope_comparison_bypass_restored --test test_cp03_outbox.CP03OutboxControlTests.test_C03_all_five_scope_claims_are_compared_and_reads_are_partitioned",
+        "junit": {
+          "bytes": 391,
+          "case_ids": [
+            "test_C03_all_five_scope_claims_are_compared_and_reads_are_partitioned"
+          ],
+          "error_types": [],
+          "errors": 0,
+          "failure_types": [],
+          "failures": 0,
+          "sha256": "ed35eef1088bc5b705f863412889e0ebe0dd14a35cee58a459ab905921e1e8f5",
+          "skipped": 0,
+          "tests": 1
+        },
+        "process_exit_code": 0,
+        "stderr": {
+          "bytes": 0,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/five_dimension_scope_comparison_bypass-restored.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 959,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/five_dimension_scope_comparison_bypass-restored.stdout.txt",
+          "sha256": "1560305df5f2ec3af0c1ff0df46d686cb401b6eb6891e34a70628b3271679038"
+        }
+      },
+      "restored_source_sha256": "c808190891ce564f3e73e3275e1daa19d1cf1e05422cfe1fdf41742de32118a1",
+      "status": "PASS_CAUSAL_ASSERTION_ONLY_AND_EXACT_RESTORE",
+      "target_node": "test_cp03_outbox.CP03OutboxControlTests.test_C03_all_five_scope_claims_are_compared_and_reads_are_partitioned"
+    },
+    {
+      "anchor": "return any(\"receive_notification\" in json.loads(row[\"permissions_json\"]) for row in rows)",
+      "baseline": {
+        "command_argv": [
+          "/tmp/p7-cp03-bounded/venv/bin/python",
+          "scripts/parallel/p7_alerts_notifications/run_tests.py",
+          "--junit",
+          "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/recipient_authorization_bypass-baseline.junit.xml",
+          "--junit-suite",
+          "p7_alerts_notifications.cp03_mutation_recipient_authorization_bypass_baseline",
+          "--test",
+          "test_cp03_outbox.CP03OutboxControlTests.test_C07_unregistered_authorization_cannot_create_deliverable_notifications"
+        ],
+        "command_shell_display": "PYTHONDONTWRITEBYTECODE=1 /tmp/p7-cp03-bounded/venv/bin/python scripts/parallel/p7_alerts_notifications/run_tests.py --junit /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/recipient_authorization_bypass-baseline.junit.xml --junit-suite p7_alerts_notifications.cp03_mutation_recipient_authorization_bypass_baseline --test test_cp03_outbox.CP03OutboxControlTests.test_C07_unregistered_authorization_cannot_create_deliverable_notifications",
+        "junit": {
+          "bytes": 389,
+          "case_ids": [
+            "test_C07_unregistered_authorization_cannot_create_deliverable_notifications"
+          ],
+          "error_types": [],
+          "errors": 0,
+          "failure_types": [],
+          "failures": 0,
+          "sha256": "a5d3205f4488f002acd90545dbc6a193a749d1713d76342d32bbe57079f9ada2",
+          "skipped": 0,
+          "tests": 1
+        },
+        "process_exit_code": 0,
+        "stderr": {
+          "bytes": 0,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/recipient_authorization_bypass-baseline.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 969,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/recipient_authorization_bypass-baseline.stdout.txt",
+          "sha256": "10d8a055c50bc76af4c6f238b37dc578e0ab44d5468e8a51af36375ae5490157"
+        }
+      },
+      "intended_assertion": "C07 an ungranted recipient cannot receive a notification",
+      "mutant": {
+        "command_argv": [
+          "/tmp/p7-cp03-bounded/venv/bin/python",
+          "scripts/parallel/p7_alerts_notifications/run_tests.py",
+          "--junit",
+          "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/recipient_authorization_bypass-mutant.junit.xml",
+          "--junit-suite",
+          "p7_alerts_notifications.cp03_mutation_recipient_authorization_bypass_mutant",
+          "--test",
+          "test_cp03_outbox.CP03OutboxControlTests.test_C07_unregistered_authorization_cannot_create_deliverable_notifications"
+        ],
+        "command_shell_display": "PYTHONDONTWRITEBYTECODE=1 /tmp/p7-cp03-bounded/venv/bin/python scripts/parallel/p7_alerts_notifications/run_tests.py --junit /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/recipient_authorization_bypass-mutant.junit.xml --junit-suite p7_alerts_notifications.cp03_mutation_recipient_authorization_bypass_mutant --test test_cp03_outbox.CP03OutboxControlTests.test_C07_unregistered_authorization_cannot_create_deliverable_notifications",
+        "junit": {
+          "bytes": 1234,
+          "case_ids": [
+            "test_C07_unregistered_authorization_cannot_create_deliverable_notifications"
+          ],
+          "error_types": [],
+          "errors": 0,
+          "failure_types": [
+            "AssertionError"
+          ],
+          "failures": 1,
+          "sha256": "e441a7095fd97982ef23b8c0a5fd67a3ad30739d72ba0b5c6ef5a132d328669b",
+          "skipped": 0,
+          "tests": 1
+        },
+        "process_exit_code": 1,
+        "stderr": {
+          "bytes": 0,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/recipient_authorization_bypass-mutant.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 1714,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/recipient_authorization_bypass-mutant.stdout.txt",
+          "sha256": "5eef589e822e9b5205fcb95c7c5c14904fbf507bd10eee3e2af6d35d3cf5b9bb"
+        }
+      },
+      "mutant_source_sha256": "886195a3dee96fd1fae7bc36a23896d535dff7e31936e33d010b6600cfc110e9",
+      "name": "recipient_authorization_bypass",
+      "original_source_sha256": "c808190891ce564f3e73e3275e1daa19d1cf1e05422cfe1fdf41742de32118a1",
+      "replacement": "return True",
+      "restored": {
+        "command_argv": [
+          "/tmp/p7-cp03-bounded/venv/bin/python",
+          "scripts/parallel/p7_alerts_notifications/run_tests.py",
+          "--junit",
+          "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/recipient_authorization_bypass-restored.junit.xml",
+          "--junit-suite",
+          "p7_alerts_notifications.cp03_mutation_recipient_authorization_bypass_restored",
+          "--test",
+          "test_cp03_outbox.CP03OutboxControlTests.test_C07_unregistered_authorization_cannot_create_deliverable_notifications"
+        ],
+        "command_shell_display": "PYTHONDONTWRITEBYTECODE=1 /tmp/p7-cp03-bounded/venv/bin/python scripts/parallel/p7_alerts_notifications/run_tests.py --junit /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/recipient_authorization_bypass-restored.junit.xml --junit-suite p7_alerts_notifications.cp03_mutation_recipient_authorization_bypass_restored --test test_cp03_outbox.CP03OutboxControlTests.test_C07_unregistered_authorization_cannot_create_deliverable_notifications",
+        "junit": {
+          "bytes": 389,
+          "case_ids": [
+            "test_C07_unregistered_authorization_cannot_create_deliverable_notifications"
+          ],
+          "error_types": [],
+          "errors": 0,
+          "failure_types": [],
+          "failures": 0,
+          "sha256": "e50eef3fbc4bff0bf653514d25b941dbc416425d1914ab2264d473a03497fe95",
+          "skipped": 0,
+          "tests": 1
+        },
+        "process_exit_code": 0,
+        "stderr": {
+          "bytes": 0,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/recipient_authorization_bypass-restored.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 969,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/recipient_authorization_bypass-restored.stdout.txt",
+          "sha256": "ff5ccdb2aa5d2e3bfeac76eb6c010310ffbd9e7a4107062714b2006715ebae7a"
+        }
+      },
+      "restored_source_sha256": "c808190891ce564f3e73e3275e1daa19d1cf1e05422cfe1fdf41742de32118a1",
+      "status": "PASS_CAUSAL_ASSERTION_ONLY_AND_EXACT_RESTORE",
+      "target_node": "test_cp03_outbox.CP03OutboxControlTests.test_C07_unregistered_authorization_cannot_create_deliverable_notifications"
+    },
+    {
+      "anchor": "disposition = \"RECONCILED\" if reconcile else \"REPLAY_SUPPRESSED\"",
+      "baseline": {
+        "command_argv": [
+          "/tmp/p7-cp03-bounded/venv/bin/python",
+          "scripts/parallel/p7_alerts_notifications/run_tests.py",
+          "--junit",
+          "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/durable_handoff_deduplication_bypass-baseline.junit.xml",
+          "--junit-suite",
+          "p7_alerts_notifications.cp03_mutation_durable_handoff_deduplication_bypass_baseline",
+          "--test",
+          "test_cp03_outbox.CP03OutboxControlTests.test_C13_exact_replay_and_reconciliation_are_durable_and_deduplicated"
+        ],
+        "command_shell_display": "PYTHONDONTWRITEBYTECODE=1 /tmp/p7-cp03-bounded/venv/bin/python scripts/parallel/p7_alerts_notifications/run_tests.py --junit /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/durable_handoff_deduplication_bypass-baseline.junit.xml --junit-suite p7_alerts_notifications.cp03_mutation_durable_handoff_deduplication_bypass_baseline --test test_cp03_outbox.CP03OutboxControlTests.test_C13_exact_replay_and_reconciliation_are_durable_and_deduplicated",
+        "junit": {
+          "bytes": 389,
+          "case_ids": [
+            "test_C13_exact_replay_and_reconciliation_are_durable_and_deduplicated"
+          ],
+          "error_types": [],
+          "errors": 0,
+          "failure_types": [],
+          "failures": 0,
+          "sha256": "badfb19447177111031d58be1989eae90d9ce85b76a32d000a9a223768e52dfc",
+          "skipped": 0,
+          "tests": 1
+        },
+        "process_exit_code": 0,
+        "stderr": {
+          "bytes": 0,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/durable_handoff_deduplication_bypass-baseline.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 957,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/durable_handoff_deduplication_bypass-baseline.stdout.txt",
+          "sha256": "1c26f3142386edb7aa08ca210111cdabbc6a3176a174cb26425c6ec573b51098"
+        }
+      },
+      "intended_assertion": "C13 identical transition replay is durably suppressed, not recreated",
+      "mutant": {
+        "command_argv": [
+          "/tmp/p7-cp03-bounded/venv/bin/python",
+          "scripts/parallel/p7_alerts_notifications/run_tests.py",
+          "--junit",
+          "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/durable_handoff_deduplication_bypass-mutant.junit.xml",
+          "--junit-suite",
+          "p7_alerts_notifications.cp03_mutation_durable_handoff_deduplication_bypass_mutant",
+          "--test",
+          "test_cp03_outbox.CP03OutboxControlTests.test_C13_exact_replay_and_reconciliation_are_durable_and_deduplicated"
+        ],
+        "command_shell_display": "PYTHONDONTWRITEBYTECODE=1 /tmp/p7-cp03-bounded/venv/bin/python scripts/parallel/p7_alerts_notifications/run_tests.py --junit /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/durable_handoff_deduplication_bypass-mutant.junit.xml --junit-suite p7_alerts_notifications.cp03_mutation_durable_handoff_deduplication_bypass_mutant --test test_cp03_outbox.CP03OutboxControlTests.test_C13_exact_replay_and_reconciliation_are_durable_and_deduplicated",
+        "junit": {
+          "bytes": 1418,
+          "case_ids": [
+            "test_C13_exact_replay_and_reconciliation_are_durable_and_deduplicated"
+          ],
+          "error_types": [],
+          "errors": 0,
+          "failure_types": [
+            "AssertionError"
+          ],
+          "failures": 1,
+          "sha256": "0b73c1e39007f8d3642ad591071786d3993e48409cf9d8cc88207d596f9c3206",
+          "skipped": 0,
+          "tests": 1
+        },
+        "process_exit_code": 1,
+        "stderr": {
+          "bytes": 0,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/durable_handoff_deduplication_bypass-mutant.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 1752,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/durable_handoff_deduplication_bypass-mutant.stdout.txt",
+          "sha256": "00b5eb495f79b6c147ccc16d639971d2a65eadf2622556bb2d74ad6c65298a22"
+        }
+      },
+      "mutant_source_sha256": "d4b604fef8d599408e7531d96ed3ab42a33bc5f9f6c6db2bc60054baba0bdbb0",
+      "name": "durable_handoff_deduplication_bypass",
+      "original_source_sha256": "c808190891ce564f3e73e3275e1daa19d1cf1e05422cfe1fdf41742de32118a1",
+      "replacement": "disposition = \"RECONCILED\" if reconcile else \"CREATED\"",
+      "restored": {
+        "command_argv": [
+          "/tmp/p7-cp03-bounded/venv/bin/python",
+          "scripts/parallel/p7_alerts_notifications/run_tests.py",
+          "--junit",
+          "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/durable_handoff_deduplication_bypass-restored.junit.xml",
+          "--junit-suite",
+          "p7_alerts_notifications.cp03_mutation_durable_handoff_deduplication_bypass_restored",
+          "--test",
+          "test_cp03_outbox.CP03OutboxControlTests.test_C13_exact_replay_and_reconciliation_are_durable_and_deduplicated"
+        ],
+        "command_shell_display": "PYTHONDONTWRITEBYTECODE=1 /tmp/p7-cp03-bounded/venv/bin/python scripts/parallel/p7_alerts_notifications/run_tests.py --junit /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/durable_handoff_deduplication_bypass-restored.junit.xml --junit-suite p7_alerts_notifications.cp03_mutation_durable_handoff_deduplication_bypass_restored --test test_cp03_outbox.CP03OutboxControlTests.test_C13_exact_replay_and_reconciliation_are_durable_and_deduplicated",
+        "junit": {
+          "bytes": 389,
+          "case_ids": [
+            "test_C13_exact_replay_and_reconciliation_are_durable_and_deduplicated"
+          ],
+          "error_types": [],
+          "errors": 0,
+          "failure_types": [],
+          "failures": 0,
+          "sha256": "d4ea2bd8b46272d9e7204b55a3029730b430b70f38bcc92642f045c3c14fe86c",
+          "skipped": 0,
+          "tests": 1
+        },
+        "process_exit_code": 0,
+        "stderr": {
+          "bytes": 0,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/durable_handoff_deduplication_bypass-restored.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 957,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/durable_handoff_deduplication_bypass-restored.stdout.txt",
+          "sha256": "4d841a67015613bee8c6edc8a0de034c9df0fe477dd9751fb8a4a964bb54aa76"
+        }
+      },
+      "restored_source_sha256": "c808190891ce564f3e73e3275e1daa19d1cf1e05422cfe1fdf41742de32118a1",
+      "status": "PASS_CAUSAL_ASSERTION_ONLY_AND_EXACT_RESTORE",
+      "target_node": "test_cp03_outbox.CP03OutboxControlTests.test_C13_exact_replay_and_reconciliation_are_durable_and_deduplicated"
+    },
+    {
+      "anchor": "or attempt[\"lease_token_sha256\"] != expected_token_hash",
+      "baseline": {
+        "command_argv": [
+          "/tmp/p7-cp03-bounded/venv/bin/python",
+          "scripts/parallel/p7_alerts_notifications/run_tests.py",
+          "--junit",
+          "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/worker_fencing_token_bypass-baseline.junit.xml",
+          "--junit-suite",
+          "p7_alerts_notifications.cp03_mutation_worker_fencing_token_bypass_baseline",
+          "--test",
+          "test_cp03_outbox.CP03OutboxControlTests.test_C20_claim_token_is_a_fencing_capability_not_a_plain_identifier"
+        ],
+        "command_shell_display": "PYTHONDONTWRITEBYTECODE=1 /tmp/p7-cp03-bounded/venv/bin/python scripts/parallel/p7_alerts_notifications/run_tests.py --junit /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/worker_fencing_token_bypass-baseline.junit.xml --junit-suite p7_alerts_notifications.cp03_mutation_worker_fencing_token_bypass_baseline --test test_cp03_outbox.CP03OutboxControlTests.test_C20_claim_token_is_a_fencing_capability_not_a_plain_identifier",
+        "junit": {
+          "bytes": 378,
+          "case_ids": [
+            "test_C20_claim_token_is_a_fencing_capability_not_a_plain_identifier"
+          ],
+          "error_types": [],
+          "errors": 0,
+          "failure_types": [],
+          "failures": 0,
+          "sha256": "3b33da6a019f5ea0145d1893685338c13a498c9cd390110eb956914d02d605d7",
+          "skipped": 0,
+          "tests": 1
+        },
+        "process_exit_code": 0,
+        "stderr": {
+          "bytes": 0,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/worker_fencing_token_bypass-baseline.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 942,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/worker_fencing_token_bypass-baseline.stdout.txt",
+          "sha256": "9ae89ddf437cac36cd0c8029f7b227928a946df9eb1052e90326a17d0844f035"
+        }
+      },
+      "intended_assertion": "C20 a forged fencing token cannot complete a worker claim",
+      "mutant": {
+        "command_argv": [
+          "/tmp/p7-cp03-bounded/venv/bin/python",
+          "scripts/parallel/p7_alerts_notifications/run_tests.py",
+          "--junit",
+          "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/worker_fencing_token_bypass-mutant.junit.xml",
+          "--junit-suite",
+          "p7_alerts_notifications.cp03_mutation_worker_fencing_token_bypass_mutant",
+          "--test",
+          "test_cp03_outbox.CP03OutboxControlTests.test_C20_claim_token_is_a_fencing_capability_not_a_plain_identifier"
+        ],
+        "command_shell_display": "PYTHONDONTWRITEBYTECODE=1 /tmp/p7-cp03-bounded/venv/bin/python scripts/parallel/p7_alerts_notifications/run_tests.py --junit /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/worker_fencing_token_bypass-mutant.junit.xml --junit-suite p7_alerts_notifications.cp03_mutation_worker_fencing_token_bypass_mutant --test test_cp03_outbox.CP03OutboxControlTests.test_C20_claim_token_is_a_fencing_capability_not_a_plain_identifier",
+        "junit": {
+          "bytes": 1235,
+          "case_ids": [
+            "test_C20_claim_token_is_a_fencing_capability_not_a_plain_identifier"
+          ],
+          "error_types": [],
+          "errors": 0,
+          "failure_types": [
+            "AssertionError"
+          ],
+          "failures": 1,
+          "sha256": "274a342df34cc7121b153435eb51911d1d478f14cfcdcfdfdc38a825cf587965",
+          "skipped": 0,
+          "tests": 1
+        },
+        "process_exit_code": 1,
+        "stderr": {
+          "bytes": 0,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/worker_fencing_token_bypass-mutant.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 1677,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/worker_fencing_token_bypass-mutant.stdout.txt",
+          "sha256": "43263ce6fa0024543c814025151305d6f4936fb5a211556d4806c969a5c6ef6d"
+        }
+      },
+      "mutant_source_sha256": "18c410848acda69b7d12f88a845968b6075410852b9c72ea7134c9a6c0959f7a",
+      "name": "worker_fencing_token_bypass",
+      "original_source_sha256": "c808190891ce564f3e73e3275e1daa19d1cf1e05422cfe1fdf41742de32118a1",
+      "replacement": "or False and attempt[\"lease_token_sha256\"] != expected_token_hash",
+      "restored": {
+        "command_argv": [
+          "/tmp/p7-cp03-bounded/venv/bin/python",
+          "scripts/parallel/p7_alerts_notifications/run_tests.py",
+          "--junit",
+          "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/worker_fencing_token_bypass-restored.junit.xml",
+          "--junit-suite",
+          "p7_alerts_notifications.cp03_mutation_worker_fencing_token_bypass_restored",
+          "--test",
+          "test_cp03_outbox.CP03OutboxControlTests.test_C20_claim_token_is_a_fencing_capability_not_a_plain_identifier"
+        ],
+        "command_shell_display": "PYTHONDONTWRITEBYTECODE=1 /tmp/p7-cp03-bounded/venv/bin/python scripts/parallel/p7_alerts_notifications/run_tests.py --junit /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/worker_fencing_token_bypass-restored.junit.xml --junit-suite p7_alerts_notifications.cp03_mutation_worker_fencing_token_bypass_restored --test test_cp03_outbox.CP03OutboxControlTests.test_C20_claim_token_is_a_fencing_capability_not_a_plain_identifier",
+        "junit": {
+          "bytes": 378,
+          "case_ids": [
+            "test_C20_claim_token_is_a_fencing_capability_not_a_plain_identifier"
+          ],
+          "error_types": [],
+          "errors": 0,
+          "failure_types": [],
+          "failures": 0,
+          "sha256": "def47c0c5c2df28ef14e5ff676bf232a406df02ea1d74732aec63f8653d85425",
+          "skipped": 0,
+          "tests": 1
+        },
+        "process_exit_code": 0,
+        "stderr": {
+          "bytes": 0,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/worker_fencing_token_bypass-restored.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 942,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/worker_fencing_token_bypass-restored.stdout.txt",
+          "sha256": "b00997835832339f86c526f0f4497576a15ec8665eee763136ea35eb56f2d8d0"
+        }
+      },
+      "restored_source_sha256": "c808190891ce564f3e73e3275e1daa19d1cf1e05422cfe1fdf41742de32118a1",
+      "status": "PASS_CAUSAL_ASSERTION_ONLY_AND_EXACT_RESTORE",
+      "target_node": "test_cp03_outbox.CP03OutboxControlTests.test_C20_claim_token_is_a_fencing_capability_not_a_plain_identifier"
+    },
+    {
+      "anchor": "RETRY_BACKOFF_SECONDS = (5, 10, 20)",
+      "baseline": {
+        "command_argv": [
+          "/tmp/p7-cp03-bounded/venv/bin/python",
+          "scripts/parallel/p7_alerts_notifications/run_tests.py",
+          "--junit",
+          "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/deterministic_retry_backoff_bypass-baseline.junit.xml",
+          "--junit-suite",
+          "p7_alerts_notifications.cp03_mutation_deterministic_retry_backoff_bypass_baseline",
+          "--test",
+          "test_cp03_outbox.CP03OutboxControlTests.test_C26_retry_schedule_is_versioned_deterministic_and_not_jittered"
+        ],
+        "command_shell_display": "PYTHONDONTWRITEBYTECODE=1 /tmp/p7-cp03-bounded/venv/bin/python scripts/parallel/p7_alerts_notifications/run_tests.py --junit /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/deterministic_retry_backoff_bypass-baseline.junit.xml --junit-suite p7_alerts_notifications.cp03_mutation_deterministic_retry_backoff_bypass_baseline --test test_cp03_outbox.CP03OutboxControlTests.test_C26_retry_schedule_is_versioned_deterministic_and_not_jittered",
+        "junit": {
+          "bytes": 385,
+          "case_ids": [
+            "test_C26_retry_schedule_is_versioned_deterministic_and_not_jittered"
+          ],
+          "error_types": [],
+          "errors": 0,
+          "failure_types": [],
+          "failures": 0,
+          "sha256": "5a351c03324aedd2c339a2ea2347c79e329616dcdcc8c01888fb85a159515530",
+          "skipped": 0,
+          "tests": 1
+        },
+        "process_exit_code": 0,
+        "stderr": {
+          "bytes": 0,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/deterministic_retry_backoff_bypass-baseline.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 949,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/deterministic_retry_backoff_bypass-baseline.stdout.txt",
+          "sha256": "dfb9d700cecb73da6fbf9eea7b83c33a76fdfca3744d62e3af70b32e6974d9b4"
+        }
+      },
+      "intended_assertion": "C26 first retry deadline is exactly the versioned five-second delay",
+      "mutant": {
+        "command_argv": [
+          "/tmp/p7-cp03-bounded/venv/bin/python",
+          "scripts/parallel/p7_alerts_notifications/run_tests.py",
+          "--junit",
+          "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/deterministic_retry_backoff_bypass-mutant.junit.xml",
+          "--junit-suite",
+          "p7_alerts_notifications.cp03_mutation_deterministic_retry_backoff_bypass_mutant",
+          "--test",
+          "test_cp03_outbox.CP03OutboxControlTests.test_C26_retry_schedule_is_versioned_deterministic_and_not_jittered"
+        ],
+        "command_shell_display": "PYTHONDONTWRITEBYTECODE=1 /tmp/p7-cp03-bounded/venv/bin/python scripts/parallel/p7_alerts_notifications/run_tests.py --junit /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/deterministic_retry_backoff_bypass-mutant.junit.xml --junit-suite p7_alerts_notifications.cp03_mutation_deterministic_retry_backoff_bypass_mutant --test test_cp03_outbox.CP03OutboxControlTests.test_C26_retry_schedule_is_versioned_deterministic_and_not_jittered",
+        "junit": {
+          "bytes": 2156,
+          "case_ids": [
+            "test_C26_retry_schedule_is_versioned_deterministic_and_not_jittered"
+          ],
+          "error_types": [],
+          "errors": 0,
+          "failure_types": [
+            "AssertionError"
+          ],
+          "failures": 1,
+          "sha256": "52010bc473c9f3619edeb95509775f465f80d72706e15cd33b7612b76225a8e5",
+          "skipped": 0,
+          "tests": 1
+        },
+        "process_exit_code": 1,
+        "stderr": {
+          "bytes": 0,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/deterministic_retry_backoff_bypass-mutant.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 2111,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/deterministic_retry_backoff_bypass-mutant.stdout.txt",
+          "sha256": "165459105402079c51b10612487ddafaad578410a345995928742b4f4074cd10"
+        }
+      },
+      "mutant_source_sha256": "b27ef2e77101ac5ae32d41fb10c9035093f1ab09705b21ac59b9ce4c660c9d74",
+      "name": "deterministic_retry_backoff_bypass",
+      "original_source_sha256": "c808190891ce564f3e73e3275e1daa19d1cf1e05422cfe1fdf41742de32118a1",
+      "replacement": "RETRY_BACKOFF_SECONDS = (6, 10, 20)",
+      "restored": {
+        "command_argv": [
+          "/tmp/p7-cp03-bounded/venv/bin/python",
+          "scripts/parallel/p7_alerts_notifications/run_tests.py",
+          "--junit",
+          "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/deterministic_retry_backoff_bypass-restored.junit.xml",
+          "--junit-suite",
+          "p7_alerts_notifications.cp03_mutation_deterministic_retry_backoff_bypass_restored",
+          "--test",
+          "test_cp03_outbox.CP03OutboxControlTests.test_C26_retry_schedule_is_versioned_deterministic_and_not_jittered"
+        ],
+        "command_shell_display": "PYTHONDONTWRITEBYTECODE=1 /tmp/p7-cp03-bounded/venv/bin/python scripts/parallel/p7_alerts_notifications/run_tests.py --junit /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/deterministic_retry_backoff_bypass-restored.junit.xml --junit-suite p7_alerts_notifications.cp03_mutation_deterministic_retry_backoff_bypass_restored --test test_cp03_outbox.CP03OutboxControlTests.test_C26_retry_schedule_is_versioned_deterministic_and_not_jittered",
+        "junit": {
+          "bytes": 385,
+          "case_ids": [
+            "test_C26_retry_schedule_is_versioned_deterministic_and_not_jittered"
+          ],
+          "error_types": [],
+          "errors": 0,
+          "failure_types": [],
+          "failures": 0,
+          "sha256": "6391d400414136a919f18b2129465961824e06dcfd85d4b93c9ca1e9b269a46b",
+          "skipped": 0,
+          "tests": 1
+        },
+        "process_exit_code": 0,
+        "stderr": {
+          "bytes": 0,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/deterministic_retry_backoff_bypass-restored.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 949,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/deterministic_retry_backoff_bypass-restored.stdout.txt",
+          "sha256": "e66f6f345118592c9b5146628f503f573b510308fd89d8df1980326396172fbd"
+        }
+      },
+      "restored_source_sha256": "c808190891ce564f3e73e3275e1daa19d1cf1e05422cfe1fdf41742de32118a1",
+      "status": "PASS_CAUSAL_ASSERTION_ONLY_AND_EXACT_RESTORE",
+      "target_node": "test_cp03_outbox.CP03OutboxControlTests.test_C26_retry_schedule_is_versioned_deterministic_and_not_jittered"
+    },
+    {
+      "anchor": "row[\"destination_ref\"], _scope_hash(row[\"scope_json\"]), row[\"outcome\"],",
+      "baseline": {
+        "command_argv": [
+          "/tmp/p7-cp03-bounded/venv/bin/python",
+          "scripts/parallel/p7_alerts_notifications/run_tests.py",
+          "--junit",
+          "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/receipt_scope_binding_bypass-baseline.junit.xml",
+          "--junit-suite",
+          "p7_alerts_notifications.cp03_mutation_receipt_scope_binding_bypass_baseline",
+          "--test",
+          "test_cp03_outbox.CP03OutboxControlTests.test_C24_receipt_binds_exact_attempt_notification_destination_and_scope"
+        ],
+        "command_shell_display": "PYTHONDONTWRITEBYTECODE=1 /tmp/p7-cp03-bounded/venv/bin/python scripts/parallel/p7_alerts_notifications/run_tests.py --junit /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/receipt_scope_binding_bypass-baseline.junit.xml --junit-suite p7_alerts_notifications.cp03_mutation_receipt_scope_binding_bypass_baseline --test test_cp03_outbox.CP03OutboxControlTests.test_C24_receipt_binds_exact_attempt_notification_destination_and_scope",
+        "junit": {
+          "bytes": 383,
+          "case_ids": [
+            "test_C24_receipt_binds_exact_attempt_notification_destination_and_scope"
+          ],
+          "error_types": [],
+          "errors": 0,
+          "failure_types": [],
+          "failures": 0,
+          "sha256": "1157709e2824494f52d67f94f97363f7d19538cd5a38666707074494a23e2459",
+          "skipped": 0,
+          "tests": 1
+        },
+        "process_exit_code": 0,
+        "stderr": {
+          "bytes": 0,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/receipt_scope_binding_bypass-baseline.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 955,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/receipt_scope_binding_bypass-baseline.stdout.txt",
+          "sha256": "3dbc94d1d2025f24d09ca3f1ad7facdebe3b399f6d03e1b2061c1d4d6c346d94"
+        }
+      },
+      "intended_assertion": "C24 receipt scope digest must match the exact scoped notification attempt",
+      "mutant": {
+        "command_argv": [
+          "/tmp/p7-cp03-bounded/venv/bin/python",
+          "scripts/parallel/p7_alerts_notifications/run_tests.py",
+          "--junit",
+          "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/receipt_scope_binding_bypass-mutant.junit.xml",
+          "--junit-suite",
+          "p7_alerts_notifications.cp03_mutation_receipt_scope_binding_bypass_mutant",
+          "--test",
+          "test_cp03_outbox.CP03OutboxControlTests.test_C24_receipt_binds_exact_attempt_notification_destination_and_scope"
+        ],
+        "command_shell_display": "PYTHONDONTWRITEBYTECODE=1 /tmp/p7-cp03-bounded/venv/bin/python scripts/parallel/p7_alerts_notifications/run_tests.py --junit /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/receipt_scope_binding_bypass-mutant.junit.xml --junit-suite p7_alerts_notifications.cp03_mutation_receipt_scope_binding_bypass_mutant --test test_cp03_outbox.CP03OutboxControlTests.test_C24_receipt_binds_exact_attempt_notification_destination_and_scope",
+        "junit": {
+          "bytes": 1814,
+          "case_ids": [
+            "test_C24_receipt_binds_exact_attempt_notification_destination_and_scope"
+          ],
+          "error_types": [],
+          "errors": 0,
+          "failure_types": [
+            "AssertionError"
+          ],
+          "failures": 1,
+          "sha256": "285b4bab6c949b96e72a30204480512a3d65d497b154df60d4665eaec2dc0b6c",
+          "skipped": 0,
+          "tests": 1
+        },
+        "process_exit_code": 1,
+        "stderr": {
+          "bytes": 0,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/receipt_scope_binding_bypass-mutant.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 1965,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/receipt_scope_binding_bypass-mutant.stdout.txt",
+          "sha256": "a20f848c36418b6f474013dae4cc65518663d0638458a35c58368179d842fbb9"
+        }
+      },
+      "mutant_source_sha256": "844124c2e34b4fc1f3bbc0b9b1e801af469e9bbc8d1fc852d304acb93e6adea7",
+      "name": "receipt_scope_binding_bypass",
+      "original_source_sha256": "c808190891ce564f3e73e3275e1daa19d1cf1e05422cfe1fdf41742de32118a1",
+      "replacement": "row[\"destination_ref\"], \"0\" * 64, row[\"outcome\"],",
+      "restored": {
+        "command_argv": [
+          "/tmp/p7-cp03-bounded/venv/bin/python",
+          "scripts/parallel/p7_alerts_notifications/run_tests.py",
+          "--junit",
+          "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/receipt_scope_binding_bypass-restored.junit.xml",
+          "--junit-suite",
+          "p7_alerts_notifications.cp03_mutation_receipt_scope_binding_bypass_restored",
+          "--test",
+          "test_cp03_outbox.CP03OutboxControlTests.test_C24_receipt_binds_exact_attempt_notification_destination_and_scope"
+        ],
+        "command_shell_display": "PYTHONDONTWRITEBYTECODE=1 /tmp/p7-cp03-bounded/venv/bin/python scripts/parallel/p7_alerts_notifications/run_tests.py --junit /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/receipt_scope_binding_bypass-restored.junit.xml --junit-suite p7_alerts_notifications.cp03_mutation_receipt_scope_binding_bypass_restored --test test_cp03_outbox.CP03OutboxControlTests.test_C24_receipt_binds_exact_attempt_notification_destination_and_scope",
+        "junit": {
+          "bytes": 383,
+          "case_ids": [
+            "test_C24_receipt_binds_exact_attempt_notification_destination_and_scope"
+          ],
+          "error_types": [],
+          "errors": 0,
+          "failure_types": [],
+          "failures": 0,
+          "sha256": "968d30a17d805b55efb580da87e4db47a1a9958c8fe9b8f575642f7da3f616cb",
+          "skipped": 0,
+          "tests": 1
+        },
+        "process_exit_code": 0,
+        "stderr": {
+          "bytes": 0,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/receipt_scope_binding_bypass-restored.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 955,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/receipt_scope_binding_bypass-restored.stdout.txt",
+          "sha256": "428ce026f758deb7919dad3cdb9d72dbc4994682f0190caaeccbddf303162145"
+        }
+      },
+      "restored_source_sha256": "c808190891ce564f3e73e3275e1daa19d1cf1e05422cfe1fdf41742de32118a1",
+      "status": "PASS_CAUSAL_ASSERTION_ONLY_AND_EXACT_RESTORE",
+      "target_node": "test_cp03_outbox.CP03OutboxControlTests.test_C24_receipt_binds_exact_attempt_notification_destination_and_scope"
+    },
+    {
+      "anchor": "        if (any(evidence.get(key) != value for key, value in expected.items())\n                or row[\"schema_version\"] != DELIVERY_CONFIRMATION_SCHEMA_VERSION\n                or row[\"evidence_id\"] != expected_id):\n            raise HandoffIntegrityError(\"confirmation content differs from its durable attempt and receipt binding\")",
+      "baseline": {
+        "command_argv": [
+          "/tmp/p7-cp03-bounded/venv/bin/python",
+          "scripts/parallel/p7_alerts_notifications/run_tests.py",
+          "--junit",
+          "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/r1_confirmation_evidence_identity_bypass-baseline.junit.xml",
+          "--junit-suite",
+          "p7_alerts_notifications.cp03_mutation_r1_confirmation_evidence_identity_bypass_baseline",
+          "--test",
+          "test_cp03_r1.CP03R1FiniteCorrectionTests.test_R1_01_missing_forged_foreign_early_and_conflicting_confirmation_is_refused"
+        ],
+        "command_shell_display": "PYTHONDONTWRITEBYTECODE=1 /tmp/p7-cp03-bounded/venv/bin/python scripts/parallel/p7_alerts_notifications/run_tests.py --junit /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/r1_confirmation_evidence_identity_bypass-baseline.junit.xml --junit-suite p7_alerts_notifications.cp03_mutation_r1_confirmation_evidence_identity_bypass_baseline --test test_cp03_r1.CP03R1FiniteCorrectionTests.test_R1_01_missing_forged_foreign_early_and_conflicting_confirmation_is_refused",
+        "junit": {
+          "bytes": 404,
+          "case_ids": [
+            "test_R1_01_missing_forged_foreign_early_and_conflicting_confirmation_is_refused"
+          ],
+          "error_types": [],
+          "errors": 0,
+          "failure_types": [],
+          "failures": 0,
+          "sha256": "86e8a649129b2ee2cb211da7bcf68238157a3f1714ef1b9f96eb2a0c69200b2f",
+          "skipped": 0,
+          "tests": 1
+        },
+        "process_exit_code": 0,
+        "stderr": {
+          "bytes": 0,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/r1_confirmation_evidence_identity_bypass-baseline.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 993,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/r1_confirmation_evidence_identity_bypass-baseline.stdout.txt",
+          "sha256": "9234b51407e48e63707d185d601df62ffd297f09c3018a14294b74d29220033e"
+        }
+      },
+      "intended_assertion": "R1-01 forged content identity cannot produce DELIVERED",
+      "mutant": {
+        "command_argv": [
+          "/tmp/p7-cp03-bounded/venv/bin/python",
+          "scripts/parallel/p7_alerts_notifications/run_tests.py",
+          "--junit",
+          "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/r1_confirmation_evidence_identity_bypass-mutant.junit.xml",
+          "--junit-suite",
+          "p7_alerts_notifications.cp03_mutation_r1_confirmation_evidence_identity_bypass_mutant",
+          "--test",
+          "test_cp03_r1.CP03R1FiniteCorrectionTests.test_R1_01_missing_forged_foreign_early_and_conflicting_confirmation_is_refused"
+        ],
+        "command_shell_display": "PYTHONDONTWRITEBYTECODE=1 /tmp/p7-cp03-bounded/venv/bin/python scripts/parallel/p7_alerts_notifications/run_tests.py --junit /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/r1_confirmation_evidence_identity_bypass-mutant.junit.xml --junit-suite p7_alerts_notifications.cp03_mutation_r1_confirmation_evidence_identity_bypass_mutant --test test_cp03_r1.CP03R1FiniteCorrectionTests.test_R1_01_missing_forged_foreign_early_and_conflicting_confirmation_is_refused",
+        "junit": {
+          "bytes": 1301,
+          "case_ids": [
+            "test_R1_01_missing_forged_foreign_early_and_conflicting_confirmation_is_refused"
+          ],
+          "error_types": [],
+          "errors": 0,
+          "failure_types": [
+            "AssertionError"
+          ],
+          "failures": 1,
+          "sha256": "ddc2ff9bcfa3dda6bdc5d41f1eb0b1bc4b5660f8abe45f65aace3153484930aa",
+          "skipped": 0,
+          "tests": 1
+        },
+        "process_exit_code": 1,
+        "stderr": {
+          "bytes": 0,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/r1_confirmation_evidence_identity_bypass-mutant.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 1773,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/r1_confirmation_evidence_identity_bypass-mutant.stdout.txt",
+          "sha256": "737ac92338fa7665d5661f896cb8e8fc29d9406bce57a2f25e6a26e49d076c3b"
+        }
+      },
+      "mutant_source_sha256": "ae5b87271d0ed259dec0d1e539bf5c57cd15d077232a13afc7af9ee94588e8f6",
+      "name": "r1_confirmation_evidence_identity_bypass",
+      "original_source_sha256": "c808190891ce564f3e73e3275e1daa19d1cf1e05422cfe1fdf41742de32118a1",
+      "replacement": "        if False:\n            raise HandoffIntegrityError(\"confirmation content differs from its durable attempt and receipt binding\")",
+      "restored": {
+        "command_argv": [
+          "/tmp/p7-cp03-bounded/venv/bin/python",
+          "scripts/parallel/p7_alerts_notifications/run_tests.py",
+          "--junit",
+          "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/r1_confirmation_evidence_identity_bypass-restored.junit.xml",
+          "--junit-suite",
+          "p7_alerts_notifications.cp03_mutation_r1_confirmation_evidence_identity_bypass_restored",
+          "--test",
+          "test_cp03_r1.CP03R1FiniteCorrectionTests.test_R1_01_missing_forged_foreign_early_and_conflicting_confirmation_is_refused"
+        ],
+        "command_shell_display": "PYTHONDONTWRITEBYTECODE=1 /tmp/p7-cp03-bounded/venv/bin/python scripts/parallel/p7_alerts_notifications/run_tests.py --junit /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/r1_confirmation_evidence_identity_bypass-restored.junit.xml --junit-suite p7_alerts_notifications.cp03_mutation_r1_confirmation_evidence_identity_bypass_restored --test test_cp03_r1.CP03R1FiniteCorrectionTests.test_R1_01_missing_forged_foreign_early_and_conflicting_confirmation_is_refused",
+        "junit": {
+          "bytes": 404,
+          "case_ids": [
+            "test_R1_01_missing_forged_foreign_early_and_conflicting_confirmation_is_refused"
+          ],
+          "error_types": [],
+          "errors": 0,
+          "failure_types": [],
+          "failures": 0,
+          "sha256": "5c6a3b13d51721e46230a9b6a40e08332315bd9724ae193232fc172128a005f2",
+          "skipped": 0,
+          "tests": 1
+        },
+        "process_exit_code": 0,
+        "stderr": {
+          "bytes": 0,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/r1_confirmation_evidence_identity_bypass-restored.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 993,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/r1_confirmation_evidence_identity_bypass-restored.stdout.txt",
+          "sha256": "f64a53ea145603692788bcca0b8aeea41b68c9df3dd1429b913a0949ff1e1f0f"
+        }
+      },
+      "restored_source_sha256": "c808190891ce564f3e73e3275e1daa19d1cf1e05422cfe1fdf41742de32118a1",
+      "status": "PASS_CAUSAL_ASSERTION_ONLY_AND_EXACT_RESTORE",
+      "target_node": "test_cp03_r1.CP03R1FiniteCorrectionTests.test_R1_01_missing_forged_foreign_early_and_conflicting_confirmation_is_refused"
+    },
+    {
+      "anchor": "if type(source_store) is not IncidentStore:",
+      "baseline": {
+        "command_argv": [
+          "/tmp/p7-cp03-bounded/venv/bin/python",
+          "scripts/parallel/p7_alerts_notifications/run_tests.py",
+          "--junit",
+          "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/r1_source_derived_admission_bypass-baseline.junit.xml",
+          "--junit-suite",
+          "p7_alerts_notifications.cp03_mutation_r1_source_derived_admission_bypass_baseline",
+          "--test",
+          "test_cp03_r1.CP03R1FiniteCorrectionTests.test_R1_02_forged_audit_capability_is_rejected_before_handoff"
+        ],
+        "command_shell_display": "PYTHONDONTWRITEBYTECODE=1 /tmp/p7-cp03-bounded/venv/bin/python scripts/parallel/p7_alerts_notifications/run_tests.py --junit /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/r1_source_derived_admission_bypass-baseline.junit.xml --junit-suite p7_alerts_notifications.cp03_mutation_r1_source_derived_admission_bypass_baseline --test test_cp03_r1.CP03R1FiniteCorrectionTests.test_R1_02_forged_audit_capability_is_rejected_before_handoff",
+        "junit": {
+          "bytes": 380,
+          "case_ids": [
+            "test_R1_02_forged_audit_capability_is_rejected_before_handoff"
+          ],
+          "error_types": [],
+          "errors": 0,
+          "failure_types": [],
+          "failures": 0,
+          "sha256": "672fca8ca2bc16e51f1ec52af3622f5b7e7a2706d7cde30fffe5f1582ee67be7",
+          "skipped": 0,
+          "tests": 1
+        },
+        "process_exit_code": 0,
+        "stderr": {
+          "bytes": 0,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/r1_source_derived_admission_bypass-baseline.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 933,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/r1_source_derived_admission_bypass-baseline.stdout.txt",
+          "sha256": "a3fcbaec8a12f3a24c813a682be84ae8ec1fcc27a58d1ace6a70fe95ca48cfc8"
+        }
+      },
+      "intended_assertion": "R1-02 caller-supplied forged audit capability cannot enter source-derived handoff",
+      "mutant": {
+        "command_argv": [
+          "/tmp/p7-cp03-bounded/venv/bin/python",
+          "scripts/parallel/p7_alerts_notifications/run_tests.py",
+          "--junit",
+          "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/r1_source_derived_admission_bypass-mutant.junit.xml",
+          "--junit-suite",
+          "p7_alerts_notifications.cp03_mutation_r1_source_derived_admission_bypass_mutant",
+          "--test",
+          "test_cp03_r1.CP03R1FiniteCorrectionTests.test_R1_02_forged_audit_capability_is_rejected_before_handoff"
+        ],
+        "command_shell_display": "PYTHONDONTWRITEBYTECODE=1 /tmp/p7-cp03-bounded/venv/bin/python scripts/parallel/p7_alerts_notifications/run_tests.py --junit /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/r1_source_derived_admission_bypass-mutant.junit.xml --junit-suite p7_alerts_notifications.cp03_mutation_r1_source_derived_admission_bypass_mutant --test test_cp03_r1.CP03R1FiniteCorrectionTests.test_R1_02_forged_audit_capability_is_rejected_before_handoff",
+        "junit": {
+          "bytes": 1201,
+          "case_ids": [
+            "test_R1_02_forged_audit_capability_is_rejected_before_handoff"
+          ],
+          "error_types": [],
+          "errors": 0,
+          "failure_types": [
+            "AssertionError"
+          ],
+          "failures": 1,
+          "sha256": "37aa124eeb65e391b6d385bcd020e70f1bab00fdf6b30c70779bdbc60355cb4f",
+          "skipped": 0,
+          "tests": 1
+        },
+        "process_exit_code": 1,
+        "stderr": {
+          "bytes": 0,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/r1_source_derived_admission_bypass-mutant.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 1639,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/r1_source_derived_admission_bypass-mutant.stdout.txt",
+          "sha256": "b7430df3669620ff0083e91a7fd45abe879632eba6cb38ab3f3a088dedc8d1ff"
+        }
+      },
+      "mutant_source_sha256": "184aa58c9a38502aef8c3df07038d94d5a6c1bf0974883637aa194dbc62dfe15",
+      "name": "r1_source_derived_admission_bypass",
+      "original_source_sha256": "c808190891ce564f3e73e3275e1daa19d1cf1e05422cfe1fdf41742de32118a1",
+      "replacement": "if False and type(source_store) is not IncidentStore:",
+      "restored": {
+        "command_argv": [
+          "/tmp/p7-cp03-bounded/venv/bin/python",
+          "scripts/parallel/p7_alerts_notifications/run_tests.py",
+          "--junit",
+          "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/r1_source_derived_admission_bypass-restored.junit.xml",
+          "--junit-suite",
+          "p7_alerts_notifications.cp03_mutation_r1_source_derived_admission_bypass_restored",
+          "--test",
+          "test_cp03_r1.CP03R1FiniteCorrectionTests.test_R1_02_forged_audit_capability_is_rejected_before_handoff"
+        ],
+        "command_shell_display": "PYTHONDONTWRITEBYTECODE=1 /tmp/p7-cp03-bounded/venv/bin/python scripts/parallel/p7_alerts_notifications/run_tests.py --junit /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/r1_source_derived_admission_bypass-restored.junit.xml --junit-suite p7_alerts_notifications.cp03_mutation_r1_source_derived_admission_bypass_restored --test test_cp03_r1.CP03R1FiniteCorrectionTests.test_R1_02_forged_audit_capability_is_rejected_before_handoff",
+        "junit": {
+          "bytes": 380,
+          "case_ids": [
+            "test_R1_02_forged_audit_capability_is_rejected_before_handoff"
+          ],
+          "error_types": [],
+          "errors": 0,
+          "failure_types": [],
+          "failures": 0,
+          "sha256": "006a0250260179f3154949983fb1a69b180fd6eb253613411d355062e6be1490",
+          "skipped": 0,
+          "tests": 1
+        },
+        "process_exit_code": 0,
+        "stderr": {
+          "bytes": 0,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/r1_source_derived_admission_bypass-restored.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 933,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/r1_source_derived_admission_bypass-restored.stdout.txt",
+          "sha256": "de8a6b02c40aa8fc917a3540c242a6e860ec33cee1feed9fc799fd4a0fdc7601"
+        }
+      },
+      "restored_source_sha256": "c808190891ce564f3e73e3275e1daa19d1cf1e05422cfe1fdf41742de32118a1",
+      "status": "PASS_CAUSAL_ASSERTION_ONLY_AND_EXACT_RESTORE",
+      "target_node": "test_cp03_r1.CP03R1FiniteCorrectionTests.test_R1_02_forged_audit_capability_is_rejected_before_handoff"
+    },
+    {
+      "anchor": "                        or timestamp < attempt[\"claimed_at\"]\n                        or attempt[\"dispatch_authorized_at\"] is None\n                        or timestamp < attempt[\"dispatch_authorized_at\"]",
+      "baseline": {
+        "command_argv": [
+          "/tmp/p7-cp03-bounded/venv/bin/python",
+          "scripts/parallel/p7_alerts_notifications/run_tests.py",
+          "--junit",
+          "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/r1_provider_result_lower_time_bound_bypass-baseline.junit.xml",
+          "--junit-suite",
+          "p7_alerts_notifications.cp03_mutation_r1_provider_result_lower_time_bound_bypass_baseline",
+          "--test",
+          "test_cp03_r1.CP03R1FiniteCorrectionTests.test_R1_03_result_time_is_bounded_by_claim_dispatch_and_lease_fences"
+        ],
+        "command_shell_display": "PYTHONDONTWRITEBYTECODE=1 /tmp/p7-cp03-bounded/venv/bin/python scripts/parallel/p7_alerts_notifications/run_tests.py --junit /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/r1_provider_result_lower_time_bound_bypass-baseline.junit.xml --junit-suite p7_alerts_notifications.cp03_mutation_r1_provider_result_lower_time_bound_bypass_baseline --test test_cp03_r1.CP03R1FiniteCorrectionTests.test_R1_03_result_time_is_bounded_by_claim_dispatch_and_lease_fences",
+        "junit": {
+          "bytes": 395,
+          "case_ids": [
+            "test_R1_03_result_time_is_bounded_by_claim_dispatch_and_lease_fences"
+          ],
+          "error_types": [],
+          "errors": 0,
+          "failure_types": [],
+          "failures": 0,
+          "sha256": "cad9d06687e30134681b28617bb9b08930d2d27cc18edbfd84287203e2a1e91c",
+          "skipped": 0,
+          "tests": 1
+        },
+        "process_exit_code": 0,
+        "stderr": {
+          "bytes": 0,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/r1_provider_result_lower_time_bound_bypass-baseline.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 962,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/r1_provider_result_lower_time_bound_bypass-baseline.stdout.txt",
+          "sha256": "43ba5df7f65f530264ad7860fbc4c872244a0ed6693a8db5b0db92234823e37d"
+        }
+      },
+      "intended_assertion": "R1-03 provider result cannot predate claim or dispatch authorization",
+      "mutant": {
+        "command_argv": [
+          "/tmp/p7-cp03-bounded/venv/bin/python",
+          "scripts/parallel/p7_alerts_notifications/run_tests.py",
+          "--junit",
+          "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/r1_provider_result_lower_time_bound_bypass-mutant.junit.xml",
+          "--junit-suite",
+          "p7_alerts_notifications.cp03_mutation_r1_provider_result_lower_time_bound_bypass_mutant",
+          "--test",
+          "test_cp03_r1.CP03R1FiniteCorrectionTests.test_R1_03_result_time_is_bounded_by_claim_dispatch_and_lease_fences"
+        ],
+        "command_shell_display": "PYTHONDONTWRITEBYTECODE=1 /tmp/p7-cp03-bounded/venv/bin/python scripts/parallel/p7_alerts_notifications/run_tests.py --junit /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/r1_provider_result_lower_time_bound_bypass-mutant.junit.xml --junit-suite p7_alerts_notifications.cp03_mutation_r1_provider_result_lower_time_bound_bypass_mutant --test test_cp03_r1.CP03R1FiniteCorrectionTests.test_R1_03_result_time_is_bounded_by_claim_dispatch_and_lease_fences",
+        "junit": {
+          "bytes": 1246,
+          "case_ids": [
+            "test_R1_03_result_time_is_bounded_by_claim_dispatch_and_lease_fences"
+          ],
+          "error_types": [],
+          "errors": 0,
+          "failure_types": [
+            "AssertionError"
+          ],
+          "failures": 1,
+          "sha256": "c99da37b497d9c2af0f88200e594d6a950b7e665e75cff1d8e8dfa95b4089625",
+          "skipped": 0,
+          "tests": 1
+        },
+        "process_exit_code": 1,
+        "stderr": {
+          "bytes": 0,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/r1_provider_result_lower_time_bound_bypass-mutant.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 1697,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/r1_provider_result_lower_time_bound_bypass-mutant.stdout.txt",
+          "sha256": "5496af387dc8a401c40c1d54407e018afcce8ac7ec7db87cef86bade0cd645ba"
+        }
+      },
+      "mutant_source_sha256": "fbf3e243262a6ce4226ed197232b3060a7d147287efc7810068cb7c9f3df23a6",
+      "name": "r1_provider_result_lower_time_bound_bypass",
+      "original_source_sha256": "c808190891ce564f3e73e3275e1daa19d1cf1e05422cfe1fdf41742de32118a1",
+      "replacement": "                        or attempt[\"dispatch_authorized_at\"] is None",
+      "restored": {
+        "command_argv": [
+          "/tmp/p7-cp03-bounded/venv/bin/python",
+          "scripts/parallel/p7_alerts_notifications/run_tests.py",
+          "--junit",
+          "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/r1_provider_result_lower_time_bound_bypass-restored.junit.xml",
+          "--junit-suite",
+          "p7_alerts_notifications.cp03_mutation_r1_provider_result_lower_time_bound_bypass_restored",
+          "--test",
+          "test_cp03_r1.CP03R1FiniteCorrectionTests.test_R1_03_result_time_is_bounded_by_claim_dispatch_and_lease_fences"
+        ],
+        "command_shell_display": "PYTHONDONTWRITEBYTECODE=1 /tmp/p7-cp03-bounded/venv/bin/python scripts/parallel/p7_alerts_notifications/run_tests.py --junit /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/r1_provider_result_lower_time_bound_bypass-restored.junit.xml --junit-suite p7_alerts_notifications.cp03_mutation_r1_provider_result_lower_time_bound_bypass_restored --test test_cp03_r1.CP03R1FiniteCorrectionTests.test_R1_03_result_time_is_bounded_by_claim_dispatch_and_lease_fences",
+        "junit": {
+          "bytes": 395,
+          "case_ids": [
+            "test_R1_03_result_time_is_bounded_by_claim_dispatch_and_lease_fences"
+          ],
+          "error_types": [],
+          "errors": 0,
+          "failure_types": [],
+          "failures": 0,
+          "sha256": "642675e740b3610229079f0eedc040f553827d57e3d163698f0d6955881e2926",
+          "skipped": 0,
+          "tests": 1
+        },
+        "process_exit_code": 0,
+        "stderr": {
+          "bytes": 0,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/r1_provider_result_lower_time_bound_bypass-restored.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 962,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/r1_provider_result_lower_time_bound_bypass-restored.stdout.txt",
+          "sha256": "4eb06e199c7fe885b7dfc08f26a99f908e7d1442fbadbcf8f38df369d0a24236"
+        }
+      },
+      "restored_source_sha256": "c808190891ce564f3e73e3275e1daa19d1cf1e05422cfe1fdf41742de32118a1",
+      "status": "PASS_CAUSAL_ASSERTION_ONLY_AND_EXACT_RESTORE",
+      "target_node": "test_cp03_r1.CP03R1FiniteCorrectionTests.test_R1_03_result_time_is_bounded_by_claim_dispatch_and_lease_fences"
+    },
+    {
+      "anchor": "lease_generation=lease_generation+1,lease_owner=NULL,lease_until=NULL,current_attempt_id=NULL,\n                   next_attempt_at=NULL,last_outcome=? WHERE notification_id=?",
+      "baseline": {
+        "command_argv": [
+          "/tmp/p7-cp03-bounded/venv/bin/python",
+          "scripts/parallel/p7_alerts_notifications/run_tests.py",
+          "--junit",
+          "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/r1_suppression_lease_generation_fence_bypass-baseline.junit.xml",
+          "--junit-suite",
+          "p7_alerts_notifications.cp03_mutation_r1_suppression_lease_generation_fence_bypass_baseline",
+          "--test",
+          "test_cp03_r1.CP03R1FiniteCorrectionTests.test_R1_04_pre_dispatch_revocation_closes_fences_and_preserves_attempt_history"
+        ],
+        "command_shell_display": "PYTHONDONTWRITEBYTECODE=1 /tmp/p7-cp03-bounded/venv/bin/python scripts/parallel/p7_alerts_notifications/run_tests.py --junit /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/r1_suppression_lease_generation_fence_bypass-baseline.junit.xml --junit-suite p7_alerts_notifications.cp03_mutation_r1_suppression_lease_generation_fence_bypass_baseline --test test_cp03_r1.CP03R1FiniteCorrectionTests.test_R1_04_pre_dispatch_revocation_closes_fences_and_preserves_attempt_history",
+        "junit": {
+          "bytes": 407,
+          "case_ids": [
+            "test_R1_04_pre_dispatch_revocation_closes_fences_and_preserves_attempt_history"
+          ],
+          "error_types": [],
+          "errors": 0,
+          "failure_types": [],
+          "failures": 0,
+          "sha256": "fdc41b6e6c3ba412553c0e7189fd6312cd34bf28f5bce47647333e4e76b1ebc6",
+          "skipped": 0,
+          "tests": 1
+        },
+        "process_exit_code": 0,
+        "stderr": {
+          "bytes": 0,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/r1_suppression_lease_generation_fence_bypass-baseline.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 994,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/r1_suppression_lease_generation_fence_bypass-baseline.stdout.txt",
+          "sha256": "75c01c363912b8542a2189433c3a38b689d5693c93de33a90f3d150b40e7c995"
+        }
+      },
+      "intended_assertion": "R1-04 revocation atomically increments the worker fencing generation",
+      "mutant": {
+        "command_argv": [
+          "/tmp/p7-cp03-bounded/venv/bin/python",
+          "scripts/parallel/p7_alerts_notifications/run_tests.py",
+          "--junit",
+          "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/r1_suppression_lease_generation_fence_bypass-mutant.junit.xml",
+          "--junit-suite",
+          "p7_alerts_notifications.cp03_mutation_r1_suppression_lease_generation_fence_bypass_mutant",
+          "--test",
+          "test_cp03_r1.CP03R1FiniteCorrectionTests.test_R1_04_pre_dispatch_revocation_closes_fences_and_preserves_attempt_history"
+        ],
+        "command_shell_display": "PYTHONDONTWRITEBYTECODE=1 /tmp/p7-cp03-bounded/venv/bin/python scripts/parallel/p7_alerts_notifications/run_tests.py --junit /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/r1_suppression_lease_generation_fence_bypass-mutant.junit.xml --junit-suite p7_alerts_notifications.cp03_mutation_r1_suppression_lease_generation_fence_bypass_mutant --test test_cp03_r1.CP03R1FiniteCorrectionTests.test_R1_04_pre_dispatch_revocation_closes_fences_and_preserves_attempt_history",
+        "junit": {
+          "bytes": 1268,
+          "case_ids": [
+            "test_R1_04_pre_dispatch_revocation_closes_fences_and_preserves_attempt_history"
+          ],
+          "error_types": [],
+          "errors": 0,
+          "failure_types": [
+            "AssertionError"
+          ],
+          "failures": 1,
+          "sha256": "38d07baf7e333e1431e59811d6cb0b5ceea807e4ee2c1f950d3161386f6bce1a",
+          "skipped": 0,
+          "tests": 1
+        },
+        "process_exit_code": 1,
+        "stderr": {
+          "bytes": 0,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/r1_suppression_lease_generation_fence_bypass-mutant.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 1754,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/r1_suppression_lease_generation_fence_bypass-mutant.stdout.txt",
+          "sha256": "b8e4f47012d2f241d37b565ba808aea5b9aec728e4f0a1a686332378d77688f7"
+        }
+      },
+      "mutant_source_sha256": "a08c96f7d142703986026730c744cce08758d2c0760ae55024088e9490c67457",
+      "name": "r1_suppression_lease_generation_fence_bypass",
+      "original_source_sha256": "c808190891ce564f3e73e3275e1daa19d1cf1e05422cfe1fdf41742de32118a1",
+      "replacement": "lease_generation=lease_generation,lease_owner=NULL,lease_until=NULL,current_attempt_id=NULL,\n                   next_attempt_at=NULL,last_outcome=? WHERE notification_id=?",
+      "restored": {
+        "command_argv": [
+          "/tmp/p7-cp03-bounded/venv/bin/python",
+          "scripts/parallel/p7_alerts_notifications/run_tests.py",
+          "--junit",
+          "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/r1_suppression_lease_generation_fence_bypass-restored.junit.xml",
+          "--junit-suite",
+          "p7_alerts_notifications.cp03_mutation_r1_suppression_lease_generation_fence_bypass_restored",
+          "--test",
+          "test_cp03_r1.CP03R1FiniteCorrectionTests.test_R1_04_pre_dispatch_revocation_closes_fences_and_preserves_attempt_history"
+        ],
+        "command_shell_display": "PYTHONDONTWRITEBYTECODE=1 /tmp/p7-cp03-bounded/venv/bin/python scripts/parallel/p7_alerts_notifications/run_tests.py --junit /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/r1_suppression_lease_generation_fence_bypass-restored.junit.xml --junit-suite p7_alerts_notifications.cp03_mutation_r1_suppression_lease_generation_fence_bypass_restored --test test_cp03_r1.CP03R1FiniteCorrectionTests.test_R1_04_pre_dispatch_revocation_closes_fences_and_preserves_attempt_history",
+        "junit": {
+          "bytes": 407,
+          "case_ids": [
+            "test_R1_04_pre_dispatch_revocation_closes_fences_and_preserves_attempt_history"
+          ],
+          "error_types": [],
+          "errors": 0,
+          "failure_types": [],
+          "failures": 0,
+          "sha256": "5d32a0d2e25c55543c08b54500749273939dc8aada4ab4a8b9a9e84f4c624246",
+          "skipped": 0,
+          "tests": 1
+        },
+        "process_exit_code": 0,
+        "stderr": {
+          "bytes": 0,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/r1_suppression_lease_generation_fence_bypass-restored.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 994,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/r1_suppression_lease_generation_fence_bypass-restored.stdout.txt",
+          "sha256": "67331ce1e4ea09181e9dc108fab2aa5fa5a136e6a73cc985cc5242ae3aa25fc8"
+        }
+      },
+      "restored_source_sha256": "c808190891ce564f3e73e3275e1daa19d1cf1e05422cfe1fdf41742de32118a1",
+      "status": "PASS_CAUSAL_ASSERTION_ONLY_AND_EXACT_RESTORE",
+      "target_node": "test_cp03_r1.CP03R1FiniteCorrectionTests.test_R1_04_pre_dispatch_revocation_closes_fences_and_preserves_attempt_history"
+    },
+    {
+      "anchor": "if not any(\"read_notifications\" in json.loads(row[\"permissions_json\"]) for row in rows):\n            raise RecipientError(\"recipient read authorization is unavailable\")",
+      "baseline": {
+        "command_argv": [
+          "/tmp/p7-cp03-bounded/venv/bin/python",
+          "scripts/parallel/p7_alerts_notifications/run_tests.py",
+          "--junit",
+          "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/r1_recipient_read_grant_bypass-baseline.junit.xml",
+          "--junit-suite",
+          "p7_alerts_notifications.cp03_mutation_r1_recipient_read_grant_bypass_baseline",
+          "--test",
+          "test_cp03_r1.CP03R1FiniteCorrectionTests.test_R1_05_recipient_reads_require_active_grant_scope_and_exact_recipient_binding"
+        ],
+        "command_shell_display": "PYTHONDONTWRITEBYTECODE=1 /tmp/p7-cp03-bounded/venv/bin/python scripts/parallel/p7_alerts_notifications/run_tests.py --junit /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/r1_recipient_read_grant_bypass-baseline.junit.xml --junit-suite p7_alerts_notifications.cp03_mutation_r1_recipient_read_grant_bypass_baseline --test test_cp03_r1.CP03R1FiniteCorrectionTests.test_R1_05_recipient_reads_require_active_grant_scope_and_exact_recipient_binding",
+        "junit": {
+          "bytes": 396,
+          "case_ids": [
+            "test_R1_05_recipient_reads_require_active_grant_scope_and_exact_recipient_binding"
+          ],
+          "error_types": [],
+          "errors": 0,
+          "failure_types": [],
+          "failures": 0,
+          "sha256": "89cf0ee5a40c5e36bd4dbd1bbac4b3c2622fb6301312534618275fe0807d517f",
+          "skipped": 0,
+          "tests": 1
+        },
+        "process_exit_code": 0,
+        "stderr": {
+          "bytes": 0,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/r1_recipient_read_grant_bypass-baseline.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 989,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/r1_recipient_read_grant_bypass-baseline.stdout.txt",
+          "sha256": "a1157ffdd3419e186c013dff7400cc5b382736559a7be48d7c933cb971f850c4"
+        }
+      },
+      "intended_assertion": "R1-05 a separate active principal/recipient read grant is mandatory",
+      "mutant": {
+        "command_argv": [
+          "/tmp/p7-cp03-bounded/venv/bin/python",
+          "scripts/parallel/p7_alerts_notifications/run_tests.py",
+          "--junit",
+          "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/r1_recipient_read_grant_bypass-mutant.junit.xml",
+          "--junit-suite",
+          "p7_alerts_notifications.cp03_mutation_r1_recipient_read_grant_bypass_mutant",
+          "--test",
+          "test_cp03_r1.CP03R1FiniteCorrectionTests.test_R1_05_recipient_reads_require_active_grant_scope_and_exact_recipient_binding"
+        ],
+        "command_shell_display": "PYTHONDONTWRITEBYTECODE=1 /tmp/p7-cp03-bounded/venv/bin/python scripts/parallel/p7_alerts_notifications/run_tests.py --junit /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/r1_recipient_read_grant_bypass-mutant.junit.xml --junit-suite p7_alerts_notifications.cp03_mutation_r1_recipient_read_grant_bypass_mutant --test test_cp03_r1.CP03R1FiniteCorrectionTests.test_R1_05_recipient_reads_require_active_grant_scope_and_exact_recipient_binding",
+        "junit": {
+          "bytes": 1289,
+          "case_ids": [
+            "test_R1_05_recipient_reads_require_active_grant_scope_and_exact_recipient_binding"
+          ],
+          "error_types": [],
+          "errors": 0,
+          "failure_types": [
+            "AssertionError"
+          ],
+          "failures": 1,
+          "sha256": "7ccd47b38dccb2c373c1a661f3e60f3950f0568a5000d3e14cb0e44cae0a1894",
+          "skipped": 0,
+          "tests": 1
+        },
+        "process_exit_code": 1,
+        "stderr": {
+          "bytes": 0,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/r1_recipient_read_grant_bypass-mutant.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 1771,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/r1_recipient_read_grant_bypass-mutant.stdout.txt",
+          "sha256": "d4465b47c5e679d543309f942428882f8af5b6a8f15640a92b55f48ff1f94f5b"
+        }
+      },
+      "mutant_source_sha256": "4125a668580c1f437e25a1a19e888c554e94769945dcf2988f3d23e6a2246f90",
+      "name": "r1_recipient_read_grant_bypass",
+      "original_source_sha256": "c808190891ce564f3e73e3275e1daa19d1cf1e05422cfe1fdf41742de32118a1",
+      "replacement": "if False:\n            raise RecipientError(\"recipient read authorization is unavailable\")",
+      "restored": {
+        "command_argv": [
+          "/tmp/p7-cp03-bounded/venv/bin/python",
+          "scripts/parallel/p7_alerts_notifications/run_tests.py",
+          "--junit",
+          "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/r1_recipient_read_grant_bypass-restored.junit.xml",
+          "--junit-suite",
+          "p7_alerts_notifications.cp03_mutation_r1_recipient_read_grant_bypass_restored",
+          "--test",
+          "test_cp03_r1.CP03R1FiniteCorrectionTests.test_R1_05_recipient_reads_require_active_grant_scope_and_exact_recipient_binding"
+        ],
+        "command_shell_display": "PYTHONDONTWRITEBYTECODE=1 /tmp/p7-cp03-bounded/venv/bin/python scripts/parallel/p7_alerts_notifications/run_tests.py --junit /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/r1_recipient_read_grant_bypass-restored.junit.xml --junit-suite p7_alerts_notifications.cp03_mutation_r1_recipient_read_grant_bypass_restored --test test_cp03_r1.CP03R1FiniteCorrectionTests.test_R1_05_recipient_reads_require_active_grant_scope_and_exact_recipient_binding",
+        "junit": {
+          "bytes": 396,
+          "case_ids": [
+            "test_R1_05_recipient_reads_require_active_grant_scope_and_exact_recipient_binding"
+          ],
+          "error_types": [],
+          "errors": 0,
+          "failure_types": [],
+          "failures": 0,
+          "sha256": "73e3a88d7f2268e4dc0bd1eb76e0ca9b78ccee5970bb278028f1bdbeb3905139",
+          "skipped": 0,
+          "tests": 1
+        },
+        "process_exit_code": 0,
+        "stderr": {
+          "bytes": 0,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/r1_recipient_read_grant_bypass-restored.stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 989,
+          "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/r1_recipient_read_grant_bypass-restored.stdout.txt",
+          "sha256": "3c9047d3163ef4c4cf448e4bc70a63ffe56946da89ad20bb1157a13277144729"
+        }
+      },
+      "restored_source_sha256": "c808190891ce564f3e73e3275e1daa19d1cf1e05422cfe1fdf41742de32118a1",
+      "status": "PASS_CAUSAL_ASSERTION_ONLY_AND_EXACT_RESTORE",
+      "target_node": "test_cp03_r1.CP03R1FiniteCorrectionTests.test_R1_05_recipient_reads_require_active_grant_scope_and_exact_recipient_binding"
+    }
+  ],
+  "campaigns_passed": 11,
+  "overall_status": "PASS",
+  "runtime_python_executable": "/tmp/p7-cp03-bounded/venv/bin/python",
+  "runtime_python_version": "3.11.2",
+  "schema": "p7-cp03-causal-mutation-report/1",
+  "source_path": "scripts/parallel/p7_alerts_notifications/cp03_outbox.py",
+  "source_sha256_after_all_restores": "c808190891ce564f3e73e3275e1daa19d1cf1e05422cfe1fdf41742de32118a1"
+}

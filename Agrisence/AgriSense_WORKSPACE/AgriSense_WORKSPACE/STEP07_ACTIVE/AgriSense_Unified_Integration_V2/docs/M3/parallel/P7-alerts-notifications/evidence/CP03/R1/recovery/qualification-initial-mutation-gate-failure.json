@@ -1,0 +1,200 @@
+{
+  "mutation_result": {
+    "campaigns": null,
+    "command_argv": [
+      "/tmp/p7-cp03-bounded/venv/bin/python",
+      "scripts/parallel/p7_alerts_notifications/cp03_mutation_probe.py",
+      "--python",
+      "/tmp/p7-cp03-bounded/venv/bin/python",
+      "--evidence",
+      "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations"
+    ],
+    "exit_code": 1,
+    "overall_status": null,
+    "passed": null,
+    "qualified": false,
+    "report_path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/mutations/mutation-report.json",
+    "report_sha256": null,
+    "stderr": {
+      "bytes": 2199,
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/execution/cp03-r1-eleven-mutation-campaigns.stderr.txt",
+      "sha256": "09188e090eafb721383687a01d54105c29925abf9b4866a686e1c5430fef1e08"
+    },
+    "stdout": {
+      "bytes": 0,
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/execution/cp03-r1-eleven-mutation-campaigns.stdout.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "recorded_at_utc": "2026-12-15T09:46:45Z",
+  "runtime": {
+    "approved_rfc8785_wheel_sha256": "520d690b448ecf0703691c76e1a34a24ddcd4fc5bc41d589cb7c58ec651bcd48",
+    "bytecode_writes_disabled": true,
+    "implementation": "CPython",
+    "openssl": "OpenSSL 3.0.20 7 Apr 2026",
+    "platform": "Linux-6.1.158+-x86_64-with-glibc2.36",
+    "python": "3.11.2",
+    "python_executable": "/tmp/p7-cp03-bounded/venv/bin/python",
+    "rfc8785": "0.1.4",
+    "rfc8785_module": "/tmp/p7-cp03-bounded/venv/lib/python3.11/site-packages/rfc8785/__init__.py",
+    "sqlite": "3.40.1",
+    "wheel_installation_note": "The exact approved wheel was hash-verified and installed offline into the private /tmp/p7-cp03-bounded/venv during preflight; no global installation or repository dependency change."
+  },
+  "schema": "p7-cp03-r1-qualification/1",
+  "source_hashes_before": [
+    {
+      "bytes": 144302,
+      "path": "scripts/parallel/p7_alerts_notifications/cp03_outbox.py",
+      "sha256": "c808190891ce564f3e73e3275e1daa19d1cf1e05422cfe1fdf41742de32118a1"
+    },
+    {
+      "bytes": 13941,
+      "path": "scripts/parallel/p7_alerts_notifications/cp03_mutation_probe.py",
+      "sha256": "d0874dd2bf1d396bed26fda035bf862ded3ad4ba4aa3850c881cf90c83d31ca4"
+    },
+    {
+      "bytes": 14396,
+      "path": "scripts/parallel/p7_alerts_notifications/cp03_qualification.py",
+      "sha256": "9bf0e46ea89f1a40aee8d09a55adec4034d1aadc46d9fc675e2f04c7c40caa7f"
+    },
+    {
+      "bytes": 8920,
+      "path": "scripts/parallel/p7_alerts_notifications/run_tests.py",
+      "sha256": "d5d1ed41d27b706ab171cd5fe76b095d7dc2a12df52ccaaa2ee544fbb3f835a1"
+    },
+    {
+      "bytes": 37815,
+      "path": "tests/parallel/p7_alerts_notifications/test_cp03_outbox.py",
+      "sha256": "0a6938e15611672193db973e4fd0ac93dacee1a80884533ee14cb103eb28da16"
+    },
+    {
+      "bytes": 40564,
+      "path": "tests/parallel/p7_alerts_notifications/test_cp03_r1.py",
+      "sha256": "04567c93da15197a9c82307f82d3df11dd8b747a25b7a959f792bd42d9f9257b"
+    },
+    {
+      "bytes": 97539,
+      "path": "scripts/parallel/p7_alerts_notifications/cp02_lifecycle.py",
+      "sha256": "8a215cdbb954a890e4dbd20a5866260157ec7bd37c6cca9f79b727d87c36e589"
+    },
+    {
+      "bytes": 25872,
+      "path": "scripts/parallel/p7_alerts_notifications/r1_seams.py",
+      "sha256": "d4b6b3db581c94e5a3168fd4b19dbb6b23b9615501f5aa9c7210479d71fba9cc"
+    }
+  ],
+  "status": "FAILED_CAUSAL_MUTATION_GATE",
+  "suite_results": [
+    {
+      "command_argv": [
+        "/tmp/p7-cp03-bounded/venv/bin/python",
+        "scripts/parallel/p7_alerts_notifications/run_tests.py",
+        "--group",
+        "cp03_controls",
+        "--junit",
+        "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/execution/cp03-r1-regression-cp03-controls-32.junit.xml",
+        "--junit-suite",
+        "p7_alerts_notifications.cp03_cp03-r1-regression-cp03-controls-32"
+      ],
+      "command_shell_display": "PYTHONDONTWRITEBYTECODE=1 /tmp/p7-cp03-bounded/venv/bin/python scripts/parallel/p7_alerts_notifications/run_tests.py --group cp03_controls --junit /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/execution/cp03-r1-regression-cp03-controls-32.junit.xml --junit-suite p7_alerts_notifications.cp03_cp03-r1-regression-cp03-controls-32",
+      "exit_code": 0,
+      "expected_tests": 32,
+      "group": "cp03_controls",
+      "junit": {
+        "bytes": 5658,
+        "errors": 0,
+        "failures": 0,
+        "sha256": "9319dc1fe76fa5454ae953f9f07a89193f883fbbd881cc40d35bfd7724c69e4c",
+        "skipped": 0,
+        "tests": 32
+      },
+      "junit_path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/execution/cp03-r1-regression-cp03-controls-32.junit.xml",
+      "name": "cp03-r1-regression-cp03-controls-32",
+      "passed": true,
+      "stderr": {
+        "bytes": 0,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/execution/cp03-r1-regression-cp03-controls-32.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 6626,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/execution/cp03-r1-regression-cp03-controls-32.stdout.txt",
+        "sha256": "5fd692e01d876cce96dc7d3c5b3b3c9312356242ff85e44092143191a67994ef"
+      }
+    },
+    {
+      "command_argv": [
+        "/tmp/p7-cp03-bounded/venv/bin/python",
+        "scripts/parallel/p7_alerts_notifications/run_tests.py",
+        "--group",
+        "cp01_cp02_preserved",
+        "--junit",
+        "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/execution/cp03-r1-regression-cp01-cp02-preserved-72.junit.xml",
+        "--junit-suite",
+        "p7_alerts_notifications.cp03_cp03-r1-regression-cp01-cp02-preserved-72"
+      ],
+      "command_shell_display": "PYTHONDONTWRITEBYTECODE=1 /tmp/p7-cp03-bounded/venv/bin/python scripts/parallel/p7_alerts_notifications/run_tests.py --group cp01_cp02_preserved --junit /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/execution/cp03-r1-regression-cp01-cp02-preserved-72.junit.xml --junit-suite p7_alerts_notifications.cp03_cp03-r1-regression-cp01-cp02-preserved-72",
+      "exit_code": 0,
+      "expected_tests": 72,
+      "group": "cp01_cp02_preserved",
+      "junit": {
+        "bytes": 11526,
+        "errors": 0,
+        "failures": 0,
+        "sha256": "6c21922f8d436e47da31095cbd980b9d24dd84d84db85444c8600ce052ed2c29",
+        "skipped": 0,
+        "tests": 72
+      },
+      "junit_path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/execution/cp03-r1-regression-cp01-cp02-preserved-72.junit.xml",
+      "name": "cp03-r1-regression-cp01-cp02-preserved-72",
+      "passed": true,
+      "stderr": {
+        "bytes": 0,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/execution/cp03-r1-regression-cp01-cp02-preserved-72.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 12492,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/execution/cp03-r1-regression-cp01-cp02-preserved-72.stdout.txt",
+        "sha256": "0b76a76c21eefa3deb4cdd5882eb249f811440cf4e382f1a1e59654bb21fb4cd"
+      }
+    },
+    {
+      "command_argv": [
+        "/tmp/p7-cp03-bounded/venv/bin/python",
+        "scripts/parallel/p7_alerts_notifications/run_tests.py",
+        "--group",
+        "cp03_r1_controls",
+        "--junit",
+        "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/execution/cp03-r1-controls.junit.xml",
+        "--junit-suite",
+        "p7_alerts_notifications.cp03_cp03-r1-controls"
+      ],
+      "command_shell_display": "PYTHONDONTWRITEBYTECODE=1 /tmp/p7-cp03-bounded/venv/bin/python scripts/parallel/p7_alerts_notifications/run_tests.py --group cp03_r1_controls --junit /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/execution/cp03-r1-controls.junit.xml --junit-suite p7_alerts_notifications.cp03_cp03-r1-controls",
+      "exit_code": 0,
+      "expected_tests": 10,
+      "group": "cp03_r1_controls",
+      "junit": {
+        "bytes": 1974,
+        "errors": 0,
+        "failures": 0,
+        "sha256": "443d4dabf9977160b5171a47313c96d79818b71ee94bef6845f0378a7903108a",
+        "skipped": 0,
+        "tests": 10
+      },
+      "junit_path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/execution/cp03-r1-controls.junit.xml",
+      "name": "cp03-r1-controls",
+      "passed": true,
+      "stderr": {
+        "bytes": 0,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/execution/cp03-r1-controls.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 2683,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/R1/execution/cp03-r1-controls.stdout.txt",
+        "sha256": "2fb5e9e45b4f30b16ebc5d255e414653838835b424a9f80b821b7bc8ef11958a"
+      }
+    }
+  ]
+}

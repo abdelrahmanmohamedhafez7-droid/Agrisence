@@ -1,0 +1,24 @@
+P7_TEST_MODE=single-node:test_cp03_outbox.CP03OutboxControlTests.test_C07_unregistered_authorization_cannot_create_deliverable_notifications
+PYTHON=/tmp/p7-cp03-bounded/venv/bin/python
+PYTHON_VERSION=3.11.2
+TEST_ROOT=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications
+JUNIT=/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/mutations/recipient_authorization_bypass-mutant.junit.xml
+test_C07_unregistered_authorization_cannot_create_deliverable_notifications (test_cp03_outbox.CP03OutboxControlTests.test_C07_unregistered_authorization_cannot_create_deliverable_notifications) ... FAIL
+
+======================================================================
+FAIL: test_C07_unregistered_authorization_cannot_create_deliverable_notifications (test_cp03_outbox.CP03OutboxControlTests.test_C07_unregistered_authorization_cannot_create_deliverable_notifications)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p7_alerts_notifications/test_cp03_outbox.py", line 261, in test_C07_unregistered_authorization_cannot_create_deliverable_notifications
+    self.assertEqual(result.notification_count, 0)
+AssertionError: 1 != 0
+
+----------------------------------------------------------------------
+Ran 1 test in 0.017s
+
+FAILED (failures=1)
+NODE_COUNT=1
+FAILURES=1
+ERRORS=0
+SKIPPED=0
+EXIT_CODE=1

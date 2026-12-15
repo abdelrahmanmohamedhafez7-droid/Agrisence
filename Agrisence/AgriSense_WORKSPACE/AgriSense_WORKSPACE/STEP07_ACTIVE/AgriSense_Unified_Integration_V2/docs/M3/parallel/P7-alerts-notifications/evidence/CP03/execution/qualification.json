@@ -1,0 +1,283 @@
+{
+  "cp02_acceptance_record": "docs/M3/parallel/P7-alerts-notifications/evidence/CP02/INDEPENDENT_CENTRAL_ACCEPTANCE.json",
+  "historical_cp02_results_reused_for_acceptance_record_only": false,
+  "mutation_result": {
+    "campaigns": 6,
+    "command_argv": [
+      "/tmp/p7-cp03-bounded/venv/bin/python",
+      "scripts/parallel/p7_alerts_notifications/cp03_mutation_probe.py",
+      "--python",
+      "/tmp/p7-cp03-bounded/venv/bin/python",
+      "--evidence",
+      "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/mutations"
+    ],
+    "exit_code": 0,
+    "overall_status": "PASS",
+    "passed": 6,
+    "qualified": true,
+    "report_path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/mutations/mutation-report.json",
+    "report_sha256": "3f9203dd3b9349dc4db2b886c83e2a58cee384d8a878dc9ecf9b1d48cd0cad8f",
+    "stderr": {
+      "bytes": 0,
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/execution/cp03-six-mutation-campaigns.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout": {
+      "bytes": 249,
+      "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/execution/cp03-six-mutation-campaigns.stdout.txt",
+      "sha256": "1289fa863b74cdb4c05ed730bc6d110353f41caec9d98dcf4ddf39aa9ea34699"
+    }
+  },
+  "recorded_at_utc": "2026-12-15T09:08:39Z",
+  "runtime": {
+    "approved_rfc8785_wheel_sha256": "520d690b448ecf0703691c76e1a34a24ddcd4fc5bc41d589cb7c58ec651bcd48",
+    "bytecode_writes_disabled": true,
+    "implementation": "CPython",
+    "openssl": "OpenSSL 3.0.20 7 Apr 2026",
+    "platform": "Linux-6.1.158+-x86_64-with-glibc2.36",
+    "python": "3.11.2",
+    "python_executable": "/tmp/p7-cp03-bounded/venv/bin/python",
+    "rfc8785": "0.1.4",
+    "rfc8785_module": "/tmp/p7-cp03-bounded/venv/lib/python3.11/site-packages/rfc8785/__init__.py",
+    "sqlite": "3.40.1",
+    "wheel_installation_note": "The exact approved wheel was hash-verified and installed offline into the private /tmp/p7-cp03-bounded/venv during preflight; no global installation or repository dependency change."
+  },
+  "schema": "p7-cp03-qualification/1",
+  "scope_boundary": {
+    "cp04_indicators_started": false,
+    "cross_database_atomicity_claimed": false,
+    "exactly_once_provider_delivery_claimed": false,
+    "external_provider_or_network_calls": false,
+    "independent_central_cp03_acceptance": "PENDING",
+    "isolated_disposable_sqlite_only": true,
+    "live_notification_or_physical_effect": false,
+    "production_principal_or_recipient_authority": false,
+    "production_worker_scheduler_or_route": false
+  },
+  "source_hashes_after_final_combined_run": [
+    {
+      "bytes": 97075,
+      "path": "scripts/parallel/p7_alerts_notifications/cp03_outbox.py",
+      "sha256": "ec24cf4094c34df0081c24826a6c73fa1a7de516a56481da46a859961894a0f3"
+    },
+    {
+      "bytes": 11112,
+      "path": "scripts/parallel/p7_alerts_notifications/cp03_mutation_probe.py",
+      "sha256": "66a984ab12786236b2f28dd35a6f32b7965436e4e8daecb0672ea2a14164909d"
+    },
+    {
+      "bytes": 12819,
+      "path": "scripts/parallel/p7_alerts_notifications/cp03_qualification.py",
+      "sha256": "fe7e3b45c22d336a66b9b30ab555556b66e037ac1a91d8f069751b6fca221fae"
+    },
+    {
+      "bytes": 8710,
+      "path": "scripts/parallel/p7_alerts_notifications/run_tests.py",
+      "sha256": "673f0bdf9314d93d65c632a9b7dc7e17dc380ec6a566bbe23ccefe21154c99cb"
+    },
+    {
+      "bytes": 37206,
+      "path": "tests/parallel/p7_alerts_notifications/test_cp03_outbox.py",
+      "sha256": "98b9cfeca27c7caedb7d54b2c09d169d95f2411a0a4567df35eab78f38e049a3"
+    },
+    {
+      "bytes": 97539,
+      "path": "scripts/parallel/p7_alerts_notifications/cp02_lifecycle.py",
+      "sha256": "8a215cdbb954a890e4dbd20a5866260157ec7bd37c6cca9f79b727d87c36e589"
+    },
+    {
+      "bytes": 25872,
+      "path": "scripts/parallel/p7_alerts_notifications/r1_seams.py",
+      "sha256": "d4b6b3db581c94e5a3168fd4b19dbb6b23b9615501f5aa9c7210479d71fba9cc"
+    }
+  ],
+  "source_hashes_after_mutation_restore": [
+    {
+      "bytes": 97075,
+      "path": "scripts/parallel/p7_alerts_notifications/cp03_outbox.py",
+      "sha256": "ec24cf4094c34df0081c24826a6c73fa1a7de516a56481da46a859961894a0f3"
+    },
+    {
+      "bytes": 11112,
+      "path": "scripts/parallel/p7_alerts_notifications/cp03_mutation_probe.py",
+      "sha256": "66a984ab12786236b2f28dd35a6f32b7965436e4e8daecb0672ea2a14164909d"
+    },
+    {
+      "bytes": 12819,
+      "path": "scripts/parallel/p7_alerts_notifications/cp03_qualification.py",
+      "sha256": "fe7e3b45c22d336a66b9b30ab555556b66e037ac1a91d8f069751b6fca221fae"
+    },
+    {
+      "bytes": 8710,
+      "path": "scripts/parallel/p7_alerts_notifications/run_tests.py",
+      "sha256": "673f0bdf9314d93d65c632a9b7dc7e17dc380ec6a566bbe23ccefe21154c99cb"
+    },
+    {
+      "bytes": 37206,
+      "path": "tests/parallel/p7_alerts_notifications/test_cp03_outbox.py",
+      "sha256": "98b9cfeca27c7caedb7d54b2c09d169d95f2411a0a4567df35eab78f38e049a3"
+    },
+    {
+      "bytes": 97539,
+      "path": "scripts/parallel/p7_alerts_notifications/cp02_lifecycle.py",
+      "sha256": "8a215cdbb954a890e4dbd20a5866260157ec7bd37c6cca9f79b727d87c36e589"
+    },
+    {
+      "bytes": 25872,
+      "path": "scripts/parallel/p7_alerts_notifications/r1_seams.py",
+      "sha256": "d4b6b3db581c94e5a3168fd4b19dbb6b23b9615501f5aa9c7210479d71fba9cc"
+    }
+  ],
+  "source_hashes_before": [
+    {
+      "bytes": 97075,
+      "path": "scripts/parallel/p7_alerts_notifications/cp03_outbox.py",
+      "sha256": "ec24cf4094c34df0081c24826a6c73fa1a7de516a56481da46a859961894a0f3"
+    },
+    {
+      "bytes": 11112,
+      "path": "scripts/parallel/p7_alerts_notifications/cp03_mutation_probe.py",
+      "sha256": "66a984ab12786236b2f28dd35a6f32b7965436e4e8daecb0672ea2a14164909d"
+    },
+    {
+      "bytes": 12819,
+      "path": "scripts/parallel/p7_alerts_notifications/cp03_qualification.py",
+      "sha256": "fe7e3b45c22d336a66b9b30ab555556b66e037ac1a91d8f069751b6fca221fae"
+    },
+    {
+      "bytes": 8710,
+      "path": "scripts/parallel/p7_alerts_notifications/run_tests.py",
+      "sha256": "673f0bdf9314d93d65c632a9b7dc7e17dc380ec6a566bbe23ccefe21154c99cb"
+    },
+    {
+      "bytes": 37206,
+      "path": "tests/parallel/p7_alerts_notifications/test_cp03_outbox.py",
+      "sha256": "98b9cfeca27c7caedb7d54b2c09d169d95f2411a0a4567df35eab78f38e049a3"
+    },
+    {
+      "bytes": 97539,
+      "path": "scripts/parallel/p7_alerts_notifications/cp02_lifecycle.py",
+      "sha256": "8a215cdbb954a890e4dbd20a5866260157ec7bd37c6cca9f79b727d87c36e589"
+    },
+    {
+      "bytes": 25872,
+      "path": "scripts/parallel/p7_alerts_notifications/r1_seams.py",
+      "sha256": "d4b6b3db581c94e5a3168fd4b19dbb6b23b9615501f5aa9c7210479d71fba9cc"
+    }
+  ],
+  "source_identity_match": true,
+  "status": "CP03_BOUNDED_SYNTHETIC_QUALIFICATION_PASS_PENDING_INDEPENDENT_REVIEW",
+  "suite_results": [
+    {
+      "command_argv": [
+        "/tmp/p7-cp03-bounded/venv/bin/python",
+        "scripts/parallel/p7_alerts_notifications/run_tests.py",
+        "--group",
+        "cp03_controls",
+        "--junit",
+        "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/execution/cp03-controls-32.junit.xml",
+        "--junit-suite",
+        "p7_alerts_notifications.cp03_cp03-controls-32"
+      ],
+      "command_shell_display": "PYTHONDONTWRITEBYTECODE=1 /tmp/p7-cp03-bounded/venv/bin/python scripts/parallel/p7_alerts_notifications/run_tests.py --group cp03_controls --junit /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/execution/cp03-controls-32.junit.xml --junit-suite p7_alerts_notifications.cp03_cp03-controls-32",
+      "exit_code": 0,
+      "expected_tests": 32,
+      "group": "cp03_controls",
+      "junit": {
+        "bytes": 5639,
+        "errors": 0,
+        "failures": 0,
+        "sha256": "a5b92185552e6f6bb5b9cfdd4599d7d1352fef17615e2c3241d41e39f366a5df",
+        "skipped": 0,
+        "tests": 32
+      },
+      "junit_path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/execution/cp03-controls-32.junit.xml",
+      "name": "cp03-controls-32",
+      "passed": true,
+      "stderr": {
+        "bytes": 0,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/execution/cp03-controls-32.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 6604,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/execution/cp03-controls-32.stdout.txt",
+        "sha256": "e459b949f5fe2e4d1b3749c9c16f9cae4f73966514bc020a4731b04acd4b67a4"
+      }
+    },
+    {
+      "command_argv": [
+        "/tmp/p7-cp03-bounded/venv/bin/python",
+        "scripts/parallel/p7_alerts_notifications/run_tests.py",
+        "--group",
+        "cp01_cp02_preserved",
+        "--junit",
+        "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/execution/cp01-cp02-preserved-72.junit.xml",
+        "--junit-suite",
+        "p7_alerts_notifications.cp03_cp01-cp02-preserved-72"
+      ],
+      "command_shell_display": "PYTHONDONTWRITEBYTECODE=1 /tmp/p7-cp03-bounded/venv/bin/python scripts/parallel/p7_alerts_notifications/run_tests.py --group cp01_cp02_preserved --junit /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/execution/cp01-cp02-preserved-72.junit.xml --junit-suite p7_alerts_notifications.cp03_cp01-cp02-preserved-72",
+      "exit_code": 0,
+      "expected_tests": 72,
+      "group": "cp01_cp02_preserved",
+      "junit": {
+        "bytes": 11507,
+        "errors": 0,
+        "failures": 0,
+        "sha256": "755e2b31ea458bf96e8def5479462fbfb92f7daf878dd02c3ed9e69345c09a13",
+        "skipped": 0,
+        "tests": 72
+      },
+      "junit_path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/execution/cp01-cp02-preserved-72.junit.xml",
+      "name": "cp01-cp02-preserved-72",
+      "passed": true,
+      "stderr": {
+        "bytes": 0,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/execution/cp01-cp02-preserved-72.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 12470,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/execution/cp01-cp02-preserved-72.stdout.txt",
+        "sha256": "825fed2699df014537a79e42434595b291d64574cfc3efd975222d7344652fe8"
+      }
+    },
+    {
+      "command_argv": [
+        "/tmp/p7-cp03-bounded/venv/bin/python",
+        "scripts/parallel/p7_alerts_notifications/run_tests.py",
+        "--group",
+        "complete",
+        "--junit",
+        "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/execution/combined-complete-104.junit.xml",
+        "--junit-suite",
+        "p7_alerts_notifications.cp03_combined-complete-104"
+      ],
+      "command_shell_display": "PYTHONDONTWRITEBYTECODE=1 /tmp/p7-cp03-bounded/venv/bin/python scripts/parallel/p7_alerts_notifications/run_tests.py --group complete --junit /home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P7-alerts-notifications/evidence/CP03/execution/combined-complete-104.junit.xml --junit-suite p7_alerts_notifications.cp03_combined-complete-104",
+      "exit_code": 0,
+      "expected_tests": 104,
+      "group": "complete",
+      "junit": {
+        "bytes": 16966,
+        "errors": 0,
+        "failures": 0,
+        "sha256": "673dd54a9cb3356ecc15c4098398b2188a1d0fa047baaefba6612309af8a7aef",
+        "skipped": 0,
+        "tests": 104
+      },
+      "junit_path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/execution/combined-complete-104.junit.xml",
+      "name": "combined-complete-104",
+      "passed": true,
+      "stderr": {
+        "bytes": 0,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/execution/combined-complete-104.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 18436,
+        "path": "docs/M3/parallel/P7-alerts-notifications/evidence/CP03/execution/combined-complete-104.stdout.txt",
+        "sha256": "f52f59523f2b8c2d614d4c96468d4b0f7dfaf1684c4d647a1db8641375735482"
+      }
+    }
+  ]
+}
