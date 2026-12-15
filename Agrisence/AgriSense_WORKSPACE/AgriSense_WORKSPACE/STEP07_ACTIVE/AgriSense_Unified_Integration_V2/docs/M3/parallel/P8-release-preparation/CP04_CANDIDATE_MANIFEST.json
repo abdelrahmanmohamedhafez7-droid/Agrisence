@@ -20,7 +20,7 @@
     "pre_directive10_manifest_snapshot": "evidence/P8-CP05-FINAL/CP04_CANDIDATE_MANIFEST_PRE_D10.json",
     "purpose": "Refresh affected active path hashes so the unchanged original CP04 documentation controls can verify the current candidate workspace. This is not CP04 acceptance and does not replace the preserved pre-Directive-10 manifest snapshot.",
     "refreshed_paths": [
-      "docs/M3/parallel/P8-release-preparation/STATUS.md"
+      "docs/M3/parallel/P8-release-preparation/SOURCE_INVENTORY.json"
     ],
     "removed_paths": [
       {
@@ -339,12 +339,12 @@
       },
       {
         "base_blob": "eccd38d5b6a6e01f954c975023604c343959743c",
-        "bytes": 229004,
+        "bytes": 231719,
         "candidate_state": "modified",
         "ignored_by_repository_rule": false,
         "mode": "100644",
         "path": "docs/M3/parallel/P8-release-preparation/SOURCE_INVENTORY.json",
-        "sha256": "944e6cf1871a6a6f31756848f574c4acac16390c9d9fd0742ceb5620de724202"
+        "sha256": "7d644820a54e0c4233c383ca65f0f8b5c274b861262c64f143ad6c353bea06b9"
       },
       {
         "base_blob": "29a757f6b5014824fddd4793c9783982d22cadb8",

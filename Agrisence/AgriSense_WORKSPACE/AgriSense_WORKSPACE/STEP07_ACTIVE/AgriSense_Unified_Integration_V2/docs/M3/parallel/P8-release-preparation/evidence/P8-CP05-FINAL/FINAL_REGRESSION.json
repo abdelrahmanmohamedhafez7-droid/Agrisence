@@ -36,7 +36,7 @@
       ],
       "group": "cp02_r2_accepted_37",
       "log": "evidence/P8-CP05-FINAL/regression-final/cp02_r2_accepted_37.log",
-      "log_sha256": "f5d41c61ff8c8ad8098424c2d9e1df857daeba86b8809020dc04f6129016b36e",
+      "log_sha256": "4aad09f60564750dc6714628b37c66fc2e262e16c1449e2c9b2d6f952734b45a",
       "node_count": 37,
       "returncode": 0
     },
@@ -51,7 +51,7 @@
       ],
       "group": "cp03_r1_accepted_62",
       "log": "evidence/P8-CP05-FINAL/regression-final/cp03_r1_accepted_62.log",
-      "log_sha256": "66e49dcb204b23e731e1f2f85fca6a27798f2a19e87217b950493f6a5e385b7c",
+      "log_sha256": "f1821346c99ab27ebea6e4690bf937c0a3f031271e6bfc68cce4c7b59f22b0d9",
       "node_count": 62,
       "returncode": 0
     },
@@ -69,7 +69,7 @@
       ],
       "group": "cp04_documentation_8",
       "log": "evidence/P8-CP05-FINAL/regression-final/cp04_documentation_8.log",
-      "log_sha256": "fb66c038aaeb9fece69ab1a1e43d10860046f6d1bcd229ddf1ef8f104b050911",
+      "log_sha256": "ff4b3c16d6830a2253e751d1bffb86faa728c06607592639f0df910f7124317d",
       "node_count": 8,
       "returncode": 0
     },
@@ -84,7 +84,7 @@
       ],
       "group": "Directive10 controls",
       "junit": "evidence/P8-CP05-FINAL/FINAL_CONTROLS.junit.xml",
-      "junit_sha256": "ef126a917fc35f0b9ee46e0db5aa473fa86380f212f7b92b87e505faac507939",
+      "junit_sha256": "6ea32bd43a48884c2a5cda630135326cf72c0a47747c60963568751210eb70b0",
       "log": "evidence/P8-CP05-FINAL/final_controls.console.log",
       "node_count": 18,
       "returncode": 0
@@ -274,7 +274,7 @@
   "schema_version": 1,
   "scope_limitation": "Freshly rerun exact bounded P8 regression/control population; not integrated gate, CP04/CP05 acceptance, production, deployment or hardware qualification.",
   "skipped": 0,
-  "started_utc": "2026-12-15T09:24:58.305260+00:00",
+  "started_utc": "2026-12-15T09:26:24.521169+00:00",
   "status": "PASS_FOR_BOUNDED_LOCAL_TEST_SCOPE_ONLY",
   "supporting_evidence": {
     "accepted_executable_comparison": "evidence/P8-CP05-FINAL/accepted_executable_comparison.json",

@@ -1,9 +1,9 @@
 {
-  "candidate_commit_at_audit": "7a5cf6b68e464893287fe223658b306a6f425bb7",
-  "candidate_tree_at_audit": "e14cb226960941ba8b1819aba0dbbab2a20859c3",
+  "candidate_commit_at_audit": "9ea67af0107642cee851bec4ccd8f30cc13c9976",
+  "candidate_tree_at_audit": "f35ac7de6aa511298bcb273efe362a791f20ec6c",
   "current_prepublication_audit": {
-    "candidate_parent_commit": "7a5cf6b68e464893287fe223658b306a6f425bb7",
-    "candidate_parent_tree": "e14cb226960941ba8b1819aba0dbbab2a20859c3",
+    "candidate_parent_commit": "9ea67af0107642cee851bec4ccd8f30cc13c9976",
+    "candidate_parent_tree": "f35ac7de6aa511298bcb273efe362a791f20ec6c",
     "exact_membership": "PASS",
     "excluded_paths": {
       "docs/M3/parallel/P8-release-preparation/HANDOFF_MANIFEST.json": "Canonical manifest self-reference; exact manifest bytes and SHA-256 are recorded in the separate active identity receipt.",
@@ -11,11 +11,11 @@
     },
     "git_mode_semantics": "PASS: regular-file Git modes 100644/100755 are explicitly recorded and later verified against the published Git tree",
     "identity_state": "PRE_PUBLICATION_AUDIT_ONLY",
-    "listed_bytes": 5364288,
+    "listed_bytes": 5365576,
     "listed_files": 446,
     "manifest_bytes": 124938,
     "manifest_path": "docs/M3/parallel/P8-release-preparation/HANDOFF_MANIFEST.json",
-    "manifest_sha256": "5aa644fbca1cd0ace867ad6bf6f285303c407c53a3c9054e1169f54c86fc2ee9",
+    "manifest_sha256": "a9cc38020449a03b9b716b87891e75dd3c00b8418d9fad0c003c63e894bc7107",
     "mode_size_sha256": "PASS",
     "namespace_counts": {
       "docs/M3/parallel/P8-release-preparation/": 423,
@@ -39,7 +39,7 @@
       "manifest_sha256": "c46f9f60440ef69dee0347479b97da195b69a3883c4f8f728c8b5c586454607d",
       "official_p8_unchanged": "629ea02f6af32b5ebeeaf288c84c258a7fed4a95",
       "parent": "edfed691032870a62ccebd95783ed43d301f5d5b",
-      "source": "preserved prior Directive 10 identity receipt, recorded in session continuation summary",
+      "source": "prior authenticated identity receipt preserved in the continuation record",
       "tree": "567fbe6a819561f45116befcdd870a0a8793435a"
     },
     {
@@ -53,11 +53,11 @@
     }
   ],
   "identity_state": "PRE_PUBLICATION_AUDIT_ONLY",
-  "listed_bytes": 5364288,
+  "listed_bytes": 5365576,
   "listed_files": 446,
   "manifest_bytes": 124938,
   "manifest_path": "docs/M3/parallel/P8-release-preparation/HANDOFF_MANIFEST.json",
-  "manifest_sha256": "5aa644fbca1cd0ace867ad6bf6f285303c407c53a3c9054e1169f54c86fc2ee9",
+  "manifest_sha256": "a9cc38020449a03b9b716b87891e75dd3c00b8418d9fad0c003c63e894bc7107",
   "mode_size_sha256": "PASS",
   "namespace_counts": {
     "docs/M3/parallel/P8-release-preparation/": 423,

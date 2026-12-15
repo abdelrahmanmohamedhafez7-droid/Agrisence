@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <testsuites>
-  <testsuite name="p8_directive10_negative_and_causal_controls" tests="18" failures="0" errors="0" skipped="0" time="0.012936">
+  <testsuite name="p8_directive10_negative_and_causal_controls" tests="18" failures="0" errors="0" skipped="0" time="0.011289">
     <testcase classname="test_directive10_controls.Directive10CausalControls" name="test_directive10_controls.Directive10CausalControls.test_CC01_required_ID_membership_guard_detects_mutation" time="0" />
     <testcase classname="test_directive10_controls.Directive10CausalControls" name="test_directive10_controls.Directive10CausalControls.test_CC02_future_qualification_state_guard_detects_mutation" time="0" />
     <testcase classname="test_directive10_controls.Directive10CausalControls" name="test_directive10_controls.Directive10CausalControls.test_CC03_manifest_integrity_guard_detects_mutation" time="0" />
