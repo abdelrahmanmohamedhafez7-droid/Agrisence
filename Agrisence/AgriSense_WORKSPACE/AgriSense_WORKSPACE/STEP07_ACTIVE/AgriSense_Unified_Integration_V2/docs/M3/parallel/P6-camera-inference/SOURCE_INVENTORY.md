@@ -123,3 +123,29 @@ All blob SHAs are Git blob OIDs at the stated subject. SHA-256 is over the worki
 | `tests/parallel/p6_camera_inference/p6_cp03_support.py` / `p6_cp03_worker.py` | Support + real child-process helper (`run|verify|recover`, failpoints `after_claim|before_publish`, SIGKILL) | Test harness (worker not collected) |
 | CP03 evidence | `evidence/CP03/01..13` + `12a` + `14_AUTHENTICATED_READBACK.txt` | Directive 04 records |
 | Preserved artifacts | `evidence/CP01/**`, `evidence/CP02/**`, `evidence/CP01_CORRECTIVE/**`, `evidence/CP02_CORRECTIVE/**` untouched; `iot/f01_contracts.py` blob `33b3d633…` unchanged | Immutability |
+
+---
+
+## H. Directive 05 Part A sources & facts (CP03 corrective closure R10–R13)
+
+| Source | Value | Role in Directive 05A |
+|---|---|---|
+| `scripts/parallel/p6_camera_inference/p6_capture_admission.py` | `InferenceGrant` + `OwnerInferenceGrantAuthorityFixture`; `verify_inference_grant(..., bytes_sha256, byte_length)` → `INFERENCE_GRANT_RECEIPT_DIGEST_MISMATCH`/`LENGTH_MISMATCH`; `find_grant_for_job` (prefers active); `check_read_authorization_inference(grant_authority, *, grant_id, inference_job_id, receipt, clock, authorized_operation=GRANT_OPERATION_READ_IMAGE, model_version=None)`; `GRANT_OPERATIONS = (infer, read_result, read_image)`; `INFERENCE_GRANT_PROPOSAL_VERSION p6-inference-grant-proposal/1.0`; fixture source `P6_FIXTURE_INFERENCE_GRANT_AUTHORITY_NOT_DEPLOYED_G02`; `add_grant/revoke_grant/expire_grant` | R11/R12 inference grant authority |
+| `scripts/parallel/p6_camera_inference/p6_upload_service.py` | `read_bytes_for_inference(*, grant_authority=None, grant_id=None, receipt_id, inference_job_id, authorized_operation=GRANT_OPERATION_INFER, model_version=None)` — separate inference-grant read seam (upload lease not consulted); `_cp03_handoff` `p6-cp03-handoff/1.0` | R11 |
+| `scripts/parallel/p6_camera_inference/p6_inference_worker.py` | `read_terminal_result(job_id, *, grant_authority=None, grant_id=None, operation=GRANT_OPERATION_READ_RESULT)` → `ResultReadback(found, authorized, reason_code, …)`; `complete(..., clock, precommit_revalidate, stamp_commit_instant)`; ctor `inference_authority`, `execution_mode`, `permit_synthetic_fixture`, `before_commit_hook`; payload keys `execution` + `inference_grant`; `_execution_contract()`; `_loader_digests()`; modes `EXECUTION_MODE_APPROVED|SYNTHETIC`; paths `EXECUTION_PATH_APPROVED|SYNTHETIC` | R10/R12/R13 |
+| Corrective tests | `test_p6_cp03_corrective_r10_result_read_authority.py` (26), `..._r11_inference_grant.py`, `..._r12_commit_boundary.py`, `..._r13_execution_provenance.py` = 84 tests | R10–R13 |
+| Evidence | `evidence/CP03_CORRECTIVE/01_ENTRY_BINDING.txt`, `02_ORIGINAL_FINDINGS_R10_R13.txt`, `03_CORRECTIVE_VERIFICATION_R10_R13.txt` (script sha `76e02e87…`), `04_SECTION_2_5_CONFIDENCE_RECONCILIATION.txt` | Directive 05A |
+| §2.5 binding | `6972ca4e…` (40,160,60) → tomato 0.415376 (CP03/05), cucumber 0.3979; `b3454008…` (90,200,90) → tomato 0.457444 (CP03/07), cucumber 0.3615 | §2.5 reconciliation |
+
+## I. Directive 05 Part B sources & facts (CP04 isolated camera lifecycle)
+
+| Source | Value | Role in Directive 05B |
+|---|---|---|
+| `scripts/parallel/p6_camera_inference/p6_camera_lifecycle.py` (NEW) | `p6-cp04-camera-lifecycle/1.0`, `ISOLATED_IMPLEMENTATION_NOT_DEPLOYED_G03`; F01 builders; `CameraJobRecord`; `OwnerCameraFixtureInterface`; `CameraLifecycleOrchestrator.run_once/drain/poll_due`; `classify_capture_status`; 13 lifecycle states; `LifecycleRecord`/`LifecycleRun` | CP04 lifecycle seam |
+| `scripts/parallel/p6_camera_inference/p6_cp04_events.py` (NEW) | `p6-cp04-lifecycle-event-proposal/1.0`, `PROPOSED_NOT_EMITTED_NOT_DELIVERED`; 4 events; `propose_*`; `yellow_led_eligibility`; `YELLOW_POLICY_DELAY_SECONDS=2.0` | Event + yellow proposals |
+| `scripts/parallel/p6_camera_inference/p6_cp04_retention.py` (NEW) | `p6-cp04-retention-proposal/1.0`, `PROPOSED_NOT_IMPLEMENTED_NOT_AUTHORIZED`; `Cp04LifecycleRetentionPolicyProposal`; `dry_run_evaluate`; `retention_is_not_implemented` | Retention proposal |
+| `p6_inference_worker.py` `process_persisted_job(job_id, …)` | Independent consumer: persisted job id only; `JOB_NOT_FOUND`/`INVALID_JOB_ID`/`PERSISTED_JOB_IDENTITY_MISMATCH`/`INFERENCE_GRANT_MISSING`/`MODEL_VERSION_NOT_REGISTRY_ACTIVE`; `process()` refactored to share `_execute_job` | CP04 consumer seam |
+| CP04 tests A–G | 66 tests: A 17, B 12, C 8, D 8, E 10, F 8, G 3; support `p6_cp04_support.py`, `p6_cp04_worker.py` | CP04 tests |
+| Evidence | `evidence/CP04/01..10` (scope, modules, test groups, coverage, verification script sha `b30cf0e9…`, event/retention surfaces, scheduling/degraded-camera, obligations, frozen subject, acceptance JUnit) | Directive 05B |
+| Interface proposals | IF-P6-CP04-01..03 (camera-job seam to G02; 4 events + yellow policy to P7/G04; retention usage to Central/P5/G01) | `INTERFACE_REGISTER.md` |
+| Qualified runtime | `/home/user/p1-d04-runtime` (CPython 3.12.12, torch 2.11.0+cu130, ultralytics 8.4.192, Pillow 13.0.0, libjpeg-turbo 3.2.0 `cc04bc42…`) — real-model lifecycle group G; CP01 disposable venv `/tmp/agrisense_p6_cp01_venv` (skips real-model) | Runtime classes |

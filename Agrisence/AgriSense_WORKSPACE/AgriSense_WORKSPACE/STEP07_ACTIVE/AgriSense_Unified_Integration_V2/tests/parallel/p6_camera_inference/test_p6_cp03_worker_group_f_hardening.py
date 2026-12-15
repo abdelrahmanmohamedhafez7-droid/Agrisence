@@ -41,8 +41,11 @@ def _setup(tmp_path):
     assert result.accepted is True, (result.reason_code, result.detail)
     worker = W.P6InferenceWorker(
         byte_store=bs, receipt_store=rs, job_store=js, clock=SUP03._ListClock(),
-        authority=SUP03.default_authority(), predictor=SUP03.FixturePredictor(),
+        authority=SUP03.default_authority(),
+        inference_authority=SUP03.default_inference_authority(result.receipt),
+        predictor=SUP03.FixturePredictor(),
         service=service, enforce_cpu_policy=False,
+        execution_mode=W.EXECUTION_MODE_SYNTHETIC, permit_synthetic_fixture=True,
     )
     return service, bs, rs, js, root, admission, payload, result, worker
 

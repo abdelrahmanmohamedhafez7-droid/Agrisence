@@ -1,0 +1,55 @@
+P6 Directive 05 entry binding (Part A CP03 corrective closure + Part B CP04 camera lifecycle)
+date_utc=2026-12-14T23:43:00Z
+repository=abdelrahmanmohamedhafez7-droid/Agrisence
+session_branch=arena/05177125-agrisence
+entry_head=7dedba6fa196aa2116b367b0e919d77096352a11
+entry_tree=9501c8589f3f9beb4e4a280d8666797d20515e57
+entry_parent=072529973f7eca7d5ef38ba23ae9e6cd64fb0d5a
+expected_entry_head=7dedba6fa196aa2116b367b0e919d77096352a11
+expected_entry_tree=9501c8589f3f9beb4e4a280d8666797d20515e57
+expected_entry_parent=072529973f7eca7d5ef38ba23ae9e6cd64fb0d5a
+head_matches=YES
+working_tree_clean=YES (git status --porcelain=v1 -uall -> 0 entries)
+base_head=3649cc69e16ecd49d80ca08a0bf806738a1f888f
+base_tree=f41eca13b8091dca88b2c2395d10127f47ee8036
+base_ancestor=YES
+previous_tested_head=072529973f7eca7d5ef38ba23ae9e6cd64fb0d5a
+previous_tested_tree=6b5acda826919c89d9e6fa6785ddc01b0421ad3b
+previous_tested_ancestor=YES
+commits_ahead_of_base=10
+entry_manifest_blob=1ee5324460999a4d31558572e2783d63abdcdc7b
+entry_manifest_sha256=59563c790a44bc880ece19e7e934210c0aea8328d62a52b17254d1247f60c4bb
+expected_manifest_blob=1ee5324460999a4d31558572e2783d63abdcdc7b
+expected_manifest_sha256=59563c790a44bc880ece19e7e934210c0aea8328d62a52b17254d1247f60c4bb
+entry_manifest_entries=1162
+manifest_coverage=valid 1162/1162 (missing 0, unexpected 0, mismatches 0)
+f01_accepted_blob=33b3d6330de56f6df14e97790a25e30c21a0f45f
+f01_accepted_sha256=2798037d7aad2626723f629da272a2e69f1ff33de180b95a8661a8f9b0a58452
+f01_unchanged=YES (blob 33b3d6330de56f6df14e97790a25e30c21a0f45f)
+
+== protected refs before execution (git ls-remote origin) ==
+7dedba6fa196aa2116b367b0e919d77096352a11	refs/heads/arena/05177125-agrisence
+d80f903eb4d980c8e21d64447c31fc904f860a86	refs/heads/main
+41db190a46bd7427c0077035df8d13c0ceb34a22	refs/heads/parallel/central-integration
+ad830a796473485dc0ca9c15db4dd8ba842e5fb4	refs/heads/parallel/p1-runtime-recovery
+3649cc69e16ecd49d80ca08a0bf806738a1f888f	refs/heads/parallel/p6-g03-camera-inference
+
+== writable namespaces (Directive 05) ==
+docs/M3/parallel/P6-camera-inference/**
+scripts/parallel/p6_camera_inference/**
+tests/parallel/p6_camera_inference/**
+
+== runtime survival (historical paths observed, not assumed) ==
+EXISTS /home/user/p1-d04-runtime
+EXISTS /home/user/p1-d04-broker
+EXISTS /home/user/p1-d04-evidence
+EXISTS /home/user/p1-d04-exec
+EXISTS /home/user/p1-d04-logs
+target.json: runtime=/home/user/p1-d04-runtime broker=/home/user/p1-d04-broker entry=f2b79f4580686f2c9b71614b335bb06bd35d9e1f contract=52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a
+C13 status=PASS disposition=COLD_RUNTIME_QUALIFIED subject=f2b79f4580686f2c9b71614b335bb06bd35d9e1f
+C13 fingerprint=dc180f1b21e7da4a94039854d86bb8ed9a9f14cc9e77b7ad6067ca122557cfcc (matches EXPECTED_RUNTIME_FINGERPRINT=YES)
+C13 freeze raw_output_sha256=75d305cf99f971a5aa434f532cb5b4be1be62551b4deb0796e61f7a1ed339597
+p1 executable checkout: f2b79f4580686f2c9b71614b335bb06bd35d9e1f
+p1 executable tree: 00fbfa908edb1cc0da76b8ddca8ef21e2c68f1d7
+p1 official ref unchanged (parallel/p1-runtime-recovery=ad830a796473485dc0ca9c15db4dd8ba842e5fb4)
+new cold recovery performed=NO (NEW_COLD_RECOVERY_CAMPAIGN_AUTHORIZED=false)

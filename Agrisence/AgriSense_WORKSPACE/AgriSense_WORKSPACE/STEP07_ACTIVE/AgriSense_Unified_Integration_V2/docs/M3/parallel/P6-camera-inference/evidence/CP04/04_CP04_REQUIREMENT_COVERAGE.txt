@@ -1,0 +1,46 @@
+P6 Directive 05 Part B — CP04 requirement coverage (honest per-clause accounting)
+
+CAPTURE TRIGGERING (scheduled vs on-demand via same bounded seam, owner-driven)
+  ................................................................ COVERED_ISOLATED_CANDIDATE (group B b7/b7b/b7c)
+CAPTURE REQUEST/STATUS (F01 v2 structural validity, trusted-context validation,
+  correlation, explicit classification, expiry/timeout) .......... COVERED_ISOLATED_CANDIDATE (group A 17)
+UPLOAD -> DURABLE RECEIPT (CP02 service reused; real JPEG decode; receipt committed;
+  image_receipt claim correlated; idempotent replay; conflict refused)
+  ................................................................ COVERED_ISOLATED_CANDIDATE (groups A/C)
+SEPARATE INFERENCE JOB (deterministic identity; owner grant; acceptance != completion)
+  ................................................................ COVERED_ISOLATED_CANDIDATE (group B)
+INDEPENDENT CONSUMER (persisted job id ONLY; no re-supplied handoff; fresh-process verify;
+  real two-process concurrency -> exactly one terminal publication)
+  ................................................................ COVERED_ISOLATED_CANDIDATE (groups B/F)
+PERSISTED TERMINAL RESULT + AUTHORIZED READBACK (read_result grant; digest verified)
+  ................................................................ COVERED_ISOLATED_CANDIDATE (groups B/F/G)
+RESTART RECOVERY / DEDUPLICATION (durable stores are the truth; one receipt one job one result)
+  ................................................................ COVERED_ISOLATED_CANDIDATE (groups C/F)
+EVENT PROPOSALS (4 lifecycle events; stable trusted-fact dedup key; PROPOSAL ONLY;
+  no emission/delivery; receipt != inference) .................... PROPOSAL_ONLY (group D 8; 06)
+YELLOW-LED POLICY (proposal only; verified durable receipt only; 2 s owner policy;
+  NEVER metadata-only/uncommitted/conflicting/inference-derived; NEVER GPIO)
+  ................................................................ PROPOSAL_ONLY (group E; 06)
+RETENTION PROPOSAL USAGE (dry-run report only; owner durations only; deletes nothing)
+  ................................................................ PROPOSAL_ONLY (group E; 06)
+DEGRADED-CAMERA INDEPENDENCE (camera failure never blocks/gates other subsystems;
+  no coupling to irrigation/ventilation/actuator modules in the lane)
+  ................................................................ COVERED_ISOLATED_CANDIDATE (07; groups A/C)
+REAL APPROVED MODEL LIFECYCLE (cucumber classifier+detector, tomato classifier;
+  CPU-masked qualified runtime; verbatim prediction; digest-verified readback)
+  ................................................................ DONE — ACTUAL_APPROVED_MODEL_EXECUTION (group G; 05)
+FAILURE/DEGRADATION TAXONOMY (every failure fail-closed with a machine code; never
+  reported as capture/storage/inference success) ................ COVERED_ISOLATED_CANDIDATE (group C)
+MUTATION DISCRIMINATION (captured==stored collapse, status-correlation bypass,
+  timeout->success fabrication each caught) ...................... COVERED_ISOLATED_CANDIDATE (group F)
+
+== counts ==
+CP04 new tests: 66 (A17 B12 C8 D8 E10 F8 G3)
+P6 suite: CP01 venv 512 passed / 7 skipped; qualified runtime 518 passed / 1 skipped
+F01 accepted: 601 passed; F04 camera node: 9 passed / 1 skipped
+CP03 corrective Part A new tests: 84 (r10 26, r11/r12/r13 rest) — carried in CP03_CORRECTIVE
+
+== explicit non-claims ==
+G03 integrated acceptance NOT claimed; deployed G01/G02 authority absent; protected storage
+owner absent; P2 DTO/G03 integration absent; no physical capture; no GPIO/LED actuation;
+no event emission/delivery; no production; no merge; no official-ref advancement.

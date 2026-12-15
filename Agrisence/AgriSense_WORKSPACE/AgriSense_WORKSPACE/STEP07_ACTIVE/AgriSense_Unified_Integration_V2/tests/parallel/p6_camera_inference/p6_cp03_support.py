@@ -142,6 +142,89 @@ class TamperingPredictor(FixturePredictor):
         super().__init__(prediction, **kwargs)
 
 
+# --------------------------------------------------------------------------- #
+# Directive 05 (P6-R11) — owner inference-grant helpers (lane-local fixture)
+# --------------------------------------------------------------------------- #
+def grant_for_receipt(
+    receipt,
+    *,
+    operation: str = ADM.GRANT_OPERATION_INFER,
+    grant_id=None,
+    expires_at_utc=None,
+    model_version=None,
+    status: str = "active",
+    revoked: bool = False,
+    **field_overrides,
+):
+    """Build an owner `InferenceGrant` bound to a committed durable receipt."""
+    crop = receipt.scope[3]
+    mv = model_version if model_version is not None else ADM.REGISTRY_ACTIVE_VERSIONS[crop]
+    job_id, _ = W.deterministic_job_id(receipt, mv)
+    default_grant_id = "grant-" + operation + "-" + job_id[len(W.JOB_ID_PREFIX):][:12]
+    fields = dict(
+        grant_id=grant_id or default_grant_id,
+        scope=ADM.ResourceScope(
+            tenant_id=receipt.scope[0], farm_id=receipt.scope[1],
+            plot_id=receipt.scope[2], crop=crop,
+        ),
+        capture_id=receipt.capture_id,
+        capture_job_id=receipt.job_id,
+        receipt_id=receipt.receipt_id,
+        protected_object_key=receipt.storage_object_key,
+        crop=crop,
+        model_version=mv,
+        inference_job_id=job_id,
+        authorized_operation=operation,
+        status=status,
+        revoked=revoked,
+        expires_at_utc=expires_at_utc,
+        bytes_sha256=receipt.bytes_sha256,
+        byte_length=receipt.byte_length,
+    )
+    fields.update(field_overrides)
+    return ADM.InferenceGrant(**fields)
+
+
+def inference_authority_with(*grants):
+    """Owner inference-grant authority fixture holding exactly `grants`."""
+    return ADM.OwnerInferenceGrantAuthorityFixture(
+        grants={g.grant_id: g for g in grants}
+    )
+
+
+def default_inference_authority(receipt, *, expires_at_utc=None, include_read_result=True):
+    """Lane-local owner inference authority granting `infer` (and `read_result`)."""
+    grants = [grant_for_receipt(receipt, operation=ADM.GRANT_OPERATION_INFER,
+                                expires_at_utc=expires_at_utc)]
+    if include_read_result:
+        grants.append(grant_for_receipt(receipt, operation=ADM.GRANT_OPERATION_READ_RESULT,
+                                        expires_at_utc=expires_at_utc))
+    return inference_authority_with(*grants)
+
+
+def make_worker(service, bs, rs, js, clock, *, authority, inference_authority,
+                predictor=None, approved=False, **kwargs):
+    """Build a CP03 worker in the explicit execution mode for tests.
+
+    `approved=True` uses the approved model predictor path (real execution).
+    Otherwise the explicit SYNTHETIC test boundary is opted into.
+    """
+    if approved:
+        return W.P6InferenceWorker(
+            byte_store=bs, receipt_store=rs, job_store=js, clock=clock,
+            authority=authority, inference_authority=inference_authority,
+            predictor=predictor if predictor is not None else W.ApprovedModelPredictor(),
+            service=service, **kwargs,
+        )
+    return W.P6InferenceWorker(
+        byte_store=bs, receipt_store=rs, job_store=js, clock=clock,
+        authority=authority, inference_authority=inference_authority,
+        predictor=predictor if predictor is not None else FixturePredictor(),
+        service=service, execution_mode=W.EXECUTION_MODE_SYNTHETIC,
+        permit_synthetic_fixture=True, **kwargs,
+    )
+
+
 def make_store(tmp_path: Path, *, clock=None, authority="DEFAULT"):
     """Ingest-capable CP02 service + CP03 job store in `tmp_path`."""
     service, bs, rs, root = SUP.make_service(tmp_path, clock=clock)

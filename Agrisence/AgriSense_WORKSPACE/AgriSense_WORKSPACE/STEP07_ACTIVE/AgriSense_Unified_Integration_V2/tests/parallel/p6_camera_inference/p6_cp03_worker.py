@@ -126,13 +126,16 @@ def cmd_run(cfg: dict) -> int:
         SUP03.prediction_for_crop(admission.scope.crop),
         crop=admission.scope.crop,
     )
+    inference_authority = SUP03.default_inference_authority(ingest.receipt)
     worker = W.P6InferenceWorker(
         byte_store=bs, receipt_store=rs, job_store=js, clock=clock, authority=authority,
+        inference_authority=inference_authority,
         predictor=predictor, service=service,
         worker_id=cfg.get("worker_id", "worker-1"),
         lease_ttl_seconds=cfg.get("lease_ttl_seconds", 300.0),
         max_attempts=cfg.get("max_attempts", 3),
         enforce_cpu_policy=False,
+        execution_mode=W.EXECUTION_MODE_SYNTHETIC, permit_synthetic_fixture=True,
         after_claim_hook=_make_failpoint("after_claim") if stage == "after_claim" else None,
         before_publish_hook=_make_failpoint("before_publish") if stage == "before_publish" else None,
     )

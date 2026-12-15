@@ -139,8 +139,11 @@ def test_cp03_group_d_worker_refuses_real_pipeline_when_policy_violated(tmp_path
     assert result.accepted is True
     worker = W.P6InferenceWorker(
         byte_store=bs, receipt_store=rs, job_store=js, clock=SUP03._ListClock(),
-        authority=SUP03.default_authority(), predictor=SUP03.FixturePredictor(),
+        authority=SUP03.default_authority(),
+        inference_authority=SUP03.default_inference_authority(result.receipt),
+        predictor=SUP03.FixturePredictor(),
         service=service, enforce_cpu_policy=True,
+        execution_mode=W.EXECUTION_MODE_SYNTHETIC, permit_synthetic_fixture=True,
     )
     run = worker.process(result.handoff, admission=admission)
     assert run.outcome == "REFUSED"
@@ -161,8 +164,10 @@ def test_cp03_group_d_missing_dependency_maps_to_unavailable(tmp_path, monkeypat
     worker = W.P6InferenceWorker(
         byte_store=bs, receipt_store=rs, job_store=js, clock=SUP03._ListClock(),
         authority=SUP03.default_authority(),
+        inference_authority=SUP03.default_inference_authority(result.receipt),
         predictor=SUP03.FixturePredictor(error=ModuleNotFoundError("No module named 'ultralytics'")),
         service=service, enforce_cpu_policy=False,
+        execution_mode=W.EXECUTION_MODE_SYNTHETIC, permit_synthetic_fixture=True,
     )
     run = worker.process(result.handoff, admission=admission)
     assert run.outcome == W.STATE_UNAVAILABLE
@@ -229,7 +234,9 @@ def test_cp03_group_d_real_worker_path_cucumber(tmp_path, real_jpeg):
     ingest = _ingest(service, admission, real_jpeg)
     worker = W.P6InferenceWorker(
         byte_store=bs, receipt_store=rs, job_store=js, clock=SUP03._ListClock(),
-        authority=authority, predictor=W.ApprovedModelPredictor(), service=service,
+        authority=authority,
+        inference_authority=SUP03.default_inference_authority(ingest.receipt),
+        predictor=W.ApprovedModelPredictor(), service=service,
         worker_id="worker-real-cucumber", lease_ttl_seconds=300.0,
     )
     run = worker.process(ingest.handoff, admission=admission)
@@ -289,7 +296,9 @@ def test_cp03_group_d_real_worker_path_tomato(tmp_path, real_jpeg):
     assert ingest.handoff["expected_model_version"] == "tomato-model-v1.0.0-integration"
     worker = W.P6InferenceWorker(
         byte_store=bs, receipt_store=rs, job_store=js, clock=SUP03._ListClock(),
-        authority=authority, predictor=W.ApprovedModelPredictor(), service=service,
+        authority=authority,
+        inference_authority=SUP03.default_inference_authority(ingest.receipt),
+        predictor=W.ApprovedModelPredictor(), service=service,
         worker_id="worker-real-tomato", lease_ttl_seconds=300.0,
     )
     run = worker.process(ingest.handoff, admission=admission)
@@ -335,7 +344,9 @@ def test_cp03_group_d_real_model_failure_never_fabricates_success(tmp_path, monk
     monkeypatch.setattr(ADAPTERS, "predict", wrong_version_predict)
     worker = W.P6InferenceWorker(
         byte_store=bs, receipt_store=rs, job_store=js, clock=SUP03._ListClock(),
-        authority=authority, predictor=W.ApprovedModelPredictor(), service=service,
+        authority=authority,
+        inference_authority=SUP03.default_inference_authority(ingest.receipt),
+        predictor=W.ApprovedModelPredictor(), service=service,
     )
     run = worker.process(ingest.handoff, admission=admission)
     assert run.outcome == W.STATE_TERMINAL_FAILURE

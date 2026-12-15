@@ -1,0 +1,23 @@
+P6 Directive 05 Part B — CP04 module inventory (paths, sizes, sha256)
+date_utc=2026-12-15T01:10:00Z
+scripts/parallel/p6_camera_inference/p6_camera_lifecycle.py	bytes=45890	sha256=3eda1eef72906867a5a972a63df59161a9ce7143edead60365184f03f522438d
+scripts/parallel/p6_camera_inference/p6_cp04_events.py	bytes=11401	sha256=bf9779fad62be8362f0129c93aa2b327562d927317ea74ff2a8e37b74fe2fe81
+scripts/parallel/p6_camera_inference/p6_cp04_retention.py	bytes=7478	sha256=6838fdf717391d5912428326df476b0f19c64869062487d6834736f10c29ec35
+tests/parallel/p6_camera_inference/p6_cp04_support.py	bytes=5345	sha256=05c507397ada22ae3efa821aa456a1c4da0897f433984a0b41965cf0a55df2d5
+tests/parallel/p6_camera_inference/p6_cp04_worker.py	bytes=11189	sha256=1c656055fae56704646eda33905f8cf8f75039bb3a42282cd290e32717c605c9
+
+== modified existing modules (Directive 05 Part A corrective + Part B process_persisted_job) ==
+scripts/parallel/p6_camera_inference/p6_capture_admission.py   (R10/R11/R12: inference grants + read authorization)
+scripts/parallel/p6_camera_inference/p6_upload_service.py       (R11: read_bytes_for_inference via inference grant)
+scripts/parallel/p6_camera_inference/p6_inference_worker.py     (R10 read_terminal_result authority, R11 accept/process,
+                                                                 R12 commit-boundary revalidation, R13 execution mode,
+                                                                 CP04 process_persisted_job)
+
+== CP04 test files (66 new tests; collected) ==
+test_p6_cp04_group_a_capture_upload_lifecycle.py            17
+test_p6_cp04_group_b_inference_handoff_and_consumer.py      12
+test_p6_cp04_group_c_failure_taxonomy_and_degradation.py     8
+test_p6_cp04_group_d_event_proposals.py                      8
+test_p6_cp04_group_e_yellow_policy_and_retention.py         10
+test_p6_cp04_group_f_restart_concurrency_and_mutants.py      8
+test_p6_cp04_group_g_real_model_lifecycle.py                 3  (2 real-model + 1 CPU-policy; skip w/o torch)

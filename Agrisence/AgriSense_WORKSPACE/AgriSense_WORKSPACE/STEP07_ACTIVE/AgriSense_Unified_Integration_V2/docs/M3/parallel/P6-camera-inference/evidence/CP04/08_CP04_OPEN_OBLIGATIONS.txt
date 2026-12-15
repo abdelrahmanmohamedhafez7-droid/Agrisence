@@ -1,0 +1,28 @@
+P6 Directive 05 Part B — CP04 open obligations (not closed by this directive)
+
+1. AUTHORITY OWNERS ABSENT (P5/G01, G02): capture authority, device enrollment, capture job/lease
+   and the camera-job interface are lane-local fixtures (P6_FIXTURE_CAPTURE_AUTHORITY_NOT_DEPLOYED_G01_G02,
+   P6_FIXTURE_INFERENCE_AUTHORITY_NOT_DEPLOYED_G02, P6_FIXTURE_CAMERA_JOB_INTERFACE_NOT_DEPLOYED_G02_G03).
+   Owner contracts must replace them (IF-P6-CP04-01).
+2. SCHEDULING OWNER (G02): CP04 provides a bounded run-once/drain/poll seam only; the canonical
+   scheduler/timer/cron owner is G02. No daemon/background loop exists in the lane.
+3. EVENT DELIVERY OWNER (P7/G04): the 4 lifecycle events are PROPOSED_NOT_EMITTED_NOT_DELIVERED;
+   schema, severity, dedup, ack and emission are P7/G04's. Inferencing completion is NOT established
+   by a durable receipt.
+4. YELLOW LED / GPIO OWNER: policy proposal only; no LED/GPIO module exists in the lane. Any
+   physical yellow indication is a future G04/owner hardware decision; 2 s delay is an owner policy.
+5. RETENTION OWNER: dry-run report only; no deletions, no scheduler, no invented durations. A
+   retention executor is a Central/P5/G01 decision (IF-P6-CP04-02).
+6. P2 DTO / G03 INTEGRATION: no HTTP/Flutter/GUI/Swagger; no integrated acceptance. P2 consumes
+   the CP03 status DTO proposal (IF-P6-CP03-03).
+7. RUNTIME PROVISIONING: real-model execution qualified in /home/user/p1-d04-runtime (NOT deployed);
+   model release_status still development-only; no dependency repin performed.
+8. PHYSICAL CAPTURE / DIAGNOSIS: none. Fixtures are GENERATED_DETERMINISTIC_TEST_INPUT; no leaf
+   photo, no camera capture, no diagnosis; predictions authorise nothing.
+9. EXACTLY-ONCE COMPUTATION: NOT claimed (only exactly-once terminal publication, inherited from CP03).
+10. POWER-LOSS DURABILITY: only real process death + SQLite/FS state from a fresh process is
+    qualified (inherited). No power-loss crash-consistency claim.
+11. OBSERVABILITY: lifecycle records are in-memory observations + durable store rows; no production
+    metrics/logging/tracing.
+12. DEGRADED-CAMERA INDEPENDENCE: structural (no coupling to irrigation/ventilation/actuator
+    modules exists in the lane); an integrated end-to-end demonstration belongs to G03 acceptance.

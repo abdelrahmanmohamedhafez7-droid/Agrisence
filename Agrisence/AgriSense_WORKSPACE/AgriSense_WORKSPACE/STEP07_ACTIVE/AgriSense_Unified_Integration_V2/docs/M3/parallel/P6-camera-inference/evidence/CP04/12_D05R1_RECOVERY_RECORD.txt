@@ -1,0 +1,71 @@
+P6 Directive 05-R1 — tool-call-limit recovery record (recovery/preservation checkpoint)
+date_utc=2026-12-15T08:40:00Z
+directive=05-R1
+authority=INDEPENDENT_P6_CENTRAL
+repository=abdelrahmanmohamedhafez7-droid/Agrisence
+session_branch=arena/05177125-agrisence
+execution_ref=refs/heads/arena/05177125-agrisence
+official_ref=refs/heads/parallel/p6-g03-camera-inference
+
+== Situation at continuation start ==
+Directive 05 hit the tool-call limit before remote publication.
+Independent Central readback observed remote arena head at 7dedba6fa196aa2116b367b0e919d77096352a11
+(LAST_VERIFIED_REMOTE_HEAD; tree 9501c8589f3f9beb4e4a280d8666797d20515e57, parent 07252997…).
+The workspace had been restored to the historical base commit 3649cc69e16ecd49d80ca08a0bf806738a1f888f
+with the complete recovered snapshot present as UNTRACKED files (clone had 2 commits only:
+main d80f903e + base 3649cc69; no local D04/D05 commits existed).
+
+== Source survival scenario ==
+SCENARIO A — ALL SOURCE AND EVIDENCE SURVIVE.
+- Recovered snapshot in the three P6 namespaces: 1192 files (including HANDOFF_MANIFEST.json).
+- Frozen executable subject record evidence/CP04/09_CP04_FROZEN_EXECUTABLE_SUBJECT.tsv:
+  entries=52 match=52 mismatch=0 (bytes + sha256 verified); exact namespace coverage
+  (14 scripts + 38 tests); no extra file, no missing file.
+- RECOVERY_PATCH_REQUIRED=NO (patch NOT applied to the worktree).
+- Central recovery increment identity verified read-only:
+  filename=P6_D05_recovery_increment (1).txt
+  bytes=514806 (expected 514806)
+  sha256=33f8cd02acf2217038e84642b347c8bc906db70a1d8c499e86020a33f3139854 (expected match)
+  base=7dedba6fa196aa2116b367b0e919d77096352a11; changed files=45 (29 added + 16 modified, 0 deleted)
+  all changed paths inside the three P6 namespaces (allowlist violations=0)
+  Disposable-checkout verification (separate git worktree at 7dedba6f):
+    git apply --check -> OK; git apply -> OK; resulting status = 29 ?? + 16 M = 45 paths
+    Comparison of the reconstructed snapshot vs the surviving worktree over ALL 1192 P6 files:
+    content_match=1192 content_mismatch=0 only_surviving=0 only_reconstructed=0
+  => The surviving worktree snapshot is byte-identical to Central's independently
+     verified reconstruction. No file needed restoration.
+
+== Local ref reconciliation (non-destructive) ==
+- Base 3649cc69 is an ancestor of remote arena head 7dedba6f (verified YES).
+- Local branch ref set to the authenticated remote head with `git reset --mixed 7dedba6f`
+  (index + HEAD only; worktree files untouched; nothing discarded; no reset --hard, no
+  clean -fdx, no force push, no blind patch application).
+- Working tree vs HEAD 7dedba6f after reconciliation: exactly 45 paths
+  (29 untracked new + 16 modified), 0 deletions, 0 allowlist violations:
+    evidence/CP03_CORRECTIVE/ 4 new files
+    evidence/CP04/ 9 new files at recovery start (12 files after this record)
+    scripts: p6_camera_lifecycle.py, p6_cp04_events.py, p6_cp04_retention.py (new);
+             p6_capture_admission.py, p6_inference_worker.py, p6_upload_service.py (modified)
+    tests: p6_cp04_support.py, p6_cp04_worker.py (new); test_p6_cp03_corrective_r10..r13 (new, 4);
+           test_p6_cp04_group_a..g (new, 7); p6_cp03_support.py, p6_cp03_worker.py (modified);
+           test_p6_cp03_worker_group_a/b/c/d/f (modified, 5)
+    docs: CHANGELOG.md, INTERFACE_REGISTER.md, REQUIREMENT_MATRIX.csv, SOURCE_INVENTORY.md,
+          STATUS.json, STATUS.md, HANDOFF_MANIFEST.json (stale, regenerated)
+
+== Runtime survival ==
+host path checks:
+ABSENT /home/user/p1-d04-runtime
+ABSENT /home/user/p1-d04-broker
+ABSENT /home/user/p1-d04-evidence
+ABSENT /home/user/p1-d04-exec
+ABSENT /home/user/p1-d04-logs
+ABSENT /tmp/agrisense_p6_cp01_venv
+=> Historical qualified runtime (fingerprint dc180f1b…cfcc, freeze 75d305cf…, libjpeg cc04bc42…)
+   DID NOT SURVIVE. Revalidation/recovery status is recorded in 13_D05R1_RUNTIME_AND_FINAL_ACCEPTANCE.txt.
+
+== Source-preservation commit ==
+disposition at this checkpoint=P6_D05_SOURCE_RECOVERED_PUBLISHED_FINAL_TESTS_PENDING
+The source-preservation commit publishes the recovered Directive 05 source + evidence + a
+manifest regenerated from Git index blobs. Its SHA and the authenticated readback are recorded
+in the follow-up readback commit (not self-referenced here) and in the final report.
+This is a recovery/preservation checkpoint, NOT final CP04 acceptance.

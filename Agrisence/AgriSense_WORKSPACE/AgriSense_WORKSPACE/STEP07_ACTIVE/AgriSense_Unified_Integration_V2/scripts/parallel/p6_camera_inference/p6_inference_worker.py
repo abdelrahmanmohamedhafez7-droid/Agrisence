@@ -113,6 +113,13 @@ JOB_ID_PREFIX = "infjob-"
 EXECUTION_CLASS_REAL = "ACTUAL_APPROVED_MODEL_EXECUTION"
 EXECUTION_CLASS_FIXTURE = "SYNTHETIC_FIXTURE_CONTROL"
 
+# P6-R13 (Directive 05): execution provenance is decided by the TRUSTED worker
+# path, never by an attribute declared on an injected object.
+EXECUTION_MODE_APPROVED = "approved"          # trusted config: approved wrapper only
+EXECUTION_MODE_SYNTHETIC = "synthetic"        # explicit test boundary only
+EXECUTION_PATH_APPROVED = "APPROVED_MODEL_EXECUTION"
+EXECUTION_PATH_SYNTHETIC = "SYNTHETIC_FIXTURE_INJECTION"
+
 # Durable job states (Directive 04).
 STATE_PENDING = "PENDING"
 STATE_CLAIMED = "CLAIMED_OR_RUNNING"
@@ -467,6 +474,10 @@ class ResultReadback:
     stored_digest: str = ""
     computed_digest: str = ""
     error: str = ""
+    # P6-R10 (Directive 05): a readback is only "authorized" when an owner
+    # inference grant allowed the read; `reason_code` is the machine code.
+    authorized: bool = False
+    reason_code: str = ""
 
 
 _SCHEMA = """
@@ -1078,6 +1089,9 @@ class InferenceJobStore:
         payload: Mapping[str, object],
         now_iso: str,
         detail: str = "",
+        clock=None,
+        precommit_revalidate=None,
+        stamp_commit_instant: bool = False,
     ) -> CompleteResult:
         """Fenced completion: publish a terminal result or record a retry state.
 
@@ -1085,14 +1099,31 @@ class InferenceJobStore:
         `job_id` and inserted in the same transaction that flips the job to its
         terminal state. Refused (nothing written) when the job is terminal, the
         state is not CLAIMED_OR_RUNNING, the fencing token is stale, or the
-        lease has expired at `now_iso`.
+        lease has expired at the commit instant.
+
+        P6-R12 (Directive 05) — commit-boundary revalidation:
+        * when a trusted `clock` is supplied, the commit instant is sampled
+          INSIDE the `BEGIN IMMEDIATE` transaction (never earlier, e.g. before
+          a publication hook); the lease expiry and all timestamps use it;
+        * `precommit_revalidate(job) -> (ok, code, detail)` runs inside the
+          transaction before any write; a refusal rolls back (no publication).
         """
         if outcome not in TERMINAL_STATES and outcome not in (STATE_RETRY, STATE_UNAVAILABLE):
             return CompleteResult(False, "ILLEGAL_OUTCOME", f"outcome {outcome!r} not allowed")
-        now = parse_utc(now_iso)
+        if clock is None:
+            now = parse_utc(now_iso)
         with self._lock:
             self._conn.execute("BEGIN IMMEDIATE")
             try:
+                if clock is not None:
+                    try:
+                        now_iso = _utc_iso(clock.now())
+                    except Exception as exc:
+                        self._conn.execute("ROLLBACK")
+                        return CompleteResult(
+                            False, "INVALID_TRUSTED_TIME", f"{type(exc).__name__}: {exc}"
+                        )
+                    now = parse_utc(now_iso)
                 row = self._conn.execute(
                     "SELECT * FROM inference_jobs WHERE job_id=?", (job_id,)
                 ).fetchone()
@@ -1116,9 +1147,36 @@ class InferenceJobStore:
                                 fencing_token=fencing_token, attempt=job.attempt, detail="lease expired")
                     self._conn.execute("COMMIT")
                     return CompleteResult(False, "LEASE_EXPIRED_FENCED_OUT", "lease expired before publication", job=job)
+                if precommit_revalidate is not None:
+                    try:
+                        ok, code, det = precommit_revalidate(job, now_iso)
+                    except Exception as exc:
+                        ok, code, det = False, "PRECOMMIT_REVALIDATION_ERROR", f"{type(exc).__name__}: {exc}"
+                    if not ok:
+                        self._conn.execute("ROLLBACK")
+                        return CompleteResult(
+                            False, code or "PRECOMMIT_REVALIDATION_REFUSED", det, job=job
+                        )
+                payload_to_verify = payload
+                if stamp_commit_instant and clock is not None:
+                    # R12: the payload's completion instant is the COMMIT instant
+                    # sampled inside this transaction, never an earlier sample.
+                    try:
+                        stamped = json.loads(json.dumps(dict(payload), sort_keys=True, ensure_ascii=False))
+                    except Exception as exc:
+                        self._conn.execute("ROLLBACK")
+                        return CompleteResult(
+                            False, "RESULT_DIGEST_MISMATCH",
+                            f"payload not serialisable for commit-instant stamping: {exc}", job=job,
+                        )
+                    att = stamped.get("attempt") if isinstance(stamped, dict) else None
+                    if isinstance(att, dict):
+                        att["completed_at_utc"] = now_iso
+                        stamped = seal_result_payload(stamped)
+                        payload_to_verify = stamped
 
                 checked, digest, err = self._verify_payload_for_completion(
-                    payload, job=job, fencing_token=fencing_token, outcome=outcome
+                    payload_to_verify, job=job, fencing_token=fencing_token, outcome=outcome
                 )
                 if checked is None:
                     self._conn.execute("ROLLBACK")
@@ -1341,6 +1399,8 @@ class HandoffAcceptance:
     job: Optional[JobRecord] = None
     created: bool = False
     revalidation: Dict[str, object] = field(default_factory=dict)
+    grant_id: str = ""
+    grant_authority_id: str = ""
 
 
 @dataclass(frozen=True)
@@ -1375,24 +1435,69 @@ class P6InferenceWorker:
         job_store: InferenceJobStore,
         clock,
         authority: Optional[ADM.OwnerCaptureAuthorityFixture] = None,
+        inference_authority: Optional[ADM.OwnerInferenceGrantAuthorityFixture] = None,
         predictor=None,
         service: Optional[SVC.P6UploadIngestionService] = None,
         worker_id: str = "worker-1",
         lease_ttl_seconds: float = 300.0,
         max_attempts: int = 3,
         enforce_cpu_policy: bool = True,
+        execution_mode: Optional[str] = None,
+        permit_synthetic_fixture: bool = False,
         after_claim_hook=None,
         before_publish_hook=None,
+        before_commit_hook=None,
         after_publish_hook=None,
     ):
         if not isinstance(job_store, InferenceJobStore):
             raise TypeError("job_store must be an InferenceJobStore")
+        if inference_authority is not None and not isinstance(
+            inference_authority, ADM.OwnerInferenceGrantAuthorityFixture
+        ):
+            raise TypeError(
+                "inference_authority must be an OwnerInferenceGrantAuthorityFixture"
+            )
+        # P6-R13: the execution path is selected by TRUSTED configuration.
+        requested_mode = execution_mode
+        if requested_mode is None:
+            if predictor is None or type(predictor) is ApprovedModelPredictor:
+                requested_mode = EXECUTION_MODE_APPROVED
+            else:
+                requested_mode = EXECUTION_MODE_SYNTHETIC
+        if requested_mode == EXECUTION_MODE_APPROVED:
+            if predictor is None:
+                predictor = ApprovedModelPredictor()
+            if type(predictor) is not ApprovedModelPredictor:
+                raise ValueError(
+                    "approved execution mode requires the approved model predictor; "
+                    "synthetic predictor injection is only allowed in the explicit test "
+                    "boundary (permit_synthetic_fixture=True + execution_mode='synthetic')"
+                )
+            if getattr(predictor, "execution_class", None) != EXECUTION_CLASS_REAL:
+                raise ValueError("approved predictor contract mismatch")
+            if getattr(predictor, "requires_approved_runtime", None) is not True:
+                raise ValueError("approved predictor must require the approved runtime")
+        elif requested_mode == EXECUTION_MODE_SYNTHETIC:
+            if not permit_synthetic_fixture:
+                raise ValueError(
+                    "synthetic fixture predictor injection requires the explicit test "
+                    "boundary (permit_synthetic_fixture=True)"
+                )
+            if predictor is None:
+                raise ValueError("synthetic execution mode requires an injected fixture predictor")
+            if type(predictor) is ApprovedModelPredictor:
+                raise ValueError("synthetic execution mode cannot host the approved predictor")
+        else:
+            raise ValueError(f"unknown execution_mode {requested_mode!r}")
         self.byte_store = byte_store
         self.receipt_store = receipt_store
         self.job_store = job_store
         self.clock = clock
         self.authority = authority
-        self.predictor = predictor if predictor is not None else ApprovedModelPredictor()
+        self.inference_authority = inference_authority
+        self.predictor = predictor
+        self.execution_mode = requested_mode
+        self.permit_synthetic_fixture = bool(permit_synthetic_fixture)
         self.service = service if service is not None else SVC.P6UploadIngestionService(
             byte_store=byte_store, receipt_store=receipt_store, clock=clock, authority=authority
         )
@@ -1403,6 +1508,10 @@ class P6InferenceWorker:
         # Test-only failpoints (crash-consistency demonstrations). None in use.
         self._after_claim_hook = after_claim_hook
         self._before_publish_hook = before_publish_hook
+        # `before_commit_hook` runs AFTER the payload is built and BEFORE the
+        # commit transaction samples its trusted clock (deterministic "time
+        # advanced while waiting for the commit lock" failpoint, R12).
+        self._before_commit_hook = before_commit_hook
         self._after_publish_hook = after_publish_hook
 
     # -- helpers ---------------------------------------------------------- #
@@ -1415,8 +1524,239 @@ class P6InferenceWorker:
     def recover_expired(self) -> List[str]:
         return self.job_store.recover_expired(self._now_iso())
 
-    def read_terminal_result(self, job_id: str) -> ResultReadback:
-        return self.job_store.read_result(job_id)
+    def read_terminal_result(
+        self,
+        job_id: str,
+        *,
+        grant_authority=None,
+        grant_id: Optional[str] = None,
+        operation: str = ADM.GRANT_OPERATION_READ_RESULT,
+    ) -> ResultReadback:
+        """Owner-authorized read of a persisted terminal inference result (R10).
+
+        The caller's `job_id` is a reference, NEVER a credential. The read is
+        authorized ONLY by an owner inference grant (`operation` = read_result):
+        the scope, capture/receipt/object identity, crop/model version and the
+        deterministic inference job id are derived from the owner's grant
+        record and the trusted stores, never from a caller-supplied result
+        object or handoff. Digest-verified persisted identity is revalidated
+        before any payload is returned; every refusal returns `found=False`
+        with a machine `reason_code`.
+
+        `InferenceJobStore.read_result()` remains the internal ADMIN
+        inspection path (never reachable from a wire/handoff surface).
+        """
+        eff_grant_authority = (
+            grant_authority if grant_authority is not None else self.inference_authority
+        )
+        if not isinstance(job_id, str) or not _READ_REF.fullmatch(job_id):
+            return ResultReadback(
+                found=False, job_id=str(job_id),
+                error="READ_NOT_AUTHORIZED: INVALID_READ_REF: job_id must be a bounded identifier",
+                reason_code="INVALID_READ_REF",
+            )
+        if eff_grant_authority is None or not isinstance(
+            eff_grant_authority, ADM.OwnerInferenceGrantAuthorityFixture
+        ):
+            return ResultReadback(
+                found=False, job_id=job_id,
+                error=("READ_NOT_AUTHORIZED: NO_TRUSTED_INFERENCE_AUTHORITY: "
+                       "owner inference grant authority fixture required"),
+                reason_code="NO_TRUSTED_INFERENCE_AUTHORITY",
+            )
+        effective_grant_id = grant_id
+        if effective_grant_id is None:
+            grant = eff_grant_authority.find_grant_for_job(job_id, operation=operation)
+            if grant is None:
+                return ResultReadback(
+                    found=False, job_id=job_id,
+                    error=("READ_NOT_AUTHORIZED: INFERENCE_GRANT_MISSING: "
+                           "no owner inference grant authorizes this result read"),
+                    reason_code="INFERENCE_GRANT_MISSING",
+                )
+            effective_grant_id = grant.grant_id
+        job = self.job_store.get_job(job_id)
+        if job is None:
+            return ResultReadback(found=False, job_id=job_id, error="JOB_NOT_FOUND",
+                                  reason_code="JOB_NOT_FOUND")
+        receipt = self.receipt_store.lookup_by_receipt_id(job.receipt_id)
+        if receipt is None:
+            return ResultReadback(
+                found=False, job_id=job_id,
+                error="RESULT_IDENTITY_MISMATCH: RECEIPT_NOT_FOUND",
+                reason_code="RESULT_IDENTITY_MISMATCH",
+            )
+        if (
+            tuple(receipt.scope) != tuple(job.scope)
+            or receipt.capture_id != job.capture_id
+            or receipt.bytes_sha256 != job.bytes_sha256
+            or int(receipt.byte_length) != int(job.byte_length)
+            or receipt.storage_object_key != job.protected_object_key
+            or receipt.status != "durable"
+        ):
+            return ResultReadback(
+                found=False, job_id=job_id,
+                error="RESULT_IDENTITY_MISMATCH: receipt differs from persisted job identity",
+                reason_code="RESULT_IDENTITY_MISMATCH",
+            )
+        ok, code, detail, authorized_scope = ADM.check_read_authorization_inference(
+            eff_grant_authority,
+            grant_id=effective_grant_id,
+            inference_job_id=job_id,
+            receipt=receipt,
+            clock=self.clock,
+            authorized_operation=operation,
+            model_version=job.expected_model_version,
+        )
+        if not ok or authorized_scope is None:
+            return ResultReadback(
+                found=False, job_id=job_id,
+                error=f"READ_NOT_AUTHORIZED: {code}: {detail}",
+                reason_code=code,
+            )
+        if authorized_scope.as_tuple() != tuple(job.scope):
+            return ResultReadback(
+                found=False, job_id=job_id,
+                error=("READ_NOT_AUTHORIZED: INFERENCE_GRANT_SCOPE_MISMATCH: "
+                       "owner scope differs from persisted job scope"),
+                reason_code="INFERENCE_GRANT_SCOPE_MISMATCH",
+            )
+        if not job.terminal or job.state not in TERMINAL_STATES:
+            return ResultReadback(
+                found=False, job_id=job_id, state=job.state,
+                error="RESULT_NOT_PUBLISHED", reason_code="RESULT_NOT_PUBLISHED",
+            )
+        record = self.job_store.get_result(job_id)
+        readback = self.job_store.read_result(job_id)
+        if not readback.found:
+            return ResultReadback(
+                found=False, job_id=job_id, state=job.state,
+                error=readback.error or "RESULT_NOT_PUBLISHED",
+                reason_code="RESULT_NOT_PUBLISHED",
+            )
+        if isinstance(readback.payload, dict) and record is not None:
+            identity_error = self._validated_payload_identity(job, record, readback.payload)
+            if identity_error is not None:
+                return ResultReadback(
+                    found=False, job_id=job_id, state=readback.state,
+                    error=f"RESULT_IDENTITY_MISMATCH: {identity_error}",
+                    stored_digest=readback.stored_digest,
+                    computed_digest=readback.computed_digest,
+                    reason_code="RESULT_IDENTITY_MISMATCH",
+                )
+        return ResultReadback(
+            found=True, job_id=job_id, state=readback.state, payload=readback.payload,
+            digest_ok=readback.digest_ok, stored_digest=readback.stored_digest,
+            computed_digest=readback.computed_digest, error=readback.error,
+            authorized=True,
+            reason_code="OK" if readback.digest_ok else (readback.error or "RESULT_DIGEST_MISMATCH"),
+        )
+
+    @staticmethod
+    def _validated_payload_identity(
+        job: JobRecord, record: ResultRecord, payload: Mapping[str, object]
+    ) -> Optional[str]:
+        """Persisted payload identity must equal the persisted job/result rows."""
+        if payload.get("job_id") != job.job_id:
+            return "payload job_id differs from persisted job"
+        if payload.get("capture_id") != job.capture_id:
+            return "payload capture_id differs from persisted job"
+        if payload.get("receipt_id") != job.receipt_id:
+            return "payload receipt_id differs from persisted job"
+        if payload.get("crop") != job.crop:
+            return "payload crop differs from persisted job"
+        if payload.get("expected_model_version") != job.expected_model_version:
+            return "payload expected_model_version differs from persisted job"
+        scope = payload.get("scope")
+        if not isinstance(scope, Mapping) or (
+            scope.get("tenant_id"), scope.get("farm_id"),
+            scope.get("plot_id"), scope.get("crop"),
+        ) != tuple(job.scope):
+            return "payload scope differs from persisted job"
+        jpeg = payload.get("jpeg")
+        if not isinstance(jpeg, Mapping) or (
+            jpeg.get("bytes_sha256") != job.bytes_sha256
+            or jpeg.get("byte_length") != job.byte_length
+            or jpeg.get("media_type") != job.media_type
+            or jpeg.get("protected_object_key") != job.protected_object_key
+        ):
+            return "payload jpeg identity differs from persisted job"
+        if payload.get("state") != record.state:
+            return "payload state differs from published result state"
+        if job.state != record.state:
+            return "persisted job state differs from published result state"
+        attempt = payload.get("attempt")
+        if not isinstance(attempt, Mapping):
+            return "payload attempt block missing"
+        if attempt.get("fencing_token") != record.fencing_token:
+            return "payload fencing token differs from published result"
+        if str(attempt.get("worker_id", "")) != record.worker_id:
+            return "payload worker id differs from published result"
+        return None
+
+    # -- execution provenance boundary (P6-R13) -------------------------- #
+    @staticmethod
+    def _loader_digests() -> Dict[str, str]:
+        digests: Dict[str, str] = {}
+        for label, module in (
+            ("adapters", APPROVED_ADAPTERS),
+            ("images", APPROVED_IMAGES),
+            ("registry", APPROVED_REGISTRY),
+        ):
+            path = getattr(module, "__file__", None)
+            if path and os.path.isfile(path):
+                digests[label] = hashlib.sha256(Path(path).read_bytes()).hexdigest()
+        return digests
+
+    def _execution_contract(self) -> Tuple[str, str, Dict[str, object]]:
+        """Derive (execution_class, predictor_name, provenance) from the TRUSTED path.
+
+        R13: `getattr(predictor, "execution_class")` can never establish real
+        execution. The worker's configured execution mode (constructor, owner
+        controlled) decides the class:
+          * approved mode  -> exact ApprovedModelPredictor -> ACTUAL class,
+            provenance bound to the approved wrapper loader digests;
+          * synthetic mode -> explicit test boundary only -> fixture class, the
+            object's declared class is recorded verbatim and a mismatch is
+            flagged (`declared_matches_trusted=False`), never promoted to real.
+        """
+        declared = getattr(self.predictor, "execution_class", None)
+        declared_name = getattr(self.predictor, "name", None)
+        predictor_class = type(self.predictor).__name__
+        if self.execution_mode == EXECUTION_MODE_APPROVED:
+            if type(self.predictor) is not ApprovedModelPredictor:
+                raise ValueError(
+                    "approved execution mode requires the approved model predictor"
+                )
+            if declared != EXECUTION_CLASS_REAL:
+                raise ValueError("approved predictor contract mismatch")
+            provenance = {
+                "trusted_execution_path": EXECUTION_PATH_APPROVED,
+                "declared_execution_class": declared,
+                "declared_matches_trusted": True,
+                "predictor_class": predictor_class,
+                "approved_runtime_required": True,
+                "cpu_policy_required": True,
+                "synthetic_fixture_opt_in": False,
+                "execution_mode": self.execution_mode,
+                "loader_digests": self._loader_digests(),
+            }
+            return EXECUTION_CLASS_REAL, "ApprovedModelPredictor", provenance
+        if type(self.predictor) is ApprovedModelPredictor:
+            raise ValueError("synthetic execution mode cannot host the approved predictor")
+        name = declared_name if isinstance(declared_name, str) and declared_name else predictor_class
+        provenance = {
+            "trusted_execution_path": EXECUTION_PATH_SYNTHETIC,
+            "declared_execution_class": declared,
+            "declared_matches_trusted": declared == EXECUTION_CLASS_FIXTURE,
+            "predictor_class": predictor_class,
+            "approved_runtime_required": False,
+            "cpu_policy_required": False,
+            "synthetic_fixture_opt_in": True,
+            "execution_mode": self.execution_mode,
+            "loader_digests": None,
+        }
+        return EXECUTION_CLASS_FIXTURE, name, provenance
 
     # -- model provenance (deterministic) --------------------------------- #
     def _model_provenance(self, crop: str, expected_model_version: str) -> Dict[str, object]:
@@ -1541,15 +1881,32 @@ class P6InferenceWorker:
     def _reject(reason_code: str, detail: str = "") -> HandoffAcceptance:
         return HandoffAcceptance(False, reason_code, detail)
 
-    def accept_handoff(self, handoff, *, admission, authority=None) -> HandoffAcceptance:
+    def accept_handoff(
+        self,
+        handoff,
+        *,
+        admission=None,
+        authority=None,
+        inference_authority=None,
+        grant_id: Optional[str] = None,
+    ) -> HandoffAcceptance:
         """Validate `p6-cp03-handoff/1.0` against the AUTHORITATIVE receipt.
 
-        The handoff is a hint only. The receipt and bytes are re-read through
-        CP02 `read_scoped_bytes` (authority-derived scope), compared field by
-        field with the handoff, and the exact bytes that will be fed to the
-        model are re-validated with the approved decoder.
+        The handoff is a hint only. P6-R11 (Directive 05): the worker's byte
+        retrieval is authorized by the SEPARATE owner inference grant
+        (`read_bytes_for_inference`, inference-grant authority) — never by the
+        upload/capture lease that authorized the original upload. The upload
+        `admission`/`authority` arguments remain accepted legacy context and
+        are type-checked defensively only; they cannot authorize, expire or
+        block inference. The receipt and bytes come from the trusted stores,
+        the handoff is compared field by field with the authoritative receipt,
+        and the exact bytes fed to the model are re-validated with the
+        approved decoder.
         """
         eff_authority = authority if authority is not None else self.authority
+        eff_grant_authority = (
+            inference_authority if inference_authority is not None else self.inference_authority
+        )
         if not isinstance(handoff, dict):
             return self._reject("HANDOFF_INVALID", "handoff must be an object")
         if handoff.get("handoff_version") != HANDOFF_VERSION:
@@ -1578,29 +1935,26 @@ class P6InferenceWorker:
             return self._reject("HANDOFF_INVALID", "handoff receipt_id is not a bounded identifier")
         if not isinstance(capture_id, str) or not _READ_REF.fullmatch(capture_id):
             return self._reject("HANDOFF_INVALID", "handoff capture_id is not a bounded identifier")
-        if admission is None or not isinstance(admission, ADM.TrustedCaptureAdmission):
+        # Legacy upload-layer context: defensive type checks only. The upload
+        # admission / capture authority NEVER authorizes or blocks inference
+        # (P6-R11 separation); the inference grant below is the sole authority.
+        if admission is not None and not isinstance(admission, ADM.TrustedCaptureAdmission):
             return self._reject("NO_TRUSTED_ADMISSION_CONTEXT",
-                                "owner capture admission context is required")
-        if eff_authority is None or not isinstance(eff_authority, ADM.OwnerCaptureAuthorityFixture):
-            return self._reject("NO_TRUSTED_AUTHORITY", "owner capture authority fixture required")
+                                "legacy admission context must be a TrustedCaptureAdmission")
+        if eff_authority is not None and not isinstance(eff_authority, ADM.OwnerCaptureAuthorityFixture):
+            return self._reject("NO_TRUSTED_AUTHORITY", "legacy authority must be the owner capture fixture")
+        if eff_grant_authority is None or not isinstance(
+            eff_grant_authority, ADM.OwnerInferenceGrantAuthorityFixture
+        ):
+            return self._reject("NO_TRUSTED_INFERENCE_AUTHORITY",
+                                "owner inference grant authority fixture required")
 
-        # 1. Authoritative re-read through CP02 read_scoped_bytes.
-        try:
-            data = self.service.read_scoped_bytes(
-                admission=admission, receipt_id=receipt_id, authority=eff_authority
-            )
-        except STORE.StorageError as exc:
-            return self._reject("AUTHORITATIVE_READ_REFUSED", f"{exc.code}: {exc.detail}")
-        except Exception as exc:  # fail closed on anything unexpected
-            return self._reject("AUTHORITATIVE_READ_FAILED", f"{type(exc).__name__}: {exc}")
+        # 1. Authoritative receipt row from the trusted store (never the handoff).
         receipt = self.receipt_store.lookup_by_receipt_id(receipt_id)
         if receipt is None:
             return self._reject("RECEIPT_NOT_FOUND", "authoritative receipt lookup failed")
         if receipt.status != "durable":
             return self._reject("RECEIPT_NOT_DURABLE", f"receipt status {receipt.status!r}")
-        if receipt.capture_id != admission.capture_id:
-            return self._reject("AUTHORITATIVE_CAPTURE_MISMATCH",
-                                "receipt capture differs from the authorized capture")
 
         # 2. Field-by-field comparison of the handoff against the receipt.
         scope_dict = {
@@ -1631,23 +1985,7 @@ class P6InferenceWorker:
                 "handoff differs from the authoritative receipt at fields: " + ", ".join(mismatches),
             )
 
-        # 3. Bytes identity verification (defence in depth; read_scoped_bytes
-        # already digest-verifies, we verify the exact byte object too).
-        if len(data) != receipt.byte_length:
-            return self._reject("BYTES_LENGTH_MISMATCH",
-                                f"reread bytes length {len(data)} != receipt {receipt.byte_length}")
-        if hashlib.sha256(data).hexdigest() != receipt.bytes_sha256:
-            return self._reject("BYTES_DIGEST_MISMATCH", "reread bytes digest differs from receipt")
-
-        # 4. Re-validate the exact bytes with the approved decoder.
-        jpeg = JPEG.inspect_jpeg_bytes(
-            data, expected_length=receipt.byte_length, expected_sha256=receipt.bytes_sha256
-        )
-        if not jpeg.accepted:
-            return self._reject("BYTES_REJECTED_BY_APPROVED_DECODER",
-                                f"{jpeg.reason_code}: {jpeg.detail}")
-
-        # 5. Model pin must equal the active registry entry for the crop.
+        # 3. Model pin must equal the active registry entry for the crop.
         crop = receipt.scope[3]
         try:
             registry_key, entry = APPROVED_REGISTRY.select_model(crop)
@@ -1661,8 +1999,45 @@ class P6InferenceWorker:
             return self._reject("MODEL_VERSION_NOT_REGISTRY_ACTIVE",
                                 "recipient lane pin differs from the active registry model")
 
-        # 6. Deterministic job identity + durable registration.
+        # 4. Deterministic job identity (independent of handoff/clock/worker).
         job_id, identity_sha256 = deterministic_job_id(receipt, expected_version)
+
+        # 5. Worker byte retrieval through the SEPARATE inference-grant seam
+        # (P6-R11): the owner grant authorizes this inference operation; the
+        # upload lease/capture authorization is not consulted. Any refusal
+        # returns the specific machine code and NO job is registered.
+        try:
+            data = self.service.read_bytes_for_inference(
+                grant_authority=eff_grant_authority,
+                grant_id=grant_id,
+                receipt_id=receipt_id,
+                inference_job_id=job_id,
+                authorized_operation=ADM.GRANT_OPERATION_INFER,
+                model_version=expected_version,
+            )
+        except STORE.StorageError as exc:
+            return self._reject(exc.code, exc.detail)
+        except Exception as exc:  # fail closed on anything unexpected
+            return self._reject("AUTHORITATIVE_READ_FAILED", f"{type(exc).__name__}: {exc}")
+        resolved_grant = eff_grant_authority.find_grant_for_job(
+            job_id, operation=ADM.GRANT_OPERATION_INFER
+        )
+        resolved_grant_id = grant_id or (resolved_grant.grant_id if resolved_grant else "")
+        if len(data) != receipt.byte_length:
+            return self._reject("BYTES_LENGTH_MISMATCH",
+                                f"reread bytes length {len(data)} != receipt {receipt.byte_length}")
+        if hashlib.sha256(data).hexdigest() != receipt.bytes_sha256:
+            return self._reject("BYTES_DIGEST_MISMATCH", "reread bytes digest differs from receipt")
+
+        # 6. Re-validate the exact bytes with the approved decoder.
+        jpeg = JPEG.inspect_jpeg_bytes(
+            data, expected_length=receipt.byte_length, expected_sha256=receipt.bytes_sha256
+        )
+        if not jpeg.accepted:
+            return self._reject("BYTES_REJECTED_BY_APPROVED_DECODER",
+                                f"{jpeg.reason_code}: {jpeg.detail}")
+
+        # 7. Durable registration of the deterministic job identity.
         try:
             job, created = self.job_store.register_job(
                 job_id=job_id,
@@ -1677,6 +2052,13 @@ class P6InferenceWorker:
             return self._reject(exc.code, exc.detail)
         revalidation = {
             "authoritative_reread": True,
+            "inference_grant": {
+                "authority_id": getattr(eff_grant_authority, "authority_id", ""),
+                "grant_id": resolved_grant_id,
+                "authorized_operation": ADM.GRANT_OPERATION_INFER,
+                "proposal_version": ADM.INFERENCE_GRANT_PROPOSAL_VERSION,
+                "upload_authority_consulted": False,
+            },
             "receipt_verified": True,
             "handoff_fields_verified": [name for name, _, _ in expected_pairs],
             "bytes_sha256": receipt.bytes_sha256,
@@ -1694,7 +2076,11 @@ class P6InferenceWorker:
             "expected_model_version": expected_version,
             "job_identity_sha256": identity_sha256,
         }
-        return HandoffAcceptance(True, "OK", "", job=job, created=created, revalidation=revalidation)
+        return HandoffAcceptance(
+            True, "OK", "", job=job, created=created, revalidation=revalidation,
+            grant_id=resolved_grant_id,
+            grant_authority_id=str(getattr(eff_grant_authority, "authority_id", "")),
+        )
 
     # -- payload construction --------------------------------------------- #
     def _build_payload(
@@ -1713,11 +2099,24 @@ class P6InferenceWorker:
         prediction: Optional[Dict[str, object]],
         decode: Optional[Dict[str, object]],
         failure: Optional[Dict[str, object]],
+        execution_class: Optional[str] = None,
+        predictor_name: Optional[str] = None,
+        execution_provenance: Optional[Dict[str, object]] = None,
+        grant_binding: Optional[Dict[str, object]] = None,
     ) -> Dict[str, object]:
+        # P6-R13: the execution class/name come from the TRUSTED execution
+        # contract (configured mode), never from an attribute declared on the
+        # injected predictor object.
+        if execution_class is None or predictor_name is None:
+            execution_class, predictor_name, derived = self._execution_contract()
+            if execution_provenance is None:
+                execution_provenance = derived
         return seal_result_payload({
             "result_contract_version": RESULT_CONTRACT_VERSION,
-            "execution_class": getattr(self.predictor, "execution_class", EXECUTION_CLASS_FIXTURE),
-            "predictor": getattr(self.predictor, "name", type(self.predictor).__name__),
+            "execution_class": execution_class,
+            "predictor": predictor_name,
+            "execution": execution_provenance or {},
+            "inference_grant": grant_binding or {},
             "state": state,
             "job_id": job.job_id,
             "capture_id": job.capture_id,
@@ -1754,25 +2153,219 @@ class P6InferenceWorker:
         self,
         handoff,
         *,
-        admission,
+        admission=None,
         worker_id: Optional[str] = None,
         lease_ttl_seconds: Optional[float] = None,
         authority=None,
+        inference_authority=None,
+        grant_id: Optional[str] = None,
     ) -> WorkerRun:
-        """Run the full worker path for one handoff (idempotent by job identity)."""
+        """Run the full worker path for one handoff (idempotent by job identity).
+
+        P6-R13: the execution class/provenance comes from the TRUSTED execution
+        contract (configured mode), never from the injected predictor object.
+        P6-R11: `admission`/`authority` (upload layer) are legacy optional
+        context; the inference grant authority authorizes the worker.
+        """
         wid = worker_id or self.worker_id
         ttl = self.lease_ttl_seconds if lease_ttl_seconds is None else float(lease_ttl_seconds)
         eff_authority = authority if authority is not None else self.authority
-        execution_class = getattr(self.predictor, "execution_class", EXECUTION_CLASS_FIXTURE)
-        predictor_name = getattr(self.predictor, "name", type(self.predictor).__name__)
+        eff_grant_authority = (
+            inference_authority if inference_authority is not None else self.inference_authority
+        )
+        try:
+            execution_class, predictor_name, execution_provenance = self._execution_contract()
+        except ValueError as exc:
+            return WorkerRun(
+                outcome="REFUSED", reason_code="EXECUTION_MODE_VIOLATION", detail=str(exc),
+            )
 
-        acceptance = self.accept_handoff(handoff, admission=admission, authority=eff_authority)
+        acceptance = self.accept_handoff(
+            handoff, admission=admission, authority=eff_authority,
+            inference_authority=inference_authority, grant_id=grant_id,
+        )
         if not acceptance.accepted or acceptance.job is None:
             return WorkerRun(
                 outcome="REJECTED", reason_code=acceptance.reason_code, detail=acceptance.detail,
                 predictor=predictor_name, execution_class=execution_class,
             )
         job = acceptance.job
+        grant_binding = {
+            "proposal_version": ADM.INFERENCE_GRANT_PROPOSAL_VERSION,
+            "authority_id": acceptance.grant_authority_id,
+            "grant_id": acceptance.grant_id,
+            "authorized_operation": ADM.GRANT_OPERATION_INFER,
+            "upload_authority_consulted": False,
+            "commit_boundary_revalidation": "required_before_publication",
+        }
+        return self._execute_job(
+            job, worker_id=wid, lease_ttl_seconds=ttl, authority=eff_authority,
+            inference_authority=eff_grant_authority,
+            grant_id=acceptance.grant_id or (grant_id or ""),
+            grant_binding=grant_binding, predictor_name=predictor_name,
+            execution_class=execution_class, execution_provenance=execution_provenance,
+        )
+
+    def process_persisted_job(
+        self,
+        job_id: str,
+        *,
+        worker_id: Optional[str] = None,
+        lease_ttl_seconds: Optional[float] = None,
+        inference_authority=None,
+    ) -> WorkerRun:
+        """Consume a PERSISTED registered job without any untrusted handoff (CP04).
+
+        The independent consumer process re-reads the durable job row from the
+        trusted job store by id (never re-supplies a handoff), re-authorizes via
+        the owner inference grant (inference job identity = persisted job id,
+        receipt re-read from the trusted store), then claims and executes.
+        P6-R11/R12/R13 all apply unchanged.
+        """
+        wid = worker_id or self.worker_id
+        ttl = self.lease_ttl_seconds if lease_ttl_seconds is None else float(lease_ttl_seconds)
+        eff_grant_authority = (
+            inference_authority if inference_authority is not None else self.inference_authority
+        )
+        try:
+            execution_class, predictor_name, execution_provenance = self._execution_contract()
+        except ValueError as exc:
+            return WorkerRun(
+                outcome="REFUSED", reason_code="EXECUTION_MODE_VIOLATION", detail=str(exc),
+            )
+        if not isinstance(job_id, str) or not _READ_REF.fullmatch(job_id):
+            return WorkerRun(
+                outcome="REJECTED", reason_code="INVALID_JOB_ID",
+                detail="job_id must be a bounded identifier",
+                predictor=predictor_name, execution_class=execution_class,
+            )
+        job = self.job_store.get_job(job_id)
+        if job is None:
+            return WorkerRun(
+                outcome="REJECTED", reason_code="JOB_NOT_FOUND",
+                detail=f"no persisted inference job {job_id!r}",
+                predictor=predictor_name, execution_class=execution_class,
+            )
+        if eff_grant_authority is None or not isinstance(
+            eff_grant_authority, ADM.OwnerInferenceGrantAuthorityFixture
+        ):
+            return WorkerRun(
+                outcome="REJECTED", reason_code="NO_TRUSTED_INFERENCE_AUTHORITY",
+                detail="owner inference grant authority fixture required",
+                job_id=job.job_id, state=job.state, attempt=job.attempt,
+                predictor=predictor_name, execution_class=execution_class,
+            )
+        # Revalidate the persisted job against the trusted receipt + its crop's
+        # active model pin (the persisted row is the trusted anchor; no wire).
+        receipt = self.receipt_store.lookup_by_receipt_id(job.receipt_id)
+        if receipt is None or receipt.status != "durable":
+            return WorkerRun(
+                outcome="REJECTED", reason_code="RECEIPT_NOT_FOUND",
+                detail="persisted job receipt not durable/absent",
+                job_id=job.job_id, state=job.state, attempt=job.attempt,
+                predictor=predictor_name, execution_class=execution_class,
+            )
+        if (
+            tuple(receipt.scope) != tuple(job.scope)
+            or receipt.capture_id != job.capture_id
+            or receipt.bytes_sha256 != job.bytes_sha256
+            or int(receipt.byte_length) != int(job.byte_length)
+            or receipt.storage_object_key != job.protected_object_key
+        ):
+            return WorkerRun(
+                outcome="REJECTED", reason_code="PERSISTED_JOB_IDENTITY_MISMATCH",
+                detail="persisted job row differs from the authoritative receipt",
+                job_id=job.job_id, state=job.state, attempt=job.attempt,
+                predictor=predictor_name, execution_class=execution_class,
+            )
+        try:
+            _registry_key, entry = APPROVED_REGISTRY.select_model(job.crop)
+        except Exception as exc:
+            return WorkerRun(
+                outcome="REJECTED", reason_code="MODEL_VERSION_NOT_APPROVED",
+                detail=f"{type(exc).__name__}: {exc}",
+                job_id=job.job_id, state=job.state, attempt=job.attempt,
+                predictor=predictor_name, execution_class=execution_class,
+            )
+        if entry.get("version") != job.expected_model_version:
+            return WorkerRun(
+                outcome="REJECTED", reason_code="MODEL_VERSION_NOT_REGISTRY_ACTIVE",
+                detail="persisted job model pin differs from the active registry model",
+                job_id=job.job_id, state=job.state, attempt=job.attempt,
+                predictor=predictor_name, execution_class=execution_class,
+            )
+        grant = eff_grant_authority.find_grant_for_job(
+            job.job_id, operation=ADM.GRANT_OPERATION_INFER
+        )
+        if grant is None:
+            return WorkerRun(
+                outcome="REJECTED", reason_code="INFERENCE_GRANT_MISSING",
+                detail="no inference grant id supplied",
+                job_id=job.job_id, state=job.state, attempt=job.attempt,
+                predictor=predictor_name, execution_class=execution_class,
+            )
+        ok, code, detail, scope = ADM.check_read_authorization_inference(
+            eff_grant_authority,
+            grant_id=grant.grant_id,
+            inference_job_id=job.job_id,
+            receipt=receipt,
+            clock=self.clock,
+            authorized_operation=ADM.GRANT_OPERATION_INFER,
+            model_version=job.expected_model_version,
+        )
+        if not ok or scope is None:
+            return WorkerRun(
+                outcome="REJECTED", reason_code=code, detail=detail,
+                job_id=job.job_id, state=job.state, attempt=job.attempt,
+                predictor=predictor_name, execution_class=execution_class,
+            )
+        if scope.as_tuple() != tuple(job.scope):
+            return WorkerRun(
+                outcome="REJECTED", reason_code="INFERENCE_GRANT_SCOPE_MISMATCH",
+                detail="owner scope differs from persisted job scope",
+                job_id=job.job_id, state=job.state, attempt=job.attempt,
+                predictor=predictor_name, execution_class=execution_class,
+            )
+        resolved_grant_id = grant.grant_id
+        grant_binding = {
+            "proposal_version": ADM.INFERENCE_GRANT_PROPOSAL_VERSION,
+            "authority_id": str(getattr(eff_grant_authority, "authority_id", "")),
+            "grant_id": resolved_grant_id,
+            "authorized_operation": ADM.GRANT_OPERATION_INFER,
+            "upload_authority_consulted": False,
+            "commit_boundary_revalidation": "required_before_publication",
+            "consumed_from_persisted_job": True,
+        }
+        return self._execute_job(
+            job, worker_id=wid, lease_ttl_seconds=ttl, authority=self.authority,
+            inference_authority=eff_grant_authority, grant_id=resolved_grant_id,
+            grant_binding=grant_binding, predictor_name=predictor_name,
+            execution_class=execution_class, execution_provenance=execution_provenance,
+        )
+
+    def _execute_job(
+        self,
+        job: JobRecord,
+        *,
+        worker_id: str,
+        lease_ttl_seconds: float,
+        authority=None,
+        inference_authority=None,
+        grant_id: str = "",
+        grant_binding: Optional[Dict[str, object]] = None,
+        predictor_name: str,
+        execution_class: str,
+        execution_provenance: Dict[str, object],
+        accepted: bool = True,
+    ) -> WorkerRun:
+        """Claim + execute + finish a REGISTERED job (shared by process paths)."""
+        wid = worker_id
+        ttl = lease_ttl_seconds
+        eff_grant_authority = (
+            inference_authority if inference_authority is not None else self.inference_authority
+        )
+        if grant_binding is None:
+            grant_binding = {}
         if self.enforce_cpu_policy:
             ok, violations = cpu_policy_check()
             if not ok:
@@ -1782,6 +2375,7 @@ class P6InferenceWorker:
                     predictor=predictor_name, execution_class=execution_class,
                     accepted_handoff=True,
                 )
+
         if job.terminal or job.state in TERMINAL_STATES:
             existing = self.job_store.get_result(job.job_id)
             return WorkerRun(
@@ -1789,11 +2383,13 @@ class P6InferenceWorker:
                 job_id=job.job_id, state=job.state, attempt=job.attempt, published=False,
                 result=json.loads(existing.payload_json) if existing else None,
                 result_digest=existing.result_digest if existing else "",
-                predictor=predictor_name, execution_class=execution_class, accepted_handoff=True,
+                predictor=predictor_name, execution_class=execution_class, accepted_handoff=accepted,
             )
         if job.state in CLAIMABLE_STATES and job.attempt >= self.max_attempts:
             return self._publish_attempts_exhausted(
-                job, worker_id=wid, predictor_name=predictor_name, execution_class=execution_class
+                job, worker_id=wid, predictor_name=predictor_name,
+                execution_class=execution_class, execution_provenance=execution_provenance,
+                grant_binding=grant_binding,
             )
 
         claim_now = self._now_iso()
@@ -1803,7 +2399,7 @@ class P6InferenceWorker:
                 outcome=claim.code, reason_code=claim.code, detail=claim.detail,
                 job_id=job.job_id, state=claim.job.state if claim.job else job.state,
                 attempt=claim.job.attempt if claim.job else job.attempt,
-                predictor=predictor_name, execution_class=execution_class, accepted_handoff=True,
+                predictor=predictor_name, execution_class=execution_class, accepted_handoff=accepted,
             )
         job = claim.job
         attempt_no = claim.attempt
@@ -1813,10 +2409,16 @@ class P6InferenceWorker:
         if self._after_claim_hook is not None:
             self._after_claim_hook()
 
-        # Fresh authoritative byte read under the claim.
+        # Fresh authoritative byte read under the claim, through the SEPARATE
+        # inference-grant seam (P6-R11; the upload lease is not consulted).
         try:
-            data = self.service.read_scoped_bytes(
-                admission=admission, receipt_id=job.receipt_id, authority=eff_authority
+            data = self.service.read_bytes_for_inference(
+                grant_authority=eff_grant_authority,
+                grant_id=grant_id or "",
+                receipt_id=job.receipt_id,
+                inference_job_id=job.job_id,
+                authorized_operation=ADM.GRANT_OPERATION_INFER,
+                model_version=job.expected_model_version,
             )
         except STORE.StorageError as exc:
             return self._finish(
@@ -1824,6 +2426,8 @@ class P6InferenceWorker:
                 detail=f"{exc.code}: {exc.detail}", attempt_no=attempt_no, token=token, worker_id=wid,
                 lease_id=lease_id, started_at=started_at, model=None, runtime=None,
                 prediction=None, decode=None, predictor_name=predictor_name, execution_class=execution_class,
+                execution_provenance=execution_provenance, grant_authority=eff_grant_authority,
+                grant_id=grant_id or "", grant_binding=grant_binding,
             )
         model: Optional[Dict[str, object]] = None
         runtime: Optional[Dict[str, object]] = None
@@ -1903,6 +2507,8 @@ class P6InferenceWorker:
             token=token, worker_id=wid, lease_id=lease_id, started_at=started_at, model=model,
             runtime=runtime, prediction=prediction, decode=decode, predictor_name=predictor_name,
             execution_class=execution_class, failure=failure,
+            execution_provenance=execution_provenance, grant_authority=eff_grant_authority,
+            grant_id=grant_id or "", grant_binding=grant_binding,
         )
 
     def _finish(
@@ -1924,7 +2530,26 @@ class P6InferenceWorker:
         predictor_name: str,
         execution_class: str,
         failure: Optional[Dict[str, object]] = None,
+        execution_provenance: Optional[Dict[str, object]] = None,
+        grant_authority=None,
+        grant_id: str = "",
+        grant_binding: Optional[Dict[str, object]] = None,
     ) -> WorkerRun:
+        """Commit-boundary finish (P6-R12, Directive 05).
+
+        Order (deterministic, fail-closed):
+          1. build the payload with a placeholder completion instant;
+          2. `before_publish_hook` (fault injection BEFORE the commit);
+          3. `before_commit_hook` (deterministic "trusted clock advanced while
+             waiting for the commit lock" failpoint);
+          4. `complete(clock=self.clock, precommit_revalidate=...)`: the commit
+             instant is sampled INSIDE the BEGIN IMMEDIATE transaction, the
+             payload completion instant is stamped with that instant, and the
+             precommit revalidation re-checks the LEASE/FENCE and the
+             INFERENCE GRANT at the exact commit boundary. A revocation or
+             expiry during inference therefore refuses publication (no result
+             row, nothing written); a stale worker after takeover is fenced.
+        """
         if runtime is None:
             try:
                 runtime = runtime_identity()
@@ -1932,17 +2557,51 @@ class P6InferenceWorker:
                 runtime = {"runtime_identity_error": f"{type(exc).__name__}: {exc}"}
         if failure is None and outcome in TERMINAL_STATES and reason_code != "OK":
             failure = {"reason_code": reason_code, "detail": detail}
-        completed_at = self._now_iso()
         payload = self._build_payload(
             job, state=outcome, attempt=attempt_no, fencing_token=token, worker_id=worker_id,
-            lease_id=lease_id, started_at_utc=started_at, completed_at_utc=completed_at,
+            lease_id=lease_id, started_at_utc=started_at, completed_at_utc=started_at,
             model=model, runtime=runtime, prediction=prediction, decode=decode, failure=failure,
+            execution_class=execution_class, predictor_name=predictor_name,
+            execution_provenance=execution_provenance, grant_binding=grant_binding,
         )
         if self._before_publish_hook is not None:
             self._before_publish_hook()
+        if self._before_commit_hook is not None:
+            self._before_commit_hook()
+        eff_grant_authority = (
+            grant_authority if grant_authority is not None else self.inference_authority
+        )
+
+        def _precommit(job_row: JobRecord, commit_now_iso: str):
+            # LEASE + FENCING at the final transaction boundary (defence in
+            # depth; complete() re-checks these against the same instant).
+            if job_row.fencing_token != token:
+                return False, "FENCED_OUT", "fencing token is not current at the commit boundary"
+            if job_row.lease_expires_at_utc is not None and commit_now_iso >= job_row.lease_expires_at_utc:
+                return False, "LEASE_EXPIRED_FENCED_OUT", "lease expired at the commit instant"
+            # INFERENCE GRANT at the final transaction boundary (R12). A grant
+            # revoked/expired during inference refuses publication.
+            if not isinstance(eff_grant_authority, ADM.OwnerInferenceGrantAuthorityFixture):
+                return False, "NO_TRUSTED_INFERENCE_AUTHORITY", (
+                    "owner inference grant authority fixture required at commit boundary"
+                )
+            ok, code, det, _scope = ADM.check_read_authorization_inference(
+                eff_grant_authority,
+                grant_id=grant_id or None,
+                inference_job_id=job_row.job_id,
+                receipt=self.receipt_store.lookup_by_receipt_id(job_row.receipt_id),
+                clock=self.clock,
+                authorized_operation=ADM.GRANT_OPERATION_INFER,
+                model_version=job_row.expected_model_version,
+            )
+            if not ok:
+                return False, f"INFERENCE_GRANT_REFUSED_AT_COMMIT: {code}", det
+            return True, "OK", ""
+
         comp = self.job_store.complete(
             job.job_id, fencing_token=token, outcome=outcome, payload=payload,
-            now_iso=completed_at, detail=detail,
+            now_iso=self._now_iso(), detail=detail, clock=self.clock,
+            precommit_revalidate=_precommit, stamp_commit_instant=True,
         )
         if not comp.ok:
             return WorkerRun(
@@ -1961,7 +2620,9 @@ class P6InferenceWorker:
         )
 
     def _publish_attempts_exhausted(
-        self, job: JobRecord, *, worker_id: str, predictor_name: str, execution_class: str
+        self, job: JobRecord, *, worker_id: str, predictor_name: str, execution_class: str,
+        execution_provenance: Optional[Dict[str, object]] = None,
+        grant_binding: Optional[Dict[str, object]] = None,
     ) -> WorkerRun:
         now_iso = self._now_iso()
         try:
@@ -1979,6 +2640,8 @@ class P6InferenceWorker:
             completed_at_utc=now_iso, model=model, runtime=runtime, prediction=None, decode=None,
             failure={"reason_code": "ATTEMPTS_EXHAUSTED",
                      "detail": f"attempts {job.attempt} >= max_attempts {self.max_attempts}"},
+            execution_class=execution_class, predictor_name=predictor_name,
+            execution_provenance=execution_provenance, grant_binding=grant_binding,
         )
         comp = self.job_store.publish_terminal_failure(job.job_id, payload=payload, now_iso=now_iso)
         if not comp.ok:
@@ -2000,6 +2663,8 @@ class P6InferenceWorker:
 __all__ = [
     "HANDOFF_VERSION", "WORKER_PROTOCOL_VERSION", "RESULT_CONTRACT_VERSION",
     "EXECUTION_CLASS_REAL", "EXECUTION_CLASS_FIXTURE",
+    "EXECUTION_MODE_APPROVED", "EXECUTION_MODE_SYNTHETIC",
+    "EXECUTION_PATH_APPROVED", "EXECUTION_PATH_SYNTHETIC",
     "STATE_PENDING", "STATE_CLAIMED", "STATE_RETRY", "STATE_SUCCEEDED",
     "STATE_INCONCLUSIVE", "STATE_UNAVAILABLE", "STATE_TERMINAL_FAILURE",
     "ALL_STATES", "TERMINAL_STATES", "CLAIMABLE_STATES", "CPU_POLICY_ENV",

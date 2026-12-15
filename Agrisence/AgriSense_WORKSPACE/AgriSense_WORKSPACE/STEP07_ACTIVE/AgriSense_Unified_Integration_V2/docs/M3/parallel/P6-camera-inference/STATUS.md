@@ -1,15 +1,57 @@
 # P6 / G03 Camera & Inference Lane — Status
 
-**Checkpoint (current):** `P6_CP03_INFERENCE_WORKER`
-**Disposition:** `P6_CP03_REAL_INFERENCE_WORKER_PUBLISHED_PENDING_REVIEW`
-**Prior checkpoints (preserved in history):** `P6_CP01_SOURCE_AND_CONTRACT_INVENTORY` (`051c8124…`); `P6_CP01_CORRECTED_CP02_PROTECTED_UPLOAD_AND_CAPTURE_RECEIPT` (`c4a80c63…`); `P6_CP02_PROTECTED_UPLOAD_AND_CAPTURE_RECEIPT` (`7f2c4ee8…`, manifest refresh `3e64ed1d…`); `P6_CP02_CORRECTIVE_CLOSURE` (`de534d4a…`, readback `9540eb0d…`, manifest refresh `be5ba554…`, entry `682090a3…`)
+**Checkpoint (current):** `P6_CP04_CAMERA_LIFECYCLE`
+**Disposition:** `P6_D05_SOURCE_RECOVERED_PUBLISHED_FINAL_TESTS_PENDING` (Directive 05-R1 recovery/preservation checkpoint; recovered source + evidence published; final frozen-subject acceptance and real-runtime status recorded separately)
+**Prior checkpoints (preserved in history):** `P6_CP01_SOURCE_AND_CONTRACT_INVENTORY` (`051c8124…`); `P6_CP01_CORRECTED_CP02_PROTECTED_UPLOAD_AND_CAPTURE_RECEIPT` (`c4a80c63…`); `P6_CP02_PROTECTED_UPLOAD_AND_CAPTURE_RECEIPT` (`7f2c4ee8…`, manifest refresh `3e64ed1d…`); `P6_CP02_CORRECTIVE_CLOSURE` (`de534d4a…`, readback `9540eb0d…`, manifest refresh `be5ba554…`, entry `682090a3…`); `P6_CP03_INFERENCE_WORKER` (`07252997…`, readback `7dedba6f…`, manifest refresh `59563c79…` 1162 entries)
 **Lane:** independent P6 engineering lane (`parallel/p6-g03-camera-inference` official ref; session execution `arena/05177125-agrisence`)
-**Authority:** independent P6 Central (Directive 04, authority `INDEPENDENT_P6_CENTRAL`). General Central owns F04/F05, final shared integration and integrated acceptance.
-**Boundaries:** CP03 implementation + approved model loading/execution authorized; one bounded P1 consuming-allocation recovery used; **no** dependency repin, **no** model retraining, **no** official-ref advancement, **no** shared-path modification, **no** merge, **no** production, **no** physical actuation.
+**Authority:** independent P6 Central (Directive 05, authority `INDEPENDENT_P6_CENTRAL`). General Central owns F04/F05, final shared integration and integrated acceptance.
+**Boundaries:** CP03 corrective (R10–R13) + CP04 isolated camera lifecycle authorized; **no** event emission/delivery, **no** GPIO/LED actuation, **no** retention execution, **no** dependency repin, **no** model retraining, **no** official-ref advancement, **no** shared-path modification, **no** merge, **no** production, **no** physical actuation.
 
 ---
 
-## 1. Entry / session binding (Directive 04)
+## 0. Directive 05 — entry / session binding
+
+| Field | Value |
+|---|---|
+| Repository | `abdelrahmanmohamedhafez7-droid/Agrisence` |
+| Actual session branch | `arena/05177125-agrisence` |
+| Official ref | `refs/heads/parallel/p6-g03-camera-inference` (left at base `3649cc69…`; NOT advanced) |
+| Entry HEAD (Directive 05) | `7dedba6fa196aa2116b367b0e919d77096352a11` (tree `9501c8589f3f9beb4e4a280d8666797d20515e57`, parent `07252997…`) |
+| Base ancestry | `3649cc69…` is ancestor of entry; `07252997…` is ancestor of entry |
+| Accepted F01 source blob | `33b3d6330de56f6df14e97790a25e30c21a0f45f` (file SHA-256 `2798037d…`) — UNCHANGED |
+| Entry manifest (blob / sha / entries) | blob `1ee53244…`, sha256 `59563c79…`, 1162 entries |
+| Entry binding evidence | `evidence/CP03_CORRECTIVE/01_ENTRY_BINDING.txt` |
+
+## 0a. Directive 05 Part A — CP03 corrective closure (R10–R13)
+
+| Finding | Correction | State |
+|---|---|---|
+| R10 result read had no authority | `read_terminal_result(job_id, *, grant_authority, grant_id, operation=read_result)`; job id alone → `found=False` + machine code, `payload=None`; internal admin `InferenceJobStore.read_result` is the only unscoped read | **CLOSED** |
+| R11 upload lease expiry blocked inference | separate `OwnerInferenceGrantAuthorityFixture` / `InferenceGrant` (`p6-inference-grant-proposal/1.0`, ops infer/read_result/read_image); `read_bytes_for_inference`; `check_read_authorization_inference`; inference after upload-lease+capture expiry SUCCEEDED `upload_authority_consulted=False` | **CLOSED** |
+| R12 no commit-boundary revalidation | `complete(..., clock, precommit_revalidate, stamp_commit_instant)` re-checks lease/fence/grant inside `BEGIN IMMEDIATE`; lease expiry → `LEASE_EXPIRED_FENCED_OUT` count 0; grant revoked after claim → `INFERENCE_GRANT_REFUSED_AT_COMMIT: INFERENCE_GRANT_REVOKED` count 0; commit instant sampled in txn | **CLOSED** |
+| R13 provenance from predictor attribute | provenance from trusted execution MODE (`EXECUTION_MODE_APPROVED`/`SYNTHETIC`); spoof refused in approved mode; synthetic boundary persisted `SYNTHETIC_FIXTURE_CONTROL`, `trusted_execution_path=SYNTHETIC_FIXTURE_INJECTION`, `declared_matches_trusted=False` | **CLOSED** |
+| §2.5 confidence provenance | two narrative confidences bound to their OWN generated inputs: `6972ca4e…` (40,160,60) → tomato 0.415376 / cucumber 0.3979; `b3454008…` (90,200,90) → tomato 0.457444 / cucumber 0.3615 | **RESOLVED** |
+
+Evidence: `evidence/CP03_CORRECTIVE/01..04` (verification script sha `76e02e87…`); new corrective tests **84** (`test_p6_cp03_corrective_r10..r13`).
+
+## 0b. Directive 05 Part B — CP04 isolated camera lifecycle
+
+| Requirement | Disposition | Implementation | Evidence |
+|---|---|---|---|
+| Bounded capture→upload→inference→read lifecycle (run_once/drain/poll_due; scheduled + on_demand) | **CLOSED (isolated candidate)** | `p6_camera_lifecycle.py`: F01 builders validated via CP01 seam; capture status correlated+classified; CP02 ingest → durable receipt; deterministic inference job; `process_persisted_job` independent consumer; authorized readback | 01, 03, 05; groups A 17, B 12 |
+| Never-collapsed distinctions (captured≠stored≠inferred; unavailable≠healthy; timeout fabricates nothing) | **CLOSED** | explicit 13-state lifecycle record + machine codes; no fabricated capture/receipt/prediction | 03, 05; groups A/C |
+| Restart-safe correlation / dedup | **CLOSED (isolated candidate)** | durable stores are truth; duplicate phase1 → one receipt; concurrent consumers → exactly one terminal publication; fresh-process verify | 03; group F 8 (real processes) |
+| Failure/degradation taxonomy | **CLOSED** | explicit fail-closed codes; device failure/unknown/timeout/expired/conflict rejected; unavailable inference ≠ healthy | 03; group C |
+| Event proposals (4 lifecycle events; stable dedup; receipt≠inference) | **PROPOSAL_ONLY** | `p6_cp04_events.py` (`p6-cp04-lifecycle-event-proposal/1.0`, `PROPOSED_NOT_EMITTED_NOT_DELIVERED`) | 06; group D 8 |
+| Yellow-LED policy (verified durable receipt only; 2 s owner policy; never GPIO) | **PROPOSAL_ONLY** | `yellow_led_eligibility`; never claimed/actuated | 06; group E |
+| Retention proposal usage (dry-run report only; owner durations only) | **PROPOSAL_ONLY** | `p6_cp04_retention.py` (`p6-cp04-retention-proposal/1.0`); deletes nothing | 06; group E |
+| Degraded-camera independence | **COVERED_ISOLATED_CANDIDATE (structural)** | no coupling to irrigation/ventilation/actuator modules in the lane; camera failure never gates other subsystems | 07; groups A/C |
+| Real approved-model lifecycle (cucumber + tomato) | **DONE — ACTUAL_APPROVED_MODEL_EXECUTION** | group G in qualified runtime (CPU-masked): full lifecycle through approved path; `declared_matches_trusted=True`; digest-verified readback; skip w/o torch (never faked) | 05; group G |
+| Interface proposals G02 / P7-G04 / Central-P5-G01 | **PROPOSED** | `INTERFACE_REGISTER.md` IF-P6-CP04-01..03 | register |
+
+---
+
+## 1. Prior directive (04) — Entry / session binding (historical record)
 
 | Field | Value |
 |---|---|
@@ -25,7 +67,7 @@
 
 Entry binding evidence: `evidence/CP03/01_ENTRY_BINDING.txt` (entry head/tree/parent verified before any write; remote refs recorded).
 
-## 2. Directive 04 — CP03 independent real inference worker (P6-R10..R14)
+## 2. Prior directive (04) — CP03 independent real inference worker (P6-R10..R14) — historical record
 
 | Requirement | Disposition | Implementation | Evidence |
 |---|---|---|---|
@@ -90,6 +132,7 @@ Breakdown (369): seam 62, manifest 8, jpeg 19, admission 20, storage 12, idempot
 | P6-T11 receipt separate from inference completion | COVERED_ISOLATED_CANDIDATE (receipt stays durable upload; separate immutable result row) |
 | P6-T12 events & independent degraded camera | PROPOSAL_ONLY (IF-P6-CP03-04; PROPOSED_NOT_EMITTED_NOT_DELIVERED; CP04 remains open) |
 | P6-T13 causal validation/dedup mutation | COVERED_ISOLATED_CANDIDATE (worker mutants fence-ignoring, receipt-compare-skipping, label-fabricating) |
+| P6-T12 (Directive 05) | CP04 PROPOSAL_ONLY: 4 lifecycle event proposals + yellow policy + retention dry-run; degraded-camera independence structural; see `evidence/CP04/04_CP04_REQUIREMENT_COVERAGE.txt` and `REQUIREMENT_MATRIX.csv` CP04Status column |
 
 ## 6. Runtime identity (Directive 04)
 
@@ -107,19 +150,25 @@ See `INTERFACE_REGISTER.md` IF-P6-CP03-01 (worker + handoff revalidation), IF-P6
 
 `AGRISENSE_NEW_CENTRAL_MASTER_HANDOFF_20261211.md` (SHA256 `3013e429…`) remains absent from all fetched refs; its G03 wording was not recovered and is not invented.
 
-## 10. Publication record
+## 10. Publication record (Directive 05-R1 recovery/preservation)
 
 | Field | Value |
 |---|---|
-| Execution branch | `arena/05177125-agrisence` (only ref pushed; non-force FF `682090a3..07252997`) |
-| Published subject commit | `072529973f7eca7d5ef38ba23ae9e6cd64fb0d5a` (tree `6b5acda826919c89d9e6fa6785ddc01b0421ad3b`, parent `682090a3…`) |
+| Execution branch | `arena/05177125-agrisence` (only ref pushed; non-force FF) |
+| Entry / verified remote head | `7dedba6fa196aa2116b367b0e919d77096352a11` (tree `9501c858…`, parent `07252997…`) — Directive 04 readback head |
+| Recovery scenario | **A — all source and evidence survived**; 52/52 frozen-subject files verified; surviving snapshot byte-identical to Central's independent reconstruction (1192/1192) |
+| Recovery patch | NOT applied (Scenario A); identity verified read-only: 514806 B, sha256 `33f8cd02acf2217038e84642b347c8bc906db70a1d8c499e86020a33f3139854`, 45 changed files (29 added + 16 modified) |
+| Source-preservation commit | (SHA recorded in the readback follow-up commit and the Directive 05-R1 final report; not self-referenced) |
 | Push | FF non-force to `refs/heads/arena/05177125-agrisence`; `parallel/p6-g03-camera-inference` left at `3649cc69…` (not advanced); `main`/`central-integration`/`p1-runtime-recovery` untouched |
-| Manifest at subject commit | 1161 entries, blob `24ca242e…`, sha256 `26b6e6092e9cab0e1f1173a93313072a23cc89db5164abe28ac210b6367718d7`; valid 1161/1161 at HEAD and at the remote commit |
-| Authenticated readback | `evidence/CP03/14_AUTHENTICATED_READBACK.txt` — remote head/tree match YES; subtree match docs/scripts/tests YES; manifest sha match YES; frozen subject 36/36 match remote; manifest valid 1161/1161 at remote commit |
-| Readback evidence commit | publication follow-up commit (SHA in the Directive 04 final report; not self-referenced) |
+| Runtime | historical `/home/user/p1-d04-*` and disposable venv ABSENT after the interruption; qualification status in `evidence/CP04/13_D05R1_RUNTIME_AND_FINAL_ACCEPTANCE.txt` |
+| Recovery record | `evidence/CP04/12_D05R1_RECOVERY_RECORD.txt` |
+| Frozen subject | `evidence/CP04/09_CP04_FROZEN_EXECUTABLE_SUBJECT.tsv` (52 files, verified 52/52) |
+| Final acceptance | `evidence/CP04/13_D05R1_RUNTIME_AND_FINAL_ACCEPTANCE.txt` + `10_CP04_FINAL_ACCEPTANCE_JUNIT.xml` (see that record for actual interpreter/result) |
+| Authenticated readback | `evidence/CP04/11_AUTHENTICATED_READBACK.txt` |
+| Manifest | regenerated from Git index/tree blobs after the preservation commit; exact coverage recorded below |
 
-`NO_MERGE=true NO_PRODUCTION=true NO_PHYSICAL_ACTUATION=true NO_OTHER_LANE_MODIFICATION=true NO_DEPENDENCY_REPIN=true NO_MODEL_RETRAINING=true NO_OFFICIAL_REF_ADVANCEMENT=true NO_SHARED_PATH_MODIFICATION=true`
+`NO_MERGE=true NO_PRODUCTION=true NO_PHYSICAL_ACTUATION=true NO_EVENT_EMISSION=true NO_GPIO_LED=true NO_RETENTION_EXECUTION=true NO_OTHER_LANE_MODIFICATION=true NO_DEPENDENCY_REPIN=true NO_MODEL_RETRAINING=true NO_OFFICIAL_REF_ADVANCEMENT=true NO_SHARED_PATH_MODIFICATION=true`
 
 ## 11. Next checkpoint
 
-Independent Central review of the CP03 candidate (`P6_CP03_REAL_INFERENCE_WORKER_PUBLISHED_PENDING_REVIEW`). Open obligations in `evidence/CP03/13_OPEN_OBLIGATIONS.txt`: G01/G02 authority absent; protected storage owner; P2 DTO + G03 integration; runtime provisioning (pins differ: model env python 3.13.15/torch+cu128 vs consuming runtime 3.12.12/cu130/CPU-only; no repin performed); physical capture/actuation absent; exactly-once computation NOT claimed; power-loss NOT claimed; G03 integrated acceptance NOT claimed; CP04 remains open; observability/retention pending.
+Independent Central review of the Directive 05 candidate (`P6_CP03_CORRECTED_CP04_PUBLISHED_PENDING_INDEPENDENT_REVIEW`). Open obligations in `evidence/CP04/08_CP04_OPEN_OBLIGATIONS.txt`: G01/G02 authority + camera-job interface absent (lane-local fixtures); scheduling owner G02; event delivery owner P7/G04 (4 events PROPOSED_NOT_EMITTED_NOT_DELIVERED); yellow LED / GPIO owner absent (policy proposal only); retention executor absent (dry-run only); P2 DTO / G03 integration; runtime provisioning (qualified but not deployed; model release development-only); no physical capture/diagnosis; exactly-once computation NOT claimed; power-loss NOT claimed; G03 integrated acceptance NOT claimed.

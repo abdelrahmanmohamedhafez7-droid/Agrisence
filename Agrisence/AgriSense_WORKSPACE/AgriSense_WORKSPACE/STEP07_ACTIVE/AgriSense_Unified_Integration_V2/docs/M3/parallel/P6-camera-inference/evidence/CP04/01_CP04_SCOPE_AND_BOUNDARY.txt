@@ -1,0 +1,60 @@
+P6 Directive 05 Part B — CP04 isolated camera lifecycle: scope and boundary
+date_utc=2026-12-15T01:10:00Z
+repository=abdelrahmanmohamedhafez7-droid/Agrisence
+session_branch=arena/05177125-agrisence
+entry_head=7dedba6fa196aa2116b367b0e919d77096352a11
+base_head=3649cc69e16ecd49d80ca08a0bf806738a1f888f
+
+== CP04 deliverable (isolated lane candidate; NOT deployed G03) ==
+A reusable camera capture->upload->inference lifecycle built ONLY on the accepted
+CP01/CP02/CP03 seams, plus lifecycle event PROPOSALS, retention PROPOSAL usage and
+a proposal-only yellow-LED policy. No competing scheduler, no competing API, no
+competing transport, no competing storage, no sockets, no GPIO/device I/O, no
+Flutter/GUI, no Swagger, no background daemon.
+
+== lifecycle seam (scripts/parallel/p6_camera_inference/p6_camera_lifecycle.py) ==
+LIFECYCLE_VERSION=p6-cp04-camera-lifecycle/1.0
+LIFECYCLE_STATUS=ISOLATED_IMPLEMENTATION_NOT_DEPLOYED_G03
+Per owner job record (CameraJobRecord; trigger scheduled|on_demand):
+ 1. capture_request (F01 down) built + validated against trusted context (claim tier)
+ 2. capture_status (F01 up) claim validated + correlated + classified
+    (capturing|captured|failed|unknown; absent/malformed/expired -> explicit timeout/degraded)
+ 3. image_upload (F01 up) built + validated against trusted context; real bytes ingested via
+    CP02 P6UploadIngestionService (Pillow 13.0.0 full decode + strict native probe)
+    -> durable receipt committed; image_receipt (F01 down) claim built + correlated
+ 4. deterministic inference job registered via CP03 worker (owner inference grant required;
+    handoff held ONLY by registration)
+ 5. independent consumer: process_persisted_job(job_id) — receives ONLY the persisted job id,
+    re-reads durable job/receipt/bytes from trusted stores (never a re-supplied handoff);
+    P6-R11/R12/R13 apply unchanged
+ 6. terminal result read via owner-authorized read seam (read_result grant)
+New worker method: P6InferenceWorker.process_persisted_job(job_id, *, worker_id, lease_ttl_seconds,
+  inference_authority) -> WorkerRun. process() refactored to share _execute_job (no semantic change;
+  full CP03 suite re-run green).
+
+== never-collapsed distinctions ==
+ captured != stored        (captured_claimed True w/ durable_receipt False; CAPTURED_NOT_STORED)
+ uploaded != inferred      (durable receipt != inference result; separate job/result rows)
+ unavailable != healthy    (INFERENCE_UNAVAILABLE_OR_DEGRADED / CAMERA_DEGRADED; inference_healthy=False)
+ timeout fabricates nothing (explicit code; no invented capture/receipt/prediction/success)
+
+== events (p6_cp04_events.py) — PROPOSAL ONLY ==
+EVENT_PROPOSAL_VERSION=p6-cp04-lifecycle-event-proposal/1.0
+EVENT_STATUS=PROPOSED_NOT_EMITTED_NOT_DELIVERED
+ 4 events: G03.CAMERA.CAPTURE_REQUESTED, G03.CAMERA.DURABLE_UPLOAD_RECEIPT,
+ G03.CAMERA.INFERENCE_STATUS_OR_RESULT, G03.CAMERA.CAMERA_FAILURE_OR_DEGRADED
+ dedup_key = sha256(rfc8785(trusted-identity-fields)) — no wall clock, no random value
+ receipt event carries NO inference state; inference-completion NOT established by a receipt
+ yellow-LED: proposal only, verified durable receipt + owner 2 s policy delay, NEVER GPIO
+
+== retention (p6_cp04_retention.py) — PROPOSAL ONLY ==
+CP04_RETENTION_PROPOSAL_VERSION=p6-cp04-retention-proposal/1.0
+CP04_RETENTION_STATUS=PROPOSED_NOT_IMPLEMENTED_NOT_AUTHORIZED
+ dry-run report only (deletions_performed=0, mutated_anything=False); owner-supplied durations
+ only (None stays unconfigured); prior p6_retention_proposal.py unchanged.
+
+== explicit NON-claims ==
+No G03 integrated acceptance; no deployed G01/G02 authority (lane-local fixtures
+P6_FIXTURE_CAPTURE_AUTHORITY_NOT_DEPLOYED_G01_G02, P6_FIXTURE_INFERENCE_AUTHORITY_NOT_DEPLOYED_G02,
+P6_FIXTURE_CAMERA_JOB_INTERFACE_NOT_DEPLOYED_G02_G03); no physical capture; no GPIO/LED actuation;
+no event emission/delivery; no production; no merge; no official-ref advancement.

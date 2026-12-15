@@ -1,0 +1,51 @@
+P6 Directive 05 Part B — CP04 test groups A–G (66 tests)
+date_utc=2026-12-15T01:10:00Z
+
+Group A (17) capture->upload lifecycle + states:
+  F01 capture_request/status/upload/receipt builders validate + tamper-evident;
+  captured claim != durable receipt; captured+uploaded commits durable receipt;
+  capture status classification matrix (capturing/captured/failed/unknown);
+  invalid status -> degraded never healthy; request expiry / still-capturing past expiry /
+  absent status -> explicit timeout, nothing fabricated; corrupt payload -> upload rejected
+  no receipt, no orphan; idempotent replay reuses receipt; payload unavailable ->
+  CAPTURED_NOT_STORED; upload claim digest binding + synthetic gate tier.
+
+Group B (12) inference job + independent consumer:
+  full lifecycle persists + authorized readback (deterministic job id bound to receipt);
+  accept_handoff registers PENDING (acceptance != completion); independent consumer
+  process_persisted_job(job_id) succeeds and reads result (no handoff); persisted-job path
+  requires inference grant (INFERENCE_GRANT_MISSING) and authority; unknown/bad id refused
+  (JOB_NOT_FOUND/INVALID_JOB_ID); identity-mismatch tampered row refused
+  (PERSISTED_JOB_IDENTITY_MISMATCH); model-unavailable != healthy, receipt stands;
+  no grant -> registration refused but receipt durable; result read requires read_result grant;
+  scheduled not-due then due; on_demand always due; drain processes all pending once.
+
+Group C (8) failure taxonomy + degradation:
+  unsupported crop refused at ResourceScope / unsupported protocol refused fail-closed;
+  device failure / unknown degraded; request context mismatch stops before upload;
+  conflicting capture bytes never overwrite receipt (UPLOAD_CONFLICT);
+  restart recovery re-derives durable state from stores, one job row;
+  internal predictor error does not fabricate result; state taxonomy complete/disjoint.
+
+Group D (8) event proposals: proposal-only surface; durable receipt proposal dedup key
+  deterministic; refuses non-durable receipt; capture_requested requires digest;
+  inference proposal only from persisted state; camera failure proposal; no event claims
+  delivery/actuation; receipt event never implies inference completion.
+
+Group E (10) yellow policy + retention: eligible only after 2 s policy delay for verified
+  durable receipt; never metadata-only/uncommitted/conflicting/inference-dependent;
+  requires real receipt object; lifecycle never claims yellow/GPIO; policy delay constant;
+  retention not implemented explicit; policy rejects invalid class/duration; dry-run invents
+  no duration and mutates nothing; owner duration eligibility report-only; unknown subject
+  time not guessed.
+
+Group F (8) restart/concurrency/mutants (REAL separate processes via p6_cp04_worker.py):
+  out-of-process consumer + fresh-process verify; fresh verify never mutates;
+  duplicate phase1 keeps single durable receipt; concurrent consumers -> exactly one terminal
+  publication; consumer cannot be driven to unrelated job; mutants collapsing captured==stored,
+  ignoring status correlation, fabricating success on timeout are each caught.
+
+Group G (3) real-model lifecycle (qualified runtime only; skip without torch — never faked):
+  cucumber + tomato full lifecycle through approved path (ACTUAL_APPROVED_MODEL_EXECUTION,
+  declared_matches_trusted=True, classified prediction with digest-verified readback);
+  CPU-policy violation refuses real model (never healthy).

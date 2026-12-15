@@ -32,13 +32,18 @@ ADM = SUP03.ADM
 
 
 def _ingested(tmp_path, **admission_kwargs):
-    service, bs, rs, js, root = SUP03.make_store(tmp_path)
+    clock = SUP03._ListClock()
+    service, bs, rs, js, root = SUP03.make_store(tmp_path, clock=clock)
     admission, payload, result = SUP03.ingest_valid(service, **admission_kwargs)
     assert result.accepted is True, (result.reason_code, result.detail)
+    authority = SUP03.default_authority()
+    inference_authority = SUP03.default_inference_authority(result.receipt)
     worker = W.P6InferenceWorker(
-        byte_store=bs, receipt_store=rs, job_store=js, clock=SUP.make_clock(),
-        authority=SUP03.default_authority(), predictor=SUP03.FixturePredictor(),
+        byte_store=bs, receipt_store=rs, job_store=js, clock=clock,
+        authority=authority, inference_authority=inference_authority,
+        predictor=SUP03.FixturePredictor(),
         service=service, enforce_cpu_policy=False,
+        execution_mode=W.EXECUTION_MODE_SYNTHETIC, permit_synthetic_fixture=True,
     )
     return service, bs, rs, js, root, admission, payload, result, worker
 
@@ -76,23 +81,31 @@ def test_cp03_group_a_valid_handoff_accepted_with_full_revalidation(tmp_path):
 
 
 def test_cp03_group_a_rereads_bytes_via_read_scoped_bytes(tmp_path):
-    """The handoff's own digest/length are never used as the byte source."""
+    """The handoff's own digest/length are never used as the byte source.
+
+    Directive 05 (P6-R11): the reread goes through the worker-specific
+    inference-grant seam (`read_bytes_for_inference`), authorized by the
+    owner inference grant — not by the upload admission.
+    """
     service, bs, rs, js, root, admission, payload, result, worker = _ingested(tmp_path)
     calls = []
-    real_read = service.read_scoped_bytes
+    real_read = service.read_bytes_for_inference
 
     def spy(**kwargs):
         calls.append(kwargs)
         return real_read(**kwargs)
 
-    service.read_scoped_bytes = spy  # type: ignore[method-assign]
+    service.read_bytes_for_inference = spy  # type: ignore[method-assign]
     acc = worker.accept_handoff(result.handoff, admission=admission)
     assert acc.accepted is True, (acc.reason_code, acc.detail)
     assert len(calls) == 1
     assert calls[0]["receipt_id"] == result.handoff["receipt_id"]
-    assert calls[0]["admission"] is admission
+    assert calls[0]["grant_authority"] is worker.inference_authority
+    assert calls[0]["authorized_operation"] == ADM.GRANT_OPERATION_INFER
+    # The inference job id is the deterministic one derived from the receipt.
+    assert calls[0]["inference_job_id"] == acc.job.job_id
     # The worker's service reads bytes; no other byte source exists.
-    assert calls[0].get("capture_id") is None
+    assert "capture_id" not in calls[0]
 
 
 def test_cp03_group_a_handoff_rejected_fail_closed_registers_no_job(tmp_path):
@@ -185,29 +198,59 @@ def test_cp03_group_a_unbounded_handoff_refs_rejected(tmp_path, bad_ref):
 # --------------------------------------------------------------------------- #
 # Authority / admission gates
 # --------------------------------------------------------------------------- #
-def test_cp03_group_a_missing_admission_or_authority_rejected(tmp_path):
+def test_cp03_group_a_missing_inference_authority_rejected(tmp_path):
+    """R11: the owner INFERENCE GRANT authority is the required gate.
+
+    The legacy upload admission/authority are optional context: validated
+    defensively only when supplied, never consulted for authorization.
+    """
     service, bs, rs, js, root, admission, payload, result, worker = _ingested(tmp_path)
-    acc = worker.accept_handoff(result.handoff, admission=None)
-    assert acc.accepted is False and acc.reason_code == "NO_TRUSTED_ADMISSION_CONTEXT"
-    acc2 = worker.accept_handoff(result.handoff, admission=admission, authority="NOT_AN_AUTHORITY")
-    assert acc2.accepted is False and acc2.reason_code == "NO_TRUSTED_AUTHORITY"
-    acc3 = worker.accept_handoff(result.handoff, admission=object())
-    assert acc3.accepted is False and acc3.reason_code == "NO_TRUSTED_ADMISSION_CONTEXT"
+    # No inference grant authority anywhere -> fail closed.
+    bare = W.P6InferenceWorker(
+        byte_store=bs, receipt_store=rs, job_store=js, clock=worker.clock,
+        authority=None, inference_authority=None, predictor=SUP03.FixturePredictor(),
+        service=service, enforce_cpu_policy=False,
+        execution_mode=W.EXECUTION_MODE_SYNTHETIC, permit_synthetic_fixture=True,
+    )
+    acc = bare.accept_handoff(result.handoff, admission=admission)
+    assert acc.accepted is False and acc.reason_code == "NO_TRUSTED_INFERENCE_AUTHORITY"
+    acc2 = worker.accept_handoff(result.handoff, inference_authority="NOT_AN_AUTHORITY")
+    assert acc2.accepted is False and acc2.reason_code == "NO_TRUSTED_INFERENCE_AUTHORITY"
+    # Missing inference grant inside a valid authority -> refused by code.
+    empty = SUP03.inference_authority_with()
+    acc3 = worker.accept_handoff(result.handoff, inference_authority=empty)
+    assert acc3.accepted is False and acc3.reason_code == "INFERENCE_GRANT_MISSING"
+    # A malformed legacy context is still rejected defensively.
+    acc4 = worker.accept_handoff(result.handoff, admission=object())
+    assert acc4.accepted is False and acc4.reason_code == "NO_TRUSTED_ADMISSION_CONTEXT"
+    acc5 = worker.accept_handoff(result.handoff, authority="NOT_AN_AUTHORITY")
+    assert acc5.accepted is False and acc5.reason_code == "NO_TRUSTED_AUTHORITY"
     assert js.job_count() == 0
 
 
-def test_cp03_group_a_revoked_lease_blocks_authoritative_read(tmp_path):
+def test_cp03_group_a_revoked_upload_lease_does_not_block_inference_grant(tmp_path):
+    """R11: the upload lease is SEPARATE from the inference grant.
+
+    A revoked upload lease after a durable receipt does NOT authorize — and
+    does not block — an independent inference grant.
+    """
     service, bs, rs, js, root, admission, payload, result, worker = _ingested(tmp_path)
     authority = SUP03.default_authority()
     authority.revoke_lease("lease-1")
     acc = worker.accept_handoff(result.handoff, admission=admission, authority=authority)
-    assert acc.accepted is False
-    assert acc.reason_code == "AUTHORITATIVE_READ_REFUSED"
-    assert "AUTHORIZATION_REVOKED" in acc.detail
-    assert js.job_count() == 0
+    assert acc.accepted is True, (acc.reason_code, acc.detail)
+    assert acc.revalidation["inference_grant"]["upload_authority_consulted"] is False
+    # ... but a revoked INFERENCE grant is refused.
+    ga = worker.inference_authority
+    for grant in list(ga.grants.values()):
+        ga.revoke_grant(grant.grant_id)
+    acc2 = worker.accept_handoff(result.handoff, admission=admission, authority=authority)
+    assert acc2.accepted is False
+    assert acc2.reason_code == "INFERENCE_GRANT_REVOKED"
 
 
-def test_cp03_group_a_expired_authority_blocks_authoritative_read(tmp_path):
+def test_cp03_group_a_expired_capture_still_inferable_under_grant(tmp_path):
+    """R11: expiry of the upload capture authorization does not couple to inference."""
     service, bs, rs, js, root, admission, payload, result, worker = _ingested(tmp_path)
     late_clock = SUP.make_clock("2026-12-14T12:15:00Z")  # capture expired 12:10
     worker.clock = late_clock
@@ -215,10 +258,8 @@ def test_cp03_group_a_expired_authority_blocks_authoritative_read(tmp_path):
         byte_store=bs, receipt_store=rs, clock=late_clock, authority=SUP03.default_authority()
     )
     acc = worker.accept_handoff(result.handoff, admission=admission)
-    assert acc.accepted is False
-    assert acc.reason_code == "AUTHORITATIVE_READ_REFUSED"
-    assert "CAPTURE_EXPIRED" in acc.detail
-    assert js.job_count() == 0
+    assert acc.accepted is True, (acc.reason_code, acc.detail)
+    assert js.job_count() == 1
 
 
 def test_cp03_group_a_unknown_receipt_refused(tmp_path):
@@ -227,19 +268,23 @@ def test_cp03_group_a_unknown_receipt_refused(tmp_path):
     bad["receipt_id"] = "rcpt-UNKNOWN"
     acc = worker.accept_handoff(bad, admission=admission)
     assert acc.accepted is False
-    assert acc.reason_code == "AUTHORITATIVE_READ_REFUSED"
-    assert "RECEIPT_NOT_FOUND" in acc.detail
+    assert acc.reason_code == "RECEIPT_NOT_FOUND"
     assert js.job_count() == 0
 
 
-def test_cp03_group_a_admission_for_other_capture_blocks(tmp_path):
-    """A valid receipt id is not readable under an admission for another capture."""
+def test_cp03_group_a_grant_bound_to_other_capture_is_refused(tmp_path):
+    """A grant bound to another capture's identity cannot authorize this job."""
     service, bs, rs, js, root, admission, payload, result, worker = _ingested(tmp_path)
+    # Legacy admission for another capture is NOT consulted for inference.
     other = SUP.make_admission(capture_id="cap-OTHER", expected_job_id="job-1")
     acc = worker.accept_handoff(result.handoff, admission=other)
-    assert acc.accepted is False
-    assert acc.reason_code == "AUTHORITATIVE_READ_REFUSED"
-    assert js.job_count() == 0
+    assert acc.accepted is True, (acc.reason_code, acc.detail)
+    # A grant whose capture identity differs from the receipt is refused.
+    wrong_capture = SUP03.grant_for_receipt(result.receipt, capture_id="cap-OTHER")
+    ga = SUP03.inference_authority_with(wrong_capture)
+    acc2 = worker.accept_handoff(result.handoff, admission=admission, inference_authority=ga)
+    assert acc2.accepted is False
+    assert acc2.reason_code == "INFERENCE_GRANT_CAPTURE_MISMATCH"
 
 
 # --------------------------------------------------------------------------- #
@@ -354,8 +399,11 @@ def test_cp03_group_a_job_identity_is_deterministic_and_clock_independent(tmp_pa
     # produces the SAME job id from the same receipt.
     other = W.P6InferenceWorker(
         byte_store=bs, receipt_store=rs, job_store=js, clock=SUP.make_clock("2026-12-14T12:05:00Z"),
-        authority=SUP03.default_authority(), predictor=SUP03.FixturePredictor(),
+        authority=SUP03.default_authority(),
+        inference_authority=SUP03.default_inference_authority(result.receipt),
+        predictor=SUP03.FixturePredictor(),
         enforce_cpu_policy=False, worker_id="worker-other",
+        execution_mode=W.EXECUTION_MODE_SYNTHETIC, permit_synthetic_fixture=True,
     )
     acc = other.accept_handoff(result.handoff, admission=admission)
     assert acc.accepted is True

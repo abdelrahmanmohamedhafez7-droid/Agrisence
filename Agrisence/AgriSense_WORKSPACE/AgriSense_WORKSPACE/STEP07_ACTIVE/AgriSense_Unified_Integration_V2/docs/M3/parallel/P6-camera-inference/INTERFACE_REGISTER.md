@@ -282,3 +282,43 @@ production contract. Source pins: F01 blob `33b3d633…` (unchanged); model_regi
 | Failure / degradation | A degraded/unavailable camera must not imply irrigation/ventilation is blocked; no LED/actuator drive; event is advisory only. |
 | Authority boundary | P6 proposes the event; P7/G04 owns delivery/ack/mute/resolution. No delivery/LED claim. |
 | Required Central adoption | P7/G04 to approve event schema, severity/dedup/ack ownership, and whether inference status is emitted. |
+
+---
+
+# CP04 (Directive 05 Part B) — camera lifecycle interface proposals (all PROPOSED)
+
+## IF-P6-CP04-01 — Camera-job interface / lifecycle seam proposal to G02
+
+| Field | Value |
+|---|---|
+| Source pin | CP02 capture-job/lease fixture (`P6_FIXTURE_CAPTURE_AUTHORITY_NOT_DEPLOYED_G01_G02`); `FUTURE_G03_REQUIREMENTS.json` |
+| Existing vs proposed | **Proposed to G02**: a reusable camera lifecycle seam (`run_once`/`drain`/`poll_due`) over owner-supplied `CameraJobRecord`s with `trigger` ∈ {scheduled, on_demand}. G02 owns the canonical capture scheduler/job source; P6 supplies the bounded seam and a lane-local fixture (`P6_FIXTURE_CAMERA_JOB_INTERFACE_NOT_DEPLOYED_G02_G03`). |
+| Identity / scope / version / UTC | One record per (capture_id, capture_job_id, lease_id); scope + protocol version pinned; owner UTC `due_at_utc` for scheduled jobs; UTC from the trusted clock only. |
+| Idempotency / dedup | Re-running a record reuses the committed durable receipt (one receipt per capture) and the deterministic inference job (one job per receipt); conflicts are refused, never overwritten. |
+| Failure / degradation | Explicit lifecycle states (CAPTURE_REQUESTED / CAPTURE_IN_PROGRESS / CAPTURE_FAILED / CAMERA_DEGRADED / CAPTURE_STATUS_TIMEOUT / CAPTURE_REQUEST_EXPIRED / CAPTURED_NOT_STORED / UPLOAD_REJECTED / DURABLE_RECEIPT_STORED / INFERENCE_JOB_REGISTERED / INFERENCE_TERMINAL_RESULT_PERSISTED / INFERENCE_UNAVAILABLE_OR_DEGRADED / INFERENCE_TERMINAL_FAILURE); timeout fabricates nothing. |
+| Authority boundary | G02/G01 own capture authority, device enrollment and capture job/lease; P6 lane-local fixtures stand in pending adoption. |
+| Required Central adoption | G02 to publish the canonical camera-job interface; P6 replaces the fixture. |
+
+## IF-P6-CP04-02 — Lifecycle event proposal to P7/G04 (4 events) + yellow-LED policy proposal
+
+| Field | Value |
+|---|---|
+| Source pin | CP01 `IF-P7/G04-01` (`camera.inference_status`); CP02 `p6_p7_event_proposal` (`G03.IMAGE_UPLOAD.DURABLE_RECEIPT`); CP03 `IF-P6-CP03-04` |
+| Existing vs proposed | **Proposed to P7/G04**: four lifecycle events — `G03.CAMERA.CAPTURE_REQUESTED`, `G03.CAMERA.DURABLE_UPLOAD_RECEIPT`, `G03.CAMERA.INFERENCE_STATUS_OR_RESULT`, `G03.CAMERA.CAMERA_FAILURE_OR_DEGRADED`; status `PROPOSED_NOT_EMITTED_NOT_DELIVERED`. Yellow-LED policy proposal: verified durable receipt only, after owner 2 s delay, never metadata-only/uncommitted/conflicting/inference-derived, never GPIO. |
+| Identity / scope / version / UTC | `dedup_key = sha256(rfc8785(trusted identity fields))` — no wall clock, no random value, no untrusted input; scope carried as in P2. |
+| Idempotency / dedup | Re-observing the same durable fact yields the same dedup key; adopting consumer deduplicates exactly. |
+| Failure / degradation | A durable receipt is NOT inference completion; a degraded camera is advisory only and must not block irrigation/ventilation; no LED/actuator drive from P6. |
+| Authority boundary | P7/G04 owns event schema/delivery/ack/mute/resolution and any physical LED owner decision; P6 proposes shapes only. |
+| Required Central adoption | P7/G04 to approve the four event shapes, dedup ownership and yellow policy; P6 emits nothing. |
+
+## IF-P6-CP04-03 — Retention proposal usage to Central/P5/G01
+
+| Field | Value |
+|---|---|
+| Source pin | CP01 `p6_retention_proposal` (`RETENTION_NOT_IMPLEMENTED_PROPOSAL_ONLY`) |
+| Existing vs proposed | **Proposed**: `Cp04LifecycleRetentionPolicyProposal` (owner-supplied durations per subject class: lifecycle_observation, inference_result_payload, durable_receipt, protected_byte_object, inference_job_row) + `dry_run_evaluate` (report-only; `deletions_performed=0`, `mutated_anything=False`); status `PROPOSED_NOT_IMPLEMENTED_NOT_AUTHORIZED`. |
+| Identity / scope / version / UTC | Policy keyed by scope + subject_class; ages computed from owner-verified subject timestamps and the trusted clock; a missing timestamp is never guessed. |
+| Idempotency / dedup | Report-only; no state mutation; re-running yields the same eligibility report for the same inputs. |
+| Failure / degradation | A missing/None owner duration stays unconfigured; CP04 invents no retention duration; no deletion ever occurs. |
+| Authority boundary | Central/P5/G01 own any retention executor and policy approval; P6 supplies a proposal + dry-run only. |
+| Required Central adoption | Central/P5/G01 to decide retention policy, durations and executor ownership. |

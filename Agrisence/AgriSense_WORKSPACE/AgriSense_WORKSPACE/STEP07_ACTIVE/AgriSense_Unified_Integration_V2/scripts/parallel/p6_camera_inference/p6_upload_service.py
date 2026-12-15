@@ -423,6 +423,94 @@ class P6UploadIngestionService:
         return data
 
     # ------------------------------------------------------------------ #
+    # CP03 worker-specific byte seam (P6-R11, Directive 05)
+    # ------------------------------------------------------------------ #
+    def read_bytes_for_inference(
+        self,
+        *,
+        grant_authority: Optional[ADM.OwnerInferenceGrantAuthorityFixture] = None,
+        grant_id: Optional[str] = None,
+        receipt_id: str,
+        inference_job_id: str,
+        authorized_operation: str = ADM.GRANT_OPERATION_INFER,
+        model_version: Optional[str] = None,
+    ) -> bytes:
+        """Serve stored bytes under an INDEPENDENT INFERENCE GRANT (P6-R11).
+
+        Deliberately separate from `read_scoped_bytes()` (upload authority):
+
+        * authorization comes ONLY from the owner-controlled inference grant
+          authority (`OwnerInferenceGrantAuthorityFixture`, lane-local G02
+          proposal) and the trusted clock; the upload lease / capture
+          authorization lifetime is NOT consulted, so a committed durable
+          receipt stays inferable after the upload operation ended;
+        * the caller supplies bounded untrusted references only (`receipt_id`,
+          deterministic `inference_job_id`, optional `grant_id`); the scope
+          comes from the OWNER's grant record, never from the caller and never
+          from a handoff;
+        * the receipt row is loaded from the trusted `ReceiptStore` and every
+          immutable binding field (scope, capture id, capture job id, receipt
+          id, canonical object key, crop, model version, job id) must equal the
+          owner grant record;
+        * the stored bytes are read for the owner-authorized scope and verified
+          against the receipt digest/length before any byte is returned.
+
+        Raises `STORE.StorageError` with a specific code; never returns bytes
+        on any failure.
+        """
+        if not isinstance(receipt_id, str) or not _READ_REF.fullmatch(receipt_id):
+            raise STORE.StorageError("INVALID_READ_REF", "receipt_id must be a bounded identifier")
+        if not isinstance(inference_job_id, str) or not inference_job_id:
+            raise STORE.StorageError("INVALID_READ_REF", "inference_job_id required")
+        if grant_authority is None or not isinstance(
+            grant_authority, ADM.OwnerInferenceGrantAuthorityFixture
+        ):
+            raise STORE.StorageError(
+                "NO_TRUSTED_INFERENCE_AUTHORITY",
+                "owner inference grant authority fixture required",
+            )
+        receipt = self.receipt_store.lookup_by_receipt_id(receipt_id)
+        if receipt is None:
+            raise STORE.StorageError("RECEIPT_NOT_FOUND", "no durable receipt for the reference")
+        if receipt.status != "durable":
+            raise STORE.StorageError("RECEIPT_NOT_DURABLE", "receipt is not durable")
+        effective_grant_id = grant_id
+        if effective_grant_id is None:
+            grant = grant_authority.find_grant_for_job(
+                inference_job_id, operation=authorized_operation
+            )
+            if grant is None:
+                raise STORE.StorageError(
+                    "INFERENCE_GRANT_MISSING",
+                    "no owner inference grant authorizes this inference job",
+                )
+            effective_grant_id = grant.grant_id
+        ok, code, detail, scope = ADM.check_read_authorization_inference(
+            grant_authority,
+            grant_id=effective_grant_id,
+            inference_job_id=inference_job_id,
+            receipt=receipt,
+            clock=self.clock,
+            authorized_operation=authorized_operation,
+            model_version=model_version,
+        )
+        if not ok or scope is None:
+            raise STORE.StorageError(code, detail)
+        expected_key = STORE.ProtectedByteStore.object_key_for(scope, receipt.bytes_sha256)
+        if receipt.storage_object_key != expected_key:
+            raise STORE.StorageError(
+                "RECEIPT_OBJECT_KEY_MISMATCH",
+                "receipt object key does not correspond to its scope+digest",
+            )
+        data = self.byte_store.get_bytes(scope, receipt.bytes_sha256)
+        if len(data) != receipt.byte_length:
+            raise STORE.StorageError(
+                "RECEIPT_LENGTH_MISMATCH",
+                f"stored bytes length {len(data)} != receipt byte_length {receipt.byte_length}",
+            )
+        return data
+
+    # ------------------------------------------------------------------ #
     # CP03 handoff seam (no inference is run here)
     # ------------------------------------------------------------------ #
     @staticmethod

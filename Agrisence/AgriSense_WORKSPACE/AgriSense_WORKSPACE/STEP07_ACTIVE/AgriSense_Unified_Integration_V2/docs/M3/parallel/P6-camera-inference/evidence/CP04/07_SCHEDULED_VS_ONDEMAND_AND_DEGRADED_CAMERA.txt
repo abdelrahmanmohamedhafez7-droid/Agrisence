@@ -1,0 +1,27 @@
+P6 Directive 05 Part B — CP04 schedule/trigger seam + degraded-camera independence
+date_utc=2026-12-15T01:05:00Z
+lifecycle_module=scripts/parallel/p6_camera_inference/p6_camera_lifecycle.py
+
+== scheduling seam (bounded; owner-driven; NO background loop/daemon) ==
+OwnerCameraFixtureInterface (lane-local P6_FIXTURE_CAMERA_JOB_INTERFACE_NOT_DEPLOYED_G02_G03):
+  pending_jobs()           -> owner-supplied job records
+  due_jobs(now_utc)        -> scheduled records whose owner UTC due_at_utc <= now, plus
+                              on_demand records (always due)
+CameraLifecycleOrchestrator:
+  run_once(record)         -> one bounded lifecycle run for one owner record (idempotent)
+  drain()                  -> one bounded pass over pending owner records
+  poll_due()               -> one bounded pass over due owner records at the trusted clock
+Triggers: TRIGGER_SCHEDULED (due_at_utc gate) | TRIGGER_ON_DEMAND (immediately due).
+No OS timer, no sleep, no thread, no socket, no GPIO, no device I/O in the lane.
+
+== degraded-camera independence (structural) ==
+* Capture timeout / absent / malformed / failed / unknown claims produce an EXPLICIT
+  non-success lifecycle state with a machine code and NEVER a durable receipt, a
+  prediction, or a healthy inference flag (tests: group A a4/a5, group C c2).
+* A camera-degraded result is confined to the lifecycle observation record; the CP04
+  lane imports NO irrigation/ventilation/pump/window/actuator module and exposes NO API
+  that could block or drive those subsystems. Camera degradation cannot gate other
+  subsystems (no coupling exists to gate).
+* Inference-unavailable / degraded is recorded as INFERENCE_UNAVAILABLE_OR_DEGRADED /
+  CAMERA_DEGRADED with inference_healthy=False; never reported as captured/healthy.
+* Evidence is isolated-lane only; integrated G03 acceptance is NOT claimed.

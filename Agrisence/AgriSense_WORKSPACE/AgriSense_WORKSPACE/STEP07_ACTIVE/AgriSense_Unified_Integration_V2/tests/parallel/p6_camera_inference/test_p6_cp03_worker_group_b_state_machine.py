@@ -33,10 +33,14 @@ def _setup(tmp_path, *, clock=None):
     admission, payload, result = SUP03.ingest_valid(service)
     assert result.accepted is True, (result.reason_code, result.detail)
     clock_obj = clock if clock is not None else SUP03._ListClock()
+    inference_authority = SUP03.default_inference_authority(result.receipt)
     worker = W.P6InferenceWorker(
         byte_store=bs, receipt_store=rs, job_store=js, clock=clock_obj,
-        authority=SUP03.default_authority(), predictor=SUP03.FixturePredictor(),
+        authority=SUP03.default_authority(),
+        inference_authority=inference_authority,
+        predictor=SUP03.FixturePredictor(),
         service=service, enforce_cpu_policy=False,
+        execution_mode=W.EXECUTION_MODE_SYNTHETIC, permit_synthetic_fixture=True,
     )
     acc = worker.accept_handoff(result.handoff, admission=admission)
     assert acc.accepted is True, (acc.reason_code, acc.detail)
@@ -44,6 +48,7 @@ def _setup(tmp_path, *, clock=None):
         "service": service, "bs": bs, "rs": rs, "js": js, "root": root,
         "admission": admission, "payload": payload, "ingest": result,
         "clock": clock_obj, "worker": worker, "job": acc.job,
+        "ia": inference_authority,
     }
 
 
@@ -398,8 +403,10 @@ def test_cp03_group_b_retry_pending_allows_reclaim_with_new_attempt(tmp_path):
     predictor = SUP03.FixturePredictor(error=RuntimeError("transient boom"))
     worker = W.P6InferenceWorker(
         byte_store=s["bs"], receipt_store=s["rs"], job_store=js, clock=s["clock"],
-        authority=SUP03.default_authority(), predictor=predictor, service=s["service"],
+        authority=SUP03.default_authority(), inference_authority=s["ia"],
+        predictor=predictor, service=s["service"],
         lease_ttl_seconds=60.0, max_attempts=3, enforce_cpu_policy=False,
+        execution_mode=W.EXECUTION_MODE_SYNTHETIC, permit_synthetic_fixture=True,
     )
     run1 = worker.process(s["ingest"].handoff, admission=s["admission"])
     assert run1.outcome == W.STATE_RETRY
@@ -433,10 +440,11 @@ def test_cp03_group_b_unavailable_or_degraded_allows_reclaim(tmp_path):
 
     worker = W.P6InferenceWorker(
         byte_store=s["bs"], receipt_store=s["rs"], job_store=js, clock=s["clock"],
-        authority=SUP03.default_authority(),
+        authority=SUP03.default_authority(), inference_authority=s["ia"],
         predictor=SUP03.FixturePredictor(error=ModelUnavailable("weights absent")),
         service=s["service"], lease_ttl_seconds=60.0, max_attempts=3,
         enforce_cpu_policy=False,
+        execution_mode=W.EXECUTION_MODE_SYNTHETIC, permit_synthetic_fixture=True,
     )
     run = worker.process(s["ingest"].handoff, admission=s["admission"])
     assert run.outcome == W.STATE_UNAVAILABLE
@@ -459,10 +467,11 @@ def test_cp03_group_b_attempts_exhausted_publishes_terminal_failure(tmp_path):
     job_id = s["job"].job_id
     worker = W.P6InferenceWorker(
         byte_store=s["bs"], receipt_store=s["rs"], job_store=js, clock=s["clock"],
-        authority=SUP03.default_authority(),
+        authority=SUP03.default_authority(), inference_authority=s["ia"],
         predictor=SUP03.FixturePredictor(error=RuntimeError("persistent boom")),
         service=s["service"], lease_ttl_seconds=60.0, max_attempts=2,
         enforce_cpu_policy=False,
+        execution_mode=W.EXECUTION_MODE_SYNTHETIC, permit_synthetic_fixture=True,
     )
     r1 = worker.process(s["ingest"].handoff, admission=s["admission"])
     assert r1.outcome == W.STATE_RETRY and r1.attempt == 1
@@ -493,8 +502,10 @@ def test_cp03_group_b_max_attempts_zero_publishes_reserved_failure(tmp_path):
     job_id = s["job"].job_id
     worker = W.P6InferenceWorker(
         byte_store=s["bs"], receipt_store=s["rs"], job_store=js, clock=s["clock"],
-        authority=SUP03.default_authority(), predictor=SUP03.FixturePredictor(),
+        authority=SUP03.default_authority(), inference_authority=s["ia"],
+        predictor=SUP03.FixturePredictor(),
         service=s["service"], max_attempts=0, enforce_cpu_policy=False,
+        execution_mode=W.EXECUTION_MODE_SYNTHETIC, permit_synthetic_fixture=True,
     )
     run = worker.process(s["ingest"].handoff, admission=s["admission"])
     assert run.outcome == W.STATE_TERMINAL_FAILURE

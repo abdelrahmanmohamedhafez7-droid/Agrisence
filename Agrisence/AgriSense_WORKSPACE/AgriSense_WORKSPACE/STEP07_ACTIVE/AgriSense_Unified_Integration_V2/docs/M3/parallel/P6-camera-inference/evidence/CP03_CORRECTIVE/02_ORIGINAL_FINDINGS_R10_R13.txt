@@ -1,0 +1,40 @@
+P6 Directive 05 — ORIGINAL FINDINGS REPRODUCERS (entry code 7dedba6f, unmodified)
+entry_head=7dedba6fa196aa2116b367b0e919d77096352a11
+
+== R10: authoritative inference result read (worker.read_terminal_result) ==
+job processed outcome=SUCCEEDED published=True job_id=infjob-e7bb5970246fc4142c989957f7ccbd214450c7004c3c37f04106064a059b3150
+read_terminal_result(job_id) with NO authority/admission/scope -> found=True digest_ok=True state=SUCCEEDED
+returned payload prediction={"confidence": 0.9, "crop_type": "cucumber", "model_registry_key": "v1", "model_release_status": "development_only_external_validation_pending", "model_version": "cucumber-model-v1.0.0", "predicted_class": "Healthy", "raw_predicted_class": "Healthy", "raw_status": "accepted", "rule_label": "healthy", "status": "classified"}
+returned payload scope={"crop": "cucumber", "farm_id": "farm-1", "plot_id": "plot-1", "tenant_id": "tenant-a"}
+R10_OBSERVED: result retrieval succeeds from any caller possessing only the job_id;
+R10_OBSERVED: no authorization context is accepted or checked (job_id acts as the credential).
+
+== R11: separate inference worker authority (upload lease lifetime coupling) ==
+ingest at trusted time 2026-12-14T12:00:00Z accepted=True receipt_status=durable receipt_id=rcpt-3a106c2ba5de4ba797166c562206561c
+advanced trusted clock to 2026-12-14T12:31:00+00:00 (upload lease expired at 2026-12-14T12:30:00Z)
+worker.process after upload-lease expiry -> outcome=REJECTED reason_code=AUTHORITATIVE_READ_REFUSED detail=READ_NOT_AUTHORIZED: CAPTURE_EXPIRED: authoritative capture expiry passed
+R11_OBSERVED: a legitimately committed durable receipt cannot be processed by an independent
+R11_OBSERVED: worker once the original upload lease/capture authorization expires; there is no
+R11_OBSERVED: separate inference grant, so inference is coupled to upload-operation lifetime.
+
+== R12: commit-boundary time and authority ==
+claim at 12:00:00Z ttl=60s -> lease_expires_at_utc=2026-12-14T12:01:00Z
+before_publish_hook advanced trusted clock to 2026-12-14T12:05:00+00:00
+worker.process -> outcome=SUCCEEDED published=True attempt=1
+published payload attempt.completed_at_utc=2026-12-14T12:00:00Z
+result_count=1
+R12_OBSERVED: completed_at is sampled BEFORE before_publish_hook and before entering
+R12_OBSERVED: InferenceJobStore.complete(); the store compares lease expiry against that early
+R12_OBSERVED: instant, so publication succeeds although the trusted clock at commit is past expiry.
+revocation during inference (upload lease revoked after claim, before publish): outcome=SUCCEEDED published=True result_count=1
+R12_OBSERVED: authorization state is never revalidated at the publication transaction boundary
+R12_OBSERVED: (no precommit recheck exists; any revocation during inference is ignored).
+
+== R13: execution provenance boundary ==
+FixturePredictor-like object with declared attribute execution_class declared=ACTUAL_APPROVED_MODEL_EXECUTION
+worker.process -> outcome=SUCCEEDED published=True run.execution_class=ACTUAL_APPROVED_MODEL_EXECUTION
+persisted payload execution_class=ACTUAL_APPROVED_MODEL_EXECUTION predictor=SpoofPredictor
+R13_OBSERVED: execution_class is derived from getattr(self.predictor, 'execution_class');
+R13_OBSERVED: any injected object declaring ACTUAL_APPROVED_MODEL_EXECUTION labels its output real.
+
+REPRODUCER_SCRIPT_SHA256=3104af8bd69c9ceaa4dace5851e68226286d8914f4f202a2bda6e4eb4983f363

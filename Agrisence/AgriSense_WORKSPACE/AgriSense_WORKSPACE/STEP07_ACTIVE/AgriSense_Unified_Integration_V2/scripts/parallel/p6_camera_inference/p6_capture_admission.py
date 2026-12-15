@@ -72,7 +72,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
-from typing import Dict, Optional, Tuple
+from typing import Dict, List, Optional, Tuple
 
 from iot import f01_contracts as F01
 
@@ -665,3 +665,262 @@ def validate_admission_at_commit_boundary(
     if admission.binding is None:
         return False, "MISSING_CAPTURE_BINDING", "independent capture binding is required"
     return authority.verify(admission, clock=clock)
+
+# --------------------------------------------------------------------------- #
+# P6-R11 (Directive 05) — SEPARATE inference-worker authorization proposal
+# --------------------------------------------------------------------------- #
+#: Versioned proposal identity for the lane-local inference grant fixture.
+INFERENCE_GRANT_PROPOSAL_VERSION = "p6-inference-grant-proposal/1.0"
+FIXTURE_INFERENCE_AUTHORITY_SOURCE = "P6_FIXTURE_INFERENCE_GRANT_AUTHORITY_NOT_DEPLOYED_G02"
+GRANT_OPERATION_INFER = "infer"
+GRANT_OPERATION_READ_RESULT = "read_result"
+GRANT_OPERATION_READ_IMAGE = "read_image"
+GRANT_OPERATIONS: Tuple[str, ...] = (
+    GRANT_OPERATION_INFER, GRANT_OPERATION_READ_RESULT, GRANT_OPERATION_READ_IMAGE,
+)
+
+
+@dataclass(frozen=True)
+class InferenceGrant:
+    """Owner-controlled authorization for an inference OPERATION (P6-R11).
+
+    Deliberately SEPARATE from the upload-layer `LeaseState` / capture
+    authorization:
+
+    * The upload lease authorizes the capture->upload operation. It may expire
+      or be revoked while the committed durable receipt remains historical
+      evidence.
+    * An inference grant authorizes an independent worker to process (or a
+      consumer to read the result/image of) a COMMITTED durable receipt for a
+      specific crop/model contract.
+
+    Binding fields are immutable facts of the durable receipt (resource scope,
+    capture id, original capture job id, receipt id, canonical protected object
+    identity, approved crop + model version, deterministic inference job id).
+    Lifecycle fields (status, expiry, revocation, ownership) decide whether the
+    operation is authorized *right now*.
+
+    Lane-local owner fixture (NOT deployed G02 authority); the owning lane
+    replaces it with the canonical G02 inference-grant contract.
+    """
+
+    grant_id: str
+    scope: ResourceScope
+    capture_id: str
+    capture_job_id: str
+    receipt_id: str
+    protected_object_key: str
+    crop: str
+    model_version: str
+    inference_job_id: str
+    authorized_operation: str = GRANT_OPERATION_INFER
+    authorized_worker_role: str = "inference-worker"
+    status: str = "active"                 # active | revoked | expired
+    issued_at_utc: Optional[str] = None
+    expires_at_utc: Optional[str] = None
+    revoked: bool = False
+    owner_id: str = ""
+    proposal_version: str = INFERENCE_GRANT_PROPOSAL_VERSION
+    bytes_sha256: Optional[str] = None
+    byte_length: Optional[int] = None
+
+
+class OwnerInferenceGrantAuthorityFixture:
+    """Lane-local owner-controlled inference-grant authority (P6-R11).
+
+    Grants are stored by grant id. `verify_inference_grant` answers "may this
+    operation run now?" from the authority's own records and the trusted clock.
+    No wire message, caller-constructed admission or forged handoff can create
+    a grant.
+    """
+
+    PROPOSAL_VERSION = INFERENCE_GRANT_PROPOSAL_VERSION
+
+    def __init__(
+        self,
+        *,
+        authority_id: str = FIXTURE_INFERENCE_AUTHORITY_SOURCE,
+        grants: Optional[Dict[str, InferenceGrant]] = None,
+    ):
+        self.authority_id = authority_id
+        self.grants: Dict[str, InferenceGrant] = dict(grants or {})
+
+    # -- fixture administration (owner side, never wire) ------------------- #
+    def add_grant(self, grant: InferenceGrant) -> None:
+        if not isinstance(grant, InferenceGrant):
+            raise AdmissionRefused("grant must be an InferenceGrant")
+        if grant.grant_id in self.grants:
+            raise AdmissionRefused(f"grant {grant.grant_id!r} already exists")
+        self.grants[grant.grant_id] = grant
+
+    def revoke_grant(self, grant_id: str) -> None:
+        grant = self.grants.get(grant_id)
+        if grant is None:
+            raise AdmissionRefused(f"unknown grant {grant_id!r}")
+        from dataclasses import replace
+
+        self.grants[grant_id] = replace(grant, status="revoked", revoked=True)
+
+    def expire_grant(self, grant_id: str) -> None:
+        grant = self.grants.get(grant_id)
+        if grant is None:
+            raise AdmissionRefused(f"unknown grant {grant_id!r}")
+        from dataclasses import replace
+
+        self.grants[grant_id] = replace(grant, status="expired")
+
+    def find_grant_for_job(self, inference_job_id: str,
+                           operation: Optional[str] = None) -> Optional[InferenceGrant]:
+        """Find the grant authorizing `inference_job_id` for `operation`.
+
+        Prefers an ACTIVE, unrevoked grant record (a renewal adds a fresh grant
+        for the same deterministic job identity); otherwise returns the first
+        matching record so callers observe the specific refusal reason
+        (revoked / expired / inactive).
+        """
+        matches = [
+            grant for grant in self.grants.values()
+            if grant.inference_job_id == inference_job_id and (
+                operation is None or grant.authorized_operation == operation
+            )
+        ]
+        for grant in matches:
+            if grant.status == "active" and not grant.revoked:
+                return grant
+        return matches[0] if matches else None
+
+    # -- authoritative verification ---------------------------------------- #
+    def verify_inference_grant(
+        self,
+        *,
+        grant_id: Optional[str],
+        scope,
+        capture_id: str,
+        capture_job_id: str,
+        receipt_id: str,
+        protected_object_key: str,
+        crop: str,
+        model_version: str,
+        inference_job_id: str,
+        clock,
+        authorized_operation: str = GRANT_OPERATION_INFER,
+        bytes_sha256: Optional[str] = None,
+        byte_length: Optional[int] = None,
+    ) -> Tuple[bool, str, str]:
+        """Fail-closed verification of the CURRENT inference operation.
+
+        Every immutable binding field plus status/expiry is checked against the
+        owner's stored grant record and the trusted clock.
+        Returns (ok, reason_code, detail).
+        """
+        if not isinstance(grant_id, str) or not grant_id:
+            return False, "INFERENCE_GRANT_MISSING", "no inference grant id supplied"
+        if not isinstance(authorized_operation, str) or authorized_operation not in GRANT_OPERATIONS:
+            return False, "INFERENCE_GRANT_OPERATION_INVALID", "unsupported inference operation"
+        grant = self.grants.get(grant_id)
+        if grant is None:
+            return False, "INFERENCE_GRANT_NOT_FOUND", "inference grant id not in owner records"
+        if grant.status == "revoked" or grant.revoked:
+            return False, "INFERENCE_GRANT_REVOKED", "inference grant revoked"
+        if grant.status == "expired":
+            return False, "INFERENCE_GRANT_EXPIRED", "inference grant status expired"
+        if grant.status != "active":
+            return False, "INFERENCE_GRANT_INACTIVE", f"inference grant status {grant.status!r}"
+        given_tuple = scope.as_tuple() if isinstance(scope, ResourceScope) else tuple(scope)
+        grant_tuple = (grant.scope.as_tuple() if isinstance(grant.scope, ResourceScope)
+                       else tuple(grant.scope))
+        checks = (
+            ("authorized_operation", grant.authorized_operation, authorized_operation,
+             "INFERENCE_GRANT_OPERATION_MISMATCH"),
+            ("scope", grant_tuple, given_tuple, "INFERENCE_GRANT_SCOPE_MISMATCH"),
+            ("capture_id", grant.capture_id, capture_id, "INFERENCE_GRANT_CAPTURE_MISMATCH"),
+            ("capture_job_id", grant.capture_job_id, capture_job_id,
+             "INFERENCE_GRANT_CAPTURE_JOB_MISMATCH"),
+            ("receipt_id", grant.receipt_id, receipt_id, "INFERENCE_GRANT_RECEIPT_MISMATCH"),
+            ("protected_object_key", grant.protected_object_key, protected_object_key,
+             "INFERENCE_GRANT_OBJECT_KEY_MISMATCH"),
+            ("crop", grant.crop, crop, "INFERENCE_GRANT_CROP_MISMATCH"),
+            ("model_version", grant.model_version, model_version,
+             "INFERENCE_GRANT_MODEL_VERSION_MISMATCH"),
+            ("inference_job_id", grant.inference_job_id, inference_job_id,
+             "INFERENCE_GRANT_JOB_MISMATCH"),
+        )
+        for name, expected, given, code in checks:
+            if expected != given:
+                return False, code, f"inference grant {name} differs from owner record"
+        if grant.bytes_sha256 is not None and grant.bytes_sha256 != bytes_sha256:
+            return False, "INFERENCE_GRANT_RECEIPT_DIGEST_MISMATCH", (
+                "inference grant receipt digest differs from owner record"
+            )
+        if grant.byte_length is not None and grant.byte_length != byte_length:
+            return False, "INFERENCE_GRANT_RECEIPT_LENGTH_MISMATCH", (
+                "inference grant receipt length differs from owner record"
+            )
+        if grant.expires_at_utc is not None:
+            try:
+                now = clock.now()
+                exp = _parse_utc(grant.expires_at_utc, "grant.expires_at_utc")
+            except AdmissionRefused as exc:
+                return False, "INVALID_TRUSTED_TIME", str(exc)
+            if now >= exp:
+                return False, "INFERENCE_GRANT_EXPIRED", (
+                    f"inference grant expired at {grant.expires_at_utc} (trusted UTC)"
+                )
+        return True, "OK", ""
+
+def check_read_authorization_inference(
+    grant_authority: Optional["OwnerInferenceGrantAuthorityFixture"],
+    *,
+    grant_id: Optional[str],
+    inference_job_id: str,
+    receipt,
+    clock,
+    authorized_operation: str = GRANT_OPERATION_READ_IMAGE,
+    model_version: Optional[str] = None,
+) -> Tuple[bool, str, str, Optional[ResourceScope]]:
+    """Authorize a worker's read of a COMMITTED durable receipt's bytes (P6-R11).
+
+    The inference grant is a SEPARATE authority from the upload lease. The
+    caller supplies only the bounded `grant_id` + the deterministic
+    `inference_job_id`; ALL binding material (scope, capture_id, capture job
+    id, receipt id, canonical object key, crop, model version, job id) is
+    compared against the *owner's* stored grant record AND the receipt row
+    loaded from the trusted ReceiptStore. A forged handoff can never create
+    authorization here: the receipt is passed by the worker from its own
+    trusted read, and every field must equal the grant record.
+
+    Returns (ok, code, detail, ResourceScope of the authorized read).
+    """
+    if grant_authority is None or not isinstance(
+        grant_authority, OwnerInferenceGrantAuthorityFixture
+    ):
+        return False, "NO_TRUSTED_INFERENCE_AUTHORITY", (
+            "owner inference grant authority fixture required"
+        ), None
+    if receipt is None:
+        return False, "RECEIPT_NOT_FOUND", "trusted receipt row required", None
+    crop = receipt.scope[3]
+    effective_model_version = (
+        model_version if model_version is not None else REGISTRY_ACTIVE_VERSIONS.get(crop, "")
+    )
+    ok, code, detail = grant_authority.verify_inference_grant(
+        grant_id=grant_id,
+        scope=receipt.scope,
+        capture_id=receipt.capture_id,
+        capture_job_id=receipt.job_id,
+        receipt_id=receipt.receipt_id,
+        protected_object_key=receipt.storage_object_key,
+        crop=crop,
+        model_version=effective_model_version,
+        inference_job_id=inference_job_id,
+        clock=clock,
+        authorized_operation=authorized_operation,
+        bytes_sha256=receipt.bytes_sha256,
+        byte_length=receipt.byte_length,
+    )
+    if not ok:
+        return False, code, detail, None
+    return True, "OK", "", ResourceScope(
+        tenant_id=receipt.scope[0], farm_id=receipt.scope[1],
+        plot_id=receipt.scope[2], crop=crop,
+    )

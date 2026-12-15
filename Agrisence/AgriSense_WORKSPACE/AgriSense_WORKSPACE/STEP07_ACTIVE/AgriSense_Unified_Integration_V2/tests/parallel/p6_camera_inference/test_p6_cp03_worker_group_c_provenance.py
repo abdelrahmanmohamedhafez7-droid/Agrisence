@@ -37,10 +37,16 @@ def _worker(tmp_path, prediction=None, **kwargs):
     admission, payload, result = SUP03.ingest_valid(service)
     assert result.accepted is True, (result.reason_code, result.detail)
     predictor = SUP03.FixturePredictor(prediction)
+    clock = SUP03._ListClock()
+    service.clock = clock
     worker = W.P6InferenceWorker(
-        byte_store=bs, receipt_store=rs, job_store=js, clock=SUP03._ListClock(),
-        authority=SUP03.default_authority(), predictor=predictor, service=service,
-        enforce_cpu_policy=False, **kwargs,
+        byte_store=bs, receipt_store=rs, job_store=js, clock=clock,
+        authority=SUP03.default_authority(),
+        inference_authority=SUP03.default_inference_authority(result.receipt),
+        predictor=predictor, service=service,
+        enforce_cpu_policy=False,
+        execution_mode=W.EXECUTION_MODE_SYNTHETIC, permit_synthetic_fixture=True,
+        **kwargs,
     )
     return worker, js, admission, payload, result, bs, rs
 
@@ -155,8 +161,11 @@ def test_cp03_group_c_tomato_model_provenance(tmp_path):
     assert result.handoff["expected_model_version"] == "tomato-model-v1.0.0-integration"
     worker = W.P6InferenceWorker(
         byte_store=bs, receipt_store=rs, job_store=js, clock=SUP03._ListClock(),
-        authority=SUP03.make_tomato_authority(), predictor=SUP03.FixturePredictor(),
+        authority=SUP03.make_tomato_authority(),
+        inference_authority=SUP03.default_inference_authority(result.receipt),
+        predictor=SUP03.FixturePredictor(),
         service=service, enforce_cpu_policy=False,
+        execution_mode=W.EXECUTION_MODE_SYNTHETIC, permit_synthetic_fixture=True,
     )
     run = worker.process(result.handoff, admission=admission)
     assert run.outcome == W.STATE_SUCCEEDED, (run.reason_code, run.detail)

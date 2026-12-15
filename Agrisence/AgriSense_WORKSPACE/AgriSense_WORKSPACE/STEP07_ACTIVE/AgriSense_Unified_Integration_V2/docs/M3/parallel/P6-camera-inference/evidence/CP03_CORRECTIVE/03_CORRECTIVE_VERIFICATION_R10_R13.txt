@@ -1,0 +1,35 @@
+P6 Directive 05 — CORRECTIVE VERIFICATION: R10..R13 closed on corrected code
+entry_head_at_freeze_pending=7dedba6fa196aa2116b367b0e919d77096352a11
+
+== R10: owner-authorized result read ==
+intruder read (no authority, job_id only): found=False authorized=False reason_code=NO_TRUSTED_INFERENCE_AUTHORITY
+intruder payload is None=True
+owner grant read: found=True digest_ok=True authorized=True reason_code=OK
+wrong-tenant grant read: found=False reason_code=INFERENCE_GRANT_SCOPE_MISMATCH
+revoked-grant read: found=False reason_code=INFERENCE_GRANT_REVOKED
+R10_CLOSED: result retrieval requires an owner inference grant (read_result);
+R10_CLOSED: job_id alone returns found=False with a machine refusal code.
+
+== R11: separate inference grant (upload lease expiry no longer blocks) ==
+trusted clock advanced to 2026-12-14T12:31:00+00:00 (upload lease expired 2026-12-14T12:30:00Z, capture expired 2026-12-14T12:10:00Z)
+worker.process after upload-lease expiry with valid grant: outcome=SUCCEEDED published=True
+persisted inference_grant.upload_authority_consulted=False
+missing grant: accepted=False reason_code=INFERENCE_GRANT_MISSING
+R11_CLOSED: inference is authorized by an independent, versioned owner grant
+R11_CLOSED: (p6-inference-grant-proposal/1.0); upload lease/capture expiry belongs to the upload operation only.
+
+== R12: commit-boundary trusted clock + authority revalidation ==
+lease expires before publish (clock advanced in before_publish_hook): outcome=LEASE_EXPIRED_FENCED_OUT published=False result_count=0
+grant revoked during inference (after claim, before publish): outcome=INFERENCE_GRANT_REFUSED_AT_COMMIT: INFERENCE_GRANT_REVOKED published=False result_count=0
+commit instant sampled inside publish txn: outcome=SUCCEEDED completed_at=2026-12-14T12:00:02Z published_at=2026-12-14T12:00:02Z
+R12_CLOSED: commit instant sampled inside BEGIN IMMEDIATE; lease/fence/grant revalidated
+R12_CLOSED: at the final transaction boundary; revocation during inference refuses publication.
+
+== R13: execution provenance boundary ==
+spoof in approved mode (default): REFUSED at construction (synthetic fixture predictor injection requires the explicit test boundary (permit_synthetic_fixture=True))
+spoof in explicit synthetic boundary: run.execution_class=SYNTHETIC_FIXTURE_CONTROL persisted=SYNTHETIC_FIXTURE_CONTROL
+persisted execution.trusted_execution_path=SYNTHETIC_FIXTURE_INJECTION declared_matches_trusted=False
+R13_CLOSED: provenance comes from the trusted execution mode, not from an attribute
+R13_CLOSED: on the injected object; spoofed labels are flagged, never promoted to real.
+
+CORRECTIVE_VERIFICATION_SCRIPT_SHA256=76e02e873145815d20235bdc50be7274d1996b02d5a7983c8a9d954228804b1b

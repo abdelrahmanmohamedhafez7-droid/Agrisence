@@ -1,0 +1,34 @@
+P6 Directive 05 Part B — CP04 CAMERA LIFECYCLE VERIFICATION
+lifecycle_version=p6-cp04-camera-lifecycle/1.0
+lifecycle_status=ISOLATED_IMPLEMENTATION_NOT_DEPLOYED_G03
+event_proposal_version=p6-cp04-lifecycle-event-proposal/1.0 status=PROPOSED_NOT_EMITTED_NOT_DELIVERED
+retention_proposal_version=p6-cp04-retention-proposal/1.0 status=PROPOSED_NOT_IMPLEMENTED_NOT_AUTHORIZED
+
+== 1. real approved model lifecycle (cucumber, tomato) ==
+cpu_policy_ok=True
+crop=cucumber status=INFERENCE_TERMINAL_RESULT_PERSISTED inference_state=SUCCEEDED inference_class_declared=ACTUAL_APPROVED_MODEL_EXECUTION declared_matches_trusted=True result_readable=True result_digest_ok=True prediction_status=classified predicted_class=Gummy_Stem_Blight confidence=0.3979 model_version=cucumber-model-v1.0.0 input_sha256=6972ca4ec865522bf3177c231e8bc8ad7a31c678e9ed0104ba01bca4ca12daa3 input_len=1828 seconds=3.047
+  job_id=infjob-3a1e8982eadfd853956469f8405a5f167c3068da3c5e0ce9d21774b204e2611e receipt=rcpt-fa0c07f3d8214fb6b85c4c8963cd4946 receipt_status=durable yellow_eligible=True yellow_claimed=False
+  ledger=CAPTURE_REQUEST_VALIDATED|CAPTURE_STATUS:CAPTURED_NOT_STORED:OK|UPLOAD_CLAIM_VALIDATED|UPLOAD_IDEMPOTENT_REPLAY|DURABLE_RECEIPT_COMMITTED|INFERENCE_JOB_REGISTERED|INFERENCE_RUN:SUCCEEDED|RESULT_RETRIEVED:OK
+crop=tomato status=INFERENCE_TERMINAL_RESULT_PERSISTED inference_state=SUCCEEDED inference_class_declared=ACTUAL_APPROVED_MODEL_EXECUTION declared_matches_trusted=True result_readable=True result_digest_ok=True prediction_status=classified predicted_class=Tomato___Late_blight confidence=0.415376 model_version=tomato-model-v1.0.0-integration input_sha256=6972ca4ec865522bf3177c231e8bc8ad7a31c678e9ed0104ba01bca4ca12daa3 input_len=1828 seconds=0.386
+  job_id=infjob-59cf624a17694000d3bceaac20793e9d315833a5db9b0a554e5296bcf96224c3 receipt=rcpt-fe29e643f0cd43d490ec1945dd8973ac receipt_status=durable yellow_eligible=True yellow_claimed=False
+  ledger=CAPTURE_REQUEST_VALIDATED|CAPTURE_STATUS:CAPTURED_NOT_STORED:OK|UPLOAD_CLAIM_VALIDATED|UPLOAD_IDEMPOTENT_REPLAY|DURABLE_RECEIPT_COMMITTED|INFERENCE_JOB_REGISTERED|INFERENCE_RUN:SUCCEEDED|RESULT_RETRIEVED:OK
+
+== 2. independent consumer consumes ONLY the persisted job id ==
+registered job_id=infjob-6d52da0618fbf1cef6eb90f1b8b8ffc4f07966941a862b19f6d9a0f8f7b235bb terminal=False result_published=False
+consumer process_persisted_job -> outcome=SUCCEEDED published=True
+consumer read_terminal_result -> found=True digest_ok=True authorized=True reason=OK
+
+== 3. lifecycle distinction controls ==
+status=absent -> state=CAPTURE_STATUS_TIMEOUT reason=CAPTURE_STATUS_ABSENT timeout=True durable_receipt=False fabricated=False
+captured claim, payload missing -> state=CAPTURED_NOT_STORED captured_claimed=True captured_not_stored=True durable_receipt=False reason=CAPTURE_PAYLOAD_UNAVAILABLE
+device failure -> state=CAPTURE_FAILED reason=CAPTURE_DEVICE_REPORTED_FAILURE durable_receipt=False
+unknown status -> state=CAMERA_DEGRADED degraded=True reason=CAPTURE_STATUS_UNKNOWN durable_receipt=False
+malformed payload -> state=UPLOAD_REJECTED upload_rejected=True durable_receipt=False reason=UPLOAD_REJECTED: JPEG_DECODER_WARNINGS
+
+== 4. event proposals / yellow policy / retention dry-run ==
+durable receipt event: name=G03.CAMERA.DURABLE_UPLOAD_RECEIPT dedup=dbbcb20758436f04... durable=True yellow_eligible=True yellow_claimed=False delivery_claimed=False actuation_claimed=False
+yellow at commit: eligible=False reason=YELLOW_DELAY_NOT_ELAPSED ; +2s: eligible=True reason=YELLOW_ELIGIBLE_PROPOSAL_ONLY claimed=False
+retention dry-run: mode=DRY_RUN_REPORT_ONLY mutated=False deletions=0 eligible=True reason=RETENTION_DRY_RUN_ELIGIBLE_REPORT_ONLY
+
+SCRIPT_SHA256=b30cf0e9dda81d2eadf47e04de68f1bb61f9c840493a079458aa489362f3d68b
+CP04_VERIFY_OK

@@ -1,0 +1,47 @@
+P6 Directive 05 Part B — CP04 event proposals + retention proposal surfaces
+date_utc=2026-12-15T01:05:00Z
+event_proposal_module=scripts/parallel/p6_camera_inference/p6_cp04_events.py
+event_proposal_version=p6-cp04-lifecycle-event-proposal/1.0
+event_status=PROPOSED_NOT_EMITTED_NOT_DELIVERED
+retention_module=scripts/parallel/p6_camera_inference/p6_cp04_retention.py
+retention_proposal_version=p6-cp04-retention-proposal/1.0
+retention_status=PROPOSED_NOT_IMPLEMENTED_NOT_AUTHORIZED
+
+== event shapes (all PROPOSAL ONLY — nothing emitted, delivered, or actuated) ==
+1. G03.CAMERA.CAPTURE_REQUESTED
+   identity={event_name, job_id, capture_id, tenant_id, farm_id, plot_id, crop, request_digest}
+   dedup_key=sha256(rfc8785(identity))  (no wall-clock, no random value, no untrusted input)
+   never an inference-completion event; yellow_led_eligible=False
+2. G03.CAMERA.DURABLE_UPLOAD_RECEIPT
+   identity={event_name, receipt_id, capture_id, scope, bytes_sha256, byte_length}
+   built ONLY from a committed durable receipt (non-durable -> ValueError)
+   yellow_led_eligible=True (proposal only; never claimed/actuated)
+   carries NO inference state / job id / result digest — receipt != inference
+3. G03.CAMERA.INFERENCE_STATUS_OR_RESULT
+   identity={event_name, job_id, capture_id, scope, state, result_digest}
+   built ONLY from a persisted inference job/result; yellow_led_eligible=False
+4. G03.CAMERA.CAMERA_FAILURE_OR_DEGRADED
+   identity={event_name, job_id, capture_id, tenant_id, farm_id, plot_id, crop, stage, reason_code}
+   failure/degraded only; yellow_led_eligible=False
+
+All: delivery_claimed=False physical_actuation_claimed=False yellow_led_claimed=False.
+
+== yellow-LED policy (PROPOSAL ONLY; NEVER GPIO) ==
+YELLOW_POLICY_DELAY_SECONDS=2.0  (owner/G03 policy proposal; no timer/sleep enforced)
+eligible ONLY when: verified durable receipt AND no metadata_only/uncommitted/conflicting/
+inference_dependent flag AND (now - commit) >= 2 s.
+Refusal reasons: YELLOW_NOT_METADATA_ONLY, YELLOW_NOT_UNCOMMITTED_RECEIPT,
+YELLOW_NOT_CONFLICTING_CAPTURE, YELLOW_NOT_INFERENCE_DEPENDENT,
+YELLOW_REQUIRES_VERIFIED_DURABLE_RECEIPT, YELLOW_NO_COMMIT_INSTANT,
+YELLOW_INVALID_TRUSTED_TIME, YELLOW_DELAY_NOT_ELAPSED.
+No GPIO/LED module imported; no physical actuation exists in the lane.
+
+== retention proposal surfaces ==
+retention_is_not_implemented() -> RETENTION_NOT_IMPLEMENTED_PROPOSAL_ONLY (action_taken=NONE)
+Cp04LifecycleRetentionPolicyProposal: owner-supplied retention_seconds ONLY (None stays
+  unconfigured — CP04 invents NO duration); subject classes:
+  lifecycle_observation, inference_result_payload, durable_receipt, protected_byte_object,
+  inference_job_row
+dry_run_evaluate(): report-only (deletions_performed=0, mutated_anything=False);
+  missing/None subject timestamp -> not eligible, no guess.
+Prior p6_retention_proposal.py unchanged (RETENTION_NOT_IMPLEMENTED_PROPOSAL_ONLY).
