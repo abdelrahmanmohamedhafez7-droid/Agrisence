@@ -47,6 +47,10 @@ class CP04DocumentationTests(unittest.TestCase):
     def test_candidate_manifest_enumerates_scope_and_hashes(self):
         manifest=json.loads((DOCS/'CP04_CANDIDATE_MANIFEST.json').read_text())
         scope=manifest['scope']
+        current=subprocess.check_output(['git','-C',str(ROOT),'branch','--show-current'],text=True).strip()
+        self.assertEqual(manifest['execution_ref'],'refs/heads/'+current)
+        self.assertEqual(manifest['branch_entry_subject']['commit'],BASELINE)
+        self.assertEqual(manifest['branch_entry_subject']['tree'],subprocess.check_output(['git','-C',str(ROOT),'rev-parse',BASELINE+'^{tree}'],text=True).strip())
         self.assertEqual(scope['candidate_file_count'],scope['listed_file_count'])
         self.assertGreater(scope['candidate_file_count'],200)
         allowed=tuple(scope['allowed_namespaces'])

@@ -8,9 +8,13 @@
     "physical_validation": false,
     "production_runtime_qualification": false
   },
+  "branch_entry_subject": {
+    "commit": "629ea02f6af32b5ebeeaf288c84c258a7fed4a95",
+    "parent": "19648040635ee45b4d6f495fb492457848e160aa",
+    "tree": "9367f34d82eeb11c41491ae0592214856eeb15dc"
+  },
   "checkpoint": "P8_CP04",
-  "execution_ref": "refs/heads/arena/21be6054-agrisense",
-  "expected_parent": "629ea02f6af32b5ebeeaf288c84c258a7fed4a95",
+  "execution_ref": "refs/heads/arena/21be6054-agrisence",
   "manifest_exclusions": {
     "docs/M3/parallel/P8-release-preparation/CP04_CANDIDATE_MANIFEST.json": "self-reference; active SHA-256 and byte length are in the post-publication identity receipt",
     "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/ACTIVE_MANIFEST_IDENTITY.json": "post-publication readback receipt; records candidate commit/tree and manifest identity after authenticated remote readback"
@@ -32,7 +36,7 @@
       "scripts/parallel/p8_release_preparation/",
       "tests/parallel/p8_release_preparation/"
     ],
-    "candidate_file_count": 282,
+    "candidate_file_count": 299,
     "excluded_ignored_artifacts": [
       {
         "path": "scripts/parallel/p8_release_preparation/__pycache__/release_artifact_verifier.cpython-311.pyc",
@@ -178,16 +182,16 @@
         "ignored_by_repository_rule": false,
         "mode": "100644",
         "path": "docs/M3/parallel/P8-release-preparation/CP04_DOCUMENTATION_INDEX.md",
-        "sha256": "84a8dcff1a1440c4c365ecae14702caa0aea6e4eead6ac3aaaea3eef5e4b40ea"
+        "sha256": "e4c92ece2118a7a82c5af8d7826d0f3720914a19830a8c1b7d31f160282ae8a1"
       },
       {
         "base_blob": null,
-        "bytes": 129133,
+        "bytes": 129129,
         "candidate_state": "new",
         "ignored_by_repository_rule": false,
         "mode": "100644",
         "path": "docs/M3/parallel/P8-release-preparation/CP04_TEST_INVENTORY.json",
-        "sha256": "0eee8dd3f5b44347c4232078a3feb54b2b6efd3dc27d4b715036c06277dc2e31"
+        "sha256": "aad9783d99146edb7732c9cd5a9ace2e795a3d924a520478b2a61690ec9f14d9"
       },
       {
         "base_blob": null,
@@ -196,7 +200,7 @@
         "ignored_by_repository_rule": false,
         "mode": "100644",
         "path": "docs/M3/parallel/P8-release-preparation/CP04_TEST_RECONCILIATION.md",
-        "sha256": "db40c1e6656960e45ce8900be4579ebb20c141474aec22708cf24394c9277426"
+        "sha256": "ec5cb68e81f07f43fa41037198313dfa314194f87307a9dc11fc1ddb90abfa4f"
       },
       {
         "base_blob": null,
@@ -589,7 +593,7 @@
         "base_blob": "9f10b19b5315bd7c6f64bd4c15470ae167fa6570",
         "bytes": 681,
         "candidate_state": "inherited",
-        "ignored_by_repository_rule": false,
+        "ignored_by_repository_rule": true,
         "mode": "100644",
         "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/production_inventory_validation.log",
         "sha256": "2ed558d44dc8b38a724169201c19a7d2a749351d9b439ff9331d0ec610dbe014"
@@ -634,7 +638,7 @@
         "base_blob": "e2838f5e062ff1b55aaa6b7bc43adf6826d201ea",
         "bytes": 4304,
         "candidate_state": "inherited",
-        "ignored_by_repository_rule": false,
+        "ignored_by_repository_rule": true,
         "mode": "100644",
         "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/test_console.log",
         "sha256": "9128e387383714c11d7af0a35300ad51ce043017955bfd4c463eabd059cd354c"
@@ -715,7 +719,7 @@
         "base_blob": "c66675b46a10ffd4d4b141f7b5e40cd0f1053741",
         "bytes": 570,
         "candidate_state": "inherited",
-        "ignored_by_repository_rule": false,
+        "ignored_by_repository_rule": true,
         "mode": "100644",
         "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/inventory_positive.log",
         "sha256": "cc9a1546bf5abecfbf4bda9cb98c8067d003236cb58d7db8884d9aaf2c793a13"
@@ -769,7 +773,7 @@
         "base_blob": "e4567695e42de773cc36cfe0a921048898542741",
         "bytes": 3444,
         "candidate_state": "inherited",
-        "ignored_by_repository_rule": false,
+        "ignored_by_repository_rule": true,
         "mode": "100644",
         "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/pinned_lane_identity.log",
         "sha256": "aefc77879ae7dbc9cfa5eade372f2ccba9b6a571b72c0d454ca9d31cedaac6da"
@@ -805,7 +809,7 @@
         "base_blob": "c063798f9718783e8556514f1b154f8c368a4775",
         "bytes": 1053,
         "candidate_state": "inherited",
-        "ignored_by_repository_rule": false,
+        "ignored_by_repository_rule": true,
         "mode": "100644",
         "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/source_discovery.log",
         "sha256": "2e7d0aa5621984b1dc43ee9ebbbebab617b0d233c07fba1821165f05189fce44"
@@ -814,7 +818,7 @@
         "base_blob": "c66675b46a10ffd4d4b141f7b5e40cd0f1053741",
         "bytes": 570,
         "candidate_state": "inherited",
-        "ignored_by_repository_rule": false,
+        "ignored_by_repository_rule": true,
         "mode": "100644",
         "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/source_identity_verification.log",
         "sha256": "cc9a1546bf5abecfbf4bda9cb98c8067d003236cb58d7db8884d9aaf2c793a13"
@@ -832,7 +836,7 @@
         "base_blob": "a36d65304ee04b6e4ac49be24dcd5e8ebb758895",
         "bytes": 3289,
         "candidate_state": "inherited",
-        "ignored_by_repository_rule": false,
+        "ignored_by_repository_rule": true,
         "mode": "100644",
         "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/test_console.log",
         "sha256": "cf8221c744b8823ed05453d19bd87dee4a3f740f06322f6c192eb007bf0a4fe3"
@@ -841,7 +845,7 @@
         "base_blob": "839d4d2e23b9caeb60d65be03a933d8e3c926564",
         "bytes": 4456,
         "candidate_state": "inherited",
-        "ignored_by_repository_rule": false,
+        "ignored_by_repository_rule": true,
         "mode": "100644",
         "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/test_console_attempt01.log",
         "sha256": "698a95d94d57d567d3ed0bd453afd8ded64ea15a17b84df0c5bed39c6121cee9"
@@ -850,7 +854,7 @@
         "base_blob": "4baa872190e644aeb4acd0b2e82dad332127ea02",
         "bytes": 4834,
         "candidate_state": "inherited",
-        "ignored_by_repository_rule": false,
+        "ignored_by_repository_rule": true,
         "mode": "100644",
         "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/test_console_attempt02.log",
         "sha256": "9825739ebb2033ad7dbf26c8267d547fe9aeb43e04d2d4f182edd85515ae7907"
@@ -904,7 +908,7 @@
         "base_blob": "f47e3c91a90fe5324c62da044e65be249f5bf030",
         "bytes": 6888,
         "candidate_state": "inherited",
-        "ignored_by_repository_rule": false,
+        "ignored_by_repository_rule": true,
         "mode": "100644",
         "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R1/cp01_regression.console.log",
         "sha256": "3043762158a5f6b79826de49c67cc13efc35eeaa86d75fe8d8451fb7ade8dfce"
@@ -940,7 +944,7 @@
         "base_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
         "bytes": 0,
         "candidate_state": "inherited",
-        "ignored_by_repository_rule": false,
+        "ignored_by_repository_rule": true,
         "mode": "100644",
         "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R1/resource_preflight.stderr.log",
         "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -949,7 +953,7 @@
         "base_blob": "e4bb80f83dc2d079ee564bd7f52bf7678a94d86f",
         "bytes": 7368,
         "candidate_state": "inherited",
-        "ignored_by_repository_rule": false,
+        "ignored_by_repository_rule": true,
         "mode": "100644",
         "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R1/staging_tests.console.log",
         "sha256": "22f48710333c3c85d8fa9abda7dd5641897e749e88839e40b8a0db75db16970e"
@@ -976,7 +980,7 @@
         "base_blob": "3934f44435ac50250170124291f8ac0b1c0de7bd",
         "bytes": 175,
         "candidate_state": "inherited",
-        "ignored_by_repository_rule": false,
+        "ignored_by_repository_rule": true,
         "mode": "100644",
         "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R2/CP02_RECORD_INVENTORY_VALIDATION.log",
         "sha256": "dd60bcc4b1a7b599a704f1a1da057dee2211c67a8bd2e7613bf300903a65f0ad"
@@ -1084,7 +1088,7 @@
         "base_blob": "714ad78de7bf3395e454f8fc903697ee3bb0adb3",
         "bytes": 6909,
         "candidate_state": "inherited",
-        "ignored_by_repository_rule": false,
+        "ignored_by_repository_rule": true,
         "mode": "100644",
         "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R2/cp01_regression.console.log",
         "sha256": "03c234a306ac8ba1f7ce70177ea364bad052a50abd6bd849484861d232d14039"
@@ -1120,7 +1124,7 @@
         "base_blob": "00625dc57f4eab08fe43775d0c23d31d91e96fb7",
         "bytes": 10403,
         "candidate_state": "inherited",
-        "ignored_by_repository_rule": false,
+        "ignored_by_repository_rule": true,
         "mode": "100644",
         "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R2/focused_tests.console.log",
         "sha256": "327db4b494b6d4fd7e91eebca603ae8d2df7d58759f3c81f9615c9a04a1b9855"
@@ -1201,7 +1205,7 @@
         "base_blob": "a4aabc247169f1496d03e2873d209a3b42f7dc63",
         "bytes": 1377,
         "candidate_state": "inherited",
-        "ignored_by_repository_rule": false,
+        "ignored_by_repository_rule": true,
         "mode": "100644",
         "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/cp01_regression.console.log",
         "sha256": "9cefe2542cca853d9369b4346af9dcae547dd62ce2fe67e53dfe2f0c045262fe"
@@ -1219,7 +1223,7 @@
         "base_blob": "23dfa4c652cce7fd7c906fb3dae0efe814be16fa",
         "bytes": 6798,
         "candidate_state": "inherited",
-        "ignored_by_repository_rule": false,
+        "ignored_by_repository_rule": true,
         "mode": "100644",
         "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/cp01_regression_attempt02.console.log",
         "sha256": "348a6d8cc0c8c8d0dce0830fe219067dd81624c25d120cef9416dfda6601ab7f"
@@ -1237,7 +1241,7 @@
         "base_blob": "7a429cbae6f834ae3f3540927e5724be242ef4a1",
         "bytes": 6794,
         "candidate_state": "inherited",
-        "ignored_by_repository_rule": false,
+        "ignored_by_repository_rule": true,
         "mode": "100644",
         "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/cp01_regression_final.console.log",
         "sha256": "95e98a83ae09f00fcb6574ddc00ae3d90a90218ff3723148fb1a571866eca081"
@@ -1264,7 +1268,7 @@
         "base_blob": "f6b0de1a026bf22834cdb3f7ac2cb3a477ab327b",
         "bytes": 175,
         "candidate_state": "inherited",
-        "ignored_by_repository_rule": false,
+        "ignored_by_repository_rule": true,
         "mode": "100644",
         "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/production_inventory_validation.log",
         "sha256": "ce94dfdd9c359ea63f0d59583d24ef67de85602190e78d2b03da91d50297f5ac"
@@ -1300,7 +1304,7 @@
         "base_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
         "bytes": 0,
         "candidate_state": "inherited",
-        "ignored_by_repository_rule": false,
+        "ignored_by_repository_rule": true,
         "mode": "100644",
         "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/resource_preflight.stderr.log",
         "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -1309,7 +1313,7 @@
         "base_blob": "4a0c9c5d939913daf52b78659c728832615dc0d6",
         "bytes": 20406,
         "candidate_state": "inherited",
-        "ignored_by_repository_rule": false,
+        "ignored_by_repository_rule": true,
         "mode": "100644",
         "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/staging_tests.console.log",
         "sha256": "81bf3cc56c3e0fdd360abf3a0f77569148f4db0eefaf68e853f2a32be6ab1540"
@@ -1327,7 +1331,7 @@
         "base_blob": "97d9c935745b63a1f630e8ee54a0b64ad20a9cd5",
         "bytes": 5246,
         "candidate_state": "inherited",
-        "ignored_by_repository_rule": false,
+        "ignored_by_repository_rule": true,
         "mode": "100644",
         "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/staging_tests_attempt02.console.log",
         "sha256": "f4fa3b5bc99a9643cea476a9f600a12540be1eb132c12e256eff789eacb19a91"
@@ -1345,7 +1349,7 @@
         "base_blob": "da9db1120a05301d3df0e4c86604f7f3399af9a4",
         "bytes": 5242,
         "candidate_state": "inherited",
-        "ignored_by_repository_rule": false,
+        "ignored_by_repository_rule": true,
         "mode": "100644",
         "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/staging_tests_final.console.log",
         "sha256": "3409bfb1ab78e72691094db464381096024f2c4975e963f3f8cdb0f05a473a9c"
@@ -1372,7 +1376,7 @@
         "base_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
         "bytes": 0,
         "candidate_state": "inherited",
-        "ignored_by_repository_rule": false,
+        "ignored_by_repository_rule": true,
         "mode": "100644",
         "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/template_config_validation.stderr.log",
         "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -1606,7 +1610,7 @@
         "base_blob": "0f164295bb3b7a9321daac9625e463cd785ad583",
         "bytes": 3523,
         "candidate_state": "inherited",
-        "ignored_by_repository_rule": false,
+        "ignored_by_repository_rule": true,
         "mode": "100644",
         "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP03-SYNTHETIC/cp03_synthetic.console.log",
         "sha256": "ea4adf0c4281b8bfc636095845f13a7074691265b97adc46ace6a0af8bda616b"
@@ -1624,7 +1628,7 @@
         "base_blob": "f98072a685662c248e6ad23e150a216724fc45b5",
         "bytes": 175,
         "candidate_state": "inherited",
-        "ignored_by_repository_rule": false,
+        "ignored_by_repository_rule": true,
         "mode": "100644",
         "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP03-SYNTHETIC/inventory_validation.log",
         "sha256": "10eced5d72745d17a858e88a84ddf3b297e648488a89618e4c2ead4051731e1f"
@@ -2414,6 +2418,159 @@
       },
       {
         "base_blob": null,
+        "bytes": 5357,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-11/CP01.junit.xml",
+        "sha256": "8a987c512c43e988de07249de19c4092ba86866a4d6bb64559b4f37f4fb9b701"
+      },
+      {
+        "base_blob": null,
+        "bytes": 7602,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-11/CP02-R2.junit.xml",
+        "sha256": "91546ab0ae869d4b33da2ad96339d2358e40906b0c90c979000a552bfbd15910"
+      },
+      {
+        "base_blob": null,
+        "bytes": 12966,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-11/CP03-R1.junit.xml",
+        "sha256": "7da502d843f34daddf94c61f8a10aa1aa5d406f78ccdfa6e7d6ba5b5c677a231"
+      },
+      {
+        "base_blob": null,
+        "bytes": 35785,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-11/CP04_VALIDATION_REPORT.json",
+        "sha256": "df5ed4e0d3507fc56c9a5c6d38bbf42a3a2f2e91de561ff1eb4199b9fac274c0"
+      },
+      {
+        "base_blob": null,
+        "bytes": 6906,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-11/cp01_accepted_28.log",
+        "sha256": "70fad7d97676dec7c0aec5b7dbb1951c2d24dd4f27ae0cbecebef4565ba4b733"
+      },
+      {
+        "base_blob": null,
+        "bytes": 10405,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-11/cp02_r2_accepted_37.log",
+        "sha256": "c69a5ee1474dfec0bf53d07e65a1f55c598d518f330c771f1543e82e10eea51d"
+      },
+      {
+        "base_blob": null,
+        "bytes": 17877,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-11/cp03_r1_accepted_62.log",
+        "sha256": "9a376814c0d08d9e190b5fab7652ffd5864595d9dc736210ed9c25eed478e8f4"
+      },
+      {
+        "base_blob": null,
+        "bytes": 2048,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-11/cp04_documentation_8.log",
+        "sha256": "72ae06ef120b92a34974cb5c2e0c9f3ea281ee004b1bb08f8052d440d352e036"
+      },
+      {
+        "base_blob": null,
+        "bytes": 5357,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-12/CP01.junit.xml",
+        "sha256": "a8549f3f2ec43f5b4cedacf47d822bc4fcde0f457c908616cd4df04ad132254a"
+      },
+      {
+        "base_blob": null,
+        "bytes": 7602,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-12/CP02-R2.junit.xml",
+        "sha256": "d02e389ef891f73b79cd509243c4cb11dbf44900a4d646ad19562e4beabd28f0"
+      },
+      {
+        "base_blob": null,
+        "bytes": 12966,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-12/CP03-R1.junit.xml",
+        "sha256": "7838a3003f4dec02f851bc440c4056a87eb22df11339cf236cda98fd89d6bf3e"
+      },
+      {
+        "base_blob": null,
+        "bytes": 36668,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": false,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-12/CP04_VALIDATION_REPORT.json",
+        "sha256": "e30c4a9cdea8e7421e96f20dde141af59823664cb5ba7604e213404291ecbf11"
+      },
+      {
+        "base_blob": null,
+        "bytes": 6906,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-12/cp01_accepted_28.log",
+        "sha256": "c0a73584602f893c264b740d3d803be67566192450a98a07ee952522de0e1ef4"
+      },
+      {
+        "base_blob": null,
+        "bytes": 10405,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-12/cp02_r2_accepted_37.log",
+        "sha256": "8f7dca5a0f6a4a5eb3edb3b67c37afbf5206502dded021eb986709b2e2b04c03"
+      },
+      {
+        "base_blob": null,
+        "bytes": 17877,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-12/cp03_r1_accepted_62.log",
+        "sha256": "535588880477e92bac24e75947a5fc756882fa120ef517fa784a6994d9771269"
+      },
+      {
+        "base_blob": null,
+        "bytes": 1372,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-12/cp04_documentation_8.log",
+        "sha256": "3bbab295297189a6896f184e545cd54b12d5a13bf148cbd58b5e82655b58ee3b"
+      },
+      {
+        "base_blob": null,
+        "bytes": 176,
+        "candidate_state": "new",
+        "ignored_by_repository_rule": true,
+        "mode": "100644",
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-12/production_source_inventory_git_objects.log",
+        "sha256": "4e5405c6c8301d9de94134588337203719714fa8ab142022aacd12bc474e3f09"
+      },
+      {
+        "base_blob": null,
         "bytes": 6895,
         "candidate_state": "new",
         "ignored_by_repository_rule": true,
@@ -2459,12 +2616,12 @@
       },
       {
         "base_blob": null,
-        "bytes": 5617,
+        "bytes": 5909,
         "candidate_state": "new",
         "ignored_by_repository_rule": false,
         "mode": "100644",
         "path": "scripts/parallel/p8_release_preparation/build_cp04_candidate_manifest.py",
-        "sha256": "b3f52ba68bdecb69abe53cadcef5a91e511876458a0f14165ca0073dc40644d5"
+        "sha256": "ef113ea93f017792a6ba37aaa816c6c61f2a90e240ccae05989a1a3d80866227"
       },
       {
         "base_blob": null,
@@ -2585,12 +2742,12 @@
       },
       {
         "base_blob": null,
-        "bytes": 6851,
+        "bytes": 7275,
         "candidate_state": "new",
         "ignored_by_repository_rule": false,
         "mode": "100644",
         "path": "tests/parallel/p8_release_preparation/test_cp04_documentation.py",
-        "sha256": "f62219421d8a0d7e347dfb8a2390ba4a9ceb04a391e3756bab7659d51318c4ca"
+        "sha256": "5eb585ce2db034e67c7ca5c57ad6ef4e36ced3ec0d5f43a982565186fd4585be"
       },
       {
         "base_blob": "30ed8e0800d3adce9c03a4dec8e8cb7857df2d5a",
@@ -2614,6 +2771,126 @@
     "ignored_evidence_included": [
       {
         "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/production_inventory_validation.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01-R1/test_console.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/inventory_positive.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/pinned_lane_identity.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/source_discovery.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/source_identity_verification.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/test_console.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/test_console_attempt01.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP01/test_console_attempt02.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R1/cp01_regression.console.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R1/resource_preflight.stderr.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R1/staging_tests.console.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R2/CP02_RECORD_INVENTORY_VALIDATION.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R2/cp01_regression.console.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02-R2/focused_tests.console.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/cp01_regression.console.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/cp01_regression_attempt02.console.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/cp01_regression_final.console.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/production_inventory_validation.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/resource_preflight.stderr.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/staging_tests.console.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/staging_tests_attempt02.console.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/staging_tests_final.console.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP02/template_config_validation.stderr.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
         "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP03-R1/cp01_regression.console.log",
         "reason": "fresh test stdout/stderr log retained as execution evidence"
       },
@@ -2630,6 +2907,16 @@
       {
         "included_in_manifest": true,
         "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP03-R1/inventory_validation.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP03-SYNTHETIC/cp03_synthetic.console.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP03-SYNTHETIC/inventory_validation.log",
         "reason": "fresh test stdout/stderr log retained as execution evidence"
       },
       {
@@ -2859,6 +3146,51 @@
       },
       {
         "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-11/cp01_accepted_28.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-11/cp02_r2_accepted_37.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-11/cp03_r1_accepted_62.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-11/cp04_documentation_8.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-12/cp01_accepted_28.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-12/cp02_r2_accepted_37.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-12/cp03_r1_accepted_62.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-12/cp04_documentation_8.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
+        "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/attempt-12/production_source_inventory_git_objects.log",
+        "reason": "fresh test stdout/stderr log retained as execution evidence"
+      },
+      {
+        "included_in_manifest": true,
         "path": "docs/M3/parallel/P8-release-preparation/evidence/P8-CP04/cp01_accepted_28.log",
         "reason": "fresh test stdout/stderr log retained as execution evidence"
       },
@@ -2878,7 +3210,8 @@
         "reason": "fresh test stdout/stderr log retained as execution evidence"
       }
     ],
-    "listed_file_count": 282
+    "listed_file_count": 299
   },
+  "session_declared_base_commit": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
   "test_evidence": "CP04_TEST_INVENTORY.json plus exact logs/JUnit files are enumerated. Repeated attempts and initial failed import are preserved, not silently overwritten."
 }

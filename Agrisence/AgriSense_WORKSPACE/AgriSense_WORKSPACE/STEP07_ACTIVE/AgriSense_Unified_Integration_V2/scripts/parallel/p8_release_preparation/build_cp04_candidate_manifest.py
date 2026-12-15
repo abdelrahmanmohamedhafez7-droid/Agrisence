@@ -16,7 +16,7 @@ MANIFEST=DOCS/'CP04_CANDIDATE_MANIFEST.json'
 RECEIPT=DOCS/'evidence/P8-CP04/ACTIVE_MANIFEST_IDENTITY.json'
 PREFIXES=('docs/M3/parallel/P8-release-preparation/','scripts/parallel/p8_release_preparation/','tests/parallel/p8_release_preparation/')
 BASE='629ea02f6af32b5ebeeaf288c84c258a7fed4a95'
-EXEC_REF='refs/heads/arena/21be6054-agrisense'
+EXEC_REF='refs/heads/arena/21be6054-agrisence'
 OFFICIAL_REF='refs/heads/parallel/p8-m5-release-preparation'
 
 def git(*args):return subprocess.check_output(['git','-C',str(ROOT),*args],text=True).strip()
@@ -25,7 +25,7 @@ def digest(p):
  with p.open('rb') as f:
   for b in iter(lambda:f.read(1024*1024),b''):h.update(b)
  return h.hexdigest()
-def ignored(path):return subprocess.run(['git','-C',str(ROOT),'check-ignore','-q','--',path]).returncode==0
+def ignored(path):return subprocess.run(['git','-C',str(ROOT),'check-ignore','--no-index','-q','--',path]).returncode==0
 
 def main():
  project_repo=PROJECT.relative_to(ROOT).as_posix()
@@ -45,7 +45,7 @@ def main():
   base_blob=None
   gitrel=project_repo+'/'+rel
   if gitrel in tracked:
-   try:base_blob=git('rev-parse',f'{BASE}:{gitrel}')
+   try:base_blob=subprocess.check_output(['git','-C',str(ROOT),'rev-parse',f'{BASE}:{gitrel}'],text=True,stderr=subprocess.DEVNULL).strip()
    except subprocess.CalledProcessError:base_blob=None
   row={'path':rel,'mode':mode,'bytes':st.st_size,'sha256':digest(p),
        'candidate_state':'inherited_or_modified' if base_blob else 'new',
@@ -70,7 +70,7 @@ def main():
     rel=p.relative_to(PROJECT).as_posix();excluded.append({'path':rel,'reason':'ignored interpreter bytecode/cache; derived, non-source, non-evidence artifact; not required for reproduction'})
  manifest={'schema_version':1,'checkpoint':'P8_CP04','manifest_kind':'candidate package inventory; not central acceptance or production qualification',
    'repository':{'name':'abdelrahmanmohamedhafez7-droid/Agrisence','repository_id':1465939392},
-   'execution_ref':EXEC_REF,'expected_parent':BASE,'official_ref':{'name':OFFICIAL_REF,'must_remain_at':BASE,'advance_authorized':False},
+   'execution_ref':EXEC_REF,'branch_entry_subject':{'commit':BASE,'tree':'9367f34d82eeb11c41491ae0592214856eeb15dc','parent':'19648040635ee45b4d6f495fb492457848e160aa'},'session_declared_base_commit':'3649cc69e16ecd49d80ca08a0bf806738a1f888f','official_ref':{'name':OFFICIAL_REF,'must_remain_at':BASE,'advance_authorized':False},
    'scope':{'allowed_namespaces':list(PREFIXES),'candidate_file_count':len(rows),'listed_file_count':len(rows),
      'files':rows,'ignored_evidence_included':ignored_rows,'excluded_ignored_artifacts':sorted(excluded,key=lambda x:x['path'])},
    'manifest_exclusions':{MANIFEST.relative_to(PROJECT).as_posix():'self-reference; active SHA-256 and byte length are in the post-publication identity receipt',
