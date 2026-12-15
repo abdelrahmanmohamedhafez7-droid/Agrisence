@@ -1,0 +1,1 @@
+PYTHONDONTWRITEBYTECODE=1 python scripts/parallel/p8_release_preparation/validate_inventory.py --inventory docs/M3/parallel/P8-release-preparation/SOURCE_INVENTORY.json --repo-root <isolated-worktree>

@@ -1,0 +1,33 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuites>
+  <testsuite name="p8_cp01_regression" tests="28" failures="0" errors="0" skipped="0" time="0.604856">
+    <testcase classname="test_validate_inventory.InventoryValidationTests" name="test_validate_inventory.InventoryValidationTests.test_duplicate_source_id_is_rejected" time="0" />
+    <testcase classname="test_validate_inventory.InventoryValidationTests" name="test_validate_inventory.InventoryValidationTests.test_duplicate_test_node_id_is_rejected" time="0" />
+    <testcase classname="test_validate_inventory.InventoryValidationTests" name="test_validate_inventory.InventoryValidationTests.test_duplicate_test_record_id_is_rejected" time="0" />
+    <testcase classname="test_validate_inventory.InventoryValidationTests" name="test_validate_inventory.InventoryValidationTests.test_empty_test_node_id_is_rejected" time="0" />
+    <testcase classname="test_validate_inventory.InventoryValidationTests" name="test_validate_inventory.InventoryValidationTests.test_malformed_commit_or_hash_is_rejected" time="0" />
+    <testcase classname="test_validate_inventory.InventoryValidationTests" name="test_validate_inventory.InventoryValidationTests.test_malformed_json_is_rejected_by_loader_boundary" time="0" />
+    <testcase classname="test_validate_inventory.InventoryValidationTests" name="test_validate_inventory.InventoryValidationTests.test_malformed_test_node_id_is_rejected" time="0" />
+    <testcase classname="test_validate_inventory.InventoryValidationTests" name="test_validate_inventory.InventoryValidationTests.test_missing_required_top_level_field_is_rejected" time="0" />
+    <testcase classname="test_validate_inventory.InventoryValidationTests" name="test_validate_inventory.InventoryValidationTests.test_missing_source_identity_field_is_rejected" time="0" />
+    <testcase classname="test_validate_inventory.InventoryValidationTests" name="test_validate_inventory.InventoryValidationTests.test_missing_source_path_is_rejected" time="0" />
+    <testcase classname="test_validate_inventory.InventoryValidationTests" name="test_validate_inventory.InventoryValidationTests.test_missing_trusted_repository_identity_is_rejected" time="0" />
+    <testcase classname="test_validate_inventory.InventoryValidationTests" name="test_validate_inventory.InventoryValidationTests.test_out_of_allowlist_path_is_rejected" time="0" />
+    <testcase classname="test_validate_inventory.InventoryValidationTests" name="test_validate_inventory.InventoryValidationTests.test_path_traversal_is_rejected" time="0" />
+    <testcase classname="test_validate_inventory.InventoryValidationTests" name="test_validate_inventory.InventoryValidationTests.test_protected_path_is_rejected" time="0" />
+    <testcase classname="test_validate_inventory.InventoryValidationTests" name="test_validate_inventory.InventoryValidationTests.test_test_exclusions_require_explicit_scope_and_reason" time="0" />
+    <testcase classname="test_validate_inventory.InventoryValidationTests" name="test_validate_inventory.InventoryValidationTests.test_unknown_assertion_reference_is_rejected" time="0" />
+    <testcase classname="test_validate_inventory.InventoryValidationTests" name="test_validate_inventory.InventoryValidationTests.test_unknown_status_is_rejected" time="0" />
+    <testcase classname="test_validate_inventory.InventoryValidationTests" name="test_validate_inventory.InventoryValidationTests.test_unknown_test_state_is_rejected" time="0" />
+    <testcase classname="test_validate_inventory.InventoryValidationTests" name="test_validate_inventory.InventoryValidationTests.test_valid_inventory_resolves_exact_immutable_source" time="0" />
+    <testcase classname="test_validate_inventory.InventoryValidationTests" name="test_validate_inventory.InventoryValidationTests.test_write_manifest_cannot_be_silently_narrowed" time="0" />
+    <testcase classname="test_validate_inventory.InventoryValidationTests" name="test_validate_inventory.InventoryValidationTests.test_wrong_blob_identity_is_rejected" time="0" />
+    <testcase classname="test_validate_inventory.InventoryValidationTests" name="test_validate_inventory.InventoryValidationTests.test_wrong_execution_subject_parent_is_rejected" time="0" />
+    <testcase classname="test_validate_inventory.InventoryValidationTests" name="test_validate_inventory.InventoryValidationTests.test_wrong_execution_subject_tree_is_rejected" time="0" />
+    <testcase classname="test_validate_inventory.InventoryValidationTests" name="test_validate_inventory.InventoryValidationTests.test_wrong_sha256_is_rejected" time="0" />
+    <testcase classname="test_validate_inventory.InventoryValidationTests" name="test_validate_inventory.InventoryValidationTests.test_wrong_source_ref_binding_is_rejected" time="0" />
+    <testcase classname="test_validate_inventory.InventoryValidationTests" name="test_validate_inventory.InventoryValidationTests.test_wrong_tree_is_rejected" time="0" />
+    <testcase classname="test_validate_inventory.InventoryValidationTests" name="test_validate_inventory.InventoryValidationTests.test_wrong_trusted_repository_id_is_rejected" time="0" />
+    <testcase classname="test_validate_inventory.InventoryValidationTests" name="test_validate_inventory.InventoryValidationTests.test_wrong_trusted_repository_name_is_rejected" time="0" />
+  </testsuite>
+</testsuites>

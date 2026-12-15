@@ -1,0 +1,19 @@
+{
+  "cp04_formal_acceptance": false,
+  "cp05_authorized": false,
+  "directive": "09",
+  "note": "This file is a gated closeout record. No Part A pass or CP05 authorization is asserted until all predicates, including remote publication/readback, are observed.",
+  "official_p8_advanced": false,
+  "part": "A",
+  "predicates": {
+    "accepted_regression_127": "PENDING",
+    "cp04_documentation_8": "PENDING",
+    "manifest_scope_and_identity": "PENDING",
+    "official_p8_unchanged": "PENDING",
+    "publication_and_authenticated_readback": "PENDING",
+    "safe_recovery": "PASS",
+    "source_inventory_object_validation": "PENDING"
+  },
+  "schema_version": 1,
+  "status": "PENDING_FRESH_VALIDATION_AND_AUTHENTICATED_PUBLICATION_READBACK"
+}

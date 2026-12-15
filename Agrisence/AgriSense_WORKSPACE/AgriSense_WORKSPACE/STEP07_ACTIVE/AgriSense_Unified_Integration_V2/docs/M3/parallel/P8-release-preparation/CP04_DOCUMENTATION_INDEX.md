@@ -23,3 +23,11 @@
 CP04 documentation and validator are a candidate preparation package. The fresh passing test and inventory report is `evidence/P8-CP04/attempt-12/CP04_VALIDATION_REPORT.json` (see exact logs/JUnit hashes in that report). An earlier attempt's failed import is retained at the top level of `evidence/P8-CP04/`; it was corrected and is not hidden. The package-wide static review is limited to the checks stated in each report. A documentation test pass means required files, selected cross-references, source-object digests, source-derived table/route counts and required qualification IDs were structurally consistent. It is not a semantic or peer review of all prose.
 
 No CP04 central integration, production/runtime qualification, final M5 acceptance, deployment, merge or physical validation. CP05 is not authorized. The nine owner decisions remain pending exactly as named in the final qualification template and operations runbook.
+
+
+## Directive 09 closeout and bounded handoff
+
+- [Safe environment recovery attestation](evidence/P8-CP04/directive-09-attempt-04/D09_RECOVERY_ATTESTATION.json).
+- [D09 CP04 finite-closeout record](evidence/P8-CP04/directive-09-attempt-07/D09_CP04_CLOSEOUT.json) and fresh test/inventory outputs are retained by attempt under `evidence/P8-CP04/directive-09-attempt-07/`. The failed/incomplete D09 attempts remain preserved separately.
+- The final candidate manifest and its excluded post-publication identity receipt are re-read from the authenticated execution ref; the official P8 ref remains unchanged.
+- CP05 is not authorized until every Part A predicate has passed and the CP04 candidate/readback evidence is published. At this point in the closeout, that gate has not yet been recorded as passed.

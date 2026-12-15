@@ -1,15 +1,21 @@
-# P8 CP03-R1 finite correction status
+# P8 bounded release-preparation status — Directive 09
 
-**Current checkpoint:** `P8_CP03_R1`. **Disposition:** Independent Central formally accepted CP02 and advanced official P8 to the exact Part A closeout. The CP03-R1 preparation candidate is published to the execution ref, authenticated readback succeeded, and Independent Central review is pending. CP03 remains unaccepted. Directive 07 finite defect closure and synthetic-only validation are complete; no M5, runtime, production, or deployment acceptance is created.
+**Current state:** Part 0 safe recovery is recorded; Part A CP04 finite closeout is in progress; CP05 has not started. No CP04/CP05 formal acceptance, M5, Gate SW/FULL, runtime qualification, production release, deployment, merge/tag, Central integration, or physical commissioning is claimed.
 
-- Accepted Part A commit: `3940e1e678c112503a020900d9057a44a0edf4ef`, tree `ca117aa63636412dfbf5b823b8f76a64f9e067c7`, parent `9f572a1371339c5c632c29ed70fdd93b4cec425e`. Central's actual formal decision and publication observations are recorded separately in `evidence/P8-CP02-R2/INDEPENDENT_CENTRAL_FORMAL_ACCEPTANCE.md`. Earlier pending statements in historical records remain unchanged.
-- Official P8 currently points to CP02 `3940e1e678c112503a020900d9057a44a0edf4ef`; do not advance it in this directive. Execution branch entry is CP03 candidate `6f4e1b071cb82925b56cc2e891b8ff02b7b7d4d5`.
-- Accepted CP01/CP02 executables and historical evidence are preserved. Central's independent CP03 observation is separately recorded with the one patch-only environment error; it is not reported as 77/77.
-- CP03-R1 changes remain synthetic fixture qualification and manifest-verifier preparation only. The campaign-owned SQLite harness enforces detached backup metadata, trusted expected hashes/lengths, schema/app identity, relational and logical inventory, WAL snapshot behavior, fail-closed restore staging, and separate expected release identity. No real release subject or release authorization is asserted.
-- Applicable exact-candidate regression passed: CP01 **28/28**, CP02-R2 **37/37**, CP03-R1 **62/62** (50 new unique nodes); **127 total unique collected/passed**, zero failures/errors/skips. Inventory validation passed with 118 source records, 127 test nodes and 15 exclusions. Runtime: Python 3.11.2 / SQLite 3.40.1. Logs/JUnit are under `evidence/P8-CP03-R1/`.
-- Corrected synthetic rehearsal passed: 45,056-byte SQLite backup, SHA-256 `6185c9ab6e6143cf1c4cd7e2295b053c6878c58e0840b3144e55440d8b613d17`; 107,152 WAL bytes at backup start; committed state preserved, uncommitted row excluded; `integrity_check=ok`, `foreign_key_check=[]`, restore logical identity matched, source/backup conserved. Synthetic trusted release identity and content passed with release qualification/authorization false.
-- Required documentation and C01-C06 correction map are in `evidence/P8-CP03-R1/` and the P8 preparation root. The final candidate manifest audit passed (152 candidate files, 150 listed, two declared exclusions); non-force publication and authenticated readback of the initial candidate succeeded. Exact readback is recorded in `evidence/P8-CP03-R1/EXECUTION_RECORD.json`.
-- The nine production-owner decisions remain pending: `FINAL_DATABASE_ENGINE`, `BACKUP_STORAGE_LOCATION`, `BACKUP_ENCRYPTION_AND_KEY_CUSTODY`, `BACKUP_RETENTION`, `RPO`, `RTO`, `ACTUAL_BACKUP_SCHEDULE`, `PRODUCTION_RESTORE_AUTHORIZATION`, `DEPLOYMENT_PROFILE`.
-- No owner database/credentials, install, P1 recovery, native runtime, service/broker, full backend regression, production migration/restore, staging, deployment, tag, merge, Central integration, or physical actuation is authorized or claimed.
+## Identity and protection
 
-See `STATUS.json`, `REQUIREMENT_MATRIX.json`, and `evidence/P8-CP03-R1/` for exact active status, test accounting, and evidence.
+- Session execution ref: `refs/heads/arena/21be6054-agrisence`. Recovered entry subject: commit `c1bcc253974691e0118d96453bb81d928b82bd27`, tree `06e34ade1f0dfcc29470429c3631a31d57b8ba5c`, parent `c9a8f9515e1dad7ab8e7bb6a2be3d4e55c204c62`.
+- Official P8 ref `refs/heads/parallel/p8-m5-release-preparation` remains at `629ea02f6af32b5ebeeaf288c84c258a7fed4a95`; no advancement is authorized.
+- Safe recovery record: [D09 recovery attestation](evidence/P8-CP04/directive-09-attempt-04/D09_RECOVERY_ATTESTATION.json). It documents the separate isolated worktree, exact subject, file preservation and read-only ref checks.
+
+## Directive 09 closeout
+
+- CP04's historical attempt-12 result remains historical. Directive 09 runs, including initial incomplete environment attempts, are separately retained under `evidence/P8-CP04/directive-09-attempt-*/`; nothing was overwritten.
+- Current Part A record: [D09 CP04 closeout](evidence/P8-CP04/directive-09-attempt-07/D09_CP04_CLOSEOUT.json); its fresh exact-candidate validation report and logs are adjacent. The final record must show every Part A predicate passed before bounded CP05 work proceeds.
+- Authenticated final package readback is recorded in [active manifest identity receipt](evidence/P8-CP04/ACTIVE_MANIFEST_IDENTITY.json) after publication.
+
+## Preserved limits
+
+All nine owner decisions remain pending: `FINAL_DATABASE_ENGINE`, `BACKUP_STORAGE_LOCATION`, `BACKUP_ENCRYPTION_AND_KEY_CUSTODY`, `BACKUP_RETENTION`, `RPO`, `RTO`, `ACTUAL_BACKUP_SCHEDULE`, `PRODUCTION_RESTORE_AUTHORIZATION`, and `DEPLOYMENT_PROFILE`. Separate final release/deployment, merge/tag, external target access and physical commissioning approvals also remain pending. No owner DB, package installation, native-runtime recovery, staging, production deployment, physical actuation, or Central integration is performed. Arena Python is not qualified as the P1 runtime.
+
+The prior Directive 07 snapshot is preserved verbatim as `historical_directive_07_record` in `STATUS.json`; historical accepted CP01–CP03 executable files and evidence are unchanged.

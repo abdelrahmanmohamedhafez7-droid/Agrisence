@@ -1,0 +1,125 @@
+{
+  "cp04_formal_acceptance": false,
+  "cp05_authorized": false,
+  "directive": "09",
+  "entry_subject": {
+    "commit": "c1bcc253974691e0118d96453bb81d928b82bd27",
+    "parent": "c9a8f9515e1dad7ab8e7bb6a2be3d4e55c204c62",
+    "tree": "06e34ade1f0dfcc29470429c3631a31d57b8ba5c"
+  },
+  "fresh_validation": {
+    "accepted_nodes": 127,
+    "attempt": "directive-09-attempt-06",
+    "cp04_documentation_nodes": 8,
+    "groups": {
+      "cp01_accepted_28": 28,
+      "cp02_r2_accepted_37": 37,
+      "cp03_r1_accepted_62": 62
+    },
+    "junit": {
+      "CP01.junit.xml": {
+        "bytes": 5357,
+        "path": "evidence/P8-CP04/directive-09-attempt-06/CP01.junit.xml",
+        "sha256": "88eec42382599a0835ae212718551758f61867db10425b883a6d6c27d9515f49"
+      },
+      "CP02-R2.junit.xml": {
+        "bytes": 7602,
+        "path": "evidence/P8-CP04/directive-09-attempt-06/CP02-R2.junit.xml",
+        "sha256": "4edb369b1c6788b1b56d55b41b563b8daf7939ccef22bebc4991867267100da9"
+      },
+      "CP03-R1.junit.xml": {
+        "bytes": 12966,
+        "path": "evidence/P8-CP04/directive-09-attempt-06/CP03-R1.junit.xml",
+        "sha256": "1e70a60d9e7119f371f11b9f0213c935932fca649a2a7a46c040ebcaac437b16"
+      }
+    },
+    "logs": {
+      "cp01_accepted_28": {
+        "log": "cp01_accepted_28.log",
+        "log_sha256": "836367b4ad1e39c25b46af2615f9410f86e4373f0dfb47fbbdb1191aedf2f692",
+        "returncode": 0
+      },
+      "cp02_r2_accepted_37": {
+        "log": "cp02_r2_accepted_37.log",
+        "log_sha256": "2023666bf8753f1c3706d3a7388ff0bd749c9b5180783d1d67c0003be7c82364",
+        "returncode": 0
+      },
+      "cp03_r1_accepted_62": {
+        "log": "cp03_r1_accepted_62.log",
+        "log_sha256": "aac0d7b79ccaaf85eac975633ea205cf5257cbff51fe8f28c68e2a3fa11b0cda",
+        "returncode": 0
+      },
+      "cp04_documentation_8": {
+        "log": "cp04_documentation_8.log",
+        "log_sha256": "4048d6326a2d19bd67ad7bc5b8f4ff1e51ccd7a6e3bf83efa5962cd1d20b5a3e",
+        "returncode": 0
+      },
+      "production_source_inventory_git_objects": {
+        "log": "production_source_inventory_git_objects.log",
+        "log_sha256": "4e5405c6c8301d9de94134588337203719714fa8ab142022aacd12bc474e3f09",
+        "returncode": 0
+      }
+    },
+    "report_path": "evidence/P8-CP04/directive-09-attempt-06/CP04_VALIDATION_REPORT.json",
+    "report_sha256": "f6618068b9600f23c9d0440bf7494c5e149a6e644043b696f6cfdb974e9ee3a0",
+    "result_return_codes": {
+      "cp01_accepted_28": 0,
+      "cp02_r2_accepted_37": 0,
+      "cp03_r1_accepted_62": 0,
+      "cp04_documentation_8": 0,
+      "production_source_inventory_git_objects": 0
+    },
+    "status": "PASS",
+    "unique_accepted_nodes": 127
+  },
+  "note": "Fresh test evidence is observed and all current local validation jobs pass. Part A is not complete until the final manifest audit and non-force publication/authenticated readback both pass. CP05 remains unstarted.",
+  "owner_decisions_pending": [
+    "FINAL_DATABASE_ENGINE",
+    "BACKUP_STORAGE_LOCATION",
+    "BACKUP_ENCRYPTION_AND_KEY_CUSTODY",
+    "BACKUP_RETENTION",
+    "RPO",
+    "RTO",
+    "ACTUAL_BACKUP_SCHEDULE",
+    "PRODUCTION_RESTORE_AUTHORIZATION",
+    "DEPLOYMENT_PROFILE"
+  ],
+  "part": "A",
+  "predicates": {
+    "accepted_regression_127": "PASS",
+    "cp04_documentation_8": "PASS",
+    "manifest_scope_and_identity": "PENDING_FINAL_AUDIT",
+    "official_p8_unchanged": "PASS",
+    "protected_path_and_approval_boundaries": "PASS",
+    "publication_and_authenticated_readback": "PENDING",
+    "safe_recovery": "PASS",
+    "source_inventory_object_validation": "PASS"
+  },
+  "ref_protection": {
+    "execution_ref": "refs/heads/arena/21be6054-agrisence",
+    "official_p8_advanced": false,
+    "official_p8_expected": "629ea02f6af32b5ebeeaf288c84c258a7fed4a95",
+    "official_ref": "refs/heads/parallel/p8-m5-release-preparation"
+  },
+  "schema_version": 1,
+  "scope_reconciliation": {
+    "arena_python_qualified_p1_runtime": false,
+    "central_integration": false,
+    "cp04_documentation_controls_are_additive": true,
+    "historical_cp01_cp03_evidence_overwritten": false,
+    "native_runtime_recovery": false,
+    "owner_database_access": false,
+    "package_installation": false,
+    "physical_actuation": false,
+    "source_inventory_json_rewritten": false,
+    "staging_or_deployment": false
+  },
+  "source_inventory": {
+    "declared_test_nodes": 127,
+    "explicit_exclusions": 15,
+    "source_history_fetched_read_only": true,
+    "source_records": 118,
+    "validator_result": "PASS"
+  },
+  "status": "READY_FOR_PUBLICATION_READBACK"
+}

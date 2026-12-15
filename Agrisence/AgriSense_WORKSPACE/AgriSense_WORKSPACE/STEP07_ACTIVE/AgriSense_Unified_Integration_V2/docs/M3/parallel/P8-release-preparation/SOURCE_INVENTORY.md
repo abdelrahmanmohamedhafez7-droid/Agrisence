@@ -45,3 +45,8 @@ No dependencies, native binaries or system libraries were installed; no P1 recov
 ## Detailed immutable records
 
 `SOURCE_INVENTORY.json` preserves the exact allowlist, protected paths, Git commit/tree/blob/mode/SHA256 identities for pinned backend/P1 inputs, execution-subject distinctions, requirement/evidence classifications and explicit test exclusions. The supplemental handoff identity is carried as a separately classified external input. The current `HANDOFF_MANIFEST.json` enumerates the bounded P8 candidate package; it is not a final release manifest or final-release acceptance. See `CP02_INSTALLATION_AND_STAGING_PREPARATION.md` for the full bounded preparation and open owner decisions.
+
+
+## Directive 09 reconciliation note
+
+This JSON inventory remains the preserved CP03-era source/evidence baseline; Directive 09 does not rewrite its historical claims, add CP04 tests to its 127-node accepted population, or recast unrun populations as skipped. The D09 fresh closeout separately reruns the accepted 127 unique regression nodes, the eight CP04 documentation controls, and the read-only inventory validator against Git objects. CP04's eight documentation controls are tracked in `CP04_TEST_INVENTORY.json`; they are additive and distinct from the accepted 127. The inventory validator requires the historical immutable source objects to be available and checks their recorded tree, mode, blob and digest. Python observations remain environmental evidence only and do not qualify the P1 runtime. CP05 remains unstarted until every Directive 09 Part A predicate and authenticated publication/readback passes.

@@ -1,0 +1,88 @@
+{
+  "authenticated_remote_readback": {
+    "execution_ref_commit": "c1bcc253974691e0118d96453bb81d928b82bd27",
+    "method": "git ls-remote over authenticated GitHub connection",
+    "official_commit": "629ea02f6af32b5ebeeaf288c84c258a7fed4a95",
+    "official_ref": "refs/heads/parallel/p8-m5-release-preparation"
+  },
+  "directive": "09",
+  "environment_observations": {
+    "openssl": "3.0.20",
+    "os": "Linux x86_64 / glibc 2.36",
+    "python": "CPython 3.11.2",
+    "runtime_qualification": "NOT_CLAIMED",
+    "sqlite": "3.40.1"
+  },
+  "execution_ref": "refs/heads/arena/21be6054-agrisence",
+  "fresh_validation": {
+    "accepted_test_population": 127,
+    "attempt": "directive-09-attempt-04",
+    "cp04_documentation_nodes": 8,
+    "results": {
+      "cp01_accepted_28": 0,
+      "cp02_r2_accepted_37": 0,
+      "cp03_r1_accepted_62": 0,
+      "cp04_documentation_8": 0,
+      "production_source_inventory_git_objects": 0
+    },
+    "status": "PASS",
+    "unique_accepted_nodes": 127
+  },
+  "initial_nonpassing_cp04_runs": [
+    {
+      "attempt": "directive-09-attempt-01",
+      "cause": "Isolated worktree was detached; current branch name was unavailable to the branch-bound manifest check. No data or refs were overwritten.",
+      "status": "FAIL_OR_INCOMPLETE"
+    },
+    {
+      "attempt": "directive-09-attempt-02",
+      "cause": "Authenticated historical Git objects required by the inventory were not yet present locally.",
+      "status": "FAIL_OR_INCOMPLETE"
+    },
+    {
+      "attempt": "directive-09-attempt-03",
+      "cause": "Historical source inventory parent object was absent because the checkout was shallow; history was fetched read-only, then inventory validation passed.",
+      "status": "FAIL_OR_INCOMPLETE"
+    }
+  ],
+  "isolated_worktree_verified_current_subject": {
+    "active_project_tracked_paths": 5858,
+    "branch": "arena/21be6054-agrisence",
+    "commit": "c1bcc253974691e0118d96453bb81d928b82bd27",
+    "parent": "c9a8f9515e1dad7ab8e7bb6a2be3d4e55c204c62",
+    "tree": "06e34ade1f0dfcc29470429c3631a31d57b8ba5c"
+  },
+  "limits": "Recovery proves repository/object/worktree identity and byte preservation only. It does not imply CP04/CP05 formal acceptance, M5, runtime qualification, production release, deployment, Central integration, or physical commissioning.",
+  "preflight_observations": {
+    "active_project_file_bytes_matched_authenticated_tree": true,
+    "active_project_path_count": 5858,
+    "candidate_manifest_bytes": 140242,
+    "candidate_manifest_sha256": "7b186e95cc4b1f6279f89966be085bac78a49c7481e25a613e34315c85af4a2e",
+    "official_p8_unchanged": true,
+    "original_checkout_ignored_evidence_logs_preserved": 88,
+    "original_checkout_untracked_files_preserved": 213,
+    "repository_identity_verified": true
+  },
+  "preservation": {
+    "historical_evidence_regenerated": false,
+    "official_p8_advanced": false,
+    "other_execution_branch_created": false,
+    "unknown_files_overwritten": false,
+    "untracked_or_ignored_evidence_deleted": false
+  },
+  "record_type": "safe environment recovery attestation",
+  "recovered_subject": {
+    "commit": "c1bcc253974691e0118d96453bb81d928b82bd27",
+    "parent": "c9a8f9515e1dad7ab8e7bb6a2be3d4e55c204c62",
+    "tree": "06e34ade1f0dfcc29470429c3631a31d57b8ba5c"
+  },
+  "recovery_method": "Separate isolated Git worktree under .arena/d09-recovery; verified exact commit/tree/parent and active-project path bytes before switching the isolated worktree to the session branch and fast-forwarding it to the authenticated fetched execution ref. The original checkout was not used for the fast-forward.",
+  "recovery_status": "PASS",
+  "repository": {
+    "id": 1465939392,
+    "name": "abdelrahmanmohamedhafez7-droid/Agrisence",
+    "visibility": "public"
+  },
+  "schema_version": 1,
+  "worktree_branch": "arena/21be6054-agrisence"
+}

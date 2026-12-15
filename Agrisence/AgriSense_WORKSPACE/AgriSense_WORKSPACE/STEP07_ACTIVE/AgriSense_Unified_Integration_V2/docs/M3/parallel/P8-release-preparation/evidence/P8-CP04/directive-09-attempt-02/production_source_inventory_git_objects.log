@@ -1,0 +1,3 @@
+INVENTORY_REJECTED: git rev-parse ad830a796473485dc0ca9c15db4dd8ba842e5fb4^{tree} failed: fatal: ambiguous argument 'ad830a796473485dc0ca9c15db4dd8ba842e5fb4^{tree}': unknown revision or path not in the working tree.
+Use '--' to separate paths from revisions, like this:
+'git <command> [<revision>...] -- [<file>...]'
