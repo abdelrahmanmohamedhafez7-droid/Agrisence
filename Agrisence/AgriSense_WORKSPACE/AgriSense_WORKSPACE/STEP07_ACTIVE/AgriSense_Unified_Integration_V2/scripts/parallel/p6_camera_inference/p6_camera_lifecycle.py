@@ -80,6 +80,7 @@ from scripts.parallel.p6_camera_inference import p6_contract_seam as SEAM
 from scripts.parallel.p6_camera_inference import p6_inference_worker as W
 from scripts.parallel.p6_camera_inference import p6_protected_storage as STORE
 from scripts.parallel.p6_camera_inference import p6_upload_service as SVC
+from scripts.parallel.p6_camera_inference import p6_cp04_events as EV
 from scripts.parallel.p6_camera_inference import (
     p6_p7_event_proposal as P7EVENT,
 )
@@ -979,10 +980,17 @@ class CameraLifecycleOrchestrator:
         """Yellow is proposed ONLY for a verified durable receipt: the approved
         contract is a nonblocking 2-second pulse AFTER the backend durable
         upload receipt (duration, not a delay; never inference/model accuracy).
-        CP04 claims NO LED and NO GPIO."""
+        CP04 claims NO LED and NO GPIO.
+
+        P6-R16 (Directive 06): derived through the APPROVED CP04 yellow policy
+        (`EV.yellow_led_eligibility`) against the TRUSTED clock, never through
+        the CP02 receipt-shape proposal. A receipt whose commit instant is
+        after the trusted clock is NOT eligible (fail closed)."""
         try:
-            proposal = P7EVENT.build_durable_receipt_event_proposal(receipt)
-            return bool(proposal.durable and not proposal.yellow_led_claimed)
+            proposal = EV.yellow_led_eligibility(
+                verified_durable_receipt=receipt, now_utc=self._now_iso(),
+            )
+            return bool(proposal.eligible and not proposal.yellow_led_claimed)
         except Exception:
             return False
 

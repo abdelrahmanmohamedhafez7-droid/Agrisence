@@ -96,6 +96,7 @@ class P6UploadIngestionService:
         receipt_store: STORE.ReceiptStore,
         clock,
         authority: Optional[ADM.OwnerCaptureAuthorityFixture] = None,
+        inference_authority: Optional[ADM.OwnerInferenceGrantAuthorityFixture] = None,
         before_receipt_commit: Optional[Callable[[], None]] = None,
         after_receipt_insert: Optional[Callable[[], None]] = None,
         before_byte_store: Optional[Callable[[], None]] = None,
@@ -108,6 +109,13 @@ class P6UploadIngestionService:
         self.clock = clock
         # Owner authority fixture (lane-local; fixture, not deployed authority).
         self.authority = authority
+        # P6-R15 (Directive 06): optional owner inference-grant authority bound
+        # to this service. When configured, `read_bytes_for_inference` uses
+        # ONLY this authority; a caller-supplied different authority is refused
+        # (`INFERENCE_AUTHORITY_OVERRIDE_REFUSED`). When unconfigured, the
+        # explicit `grant_authority` argument is the seam's trust anchor
+        # (owner-seam call; the worker always configures it).
+        self.inference_authority = inference_authority
         # Test-only failpoints for crash-consistency demonstrations. None in production.
         self._before_receipt_commit = before_receipt_commit
         self._after_receipt_insert = after_receipt_insert
@@ -462,6 +470,22 @@ class P6UploadIngestionService:
             raise STORE.StorageError("INVALID_READ_REF", "receipt_id must be a bounded identifier")
         if not isinstance(inference_job_id, str) or not inference_job_id:
             raise STORE.StorageError("INVALID_READ_REF", "inference_job_id required")
+        configured_authority = self.inference_authority
+        if configured_authority is not None:
+            if grant_authority is not None and not isinstance(
+                grant_authority, ADM.OwnerInferenceGrantAuthorityFixture
+            ):
+                raise STORE.StorageError(
+                    "NO_TRUSTED_INFERENCE_AUTHORITY",
+                    "owner inference grant authority fixture required",
+                )
+            if grant_authority is not None and grant_authority is not configured_authority:
+                raise STORE.StorageError(
+                    "INFERENCE_AUTHORITY_OVERRIDE_REFUSED",
+                    "a caller-supplied inference authority cannot override the service's "
+                    "configured owner authority",
+                )
+            grant_authority = configured_authority
         if grant_authority is None or not isinstance(
             grant_authority, ADM.OwnerInferenceGrantAuthorityFixture
         ):

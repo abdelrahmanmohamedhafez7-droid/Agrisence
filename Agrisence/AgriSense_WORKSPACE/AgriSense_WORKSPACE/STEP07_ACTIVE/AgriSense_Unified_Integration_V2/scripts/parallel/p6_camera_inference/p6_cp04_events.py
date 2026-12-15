@@ -33,10 +33,14 @@ status/result. CP04 claims no LED/GPIO actuation whatsoever.
 from __future__ import annotations
 
 import hashlib
+import re
 from dataclasses import dataclass
 from typing import Dict, Optional
 
 from scripts.parallel.p6_camera_inference import p6_inference_worker as W
+
+STORE = W.STORE
+_HEX64 = re.compile(r"^[0-9a-f]{64}$")
 
 EVENT_PROPOSAL_VERSION = "p6-cp04-lifecycle-event-proposal/1.0"
 EVENT_STATUS = "PROPOSED_NOT_EMITTED_NOT_DELIVERED"
@@ -133,8 +137,9 @@ def _base(event_name: str, record) -> Dict[str, object]:
 
 def propose_capture_requested(record, *, request_digest: str) -> LifecycleEventProposal:
     """CAPTURE_REQUESTED — owner-confirmed capture request (never a capture)."""
-    if not isinstance(request_digest, str) or len(request_digest) != 64:
-        raise ValueError("canonical request digest required")
+    # P6-R16: the request digest is a lowercase 64-hex SHA-256, not any 64 chars.
+    if not isinstance(request_digest, str) or not _HEX64.fullmatch(request_digest):
+        raise ValueError("canonical request digest required (lowercase sha256 hex)")
     b = _base(EVENT_CAPTURE_REQUESTED, record)
     key = _canonical_sha256({**b, "request_digest": request_digest})
     return LifecycleEventProposal(
@@ -148,7 +153,10 @@ def propose_capture_requested(record, *, request_digest: str) -> LifecycleEventP
 
 def propose_durable_upload_receipt(receipt) -> LifecycleEventProposal:
     """DURABLE_UPLOAD_RECEIPT — ONLY from a committed durable receipt."""
-    if getattr(receipt, "status", None) != "durable":
+    # P6-R16: duck typing is not a committed receipt. The subject must be an
+    # actual `CommittedReceipt` row (from the trusted ReceiptStore) whose
+    # status is durable.
+    if not isinstance(receipt, STORE.CommittedReceipt) or receipt.status != "durable":
         raise ValueError("event proposal requires a committed durable receipt")
     identity = {
         "event_name": EVENT_DURABLE_UPLOAD_RECEIPT,
@@ -190,7 +198,7 @@ def propose_inference_status_or_result(
     return LifecycleEventProposal(
         event_version=EVENT_PROPOSAL_VERSION, status=EVENT_STATUS,
         event_name=EVENT_INFERENCE_STATUS_OR_RESULT, dedup_key=key,
-        job_id=capture_id, capture_id=capture_id,
+        job_id=job_id, capture_id=capture_id,
         tenant_id=tenant_id, farm_id=farm_id, plot_id=plot_id, crop=crop,
         inference_job_id=job_id, inference_state=state,
         result_digest=result_digest,
@@ -236,7 +244,6 @@ class YellowLedProposal:
 
 def yellow_led_eligibility(
     *, verified_durable_receipt, now_utc: str,
-    receipt_committed_at_utc: Optional[str] = None,
     metadata_only: bool = False, conflicting: bool = False,
     uncommitted: bool = False, inference_dependent: bool = False,
 ) -> YellowLedProposal:
@@ -249,6 +256,11 @@ def yellow_led_eligibility(
     delay. NEVER for metadata-only, uncommitted/provisional, conflicting or
     inference-derived subjects, and CP04 never drives a GPIO/LED. A trusted
     clock earlier than the commit instant fails closed (no proposal).
+
+    P6-R16 (Directive 06): the commit instant is the TRUSTED receipt's own
+    `receipt_time_utc` — there is no caller-supplied instant override — and
+    the subject must be an actual `CommittedReceipt` (duck-typed objects are
+    not verified durable receipts).
     """
     def _no(reason: str, seconds: Optional[float] = None) -> YellowLedProposal:
         return YellowLedProposal(
@@ -265,9 +277,12 @@ def yellow_led_eligibility(
         return _no("YELLOW_NOT_CONFLICTING_CAPTURE")
     if inference_dependent:
         return _no("YELLOW_NOT_INFERENCE_DEPENDENT")
-    if verified_durable_receipt is None or getattr(verified_durable_receipt, "status", None) != "durable":
+    if (
+        not isinstance(verified_durable_receipt, STORE.CommittedReceipt)
+        or verified_durable_receipt.status != "durable"
+    ):
         return _no("YELLOW_REQUIRES_VERIFIED_DURABLE_RECEIPT")
-    committed = receipt_committed_at_utc or getattr(verified_durable_receipt, "receipt_time_utc", None)
+    committed = verified_durable_receipt.receipt_time_utc
     if not committed:
         return _no("YELLOW_NO_COMMIT_INSTANT")
     try:

@@ -55,8 +55,12 @@ class Cp04LifecycleRetentionPolicyProposal:
     def __post_init__(self) -> None:
         if self.subject_class not in RETENTION_SUBJECT_CLASSES:
             raise ValueError(f"unknown retention subject_class {self.subject_class!r}")
+        # P6-R16: bool is an int subclass in Python; True/False is NOT an
+        # owner-supplied duration and is refused.
         if self.retention_seconds is not None and (
-            not isinstance(self.retention_seconds, int) or self.retention_seconds <= 0
+            isinstance(self.retention_seconds, bool)
+            or not isinstance(self.retention_seconds, int)
+            or self.retention_seconds <= 0
         ):
             raise ValueError("retention_seconds must be a positive integer or None (owner-supplied)")
 
@@ -105,6 +109,22 @@ def retention_is_not_implemented() -> Cp04RetentionEligibility:
     )
 
 
+def _subject_scope(subject_key: str) -> Optional[Tuple[str, str, str, str]]:
+    """Parse a scope-qualified subject key (`tenant/farm/plot/crop/<id>`).
+
+    Returns None for a plain subject key (receipt id / inference job id) that
+    carries no scope prefix — such a subject is evaluated under the policy's
+    own scope. P6-R16: a scope-qualified key whose scope differs from the
+    policy scope is out of policy scope and never eligible.
+    """
+    if not isinstance(subject_key, str) or "/" not in subject_key:
+        return None
+    parts = subject_key.split("/")
+    if len(parts) < 5 or any(not p for p in parts[:4]):
+        return None
+    return (parts[0], parts[1], parts[2], parts[3])
+
+
 def dry_run_evaluate(
     *,
     policies: Tuple[Cp04LifecycleRetentionPolicyProposal, ...],
@@ -116,6 +136,10 @@ def dry_run_evaluate(
     ``subject_times_utc`` maps a subject key (e.g. receipt id / inference job
     id) to its owner-verified UTC timestamp. A missing timestamp means the
     subject's age cannot be established -> not eligible, no guess.
+
+    P6-R16: a scope-qualified subject key (`tenant/farm/plot/crop/<id>`) is
+    evaluated ONLY against a policy of the SAME scope; a cross-scope subject
+    is reported `RETENTION_SUBJECT_OUT_OF_POLICY_SCOPE` (not eligible).
     """
     entries: List[Cp04RetentionEligibility] = []
     for policy in policies:
@@ -135,7 +159,22 @@ def dry_run_evaluate(
                 detail="no owner-verified subject timestamp supplied",
             ))
             continue
+        policy_scope = (
+            policy.tenant_id, policy.farm_id, policy.plot_id, policy.crop,
+        )
         for subject_key, subject_time in sorted(subject_times_utc.items()):
+            subject_scope = _subject_scope(subject_key)
+            if subject_scope is not None and subject_scope != policy_scope:
+                entries.append(Cp04RetentionEligibility(
+                    eligible=False, reason_code="RETENTION_SUBJECT_OUT_OF_POLICY_SCOPE",
+                    subject_class=policy.subject_class,
+                    policy_version=policy.policy_version,
+                    detail=(
+                        f"subject {subject_key} scope {subject_scope} differs from policy "
+                        f"scope {policy_scope}"
+                    ),
+                ))
+                continue
             if subject_time is None:
                 entries.append(Cp04RetentionEligibility(
                     eligible=False, reason_code="RETENTION_SUBJECT_TIME_UNKNOWN",

@@ -1,0 +1,64 @@
+P6 Directive 06 (CP05) — ORIGINAL FINDINGS REPRODUCERS R14..R16 (entry code 96d2544e, unmodified)
+entry_head=96d2544ee079492db3db78729d449155c0f41cca
+entry_tree=1db831aa74f6c3d69889b03ae65eaa2f8271e3b3
+runtime=3.11.2 env=cp01-venv
+
+== R14: handoff identity comparison vs ONE receipt identity policy (identities_match) ==
+worker configured with inference authority only (authority=None): accepted=False reason=HANDOFF_RECEIPT_MISMATCH detail=handoff differs from the authoritative receipt at fields: authority_id
+same handoff with legacy authority_id=None: accepted=True reason=OK
+lease_id tampered (non-identity field per RECEIPT_IDENTITY_FIELDS): accepted=False reason=HANDOFF_RECEIPT_MISMATCH detail=handoff differs from the authoritative receipt at fields: lease_id
+RECEIPT_IDENTITY_FIELDS=['scope', 'capture_id', 'job_id', 'node_id', 'boot_id', 'binding_revision', 'protocol_version', 'image_contract_version', 'media_type', 'byte_length', 'bytes_sha256', 'storage_object_key']
+lease_id_in_identity_policy=False authority_id_in_identity_policy=False
+R14_DISCRIMINATOR_A_REPRODUCED: True
+
+== R14: persisted job deterministic identity is not re-derived on consumption ==
+tampered persisted job_identity_sha256=0000000000000000... (expected deterministic 494031161d541bac...)
+process_persisted_job after job_identity_sha256 tamper: outcome=SUCCEEDED reason=OK published=True
+R14_DISCRIMINATOR_B_REPRODUCED: True
+
+== R15: read_terminal_result operation confusion (infer grant discloses result) ==
+read_terminal_result(default read_result): found=False reason=INFERENCE_GRANT_MISSING
+read_terminal_result(operation='infer') with only an infer grant: found=True reason=OK authorized=True predicted_class=Healthy
+R15_DISCRIMINATOR_C_REPRODUCED: True
+
+== R15: caller-supplied inference authority overrides configured authority + ambient auto-discovery ==
+bare worker process_persisted_job(inference_authority=<caller-minted>) no grant_id: outcome=SUCCEEDED reason=OK published=True
+bare worker read_terminal_result(grant_authority=<caller-minted>) no grant_id: found=True reason=OK authorized=True
+configured-authority read: found=True reason=OK; overridden read: found=True reason=OK
+R15_DISCRIMINATOR_D_REPRODUCED: True
+
+== R15: service read_bytes_for_inference auto-discovers grant for caller-supplied authority ==
+read_bytes_for_inference(grant_authority=<caller-minted>, grant_id absent): bytes=1828
+R15_DISCRIMINATOR_E_REPRODUCED: True
+
+== R16: yellow_led_eligibility caller-supplied commit instant + duck-typed receipt ==
+trusted now = commit - 1s: eligible=False reason=YELLOW_TIME_BEFORE_COMMIT
+trusted now = commit - 1s + receipt_committed_at_utc='2020-01-01T00:00:00Z': eligible=True reason=YELLOW_ELIGIBLE_PROPOSAL_ONLY seconds_since_receipt=219412799.0
+duck-typed object with status='durable' (not a CommittedReceipt): eligible=True reason=YELLOW_ELIGIBLE_PROPOSAL_ONLY
+R16_DISCRIMINATOR_F_REPRODUCED: True
+
+== R16: lifecycle yellow derivation bypasses the approved yellow policy (no trusted-time check) ==
+receipt commit instant = trusted clock + 3600s:
+  CP04 yellow policy -> eligible=False reason=YELLOW_TIME_BEFORE_COMMIT
+  lifecycle _yellow_eligible -> yellow_led_eligible=True
+R16_DISCRIMINATOR_G_REPRODUCED: True
+
+== R16: retention dry-run ignores policy scope + accepts a bool duration ==
+policy scope=tenant-A/farm-1/plot-1/cucumber vs subject 'tenant-B/farm-9/plot-9/tomato/rcpt-x': eligible=True reason=RETENTION_DRY_RUN_ELIGIBLE_REPORT_ONLY
+retention_seconds=True accepted: True
+R16_DISCRIMINATOR_H_REPRODUCED: True
+
+== CONTROLS A..J (must hold before and after) ==
+CONTROL_A: valid handoff accepted=True reason=OK state=PENDING created=True
+CONTROL_B: configured-authority read_terminal_result(job_id) found=True digest_ok=True authorized=True reason=OK
+CONTROL_C: bare -> found=False reason=NO_TRUSTED_INFERENCE_AUTHORITY; empty-configured -> found=False reason=INFERENCE_GRANT_MISSING
+CONTROL_D: explicit grant_id wrong capture -> accepted=False reason=INFERENCE_GRANT_CAPTURE_MISMATCH
+CONTROL_E: accepted=True run=SUCCEEDED after-revoke read: found=False reason=INFERENCE_GRANT_REVOKED
+CONTROL_F: node_id tamper -> accepted=False reason=HANDOFF_RECEIPT_MISMATCH names_node_id=True
+CONTROL_G: at_commit=True/YELLOW_ELIGIBLE_PROPOSAL_ONLY pulse=2.0 nonblocking=True; +2s=True; -1s=False/YELLOW_TIME_BEFORE_COMMIT; flags=['YELLOW_NOT_METADATA_ONLY', 'YELLOW_NOT_UNCOMMITTED_RECEIPT', 'YELLOW_NOT_CONFLICTING_CAPTURE', 'YELLOW_NOT_INFERENCE_DEPENDENT']
+CONTROL_H: age0=False/RETENTION_NOT_YET_ELIGIBLE age3601=True/RETENTION_DRY_RUN_ELIGIBLE_REPORT_ONLY none=RETENTION_DURATION_NOT_CONFIGURED_BY_OWNER deletions=0 mutated=False
+CONTROL_I: lifecycle status=INFERENCE_TERMINAL_RESULT_PERSISTED state=SUCCEEDED readable=True digest_ok=True
+CONTROL_J: independent consumer outcome=SUCCEEDED published=True digest_ok=True
+
+REPRODUCER_DONE
+REPRODUCER_SCRIPT_SHA256=18e9bde2f4d38c93964b3dd948def01d3a98d31e804c56e7053c470c3d0d1114

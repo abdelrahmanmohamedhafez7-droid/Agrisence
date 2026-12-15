@@ -1499,7 +1499,8 @@ class P6InferenceWorker:
         self.execution_mode = requested_mode
         self.permit_synthetic_fixture = bool(permit_synthetic_fixture)
         self.service = service if service is not None else SVC.P6UploadIngestionService(
-            byte_store=byte_store, receipt_store=receipt_store, clock=clock, authority=authority
+            byte_store=byte_store, receipt_store=receipt_store, clock=clock,
+            authority=authority, inference_authority=inference_authority,
         )
         self.worker_id = worker_id
         self.lease_ttl_seconds = float(lease_ttl_seconds)
@@ -1524,6 +1525,28 @@ class P6InferenceWorker:
     def recover_expired(self) -> List[str]:
         return self.job_store.recover_expired(self._now_iso())
 
+    def _resolve_grant_authority(self, supplied):
+        """Resolve the inference-grant authority for ONE worker operation.
+
+        P6-R15 (Directive 06): the worker's CONFIGURED
+        `self.inference_authority` is the only authority. A call-site argument
+        may repeat the configured object (identity-equal) or be None; any
+        other value is refused: a caller cannot substitute, widen or mint
+        authority for an operation the configured owner authority does not
+        authorize. A non-authority value keeps the defensive
+        `NO_TRUSTED_INFERENCE_AUTHORITY` code.
+
+        Returns `(authority_or_None, refusal_code_or_None)`.
+        """
+        configured = self.inference_authority
+        if supplied is None:
+            return configured, None
+        if not isinstance(supplied, ADM.OwnerInferenceGrantAuthorityFixture):
+            return None, "NO_TRUSTED_INFERENCE_AUTHORITY"
+        if supplied is not configured:
+            return None, "INFERENCE_AUTHORITY_OVERRIDE_REFUSED"
+        return configured, None
+
     def read_terminal_result(
         self,
         job_id: str,
@@ -1535,25 +1558,44 @@ class P6InferenceWorker:
         """Owner-authorized read of a persisted terminal inference result (R10).
 
         The caller's `job_id` is a reference, NEVER a credential. The read is
-        authorized ONLY by an owner inference grant (`operation` = read_result):
-        the scope, capture/receipt/object identity, crop/model version and the
+        authorized ONLY by an owner inference grant for the `read_result`
+        operation (P6-R15: the operation is fixed to `read_result`; any other
+        operation value is refused `READ_OPERATION_INVALID` so an `infer`
+        grant can never disclose a persisted result): the scope,
+        capture/receipt/object identity, crop/model version and the
         deterministic inference job id are derived from the owner's grant
         record and the trusted stores, never from a caller-supplied result
-        object or handoff. Digest-verified persisted identity is revalidated
+        object or handoff. The configured owner authority cannot be overridden
+        at the call site (`INFERENCE_AUTHORITY_OVERRIDE_REFUSED`). Digest-
+        verified persisted identity — including the DETERMINISTIC job identity
+        re-derived from the receipt and model pin (R15) — is revalidated
         before any payload is returned; every refusal returns `found=False`
         with a machine `reason_code`.
 
         `InferenceJobStore.read_result()` remains the internal ADMIN
         inspection path (never reachable from a wire/handoff surface).
         """
-        eff_grant_authority = (
-            grant_authority if grant_authority is not None else self.inference_authority
-        )
         if not isinstance(job_id, str) or not _READ_REF.fullmatch(job_id):
             return ResultReadback(
                 found=False, job_id=str(job_id),
                 error="READ_NOT_AUTHORIZED: INVALID_READ_REF: job_id must be a bounded identifier",
                 reason_code="INVALID_READ_REF",
+            )
+        if operation != ADM.GRANT_OPERATION_READ_RESULT:
+            return ResultReadback(
+                found=False, job_id=job_id,
+                error=("READ_NOT_AUTHORIZED: READ_OPERATION_INVALID: the result read seam "
+                       "is authorized only by the owner read_result operation"),
+                reason_code="READ_OPERATION_INVALID",
+            )
+        eff_grant_authority, grant_refusal = self._resolve_grant_authority(grant_authority)
+        if grant_refusal == "INFERENCE_AUTHORITY_OVERRIDE_REFUSED":
+            return ResultReadback(
+                found=False, job_id=job_id,
+                error=("READ_NOT_AUTHORIZED: INFERENCE_AUTHORITY_OVERRIDE_REFUSED: a "
+                       "caller-supplied inference authority cannot override the worker's "
+                       "configured owner authority"),
+                reason_code="INFERENCE_AUTHORITY_OVERRIDE_REFUSED",
             )
         if eff_grant_authority is None or not isinstance(
             eff_grant_authority, ADM.OwnerInferenceGrantAuthorityFixture
@@ -1597,6 +1639,21 @@ class P6InferenceWorker:
             return ResultReadback(
                 found=False, job_id=job_id,
                 error="RESULT_IDENTITY_MISMATCH: receipt differs from persisted job identity",
+                reason_code="RESULT_IDENTITY_MISMATCH",
+            )
+        # P6-R15: the persisted job row must carry the DETERMINISTIC job
+        # identity derived from the receipt + its pinned model version.
+        expected_job_id, expected_identity_sha256 = deterministic_job_id(
+            receipt, job.expected_model_version
+        )
+        if (
+            job.job_id != expected_job_id
+            or job.job_identity_sha256 != expected_identity_sha256
+        ):
+            return ResultReadback(
+                found=False, job_id=job_id,
+                error=("RESULT_IDENTITY_MISMATCH: persisted job identity is not the "
+                       "deterministic identity for its receipt and model pin"),
                 reason_code="RESULT_IDENTITY_MISMATCH",
             )
         ok, code, detail, authorized_scope = ADM.check_read_authorization_inference(
@@ -1904,9 +1961,12 @@ class P6InferenceWorker:
         approved decoder.
         """
         eff_authority = authority if authority is not None else self.authority
-        eff_grant_authority = (
-            inference_authority if inference_authority is not None else self.inference_authority
-        )
+        eff_grant_authority, grant_refusal = self._resolve_grant_authority(inference_authority)
+        if grant_refusal == "INFERENCE_AUTHORITY_OVERRIDE_REFUSED":
+            return self._reject(
+                "INFERENCE_AUTHORITY_OVERRIDE_REFUSED",
+                "a caller-supplied inference authority cannot override the worker's configured owner authority",
+            )
         if not isinstance(handoff, dict):
             return self._reject("HANDOFF_INVALID", "handoff must be an object")
         if handoff.get("handoff_version") != HANDOFF_VERSION:
@@ -1956,33 +2016,43 @@ class P6InferenceWorker:
         if receipt.status != "durable":
             return self._reject("RECEIPT_NOT_DURABLE", f"receipt status {receipt.status!r}")
 
-        # 2. Field-by-field comparison of the handoff against the receipt.
-        scope_dict = {
-            "tenant_id": receipt.scope[0], "farm_id": receipt.scope[1],
-            "plot_id": receipt.scope[2], "crop": receipt.scope[3],
+        # 2. Identity comparison under the ONE receipt identity policy
+        # (P6-R14: STORE.RECEIPT_IDENTITY_FIELDS / identity_mismatch_fields).
+        # ONLY the policy fields participate. Legacy upload-layer context the
+        # handoff happens to carry (lease_id, authority_id) and the receipt
+        # status are NOT receipt identity: they can neither authorize nor
+        # refuse inference (P6-R11 separation), and a worker configured with
+        # only the owner inference authority must accept a valid handoff.
+        given_scope = handoff.get("scope")
+        if isinstance(given_scope, Mapping):
+            given_scope_identity = (
+                given_scope.get("tenant_id"), given_scope.get("farm_id"),
+                given_scope.get("plot_id"), given_scope.get("crop"),
+            )
+        else:
+            given_scope_identity = given_scope
+        handoff_identity = {
+            "scope": given_scope_identity,
+            "capture_id": handoff.get("capture_id"),
+            "job_id": handoff.get("job_id"),
+            "node_id": handoff.get("node_id"),
+            "boot_id": handoff.get("boot_id"),
+            "binding_revision": handoff.get("binding_revision"),
+            "protocol_version": handoff.get("protocol_version"),
+            "image_contract_version": handoff.get("image_contract_version"),
+            "media_type": handoff.get("media_type"),
+            "byte_length": handoff.get("byte_length"),
+            "bytes_sha256": handoff.get("bytes_sha256"),
+            "storage_object_key": handoff.get("protected_object_key"),
         }
-        expected_pairs = [
-            ("capture_id", handoff.get("capture_id"), receipt.capture_id),
-            ("job_id", handoff.get("job_id"), receipt.job_id),
-            ("lease_id", handoff.get("lease_id"), receipt.lease_id),
-            ("node_id", handoff.get("node_id"), receipt.node_id),
-            ("boot_id", handoff.get("boot_id"), receipt.boot_id),
-            ("binding_revision", handoff.get("binding_revision"), receipt.binding_revision),
-            ("protocol_version", handoff.get("protocol_version"), receipt.protocol_version),
-            ("image_contract_version", handoff.get("image_contract_version"), receipt.image_contract_version),
-            ("media_type", handoff.get("media_type"), receipt.media_type),
-            ("bytes_sha256", handoff.get("bytes_sha256"), receipt.bytes_sha256),
-            ("byte_length", handoff.get("byte_length"), receipt.byte_length),
-            ("protected_object_key", handoff.get("protected_object_key"), receipt.storage_object_key),
-            ("scope", handoff.get("scope"), scope_dict),
-            ("receipt_status", handoff.get("receipt_status"), receipt.status),
-            ("authority_id", handoff.get("authority_id"), getattr(eff_authority, "authority_id", None)),
-        ]
-        mismatches = [name for name, given, actual in expected_pairs if given != actual]
+        mismatches = STORE.identity_mismatch_fields(
+            handoff_identity, STORE.receipt_identity_of(receipt)
+        )
         if mismatches:
             return self._reject(
                 "HANDOFF_RECEIPT_MISMATCH",
-                "handoff differs from the authoritative receipt at fields: " + ", ".join(mismatches),
+                "handoff differs from the authoritative receipt identity at fields: "
+                + ", ".join(mismatches),
             )
 
         # 3. Model pin must equal the active registry entry for the crop.
@@ -2060,7 +2130,7 @@ class P6InferenceWorker:
                 "upload_authority_consulted": False,
             },
             "receipt_verified": True,
-            "handoff_fields_verified": [name for name, _, _ in expected_pairs],
+            "handoff_fields_verified": list(STORE.RECEIPT_IDENTITY_FIELDS),
             "bytes_sha256": receipt.bytes_sha256,
             "byte_length": receipt.byte_length,
             "jpeg_revalidated": True,
@@ -2170,19 +2240,24 @@ class P6InferenceWorker:
         wid = worker_id or self.worker_id
         ttl = self.lease_ttl_seconds if lease_ttl_seconds is None else float(lease_ttl_seconds)
         eff_authority = authority if authority is not None else self.authority
-        eff_grant_authority = (
-            inference_authority if inference_authority is not None else self.inference_authority
-        )
+        eff_grant_authority, grant_refusal = self._resolve_grant_authority(inference_authority)
         try:
             execution_class, predictor_name, execution_provenance = self._execution_contract()
         except ValueError as exc:
             return WorkerRun(
                 outcome="REFUSED", reason_code="EXECUTION_MODE_VIOLATION", detail=str(exc),
             )
+        if grant_refusal == "INFERENCE_AUTHORITY_OVERRIDE_REFUSED":
+            return WorkerRun(
+                outcome="REJECTED", reason_code="INFERENCE_AUTHORITY_OVERRIDE_REFUSED",
+                detail=("a caller-supplied inference authority cannot override the worker's "
+                        "configured owner authority"),
+                predictor=predictor_name, execution_class=execution_class,
+            )
 
         acceptance = self.accept_handoff(
             handoff, admission=admission, authority=eff_authority,
-            inference_authority=inference_authority, grant_id=grant_id,
+            inference_authority=eff_grant_authority, grant_id=grant_id,
         )
         if not acceptance.accepted or acceptance.job is None:
             return WorkerRun(
@@ -2224,14 +2299,19 @@ class P6InferenceWorker:
         """
         wid = worker_id or self.worker_id
         ttl = self.lease_ttl_seconds if lease_ttl_seconds is None else float(lease_ttl_seconds)
-        eff_grant_authority = (
-            inference_authority if inference_authority is not None else self.inference_authority
-        )
+        eff_grant_authority, grant_refusal = self._resolve_grant_authority(inference_authority)
         try:
             execution_class, predictor_name, execution_provenance = self._execution_contract()
         except ValueError as exc:
             return WorkerRun(
                 outcome="REFUSED", reason_code="EXECUTION_MODE_VIOLATION", detail=str(exc),
+            )
+        if grant_refusal == "INFERENCE_AUTHORITY_OVERRIDE_REFUSED":
+            return WorkerRun(
+                outcome="REJECTED", reason_code="INFERENCE_AUTHORITY_OVERRIDE_REFUSED",
+                detail=("a caller-supplied inference authority cannot override the worker's "
+                        "configured owner authority"),
+                predictor=predictor_name, execution_class=execution_class,
             )
         if not isinstance(job_id, str) or not _READ_REF.fullmatch(job_id):
             return WorkerRun(
@@ -2291,6 +2371,23 @@ class P6InferenceWorker:
             return WorkerRun(
                 outcome="REJECTED", reason_code="MODEL_VERSION_NOT_REGISTRY_ACTIVE",
                 detail="persisted job model pin differs from the active registry model",
+                job_id=job.job_id, state=job.state, attempt=job.attempt,
+                predictor=predictor_name, execution_class=execution_class,
+            )
+        # P6-R15: the persisted row must carry the DETERMINISTIC job identity
+        # re-derived from the TRUSTED receipt and model pin. A row whose id or
+        # job_identity_sha256 was tampered with is refused, never consumed.
+        expected_job_id, expected_identity_sha256 = deterministic_job_id(
+            receipt, job.expected_model_version
+        )
+        if (
+            job.job_id != expected_job_id
+            or job.job_identity_sha256 != expected_identity_sha256
+        ):
+            return WorkerRun(
+                outcome="REJECTED", reason_code="PERSISTED_JOB_IDENTITY_MISMATCH",
+                detail=("persisted job identity is not the deterministic identity for its "
+                        "receipt and model pin"),
                 job_id=job.job_id, state=job.state, attempt=job.attempt,
                 predictor=predictor_name, execution_class=execution_class,
             )
@@ -2361,9 +2458,15 @@ class P6InferenceWorker:
         """Claim + execute + finish a REGISTERED job (shared by process paths)."""
         wid = worker_id
         ttl = lease_ttl_seconds
-        eff_grant_authority = (
-            inference_authority if inference_authority is not None else self.inference_authority
-        )
+        eff_grant_authority, grant_refusal = self._resolve_grant_authority(inference_authority)
+        if grant_refusal == "INFERENCE_AUTHORITY_OVERRIDE_REFUSED":
+            return WorkerRun(
+                outcome="REJECTED", reason_code="INFERENCE_AUTHORITY_OVERRIDE_REFUSED",
+                detail=("a caller-supplied inference authority cannot override the worker's "
+                        "configured owner authority"),
+                job_id=job.job_id, state=job.state,
+                predictor=predictor_name, execution_class=execution_class, accepted=accepted,
+            )
         if grant_binding is None:
             grant_binding = {}
         if self.enforce_cpu_policy:
@@ -2568,9 +2671,15 @@ class P6InferenceWorker:
             self._before_publish_hook()
         if self._before_commit_hook is not None:
             self._before_commit_hook()
-        eff_grant_authority = (
-            grant_authority if grant_authority is not None else self.inference_authority
-        )
+        eff_grant_authority, grant_refusal = self._resolve_grant_authority(grant_authority)
+        if grant_refusal == "INFERENCE_AUTHORITY_OVERRIDE_REFUSED":
+            return WorkerRun(
+                outcome="REJECTED", reason_code="INFERENCE_AUTHORITY_OVERRIDE_REFUSED",
+                detail=("a caller-supplied inference authority cannot override the worker's "
+                        "configured owner authority"),
+                job_id=job.job_id, state=job.state,
+                predictor=predictor_name, execution_class=execution_class, accepted_handoff=True,
+            )
 
         def _precommit(job_row: JobRecord, commit_now_iso: str):
             # LEASE + FENCING at the final transaction boundary (defence in

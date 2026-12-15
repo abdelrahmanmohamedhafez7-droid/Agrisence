@@ -233,24 +233,40 @@ def receipt_identity_of(receipt: CommittedReceipt) -> Dict[str, object]:
     )
 
 
-def identity_mismatch_field(a: Mapping[str, object], b: Mapping[str, object]) -> str:
-    """Return the first differing identity field name, or '' when identical.
+def identity_mismatch_fields(a: Mapping[str, object], b: Mapping[str, object]) -> Tuple[str, ...]:
+    """Return EVERY differing identity field name, in policy order.
 
     This is THE comparison policy for P6-R05: every surface (service pre-check,
     in-transaction check, retry result, scoped read, CP03 handoff) compares
-    identities through this function, never through ad-hoc field lists.
+    identities through these functions, never through ad-hoc field lists.
+
+    P6-R14 (Directive 06): the comparison is derived STRICTLY from
+    `RECEIPT_IDENTITY_FIELDS`. Fields outside the policy (lease_id,
+    authority_id, receipt status) are NOT receipt identity and never
+    participate — in either direction (they can neither authorize nor refuse).
     """
+    fields: List[str] = []
     for field in RECEIPT_IDENTITY_FIELDS:
         if field not in a or field not in b:
-            return field
+            fields.append(field)
+            continue
         left, right = a[field], b[field]
         if field == "scope":
-            if _scope_tuple(left) != _scope_tuple(right):
-                return field
+            try:
+                if _scope_tuple(left) != _scope_tuple(right):
+                    fields.append(field)
+            except TypeError:
+                fields.append(field)
             continue
         if left != right:
-            return field
-    return ""
+            fields.append(field)
+    return tuple(fields)
+
+
+def identity_mismatch_field(a: Mapping[str, object], b: Mapping[str, object]) -> str:
+    """Return the first differing identity field name, or '' when identical."""
+    mismatches = identity_mismatch_fields(a, b)
+    return mismatches[0] if mismatches else ""
 
 
 def identities_match(a: Mapping[str, object], b: Mapping[str, object]) -> Tuple[bool, str]:
