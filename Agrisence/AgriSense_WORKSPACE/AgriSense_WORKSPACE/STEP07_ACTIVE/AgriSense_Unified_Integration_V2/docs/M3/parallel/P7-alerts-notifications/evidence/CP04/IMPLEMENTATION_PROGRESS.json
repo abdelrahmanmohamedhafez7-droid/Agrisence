@@ -1,0 +1,121 @@
+{
+  "schema": "p7-cp04-implementation-progress/1",
+  "checkpoint": "P7_CP04_IMPLEMENTATION_RECOVERY_AND_COMPLETION",
+  "disposition": "PARTIAL_IMPLEMENTATION_RECOVERED_PENDING_QUALIFICATION",
+  "recorded_on_session_date_utc": "2026-12-14",
+  "observed_at_sandbox_utc": "2026-12-15T13:49:48Z",
+  "clock_alignment_note": "The session date is 2026-12-14 UTC; the sandbox reports 2026-12-15 UTC. The observed sandbox timestamp is preserved verbatim and is not substituted for the session date.",
+  "repository": "abdelrahmanmohamedhafez7-droid/Agrisence",
+  "execution_branch": "arena/f1a30657-agrisence",
+  "official_ref": "refs/heads/parallel/p7-g04-alerts-notifications",
+  "preflight": {
+    "classification": "SOURCE_AND_RUNTIME_SURVIVED",
+    "recovery_required": false,
+    "recovery_attachment_path": "/tmp/arena-coding-uploads/P7_CP04_RECOVERY_DELTA.txt",
+    "recovery_attachment_bytes": 155328,
+    "recovery_attachment_sha256": "3c3b76e9f012a7d381bff9eacd153bd83222d458d16206961df8a231c912a4ca",
+    "recovery_attachment_hash_verified": true,
+    "recovery_artifact_used": false,
+    "reason_recovery_not_applied": "Both CP04 files survived intact with the exact source identities provided by Directive 12; no recovery patch was applied.",
+    "private_runtime_survived": true,
+    "cp04_execution_evidence_directory_existed_before_milestone": false,
+    "preexisting_recovery_sidecars_preserved_unstaged": [
+      "docs/M3/parallel/P7-alerts-notifications/evidence/R1/R1_FINAL_QUALIFICATION_RECOVERY_EXPORT.patch",
+      "docs/M3/parallel/P7-alerts-notifications/evidence/R1/R1_RECOVERY_EXPORT.patch"
+    ]
+  },
+  "entry_identity": {
+    "local_head": "aebf94ddf6d4da34532708b4d9648c22bdb2446e",
+    "local_tree": "31ab7318f50d58f42d1148df88b0121328fc33bf",
+    "local_parent": "9f73e248a72a3a0bb839b9f2a9ec2f62133d9d1f",
+    "execution_remote_head_before_partial_publication": "aebf94ddf6d4da34532708b4d9648c22bdb2446e",
+    "official_remote_head_before_partial_publication": "aebf94ddf6d4da34532708b4d9648c22bdb2446e",
+    "main_remote_head_at_readback": "d80f903eb4d980c8e21d64447c31fc904f860a86",
+    "official_ref_must_remain_unchanged": true
+  },
+  "recovered_sources": [
+    {
+      "path": "scripts/parallel/p7_alerts_notifications/cp04_indicators.py",
+      "bytes": 112743,
+      "lines": 2174,
+      "sha256": "767638524aa3834c2045ccd7c91d623e2abaa85763b5f95ff942c8f1c8aa17d0",
+      "identity_matches_directive_12": true,
+      "syntax_check": "AST_PARSE_PASS"
+    },
+    {
+      "path": "tests/parallel/p7_alerts_notifications/test_cp04_indicators.py",
+      "bytes": 38336,
+      "lines": 797,
+      "sha256": "f4c558bf4c7daad3da9b1e6edcfa4e9539b914c1e9d69dd5bad11be65eafd306",
+      "identity_matches_directive_12": true,
+      "syntax_check": "AST_PARSE_PASS"
+    },
+    {
+      "path": "scripts/parallel/p7_alerts_notifications/run_tests.py",
+      "bytes": 8920,
+      "sha256": "d5d1ed41d27b706ab171cd5fe76b095d7dc2a12df52ccaaa2ee544fbb3f835a1",
+      "identity_matches_accepted_cp03_runner": true
+    }
+  ],
+  "written_cp04_test_inventory": {
+    "count": 14,
+    "is_test_execution_evidence": false,
+    "qualification_status": "PENDING",
+    "methods": [
+      "test_01_green_requires_complete_fresh_scoped_health_and_inert_output",
+      "test_02_active_cp02_s1_s2_candidate_map_and_unknown_rank_fail_closed",
+      "test_03_scope_claims_are_never_authority_and_all_five_dimensions_are_checked",
+      "test_04_audible_mute_is_separately_authorized_expiring_and_buzzer_only",
+      "test_05_cp02_to_p2_projection_keeps_ack_distinct_and_refuses_unmapped_resolution",
+      "test_06_p2_proposed_request_validators_enforce_exact_bodies_and_replacement_preferences",
+      "test_07_cp03_provider_acceptance_is_not_confirmation_or_p4_yellow_notice",
+      "test_08_cp03_confirmation_stays_separate_from_p6_synthetic_receipt_notice",
+      "test_09_cp03_confirmation_hash_scope_and_delivered_guard_fail_closed",
+      "test_10_recipient_read_requires_cp03_active_grant_and_has_nondisclosing_refusal",
+      "test_11_store_schema_is_exact_and_unknown_database_is_not_repaired",
+      "test_12_monotonic_fixture_clock_latches_and_projection_fails_closed",
+      "test_13_p6_receipt_fixtures_are_independent_correlated_and_fault_preempted",
+      "test_14_adoption_assessment_keeps_all_external_gates_false"
+    ]
+  },
+  "runtime_identity": {
+    "classification": "BOUNDED_P7_PURE_PYTHON_DEVELOPMENT",
+    "python": "3.11.2",
+    "implementation": "CPython",
+    "sqlite": "3.40.1",
+    "openssl": "OpenSSL 3.0.20 7 Apr 2026",
+    "rfc8785": "0.1.4",
+    "rfc8785_import_origin": "/tmp/p7-cp03-bounded/venv/lib/python3.11/site-packages/rfc8785/__init__.py",
+    "approved_wheel_sha256": "520d690b448ecf0703691c76e1a34a24ddcd4fc5bc41d589cb7c58ec651bcd48",
+    "private_environment_outside_repository": true,
+    "runtime_recreated": false,
+    "dependency_repin_or_global_install": false
+  },
+  "bounded_static_checks": {
+    "source_ast_parse": "PASS",
+    "test_ast_parse": "PASS",
+    "terminal_newlines": "PASS",
+    "trailing_whitespace_check": "PASS",
+    "changed_candidate_paths_inside_allowlist": true,
+    "outside_allowlist_count": 0,
+    "preexisting_recovery_patch_sidecars_staged": false,
+    "qualification_or_behavioral_tests_run_for_this_recovered_identity": false
+  },
+  "cp03_acceptance_record": {
+    "status": "ACCEPTED_BOUNDED_PER_DIRECTIVE_12",
+    "local_record_status": "NOT_YET_AUTHORED",
+    "independent_cp04_acceptance": false
+  },
+  "remaining_directive_11_obligations": [
+    "Author the CP03 Independent Central acceptance record from actual supplied acceptance facts and fresh authenticated ref readback; do not rewrite historical CP03 evidence.",
+    "Reconcile exact pinned P2 and P4 source anchors and record current P5/P6 dependency dispositions without inventing authoritative P6 receipt semantics.",
+    "Finish CP04-C01 through CP04-C30 actual test-node crosswalk and P7-T01 through P7-T13 candidate crosswalk.",
+    "Complete receipt causal-attempt eligibility, critical-incident retention/recovery, independently versioned required-health policy, restart/time-floor/mute/notice safety, and actual scoped CP02/CP03 candidate-consumption controls.",
+    "Capture focused, preserved 114-node regression, mutation, and final dynamic-discovery qualification evidence with frozen sources.",
+    "Create and verify the authoritative CP04 manifest/current pointer, update current status/interface/adoption evidence, then publish only to the authorized execution ref and read it back.",
+    "Keep official P7 at the accepted CP03 head; no CP04 acceptance, CP05, Central integration, merge, production, provider, GPIO, or physical action is authorized here."
+  ],
+  "next_execution_action": "Run the CP04-focused unittest discovery against the surviving private runtime and capture actual output/JUnit evidence before adding further implementation; written tests are not qualification.",
+  "exact_next_command": "cd Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2 && PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=. /tmp/p7-cp03-bounded/venv/bin/python -m unittest discover -s tests/parallel/p7_alerts_notifications -p 'test_cp04_indicators.py' -v",
+  "cp04_independent_acceptance": "PENDING"
+}
