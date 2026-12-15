@@ -1,0 +1,209 @@
+{
+  "schema": "f04-d59-final-qualification-candidate-v1",
+  "directive": "DIRECTIVE_59_FINITE_CP04_CLOSURE_AND_REGRESSION_ADJUDICATION",
+  "checkpoint": "F04_CP04_INTEGRATED_TRANSPORT_CLOSEOUT",
+  "branch": "arena/803721a2-agrisence",
+  "commits": {
+    "d58_base_head": "09d7c36acc4b5a852a45e44efee607e3c7c5f4ff",
+    "d58_base_tree": "eb6448fd8400a50148f7e82d6705ab3ed9272b99",
+    "d59_a_regression_adjudication_head": "a8b0efc93c5977aabd89e6728aae4d561150cf82",
+    "d59_a_regression_adjudication_tree": "885a45e0cfbd089e717666f3bd227043ce422578",
+    "d59_b_cp04_source_evidence_closure_head": "f1bcc8ce5acb90e9ea8c02f65c01d4b2da5bbc75",
+    "d59_b_cp04_source_evidence_closure_tree": "2b9fd9e7883fd256f822cac158133b35f4ab553f"
+  },
+  "production_code_mutations": 0,
+  "preserved_d58_artifacts": {
+    "test_f04_d58_cp04_integrated_campaign_blob": "03052bafcabad0cc561770e80ad952a684c51fcf",
+    "original_regression_junit": "junit-d58-regression-f02-f03-m3.xml",
+    "original_regression_junit_blob": "0048dc7c431bdcca6ff645a875f7c34a2c6cf8d0",
+    "original_regression_junit_sha256": "c60e7c38d1f8b46c3ae8d96ded35ec4aa093c8452e1cafd5ce9679432bc01c97",
+    "original_regression_counts": {
+      "total": 6615,
+      "passed": 6600,
+      "failed": 14,
+      "errors": 0,
+      "skipped": 1,
+      "relabeled_as_blanket_pass": false
+    }
+  },
+  "runtime_and_broker_qualification": {
+    "runtime_prefix": "/home/user/p1-runtime-d57",
+    "broker_prefix": "/home/user/p1-broker-d57",
+    "evidence_prefix": "/home/user/p1-evidence-d57",
+    "c13_path": "/home/user/p1-evidence-d57/C13.json",
+    "c13_sha256": "e531bf3d7d6592c9250b525f5f27c011cb47af9ac0f57e15a35dd52e7a1aeb2f",
+    "c13_attempt_id": "C13-01797364700511776504-5064399a43cc0a5e",
+    "c13_status": "PASS",
+    "c13_disposition": "COLD_RUNTIME_QUALIFIED",
+    "c13_subject": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+    "c13_fingerprint": "f6b3cdf783e4d764e65c68bdb23c9d4f4c755d88cfd5f47492a5a1706c152ee6",
+    "d59_a06_live_gate": {
+      "passed": 10,
+      "failed": 0,
+      "duration_s": 51.51
+    }
+  },
+  "d59_executed_receipts": {
+    "d59_a_adjudication": {
+      "report": "09_D59_REGRESSION_ADJUDICATION.md",
+      "junit_f02_db_isolation": {
+        "file": "junit-d59-f02-database-isolation.xml",
+        "sha256": "a2ca8b5f266061b255f098399c0750c7aabc2c01af66958e79e32457579358f0",
+        "tests": 8,
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0
+      },
+      "junit_f02_b4_ingest": {
+        "file": "junit-d59-f02-b4-ingest.xml",
+        "sha256": "fb7367c233e25cac130cb423fbb195d41e95a5dab31330bb4e3598293420e29e",
+        "tests": 41,
+        "passed": 41,
+        "failed": 0,
+        "skipped": 0
+      },
+      "junit_m3_cucumber_real_models": {
+        "file": "junit-d59-m3-cucumber-real-models.xml",
+        "sha256": "492d119b597c1b3668a57588c1c1f4e22ada771922a0fa5077d6ae9236be22d1",
+        "tests": 34,
+        "passed": 34,
+        "failed": 0,
+        "skipped": 0,
+        "cucumber_model_release_status": "development_only_external_validation_pending"
+      },
+      "junit_f03_f02c_identity": {
+        "file": "junit-d59-f03-f02c-identity.xml",
+        "sha256": "5e40f2fffd78cb7eea775077e8af664e36f1a1710f4bf0445805994e295c3258",
+        "tests": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "fetched_commit": "fee52a1a05e843d0cc0a2ca8c5ab42dcc5941d13",
+        "f02c_read_blob": "bd49046c25428c68000b8a4a0eb7e54a4c84f573"
+      }
+    },
+    "d59_b_cp04_closure": {
+      "report": "10_D59_CP04_SOURCE_EVIDENCE_CLOSURE.md",
+      "test_file": "tests/test_f04_d59_cp04_gap_closure.py",
+      "test_file_blob": "42db1b7f594f3ef5cd7a599704e544cadd76d102",
+      "junit_cp04_gap_closure": {
+        "file": "junit-d59-cp04-gap-closure.xml",
+        "sha256": "74d8c791b354ceba8a0a48b54629d02c20093fa8dbae018d9f97666bfd630b9b",
+        "tests": 5,
+        "passed": 5,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "junit_preserved_pump_measurement_recovery": {
+        "file": "junit-d59-preserved-pump-measurement-recovery.xml",
+        "sha256": "71752f08efbdfcf00f86144dd7e6c09661d738b8e471f50767236c60c8dc81d7",
+        "tests": 2,
+        "passed": 2,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    }
+  },
+  "regression_non_pass_adjudication_15_nodes": {
+    "total_non_pass_nodes": 15,
+    "resolved_and_passed_under_exact_invocation": 9,
+    "preserved_open_bounded_requirements": 6,
+    "categories": {
+      "A_f02_database_isolation": {
+        "count": 4,
+        "disposition": "RESOLVED_BY_ISOLATED_LAUNCHER",
+        "receipt": "junit-d59-f02-database-isolation.xml",
+        "result": "8/8 PASS"
+      },
+      "B_unexpected_repo_database": {
+        "count": 1,
+        "disposition": "RESOLVED_BY_ISOLATED_LAUNCHER_WITH_PRIOR_RM_DISCLOSED",
+        "receipt": "junit-d59-f02-b4-ingest.xml",
+        "result": "41/41 PASS",
+        "disclosure": "Disposable data/agrisense_state.sqlite3 created by un-isolated TestClient(app) during D58 was removed via rm -f in D58 without retaining its digest; isolated runs create zero repo DB files."
+      },
+      "C_cucumber_real_models_libgl": {
+        "count": 3,
+        "disposition": "RESOLVED_BY_P1_NATIVE_GL_ENV",
+        "receipt": "junit-d59-m3-cucumber-real-models.xml",
+        "result": "34/34 PASS"
+      },
+      "D_r25_global_inventory_g01_g02": {
+        "count": 6,
+        "disposition": "OPEN_BOUNDED_REQUIREMENT",
+        "classification": "CASE_A_DOWNSTREAM_G01_G02_CANDIDATE_SOURCE_BASELINE_MISMATCH",
+        "pump_baseline_sha256": "024075cc0ef01686cfa5ac2259453bd9a85befa60b161573fefec4dcf0554af7",
+        "pump_current_sha256": "483db59a2d0af6c672c2de83f9652f1d86e22f083890f60bf3535401a945c427",
+        "pump_transition_line_shift": "1967->2420 (+453 lines)",
+        "semantic_guard_tuples_conserved": "33/33",
+        "reported_as_pass": false
+      },
+      "E_f02c_source_identity_skip": {
+        "count": 1,
+        "disposition": "RESOLVED_BY_READONLY_ODB_FETCH",
+        "receipt": "junit-d59-f03-f02c-identity.xml",
+        "result": "1/1 PASS"
+      }
+    }
+  },
+  "general_central_findings_a_to_i_dispositions": {
+    "A_autonomous_concurrent_emission": {"disposition": "CLOSED_ADDITIVE_EVIDENCE", "control": "test_D59_autonomous_concurrent_emission_and_acl_vs_identity_refusal", "receipt": "junit-d59-cp04-gap-closure.xml"},
+    "B_gateway_process_boundary": {"disposition": "CLOSED_VERIFIED_ON_D57", "control": "tests/test_f04_d44_supervised_gateway.py", "receipt": "junit-d59-cp04-gap-closure.xml"},
+    "C_wire_origin_pump_stop_measurement": {"disposition": "CLOSED_SOURCE_AND_EXECUTION_VERIFIED_WITH_CLOCK_DISCLOSURE", "control": "test_d51_actual_confirmed_lifecycle_review_and_external_signature + test_d52_positive_coupled_recovery_restart_and_audit_chain", "receipt": "junit-d59-preserved-pump-measurement-recovery.xml", "architectural_disclosure": "iot/f04_domain_reconciliation.py:148,1456 omit now= on pump service.get(operation_id)"},
+    "D_daytime_window_ab_isolation": {"disposition": "CLOSED_ADDITIVE_EVIDENCE", "control": "test_D59_daytime_window_ab_isolation_and_interlock_qualification", "receipt": "junit-d59-cp04-gap-closure.xml"},
+    "E_nonempty_pending_confirmed_reopen_replay": {"disposition": "CLOSED_ADDITIVE_EVIDENCE", "control": "test_D59_nonempty_pending_confirmed_reopen_result_replay_and_window_b_advance", "receipt": "junit-d59-cp04-gap-closure.xml"},
+    "F_broker_acl_vs_gateway_identity": {"disposition": "CLOSED_ADDITIVE_EVIDENCE", "control": "test_D59_autonomous_concurrent_emission_and_acl_vs_identity_refusal", "receipt": "junit-d59-cp04-gap-closure.xml"},
+    "G_d58_campaign_source_preserved": {"disposition": "VERIFIED_UNCHANGED", "blob": "03052bafcabad0cc561770e80ad952a684c51fcf"},
+    "H_explicit_resource_cleanup": {"disposition": "VERIFIED", "control": "tests/test_f04_d59_cp04_gap_closure.py"},
+    "I_preserved_governance_boundaries": {"disposition": "VERIFIED_NO_WEAKENING", "reference": "preserved_governance_gates"}
+  },
+  "cp04_requirements_a_to_k": [
+    {"id": "A", "status": "QUALIFIED_BOUNDED_SIMULATION", "evidence": ["junit-d58-cp04-integrated-campaign.xml", "junit-d58-cp04-security-transport.xml", "junit-d59-cp04-gap-closure.xml"]},
+    {"id": "B", "status": "QUALIFIED_BOUNDED_SIMULATION", "evidence": ["junit-d58-cp04-integrated-campaign.xml", "junit-d59-cp04-gap-closure.xml", "test_f04_broker_to_f02_chain.py"]},
+    {"id": "C", "status": "QUALIFIED_BOUNDED_SIMULATION", "open_residual": "A6_INT_01", "evidence": ["junit-d58-cp04-integrated-campaign.xml", "junit-d58-cp04-ttl-supervised.xml", "junit-d59-preserved-pump-measurement-recovery.xml"]},
+    {"id": "D", "status": "QUALIFIED_BOUNDED_SIMULATION", "open_residuals": ["C4-2_NIGHTTIME_VENTILATION_POLICY_BOUNDARY", "OWNER_ACCOUNTING_COST_RESIDUAL"], "evidence": ["junit-d58-camera-vent-scope.xml", "junit-d59-cp04-gap-closure.xml", "junit-d59-preserved-pump-measurement-recovery.xml"]},
+    {"id": "E", "status": "QUALIFIED_BOUNDED_SIMULATION", "hardware_scope": "NOT_APPLICABLE_WITH_EXACT_REASON", "evidence": ["junit-d58-cp04-integrated-campaign.xml", "junit-d59-cp04-gap-closure.xml"]},
+    {"id": "F", "status": "QUALIFIED_BOUNDED_SIMULATION", "connected_capture_admission": "UNSUPPORTED_G03_CLEANLY_REFUSED", "evidence": ["junit-d58-camera-vent-scope.xml", "05_D58_CAMERA_AND_VENTILATION_SCOPE.md"]},
+    {"id": "G", "status": "QUALIFIED_BOUNDED_SIMULATION", "evidence": ["junit-d58-cp04-security-transport.xml", "junit-d58-cp04-ttl-supervised.xml", "junit-d59-cp04-gap-closure.xml"]},
+    {"id": "H", "status": "QUALIFIED_BOUNDED_SIMULATION", "production_broker": "NOT_APPLICABLE_WITH_EXACT_REASON", "evidence": ["junit-d58-cp04-security-transport.xml", "junit-d59-cp04-gap-closure.xml"]},
+    {"id": "I", "status": "QUALIFIED_BOUNDED_SIMULATION", "evidence": ["junit-d58-cp04-integrated-campaign.xml", "junit-d59-cp04-gap-closure.xml"]},
+    {"id": "J", "status": "QUALIFIED_BOUNDED_SIMULATION", "production_migration": "NOT_APPLICABLE_WITH_EXACT_REASON", "evidence": ["junit-d59-cp04-gap-closure.xml", "junit-d59-preserved-pump-measurement-recovery.xml", "test_f04_restart_recovery.py"]},
+    {"id": "K", "status": "QUALIFIED_BOUNDED_SIMULATION", "evidence": ["09_D59_REGRESSION_ADJUDICATION.md", "10_D59_CP04_SOURCE_EVIDENCE_CLOSURE.md", "11_D59_FINAL_F04_QUALIFICATION_CANDIDATE.json"]}
+  ],
+  "c4_specific_dispositions": {
+    "C4-1": {
+      "subject": "PumpSimulation wire-origin STOP 140 mL delivered-volume measurement, owner accounting, and wall-clock timeout coupling disclosure",
+      "disposition": "QUALIFIED_BOUNDED_SIMULATION_WITH_RESIDUALS_EXPLICIT",
+      "evidence": ["junit-d59-preserved-pump-measurement-recovery.xml", "10_D59_CP04_SOURCE_EVIDENCE_CLOSURE.md"]
+    },
+    "C4-2": {
+      "subject": "Nighttime ventilation policy boundary vs daytime Window A/B isolation & rain interlock",
+      "disposition": "PRESERVED_BOUNDARY_NO_POLICY_MUTATION_DAYTIME_QUALIFIED",
+      "evidence": ["05_D58_CAMERA_AND_VENTILATION_SCOPE.md", "junit-d58-camera-vent-scope.xml", "junit-d59-cp04-gap-closure.xml"]
+    },
+    "C4-3": {
+      "subject": "Non-empty store pending+confirmed reopen, settled result replay rejection, and Window B live advancement",
+      "disposition": "QUALIFIED_BOUNDED_SIMULATION",
+      "evidence": ["junit-d59-cp04-gap-closure.xml", "10_D59_CP04_SOURCE_EVIDENCE_CLOSURE.md"]
+    }
+  },
+  "preserved_governance_gates": {
+    "F04_CP03_ACCEPTED": true,
+    "F04_CP03_SCOPE": "BOUNDED_SOFTWARE_SIMULATION",
+    "F04_ACCEPTED": "PENDING_GENERAL_CENTRAL_DECISION",
+    "F05_ACCEPTED": false,
+    "CENTRAL_PROMOTION": "DEFERRED",
+    "A6_INT_01": "OPEN_BLOCKING_APPLICABLE_REUSE",
+    "B23_SPECIFIC_NEGATIVE_CAUSE": "NOT_ESTABLISHED",
+    "A5_R1_Q02_STANDALONE_ACCEPTANCE": "NOT_CLAIMED_BY_CP03",
+    "OWNER_ACCOUNTING_COST_RESIDUAL": "MEASURED_OPEN_FOR_INTEGRATED_SCALABILITY",
+    "P1_TO_P8": "8_OF_8_BOUNDED",
+    "P5_SHARED": "6_OF_6_ACCEPTED_BOUNDED",
+    "P5_ACTUAL_IMPORT": "PENDING",
+    "P5_OFFICIAL_ADVANCEMENT": "NOT_AUTHORIZED",
+    "CONNECTED_CAPTURE_ADMISSION": "UNSUPPORTED_G03_CLEANLY_REFUSED",
+    "R25_G01_G02_GLOBAL_INVENTORY": "OPEN_BOUNDED_REQUIREMENT"
+  }
+}
