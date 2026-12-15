@@ -1,0 +1,30 @@
+{
+  "actual_bytes": 1223672,
+  "actual_sha256": "08a3ecefae5a01c7f5117351c64f17c7c62efa5fffdbe24fc7d298da19cd0b44",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 3321513,
+  "compatible_tags": [
+    "py3-none-manylinux2014_x86_64",
+    "py3-none-manylinux_2_17_x86_64"
+  ],
+  "declared_bytes": 1223672,
+  "dist_info": "nvidia_cufile-1.15.1.6.dist-info",
+  "download_attempts": 1,
+  "expected_bytes": null,
+  "expected_bytes_source": null,
+  "expected_sha256": "08a3ecefae5a01c7f5117351c64f17c7c62efa5fffdbe24fc7d298da19cd0b44",
+  "filename": "nvidia_cufile-1.15.1.6-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+  "final_url": "https://files.pythonhosted.org/packages/3f/70/4f193de89a48b71714e74602ee14d04e4019ad36a5a9f20c425776e72cd6/nvidia_cufile-1.15.1.6-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+  "metadata_name": "nvidia-cufile",
+  "metadata_version": "1.15.1.6",
+  "pin": "nvidia-cufile==1.15.1.6",
+  "redirect_chain": [],
+  "size_source": "HTTPS_Content-Length",
+  "source_url": "https://files.pythonhosted.org/packages/3f/70/4f193de89a48b71714e74602ee14d04e4019ad36a5a9f20c425776e72cd6/nvidia_cufile-1.15.1.6-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+  "status": "PASS",
+  "wheel_index": 56,
+  "wheel_tags": [
+    "py3-none-manylinux2014_x86_64",
+    "py3-none-manylinux_2_17_x86_64"
+  ]
+}

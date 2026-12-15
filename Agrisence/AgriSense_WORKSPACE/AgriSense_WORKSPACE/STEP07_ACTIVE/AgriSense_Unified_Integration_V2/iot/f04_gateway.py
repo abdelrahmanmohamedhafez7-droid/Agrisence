@@ -239,6 +239,7 @@ class Gateway:
             # purpose: only receipts consult it.
         )
         self._active_stop_adapter = None
+        self._active_outbox_adapter = None
         self._received = 0
         self._refused = 0
         self._stage_counts: dict[str, int] = {}
@@ -1332,12 +1333,14 @@ class Gateway:
                     return {**self._refusal(GatewayRefusal(
                         'domain', 'stop_owner_claim_refused', boundary='pump_simulation',
                         detail=f'{type(exc).__name__}: {str(exc)[:180]}')),
-                        'domain_correlated':False, 'wire':'not_attempted'}
+                        'domain_correlated':False, 'wire':'not_attempted',
+                        'delivery_state': DELIVERY_STATE_DEFINITELY_NOT_INVOKED}
             if stop_context is None:
                 return {**self._refusal(GatewayRefusal(
                     'domain', 'stop_original_run_gate_unavailable', boundary='f04_domain_reconciliation',
                     detail='stop publication remains disabled pending the consuming fence')),
-                    'domain_correlated': False, 'wire': 'not_attempted'}
+                    'domain_correlated': False, 'wire': 'not_attempted',
+                    'delivery_state': DELIVERY_STATE_DEFINITELY_NOT_INVOKED}
         if self._domain_correlation_required and stop_context is None:
             try:
                 correlation = self._domain_coordinator.correlate(durable_command)
@@ -1353,6 +1356,7 @@ class Gateway:
                     side_effect_attempted=False)),
                     'domain_correlated': False,
                     'wire': 'not_attempted',
+                    'delivery_state': DELIVERY_STATE_DEFINITELY_NOT_INVOKED,
                     'domain_effect_is_not_device_execution': True,
                     'ack_is_completion': False}
 
@@ -1363,16 +1367,21 @@ class Gateway:
             gateway=self, stop_context=stop_context)
 
         try:
+            if self._active_outbox_adapter is not None:
+                raise outbox.DispatchInterrupted('gateway dispatch already active')
             if stop_context is not None:
                 if self._active_stop_adapter is not None:
                     raise outbox.DispatchInterrupted('stop dispatch already active')
                 self._active_stop_adapter = adapter
+            self._active_outbox_adapter = adapter
             try:
                 outcome = outbox.dispatch(self._ledger_conn, claim, adapter,
                                           now_utc=self._now())
             finally:
                 if self._active_stop_adapter is adapter:
                     self._active_stop_adapter = None
+                if self._active_outbox_adapter is adapter:
+                    self._active_outbox_adapter = None
         except (outbox.DispatchInterrupted, Exception) as exc:  # noqa: BLE001
             # Once transport invocation is entered, even an unexpected exception or
             # a failure persisting SENT cannot prove non-transmission. The durable
@@ -1385,6 +1394,10 @@ class Gateway:
                 return {'outcome':'refused','reason':'stop_publication_gate_closed',
                         'wire':'not_attempted','retry_eligible':False,'domain_correlated':False,
                         'admission_observed':adapter.admission_observed,
+                        'delivery_state': (
+                            DELIVERY_STATE_DEFINITELY_REFUSED_BEFORE_SEND
+                            if adapter.refused_before_send
+                            else DELIVERY_STATE_DEFINITELY_NOT_INVOKED),
                         'ack_is_completion':False,'physical_delivery':False}
             # The adapter reported that it may have transmitted. The attempt stays
             # CLAIMED and is never resent automatically. This must NOT be reported as a
@@ -1395,10 +1408,15 @@ class Gateway:
                 # and the command is NOT retryable merely because the link resolved.
                 self._domain_coordinator.resolve_after_wire(
                     claim.command, correlation=correlation)
+            interrupted_state = (
+                DELIVERY_STATE_UNKNOWN_AFTER_INTERRUPTION
+                if adapter.transport_reported_dispatched
+                else DELIVERY_STATE_POSSIBLY_SENT)
             return {'outcome': 'possibly_sent', 'verdict_class': 'uncertain',
                     'retry_eligible': False, 'physical_delivery': False,
                     'ack_is_completion': False,
                     'wire': 'possibly_sent',
+                    'delivery_state': interrupted_state,
                     'transport_entered': adapter.transport_entered,
                     'transport_reported_dispatched': adapter.transport_reported_dispatched,
                     'admission_observed': adapter.admission_observed,
@@ -1413,6 +1431,12 @@ class Gateway:
         # happened rather than what was attempted.
         wire_verdict = ('transmitted' if outcome.outcome in ('dispatched', 'sent')
                         else 'refused')
+        if wire_verdict == 'transmitted':
+            delivery_state = DELIVERY_STATE_ACKNOWLEDGED
+        elif adapter.refused_before_send:
+            delivery_state = DELIVERY_STATE_DEFINITELY_REFUSED_BEFORE_SEND
+        else:
+            delivery_state = DELIVERY_STATE_DEFINITELY_NOT_INVOKED
         if correlation is not None:
             if wire_verdict == 'transmitted':
                 self._domain_coordinator.resolve_after_wire(
@@ -1427,6 +1451,7 @@ class Gateway:
             # The two effects, named separately. A caller reading only one must not be
             # able to mistake a wire result for a domain result.
             'wire': wire_verdict,
+            'delivery_state': delivery_state,
             'domain_correlated': bool(correlation is not None),
             # Correlating a WINDOW command creates the vent operation -- a real domain
             # effect that precedes the wire. It is still not device execution, and it
@@ -1531,6 +1556,47 @@ def _require_operation_version(operation):
     return version
 
 
+DELIVERY_STATE_DEFINITELY_NOT_INVOKED = 'DEFINITELY_NOT_INVOKED'
+DELIVERY_STATE_DEFINITELY_REFUSED_BEFORE_SEND = 'DEFINITELY_REFUSED_BEFORE_SEND'
+DELIVERY_STATE_POSSIBLY_SENT = 'POSSIBLY_SENT'
+DELIVERY_STATE_ACKNOWLEDGED = 'ACKNOWLEDGED'
+DELIVERY_STATE_UNKNOWN_AFTER_INTERRUPTION = 'UNKNOWN_AFTER_INTERRUPTION'
+
+DELIVERY_STATES = (
+    DELIVERY_STATE_DEFINITELY_NOT_INVOKED,
+    DELIVERY_STATE_DEFINITELY_REFUSED_BEFORE_SEND,
+    DELIVERY_STATE_POSSIBLY_SENT,
+    DELIVERY_STATE_ACKNOWLEDGED,
+    DELIVERY_STATE_UNKNOWN_AFTER_INTERRUPTION,
+)
+
+
+def classify_durable_delivery_state(conn, command_id: str, attempt_no: int, *,
+                                    interrupted_owner: bool = False) -> str:
+    """Classify the durable F03 outbox attempt state without conflating uncertainty."""
+    row = conn.execute(
+        'SELECT state, reserved_at_utc, sent_at_utc, failure_reason '
+        'FROM f03_command_outbox WHERE command_id=? AND attempt_no=?',
+        (command_id, attempt_no)).fetchone()
+    if row is None:
+        return DELIVERY_STATE_DEFINITELY_NOT_INVOKED
+    state, reserved_at, sent_at, failure_reason = row
+    if state == 'SENT' and sent_at is not None:
+        return DELIVERY_STATE_ACKNOWLEDGED
+    if state == 'CLAIMED' and reserved_at is not None and sent_at is None:
+        return (DELIVERY_STATE_UNKNOWN_AFTER_INTERRUPTION
+                if interrupted_owner else DELIVERY_STATE_POSSIBLY_SENT)
+    if state == 'ABANDONED' and reserved_at is not None and sent_at is None:
+        reason = failure_reason or ''
+        if (reason == 'TRANSPORT_REFUSED' or
+                reason.startswith('pre_publish_refused') or
+                reason.startswith('command_expired_before_dispatch')):
+            return DELIVERY_STATE_DEFINITELY_REFUSED_BEFORE_SEND
+    if reserved_at is None and sent_at is None:
+        return DELIVERY_STATE_DEFINITELY_NOT_INVOKED
+    return DELIVERY_STATE_UNKNOWN_AFTER_INTERRUPTION
+
+
 class _OutboxTransportAdapter:
     """Adapts ``TransportPort`` to the adapter contract ``f03_outbox.dispatch`` wants.
 
@@ -1558,9 +1624,11 @@ class _OutboxTransportAdapter:
         self._topic = topic_for
         self._gateway = gateway
         self._stop_context = stop_context
+        self._effecting_frame = None
         # Process-local observations, not reusable authority or durable receipts.
         self.admission_observed = False
         self.transport_entered = False
+        self.refused_before_send = False
         self.transport_reported_dispatched = False
         self.sent: list[dict] = []
 
@@ -1823,6 +1891,7 @@ class _OutboxTransportAdapter:
                 raw_payload=payload, topic=self._topic,
                 expires_at_utc=row[3], now_utc=now_utc)
         except TransportRefused as exc:
+            self.refused_before_send = True
             if durable.intent == 'pump_stop':
                 raise outbox.DispatchInterrupted('consumed stop cannot be retried after frame refusal') from exc
             raise outbox.DispatchFailure(
@@ -1831,16 +1900,34 @@ class _OutboxTransportAdapter:
         from iot.f04_mqtt_adapter import MqttPrePublishRefused
         try:
             self.transport_entered = True
-            if durable.intent == 'pump_stop':
-                # Do not let an instance-level replacement dispatch become the
-                # effecting adapter after the gateway's transport check.
-                result = MqttTransport.dispatch(self._transport, frame,
-                                                handoff_context=handoff_context)
+            from iot.f04_mqtt_adapter import MqttTransport
+            if type(self._transport) is MqttTransport:
+                # The frame and adapter are checked again at actual publication.
+                self._effecting_frame = frame
+                try:
+                    result = MqttTransport.dispatch(self._transport, frame,
+                        handoff_context=handoff_context, _sender_adapter=self)
+                finally:
+                    self._effecting_frame = None
             else:
+                # Broker-connected command dispatch has exactly one supported
+                # effecting carrier. An arbitrary TransportPort cannot assert
+                # equivalent publication-boundary authority merely by exposing
+                # dispatch() or claiming a trusted forwarding configuration.
+                # Keep the existing non-network unavailable port, and preserve
+                # alternate in-process transports for the simulation environment.
+                from iot.f04_transport import UnavailableTransport
+                if (self._gateway is not None and
+                        self._gateway._environment == 'broker' and
+                        type(self._transport) is not UnavailableTransport):
+                    self.transport_entered = False
+                    self.refused_before_send = True
+                    raise MqttPrePublishRefused('unsupported broker command transport')
                 result = self._transport.dispatch(frame)
         except MqttPrePublishRefused as exc:
             # A consumed stop is never automatically replaced even when the
             # transport knows publication had not begun.
+            self.refused_before_send = True
             if durable.intent == 'pump_stop':
                 self.transport_entered = False  # transport proved publish was not invoked
                 raise outbox.DispatchInterrupted('consumed stop pre-publish refusal') from exc
@@ -1853,6 +1940,7 @@ class _OutboxTransportAdapter:
 
         if result.outcome == 'refused':
             # Even a definite refusal cannot make a consumed stop retryable.
+            self.refused_before_send = True
             if durable.intent == 'pump_stop':
                 raise outbox.DispatchInterrupted('consumed stop transport refusal')
             raise outbox.DispatchFailure(result.reason or 'transport refused')

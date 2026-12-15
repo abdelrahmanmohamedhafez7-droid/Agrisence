@@ -1,0 +1,28 @@
+{
+  "actual_bytes": 343223,
+  "actual_sha256": "89f23aa53c24553a2416fd4fd1ec06f74fa42b14b546d8883128813f775bbfd2",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 1388238,
+  "compatible_tags": [
+    "cp310-abi3-manylinux2014_x86_64"
+  ],
+  "declared_bytes": 343223,
+  "dist_info": "protobuf-7.36.2.dist-info",
+  "download_attempts": 1,
+  "expected_bytes": null,
+  "expected_bytes_source": null,
+  "expected_sha256": "89f23aa53c24553a2416fd4fd1ec06f74fa42b14b546d8883128813f775bbfd2",
+  "filename": "protobuf-7.36.2-cp310-abi3-manylinux2014_x86_64.whl",
+  "final_url": "https://files.pythonhosted.org/packages/db/f3/3996583dd2906297a637af12114deddf7658af6e683fedb83be061983fb5/protobuf-7.36.2-cp310-abi3-manylinux2014_x86_64.whl",
+  "metadata_name": "protobuf",
+  "metadata_version": "7.36.2",
+  "pin": "protobuf==7.36.2",
+  "redirect_chain": [],
+  "size_source": "HTTPS_Content-Length",
+  "source_url": "https://files.pythonhosted.org/packages/db/f3/3996583dd2906297a637af12114deddf7658af6e683fedb83be061983fb5/protobuf-7.36.2-cp310-abi3-manylinux2014_x86_64.whl",
+  "status": "PASS",
+  "wheel_index": 79,
+  "wheel_tags": [
+    "cp310-abi3-manylinux2014_x86_64"
+  ]
+}

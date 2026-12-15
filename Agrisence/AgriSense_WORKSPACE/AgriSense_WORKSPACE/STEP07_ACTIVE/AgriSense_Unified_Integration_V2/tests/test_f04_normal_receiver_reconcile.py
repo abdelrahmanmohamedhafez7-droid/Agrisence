@@ -270,6 +270,7 @@ def _normal_run(tmp_path, f04_plugin_path, *, qualified, revoke=False, replay_ch
                         for m in list(client._out_messages.values())]
             assert not client._out_messages  # no older QoS1 PUBACK can be mistaken for this one
             drops=Event(); disconnected=Event(); reconnected=Event(); publish_returned=Event()
+            external_done=Event(); external_trigger=Event(); external_errors=[]; external_thread=None
             packets=[]; app_publishes=[]
             recv=client._sock_recv; send=client._send_publish; publish=client.publish
             socket_send=client._sock_send; reset_messages=client._messages_reconnect_reset_out
@@ -278,6 +279,9 @@ def _normal_run(tmp_path, f04_plugin_path, *, qualified, revoke=False, replay_ch
             def interrupted_read(n):
                 data=recv(n)
                 if not drops.is_set() and n==1 and client._in_packet['command']==0 and data==b'\x40':
+                    if qos_fault_mode=='d40_external_late':
+                        assert publish_returned.is_set(), 'late fault arrived before publish returned'
+                        trace('d40_late_fault_after_publish_return')
                     if qos_fault_mode=='after_return':
                         if not publish_returned.wait(8):
                             raise RuntimeError('publish did not return before delayed PUBACK fault')
@@ -330,7 +334,14 @@ def _normal_run(tmp_path, f04_plugin_path, *, qualified, revoke=False, replay_ch
                 sent=socket_send(buf)
                 streams[generation[0]].extend(data[:sent])
                 trace('socket_send',length=len(data),sent=sent,header=(data[0] if data else None),
-                    sha256=hashlib.sha256(data[:sent]).hexdigest(),socket_id=id(client._sock))
+                    sha256=hashlib.sha256(data[:sent]).hexdigest(),socket_id=id(client.socket()))
+                if qos_fault_mode=='d40_external_early' and generation[0]==0 and data and data[0]&0xf0==0x30:
+                    external_trigger.set()
+                    if not external_done.wait(8):
+                        raise RuntimeError('external PUBACK fault did not complete while publish was in progress')
+                    if external_errors:
+                        raise RuntimeError(str(external_errors[0]))
+                    assert not publish_returned.is_set(), 'early fault happened after publish completed'
                 return sent
             def record_reset():
                 trace('reset_before',messages=message_states())
@@ -352,7 +363,36 @@ def _normal_run(tmp_path, f04_plugin_path, *, qualified, revoke=False, replay_ch
                 on_connect(*args); reconnected.set()
             def short_wait(frame,**kwargs):
                 return dispatch(frame,timeout_s=2,**kwargs)
-            client._reconnect_on_failure=False
+            # Suspend the F04 owner's reconnect scheduling, not Paho's state.
+            transport._network_owner.pause_reconnect()
+            if qos_fault_mode=='d40_external_early':
+                import select, socket
+                def external_fault():
+                    try:
+                        assert external_trigger.wait(8), 'original PUBLISH was not sent'
+                        sock=client.socket()
+                        deadline=time.monotonic()+8
+                        while True:
+                            assert time.monotonic()<deadline, 'broker PUBACK did not arrive'
+                            ready,_,_=select.select([sock],[],[],max(0,deadline-time.monotonic()))
+                            assert ready, 'broker PUBACK did not arrive'
+                            try:
+                                byte=sock.recv(1)
+                                break
+                            except (BlockingIOError, socket.timeout):
+                                continue
+                        assert byte==b'\x40', ('expected actual PUBACK header',byte)
+                        trace('external_puback_header_dropped',header=byte[0])
+                        assert not publish_returned.is_set()
+                        drops.set()
+                        sock.shutdown(socket.SHUT_RDWR)
+                        trace('external_socket_shutdown')
+                    except BaseException as exc:
+                        external_errors.append(exc)
+                    finally:
+                        external_done.set()
+                external_thread=threading.Thread(target=external_fault,daemon=True)
+                external_thread.start()
             fault_patches=ExitStack()
             fault_patches.enter_context(patch.object(client,'_sock_recv',side_effect=interrupted_read))
             fault_patches.enter_context(patch.object(client,'_send_publish',side_effect=record_protocol))
@@ -426,15 +466,15 @@ def _normal_run(tmp_path, f04_plugin_path, *, qualified, revoke=False, replay_ch
         if lost_puback_stop:
             # The device execution proves broker forwarding before reconnect. The
             # same Paho client, not the application, now resends its in-flight QoS1.
-            thread=client._thread
-            if thread is not None: thread.join(5)
-            assert client._thread is None
+            if external_thread is not None:
+                external_thread.join(8)
+                assert not external_thread.is_alive() and not external_errors, external_errors
             trace('before_reconnect',messages=message_states())
             if qos_before_reconnect is not None:
                 qos_before_reconnect(client)
                 trace('test_only_mutation',messages=message_states())
             generation[0]=1
-            assert client.reconnect()==0 and client.loop_start()==0
+            transport._network_owner.resume_reconnect()
             assert reconnected.wait(8) and transport.session_present
             duplicate_execution=device.process_one(timeout=8)
             assert duplicate_execution and duplicate_execution['duplicate']

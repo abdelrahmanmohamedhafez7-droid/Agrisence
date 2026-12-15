@@ -1,0 +1,19 @@
+{
+  "external_wheel_count": 122,
+  "venv_identity": {
+    "external_wheel_count": 122,
+    "freeze_sha256": "75d305cf99f971a5aa434f532cb5b4be1be62551b4deb0796e61f7a1ed339597",
+    "pth_sha256": "2638ce9e2500e572a5e0de7faed6661eb569d1b696fcba07b0dd223da5f5d224",
+    "python_bytes": 31457240,
+    "python_sha256": "7b58efe1874d60ca8832e30d361306225a7543d6eb52e41f4f1a01715a168412",
+    "resolved_python": "/home/user/p1-runtime-d53/python312/bin/python3.12",
+    "venv_content": {
+      "content_sha256": "c57a3876284db9b41eb7cf722f9ef47bb063e9f8e3f3db0a1ebe0b49168455f8",
+      "exclusions": [],
+      "file_count": 63181,
+      "symlink_count": 4,
+      "total_bytes": 8440800177
+    },
+    "venv_prefix": "/home/user/p1-runtime-d53/venv"
+  }
+}

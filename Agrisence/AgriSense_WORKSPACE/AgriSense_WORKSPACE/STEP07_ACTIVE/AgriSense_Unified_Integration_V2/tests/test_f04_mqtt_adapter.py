@@ -85,8 +85,15 @@ def test_adapter_connects_over_mutual_tls_and_negotiates_modern_tls(broker_world
 
 
 @requires_broker
-def test_adapter_dispatches_a_command_and_the_broker_accepts_it(broker_world):
-    """A command frame is published and the broker's PUBACK makes it 'dispatched'."""
+def test_adapter_dispatches_a_command_and_the_broker_accepts_it(broker_world, monkeypatch):
+    """A command frame is published and the broker's PUBACK makes it 'dispatched'.
+
+    Low-level adapter unit control: isolates MQTT PUBACK acceptance from the
+    gateway-owned sender fence (which is qualified separately in
+    test_f04_d43_sender_fence.py and test_f04_d44_supervised_gateway.py).
+    """
+    from iot import f04_sender_fence
+    monkeypatch.setattr(f04_sender_fence, 'authorize', lambda *a, **kw: None)
     run = broker_world['run']
     from tests.f04_broker_support import BrokerClock
     clock = BrokerClock()

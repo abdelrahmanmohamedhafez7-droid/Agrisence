@@ -34,9 +34,6 @@ import time
 
 import pytest
 
-pytest.importorskip("iot.f04_gateway_supervision", reason="experimental sender overlay required")
-pytest.importorskip("f04_d44_connected_support", reason="experimental test fixture overlay required")
-
 from f04_broker_support import BrokerClock
 from f04_test_support import NODE, record_f03_authority, telemetry_frame
 import f04_lifecycle_support as L

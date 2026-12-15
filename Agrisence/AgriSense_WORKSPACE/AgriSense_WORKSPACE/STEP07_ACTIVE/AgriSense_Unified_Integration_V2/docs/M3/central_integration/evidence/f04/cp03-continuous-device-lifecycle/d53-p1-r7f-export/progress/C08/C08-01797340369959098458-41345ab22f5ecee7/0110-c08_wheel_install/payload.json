@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 214085489,
+  "archive_payload_sha256": "074e939fd39ce5a4bb682cd6b6b6ff5ca7b91e3a592dab89f63d387be10eff73",
+  "archive_record_sha256": "20a7bd1f39c3b648754923744d96a1a29f3d9d0d7049021fb03fc7578d3cfdd5",
+  "archive_seq": 109,
+  "archive_sha256": "6c44f692dce8fd5ffd3e3df134b6cdb9c2f72d99cf40b62c32dde45eea9ddad3",
+  "filename": "nvidia_cufft-12.0.0.61-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/home/user/p1-runtime-d53/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/home/user/p1-runtime-d53/.p1-wheel-install-x6szzycy/wheelhouse",
+      "-r",
+      "/home/user/p1-runtime-d53/.p1-wheel-install-x6szzycy/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 415,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "94c188c833fc98234db6e48d2fbcc8c620195587895b1e93d3469f95c2ad7f54",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 15215394816,
+      "installation_expansion_reserve_bytes": 575292516,
+      "reserved_free_bytes": 1380598884
+    },
+    "requirement_lines": [
+      "nvidia-cufft==12.0.0.61 --hash=sha256:6c44f692dce8fd5ffd3e3df134b6cdb9c2f72d99cf40b62c32dde45eea9ddad3"
+    ],
+    "requirements_sha256": "b4f1bdef95d3a5c5011dfd7abe18eeebe7202874681b16bee2b85e58e9e978ae",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "nvidia-cufft",
+        "installed_version": "12.0.0.61",
+        "pin": "nvidia-cufft==12.0.0.61"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "nvidia-cufft==12.0.0.61",
+  "status": "PASS",
+  "wheel_index": 55
+}

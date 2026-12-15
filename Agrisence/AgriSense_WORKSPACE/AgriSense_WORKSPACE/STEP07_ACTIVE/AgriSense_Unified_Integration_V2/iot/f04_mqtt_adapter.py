@@ -33,6 +33,7 @@ from __future__ import annotations
 
 import threading
 import time
+import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from typing import Optional
@@ -133,6 +134,9 @@ class BrokerConfig:
     #: integrated runtime sets this. Historical diagnostic lanes leave it false so
     #: their established behaviour is unchanged.
     require_trusted_forwarding: bool = False
+    #: Opt-in diagnostics use only a distinct broker-isolated namespace; a
+    #: diagnostic transport never carries an effecting gateway command.
+    diagnostic_only: bool = False
 
     #: ``clean_start`` (MQTT 5 ``Clean Start``). False asks to resume; the BROKER
     #: decides, and ``session_present`` reports its decision.
@@ -153,6 +157,8 @@ class BrokerConfig:
                 f'the CP02 broker is loopback-only; refusing host {self.host!r}. A '
                 f'non-loopback listener is a deployment decision this checkpoint '
                 f'has not made')
+        if type(self.diagnostic_only) is not bool:
+            raise MqttTransportRefused('diagnostic_only must be a boolean')
         if not (1 <= int(self.port) <= 65535):
             raise MqttTransportRefused('port out of range')
 
@@ -202,8 +208,16 @@ class MqttTransport(TransportPort):
         self._lock = threading.Lock()
         self._sent: list[dict] = []
         self._closed = False
+        self._callbacks_retired = False
+        self._client_instance_id = uuid.uuid4().hex
+        self._connect_count = 0
+        self._session_continuity_lost = False
+        self._connect_guard = threading.Lock()
+        self._connect_started = False
+        self._connect_finished = threading.Event()
         self._connected = False
         self._client = None
+        self._network_owner = None
         self._protocol = None
         self._session_present = None
         self._connect_error: str | None = None
@@ -212,14 +226,66 @@ class MqttTransport(TransportPort):
         self._publish_ack_lock = threading.Lock()
         self._ack_events: dict[int, threading.Event] = {}
         self._ack_results: dict[int, object] = {}
+        self._ack_errors: dict[int, str] = {}
+        self._ack_retired: set[int] = set()
+        # One lifetime budget for Paho's shared packet-id generator. Reserve
+        # before every supported publish or subscribe invocation, including
+        # those that fail. Never reset it on a reconnect of the same client.
+        self._mid_budget_lock = threading.Lock()
+        self._mid_issuances = 0
+        self._suback_lock = threading.Lock()
+        self._suback_waiters = {}
+        self._suback_retired = set()
         self._subscribed_topics: list[str] = []
         self._suback_rejections: list[tuple[str, int]] = []
         self._negotiated = {}
+
+    def _reserve_mid_issuance(self, *, publication):
+        """Conservatively bound calls that can allocate a Paho packet id.
+
+        On the pinned client, publish, subscribe and unsubscribe share the
+        1..65535 counter; this adapter does not expose unsubscribe. Count
+        invocations, not successes: a local error may occur after allocation.
+        Reconnect retains the same client and its existing QoS1 state. This
+        does not replace or cancel that client or any in-flight publication.
+        """
+        with self._mid_budget_lock:
+            if self._mid_issuances >= 65535:
+                if publication:
+                    raise MqttPrePublishRefused('shared MID issuance budget exhausted before publish')
+                raise MqttTransportUnavailable('shared MID issuance budget exhausted before subscribe')
+            self._mid_issuances += 1
 
     # -- introspection ------------------------------------------------------ #
     @property
     def is_network_facing(self) -> bool:
         return True
+
+    @property
+    def client_instance_id(self) -> str:
+        return self._client_instance_id
+
+    @property
+    def connect_count(self) -> int:
+        return self._connect_count
+
+    @property
+    def session_continuity_lost(self) -> bool:
+        return self._session_continuity_lost
+
+    @property
+    def callbacks_retired(self) -> bool:
+        return self._callbacks_retired
+
+    @property
+    def mid_issuances(self) -> int:
+        with self._mid_budget_lock:
+            return self._mid_issuances
+
+    @property
+    def mid_budget_remaining(self) -> int:
+        with self._mid_budget_lock:
+            return max(0, 65535 - self._mid_issuances)
 
     @property
     def protocol_semantics(self) -> dict:
@@ -263,6 +329,26 @@ class MqttTransport(TransportPort):
                 f'out of it')
 
     def connect(self, *, timeout_s: float = 15.0) -> dict:
+        """One connection lifecycle per instance; never replace a live owner."""
+        with self._connect_guard:
+            if self._closed or self._connect_started:
+                raise MqttTransportUnavailable('transport connection already started or closed')
+            self._connect_started = True
+        try:
+            result = self._connect_once(timeout_s=timeout_s)
+            with self._connect_guard:
+                closed = self._closed
+            if closed:
+                # A concurrent close may have timed out; do not leave a new
+                # owner alive after this connection attempt eventually returns.
+                if self._network_owner is not None:
+                    self._network_owner.close()
+                raise MqttTransportUnavailable('transport closed during connection')
+            return result
+        finally:
+            self._connect_finished.set()
+
+    def _connect_once(self, *, timeout_s: float) -> dict:
         """Connect over TLS. Refuses to proceed without a usable TLS handshake."""
         self._refuse_unsatisfiable_forwarding('connect')
         try:
@@ -271,6 +357,17 @@ class MqttTransport(TransportPort):
             raise MqttTransportUnavailable(
                 'paho-mqtt is not installed in this environment; the adapter cannot '
                 'reach a broker and will not pretend to') from exc
+
+        # The lifetime MID bound below relies on this exact, reviewed public
+        # Paho allocation lifecycle. Do not silently apply it to another client
+        # implementation or version with different allocation/reconnect rules.
+        from pathlib import Path
+        try:
+            source_hash = _sha256(Path(mqtt.__file__).read_bytes())
+        except (OSError, TypeError, AttributeError) as exc:
+            raise MqttTransportRefused('cannot verify pinned Paho MID lifecycle') from exc
+        if source_hash != '5a3f0f73b344541828586a90f79a6beecb8e4396d8b81064bc2920c1a853618a':
+            raise MqttTransportRefused('unsupported Paho MID lifecycle source identity')
 
         import ssl
 
@@ -315,6 +412,9 @@ class MqttTransport(TransportPort):
             except Exception:                         # noqa: BLE001
                 connect_properties = None
 
+        # Bound reconnect socket establishment; the network owner is the only
+        # thread that drives the Paho public network loop after connect.
+        client.connect_timeout = 5.0
         client.on_connect = self._on_connect
         client.on_message = self._on_message
         client.on_publish = self._on_publish
@@ -343,7 +443,9 @@ class MqttTransport(TransportPort):
             raise MqttTransportUnavailable(
                 f'the broker at {self._config.host}:{self._config.port} could not be '
                 f'reached: {self._connect_error}') from exc
-        client.loop_start()
+        from iot.f04_mqtt_lifecycle import MqttNetworkOwner
+        self._network_owner = MqttNetworkOwner(client)
+        self._network_owner.start()
 
         deadline = time.monotonic() + timeout_s
         while time.monotonic() < deadline:
@@ -351,11 +453,11 @@ class MqttTransport(TransportPort):
                 break
             time.sleep(0.02)
         if self._connect_error:
-            client.loop_stop()
+            self._network_owner.close()
             raise MqttTransportRefused(
                 f'the broker refused the connection: {self._connect_error}')
         if not self._connected:
-            client.loop_stop()
+            self._network_owner.close()
             raise MqttTransportUnavailable(
                 'the broker did not complete a connection within the timeout')
         return {
@@ -374,19 +476,40 @@ class MqttTransport(TransportPort):
                 '3.1.1 this adapter does not claim session persistence at all'),
             'negotiated': dict(self._negotiated),
             'network_facing': True,
+            'client_instance_id': self._client_instance_id,
         }
 
+    def _fail_pending_pubacks(self, reason: str) -> None:
+        with self._publish_ack_lock:
+            for mid, ev in list(self._ack_events.items()):
+                self._ack_retired.add(mid)
+                self._ack_errors.setdefault(mid, reason)
+                ev.set()
+
     def _on_connect(self, client, userdata, flags, reason_code, properties=None):
+        if self._closed or self._callbacks_retired:
+            return
+        if self._connect_started and client is not self._client:
+            return
         code = int(getattr(reason_code, 'value', reason_code) or 0)
         if code != 0:
             self._connect_error = f'CONNACK reason code {code}'
             return
+        self._connect_count += 1
         self._connected = True
         session_present = getattr(flags, 'session_present', None)
         if session_present is None and isinstance(flags, dict):
             session_present = flags.get('session present')
         self._session_present = bool(session_present)
         self._protocol = self._config.protocol
+        if self._connect_count > 1 and not self._session_present:
+            # On a live reconnect, session_present=False means the broker did
+            # not resume the prior session. Retire and fail closed any pending
+            # in-flight PUBACK/SUBACK waiters rather than letting a new session
+            # falsely acknowledge pre-loss publications.
+            self._session_continuity_lost = True
+            self._fail_pending_pubacks('broker did not resume session on reconnect')
+            self._cancel_suback_waiters('broker did not resume session on reconnect')
         # Record what the TLS session actually negotiated, not what was requested.
         try:
             sock = client.socket()
@@ -400,7 +523,21 @@ class MqttTransport(TransportPort):
             self._negotiated = {}
 
     def _on_disconnect(self, client, userdata, *args):
+        if self._callbacks_retired:
+            return
+        if self._connect_started and client is not self._client:
+            return
         self._connected = False
+        if client is self._client:
+            self._cancel_suback_waiters('connection closed before SUBACK')
+
+    def _cancel_suback_waiters(self, reason: str = 'connection closed before SUBACK'):
+        with self._suback_lock:
+            for mid, waiter in self._suback_waiters.items():
+                self._suback_retired.add(mid)
+                waiter['error'] = reason
+                waiter['event'].set()
+            self._suback_waiters.clear()
 
     def subscribe(self, topic: str, *, qos: int = 1, timeout_s: float = 10.0) -> dict:
         """Subscribe and report the ACTUAL SUBACK outcome.
@@ -413,14 +550,66 @@ class MqttTransport(TransportPort):
         self._refuse_unsatisfiable_forwarding(f'subscribe {topic!r}')
         if self._client is None:
             raise MqttTransportUnavailable('not connected')
-        self._suback_wait = threading.Event()
-        self._suback_result = None
-        result, mid = self._client.subscribe(topic, qos=qos)
-        if result != 0:
-            raise MqttTransportRefused(f'subscribe failed with code {result}')
-        granted = self._wait_suback(timeout_s)
-        if granted is None:
+        if self._closed:
+            raise MqttTransportUnavailable('the MQTT transport is closed')
+        if self._connect_started and not self._connect_finished.is_set():
+            raise MqttTransportUnavailable('connection is still being established')
+        waiter = {'event': threading.Event(), 'result': None, 'error': None}
+
+        def subscribe_and_register():
+            if self._closed:
+                raise MqttTransportUnavailable('the MQTT transport is closed')
+            # The owner serializes subscription issuance. Pending waiters may
+            # concurrently time out and move into retired, but their combined
+            # count cannot grow before this call allocates a new MID. A full
+            # ambiguous/in-flight space must not issue another SUBSCRIBE.
+            with self._suback_lock:
+                if len(self._suback_retired) + len(self._suback_waiters) >= 65535:
+                    raise MqttTransportUnavailable('subscription MID space exhausted before subscribe')
+            self._reserve_mid_issuance(publication=False)
+            result, mid = self._client.subscribe(topic, qos=qos)
+            if result != 0:
+                if mid is not None:
+                    with self._suback_lock:
+                        self._suback_retired.add(mid)
+                raise MqttTransportRefused(f'subscribe failed with code {result}')
+            if mid is None:
+                raise MqttTransportUnavailable('subscribe returned no packet id')
+            # No network loop can process SUBACK until this owner call returns.
+            with self._suback_lock:
+                if self._closed:
+                    self._suback_retired.add(mid)
+                    raise MqttTransportUnavailable('transport closed during subscribe')
+                if mid in self._suback_retired or mid in self._suback_waiters:
+                    self._suback_retired.add(mid)
+                    previous = self._suback_waiters.pop(mid, None)
+                    if previous is not None:
+                        previous['error'] = 'ambiguous reused subscription MID'
+                        previous['event'].set()
+                    raise MqttTransportUnavailable('ambiguous reused subscription MID')
+                self._suback_waiters[mid] = waiter
+            return mid
+
+        from iot.f04_mqtt_lifecycle import LifecycleStopped
+        try:
+            mid = self._network_owner.call(subscribe_and_register)
+        except LifecycleStopped as exc:
+            raise MqttTransportUnavailable('network owner stopped before subscribe') from exc
+        received = waiter['event'].wait(timeout_s)
+        with self._suback_lock:
+            if self._suback_waiters.get(mid) is waiter:
+                self._suback_waiters.pop(mid)
+                if not received:
+                    # A future late ACK must never satisfy a reused MID.
+                    self._suback_retired.add(mid)
+            granted = waiter['result']
+            error = waiter['error']
+        if error:
+            raise MqttTransportUnavailable(error)
+        if not received or granted is None:
             raise MqttTransportUnavailable('no SUBACK arrived within the timeout')
+        if granted < 0:
+            raise MqttTransportUnavailable('invalid SUBACK reason')
         if granted >= 0x80:
             self._suback_rejections.append((topic, granted))
             raise MqttTransportRefused(
@@ -431,23 +620,27 @@ class MqttTransport(TransportPort):
                 'suback_is_not_reachability': True}
 
     def _on_subscribe(self, client, userdata, mid, reason_codes, properties=None):
+        if self._closed or self._callbacks_retired or client is not self._client:
+            return
         try:
             codes = list(reason_codes)
-            self._suback_result = int(getattr(codes[0], 'value', codes[0]))
+            granted = int(getattr(codes[0], 'value', codes[0]))
         except Exception:                             # noqa: BLE001
-            self._suback_result = -1
-        self._suback_wait.set()
-
-    def _wait_suback(self, timeout_s):
-        wait = getattr(self, '_suback_wait', None)
-        if wait is None or not wait.wait(timeout_s):
-            return None
-        return self._suback_result
+            granted = -1
+        with self._suback_lock:
+            waiter = self._suback_waiters.get(mid)
+            if waiter is not None and mid not in self._suback_retired:
+                waiter['result'] = granted
+                waiter['event'].set()
 
     # ------------------------------------------------------------------ #
     # Inbound
     # ------------------------------------------------------------------ #
     def _on_message(self, client, userdata, msg):
+        if self._closed or self._callbacks_retired:
+            return
+        if self._connect_started and client is not self._client:
+            return
         message = ReceivedMessage(
             topic=msg.topic,
             payload=bytes(msg.payload),
@@ -829,14 +1022,27 @@ class MqttTransport(TransportPort):
     # Outbound
     # ------------------------------------------------------------------ #
     def dispatch(self, frame: OutboundFrame, *,
-                 timeout_s: float | None = None, handoff_context=None) -> DispatchResult:
+                 timeout_s: float | None = None, handoff_context=None,
+                 _sender_adapter=None) -> DispatchResult:
         """Publish one frame and report what the BROKER did with it."""
         if self._closed:
             raise TransportUnavailable('the MQTT transport is closed')
         if self._client is None:
             raise TransportUnavailable('the MQTT transport is not connected')
+        if self._connect_started and not self._connect_finished.is_set():
+            raise TransportUnavailable('connection is still being established')
         if not isinstance(frame, OutboundFrame):
             raise MqttTransportRefused('dispatch requires an OutboundFrame')
+
+        # Direct low-level clients may not publish to the effecting namespace
+        # under a non-command label or publish a command without the gateway.
+        effecting = frame.delivery_kind == 'command' or frame.topic.startswith('agrisense/down/')
+        if effecting:
+            if self._config.diagnostic_only:
+                raise MqttTransportRefused('diagnostic transport cannot publish an effecting frame')
+        elif self._network_owner is not None:
+            if not self._config.diagnostic_only or not frame.topic.startswith('f04/diagnostic/'):
+                raise MqttTransportRefused('non-command publication requires isolated diagnostic namespace')
 
         properties = None
         expiry = frame.message_expiry_s
@@ -872,23 +1078,107 @@ class MqttTransport(TransportPort):
             except Exception as exc:
                 raise MqttPrePublishRefused('MQTT5 expiry property unavailable') from exc
 
+        if effecting:
+            from iot.f04_sender_fence import authorize
+            authorize(self, _sender_adapter, frame)
+
         event = threading.Event()
         from contextlib import nullcontext
         # The optional gateway-owned boundary orders authority changes through
         # the actual publish invocation, not through the potentially long PUBACK wait.
-        with handoff_context if handoff_context is not None else nullcontext():
+        def refresh_expiry_at_publish():
+            nonlocal expiry
+            # Queueing behind the public network loop can take arbitrarily long.
+            # Never use an expiry computed before that wait at the wire boundary.
+            if properties is not None and frame.expires_at_utc is not None:
+                try:
+                    refreshed = OutboundFrame.for_command(
+                        raw_payload=frame.raw_payload, topic=frame.topic,
+                        expires_at_utc=frame.expires_at_utc, now_utc=self._now_iso())
+                    expiry = min(expiry, refreshed.message_expiry_s)
+                    properties.MessageExpiryInterval = expiry
+                    properties.pack()
+                except Exception as exc:
+                    raise MqttPrePublishRefused('absolute expiry is invalid or expired') from exc
+
+        publish_invoked = False
+
+        def publish_and_register():
+            nonlocal publish_invoked
+            # Exclusive caller handoff: the network worker is parked until
+            # publication and ACK registration both complete. No incoming
+            # packet processing can overtake waiter registration.
+            if effecting:
+                authorize(self, _sender_adapter, frame)
+            refresh_expiry_at_publish()
+            # The network owner serializes issuance; a previous waiter may move
+            # from active to retired concurrently but cannot increase their sum.
+            # Do not invoke Paho when no MID can be correlated safely.
             with self._publish_ack_lock:
-                info = self._client.publish(frame.topic, payload=frame.raw_payload,
-                                            qos=1, retain=False, properties=properties)
-                if info.rc != 0:
-                    raise MqttTransportRefused(f'publish rejected locally with rc={info.rc}')
-                self._ack_events[info.mid] = event
+                if len(self._ack_retired) + len(self._ack_events) >= 65535:
+                    raise MqttPrePublishRefused('publication MID space exhausted before publish')
+            self._reserve_mid_issuance(publication=True)
+            publish_invoked = True
+            info = self._client.publish(frame.topic, payload=frame.raw_payload,
+                                        qos=1, retain=False, properties=properties)
+            with self._publish_ack_lock:
+                register_puback(info)
+            return info
+
+        def register_puback(info):
+            # Called under the publish ACK lock before network processing resumes.
+            # A timed-out MID is retired for this client: a late PUBACK must not
+            # complete another dispatch after Paho eventually wraps its MID space.
+            mid = info.mid
+            if info.rc != 0:
+                self._ack_retired.add(mid)
+                raise MqttTransportUnavailable(f'publish returned rc={info.rc}; transmission may be indeterminate')
+            if mid in self._ack_retired or mid in self._ack_events:
+                self._ack_retired.add(mid)
+                previous = self._ack_events.get(mid)
+                if previous is not None:
+                    self._ack_errors[mid] = 'ambiguous reused publication MID'
+                    previous.set()
+                raise MqttTransportUnavailable('ambiguous reused publication MID; transmission may be indeterminate')
+            self._ack_events[mid] = event
+
+        if self._network_owner is None:
+            # Isolated test doubles never call connect().
+            with handoff_context if handoff_context is not None else nullcontext():
+                with self._publish_ack_lock:
+                    if effecting:
+                        authorize(self, _sender_adapter, frame)
+                    refresh_expiry_at_publish()
+                    if len(self._ack_retired) + len(self._ack_events) >= 65535:
+                        raise MqttPrePublishRefused('publication MID space exhausted before publish')
+                    self._reserve_mid_issuance(publication=True)
+                    publish_invoked = True
+                    info = self._client.publish(frame.topic, payload=frame.raw_payload,
+                                                qos=1, retain=False, properties=properties)
+                    register_puback(info)
+        else:
+            # Network ownership is ready before the caller reads authority. The
+            # caller publishes exclusively while the network worker is parked.
+            from iot.f04_mqtt_lifecycle import LifecycleStopped
+            try:
+                with self._network_owner.reserve_publication() as reservation:
+                    with handoff_context if handoff_context is not None else nullcontext():
+                        info = reservation.call(publish_and_register)
+            except LifecycleStopped as exc:
+                if not publish_invoked:
+                    raise MqttPrePublishRefused(str(exc)) from exc
+                raise
 
         wait_for = 10.0 if timeout_s is None else timeout_s
         received = event.wait(wait_for)
         with self._publish_ack_lock:
             reason = self._ack_results.pop(info.mid, None)
+            error = self._ack_errors.pop(info.mid, None)
             self._ack_events.pop(info.mid, None)
+            if not received:
+                self._ack_retired.add(info.mid)
+        if error:
+            raise MqttTransportUnavailable(error + '; transmission may be indeterminate')
         if not received:
             # The broker never acknowledged. Whether the bytes left is UNKNOWN; the
             # caller must treat this as interrupted, not as a clean refusal.
@@ -913,23 +1203,66 @@ class MqttTransport(TransportPort):
                               delivered_at_utc=self._now_iso())
 
     def _on_publish(self, client, userdata, mid, *args):
+        # Live callbacks must belong to this exact Paho client; test doubles
+        # that never connect retain their existing synthetic callback path.
+        if self._closed or self._callbacks_retired:
+            return
+        if self._connect_started and client is not self._client:
+            return
         with self._publish_ack_lock:
             event = self._ack_events.get(mid)
-            if event is not None:
+            if event is not None and mid not in self._ack_retired:
                 self._ack_results[mid] = args[0] if args else None
                 event.set()
 
     # ------------------------------------------------------------------ #
     def close(self) -> None:
-        self._closed = True
-        if self._client is not None:
+        with self._connect_guard:
+            self._closed = True
+            started = self._connect_started
+        self._cancel_suback_waiters()
+        self._fail_pending_pubacks('transport closed before PUBACK')
+        deadline = time.monotonic() + 6.0
+        if started and not self._connect_finished.wait(6.0):
+            # The connect attempt may still finish later, where it must see
+            # _closed and close its owner. No replacement safety is inferred.
+            raise MqttTransportUnavailable('connection did not stop within close deadline')
+        if self._network_owner is not None:
+            self._network_owner.close(timeout=max(0.0, deadline - time.monotonic()))
+        elif self._client is not None:
             try:
                 self._client.disconnect()
                 self._client.loop_stop()
             except Exception:                         # noqa: BLE001
                 pass
+        # Retire all callbacks on this client instance once the network owner
+        # has terminated so no stale callback can fire into this or a later owner.
+        self._callbacks_retired = True
+        if self._client is not None:
+            for attr in ('on_connect', 'on_disconnect', 'on_message',
+                         'on_publish', 'on_subscribe'):
+                try:
+                    setattr(self._client, attr, None)
+                except Exception:                     # noqa: BLE001
+                    pass
         with self._lock:
             self._queue.clear()
+        from iot.f04_sender_fence import is_bound, release_after_closed
+        if is_bound(self):
+            # The public Paho socket accessor lets us close an outstanding
+            # connected socket after the exclusive network owner has stopped.
+            # This cannot retract bytes already accepted by the broker/kernel.
+            import socket
+            sock = self._client.socket()
+            if sock is not None:
+                try:
+                    sock.shutdown(socket.SHUT_RDWR)
+                except OSError:
+                    pass
+                sock.close()
+                if sock.fileno() != -1:
+                    raise MqttTransportUnavailable('sender socket did not close')
+        release_after_closed(self)
 
 
 class MqttTransportUnavailable(TransportUnavailable):

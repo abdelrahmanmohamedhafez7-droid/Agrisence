@@ -463,10 +463,15 @@ def test_G6_17_an_unknown_dispatch_outcome_is_never_retried_blindly(tmp_path):
     assert claim is not None
 
     # Make the transport's dispatch interrupt: the frame may have left the host.
+    # Use the explicitly supported non-network broker port (UnavailableTransport)
+    # so the broker single-effecting-carrier guard stays strictly enforced.
+    from iot.f04_transport import UnavailableTransport
     def _interrupt(*_a, **_k):
         raise DispatchInterrupted('simulated ambiguous transmission')
 
-    gateway._transport.dispatch = _interrupt
+    interrupted = UnavailableTransport()
+    interrupted.dispatch = _interrupt
+    gateway._transport = interrupted
     outcome = gateway.dispatch_claimed(claim, owner_token='g6-17-owner')
     assert outcome['outcome'] == 'possibly_sent', outcome
     assert outcome['retry_eligible'] is False, (

@@ -1,0 +1,28 @@
+{
+  "actual_bytes": 134899,
+  "actual_sha256": "85ece4451f492d0c13c5dd7c13a64681a86afae63a5f347908daf103ce6d2f67",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 496892,
+  "compatible_tags": [
+    "py3-none-any"
+  ],
+  "declared_bytes": 134899,
+  "dist_info": "jinja2-3.1.6.dist-info",
+  "download_attempts": 1,
+  "expected_bytes": null,
+  "expected_bytes_source": null,
+  "expected_sha256": "85ece4451f492d0c13c5dd7c13a64681a86afae63a5f347908daf103ce6d2f67",
+  "filename": "jinja2-3.1.6-py3-none-any.whl",
+  "final_url": "https://files.pythonhosted.org/packages/62/a1/3d680cbfd5f4b8f15abc1d571870c5fc3e594bb582bc3b64ea099db13e56/jinja2-3.1.6-py3-none-any.whl",
+  "metadata_name": "Jinja2",
+  "metadata_version": "3.1.6",
+  "pin": "Jinja2==3.1.6",
+  "redirect_chain": [],
+  "size_source": "HTTPS_Content-Length",
+  "source_url": "https://files.pythonhosted.org/packages/62/a1/3d680cbfd5f4b8f15abc1d571870c5fc3e594bb582bc3b64ea099db13e56/jinja2-3.1.6-py3-none-any.whl",
+  "status": "PASS",
+  "wheel_index": 32,
+  "wheel_tags": [
+    "py3-none-any"
+  ]
+}

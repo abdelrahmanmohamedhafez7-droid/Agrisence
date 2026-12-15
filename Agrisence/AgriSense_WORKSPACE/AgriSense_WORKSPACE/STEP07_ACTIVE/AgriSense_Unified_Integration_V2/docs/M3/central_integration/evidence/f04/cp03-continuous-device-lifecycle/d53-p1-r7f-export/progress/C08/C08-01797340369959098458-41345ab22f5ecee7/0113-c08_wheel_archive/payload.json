@@ -1,0 +1,28 @@
+{
+  "actual_bytes": 59544258,
+  "actual_sha256": "1aee33a5da6e1db083fe2b90082def8915f30f3248d5896bcec36a579d941bfc",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 134866646,
+  "compatible_tags": [
+    "py3-none-manylinux_2_27_x86_64"
+  ],
+  "declared_bytes": 59544258,
+  "dist_info": "nvidia_curand-10.4.0.35.dist-info",
+  "download_attempts": 1,
+  "expected_bytes": null,
+  "expected_bytes_source": null,
+  "expected_sha256": "1aee33a5da6e1db083fe2b90082def8915f30f3248d5896bcec36a579d941bfc",
+  "filename": "nvidia_curand-10.4.0.35-py3-none-manylinux_2_27_x86_64.whl",
+  "final_url": "https://files.pythonhosted.org/packages/a5/9f/be0a41ca4a4917abf5cb9ae0daff1a6060cc5de950aec0396de9f3b52bc5/nvidia_curand-10.4.0.35-py3-none-manylinux_2_27_x86_64.whl",
+  "metadata_name": "nvidia-curand",
+  "metadata_version": "10.4.0.35",
+  "pin": "nvidia-curand==10.4.0.35",
+  "redirect_chain": [],
+  "size_source": "HTTPS_Content-Length",
+  "source_url": "https://files.pythonhosted.org/packages/a5/9f/be0a41ca4a4917abf5cb9ae0daff1a6060cc5de950aec0396de9f3b52bc5/nvidia_curand-10.4.0.35-py3-none-manylinux_2_27_x86_64.whl",
+  "status": "PASS",
+  "wheel_index": 57,
+  "wheel_tags": [
+    "py3-none-manylinux_2_27_x86_64"
+  ]
+}

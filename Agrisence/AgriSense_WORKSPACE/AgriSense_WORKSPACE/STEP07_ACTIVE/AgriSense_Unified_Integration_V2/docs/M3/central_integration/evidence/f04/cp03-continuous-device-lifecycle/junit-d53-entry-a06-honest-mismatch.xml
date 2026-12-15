@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="5" skipped="0" tests="10" time="0.469" timestamp="2026-12-15T13:24:25.783399+00:00" hostname="e2b.local"><testcase classname="tests.test_f03_cp03_entry" name="test_A06_runtime_identity_is_the_qualified_one" time="0.012"><failure message="AssertionError: mandatory runtime absent">def test_A06_runtime_identity_is_the_qualified_one():
+        """A06: exact executing runtime against Central's authorized D39 evidence."""
+        from f04_a06_binding import verify_live
+&gt;       verify_live(ROOT)
+
+tests/test_f03_cp03_entry.py:876: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/f04_a06_binding.py:103: in verify_live
+    require_target(RUNTIME, BROKER)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+runtime = PosixPath('/home/user/p1-runtime-d51')
+broker = PosixPath('/home/user/p1-broker-d51')
+
+    def require_target(runtime, broker):
+        assert runtime == RUNTIME and broker == BROKER, 'unapproved runtime target'
+&gt;       assert runtime.is_dir() and broker.is_dir(), 'mandatory runtime absent'
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: mandatory runtime absent
+
+tests/f04_a06_binding.py:36: AssertionError</failure></testcase><testcase classname="tests.test_f04_d40_a06_binding" name="test_A06_N01_wrong_executing_interpreter" time="0.001"><failure message="AssertionError: Regex pattern did not match.&#10;  Expected regex: 'wrong executing interpreter'&#10;  Actual message: 'mandatory runtime absent'">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f0a9b4ffaa0&gt;
+
+    def test_A06_N01_wrong_executing_interpreter(monkeypatch):
+        monkeypatch.setattr(sys, 'executable', '/usr/bin/python3')
+&gt;       with pytest.raises(AssertionError, match='wrong executing interpreter'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'wrong executing interpreter'
+E         Actual message: 'mandatory runtime absent'
+
+tests/test_f04_d40_a06_binding.py:12: AssertionError</failure></testcase><testcase classname="tests.test_f04_d40_a06_binding" name="test_A06_N02_wrong_runtime_target" time="0.002" /><testcase classname="tests.test_f04_d40_a06_binding" name="test_A06_N03_modified_binding_manifest" time="0.007" /><testcase classname="tests.test_f04_d40_a06_binding" name="test_A06_N04_incorrect_c13_fingerprint" time="0.001" /><testcase classname="tests.test_f04_d40_a06_binding" name="test_A06_N05_incorrect_native_identity" time="0.003"><failure message="AssertionError: Regex pattern did not match.&#10;  Expected regex: 'C09 native .* identity mismatch'&#10;  Actual message: 'mandatory runtime absent'">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f0a9b4ff650&gt;
+
+    def test_A06_N05_incorrect_native_identity(monkeypatch):
+        root = Path(__file__).resolve().parent.parent
+        c09 = json.loads((root / b.EVIDENCE_RELATIVE / 'stages/C09.json').read_bytes())
+        native = b.RUNTIME / next(iter(c09['data']['native_binaries']))
+        actual = b.sha
+        monkeypatch.setattr(b, 'sha', lambda path: '0' * 64 if path == native else actual(path))
+&gt;       with pytest.raises(AssertionError, match='C09 native .* identity mismatch'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'C09 native .* identity mismatch'
+E         Actual message: 'mandatory runtime absent'
+
+tests/test_f04_d40_a06_binding.py:41: AssertionError</failure></testcase><testcase classname="tests.test_f04_d40_a06_binding" name="test_A06_N06_incorrect_broker_and_plugin_identity[broker-mosquitto-2.0.23/src/mosquitto]" time="0.001"><failure message="AssertionError: Regex pattern did not match.&#10;  Expected regex: 'broker identity mismatch'&#10;  Actual message: 'mandatory runtime absent'">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f0a9b50a8a0&gt;
+name = 'broker', relative = 'mosquitto-2.0.23/src/mosquitto'
+
+    @pytest.mark.parametrize('name,relative', [
+        ('broker', 'mosquitto-2.0.23/src/mosquitto'),
+        ('plugin', 'f04_identity_forward.so'),
+    ])
+    def test_A06_N06_incorrect_broker_and_plugin_identity(monkeypatch, name, relative):
+        actual = b.sha
+        monkeypatch.setattr(b, 'sha', lambda path: '0' * 64 if path == b.BROKER / relative else actual(path))
+&gt;       with pytest.raises(AssertionError, match=name + ' identity mismatch'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'broker identity mismatch'
+E         Actual message: 'mandatory runtime absent'
+
+tests/test_f04_d40_a06_binding.py:52: AssertionError</failure></testcase><testcase classname="tests.test_f04_d40_a06_binding" name="test_A06_N06_incorrect_broker_and_plugin_identity[plugin-f04_identity_forward.so]" time="0.001"><failure message="AssertionError: Regex pattern did not match.&#10;  Expected regex: 'plugin identity mismatch'&#10;  Actual message: 'mandatory runtime absent'">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f0a9b509220&gt;
+name = 'plugin', relative = 'f04_identity_forward.so'
+
+    @pytest.mark.parametrize('name,relative', [
+        ('broker', 'mosquitto-2.0.23/src/mosquitto'),
+        ('plugin', 'f04_identity_forward.so'),
+    ])
+    def test_A06_N06_incorrect_broker_and_plugin_identity(monkeypatch, name, relative):
+        actual = b.sha
+        monkeypatch.setattr(b, 'sha', lambda path: '0' * 64 if path == b.BROKER / relative else actual(path))
+&gt;       with pytest.raises(AssertionError, match=name + ' identity mismatch'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'plugin identity mismatch'
+E         Actual message: 'mandatory runtime absent'
+
+tests/test_f04_d40_a06_binding.py:52: AssertionError</failure></testcase><testcase classname="tests.test_f04_d40_a06_binding" name="test_A06_N07_unapproved_replacement_binding" time="0.001" /><testcase classname="tests.test_f04_d40_a06_binding" name="test_A06_N08_missing_mandatory_runtime" time="0.002" /></testsuite></testsuites>

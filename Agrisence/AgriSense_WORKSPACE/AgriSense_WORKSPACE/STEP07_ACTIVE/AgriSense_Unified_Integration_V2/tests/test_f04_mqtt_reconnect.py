@@ -135,7 +135,7 @@ def test_R7_a_broker_killed_mid_dispatch_is_interruption_not_refusal(broker_worl
     transport = MqttTransport(
         config=BrokerConfig(host='127.0.0.1', port=run.port, ca_cert=run.ca_cert,
                             certfile=run.gateway_cert, keyfile=run.gateway_key,
-                            client_id='gw-r7'),
+                            client_id='gw-r7', diagnostic_only=True),
         verifier=_verifier(clock), clock=clock)
     try:
         transport.connect()
@@ -143,9 +143,9 @@ def test_R7_a_broker_killed_mid_dispatch_is_interruption_not_refusal(broker_worl
         killed = broker_world['harness'].kill_hard()
         assert killed['killed'] is True
         time.sleep(0.4)
-        frame = OutboundFrame.for_command(
-            raw_payload=b'{"kind":"command"}', topic='agrisense/down/n',
-            expires_at_utc='2026-12-06T01:00:00Z', now_utc=clock.now_utc)
+        frame = OutboundFrame(
+            raw_payload=b'{"kind":"diagnostic-r7"}', topic='f04/diagnostic/r7',
+            delivery_kind='telemetry')
         from iot.f04_transport import TransportRefused
         with pytest.raises((TransportUnavailable, TransportRefused)) as exc:
             result = transport.dispatch(frame, timeout_s=3.0)

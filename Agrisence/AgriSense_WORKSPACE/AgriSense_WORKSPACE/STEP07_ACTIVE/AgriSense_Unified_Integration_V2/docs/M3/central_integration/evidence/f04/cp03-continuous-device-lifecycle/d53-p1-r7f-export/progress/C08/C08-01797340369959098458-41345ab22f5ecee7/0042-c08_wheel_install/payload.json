@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 22966,
+  "archive_payload_sha256": "5bfde36d44cf7c1ee3b780cc4099ded618dea5ea01b4caddbe672c6609968a65",
+  "archive_record_sha256": "4c556d3a109e3539341ae971f57086036930d6513ff82747ff7b56d2a97e9ad8",
+  "archive_seq": 41,
+  "archive_sha256": "99cbf1365633a74099f69c59bd650476b96baa5ef196fec88032b00b31ba36f7",
+  "filename": "gast-0.7.0-py3-none-any.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/home/user/p1-runtime-d53/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/home/user/p1-runtime-d53/.p1-wheel-install-pfezpw56/wheelhouse",
+      "-r",
+      "/home/user/p1-runtime-d53/.p1-wheel-install-pfezpw56/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 344,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "0416a01c08be9a96cc7f40e8a4e3e9f3e762019d26b8a274bd30ee8c07517c12",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 17087381504,
+      "installation_expansion_reserve_bytes": 217204,
+      "reserved_free_bytes": 805523572
+    },
+    "requirement_lines": [
+      "gast==0.7.0 --hash=sha256:99cbf1365633a74099f69c59bd650476b96baa5ef196fec88032b00b31ba36f7"
+    ],
+    "requirements_sha256": "2157d59cc45d93aaced3e3570e0f4b18bad7440a15b41c8472021927f03626cd",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "gast",
+        "installed_version": "0.7.0",
+        "pin": "gast==0.7.0"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "gast==0.7.0",
+  "status": "PASS",
+  "wheel_index": 21
+}

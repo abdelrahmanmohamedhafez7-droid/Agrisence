@@ -46,7 +46,10 @@ def _drain(device, received, seconds=1):
         time.sleep(0.05)
 
 
-def test_TTL_T01_broker_delivers_remaining_expiry(ttl_world):
+def test_TTL_T01_broker_delivers_remaining_expiry(ttl_world, monkeypatch):
+    # Isolated low-level TTL wire control; gateway sender fence is qualified separately.
+    from iot import f04_sender_fence
+    monkeypatch.setattr(f04_sender_fence, 'authorize', lambda *a, **kw: None)
     transport, device, clock, received = ttl_world
     frame = _frame(clock)
     assert frame.message_expiry_s == 600
@@ -108,11 +111,65 @@ def test_TTL_T04_mqtt311_refuses_expiry_before_publish(ttl_world, monkeypatch):
     assert not calls
 
 
-def test_TTL_non_command_can_be_published_without_expiry(ttl_world):
-    transport, device, _, received = ttl_world
-    frame = OutboundFrame(raw_payload=b'diagnostic', topic='agrisense/down/n',
-                          delivery_kind='telemetry')
-    assert transport.dispatch(frame).outcome == 'dispatched'
-    _drain(device, received)
-    assert received and received[0].payload == b'diagnostic'
-    assert not hasattr(received[0].properties, 'MessageExpiryInterval')
+def test_TTL_non_command_can_be_published_without_expiry(tmp_path):
+    import os
+    import signal
+    from pathlib import Path
+    from scripts.f04_broker.broker_harness import BrokerHarness
+
+    harness = BrokerHarness(
+        directory=tmp_path / 'broker',
+        devices=[('d1', 'device-one'), ('diag', 'f04-diagnostic')],
+        node_for=lambda d: 'n' if d == 'd1' else 'diagnostic-only',
+    )
+    run = harness.start()
+    watcher = None
+    transport = None
+    try:
+        acl = Path(run.acl_path)
+        text = acl.read_text()
+        original = (
+            'user f04-diagnostic\n'
+            'topic write agrisense/up/diagnostic-only\n'
+            'topic read agrisense/down/diagnostic-only\n'
+        )
+        assert original in text
+        acl.write_text(
+            text.replace(original, '')
+            + '\nuser f04-diagnostic\ntopic readwrite f04/diagnostic/#\n'
+            + 'topic deny write agrisense/down/#\n'
+        )
+        os.kill(harness._proc.pid, signal.SIGHUP)
+        end = time.monotonic() + 8
+        while 'Reloading config' not in Path(run.log_path).read_text() and time.monotonic() < end:
+            time.sleep(0.02)
+        assert 'Reloading config' in Path(run.log_path).read_text()
+        clock = BrokerClock()
+        transport = MqttTransport(config=BrokerConfig(
+            host='127.0.0.1', port=run.port, ca_cert=run.ca_cert,
+            certfile=run.device_certs['diag'], keyfile=run.device_keys['diag'],
+            client_id='ttl01-diag-gw', diagnostic_only=True),
+            verifier=_verifier(clock), clock=clock)
+        watcher = client_connect(run, device_cert=run.device_certs['diag'],
+                                 device_key=run.device_keys['diag'],
+                                 client_id='ttl01-diag-watcher')
+        received = []
+        watcher.on_message = lambda _c, _u, msg: received.append(msg)
+        subscribed = threading.Event()
+        watcher.on_subscribe = lambda *_args: subscribed.set()
+        watcher.subscribe('f04/diagnostic/ttl', qos=1)
+        assert subscribed.wait(5), 'diagnostic subscription not acknowledged'
+        transport.connect()
+        frame = OutboundFrame(raw_payload=b'diagnostic', topic='f04/diagnostic/ttl',
+                              delivery_kind='telemetry')
+        assert transport.dispatch(frame).outcome == 'dispatched'
+        _drain(watcher, received)
+        assert received and received[0].payload == b'diagnostic'
+        assert not hasattr(received[0].properties, 'MessageExpiryInterval')
+    finally:
+        if watcher is not None:
+            watcher.disconnect()
+            watcher.loop_stop()
+        if transport is not None:
+            transport.close()
+        harness.stop()

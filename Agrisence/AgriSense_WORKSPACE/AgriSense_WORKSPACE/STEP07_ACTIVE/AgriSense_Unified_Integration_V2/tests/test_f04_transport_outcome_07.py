@@ -55,12 +55,16 @@ def test_actual_mqtt_handoff_interruption_is_uncertain(trusted_broker_world,tmp_
             expires_at=_iso(clock()+timedelta(hours=1)))).command
         claim=f03_outbox.claim_specific(ledger,command.command_id,1,owner_token='worker',now_utc=_iso(clock()))
         if failure=='after_broker_acceptance':
-            original=transport.dispatch
-            def lost(frame):
-                result=original(frame)
+            # The supported gateway deliberately calls the class method to
+            # prevent instance-level dispatch replacement. Inject at that real
+            # handoff instead, retaining the actual broker/PUBACK observation.
+            from iot.f04_mqtt_adapter import MqttTransport
+            original=MqttTransport.dispatch
+            def lost(instance,frame,**kwargs):
+                result=original(instance,frame,**kwargs)
                 assert result.outcome=='dispatched'
                 raise RuntimeError('lost local response after PUBACK')
-            monkeypatch.setattr(transport,'dispatch',lost)
+            monkeypatch.setattr(MqttTransport,'dispatch',lost)
         else:
             original=f03_outbox._record_decision
             def persistence(*args,**kw):
@@ -106,10 +110,14 @@ def test_broker_denial_is_not_reported_as_acceptance(trusted_broker_world):
     from f04_broker_support import journal_for
     from iot.f04_transport import OutboundFrame
     run=trusted_broker_world['run']; clock=L.clock(); verifier=L.verifier_for(run,clock)
-    transport=L.transport(run,clock,verifier,client_id='outcome-acl-denial')
+    from iot.f04_mqtt_adapter import BrokerConfig, MqttTransport
+    transport=MqttTransport(config=BrokerConfig(host=run.host,port=run.port,ca_cert=run.ca_cert,
+        certfile=run.gateway_cert,keyfile=run.gateway_key,client_id='outcome-acl-denial',
+        trusted_prefix=L.TRUSTED,require_trusted_forwarding=True,diagnostic_only=True),
+        verifier=verifier,clock=clock)
     try:
         transport.connect()
-        frame=OutboundFrame(raw_payload=b'harmless-denied-probe',topic=L.TRUSTED+'forbidden',delivery_kind='telemetry')
+        frame=OutboundFrame(raw_payload=b'harmless-denied-probe',topic='f04/diagnostic/forbidden',delivery_kind='telemetry')
         from iot.f04_mqtt_adapter import MqttTransportUnavailable
         with pytest.raises(MqttTransportUnavailable,match='PUBACK'):
             transport.dispatch(frame,timeout_s=8)

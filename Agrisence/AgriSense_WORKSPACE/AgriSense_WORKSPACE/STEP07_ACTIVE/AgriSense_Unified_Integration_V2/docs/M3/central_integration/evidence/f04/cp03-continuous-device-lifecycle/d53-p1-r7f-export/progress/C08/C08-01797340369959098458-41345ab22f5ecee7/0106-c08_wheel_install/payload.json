@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 2243632,
+  "archive_payload_sha256": "05c26d3dc490394db1c0cddaa1c34e7ab19bccc16abc2dd8c4c60d703174f1fe",
+  "archive_record_sha256": "488894a40955a74724b9ffc92be7b34b12c54c9afb88abe0b0459502c6e4f3e2",
+  "archive_seq": 105,
+  "archive_sha256": "7f82250d7782aa23b6cfe765ecc7db554bd3c2870c43f3d1821f1d18aebf0548",
+  "filename": "nvidia_cuda_runtime-13.0.96-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/home/user/p1-runtime-d53/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/home/user/p1-runtime-d53/.p1-wheel-install-ht18_eqb/wheelhouse",
+      "-r",
+      "/home/user/p1-runtime-d53/.p1-wheel-install-ht18_eqb/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 432,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "1b66441e985506d45f702aa9180c3288324127ed9679fd09b18ab1bb1dd673b2",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 15928610816,
+      "installation_expansion_reserve_bytes": 14503714,
+      "reserved_free_bytes": 819810082
+    },
+    "requirement_lines": [
+      "nvidia-cuda-runtime==13.0.96 --hash=sha256:7f82250d7782aa23b6cfe765ecc7db554bd3c2870c43f3d1821f1d18aebf0548"
+    ],
+    "requirements_sha256": "0092791b298e2e95dc3c817be35696d5b2e3a865e20297bb69ed9ed28f70a06e",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "nvidia-cuda-runtime",
+        "installed_version": "13.0.96",
+        "pin": "nvidia-cuda-runtime==13.0.96"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "nvidia-cuda-runtime==13.0.96",
+  "status": "PASS",
+  "wheel_index": 53
+}

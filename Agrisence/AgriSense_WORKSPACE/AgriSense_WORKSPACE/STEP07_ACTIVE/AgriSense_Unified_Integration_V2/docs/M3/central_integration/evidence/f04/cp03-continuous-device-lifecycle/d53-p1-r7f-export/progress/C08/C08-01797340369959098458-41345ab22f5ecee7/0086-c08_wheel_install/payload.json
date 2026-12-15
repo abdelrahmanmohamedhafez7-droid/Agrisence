@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 9979,
+  "archive_payload_sha256": "77dfd3ef684d30abc5d574a06de44f816cb82697a0ee33f6594e871317ac6a2c",
+  "archive_record_sha256": "867e7e98705fc639ac0e5caaa216b13fe59faee9916a959e87e3642ac6b6d9d3",
+  "archive_seq": 85,
+  "archive_sha256": "84008a41e51615a49fc9966191ff91509e3c40b939176e643fd50a5c2196b8f8",
+  "filename": "mdurl-0.1.2-py3-none-any.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/home/user/p1-runtime-d53/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/home/user/p1-runtime-d53/.p1-wheel-install-o8elhnge/wheelhouse",
+      "-r",
+      "/home/user/p1-runtime-d53/.p1-wheel-install-o8elhnge/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 347,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "a8a9c21f4a54f3ec31cc3c3cdb9c1a835cbaaa1ee468d4f4569c6194d2bd6ec6",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 16903479296,
+      "installation_expansion_reserve_bytes": 46616,
+      "reserved_free_bytes": 805352984
+    },
+    "requirement_lines": [
+      "mdurl==0.1.2 --hash=sha256:84008a41e51615a49fc9966191ff91509e3c40b939176e643fd50a5c2196b8f8"
+    ],
+    "requirements_sha256": "4b34e5e2afaa7c00a14f5a31bd835716b20c742f8562e3d9ae3f07c030e342e1",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "mdurl",
+        "installed_version": "0.1.2",
+        "pin": "mdurl==0.1.2"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "mdurl==0.1.2",
+  "status": "PASS",
+  "wheel_index": 43
+}

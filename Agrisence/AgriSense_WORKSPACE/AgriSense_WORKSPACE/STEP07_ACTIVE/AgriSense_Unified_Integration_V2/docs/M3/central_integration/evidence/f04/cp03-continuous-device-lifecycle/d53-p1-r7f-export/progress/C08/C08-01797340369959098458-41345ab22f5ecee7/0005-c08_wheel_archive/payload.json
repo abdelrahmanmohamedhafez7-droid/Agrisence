@@ -1,0 +1,28 @@
+{
+  "actual_bytes": 13427,
+  "actual_sha256": "f072f4d804ea359e4eaf198b1af7a8b0943881a87f31bb764f8bf219bb9419e0",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 36347,
+  "compatible_tags": [
+    "py3-none-any"
+  ],
+  "declared_bytes": 13427,
+  "dist_info": "annotated_types-0.8.0.dist-info",
+  "download_attempts": 1,
+  "expected_bytes": null,
+  "expected_bytes_source": null,
+  "expected_sha256": "f072f4d804ea359e4eaf198b1af7a8b0943881a87f31bb764f8bf219bb9419e0",
+  "filename": "annotated_types-0.8.0-py3-none-any.whl",
+  "final_url": "https://files.pythonhosted.org/packages/99/91/8acff4f5e50511b911bbccb72b8628a49c68ce14148cd9f6431094859a90/annotated_types-0.8.0-py3-none-any.whl",
+  "metadata_name": "annotated-types",
+  "metadata_version": "0.8.0",
+  "pin": "annotated-types==0.8.0",
+  "redirect_chain": [],
+  "size_source": "HTTPS_Content-Length",
+  "source_url": "https://files.pythonhosted.org/packages/99/91/8acff4f5e50511b911bbccb72b8628a49c68ce14148cd9f6431094859a90/annotated_types-0.8.0-py3-none-any.whl",
+  "status": "PASS",
+  "wheel_index": 3,
+  "wheel_tags": [
+    "py3-none-any"
+  ]
+}
