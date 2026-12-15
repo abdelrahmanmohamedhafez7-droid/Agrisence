@@ -38,7 +38,8 @@ def test_cp04_causal_campaign_has_at_least_five_mutants():
     ids = [m['mutant_id'] for m in causal.MUTANTS]
     assert len(ids) == len(set(ids))
     categories = ' '.join(ids)
-    for token in ('INTEGRITY', 'SCHEMA', 'REVOCATION', 'HISTORY_TENANT_SCOPE',
+    for token in ('SHA256', 'MANIFEST_BACKUP_ID', 'SCHEMA_DESTINATION',
+                  'REVOCATION_RESTORE', 'HISTORY_TENANT_SCOPE',
                   'HISTORY_DIGEST', 'AUDIT'):
         assert token in categories, token
     for m in causal.MUTANTS:
