@@ -1,0 +1,2003 @@
+{
+  "a6_adoption": {
+    "a6_int_01_status": "OPEN_BLOCKING_APPLICABLE_REUSE",
+    "actual_cp03_artifact_reconciliation": {
+      "a6_int_01_status": "OPEN_BLOCKING_APPLICABLE_REUSE",
+      "artifact_kinds": [
+        "cp03_family_case_records",
+        "cp03_constraint_control_records",
+        "cp03_concurrency_crash_control_records",
+        "cp03_causal_campaign_record",
+        "cp03_runner_result_json",
+        "cp03_junit_xml"
+      ],
+      "b23_specific_negative_cause": "NOT_ESTABLISHED",
+      "constraint_failed_predicates": [],
+      "constraint_group_counts": {
+        "cp02_candidate_fixture": 24,
+        "f02_iot": 13,
+        "f03_command_ledger": 10,
+        "greenhouse_store": 6
+      },
+      "constraint_notes": [],
+      "constraint_passed": true,
+      "constraint_population": 53,
+      "control": "a6_int_01_reconcile_actual_cp03_artifacts",
+      "family_failed_predicates": [],
+      "family_group_counts": {
+        "family": 4
+      },
+      "family_notes": [],
+      "family_passed": true,
+      "family_population": 4,
+      "global_closure_claimed": false
+    },
+    "applicability_summary": {
+      "P1": {
+        "applicable_kinds": [
+          "cp03_family_case_records",
+          "cp03_constraint_control_records",
+          "cp03_concurrency_crash_control_records",
+          "cp03_causal_campaign_record",
+          "cp03_runner_result_json",
+          "cp03_junit_xml"
+        ],
+        "not_applicable_kinds": [],
+        "title": "Authorized test-local exceptions only."
+      },
+      "P2": {
+        "applicable_kinds": [
+          "cp03_family_case_records",
+          "cp03_constraint_control_records",
+          "cp03_concurrency_crash_control_records",
+          "cp03_causal_campaign_record",
+          "cp03_runner_result_json",
+          "cp03_junit_xml"
+        ],
+        "not_applicable_kinds": [],
+        "title": "Every authoritative open failure fails."
+      },
+      "P3": {
+        "applicable_kinds": [
+          "cp03_family_case_records",
+          "cp03_constraint_control_records",
+          "cp03_concurrency_crash_control_records",
+          "cp03_causal_campaign_record",
+          "cp03_runner_result_json",
+          "cp03_junit_xml"
+        ],
+        "not_applicable_kinds": [],
+        "title": "Missing authoritative attestations fail."
+      },
+      "P4": {
+        "applicable_kinds": [
+          "cp03_family_case_records",
+          "cp03_constraint_control_records",
+          "cp03_concurrency_crash_control_records",
+          "cp03_causal_campaign_record",
+          "cp03_runner_result_json",
+          "cp03_junit_xml"
+        ],
+        "not_applicable_kinds": [],
+        "title": "Exact identity and outcome correspondence."
+      },
+      "P5": {
+        "applicable_kinds": [
+          "cp03_family_case_records",
+          "cp03_constraint_control_records",
+          "cp03_concurrency_crash_control_records",
+          "cp03_causal_campaign_record",
+          "cp03_runner_result_json",
+          "cp03_junit_xml"
+        ],
+        "not_applicable_kinds": [],
+        "title": "Duplicate, contradictory, malformed and unmatched records fail."
+      },
+      "P6": {
+        "applicable_kinds": [
+          "cp03_family_case_records",
+          "cp03_constraint_control_records",
+          "cp03_concurrency_crash_control_records",
+          "cp03_causal_campaign_record",
+          "cp03_runner_result_json",
+          "cp03_junit_xml"
+        ],
+        "not_applicable_kinds": [],
+        "title": "Every material invalid record affects the verdict."
+      },
+      "P7": {
+        "applicable_kinds": [
+          "cp03_family_case_records",
+          "cp03_constraint_control_records",
+          "cp03_concurrency_crash_control_records",
+          "cp03_causal_campaign_record",
+          "cp03_runner_result_json",
+          "cp03_junit_xml"
+        ],
+        "not_applicable_kinds": [],
+        "title": "Parent/child attribution and population conservation."
+      }
+    },
+    "b23_specific_negative_cause": "NOT_ESTABLISHED",
+    "global_closure_claimed": false
+  },
+  "causal": {
+    "all_detected": true,
+    "all_restored": true,
+    "campaign": "cp03_storage_causal_mutations",
+    "mutant_committed": false,
+    "mutant_count": 9,
+    "mutants": [
+      {
+        "description": "FK enforcement precondition removed from the connection guard: migrate() runs on a connection with foreign_keys OFF",
+        "discriminating_test": "test_cp03_m1_fk_precondition_required",
+        "expected_detection_reason": "migration proceeded with foreign key enforcement disabled",
+        "mutant_committed": false,
+        "mutant_distinguishable_unrelated_error": false,
+        "mutant_exit": 1,
+        "mutant_id": "M1_FK_PRECONDITION_REMOVED",
+        "mutant_output": "== FAILURES ===================================\n____________________ test_cp03_m1_fk_precondition_required _____________________\n\n    def test_cp03_m1_fk_precondition_required():\n        subject = subj.build_subject(iface.SCHEMA_CP02_FIXTURE)\n        try:\n            conn = sqlite3.connect(str(subject['db_path']), isolation_level=None)\n            try:\n                conn.execute('PRAGMA foreign_keys=OFF')\n>               with pytest.raises(iface.SchemaShapeError):\nE               Failed: DID NOT RAISE SchemaShapeError\n\ntests/parallel/p5_storage_auth/test_cp03_causal_subject.py:28: Failed\n=========================== short test summary info ============================\nFAILED tests/parallel/p5_storage_auth/test_cp03_causal_subject.py::test_cp03_m1_fk_precondition_required\n1 failed in 0.09s",
+        "mutated_paths": [
+          "scripts/parallel/p5_storage_auth/cp03_migration.py"
+        ],
+        "pristine_exit": 0,
+        "pristine_output": ".                                                                        [100%]\n1 passed in 0.07s",
+        "rebuilt_exit": 0,
+        "rebuilt_matches_pristine": true,
+        "rebuilt_output": ".                                                                        [100%]\n1 passed in 0.06s",
+        "restored_identity": {
+          "pristine_tree_sha256": "95ff7dc219d5d2a4be49995d89fbbc79b0c836e5252a5ab63e11343f3b8956db",
+          "rebuilt_matches_pristine": true
+        },
+        "target_relative": "scripts/parallel/p5_storage_auth/cp03_migration.py"
+      },
+      {
+        "description": "rollback handler removed from the migration engine: an injected failure leaves the transaction open and state dirty",
+        "discriminating_test": "test_cp03_m2_fault_rolls_back_and_releases_transaction",
+        "expected_detection_reason": "fault-injected migration did not roll back its transaction",
+        "mutant_committed": false,
+        "mutant_distinguishable_unrelated_error": false,
+        "mutant_exit": 1,
+        "mutant_id": "M2_TRANSACTION_ROLLBACK_REMOVED",
+        "mutant_output": "action():\n        subject = subj.build_subject(iface.SCHEMA_F02_IOT)\n        try:\n            conn = _open(subject['db_path'])\n            try:\n                before = mig.snapshot_state(conn)\n                with pytest.raises(iface.FaultInjectedError):\n                    mig.migrate(conn, fail_at='after_marker')\n>               assert conn.in_transaction is False\nE               assert True is False\nE                +  where True = <sqlite3.Connection object at 0x7f77a8c5fd30>.in_transaction\n\ntests/parallel/p5_storage_auth/test_cp03_causal_subject.py:46: AssertionError\n=========================== short test summary info ============================\nFAILED tests/parallel/p5_storage_auth/test_cp03_causal_subject.py::test_cp03_m2_fault_rolls_back_and_releases_transaction\n1 failed in 0.27s",
+        "mutated_paths": [
+          "scripts/parallel/p5_storage_auth/cp03_migration.py"
+        ],
+        "pristine_exit": 0,
+        "pristine_output": ".                                                                        [100%]\n1 passed in 0.28s",
+        "rebuilt_exit": 0,
+        "rebuilt_matches_pristine": true,
+        "rebuilt_output": ".                                                                        [100%]\n1 passed in 0.30s",
+        "restored_identity": {
+          "pristine_tree_sha256": "95ff7dc219d5d2a4be49995d89fbbc79b0c836e5252a5ab63e11343f3b8956db",
+          "rebuilt_matches_pristine": true
+        },
+        "target_relative": "scripts/parallel/p5_storage_auth/cp03_migration.py"
+      },
+      {
+        "description": "legacy vent classification rule neutered: every vent_v1 operation is treated as already windowed, so the non-terminal legacy operation is never reconciled",
+        "discriminating_test": "test_cp03_m3_windowed_identity_reconciled",
+        "expected_detection_reason": "blocked legacy operation silently omitted from reconciliation",
+        "mutant_committed": false,
+        "mutant_distinguishable_unrelated_error": false,
+        "mutant_exit": 1,
+        "mutant_id": "M3_WINDOWED_IDENTITY_RULE_NEUTERED",
+        "mutant_output": "open(subject['db_path'])\n            try:\n                record = mig.migrate(conn)\n                rows = conn.execute(\n                    'SELECT operation_id, reason FROM vent_legacy_reconciliation '\n                    'ORDER BY operation_id').fetchall()\n>               assert [r[0] for r in rows] == ['vent-op-fx-c3']\nE               AssertionError: assert [] == ['vent-op-fx-c3']\nE                 \nE                 Right contains one more item: 'vent-op-fx-c3'\nE                 Use -v to get more diff\n\ntests/parallel/p5_storage_auth/test_cp03_causal_subject.py:64: AssertionError\n=========================== short test summary info ============================\nFAILED tests/parallel/p5_storage_auth/test_cp03_causal_subject.py::test_cp03_m3_windowed_identity_reconciled\n1 failed in 0.08s",
+        "mutated_paths": [
+          "scripts/parallel/p5_storage_auth/cp03_migration.py"
+        ],
+        "pristine_exit": 0,
+        "pristine_output": ".                                                                        [100%]\n1 passed in 0.09s",
+        "rebuilt_exit": 0,
+        "rebuilt_matches_pristine": true,
+        "rebuilt_output": ".                                                                        [100%]\n1 passed in 0.09s",
+        "restored_identity": {
+          "pristine_tree_sha256": "95ff7dc219d5d2a4be49995d89fbbc79b0c836e5252a5ab63e11343f3b8956db",
+          "rebuilt_matches_pristine": true
+        },
+        "target_relative": "scripts/parallel/p5_storage_auth/cp03_migration.py"
+      },
+      {
+        "description": "composite crop foreign key removed from the rebuilt c02_membership table: nested crop scope is no longer enforced",
+        "discriminating_test": "test_cp03_m4_cp02_membership_nested_crop_fk_enforced",
+        "expected_detection_reason": "rebuild without the composite crop foreign key not refused",
+        "mutant_committed": false,
+        "mutant_distinguishable_unrelated_error": false,
+        "mutant_exit": 1,
+        "mutant_id": "M4_CP02_CROP_FK_REMOVED",
+        "mutant_output": "============ FAILURES ===================================\n_____________ test_cp03_m4_cp02_membership_nested_crop_fk_enforced _____________\n\n    def test_cp03_m4_cp02_membership_nested_crop_fk_enforced():\n        subject = subj.build_subject(iface.SCHEMA_CP02_FIXTURE)\n        try:\n            conn = _open(subject['db_path'])\n            try:\n                mig.migrate(conn)\n>               with pytest.raises(sqlite3.IntegrityError, match='FOREIGN KEY'):\nE               Failed: DID NOT RAISE IntegrityError\n\ntests/parallel/p5_storage_auth/test_cp03_causal_subject.py:79: Failed\n=========================== short test summary info ============================\nFAILED tests/parallel/p5_storage_auth/test_cp03_causal_subject.py::test_cp03_m4_cp02_membership_nested_crop_fk_enforced\n1 failed in 0.08s",
+        "mutated_paths": [
+          "scripts/parallel/p5_storage_auth/cp03_migration.py"
+        ],
+        "pristine_exit": 0,
+        "pristine_output": ".                                                                        [100%]\n1 passed in 0.09s",
+        "rebuilt_exit": 0,
+        "rebuilt_matches_pristine": true,
+        "rebuilt_output": ".                                                                        [100%]\n1 passed in 0.08s",
+        "restored_identity": {
+          "pristine_tree_sha256": "95ff7dc219d5d2a4be49995d89fbbc79b0c836e5252a5ab63e11343f3b8956db",
+          "rebuilt_matches_pristine": true
+        },
+        "target_relative": "scripts/parallel/p5_storage_auth/cp03_migration.py"
+      },
+      {
+        "description": "partial unique index on active membership level made non-unique: duplicate active membership at the same level accepted",
+        "discriminating_test": "test_cp03_m5_cp02_active_level_uniqueness_enforced",
+        "expected_detection_reason": "duplicate active membership accepted at the same scope level",
+        "mutant_committed": false,
+        "mutant_distinguishable_unrelated_error": false,
+        "mutant_exit": 1,
+        "mutant_id": "M5_CP02_ACTIVE_LEVEL_UNIQUENESS_REMOVED",
+        "mutant_output": "== FAILURES ===================================\n______________ test_cp03_m5_cp02_active_level_uniqueness_enforced ______________\n\n    def test_cp03_m5_cp02_active_level_uniqueness_enforced():\n        subject = subj.build_subject(iface.SCHEMA_CP02_FIXTURE)\n        try:\n            conn = _open(subject['db_path'])\n            try:\n                mig.migrate(conn)\n>               with pytest.raises(sqlite3.IntegrityError, match='UNIQUE constraint failed'):\nE               Failed: DID NOT RAISE IntegrityError\n\ntests/parallel/p5_storage_auth/test_cp03_causal_subject.py:100: Failed\n=========================== short test summary info ============================\nFAILED tests/parallel/p5_storage_auth/test_cp03_causal_subject.py::test_cp03_m5_cp02_active_level_uniqueness_enforced\n1 failed in 0.10s",
+        "mutated_paths": [
+          "scripts/parallel/p5_storage_auth/cp03_migration.py"
+        ],
+        "pristine_exit": 0,
+        "pristine_output": ".                                                                        [100%]\n1 passed in 0.11s",
+        "rebuilt_exit": 0,
+        "rebuilt_matches_pristine": true,
+        "rebuilt_output": ".                                                                        [100%]\n1 passed in 0.08s",
+        "restored_identity": {
+          "pristine_tree_sha256": "95ff7dc219d5d2a4be49995d89fbbc79b0c836e5252a5ab63e11343f3b8956db",
+          "rebuilt_matches_pristine": true
+        },
+        "target_relative": "scripts/parallel/p5_storage_auth/cp03_migration.py"
+      },
+      {
+        "description": "legacy light_samples projection conservation check removed: a tampered after-snapshot passes conservation",
+        "discriminating_test": "test_cp03_m6_conservation_detects_light_projection_tamper",
+        "expected_detection_reason": "tampered light projection not flagged by conservation",
+        "mutant_committed": false,
+        "mutant_distinguishable_unrelated_error": false,
+        "mutant_exit": 1,
+        "mutant_id": "M6_LIGHT_PROJECTION_CONSERVATION_REMOVED",
+        "mutant_output": "            rows = tampered['rows']['light_samples']\n            rows[0][4] = '{\"synthetic\":true,\"v\":99}'\n            result = conservation.verify_migration(\n                before, tampered, source=record['source'],\n                plan_result=record['plan_result'],\n                applied_at_utc=iface.DEFAULT_APPLIED_AT_UTC)\n>           assert 'legacy light_samples projection mismatch' in result['problems']\nE           AssertionError: assert 'legacy light_samples projection mismatch' in []\n\ntests/parallel/p5_storage_auth/test_cp03_causal_subject.py:131: AssertionError\n=========================== short test summary info ============================\nFAILED tests/parallel/p5_storage_auth/test_cp03_causal_subject.py::test_cp03_m6_conservation_detects_light_projection_tamper\n1 failed in 0.10s",
+        "mutated_paths": [
+          "scripts/parallel/p5_storage_auth/cp03_conservation.py"
+        ],
+        "pristine_exit": 0,
+        "pristine_output": ".                                                                        [100%]\n1 passed in 0.09s",
+        "rebuilt_exit": 0,
+        "rebuilt_matches_pristine": true,
+        "rebuilt_output": ".                                                                        [100%]\n1 passed in 0.10s",
+        "restored_identity": {
+          "pristine_tree_sha256": "95ff7dc219d5d2a4be49995d89fbbc79b0c836e5252a5ab63e11343f3b8956db",
+          "rebuilt_matches_pristine": true
+        },
+        "target_relative": "scripts/parallel/p5_storage_auth/cp03_conservation.py"
+      },
+      {
+        "description": "membership status CHECK constraint removed from the rebuilt c02_membership table: an invalid status is accepted",
+        "discriminating_test": "test_cp03_m7_cp02_membership_status_check_enforced",
+        "expected_detection_reason": "invalid membership status accepted after rebuild",
+        "mutant_committed": false,
+        "mutant_distinguishable_unrelated_error": false,
+        "mutant_exit": 1,
+        "mutant_id": "M7_CP02_STATUS_CHECK_REMOVED",
+        "mutant_output": "=== FAILURES ===================================\n______________ test_cp03_m7_cp02_membership_status_check_enforced ______________\n\n    def test_cp03_m7_cp02_membership_status_check_enforced():\n        subject = subj.build_subject(iface.SCHEMA_CP02_FIXTURE)\n        try:\n            conn = _open(subject['db_path'])\n            try:\n                mig.migrate(conn)\n>               with pytest.raises(sqlite3.IntegrityError, match='CHECK constraint failed'):\nE               Failed: DID NOT RAISE IntegrityError\n\ntests/parallel/p5_storage_auth/test_cp03_causal_subject.py:143: Failed\n=========================== short test summary info ============================\nFAILED tests/parallel/p5_storage_auth/test_cp03_causal_subject.py::test_cp03_m7_cp02_membership_status_check_enforced\n1 failed in 0.09s",
+        "mutated_paths": [
+          "scripts/parallel/p5_storage_auth/cp03_migration.py"
+        ],
+        "pristine_exit": 0,
+        "pristine_output": ".                                                                        [100%]\n1 passed in 0.09s",
+        "rebuilt_exit": 0,
+        "rebuilt_matches_pristine": true,
+        "rebuilt_output": ".                                                                        [100%]\n1 passed in 0.09s",
+        "restored_identity": {
+          "pristine_tree_sha256": "95ff7dc219d5d2a4be49995d89fbbc79b0c836e5252a5ab63e11343f3b8956db",
+          "rebuilt_matches_pristine": true
+        },
+        "target_relative": "scripts/parallel/p5_storage_auth/cp03_migration.py"
+      },
+      {
+        "description": "future-version guard neutered: a GreenhouseStore database declaring user_version=3 is accepted and modified instead of being refused as incompatible",
+        "discriminating_test": "test_cp03_m8_incompatible_future_version_refused",
+        "expected_detection_reason": "unknown future schema version opened and modified",
+        "mutant_committed": false,
+        "mutant_distinguishable_unrelated_error": false,
+        "mutant_exit": 1,
+        "mutant_id": "M8_FUTURE_VERSION_REFUSAL_REMOVED",
+        "mutant_output": "rsion owns the version).\n        if {'vent_simulation_operations', 'vent_simulation_states',\n                'light_samples'} <= tables:\n            # CP03 M8: future-version guard removed\n            if False:\n                raise IncompatibleSchemaVersion('unreachable')\n            if uv not in (0, 1, 2):\n>               raise UnknownSchemaError(f'unknown greenhouse user_version {uv}')\nE               scripts.parallel.p5_storage_auth.cp03_interface.UnknownSchemaError: unknown greenhouse user_version 3\n\nscripts/parallel/p5_storage_auth/cp03_migration.py:344: UnknownSchemaError\n=========================== short test summary info ============================\nFAILED tests/parallel/p5_storage_auth/test_cp03_causal_subject.py::test_cp03_m8_incompatible_future_version_refused\n1 failed in 0.07s",
+        "mutated_paths": [
+          "scripts/parallel/p5_storage_auth/cp03_migration.py"
+        ],
+        "pristine_exit": 0,
+        "pristine_output": ".                                                                        [100%]\n1 passed in 0.06s",
+        "rebuilt_exit": 0,
+        "rebuilt_matches_pristine": true,
+        "rebuilt_output": ".                                                                        [100%]\n1 passed in 0.06s",
+        "restored_identity": {
+          "pristine_tree_sha256": "95ff7dc219d5d2a4be49995d89fbbc79b0c836e5252a5ab63e11343f3b8956db",
+          "rebuilt_matches_pristine": true
+        },
+        "target_relative": "scripts/parallel/p5_storage_auth/cp03_migration.py"
+      },
+      {
+        "description": "partial unique index on active device grant made non-unique: duplicate active device grant accepted",
+        "discriminating_test": "test_cp03_m9_cp02_active_device_grant_uniqueness_enforced",
+        "expected_detection_reason": "duplicate active device grant accepted",
+        "mutant_committed": false,
+        "mutant_distinguishable_unrelated_error": false,
+        "mutant_exit": 1,
+        "mutant_id": "M9_CP02_DEVICE_GRANT_UNIQUENESS_REMOVED",
+        "mutant_output": "=================================\n__________ test_cp03_m9_cp02_active_device_grant_uniqueness_enforced ___________\n\n    def test_cp03_m9_cp02_active_device_grant_uniqueness_enforced():\n        subject = subj.build_subject(iface.SCHEMA_CP02_FIXTURE)\n        try:\n            conn = _open(subject['db_path'])\n            try:\n                mig.migrate(conn)\n>               with pytest.raises(sqlite3.IntegrityError, match='UNIQUE constraint failed'):\nE               Failed: DID NOT RAISE IntegrityError\n\ntests/parallel/p5_storage_auth/test_cp03_causal_subject.py:183: Failed\n=========================== short test summary info ============================\nFAILED tests/parallel/p5_storage_auth/test_cp03_causal_subject.py::test_cp03_m9_cp02_active_device_grant_uniqueness_enforced\n1 failed in 0.10s",
+        "mutated_paths": [
+          "scripts/parallel/p5_storage_auth/cp03_migration.py"
+        ],
+        "pristine_exit": 0,
+        "pristine_output": ".                                                                        [100%]\n1 passed in 0.09s",
+        "rebuilt_exit": 0,
+        "rebuilt_matches_pristine": true,
+        "rebuilt_output": ".                                                                        [100%]\n1 passed in 0.10s",
+        "restored_identity": {
+          "pristine_tree_sha256": "95ff7dc219d5d2a4be49995d89fbbc79b0c836e5252a5ab63e11343f3b8956db",
+          "rebuilt_matches_pristine": true
+        },
+        "target_relative": "scripts/parallel/p5_storage_auth/cp03_migration.py"
+      }
+    ]
+  },
+  "checkpoint": "P5_CP03_STORAGE_AND_MIGRATIONS",
+  "classification": "PROPOSED_BOUNDED_CANDIDATE",
+  "constraints": {
+    "dangling_fk": {
+      "check": "dangling_fk_detected_and_refused_fail_closed",
+      "foreign_key_check_violations": [
+        [
+          "iot_channel",
+          2,
+          "iot_node",
+          0
+        ]
+      ],
+      "passed": true,
+      "validator_message": "foreign key violations",
+      "validator_refused": true
+    },
+    "families": {
+      "cp02_candidate_fixture": {
+        "checks_passed": true,
+        "family": "cp02_candidate_fixture",
+        "index_checks": {
+          "device_grant": true,
+          "membership": true,
+          "record": true
+        },
+        "migrated": true,
+        "passed": true,
+        "query_plans": {
+          "device_grant": [
+            "SEARCH c02_device_grant USING INDEX c03_c02_device_grant_scope_idx (user_id=? AND tenant_id=? AND farm_id=? AND plot_id=? AND device_id=?)"
+          ],
+          "membership": [
+            "SEARCH c02_membership USING INDEX c03_c02_membership_scope_idx (user_id=? AND tenant_id=? AND farm_id=? AND plot_id=?)"
+          ],
+          "record": [
+            "SEARCH c02_record USING INDEX c03_c02_record_scope_idx (tenant_id=? AND farm_id=? AND plot_id=? AND crop_session_id=?)",
+            "USE TEMP B-TREE FOR ORDER BY"
+          ]
+        },
+        "refusal_checks": [
+          {
+            "accepted": true,
+            "check": "valid_nested_membership_accepted",
+            "error": null,
+            "passed": true,
+            "sql": "INSERT INTO c02_membership (membership_id, user_id, tenant_id, farm_id, plot_id, crop_session_id, role, status, updated_tick) VALUES ('m-cp03-ok','ivan','p5-ta','f1','p1','c1','viewer','active',90)"
+          },
+          {
+            "accepted": true,
+            "check": "valid_plot_level_membership_accepted",
+            "error": null,
+            "passed": true,
+            "sql": "INSERT INTO c02_membership (membership_id, user_id, tenant_id, farm_id, plot_id, crop_session_id, role, status, updated_tick) VALUES ('m-cp03-ok2','ivan','p5-ta','f1','p2',NULL,'viewer','active',90)"
+          },
+          {
+            "accepted": true,
+            "check": "valid_device_grant_accepted",
+            "error": null,
+            "passed": true,
+            "sql": "INSERT INTO c02_device_grant VALUES ('g-cp03-ok','ivan','p5-ta','f1','p1','d1','active',90)"
+          },
+          {
+            "actual_error_class": "IntegrityError",
+            "check": "nested_membership_wrong_plot_crop_refused",
+            "expected_error_class": "IntegrityError",
+            "expected_message_fragment": "FOREIGN KEY",
+            "message": "FOREIGN KEY constraint failed",
+            "passed": true,
+            "sql": "INSERT INTO c02_membership (membership_id, user_id, tenant_id, farm_id, plot_id, crop_session_id, role, status, updated_tick) VALUES ('m-cp03-bad','ivan','p5-ta','f1','p1','c3','viewer','active',90)",
+            "state_unchanged": true
+          },
+          {
+            "actual_error_class": "IntegrityError",
+            "check": "cross_tenant_membership_crop_refused",
+            "expected_error_class": "IntegrityError",
+            "expected_message_fragment": "FOREIGN KEY",
+            "message": "FOREIGN KEY constraint failed",
+            "passed": true,
+            "sql": "INSERT INTO c02_membership (membership_id, user_id, tenant_id, farm_id, plot_id, crop_session_id, role, status, updated_tick) VALUES ('m-cp03-x','ivan','p5-ta','f1','p1','c4','viewer','active',90)",
+            "state_unchanged": true
+          },
+          {
+            "actual_error_class": "IntegrityError",
+            "check": "cross_tenant_membership_plot_refused",
+            "expected_error_class": "IntegrityError",
+            "expected_message_fragment": "FOREIGN KEY",
+            "message": "FOREIGN KEY constraint failed",
+            "passed": true,
+            "sql": "INSERT INTO c02_membership (membership_id, user_id, tenant_id, farm_id, plot_id, crop_session_id, role, status, updated_tick) VALUES ('m-cp03-y','ivan','p5-tb','f1','p9',NULL,'viewer','active',90)",
+            "state_unchanged": true
+          },
+          {
+            "actual_error_class": "IntegrityError",
+            "check": "orphan_child_record_refused",
+            "expected_error_class": "IntegrityError",
+            "expected_message_fragment": "FOREIGN KEY",
+            "message": "FOREIGN KEY constraint failed",
+            "passed": true,
+            "sql": "INSERT INTO c02_record (record_uid, record_id, tenant_id, farm_id, plot_id, crop_session_id, kind, value, status, created_tick, updated_tick) VALUES ('ruid-cp03-bad','rec-cp03-bad','p5-ta','f1','p1','c9','soil','x','active',90,90)",
+            "state_unchanged": true
+          },
+          {
+            "actual_error_class": "IntegrityError",
+            "check": "cross_tenant_device_grant_refused",
+            "expected_error_class": "IntegrityError",
+            "expected_message_fragment": "FOREIGN KEY",
+            "message": "FOREIGN KEY constraint failed",
+            "passed": true,
+            "sql": "INSERT INTO c02_device_grant VALUES ('g-cp03-x','ivan','p5-ta','f1','p1','d3','active',90)",
+            "state_unchanged": true
+          },
+          {
+            "actual_error_class": "IntegrityError",
+            "check": "orphan_user_membership_refused",
+            "expected_error_class": "IntegrityError",
+            "expected_message_fragment": "FOREIGN KEY",
+            "message": "FOREIGN KEY constraint failed",
+            "passed": true,
+            "sql": "INSERT INTO c02_membership (membership_id, user_id, tenant_id, farm_id, plot_id, crop_session_id, role, status, updated_tick) VALUES ('m-cp03-u','ghost-user','p5-ta','f1','p1',NULL,'viewer','active',90)",
+            "state_unchanged": true
+          },
+          {
+            "actual_error_class": "IntegrityError",
+            "check": "duplicate_active_membership_same_level_refused",
+            "expected_error_class": "IntegrityError",
+            "expected_message_fragment": "UNIQUE constraint failed",
+            "message": "UNIQUE constraint failed: index 'c03_c02_membership_active_level'",
+            "passed": true,
+            "sql": "INSERT INTO c02_membership (membership_id, user_id, tenant_id, farm_id, plot_id, crop_session_id, role, status, updated_tick) VALUES ('m-cp03-dup','alice','p5-ta','f1','p1',NULL,'viewer','active',90)",
+            "state_unchanged": true
+          },
+          {
+            "actual_error_class": "IntegrityError",
+            "check": "duplicate_active_crop_membership_refused",
+            "expected_error_class": "IntegrityError",
+            "expected_message_fragment": "UNIQUE constraint failed",
+            "message": "UNIQUE constraint failed: index 'c03_c02_membership_active_level'",
+            "passed": true,
+            "sql": "INSERT INTO c02_membership (membership_id, user_id, tenant_id, farm_id, plot_id, crop_session_id, role, status, updated_tick) VALUES ('m-cp03-dup2','olga','p5-ta','f1','p1','c2','viewer','active',90)",
+            "state_unchanged": true
+          },
+          {
+            "actual_error_class": "IntegrityError",
+            "check": "duplicate_active_device_grant_refused",
+            "expected_error_class": "IntegrityError",
+            "expected_message_fragment": "UNIQUE constraint failed",
+            "message": "UNIQUE constraint failed: c02_device_grant.user_id, c02_device_grant.tenant_id, c02_device_grant.farm_id, c02_device_grant.plot_id, c02_device_grant.device_id",
+            "passed": true,
+            "sql": "INSERT INTO c02_device_grant VALUES ('g-cp03-dup','nina','p5-ta','f1','p1','d1','active',90)",
+            "state_unchanged": true
+          },
+          {
+            "actual_error_class": "IntegrityError",
+            "check": "update_to_duplicate_active_level_refused",
+            "expected_error_class": "IntegrityError",
+            "message": "IntegrityError: UNIQUE constraint failed: index 'c03_c02_membership_active_level'",
+            "passed": true,
+            "state_unchanged": true
+          },
+          {
+            "actual_error_class": "IntegrityError",
+            "check": "membership_role_null_refused",
+            "expected_error_class": "IntegrityError",
+            "expected_message_fragment": "NOT NULL",
+            "message": "NOT NULL constraint failed: c02_membership.role",
+            "passed": true,
+            "sql": "INSERT INTO c02_membership (membership_id, user_id, tenant_id, farm_id, plot_id, crop_session_id, role, status, updated_tick) VALUES ('m-cp03-nn','ivan','p5-ta','f1','p1',NULL,NULL,'active',90)",
+            "state_unchanged": true
+          },
+          {
+            "actual_error_class": "IntegrityError",
+            "check": "membership_status_check_refused",
+            "expected_error_class": "IntegrityError",
+            "expected_message_fragment": "CHECK constraint failed",
+            "message": "CHECK constraint failed: status IN ('active','revoked','inactive')",
+            "passed": true,
+            "sql": "INSERT INTO c02_membership (membership_id, user_id, tenant_id, farm_id, plot_id, crop_session_id, role, status, updated_tick) VALUES ('m-cp03-ck','ivan','p5-ta','f1','p1',NULL,'viewer','bogus',90)",
+            "state_unchanged": true
+          },
+          {
+            "actual_error_class": "IntegrityError",
+            "check": "crop_session_status_check_refused",
+            "expected_error_class": "IntegrityError",
+            "expected_message_fragment": "CHECK constraint failed",
+            "message": "CHECK constraint failed: status IN ('active','closed')",
+            "passed": true,
+            "sql": "INSERT INTO c02_crop_session VALUES ('p5-ta','f1','p1','c99','bogus')",
+            "state_unchanged": true
+          },
+          {
+            "actual_error_class": "IntegrityError",
+            "check": "audit_update_refused_by_trigger",
+            "expected_error_class": "IntegrityError",
+            "expected_message_fragment": "immutable audit",
+            "message": "immutable audit",
+            "passed": true,
+            "sql": "UPDATE c02_auth_audit SET outcome='tampered' WHERE audit_id='cp03-audit-1'",
+            "state_unchanged": true
+          },
+          {
+            "actual_error_class": "IntegrityError",
+            "check": "audit_delete_refused_by_trigger",
+            "expected_error_class": "IntegrityError",
+            "expected_message_fragment": "immutable audit",
+            "message": "immutable audit",
+            "passed": true,
+            "sql": "DELETE FROM c02_auth_audit WHERE audit_id='cp03-audit-1'",
+            "state_unchanged": true
+          },
+          {
+            "actual_error_class": "IntegrityError",
+            "check": "history_update_refused_by_trigger",
+            "expected_error_class": "IntegrityError",
+            "expected_message_fragment": "immutable history",
+            "message": "immutable history",
+            "passed": true,
+            "sql": "UPDATE c02_record_history SET value='tampered'",
+            "state_unchanged": true
+          },
+          {
+            "actual_error_class": "IntegrityError",
+            "check": "history_delete_refused_by_trigger",
+            "expected_error_class": "IntegrityError",
+            "expected_message_fragment": "immutable history",
+            "message": "immutable history",
+            "passed": true,
+            "sql": "DELETE FROM c02_record_history WHERE record_id='rec-1'",
+            "state_unchanged": true
+          },
+          {
+            "actual_error_class": "IntegrityError",
+            "check": "record_reparent_refused_by_trigger",
+            "expected_error_class": "IntegrityError",
+            "expected_message_fragment": "record re-parenting forbidden",
+            "message": "record re-parenting forbidden",
+            "passed": true,
+            "sql": "UPDATE c02_record SET plot_id='p2' WHERE record_id='rec-2'",
+            "state_unchanged": true
+          },
+          {
+            "actual_error_class": "IntegrityError",
+            "check": "record_uid_change_refused_by_trigger",
+            "expected_error_class": "IntegrityError",
+            "expected_message_fragment": "record_uid immutable",
+            "message": "record_uid immutable",
+            "passed": true,
+            "sql": "UPDATE c02_record SET record_uid='ruid-other' WHERE record_id='rec-2'",
+            "state_unchanged": true
+          },
+          {
+            "actual_error_class": "IntegrityError",
+            "check": "ambiguous_same_level_authority_refused",
+            "expected_error_class": "IntegrityError",
+            "expected_message_fragment": "UNIQUE constraint failed",
+            "message": "UNIQUE constraint failed: index 'c03_c02_membership_active_level'",
+            "passed": true,
+            "sql": "INSERT INTO c02_membership (membership_id, user_id, tenant_id, farm_id, plot_id, crop_session_id, role, status, updated_tick) VALUES ('m-judy-dup','judy','p5-ta','f1','p1',NULL,'owner','active',90)",
+            "state_unchanged": true
+          },
+          {
+            "accepted": true,
+            "check": "revoked_duplicate_membership_allowed",
+            "error": null,
+            "passed": true,
+            "sql": "INSERT INTO c02_membership (membership_id, user_id, tenant_id, farm_id, plot_id, crop_session_id, role, status, updated_tick) VALUES ('m-alice-rev','alice','p5-ta','f1','p1',NULL,'viewer','revoked',90)"
+          }
+        ],
+        "scope_containment": {
+          "all_in_scope": true,
+          "overlap": true,
+          "tenant_a_crop_c1_records": [
+            "rec-1",
+            "rec-2",
+            "rec-3",
+            "rec-7"
+          ],
+          "tenant_b_nonempty": true,
+          "tenant_b_records": [
+            "rec-6"
+          ]
+        },
+        "scope_passed": true
+      },
+      "dangling_fk": {
+        "check": "dangling_fk_detected_and_refused_fail_closed",
+        "foreign_key_check_violations": [
+          [
+            "iot_channel",
+            2,
+            "iot_node",
+            0
+          ]
+        ],
+        "passed": true,
+        "validator_message": "foreign key violations",
+        "validator_refused": true
+      },
+      "f02_iot": {
+        "accepted_validators_envelope": {
+          "error": null,
+          "ok": true
+        },
+        "checks_passed": true,
+        "family": "f02_iot",
+        "index_checks": {
+          "node_scope": true
+        },
+        "migrated": true,
+        "passed": true,
+        "query_plans": {
+          "node_scope": [
+            "SEARCH iot_node USING INDEX iot_node_tenant_lifecycle (mode=? AND environment=? AND tenant_id=? AND lifecycle=?)"
+          ]
+        },
+        "refusal_checks": [
+          {
+            "actual_error_class": "IntegrityError",
+            "check": "orphan_node_unknown_tenant_refused",
+            "expected_error_class": "IntegrityError",
+            "expected_message_fragment": "FOREIGN KEY",
+            "message": "FOREIGN KEY constraint failed",
+            "passed": true,
+            "sql": "INSERT INTO iot_node (mode,environment,node_id,tenant_id,node_role,lifecycle,created_at_utc) VALUES ('simulation','sim','p5-node-orphan','p5-tenant-missing','main','pending','2026-12-14T00:00:00Z')",
+            "state_unchanged": true
+          },
+          {
+            "actual_error_class": "IntegrityError",
+            "check": "cross_tenant_composite_binding_refused",
+            "expected_error_class": "IntegrityError",
+            "expected_message_fragment": "FOREIGN KEY",
+            "message": "FOREIGN KEY constraint failed",
+            "passed": true,
+            "sql": "INSERT INTO iot_binding_revision (mode,environment,node_id,binding_revision,tenant_id,status,created_at_utc) VALUES ('simulation','sim','p5-node-old',2,'p5-tenant-b','active','2026-12-14T00:00:00Z')",
+            "state_unchanged": true
+          },
+          {
+            "actual_error_class": "IntegrityError",
+            "check": "nested_session_binding_mismatch_refused",
+            "expected_error_class": "IntegrityError",
+            "expected_message_fragment": "FOREIGN KEY",
+            "message": "FOREIGN KEY constraint failed",
+            "passed": true,
+            "sql": "INSERT INTO iot_session (mode,environment,node_id,session_id,boot_id,credential_version,binding_revision,state,created_at_utc) VALUES ('simulation','sim','p5-node','p5-session-bad','p5-boot-1',1,9,'revoked','2026-12-14T00:00:00Z')",
+            "state_unchanged": true
+          },
+          {
+            "actual_error_class": "IntegrityError",
+            "check": "duplicate_tenancy_identity_refused",
+            "expected_error_class": "IntegrityError",
+            "expected_message_fragment": "identity reuse forbidden",
+            "message": "identity reuse forbidden",
+            "passed": true,
+            "sql": "INSERT INTO iot_tenant (mode,environment,tenant_id,status) VALUES ('simulation','sim','p5-tenant','active')",
+            "state_unchanged": true
+          },
+          {
+            "actual_error_class": "IntegrityError",
+            "check": "duplicate_plot_scope_refused",
+            "expected_error_class": "IntegrityError",
+            "expected_message_fragment": "identity reuse forbidden",
+            "message": "identity reuse forbidden",
+            "passed": true,
+            "sql": "INSERT INTO iot_plot (mode,environment,tenant_id,farm_key,plot_key,status) VALUES ('simulation','sim','p5-tenant-b','p5-farm','p5-plot','active')",
+            "state_unchanged": true
+          },
+          {
+            "actual_error_class": "IntegrityError",
+            "check": "second_active_binding_refused",
+            "expected_error_class": "IntegrityError",
+            "expected_message_fragment": "active identity exists",
+            "message": "active identity exists",
+            "passed": true,
+            "sql": "INSERT INTO iot_binding_revision (mode,environment,node_id,binding_revision,tenant_id,status,created_at_utc) VALUES ('simulation','sim','p5-node',98,'p5-tenant','active','2026-12-14T00:00:00Z')",
+            "state_unchanged": true
+          },
+          {
+            "actual_error_class": "IntegrityError",
+            "check": "not_null_tenant_status_refused",
+            "expected_error_class": "IntegrityError",
+            "expected_message_fragment": "NOT NULL",
+            "message": "NOT NULL constraint failed: iot_plot.status",
+            "passed": true,
+            "sql": "INSERT INTO iot_plot (mode,environment,tenant_id,farm_key,plot_key,status) VALUES ('simulation','sim','p5-tenant','p5-farm-x','p5-plot-x',NULL)",
+            "state_unchanged": true
+          },
+          {
+            "actual_error_class": "IntegrityError",
+            "check": "lifecycle_enum_check_refused",
+            "expected_error_class": "IntegrityError",
+            "expected_message_fragment": "CHECK constraint failed",
+            "message": "CHECK constraint failed: lifecycle IN ('pending','active','suspended','revoked','retired')",
+            "passed": true,
+            "sql": "INSERT INTO iot_node (mode,environment,node_id,tenant_id,node_role,lifecycle,created_at_utc) VALUES ('simulation','sim','p5-node-ck','p5-tenant','main','bogus','2026-12-14T00:00:00Z')",
+            "state_unchanged": true
+          },
+          {
+            "actual_error_class": "IntegrityError",
+            "check": "registry_audit_delete_refused_by_trigger",
+            "expected_error_class": "IntegrityError",
+            "expected_message_fragment": "historical deletion forbidden",
+            "message": "historical deletion forbidden",
+            "passed": true,
+            "sql": "DELETE FROM iot_registry_audit WHERE action='tenant_created'",
+            "state_unchanged": true
+          },
+          {
+            "actual_error_class": "IntegrityError",
+            "check": "registry_audit_update_refused_by_trigger",
+            "expected_error_class": "IntegrityError",
+            "expected_message_fragment": "immutable history",
+            "message": "immutable history",
+            "passed": true,
+            "sql": "UPDATE iot_registry_audit SET action='tampered' WHERE action='tenant_created'",
+            "state_unchanged": true
+          },
+          {
+            "actual_error_class": "IntegrityError",
+            "check": "credential_identity_immutable_refused_by_trigger",
+            "expected_error_class": "IntegrityError",
+            "expected_message_fragment": "immutable identity",
+            "message": "immutable identity",
+            "passed": true,
+            "sql": "UPDATE iot_credential_ref SET principal_ref='tampered' WHERE node_id='p5-node' AND credential_version=1",
+            "state_unchanged": true
+          },
+          {
+            "actual_error_class": "IntegrityError",
+            "check": "active_session_uniqueness_refused",
+            "expected_error_class": "IntegrityError",
+            "expected_message_fragment": "active identity exists",
+            "message": "active identity exists",
+            "passed": true,
+            "sql": "INSERT INTO iot_session (mode,environment,node_id,session_id,boot_id,credential_version,binding_revision,state,created_at_utc) VALUES ('simulation','sim','p5-node','p5-session-extra','p5-boot-1',1,1,'active','2026-12-14T00:00:00Z')",
+            "state_unchanged": true
+          },
+          {
+            "accepted": true,
+            "check": "valid_new_plot_accepted",
+            "error": null,
+            "passed": true,
+            "sql": "INSERT INTO iot_plot (mode,environment,tenant_id,farm_key,plot_key,status) VALUES ('simulation','sim','p5-tenant-b','p5-farm-b','p5-plot-b2','active')"
+          }
+        ],
+        "scope_containment": {
+          "all_in_scope": true,
+          "other_tenant_node_present": true,
+          "tenant_nodes": [
+            "p5-node",
+            "p5-node-cam",
+            "p5-node-old"
+          ]
+        },
+        "scope_passed": true
+      },
+      "f03_command_ledger": {
+        "accepted_validator_envelope": {
+          "error": null,
+          "ok": true
+        },
+        "checks_passed": true,
+        "family": "f03_command_ledger",
+        "index_checks": {
+          "ledger_request_scope": true
+        },
+        "migrated": true,
+        "passed": true,
+        "query_plans": {
+          "ledger_request_scope": [
+            "SEARCH f03_command_ledger USING INDEX sqlite_autoindex_f03_command_ledger_2 (mode=? AND environment=? AND tenant_id=? AND farm=? AND plot=? AND request_id=?)"
+          ]
+        },
+        "refusal_checks": [
+          {
+            "actual_error_class": "IntegrityError",
+            "check": "duplicate_request_identity_refused",
+            "expected_error_class": "IntegrityError",
+            "expected_message_fragment": "UNIQUE constraint failed",
+            "message": "UNIQUE constraint failed: f03_command_ledger.mode, f03_command_ledger.environment, f03_command_ledger.tenant_id, f03_command_ledger.farm, f03_command_ledger.plot, f03_command_ledger.request_id",
+            "passed": true,
+            "sql": "INSERT INTO f03_command_ledger SELECT 'cmd-cp03-dup', request_id, request_digest, mode, environment, tenant_id, farm, plot, node_id, device_id, resource_type, resource_key, window_id, intent, parameters_json, operation_id, operation_version, command_sha256, wire_sha256, wire_payload, wire_payload_sha256, wire_bound_at_utc, wire_authority_revision, wire_session_id, wire_credential_id, wire_device_id, wire_issuer_node, wire_scope, expires_at_utc, authorized_at_utc, authorization_provenance, authorization_reference, disposition, created_at_utc FROM f03_command_ledger WHERE request_id='p5-req-1'",
+            "state_unchanged": true
+          },
+          {
+            "actual_error_class": "IntegrityError",
+            "check": "orphan_outbox_command_refused",
+            "expected_error_class": "IntegrityError",
+            "expected_message_fragment": "FOREIGN KEY",
+            "message": "FOREIGN KEY constraint failed",
+            "passed": true,
+            "sql": "INSERT INTO f03_command_outbox (command_id, attempt_no, state) VALUES ('cmd-cp03-ghost', 1, 'PENDING')",
+            "state_unchanged": true
+          },
+          {
+            "actual_error_class": "IntegrityError",
+            "check": "invalid_receipt_kind_check_refused",
+            "expected_error_class": "IntegrityError",
+            "expected_message_fragment": "CHECK constraint failed",
+            "message": "CHECK constraint failed: kind IN ('ack','result')",
+            "passed": true,
+            "sql": "INSERT INTO f03_operation_inbox (receipt_id, kind, command_id, command_sha256, payload_json, payload_sha256, received_at_utc, applied) VALUES ('rcpt-cp03-1','bogus',?,'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa','{}','bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb','2026-12-14T00:00:00Z',1)",
+            "state_unchanged": true
+          },
+          {
+            "actual_error_class": "IntegrityError",
+            "check": "invalid_receipt_applied_check_refused",
+            "expected_error_class": "IntegrityError",
+            "expected_message_fragment": "CHECK constraint failed",
+            "message": "CHECK constraint failed: applied IN (0,1)",
+            "passed": true,
+            "sql": "INSERT INTO f03_operation_inbox (receipt_id, kind, command_id, command_sha256, payload_json, payload_sha256, received_at_utc, applied) VALUES ('rcpt-cp03-2','ack',?,'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa','{}','bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb','2026-12-14T00:00:00Z',9)",
+            "state_unchanged": true
+          },
+          {
+            "actual_error_class": "IntegrityError",
+            "check": "command_identity_update_refused_by_trigger",
+            "expected_error_class": "IntegrityError",
+            "expected_message_fragment": "immutable",
+            "message": "f03 command identity is immutable",
+            "passed": true,
+            "sql": "UPDATE f03_command_ledger SET tenant_id='p5-tenant-x' WHERE request_id='p5-req-1'",
+            "state_unchanged": true
+          },
+          {
+            "actual_error_class": "IntegrityError",
+            "check": "command_delete_refused_by_trigger",
+            "expected_error_class": "IntegrityError",
+            "expected_message_fragment": "immutable",
+            "message": "f03 command history is immutable",
+            "passed": true,
+            "sql": "DELETE FROM f03_command_ledger WHERE request_id='p5-req-1'",
+            "state_unchanged": true
+          },
+          {
+            "accepted": true,
+            "check": "second_live_authority_structurally_accepted_scope_fact",
+            "error": null,
+            "passed": true,
+            "sql": "INSERT INTO f03_current_authority (node_id, device_id, boot_id, session_id, credential_id, binding_revision, authority_revision, effective_at_utc, superseded_at_utc) VALUES ('p5-node','p5-dev-1','p5-boot-1','p5-sess-2','p5-cred-2',1,2,'2026-12-14T00:00:01Z',NULL)"
+          },
+          {
+            "actual_error_class": "IntegrityError",
+            "check": "duplicate_authority_revision_refused",
+            "expected_error_class": "IntegrityError",
+            "expected_message_fragment": "UNIQUE constraint failed",
+            "message": "UNIQUE constraint failed: f03_current_authority.node_id, f03_current_authority.authority_revision",
+            "passed": true,
+            "sql": "INSERT INTO f03_current_authority (node_id, device_id, boot_id, session_id, credential_id, binding_revision, authority_revision, effective_at_utc, superseded_at_utc) VALUES ('p5-node','p5-dev-1','p5-boot-1','p5-sess-1','p5-cred-1',1,1,'2026-12-14T00:00:00Z','2026-12-14T01:00:00Z')",
+            "state_unchanged": true
+          },
+          {
+            "accepted": true,
+            "check": "superseded_second_authority_accepted",
+            "error": null,
+            "passed": true,
+            "sql": "INSERT INTO f03_current_authority (node_id, device_id, boot_id, session_id, credential_id, binding_revision, authority_revision, effective_at_utc, superseded_at_utc) VALUES ('p5-node','p5-dev-1','p5-boot-1','p5-sess-2','p5-cred-2',1,2,'2026-12-14T00:00:01Z','2026-12-14T00:01:00Z')"
+          },
+          {
+            "actual_error_class": "IntegrityError",
+            "check": "authority_revision_below_one_refused",
+            "expected_error_class": "IntegrityError",
+            "expected_message_fragment": "CHECK constraint failed",
+            "message": "CHECK constraint failed: typeof(authority_revision)='integer'\n                                            AND authority_revision >= 1",
+            "passed": true,
+            "sql": "INSERT INTO f03_current_authority (node_id, device_id, boot_id, session_id, credential_id, binding_revision, authority_revision, effective_at_utc, superseded_at_utc) VALUES ('p5-node','p5-dev-1','p5-boot-1','p5-sess-3','p5-cred-3',1,0,'2026-12-14T00:00:02Z','2026-12-14T00:02:00Z')",
+            "state_unchanged": true
+          }
+        ],
+        "scope_containment": {
+          "all_in_scope": true,
+          "tenant_rows": 2
+        },
+        "scope_passed": true
+      },
+      "greenhouse_store": {
+        "checks_passed": true,
+        "family": "greenhouse_store",
+        "index_checks": {
+          "vent_ops_by_resource": true
+        },
+        "legacy_reconciliation": {
+          "blocked_all_reconciled": true,
+          "blocked_operation_ids": [
+            "vent-op-fx-c3"
+          ],
+          "reconciled_operation_ids": [
+            "vent-op-fx-c3"
+          ],
+          "reconciliation_reason": "active operation present at dual-window migration; advancing it requires explicit legacy reconciliation",
+          "status_preserved": true,
+          "terminal_operations_untouched": true,
+          "user_version": 2
+        },
+        "migrated": true,
+        "passed": true,
+        "query_plans": {
+          "vent_ops_by_resource": [
+            "SEARCH vent_simulation_operations USING INDEX idx_vent_ops_resource (resource_key=? AND status=?)"
+          ]
+        },
+        "refusal_checks": [
+          {
+            "actual_error_class": "IntegrityError",
+            "check": "orphan_irrigation_event_refused",
+            "expected_error_class": "IntegrityError",
+            "expected_message_fragment": "FOREIGN KEY",
+            "message": "FOREIGN KEY constraint failed",
+            "passed": true,
+            "sql": "INSERT INTO irrigation_events (event_id, state_key, timestamp_utc, payload) VALUES ('ev-cp03-orphan','no-such-state','2026-12-14T00:00:00Z','{}')",
+            "state_unchanged": true
+          },
+          {
+            "actual_error_class": "IntegrityError",
+            "check": "orphan_pump_event_refused",
+            "expected_error_class": "IntegrityError",
+            "expected_message_fragment": "FOREIGN KEY",
+            "message": "FOREIGN KEY constraint failed",
+            "passed": true,
+            "sql": "INSERT INTO pump_simulation_events (event_id, operation_id, resource_key, event_type, expected_version, timestamp_utc, outcome, payload) VALUES ('pev-cp03-orphan','no-such-op','k','x',1,'2026-12-14T00:00:00Z','x','{}')",
+            "state_unchanged": true
+          },
+          {
+            "actual_error_class": "IntegrityError",
+            "check": "duplicate_light_sample_refused",
+            "expected_error_class": "IntegrityError",
+            "expected_message_fragment": "UNIQUE constraint failed",
+            "message": "UNIQUE constraint failed: light_samples.kind, light_samples.timestamp_utc, light_samples.farm, light_samples.plot",
+            "passed": true,
+            "sql": "INSERT INTO light_samples (kind, timestamp_utc, farm, plot, payload, created_at) VALUES ('ppfd','2026-01-01T00:00:00Z','','','{}','x')",
+            "state_unchanged": true
+          },
+          {
+            "actual_error_class": "IntegrityError",
+            "check": "light_kind_check_refused",
+            "expected_error_class": "IntegrityError",
+            "expected_message_fragment": "CHECK constraint failed",
+            "message": "CHECK constraint failed: kind IN ('ppfd','lux')",
+            "passed": true,
+            "sql": "INSERT INTO light_samples (kind, timestamp_utc, farm, plot, payload, created_at) VALUES ('bogus','2026-01-01T00:00:00Z','','','{}','x')",
+            "state_unchanged": true
+          },
+          {
+            "actual_error_class": "IntegrityError",
+            "check": "duplicate_reconciliation_identity_refused",
+            "expected_error_class": "IntegrityError",
+            "expected_message_fragment": "UNIQUE constraint failed",
+            "message": "UNIQUE constraint failed: vent_legacy_reconciliation.operation_id",
+            "passed": true,
+            "sql": "INSERT INTO vent_legacy_reconciliation (operation_id, blocked_at, reason) VALUES ('vent-op-fx-c3','2026-12-14T00:00:00Z','duplicate')",
+            "state_unchanged": true
+          },
+          {
+            "actual_error_class": "IntegrityError",
+            "check": "reconciliation_reason_not_null_refused",
+            "expected_error_class": "IntegrityError",
+            "expected_message_fragment": "NOT NULL",
+            "message": "NOT NULL constraint failed: vent_legacy_reconciliation.reason",
+            "passed": true,
+            "sql": "INSERT INTO vent_legacy_reconciliation (operation_id, blocked_at, reason) VALUES ('vent-op-cp03-x','2026-12-14T00:00:00Z',NULL)",
+            "state_unchanged": true
+          }
+        ],
+        "scope_passed": true
+      },
+      "greenhouse_store:reopen": {
+        "family": "greenhouse_store:reopen",
+        "passed": true,
+        "projection": {
+          "digest_before_first_reopen_differs_from_after": true,
+          "light_rows": 2,
+          "objects": {
+            "index": 7,
+            "table": 21,
+            "trigger": 18
+          },
+          "reconciliation_rows": 1,
+          "reopen_completed_current_shape": true,
+          "second_reopen_idempotent": true,
+          "user_version": 2,
+          "vent_operation_rows": 3
+        },
+        "refusal_checks": [
+          {
+            "accepted": true,
+            "check": "valid_stop_authorization_accepted",
+            "error": null,
+            "passed": true,
+            "sql": "INSERT INTO pump_stop_authorizations (authorization_id, request_key, run_command_id, device_operation_id, domain_operation_id, owner_version, creation_event_id, resource_key, deployment_mode, deployment_environment, tenant_id, node_id, issuance_session_id, expires_at_utc, request_digest, state, created_at_utc) VALUES ('auth-cp03','req-cp03','cmd-1','dev-op-1','sim-fx-pump-1',1,'ev-1','k','simulation','sim','t','n','s','2026-12-14T00:00:00Z','d','authorized','2026-12-14T00:00:00Z')"
+          },
+          {
+            "actual_error_class": "IntegrityError",
+            "check": "immutable_stop_evidence_update_refused",
+            "expected_error_class": "IntegrityError",
+            "expected_message_fragment": "immutable stop evidence",
+            "message": "immutable stop evidence",
+            "passed": true,
+            "sql": "UPDATE pump_stop_command_bindings SET session_id='x' WHERE authorization_id='auth-cp03'",
+            "state_unchanged": true
+          },
+          {
+            "actual_error_class": "IntegrityError",
+            "check": "immutable_stop_evidence_delete_refused",
+            "expected_error_class": "IntegrityError",
+            "expected_message_fragment": "immutable stop evidence",
+            "message": "immutable stop evidence",
+            "passed": true,
+            "sql": "DELETE FROM pump_stop_command_bindings WHERE authorization_id='auth-cp03'",
+            "state_unchanged": true
+          },
+          {
+            "actual_error_class": "IntegrityError",
+            "check": "immutable_stop_evidence_replace_refused",
+            "expected_error_class": "IntegrityError",
+            "expected_message_fragment": "immutable stop evidence",
+            "message": "immutable stop evidence",
+            "passed": true,
+            "sql": "INSERT INTO pump_stop_command_bindings (authorization_id, command_id, wire_sha256, authority_revision, session_id, bound_at_utc) VALUES ('auth-cp03','cmd-cp03b',?,1,'s','2026-12-14T00:00:00Z')",
+            "state_unchanged": true
+          },
+          {
+            "actual_error_class": "IntegrityError",
+            "check": "pump_check_owner_version_refused",
+            "expected_error_class": "IntegrityError",
+            "expected_message_fragment": "CHECK constraint failed",
+            "message": "CHECK constraint failed: owner_version > 0",
+            "passed": true,
+            "sql": "INSERT INTO pump_stop_authorizations (authorization_id, request_key, run_command_id, device_operation_id, domain_operation_id, owner_version, creation_event_id, resource_key, deployment_mode, deployment_environment, tenant_id, node_id, issuance_session_id, expires_at_utc, request_digest, state, created_at_utc) VALUES ('auth-cp03b','req-cp03b','cmd-1','dev-op-2','sim-fx-pump-1',0,'ev-2','k','simulation','sim','t','n','s','2026-12-14T00:00:00Z','d','authorized','2026-12-14T00:00:00Z')",
+            "state_unchanged": true
+          }
+        ]
+      }
+    },
+    "passed": true,
+    "summary": {
+      "cp02_candidate_fixture": {
+        "passed": true,
+        "refusal_checks": 24,
+        "refusal_checks_passed": 24,
+        "scope_passed": true
+      },
+      "f02_iot": {
+        "passed": true,
+        "refusal_checks": 13,
+        "refusal_checks_passed": 13,
+        "scope_passed": true
+      },
+      "f03_command_ledger": {
+        "passed": true,
+        "refusal_checks": 10,
+        "refusal_checks_passed": 10,
+        "scope_passed": true
+      },
+      "greenhouse_store": {
+        "passed": true,
+        "refusal_checks": 6,
+        "refusal_checks_passed": 6,
+        "scope_passed": true
+      }
+    }
+  },
+  "controls": {
+    "controls": {
+      "competing_identity_insertions": {
+        "committed_count": 1,
+        "final_active_rows": [
+          "m-cp03-race-a"
+        ],
+        "integrity_refused_count": 1,
+        "outcomes": [
+          "committed",
+          "refused:IntegrityError:"
+        ],
+        "passed": true
+      },
+      "competing_migrators_race": {
+        "errors": [],
+        "migration_needed": false,
+        "outcomes": [
+          "already_applied",
+          "migrated"
+        ],
+        "passed": true,
+        "reconciliation_rows": 1,
+        "user_version": 2,
+        "wrote_flags": [
+          false,
+          true
+        ]
+      },
+      "competing_writer_holds_lock": {
+        "blocked_on_writer_lock": true,
+        "candidate_objects_present": true,
+        "competing_row_conserved": true,
+        "error": null,
+        "outcome": "migrated",
+        "passed": true
+      },
+      "competing_writer_rollback": {
+        "outcome": "migrated",
+        "passed": true,
+        "rolled_back_row_absent": true
+      },
+      "concurrent_conflicting_updates": {
+        "errors": [],
+        "final": 12,
+        "initial": 10,
+        "lost_update": false,
+        "observed_values": [
+          10,
+          11
+        ],
+        "passed": true
+      },
+      "constraint_failure_rollback": {
+        "constraint_error": "FOREIGN KEY constraint failed",
+        "earlier_valid_write_rolled_back": true,
+        "passed": true,
+        "state_unchanged": true
+      },
+      "crash_rollback_cp02": {
+        "bytes_identical_after_recovery": true,
+        "child_returncode": 77,
+        "fail_at": "after_unique_indexes",
+        "family": "cp02_candidate_fixture",
+        "files_after_crash": [
+          "cp02-fixture.sqlite3",
+          "cp02-fixture.sqlite3-shm",
+          "cp02-fixture.sqlite3-wal"
+        ],
+        "injected_fault_observed": true,
+        "integrity_ok_after_crash": true,
+        "journal_mode": "wal",
+        "logical_state_identical": true,
+        "passed": true,
+        "post_crash_migrate_outcome": "migrated",
+        "post_recovery_db_sha256": "57570d1b3839f74b",
+        "pre_migration_db_sha256": "57570d1b3839f74b",
+        "stayed_unmigrated": true
+      },
+      "crash_rollback_f02": {
+        "bytes_identical_after_recovery": true,
+        "child_returncode": 77,
+        "fail_at": "after_marker",
+        "family": "f02_iot",
+        "files_after_crash": [
+          "f02.sqlite3",
+          "f02.sqlite3-shm",
+          "f02.sqlite3-wal"
+        ],
+        "injected_fault_observed": true,
+        "integrity_ok_after_crash": true,
+        "journal_mode": "wal",
+        "logical_state_identical": true,
+        "passed": true,
+        "post_crash_migrate_outcome": "migrated",
+        "post_recovery_db_sha256": "db02c5fb01d6704b",
+        "pre_migration_db_sha256": "db02c5fb01d6704b",
+        "stayed_unmigrated": true
+      },
+      "crash_rollback_f03": {
+        "bytes_identical_after_recovery": true,
+        "child_returncode": 77,
+        "fail_at": "after_views",
+        "family": "f03_command_ledger",
+        "files_after_crash": [
+          ".f02-b1-startup.lock",
+          "f03-ownership.json",
+          "f03_ledger.sqlite3",
+          "f03_ledger.sqlite3-shm",
+          "f03_ledger.sqlite3-wal"
+        ],
+        "injected_fault_observed": true,
+        "integrity_ok_after_crash": true,
+        "journal_mode": "wal",
+        "logical_state_identical": true,
+        "passed": true,
+        "post_crash_migrate_outcome": "migrated",
+        "post_recovery_db_sha256": "56805b8f0546239a",
+        "pre_migration_db_sha256": "56805b8f0546239a",
+        "stayed_unmigrated": true
+      },
+      "crash_rollback_greenhouse": {
+        "bytes_identical_after_recovery": true,
+        "child_returncode": 77,
+        "fail_at": "after_reconciliation_copy",
+        "family": "greenhouse_store",
+        "files_after_crash": [
+          "greenhouse.sqlite3",
+          "greenhouse.sqlite3-shm",
+          "greenhouse.sqlite3-wal"
+        ],
+        "injected_fault_observed": true,
+        "integrity_ok_after_crash": true,
+        "journal_mode": "wal",
+        "logical_state_identical": true,
+        "passed": true,
+        "post_crash_migrate_outcome": "migrated",
+        "post_recovery_db_sha256": "6bbc8ce7e414e7f0",
+        "pre_migration_db_sha256": "6bbc8ce7e414e7f0",
+        "stayed_unmigrated": true
+      }
+    },
+    "passed": true,
+    "summary": {
+      "competing_identity_insertions": true,
+      "competing_migrators_race": true,
+      "competing_writer_holds_lock": true,
+      "competing_writer_rollback": true,
+      "concurrent_conflicting_updates": true,
+      "constraint_failure_rollback": true,
+      "crash_rollback_cp02": true,
+      "crash_rollback_f02": true,
+      "crash_rollback_f03": true,
+      "crash_rollback_greenhouse": true
+    }
+  },
+  "family_cases": {
+    "cases": {
+      "cp02_candidate_fixture": {
+        "after_row_total": 98,
+        "before_row_total": 97,
+        "candidate_objects": {
+          "index": [
+            "c03_c02_device_grant_active",
+            "c03_c02_device_grant_scope_idx",
+            "c03_c02_membership_active_level",
+            "c03_c02_membership_scope_idx",
+            "c03_c02_record_scope_idx"
+          ],
+          "table": [
+            "c03_schema_meta"
+          ],
+          "trigger": [
+            "c03_meta_no_delete",
+            "c03_meta_no_update"
+          ],
+          "view": []
+        },
+        "checks": {
+          "conservation_passed": true,
+          "migrated": true,
+          "migration_needed_after_false": true,
+          "migration_needed_before": true,
+          "post_foreign_keys_clean": true,
+          "post_integrity_ok": true,
+          "reopen_ok": "n/a",
+          "second_destination_validated": true,
+          "second_outcome_already_applied": true,
+          "second_wrote_false": true
+        },
+        "conservation_problems": [],
+        "conservation_summary": {
+          "introduced_schema_objects": [
+            [
+              "index",
+              "c03_c02_device_grant_active"
+            ],
+            [
+              "index",
+              "c03_c02_device_grant_scope_idx"
+            ],
+            [
+              "index",
+              "c03_c02_membership_active_level"
+            ],
+            [
+              "index",
+              "c03_c02_membership_scope_idx"
+            ],
+            [
+              "index",
+              "c03_c02_record_scope_idx"
+            ],
+            [
+              "table",
+              "c03_schema_meta"
+            ],
+            [
+              "trigger",
+              "c03_meta_no_delete"
+            ],
+            [
+              "trigger",
+              "c03_meta_no_update"
+            ]
+          ],
+          "passed": true,
+          "row_counts": {
+            "after": {
+              "c02_auth_audit": 0,
+              "c02_auth_session": 19,
+              "c02_crop_session": 7,
+              "c02_device": 5,
+              "c02_device_grant": 6,
+              "c02_farm": 5,
+              "c02_membership": 16,
+              "c02_plot": 6,
+              "c02_record": 8,
+              "c02_record_history": 8,
+              "c02_tenant": 2,
+              "c02_user": 15,
+              "c03_schema_meta": 1
+            },
+            "before": {
+              "c02_auth_audit": 0,
+              "c02_auth_session": 19,
+              "c02_crop_session": 7,
+              "c02_device": 5,
+              "c02_device_grant": 6,
+              "c02_farm": 5,
+              "c02_membership": 16,
+              "c02_plot": 6,
+              "c02_record": 8,
+              "c02_record_history": 8,
+              "c02_tenant": 2,
+              "c02_user": 15
+            },
+            "total_after": 98,
+            "total_before": 97
+          },
+          "transformed_tables": {
+            "c02_membership": {
+              "columns_identical": true,
+              "kind": "constraint_rebuild_preserving_identity",
+              "rows_after": 16,
+              "rows_before": 16,
+              "rows_identical": true,
+              "schema_delta": "composite crop foreign key added (tenant_id,farm_id,plot_id,crop_session_id)"
+            },
+            "c03_schema_meta": {
+              "kind": "candidate_marker_introduced",
+              "row": [
+                "p5_cp03_storage_candidate",
+                1,
+                "cp02_fixture_candidate",
+                "cp02_candidate_fixture",
+                "cp02_candidate_fixture/1",
+                "2026-12-14T00:00:00Z"
+              ]
+            }
+          },
+          "unchanged_tables_verified_identical": [
+            "c02_auth_audit",
+            "c02_auth_session",
+            "c02_crop_session",
+            "c02_device",
+            "c02_device_grant",
+            "c02_farm",
+            "c02_plot",
+            "c02_record",
+            "c02_record_history",
+            "c02_tenant",
+            "c02_user"
+          ]
+        },
+        "describe_after": {
+          "candidate_state": {
+            "plan": "cp02_fixture_candidate",
+            "source_family": "cp02_candidate_fixture",
+            "state": "complete",
+            "version": 1
+          },
+          "migration_needed": false
+        },
+        "error": null,
+        "label": "cp02_candidate_fixture/corrected",
+        "marker_rows": [
+          [
+            "p5_cp03_storage_candidate",
+            1,
+            "cp02_fixture_candidate",
+            "cp02_candidate_fixture",
+            "cp02_candidate_fixture/1",
+            "2026-12-14T00:00:00Z"
+          ]
+        ],
+        "outcome": "migrated",
+        "passed": true,
+        "plan_result": {
+          "family": "cp02_candidate_fixture",
+          "indexes_created": 5,
+          "membership_rebuilt": true
+        },
+        "reopen_ok": null,
+        "second_run": {
+          "destination_validated": true,
+          "outcome": "already_applied",
+          "wrote": false
+        },
+        "source": {
+          "family": "cp02_candidate_fixture",
+          "plan": "cp02_fixture_candidate",
+          "user_version": 0,
+          "version_label": "cp02_candidate_fixture/1"
+        },
+        "version_after": 0,
+        "wrote": true
+      },
+      "f02_iot": {
+        "after_row_total": 96,
+        "before_row_total": 95,
+        "candidate_objects": {
+          "index": [],
+          "table": [
+            "c03_schema_meta"
+          ],
+          "trigger": [
+            "c03_meta_no_delete",
+            "c03_meta_no_update"
+          ],
+          "view": [
+            "c03_iot_node_scope",
+            "c03_iot_plot_scope"
+          ]
+        },
+        "checks": {
+          "conservation_passed": true,
+          "migrated": true,
+          "migration_needed_after_false": true,
+          "migration_needed_before": true,
+          "post_foreign_keys_clean": true,
+          "post_integrity_ok": true,
+          "reopen_ok": "n/a",
+          "second_destination_validated": true,
+          "second_outcome_already_applied": true,
+          "second_wrote_false": true
+        },
+        "conservation_problems": [],
+        "conservation_summary": {
+          "introduced_schema_objects": [
+            [
+              "table",
+              "c03_schema_meta"
+            ],
+            [
+              "trigger",
+              "c03_meta_no_delete"
+            ],
+            [
+              "trigger",
+              "c03_meta_no_update"
+            ],
+            [
+              "view",
+              "c03_iot_node_scope"
+            ],
+            [
+              "view",
+              "c03_iot_plot_scope"
+            ]
+          ],
+          "passed": true,
+          "row_counts": {
+            "after": {
+              "c03_schema_meta": 1,
+              "f02_b23_legacy_audit": 0,
+              "f02_b23_legacy_channel": 0,
+              "f02_b23_meta": 1,
+              "f02_registry_audit_payload": 27,
+              "f02_registry_channel_metadata": 1,
+              "f02_registry_ext_meta": 1,
+              "iot_binding_revision": 3,
+              "iot_boot": 2,
+              "iot_channel": 1,
+              "iot_channel_grant": 1,
+              "iot_channel_revision": 1,
+              "iot_credential_ref": 4,
+              "iot_deployment": 1,
+              "iot_event": 0,
+              "iot_heartbeat": 0,
+              "iot_ingest_attempt": 0,
+              "iot_node": 3,
+              "iot_node_grant": 4,
+              "iot_observation": 0,
+              "iot_plot": 2,
+              "iot_registry_audit": 27,
+              "iot_resource_binding": 3,
+              "iot_resource_grant": 4,
+              "iot_schema_meta": 1,
+              "iot_sequence_gap": 0,
+              "iot_session": 2,
+              "iot_stream_cursor": 4,
+              "iot_tenant": 2,
+              "irrigation_events": 0,
+              "irrigation_states": 0,
+              "light_samples": 0,
+              "pump_measurement_provenance": 0,
+              "pump_simulation_cycles": 0,
+              "pump_simulation_events": 0,
+              "pump_simulation_operations": 0,
+              "pump_simulation_policies": 0,
+              "pump_stop_admissions": 0,
+              "pump_stop_authorizations": 0,
+              "pump_stop_command_bindings": 0,
+              "pump_stop_publication_admissions": 0,
+              "pump_stop_publication_consumptions": 0,
+              "pump_stop_publication_intents": 0,
+              "pump_stop_receipt_provenance": 0,
+              "vent_legacy_reconciliation": 0,
+              "vent_override_events": 0,
+              "vent_overrides": 0,
+              "vent_simulation_events": 0,
+              "vent_simulation_operations": 0,
+              "vent_simulation_states": 0
+            },
+            "before": {
+              "f02_b23_legacy_audit": 0,
+              "f02_b23_legacy_channel": 0,
+              "f02_b23_meta": 1,
+              "f02_registry_audit_payload": 27,
+              "f02_registry_channel_metadata": 1,
+              "f02_registry_ext_meta": 1,
+              "iot_binding_revision": 3,
+              "iot_boot": 2,
+              "iot_channel": 1,
+              "iot_channel_grant": 1,
+              "iot_channel_revision": 1,
+              "iot_credential_ref": 4,
+              "iot_deployment": 1,
+              "iot_event": 0,
+              "iot_heartbeat": 0,
+              "iot_ingest_attempt": 0,
+              "iot_node": 3,
+              "iot_node_grant": 4,
+              "iot_observation": 0,
+              "iot_plot": 2,
+              "iot_registry_audit": 27,
+              "iot_resource_binding": 3,
+              "iot_resource_grant": 4,
+              "iot_schema_meta": 1,
+              "iot_sequence_gap": 0,
+              "iot_session": 2,
+              "iot_stream_cursor": 4,
+              "iot_tenant": 2,
+              "irrigation_events": 0,
+              "irrigation_states": 0,
+              "light_samples": 0,
+              "pump_measurement_provenance": 0,
+              "pump_simulation_cycles": 0,
+              "pump_simulation_events": 0,
+              "pump_simulation_operations": 0,
+              "pump_simulation_policies": 0,
+              "pump_stop_admissions": 0,
+              "pump_stop_authorizations": 0,
+              "pump_stop_command_bindings": 0,
+              "pump_stop_publication_admissions": 0,
+              "pump_stop_publication_consumptions": 0,
+              "pump_stop_publication_intents": 0,
+              "pump_stop_receipt_provenance": 0,
+              "vent_legacy_reconciliation": 0,
+              "vent_override_events": 0,
+              "vent_overrides": 0,
+              "vent_simulation_events": 0,
+              "vent_simulation_operations": 0,
+              "vent_simulation_states": 0
+            },
+            "total_after": 96,
+            "total_before": 95
+          },
+          "transformed_tables": {
+            "c03_schema_meta": {
+              "kind": "candidate_marker_introduced",
+              "row": [
+                "p5_cp03_storage_candidate",
+                1,
+                "f02_iot_v1_candidate",
+                "f02_iot",
+                "f02_iot/1",
+                "2026-12-14T00:00:00Z"
+              ]
+            }
+          },
+          "unchanged_tables_verified_identical": [
+            "f02_b23_legacy_audit",
+            "f02_b23_legacy_channel",
+            "f02_b23_meta",
+            "f02_registry_audit_payload",
+            "f02_registry_channel_metadata",
+            "f02_registry_ext_meta",
+            "iot_binding_revision",
+            "iot_boot",
+            "iot_channel",
+            "iot_channel_grant",
+            "iot_channel_revision",
+            "iot_credential_ref",
+            "iot_deployment",
+            "iot_event",
+            "iot_heartbeat",
+            "iot_ingest_attempt",
+            "iot_node",
+            "iot_node_grant",
+            "iot_observation",
+            "iot_plot",
+            "iot_registry_audit",
+            "iot_resource_binding",
+            "iot_resource_grant",
+            "iot_schema_meta",
+            "iot_sequence_gap",
+            "iot_session",
+            "iot_stream_cursor",
+            "iot_tenant",
+            "irrigation_events",
+            "irrigation_states",
+            "light_samples",
+            "pump_measurement_provenance",
+            "pump_simulation_cycles",
+            "pump_simulation_events",
+            "pump_simulation_operations",
+            "pump_simulation_policies",
+            "pump_stop_admissions",
+            "pump_stop_authorizations",
+            "pump_stop_command_bindings",
+            "pump_stop_publication_admissions",
+            "pump_stop_publication_consumptions",
+            "pump_stop_publication_intents",
+            "pump_stop_receipt_provenance",
+            "vent_legacy_reconciliation",
+            "vent_override_events",
+            "vent_overrides",
+            "vent_simulation_events",
+            "vent_simulation_operations",
+            "vent_simulation_states"
+          ]
+        },
+        "describe_after": {
+          "candidate_state": {
+            "plan": "f02_iot_v1_candidate",
+            "source_family": "f02_iot",
+            "state": "complete",
+            "version": 1
+          },
+          "migration_needed": false
+        },
+        "error": null,
+        "label": "f02_iot/enriched",
+        "marker_rows": [
+          [
+            "p5_cp03_storage_candidate",
+            1,
+            "f02_iot_v1_candidate",
+            "f02_iot",
+            "f02_iot/1",
+            "2026-12-14T00:00:00Z"
+          ]
+        ],
+        "outcome": "migrated",
+        "passed": true,
+        "plan_result": {
+          "family": "f02_iot",
+          "views_created": 2
+        },
+        "reopen_ok": null,
+        "second_run": {
+          "destination_validated": true,
+          "outcome": "already_applied",
+          "wrote": false
+        },
+        "source": {
+          "family": "f02_iot",
+          "plan": "f02_iot_v1_candidate",
+          "user_version": 2,
+          "version_label": "f02_iot/1"
+        },
+        "version_after": 2,
+        "wrote": true
+      },
+      "f03_command_ledger": {
+        "after_row_total": 6,
+        "before_row_total": 5,
+        "candidate_objects": {
+          "index": [],
+          "table": [
+            "c03_schema_meta"
+          ],
+          "trigger": [
+            "c03_meta_no_delete",
+            "c03_meta_no_update"
+          ],
+          "view": [
+            "c03_f03_ledger_scope"
+          ]
+        },
+        "checks": {
+          "conservation_passed": true,
+          "migrated": true,
+          "migration_needed_after_false": true,
+          "migration_needed_before": true,
+          "post_foreign_keys_clean": true,
+          "post_integrity_ok": true,
+          "reopen_ok": "n/a",
+          "second_destination_validated": true,
+          "second_outcome_already_applied": true,
+          "second_wrote_false": true
+        },
+        "conservation_problems": [],
+        "conservation_summary": {
+          "introduced_schema_objects": [
+            [
+              "table",
+              "c03_schema_meta"
+            ],
+            [
+              "trigger",
+              "c03_meta_no_delete"
+            ],
+            [
+              "trigger",
+              "c03_meta_no_update"
+            ],
+            [
+              "view",
+              "c03_f03_ledger_scope"
+            ]
+          ],
+          "passed": true,
+          "row_counts": {
+            "after": {
+              "c03_schema_meta": 1,
+              "f03_command_ledger": 2,
+              "f03_command_outbox": 2,
+              "f03_current_authority": 0,
+              "f03_dispatch_attempt": 0,
+              "f03_domain_link": 0,
+              "f03_ledger_meta": 1,
+              "f03_operation_inbox": 0,
+              "f03_preparation_intent": 0
+            },
+            "before": {
+              "f03_command_ledger": 2,
+              "f03_command_outbox": 2,
+              "f03_current_authority": 0,
+              "f03_dispatch_attempt": 0,
+              "f03_domain_link": 0,
+              "f03_ledger_meta": 1,
+              "f03_operation_inbox": 0,
+              "f03_preparation_intent": 0
+            },
+            "total_after": 6,
+            "total_before": 5
+          },
+          "transformed_tables": {
+            "c03_schema_meta": {
+              "kind": "candidate_marker_introduced",
+              "row": [
+                "p5_cp03_storage_candidate",
+                1,
+                "f03_command_ledger_v9_candidate",
+                "f03_command_ledger",
+                "f03_command_ledger/9",
+                "2026-12-14T00:00:00Z"
+              ]
+            }
+          },
+          "unchanged_tables_verified_identical": [
+            "f03_command_ledger",
+            "f03_command_outbox",
+            "f03_current_authority",
+            "f03_dispatch_attempt",
+            "f03_domain_link",
+            "f03_ledger_meta",
+            "f03_operation_inbox",
+            "f03_preparation_intent"
+          ]
+        },
+        "describe_after": {
+          "candidate_state": {
+            "plan": "f03_command_ledger_v9_candidate",
+            "source_family": "f03_command_ledger",
+            "state": "complete",
+            "version": 1
+          },
+          "migration_needed": false
+        },
+        "error": null,
+        "label": "f03_command_ledger/two_commands",
+        "marker_rows": [
+          [
+            "p5_cp03_storage_candidate",
+            1,
+            "f03_command_ledger_v9_candidate",
+            "f03_command_ledger",
+            "f03_command_ledger/9",
+            "2026-12-14T00:00:00Z"
+          ]
+        ],
+        "outcome": "migrated",
+        "passed": true,
+        "plan_result": {
+          "family": "f03_command_ledger",
+          "views_created": 1
+        },
+        "reopen_ok": null,
+        "second_run": {
+          "destination_validated": true,
+          "outcome": "already_applied",
+          "wrote": false
+        },
+        "source": {
+          "family": "f03_command_ledger",
+          "plan": "f03_command_ledger_v9_candidate",
+          "user_version": 0,
+          "version_label": "f03_command_ledger/9"
+        },
+        "version_after": 0,
+        "wrote": true
+      },
+      "greenhouse_store": {
+        "after_row_total": 24,
+        "before_row_total": 23,
+        "candidate_objects": {
+          "index": [],
+          "table": [],
+          "trigger": [],
+          "view": []
+        },
+        "checks": {
+          "conservation_passed": true,
+          "migrated": true,
+          "migration_needed_after_false": true,
+          "migration_needed_before": true,
+          "post_foreign_keys_clean": true,
+          "post_integrity_ok": true,
+          "reopen_ok": true,
+          "second_destination_validated": true,
+          "second_outcome_already_applied": true,
+          "second_wrote_false": true
+        },
+        "conservation_problems": [],
+        "conservation_summary": {
+          "introduced_schema_objects": [
+            [
+              "table",
+              "vent_legacy_reconciliation"
+            ]
+          ],
+          "passed": true,
+          "row_counts": {
+            "after": {
+              "irrigation_events": 0,
+              "irrigation_states": 1,
+              "light_samples": 2,
+              "pump_simulation_cycles": 1,
+              "pump_simulation_events": 1,
+              "pump_simulation_operations": 1,
+              "pump_simulation_policies": 1,
+              "vent_legacy_reconciliation": 1,
+              "vent_simulation_events": 12,
+              "vent_simulation_operations": 3,
+              "vent_simulation_states": 1
+            },
+            "before": {
+              "irrigation_events": 0,
+              "irrigation_states": 1,
+              "light_samples": 2,
+              "pump_simulation_cycles": 1,
+              "pump_simulation_events": 1,
+              "pump_simulation_operations": 1,
+              "pump_simulation_policies": 1,
+              "vent_simulation_events": 12,
+              "vent_simulation_operations": 3,
+              "vent_simulation_states": 1
+            },
+            "total_after": 24,
+            "total_before": 23
+          },
+          "transformed_tables": {
+            "light_samples": {
+              "expected_transformed_fields": {
+                "farm": "''",
+                "plot": "''"
+              },
+              "identity_mapping": "(kind, timestamp_utc) -> (kind, timestamp_utc, '', '')",
+              "kind": "legacy_unscoped_to_scoped_rebuild",
+              "preserved_fields": [
+                "kind",
+                "timestamp_utc",
+                "payload",
+                "created_at"
+              ],
+              "rows_after": 2,
+              "rows_before": 2
+            },
+            "vent_legacy_reconciliation": {
+              "blocked_operation_ids": [
+                "vent-op-fx-c3"
+              ],
+              "kind": "introduced_additive_ledger",
+              "non_terminal_legacy_only": true
+            }
+          },
+          "unchanged_tables_verified_identical": [
+            "irrigation_events",
+            "irrigation_states",
+            "pump_simulation_cycles",
+            "pump_simulation_events",
+            "pump_simulation_operations",
+            "pump_simulation_policies",
+            "vent_simulation_events",
+            "vent_simulation_operations",
+            "vent_simulation_states"
+          ]
+        },
+        "describe_after": {
+          "candidate_state": {
+            "marker": "PRAGMA user_version=2",
+            "state": "complete"
+          },
+          "migration_needed": false
+        },
+        "error": null,
+        "label": "greenhouse_store/legacy_light/moving",
+        "marker_rows": [],
+        "outcome": "migrated",
+        "passed": true,
+        "plan_result": {
+          "light_migrated": true,
+          "reconciliation_seeded": 1,
+          "version": 2
+        },
+        "reopen_ok": true,
+        "second_run": {
+          "destination_validated": true,
+          "outcome": "already_applied",
+          "wrote": false
+        },
+        "source": {
+          "family": "greenhouse_store",
+          "plan": "greenhouse_vent_v2",
+          "user_version": 0,
+          "version_label": "greenhouse_store/user_version=0"
+        },
+        "version_after": 2,
+        "wrote": true
+      }
+    },
+    "passed": true,
+    "summary": {
+      "cp02_candidate_fixture": true,
+      "f02_iot": true,
+      "f03_command_ledger": true,
+      "greenhouse_store": true
+    }
+  },
+  "interface_version": "p5-cp03-interface/0.1.1",
+  "not_claimed": [
+    "PRODUCTION_MIGRATION",
+    "PRODUCTION_BACKUP_RESTORE_POLICY",
+    "INTEGRATED_WORKER_SAFETY",
+    "G01_INTEGRATED_ACCEPTANCE",
+    "LANE_ACCEPTANCE"
+  ],
+  "not_lane_acceptance": true,
+  "not_production_authentication": true,
+  "not_production_migration": true,
+  "not_shared_api_implementation": true,
+  "ok": true,
+  "runtime": {
+    "machine": "x86_64",
+    "platform": "Linux-6.1.158+-x86_64-with-glibc2.36",
+    "python_executable": "/tmp/p5venv/bin/python",
+    "python_version": "3.11.2 (main, Apr  8 2026, 01:58:00) [GCC 12.2.0]",
+    "sqlite_version": "3.40.1"
+  }
+}

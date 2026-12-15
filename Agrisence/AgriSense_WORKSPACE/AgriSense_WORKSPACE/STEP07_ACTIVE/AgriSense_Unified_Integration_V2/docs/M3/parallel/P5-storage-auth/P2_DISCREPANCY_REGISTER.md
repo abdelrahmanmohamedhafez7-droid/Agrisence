@@ -102,7 +102,7 @@ No P2 route (`D-G01-*`) is implemented; IR-03 remains draft-only.
 ## CP03 update (bounded candidate; no P2 mock contract promoted)
 
 CP03 adds an isolated storage/migration candidate (`INTERFACE_REGISTER` IR-08,
-`p5-cp03-interface/0.1.0`) over four actual source families. It does **not**
+`p5-cp03-interface/0.1.0`, correction `0.1.1`) over four actual source families. It does **not**
 promote or resolve any P2 contract:
 
 - **P2-D-04 (roles)** remains `PROPOSAL_REQUIRED` (owner policy; CP03 does not

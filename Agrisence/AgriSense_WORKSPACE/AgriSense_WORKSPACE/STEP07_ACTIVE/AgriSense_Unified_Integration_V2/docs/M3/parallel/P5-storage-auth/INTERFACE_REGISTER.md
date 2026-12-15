@@ -210,8 +210,8 @@ Consumer-visible behavior changes (all within `PROPOSED_BOUNDED_CANDIDATE` /
 
 ## IR-08 — CP03 storage/migration interface (PROPOSED_BOUNDED_CANDIDATE; lane-local, not shared)
 
-**Status:** `LANE_REVIEWED_DRAFT_ONLY` · **Interface version:** `p5-cp03-interface/0.1.0`
-**Subject:** tested executable `9a3574907d6f5fbda2b65970f023cbfa4ec754b6` (tree `95f3f059…`).
+**Status:** `LANE_REVIEWED_DRAFT_ONLY` · **Interface version:** `p5-cp03-interface/0.1.1` (correction; was `0.1.0`)
+**Subject:** tested executable `9a3574907d6f5fbda2b65970f023cbfa4ec754b6` (tree `95f3f059…`); correction executable `7ea1a98c578033982e84122e323b7dd9593faf51` (tree `b4a9bab2…`).
 **Classification:** `PROPOSED_BOUNDED_CANDIDATE` / `NOT_PRODUCTION_MIGRATION` /
 `NOT_SHARED_API_IMPLEMENTATION` / `NOT_LANE_ACCEPTANCE`.
 
@@ -232,7 +232,15 @@ Consumer-visible contract:
 - `migrate(conn, applied_at_utc=, fail_at=, verify_conservation=True)` returns an
   outcome `migrated | already_applied` (idempotent), single transaction, fail
   closed, no destructive repair; requires `PRAGMA foreign_keys=ON` and an
-  explicit UTC `applied_at_utc`.
+  explicit UTC `applied_at_utc`. **Correction (0.1.1):** `verify_conservation`
+  is a mandatory gate (must be `True`; anything else refused); conservation,
+  exact structural destination validation and the authoritative AFTER snapshot
+  run BEFORE COMMIT inside the owned transaction; destination validation is
+  structural against producer-derived references (never object-name-only);
+  reopen re-validates the complete destination schema, history protections,
+  integrity and foreign keys in one coherent snapshot. Policies:
+  `CONSERVATION_GATE_POLICY`, `DESTINATION_VALIDATION_POLICY`,
+  `REOPEN_VALIDATION_POLICY`.
 - Refuses unknown/incompatible/future schema before any write
   (`UnknownSchemaError`, `IncompatibleSchemaVersion`, `SchemaShapeError` with
   preserved source-validator cause).

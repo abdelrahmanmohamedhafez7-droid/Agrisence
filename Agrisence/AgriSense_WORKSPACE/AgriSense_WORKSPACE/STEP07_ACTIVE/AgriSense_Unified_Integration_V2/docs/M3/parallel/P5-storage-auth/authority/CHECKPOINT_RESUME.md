@@ -88,3 +88,44 @@ verbatim text was **not recovered** and is not fabricated.
   advance without independent Central review of CP03).
 - Write fence unchanged: `docs/M3/parallel/P5-storage-auth/**`,
   `scripts/parallel/p5_storage_auth/**`, `tests/parallel/p5_storage_auth/**`.
+
+## Directive 04 — Targeted CP03 correction + CP04 (2026-12-14)
+
+- Entry verified: local HEAD/tree/parent = remote both refs =
+  `5c2602786f454da8815ccc84c6067a756c2faa04` / `1c674824722012d1aa011ae2c87680f87147fc90` /
+  `73056262d9a7858c7720f9f632e2f2549028d05d`; worktree clean; manifest sha256
+  `8f824430…` (git blob `bf4e97ba…`); pinned source blobs verified
+  (`cp03_migration.py` `4fd35bb0…`, `cp03_conservation.py` `096e5a9c…`).
+- Directive persisted at `authority/DIRECTIVE_04.md`.
+- **PART A (finite CP03 correction) — COMPLETE (bounded), executable `7ea1a98c`:**
+  C03-R1 conservation is a MANDATORY pre-commit gate (typed `ConservationError`
+  + full rollback; verifier exception rolls back+propagates; no bypass; exact
+  `applied_at_utc`; write lock held across validation→COMMIT); C03-R2 exact
+  structural destination validation against producer-derived references (never
+  object-name-only; normalized stored DDL + SQLite introspection); C03-R3
+  complete destination/history-protection validation on reopen in one coherent
+  snapshot (CP02 28 objects; greenhouse 46 producer-reference objects; F02
+  embedded greenhouse 46; integrity/FK). 3 directive defects + 4 additional
+  enforcement gaps reproduced on original pinned executable (`d9a35b3c…`/
+  `a0446cd0…`) and corrected. Correction executable commit
+  `7ea1a98c578033982e84122e323b7dd9593faf51` (tree `b4a9bab2…`, parent
+  `5c260278…`); interface `p5-cp03-interface/0.1.1`; evidence
+  `evidence/CP03-correction/` (01–15); report `CP03_TARGETED_CORRECTION_REPORT.md`.
+  Results: correction regression **30 passed**; correction causal **8/8**
+  (DC1..DC8) detected+restored (never committed); original CP03 causal still
+  9/9; full lane **252 passed** (0 fail/error/skip); CP03 dedicated **82**
+  (27+15+2+6+30+2); runner `ok=true`; focused existing sanity 266 passed;
+  pre-existing vent regression still failing identically at `709eb676`
+  (recorded, NOT fixed, NOT claimed resolved).
+- **PART B CP04** (`P5_CP04_BACKUP_RESTORE_HISTORY_AND_AUDIT`; P5-T10/T11 primary):
+  WAL-consistent backup, isolated restore, manifest contract, corruption/wrong-
+  subject refusals, revocation/restore trust conservation, history/audit/pagination,
+  causal controls, A6 adoption, proposals, docs (`CP04_*.md`, `evidence/CP04/`),
+  then publish.
+- `EXACT_NEXT_ACTION`: publish the CP03 correction docs/evidence packet
+  (docs-only commit on top of `7ea1a98c`; guarded non-force fast-forward +
+  authenticated readback), then BEGIN PART B CP04
+  (`P5_CP04_BACKUP_RESTORE_HISTORY_AND_AUDIT`, P5-T10/T11 primary). CP05 NOT
+  authorized; all approval/merge flags remain FALSE.
+- Write fence unchanged: `docs/M3/parallel/P5-storage-auth/**`,
+  `scripts/parallel/p5_storage_auth/**`, `tests/parallel/p5_storage_auth/**`.

@@ -29,7 +29,8 @@
     "CP02_TARGETED_CORRECTION": "COMPLETE_BOUNDED",
     "CP03_EXECUTABLE_EVIDENCE": "BOUNDED_SYNTHETIC_COMPLETE",
     "CP03_CLASSIFICATION": "PROPOSED_BOUNDED_CANDIDATE",
-    "CP03_VS_CP04": "CP03_COMPLETE_CP04_PENDING_FOR_P5_T10"
+    "CP03_VS_CP04": "CP03_COMPLETE_CP04_PENDING_FOR_P5_T10",
+    "CP03_TARGETED_CORRECTION": "COMPLETE_BOUNDED"
   },
   "lane_accepted": false,
   "project_accepted": false,
@@ -51,7 +52,8 @@
     "P5_CP03_EXECUTABLE_COMPLETE": true,
     "P5_CP04_STARTED": false,
     "NOT_PRODUCTION_MIGRATION": true,
-    "G01_INTEGRATED_ACCEPTANCE": false
+    "G01_INTEGRATED_ACCEPTANCE": false,
+    "CP03_TARGETED_CORRECTION_COMPLETE": true
   },
   "cp01_execution_reference": {
     "harness_tests_collected": 23,
@@ -105,7 +107,8 @@
     "A5_A6_CLOSURE",
     "FULL_PASS_OF_ANY_RESTORED_CONTROL_FROM_BOUNDED_EVIDENCE",
     "SHARED_API_IMPLEMENTATION",
-    "APPROVED_PRODUCTION_ROLE_POLICY"
+    "APPROVED_PRODUCTION_ROLE_POLICY",
+    "PREEXISTING_VENT_REGRESSION_RESOLVED"
   ],
   "next_action": "P5_CP04_BACKUP_RESTORE_HISTORY_AND_AUDIT (do not advance without independent Central review of CP03)",
   "exact_next_cp": "P5_CP04_BACKUP_RESTORE_HISTORY_AND_AUDIT",
@@ -132,9 +135,9 @@
     "evidence_dir": "evidence/CP02-correction/",
     "all_corrected": true
   },
-  "cp03_interface_version": "p5-cp03-interface/0.1.0",
-  "cp03_tested_executable_commit": "9a3574907d6f5fbda2b65970f023cbfa4ec754b6",
-  "cp03_tested_executable_tree": "95f3f059d37357d9da7cc6c2de8ebb1f422481c1",
+  "cp03_interface_version": "p5-cp03-interface/0.1.1",
+  "cp03_tested_executable_commit": "7ea1a98c578033982e84122e323b7dd9593faf51",
+  "cp03_tested_executable_tree": "b4a9bab2d74e032932e78a944ab8f63fc852968b",
   "cp03_tested_executable_parent": "a3d50ed320278805ba46cbc6e39251aae98b539d",
   "cp03_not_claimed": [
     "PRODUCTION_MIGRATION",
@@ -195,5 +198,60 @@
     "PENDING_CP03": 0,
     "auxiliary_total": 12,
     "note": "T08/T09/T12 moved PENDING_CP03 -> BOUNDED_CANDIDATE_PARTIAL; T10 remains EXISTING_PARTIAL (CP04-primary backup/restore)."
-  }
+  },
+  "cp03_correction": {
+    "directive": "DIRECTIVE_04_PART_A",
+    "entry_head": "5c2602786f454da8815ccc84c6067a756c2faa04",
+    "original_pinned_subject": {
+      "cp03_migration.py": {
+        "blob": "4fd35bb0a98881a9963e395617f94d1c433dce35",
+        "sha256": "d9a35b3c58ecaeffd0152e2a04b03ea21d0f7108b2e4bdda247881e0b4f9d235"
+      },
+      "cp03_conservation.py": {
+        "blob": "096e5a9c512025549403be6a1cfffb393ccf02bc",
+        "sha256": "a0446cd06f369d284824df7e2cf5b28861f00094be8a808f62b7a22756b492eb"
+      }
+    },
+    "corrected_executable_commit": "7ea1a98c578033982e84122e323b7dd9593faf51",
+    "corrected_executable_tree": "b4a9bab2d74e032932e78a944ab8f63fc852968b",
+    "corrected_executable_parent": "5c2602786f454da8815ccc84c6067a756c2faa04",
+    "findings": {
+      "C03_R1": "CORRECTED — conservation is a mandatory pre-commit gate; typed ConservationError + full rollback; verifier exception rolls back+propagates; no bypass; exact applied_at_utc passed",
+      "C03_R2": "CORRECTED — exact structural destination validation against producer-derived references (normalized stored DDL + SQLite introspection); never object-name-only",
+      "C03_R3": "CORRECTED — complete destination schema/history-protection validation on reopen (CP02 28 objects; greenhouse 46 producer-reference objects; F02 embedded greenhouse; integrity/FK); coherent snapshot",
+      "additional_gaps": [
+        "F02 candidate view weaken -> refused",
+        "marker trigger same-name no-op body -> refused",
+        "greenhouse legacy-migrated mandatory index drop -> refused",
+        "F02 embedded GreenhouseStore trigger drop -> refused"
+      ]
+    },
+    "correction_regression_tests": 30,
+    "correction_causal_mutants": 8,
+    "correction_causal_all_detected": true,
+    "correction_causal_all_restored": true,
+    "correction_causal_mutant_committed": false,
+    "original_causal_mutants": 9,
+    "full_lane_tests_collected": 252,
+    "full_lane_tests_passed": 252,
+    "full_lane_tests_failed": 0,
+    "full_lane_tests_skipped": 0,
+    "cp03_dedicated_tests_collected": 82,
+    "cp03_dedicated_breakdown": {
+      "test_cp03_migration": 27,
+      "test_cp03_constraints": 15,
+      "test_cp03_causal": 2,
+      "test_cp03_a6_adoption": 6,
+      "test_cp03_correction": 30,
+      "test_cp03_correction_causal": 2
+    },
+    "runner_ok": true,
+    "focused_existing_sanity_passed": 266,
+    "a6_int_01_status": "OPEN_BLOCKING_APPLICABLE_REUSE",
+    "b23_specific_negative_cause": "NOT_ESTABLISHED",
+    "pre_existing_unrelated_failure": "tests/test_m3_e_vent_cp03cb_review.py::test_b_r3_concurrent_store_initialization_is_safe_and_preserves_history (still failing identically at 709eb676; NOT fixed, NOT claimed resolved)",
+    "evidence_dir": "evidence/CP03-correction/",
+    "report": "CP03_TARGETED_CORRECTION_REPORT.md"
+  },
+  "cp03_tested_executable_commit_initial": "9a3574907d6f5fbda2b65970f023cbfa4ec754b6"
 }

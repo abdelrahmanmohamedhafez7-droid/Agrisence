@@ -8,8 +8,8 @@
  "entry_ref": "parallel/p5-g01-storage-auth",
  "entry_head_at_cp01": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
  "execution_branch": "arena/f5cabea4-agrisence",
- "tested_executable_commit": "9a3574907d6f5fbda2b65970f023cbfa4ec754b6",
- "tested_executable_tree": "95f3f059d37357d9da7cc6c2de8ebb1f422481c1",
+ "tested_executable_commit": "7ea1a98c578033982e84122e323b7dd9593faf51",
+ "tested_executable_tree": "b4a9bab2d74e032932e78a944ab8f63fc852968b",
  "control_baseline": {
   "path": "docs/M3/parallel/P5-storage-auth/authority/P5_CONTROL_BASELINE_V1.json",
   "sha256": "a4bb9ab19bbe65ec841981e7ba8c17b2ccb80d84c623635cfed485b2a5ad92ab",
@@ -225,7 +225,7 @@
     "1_existing_source_capability": "Existing F02/F03 primitives enforce schema constraints, immutable/no-delete triggers, BEGIN IMMEDIATE transaction ownership and rollback on failure (iot/f02_database.py, iot/f02_registry.py, iot/f02_schema.py triggers, iot/f03_ledger.py transaction).",
     "2_actual_existing_test_evidence": "Existing F02/F03 governing suites exercise constraint and rollback behaviour at the primitive level (re-run in CP01 as sanity, 154 tests, not P5 evidence).",
     "3_actual_new_p5_test_evidence": "CP03: test_cp03_constraints.py (15, incl. competing identity insertions, concurrent conflicting updates, constraint-failure rollback); cp03_constraints (58 refusal/acceptance checks); cp03_controls (10 controls).",
-    "4_bounded_fixture_verification": "EXECUTED at bounded fixture level (CP03): database-enforced constraint refusals + transaction rollback on disposable subjects; first migrating controlled crash/competing-writer/competing-migrator. NOT production.",
+    "4_bounded_fixture_verification": "EXECUTED at bounded fixture level (CP03): database-enforced constraint refusals + transaction rollback on disposable subjects; first migrating controlled crash/competing-writer/competing-migrator. NOT production. Directive 04 C03-R1/R2 correction: conservation is a mandatory pre-commit gate (typed ConservationError + full rollback; no bypass; exact timestamp; no competing writer); destination constraint validation is exact structural validation against producer-derived references (index uniqueness/columns/expressions/predicates, composite FK actions, NOT NULL/CHECK/PK, marker table+triggers, views), never object-name-only. Correction regression 30 passed; correction causal 8/8 detected+restored. Still BOUNDED_CANDIDATE_PARTIAL (not production). Evidence evidence/CP03-correction/.",
     "5_actual_production_integration_verification": "NONE.",
     "6_remaining_gaps": [
      "No production constraint/rollback integration (bounded synthetic only).",
@@ -237,7 +237,8 @@
    },
    "cp02_bounded_evidence": "NOT exercised in CP02; deferred to CP03.",
    "status_cp03": "BOUNDED_CANDIDATE_PARTIAL",
-   "cp03_bounded_evidence": "CP03 database-level constraint controls over 4 migrated families (cp02 24/24, f02 13/13, f03 10/10, greenhouse 6/6, reopen 5/5, dangling-FK pass); 10 deterministic concurrency/transaction-ownership/crash controls pass (no lost update, constraint-failure rollback, 4 crash-rollback); constraint causal mutants M1..M9 detected+restored. Still NOT production. Evidence evidence/CP03/14_constraints.json, 15_controls.json, 16_causal_campaign.json."
+   "cp03_bounded_evidence": "CP03 database-level constraint controls over 4 migrated families (cp02 24/24, f02 13/13, f03 10/10, greenhouse 6/6, reopen 5/5, dangling-FK pass); 10 deterministic concurrency/transaction-ownership/crash controls pass (no lost update, constraint-failure rollback, 4 crash-rollback); constraint causal mutants M1..M9 detected+restored. Still NOT production. Evidence evidence/CP03/14_constraints.json, 15_controls.json, 16_causal_campaign.json.",
+   "cp03_correction_evidence": "Directive 04 C03-R1/R2 correction: conservation is a mandatory pre-commit gate (typed ConservationError + full rollback; no bypass; exact timestamp; no competing writer); destination constraint validation is exact structural validation against producer-derived references (index uniqueness/columns/expressions/predicates, composite FK actions, NOT NULL/CHECK/PK, marker table+triggers, views), never object-name-only. Correction regression 30 passed; correction causal 8/8 detected+restored. Still BOUNDED_CANDIDATE_PARTIAL (not production). Evidence evidence/CP03-correction/."
   },
   {
    "id": "P5-T09",
@@ -249,7 +250,7 @@
     "1_existing_source_capability": "Migration primitives exist in services/persistence.py (additive/versioned migrations) and iot/f02_database.py (provisioning/quarantine); A6-CP01 isolated feasibility studied nonempty legacy migration (A6 evidence, not backend implementation and not P5).",
     "2_actual_existing_test_evidence": "Existing persistence/F02 schema tests cover version handling; A6 feasibility tests are A6-owned isolated probes (not P5, not production).",
     "3_actual_new_p5_test_evidence": "CP03: test_cp03_migration.py (27); cp03_cases 4 family cases; cp03_conservation verify_migration.",
-    "4_bounded_fixture_verification": "EXECUTED (CP03): 4 representative nonempty migrations with before/after schema/version identity, row counts, canonical logical digests, FK/integrity checks, idempotence; not counts alone. NOT production.",
+    "4_bounded_fixture_verification": "EXECUTED (CP03): 4 representative nonempty migrations with before/after schema/version identity, row counts, canonical logical digests, FK/integrity checks, idempotence; not counts alone. NOT production. Directive 04 C03-R1/R2/R3 correction: 4 representative nonempty migrations continue to pass with the mandatory pre-commit conservation gate and exact structural destination validation; reopen re-validates complete destination schema, immutable history/audit triggers, integrity and foreign keys in one coherent snapshot. Still BOUNDED_CANDIDATE_PARTIAL (not production migration). Evidence evidence/CP03-correction/.",
     "5_actual_production_integration_verification": "NONE.",
     "6_remaining_gaps": [
      "No production migration sequence or approved rollback/maintenance policy (A6-D10, A6-G12).",
@@ -262,7 +263,8 @@
    },
    "cp02_bounded_evidence": "NOT exercised in CP02; deferred to CP03 (nonempty migration).",
    "status_cp03": "BOUNDED_CANDIDATE_PARTIAL",
-   "cp03_bounded_evidence": "4 representative nonempty migrations (greenhouse_store legacy 23 rows, f02 95, f03 5, cp02 fixture 97) migrate, conserve by canonical digests (not counts alone), validate destination, idempotent second run; future/unknown/incompatible schema refused before write. Still NOT production migration. Evidence evidence/CP03/13_migration_cases.json, 18_conservation_and_idempotence.json."
+   "cp03_bounded_evidence": "4 representative nonempty migrations (greenhouse_store legacy 23 rows, f02 95, f03 5, cp02 fixture 97) migrate, conserve by canonical digests (not counts alone), validate destination, idempotent second run; future/unknown/incompatible schema refused before write. Still NOT production migration. Evidence evidence/CP03/13_migration_cases.json, 18_conservation_and_idempotence.json.",
+   "cp03_correction_evidence": "Directive 04 C03-R1/R2/R3 correction: 4 representative nonempty migrations continue to pass with the mandatory pre-commit conservation gate and exact structural destination validation; reopen re-validates complete destination schema, immutable history/audit triggers, integrity and foreign keys in one coherent snapshot. Still BOUNDED_CANDIDATE_PARTIAL (not production migration). Evidence evidence/CP03-correction/."
   },
   {
    "id": "P5-T10",
@@ -325,7 +327,7 @@
     "1_existing_source_capability": "One enforcement anchor is causally testable in existing source: the claimed-node comparison in iot/f02_sessions.py Sessions._authority.",
     "2_actual_existing_test_evidence": "Existing suites test the behaviour, not causal mutation of the enforcement.",
     "3_actual_new_p5_test_evidence": "CP03: test_cp03_causal.py (2) + cp03_causal 9 mutants M1..M9; CP02 authorization mutants M1..M7 preserved.",
-    "4_bounded_fixture_verification": "EXECUTED (CP03): 9 constraint/migration causal mutants detected behaviorally + restored; never committed. NOT production.",
+    "4_bounded_fixture_verification": "EXECUTED (CP03): 9 constraint/migration causal mutants detected behaviorally + restored; never committed. NOT production. Directive 04 correction: 8-mutant correction causal campaign DC1..DC8 (conservation gate, bypass refusal, rollback, structural comparison, missing-object detection, candidate-view definition, marker metadata, embedded greenhouse validation) detected behaviourally + restored on disposable copies; never committed. Original 9-mutant campaign preserved. Still BOUNDED_CANDIDATE_PARTIAL. Evidence evidence/CP03-correction/05_causal_campaigns.json.",
     "5_actual_production_integration_verification": "NONE.",
     "6_remaining_gaps": [
      "Causal constraint coverage bounded to the explicitly exercised cases; not a full production constraint proof."
@@ -335,7 +337,8 @@
    "cp02_bounded_evidence": "Causal AUTHORIZATION mutations M1/M2/M3 detected+restored (cp02_causal); causal CONSTRAINT mutations deferred to CP03. CP01 predicate hardened (typed refusal, unrelated-error control).",
    "cp02_correction_evidence": "Directive 03 correction: causal authorization mutants M1..M3 plus correction mutants M4..M7 (operation-input check, effective ancestry, read finalization re-verify, mutation/audit atomicity) detected and restored; never committed.",
    "status_cp03": "BOUNDED_CANDIDATE_PARTIAL",
-   "cp03_bounded_evidence": "9 genuine constraint/migration causal mutants detected behaviorally + restored on disposable copies; never committed (composite FK fence, unique identity, rollback/atomicity, incompatible-version refusal). CP02 authorization causal mutants M1..M7 preserved. Still NOT production. Evidence evidence/CP03/16_causal_campaign.json."
+   "cp03_bounded_evidence": "9 genuine constraint/migration causal mutants detected behaviorally + restored on disposable copies; never committed (composite FK fence, unique identity, rollback/atomicity, incompatible-version refusal). CP02 authorization causal mutants M1..M7 preserved. Still NOT production. Evidence evidence/CP03/16_causal_campaign.json.",
+   "cp03_correction_evidence": "Directive 04 correction: 8-mutant correction causal campaign DC1..DC8 (conservation gate, bypass refusal, rollback, structural comparison, missing-object detection, candidate-view definition, marker metadata, embedded greenhouse validation) detected behaviourally + restored on disposable copies; never committed. Original 9-mutant campaign preserved. Still BOUNDED_CANDIDATE_PARTIAL. Evidence evidence/CP03-correction/05_causal_campaigns.json."
   }
  ],
  "auxiliary_requirements": [
@@ -549,7 +552,7 @@
   "interface_version": "p5-cp02-interface/0.1.1",
   "classification": "PROPOSED_BOUNDED_CANDIDATE"
  },
- "cp03_interface_version": "p5-cp03-interface/0.1.0",
+ "cp03_interface_version": "p5-cp03-interface/0.1.1",
  "cp03_status_note": "CP03 status is bounded-synthetic only. BOUNDED_CANDIDATE_PARTIAL means a P5 bounded candidate control is verified at the bounded fixture level with NO production/integration verification. EXISTING_PARTIAL means not exercised by P5 beyond bounded corroboration (CP04-primary).",
  "cp03_test_evidence": {
   "full_lane_tests_collected": 220,
@@ -562,7 +565,24 @@
   "constraint_causal_mutants": 9,
   "a6_reconciliation_passed": true,
   "evidence_dir": "evidence/CP03/",
-  "constraint_checks_note": "24 cp02 + 13 f02 + 10 f03 + 6 greenhouse + 5 reopen refusal/acceptance checks, plus 1 separate dangling-FK fail-closed control."
+  "constraint_checks_note": "24 cp02 + 13 f02 + 10 f03 + 6 greenhouse + 5 reopen refusal/acceptance checks, plus 1 separate dangling-FK fail-closed control.",
+  "correction": {
+   "commit": "7ea1a98c578033982e84122e323b7dd9593faf51",
+   "regression_tests": 30,
+   "correction_causal_mutants": 8,
+   "correction_causal_all_detected": true,
+   "correction_causal_all_restored": true,
+   "full_lane_tests_collected": 252,
+   "full_lane_tests_passed": 252,
+   "full_lane_tests_failed": 0,
+   "full_lane_tests_skipped": 0,
+   "cp03_dedicated_tests": 82,
+   "runner_ok": true,
+   "evidence_dir": "evidence/CP03-correction/",
+   "report": "CP03_TARGETED_CORRECTION_REPORT.md",
+   "constraint_checks": "53 refusal/acceptance (24 cp02 + 13 f02 + 10 f03 + 6 greenhouse) + 5 reopen + 1 dangling-FK"
+  },
+  "note": "Baseline counts (220/50) are the initial CP03 executable 9a357490; the correction executable 7ea1a98c extends the lane to 252 passed and CP03 dedicated to 82 (30 correction + 2 correction-causal added)."
  },
  "counts_cp03": {
   "primary_total": 12,
@@ -571,5 +591,19 @@
    "EXISTING_PARTIAL": 1
   },
   "auxiliary_total": 12
- }
+ },
+ "cp03_correction_executable_commit": "7ea1a98c578033982e84122e323b7dd9593faf51",
+ "cp03_correction_record": "CP03_TARGETED_CORRECTION_REPORT.md",
+ "tested_executable_commit_history": [
+  {
+   "commit": "9a3574907d6f5fbda2b65970f023cbfa4ec754b6",
+   "tree": "95f3f059d37357d9da7cc6c2de8ebb1f422481c1",
+   "role": "CP03 initial tested executable"
+  },
+  {
+   "commit": "7ea1a98c578033982e84122e323b7dd9593faf51",
+   "tree": "b4a9bab2d74e032932e78a944ab8f63fc852968b",
+   "role": "CP03 targeted correction (Directive 04 Part A) tested executable"
+  }
+ ]
 }

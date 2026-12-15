@@ -1,0 +1,50 @@
+{
+ "F03_view_weakened": {
+  "raised": "SchemaShapeError",
+  "cause": null,
+  "message": "candidate view: candidate view c03_f03_ledger_scope definition differs from the pinned candidate DDL"
+ },
+ "F03_marker_trigger_noop": {
+  "raised": "SchemaShapeError",
+  "cause": null,
+  "message": "candidate marker and immutability triggers does not match producer reference: missing=[] extra=[] sql_diffs=['trigger c03_meta_no_delete sto"
+ },
+ "F03_source_trigger_drop": {
+  "raised": "SchemaShapeError",
+  "cause": "F03SchemaError",
+  "message": "F03 source exact validation refused: F03SchemaError: F03 schema shape mismatch; missing=['f03_command_ledger_no_delete'] extra=[] altered=[]"
+ },
+ "F03_marker_metadata_malformed": {
+  "raised": "PartialCandidateStateError",
+  "cause": null,
+  "message": "candidate trigger set mismatch: []"
+ },
+ "F02_zero_b23_trigger_drop": {
+  "raised": "SchemaShapeError",
+  "cause": "ProvisioningError",
+  "message": "F02 source exact validation refused: ProvisioningError: invalid B2.3 boundary schema or version"
+ },
+ "F02_source_index_drop": {
+  "raised": "SchemaShapeError",
+  "cause": "SchemaError",
+  "message": "F02 source exact validation refused: SchemaError: IoT schema differs from exact v1 reference"
+ },
+ "noop": {
+  "unexpected": "already_applied",
+  "outcome": "already_applied"
+ },
+ "greenhouse_current_trigger_body_weakened": {
+  "raised": "SchemaShapeError",
+  "message": "current greenhouse store does not match producer reference: missing=[] extra=[] sql_diffs=['trigger pump_stop_command_bindings_no_update sto"
+ },
+ "already_applied_no_write": {
+  "outcome": "already_applied",
+  "wrote": false,
+  "total_changes_delta": 0,
+  "conservation_gate": "not_applicable_no_write"
+ },
+ "cp02_source_trigger_drop_premigrate": {
+  "raised": "SchemaShapeError",
+  "message": "cp02 fixture object-set mismatch: missing=['c02_record_history_no_update'] extra=[]"
+ }
+}

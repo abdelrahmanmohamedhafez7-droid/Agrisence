@@ -17,12 +17,26 @@ approval.
 | CP03 exec 1 (candidate core) | `432bb3b004d6f9ca89b36875f2704ac546aaf099` (tree `ab8bac1d…`) |
 | CP03 exec 2 (typed validator translation, M8/M9, 3 controls) | `a3d50ed320278805ba46cbc6e39251aae98b539d` (tree `05b91e01…`) |
 | **CP03 tested executable** | `9a3574907d6f5fbda2b65970f023cbfa4ec754b6` (tree `95f3f059d37357d9da7cc6c2de8ebb1f422481c1`, parent `a3d50ed3…`) |
-| Interface version | `p5-cp03-interface/0.1.0` |
+| Interface version | `p5-cp03-interface/0.1.1`; correction `p5-cp03-interface/0.1.1` |
+| **Directive 04 correction executable** | `7ea1a98c578033982e84122e323b7dd9593faf51` (tree `b4a9bab2d74e032932e78a944ab8f63fc852968b`, parent `5c260278…`) |
+| CP03 correction report | `CP03_TARGETED_CORRECTION_REPORT.md` |
 | Classification | `PROPOSED_BOUNDED_CANDIDATE` / `NOT_PRODUCTION_MIGRATION` / `NOT_SHARED_API_IMPLEMENTATION` / `NOT_LANE_ACCEPTANCE` |
 
 The tested executable commit `9a357490` is published to both refs (guarded
 non-force fast-forward; authenticated readback verified). Later CP03 packet
 commits are docs-only and leave the executable subtree byte-identical.
+
+## 1a. Directive 04 Part A (CP03 targeted correction) — carried result
+
+`C03_R1_RESULT = CORRECTED` (mandatory pre-commit conservation gate),
+`C03_R2_RESULT = CORRECTED` (exact structural destination validation, never
+name-only), `C03_R3_RESULT = CORRECTED` (complete destination/history-protection
+validation on reopen with coherent snapshot). Findings reproduced on the
+original pinned executable (`d9a35b3c…`/`a0446cd0…`) with evidence preserved;
+3 directive defects + 4 additional enforcement gaps corrected. Correction
+regression 30 passed; correction causal campaign 8/8 detected+restored (never
+committed); full lane **252 passed** (0 fail/error/skip); runner `ok=true`.
+Evidence `evidence/CP03-correction/`; report `CP03_TARGETED_CORRECTION_REPORT.md`.
 
 ## 2. Directive 03 Part A (CP02 correction) — carried result
 
@@ -257,6 +271,17 @@ are recorded in the addendum below after the authenticated readback.
 Clean worktree after publication. `MERGE_PERFORMED=FALSE`,
 `PRODUCTION_APPROVED=FALSE`, `GENERAL_CENTRAL_APPROVAL=FALSE`,
 `G01_INTEGRATED_ACCEPTANCE=FALSE`, `A5_A6_INT_01_CLOSED=FALSE`.
+
+## 25a. Directive 04 publication addendum (CP03 correction)
+
+- **CORRECTION EXECUTABLE COMMIT:** `7ea1a98c578033982e84122e323b7dd9593faf51`
+  (tree `b4a9bab2…`, parent `5c260278…`); executable subtrees
+  `scripts/parallel/p5_storage_auth/**`, `tests/parallel/p5_storage_auth/**`.
+- Correction docs/evidence packet is a docs-only commit on top of the
+  correction executable; executable subtrees stay byte-identical.
+- `C03_R1/R2/R3_RESULT = CORRECTED`; interface `p5-cp03-interface/0.1.1`.
+- Non-claims unchanged (not production migration, not Central approval, not
+  merge; `A6_INT_01=OPEN_BLOCKING_APPLICABLE_REUSE`).
 
 ## 26. Remaining CP04 and integrated G01 gates
 

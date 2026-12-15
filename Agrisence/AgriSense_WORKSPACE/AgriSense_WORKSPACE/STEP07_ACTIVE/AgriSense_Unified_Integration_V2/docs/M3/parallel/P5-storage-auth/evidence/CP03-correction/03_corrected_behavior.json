@@ -1,0 +1,88 @@
+{
+ "R1a": {
+  "raised": "ConservationError",
+  "is_conservation_error": true,
+  "message": "pre-commit conservation gate failed: ['INDEPENDENT_INJECTED_CONSERVATION_FAILURE']",
+  "in_transaction_after": false,
+  "state_identical_after_rollback": true,
+  "schema_objects_identical": true,
+  "candidate_objects": {
+   "table": [],
+   "index": [],
+   "trigger": [],
+   "view": []
+  },
+  "subsequent_outcome": "migrated",
+  "subsequent_conservation_passed": true
+ },
+ "R1b": {
+  "raised": "RuntimeError",
+  "message": "verifier_explosion_probe",
+  "in_transaction_after": false,
+  "state_identical_after_rollback": true,
+  "schema_objects_identical": true,
+  "candidate_objects": {
+   "table": [],
+   "index": [],
+   "trigger": [],
+   "view": []
+  }
+ },
+ "R1c": {
+  "raised": "SchemaShapeError",
+  "message": "conservation is a mandatory pre-commit gate; verify_conservation cannot be disabled",
+  "wrote_nothing": true
+ },
+ "R2_non_unique": {
+  "raised": "SchemaShapeError",
+  "message": "corrected CP02 destination does not match producer reference: missing=[] extra=[] sql_diffs=['index c03_c02_membership_active_level stored DDL differs from prod"
+ },
+ "R2_wrong_cols": {
+  "raised": "SchemaShapeError",
+  "message": "corrected CP02 destination does not match producer reference: missing=[] extra=[] sql_diffs=['index c03_c02_membership_active_level stored DDL differs from prod"
+ },
+ "R2_no_predicate": {
+  "raised": "SchemaShapeError",
+  "message": "corrected CP02 destination does not match producer reference: missing=[] extra=[] sql_diffs=['index c03_c02_membership_active_level stored DDL differs from prod"
+ },
+ "R2_grant_non_unique": {
+  "raised": "SchemaShapeError",
+  "message": "corrected CP02 destination does not match producer reference: missing=[] extra=[] sql_diffs=['index c03_c02_device_grant_active stored DDL differs from producer"
+ },
+ "R3_history_trigger_drop": {
+  "raised": "SchemaShapeError",
+  "message": "corrected CP02 destination does not match producer reference: missing=[('trigger', 'c02_record_history_no_update')] extra=[] sql_diffs=[] structural_diffs=[]"
+ },
+ "R3_audit_trigger_drop": {
+  "raised": "SchemaShapeError",
+  "message": "corrected CP02 destination does not match producer reference: missing=[('trigger', 'c02_auth_audit_no_delete')] extra=[] sql_diffs=[] structural_diffs=[]"
+ },
+ "R3_anti_reparent_drop": {
+  "raised": "SchemaShapeError",
+  "message": "corrected CP02 destination does not match producer reference: missing=[('trigger', 'c02_record_no_reparent')] extra=[] sql_diffs=[] structural_diffs=[]"
+ },
+ "R3_uid_immutable_drop": {
+  "raised": "SchemaShapeError",
+  "message": "corrected CP02 destination does not match producer reference: missing=[('trigger', 'c02_record_uid_immutable')] extra=[] sql_diffs=[] structural_diffs=[]"
+ },
+ "R3_history_index_drop": {
+  "raised": "SchemaShapeError",
+  "message": "corrected CP02 destination does not match producer reference: missing=[('index', 'c02_record_history_uid_idx')] extra=[] sql_diffs=[] structural_diffs=[]"
+ },
+ "GAP_f02_view_weakened": {
+  "raised": "SchemaShapeError",
+  "message": "candidate view: candidate view c03_iot_plot_scope definition differs from the pinned candidate DDL"
+ },
+ "GAP_marker_trigger_noop": {
+  "raised": "SchemaShapeError",
+  "message": "candidate marker and immutability triggers does not match producer reference: missing=[] extra=[] sql_diffs=['trigger c03_meta_no_update stored DDL differs from"
+ },
+ "GAP_greenhouse_legacy_index_drop": {
+  "raised": "SchemaShapeError",
+  "message": "migrated greenhouse destination is missing indexes: ['idx_vent_ops_resource']"
+ },
+ "GAP_f02_embedded_greenhouse_trigger_drop": {
+  "raised": "SchemaShapeError",
+  "message": "F02 embedded greenhouse objects missing: [('trigger', 'pump_stop_command_bindings_no_update')]"
+ }
+}

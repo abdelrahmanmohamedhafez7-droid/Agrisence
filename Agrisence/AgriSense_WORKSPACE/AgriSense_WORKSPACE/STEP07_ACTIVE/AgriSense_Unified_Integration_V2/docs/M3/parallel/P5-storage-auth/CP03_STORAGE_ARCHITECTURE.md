@@ -2,9 +2,9 @@
 
 **Checkpoint:** `P5_CP03_STORAGE_AND_MIGRATIONS`
 **Classification:** `PROPOSED_BOUNDED_CANDIDATE` / `NOT_PRODUCTION_MIGRATION` / `NOT_SHARED_API_IMPLEMENTATION` / `NOT_LANE_ACCEPTANCE`
-**Tested executable:** `9a3574907d6f5fbda2b65970f023cbfa4ec754b6` (tree `95f3f059d37357d9da7cc6c2de8ebb1f422481c1`)
-**Interface version:** `p5-cp03-interface/0.1.0`
-**Evidence:** `evidence/CP03/` (00–18)
+**Tested executable:** `9a3574907d6f5fbda2b65970f023cbfa4ec754b6` (tree `95f3f059d37357d9da7cc6c2de8ebb1f422481c1`); **correction executable:** `7ea1a98c578033982e84122e323b7dd9593faf51` (tree `b4a9bab2…`, parent `5c260278…`)
+**Interface version:** `p5-cp03-interface/0.1.1` → correction `p5-cp03-interface/0.1.1`
+**Evidence:** `evidence/CP03/` (00–19) + correction `evidence/CP03-correction/`
 
 ## 1. What CP03 is, and is not
 
@@ -35,16 +35,18 @@ merge.
 | `cp03_interface.py` | Leaf vocabulary: classifications, family/plan identities, version constants, error taxonomy, fixed policy strings (`MIGRATION_POLICY`, `TRANSACTION_POLICY`, `CONSTRAINT_POLICY`, `FAILURE_POLICY`, `IDENTITY_POLICY`, `LEGACY_POLICY`, `SUBJECT_POLICY`), `INTERFACE_VERSION`. |
 | `cp03_digest.py` | Deterministic canonical logical-state digesting: `logical_state`, `table_digest`, `row_digest`, `schema_identity`, `schema_objects`, `row_counts`, `foreign_key_report`, `integrity_report`, `query_plan`, `user_version`. |
 | `cp03_subjects.py` | Disposable private `/tmp/p5-cp03-*` (0700) subject builders for the four families (legacy current-shape GreenhouseStore, F02 exact-v1+additive extensions, F03 ledger, corrected CP02 candidate fixture), via the accepted source producers. `assert_disposable_path`, `dispose_subject`. |
-| `cp03_migration.py` | **Migration candidate**: `identify_source`, `validate_source`, `migrate(conn, applied_at_utc=, fail_at=, verify_conservation=)`, `snapshot_state`, `describe`, `candidate_objects`, `validate_candidate_destination`, `require_strict_connection`, per-family source/destination validators, `plan_greenhouse_reconciliation`, `is_windowed_vent_identity`. 17 fault points (`FAULT_POINTS`). |
+| `cp03_migration.py` | **Migration candidate**: `identify_source`, `validate_source`, `migrate(conn, applied_at_utc=, fail_at=, verify_conservation=)`, `snapshot_state`, `describe`, `candidate_objects`, `validate_candidate_destination`, `require_strict_connection`, per-family source/destination validators, `plan_greenhouse_reconciliation`, `is_windowed_vent_identity`. 17 fault points (`FAULT_POINTS`). **C03-R1 correction**: conservation is a mandatory pre-commit gate; **C03-R2/C03-R3**: exact structural destination/reopen validation. |
+| `cp03_schema_validation.py` | **Correction (Directive 04)**: producer-derived exact structural validation via normalized stored DDL + SQLite introspection (`object_structure`, `compare_objects`, `assert_view_exact`); references `fresh_greenhouse_reference`, `legacy_greenhouse_reference`, `legacy_light_reference`, `reconciliation_reference`, `cp02_source_reference`, `cp02_destination_reference`, `candidate_marker_reference`. |
 | `cp03_conservation.py` | `verify_migration(before, after, source=, plan_result=, applied_at_utc=)` — nonempty conservation proof per family (schema/version identity, inventory, counts, per-table digests, unchanged-table identity, protected histories, transformed-field expectations, `foreign_key_check`, `integrity_check`). |
 | `cp03_constraints.py` | Database-level constraint/refusal controls per family (refusal checks, index/query-plan checks, scope containment), greenhouse reopen projection, dangling-FK fail-closed, `run_constraint_controls`. |
 | `cp03_controls.py` | Deterministic concurrency/transaction ownership/crash controls (barriers + separate connections, no sleep races): 10 controls. |
 | `cp03_causal.py` | 9 genuine constraint/migration causality mutants on disposable copies of the committed subject (never committed), 4-step discipline (pristine/mutant/rebuilt). |
+| `cp03_correction_causal.py` | 8 correction causality mutants (DC1..DC8) covering the C03-R1/R2/R3 correction seams on disposable copies (never committed). |
 | `cp03_cases.py` | `run_all_family_cases` / `run_family_case` — representative nonempty migration case per family. |
 | `cp03_a6_adoption.py` | §19: A6 strict-adoption applicability matrix over CP03 artifact kinds + reconciliation of the ACTUAL CP03 family and constraint records, reusing `cp02_a6_adoption.reconcile` and the same seven predicates. |
 | `run_cp03.py` | CLI runner (`--repo-root/--output/--skip-causal`) producing a machine-readable result JSON. |
 
-Tests: `tests/parallel/p5_storage_auth/test_cp03_{migration,constraints,causal,a6_adoption}.py`.
+Tests: `tests/parallel/p5_storage_auth/test_cp03_{migration,constraints,causal,a6_adoption}.py` + correction `test_cp03_correction.py` (30) and `test_cp03_correction_causal.py` (2).
 
 ## 3. Schema/version identities (source vs candidate)
 
@@ -83,6 +85,7 @@ CP03 never overwrites source-owned version columns it does not own.
   (`SchemaShapeError`) as a migration precondition.
 - Fail-closed, no destructive repair, no silent fixup (`FAILURE_POLICY`).
 - Single-transaction migration with rollback on failure (`TRANSACTION_POLICY`).
+- **C03-R1** conservation is a mandatory pre-commit gate (`CONSERVATION_GATE_POLICY`); **C03-R2** exact structural destination validation never name-only (`DESTINATION_VALIDATION_POLICY`); **C03-R3** complete reopen/history-protection validation in one coherent snapshot (`REOPEN_VALIDATION_POLICY`).
 - Source-adapter validators reused unchanged; their typed errors are translated
   to `SchemaShapeError` with the original cause preserved, never swallowed.
 

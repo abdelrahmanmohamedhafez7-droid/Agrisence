@@ -218,3 +218,56 @@ no storage-engine change; no G01 acceptance / Central approval / merge;
 `A6_INT_01` stays `OPEN_BLOCKING_APPLICABLE_REUSE`; `B23_SPECIFIC_NEGATIVE_CAUSE`
 `NOT_ESTABLISHED`. Next: `P5_CP04_BACKUP_RESTORE_HISTORY_AND_AUDIT` (not started,
 pending independent Central review).
+
+## CP03 targeted correction — Directive 04 Part A (`C03-R1/R2/R3`, bounded)
+
+**Entry head:** `5c2602786f454da8815ccc84c6067a756c2faa04` (CP03 + addendum)
+**Corrected executable commit:** `7ea1a98c578033982e84122e323b7dd9593faf51`
+(tree `b4a9bab2d74e032932e78a944ab8f63fc852968b`, parent `5c260278`)
+**Interface:** `p5-cp03-interface/0.1.1` (was `0.1.0`).
+
+### Findings reproduced on the original pinned executable (`d9a35b3c…`/`a0446cd0…`)
+
+- C03-R1: conservation failure after write → migration still committed (`migrated`, marker present).
+- C03-R2: same-name non-unique index replacing a candidate unique index → `already_applied`.
+- C03-R3: dropped immutable history trigger on reopen → `already_applied`.
+- Additional gaps found while reviewing all four families: F02 candidate view weakened;
+  candidate marker trigger recreated with no-op body; legacy-migrated greenhouse mandatory
+  index dropped; F02 embedded GreenhouseStore trigger dropped (all previously accepted).
+
+### Corrections (executable at `7ea1a98c`)
+
+- `cp03_migration.py`: C03-R1 pre-commit conservation gate (BEFORE snapshot under owned
+  write lock → apply → exact structural destination validation → authoritative AFTER
+  snapshot → `cp03_conservation.verify_migration` → COMMIT only if passed; typed
+  `ConservationError` + full rollback; verifier exception rolls back+propagates; no bypass
+  (`verify_conservation` must be `True`); exact `applied_at_utc` passed). C03-R2 exact
+  structural destination validation via new `cp03_schema_validation.py`. C03-R3 complete
+  reopen/history validation in one coherent snapshot (28 CP02 objects; 46 greenhouse
+  producer-reference objects; embedded F02 greenhouse; integrity/FK). Record fields
+  `destination_validation`, `conservation_gate`.
+- `cp03_schema_validation.py` (new): producer-derived references + normalized stored DDL
+  and SQLite introspection (`object_structure`, `compare_objects`, `assert_view_exact`).
+- `cp03_interface.py`: 3 policy constants (`CONSERVATION_GATE_POLICY`,
+  `DESTINATION_VALIDATION_POLICY`, `REOPEN_VALIDATION_POLICY`), version `0.1.1`.
+- `cp03_correction_causal.py` (new): 8 correction mutants DC1..DC8.
+- Tests: `test_cp03_correction.py` (30), `test_cp03_correction_causal.py` (2).
+
+### Results
+
+- Correction regression **30 passed**; correction causal **8/8** detected+restored
+  (mutants never committed); original CP03 causal still **9/9**.
+- Full P5 lane **252 passed** (0 fail/error/skip); CP03 dedicated **82** = 27+15+2+6+30+2.
+- Incremental pre-commit fix lane 220 passed; focused existing sanity 266 passed.
+- CP03 runner `ok=true`; 4/4 family cases, 53/53 constraint checks, 10/10 controls,
+  A6 reconciliation passed; `A6_INT_01=OPEN_BLOCKING_APPLICABLE_REUSE`.
+- Pre-existing vent regression still fails identically at base `709eb676` — recorded,
+  NOT fixed, NOT claimed resolved.
+- Evidence `evidence/CP03-correction/` (01–14); report
+  `CP03_TARGETED_CORRECTION_REPORT.md`. Prior `evidence/CP03/**` immutable.
+
+### Classification / non-claims
+
+`PROPOSED_BOUNDED_CANDIDATE` / `NOT_PRODUCTION_MIGRATION` /
+`NOT_SHARED_API_IMPLEMENTATION` / `NOT_LANE_ACCEPTANCE`. All approval/merge flags false.
+Next: `P5_CP04_BACKUP_RESTORE_HISTORY_AND_AUDIT` (Directive 04 Part B; CP05 not authorized).

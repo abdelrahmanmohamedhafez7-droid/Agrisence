@@ -102,9 +102,13 @@ dropped. Counts are corroborated by digests, not relied on alone.
 
 ## 4. Fail-closed on any violation
 
-`verify_migration` raises `ConservationError` on any digest/count/FK/integrity/
-identity discrepancy; `migrate(..., verify_conservation=True)` then rolls back
-the transaction, leaving the source untouched. A dropped unchanged table or a
+**C03-R1 correction:** conservation is a MANDATORY pre-commit gate. `migrate()`
+takes the BEFORE snapshot under the owned write lock, applies, validates the
+destination, takes the authoritative AFTER snapshot, runs `verify_migration`
+BEFORE COMMIT, and commits only when `problems == []`. On any
+problem the typed `ConservationError` is raised and the whole transaction is
+rolled back, leaving the source untouched; a verifier exception rolls back and
+propagates; no caller flag can bypass the gate. A dropped unchanged table or a
 mutated protected history is detected by digest difference, not masked by
 counts.
 

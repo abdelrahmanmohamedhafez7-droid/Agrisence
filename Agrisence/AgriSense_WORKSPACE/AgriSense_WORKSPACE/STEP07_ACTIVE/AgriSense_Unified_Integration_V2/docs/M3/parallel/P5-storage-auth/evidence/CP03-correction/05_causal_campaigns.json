@@ -1,0 +1,411 @@
+{
+ "cp03_causal": {
+  "all_detected": true,
+  "all_restored": true,
+  "campaign": "cp03_storage_causal_mutations",
+  "mutant_committed": false,
+  "mutant_count": 9,
+  "mutants": [
+   {
+    "description": "FK enforcement precondition removed from the connection guard: migrate() runs on a connection with foreign_keys OFF",
+    "discriminating_test": "test_cp03_m1_fk_precondition_required",
+    "expected_detection_reason": "migration proceeded with foreign key enforcement disabled",
+    "mutant_committed": false,
+    "mutant_distinguishable_unrelated_error": false,
+    "mutant_exit": 1,
+    "mutant_id": "M1_FK_PRECONDITION_REMOVED",
+    "mutant_output": "== FAILURES ===================================\n____________________ test_cp03_m1_fk_precondition_required _____________________\n\n    def test_cp03_m1_fk_precondition_required():\n        subject = subj.build_subject(iface.SCHEMA_CP02_FIXTURE)\n        try:\n            conn = sqlite3.connect(str(subject['db_path']), isolation_level=None)\n            try:\n                conn.execute('PRAGMA foreign_keys=OFF')\n>               with pytest.raises(iface.SchemaShapeError):\nE               Failed: DID NOT RAISE SchemaShapeError\n\ntests/parallel/p5_storage_auth/test_cp03_causal_subject.py:28: Failed\n=========================== short test summary info ============================\nFAILED tests/parallel/p5_storage_auth/test_cp03_causal_subject.py::test_cp03_m1_fk_precondition_required\n1 failed in 0.09s",
+    "mutated_paths": [
+     "scripts/parallel/p5_storage_auth/cp03_migration.py"
+    ],
+    "pristine_exit": 0,
+    "pristine_output": ".                                                                        [100%]\n1 passed in 0.07s",
+    "rebuilt_exit": 0,
+    "rebuilt_matches_pristine": true,
+    "rebuilt_output": ".                                                                        [100%]\n1 passed in 0.08s",
+    "restored_identity": {
+     "pristine_tree_sha256": "95ff7dc219d5d2a4be49995d89fbbc79b0c836e5252a5ab63e11343f3b8956db",
+     "rebuilt_matches_pristine": true
+    },
+    "target_relative": "scripts/parallel/p5_storage_auth/cp03_migration.py"
+   },
+   {
+    "description": "rollback handler removed from the migration engine: an injected failure leaves the transaction open and state dirty",
+    "discriminating_test": "test_cp03_m2_fault_rolls_back_and_releases_transaction",
+    "expected_detection_reason": "fault-injected migration did not roll back its transaction",
+    "mutant_committed": false,
+    "mutant_distinguishable_unrelated_error": false,
+    "mutant_exit": 1,
+    "mutant_id": "M2_TRANSACTION_ROLLBACK_REMOVED",
+    "mutant_output": "action():\n        subject = subj.build_subject(iface.SCHEMA_F02_IOT)\n        try:\n            conn = _open(subject['db_path'])\n            try:\n                before = mig.snapshot_state(conn)\n                with pytest.raises(iface.FaultInjectedError):\n                    mig.migrate(conn, fail_at='after_marker')\n>               assert conn.in_transaction is False\nE               assert True is False\nE                +  where True = <sqlite3.Connection object at 0x7f74bffebd30>.in_transaction\n\ntests/parallel/p5_storage_auth/test_cp03_causal_subject.py:46: AssertionError\n=========================== short test summary info ============================\nFAILED tests/parallel/p5_storage_auth/test_cp03_causal_subject.py::test_cp03_m2_fault_rolls_back_and_releases_transaction\n1 failed in 0.31s",
+    "mutated_paths": [
+     "scripts/parallel/p5_storage_auth/cp03_migration.py"
+    ],
+    "pristine_exit": 0,
+    "pristine_output": ".                                                                        [100%]\n1 passed in 0.31s",
+    "rebuilt_exit": 0,
+    "rebuilt_matches_pristine": true,
+    "rebuilt_output": ".                                                                        [100%]\n1 passed in 0.30s",
+    "restored_identity": {
+     "pristine_tree_sha256": "95ff7dc219d5d2a4be49995d89fbbc79b0c836e5252a5ab63e11343f3b8956db",
+     "rebuilt_matches_pristine": true
+    },
+    "target_relative": "scripts/parallel/p5_storage_auth/cp03_migration.py"
+   },
+   {
+    "description": "legacy vent classification rule neutered: every vent_v1 operation is treated as already windowed, so the non-terminal legacy operation is never reconciled",
+    "discriminating_test": "test_cp03_m3_windowed_identity_reconciled",
+    "expected_detection_reason": "blocked legacy operation silently omitted from reconciliation",
+    "mutant_committed": false,
+    "mutant_distinguishable_unrelated_error": false,
+    "mutant_exit": 1,
+    "mutant_id": "M3_WINDOWED_IDENTITY_RULE_NEUTERED",
+    "mutant_output": "open(subject['db_path'])\n            try:\n                record = mig.migrate(conn)\n                rows = conn.execute(\n                    'SELECT operation_id, reason FROM vent_legacy_reconciliation '\n                    'ORDER BY operation_id').fetchall()\n>               assert [r[0] for r in rows] == ['vent-op-fx-c3']\nE               AssertionError: assert [] == ['vent-op-fx-c3']\nE                 \nE                 Right contains one more item: 'vent-op-fx-c3'\nE                 Use -v to get more diff\n\ntests/parallel/p5_storage_auth/test_cp03_causal_subject.py:64: AssertionError\n=========================== short test summary info ============================\nFAILED tests/parallel/p5_storage_auth/test_cp03_causal_subject.py::test_cp03_m3_windowed_identity_reconciled\n1 failed in 0.10s",
+    "mutated_paths": [
+     "scripts/parallel/p5_storage_auth/cp03_migration.py"
+    ],
+    "pristine_exit": 0,
+    "pristine_output": ".                                                                        [100%]\n1 passed in 0.08s",
+    "rebuilt_exit": 0,
+    "rebuilt_matches_pristine": true,
+    "rebuilt_output": ".                                                                        [100%]\n1 passed in 0.09s",
+    "restored_identity": {
+     "pristine_tree_sha256": "95ff7dc219d5d2a4be49995d89fbbc79b0c836e5252a5ab63e11343f3b8956db",
+     "rebuilt_matches_pristine": true
+    },
+    "target_relative": "scripts/parallel/p5_storage_auth/cp03_migration.py"
+   },
+   {
+    "description": "composite crop foreign key removed from the rebuilt c02_membership table: nested crop scope is no longer enforced",
+    "discriminating_test": "test_cp03_m4_cp02_membership_nested_crop_fk_enforced",
+    "expected_detection_reason": "rebuild without the composite crop foreign key not refused",
+    "mutant_committed": false,
+    "mutant_distinguishable_unrelated_error": false,
+    "mutant_exit": 1,
+    "mutant_id": "M4_CP02_CROP_FK_REMOVED",
+    "mutant_output": "============ FAILURES ===================================\n_____________ test_cp03_m4_cp02_membership_nested_crop_fk_enforced _____________\n\n    def test_cp03_m4_cp02_membership_nested_crop_fk_enforced():\n        subject = subj.build_subject(iface.SCHEMA_CP02_FIXTURE)\n        try:\n            conn = _open(subject['db_path'])\n            try:\n                mig.migrate(conn)\n>               with pytest.raises(sqlite3.IntegrityError, match='FOREIGN KEY'):\nE               Failed: DID NOT RAISE IntegrityError\n\ntests/parallel/p5_storage_auth/test_cp03_causal_subject.py:79: Failed\n=========================== short test summary info ============================\nFAILED tests/parallel/p5_storage_auth/test_cp03_causal_subject.py::test_cp03_m4_cp02_membership_nested_crop_fk_enforced\n1 failed in 0.09s",
+    "mutated_paths": [
+     "scripts/parallel/p5_storage_auth/cp03_migration.py"
+    ],
+    "pristine_exit": 0,
+    "pristine_output": ".                                                                        [100%]\n1 passed in 0.09s",
+    "rebuilt_exit": 0,
+    "rebuilt_matches_pristine": true,
+    "rebuilt_output": ".                                                                        [100%]\n1 passed in 0.08s",
+    "restored_identity": {
+     "pristine_tree_sha256": "95ff7dc219d5d2a4be49995d89fbbc79b0c836e5252a5ab63e11343f3b8956db",
+     "rebuilt_matches_pristine": true
+    },
+    "target_relative": "scripts/parallel/p5_storage_auth/cp03_migration.py"
+   },
+   {
+    "description": "partial unique index on active membership level made non-unique: duplicate active membership at the same level accepted",
+    "discriminating_test": "test_cp03_m5_cp02_active_level_uniqueness_enforced",
+    "expected_detection_reason": "duplicate active membership accepted at the same scope level",
+    "mutant_committed": false,
+    "mutant_distinguishable_unrelated_error": false,
+    "mutant_exit": 1,
+    "mutant_id": "M5_CP02_ACTIVE_LEVEL_UNIQUENESS_REMOVED",
+    "mutant_output": "== FAILURES ===================================\n______________ test_cp03_m5_cp02_active_level_uniqueness_enforced ______________\n\n    def test_cp03_m5_cp02_active_level_uniqueness_enforced():\n        subject = subj.build_subject(iface.SCHEMA_CP02_FIXTURE)\n        try:\n            conn = _open(subject['db_path'])\n            try:\n                mig.migrate(conn)\n>               with pytest.raises(sqlite3.IntegrityError, match='UNIQUE constraint failed'):\nE               Failed: DID NOT RAISE IntegrityError\n\ntests/parallel/p5_storage_auth/test_cp03_causal_subject.py:100: Failed\n=========================== short test summary info ============================\nFAILED tests/parallel/p5_storage_auth/test_cp03_causal_subject.py::test_cp03_m5_cp02_active_level_uniqueness_enforced\n1 failed in 0.08s",
+    "mutated_paths": [
+     "scripts/parallel/p5_storage_auth/cp03_migration.py"
+    ],
+    "pristine_exit": 0,
+    "pristine_output": ".                                                                        [100%]\n1 passed in 0.08s",
+    "rebuilt_exit": 0,
+    "rebuilt_matches_pristine": true,
+    "rebuilt_output": ".                                                                        [100%]\n1 passed in 0.09s",
+    "restored_identity": {
+     "pristine_tree_sha256": "95ff7dc219d5d2a4be49995d89fbbc79b0c836e5252a5ab63e11343f3b8956db",
+     "rebuilt_matches_pristine": true
+    },
+    "target_relative": "scripts/parallel/p5_storage_auth/cp03_migration.py"
+   },
+   {
+    "description": "legacy light_samples projection conservation check removed: a tampered after-snapshot passes conservation",
+    "discriminating_test": "test_cp03_m6_conservation_detects_light_projection_tamper",
+    "expected_detection_reason": "tampered light projection not flagged by conservation",
+    "mutant_committed": false,
+    "mutant_distinguishable_unrelated_error": false,
+    "mutant_exit": 1,
+    "mutant_id": "M6_LIGHT_PROJECTION_CONSERVATION_REMOVED",
+    "mutant_output": "            rows = tampered['rows']['light_samples']\n            rows[0][4] = '{\"synthetic\":true,\"v\":99}'\n            result = conservation.verify_migration(\n                before, tampered, source=record['source'],\n                plan_result=record['plan_result'],\n                applied_at_utc=iface.DEFAULT_APPLIED_AT_UTC)\n>           assert 'legacy light_samples projection mismatch' in result['problems']\nE           AssertionError: assert 'legacy light_samples projection mismatch' in []\n\ntests/parallel/p5_storage_auth/test_cp03_causal_subject.py:131: AssertionError\n=========================== short test summary info ============================\nFAILED tests/parallel/p5_storage_auth/test_cp03_causal_subject.py::test_cp03_m6_conservation_detects_light_projection_tamper\n1 failed in 0.11s",
+    "mutated_paths": [
+     "scripts/parallel/p5_storage_auth/cp03_conservation.py"
+    ],
+    "pristine_exit": 0,
+    "pristine_output": ".                                                                        [100%]\n1 passed in 0.09s",
+    "rebuilt_exit": 0,
+    "rebuilt_matches_pristine": true,
+    "rebuilt_output": ".                                                                        [100%]\n1 passed in 0.10s",
+    "restored_identity": {
+     "pristine_tree_sha256": "95ff7dc219d5d2a4be49995d89fbbc79b0c836e5252a5ab63e11343f3b8956db",
+     "rebuilt_matches_pristine": true
+    },
+    "target_relative": "scripts/parallel/p5_storage_auth/cp03_conservation.py"
+   },
+   {
+    "description": "membership status CHECK constraint removed from the rebuilt c02_membership table: an invalid status is accepted",
+    "discriminating_test": "test_cp03_m7_cp02_membership_status_check_enforced",
+    "expected_detection_reason": "invalid membership status accepted after rebuild",
+    "mutant_committed": false,
+    "mutant_distinguishable_unrelated_error": false,
+    "mutant_exit": 1,
+    "mutant_id": "M7_CP02_STATUS_CHECK_REMOVED",
+    "mutant_output": "=== FAILURES ===================================\n______________ test_cp03_m7_cp02_membership_status_check_enforced ______________\n\n    def test_cp03_m7_cp02_membership_status_check_enforced():\n        subject = subj.build_subject(iface.SCHEMA_CP02_FIXTURE)\n        try:\n            conn = _open(subject['db_path'])\n            try:\n                mig.migrate(conn)\n>               with pytest.raises(sqlite3.IntegrityError, match='CHECK constraint failed'):\nE               Failed: DID NOT RAISE IntegrityError\n\ntests/parallel/p5_storage_auth/test_cp03_causal_subject.py:143: Failed\n=========================== short test summary info ============================\nFAILED tests/parallel/p5_storage_auth/test_cp03_causal_subject.py::test_cp03_m7_cp02_membership_status_check_enforced\n1 failed in 0.09s",
+    "mutated_paths": [
+     "scripts/parallel/p5_storage_auth/cp03_migration.py"
+    ],
+    "pristine_exit": 0,
+    "pristine_output": ".                                                                        [100%]\n1 passed in 0.09s",
+    "rebuilt_exit": 0,
+    "rebuilt_matches_pristine": true,
+    "rebuilt_output": ".                                                                        [100%]\n1 passed in 0.08s",
+    "restored_identity": {
+     "pristine_tree_sha256": "95ff7dc219d5d2a4be49995d89fbbc79b0c836e5252a5ab63e11343f3b8956db",
+     "rebuilt_matches_pristine": true
+    },
+    "target_relative": "scripts/parallel/p5_storage_auth/cp03_migration.py"
+   },
+   {
+    "description": "future-version guard neutered: a GreenhouseStore database declaring user_version=3 is accepted and modified instead of being refused as incompatible",
+    "discriminating_test": "test_cp03_m8_incompatible_future_version_refused",
+    "expected_detection_reason": "unknown future schema version opened and modified",
+    "mutant_committed": false,
+    "mutant_distinguishable_unrelated_error": false,
+    "mutant_exit": 1,
+    "mutant_id": "M8_FUTURE_VERSION_REFUSAL_REMOVED",
+    "mutant_output": "rsion owns the version).\n        if {'vent_simulation_operations', 'vent_simulation_states',\n                'light_samples'} <= tables:\n            # CP03 M8: future-version guard removed\n            if False:\n                raise IncompatibleSchemaVersion('unreachable')\n            if uv not in (0, 1, 2):\n>               raise UnknownSchemaError(f'unknown greenhouse user_version {uv}')\nE               scripts.parallel.p5_storage_auth.cp03_interface.UnknownSchemaError: unknown greenhouse user_version 3\n\nscripts/parallel/p5_storage_auth/cp03_migration.py:344: UnknownSchemaError\n=========================== short test summary info ============================\nFAILED tests/parallel/p5_storage_auth/test_cp03_causal_subject.py::test_cp03_m8_incompatible_future_version_refused\n1 failed in 0.07s",
+    "mutated_paths": [
+     "scripts/parallel/p5_storage_auth/cp03_migration.py"
+    ],
+    "pristine_exit": 0,
+    "pristine_output": ".                                                                        [100%]\n1 passed in 0.05s",
+    "rebuilt_exit": 0,
+    "rebuilt_matches_pristine": true,
+    "rebuilt_output": ".                                                                        [100%]\n1 passed in 0.05s",
+    "restored_identity": {
+     "pristine_tree_sha256": "95ff7dc219d5d2a4be49995d89fbbc79b0c836e5252a5ab63e11343f3b8956db",
+     "rebuilt_matches_pristine": true
+    },
+    "target_relative": "scripts/parallel/p5_storage_auth/cp03_migration.py"
+   },
+   {
+    "description": "partial unique index on active device grant made non-unique: duplicate active device grant accepted",
+    "discriminating_test": "test_cp03_m9_cp02_active_device_grant_uniqueness_enforced",
+    "expected_detection_reason": "duplicate active device grant accepted",
+    "mutant_committed": false,
+    "mutant_distinguishable_unrelated_error": false,
+    "mutant_exit": 1,
+    "mutant_id": "M9_CP02_DEVICE_GRANT_UNIQUENESS_REMOVED",
+    "mutant_output": "=================================\n__________ test_cp03_m9_cp02_active_device_grant_uniqueness_enforced ___________\n\n    def test_cp03_m9_cp02_active_device_grant_uniqueness_enforced():\n        subject = subj.build_subject(iface.SCHEMA_CP02_FIXTURE)\n        try:\n            conn = _open(subject['db_path'])\n            try:\n                mig.migrate(conn)\n>               with pytest.raises(sqlite3.IntegrityError, match='UNIQUE constraint failed'):\nE               Failed: DID NOT RAISE IntegrityError\n\ntests/parallel/p5_storage_auth/test_cp03_causal_subject.py:183: Failed\n=========================== short test summary info ============================\nFAILED tests/parallel/p5_storage_auth/test_cp03_causal_subject.py::test_cp03_m9_cp02_active_device_grant_uniqueness_enforced\n1 failed in 0.09s",
+    "mutated_paths": [
+     "scripts/parallel/p5_storage_auth/cp03_migration.py"
+    ],
+    "pristine_exit": 0,
+    "pristine_output": ".                                                                        [100%]\n1 passed in 0.09s",
+    "rebuilt_exit": 0,
+    "rebuilt_matches_pristine": true,
+    "rebuilt_output": ".                                                                        [100%]\n1 passed in 0.08s",
+    "restored_identity": {
+     "pristine_tree_sha256": "95ff7dc219d5d2a4be49995d89fbbc79b0c836e5252a5ab63e11343f3b8956db",
+     "rebuilt_matches_pristine": true
+    },
+    "target_relative": "scripts/parallel/p5_storage_auth/cp03_migration.py"
+   }
+  ]
+ },
+ "cp03_correction_causal": {
+  "all_detected": true,
+  "all_restored": true,
+  "campaign": "cp03_correction_causal_mutations",
+  "mutant_committed": false,
+  "mutant_count": 8,
+  "mutants": [
+   {
+    "description": "pre-commit conservation gate refusal removed: a failed conservation result no longer raises or rolls back - the migration reports migrated with conservation failed",
+    "discriminating_test": "test_cp03dc_c1_conservation_failure_rolls_back",
+    "expected_detection_reason": "failed conservation did not raise/roll back",
+    "mutant_committed": false,
+    "mutant_distinguishable_unrelated_error": false,
+    "mutant_exit": 1,
+    "mutant_id": "DC1_CONSERVATION_GATE_RAISE_REMOVED",
+    "mutant_output": "bject(iface.SCHEMA_CP02_FIXTURE)\n        try:\n            conn = _open(subject['db_path'])\n            try:\n                before = dg.logical_state(conn, tables=dg.table_names(conn))['digest']\n                def _failed(*args, **kwargs):\n                    return {'passed': False, 'problems': ['INJECTED_GATE_FAILURE']}\n                monkeypatch.setattr(cons, 'verify_migration', _failed)\n>               with pytest.raises(iface.ConservationError):\nE               Failed: DID NOT RAISE ConservationError\n\ntests/parallel/p5_storage_auth/test_cp03dc_causal_subject.py:31: Failed\n=========================== short test summary info ============================\nFAILED tests/parallel/p5_storage_auth/test_cp03dc_causal_subject.py::test_cp03dc_c1_conservation_failure_rolls_back\n1 failed in 0.09s",
+    "mutated_paths": [
+     "scripts/parallel/p5_storage_auth/cp03_migration.py"
+    ],
+    "pristine_exit": 0,
+    "pristine_output": ".                                                                        [100%]\n1 passed in 0.08s",
+    "rebuilt_exit": 0,
+    "rebuilt_matches_pristine": true,
+    "rebuilt_output": ".                                                                        [100%]\n1 passed in 0.07s",
+    "restored_identity": {
+     "pristine_tree_sha256": "75e4668ef78c9f33b45b0a9672ce46f5e5089b93eb74b089427a58bf61bb9624",
+     "rebuilt_matches_pristine": true
+    },
+    "target_relative": "scripts/parallel/p5_storage_auth/cp03_migration.py"
+   },
+   {
+    "description": "mandatory-gate bypass refusal removed: verify_conservation=False is accepted instead of refused",
+    "discriminating_test": "test_cp03dc_c2_conservation_bypass_refused",
+    "expected_detection_reason": "verify_conservation=False accepted",
+    "mutant_committed": false,
+    "mutant_distinguishable_unrelated_error": false,
+    "mutant_exit": 1,
+    "mutant_id": "DC2_CONSERVATION_BYPASS_REFUSAL_REMOVED",
+    "mutant_output": "                                         [100%]\n=================================== FAILURES ===================================\n__________________ test_cp03dc_c2_conservation_bypass_refused __________________\n\n    def test_cp03dc_c2_conservation_bypass_refused():\n        subject = subj.build_subject(iface.SCHEMA_F03_LEDGER)\n        try:\n            conn = _open(subject['db_path'])\n            try:\n>               with pytest.raises(iface.SchemaShapeError):\nE               Failed: DID NOT RAISE SchemaShapeError\n\ntests/parallel/p5_storage_auth/test_cp03dc_causal_subject.py:48: Failed\n=========================== short test summary info ============================\nFAILED tests/parallel/p5_storage_auth/test_cp03dc_causal_subject.py::test_cp03dc_c2_conservation_bypass_refused\n1 failed in 0.12s",
+    "mutated_paths": [
+     "scripts/parallel/p5_storage_auth/cp03_migration.py"
+    ],
+    "pristine_exit": 0,
+    "pristine_output": ".                                                                        [100%]\n1 passed in 0.12s",
+    "rebuilt_exit": 0,
+    "rebuilt_matches_pristine": true,
+    "rebuilt_output": ".                                                                        [100%]\n1 passed in 0.09s",
+    "restored_identity": {
+     "pristine_tree_sha256": "75e4668ef78c9f33b45b0a9672ce46f5e5089b93eb74b089427a58bf61bb9624",
+     "rebuilt_matches_pristine": true
+    },
+    "target_relative": "scripts/parallel/p5_storage_auth/cp03_migration.py"
+   },
+   {
+    "description": "rollback handler removed from the migration engine: an unexpected verifier exception leaves the transaction open and the partial migration un-rolled-back",
+    "discriminating_test": "test_cp03dc_c3_verifier_exception_rolls_back",
+    "expected_detection_reason": "verifier exception did not roll back its transaction",
+    "mutant_committed": false,
+    "mutant_distinguishable_unrelated_error": false,
+    "mutant_exit": 1,
+    "mutant_id": "DC3_VERIFIER_ROLLBACK_REMOVED",
+    "mutant_output": "      conn = _open(subject['db_path'])\n            try:\n                def _boom(*args, **kwargs):\n                    raise RuntimeError('verifier_explosion_probe')\n                monkeypatch.setattr(cons, 'verify_migration', _boom)\n                with pytest.raises(RuntimeError):\n                    mig.migrate(conn)\n>               assert conn.in_transaction is False\nE               assert True is False\nE                +  where True = <sqlite3.Connection object at 0x7fd54dac0d60>.in_transaction\n\ntests/parallel/p5_storage_auth/test_cp03dc_causal_subject.py:66: AssertionError\n=========================== short test summary info ============================\nFAILED tests/parallel/p5_storage_auth/test_cp03dc_causal_subject.py::test_cp03dc_c3_verifier_exception_rolls_back\n1 failed in 0.33s",
+    "mutated_paths": [
+     "scripts/parallel/p5_storage_auth/cp03_migration.py"
+    ],
+    "pristine_exit": 0,
+    "pristine_output": ".                                                                        [100%]\n1 passed in 0.30s",
+    "rebuilt_exit": 0,
+    "rebuilt_matches_pristine": true,
+    "rebuilt_output": ".                                                                        [100%]\n1 passed in 0.33s",
+    "restored_identity": {
+     "pristine_tree_sha256": "75e4668ef78c9f33b45b0a9672ce46f5e5089b93eb74b089427a58bf61bb9624",
+     "rebuilt_matches_pristine": true
+    },
+    "target_relative": "scripts/parallel/p5_storage_auth/cp03_migration.py"
+   },
+   {
+    "description": "exact structural/sql comparison reduced to object-name membership: a same-name weakened candidate index is accepted as a valid destination",
+    "discriminating_test": "test_cp03dc_c4_same_name_weakened_index_refused",
+    "expected_detection_reason": "same-name weakened index accepted as valid destination",
+    "mutant_committed": false,
+    "mutant_distinguishable_unrelated_error": false,
+    "mutant_exit": 1,
+    "mutant_id": "DC4_STRUCTURAL_COMPARISON_DISABLED",
+    "mutant_output": "\n        subject = subj.build_subject(iface.SCHEMA_CP02_FIXTURE)\n        try:\n            conn = _open(subject['db_path'])\n            try:\n                mig.migrate(conn)\n                conn.execute('DROP INDEX c03_c02_membership_active_level')\n                conn.execute(\n                    'CREATE INDEX c03_c02_membership_active_level '\n                    'ON c02_membership(user_id)')\n>               with pytest.raises(iface.SchemaShapeError):\nE               Failed: DID NOT RAISE SchemaShapeError\n\ntests/parallel/p5_storage_auth/test_cp03dc_causal_subject.py:84: Failed\n=========================== short test summary info ============================\nFAILED tests/parallel/p5_storage_auth/test_cp03dc_causal_subject.py::test_cp03dc_c4_same_name_weakened_index_refused\n1 failed in 0.10s",
+    "mutated_paths": [
+     "scripts/parallel/p5_storage_auth/cp03_schema_validation.py"
+    ],
+    "pristine_exit": 0,
+    "pristine_output": ".                                                                        [100%]\n1 passed in 0.08s",
+    "rebuilt_exit": 0,
+    "rebuilt_matches_pristine": true,
+    "rebuilt_output": ".                                                                        [100%]\n1 passed in 0.08s",
+    "restored_identity": {
+     "pristine_tree_sha256": "75e4668ef78c9f33b45b0a9672ce46f5e5089b93eb74b089427a58bf61bb9624",
+     "rebuilt_matches_pristine": true
+    },
+    "target_relative": "scripts/parallel/p5_storage_auth/cp03_schema_validation.py"
+   },
+   {
+    "description": "missing-object detection disabled in the structural comparison: a dropped immutable history trigger is accepted on reopen",
+    "discriminating_test": "test_cp03dc_c5_dropped_history_trigger_refused",
+    "expected_detection_reason": "dropped history trigger accepted on reopen",
+    "mutant_committed": false,
+    "mutant_distinguishable_unrelated_error": false,
+    "mutant_exit": 1,
+    "mutant_id": "DC5_MISSING_OBJECT_CHECK_DISABLED",
+    "mutant_output": "==========\n________________ test_cp03dc_c5_dropped_history_trigger_refused ________________\n\n    def test_cp03dc_c5_dropped_history_trigger_refused():\n        subject = subj.build_subject(iface.SCHEMA_CP02_FIXTURE)\n        try:\n            conn = _open(subject['db_path'])\n            try:\n                mig.migrate(conn)\n                conn.execute('DROP TRIGGER c02_record_history_no_update')\n>               with pytest.raises(iface.SchemaShapeError):\nE               Failed: DID NOT RAISE SchemaShapeError\n\ntests/parallel/p5_storage_auth/test_cp03dc_causal_subject.py:99: Failed\n=========================== short test summary info ============================\nFAILED tests/parallel/p5_storage_auth/test_cp03dc_causal_subject.py::test_cp03dc_c5_dropped_history_trigger_refused\n1 failed in 0.10s",
+    "mutated_paths": [
+     "scripts/parallel/p5_storage_auth/cp03_schema_validation.py"
+    ],
+    "pristine_exit": 0,
+    "pristine_output": ".                                                                        [100%]\n1 passed in 0.07s",
+    "rebuilt_exit": 0,
+    "rebuilt_matches_pristine": true,
+    "rebuilt_output": ".                                                                        [100%]\n1 passed in 0.10s",
+    "restored_identity": {
+     "pristine_tree_sha256": "75e4668ef78c9f33b45b0a9672ce46f5e5089b93eb74b089427a58bf61bb9624",
+     "rebuilt_matches_pristine": true
+    },
+    "target_relative": "scripts/parallel/p5_storage_auth/cp03_schema_validation.py"
+   },
+   {
+    "description": "candidate view definition comparison disabled: a weakened same-name scope view is accepted",
+    "discriminating_test": "test_cp03dc_c6_weakened_candidate_view_refused",
+    "expected_detection_reason": "weakened same-name candidate view accepted",
+    "mutant_committed": false,
+    "mutant_distinguishable_unrelated_error": false,
+    "mutant_exit": 1,
+    "mutant_id": "DC6_CANDIDATE_VIEW_DEFINITION_CHECK_DISABLED",
+    "mutant_output": "ate_view_refused():\n        subject = subj.build_subject(iface.SCHEMA_F02_IOT)\n        try:\n            conn = _open(subject['db_path'])\n            try:\n                mig.migrate(conn)\n                conn.execute('DROP VIEW c03_iot_plot_scope')\n                conn.execute('CREATE VIEW c03_iot_plot_scope AS SELECT mode, '\n                             'environment, tenant_id FROM iot_plot')\n>               with pytest.raises(iface.SchemaShapeError):\nE               Failed: DID NOT RAISE SchemaShapeError\n\ntests/parallel/p5_storage_auth/test_cp03dc_causal_subject.py:116: Failed\n=========================== short test summary info ============================\nFAILED tests/parallel/p5_storage_auth/test_cp03dc_causal_subject.py::test_cp03dc_c6_weakened_candidate_view_refused\n1 failed in 0.35s",
+    "mutated_paths": [
+     "scripts/parallel/p5_storage_auth/cp03_schema_validation.py"
+    ],
+    "pristine_exit": 0,
+    "pristine_output": ".                                                                        [100%]\n1 passed in 0.32s",
+    "rebuilt_exit": 0,
+    "rebuilt_matches_pristine": true,
+    "rebuilt_output": ".                                                                        [100%]\n1 passed in 0.31s",
+    "restored_identity": {
+     "pristine_tree_sha256": "75e4668ef78c9f33b45b0a9672ce46f5e5089b93eb74b089427a58bf61bb9624",
+     "rebuilt_matches_pristine": true
+    },
+    "target_relative": "scripts/parallel/p5_storage_auth/cp03_schema_validation.py"
+   },
+   {
+    "description": "candidate marker metadata check disabled: a malformed applied_at_utc marker row is accepted",
+    "discriminating_test": "test_cp03dc_c7_malformed_marker_metadata_refused",
+    "expected_detection_reason": "malformed marker metadata accepted",
+    "mutant_committed": false,
+    "mutant_distinguishable_unrelated_error": false,
+    "mutant_exit": 1,
+    "mutant_id": "DC7_MARKER_METADATA_CHECK_DISABLED",
+    "mutant_output": "):\n        subject = subj.build_subject(iface.SCHEMA_F03_LEDGER)\n        try:\n            conn = _open(subject['db_path'])\n            try:\n                mig.migrate(conn)\n                conn.execute('DROP TRIGGER c03_meta_no_update')\n                conn.execute(\"UPDATE c03_schema_meta SET applied_at_utc='not-a-utc'\")\n                conn.execute(mig.META_TRIGGERS[0])\n>               with pytest.raises(iface.PartialCandidateStateError):\nE               Failed: DID NOT RAISE PartialCandidateStateError\n\ntests/parallel/p5_storage_auth/test_cp03dc_causal_subject.py:133: Failed\n=========================== short test summary info ============================\nFAILED tests/parallel/p5_storage_auth/test_cp03dc_causal_subject.py::test_cp03dc_c7_malformed_marker_metadata_refused\n1 failed in 0.11s",
+    "mutated_paths": [
+     "scripts/parallel/p5_storage_auth/cp03_migration.py"
+    ],
+    "pristine_exit": 0,
+    "pristine_output": ".                                                                        [100%]\n1 passed in 0.11s",
+    "rebuilt_exit": 0,
+    "rebuilt_matches_pristine": true,
+    "rebuilt_output": ".                                                                        [100%]\n1 passed in 0.12s",
+    "restored_identity": {
+     "pristine_tree_sha256": "75e4668ef78c9f33b45b0a9672ce46f5e5089b93eb74b089427a58bf61bb9624",
+     "rebuilt_matches_pristine": true
+    },
+    "target_relative": "scripts/parallel/p5_storage_auth/cp03_migration.py"
+   },
+   {
+    "description": "F02 embedded GreenhouseStore structural validation skipped: a dropped embedded stop-evidence trigger is accepted on reopen",
+    "discriminating_test": "test_cp03dc_c8_embedded_greenhouse_trigger_drop_refused",
+    "expected_detection_reason": "dropped embedded greenhouse trigger accepted on reopen",
+    "mutant_committed": false,
+    "mutant_distinguishable_unrelated_error": false,
+    "mutant_exit": 1,
+    "mutant_id": "DC8_EMBEDDED_GREENHOUSE_VALIDATION_DISABLED",
+    "mutant_output": " test_cp03dc_c8_embedded_greenhouse_trigger_drop_refused ____________\n\n    def test_cp03dc_c8_embedded_greenhouse_trigger_drop_refused():\n        subject = subj.build_subject(iface.SCHEMA_F02_IOT)\n        try:\n            conn = _open(subject['db_path'])\n            try:\n                mig.migrate(conn)\n                conn.execute('DROP TRIGGER pump_stop_command_bindings_no_update')\n>               with pytest.raises(iface.SchemaShapeError):\nE               Failed: DID NOT RAISE SchemaShapeError\n\ntests/parallel/p5_storage_auth/test_cp03dc_causal_subject.py:148: Failed\n=========================== short test summary info ============================\nFAILED tests/parallel/p5_storage_auth/test_cp03dc_causal_subject.py::test_cp03dc_c8_embedded_greenhouse_trigger_drop_refused\n1 failed in 0.36s",
+    "mutated_paths": [
+     "scripts/parallel/p5_storage_auth/cp03_migration.py"
+    ],
+    "pristine_exit": 0,
+    "pristine_output": ".                                                                        [100%]\n1 passed in 0.33s",
+    "rebuilt_exit": 0,
+    "rebuilt_matches_pristine": true,
+    "rebuilt_output": ".                                                                        [100%]\n1 passed in 0.33s",
+    "restored_identity": {
+     "pristine_tree_sha256": "75e4668ef78c9f33b45b0a9672ce46f5e5089b93eb74b089427a58bf61bb9624",
+     "rebuilt_matches_pristine": true
+    },
+    "target_relative": "scripts/parallel/p5_storage_auth/cp03_migration.py"
+   }
+  ]
+ }
+}

@@ -1,0 +1,15 @@
+{
+ "R1": {
+  "outcome": "migrated",
+  "wrote": true,
+  "conservation_passed": false,
+  "c03_schema_meta_objects": 1,
+  "marker_rows": 1
+ },
+ "R2": {
+  "outcome": "already_applied"
+ },
+ "R3": {
+  "outcome": "already_applied"
+ }
+}

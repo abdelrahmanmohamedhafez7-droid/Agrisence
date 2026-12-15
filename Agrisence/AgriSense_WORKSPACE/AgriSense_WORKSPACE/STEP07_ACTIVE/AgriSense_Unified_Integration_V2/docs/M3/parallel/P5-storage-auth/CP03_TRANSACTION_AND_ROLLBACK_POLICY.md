@@ -18,7 +18,17 @@
   incompatibility) the transaction is rolled back: original schema identity,
   version marker, row data and histories are restored; no residual candidate
   objects; no partially advanced version marker. (Full rollback is proven by
-  `cp03_controls` and the fault points in `CP03_MIGRATION_CONTRACT.md`.)
+  `cp03_controls`, the fault points in `CP03_MIGRATION_CONTRACT.md`, and the
+  C03-R1 correction controls.)
+- **C03-R1 correction (pre-commit conservation gate):** the BEFORE snapshot,
+  apply, exact destination validation, authoritative AFTER snapshot and
+  semantic conservation all run inside the SAME owned write transaction; COMMIT
+  occurs only after conservation passes. A conservation failure raises typed
+  `ConservationError` and rolls back the whole transaction; a verifier exception
+  rolls back and propagates; `verify_conservation` cannot be disabled. No
+  competing writer can alter the authoritative snapshot between validation and
+  COMMIT (write lock held). Evidence
+  `evidence/CP03-correction/03_corrected_behavior.json`.
 - An idle/stale writer that commits before the migration lock is observed; a
   writer holding the lock is waited on deterministically (no sleep-only logic).
   A rejected transaction leaves no partial state, version advance, history
@@ -69,8 +79,11 @@ not merely that the failure rolled back.
 
 A second `migrate()` on an already-migrated destination returns
 `already_applied`, `wrote=False`, validates the destination, and leaves logical
-state unchanged. The 4 family cases and the competing-migrator race both confirm
-idempotence (evidence `18_conservation_and_idempotence.json`.
+state unchanged. **C03-R3 correction:** classification and validation run in
+one coherent snapshot (a deferred read snapshot when idle; a complete validation
+before COMMIT under an owned write lock). The 4 family cases and the
+competing-migrator race both confirm idempotence (evidence
+`18_conservation_and_idempotence.json`; correction `03_corrected_behavior.json`).
 
 ## 6. Non-claims
 

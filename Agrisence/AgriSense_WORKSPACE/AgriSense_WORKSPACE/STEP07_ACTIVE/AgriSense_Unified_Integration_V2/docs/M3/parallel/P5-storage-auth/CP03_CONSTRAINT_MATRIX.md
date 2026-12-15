@@ -2,15 +2,25 @@
 
 **Checkpoint:** `P5_CP03_STORAGE_AND_MIGRATIONS`
 **Classification:** `PROPOSED_BOUNDED_CANDIDATE` / `NOT_PRODUCTION_MIGRATION`
-**Tested executable:** `9a3574907d6f5fbda2b65970f023cbfa4ec754b6` (tree `95f3f059d37357d9da7cc6c2de8ebb1f422481c1`)
-**Module:** `cp03_constraints.py`
-**Evidence:** `evidence/CP03/14_constraints.json`
+**Tested executable:** `9a3574907d6f5fbda2b65970f023cbfa4ec754b6` (tree `95f3f059…`); **correction executable:** `7ea1a98c578033982e84122e323b7dd9593faf51` (tree `b4a9bab2…`)
+**Modules:** `cp03_constraints.py`, `cp03_schema_validation.py`
+**Evidence:** `evidence/CP03/14_constraints.json`; correction `evidence/CP03-correction/`
 
 All constraints below are enforced at the **database level** (PK/UNIQUE/CHECK/
 NOT NULL/FK/triggers/partial unique indexes) and verified on the *migrated*
 subject; Python prevalidation is never the sole enforcement
 (`CONSTRAINT_POLICY = database_enforced_constraints_never_python_prevalidation_only`).
 Each refusal asserts the exact SQLite error class and that state is unchanged.
+
+**C03-R2 (Directive 04 correction):** destination constraints are ALSO
+validated structurally against producer-derived references (never object-name-
+only): candidate unique/ordinary indexes (uniqueness, column order, indexed
+expressions, partial predicates), the composite crop foreign key (columns and
+ON UPDATE/DELETE RESTRICT actions), rebuilt `c02_membership` columns NOT
+NULL/CHECK/PK, the candidate marker table + immutability triggers, and the
+candidate views. A same-name weakened index/trigger/view/table is refused
+without repair (`evidence/CP03-correction/03_corrected_behavior.json`,
+`04_additional_correction_probes.json`).
 
 ## 1. Result summary (tested executable)
 

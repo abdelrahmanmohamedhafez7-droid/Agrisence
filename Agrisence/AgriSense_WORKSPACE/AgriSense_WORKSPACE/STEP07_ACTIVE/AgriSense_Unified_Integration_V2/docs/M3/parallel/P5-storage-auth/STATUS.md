@@ -10,6 +10,7 @@
 **CP01 tested executable commit:** `1f196c7a6ac7d980f8934e506a9821d0319b3702` (tree `4d15ae2c2a83c8b6ead77a16c93fca7e1e8fe415`)
 **CP02 tested executable commit (corrected):** `4563769a9d4a3bff8df1ced1526a9cad3483464d` (tree `1c2aad7a385966f901395a4a9ec06ad09eb2eee1`); original `97954ad3` preserved
 **CP03 tested executable commit:** `9a3574907d6f5fbda2b65970f023cbfa4ec754b6` (tree `95f3f059d37357d9da7cc6c2de8ebb1f422481c1`, parent `a3d50ed3…`); interface `p5-cp03-interface/0.1.0`
+**CP03 correction executable (Directive 04 Part A):** `7ea1a98c578033982e84122e323b7dd9593faf51` (tree `b4a9bab2…`, parent `5c260278…`); interface `p5-cp03-interface/0.1.1`
 **CP02 correction entry head:** `a7d496466eb102856a6c176b05efde35463367ef` (tree `f991f028…`, parent `64e2ac19…`)
 **Control baseline:** `authority/P5_CONTROL_BASELINE_V1.json` (sha256 `a4bb9ab1…`)
 
@@ -27,6 +28,9 @@
 | `merge_authorized` | `false` |
 | `merge_performed` | `false` |
 | `A5_A6_INT_01_CLOSED` | `false` (`A6_INT_01` stays `OPEN_BLOCKING_APPLICABLE_REUSE`) |
+
+| `CP03_EXECUTABLE_EVIDENCE` | `BOUNDED_SYNTHETIC_COMPLETE` |
+| `CP03_TARGETED_CORRECTION` | `COMPLETE_BOUNDED` (executable `7ea1a98c`; C03-R1/R2/R3 corrected) |
 
 ## CP01 correction increment (docs-only)
 
@@ -73,6 +77,22 @@ campaign 4/4 detected+restored; existing CP02 causal 3/3; CP02 runner ok
 `p5-cp02-interface/0.1.1`, register `p5-interface-register/0.2.1-draft` (IR-07).
 Report: `CP02_TARGETED_CORRECTION_REPORT.md`. CP02 remains
 `PROPOSED_BOUNDED_CANDIDATE` / `NOT_PRODUCTION_AUTHENTICATION`.
+
+## CP03 targeted correction (Directive 04 Part A) — complete
+
+Findings C03-R1..R3 reproduced on the original pinned executable
+(`d9a35b3c…`/`a0446cd0…`) and corrected at `7ea1a98c`; 3 directive defects + 4
+additional enforcement gaps corrected (F02 candidate view weaken, marker
+trigger no-op, greenhouse legacy index drop, F02 embedded greenhouse trigger
+drop). Conservation is now a MANDATORY pre-commit gate; destination validation
+is exact structural validation against producer-derived references (never
+object-name-only); reopen re-validates the complete destination schema,
+immutable history/audit triggers, integrity and foreign keys in one coherent
+snapshot. Evidence `evidence/CP03-correction/`; report
+`CP03_TARGETED_CORRECTION_REPORT.md`. Results: correction regression **30
+passed**; correction causal campaign **8/8** detected+restored (never
+committed); full lane **252 passed** (0 fail/error/skip); runner `ok=true`.
+Interface `p5-cp03-interface/0.1.1`.
 
 ## CP03 executable results (bounded synthetic; authoritative = `evidence/CP03/`)
 
@@ -142,7 +162,7 @@ Auxiliary: 12 (`P5-A01..A12`).
 
 ## Next
 
-`EXACT_NEXT_CP = P5_CP04_BACKUP_RESTORE_HISTORY_AND_AUDIT` (not started). Do not advance to CP04 without independent Central review of CP03.
+`EXACT_NEXT_CP = P5_CP04_BACKUP_RESTORE_HISTORY_AND_AUDIT`. CP03 targeted correction (Directive 04 Part A) complete at `7ea1a98c`; CP04 (Part B) proceeds only per Directive 04 §9–§24 (independent Central review of the corrected CP03 before CP05).
 
 ## Publication notes
 

@@ -3,9 +3,9 @@
 **Checkpoint:** `P5_CP03_STORAGE_AND_MIGRATIONS`
 **Classification:** `PROPOSED_BOUNDED_CANDIDATE` / `NOT_PRODUCTION_MIGRATION`
 **Tested executable:** `9a3574907d6f5fbda2b65970f023cbfa4ec754b6` (tree `95f3f059d37357d9da7cc6c2de8ebb1f422481c1`)
-**Interface version:** `p5-cp03-interface/0.1.0`
-**Modules:** `cp03_migration.py`, `cp03_conservation.py`, `cp03_cases.py`
-**Evidence:** `evidence/CP03/13_migration_cases.json`, `18_conservation_and_idempotence.json`
+**Interface version:** `p5-cp03-interface/0.1.1` → **correction `p5-cp03-interface/0.1.1`** (Directive 04, executable `7ea1a98c`)
+**Modules:** `cp03_migration.py`, `cp03_conservation.py`, `cp03_cases.py`, `cp03_schema_validation.py`
+**Evidence:** `evidence/CP03/13_migration_cases.json`, `18_conservation_and_idempotence.json`; correction `evidence/CP03-correction/`
 
 ## 1. Supported source identity → destination plan
 
@@ -30,8 +30,12 @@ using the accepted source validators unchanged:
   `validate_replay` / `f02c_schema.validate_extension`.
 - F03: `f03_schema.validate`.
 - GreenhouseStore: shape/version checks against `GREENHOUSE_LEGACY_TABLES`,
-  `GREENHOUSE_EXPECTED_TABLES/INDEXES/TRIGGERS`; reopen uses the accepted
-  producer `GreenhouseStore`.
+  `GREENHOUSE_EXPECTED_TABLES/INDEXES/TRIGGERS` **plus exact structural
+  comparison to the fresh `GreenhouseStore` producer reference** (46 objects;
+  legacy source uses the legacy subset with the pinned legacy-light shape);
+  reopen uses the accepted producer `GreenhouseStore`.
+- F02 destination additionally structurally validates its 46 embedded
+  GreenhouseStore objects (not covered by the accepted F02 validator).
 - CP02 fixture: `validate_cp02_source`.
 
 Refusal semantics (all fail-closed, `SchemaShapeError` with preserved cause):
@@ -53,8 +57,22 @@ Refusal semantics (all fail-closed, `SchemaShapeError` with preserved cause):
 - `migrate(conn, applied_at_utc=, fail_at=, verify_conservation=True)`:
   - acquires a single `BEGIN IMMEDIATE` transaction; all DDL/DML/marker writes
     occur inside it; any failure rolls back to the original schema/version/data.
+  - **C03-R1 (correction)**: conservation is a MANDATORY pre-commit gate. Inside
+    that one transaction: BEFORE snapshot under the lock → apply → exact
+    destination validation → authoritative AFTER snapshot →
+    `cp03_conservation.verify_migration` → COMMIT only if `passed`. A failed
+    conservation raises typed `ConservationError` and rolls back the whole
+    transaction; a verifier exception rolls back and propagates. No caller flag
+    can disable the gate (`verify_conservation` must be `True`; anything else is
+    refused with `SchemaShapeError` before any write). The exact intended
+    `applied_at_utc` is passed to verification. No competing writer can alter
+    the AFTER snapshot between validation and COMMIT (write lock held).
   - outcome is `migrated` (first run) or `already_applied` (repeat), never a
     partial advance.
+  - **C03-R2/C03-R3 (correction)**: destination validation is exact structural
+    validation (see §2a) and reopen re-validates the COMPLETE expected
+    destination schema, immutable history/audit triggers, integrity and foreign
+    keys inside one coherent snapshot.
   - **idempotent**: a second invocation on a migrated destination returns
     `already_applied`, `wrote=False`, destination validates, and logical state
     is unchanged (evidence `18_*`/`second_run`).
@@ -76,12 +94,14 @@ real intermediate modification:
 At each fault the injected failure raises `FaultInjectedError`; rollback restores
 the original state. See `CP03_TRANSACTION_AND_ROLLBACK_POLICY.md`.
 
-## 5. Data conservation (contract hook)
+## 5. Data conservation (mandatory pre-commit gate)
 
-`migrate(..., verify_conservation=True)` snapshots before/after and calls
+`migrate(...)` takes the BEFORE snapshot under the owned write lock, applies,
+validates the destination, takes the authoritative AFTER snapshot, and calls
 `cp03_conservation.verify_migration(before, after, source=, plan_result=,
-applied_at_utc=)`. A `ConservationError` fails the migration. Details in
-`CP03_DATA_CONSERVATION.md`.
+applied_at_utc=)` BEFORE COMMIT. Any problem raises `ConservationError` and
+rolls the whole transaction back; the gate cannot be bypassed. Details in
+`CP03_DATA_CONSERVATION.md` and `CP03_TARGETED_CORRECTION_REPORT.md`.
 
 ## 6. Legacy reconciliation (greenhouse_store)
 
@@ -101,6 +121,17 @@ Given identical source state, `applied_at_utc`, and no fault, the migration is
 deterministic: identical introduced objects, identical row counts/digests,
 identical marker row, identical `describe_after`. `applied_at_utc` must be an
 explicit UTC timestamp (a non-UTC/offset value is refused).
+
+## 7a. Exact structural destination validation (C03-R2/C03-R3 correction)
+
+`cp03_schema_validation.py` compares every stored destination object against a
+PRODUCER-DERIVED reference using both normalized stored `sqlite_master.sql` and
+SQLite introspection (`table_info`/`table_xinfo`/`foreign_key_list`/
+`index_list`/`index_xinfo` — columns, NOT NULL, defaults, PK, FK
+columns/targets/actions, index uniqueness, column order, expressions,
+collations, partial predicates). References: fresh `GreenhouseStore` DDL,
+corrected CP02 destination fixture, pinned candidate marker/triggers/views.
+Same-name weakened indexes/triggers/views/tables are refused without repair.
 
 ## 8. Explicit non-claims
 
