@@ -1,0 +1,37 @@
+{
+  "authenticated_remote_readback": {
+    "candidate_files_rehashed": 299,
+    "execution_ref_commit": "c9a8f9515e1dad7ab8e7bb6a2be3d4e55c204c62",
+    "ignored_artifacts_excluded": 9,
+    "ignored_evidence_included": 88,
+    "manifest_bytes": 140242,
+    "manifest_path": "docs/M3/parallel/P8-release-preparation/CP04_CANDIDATE_MANIFEST.json",
+    "manifest_sha256": "7b186e95cc4b1f6279f89966be085bac78a49c7481e25a613e34315c85af4a2e",
+    "method": "git push non-force followed by git ls-remote and git fetch from origin; FETCH_HEAD matched expected candidate commit. All manifest-listed blobs were read from the fetched commit and SHA-256, byte length and Git mode were independently compared.",
+    "official_p8_ref": {
+      "commit": "629ea02f6af32b5ebeeaf288c84c258a7fed4a95",
+      "expected_unchanged": true,
+      "name": "refs/heads/parallel/p8-m5-release-preparation"
+    },
+    "remote_candidate_parent": "b32703335a30bfc7c9b804e6e0eaadcf0a674984",
+    "remote_candidate_tree": "0087d7c1c135170524497c158507dcbc02700947"
+  },
+  "candidate_subject": {
+    "base_entry_commit": "629ea02f6af32b5ebeeaf288c84c258a7fed4a95",
+    "base_entry_tree": "9367f34d82eeb11c41491ae0592214856eeb15dc",
+    "commit": "c9a8f9515e1dad7ab8e7bb6a2be3d4e55c204c62",
+    "parent": "b32703335a30bfc7c9b804e6e0eaadcf0a674984",
+    "tree": "0087d7c1c135170524497c158507dcbc02700947"
+  },
+  "checkpoint": "P8_CP04",
+  "disposition": "CP04 documentation candidate published to the current Arena execution branch. This readback does not constitute Central acceptance of CP04, central integration, production/runtime qualification, final M5 acceptance, deployment, merge, or physical validation. CP05 remains unauthorized.",
+  "execution_ref": "refs/heads/arena/21be6054-agrisence",
+  "manifest_scope": "299 explicitly listed candidate files; manifest and this post-publication receipt are the two declared exclusions. 88 ignored-by-rule test/evidence logs are explicitly listed and included. Nine interpreter-cache artifacts are explicitly path-enumerated as excluded.",
+  "readback_utc": "2026-12-15T00:10:33.301125+00:00",
+  "record_type": "post-publication authenticated candidate readback; excluded from CP04_CANDIDATE_MANIFEST.json to avoid circular identity",
+  "repository": {
+    "name": "abdelrahmanmohamedhafez7-droid/Agrisence",
+    "repository_id": 1465939392
+  },
+  "schema_version": 1
+}
