@@ -1,0 +1,13 @@
+{
+  "machine": "x86_64",
+  "platform": "Linux-6.1.158+-x86_64-with-glibc2.36",
+  "python_executable": "/tmp/p5venv/bin/python",
+  "python_version": "3.11.2 (main, Apr  8 2026, 01:58:00) [GCC 12.2.0]",
+  "sqlite_version": "3.40.1",
+  "openssl_version": "OpenSSL 3.0.20 7 Apr 2026",
+  "os_release": "Debian GNU/Linux 12 (bookworm)",
+  "cpu_count": 2,
+  "disposable_venv": "/tmp/p5venv (NOT a P1 rebuild; bounded development environment)",
+  "packages_file": "evidence/CP04/16_environment_packages.txt",
+  "note": "Venv recreated after sandbox reset with repo-pinned pytest==9.2.0 and rfc8785==0.1.4 plus the minimal shared-suite imports required by the focused existing regression (fastapi, httpx, python-multipart, Pillow) from PyPI. No repository requirements/lockfile was changed. No P1 rebuild or runtime qualification is claimed."
+}

@@ -6,8 +6,8 @@ It is **not** an accepted contract, not implemented by P5, not production-approv
 no owner signature. No entry here may be consumed as implemented authority until a separately
 authorised checkpoint implements and verifies it.
 
-**Register version:** `p5-interface-register/0.2.2-draft`
-**Previous version:** `0.2.1-draft` (CP02 correction) — CP03 adds IR-08 (storage/migration interface, `p5-cp03-interface/0.1.0`) without changing IR-01..IR-07.
+**Register version:** `p5-interface-register/0.2.3-draft`
+**Previous version:** `0.2.2-draft` (CP03) — CP04 adds IR-09 (backup/restore/history interface, `p5-cp04-interface/0.1.0`) without changing IR-01..IR-08.
 **Subject commit (CP01 executable):** `1f196c7a6ac7d980f8934e506a9821d0319b3702` (tree `4d15ae2c2a83c8b6ead77a16c93fca7e1e8fe415`)
 **Subject commit (CP02 executable, corrected):** `4563769a9d4a3bff8df1ced1526a9cad3483464d` (tree `1c2aad7a385966f901395a4a9ec06ad09eb2eee1`); original `97954ad3` preserved in evidence.
 **Entry:** `parallel/p5-g01-storage-auth` @ `3649cc69e16ecd49d80ca08a0bf806738a1f888f`
@@ -251,3 +251,55 @@ Consumer-visible contract:
 Future shared adoption is only the **unapplied** proposal
 `CP03_CENTRAL_ADOPTION_PROPOSAL.md` (P5-ADOPT-03). No P2 route (`D-G01-*`) or
 IR-03 is implemented; discrepancies P2-D-04/05/06/08/10/11 remain.
+
+---
+
+## IR-09 — CP04 backup/restore/history interface (PROPOSED_BOUNDED_CANDIDATE; lane-local, not shared)
+
+**Status:** `LANE_REVIEWED_DRAFT_ONLY` · **Interface version:** `p5-cp04-interface/0.1.0`
+**Subject:** tested executable `dbf36d1088f523880bc8dc18f4cc4d68ff622d9f` (tree `64503b3d…`); recovery increment `89633437` (unqualified).
+**Manifest schema:** `p5-cp04-backup-manifest/v1`.
+**Classification:** `PROPOSED_BOUNDED_CANDIDATE` / `NOT_PRODUCTION_BACKUP_RESTORE_POLICY` /
+`NOT_PRODUCTION_AUTHENTICATION` / `NOT_SHARED_API_IMPLEMENTATION` / `NOT_LANE_ACCEPTANCE`.
+
+CP04 adds an **isolated, namespaced** backup / restore / history-and-audit
+candidate (`cp04_*` modules) over the same four CP03 families. It is **not** a
+production backup/restore policy, **not** a second production authority ledger,
+and promotes no P2 mock contract. No shared module imports `cp04_*`.
+
+| Entry point | Module | Notes |
+|---|---|---|
+| `create_backup_root` / `dispose_root` | `cp04_backup.py` | private 0700 `/tmp/p5-cp04-backup-*` |
+| `assert_admissible_backup_source(path)` | `cp04_backup.py` | private disposable `/tmp` subject file only; refuses managed F02 sandbox under lease |
+| `backup_snapshot(source, snapshot_at_utc=, backup_root=, progress_hook=)` | `cp04_backup.py` | WAL-consistent online backup from pinned read snapshot (no checkpoint forced) |
+| `validate_manifest_shape` / `parse_manifest` / `load_manifest` | `cp04_restore.py` | strict manifest verification (`backup_id` self-consistency) |
+| `restore_backup(backup_root, target_root=, expected_manifest_sha256=, current_authority_path=, reconciliation_record=, fail_at=)` | `cp04_restore.py` | isolated fail-closed restore; target removed on failure/interruption |
+| `classify_activation` / `activate_restored_authority` | `cp04_restore.py` | fail-closed authority activation gate (`AuthorityActivationError`) |
+| `verify_history_protections` / `verify_restored_state` / `verify_restored_schema` | `cp04_restore.py` | restored-state verification |
+| `run_backup_controls` / `run_history_controls` | `cp04_backup_controls.py` / `cp04_history.py` | 7 + 8 bounded controls |
+| `reconcile_actual_cp04_artifacts` | `cp04_a6_adoption.py` | A6 reconciliation of actual CP04 records |
+
+Policies (leaf constants in `cp04_interface.py`): `WAL_BACKUP_POLICY`,
+`SNAPSHOT_LINEARIZATION_POLICY`, `RESTORE_POLICY`, `RESTORE_REFUSAL_POLICY`,
+`MANIFEST_TRUST_POLICY` (checksum verifies integrity against a trusted expected
+value — **not** owner authorization), `AUTHORITY_ACTIVATION_POLICY` (fail-closed
+pending reconciliation — no silent resurrection), `HISTORY_POLICY`,
+`PAGINATION_POLICY`, `FIXTURE_ONLY_AUTHORITY_POLICY`.
+
+Typed refusal vocabulary: `Cp04BackupError` with `BackupSourceError`,
+`BackupIntegrityError`, `BackupManifestError`, `RestoreTargetError`,
+`RestoreRefusedError`, `RestoreInterruptedError`, `AuthorityActivationError`.
+
+Activation states: `NOT_APPLICABLE_NO_CP02_AUTHORITY_TABLES`,
+`PENDING_AUTHORITATIVE_RECONCILIATION`,
+`ACTIVE_RESTORED_AUTHORITY_EQUALS_CURRENT_FIXTURE`,
+`ACTIVE_AFTER_VERIFIED_BOUNDED_RECONCILIATION`,
+`REFUSED_MISSING_RECONCILIATION_EVIDENCE`,
+`REFUSED_CONTRADICTORY_OR_INCOMPLETE_EVIDENCE`.
+
+**Do not** treat IR-09 as a shared backup/restore or production storage
+authority. Future shared adoption is only the **unapplied** proposal
+`CP04_CENTRAL_ADOPTION_PROPOSAL.md`. No P2 route (`D-G01-*`) or IR-03 is
+implemented; discrepancies P2-D-04/05/06/08/10/11 remain. The manifest is not
+production authenticity evidence; the bounded-fixture reconciliation record
+(case E) is not an approved production revocation-recovery protocol.

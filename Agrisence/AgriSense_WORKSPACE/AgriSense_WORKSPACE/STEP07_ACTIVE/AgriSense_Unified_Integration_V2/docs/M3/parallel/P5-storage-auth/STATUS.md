@@ -1,7 +1,7 @@
 # P5 — G01 storage, identity, authorization, data isolation
 
 **Lane:** P5 — G01 storage, identity, authorization, data isolation
-**Checkpoint:** `P5_CP03_STORAGE_AND_MIGRATIONS` (CP03 executable complete — bounded candidate; CP02 correction published)
+**Checkpoint:** `P5_CP04_BACKUP_RESTORE_HISTORY_AND_AUDIT` (CP04 executable complete — bounded candidate; recovery increment persisted)
 **Repository:** `abdelrahmanmohamedhafez7-droid/Agrisence` (public)
 **Official ref:** `parallel/p5-g01-storage-auth`
 **Execution ref:** `arena/f5cabea4-agrisence`
@@ -11,6 +11,8 @@
 **CP02 tested executable commit (corrected):** `4563769a9d4a3bff8df1ced1526a9cad3483464d` (tree `1c2aad7a385966f901395a4a9ec06ad09eb2eee1`); original `97954ad3` preserved
 **CP03 tested executable commit:** `9a3574907d6f5fbda2b65970f023cbfa4ec754b6` (tree `95f3f059d37357d9da7cc6c2de8ebb1f422481c1`, parent `a3d50ed3…`); interface `p5-cp03-interface/0.1.0`
 **CP03 correction executable (Directive 04 Part A):** `7ea1a98c578033982e84122e323b7dd9593faf51` (tree `b4a9bab2…`, parent `5c260278…`); interface `p5-cp03-interface/0.1.1`
+**CP04 recovery increment:** `89633437128d2386533eaef27f71ce2e8484c22f` (CP04_RECOVERED_SOURCE_UNQUALIFIED; 6 recovered modules)
+**CP04 tested executable commit:** `dbf36d1088f523880bc8dc18f4cc4d68ff622d9f` (tree `64503b3d1cbd80e56410ce624f089f017072dd18`, parent `2ededf90…`); interface `p5-cp04-interface/0.1.0`; manifest `p5-cp04-backup-manifest/v1`
 **CP02 correction entry head:** `a7d496466eb102856a6c176b05efde35463367ef` (tree `f991f028…`, parent `64e2ac19…`)
 **Control baseline:** `authority/P5_CONTROL_BASELINE_V1.json` (sha256 `a4bb9ab1…`)
 
@@ -31,6 +33,9 @@
 
 | `CP03_EXECUTABLE_EVIDENCE` | `BOUNDED_SYNTHETIC_COMPLETE` |
 | `CP03_TARGETED_CORRECTION` | `COMPLETE_BOUNDED` (executable `7ea1a98c`; C03-R1/R2/R3 corrected) |
+| `CP04_EXECUTABLE_EVIDENCE` | `BOUNDED_SYNTHETIC_COMPLETE` |
+| `P5_CP04_EXECUTABLE_COMPLETE` | `true` |
+| `CP05_AUTHORIZATION` | `false` |
 
 ## CP01 correction increment (docs-only)
 
@@ -123,6 +128,45 @@ See `CP03_STORAGE_ARCHITECTURE.md`, `CP03_SOURCE_SCHEMA_INVENTORY.md`,
 `CP03_TRANSACTION_AND_ROLLBACK_POLICY.md`, `CP03_CONSTRAINT_MATRIX.md`,
 `CP03_CENTRAL_ADOPTION_PROPOSAL.md`, `CP03_FINAL_REPORT.md`.
 
+## CP04 backup, restore, history and audit (Directive 04 Part B) — complete (bounded)
+
+Checkpoint `P5_CP04_BACKUP_RESTORE_HISTORY_AND_AUDIT`. Recovery (RESUME 01,
+Case A): sandbox reset to base `3649cc69`; 6 unpublished CP04 modules verified
+by sha256 against the recovery artifact (`a15dc85c…`, NOT re-applied) and
+persisted at `89633437` (CP04_RECOVERED_SOURCE_UNQUALIFIED). Then causal
+mutants, dedicated tests and runner at `2ededf90`; final tested executable
+**`dbf36d1088f523880bc8dc18f4cc4d68ff622d9f`** (tree `64503b3d…`, parent
+`2ededf90…`). Interface `p5-cp04-interface/0.1.0`, manifest schema
+`p5-cp04-backup-manifest/v1`. Evidence `evidence/CP04/` (01–17).
+
+| Check | Result | Evidence |
+|---|---|---|
+| Full P5 lane | **292 collected / 292 passed** (0 fail/error/skip, 89.27s) | `03_collection_lane.txt`, `05_lane_results.txt`, `04_junit_cp04_full_lane.xml` |
+| Dedicated CP04 | **40** = 16 backup + 5 restore/revocation + 9 history + 7 A6 + 2 causal + 1 vocab | `06_collection_cp04_dedicated.txt`, `08_cp04_dedicated_results.txt` |
+| Backup/restore controls | **7/7** pass (representative subjects 6, WAL linearization, managed-F02 lease boundary, 15 corruption/wrong-subject refusals, 8 restore target/source refusals, 6 semantic refusals, revocation cases A–E) | `09_cp04_runner.json` |
+| History/audit controls | **8/8** pass | `09_cp04_runner.json` |
+| CP04 causal campaign | **7/7** detected + restored (never committed) | `09_cp04_runner.json`, `14_cp04_structured_results.json` |
+| A6 strict adoption | 9 CP04 artifact kinds; **49** actual CP04 attestations reconcile passed | `09_cp04_runner.json` |
+| CP04 runner | `ok=true` | `09_cp04_runner.json` |
+| Focused existing sanity | **266 passed** (sanity only, NOT counted toward CP04) | `12_focused_existing_regression.txt` |
+
+Pre-existing unrelated vent regression still fails identically (recorded, not
+fixed, not claimed resolved): `13_preexisting_vent_regression_receipt.txt`.
+`A6_INT_01` stays `OPEN_BLOCKING_APPLICABLE_REUSE`; `B23_SPECIFIC_NEGATIVE_CAUSE`
+stays `NOT_ESTABLISHED`; `global_closure_claimed=false`. See
+`CP04_BACKUP_RESTORE_ARCHITECTURE.md`, `CP04_BACKUP_MANIFEST_CONTRACT.md`,
+`CP04_WAL_SNAPSHOT_POLICY.md`, `CP04_RESTORE_AND_REVOCATION_POLICY.md`,
+`CP04_HISTORY_AND_AUDIT_MATRIX.md`, `CP04_CENTRAL_ADOPTION_PROPOSAL.md`,
+`CP04_FINAL_REPORT.md`.
+
+## Requirement status roll-up (CP04)
+
+Primary (restored controls), 12 total: `BOUNDED_CANDIDATE_PARTIAL` (12) —
+T01–T12 (T10 moved `EXISTING_PARTIAL` → `BOUNDED_CANDIDATE_PARTIAL`; bounded
+synthetic only; no production/integration verification). Auxiliary: 12
+(`P5-A01..A12`). Authoritative per-control status: `REQUIREMENT_MATRIX.json`
+(`status_cp04`).
+
 ## Requirement status roll-up (CP03)
 
 Primary (restored controls), 12 total:
@@ -165,7 +209,7 @@ Auxiliary: 12 (`P5-A01..A12`).
 
 ## Next
 
-`EXACT_NEXT_CP = P5_CP04_BACKUP_RESTORE_HISTORY_AND_AUDIT`. CP03 targeted correction (Directive 04 Part A) complete at `7ea1a98c`; CP04 (Part B) proceeds only per Directive 04 §9–§24 (independent Central review of the corrected CP03 before CP05).
+`EXACT_NEXT_CP = P5_CP05_FOCUSED_REGRESSION_AND_BOUNDED_HANDOFF` (NOT begun). CP04 (Directive 04 Part B) executable complete (bounded candidate) at `dbf36d10`; CP05 proceeds only after independent Central review of CP04.
 
 ## Publication notes
 

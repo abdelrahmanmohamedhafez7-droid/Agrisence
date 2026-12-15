@@ -119,3 +119,28 @@ promote or resolve any P2 contract:
   explicit resolved scope columns and does not add an unscoped fallback.
 - No P2 route (`D-G01-*`) is implemented; IR-03 remains draft-only. CP03 does
   not claim a production DB path or storage-engine change.
+
+---
+
+## CP04 update (bounded candidate; no P2 mock contract promoted)
+
+CP04 adds an isolated backup/restore/history candidate (`INTERFACE_REGISTER`
+IR-09, `p5-cp04-interface/0.1.0`, manifest `p5-cp04-backup-manifest/v1`). It
+does **not** promote or resolve any P2 contract:
+
+- **P2-D-04 (roles)** remains `PROPOSAL_REQUIRED` (owner policy; CP04 history
+  reuses the CP02 candidate roles unchanged).
+- **P2-D-05/06 (session/user identity namespaces)** remain recorded: CP04 does
+  not adopt `ses-/usr-/mem-`; restored CP02 authority stays
+  `PENDING_AUTHORITATIVE_RECONCILIATION` (never silently activated).
+- **P2-D-08 (crop session)** remains: CP04 restores/preserves the CP02 fixture
+  crop session; it adds no shared crop session.
+- **P2-D-10 (error envelope)** remains `PROPOSAL_REQUIRED`: CP04 typed backup /
+  restore / activation errors (`BackupSourceError`, `BackupIntegrityError`,
+  `BackupManifestError`, `RestoreTargetError`, `RestoreRefusedError`,
+  `RestoreInterruptedError`, `AuthorityActivationError`) are internal, not the
+  P2 error envelope.
+- **P2-D-11 (nullable farm_id / USER scope)** remains: CP04 history/pagination
+  stay bound to the resolved scope; no unscoped fallback.
+- No P2 route (`D-G01-*`) is implemented; IR-03 remains draft-only. CP04 does
+  not claim a production DB path, backup policy or retention/RPO/RTO.

@@ -86,3 +86,28 @@ Checkpoint `P5_CP03_STORAGE_AND_MIGRATIONS`. Tested executable
   `scripts/parallel/p5_storage_auth/**`, `tests/parallel/p5_storage_auth/**`
   was touched; no shared file, config, requirements/lock, conftest or other-lane
   path modified. `evidence/**/00_commands.log` is gitignored (`git add -f`).
+
+## CP04 increment (bounded candidate; Directive 04 Part B)
+
+Checkpoint `P5_CP04_BACKUP_RESTORE_HISTORY_AND_AUDIT`. Recovery increment
+`89633437` (6 recovered CP04 modules + resume directive + recovery receipt),
+exec increment `2ededf90` (causal/tests/runner), **tested executable
+`dbf36d1088f523880bc8dc18f4cc4d68ff622d9f`** (tree `64503b3d`, parent `2ededf90`).
+
+- `git diff --name-status aa043b904ff5821ee6fb8fe30856edecd276d8e2..dbf36d10`
+  = **15 files**, all inside the write fence: 8 CP04 modules
+  (`cp04_*.py`, `run_cp04.py`) + 5 CP04 test modules (`test_cp04_*.py`) +
+  `authority/DIRECTIVE_04_RESUME_01.md` + `evidence/CP04/01_recovery_receipt.txt`.
+  `ALLOWLIST_RESULT=PASS`, 0 disallowed (`evidence/CP04/17_scope_and_allowlist.txt`).
+- Executable subtree OIDs at tested commit: `scripts/parallel/p5_storage_auth`
+  `120c4d15…`, `tests/parallel/p5_storage_auth` `aa89856c…`.
+- CP04 packet docs (`CP04_*.md`, updated `STATUS/SOURCE_INVENTORY/
+  REQUIREMENT_MATRIX/INTERFACE_REGISTER/P2_DISCREPANCY_REGISTER/PATH_ALLOWLIST/
+  CHANGELOG/CHECKPOINT_RESUME/HANDOFF_MANIFEST`, `A6_ADOPTION_APPLICABILITY_MATRIX.md`)
+  and `evidence/CP04/**` are published by a following **docs-only** commit that
+  leaves the executable subtree byte-identical to `dbf36d10`.
+- No path outside `docs/M3/parallel/P5-storage-auth/**`,
+  `scripts/parallel/p5_storage_auth/**`, `tests/parallel/p5_storage_auth/**`
+  was touched; no shared file, config, requirements/lock, conftest or other-lane
+  path modified. `evidence/**/00_commands.log` is gitignored (`git add -f`).
+- No backup SQLite artifact, runtime root, credential or personal data committed.

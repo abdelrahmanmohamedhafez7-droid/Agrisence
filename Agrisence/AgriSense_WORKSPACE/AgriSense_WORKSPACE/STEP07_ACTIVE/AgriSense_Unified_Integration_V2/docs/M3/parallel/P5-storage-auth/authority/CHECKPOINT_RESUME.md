@@ -138,3 +138,37 @@ verbatim text was **not recovered** and is not fabricated.
   CP05 NOT authorized; all approval/merge flags remain FALSE.
 - Write fence unchanged: `docs/M3/parallel/P5-storage-auth/**`,
   `scripts/parallel/p5_storage_auth/**`, `tests/parallel/p5_storage_auth/**`.
+
+## Directive 04 RESUME 01 + Part B — CP04 recovery and completion (2026-12-15)
+
+- **Recovery (RESUME 01, Case A):** local sandbox reset to base `3649cc69`; 6
+  unpublished CP04 modules survived as untracked files; recovery artifact
+  `P5_CP04_unpublished_recovery_only.txt` (174359 bytes, sha256 `a15dc85c…`)
+  matched expected and was **NOT re-applied**; HEAD realigned to published head
+  `aa043b90`; six module sha256 verified exact (`06152fab`, `e255d189`,
+  `317793ef`, `911b6e08`, `56794ca4`, `032f0cc8`). Recovery increment `89633437`
+  (tree `e1195711`, docs `DIRECTIVE_04_RESUME_01.md` + `evidence/CP04/01_recovery_receipt.txt`).
+- **CP04 executable:** `cp04_causal.py` (7 mutants) + `run_cp04.py` + 5 CP04 test
+  modules at `2ededf90`; assertion tweak at **tested executable
+  `dbf36d1088f523880bc8dc18f4cc4d68ff622d9f`** (tree `64503b3d`, parent `2ededf90`).
+  Published to both refs by guarded non-force fast-forward with authenticated
+  readback (recovery increment and executable).
+- **CP04 results (bounded synthetic):** lane **292 passed** (0 fail/error/skip);
+  dedicated CP04 **40** = 16 backup + 5 restore/revocation + 9 history + 7 A6 +
+  2 causal + 1 vocab; backup/restore controls **7/7**; history controls **8/8**;
+  CP04 causal **7/7** detected+restored (never committed); A6 reconciliation of
+  **49** actual CP04 attestations passed; runner `ok=true`; focused existing
+  sanity 266 passed. Pre-existing vent regression still fails identically
+  (recorded, NOT fixed, NOT claimed resolved).
+- **Classification:** `PROPOSED_BOUNDED_CANDIDATE` /
+  `NOT_PRODUCTION_BACKUP_RESTORE_POLICY` / `NOT_PRODUCTION_AUTHENTICATION` /
+  `NOT_SHARED_API_IMPLEMENTATION` / `NOT_LANE_ACCEPTANCE`. Interface
+  `p5-cp04-interface/0.1.0`; manifest `p5-cp04-backup-manifest/v1`; register
+  `p5-interface-register/0.2.3-draft` (IR-09).
+- `A6_INT_01` stays `OPEN_BLOCKING_APPLICABLE_REUSE`; `B23_SPECIFIC_NEGATIVE_CAUSE`
+  `NOT_ESTABLISHED`; `global_closure_claimed=false`. All approval/merge/production
+  flags false.
+- **EXACT_NEXT_CP = `P5_CP05_FOCUSED_REGRESSION_AND_BOUNDED_HANDOFF`** (NOT begun;
+  requires independent Central review of CP04).
+- Write fence unchanged: `docs/M3/parallel/P5-storage-auth/**`,
+  `scripts/parallel/p5_storage_auth/**`, `tests/parallel/p5_storage_auth/**`.

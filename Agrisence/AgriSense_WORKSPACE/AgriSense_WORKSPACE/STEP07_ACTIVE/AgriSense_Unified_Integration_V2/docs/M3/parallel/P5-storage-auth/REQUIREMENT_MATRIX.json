@@ -1,15 +1,15 @@
 {
- "schema": "p5-storage-auth/requirement-matrix/v3",
- "checkpoint": "P5_CP03_STORAGE_AND_MIGRATIONS",
- "correction_of_checkpoint": "P5_CP02_AUTHORIZATION_AND_MEMBERSHIP_CORE",
+ "schema": "p5-storage-auth/requirement-matrix/v4",
+ "checkpoint": "P5_CP04_BACKUP_RESTORE_HISTORY_AND_AUDIT",
+ "correction_of_checkpoint": "P5_CP03_STORAGE_AND_MIGRATIONS",
  "lane": "P5",
  "group": "G01 (storage, identity, authorization, data isolation)",
  "repository": "abdelrahmanmohamedhafez7-droid/Agrisence",
  "entry_ref": "parallel/p5-g01-storage-auth",
  "entry_head_at_cp01": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
  "execution_branch": "arena/f5cabea4-agrisence",
- "tested_executable_commit": "7ea1a98c578033982e84122e323b7dd9593faf51",
- "tested_executable_tree": "b4a9bab2d74e032932e78a944ab8f63fc852968b",
+ "tested_executable_commit": "dbf36d1088f523880bc8dc18f4cc4d68ff622d9f",
+ "tested_executable_tree": "64503b3d1cbd80e56410ce624f089f017072dd18",
  "control_baseline": {
   "path": "docs/M3/parallel/P5-storage-auth/authority/P5_CONTROL_BASELINE_V1.json",
   "sha256": "a4bb9ab19bbe65ec841981e7ba8c17b2ccb80d84c623635cfed485b2a5ad92ab",
@@ -62,7 +62,9 @@
    },
    "cp02_bounded_evidence": "Trusted fixture human principal reaches protected resources (t01_*), cp02_principal.FixturePrincipalProvider. Production authentication remains UNVERIFIED.",
    "status_cp03": "BOUNDED_CANDIDATE_PARTIAL",
-   "cp03_bounded_evidence": ""
+   "cp03_bounded_evidence": "",
+   "status_cp04": "BOUNDED_CANDIDATE_PARTIAL",
+   "cp04_bounded_evidence": "Carried (no CP04 change to authentication). CP04 restores a CP02 candidate subject containing active/revoked memberships, grants and sessions without claiming production authentication; restored CP02 authority stays PENDING_AUTHORITATIVE_RECONCILIATION."
   },
   {
    "id": "P5-T02",
@@ -86,7 +88,9 @@
    },
    "cp02_bounded_evidence": "Default deny over the candidate surface (t02_* 24 denials).",
    "status_cp03": "BOUNDED_CANDIDATE_PARTIAL",
-   "cp03_bounded_evidence": "Unaffected by CP03 (storage/migration lane-local); CP02 bounded evidence carries forward."
+   "cp03_bounded_evidence": "Unaffected by CP03 (storage/migration lane-local); CP02 bounded evidence carries forward.",
+   "status_cp04": "BOUNDED_CANDIDATE_PARTIAL",
+   "cp04_bounded_evidence": "Carried. CP04 adds unauthorized/wrong-subject backup and restore-target refusals (typed) and denied-history audit coupling; unchanged default-deny posture."
   },
   {
    "id": "P5-T03",
@@ -112,7 +116,9 @@
    "cp02_bounded_evidence": "Cross-tenant object+list isolation (t03_* read/update/delete/download/list/export negatives; overlapping local ids).",
    "cp02_correction_evidence": "Directive 03 correction: effective record ancestry + pinned record_uid and scope-verified returned rows; read finalization re-verifies under BEGIN IMMEDIATE (revocation before linearization respected). Regression test_cp02_r3_crop_limited_membership_uses_effective_record_crop, test_cp02_r4_*; causal M5, M6.",
    "status_cp03": "BOUNDED_CANDIDATE_PARTIAL",
-   "cp03_bounded_evidence": "Unaffected by CP03 (storage/migration lane-local); CP02 bounded evidence carries forward."
+   "cp03_bounded_evidence": "Unaffected by CP03 (storage/migration lane-local); CP02 bounded evidence carries forward.",
+   "status_cp04": "BOUNDED_CANDIDATE_PARTIAL",
+   "cp04_bounded_evidence": "CP04 extends cross-tenant isolation to history: cross-tenant historical IDOR denied (DENY_NESTED_MISMATCH) with identical public view to a nonexistent resource (no existence disclosure), overlapping local ids isolated per tenant; restore preserves tenant-scoped authority/history state."
   },
   {
    "id": "P5-T04",
@@ -137,7 +143,9 @@
    "cp02_bounded_evidence": "Nested ancestry resolved from stored relationships (t04_*).",
    "cp02_correction_evidence": "Directive 03 correction: eager effective-resolution of the stored record crop_session_id; omitting the optional crop claim no longer skips the lifecycle check; explicit mismatch DENY_NESTED_MISMATCH. Regression test_cp02_r3_closed_crop_denies_identical_with_or_without_optional_claim, test_cp02_r3_inactive_ancestry_denied_without_optional_claim; causal M5.",
    "status_cp03": "BOUNDED_CANDIDATE_PARTIAL",
-   "cp03_bounded_evidence": "Unaffected by CP03 (storage/migration lane-local); CP02 bounded evidence carries forward."
+   "cp03_bounded_evidence": "Unaffected by CP03 (storage/migration lane-local); CP02 bounded evidence carries forward.",
+   "status_cp04": "BOUNDED_CANDIDATE_PARTIAL",
+   "cp04_bounded_evidence": "Carried. CP04 nested/scope mismatch semantics unchanged; history query stays bound to the resolved scope, pagination rejects smuggled scope keys (DENY_PAGINATION_SCOPE)."
   },
   {
    "id": "P5-T05",
@@ -163,7 +171,9 @@
    "cp02_bounded_evidence": "Revocation at operation time, deterministic before/in-flight ordering, restart, downgrade, unrelated tenant (test_cp02_revocation_controls.py). Does not alter F02 lease epoch or solve F04 ACTIVE recovery.",
    "cp02_correction_evidence": "Directive 03 correction: bounded read linearization (read-snapshot pre-check + BEGIN IMMEDIATE finalization re-verify; revocation committed before linearization denies with no data; revocation during finalize ordered after; no reusable permit). Both deterministic orderings in test_cp02_r4_*; causal M6.",
    "status_cp03": "BOUNDED_CANDIDATE_PARTIAL",
-   "cp03_bounded_evidence": "Unaffected by CP03 (storage/migration lane-local); CP02 bounded evidence carries forward."
+   "cp03_bounded_evidence": "Unaffected by CP03 (storage/migration lane-local); CP02 bounded evidence carries forward.",
+   "status_cp04": "BOUNDED_CANDIDATE_PARTIAL",
+   "cp04_bounded_evidence": "CP04 revocation/restore trust conservation cases A-E: revocation in snapshot preserved; revocation after older backup leaves restored authority PENDING (not resurrected, activation refused); missing/contradictory evidence refused; verified bounded-fixture reconciliation isolated; revocation between history pages refuses the next page (revalidation every page)."
   },
   {
    "id": "P5-T06",
@@ -188,7 +198,9 @@
    "cp02_bounded_evidence": "Role over-permission, unknown role, forged actor/role claim refused (t06_*); downgrade control.",
    "cp02_correction_evidence": "Directive 03 correction: one truthful final decision audit; invalid pagination/update value never carries an ALLOW audit; authorization precedes input validation for unauthorized callers; denied updates leave protected state and history unchanged. test_cp02_r1_*, test_cp02_r2_*; causal M4.",
    "status_cp03": "BOUNDED_CANDIDATE_PARTIAL",
-   "cp03_bounded_evidence": "Unaffected by CP03 (storage/migration lane-local); CP02 bounded evidence carries forward."
+   "cp03_bounded_evidence": "Unaffected by CP03 (storage/migration lane-local); CP02 bounded evidence carries forward.",
+   "status_cp04": "BOUNDED_CANDIDATE_PARTIAL",
+   "cp04_bounded_evidence": "Carried + CP04: forged actor claim refused (DENY_REQUEST_AUTHORITY_FIELD); role downgrade keeps history read and refuses write (DENY_ROLE_LACKS_PERMISSION); history provenance comes from trusted resolved principal."
   },
   {
    "id": "P5-T07",
@@ -213,7 +225,9 @@
    },
    "cp02_bounded_evidence": "Device-domain session refused as human; human device access requires active grant (t07_*).",
    "status_cp03": "BOUNDED_CANDIDATE_PARTIAL",
-   "cp03_bounded_evidence": "Unaffected by CP03 (storage/migration lane-local); CP02 bounded evidence carries forward."
+   "cp03_bounded_evidence": "Unaffected by CP03 (storage/migration lane-local); CP02 bounded evidence carries forward.",
+   "status_cp04": "BOUNDED_CANDIDATE_PARTIAL",
+   "cp04_bounded_evidence": "Carried. CP04 history/fixture reuse the CP02 principal seam unchanged; device-domain vs human principal separation unchanged."
   },
   {
    "id": "P5-T08",
@@ -238,7 +252,9 @@
    "cp02_bounded_evidence": "NOT exercised in CP02; deferred to CP03.",
    "status_cp03": "BOUNDED_CANDIDATE_PARTIAL",
    "cp03_bounded_evidence": "CP03 database-level constraint controls over 4 migrated families (cp02 24/24, f02 13/13, f03 10/10, greenhouse 6/6, reopen 5/5, dangling-FK pass); 10 deterministic concurrency/transaction-ownership/crash controls pass (no lost update, constraint-failure rollback, 4 crash-rollback); constraint causal mutants M1..M9 detected+restored. Still NOT production. Evidence evidence/CP03/14_constraints.json, 15_controls.json, 16_causal_campaign.json.",
-   "cp03_correction_evidence": "Directive 04 C03-R1/R2 correction: conservation is a mandatory pre-commit gate (typed ConservationError + full rollback; no bypass; exact timestamp; no competing writer); destination constraint validation is exact structural validation against producer-derived references (index uniqueness/columns/expressions/predicates, composite FK actions, NOT NULL/CHECK/PK, marker table+triggers, views), never object-name-only. Correction regression 30 passed; correction causal 8/8 detected+restored. Still BOUNDED_CANDIDATE_PARTIAL (not production). Evidence evidence/CP03-correction/."
+   "cp03_correction_evidence": "Directive 04 C03-R1/R2 correction: conservation is a mandatory pre-commit gate (typed ConservationError + full rollback; no bypass; exact timestamp; no competing writer); destination constraint validation is exact structural validation against producer-derived references (index uniqueness/columns/expressions/predicates, composite FK actions, NOT NULL/CHECK/PK, marker table+triggers, views), never object-name-only. Correction regression 30 passed; correction causal 8/8 detected+restored. Still BOUNDED_CANDIDATE_PARTIAL (not production). Evidence evidence/CP03-correction/.",
+   "status_cp04": "BOUNDED_CANDIDATE_PARTIAL",
+   "cp04_bounded_evidence": "CP04 semantic corruption refusals: dropped immutable history trigger (direct, backup-refused SchemaShapeError, re-signed artifact RestoreRefusedError), altered authority records, ambiguous candidate state, foreign-key violation all refused with source/artifact unchanged; failed/interrupted restore leaves no accepted target."
   },
   {
    "id": "P5-T09",
@@ -264,7 +280,9 @@
    "cp02_bounded_evidence": "NOT exercised in CP02; deferred to CP03 (nonempty migration).",
    "status_cp03": "BOUNDED_CANDIDATE_PARTIAL",
    "cp03_bounded_evidence": "4 representative nonempty migrations (greenhouse_store legacy 23 rows, f02 95, f03 5, cp02 fixture 97) migrate, conserve by canonical digests (not counts alone), validate destination, idempotent second run; future/unknown/incompatible schema refused before write. Still NOT production migration. Evidence evidence/CP03/13_migration_cases.json, 18_conservation_and_idempotence.json.",
-   "cp03_correction_evidence": "Directive 04 C03-R1/R2/R3 correction: 4 representative nonempty migrations continue to pass with the mandatory pre-commit conservation gate and exact structural destination validation; reopen re-validates complete destination schema, immutable history/audit triggers, integrity and foreign keys in one coherent snapshot. Still BOUNDED_CANDIDATE_PARTIAL (not production migration). Evidence evidence/CP03-correction/."
+   "cp03_correction_evidence": "Directive 04 C03-R1/R2/R3 correction: 4 representative nonempty migrations continue to pass with the mandatory pre-commit conservation gate and exact structural destination validation; reopen re-validates complete destination schema, immutable history/audit triggers, integrity and foreign keys in one coherent snapshot. Still BOUNDED_CANDIDATE_PARTIAL (not production migration). Evidence evidence/CP03-correction/.",
+   "status_cp04": "BOUNDED_CANDIDATE_PARTIAL",
+   "cp04_bounded_evidence": "CP04 representative nonempty backup subjects across all four families pre/post migration (6 subjects: greenhouse 10/11 tables 23/24 rows; f02 49/50 tables 95/96 rows; f03 9 tables 6 rows; cp02 13 tables 98 rows), each backed up and restored into a new private target with source/artifact unchanged."
   },
   {
    "id": "P5-T10",
@@ -289,7 +307,9 @@
    },
    "cp02_bounded_evidence": "NOT exercised in CP02; deferred to CP03 (WAL-consistent backup/restore).",
    "status_cp03": "EXISTING_PARTIAL",
-   "cp03_bounded_evidence": "CP03 proves crash-rollback / WAL recovery in its concurrency controls (byte-identical DB sha256, stay unmigrated, safe subsequent migrate) but does NOT claim WAL-consistent backup/restore or corrupt-input backup rejection; P5-T10 remains primarily CP04 scope (EXISTING_PARTIAL)."
+   "cp03_bounded_evidence": "CP03 proves crash-rollback / WAL recovery in its concurrency controls (byte-identical DB sha256, stay unmigrated, safe subsequent migrate) but does NOT claim WAL-consistent backup/restore or corrupt-input backup rejection; P5-T10 remains primarily CP04 scope (EXISTING_PARTIAL).",
+   "status_cp04": "BOUNDED_CANDIDATE_PARTIAL",
+   "cp04_bounded_evidence": "CP04 primary: WAL-consistent backup from a pinned read snapshot (real WAL: committed-uncheckpointed row in WAL, immutable read misses it, progress hook + competing writer + excluded uncommitted txn, no checkpoint forced); strict manifest contract p5-cp04-backup-manifest/v1; isolated fail-closed restore; 15 corruption/wrong-subject refusals + 8 restore-target/source refusals + 6 semantic refusals all typed. Bounded synthetic only."
   },
   {
    "id": "P5-T11",
@@ -315,7 +335,9 @@
    "cp02_bounded_evidence": "Immutable authorization audit + scoped pagination/history on the candidate (cp02_audit; op_history/op_paginate). Full historical audit across systems still open.",
    "cp02_correction_evidence": "Directive 03 correction: history keyed by immutable record_uid with event-time scope; deletion cannot remove history; id reuse cannot expose old history; re-parenting refused by trigger; pagination applied inside scope-filtered query. test_cp02_history_*; §8C.",
    "status_cp03": "BOUNDED_CANDIDATE_PARTIAL",
-   "cp03_bounded_evidence": "Unaffected by CP03 (storage/migration lane-local); CP02 bounded evidence carries forward."
+   "cp03_bounded_evidence": "Unaffected by CP03 (storage/migration lane-local); CP02 bounded evidence carries forward.",
+   "status_cp04": "BOUNDED_CANDIDATE_PARTIAL",
+   "cp04_bounded_evidence": "CP04 primary: 8 history/audit/pagination controls - current membership controls history, revoked refused, cross-tenant denied no disclosure, deleted-history survival, uid-reuse isolation, provenance, role downgrade, deterministic pagination with per-page revalidation and malformed/stale/cross-scope refusal, denied read leaves domain unchanged with one truthful audit row."
   },
   {
    "id": "P5-T12",
@@ -338,7 +360,9 @@
    "cp02_correction_evidence": "Directive 03 correction: causal authorization mutants M1..M3 plus correction mutants M4..M7 (operation-input check, effective ancestry, read finalization re-verify, mutation/audit atomicity) detected and restored; never committed.",
    "status_cp03": "BOUNDED_CANDIDATE_PARTIAL",
    "cp03_bounded_evidence": "9 genuine constraint/migration causal mutants detected behaviorally + restored on disposable copies; never committed (composite FK fence, unique identity, rollback/atomicity, incompatible-version refusal). CP02 authorization causal mutants M1..M7 preserved. Still NOT production. Evidence evidence/CP03/16_causal_campaign.json.",
-   "cp03_correction_evidence": "Directive 04 correction: 8-mutant correction causal campaign DC1..DC8 (conservation gate, bypass refusal, rollback, structural comparison, missing-object detection, candidate-view definition, marker metadata, embedded greenhouse validation) detected behaviourally + restored on disposable copies; never committed. Original 9-mutant campaign preserved. Still BOUNDED_CANDIDATE_PARTIAL. Evidence evidence/CP03-correction/05_causal_campaigns.json."
+   "cp03_correction_evidence": "Directive 04 correction: 8-mutant correction causal campaign DC1..DC8 (conservation gate, bypass refusal, rollback, structural comparison, missing-object detection, candidate-view definition, marker metadata, embedded greenhouse validation) detected behaviourally + restored on disposable copies; never committed. Original 9-mutant campaign preserved. Still BOUNDED_CANDIDATE_PARTIAL. Evidence evidence/CP03-correction/05_causal_campaigns.json.",
+   "status_cp04": "BOUNDED_CANDIDATE_PARTIAL",
+   "cp04_bounded_evidence": "CP04 causal campaign 7/7 mutants detected+restored (never committed): artifact SHA256 validation, manifest backup_id consistency, schema/destination verification, revocation restore gate, history tenant scope, history digest conservation, denied-audit outcome coupling. Historical CP01-CP03 causal evidence preserved."
   }
  ],
  "auxiliary_requirements": [
@@ -353,7 +377,9 @@
     "P5-T03"
    ],
    "status_cp02": "EXISTING_PARTIAL",
-   "status_cp03": "EXISTING_PARTIAL"
+   "status_cp03": "EXISTING_PARTIAL",
+   "status_cp04": "EXISTING_PARTIAL",
+   "cp04_bounded_evidence": "Carried unchanged from CP03."
   },
   {
    "id": "P5-A02",
@@ -366,7 +392,9 @@
     "P5-T07"
    ],
    "status_cp02": "EXISTING_PARTIAL",
-   "status_cp03": "EXISTING_PARTIAL"
+   "status_cp03": "EXISTING_PARTIAL",
+   "status_cp04": "EXISTING_PARTIAL",
+   "cp04_bounded_evidence": "Carried unchanged from CP03."
   },
   {
    "id": "P5-A03",
@@ -376,7 +404,9 @@
    "evidence": "CP01 creates only disposable /tmp stores; zero production stores.",
    "related_primary_controls": [],
    "status_cp02": "BLOCKED_BY_AUTHORITATIVE_SOURCE",
-   "status_cp03": "BLOCKED_BY_AUTHORITATIVE_SOURCE"
+   "status_cp03": "BLOCKED_BY_AUTHORITATIVE_SOURCE",
+   "status_cp04": "BLOCKED_BY_AUTHORITATIVE_SOURCE",
+   "cp04_bounded_evidence": "Carried unchanged from CP03."
   },
   {
    "id": "P5-A04",
@@ -386,7 +416,9 @@
    "evidence": "CP01 provisions through f03_schema.provision and ManagedSimulation; exact schema validation inside the primitives.",
    "related_primary_controls": [],
    "status_cp02": "EXISTING_PARTIAL",
-   "status_cp03": "EXISTING_PARTIAL"
+   "status_cp03": "EXISTING_PARTIAL",
+   "status_cp04": "EXISTING_PARTIAL",
+   "cp04_bounded_evidence": "Carried unchanged from CP03."
   },
   {
    "id": "P5-A05",
@@ -398,7 +430,9 @@
     "P5-T03"
    ],
    "status_cp02": "EXISTING_PARTIAL",
-   "status_cp03": "EXISTING_PARTIAL"
+   "status_cp03": "EXISTING_PARTIAL",
+   "status_cp04": "EXISTING_PARTIAL",
+   "cp04_bounded_evidence": "Carried unchanged from CP03."
   },
   {
    "id": "P5-A06",
@@ -412,7 +446,9 @@
     "P5-T07"
    ],
    "status_cp02": "EXISTING_PARTIAL",
-   "status_cp03": "EXISTING_PARTIAL"
+   "status_cp03": "EXISTING_PARTIAL",
+   "status_cp04": "EXISTING_PARTIAL",
+   "cp04_bounded_evidence": "Carried unchanged from CP03."
   },
   {
    "id": "P5-A07",
@@ -425,7 +461,9 @@
     "P5-T07"
    ],
    "status_cp02": "EXISTING_PARTIAL",
-   "status_cp03": "EXISTING_PARTIAL"
+   "status_cp03": "EXISTING_PARTIAL",
+   "status_cp04": "EXISTING_PARTIAL",
+   "cp04_bounded_evidence": "Carried unchanged from CP03."
   },
   {
    "id": "P5-A08",
@@ -438,7 +476,9 @@
     "P5-T02",
     "P5-T03"
    ],
-   "status_cp03": "BOUNDED_CANDIDATE_PARTIAL"
+   "status_cp03": "BOUNDED_CANDIDATE_PARTIAL",
+   "status_cp04": "BOUNDED_CANDIDATE_PARTIAL",
+   "cp04_bounded_evidence": "Extended by CP04 history controls: cross-tenant and nonexistent-resource denials have identical public views (no existence disclosure); denied history read leaves domain unchanged."
   },
   {
    "id": "P5-A09",
@@ -450,7 +490,9 @@
    "related_primary_controls": [
     "P5-T11"
    ],
-   "status_cp03": "BOUNDED_CANDIDATE_PARTIAL"
+   "status_cp03": "BOUNDED_CANDIDATE_PARTIAL",
+   "status_cp04": "BOUNDED_CANDIDATE_PARTIAL",
+   "cp04_bounded_evidence": "CP04 history/audit controls assert audit outcome/reason/action equals the final decision (denied and allowed); exactly one audit row per operation."
   },
   {
    "id": "P5-A10",
@@ -464,7 +506,9 @@
     "P5-T04",
     "P5-T06"
    ],
-   "status_cp03": "BOUNDED_CANDIDATE_PARTIAL"
+   "status_cp03": "BOUNDED_CANDIDATE_PARTIAL",
+   "status_cp04": "BOUNDED_CANDIDATE_PARTIAL",
+   "cp04_bounded_evidence": "CP04 semantic corruption refusals verify source/artifact unchanged and no accepted partial restore target after failure/interruption."
   },
   {
    "id": "P5-A11",
@@ -474,7 +518,9 @@
    "status_cp02": "BOUNDED_CANDIDATE_PARTIAL",
    "evidence": "cp02_a6_adoption.run_enforcement_controls + reconcile_actual_cp02_case_records",
    "related_primary_controls": [],
-   "status_cp03": "BOUNDED_CANDIDATE_PARTIAL"
+   "status_cp03": "BOUNDED_CANDIDATE_PARTIAL",
+   "status_cp04": "BOUNDED_CANDIDATE_PARTIAL",
+   "cp04_bounded_evidence": "CP04 A6 strict-adoption applicability matrix (9 CP04 artifact kinds) + reconciliation of 49 actual CP04 attestations all_passed; A6_INT_01 stays OPEN_BLOCKING_APPLICABLE_REUSE; B23 NOT_ESTABLISHED."
   },
   {
    "id": "P5-A12",
@@ -487,7 +533,9 @@
     "P5-T03",
     "P5-T11"
    ],
-   "status_cp03": "BOUNDED_CANDIDATE_PARTIAL"
+   "status_cp03": "BOUNDED_CANDIDATE_PARTIAL",
+   "status_cp04": "BOUNDED_CANDIDATE_PARTIAL",
+   "cp04_bounded_evidence": "CP04 pagination refuses malformed (DENY_MALFORMED_REQUEST) and cross-scope (DENY_PAGINATION_SCOPE) requests; bounded limit/offset bound to resolved scope."
   }
  ],
  "counts_cp01_corrected": {
@@ -605,5 +653,9 @@
    "tree": "b4a9bab2d74e032932e78a944ab8f63fc852968b",
    "role": "CP03 targeted correction (Directive 04 Part A) tested executable"
   }
- ]
+ ],
+ "cp03_correction_executable": "7ea1a98c578033982e84122e323b7dd9593faf51",
+ "cp04_interface_version": "p5-cp04-interface/0.1.0",
+ "cp04_manifest_schema": "p5-cp04-backup-manifest/v1",
+ "cp04_evidence_dir": "evidence/CP04/"
 }

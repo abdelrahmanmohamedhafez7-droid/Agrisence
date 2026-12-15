@@ -1,0 +1,38 @@
+# Directive 04 Part B — CP04 backup, restore, history and audit command log
+# Recovery (RESUME 01): local sandbox reset to base 3649cc69; working tree carried
+# the 6 unpublished CP04 modules (sha256 verified against the recovery artifact
+# a15dc85c...); Case A -> artifact NOT re-applied. Published increment 8963343
+# (recovered source, CP04_RECOVERED_SOURCE_UNQUALIFIED), then executable dbf36d10.
+# Entry for CP04 evidence: tested executable dbf36d10 (tree 64503b3d, parent 2ededf90).
+# All commands from ACTIVE_ROOT (the backend root) with the disposable /tmp/p5venv.
+
+$ git rev-parse HEAD ; git rev-parse HEAD^{tree} ; git rev-parse HEAD^
+  -> dbf36d1088f523880bc8dc18f4cc4d68ff622d9f / 64503b3d1cbd80e56410ce624f089f017072dd18 / 2ededf90283fd4a89da67c5cab7d75ecb4c62f91   [02_entry_identities.txt]
+
+$ python -B -m pytest tests/parallel/p5_storage_auth --collect-only -q
+  -> 292 tests collected (252 prior CP01-CP03 + 40 new CP04)   [03_collection_lane.txt]
+
+$ python -B -m pytest tests/parallel/p5_storage_auth/test_cp04_{backup,restore,history,a6_adoption,causal}.py --collect-only -q
+  -> 40 dedicated CP04 tests collected (16 backup + 5 restore/revocation + 9 history + 7 A6 + 2 causal + 1 vocabulary)   [06_collection_cp04_dedicated.txt]
+
+$ python -B -m pytest tests/parallel/p5_storage_auth -q --junitxml=.../04_junit_cp04_full_lane.xml
+  -> 292 passed (89.27s), 0 failed/error/skipped   [04_junit_cp04_full_lane.xml, 05_lane_results.txt]
+
+$ python -B -m pytest tests/parallel/p5_storage_auth/test_cp04_{backup,restore,history,a6_adoption,causal}.py -q --junitxml=.../07_junit_cp04_dedicated.xml
+  -> 40 passed (18.58s)   [07_junit_cp04_dedicated.xml, 08_cp04_dedicated_results.txt]
+
+$ python -B scripts/parallel/p5_storage_auth/run_cp04.py --repo-root . --output .../09_cp04_runner.json
+  -> exit 0, ok=true   [09_cp04_runner.json, 10_cp04_runner_stdout.txt]
+  -> backup/restore controls 7/7 pass; history controls 8/8 pass;
+     A6_INT_01 reconciliation of 49 actual CP04 attestations all_passed=true;
+     CP04 causal campaign 7/7 detected+restored (mutants never committed).
+
+$ python -B -m pytest tests/test_m3_e_vent_dual_window_migration.py tests/test_m3_e_vent_dual_window.py tests/test_m3_e_vent_persistence.py tests/test_f03_cp02_isolated.py tests/test_f02_b2_2_registry.py tests/test_f02_b2_3_sessions.py tests/test_f02_b2_managed_database.py tests/test_f01_d1_contracts.py tests/test_f03_b07_matrix.py -q
+  -> 266 passed, 1 warning   [12_focused_existing_regression.txt]
+  NOTE: focused existing suites are sanity only (NOT counted toward CP04).
+  NOTE: tests/test_m3_e_vent_cp03cb_review.py::test_b_r3_concurrent_store_initialization_is_safe_and_preserves_history
+        still fails identically (pre-existing, unrelated to P5; services/ untouched; do NOT claim resolved).
+        [13_preexisting_vent_regression_receipt.txt]
+
+$ python -B -c "import platform, sqlite3, sys, ssl, os"  (runtime identity)   [11_runtime_identity.json]
+$ python -m pip freeze                                                        [16_environment_packages.txt]

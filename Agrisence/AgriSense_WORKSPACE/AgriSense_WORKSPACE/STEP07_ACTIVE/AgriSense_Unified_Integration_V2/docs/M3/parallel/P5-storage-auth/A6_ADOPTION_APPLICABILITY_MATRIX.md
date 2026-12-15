@@ -148,3 +148,55 @@ re-run.
   (`NOT_ESTABLISHED`).
 - CP03 applicability is bounded to the candidate artifacts/runners/evidence; no
   production evidence and no global closure.
+
+---
+
+## CP04 reconciliation (Directive 04 §19 — SAME seven predicates over CP04 artifacts)
+
+**A6_INT_01 status:** `OPEN_BLOCKING_APPLICABLE_REUSE` (unchanged; **not** closed).
+**B23:** `B23_SPECIFIC_NEGATIVE_CAUSE = NOT_ESTABLISHED` (kept distinct).
+
+### CP04 artifact kinds (9)
+
+`cp04_backup_record`, `cp04_wal_snapshot_control_record`, `cp04_restore_record`,
+`cp04_refusal_control_records`, `cp04_revocation_trust_records`,
+`cp04_history_control_records`, `cp04_causal_campaign_record`,
+`cp04_runner_result_json`, `cp04_junit_xml`.
+
+### CP04 applicability matrix
+
+`cp04_a6_adoption.APPLICABILITY_MATRIX` maps every one of the seven predicates
+over every one of the nine CP04 artifact kinds (all applicable, with a reason),
+mirroring the CP03 kinds one-for-one for the shared predicate set. Summary via
+`applicability_summary()`.
+
+### Enforcement controls (`cp04_a6_adoption.run_enforcement_controls`)
+
+Reuses `cp02_a6_adoption.run_enforcement_controls` (positive + one negative per
+predicate); `positive_passed=true`, `all_negative_controls_fail=true`,
+`global_closure_claimed=false`.
+
+### Reconciliation of actual CP04 artifacts
+
+`cp04_a6_adoption.reconcile_actual_cp04_artifacts(run_controls=False,
+backup_result=, history_result=)` maps the ACTUAL CP04 control records into
+`Attestation` objects and runs the CP02 evaluator:
+
+- **49 attestations** total: backup_controls 7,
+  corruption_and_wrong_subject_refusals 15,
+  restore_target_and_source_admissibility_refusals 8,
+  semantic_corruption_refusals 6, revocation_trust 5, history_controls 8.
+- `all_passed=true`, `failed_predicates=[]`.
+- Tampering a refusal outcome flips P4; a record without its authoritative
+  attestation fails P3; a short population fails P7; a duplicate record id fails
+  P5 (`test_cp04_a6_adoption.py`).
+
+### Not closed by CP04
+
+- `A6_INT_01` remains `OPEN_BLOCKING_APPLICABLE_REUSE` (Central determination).
+- A6 `A6-D03..D07`, `A6-D09`, `A6-D10` and `A6-G01..G17` identities preserved;
+  owner production decisions remain pending.
+- B23-specific negative worker-cause probe stays distinct and unchanged
+  (`NOT_ESTABLISHED`).
+- CP04 applicability is bounded to the candidate artifacts/runners/evidence; no
+  production evidence and no global closure.

@@ -271,3 +271,49 @@ pending independent Central review).
 `PROPOSED_BOUNDED_CANDIDATE` / `NOT_PRODUCTION_MIGRATION` /
 `NOT_SHARED_API_IMPLEMENTATION` / `NOT_LANE_ACCEPTANCE`. All approval/merge flags false.
 Next: `P5_CP04_BACKUP_RESTORE_HISTORY_AND_AUDIT` (Directive 04 Part B; CP05 not authorized).
+
+## P5_CP04_BACKUP_RESTORE_HISTORY_AND_AUDIT (Directive 04 Part B) — 2026-12-15
+
+### Recovery (Directive 04 RESUME 01, Case A)
+- Sandbox reset to base `3649cc69`; working tree carried 6 unpublished CP04 modules.
+  Recovery artifact `P5_CP04_unpublished_recovery_only.txt` (174359 bytes, sha256
+  `a15dc85c…`) matched expected and was **NOT re-applied**. HEAD realigned to
+  published head `aa043b90`; six module sha256 verified exact.
+- Recovery increment `89633437` (tree `e1195711`): 6 recovered modules
+  (`cp04_interface`, `cp04_backup`, `cp04_restore`, `cp04_history`,
+  `cp04_backup_controls`, `cp04_a6_adoption`) + `authority/DIRECTIVE_04_RESUME_01.md`
+  + `evidence/CP04/01_recovery_receipt.txt` — labeled CP04_RECOVERED_SOURCE_UNQUALIFIED.
+- Runtime restored: `/tmp/p5venv` (CPython 3.11.2, SQLite 3.40.1, OpenSSL 3.0.20,
+  pytest 9.2.0, rfc8785 0.1.4; + fastapi/httpx/python-multipart/Pillow for focused
+  existing suites). NOT a P1 rebuild.
+
+### Executable (tested executable `dbf36d10`, parent `2ededf90`)
+- `cp04_causal.py` (new): 7 discriminant mutants M1..M7 (artifact SHA256, manifest
+  backup_id consistency, schema/destination verification, revocation restore gate,
+  history tenant scope, history digest conservation, denied-audit outcome coupling).
+- `run_cp04.py` (new): runner for backup/restore controls, history controls, A6
+  reconciliation and causal campaign.
+- Tests (new): `test_cp04_backup.py` (16), `test_cp04_restore.py` (5),
+  `test_cp04_history.py` (9), `test_cp04_a6_adoption.py` (7), `test_cp04_causal.py` (2).
+- Interface `p5-cp04-interface/0.1.0`; manifest schema `p5-cp04-backup-manifest/v1`;
+  register `p5-interface-register/0.2.3-draft` (IR-09).
+
+### Results
+- Backup/restore controls **7/7** pass; representative backup subjects 6 (all four
+  families pre/post migration); 15 corruption/wrong-subject refusals; 8 restore
+  target/source refusals; 6 semantic corruption refusals; revocation cases A–E pass;
+  real WAL snapshot linearization pass (no checkpoint forced).
+- History/audit/pagination controls **8/8** pass.
+- CP04 causal campaign **7/7** detected+restored (never committed).
+- A6 strict adoption: 9 CP04 artifact kinds; **49** actual CP04 attestations reconcile
+  passed; `A6_INT_01=OPEN_BLOCKING_APPLICABLE_REUSE`; B23 `NOT_ESTABLISHED`.
+- Full P5 lane **292 passed**; dedicated CP04 **40**; runner `ok=true`; focused
+  existing sanity 266 passed (not counted). Pre-existing vent regression still fails
+  identically (recorded, NOT fixed).
+- Evidence `evidence/CP04/` (01–17); docs `CP04_*.md` (7).
+
+### Classification / non-claims
+`PROPOSED_BOUNDED_CANDIDATE` / `NOT_PRODUCTION_BACKUP_RESTORE_POLICY` /
+`NOT_PRODUCTION_AUTHENTICATION` / `NOT_SHARED_API_IMPLEMENTATION` /
+`NOT_LANE_ACCEPTANCE`. All approval/merge/production flags false.
+`EXACT_NEXT_CP = P5_CP05_FOCUSED_REGRESSION_AND_BOUNDED_HANDOFF` (not begun).

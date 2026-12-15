@@ -1,0 +1,564 @@
+{
+  "a6_attestation_reconciliation": {
+    "all_passed": true,
+    "backup_control_population": 7,
+    "failed_predicates": [],
+    "group_counts": {
+      "backup_controls": 7,
+      "corruption_and_wrong_subject_refusals": 15,
+      "history_controls": 8,
+      "restore_target_and_source_admissibility_refusals": 8,
+      "revocation_trust": 5,
+      "semantic_corruption_refusals": 6
+    },
+    "history_control_population": 8,
+    "refusal_case_population": 29,
+    "revocation_case_population": 5,
+    "total_population": 49
+  },
+  "a6_global_closure_claimed": false,
+  "a6_int_01": "OPEN_BLOCKING_APPLICABLE_REUSE",
+  "b23_specific_negative_cause": "NOT_ESTABLISHED",
+  "causal_campaign": {
+    "all_detected": true,
+    "all_restored": true,
+    "mutant_committed": false,
+    "mutant_count": 7,
+    "mutants": [
+      {
+        "description": "restore artifact SHA256 verification disabled: a backup whose manifest declares a different artifact hash is accepted instead of refused",
+        "discriminating_test": "test_cp04dc_m1_restore_refuses_wrong_artifact_sha256",
+        "mutant_committed": false,
+        "mutant_distinguishable_unrelated_error": false,
+        "mutant_exit": 1,
+        "mutant_id": "M1_BACKUP_ARTIFACT_SHA256_CHECK_DISABLED",
+        "mutated_paths": [
+          "scripts/parallel/p5_storage_auth/cp04_restore.py"
+        ],
+        "pristine_exit": 0,
+        "rebuilt_exit": 0,
+        "rebuilt_matches_pristine": true,
+        "target_relative": "scripts/parallel/p5_storage_auth/cp04_restore.py"
+      },
+      {
+        "description": "manifest self-consistency check disabled: a tampered manifest whose backup_id no longer binds the manifest core is accepted",
+        "discriminating_test": "test_cp04dc_m2_restore_refuses_tampered_manifest_id",
+        "mutant_committed": false,
+        "mutant_distinguishable_unrelated_error": false,
+        "mutant_exit": 1,
+        "mutant_id": "M2_MANIFEST_BACKUP_ID_CONSISTENCY_DISABLED",
+        "mutated_paths": [
+          "scripts/parallel/p5_storage_auth/cp04_restore.py"
+        ],
+        "pristine_exit": 0,
+        "rebuilt_exit": 0,
+        "rebuilt_matches_pristine": true,
+        "target_relative": "scripts/parallel/p5_storage_auth/cp04_restore.py"
+      },
+      {
+        "description": "exact schema/destination verification disabled in restore: a restored copy with a dropped producer trigger is reported valid",
+        "discriminating_test": "test_cp04dc_m3_restore_schema_validation_enforced",
+        "mutant_committed": false,
+        "mutant_distinguishable_unrelated_error": false,
+        "mutant_exit": 1,
+        "mutant_id": "M3_RESTORE_SCHEMA_DESTINATION_VERIFICATION_DISABLED",
+        "mutated_paths": [
+          "scripts/parallel/p5_storage_auth/cp04_restore.py"
+        ],
+        "pristine_exit": 0,
+        "rebuilt_exit": 0,
+        "rebuilt_matches_pristine": true,
+        "target_relative": "scripts/parallel/p5_storage_auth/cp04_restore.py"
+      },
+      {
+        "description": "revocation restore gate removed: restored authority that cannot be established as current is activated instead of refused",
+        "discriminating_test": "test_cp04dc_m4_revocation_activation_gate_enforced",
+        "mutant_committed": false,
+        "mutant_distinguishable_unrelated_error": false,
+        "mutant_exit": 1,
+        "mutant_id": "M4_REVOCATION_RESTORE_ACTIVATION_GATE_REMOVED",
+        "mutated_paths": [
+          "scripts/parallel/p5_storage_auth/cp04_restore.py"
+        ],
+        "pristine_exit": 0,
+        "rebuilt_exit": 0,
+        "rebuilt_matches_pristine": true,
+        "target_relative": "scripts/parallel/p5_storage_auth/cp04_restore.py"
+      },
+      {
+        "description": "historical tenant/scope predicates removed from the history query: a foreign-tenant-stamped history row for the same record_uid is disclosed",
+        "discriminating_test": "test_cp04dc_m5_history_tenant_scope_enforced",
+        "mutant_committed": false,
+        "mutant_distinguishable_unrelated_error": false,
+        "mutant_exit": 1,
+        "mutant_id": "M5_HISTORY_TENANT_SCOPE_FILTER_REMOVED",
+        "mutated_paths": [
+          "scripts/parallel/p5_storage_auth/cp02_authorization.py"
+        ],
+        "pristine_exit": 0,
+        "rebuilt_exit": 0,
+        "rebuilt_matches_pristine": true,
+        "target_relative": "scripts/parallel/p5_storage_auth/cp02_authorization.py"
+      },
+      {
+        "description": "immutable history/audit digest conservation disabled: the backup manifest carries no history digests, so altered history/audit rows are not detected",
+        "discriminating_test": "test_cp04dc_m6_history_digest_conservation_enforced",
+        "mutant_committed": false,
+        "mutant_distinguishable_unrelated_error": false,
+        "mutant_exit": 1,
+        "mutant_id": "M6_HISTORY_DIGEST_CONSERVATION_DISABLED",
+        "mutated_paths": [
+          "scripts/parallel/p5_storage_auth/cp04_backup.py"
+        ],
+        "pristine_exit": 0,
+        "rebuilt_exit": 0,
+        "rebuilt_matches_pristine": true,
+        "target_relative": "scripts/parallel/p5_storage_auth/cp04_backup.py"
+      },
+      {
+        "description": "audit/decision conservation broken: a denied read appends an audit row recording outcome allowed while the returned decision is denied",
+        "discriminating_test": "test_cp04dc_m7_denied_audit_outcome_matches_decision",
+        "mutant_committed": false,
+        "mutant_distinguishable_unrelated_error": false,
+        "mutant_exit": 1,
+        "mutant_id": "M7_DENIED_AUDIT_OUTCOME_DECOUPLED_FROM_DECISION",
+        "mutated_paths": [
+          "scripts/parallel/p5_storage_auth/cp02_authorization.py"
+        ],
+        "pristine_exit": 0,
+        "rebuilt_exit": 0,
+        "rebuilt_matches_pristine": true,
+        "target_relative": "scripts/parallel/p5_storage_auth/cp02_authorization.py"
+      }
+    ]
+  },
+  "classification": "PROPOSED_BOUNDED_CANDIDATE",
+  "corruption_and_wrong_subject_refusals": {
+    "case_count": 15,
+    "cases": {
+      "corrupted_content": {
+        "error_class": "BackupIntegrityError",
+        "refused": true
+      },
+      "corrupted_content_resigned": {
+        "error_class": "BackupIntegrityError",
+        "refused": true
+      },
+      "expected_manifest_sha_mismatch": {
+        "error_class": "BackupManifestError",
+        "refused": true
+      },
+      "failed_integrity_validation": {
+        "error_class": "BackupIntegrityError",
+        "refused": true
+      },
+      "malformed_manifest_field": {
+        "error_class": "BackupManifestError",
+        "refused": true
+      },
+      "mismatched_logical_digest": {
+        "error_class": "RestoreRefusedError",
+        "refused": true
+      },
+      "missing_manifest_field": {
+        "error_class": "BackupManifestError",
+        "refused": true
+      },
+      "missing_manifest_file": {
+        "error_class": "BackupManifestError",
+        "refused": true
+      },
+      "tampered_manifest_id_mismatch": {
+        "error_class": "BackupManifestError",
+        "refused": true
+      },
+      "truncated_backup": {
+        "error_class": "BackupIntegrityError",
+        "refused": true
+      },
+      "unsupported_future_schema": {
+        "error_class": "RestoreRefusedError",
+        "refused": true
+      },
+      "wrong_byte_count": {
+        "error_class": "BackupIntegrityError",
+        "refused": true
+      },
+      "wrong_sha256": {
+        "error_class": "BackupIntegrityError",
+        "refused": true
+      },
+      "wrong_source_family_foreign_artifact": {
+        "error_class": "RestoreRefusedError",
+        "refused": true
+      },
+      "wrong_source_family_manifest_consistency": {
+        "error_class": "BackupManifestError",
+        "refused": true
+      }
+    },
+    "failed_cases": [],
+    "protected_backup_unchanged": true
+  },
+  "history_controls": {
+    "actor_and_tenant_provenance_preserved": true,
+    "cross_tenant_history_denied_no_disclosure": true,
+    "current_membership_controls_history": true,
+    "deleted_history_survives_and_uid_reuse_isolated": true,
+    "denied_history_read_leaves_domain_unchanged_single_audit": true,
+    "history_after_isolated_backup_restore": true,
+    "pagination_consistent_and_revalidated": true,
+    "role_downgrade_keeps_history_read_refuses_write": true
+  },
+  "managed_f02_lease_boundary": {
+    "control": "managed_f02_lease_boundary_respected",
+    "independent_copy_schema_valid": true,
+    "managed_sandbox_refused": true,
+    "passed": true,
+    "refusal_error_class": "BackupSourceError"
+  },
+  "non_claims": [
+    "PRODUCTION_BACKUP_RESTORE_POLICY",
+    "PRODUCTION_AUTHENTICATION",
+    "PRODUCTION_REVOCATION_RECOVERY_PROTOCOL",
+    "OWNER_DATABASE_BACKUP",
+    "INTEGRATED_WORKER_SAFETY",
+    "G01_INTEGRATED_ACCEPTANCE",
+    "LANE_ACCEPTANCE",
+    "A5_A6_CLOSURE"
+  ],
+  "representative_backup_subjects": {
+    "cp02_candidate_fixture/post_migration": {
+      "activation_state": "PENDING_AUTHORITATIVE_RECONCILIATION",
+      "authority_tables": [
+        "c02_auth_session",
+        "c02_device_grant",
+        "c02_membership"
+      ],
+      "candidate_state": {
+        "migration_needed": false,
+        "state": "complete"
+      },
+      "family": "cp02_candidate_fixture",
+      "history_tables": [
+        "c02_auth_audit",
+        "c02_record_history"
+      ],
+      "migrated": true,
+      "passed": true,
+      "row_total": 98,
+      "table_count": 13
+    },
+    "f02_iot/post_migration": {
+      "activation_state": "NOT_APPLICABLE_NO_CP02_AUTHORITY_TABLES",
+      "authority_tables": [
+        "iot_credential_ref",
+        "iot_node",
+        "iot_node_grant",
+        "iot_resource_binding",
+        "iot_session"
+      ],
+      "candidate_state": {
+        "migration_needed": false,
+        "state": "complete"
+      },
+      "family": "f02_iot",
+      "history_tables": [
+        "f02_registry_audit_payload",
+        "iot_binding_revision",
+        "iot_event",
+        "iot_registry_audit",
+        "iot_session"
+      ],
+      "migrated": true,
+      "passed": true,
+      "row_total": 96,
+      "table_count": 50
+    },
+    "f02_iot/pre_migration": {
+      "activation_state": "NOT_APPLICABLE_NO_CP02_AUTHORITY_TABLES",
+      "authority_tables": [
+        "iot_credential_ref",
+        "iot_node",
+        "iot_node_grant",
+        "iot_resource_binding",
+        "iot_session"
+      ],
+      "candidate_state": {
+        "migration_needed": true,
+        "state": "absent"
+      },
+      "family": "f02_iot",
+      "history_tables": [
+        "f02_registry_audit_payload",
+        "iot_binding_revision",
+        "iot_event",
+        "iot_registry_audit",
+        "iot_session"
+      ],
+      "migrated": false,
+      "passed": true,
+      "row_total": 95,
+      "table_count": 49
+    },
+    "f03_command_ledger/post_migration": {
+      "activation_state": "NOT_APPLICABLE_NO_CP02_AUTHORITY_TABLES",
+      "authority_tables": [
+        "f03_current_authority"
+      ],
+      "candidate_state": {
+        "migration_needed": false,
+        "state": "complete"
+      },
+      "family": "f03_command_ledger",
+      "history_tables": [
+        "f03_command_ledger",
+        "f03_dispatch_attempt",
+        "f03_operation_inbox"
+      ],
+      "migrated": true,
+      "passed": true,
+      "row_total": 6,
+      "table_count": 9
+    },
+    "greenhouse_store/post_migration": {
+      "activation_state": "NOT_APPLICABLE_NO_CP02_AUTHORITY_TABLES",
+      "authority_tables": [],
+      "candidate_state": {
+        "migration_needed": false,
+        "state": "complete"
+      },
+      "family": "greenhouse_store",
+      "history_tables": [
+        "irrigation_events",
+        "pump_simulation_events",
+        "vent_legacy_reconciliation",
+        "vent_simulation_events"
+      ],
+      "migrated": true,
+      "passed": true,
+      "row_total": 24,
+      "table_count": 11
+    },
+    "greenhouse_store/pre_migration": {
+      "activation_state": "NOT_APPLICABLE_NO_CP02_AUTHORITY_TABLES",
+      "authority_tables": [],
+      "candidate_state": {
+        "migration_needed": true,
+        "state": "absent"
+      },
+      "family": "greenhouse_store",
+      "history_tables": [
+        "irrigation_events",
+        "pump_simulation_events",
+        "vent_simulation_events"
+      ],
+      "migrated": false,
+      "passed": true,
+      "row_total": 23,
+      "table_count": 10
+    }
+  },
+  "restore_target_and_source_admissibility_refusals": {
+    "case_count": 8,
+    "cases": {
+      "existing_target_root": {
+        "error_class": "RestoreTargetError",
+        "refused": true
+      },
+      "hardlink_target": {
+        "error_class": "RestoreTargetError",
+        "refused": true
+      },
+      "inadmissible_source_outside_tmp": {
+        "error_class": "BackupSourceError",
+        "refused": true
+      },
+      "interrupted_restore": {
+        "error_class": "RestoreInterruptedError",
+        "refused": true
+      },
+      "non_temp_target_root": {
+        "error_class": "RestoreTargetError",
+        "refused": true
+      },
+      "symlink_backup_source": {
+        "error_class": "BackupSourceError",
+        "refused": true
+      },
+      "symlink_target_root": {
+        "error_class": "RestoreTargetError",
+        "refused": true
+      },
+      "unexpected_existing_target_file": {
+        "error_class": "RestoreTargetError",
+        "refused": true
+      }
+    },
+    "failed_cases": [],
+    "interrupted_target_removed": true,
+    "residual_restore_roots": [],
+    "unrelated_exception_distinguished": true
+  },
+  "revocation_restore_trust_conservation": {
+    "case_count": 5,
+    "cases": {
+      "case_a_revocation_in_snapshot_preserved": {
+        "activation_state": "ACTIVE_RESTORED_AUTHORITY_EQUALS_CURRENT_FIXTURE",
+        "passed": true,
+        "restored_status_counts": {
+          "c02_auth_session": {
+            "active": 17,
+            "inactive": 1,
+            "revoked": 1
+          },
+          "c02_device_grant": {
+            "active": 5,
+            "revoked": 1
+          },
+          "c02_membership": {
+            "active": 13,
+            "inactive": 1,
+            "revoked": 2
+          }
+        },
+        "revoked_row_present": true,
+        "revoked_user_denied": true
+      },
+      "case_b_revocation_after_backup_not_resurrected": {
+        "activation_refused_on_attempt": true,
+        "activation_state": "PENDING_AUTHORITATIVE_RECONCILIATION",
+        "authority_activated": false,
+        "passed": true,
+        "restored_digest_equals_current": false
+      },
+      "case_c_missing_reconciliation_evidence_refused": {
+        "activation_state": "PENDING_AUTHORITATIVE_RECONCILIATION",
+        "authority_activated": false,
+        "passed": true
+      },
+      "case_d_contradictory_incomplete_evidence_refused": {
+        "cases": {
+          "contradictory": {
+            "activation_state": "REFUSED_CONTRADICTORY_OR_INCOMPLETE_EVIDENCE",
+            "authority_activated": false,
+            "refused": true
+          },
+          "extra_field": {
+            "activation_state": "REFUSED_CONTRADICTORY_OR_INCOMPLETE_EVIDENCE",
+            "authority_activated": false,
+            "refused": true
+          },
+          "incomplete": {
+            "activation_state": "REFUSED_CONTRADICTORY_OR_INCOMPLETE_EVIDENCE",
+            "authority_activated": false,
+            "refused": true
+          },
+          "self_declared_not_fixture": {
+            "activation_state": "REFUSED_CONTRADICTORY_OR_INCOMPLETE_EVIDENCE",
+            "authority_activated": false,
+            "refused": true
+          }
+        },
+        "passed": true
+      },
+      "case_e_verified_bounded_reconciliation": {
+        "activation_function_agrees": true,
+        "activation_state": "ACTIVE_AFTER_VERIFIED_BOUNDED_RECONCILIATION",
+        "authority_activated": true,
+        "fixture_only_marked": true,
+        "passed": true
+      }
+    },
+    "control": "revocation_restore_trust_conservation",
+    "fixture_reconciliation_only_demonstration": true,
+    "no_second_production_authority_ledger": true,
+    "passed": true
+  },
+  "runner_ok": true,
+  "semantic_corruption_refusals": {
+    "case_count": 6,
+    "cases": {
+      "altered_authority_records": {
+        "error_class": "RestoreRefusedError",
+        "refused": true
+      },
+      "ambiguous_candidate_state": {
+        "error_class": "RestoreRefusedError",
+        "refused": true
+      },
+      "foreign_key_violation": {
+        "error_class": "BackupIntegrityError",
+        "refused": true
+      },
+      "missing_history_trigger_backup_refused": {
+        "error_class": "SchemaShapeError",
+        "refused": true
+      },
+      "missing_history_trigger_direct_check": {
+        "error_class": "RestoreRefusedError",
+        "refused": true
+      },
+      "missing_history_trigger_restore_refused": {
+        "error_class": "RestoreRefusedError",
+        "refused": true
+      }
+    },
+    "failed_cases": []
+  },
+  "source": "evidence/CP04/09_cp04_runner.json (frozen executable dbf36d10)",
+  "wal_snapshot_linearization": {
+    "artifact_contains_only_pinned_committed_rows": true,
+    "artifact_excludes_after_during_uncommitted": true,
+    "artifact_users": [
+      "alice",
+      "bob",
+      "carol",
+      "dave",
+      "erin",
+      "frank",
+      "grace",
+      "heidi",
+      "ivan",
+      "judy",
+      "mona",
+      "nina",
+      "olga",
+      "wal-user",
+      "yuki",
+      "zoe"
+    ],
+    "committed_after_excluded": true,
+    "committed_uncheckpointed_change_in_wal": true,
+    "control": "wal_snapshot_linearization",
+    "immutable_read_misses_wal_row": true,
+    "journal_mode": "wal",
+    "main_file_bytes_before_backup": 118784,
+    "passed": true,
+    "progress_hook_fired": true,
+    "snapshot_linearization_policy": "first_read_of_reader_transaction_committed_rows_before_included",
+    "source_keeps_committing_writers": true,
+    "source_unchanged_by_backup": true,
+    "source_users_after": [
+      "alice",
+      "bob",
+      "carol",
+      "dave",
+      "erin",
+      "frank",
+      "grace",
+      "heidi",
+      "ivan",
+      "judy",
+      "mona",
+      "nina",
+      "olga",
+      "wal-after",
+      "wal-during",
+      "wal-user",
+      "yuki",
+      "zoe"
+    ],
+    "wal_not_force_checkpointed": false
+  }
+}

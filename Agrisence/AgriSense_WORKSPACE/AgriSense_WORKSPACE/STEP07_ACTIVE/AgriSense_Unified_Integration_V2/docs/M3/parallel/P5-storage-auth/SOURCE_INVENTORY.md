@@ -143,3 +143,39 @@ Accepted source validators reused unchanged by CP03 (`validate_schema`,
 `f02c_schema.validate_extension`, `f03_schema.validate`, `GreenhouseStore`
 reopen). No shared source file was modified by CP03. Full schema inventory in
 `CP03_SOURCE_SCHEMA_INVENTORY.md`.
+
+## CP04 backup/restore source reconciliation (Directive 04 §10; pins at tested executable `dbf36d10`)
+
+CP04 reuses the pinned source producers/validators unchanged (no shared file
+modified): `services/persistence.py` (`GreenhouseStore`), `iot/f02_database.py`,
+`iot/f02_managed_database.py`, `iot/f02_schema.py` (`validate_schema`),
+`iot/f02_sessions.py`, `iot/f02c_repository.py`, `iot/f03_schema.py`.
+
+- **Encryption at rest:** not provided by the pinned source; CP04 uses SQLite's
+  supported online backup API (`Connection.backup`) from a pinned read snapshot,
+  normalized to a self-contained `journal_mode=DELETE` artifact. No owner DB,
+  no credential material.
+- **Managed F02 ownership:** a managed sandbox carries `.f02-provision.json`;
+  CP04 refuses live backup of it (`BackupSourceError`) to avoid bypassing the
+  accepted lease or opening a second writer; an independent disposable copy
+  fixture validates against `iot.f02_schema.validate_schema`.
+- **History/audit protected tables per family** (`FAMILY_HISTORY_TABLES`):
+  greenhouse `vent_simulation_events`, `pump_simulation_events`,
+  `irrigation_events`, `vent_legacy_reconciliation`; f02 `iot_registry_audit`,
+  `f02_registry_audit_payload`, `iot_binding_revision`, `iot_session`,
+  `iot_event`; f03 `f03_command_ledger`, `f03_dispatch_attempt`,
+  `f03_operation_inbox`; cp02 `c02_record_history`, `c02_auth_audit`.
+- **Immutable history triggers verified on restore** (`HISTORY_PROTECTION_TRIGGERS`,
+  each requiring `RAISE(ABORT)`): cp02 4 triggers across 2 tables; f02 15 triggers
+  across 5 tables; f03 6 triggers across 3 tables; greenhouse 0 (its exact
+  structure is validated by the CP03 destination validator instead).
+- **Authority-relevant tables per family** (`AUTHORITY_SPEC`): f02
+  `iot_credential_ref.status`, `iot_node_grant.status`, `iot_session.state`,
+  `iot_resource_binding.status`, `iot_node.lifecycle`; f03
+  `f03_current_authority`; cp02 `c02_membership.status`,
+  `c02_device_grant.status`, `c02_auth_session.status`; greenhouse none.
+- **Snapshot semantics:** the reader transaction's first read is the linearization
+  point; committed rows before it are included, later commits and uncommitted
+  transactions excluded; no checkpoint forced. Documented in
+  `CP04_WAL_SNAPSHOT_POLICY.md`. Retention/RPO/RTO (A6-D09) and production
+  migration maintenance (A6-D10) remain pending owner/Central decisions.
