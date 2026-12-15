@@ -160,8 +160,334 @@ class RecoveryExclusion:
                 digest.update(len(data).to_bytes(8,'big'));digest.update(data)
         return digest.hexdigest()
 
+    def review_coupled(self, binding):
+        return _review_coupled(self, binding)
+
     def __exit__(self, *exc):
         if self._stack is not None:
             self._stack.close(); self._stack=None
             self.f03=self.f02=self.owner=None
         return False
+
+
+# D50: review-only boundary. This deliberately supplies no recovery executor or
+# admission capability. A verified signature is not a consumed authorization.
+_REVIEW_FORMAT = 'f04-coupled-review/1'
+_AUTH_DOMAIN = 'f04-coupled-review-authorization/1'
+_REVIEW_ACTION = 'recover_ownership_only'
+_REVIEW_POLICY = 'f04-coupled-review-policy/1'
+_UNREVIEWABLE = 'CONTRADICTORY_OR_UNREVIEWABLE_STATE'
+
+
+def _canonical(value):
+    return json.dumps(value, sort_keys=True, separators=(',', ':'),
+                      ensure_ascii=True, allow_nan=False).encode('ascii')
+
+
+def _validated_ed25519_public_key(pem):
+    """Require the canonical SubjectPublicKeyInfo form of an Ed25519 key."""
+    import base64
+    if not isinstance(pem, bytes) or len(pem) > 256:
+        raise RecoveryRefused('configured recovery public key is invalid')
+    lines = pem.splitlines()
+    if len(lines) != 3 or lines[0] != b'-----BEGIN PUBLIC KEY-----' or lines[2] != b'-----END PUBLIC KEY-----':
+        raise RecoveryRefused('configured recovery public key is invalid')
+    try:
+        der = base64.b64decode(lines[1], validate=True)
+    except ValueError as exc:
+        raise RecoveryRefused('configured recovery public key is invalid') from exc
+    if len(der) != 44 or der[:12] != bytes.fromhex('302a300506032b6570032100'):
+        raise RecoveryRefused('configured recovery public key must be Ed25519')
+    return b'-----BEGIN PUBLIC KEY-----\n' + base64.b64encode(der) + b'\n-----END PUBLIC KEY-----\n'
+
+
+class SupervisedRecoveryBinding:
+    """Launch-time cooperating deployment binding, not a recovery request.
+
+    The trusted caller configures the supported supervised gateway AND its
+    review key before starting it. Only that exact direct child, after pidfd
+    death confirmation, is eligible for inspection. This is an in-memory,
+    same-supervisor qualification boundary, not durable deployment identity
+    and not an authentication boundary against hostile same-UID Python.
+    """
+    def __init__(self, *, assignment, gateway_config, review_public_key):
+        if not isinstance(assignment, f03_schema.LedgerAssignment):
+            raise RecoveryRefused('configured F03 assignment required')
+        if type(gateway_config) is not dict:
+            raise RecoveryRefused('configured gateway required')
+        try:
+            # Round-trip so subsequent caller mutations cannot select stores or key.
+            config = json.loads(_canonical(gateway_config))
+            f02_root = _private_sandbox(Path(config['f02_root']))
+            owner_path = _without_symlinks(Path(config['domain_config']['owner_db']))
+            if assignment.environment != 'broker' or not config['domain_factory']:
+                raise ValueError('unsupported gateway configuration')
+        except (KeyError, TypeError, ValueError) as exc:
+            raise RecoveryRefused('configured gateway/store relationship missing') from exc
+        owner = sqlite3.connect(owner_path.as_uri()+'?mode=ro', uri=True)
+        try:
+            owner_digest = _owner_schema_digest(owner)
+        finally:
+            owner.close()
+        self._stores = RecoveryStores(assignment, f02_root, _identity(f02_root/DB_NAME),
+                                      owner_path, _identity(owner_path), owner_digest)
+        self._config_bytes = _canonical(config)
+        self._public_key = _validated_ed25519_public_key(review_public_key)
+        self._process = None
+        self._started = False
+
+    def start(self, *, stdout=None, stderr=None):
+        """Launch the only gateway this configuration can ever review."""
+        if self._started:
+            raise RecoveryRefused('configured gateway may only be started once')
+        self._started = True
+        from iot.f04_gateway_supervision import start_gateway
+        self._process = start_gateway(assignment=self._stores.assignment,
+            config=json.loads(self._config_bytes), stdout=stdout, stderr=stderr)
+        return self._process
+
+    def _assert_terminated(self):
+        import select
+        process = self._process
+        if (process is None or process._disposed or not process.death_confirmed or
+                process.process.poll() is None or
+                'BROKER_SUBSCRIPTIONS_READY' not in process.observations):
+            raise RecoveryRefused('configured supervised sender is not confirmed terminated')
+        try:
+            ready, _, _ = select.select([process.pidfd], [], [], 0)
+        except (OSError, ValueError) as exc:
+            raise RecoveryRefused('supervisor pidfd is not available') from exc
+        if not ready:
+            raise RecoveryRefused('supervisor pidfd does not confirm termination')
+        return process.process.pid
+
+    def exclusion(self, *, timeout_s=0.5):
+        """Return the bound exclusion; a requester cannot substitute store paths."""
+        self._assert_terminated()
+        return RecoveryExclusion(self._stores, timeout_s=timeout_s)
+
+
+def _safe_record(root, name):
+    from iot.f03_owned_recovery_inspection import _read_source, _no_duplicate_keys
+    fd = os.open(root, os.O_RDONLY | os.O_DIRECTORY | getattr(os, 'O_NOFOLLOW', 0))
+    try:
+        metadata, data = _read_source(fd, name, required=True, capture=True)
+    finally:
+        os.close(fd)
+    try:
+        value = json.loads(data, object_pairs_hook=_no_duplicate_keys)
+    except (ValueError, UnicodeError) as exc:
+        raise RecoveryRefused('invalid interrupted ownership record') from exc
+    if type(value) is not dict:
+        raise RecoveryRefused('invalid interrupted ownership record')
+    return value, metadata['sha256']
+
+
+def _review_scalar(value):
+    import base64
+    if isinstance(value, bytes):
+        return {'sqlite_blob_base64': base64.b64encode(value).decode('ascii')}
+    if value is None or type(value) in (str, int, float):
+        return value
+    raise RecoveryRefused('unsupported SQLite value in review')
+
+
+def _review_database(conn):
+    """Capture all persistent SQL schema and table content, without writes."""
+    result = []
+    objects = conn.execute("SELECT type,name,tbl_name,sql FROM sqlite_schema "
+                           "WHERE sql IS NOT NULL ORDER BY type,name").fetchall()
+    for typ, name, table, sql in objects:
+        entry = {'type': typ, 'name': name, 'table': table, 'sql': sql}
+        if typ == 'table':
+            quoted = '"' + name.replace('"', '""') + '"'
+            cursor = conn.execute('SELECT * FROM ' + quoted)
+            entry['columns'] = [d[0] for d in cursor.description]
+            rows = [[_review_scalar(v) for v in row] for row in cursor]
+            rows.sort(key=_canonical)
+            entry['rows'] = rows
+        result.append(entry)
+    return result
+
+
+
+def _observed_pump_semantics(f03, owner):
+    """Validate supported stored pump facts; never reconcile or invent totals.
+
+    This is intentionally not a complete provenance/accounting audit. Each
+    selected accounting scalar is checked by the existing owner validator;
+    it is not summed or claimed as delivered. Issued RUN wire is revalidated
+    by the existing F03/F01 boundary where present.
+    """
+    from services.pump_simulation import PumpSimulation, NON_TERMINAL_STATES
+    from iot.f03_connected import _durable_run_for_operation, _revalidated_command
+    observations = []
+    commands = f03.execute("SELECT command_id,operation_id,operation_version,resource_key,wire_sha256 "
+                           "FROM f03_command_ledger WHERE intent='pump_run' ORDER BY command_id").fetchall()
+    for command_id, operation_id, version, resource_key, wire_sha in commands:
+        row = owner.execute("SELECT resource_key,status,version,reservation_ml,delivered_ml,uncertain_ml,payload "
+                            "FROM pump_simulation_operations WHERE operation_id=?", (operation_id,)).fetchone()
+        if row is None:
+            raise RecoveryRefused('pump command has no owner operation')
+        try:
+            record = json.loads(row[6])
+            if type(record) is not dict:
+                raise ValueError('operation payload is not an object')
+            for name, actual in zip(('resource_key','status','version','reservation_ml','delivered_ml','uncertain_ml'),row[:6]):
+                if record.get(name) != actual:
+                    raise ValueError('owner operation relational/payload mismatch: '+name)
+            if (row[0] != resource_key or type(row[2]) is not int or
+                    type(record.get('version')) is not int or row[2] < version):
+                raise ValueError('command/owner operation identity mismatch')
+            quantity = PumpSimulation._selected_accounting_value(record)
+            if wire_sha is not None:
+                run = _durable_run_for_operation(f03, operation_id)
+                if run['command_id'] != command_id:
+                    raise ValueError('issued command correlation mismatch')
+                _revalidated_command(f03, run)
+        except Exception as exc:
+            raise RecoveryRefused('pump command/owner semantic validation failed') from exc
+        field = ('reservation_ml' if row[1] in NON_TERMINAL_STATES else
+                 'delivered_ml' if row[1] == 'confirmed' else 'uncertain_ml')
+        observations.append({'command_id': command_id, 'operation_id': operation_id,
+            'owner_status': row[1], 'owner_version': row[2], 'accounting_field': field,
+            'stored_accounting_value': quantity, 'issued_wire_revalidated': wire_sha is not None})
+    return observations
+
+def _review_coupled(self, binding):
+    """Capture a conservative, explicitly unreviewable packet under all locks.
+
+    The snapshot and existing validators are real. Until complete receipt
+    provenance and owner accounting semantics are validated this boundary never
+    declares a state consistent or eligible for a recovery authorization.
+    """
+    if self._stack is None or type(binding) is not SupervisedRecoveryBinding:
+        raise RecoveryRefused('bound held recovery exclusion required')
+    if self.stores != binding._stores:
+        raise RecoveryRefused('configured store assignment mismatch')
+    sender_pid = binding._assert_terminated()
+    if tuple(_identity(p) for p in self._paths) != self._expected:
+        raise RecoveryRefused('store identity changed during review')
+    from iot.f02_database import RECORD, _record_read
+    f03_record, f03_hash = _safe_record(self.stores.assignment.root, f03_schema.OWNERSHIP_RECORD)
+    f02_record, f02_hash = _safe_record(self.stores.f02_root, RECORD)
+    if _record_read(self.stores.f02_root/RECORD) != f02_record:
+        raise RecoveryRefused('F02 provisioning record changed during review')
+    import iot.f02c_schema as f02c_schema
+    if f02c_schema.extension_present(self.f02):
+        f02c_schema.validate_extension(self.f02)
+    if f03_record.get('state') != 'active' or f03_record.get('holder_pid') != sender_pid:
+        raise RecoveryRefused('interrupted F03 holder does not match supervised sender')
+    runtime = f02_record.get('managed_runtime')
+    if (f02_record.get('state') != 'ready' or
+            f02_record.get('environment') != self.stores.assignment.environment or
+            type(runtime) is not dict or runtime.get('state') != 'active' or
+            type(runtime.get('generation')) is not int or runtime['generation'] < 1):
+        raise RecoveryRefused('F02 interrupted managed ownership is inconsistent')
+    # This rejects an existing incomplete or malformed F03 journal; no journal
+    # is created and no ordinary admission state is changed.
+    journal_tail = f03_schema._assert_completed_recovery_journal(self.stores.assignment.root)
+    if f03_record.get('recovery_journal_tail') != journal_tail:
+        raise RecoveryRefused('F03 recovery journal binding is missing or changed')
+    observations = _observed_pump_semantics(self.f03, self.owner)
+    attempts = [list(row) for row in self.f03.execute(
+        'SELECT command_id,attempt_no,state,reserved_at_utc,sent_at_utc '
+        'FROM f03_command_outbox ORDER BY command_id,attempt_no')]
+    unresolved = [row for row in attempts if row[3] is not None and row[4] is None]
+    for row in attempts:
+        if row[2] == 'SENT' and (row[3] is None or row[4] is None):
+            raise RecoveryRefused('contradictory outbox send history')
+        if row[3] is not None:
+            issued = self.f03.execute('SELECT wire_sha256 FROM f03_command_ledger WHERE command_id=?',
+                                      (row[0],)).fetchone()
+            if issued is None or issued[0] is None:
+                raise RecoveryRefused('reserved publication lacks issued wire identity')
+    assignment = self.stores.assignment
+    packet = {'format': _REVIEW_FORMAT, 'policy': _REVIEW_POLICY,
+        'action': _REVIEW_ACTION, 'disposition': _UNREVIEWABLE,
+        'eligible_for_authorization': False,
+        'unreviewed': ['receipt_and_owner_provenance', 'exact_owner_accounting',
+                       'configured_domain_factory_store_binding', 'external_f04_artifacts'],
+        'assignment': {'f03_root': str(assignment.root), 'f03_identity': assignment.identity,
+            'environment': assignment.environment, 'schema_version': assignment.schema_version,
+            'f02_root': str(self.stores.f02_root), 'f02_identity': self.stores.f02_identity,
+            'owner_path': str(self.stores.owner_path), 'owner_identity': self.stores.owner_identity,
+            'owner_schema_sha256': self.stores.owner_schema_sha256},
+        'gateway_config_sha256': hashlib.sha256(binding._config_bytes).hexdigest(),
+        'authority_sha256': hashlib.sha256(binding._public_key).hexdigest(),
+        'sender': {'pid': sender_pid, 'supervised_death_confirmed': True},
+        'records': {'f03': f03_record, 'f03_sha256': f03_hash,
+                    'f02': f02_record, 'f02_sha256': f02_hash},
+        'unresolved_possible_publications': unresolved,
+        'validated_pump_observations': observations,
+        'databases': {'f03': _review_database(self.f03), 'f02': _review_database(self.f02),
+                      'owner': _review_database(self.owner)}}
+    encoded = _canonical(packet)
+    if len(encoded) > 16 * 1024 * 1024:
+        raise RecoveryRefused('review packet exceeds supported size; no truncation permitted')
+    return encoded
+
+
+
+def verify_coupled_review_signature(exclusion, binding, authorization):
+    """Re-review while locked and verify external Ed25519 input, without consuming it.
+
+    The return value never grants or consumes recovery authority. In particular,
+    this incremental implementation classifies the review unreviewable pending
+    semantic validation; the verifier exposes signature validity, not permission.
+    """
+    import base64
+    import re
+    import subprocess
+    import time
+    # Time is observed by the verifier, never chosen by the requester.
+    now = int(time.time())
+    packet = exclusion.review_coupled(binding)
+    if type(authorization) is not dict or set(authorization) != {'payload', 'signature_base64'}:
+        raise RecoveryRefused('missing or malformed signed authorization')
+    payload = authorization['payload']
+    fields = {'domain', 'review_sha256', 'authority_sha256', 'action', 'policy',
+              'authorization_id', 'issued', 'expires'}
+    if type(payload) is not dict or set(payload) != fields:
+        raise RecoveryRefused('malformed authorization payload')
+    if (payload['domain'] != _AUTH_DOMAIN or payload['action'] != _REVIEW_ACTION or
+        payload['policy'] != _REVIEW_POLICY or
+        payload['review_sha256'] != hashlib.sha256(packet).hexdigest() or
+        payload['authority_sha256'] != hashlib.sha256(binding._public_key).hexdigest()):
+        raise RecoveryRefused('authorization does not match fresh review or authority')
+    if (not isinstance(payload['authorization_id'], str) or
+            re.fullmatch('[0-9a-f]{64}', payload['authorization_id']) is None):
+        raise RecoveryRefused('invalid authorization identity')
+    if (type(now) is not int or type(payload['issued']) is not int or
+            type(payload['expires']) is not int or
+            not payload['issued'] <= now < payload['expires']):
+        raise RecoveryRefused('authorization expired or not yet valid')
+    try:
+        signature = base64.b64decode(authorization['signature_base64'], validate=True)
+    except (ValueError, TypeError) as exc:
+        raise RecoveryRefused('invalid signature encoding') from exc
+    if len(signature) != 64:
+        raise RecoveryRefused('invalid signature length')
+    fds = []
+    try:
+        for name, content in (('key', binding._public_key), ('payload', _canonical(payload)),
+                              ('signature', signature)):
+            fd = os.memfd_create('f04-review-'+name, flags=os.MFD_CLOEXEC)
+            fds.append(fd)
+            with os.fdopen(os.dup(fd), 'wb') as out:
+                out.write(content)
+            os.lseek(fd, 0, os.SEEK_SET)
+        result = subprocess.run(['openssl', 'pkeyutl', '-verify', '-pubin', '-rawin',
+            '-inkey', f'/proc/self/fd/{fds[0]}', '-in', f'/proc/self/fd/{fds[1]}',
+            '-sigfile', f'/proc/self/fd/{fds[2]}'], pass_fds=tuple(fds),
+            capture_output=True, timeout=10)
+        if result.returncode:
+            raise RecoveryRefused('authorization signature refused')
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        raise RecoveryRefused('signature verifier unavailable') from exc
+    finally:
+        for fd in fds:
+            os.close(fd)
+    return {'signature_verified': True, 'fresh_review_sha256': hashlib.sha256(packet).hexdigest(),
+            'eligible_for_authorization': False, 'authorization_consumed': False,
+            'recovery_permitted': False}
