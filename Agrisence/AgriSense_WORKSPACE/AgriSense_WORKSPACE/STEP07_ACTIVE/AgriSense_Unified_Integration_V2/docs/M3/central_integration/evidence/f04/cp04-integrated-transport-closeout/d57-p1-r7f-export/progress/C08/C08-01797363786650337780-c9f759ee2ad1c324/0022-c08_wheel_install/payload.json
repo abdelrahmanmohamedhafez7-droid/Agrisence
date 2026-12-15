@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 383243,
+  "archive_payload_sha256": "dc7cbaeef93b1b8ace720dc5688d620e370b34407dc013c891a2264166c551ef",
+  "archive_record_sha256": "4cbf8b91d8899703d42e89aa2cce55abeca05e101e693e713802488f2811be54",
+  "archive_seq": 21,
+  "archive_sha256": "875f42444c9cf48d56f724f2637e60d0f73b3b12c9041e1484580a233edf9591",
+  "filename": "contourpy-1.4.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/home/user/p1-runtime-d57/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/home/user/p1-runtime-d57/.p1-wheel-install-zohk73ge/wheelhouse",
+      "-r",
+      "/home/user/p1-runtime-d57/.p1-wheel-install-zohk73ge/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 402,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "732e942802aa9333f7d73a9fce46168578ff474faa3553dd08e92ccac7800185",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 16952008704,
+      "installation_expansion_reserve_bytes": 2256452,
+      "reserved_free_bytes": 807562820
+    },
+    "requirement_lines": [
+      "contourpy==1.4.0 --hash=sha256:875f42444c9cf48d56f724f2637e60d0f73b3b12c9041e1484580a233edf9591"
+    ],
+    "requirements_sha256": "b87b18356533d8bd099d6c0cb94cbdb40ca850ab0e6528fa810fc434a0aa9d91",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "contourpy",
+        "installed_version": "1.4.0",
+        "pin": "contourpy==1.4.0"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "contourpy==1.4.0",
+  "status": "PASS",
+  "wheel_index": 11
+}

@@ -1,0 +1,30 @@
+{
+  "actual_bytes": 7144542,
+  "actual_sha256": "42d63be3af4f9b951b199b0a9d23365d37ab14687e6d77b74940432c8515c4ca",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 20409333,
+  "compatible_tags": [
+    "cp312-cp312-manylinux_2_27_x86_64",
+    "cp312-cp312-manylinux_2_28_x86_64"
+  ],
+  "declared_bytes": 7144542,
+  "dist_info": "pillow-13.0.0.dist-info",
+  "download_attempts": 1,
+  "expected_bytes": null,
+  "expected_bytes_source": null,
+  "expected_sha256": "42d63be3af4f9b951b199b0a9d23365d37ab14687e6d77b74940432c8515c4ca",
+  "filename": "pillow-13.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+  "final_url": "https://files.pythonhosted.org/packages/e6/99/fdf65cc539e266ab93546c261bdf98411fe165c6e4e13f9dbf597097192b/pillow-13.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+  "metadata_name": "pillow",
+  "metadata_version": "13.0.0",
+  "pin": "pillow==13.0.0",
+  "redirect_chain": [],
+  "size_source": "HTTPS_Content-Length",
+  "source_url": "https://files.pythonhosted.org/packages/e6/99/fdf65cc539e266ab93546c261bdf98411fe165c6e4e13f9dbf597097192b/pillow-13.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+  "status": "PASS",
+  "wheel_index": 74,
+  "wheel_tags": [
+    "cp312-cp312-manylinux_2_27_x86_64",
+    "cp312-cp312-manylinux_2_28_x86_64"
+  ]
+}

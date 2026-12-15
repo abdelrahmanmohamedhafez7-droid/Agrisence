@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 9240,
+  "archive_payload_sha256": "b117d7469fa67c013fa2ea4d5adc2ec650530d0c2c853ed09f7aaa8dffe6d884",
+  "archive_record_sha256": "e3dd227d4c6959629717081df3a8953bd417fa8b2f5d6c420ff15d4e16b69b0d",
+  "archive_seq": 185,
+  "archive_sha256": "520d690b448ecf0703691c76e1a34a24ddcd4fc5bc41d589cb7c58ec651bcd48",
+  "filename": "rfc8785-0.1.4-py3-none-any.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/home/user/p1-runtime-d57/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/home/user/p1-runtime-d57/.p1-wheel-install-_m3s8d6w/wheelhouse",
+      "-r",
+      "/home/user/p1-runtime-d57/.p1-wheel-install-_m3s8d6w/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 353,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "cab5b0df7d35deb4152d146146619ec2d173bee9c61ae24468372b50759260b9",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 13032218624,
+      "installation_expansion_reserve_bytes": 43788,
+      "reserved_free_bytes": 805350156
+    },
+    "requirement_lines": [
+      "rfc8785==0.1.4 --hash=sha256:520d690b448ecf0703691c76e1a34a24ddcd4fc5bc41d589cb7c58ec651bcd48"
+    ],
+    "requirements_sha256": "6683fd16460289a439ad08184ebe7fc8e4a758de5100e2a63c11ece3b1a04be5",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "rfc8785",
+        "installed_version": "0.1.4",
+        "pin": "rfc8785==0.1.4"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "rfc8785==0.1.4",
+  "status": "PASS",
+  "wheel_index": 93
+}

@@ -1,0 +1,28 @@
+{
+  "actual_bytes": 1513769,
+  "actual_sha256": "14b2afc0f9c636cc295d28efc36aae42fc52e7b892c950eec33f3befe4d22fb5",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 6080605,
+  "compatible_tags": [
+    "py3-none-any"
+  ],
+  "declared_bytes": 1513769,
+  "dist_info": "keras-3.13.2.dist-info",
+  "download_attempts": 1,
+  "expected_bytes": null,
+  "expected_bytes_source": null,
+  "expected_sha256": "14b2afc0f9c636cc295d28efc36aae42fc52e7b892c950eec33f3befe4d22fb5",
+  "filename": "keras-3.13.2-py3-none-any.whl",
+  "final_url": "https://files.pythonhosted.org/packages/28/b5/ea85873abc99dc64a7a27ff1a8dbfdc7dbb57d4e5d1a423abc11217af4f1/keras-3.13.2-py3-none-any.whl",
+  "metadata_name": "keras",
+  "metadata_version": "3.13.2",
+  "pin": "keras==3.13.2",
+  "redirect_chain": [],
+  "size_source": "HTTPS_Content-Length",
+  "source_url": "https://files.pythonhosted.org/packages/28/b5/ea85873abc99dc64a7a27ff1a8dbfdc7dbb57d4e5d1a423abc11217af4f1/keras-3.13.2-py3-none-any.whl",
+  "status": "PASS",
+  "wheel_index": 35,
+  "wheel_tags": [
+    "py3-none-any"
+  ]
+}

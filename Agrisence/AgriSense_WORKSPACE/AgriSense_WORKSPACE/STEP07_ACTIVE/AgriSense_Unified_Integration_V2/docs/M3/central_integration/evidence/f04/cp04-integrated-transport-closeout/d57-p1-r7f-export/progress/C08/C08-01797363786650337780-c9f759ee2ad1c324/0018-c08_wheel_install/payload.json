@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 257134,
+  "archive_payload_sha256": "acaabf5a22a85c12be0614d2ada61aa1226cb62f2d843f907409ce7582a00baf",
+  "archive_record_sha256": "b3bd993f86769b2cecee3a33651de70ad05025017073d7ecc61ae8bb05891ea0",
+  "archive_seq": 17,
+  "archive_sha256": "e5e4785d8a0adeadfbdf75f4efc357911842674651cbafd7e97f69b11ec3cbc6",
+  "filename": "charset_normalizer-3.5.3-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/home/user/p1-runtime-d57/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/home/user/p1-runtime-d57/.p1-wheel-install-m5cdgz_d/wheelhouse",
+      "-r",
+      "/home/user/p1-runtime-d57/.p1-wheel-install-m5cdgz_d/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 446,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "d73900f86729223dbce1df34e45d2cbeeb7d38620d8580497724527e122e134f",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 16954208256,
+      "installation_expansion_reserve_bytes": 1438046,
+      "reserved_free_bytes": 806744414
+    },
+    "requirement_lines": [
+      "charset-normalizer==3.5.3 --hash=sha256:e5e4785d8a0adeadfbdf75f4efc357911842674651cbafd7e97f69b11ec3cbc6"
+    ],
+    "requirements_sha256": "cacf5e9db6fe7219ac1fa1b6bd78d84acf9e0c8a2aed7f79ab6a3c515174132c",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "charset-normalizer",
+        "installed_version": "3.5.3",
+        "pin": "charset-normalizer==3.5.3"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "charset-normalizer==3.5.3",
+  "status": "PASS",
+  "wheel_index": 9
+}

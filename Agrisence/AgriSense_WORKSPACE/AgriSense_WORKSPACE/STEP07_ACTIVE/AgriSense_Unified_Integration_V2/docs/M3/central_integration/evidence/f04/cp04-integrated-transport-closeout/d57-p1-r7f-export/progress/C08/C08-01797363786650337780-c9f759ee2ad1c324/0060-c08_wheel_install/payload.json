@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 69583,
+  "archive_payload_sha256": "6f313a1639d1720f04cce55b1685157347f03bc74323f530c7b5bd6d6fc250de",
+  "archive_record_sha256": "313873de7ae2ffeffcc7ebdee6991ddc7709372ecb182de36edc73b3d5b77869",
+  "archive_seq": 59,
+  "archive_sha256": "ab7ae7122974553370f0bdb919e1a960b2cd1bc1ef0276416d896db81c14582c",
+  "filename": "idna-3.20-py3-none-any.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/home/user/p1-runtime-d57/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/home/user/p1-runtime-d57/.p1-wheel-install-jmqnukii/wheelhouse",
+      "-r",
+      "/home/user/p1-runtime-d57/.p1-wheel-install-jmqnukii/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 342,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "b7d83cc4c28372ace34e7830c50ac7441bed87db3a3f97434d6dd8894c3356c0",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 16830640128,
+      "installation_expansion_reserve_bytes": 684182,
+      "reserved_free_bytes": 805990550
+    },
+    "requirement_lines": [
+      "idna==3.20 --hash=sha256:ab7ae7122974553370f0bdb919e1a960b2cd1bc1ef0276416d896db81c14582c"
+    ],
+    "requirements_sha256": "90b884b22c966a6c5fe7043387ded021d44e4e2978c651468971b2ff1cc9166a",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "idna",
+        "installed_version": "3.20",
+        "pin": "idna==3.20"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "idna==3.20",
+  "status": "PASS",
+  "wheel_index": 30
+}

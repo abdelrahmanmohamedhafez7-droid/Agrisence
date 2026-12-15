@@ -1,0 +1,57 @@
+{
+  "stage": "C03",
+  "attempt_id": "C03-01797363416791902394-ab90a21fadd0ad9f",
+  "contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+  "attempt_started": true,
+  "status": "PASS",
+  "commands": [],
+  "prior_status": "PASS",
+  "data": {
+    "archives": [
+      [
+        "src/chromium-net.tar.gz",
+        "REUSED"
+      ],
+      [
+        "cpython-3.12.12.tar.gz",
+        "REUSED"
+      ],
+      [
+        "src/glvnd.tar.gz",
+        "REUSED"
+      ],
+      [
+        "src/xorgproto.tar.gz",
+        "REUSED"
+      ],
+      [
+        "src/zlib.tar.gz",
+        "REUSED"
+      ],
+      [
+        "src/openssl.tar.gz",
+        "REUSED"
+      ],
+      [
+        "src/sqlite.tar.gz",
+        "REUSED"
+      ],
+      [
+        "src/sqlite-header.tar.gz",
+        "REUSED"
+      ],
+      [
+        "src/bzip.tar.gz",
+        "REUSED"
+      ],
+      [
+        "src/xz.tar.gz",
+        "REUSED"
+      ],
+      [
+        "src/ffi.tar.gz",
+        "REUSED"
+      ]
+    ]
+  }
+}

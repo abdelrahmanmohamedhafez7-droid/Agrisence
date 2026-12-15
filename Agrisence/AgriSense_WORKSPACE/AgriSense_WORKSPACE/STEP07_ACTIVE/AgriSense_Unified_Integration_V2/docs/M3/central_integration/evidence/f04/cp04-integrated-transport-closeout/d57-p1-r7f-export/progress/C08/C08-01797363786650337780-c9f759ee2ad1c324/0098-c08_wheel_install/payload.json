@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 16043185,
+  "archive_payload_sha256": "1c204c8233479d937968d80a2df3a991ae18e96884a975b0f4685a24d9d6dbfe",
+  "archive_record_sha256": "22db55b714bb42c54e8c16a85a0fa8c5d0099474c9928a790e654cb4c7a7c48a",
+  "archive_seq": 97,
+  "archive_sha256": "2312b2aa89e1f43ecea6da6ea9a810d06aae08321609d8dc0d0eda6d946a541b",
+  "filename": "numpy-2.1.3-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/home/user/p1-runtime-d57/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/home/user/p1-runtime-d57/.p1-wheel-install-cu8lbvaw/wheelhouse",
+      "-r",
+      "/home/user/p1-runtime-d57/.p1-wheel-install-cu8lbvaw/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 389,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "2ecda25670835136a621a35c2150d5266bebe85dceb252b27e4bf01df31ec4e6",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 16641671168,
+      "installation_expansion_reserve_bytes": 110011880,
+      "reserved_free_bytes": 915318248
+    },
+    "requirement_lines": [
+      "numpy==2.1.3 --hash=sha256:2312b2aa89e1f43ecea6da6ea9a810d06aae08321609d8dc0d0eda6d946a541b"
+    ],
+    "requirements_sha256": "86786812ba736194efc8953b20c36ad20e143e24d25bf35e16e6fdcef8c746de",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "numpy",
+        "installed_version": "2.1.3",
+        "pin": "numpy==2.1.3"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "numpy==2.1.3",
+  "status": "PASS",
+  "wheel_index": 49
+}

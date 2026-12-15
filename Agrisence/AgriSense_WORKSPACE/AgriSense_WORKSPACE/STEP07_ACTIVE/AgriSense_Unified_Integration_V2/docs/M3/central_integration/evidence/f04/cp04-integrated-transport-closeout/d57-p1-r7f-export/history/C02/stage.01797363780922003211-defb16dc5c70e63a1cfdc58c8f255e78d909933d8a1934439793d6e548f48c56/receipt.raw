@@ -1,0 +1,96 @@
+{
+  "stage": "C02",
+  "attempt_id": "C02-01797363413778468163-fd35059657c87492",
+  "contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+  "attempt_started": true,
+  "status": "PASS",
+  "commands": [
+    {
+      "argv": [
+        "dpkg-query",
+        "-W",
+        "-f=${Version}",
+        "libffi8"
+      ],
+      "exit": 0,
+      "seconds": 0.008,
+      "raw_output_bytes": 7,
+      "raw_output_sha256": "40929e168e97da7133c4450c6efa492091ecb11813c07bd0ed8225c3824a908c",
+      "tail": "3.4.4-1",
+      "tail_bytes": 7,
+      "tail_truncated": false,
+      "preview_truncated_8mib": false,
+      "decoded_with_replacement": false,
+      "redacted": false,
+      "classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES"
+    },
+    {
+      "argv": [
+        "dpkg-query",
+        "-W",
+        "-f=${Version}",
+        "liblzma5"
+      ],
+      "exit": 0,
+      "seconds": 0.008,
+      "raw_output_bytes": 7,
+      "raw_output_sha256": "f2d4d3f07e46b1ce440549b3862c443b7bdbeee2190f67e8484888ac9a8b2199",
+      "tail": "5.4.1-1",
+      "tail_bytes": 7,
+      "tail_truncated": false,
+      "preview_truncated_8mib": false,
+      "decoded_with_replacement": false,
+      "redacted": false,
+      "classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES"
+    },
+    {
+      "argv": [
+        "python3.11",
+        "-I",
+        "-m",
+        "ensurepip",
+        "--version"
+      ],
+      "exit": 0,
+      "seconds": 0.064,
+      "raw_output_bytes": 11,
+      "raw_output_sha256": "c4abccc56d859a00c96f490a3166c8d9707ffa7645ccd9edc916e397005daab4",
+      "tail": "pip 23.0.1\n",
+      "tail_bytes": 11,
+      "tail_truncated": false,
+      "preview_truncated_8mib": false,
+      "decoded_with_replacement": false,
+      "redacted": false,
+      "classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES"
+    },
+    {
+      "argv": [
+        "python3.11",
+        "-IB",
+        "-m",
+        "venv",
+        "/tmp/p1-cold-v7u2s1ej/host-venv-check"
+      ],
+      "exit": 0,
+      "seconds": 2.923,
+      "raw_output_bytes": 0,
+      "raw_output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tail": "",
+      "tail_bytes": 0,
+      "tail_truncated": false,
+      "preview_truncated_8mib": false,
+      "decoded_with_replacement": false,
+      "redacted": false,
+      "classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES"
+    }
+  ],
+  "prior_status": "PASS",
+  "data": {
+    "available_ram_kib": 3650688,
+    "affinity": [
+      0,
+      1
+    ],
+    "free_bytes": 18361790464
+  }
+}

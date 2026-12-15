@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 80571,
+  "archive_payload_sha256": "e4d0b9ce2e58d13cd5abf8b4a57878744cbaf33e9dbd7baa25ba327c56691edd",
+  "archive_record_sha256": "0cfc9f0a36f91fc3bdaf62e393148152aa7212c044c8549c01f9bc8c724e494c",
+  "archive_seq": 197,
+  "archive_sha256": "478c0ab3b4ced6e82719849c118fa406f0278a3499c1a898cd15cd31bdc38ce4",
+  "filename": "starlette-1.10.0-py3-none-any.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/home/user/p1-runtime-d57/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/home/user/p1-runtime-d57/.p1-wheel-install-zlx_bdf7/wheelhouse",
+      "-r",
+      "/home/user/p1-runtime-d57/.p1-wheel-install-zlx_bdf7/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 361,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "b3938e663637a25108468d8bf9e3597969478ac0de31e71272afc34f5ba09c15",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 12873039872,
+      "installation_expansion_reserve_bytes": 551362,
+      "reserved_free_bytes": 805857730
+    },
+    "requirement_lines": [
+      "starlette==1.10.0 --hash=sha256:478c0ab3b4ced6e82719849c118fa406f0278a3499c1a898cd15cd31bdc38ce4"
+    ],
+    "requirements_sha256": "eb06d6518f4e2f1f043dc31d99b75acb376e0b4d116cec0e1738ff9c43417da3",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "starlette",
+        "installed_version": "1.10.0",
+        "pin": "starlette==1.10.0"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "starlette==1.10.0",
+  "status": "PASS",
+  "wheel_index": 99
+}

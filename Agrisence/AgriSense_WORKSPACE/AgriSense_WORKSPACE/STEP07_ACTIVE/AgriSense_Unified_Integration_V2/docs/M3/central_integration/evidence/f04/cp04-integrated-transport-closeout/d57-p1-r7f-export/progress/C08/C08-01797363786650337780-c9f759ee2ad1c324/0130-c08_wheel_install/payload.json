@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 60412546,
+  "archive_payload_sha256": "540029b965d3231152d0d12fdad892aeb5ca4c32cfe61d2f8884f53c8775c7c8",
+  "archive_record_sha256": "3bdb65b51b941bc8321eb3c82b62bc41b429fb7cd07f754bdbb887f427dfe4fe",
+  "archive_seq": 129,
+  "archive_sha256": "290f0a2ee94c9f3687a02502f3b9299a9f9fe826e6d0287ee18482e78d495b80",
+  "filename": "nvidia_nvshmem_cu13-3.4.5-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/home/user/p1-runtime-d57/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/home/user/p1-runtime-d57/.p1-wheel-install-bft192bw/wheelhouse",
+      "-r",
+      "/home/user/p1-runtime-d57/.p1-wheel-install-bft192bw/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 428,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "c79cde17bbfef3094e988926b2ca99b93350ddd5a9107ee7961edbd030dbe8d5",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 13753864192,
+      "installation_expansion_reserve_bytes": 161633300,
+      "reserved_free_bytes": 966939668
+    },
+    "requirement_lines": [
+      "nvidia-nvshmem-cu13==3.4.5 --hash=sha256:290f0a2ee94c9f3687a02502f3b9299a9f9fe826e6d0287ee18482e78d495b80"
+    ],
+    "requirements_sha256": "10c17d70854aff9bcccaaf61ca5abdeeb5f2c06872ecd8e3da17efaecef946cd",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "nvidia-nvshmem-cu13",
+        "installed_version": "3.4.5",
+        "pin": "nvidia-nvshmem-cu13==3.4.5"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "nvidia-nvshmem-cu13==3.4.5",
+  "status": "PASS",
+  "wheel_index": 65
+}

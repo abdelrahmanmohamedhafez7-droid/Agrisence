@@ -1,0 +1,7 @@
+{
+  "client_python": "client/bin/python",
+  "client_venv": "client",
+  "resolved_python": "/home/user/p1-runtime-d57/python312/bin/python3.12",
+  "resolved_python_bytes": 31457240,
+  "resolved_python_sha256": "b97e7d787f7a2cfa307918be813b167847712a8d1d2331221791bb3193010335"
+}

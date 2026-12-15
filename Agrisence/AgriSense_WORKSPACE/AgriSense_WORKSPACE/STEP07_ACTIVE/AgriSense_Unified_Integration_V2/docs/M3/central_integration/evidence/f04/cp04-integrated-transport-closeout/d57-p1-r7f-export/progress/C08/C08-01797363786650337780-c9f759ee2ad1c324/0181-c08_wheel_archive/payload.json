@@ -1,0 +1,28 @@
+{
+  "actual_bytes": 26766,
+  "actual_sha256": "381329a9f99628c9069361716891d34ad94af76e461dcb0335825aecc7692231",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 115368,
+  "compatible_tags": [
+    "py3-none-any"
+  ],
+  "declared_bytes": 26766,
+  "dist_info": "referencing-0.37.0.dist-info",
+  "download_attempts": 1,
+  "expected_bytes": null,
+  "expected_bytes_source": null,
+  "expected_sha256": "381329a9f99628c9069361716891d34ad94af76e461dcb0335825aecc7692231",
+  "filename": "referencing-0.37.0-py3-none-any.whl",
+  "final_url": "https://files.pythonhosted.org/packages/2c/58/ca301544e1fa93ed4f80d724bf5b194f6e4b945841c5bfd555878eea9fcb/referencing-0.37.0-py3-none-any.whl",
+  "metadata_name": "referencing",
+  "metadata_version": "0.37.0",
+  "pin": "referencing==0.37.0",
+  "redirect_chain": [],
+  "size_source": "HTTPS_Content-Length",
+  "source_url": "https://files.pythonhosted.org/packages/2c/58/ca301544e1fa93ed4f80d724bf5b194f6e4b945841c5bfd555878eea9fcb/referencing-0.37.0-py3-none-any.whl",
+  "status": "PASS",
+  "wheel_index": 91,
+  "wheel_tags": [
+    "py3-none-any"
+  ]
+}

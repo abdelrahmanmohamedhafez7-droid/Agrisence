@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 7361294,
+  "archive_payload_sha256": "705e83e9d69540f0a80e025e697ef3b9442a3881ab3c77694dc889376801ea54",
+  "archive_record_sha256": "c430b848c3c19ec0ccb0a201d4f31076f4ee5d6f26758c8d3f5185650121fb68",
+  "archive_seq": 47,
+  "archive_sha256": "f279c333de857630e12ce2751672cb0825d1df2f6f2ec209d0d40f86a26e4ac3",
+  "filename": "grpcio-1.85.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/home/user/p1-runtime-d57/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/home/user/p1-runtime-d57/.p1-wheel-install-196ppr43/wheelhouse",
+      "-r",
+      "/home/user/p1-runtime-d57/.p1-wheel-install-196ppr43/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 394,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "c32c23829c8d240e5d1c117f2e2bd4bfbc62e7a4b468fd48932ec3dc0b037e7f",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 16865230848,
+      "installation_expansion_reserve_bytes": 36583586,
+      "reserved_free_bytes": 841889954
+    },
+    "requirement_lines": [
+      "grpcio==1.85.4 --hash=sha256:f279c333de857630e12ce2751672cb0825d1df2f6f2ec209d0d40f86a26e4ac3"
+    ],
+    "requirements_sha256": "049a680ccd5f036e15967793e36d713a3ad8738bdfc71345d30c8bab7372821d",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "grpcio",
+        "installed_version": "1.85.4",
+        "pin": "grpcio==1.85.4"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "grpcio==1.85.4",
+  "status": "PASS",
+  "wheel_index": 24
+}

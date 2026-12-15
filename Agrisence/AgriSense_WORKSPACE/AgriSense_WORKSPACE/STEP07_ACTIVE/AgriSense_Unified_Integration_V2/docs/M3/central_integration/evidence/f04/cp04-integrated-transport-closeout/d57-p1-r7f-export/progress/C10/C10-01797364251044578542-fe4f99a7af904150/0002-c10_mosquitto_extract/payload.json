@@ -1,0 +1,7 @@
+{
+  "archive_bytes": 2175181,
+  "archive_rel": "mosquitto-2.0.23.tar.gz",
+  "archive_sha256": "891a7002b8b42c3509f0005005bcc2232152cbd1208b1d95199abe3912269b21",
+  "extracted_dir": "mosquitto-2.0.23",
+  "quarantined": []
+}

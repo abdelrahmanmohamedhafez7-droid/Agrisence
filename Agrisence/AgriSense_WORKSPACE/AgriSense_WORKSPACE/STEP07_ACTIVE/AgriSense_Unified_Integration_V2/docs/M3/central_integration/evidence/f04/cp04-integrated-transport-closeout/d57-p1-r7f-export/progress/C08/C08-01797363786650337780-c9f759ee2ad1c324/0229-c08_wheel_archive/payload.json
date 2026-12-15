@@ -1,0 +1,28 @@
+{
+  "actual_bytes": 87427,
+  "actual_sha256": "505bdb0f318731d45f1f712071fc781a8981f6847a31c902c9f5e652d4f67faf",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 294179,
+  "compatible_tags": [
+    "py3-none-any"
+  ],
+  "declared_bytes": 87427,
+  "dist_info": "uvicorn-0.54.0.dist-info",
+  "download_attempts": 1,
+  "expected_bytes": null,
+  "expected_bytes_source": null,
+  "expected_sha256": "505bdb0f318731d45f1f712071fc781a8981f6847a31c902c9f5e652d4f67faf",
+  "filename": "uvicorn-0.54.0-py3-none-any.whl",
+  "final_url": "https://files.pythonhosted.org/packages/38/0c/b54a4fdd7f90a3af8b02ebc9ce6712c2c208b7926a2f7bad95c33ebbe943/uvicorn-0.54.0-py3-none-any.whl",
+  "metadata_name": "uvicorn",
+  "metadata_version": "0.54.0",
+  "pin": "uvicorn==0.54.0",
+  "redirect_chain": [],
+  "size_source": "HTTPS_Content-Length",
+  "source_url": "https://files.pythonhosted.org/packages/38/0c/b54a4fdd7f90a3af8b02ebc9ce6712c2c208b7926a2f7bad95c33ebbe943/uvicorn-0.54.0-py3-none-any.whl",
+  "status": "PASS",
+  "wheel_index": 115,
+  "wheel_tags": [
+    "py3-none-any"
+  ]
+}

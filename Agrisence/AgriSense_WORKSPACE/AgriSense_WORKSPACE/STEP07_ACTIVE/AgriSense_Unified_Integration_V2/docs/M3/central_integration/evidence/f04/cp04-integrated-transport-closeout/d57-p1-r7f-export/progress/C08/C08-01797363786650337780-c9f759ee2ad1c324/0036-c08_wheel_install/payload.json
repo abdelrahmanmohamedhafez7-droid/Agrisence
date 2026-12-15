@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 26661,
+  "archive_payload_sha256": "d3d4575fb9c6a82b07f546163e8b4fa2618b1a8043c1a1d401f42a2afc5c1eae",
+  "archive_record_sha256": "6e4caf24f6d1f9020e536d4bca1c7942430816cd9d9c772b009ce4f9664f144b",
+  "archive_seq": 35,
+  "archive_sha256": "7634f50c427838bb021c2d66a3d1168e9d199b0607e6329399f04846d42e20b4",
+  "filename": "flatbuffers-25.12.19-py2.py3-none-any.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/home/user/p1-runtime-d57/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/home/user/p1-runtime-d57/.p1-wheel-install-0iy1k64k/wheelhouse",
+      "-r",
+      "/home/user/p1-runtime-d57/.p1-wheel-install-0iy1k64k/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 375,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "0583105b984d4600da63c6228ddaa85ca5cb10c14803294a6acf8334bcdae003",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 16912691200,
+      "installation_expansion_reserve_bytes": 175976,
+      "reserved_free_bytes": 805482344
+    },
+    "requirement_lines": [
+      "flatbuffers==25.12.19 --hash=sha256:7634f50c427838bb021c2d66a3d1168e9d199b0607e6329399f04846d42e20b4"
+    ],
+    "requirements_sha256": "9bb0fdfb560f08d678484bc4fe780436db5c00b4ac8f6eb37349bb6d6d3873fb",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "flatbuffers",
+        "installed_version": "25.12.19",
+        "pin": "flatbuffers==25.12.19"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "flatbuffers==25.12.19",
+  "status": "PASS",
+  "wheel_index": 18
+}

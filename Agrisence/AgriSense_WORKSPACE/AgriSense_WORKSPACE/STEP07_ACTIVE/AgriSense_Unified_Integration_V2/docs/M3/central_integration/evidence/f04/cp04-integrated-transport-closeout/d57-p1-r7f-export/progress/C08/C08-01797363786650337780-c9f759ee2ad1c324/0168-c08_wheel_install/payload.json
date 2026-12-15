@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 126420,
+  "archive_payload_sha256": "048b34f1e3de135937e36ae9d564ccd5b6a6d4e8f5f70aed76c607e7fb0fc4f7",
+  "archive_record_sha256": "8c198462005911c3a197f1dbab15fbcc8cbc036b47777894eb2302bd14220f33",
+  "archive_seq": 167,
+  "archive_sha256": "ece8c00a69cf01b45d0b1dedabb469c90d8caf996d4fda40f147627a122849a4",
+  "filename": "pyparsing-3.3.3-py3-none-any.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/home/user/p1-runtime-d57/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/home/user/p1-runtime-d57/.p1-wheel-install-_d9wm878/wheelhouse",
+      "-r",
+      "/home/user/p1-runtime-d57/.p1-wheel-install-_d9wm878/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 359,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "d131e2868acd9c080e836a1fada845d02cea3657cc7ebf2ba6fc3d22e393f67f",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 13045362688,
+      "installation_expansion_reserve_bytes": 978032,
+      "reserved_free_bytes": 806284400
+    },
+    "requirement_lines": [
+      "pyparsing==3.3.3 --hash=sha256:ece8c00a69cf01b45d0b1dedabb469c90d8caf996d4fda40f147627a122849a4"
+    ],
+    "requirements_sha256": "911584c27daa3148c5e3e132c303f4bcb95c56d77c0cc5c23c184151373007f9",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "pyparsing",
+        "installed_version": "3.3.3",
+        "pin": "pyparsing==3.3.3"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "pyparsing==3.3.3",
+  "status": "PASS",
+  "wheel_index": 84
+}
