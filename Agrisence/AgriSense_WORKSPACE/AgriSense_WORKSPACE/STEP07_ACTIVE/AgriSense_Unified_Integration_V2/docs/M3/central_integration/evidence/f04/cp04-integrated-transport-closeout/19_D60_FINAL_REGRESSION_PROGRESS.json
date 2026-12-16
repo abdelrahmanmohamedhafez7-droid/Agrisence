@@ -55,8 +55,8 @@
     "f05_test_files": 1,
     "other_test_files": 213,
     "total_planned_batches": 49,
-    "completed_batches": 6,
-    "pending_batches": 43,
+    "completed_batches": 7,
+    "pending_batches": 42,
     "tests_disease_files": 15,
     "vendor_rules_files": 5,
     "total_applicable_files": 321
@@ -438,12 +438,62 @@
     },
     {
       "batch_id": "F04_HEAVY_D53_SUPERVISED_SENDER_QUALIFICATION",
-      "status": "PENDING_EXECUTION",
+      "status": "PASSED",
       "launcher": "p1_pytest_broker",
       "junit_file": "junit-d60r2-f04-d53-supervised-sender-qualification.xml",
       "files": [
         "test_f04_d53_supervised_sender_qualification.py"
-      ]
+      ],
+      "returncode": 0,
+      "runtime_fingerprint": "776c08005688841cf93d44dd8f023c27db8e0e01abf171eac6e1743ff35564ec",
+      "a06_binding_blob": "3c8556432e2c53204e13bd2c51703f34aab7b8da",
+      "command": [
+        "/home/user/p1-runtime-d60r2/venv/bin/python",
+        "-B",
+        "-m",
+        "pytest",
+        "-o",
+        "cache_dir=/tmp/pytest_cache_d60r3",
+        "tests/test_f04_d53_supervised_sender_qualification.py",
+        "--junitxml=/tmp/d57-exec-wt/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f04/cp04-integrated-transport-closeout/junit-d60r2-f04-d53-supervised-sender-qualification.xml",
+        "-q",
+        "--tb=short"
+      ],
+      "subject_sha256": {
+        "tests/test_f04_d53_supervised_sender_qualification.py": "2df1f74afe0e03c5923820ef82f881692d9f05589cc966ba5c0ab219b8e7131d"
+      },
+      "junit_bytes": 3479,
+      "junit_sha256": "184d5f4dedb635bb00a34218ceb4ed40bc8a9ab2b4cb54e006b2d9ebfc95b93e",
+      "counts": {
+        "tests": 20,
+        "passed": 20,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "collected_nodes": [
+        "tests.test_f04_d53_supervised_sender_qualification::test_sec5_all_five_durable_delivery_states_and_zero_auto_resend",
+        "tests.test_f04_d53_supervised_sender_qualification::test_sec5_w06_w07_w08_partial_mid_reuse_and_concurrent_late_puback_suback",
+        "tests.test_f04_d53_supervised_sender_qualification::test_sec6_w04_live_reconnect_session_continuity_and_session_loss_fail_closed",
+        "tests.test_f04_d53_supervised_sender_qualification::test_sec6_sht07_sht08_old_callback_retirement_and_close_wakes_puback_waiter",
+        "tests.test_f04_d53_supervised_sender_qualification::test_sup12_uncontained_fork_retains_flock_while_seccomp_prevents_descendants",
+        "tests.test_f04_d53_supervised_sender_qualification::test_sup13_readiness_ordering_and_invalid_supervised_configs_refused",
+        "tests.test_f04_d53_supervised_sender_qualification::test_sup15_causal_sender_fence_bypass_mutation_allows_rival_broker_publish",
+        "tests.test_f04_d53_supervised_sender_qualification::test_h03_real_broker_stop_handoff_lease_ordering",
+        "tests.test_f04_d53_supervised_sender_qualification::test_h05_real_broker_stop_clock_regression_refused_before_publish",
+        "tests.test_f04_d53_supervised_sender_qualification::test_h06_real_broker_stop_authority_change_refused_before_publish[revoke]",
+        "tests.test_f04_d53_supervised_sender_qualification::test_h06_real_broker_stop_authority_change_refused_before_publish[stale]",
+        "tests.test_f04_d53_supervised_sender_qualification::test_h08_h10_concurrent_dispatch_serialization_and_causal_expiry_mutation",
+        "tests.test_f04_d53_supervised_sender_qualification::test_sht09_sht10_lifetime_interlock_and_inherited_transport_fork_refusal",
+        "tests.test_f04_d53_supervised_sender_qualification::test_q03_original_lost_puback_scenario_six_repetitions[0]",
+        "tests.test_f04_d53_supervised_sender_qualification::test_q03_original_lost_puback_scenario_six_repetitions[1]",
+        "tests.test_f04_d53_supervised_sender_qualification::test_q03_original_lost_puback_scenario_six_repetitions[2]",
+        "tests.test_f04_d53_supervised_sender_qualification::test_q03_original_lost_puback_scenario_six_repetitions[3]",
+        "tests.test_f04_d53_supervised_sender_qualification::test_q03_original_lost_puback_scenario_six_repetitions[4]",
+        "tests.test_f04_d53_supervised_sender_qualification::test_q03_original_lost_puback_scenario_six_repetitions[5]",
+        "tests.test_f04_d53_supervised_sender_qualification::test_q10_causal_wire_mutation_detects_missing_dup_flag"
+      ],
+      "nonpass_details": []
     },
     {
       "batch_id": "F04_HEAVY_D58_CP04_INTEGRATED_CAMPAIGN",
