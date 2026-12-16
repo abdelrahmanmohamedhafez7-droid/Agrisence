@@ -55,8 +55,8 @@
     "f05_test_files": 1,
     "other_test_files": 213,
     "total_planned_batches": 49,
-    "completed_batches": 7,
-    "pending_batches": 42,
+    "completed_batches": 8,
+    "pending_batches": 41,
     "tests_disease_files": 15,
     "vendor_rules_files": 5,
     "total_applicable_files": 321
@@ -497,12 +497,45 @@
     },
     {
       "batch_id": "F04_HEAVY_D58_CP04_INTEGRATED_CAMPAIGN",
-      "status": "PENDING_EXECUTION",
+      "status": "PASSED",
       "launcher": "p1_pytest_broker",
       "junit_file": "junit-d60r2-f04-d58-cp04-integrated-campaign.xml",
       "files": [
         "test_f04_d58_cp04_integrated_campaign.py"
-      ]
+      ],
+      "returncode": 0,
+      "runtime_fingerprint": "776c08005688841cf93d44dd8f023c27db8e0e01abf171eac6e1743ff35564ec",
+      "a06_binding_blob": "3c8556432e2c53204e13bd2c51703f34aab7b8da",
+      "command": [
+        "/home/user/p1-runtime-d60r2/venv/bin/python",
+        "-B",
+        "-m",
+        "pytest",
+        "-o",
+        "cache_dir=/tmp/pytest_cache_d60r3",
+        "tests/test_f04_d58_cp04_integrated_campaign.py",
+        "--junitxml=/tmp/d57-exec-wt/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f04/cp04-integrated-transport-closeout/junit-d60r2-f04-d58-cp04-integrated-campaign.xml",
+        "-q",
+        "--tb=short"
+      ],
+      "subject_sha256": {
+        "tests/test_f04_d58_cp04_integrated_campaign.py": "29fd8da379d8363f7592a1067f37b51a56713e281ab444433184991d8bcd9b5c"
+      },
+      "junit_bytes": 685,
+      "junit_sha256": "7e8ed202ebd2d1c29e1d30cfbacdffe75ffef287d9bc4dcd3c7adb68a0ff38cd",
+      "counts": {
+        "tests": 3,
+        "passed": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "collected_nodes": [
+        "tests.test_f04_d58_cp04_integrated_campaign::test_D58_cp04_continuous_telemetry_heartbeat_and_faults",
+        "tests.test_f04_d58_cp04_integrated_campaign::test_D58_cp04_integrated_pump_and_dual_window_concurrent",
+        "tests.test_f04_d58_cp04_integrated_campaign::test_D58_cp04_nonempty_store_stop_reopen_and_conservation"
+      ],
+      "nonpass_details": []
     },
     {
       "batch_id": "F04_ORD_01",
