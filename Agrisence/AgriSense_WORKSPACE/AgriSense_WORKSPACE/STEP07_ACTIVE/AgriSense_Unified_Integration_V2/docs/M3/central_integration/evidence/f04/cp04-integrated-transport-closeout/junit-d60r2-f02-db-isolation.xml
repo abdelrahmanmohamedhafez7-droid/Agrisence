@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="4" skipped="0" tests="8" time="1.083" timestamp="2026-12-16T14:55:52.590841+00:00" hostname="e2b.local"><testcase classname="tests.test_f02_b3_2_database_isolation" name="test_missing_correct_database_configuration_fails_before_import" time="0.093" /><testcase classname="tests.test_f02_b3_2_database_isolation" name="test_misspelled_only_configuration_fails_without_opening_owner_sentinel" time="0.059" /><testcase classname="tests.test_f02_b3_2_database_isolation" name="test_correct_but_ineffective_assignment_mismatch_fails_before_import" time="0.069" /><testcase classname="tests.test_f02_b3_2_database_isolation" name="test_real_store_with_ineffective_path_is_rejected_without_identity_patching" time="0.003"><failure message="database_isolation.DatabaseIsolationError: AGRISENSE_DB_PATH is required before application import">tests/test_f02_b3_2_database_isolation.py:117: in test_real_store_with_ineffective_path_is_rejected_without_identity_patching
+    from pytest_db_isolation import _CONFIG
+scripts/f02_b3_2_runtime/pytest_db_isolation.py:161: in &lt;module&gt;
+    _start_standalone()
+scripts/f02_b3_2_runtime/pytest_db_isolation.py:129: in _start_standalone
+    _CONFIG = validate_environment()
+              ^^^^^^^^^^^^^^^^^^^^^^
+scripts/f02_b3_2_runtime/database_isolation.py:111: in validate_environment
+    raise DatabaseIsolationError(f"{DATABASE_ENV} is required before application import")
+E   database_isolation.DatabaseIsolationError: AGRISENSE_DB_PATH is required before application import</failure></testcase><testcase classname="tests.test_f02_b3_2_database_isolation" name="test_child_attestation_rejects_parent_or_runtime_identity_mismatch" time="0.649"><failure message="database_isolation.DatabaseIsolationError: AGRISENSE_DB_PATH is required before application import">tests/test_f02_b3_2_database_isolation.py:128: in test_child_attestation_rejects_parent_or_runtime_identity_mismatch
+    from pytest_db_isolation import _CONFIG
+scripts/f02_b3_2_runtime/pytest_db_isolation.py:161: in &lt;module&gt;
+    _start_standalone()
+scripts/f02_b3_2_runtime/pytest_db_isolation.py:129: in _start_standalone
+    _CONFIG = validate_environment()
+              ^^^^^^^^^^^^^^^^^^^^^^
+scripts/f02_b3_2_runtime/database_isolation.py:111: in validate_environment
+    raise DatabaseIsolationError(f"{DATABASE_ENV} is required before application import")
+E   database_isolation.DatabaseIsolationError: AGRISENSE_DB_PATH is required before application import</failure></testcase><testcase classname="tests.test_f02_b3_2_database_isolation" name="test_hash_pinned_immutable_fixture_uri_is_read_only_and_unchanged" time="0.001" /><testcase classname="tests.test_f02_b3_2_database_isolation" name="test_hash_pinned_fixture_raw_writable_connection_is_blocked" time="0.001"><failure message="Failed: DID NOT RAISE DatabaseIsolationError">tests/test_f02_b3_2_database_isolation.py:181: in test_hash_pinned_fixture_raw_writable_connection_is_blocked
+    with pytest.raises(DatabaseIsolationError, match="blocked SQLite connection"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE DatabaseIsolationError</failure></testcase><testcase classname="tests.test_f02_b3_2_database_isolation" name="test_sqlite_open_outside_private_root_is_blocked_before_file_mutation" time="0.002"><failure message="database_isolation.DatabaseIsolationError: AGRISENSE_DB_PATH is required before application import">tests/test_f02_b3_2_database_isolation.py:187: in test_sqlite_open_outside_private_root_is_blocked_before_file_mutation
+    from pytest_db_isolation import _CONFIG
+scripts/f02_b3_2_runtime/pytest_db_isolation.py:161: in &lt;module&gt;
+    _start_standalone()
+scripts/f02_b3_2_runtime/pytest_db_isolation.py:129: in _start_standalone
+    _CONFIG = validate_environment()
+              ^^^^^^^^^^^^^^^^^^^^^^
+scripts/f02_b3_2_runtime/database_isolation.py:111: in validate_environment
+    raise DatabaseIsolationError(f"{DATABASE_ENV} is required before application import")
+E   database_isolation.DatabaseIsolationError: AGRISENSE_DB_PATH is required before application import</failure></testcase></testsuite></testsuites>

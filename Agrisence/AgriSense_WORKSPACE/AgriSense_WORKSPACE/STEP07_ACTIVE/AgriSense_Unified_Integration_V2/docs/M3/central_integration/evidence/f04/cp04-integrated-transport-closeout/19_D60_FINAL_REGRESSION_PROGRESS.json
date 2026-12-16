@@ -55,8 +55,8 @@
     "f05_test_files": 1,
     "other_test_files": 213,
     "total_planned_batches": 49,
-    "completed_batches": 17,
-    "pending_batches": 32,
+    "completed_batches": 18,
+    "pending_batches": 31,
     "tests_disease_files": 15,
     "vendor_rules_files": 5,
     "total_applicable_files": 321
@@ -1801,11 +1801,70 @@
     },
     {
       "batch_id": "NON_F04_DB_ISOLATION",
-      "status": "PENDING_EXECUTION",
+      "status": "COMPLETED_WITH_NONPASS",
       "launcher": "isolated_pytest",
       "junit_file": "junit-d60r2-f02-db-isolation.xml",
       "files": [
         "test_f02_b3_2_database_isolation.py"
+      ],
+      "returncode": 1,
+      "runtime_fingerprint": "776c08005688841cf93d44dd8f023c27db8e0e01abf171eac6e1743ff35564ec",
+      "a06_binding_blob": "3c8556432e2c53204e13bd2c51703f34aab7b8da",
+      "command": [
+        "/home/user/p1-runtime-d60r2/venv/bin/python",
+        "-B",
+        "-m",
+        "pytest",
+        "-o",
+        "cache_dir=/tmp/pytest_cache_d60r3",
+        "tests/test_f02_b3_2_database_isolation.py",
+        "--junitxml=/tmp/d57-exec-wt/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f04/cp04-integrated-transport-closeout/junit-d60r2-f02-db-isolation.xml",
+        "-q",
+        "--tb=short"
+      ],
+      "subject_sha256": {
+        "tests/test_f02_b3_2_database_isolation.py": "607e6346c556d6bd7dc2ae1698c6fc900bc76920329f5e5e6865882fd63fa3da"
+      },
+      "junit_bytes": 4298,
+      "junit_sha256": "fbc989ddb6652e1fd16916a81d8a404ad0fa4bafab13c574bc1ed392b178aba8",
+      "counts": {
+        "tests": 8,
+        "passed": 4,
+        "failures": 4,
+        "errors": 0,
+        "skipped": 0
+      },
+      "collected_nodes": [
+        "tests.test_f02_b3_2_database_isolation::test_missing_correct_database_configuration_fails_before_import",
+        "tests.test_f02_b3_2_database_isolation::test_misspelled_only_configuration_fails_without_opening_owner_sentinel",
+        "tests.test_f02_b3_2_database_isolation::test_correct_but_ineffective_assignment_mismatch_fails_before_import",
+        "tests.test_f02_b3_2_database_isolation::test_real_store_with_ineffective_path_is_rejected_without_identity_patching",
+        "tests.test_f02_b3_2_database_isolation::test_child_attestation_rejects_parent_or_runtime_identity_mismatch",
+        "tests.test_f02_b3_2_database_isolation::test_hash_pinned_immutable_fixture_uri_is_read_only_and_unchanged",
+        "tests.test_f02_b3_2_database_isolation::test_hash_pinned_fixture_raw_writable_connection_is_blocked",
+        "tests.test_f02_b3_2_database_isolation::test_sqlite_open_outside_private_root_is_blocked_before_file_mutation"
+      ],
+      "nonpass_details": [
+        {
+          "node": "tests.test_f02_b3_2_database_isolation::test_real_store_with_ineffective_path_is_rejected_without_identity_patching",
+          "kind": "failure",
+          "message": "database_isolation.DatabaseIsolationError: AGRISENSE_DB_PATH is required before application import"
+        },
+        {
+          "node": "tests.test_f02_b3_2_database_isolation::test_child_attestation_rejects_parent_or_runtime_identity_mismatch",
+          "kind": "failure",
+          "message": "database_isolation.DatabaseIsolationError: AGRISENSE_DB_PATH is required before application import"
+        },
+        {
+          "node": "tests.test_f02_b3_2_database_isolation::test_hash_pinned_fixture_raw_writable_connection_is_blocked",
+          "kind": "failure",
+          "message": "Failed: DID NOT RAISE DatabaseIsolationError"
+        },
+        {
+          "node": "tests.test_f02_b3_2_database_isolation::test_sqlite_open_outside_private_root_is_blocked_before_file_mutation",
+          "kind": "failure",
+          "message": "database_isolation.DatabaseIsolationError: AGRISENSE_DB_PATH is required before application import"
+        }
       ]
     },
     {
