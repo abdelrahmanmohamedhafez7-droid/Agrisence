@@ -47,6 +47,7 @@ receipts -- never by a timer, never by a retry of the wire.
 
 from __future__ import annotations
 
+import json
 import sqlite3
 from dataclasses import dataclass, field
 from typing import Optional
@@ -1385,10 +1386,20 @@ def reconcile_pump(*, link, kind, outcome, event_id, binding, now_utc,
                 authorized_runtime = None
             events = operation.get('events') or []
             last_ev = events[-1] if events else {}
+            last_payload = last_ev.get('payload')
+            if isinstance(last_payload, str):
+                try:
+                    last_payload = json.loads(last_payload)
+                except Exception:                     # noqa: BLE001
+                    last_payload = {}
+            elif not isinstance(last_payload, dict):
+                last_payload = {}
+            from_state = last_ev.get('from_state') or last_payload.get('from_state')
+            reason_text = last_ev.get('reason') or last_payload.get('reason') or ''
             if (execution_duration_s is not None and authorized_runtime is not None
                     and execution_duration_s > authorized_runtime
-                    and last_ev.get('from_state') == 'simulated_running'
-                    and 'runtime_exceeded' in str(last_ev.get('reason', ''))):
+                    and from_state == 'simulated_running'
+                    and 'runtime_exceeded' in str(reason_text)):
                 return {'domain_advanced': False,
                         'axis': 'measured_run_exceeded_authorization',
                         'status': status,
