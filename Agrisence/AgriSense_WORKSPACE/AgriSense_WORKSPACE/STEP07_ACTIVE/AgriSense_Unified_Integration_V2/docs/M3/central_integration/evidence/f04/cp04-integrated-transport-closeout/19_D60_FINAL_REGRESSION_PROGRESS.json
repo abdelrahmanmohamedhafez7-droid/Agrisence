@@ -55,8 +55,8 @@
     "f05_test_files": 1,
     "other_test_files": 213,
     "total_planned_batches": 49,
-    "completed_batches": 5,
-    "pending_batches": 44,
+    "completed_batches": 6,
+    "pending_batches": 43,
     "tests_disease_files": 15,
     "vendor_rules_files": 5,
     "total_applicable_files": 321
@@ -394,12 +394,47 @@
     },
     {
       "batch_id": "F04_HEAVY_D50_ACTUAL_REVIEW",
-      "status": "PENDING_EXECUTION",
+      "status": "PASSED",
       "launcher": "p1_pytest_broker",
       "junit_file": "junit-d60r2-f04-d50-actual-review.xml",
       "files": [
         "test_f04_d50_actual_review.py"
-      ]
+      ],
+      "returncode": 0,
+      "runtime_fingerprint": "776c08005688841cf93d44dd8f023c27db8e0e01abf171eac6e1743ff35564ec",
+      "a06_binding_blob": "3c8556432e2c53204e13bd2c51703f34aab7b8da",
+      "command": [
+        "/home/user/p1-runtime-d60r2/venv/bin/python",
+        "-B",
+        "-m",
+        "pytest",
+        "-o",
+        "cache_dir=/tmp/pytest_cache_d60r3",
+        "tests/test_f04_d50_actual_review.py",
+        "--junitxml=/tmp/d57-exec-wt/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f04/cp04-integrated-transport-closeout/junit-d60r2-f04-d50-actual-review.xml",
+        "-q",
+        "--tb=short"
+      ],
+      "subject_sha256": {
+        "tests/test_f04_d50_actual_review.py": "55c0a174cfd5c03fcfc80dd57e6639e5f5b30254d139971304bd1c439bbc0eed"
+      },
+      "junit_bytes": 1055,
+      "junit_sha256": "fecbb4f6cc330b0be3d3c72e12e39a60fa271c7d1a11b16a059ba14491ebf3ba",
+      "counts": {
+        "tests": 5,
+        "passed": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "collected_nodes": [
+        "tests.test_f04_d50_actual_review::test_d51_actual_populated_unresolved_review_and_external_signature",
+        "tests.test_f04_d50_actual_review::test_d51_actual_confirmed_lifecycle_review_and_external_signature",
+        "tests.test_f04_d50_actual_review::test_d51_causal_negative_wrong_and_spoofed_factory_store[test_f04_d50_actual_review:wrong_owner_domains]",
+        "tests.test_f04_d50_actual_review::test_d51_causal_negative_wrong_and_spoofed_factory_store[test_f04_d50_actual_review:spoofed_owner_domains]",
+        "tests.test_f04_d50_actual_review::test_d51_causal_negative_provenance_accounting_external_and_unsupported_domain"
+      ],
+      "nonpass_details": []
     },
     {
       "batch_id": "F04_HEAVY_D53_SUPERVISED_SENDER_QUALIFICATION",
