@@ -55,8 +55,8 @@
     "f05_test_files": 1,
     "other_test_files": 213,
     "total_planned_batches": 49,
-    "completed_batches": 22,
-    "pending_batches": 27,
+    "completed_batches": 23,
+    "pending_batches": 26,
     "tests_disease_files": 15,
     "vendor_rules_files": 5,
     "total_applicable_files": 321
@@ -2233,12 +2233,78 @@
     },
     {
       "batch_id": "NON_F04_B07_MATRIX_AND_PERSISTENCE",
-      "status": "PENDING_EXECUTION",
+      "status": "COMPLETED_WITH_NONPASS",
       "launcher": "isolated_pytest",
       "junit_file": "junit-d60r2-b07-persistence.xml",
       "files": [
         "test_f03_b07_matrix.py",
         "test_persistence.py"
+      ],
+      "returncode": 1,
+      "runtime_fingerprint": "776c08005688841cf93d44dd8f023c27db8e0e01abf171eac6e1743ff35564ec",
+      "a06_binding_blob": "3c8556432e2c53204e13bd2c51703f34aab7b8da",
+      "command": [
+        "/home/user/p1-runtime-d60r2/venv/bin/python",
+        "-B",
+        "-m",
+        "pytest",
+        "-o",
+        "cache_dir=/tmp/pytest_cache_d60r3",
+        "tests/test_f03_b07_matrix.py",
+        "tests/test_persistence.py",
+        "--junitxml=/tmp/d57-exec-wt/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f04/cp04-integrated-transport-closeout/junit-d60r2-b07-persistence.xml",
+        "-q",
+        "--tb=short"
+      ],
+      "subject_sha256": {
+        "tests/test_f03_b07_matrix.py": "7c7f19750a7696736affd61cdbc0be2995813d306249f778bc7c0fa3ee288b1f",
+        "tests/test_persistence.py": "d07864d4a8e8fbeb2fc343e9a98e91cf7e6b977eebae1a55ee2b8fc26d47c1b2"
+      },
+      "junit_bytes": 5366,
+      "junit_sha256": "d7656b52fad3d16a6a878b1149f4848cb50062d9e9158bf7ac98fff6a674bec7",
+      "counts": {
+        "tests": 23,
+        "passed": 21,
+        "failures": 2,
+        "errors": 0,
+        "skipped": 0
+      },
+      "collected_nodes": [
+        "tests.test_f03_b07_matrix::test_B07_R01_command_identity_is_not_operation_identity",
+        "tests.test_f03_b07_matrix::test_B07_R02_window_a_and_b_are_independent",
+        "tests.test_f03_b07_matrix::test_B07_R03_windowless_window_is_refused_with_no_row",
+        "tests.test_f03_b07_matrix::test_B07_R04_clock_advance_between_authorize_and_dispatch",
+        "tests.test_f03_b07_matrix::test_B07_R05_reconnect_abandons_expired_before_dispatch",
+        "tests.test_f03_b07_matrix::test_B07_R06_duplicate_ack_changes_no_durable_state",
+        "tests.test_f03_b07_matrix::test_B07_R07_ack_never_becomes_a_physical_outcome",
+        "tests.test_f03_b07_matrix::test_B07_R08_absence_never_writes_a_physical_state",
+        "tests.test_f03_b07_matrix::test_B07_R09_unknown_domain_position_is_refused_upstream",
+        "tests.test_f03_b07_matrix::test_B07_R10_uncertain_dispatch_is_never_reissued",
+        "tests.test_f03_b07_matrix::test_B07_R11_restart_at_boundary_is_detectable_and_idempotent[boundary-1-after-submit]",
+        "tests.test_f03_b07_matrix::test_B07_R11_restart_at_boundary_is_detectable_and_idempotent[boundary-2-after-claim]",
+        "tests.test_f03_b07_matrix::test_B07_R11_restart_at_boundary_is_detectable_and_idempotent[boundary-3-after-accept-before-sent]",
+        "tests.test_f03_b07_matrix::test_B07_R12_version_advance_supersedes_but_contradiction_is_refused",
+        "tests.test_f03_b07_matrix::test_B07_R13_request_identity_does_not_cross_scopes",
+        "tests.test_f03_b07_matrix::test_B07_R14_no_actuation_or_network_symbol_exists",
+        "tests.test_f03_b07_matrix::test_B07_R15_reconnect_offers_only_fresh_work",
+        "tests.test_persistence::test_light_history_survives_store_restart_and_deduplicates",
+        "tests.test_persistence::test_light_history_is_scoped_to_local_calendar_day",
+        "tests.test_persistence::test_irrigation_state_survives_restart_and_daily_usage_resets",
+        "tests.test_persistence::test_confirmed_irrigation_event_is_idempotent",
+        "tests.test_persistence::test_invalid_irrigation_state_is_rejected",
+        "tests.test_persistence::test_confirmed_dose_duplicate_is_safe_across_store_instances"
+      ],
+      "nonpass_details": [
+        {
+          "node": "tests.test_f03_b07_matrix::test_B07_R14_no_actuation_or_network_symbol_exists",
+          "kind": "failure",
+          "message": "AssertionError: unexpected F03 module set: ['f03_authority.py', 'f03_clock.py', 'f03_connected.py', 'f03_contracts.py', 'f03_domain.py', 'f03_inbox.py', 'f03_ledger.py', 'f03_outbox.py', 'f03_owned_recovery.py', 'f03_owned_recovery_inspection.py', 'f03_prepare.py', 'f03_reconciliation.py', 'f03_sche"
+        },
+        {
+          "node": "tests.test_persistence::test_light_history_survives_store_restart_and_deduplicates",
+          "kind": "failure",
+          "message": "AssertionError: assert 2 == 0\n +  where 2 = add_light_samples('ppfd', [{'timestamp': '2026-11-15T07:45:00+00:00', 'value': 300, 'unit': 'umol/m2/s'}, {'timestamp': '2026-11-15T08:00:00+00:00', 'value': 320, 'unit': 'umol/m2/s'}])\n +    where add_light_samples = <services.persistence.GreenhouseStore "
+        }
       ]
     },
     {
