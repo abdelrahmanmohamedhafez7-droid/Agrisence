@@ -55,8 +55,8 @@
     "f05_test_files": 1,
     "other_test_files": 213,
     "total_planned_batches": 49,
-    "completed_batches": 18,
-    "pending_batches": 31,
+    "completed_batches": 19,
+    "pending_batches": 30,
     "tests_disease_files": 15,
     "vendor_rules_files": 5,
     "total_applicable_files": 321
@@ -1869,11 +1869,88 @@
     },
     {
       "batch_id": "NON_F04_B4_INGEST",
-      "status": "PENDING_EXECUTION",
+      "status": "COMPLETED_WITH_NONPASS",
       "launcher": "isolated_pytest",
       "junit_file": "junit-d60r2-f02-b4-ingest.xml",
       "files": [
         "test_f02_b4_ingest.py"
+      ],
+      "returncode": 1,
+      "runtime_fingerprint": "776c08005688841cf93d44dd8f023c27db8e0e01abf171eac6e1743ff35564ec",
+      "a06_binding_blob": "3c8556432e2c53204e13bd2c51703f34aab7b8da",
+      "command": [
+        "/home/user/p1-runtime-d60r2/venv/bin/python",
+        "-B",
+        "-m",
+        "pytest",
+        "-o",
+        "cache_dir=/tmp/pytest_cache_d60r3",
+        "tests/test_f02_b4_ingest.py",
+        "--junitxml=/tmp/d57-exec-wt/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f04/cp04-integrated-transport-closeout/junit-d60r2-f02-b4-ingest.xml",
+        "-q",
+        "--tb=short"
+      ],
+      "subject_sha256": {
+        "tests/test_f02_b4_ingest.py": "790d1fe30281b23dda15ab6c3540ad6cdde9f25c128a0e601da52ef2101d79a0"
+      },
+      "junit_bytes": 6348,
+      "junit_sha256": "fb717de94f4209403657acee2287a968de64ebf9d56e3c9a45dda572e8cf3e0f",
+      "counts": {
+        "tests": 41,
+        "passed": 40,
+        "failures": 1,
+        "errors": 0,
+        "skipped": 0
+      },
+      "collected_nodes": [
+        "tests.test_f02_b4_ingest::test_valid_telemetry_is_accepted_with_explicit_v3",
+        "tests.test_f02_b4_ingest::test_wrong_or_downgraded_protocol_is_refused[f01-msg/1.0]",
+        "tests.test_f02_b4_ingest::test_wrong_or_downgraded_protocol_is_refused[f01-msg/2.0]",
+        "tests.test_f02_b4_ingest::test_wrong_or_downgraded_protocol_is_refused[f01-msg/4.0]",
+        "tests.test_f02_b4_ingest::test_duplicate_json_keys_are_refused",
+        "tests.test_f02_b4_ingest::test_malformed_json_is_refused",
+        "tests.test_f02_b4_ingest::test_content_digest_mismatch_is_refused",
+        "tests.test_f02_b4_ingest::test_oversized_document_is_refused",
+        "tests.test_f02_b4_ingest::test_unsupported_kind_is_rejected_at_the_ingress_boundary",
+        "tests.test_f02_b4_ingest::test_exact_raw_bytes_are_preserved_independently_of_the_digest",
+        "tests.test_f02_b4_ingest::test_valid_heartbeat_is_accepted",
+        "tests.test_f02_b4_ingest::test_cross_environment_frame_is_refused",
+        "tests.test_f02_b4_ingest::test_foreign_principal_or_wrong_credential_is_refused[principal0]",
+        "tests.test_f02_b4_ingest::test_foreign_principal_or_wrong_credential_is_refused[principal1]",
+        "tests.test_f02_b4_ingest::test_foreign_principal_or_wrong_credential_is_refused[principal2]",
+        "tests.test_f02_b4_ingest::test_stale_session_is_refused",
+        "tests.test_f02_b4_ingest::test_superseded_binding_revision_is_refused",
+        "tests.test_f02_b4_ingest::test_unauthorized_caller_learns_nothing_about_existing_events",
+        "tests.test_f02_b4_ingest::test_mixed_plot_frame_is_rejected_as_a_whole",
+        "tests.test_f02_b4_ingest::test_initial_sequence_zero_records_no_gap",
+        "tests.test_f02_b4_ingest::test_initial_positive_sequence_records_missing_range_from_zero",
+        "tests.test_f02_b4_ingest::test_in_order_acceptance_then_new_gap",
+        "tests.test_f02_b4_ingest::test_exact_duplicate_returns_the_original_receipt_without_refresh",
+        "tests.test_f02_b4_ingest::test_conflicting_digest_for_the_same_key_is_refused",
+        "tests.test_f02_b4_ingest::test_conflicting_event_id_for_the_same_key_is_refused",
+        "tests.test_f02_b4_ingest::test_event_id_reused_under_another_key_is_refused",
+        "tests.test_f02_b4_ingest::test_old_unaccepted_sequence_at_or_below_cursor_is_refused",
+        "tests.test_f02_b4_ingest::test_maximum_safe_sequence_is_accepted_and_never_wraps",
+        "tests.test_f02_b4_ingest::test_boot_tombstone_is_preserved_and_old_boot_is_refused",
+        "tests.test_f02_b4_ingest::test_accepted_telemetry_persists_event_observation_attempt_and_cursor",
+        "tests.test_f02_b4_ingest::test_refusal_does_not_mutate_accepted_history_or_cursor",
+        "tests.test_f02_b4_ingest::test_no_partial_frame_when_a_later_write_fails",
+        "tests.test_f02_b4_ingest::test_injected_commit_failure_never_reports_durable_success",
+        "tests.test_f02_b4_ingest::test_duplicate_after_clean_restart_returns_original_receipt",
+        "tests.test_f02_b4_ingest::test_clean_close_leaves_no_uncertain_marker",
+        "tests.test_f02_b4_ingest::test_serialized_concurrent_duplicates_accept_exactly_one",
+        "tests.test_f02_b4_ingest::test_conflicting_concurrent_submissions_accept_exactly_one",
+        "tests.test_f02_b4_ingest::test_concurrent_writers_are_refused_by_the_exclusive_lease",
+        "tests.test_f02_b4_ingest::test_revocation_after_acceptance_supersedes_session_authority",
+        "tests.test_f02_b4_ingest::test_nonempty_domain_records_are_conserved_across_ingress",
+        "tests.test_f02_b4_ingest::test_repository_database_is_never_created_by_ingress"
+      ],
+      "nonpass_details": [
+        {
+          "node": "tests.test_f02_b4_ingest::test_repository_database_is_never_created_by_ingress",
+          "kind": "failure",
+          "message": "AssertionError: an unexpected repository default database exists at /tmp/d57-exec-wt/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/data/agrisense_state.sqlite3. Stopping: it is preserved untouched and must be reported, not deleted, renamed or migrat"
+        }
       ]
     },
     {
