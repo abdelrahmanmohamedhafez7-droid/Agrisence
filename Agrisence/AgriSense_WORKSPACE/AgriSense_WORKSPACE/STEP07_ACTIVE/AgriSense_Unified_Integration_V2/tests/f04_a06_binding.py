@@ -1,7 +1,7 @@
-"""D58 Central-authorized A06 consuming-runtime binding (test harness only).
+"""D60-R3 Central-authorized A06 consuming-runtime binding (test harness only).
 
-Decision F04_D58_D57_EXACT_RUNTIME_REBIND_01: D35, D39, D51, and D53 evidence
-remain historical; these constants authorize exactly D57, not an arbitrary
+Decision F05_D60_R3_EXACT_RUNTIME_REBIND_01: D35, D39, D51, D53, and D57 evidence
+remain historical; these constants authorize exactly D60R2, not an arbitrary
 environment or a self-declared replacement record.
 """
 from pathlib import Path
@@ -12,17 +12,17 @@ import os
 import platform
 import sys
 
-RUNTIME = Path('/home/user/p1-runtime-d57')
-BROKER = Path('/home/user/p1-broker-d57')
+RUNTIME = Path('/home/user/p1-runtime-d60r2')
+BROKER = Path('/home/user/p1-broker-d60r2')
 EVIDENCE_RELATIVE = ('docs/M3/central_integration/evidence/f04/'
-                     'cp04-integrated-transport-closeout/d57-p1-r7f-export')
-MANIFEST_SHA = 'f26a8eda90e8073cf5b523a419a400b37c60815c9924fbe8575f4c4280d39f98'
-FINGERPRINT = 'f6b3cdf783e4d764e65c68bdb23c9d4f4c755d88cfd5f47492a5a1706c152ee6'
+                     'cp04-integrated-transport-closeout/d60r2-p1-r7f-export')
+MANIFEST_SHA = 'f0a92b79755715618919e8cb0f191fd0ab7b5d72756d561e2ec15fc8567003b5'
+FINGERPRINT = '776c08005688841cf93d44dd8f023c27db8e0e01abf171eac6e1743ff35564ec'
 TARGET = {'runtime': str(RUNTIME), 'broker': str(BROKER),
           'entry': 'f2b79f4580686f2c9b71614b335bb06bd35d9e1f',
           'contract': '52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a'}
-BROKER_SHA = '445c7a55c0024fc2db76cb81d38e83f6f879c1c103dfafb883d64395730d3c04'
-PLUGIN_SHA = '71ea58d1d654970cf73733853a4306b63ecf9ef4c319d7f0a4a3163e4d052132'
+BROKER_SHA = '2aa24a76f5d7089c4969ef8a895b9830cb472fbe3c510f6569c2a8a53ba40032'
+PLUGIN_SHA = 'a045d491372adf163c917c6b6fb93ae2239c8e374f64fe9e886bee3ed924a1b6'
 PAHO_SHA = '5a3f0f73b344541828586a90f79a6beecb8e4396d8b81064bc2920c1a853618a'
 
 
@@ -62,7 +62,7 @@ def verified_export(evidence):
     assert manifest['schema'] == 'p1-cold-export-manifest-v1'
     assert manifest['campaign_disposition'] == 'FULL_COLD_RUNTIME_QUALIFIED'
     assert manifest['full_qualification_claimed'] is True
-    assert manifest['evidence_origin'] == 'ACTUAL_RUNTIME_EVIDENCE' and manifest['run_id'] == 'r7-export-20261215T195908Z-d7f8d094'
+    assert manifest['evidence_origin'] == 'ACTUAL_RUNTIME_EVIDENCE' and manifest['run_id'] == 'r7-export-20261216T125158Z-bd7553b0'
     assert manifest['file_count'] == len(manifest['files']) == 1052
     files = {}
     for item in manifest['files']:
@@ -75,14 +75,14 @@ def verified_export(evidence):
         files[str(rel)] = path
     actual = {str(p.relative_to(evidence)) for p in evidence.rglob('*') if p.is_file()}
     assert actual == set(files) | {'export-manifest.json', 'export-verification.json'}
-    require_hash(sha(evidence / 'export-verification.json'), 'c0f9557e58be7f77d779f5101fa60e2dea24fff57fb3586c6f8abe742f8b6758', 'export verification')
+    require_hash(sha(evidence / 'export-verification.json'), '0da23d8de11b02f41da0ea578e898650b21d181527f89f42c07cea48ec32a253', 'export verification')
     def read(name):
         return json.loads(files[name].read_bytes())
     binding, c09, c13 = read('target.json'), read('stages/C09.json'), read('stages/C13.json')
-    require_hash(sha(files['campaign-summary.json']), 'b6519905582edf7b504ab414e236d09f857a4dc013d25030a2d1d201f7854b36', 'campaign summary')
-    require_hash(sha(files['target.json']), '02ec91f69488f3cdce39dea5efc27ee92e0f69fd455643fbebb245421c7cd3be', 'target record')
-    require_hash(sha(files['stages/C09.json']), 'a06e58887feee215ba384edf43c477e095686c20ed87d395d696156920e7564d', 'C09 receipt')
-    require_hash(sha(files['stages/C13.json']), 'e531bf3d7d6592c9250b525f5f27c011cb47af9ac0f57e15a35dd52e7a1aeb2f', 'C13 receipt')
+    require_hash(sha(files['campaign-summary.json']), '58238ae6d2da47f60508d45e48f5e36e6126966ec278f704275c302993e5c551', 'campaign summary')
+    require_hash(sha(files['target.json']), 'c09eabad9b774f94cdef06400f12a4355017549d3e41778e620971161419de5b', 'target record')
+    require_hash(sha(files['stages/C09.json']), 'ef700d7c217c9418b93ec52bc2169a9fc58271957d28c192bb4781422f548f5c', 'C09 receipt')
+    require_hash(sha(files['stages/C13.json']), 'a1cce04ddc6c2efe513fe1f4a47fa5950db19b1cca02edb2c37dd07f2d76a142', 'C13 receipt')
     require_binding(binding)
     assert c09['status'] == c13['status'] == 'PASS'
     assert c09['contract'] == c13['contract'] == TARGET['contract']
