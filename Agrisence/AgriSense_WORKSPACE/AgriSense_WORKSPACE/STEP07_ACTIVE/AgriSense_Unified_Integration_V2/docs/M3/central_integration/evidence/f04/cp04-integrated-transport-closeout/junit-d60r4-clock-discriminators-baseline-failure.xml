@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="12" skipped="0" tests="18" time="0.917" timestamp="2026-12-16T17:05:21.225858+00:00" hostname="e2b.local"><testcase classname="tests.test_f04_d60_r4_clock_discriminators" name="test_CLOCK01_identical_whole_second_z_instants_compare_equal" time="0.000" /><testcase classname="tests.test_f04_d60_r4_clock_discriminators" name="test_CLOCK02_whole_second_z_and_zero_fractional_compare_equal" time="0.001"><failure message="AssertionError: assert ('2026-12-11T...8Z', '000000') == ('2026-12-11T...08', '000000')&#10;  &#10;  At index 0 diff: '2026-12-11T12:00:08Z' != '2026-12-11T12:00:08'&#10;  Use -v to get more diff">def test_CLOCK02_whole_second_z_and_zero_fractional_compare_equal():
+        whole = '2026-12-11T12:00:08Z'
+        zero_frac = '2026-12-11T12:00:08.000000Z'
+&gt;       assert instant_sort_key(whole) == instant_sort_key(zero_frac)
+E       AssertionError: assert ('2026-12-11T...8Z', '000000') == ('2026-12-11T...08', '000000')
+E         
+E         At index 0 diff: '2026-12-11T12:00:08Z' != '2026-12-11T12:00:08'
+E         Use -v to get more diff
+
+tests/test_f04_d60_r4_clock_discriminators.py:79: AssertionError</failure></testcase><testcase classname="tests.test_f04_d60_r4_clock_discriminators" name="test_CLOCK03_whole_second_z_sorts_before_positive_fractional_same_second" time="0.001"><failure message="AssertionError: assert 1 == -1&#10; +  where 1 = compare_instants('2026-12-11T12:00:08Z', '2026-12-11T12:00:08.000001Z')">def test_CLOCK03_whole_second_z_sorts_before_positive_fractional_same_second():
+        whole = '2026-12-11T12:00:08Z'
+        one_us = '2026-12-11T12:00:08.000001Z'
+        frac = '2026-12-11T12:00:08.123456Z'
+&gt;       assert compare_instants(whole, one_us) == -1
+E       AssertionError: assert 1 == -1
+E        +  where 1 = compare_instants('2026-12-11T12:00:08Z', '2026-12-11T12:00:08.000001Z')
+
+tests/test_f04_d60_r4_clock_discriminators.py:88: AssertionError</failure></testcase><testcase classname="tests.test_f04_d60_r4_clock_discriminators" name="test_CLOCK04_fractional_values_with_different_precision_compare_chronologically" time="0.000" /><testcase classname="tests.test_f04_d60_r4_clock_discriminators" name="test_CLOCK05_adjacent_second_ordering_remains_correct" time="0.000" /><testcase classname="tests.test_f04_d60_r4_clock_discriminators" name="test_CLOCK06_microsecond_rollover_from_999999_to_next_whole_second" time="0.001"><failure message="AssertionError: assert ['2026-12-31T...01T00:00:00Z'] == ['2026-12-31T...0:00.000001Z']&#10;  &#10;  At index 1 diff: '2027-01-01T00:00:00.000001Z' != '2027-01-01T00:00:00Z'&#10;  Use -v to get more diff">def test_CLOCK06_microsecond_rollover_from_999999_to_next_whole_second():
+        samples = [
+            '2026-12-31T23:59:59.999999Z',
+            '2027-01-01T00:00:00Z',
+            '2027-01-01T00:00:00.000001Z',
+        ]
+&gt;       assert sorted(reversed(samples), key=instant_sort_key) == samples
+E       AssertionError: assert ['2026-12-31T...01T00:00:00Z'] == ['2026-12-31T...0:00.000001Z']
+E         
+E         At index 1 diff: '2027-01-01T00:00:00.000001Z' != '2027-01-01T00:00:00Z'
+E         Use -v to get more diff
+
+tests/test_f04_d60_r4_clock_discriminators.py:113: AssertionError</failure></testcase><testcase classname="tests.test_f04_d60_r4_clock_discriminators" name="test_CLOCK07_internal_utc_plus_00_00_conversion_to_canonical_comparison_boundary" time="0.225"><failure message="AssertionError: assert '2026-12-11T12:00:08+00:00' == '2026-12-11T12:00:08Z'&#10;  &#10;  - 2026-12-11T12:00:08Z&#10;  ?                    ^&#10;  + 2026-12-11T12:00:08+00:00&#10;  ?                    ^^^^^^">tmp_path = PosixPath('/tmp/d60r4a_clk_base_EphPA7/pytest-of-user/pytest-0/test_CLOCK07_internal_utc_plus0')
+
+    def test_CLOCK07_internal_utc_plus_00_00_conversion_to_canonical_comparison_boundary(tmp_path):
+        whole_dt = datetime(2026, 12, 11, 12, 0, 8, tzinfo=timezone.utc)
+        pump, ledger, stop_sub, gw, _ = _build_whole_second_stop_world(tmp_path, now=whole_dt)
+        try:
+            cmd = gw.issue_command(submission=stop_sub).command
+            claim = f03_outbox.claim_specific(ledger, cmd.command_id, 1, owner_token='worker', now_utc=_z(whole_dt))
+            pump.record_stop_publication_intent(
+                ledger=ledger, submission=stop_sub, command_id=cmd.command_id,
+                attempt_no=1, owner_token='worker', now=whole_dt,
+            )
+            assert f03_outbox._reserve_for_send(ledger, claim, _z(whole_dt)).refusal is None
+            admission = pump.admit_reserved_stop_publication(
+                ledger=ledger, submission=stop_sub, command_id=cmd.command_id,
+                attempt_no=1, owner_token='worker', now=whole_dt,
+            )
+&gt;           assert admission['admitted_at_utc'] == '2026-12-11T12:00:08Z'
+E           AssertionError: assert '2026-12-11T12:00:08+00:00' == '2026-12-11T12:00:08Z'
+E             
+E             - 2026-12-11T12:00:08Z
+E             ?                    ^
+E             + 2026-12-11T12:00:08+00:00
+E             ?                    ^^^^^^
+
+tests/test_f04_d60_r4_clock_discriminators.py:133: AssertionError</failure></testcase><testcase classname="tests.test_f04_d60_r4_clock_discriminators" name="test_CLOCK08_noncanonical_or_invalid_wire_timestamps_refused[2026-12-11T12:00:08+00:00]" time="0.001"><failure message="Failed: DID NOT RAISE F03ContractError">bad = '2026-12-11T12:00:08+00:00'
+
+    @pytest.mark.parametrize('bad', [
+        '2026-12-11T12:00:08+00:00',
+        '2026-12-11T12:00:08',
+        '2026-12-11 12:00:08Z',
+        '2026-02-31T12:00:08Z',
+        '2026-13-01T12:00:08Z',
+        '2026-12-11T12:00:08.1234567Z',
+        12345,
+    ])
+    def test_CLOCK08_noncanonical_or_invalid_wire_timestamps_refused(bad):
+        with pytest.raises(F03ContractError):
+            require_utc_instant(bad, name='wire_ts')
+&gt;       with pytest.raises(F03ContractError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE F03ContractError
+
+tests/test_f04_d60_r4_clock_discriminators.py:157: Failed</failure></testcase><testcase classname="tests.test_f04_d60_r4_clock_discriminators" name="test_CLOCK08_noncanonical_or_invalid_wire_timestamps_refused[2026-12-11T12:00:08]" time="0.000"><failure message="Failed: DID NOT RAISE F03ContractError">bad = '2026-12-11T12:00:08'
+
+    @pytest.mark.parametrize('bad', [
+        '2026-12-11T12:00:08+00:00',
+        '2026-12-11T12:00:08',
+        '2026-12-11 12:00:08Z',
+        '2026-02-31T12:00:08Z',
+        '2026-13-01T12:00:08Z',
+        '2026-12-11T12:00:08.1234567Z',
+        12345,
+    ])
+    def test_CLOCK08_noncanonical_or_invalid_wire_timestamps_refused(bad):
+        with pytest.raises(F03ContractError):
+            require_utc_instant(bad, name='wire_ts')
+&gt;       with pytest.raises(F03ContractError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE F03ContractError
+
+tests/test_f04_d60_r4_clock_discriminators.py:157: Failed</failure></testcase><testcase classname="tests.test_f04_d60_r4_clock_discriminators" name="test_CLOCK08_noncanonical_or_invalid_wire_timestamps_refused[2026-12-11 12:00:08Z]" time="0.001"><failure message="Failed: DID NOT RAISE F03ContractError">bad = '2026-12-11 12:00:08Z'
+
+    @pytest.mark.parametrize('bad', [
+        '2026-12-11T12:00:08+00:00',
+        '2026-12-11T12:00:08',
+        '2026-12-11 12:00:08Z',
+        '2026-02-31T12:00:08Z',
+        '2026-13-01T12:00:08Z',
+        '2026-12-11T12:00:08.1234567Z',
+        12345,
+    ])
+    def test_CLOCK08_noncanonical_or_invalid_wire_timestamps_refused(bad):
+        with pytest.raises(F03ContractError):
+            require_utc_instant(bad, name='wire_ts')
+&gt;       with pytest.raises(F03ContractError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE F03ContractError
+
+tests/test_f04_d60_r4_clock_discriminators.py:157: Failed</failure></testcase><testcase classname="tests.test_f04_d60_r4_clock_discriminators" name="test_CLOCK08_noncanonical_or_invalid_wire_timestamps_refused[2026-02-31T12:00:08Z]" time="0.001"><failure message="Failed: DID NOT RAISE F03ContractError">bad = '2026-02-31T12:00:08Z'
+
+    @pytest.mark.parametrize('bad', [
+        '2026-12-11T12:00:08+00:00',
+        '2026-12-11T12:00:08',
+        '2026-12-11 12:00:08Z',
+        '2026-02-31T12:00:08Z',
+        '2026-13-01T12:00:08Z',
+        '2026-12-11T12:00:08.1234567Z',
+        12345,
+    ])
+    def test_CLOCK08_noncanonical_or_invalid_wire_timestamps_refused(bad):
+        with pytest.raises(F03ContractError):
+            require_utc_instant(bad, name='wire_ts')
+&gt;       with pytest.raises(F03ContractError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE F03ContractError
+
+tests/test_f04_d60_r4_clock_discriminators.py:157: Failed</failure></testcase><testcase classname="tests.test_f04_d60_r4_clock_discriminators" name="test_CLOCK08_noncanonical_or_invalid_wire_timestamps_refused[2026-13-01T12:00:08Z]" time="0.001"><failure message="Failed: DID NOT RAISE F03ContractError">bad = '2026-13-01T12:00:08Z'
+
+    @pytest.mark.parametrize('bad', [
+        '2026-12-11T12:00:08+00:00',
+        '2026-12-11T12:00:08',
+        '2026-12-11 12:00:08Z',
+        '2026-02-31T12:00:08Z',
+        '2026-13-01T12:00:08Z',
+        '2026-12-11T12:00:08.1234567Z',
+        12345,
+    ])
+    def test_CLOCK08_noncanonical_or_invalid_wire_timestamps_refused(bad):
+        with pytest.raises(F03ContractError):
+            require_utc_instant(bad, name='wire_ts')
+&gt;       with pytest.raises(F03ContractError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE F03ContractError
+
+tests/test_f04_d60_r4_clock_discriminators.py:157: Failed</failure></testcase><testcase classname="tests.test_f04_d60_r4_clock_discriminators" name="test_CLOCK08_noncanonical_or_invalid_wire_timestamps_refused[2026-12-11T12:00:08.1234567Z]" time="0.001"><failure message="Failed: DID NOT RAISE F03ContractError">bad = '2026-12-11T12:00:08.1234567Z'
+
+    @pytest.mark.parametrize('bad', [
+        '2026-12-11T12:00:08+00:00',
+        '2026-12-11T12:00:08',
+        '2026-12-11 12:00:08Z',
+        '2026-02-31T12:00:08Z',
+        '2026-13-01T12:00:08Z',
+        '2026-12-11T12:00:08.1234567Z',
+        12345,
+    ])
+    def test_CLOCK08_noncanonical_or_invalid_wire_timestamps_refused(bad):
+        with pytest.raises(F03ContractError):
+            require_utc_instant(bad, name='wire_ts')
+&gt;       with pytest.raises(F03ContractError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE F03ContractError
+
+tests/test_f04_d60_r4_clock_discriminators.py:157: Failed</failure></testcase><testcase classname="tests.test_f04_d60_r4_clock_discriminators" name="test_CLOCK08_noncanonical_or_invalid_wire_timestamps_refused[12345]" time="0.000"><failure message="AttributeError: 'int' object has no attribute 'partition'">bad = 12345
+
+    @pytest.mark.parametrize('bad', [
+        '2026-12-11T12:00:08+00:00',
+        '2026-12-11T12:00:08',
+        '2026-12-11 12:00:08Z',
+        '2026-02-31T12:00:08Z',
+        '2026-13-01T12:00:08Z',
+        '2026-12-11T12:00:08.1234567Z',
+        12345,
+    ])
+    def test_CLOCK08_noncanonical_or_invalid_wire_timestamps_refused(bad):
+        with pytest.raises(F03ContractError):
+            require_utc_instant(bad, name='wire_ts')
+        with pytest.raises(F03ContractError):
+&gt;           instant_sort_key(bad)  # type: ignore[arg-type]
+            ^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_f04_d60_r4_clock_discriminators.py:158: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = 12345
+
+    def instant_sort_key(value: str):
+        """Lexical key that agrees with chronological order for validated instants."""
+&gt;       body, _, frac = value.partition('.')
+                        ^^^^^^^^^^^^^^^
+E       AttributeError: 'int' object has no attribute 'partition'
+
+iot/f03_contracts.py:283: AttributeError</failure></testcase><testcase classname="tests.test_f04_d60_r4_clock_discriminators" name="test_CLOCK09_truly_regressed_instant_remains_refused" time="0.017" /><testcase classname="tests.test_f04_d60_r4_clock_discriminators" name="test_CLOCK10_genuine_later_instant_remains_admitted" time="0.017" /><testcase classname="tests.test_f04_d60_r4_clock_discriminators" name="test_CLOCK11_expiry_and_equal_instant_semantics_at_whole_fractional_boundaries" time="0.001"><failure message="AssertionError: assert 1 &lt; 0&#10; +  where 1 = compare_instants('2026-12-11T12:00:08Z', '2026-12-11T12:00:08.000001Z')">tmp_path = PosixPath('/tmp/d60r4a_clk_base_EphPA7/pytest-of-user/pytest-0/test_CLOCK11_expiry_and_equal_0')
+
+    def test_CLOCK11_expiry_and_equal_instant_semantics_at_whole_fractional_boundaries(tmp_path):
+        # At expires_at == 12:00:08.000001Z, now == 12:00:08Z is NOT expired (&lt; 0).
+&gt;       assert compare_instants('2026-12-11T12:00:08Z', '2026-12-11T12:00:08.000001Z') &lt; 0
+E       AssertionError: assert 1 &lt; 0
+E        +  where 1 = compare_instants('2026-12-11T12:00:08Z', '2026-12-11T12:00:08.000001Z')
+
+tests/test_f04_d60_r4_clock_discriminators.py:187: AssertionError</failure></testcase><testcase classname="tests.test_f04_d60_r4_clock_discriminators" name="test_CLOCK12_wrong_clock_cannot_authorize_stop_publish_or_debit_water" time="0.071" /></testsuite></testsuites>

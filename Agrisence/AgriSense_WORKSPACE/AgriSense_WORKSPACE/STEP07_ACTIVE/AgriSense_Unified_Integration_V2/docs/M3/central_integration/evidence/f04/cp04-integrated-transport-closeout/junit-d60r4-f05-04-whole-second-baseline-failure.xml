@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="2.854" timestamp="2026-12-16T17:00:56.683527+00:00" hostname="e2b.local"><testcase classname="d60r4a_repro_ReYxyq.test_repro_f05_04_whole_second" name="test_F05_04_whole_second_baseline" time="2.144"><failure message="AssertionError: {'outcome': 'refused', 'reason': 'stop_publication_gate_closed', 'wire': 'not_attempted', 'retry_eligible': False, ...}&#10;assert 'not_attempted' == 'transmitted'&#10;  &#10;  - transmitted&#10;  + not_attempted">tmp_path = PosixPath('/tmp/d60r4a_repro_ReYxyq/pytest-of-user/pytest-0/test_F05_04_whole_second_basel0')
+
+    def test_F05_04_whole_second_baseline(tmp_path):
+        orig_dv = mod._dual_verifier
+        orig_consume = PumpSimulation.consume_reserved_stop_publication
+        trace_log = []
+        def _wrap_consume(self, *args, **kwargs):
+            try:
+                return orig_consume(self, *args, **kwargs)
+            except Exception as exc:
+                trace_log.append(("CAUSE_AT_CONSUME", repr(exc), repr(kwargs.get("now")), traceback.format_exc()))
+                raise
+        def _wrap_dv(initial_now):
+            return orig_dv(mod.DAYTIME_START)
+        mod._dual_verifier = _wrap_dv
+        PumpSimulation.consume_reserved_stop_publication = _wrap_consume
+        try:
+&gt;           mod.test_F05_04_preflight_connected_pump_authenticated_measurement_and_accounting(
+                tmp_path, Path("/home/user/p1-broker-d60r4a/f04_identity_forward.so")
+            )
+
+/tmp/d60r4a_repro_ReYxyq/test_repro_f05_04_whole_second.py:21: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/tmp/d60r4a_repro_ReYxyq/pytest-of-user/pytest-0/test_F05_04_whole_second_basel0')
+f04_plugin_path = PosixPath('/home/user/p1-broker-d60r4a/f04_identity_forward.so')
+
+    def test_F05_04_preflight_connected_pump_authenticated_measurement_and_accounting(
+        tmp_path, f04_plugin_path
+    ):
+        """D60-R1 §5: Preflight-enforced connected pump STOP + authenticated wire-origin
+        operation_evidence + durable confirmed accounting + forged/replay/rollback/cleanup.
+    
+        Explicitly separates and verifies all 5 lifecycle boundaries without direct
+        ``pump.transition`` shortcuts for STOP or confirmation:
+          1. Command dispatch (``pump_run`` outbox claim + broker transmission).
+          2. Device execution (``DurablePumpReceiver`` + ``DeviceMqttReceiver`` + ``SimulationProtectionLoop``).
+          3. Connected STOP dispatch + STOP acknowledgement/result (leaves ``awaiting_confirmation``, 0 mL).
+          4. Authenticated wire-origin ``operation_evidence`` (forged payload refused; genuine measured 140.0 mL confirmed).
+          5. Durable confirmed accounting, exact MQTT replay refusal, restart conservation, rollback &amp; cleanup.
+        """
+        harness, run = _start_integrated_broker(tmp_path, f04_plugin_path)
+        broker_port = run.port
+        clock, verifier = _dual_verifier(DAYTIME_START.replace(microsecond=123456))
+        orig_mapping = verifier._mappings['device-one']
+        root = _enroll_main_and_cam(tmp_path, 'f05-04-f02')
+        ledger = L.admitted_ledger(tmp_path, name='f05-04-ledger')
+        record_f03_authority(ledger, device_id='dev-1', effective_at_utc=_iso(DAYTIME_START - timedelta(minutes=5)))
+    
+        store_path = tmp_path / 'f05-04-pump.sqlite3'
+        store = GreenhouseStore(store_path)
+        pump = PumpSimulation(store)
+        bindings = domains_for(pump_domain(service=pump, farm=FARM, plot=PLOT, water_source=_fresh_tank))
+    
+        prep = _prepare(ledger, pump, 'f05-04-run', now=clock.now_utc)
+        node = MainNodeSimulator(NODE, 'b1', 's1', binding_revision=1)
+        receiver = DurablePumpReceiver(
+            path=tmp_path / 'f05-04-device.sqlite', node=node,
+            resource_key=prep['resource_key'], create=True, synthetic_flow_ml_per_min=1200.0,
+        )
+        protection = SimulationProtectionLoop(receiver=receiver, node=node, clock=clock).start()
+        device = DeviceMqttReceiver(
+            node=node, receiver=receiver, host=run.host, port=run.port, supervisor=protection,
+            ca_cert=run.ca_cert, certfile=run.device_certs['d1'], keyfile=run.device_keys['d1'],
+            gateway_principal='f04-gateway', clock=clock,
+        )
+        device.start()
+        verifier._mappings['device-one'] = replace(
+            orig_mapping, synthetic_measurement_source=SyntheticMeasurementSource(receiver=receiver, node=node),
+        )
+    
+        tr = None
+        executor = SimulationExecutor(root, environment=BROKER_ENV, capacity=8)
+        try:
+            with executor:
+                tr, gw = _open_gw_up_transport(
+                    run, clock, verifier, executor=executor, ledger=ledger,
+                    client_id='f05-04-gw', domains=bindings,
+                )
+    
+                # 1) Command dispatch (pump_run)
+                cmd_run = gw.issue_command(
+                    submission=_submission(prep, request_id='f05-04-run',
+                                           expires_at=_iso(clock() + timedelta(hours=1)))
+                ).command
+                claim_run = f03_outbox.claim_specific(ledger, cmd_run.command_id, 1,
+                                                      owner_token='f05-04-worker', now_utc=clock.now_utc)
+                verdict_run = gw.dispatch_claimed(claim_run, owner_token='f05-04-worker')
+                assert verdict_run['wire'] == 'transmitted', verdict_run
+                link_run = f03_domain.DomainLinkStore(ledger).get(cmd_run.command_id)
+                assert link_run is not None and link_run.resolved
+                assert pump.accounting_for_resource(prep['resource_key'], now=clock())['delivered_today_ml'] == 0
+    
+                # 2) Device execution (pump_run) + wire ACK &amp; RESULT
+                clock.advance(1)
+                exec_run = device.process_one(timeout=8)
+                assert exec_run and receiver.snapshot(node, now=clock())['state'] == 'running'
+                receipts_run = []
+                for _ in range(2):
+                    delivery = tr.receive(timeout_s=8)
+                    assert delivery is not None
+                    receipts_run.append(gw.admit_receipt(delivery, source_id='f05-04-run'))
+                assert [r['outcome'] for r in receipts_run] == ['acknowledged', 'recorded'], receipts_run
+                assert receipts_run[0]['domain_reconciled'] is False
+                assert receipts_run[1]['domain_reconciliation'] == 'result_running'
+                running_op = pump.get(prep['operation_id'], now=clock())
+                assert running_op['status'] == 'simulated_running'
+                assert pump.accounting_for_resource(prep['resource_key'], now=clock())['delivered_today_ml'] == 0
+    
+                # 3) Connected STOP dispatch + STOP ACK/RESULT (never auto-confirms water delivery)
+                clock.advance(7)
+                stop_sub = replace(
+                    _submission(prep, request_id='f05-04-stop', expires_at=_iso(clock() + timedelta(seconds=60))),
+                    intent='pump_stop',
+                    operation=OperationIdentity(running_op['operation_id'], running_op['version']),
+                    parameters={
+                        'stop_operation_id': running_op['operation_id'],
+                        'stop_operation_version': running_op['version'],
+                        'stop_run_command_id': cmd_run.command_id,
+                        'stop_target_event_id': link_run.event_id,
+                    },
+                )
+                cmd_stop = gw.issue_command(submission=stop_sub).command
+                assert cmd_stop.command_id != cmd_run.command_id
+                claim_stop = f03_outbox.claim_specific(ledger, cmd_stop.command_id, 1,
+                                                       owner_token='f05-04-stop-worker', now_utc=clock.now_utc)
+                verdict_stop = gw.dispatch_claimed(claim_stop, owner_token='f05-04-stop-worker')
+&gt;               assert verdict_stop['wire'] == 'transmitted', verdict_stop
+E               AssertionError: {'outcome': 'refused', 'reason': 'stop_publication_gate_closed', 'wire': 'not_attempted', 'retry_eligible': False, ...}
+E               assert 'not_attempted' == 'transmitted'
+E                 
+E                 - transmitted
+E                 + not_attempted
+
+tests/test_f05_d60_integrated_campaign.py:835: AssertionError</failure></testcase></testsuite></testsuites>
