@@ -1651,7 +1651,7 @@
     },
     {
       "batch_id": "F04_ORD_09",
-      "status": "COMPLETED_WITH_NONPASS",
+      "status": "PASSED",
       "launcher": "p1_pytest_broker",
       "junit_file": "junit-d60r2-f04-ord-09.xml",
       "files": [
@@ -1664,7 +1664,7 @@
         "test_f04_ttl01.py",
         "test_f04_window_connected.py"
       ],
-      "returncode": 1,
+      "returncode": 0,
       "runtime_fingerprint": "776c08005688841cf93d44dd8f023c27db8e0e01abf171eac6e1743ff35564ec",
       "a06_binding_blob": "3c8556432e2c53204e13bd2c51703f34aab7b8da",
       "command": [
@@ -1696,13 +1696,13 @@
         "tests/test_f04_ttl01.py": "ae54d657c7e3f615d5cc4c90f0396d6313100057589a4dd9f328bd517f781fff",
         "tests/test_f04_window_connected.py": "06c6fd59ddd410a5525ac6176a739df402fbe19f80eeca773915a9b58b61156d"
       },
-      "junit_bytes": 17543,
-      "junit_sha256": "69dc6dfe9019efaf18f2535c2cbf811d02b19f825a289245c4eaf507ef62b422",
+      "junit_bytes": 11950,
+      "junit_sha256": "d16c87473c63b011915c0397eb2ff213873e993d0caf040276d689e66a1bb85e",
       "counts": {
         "tests": 90,
-        "passed": 88,
+        "passed": 90,
         "failures": 0,
-        "errors": 2,
+        "errors": 0,
         "skipped": 0
       },
       "collected_nodes": [
@@ -1797,18 +1797,7 @@
         "tests.test_f04_window_connected::test_C03_4_a_window_result_reports_synthetic_position_honestly",
         "tests.test_f04_window_connected::test_C03_5_an_expired_window_command_is_refused_before_any_send"
       ],
-      "nonpass_details": [
-        {
-          "node": "tests.test_f04_window_connected::test_C03_4_a_window_result_reports_synthetic_position_honestly",
-          "kind": "error",
-          "message": "failed on setup with \"iot.f04_tls.TlsPolicyRefused: openssl command failed (/home/user/p1-runtime-d60r2/deps/bin/openssl ...): genrsa: Can't open \"gateway.key\" for writing, No such file or directory\""
-        },
-        {
-          "node": "tests.test_f04_window_connected::test_C03_5_an_expired_window_command_is_refused_before_any_send",
-          "kind": "error",
-          "message": "failed on setup with \"FileNotFoundError: [Errno 2] No such file or directory: '/tmp/d60r3_F04_ORD_09_ti0ki8sx/pytest-of-user/pytest-0'\""
-        }
-      ]
+      "nonpass_details": []
     },
     {
       "batch_id": "NON_F04_DB_ISOLATION",
