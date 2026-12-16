@@ -145,7 +145,11 @@ def _read_operation(binding, operation_id: str, *, now=None):
         return service.project_operation(
             operation_id, farm=binding['farm'], plot=binding['plot'],
             window=binding['window'], now=now)
-    return service.get(operation_id)
+    if now is None:
+        raise DomainReconciliationRefused(
+            'read_operation', 'authoritative_clock_required',
+            'authoritative application clock `now` is required for domain reads')
+    return service.get(operation_id, now=now)
 
 
 def _as_dt(value):
@@ -1373,6 +1377,27 @@ def reconcile_pump(*, link, kind, outcome, event_id, binding, now_utc,
 
     # outcome == 'completed'
     if status in ('confirmed', 'failed', 'cancelled'):
+        if status == 'failed':
+            execution_duration_s = _as_positive_seconds(binding.get('execution_duration_s'))
+            try:
+                authorized_runtime = float(service._authorized_runtime_from_snapshot(operation))
+            except Exception:                         # noqa: BLE001
+                authorized_runtime = None
+            events = operation.get('events') or []
+            last_ev = events[-1] if events else {}
+            if (execution_duration_s is not None and authorized_runtime is not None
+                    and execution_duration_s > authorized_runtime
+                    and last_ev.get('from_state') == 'simulated_running'
+                    and 'runtime_exceeded' in str(last_ev.get('reason', ''))):
+                return {'domain_advanced': False,
+                        'axis': 'measured_run_exceeded_authorization',
+                        'status': status,
+                        'device_outcome': outcome,
+                        'execution_duration_s': execution_duration_s,
+                        'authorized_runtime_s': authorized_runtime,
+                        'reason': 'the DEVICE reported a run longer than the operation was '
+                                  'authorized for; the operation is already terminal failed '
+                                  'on runtime_exceeded at authoritative time'}
         return {'domain_advanced': False, 'axis': 'already_terminal', 'status': status,
                 'device_outcome': outcome}
 
@@ -1453,7 +1478,7 @@ def reconcile_pump(*, link, kind, outcome, event_id, binding, now_utc,
     try:
         authorized_runtime = float(
             service._authorized_runtime_from_snapshot(
-                service.get(link.operation_id)))
+                service.get(link.operation_id, now=now_dt)))
     except Exception:                                 # noqa: BLE001
         authorized_runtime = None
 

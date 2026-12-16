@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="3" skipped="0" tests="4" time="12.877" timestamp="2026-12-15T23:20:15.615521+00:00" hostname="e2b.local"><testcase classname="tests.test_f04_d60_pump_clock_consistency" name="test_D60_clock_divergence_valid_pump_not_prematurely_expired" time="3.162"><failure message="AssertionError: {'outcome': 'acknowledged', 'stage': None, 'reason': '', 'applied': {'receipt_id': 'ack:99ab9be43e9147f0c4d452b1ad43fd8f6101e0d017646dafe9071ed7d8b96615', 'kind': 'ack', 'outcome': 'applied', 'reason': 'ACKNOWLEDGED', ...}, ...}&#10;assert 'failed' == 'command_created'&#10;  &#10;  - command_created&#10;  + failed">trusted_broker_world = {'run': BrokerRun(port=59417, host='127.0.0.1', ca_cert='/tmp/pytest-of-user/pytest-67/test_D60_clock_divergence_vali0...test-67/test_D60_clock_divergence_vali0/broker-trusted'), 'devices': [('d1', 'device-one'), ('d2', 'device-two')], ...}
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-67/test_D60_clock_divergence_vali0')
+
+    def test_D60_clock_divergence_valid_pump_not_prematurely_expired(trusted_broker_world, tmp_path):
+        """On a past daytime clock (2026-12-11T12:00:00Z), valid pump ops within 300s must NOT fail."""
+        t0 = datetime(2026, 12, 11, 12, 0, 0, tzinfo=timezone.utc)
+        clock_box = [t0]
+        transport, dev, executor, ledger, service, bindings, gateway = _setup_world(
+            trusted_broker_world, tmp_path, t0=t0, clock_box=clock_box)
+        try:
+            cmd, sha, op_id = _issue_and_send(
+                gateway, ledger, service, request_id='req-d60-div-1', t0=t0)
+    
+            t_ack = t0 + timedelta(seconds=10)
+            clock_box[0] = t_ack
+            res_ack = _publish_and_admit(
+                gateway, transport, dev, command=cmd, sha=sha, kind='ack',
+                event_id='evt-d60-ack-1', seq=1,
+                body={'status': 'received'},
+                sent_at=_iso(t_ack),
+            )
+&gt;           assert res_ack.get('domain_status') == 'command_created', res_ack
+E           AssertionError: {'outcome': 'acknowledged', 'stage': None, 'reason': '', 'applied': {'receipt_id': 'ack:99ab9be43e9147f0c4d452b1ad43fd8f6101e0d017646dafe9071ed7d8b96615', 'kind': 'ack', 'outcome': 'applied', 'reason': 'ACKNOWLEDGED', ...}, ...}
+E           assert 'failed' == 'command_created'
+E             
+E             - command_created
+E             + failed
+
+tests/test_f04_d60_pump_clock_consistency.py:171: AssertionError</failure></testcase><testcase classname="tests.test_f04_d60_pump_clock_consistency" name="test_D60_genuinely_expired_pump_still_fails_closed" time="3.219" /><testcase classname="tests.test_f04_d60_pump_clock_consistency" name="test_D60_device_timestamp_not_clock_authority" time="3.076"><failure message="AssertionError: {'outcome': 'acknowledged', 'stage': None, 'reason': '', 'applied': {'receipt_id': 'ack:e183f6ed0c698ed534f6dbba36857d1ed64c5730ac8d3ed4efbb413431005674', 'kind': 'ack', 'outcome': 'applied', 'reason': 'ACKNOWLEDGED', ...}, ...}&#10;assert 'failed' == 'command_created'&#10;  &#10;  - command_created&#10;  + failed">trusted_broker_world = {'run': BrokerRun(port=41927, host='127.0.0.1', ca_cert='/tmp/pytest-of-user/pytest-67/test_D60_device_timestamp_not_0...test-67/test_D60_device_timestamp_not_0/broker-trusted'), 'devices': [('d1', 'device-one'), ('d2', 'device-two')], ...}
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-67/test_D60_device_timestamp_not_0')
+
+    def test_D60_device_timestamp_not_clock_authority(trusted_broker_world, tmp_path):
+        """Device-supplied observed_at (+24h) must NOT become authority for application clock selection."""
+        t0 = datetime(2026, 12, 11, 12, 0, 0, tzinfo=timezone.utc)
+        clock_box = [t0]
+        transport, dev, executor, ledger, service, bindings, gateway = _setup_world(
+            trusted_broker_world, tmp_path, t0=t0, clock_box=clock_box)
+        try:
+            cmd, sha, op_id = _issue_and_send(
+                gateway, ledger, service, request_id='req-d60-dev-1', t0=t0)
+    
+            t_app = t0 + timedelta(seconds=10)
+            t_device_future = t0 + timedelta(hours=24)
+            clock_box[0] = t_app
+            res_ack = _publish_and_admit(
+                gateway, transport, dev, command=cmd, sha=sha, kind='ack',
+                event_id='evt-d60-dev-ack', seq=1,
+                body={'status': 'received'},
+                sent_at=_iso(t_device_future),
+            )
+            # Application clock is t0 + 10s (NOT device sent_at t0 + 24h), so operation must NOT expire.
+&gt;           assert res_ack.get('domain_status') == 'command_created', res_ack
+E           AssertionError: {'outcome': 'acknowledged', 'stage': None, 'reason': '', 'applied': {'receipt_id': 'ack:e183f6ed0c698ed534f6dbba36857d1ed64c5730ac8d3ed4efbb413431005674', 'kind': 'ack', 'outcome': 'applied', 'reason': 'ACKNOWLEDGED', ...}, ...}
+E           assert 'failed' == 'command_created'
+E             
+E             - command_created
+E             + failed
+
+tests/test_f04_d60_pump_clock_consistency.py:239: AssertionError</failure></testcase><testcase classname="tests.test_f04_d60_pump_clock_consistency" name="test_D60_pump_accounting_and_replay_conservation_under_clock_fix" time="3.157"><failure message="AssertionError: {'outcome': 'recorded', 'stage': None, 'reason': '', 'applied': {'receipt_id': 'result:f27f46c9fe29c40e0381bbe0312e3249ac93ea1a9f50a59335f7879f2fc4ba52', 'kind': 'result', 'outcome': 'applied', 'reason': 'REPORTED_UNKNOWN', ...}, ...}&#10;assert 'failed' == 'simulated_running'&#10;  &#10;  - simulated_running&#10;  + failed">trusted_broker_world = {'run': BrokerRun(port=44747, host='127.0.0.1', ca_cert='/tmp/pytest-of-user/pytest-67/test_D60_pump_accounting_and_r0...test-67/test_D60_pump_accounting_and_r0/broker-trusted'), 'devices': [('d1', 'device-one'), ('d2', 'device-two')], ...}
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-67/test_D60_pump_accounting_and_r0')
+
+    def test_D60_pump_accounting_and_replay_conservation_under_clock_fix(trusted_broker_world, tmp_path):
+        """Confirm exact accounting (140/1) and replay idempotency under divergent past scenario clock."""
+        t0 = datetime(2026, 12, 11, 12, 0, 0, tzinfo=timezone.utc)
+        clock_box = [t0]
+        transport, dev, executor, ledger, service, bindings, gateway = _setup_world(
+            trusted_broker_world, tmp_path, t0=t0, clock_box=clock_box)
+        try:
+            cmd_run, sha_run, op_id = _issue_and_send(
+                gateway, ledger, service, request_id='req-d60-acct-run', t0=t0)
+    
+            t_run = t0 + timedelta(seconds=15)
+            clock_box[0] = t_run
+            res_run = _publish_and_admit(
+                gateway, transport, dev, command=cmd_run, sha=sha_run, kind='result',
+                event_id='evt-d60-acct-run', seq=1,
+                body=_pump_result_body(command=cmd_run, sha=sha_run, observed_at=_iso(t_run)),
+                sent_at=_iso(t_run),
+            )
+&gt;           assert res_run.get('domain_status') == 'simulated_running', res_run
+E           AssertionError: {'outcome': 'recorded', 'stage': None, 'reason': '', 'applied': {'receipt_id': 'result:f27f46c9fe29c40e0381bbe0312e3249ac93ea1a9f50a59335f7879f2fc4ba52', 'kind': 'result', 'outcome': 'applied', 'reason': 'REPORTED_UNKNOWN', ...}, ...}
+E           assert 'failed' == 'simulated_running'
+E             
+E             - simulated_running
+E             + failed
+
+tests/test_f04_d60_pump_clock_consistency.py:266: AssertionError</failure></testcase></testsuite></testsuites>
