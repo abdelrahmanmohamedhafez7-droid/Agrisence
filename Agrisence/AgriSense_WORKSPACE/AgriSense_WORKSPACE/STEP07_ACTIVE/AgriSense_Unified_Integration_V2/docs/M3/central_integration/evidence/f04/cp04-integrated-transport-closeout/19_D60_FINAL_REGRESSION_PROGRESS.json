@@ -185,7 +185,7 @@
       "batch_id": "F04_HEAVY_NORMAL_RECEIVER_RECONCILE",
       "status": "COMPLETED_WITH_NONPASS",
       "launcher": "p1_pytest_broker",
-      "junit_file": "junit-d60r2-f04-normal-receiver-reconcile.xml",
+      "junit_file": "junit-d60r3-f04-normal-receiver-reconcile-r2.xml",
       "files": [
         "test_f04_normal_receiver_reconcile.py"
       ],
@@ -200,7 +200,7 @@
         "-o",
         "cache_dir=/tmp/pytest_cache_d60r3",
         "tests/test_f04_normal_receiver_reconcile.py",
-        "--junitxml=/tmp/d57-exec-wt/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f04/cp04-integrated-transport-closeout/junit-d60r2-f04-normal-receiver-reconcile.xml",
+        "--junitxml=/tmp/d57-exec-wt/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f04/cp04-integrated-transport-closeout/junit-d60r3-f04-normal-receiver-reconcile-r2.xml",
         "-q",
         "--tb=short"
       ],
@@ -208,7 +208,7 @@
         "tests/test_f04_normal_receiver_reconcile.py": "ea803cdb30f9cb7a6bd6b5d8fb6999b0ba184d3b3d4f7c18737f3f520a6ee6c2"
       },
       "junit_bytes": 38437,
-      "junit_sha256": "a167f1fb58101076249c63d2816d74dbed71b3cd3626ab05465a2c3f950df649",
+      "junit_sha256": "91c3c74cb70de5864f581b13443ac2bb05e495b3a55bc83a792132f0c3721d65",
       "counts": {
         "tests": 33,
         "passed": 0,
@@ -417,7 +417,20 @@
           "kind": "failure",
           "message": "scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly."
         }
-      ]
+      ],
+      "initial_env_failure_junit": {
+        "file": "junit-d60r2-f04-normal-receiver-reconcile.xml",
+        "bytes": 38437,
+        "sha256": "a167f1fb58101076249c63d2816d74dbed71b3cd3626ab05465a2c3f950df649",
+        "counts": {
+          "tests": 33,
+          "passed": 0,
+          "failures": 33,
+          "errors": 0,
+          "skipped": 0
+        },
+        "reason": "PATH lacked /home/user/p1-broker-d60r2/mosquitto-2.0.23/src for BrokerHarness default mosquitto lookup"
+      }
     },
     {
       "batch_id": "F04_HEAVY_D52_DURABLE_COUPLED_RECOVERY",

@@ -1,0 +1,298 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="33" skipped="0" tests="33" time="1.846" timestamp="2026-12-16T14:13:45.011688+00:00" hostname="e2b.local"><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_normal_run_receiver_result_reconciles_original_owner" time="0.003"><failure message="scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly.">tests/test_f04_normal_receiver_reconcile.py:1003: in test_normal_run_receiver_result_reconciles_original_owner
+    _normal_run(tmp_path, f04_plugin_path, qualified=True, measurement=True)
+tests/test_f04_normal_receiver_reconcile.py:16: in _normal_run
+    harness=BrokerHarness(directory=tmp_path/'broker',devices=[('d1','device-one')],
+scripts/f04_broker/broker_harness.py:149: in __init__
+    self._mosquitto = find_mosquitto(mosquitto)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/f04_broker/broker_harness.py:65: in find_mosquitto
+    raise BrokerStartFailed(
+E   scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly.</failure></testcase><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_normal_run_stop_without_credential_correspondence_remains_closed" time="0.001"><failure message="scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly.">tests/test_f04_normal_receiver_reconcile.py:1007: in test_normal_run_stop_without_credential_correspondence_remains_closed
+    _normal_run(tmp_path, f04_plugin_path, qualified=False)
+tests/test_f04_normal_receiver_reconcile.py:16: in _normal_run
+    harness=BrokerHarness(directory=tmp_path/'broker',devices=[('d1','device-one')],
+scripts/f04_broker/broker_harness.py:149: in __init__
+    self._mosquitto = find_mosquitto(mosquitto)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/f04_broker/broker_harness.py:65: in find_mosquitto
+    raise BrokerStartFailed(
+E   scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly.</failure></testcase><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_normal_stop_revoked_f02_session_cannot_publish" time="0.001"><failure message="scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly.">tests/test_f04_normal_receiver_reconcile.py:1011: in test_normal_stop_revoked_f02_session_cannot_publish
+    _normal_run(tmp_path, f04_plugin_path, qualified=True, revoke=True)
+tests/test_f04_normal_receiver_reconcile.py:16: in _normal_run
+    harness=BrokerHarness(directory=tmp_path/'broker',devices=[('d1','device-one')],
+scripts/f04_broker/broker_harness.py:149: in __init__
+    self._mosquitto = find_mosquitto(mosquitto)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/f04_broker/broker_harness.py:65: in find_mosquitto
+    raise BrokerStartFailed(
+E   scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly.</failure></testcase><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_normal_stop_admission_cannot_be_consumed_twice" time="0.001"><failure message="scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly.">tests/test_f04_normal_receiver_reconcile.py:1015: in test_normal_stop_admission_cannot_be_consumed_twice
+    _normal_run(tmp_path, f04_plugin_path, qualified=True, replay_check=True)
+tests/test_f04_normal_receiver_reconcile.py:16: in _normal_run
+    harness=BrokerHarness(directory=tmp_path/'broker',devices=[('d1','device-one')],
+scripts/f04_broker/broker_harness.py:149: in __init__
+    self._mosquitto = find_mosquitto(mosquitto)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/f04_broker/broker_harness.py:65: in find_mosquitto
+    raise BrokerStartFailed(
+E   scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly.</failure></testcase><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_normal_stop_superseded_f03_authority_after_admission_cannot_publish" time="0.001"><failure message="scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly.">tests/test_f04_normal_receiver_reconcile.py:1019: in test_normal_stop_superseded_f03_authority_after_admission_cannot_publish
+    _normal_run(tmp_path, f04_plugin_path, qualified=True, stale=True)
+tests/test_f04_normal_receiver_reconcile.py:16: in _normal_run
+    harness=BrokerHarness(directory=tmp_path/'broker',devices=[('d1','device-one')],
+scripts/f04_broker/broker_harness.py:149: in __init__
+    self._mosquitto = find_mosquitto(mosquitto)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/f04_broker/broker_harness.py:65: in find_mosquitto
+    raise BrokerStartFailed(
+E   scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly.</failure></testcase><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_normal_stop_clock_regression_after_admission_cannot_publish" time="0.001"><failure message="scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly.">tests/test_f04_normal_receiver_reconcile.py:1023: in test_normal_stop_clock_regression_after_admission_cannot_publish
+    _normal_run(tmp_path, f04_plugin_path, qualified=True, regress=True)
+tests/test_f04_normal_receiver_reconcile.py:16: in _normal_run
+    harness=BrokerHarness(directory=tmp_path/'broker',devices=[('d1','device-one')],
+scripts/f04_broker/broker_harness.py:149: in __init__
+    self._mosquitto = find_mosquitto(mosquitto)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/f04_broker/broker_harness.py:65: in find_mosquitto
+    raise BrokerStartFailed(
+E   scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly.</failure></testcase><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_normal_stop_expired_at_handoff_cannot_publish" time="0.001"><failure message="scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly.">tests/test_f04_normal_receiver_reconcile.py:1027: in test_normal_stop_expired_at_handoff_cannot_publish
+    _normal_run(tmp_path, f04_plugin_path, qualified=True, expire=True)
+tests/test_f04_normal_receiver_reconcile.py:16: in _normal_run
+    harness=BrokerHarness(directory=tmp_path/'broker',devices=[('d1','device-one')],
+scripts/f04_broker/broker_harness.py:149: in __init__
+    self._mosquitto = find_mosquitto(mosquitto)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/f04_broker/broker_harness.py:65: in find_mosquitto
+    raise BrokerStartFailed(
+E   scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly.</failure></testcase><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_normal_stop_owner_failure_after_admission_cannot_publish" time="0.001"><failure message="scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly.">tests/test_f04_normal_receiver_reconcile.py:1031: in test_normal_stop_owner_failure_after_admission_cannot_publish
+    _normal_run(tmp_path, f04_plugin_path, qualified=True, owner_fail=True)
+tests/test_f04_normal_receiver_reconcile.py:16: in _normal_run
+    harness=BrokerHarness(directory=tmp_path/'broker',devices=[('d1','device-one')],
+scripts/f04_broker/broker_harness.py:149: in __init__
+    self._mosquitto = find_mosquitto(mosquitto)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/f04_broker/broker_harness.py:65: in find_mosquitto
+    raise BrokerStartFailed(
+E   scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly.</failure></testcase><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_revocation_between_consumption_and_handoff" time="0.001"><failure message="scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly.">tests/test_f04_normal_receiver_reconcile.py:1035: in test_revocation_between_consumption_and_handoff
+    _normal_run(tmp_path, f04_plugin_path, qualified=True, ordering_probe=True)
+tests/test_f04_normal_receiver_reconcile.py:16: in _normal_run
+    harness=BrokerHarness(directory=tmp_path/'broker',devices=[('d1','device-one')],
+scripts/f04_broker/broker_harness.py:149: in __init__
+    self._mosquitto = find_mosquitto(mosquitto)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/f04_broker/broker_harness.py:65: in find_mosquitto
+    raise BrokerStartFailed(
+E   scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly.</failure></testcase><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_handoff_releases_authority_lease_before_puback" time="0.001"><failure message="scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly.">tests/test_f04_normal_receiver_reconcile.py:1039: in test_handoff_releases_authority_lease_before_puback
+    _normal_run(tmp_path, f04_plugin_path, qualified=True, inflight_probe=True)
+tests/test_f04_normal_receiver_reconcile.py:16: in _normal_run
+    harness=BrokerHarness(directory=tmp_path/'broker',devices=[('d1','device-one')],
+scripts/f04_broker/broker_harness.py:149: in __init__
+    self._mosquitto = find_mosquitto(mosquitto)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/f04_broker/broker_harness.py:65: in find_mosquitto
+    raise BrokerStartFailed(
+E   scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly.</failure></testcase><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_owner_failure_after_consumption_before_handoff_refuses" time="0.001"><failure message="scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly.">tests/test_f04_normal_receiver_reconcile.py:1043: in test_owner_failure_after_consumption_before_handoff_refuses
+    _normal_run(tmp_path, f04_plugin_path, qualified=True, late_owner_probe=True)
+tests/test_f04_normal_receiver_reconcile.py:16: in _normal_run
+    harness=BrokerHarness(directory=tmp_path/'broker',devices=[('d1','device-one')],
+scripts/f04_broker/broker_harness.py:149: in __init__
+    self._mosquitto = find_mosquitto(mosquitto)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/f04_broker/broker_harness.py:65: in find_mosquitto
+    raise BrokerStartFailed(
+E   scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly.</failure></testcase><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_stop_receipt_provenance_interrupted_never_upgrades_on_replay" time="0.001"><failure message="scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly.">tests/test_f04_normal_receiver_reconcile.py:1047: in test_stop_receipt_provenance_interrupted_never_upgrades_on_replay
+    _normal_run(tmp_path,f04_plugin_path,qualified=True,provenance_fault=True)
+tests/test_f04_normal_receiver_reconcile.py:16: in _normal_run
+    harness=BrokerHarness(directory=tmp_path/'broker',devices=[('d1','device-one')],
+scripts/f04_broker/broker_harness.py:149: in __init__
+    self._mosquitto = find_mosquitto(mosquitto)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/f04_broker/broker_harness.py:65: in find_mosquitto
+    raise BrokerStartFailed(
+E   scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly.</failure></testcase><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_stop_receipt_wrong_enrolled_credential_refused" time="0.001"><failure message="scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly.">tests/test_f04_normal_receiver_reconcile.py:1051: in test_stop_receipt_wrong_enrolled_credential_refused
+    _normal_run(tmp_path,f04_plugin_path,qualified=True,credential_mismatch=True)
+tests/test_f04_normal_receiver_reconcile.py:16: in _normal_run
+    harness=BrokerHarness(directory=tmp_path/'broker',devices=[('d1','device-one')],
+scripts/f04_broker/broker_harness.py:149: in __init__
+    self._mosquitto = find_mosquitto(mosquitto)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/f04_broker/broker_harness.py:65: in find_mosquitto
+    raise BrokerStartFailed(
+E   scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly.</failure></testcase><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_stop_observation_recovers_after_owner_interruption" time="0.001"><failure message="scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly.">tests/test_f04_normal_receiver_reconcile.py:1055: in test_stop_observation_recovers_after_owner_interruption
+    _normal_run(tmp_path,f04_plugin_path,qualified=True,transition_fault=True)
+tests/test_f04_normal_receiver_reconcile.py:16: in _normal_run
+    harness=BrokerHarness(directory=tmp_path/'broker',devices=[('d1','device-one')],
+scripts/f04_broker/broker_harness.py:149: in __init__
+    self._mosquitto = find_mosquitto(mosquitto)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/f04_broker/broker_harness.py:65: in find_mosquitto
+    raise BrokerStartFailed(
+E   scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly.</failure></testcase><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_late_stop_observation_never_overrides_owner_failure" time="0.001"><failure message="scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly.">tests/test_f04_normal_receiver_reconcile.py:1059: in test_late_stop_observation_never_overrides_owner_failure
+    _normal_run(tmp_path,f04_plugin_path,qualified=True,late_failure=True)
+tests/test_f04_normal_receiver_reconcile.py:16: in _normal_run
+    harness=BrokerHarness(directory=tmp_path/'broker',devices=[('d1','device-one')],
+scripts/f04_broker/broker_harness.py:149: in __init__
+    self._mosquitto = find_mosquitto(mosquitto)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/f04_broker/broker_harness.py:65: in find_mosquitto
+    raise BrokerStartFailed(
+E   scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly.</failure></testcase><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_wrong_credential_still_cannot_observe_when_gateway_predicate_removed" time="0.001"><failure message="scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly.">tests/test_f04_normal_receiver_reconcile.py:1063: in test_wrong_credential_still_cannot_observe_when_gateway_predicate_removed
+    _normal_run(tmp_path,f04_plugin_path,qualified=True,credential_mismatch=True,enrollment_bypass=True)
+tests/test_f04_normal_receiver_reconcile.py:16: in _normal_run
+    harness=BrokerHarness(directory=tmp_path/'broker',devices=[('d1','device-one')],
+scripts/f04_broker/broker_harness.py:149: in __init__
+    self._mosquitto = find_mosquitto(mosquitto)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/f04_broker/broker_harness.py:65: in find_mosquitto
+    raise BrokerStartFailed(
+E   scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly.</failure></testcase><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_stop_receipt_wrong_credential_version_refused" time="0.001"><failure message="scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly.">tests/test_f04_normal_receiver_reconcile.py:1067: in test_stop_receipt_wrong_credential_version_refused
+    _normal_run(tmp_path,f04_plugin_path,qualified=True,version_mismatch=True)
+tests/test_f04_normal_receiver_reconcile.py:16: in _normal_run
+    harness=BrokerHarness(directory=tmp_path/'broker',devices=[('d1','device-one')],
+scripts/f04_broker/broker_harness.py:149: in __init__
+    self._mosquitto = find_mosquitto(mosquitto)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/f04_broker/broker_harness.py:65: in find_mosquitto
+    raise BrokerStartFailed(
+E   scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly.</failure></testcase><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_rehashed_wrong_credential_provenance_refused_on_recovery" time="0.001"><failure message="scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly.">tests/test_f04_normal_receiver_reconcile.py:1071: in test_rehashed_wrong_credential_provenance_refused_on_recovery
+    _normal_run(tmp_path,f04_plugin_path,qualified=True,transition_fault=True,tamper_proof=True)
+tests/test_f04_normal_receiver_reconcile.py:16: in _normal_run
+    harness=BrokerHarness(directory=tmp_path/'broker',devices=[('d1','device-one')],
+scripts/f04_broker/broker_harness.py:149: in __init__
+    self._mosquitto = find_mosquitto(mosquitto)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/f04_broker/broker_harness.py:65: in find_mosquitto
+    raise BrokerStartFailed(
+E   scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly.</failure></testcase><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_recovery_discovers_stop_receipt_before_link_creation" time="0.001"><failure message="scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly.">tests/test_f04_normal_receiver_reconcile.py:1075: in test_recovery_discovers_stop_receipt_before_link_creation
+    _normal_run(tmp_path,f04_plugin_path,qualified=True,correlation_fault=True)
+tests/test_f04_normal_receiver_reconcile.py:16: in _normal_run
+    harness=BrokerHarness(directory=tmp_path/'broker',devices=[('d1','device-one')],
+scripts/f04_broker/broker_harness.py:149: in __init__
+    self._mosquitto = find_mosquitto(mosquitto)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/f04_broker/broker_harness.py:65: in find_mosquitto
+    raise BrokerStartFailed(
+E   scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly.</failure></testcase><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_measurement_missing_provenance_never_upgrades" time="0.001"><failure message="scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly.">tests/test_f04_normal_receiver_reconcile.py:1079: in test_measurement_missing_provenance_never_upgrades
+    _normal_run(tmp_path,f04_plugin_path,qualified=True,measurement=True,measurement_incomplete=True)
+tests/test_f04_normal_receiver_reconcile.py:16: in _normal_run
+    harness=BrokerHarness(directory=tmp_path/'broker',devices=[('d1','device-one')],
+scripts/f04_broker/broker_harness.py:149: in __init__
+    self._mosquitto = find_mosquitto(mosquitto)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/f04_broker/broker_harness.py:65: in find_mosquitto
+    raise BrokerStartFailed(
+E   scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly.</failure></testcase><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_measurement_recovery_before_confirmation" time="0.001"><failure message="scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly.">tests/test_f04_normal_receiver_reconcile.py:1083: in test_measurement_recovery_before_confirmation
+    _normal_run(tmp_path,f04_plugin_path,qualified=True,measurement=True,confirm_fault='before')
+tests/test_f04_normal_receiver_reconcile.py:16: in _normal_run
+    harness=BrokerHarness(directory=tmp_path/'broker',devices=[('d1','device-one')],
+scripts/f04_broker/broker_harness.py:149: in __init__
+    self._mosquitto = find_mosquitto(mosquitto)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/f04_broker/broker_harness.py:65: in find_mosquitto
+    raise BrokerStartFailed(
+E   scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly.</failure></testcase><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_measurement_recovery_after_confirmation_before_resolution" time="0.001"><failure message="scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly.">tests/test_f04_normal_receiver_reconcile.py:1087: in test_measurement_recovery_after_confirmation_before_resolution
+    _normal_run(tmp_path,f04_plugin_path,qualified=True,measurement=True,confirm_fault='after')
+tests/test_f04_normal_receiver_reconcile.py:16: in _normal_run
+    harness=BrokerHarness(directory=tmp_path/'broker',devices=[('d1','device-one')],
+scripts/f04_broker/broker_harness.py:149: in __init__
+    self._mosquitto = find_mosquitto(mosquitto)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/f04_broker/broker_harness.py:65: in find_mosquitto
+    raise BrokerStartFailed(
+E   scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly.</failure></testcase><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_measurement_wrong_credential_is_refused" time="0.001"><failure message="scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly.">tests/test_f04_normal_receiver_reconcile.py:1091: in test_measurement_wrong_credential_is_refused
+    _normal_run(tmp_path,f04_plugin_path,qualified=True,measurement=True,measurement_credential_fault=True)
+tests/test_f04_normal_receiver_reconcile.py:16: in _normal_run
+    harness=BrokerHarness(directory=tmp_path/'broker',devices=[('d1','device-one')],
+scripts/f04_broker/broker_harness.py:149: in __init__
+    self._mosquitto = find_mosquitto(mosquitto)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/f04_broker/broker_harness.py:65: in find_mosquitto
+    raise BrokerStartFailed(
+E   scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly.</failure></testcase><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_measurement_wrong_source_is_unqualified" time="0.001"><failure message="scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly.">tests/test_f04_normal_receiver_reconcile.py:1095: in test_measurement_wrong_source_is_unqualified
+    _normal_run(tmp_path,f04_plugin_path,qualified=True,measurement=True,measurement_source_fault=True)
+tests/test_f04_normal_receiver_reconcile.py:16: in _normal_run
+    harness=BrokerHarness(directory=tmp_path/'broker',devices=[('d1','device-one')],
+scripts/f04_broker/broker_harness.py:149: in __init__
+    self._mosquitto = find_mosquitto(mosquitto)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/f04_broker/broker_harness.py:65: in find_mosquitto
+    raise BrokerStartFailed(
+E   scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly.</failure></testcase><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_measurement_short_duration_produces_protective_fault" time="0.001"><failure message="scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly.">tests/test_f04_normal_receiver_reconcile.py:1099: in test_measurement_short_duration_produces_protective_fault
+    _normal_run(tmp_path,f04_plugin_path,qualified=True,measurement=True,measurement_short=True)
+tests/test_f04_normal_receiver_reconcile.py:16: in _normal_run
+    harness=BrokerHarness(directory=tmp_path/'broker',devices=[('d1','device-one')],
+scripts/f04_broker/broker_harness.py:149: in __init__
+    self._mosquitto = find_mosquitto(mosquitto)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/f04_broker/broker_harness.py:65: in find_mosquitto
+    raise BrokerStartFailed(
+E   scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly.</failure></testcase><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_measurement_excess_produces_protective_fault" time="0.001"><failure message="scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly.">tests/test_f04_normal_receiver_reconcile.py:1103: in test_measurement_excess_produces_protective_fault
+    _normal_run(tmp_path,f04_plugin_path,qualified=True,measurement=True,measurement_excess=True)
+tests/test_f04_normal_receiver_reconcile.py:16: in _normal_run
+    harness=BrokerHarness(directory=tmp_path/'broker',devices=[('d1','device-one')],
+scripts/f04_broker/broker_harness.py:149: in __init__
+    self._mosquitto = find_mosquitto(mosquitto)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/f04_broker/broker_harness.py:65: in find_mosquitto
+    raise BrokerStartFailed(
+E   scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly.</failure></testcase><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_authenticated_measurement_must_match_sensor_journal" time="0.001"><failure message="scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly.">tests/test_f04_normal_receiver_reconcile.py:1107: in test_authenticated_measurement_must_match_sensor_journal
+    _normal_run(tmp_path,f04_plugin_path,qualified=True,measurement=True,measurement_forged=True)
+tests/test_f04_normal_receiver_reconcile.py:16: in _normal_run
+    harness=BrokerHarness(directory=tmp_path/'broker',devices=[('d1','device-one')],
+scripts/f04_broker/broker_harness.py:149: in __init__
+    self._mosquitto = find_mosquitto(mosquitto)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/f04_broker/broker_harness.py:65: in find_mosquitto
+    raise BrokerStartFailed(
+E   scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly.</failure></testcase><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_measurement_requires_enrolled_source" time="0.001"><failure message="scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly.">tests/test_f04_normal_receiver_reconcile.py:1111: in test_measurement_requires_enrolled_source
+    _normal_run(tmp_path,f04_plugin_path,qualified=True,measurement=True,measurement_no_source=True)
+tests/test_f04_normal_receiver_reconcile.py:16: in _normal_run
+    harness=BrokerHarness(directory=tmp_path/'broker',devices=[('d1','device-one')],
+scripts/f04_broker/broker_harness.py:149: in __init__
+    self._mosquitto = find_mosquitto(mosquitto)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/f04_broker/broker_harness.py:65: in find_mosquitto
+    raise BrokerStartFailed(
+E   scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly.</failure></testcase><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_measurement_cannot_override_late_protective_failure" time="0.001"><failure message="scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly.">tests/test_f04_normal_receiver_reconcile.py:1115: in test_measurement_cannot_override_late_protective_failure
+    _normal_run(tmp_path,f04_plugin_path,qualified=True,measurement=True,measurement_late_failure=True)
+tests/test_f04_normal_receiver_reconcile.py:16: in _normal_run
+    harness=BrokerHarness(directory=tmp_path/'broker',devices=[('d1','device-one')],
+scripts/f04_broker/broker_harness.py:149: in __init__
+    self._mosquitto = find_mosquitto(mosquitto)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/f04_broker/broker_harness.py:65: in find_mosquitto
+    raise BrokerStartFailed(
+E   scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly.</failure></testcase><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_measurement_wrong_owner_version_cannot_confirm" time="0.001"><failure message="scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly.">tests/test_f04_normal_receiver_reconcile.py:1119: in test_measurement_wrong_owner_version_cannot_confirm
+    _normal_run(tmp_path,f04_plugin_path,qualified=True,measurement=True,measurement_badversion=True)
+tests/test_f04_normal_receiver_reconcile.py:16: in _normal_run
+    harness=BrokerHarness(directory=tmp_path/'broker',devices=[('d1','device-one')],
+scripts/f04_broker/broker_harness.py:149: in __init__
+    self._mosquitto = find_mosquitto(mosquitto)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/f04_broker/broker_harness.py:65: in find_mosquitto
+    raise BrokerStartFailed(
+E   scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly.</failure></testcase><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_measurement_consumer_independently_rejects_wrong_credential" time="0.001"><failure message="scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly.">tests/test_f04_normal_receiver_reconcile.py:1123: in test_measurement_consumer_independently_rejects_wrong_credential
+    _normal_run(tmp_path,f04_plugin_path,qualified=True,measurement=True,measurement_credential_bypass=True)
+tests/test_f04_normal_receiver_reconcile.py:16: in _normal_run
+    harness=BrokerHarness(directory=tmp_path/'broker',devices=[('d1','device-one')],
+scripts/f04_broker/broker_harness.py:149: in __init__
+    self._mosquitto = find_mosquitto(mosquitto)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/f04_broker/broker_harness.py:65: in find_mosquitto
+    raise BrokerStartFailed(
+E   scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly.</failure></testcase><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_uncertain_stop_after_broker_acceptance_and_sent_persistence_interruption" time="0.001"><failure message="scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly.">tests/test_f04_normal_receiver_reconcile.py:1127: in test_uncertain_stop_after_broker_acceptance_and_sent_persistence_interruption
+    _normal_run(tmp_path,f04_plugin_path,qualified=True,measurement=True,uncertain_stop=True)
+tests/test_f04_normal_receiver_reconcile.py:16: in _normal_run
+    harness=BrokerHarness(directory=tmp_path/'broker',devices=[('d1','device-one')],
+scripts/f04_broker/broker_harness.py:149: in __init__
+    self._mosquitto = find_mosquitto(mosquitto)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/f04_broker/broker_harness.py:65: in find_mosquitto
+    raise BrokerStartFailed(
+E   scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly.</failure></testcase><testcase classname="tests.test_f04_normal_receiver_reconcile" name="test_actual_stop_lost_puback_and_paho_qos1_retransmission" time="0.001"><failure message="scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly.">tests/test_f04_normal_receiver_reconcile.py:1131: in test_actual_stop_lost_puback_and_paho_qos1_retransmission
+    _normal_run(tmp_path,f04_plugin_path,qualified=True,measurement=True,lost_puback_stop=True)
+tests/test_f04_normal_receiver_reconcile.py:16: in _normal_run
+    harness=BrokerHarness(directory=tmp_path/'broker',devices=[('d1','device-one')],
+scripts/f04_broker/broker_harness.py:149: in __init__
+    self._mosquitto = find_mosquitto(mosquitto)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/f04_broker/broker_harness.py:65: in find_mosquitto
+    raise BrokerStartFailed(
+E   scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly.</failure></testcase></testsuite></testsuites>
