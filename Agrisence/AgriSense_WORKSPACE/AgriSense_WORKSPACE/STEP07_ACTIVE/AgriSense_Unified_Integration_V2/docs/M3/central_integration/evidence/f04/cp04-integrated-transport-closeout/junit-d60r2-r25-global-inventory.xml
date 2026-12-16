@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="6" skipped="0" tests="19" time="24.215" timestamp="2026-12-16T14:57:36.653023+00:00" hostname="e2b.local"><testcase classname="tests.test_f02_b3_2_s3_r25_global_inventory" name="test_static_alias_intersection_engine_detects_overlaps_and_dollar_newline" time="0.001" /><testcase classname="tests.test_f02_b3_2_s3_r25_global_inventory" name="test_static_alias_catalog_and_s3_rows_are_exactly_pinned" time="0.380" /><testcase classname="tests.test_f02_b3_2_s3_r25_global_inventory" name="test_all_static_alias_languages_are_unambiguous_and_s3_witnesses_resolve" time="2.348" /><testcase classname="tests.test_f02_b3_2_s3_r25_global_inventory" name="test_independent_r1_paths_cover_every_s3_contract_row_bidirectionally" time="1.597" /><testcase classname="tests.test_f02_b3_2_s3_r25_global_inventory" name="test_rule2_dynamic_profile_leaves_have_no_structured_static_alias_conflict" time="10.484" /><testcase classname="tests.test_f02_b3_2_s3_r25_global_inventory" name="test_s3_dynamic_profile_roots_are_disjoint_from_static_child_aliases" time="0.001" /><testcase classname="tests.test_f02_b3_2_s3_r25_global_inventory" name="test_dynamic_static_prefix_intersection_engine_has_positive_and_negative_controls" time="0.001" /><testcase classname="tests.test_f02_b3_2_s3_r25_global_inventory" name="test_ventilation_dynamic_grammar_supported_keys_and_static_intersections" time="0.526" /><testcase classname="tests.test_f02_b3_2_s3_r25_global_inventory" name="test_simulation_dynamic_grammar_supported_keys_static_intersections_and_tuple_diagnostics" time="0.262" /><testcase classname="tests.test_f02_b3_2_s3_r25_global_inventory" name="test_g02_audit_groups_fail_closed_on_missing_or_nonpassing_nodes" time="0.052" /><testcase classname="tests.test_f02_b3_2_s3_r25_global_inventory" name="test_g01_g02_global_gate_is_conditional_and_accepts_complete_inputs" time="0.045"><failure message="ValueError: candidate source adoption failed: services/pump_simulation.py: adopted digest does not match the source; services/pump_simulation.py: unauthorized source drift">tests/test_f02_b3_2_s3_r25_global_inventory.py:1152: in test_g01_g02_global_gate_is_conditional_and_accepts_complete_inputs
+    manifest, inventory = _synthetic_complete_global_gate_inputs(audit)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_f02_b3_2_s3_r25_global_inventory.py:1051: in _synthetic_complete_global_gate_inputs
+    manifest, inventory = _load_global_gate_inputs(audit)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_f02_b3_2_s3_r25_global_inventory.py:868: in _load_global_gate_inputs
+    manifest, inventory, _record = _adoption.load_candidate_inputs(audit)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+docs/M3/central_integration/evidence/cp01-b/r4-r3-r4-r3-s3-reconciliation/commands/candidate_source_adoption.py:278: in load_candidate_inputs
+    raise ValueError('candidate source adoption failed: ' + '; '.join(issues))
+E   ValueError: candidate source adoption failed: services/pump_simulation.py: adopted digest does not match the source; services/pump_simulation.py: unauthorized source drift</failure></testcase><testcase classname="tests.test_f02_b3_2_s3_r25_global_inventory" name="test_g01_g02_global_gate_rejects_identity_and_source_inventory_mutations" time="0.033"><failure message="ValueError: candidate source adoption failed: services/pump_simulation.py: adopted digest does not match the source; services/pump_simulation.py: unauthorized source drift">tests/test_f02_b3_2_s3_r25_global_inventory.py:1188: in test_g01_g02_global_gate_rejects_identity_and_source_inventory_mutations
+    manifest, inventory = _synthetic_complete_global_gate_inputs(audit)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_f02_b3_2_s3_r25_global_inventory.py:1051: in _synthetic_complete_global_gate_inputs
+    manifest, inventory = _load_global_gate_inputs(audit)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_f02_b3_2_s3_r25_global_inventory.py:868: in _load_global_gate_inputs
+    manifest, inventory, _record = _adoption.load_candidate_inputs(audit)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+docs/M3/central_integration/evidence/cp01-b/r4-r3-r4-r3-s3-reconciliation/commands/candidate_source_adoption.py:278: in load_candidate_inputs
+    raise ValueError('candidate source adoption failed: ' + '; '.join(issues))
+E   ValueError: candidate source adoption failed: services/pump_simulation.py: adopted digest does not match the source; services/pump_simulation.py: unauthorized source drift</failure></testcase><testcase classname="tests.test_f02_b3_2_s3_r25_global_inventory" name="test_g01_g02_global_gate_requires_child_and_generator_prerequisites" time="0.033"><failure message="ValueError: candidate source adoption failed: services/pump_simulation.py: adopted digest does not match the source; services/pump_simulation.py: unauthorized source drift">tests/test_f02_b3_2_s3_r25_global_inventory.py:1266: in test_g01_g02_global_gate_requires_child_and_generator_prerequisites
+    manifest, inventory = _synthetic_complete_global_gate_inputs(audit)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_f02_b3_2_s3_r25_global_inventory.py:1051: in _synthetic_complete_global_gate_inputs
+    manifest, inventory = _load_global_gate_inputs(audit)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_f02_b3_2_s3_r25_global_inventory.py:868: in _load_global_gate_inputs
+    manifest, inventory, _record = _adoption.load_candidate_inputs(audit)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+docs/M3/central_integration/evidence/cp01-b/r4-r3-r4-r3-s3-reconciliation/commands/candidate_source_adoption.py:278: in load_candidate_inputs
+    raise ValueError('candidate source adoption failed: ' + '; '.join(issues))
+E   ValueError: candidate source adoption failed: services/pump_simulation.py: adopted digest does not match the source; services/pump_simulation.py: unauthorized source drift</failure></testcase><testcase classname="tests.test_f02_b3_2_s3_r25_global_inventory" name="test_guard_callsite_inventory_matches_independent_source_transcription" time="1.984"><failure message="AssertionError: assert [('agrisense/...e3', 39), ...] == [('agrisense/...e3', 39), ...]&#10;  &#10;  At index 18 diff: ('services/pump_simulation.py', 'PumpSimulation.transition', 'pump_transition', 2420) != ('services/pump_simulation.py', 'PumpSimulation.transition', 'pump_transition', 1967)&#10;  Use -v to get more diff">tests/test_f02_b3_2_s3_r25_global_inventory.py:1584: in test_guard_callsite_inventory_matches_independent_source_transcription
+    assert actual_identity == expected
+E   AssertionError: assert [('agrisense/...e3', 39), ...] == [('agrisense/...e3', 39), ...]
+E     
+E     At index 18 diff: ('services/pump_simulation.py', 'PumpSimulation.transition', 'pump_transition', 2420) != ('services/pump_simulation.py', 'PumpSimulation.transition', 'pump_transition', 1967)
+E     Use -v to get more diff</failure></testcase><testcase classname="tests.test_f02_b3_2_s3_r25_global_inventory" name="test_condition_source_callsite_and_proof_references_resolve" time="2.870"><failure message="assert [{'id': 'agri...e', ...}, ...] == [{'id': 'agri...e', ...}, ...]&#10;  &#10;[+3 more lines; full report in element text]">tests/test_f02_b3_2_s3_r25_global_inventory.py:1759: in test_condition_source_callsite_and_proof_references_resolve
+    assert inventory['guard_call_sites'] == actual_calls
+E   assert [{'id': 'agri...e', ...}, ...] == [{'id': 'agri...e', ...}, ...]
+E     
+E     At index 18 diff: {'id': 'services/pump_simulation.py::PumpSimulation.transition@1967#pump_transition', 'source_file': 'services/pump_simulation.py', 'line': 1967, 'callable_symbol': 'services.pump_simulation.PumpSimulation.transition', 'consumer': 'pump_transition', 'scope_class': 'S3', 'guard_symbol': 'preprocessing.feature_compatibility.guard_consumer_evidence', 'signature_id': 'services/pump_simulation.py::PumpSimulation.transition', 'argument_bindings': {'positional': ["'pump_transition'"], 'keywords': [{'name': 'operation_id', 'expression': 'operation_id'}, {'name...
+E     
+E     ...Full output truncated, use '-vv' to show</failure></testcase><testcase classname="tests.test_f02_b3_2_s3_r25_global_inventory" name="test_rule2_crop_alias_whole_language_agrees_with_structured_templates" time="0.542" /><testcase classname="tests.test_f02_b3_2_s3_r25_global_inventory" name="test_rule2_crop_alias_whole_language_controls_reject_wrong_feature_and_grammar" time="0.067" /><testcase classname="tests.test_f02_b3_2_s3_r25_global_inventory" name="test_rule2_reference_static_languages_and_supported_identity_partitions" time="2.188" /><testcase classname="tests.test_f02_b3_2_s3_r25_global_inventory" name="test_g01_g02_candidate_source_adoption_is_separate_and_fail_closed" time="0.034"><failure message="ValueError: candidate source adoption failed: services/pump_simulation.py: adopted digest does not match the source; services/pump_simulation.py: unauthorized source drift">tests/test_f02_b3_2_s3_r25_global_inventory.py:2149: in test_g01_g02_candidate_source_adoption_is_separate_and_fail_closed
+    manifest, inventory = _load_global_gate_inputs(audit)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/test_f02_b3_2_s3_r25_global_inventory.py:868: in _load_global_gate_inputs
+    manifest, inventory, _record = _adoption.load_candidate_inputs(audit)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+docs/M3/central_integration/evidence/cp01-b/r4-r3-r4-r3-s3-reconciliation/commands/candidate_source_adoption.py:278: in load_candidate_inputs
+    raise ValueError('candidate source adoption failed: ' + '; '.join(issues))
+E   ValueError: candidate source adoption failed: services/pump_simulation.py: adopted digest does not match the source; services/pump_simulation.py: unauthorized source drift</failure></testcase></testsuite></testsuites>
