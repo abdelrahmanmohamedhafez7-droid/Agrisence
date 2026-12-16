@@ -1,0 +1,105 @@
+{
+  "schema": "f05-d60-final-qualification-candidate-v1",
+  "directive": "DIRECTIVE_60_AND_60_R1_FINAL_F05_CANDIDATE",
+  "checkpoint": "F05_INTEGRATED_SIMULATION_GATE_CANDIDATE",
+  "branch": "arena/803721a2-agrisence",
+  "disposition": "BLOCKED_BY_ABSENT_P1_RUNTIME_AND_UNRETAINED_FINAL_SUBJECT_REGRESSION",
+  "f05_accepted": false,
+  "central_promotion": "DEFERRED",
+  "scope_classification": "BOUNDED_SOFTWARE_SIMULATION_NO_PHYSICAL_HARDWARE",
+  "git_anchors": {
+    "central_base_head": "3649cc69e16ecd49d80ca08a0bf806738a1f888f",
+    "main_head": "d80f903eb4d980c8e21d64447c31fc904f860a86",
+    "d60_a_head": "1ac8e4f1603686f082803e0604f0bc91a20e8d01",
+    "d60_b_head": "6157f695d94343f9f4040618c6adb3709bf19461",
+    "d60_c_head": "40dcf39c834f51851a2116c0b6d8f3ca870c4839",
+    "d60_d_reconciliation_delta_head": "ffb031feddd41bf7182d0d66f2a212c232e1ebf1",
+    "d60_r1_f05_04_predicate_head": "200c489812485a414c9d330c49c4f74359c424c0",
+    "d60_r1_survival_audit_head": "81fce1886fc73c4629e69cec38c3201e34beb76f"
+  },
+  "runtime_survival_audit": {
+    "authorized_runtime_prefix": "/home/user/p1-runtime-d57",
+    "authorized_broker_prefix": "/home/user/p1-broker-d57",
+    "authorized_evidence_prefix": "/home/user/p1-evidence-d57",
+    "survival_status": "ABSENT_AFTER_SANDBOX_RESET",
+    "replacement_runtime_created": false,
+    "a06_binding_file": "tests/f04_a06_binding.py",
+    "a06_binding_blob": "a0ddc6071c9699fd7a40af7a65571ca4c92dc2f8",
+    "a06_binding_sha256": "2dda10a5c18887b4ceef5d5c26d46e09ecee8ed57a02e708805025b1b73b2045",
+    "a06_binding_untouched": true,
+    "c13_expected_fingerprint": "f6b3cdf783e4d764e65c68bdb23c9d4f4c755d88cfd5f47492a5a1706c152ee6",
+    "c13_committed_export_sha256": "e531bf3d7d6592c9250b525f5f27c011cb47af9ac0f57e15a35dd52e7a1aeb2f",
+    "exact_recovery_command": "/usr/bin/python3 -B scripts/parallel/p1-runtime/recover_runtime.py recover /home/user/p1-runtime-d57 --cold --broker /home/user/p1-broker-d57 --evidence /home/user/p1-evidence-d57 --entry f2b79f4580686f2c9b71614b335bb06bd35d9e1f"
+  },
+  "latest_production_delta": {
+    "file": "iot/f04_domain_reconciliation.py",
+    "previous_blob": "143f549975bcb3bd66273cddcd4667ae0d2cc33e",
+    "current_blob": "239c048a875497b7d5ad54f37881a841d22a007a",
+    "current_sha256": "386de3436fee8714f186b41096199d5ad5f1d465fb0a0b9b381d6537812eb3eb",
+    "change_summary": "Parse JSON-serialized PumpSimulation.get() events[-1]['payload'] for from_state and reason when classifying lazy runtime_exceeded overrun.",
+    "committed_junit_on_current_blob": {
+      "file": "junit-d60-pump-clock-fixed.xml",
+      "sha256": "c2c91f258d4d469788aab529994bc4ae7c6370d74594378860b1a1c066f7f846",
+      "tests": 4,
+      "passed": 4,
+      "failed": 0,
+      "duration_s": 14.24
+    },
+    "older_receipts_not_misattributed": [
+      "junit-d60-b-affected-pump-reconciliation.xml (331/331 PASS on 143f5499...)",
+      "junit-d60-f05-integrated-campaign.xml (3/3 PASS on 40dcf39c / 143f5499...)"
+    ],
+    "affected_test_files_count": 24,
+    "full_regression_required_on_final_head": true
+  },
+  "f05_authenticated_measurement_predicate": {
+    "test_file": "tests/test_f05_d60_integrated_campaign.py",
+    "test_file_sha256": "1fa07de0e1c8b3f4479190c755910a7b3f8736beac1c454a8b01bbe806733358",
+    "f05_01_to_03_published_status": "EXECUTED_ON_40DCF39C_3_PASS_NOTE_F05_03_USES_DIRECT_PUMP_TRANSITION",
+    "f05_04_function": "test_F05_04_preflight_connected_pump_authenticated_measurement_and_accounting",
+    "f05_04_syntax_verified": true,
+    "f05_04_execution_status": "PENDING_P1_RUNTIME_RECOVERY",
+    "separated_boundaries_verified_in_code": [
+      "1_command_dispatch_outbox_claim_and_broker_transmit",
+      "2_device_execution_DurablePumpReceiver_DeviceMqttReceiver_SimulationProtectionLoop",
+      "3_connected_stop_dispatch_and_stop_ack_result_0ml_delivered",
+      "4_authenticated_wire_origin_operation_evidence_with_forged_refusal",
+      "5_durable_confirmed_accounting_140ml_exact_replay_refusal_restart_conservation_rollback_cleanup"
+    ]
+  },
+  "regression_inventory": {
+    "total_test_files": 301,
+    "f04_test_files": 87,
+    "f05_test_files": 1,
+    "non_f04_f05_test_files": 213,
+    "uncommitted_pre_reset_junit_files_retained": false,
+    "preserved_non_pass_populations_not_mutated": [
+      {"suite": "tests/test_f02_b3_2_s3_r25_global_inventory.py", "count": 6, "disposition": "OPEN_BOUNDED_REQUIREMENT", "scope": "downstream G01/G02 adoption baseline"},
+      {"suite": "tests/test_f04_d38_qos_repeated.py", "count": 4, "disposition": "HISTORICAL_BUG_REPRO_FIXED_BY_P1_PAHO"},
+      {"suite": "tests/test_f04_d36_canonical_environment.py", "count": 1, "disposition": "HARDCODED_D36_RUNTIME_PATH"},
+      {"suite": "tests/test_f03_b07_matrix.py::test_B07_R14_no_actuation_or_network_symbol_exists", "count": 1, "disposition": "PRE_D52_12_MODULE_COUNT"},
+      {"suite": "tests/test_persistence.py::test_light_history_survives_store_restart_and_deduplicates", "count": 1, "disposition": "DATE_RELATIVE_30_DAY_RETENTION_FIXTURE"}
+    ]
+  },
+  "artifact_sha256_manifest": {
+    "12_D60_F04_GENERAL_CENTRAL_BOUNDED_ACCEPTANCE.md": "ca5d21ac5756ff5e4f03fc9eeb19549d9b3530369a7209defd4f92266910ebcb",
+    "13_D60_PUMP_CLOCK_CONSISTENCY_CLOSURE.md": "37062abf9e5f76371b0535f56f5ebb9d2f143dea2542591b740264de2980452b",
+    "14_D60_F05_INTEGRATED_CAMPAIGN_AND_TRACEABILITY.md": "3750cfb26a5e5c08ff9901166e4d71729f269ad088853277792e6afe8614f89b",
+    "15_D60_R1_SURVIVAL_AUDIT_AND_REGRESSION_RECOVERY_PLAN.md": "918e8a565eddaed13b6ef950f45aa48659de6568bbb18947aa9ca73c8ecc470c",
+    "16_D60_F05_EMBEDDED_PROTOCOL_SUPPLEMENT.md": "04314a150ce681ea0b96c24a1dc7afa730f7eddc21d3f374e6990a6c152ee6"
+  },
+  "preserved_governance_gates": {
+    "F04_ACCEPTED": "TRUE_BOUNDED_SOFTWARE_SIMULATION",
+    "F05_ACCEPTED": false,
+    "CONNECTED_CAPTURE_ADMISSION": "UNSUPPORTED_G03_CLEANLY_REFUSED",
+    "R25_G01_G02_GLOBAL_INVENTORY": "OPEN_BOUNDED_REQUIREMENT",
+    "C4_2_NIGHTTIME_VENTILATION_POLICY_BOUNDARY": "OPEN_POLICY_BOUNDARY",
+    "A6_INT_01": "OPEN_BLOCKING_APPLICABLE_REUSE",
+    "PHYSICAL_DEVICE_INTEROPERABILITY": "NOT_VERIFIED"
+  },
+  "exact_remaining_blockers": [
+    "Absent /home/user/p1-runtime-d57, /home/user/p1-broker-d57, and /home/user/p1-evidence-d57 (C13_FINGERPRINT=f6b3cdf783e4d764e65c68bdb23c9d4f4c755d88cfd5f47492a5a1706c152ee6) after sandbox reset; cold recovery required before execution.",
+    "Live execution on final HEAD of tests/test_f05_d60_integrated_campaign.py (4 tests including new test_F05_04) and full 301-file regression capture into committed JUnit XMLs.",
+    "Downstream G01-G06 / physical hardware / ESP32 / physical actuator qualifications remain explicitly out of scope and open."
+  ]
+}
