@@ -29,10 +29,13 @@ from iot.f02_b23_executor import SimulationExecutor
 from iot.f02_managed_database import ManagedSimulation
 from iot.f02_registry import Binding, Registry, SyntheticAdministrator
 from iot.f02_sessions import Sessions, SyntheticPrincipal
+from iot.f03_contracts import OperationIdentity
 from iot.f03_prepare import PreparationRefused, prepare_pump_request
 import iot.f04_broker_verifier as BV
 from iot.f04_broker_verifier import BrokerVerifier, EnrollmentMapping
 from iot.f04_camera_node import CameraNodeSimulator
+from iot.f04_device_mqtt import DeviceMqttReceiver
+from iot.f04_device_protection import SimulationProtectionLoop
 from iot.f04_domain_reconciliation import (
     DomainReconciliationCoordinator,
     domains_for,
@@ -40,7 +43,12 @@ from iot.f04_domain_reconciliation import (
     window_domain,
 )
 from iot.f04_gateway import GatewayRefused
-from iot.f04_main_node import MainNodeSimulator, NOMINAL
+from iot.f04_main_node import (
+    DurablePumpReceiver,
+    MainNodeSimulator,
+    NOMINAL,
+    SyntheticMeasurementSource,
+)
 from iot.f04_principal import BROKER_ENVIRONMENT as BROKER_ENV
 from rules.common import Reading
 from scripts.f04_broker.broker_harness import BrokerHarness
@@ -545,7 +553,9 @@ def test_F05_03_pump_clock_hazards_boot_restart_and_rollback(
             L.runtime_for(gw2, tr2, clock, receive_timeout_s=0.15, idle_sleep_s=0.01).run(max_loops=14)
             running1 = pump.get(prep1['operation_id'], now=clock())
             assert running1['status'] == 'simulated_running'
-            # Stop & confirm op1 with exact 140.0 mL (80s @ 105.0 mL/min) so accounting conservation is verifiable
+            # Note: test_F05_03 uses direct pump.transition for STOP/confirm only to exercise owner-domain
+            # clock/cooldown/restart/rollback; it does NOT claim authenticated wire-origin measurement.
+            # Authenticated connected pump STOP + wire-origin operation_evidence + accounting is proved in test_F05_04.
             clock.advance(80)
             stopped1 = pump.transition(
                 prep1['operation_id'], event_type='stop', event_id='f05-p1-stop',
@@ -706,3 +716,277 @@ def test_F05_03_pump_clock_hazards_boot_restart_and_rollback(
         threads=[th for th in (getattr(dev1, '_thread', None),) if th is not None],
         ledger_conns=[ledger, ledger2], stores=[store, store2],
     )
+
+
+def _open_gw_up_transport(run, clock, verifier, *, executor, ledger, client_id, domains):
+    tr = L.transport(run, clock, verifier, client_id=client_id)
+    gw = L.integrated_gateway(
+        executor=executor, environment=BROKER_ENV, transport=tr,
+        clock=clock, ledger_conn=ledger, backend_root=BACKEND_ROOT,
+        enforce_preflight=True, domain_domains=domains,
+    )
+    tr.connect()
+    tr.subscribe(L.TRUSTED + 'agrisense/up/#', qos=1)
+    BV.install(verifier)
+    time.sleep(0.25)
+    return tr, gw
+
+
+def test_F05_04_preflight_connected_pump_authenticated_measurement_and_accounting(
+    tmp_path, f04_plugin_path
+):
+    """D60-R1 §5: Preflight-enforced connected pump STOP + authenticated wire-origin
+    operation_evidence + durable confirmed accounting + forged/replay/rollback/cleanup.
+
+    Explicitly separates and verifies all 5 lifecycle boundaries without direct
+    ``pump.transition`` shortcuts for STOP or confirmation:
+      1. Command dispatch (``pump_run`` outbox claim + broker transmission).
+      2. Device execution (``DurablePumpReceiver`` + ``DeviceMqttReceiver`` + ``SimulationProtectionLoop``).
+      3. Connected STOP dispatch + STOP acknowledgement/result (leaves ``awaiting_confirmation``, 0 mL).
+      4. Authenticated wire-origin ``operation_evidence`` (forged payload refused; genuine measured 140.0 mL confirmed).
+      5. Durable confirmed accounting, exact MQTT replay refusal, restart conservation, rollback & cleanup.
+    """
+    harness, run = _start_integrated_broker(tmp_path, f04_plugin_path)
+    broker_port = run.port
+    clock, verifier = _dual_verifier(DAYTIME_START)
+    orig_mapping = verifier._mappings['device-one']
+    root = _enroll_main_and_cam(tmp_path, 'f05-04-f02')
+    ledger = L.admitted_ledger(tmp_path, name='f05-04-ledger')
+    record_f03_authority(ledger, device_id='dev-1', effective_at_utc=_iso(DAYTIME_START - timedelta(minutes=5)))
+
+    store_path = tmp_path / 'f05-04-pump.sqlite3'
+    store = GreenhouseStore(store_path)
+    pump = PumpSimulation(store)
+    bindings = domains_for(pump_domain(service=pump, farm=FARM, plot=PLOT, water_source=_fresh_tank))
+
+    prep = _prepare(ledger, pump, 'f05-04-run', now=clock.now_utc)
+    node = MainNodeSimulator(NODE, 'b1', 's1', binding_revision=1)
+    receiver = DurablePumpReceiver(
+        path=tmp_path / 'f05-04-device.sqlite', node=node,
+        resource_key=prep['resource_key'], create=True, synthetic_flow_ml_per_min=1200.0,
+    )
+    protection = SimulationProtectionLoop(receiver=receiver, node=node, clock=clock).start()
+    device = DeviceMqttReceiver(
+        node=node, receiver=receiver, host=run.host, port=run.port, supervisor=protection,
+        ca_cert=run.ca_cert, certfile=run.device_certs['d1'], keyfile=run.device_keys['d1'],
+        gateway_principal='f04-gateway', clock=clock,
+    )
+    device.start()
+    verifier._mappings['device-one'] = replace(
+        orig_mapping, synthetic_measurement_source=SyntheticMeasurementSource(receiver=receiver, node=node),
+    )
+
+    tr = None
+    executor = SimulationExecutor(root, environment=BROKER_ENV, capacity=8)
+    try:
+        with executor:
+            tr, gw = _open_gw_up_transport(
+                run, clock, verifier, executor=executor, ledger=ledger,
+                client_id='f05-04-gw', domains=bindings,
+            )
+
+            # 1) Command dispatch (pump_run)
+            cmd_run = gw.issue_command(
+                submission=_submission(prep, request_id='f05-04-run',
+                                       expires_at=_iso(clock() + timedelta(hours=1)))
+            ).command
+            claim_run = f03_outbox.claim_specific(ledger, cmd_run.command_id, 1,
+                                                  owner_token='f05-04-worker', now_utc=clock.now_utc)
+            verdict_run = gw.dispatch_claimed(claim_run, owner_token='f05-04-worker')
+            assert verdict_run['wire'] == 'transmitted', verdict_run
+            link_run = f03_domain.DomainLinkStore(ledger).get(cmd_run.command_id)
+            assert link_run is not None and link_run.resolved
+            assert pump.accounting_for_resource(prep['resource_key'], now=clock())['delivered_today_ml'] == 0
+
+            # 2) Device execution (pump_run) + wire ACK & RESULT
+            clock.advance(1)
+            exec_run = device.process_one(timeout=8)
+            assert exec_run and receiver.snapshot(node, now=clock())['state'] == 'running'
+            receipts_run = []
+            for _ in range(2):
+                delivery = tr.receive(timeout_s=8)
+                assert delivery is not None
+                receipts_run.append(gw.admit_receipt(delivery, source_id='f05-04-run'))
+            assert [r['outcome'] for r in receipts_run] == ['acknowledged', 'recorded'], receipts_run
+            assert receipts_run[0]['domain_reconciled'] is False
+            assert receipts_run[1]['domain_reconciliation'] == 'result_running'
+            running_op = pump.get(prep['operation_id'], now=clock())
+            assert running_op['status'] == 'simulated_running'
+            assert pump.accounting_for_resource(prep['resource_key'], now=clock())['delivered_today_ml'] == 0
+
+            # 3) Connected STOP dispatch + STOP ACK/RESULT (never auto-confirms water delivery)
+            clock.advance(7)
+            stop_sub = replace(
+                _submission(prep, request_id='f05-04-stop', expires_at=_iso(clock() + timedelta(seconds=60))),
+                intent='pump_stop',
+                operation=OperationIdentity(running_op['operation_id'], running_op['version']),
+                parameters={
+                    'stop_operation_id': running_op['operation_id'],
+                    'stop_operation_version': running_op['version'],
+                    'stop_run_command_id': cmd_run.command_id,
+                    'stop_target_event_id': link_run.event_id,
+                },
+            )
+            cmd_stop = gw.issue_command(submission=stop_sub).command
+            assert cmd_stop.command_id != cmd_run.command_id
+            claim_stop = f03_outbox.claim_specific(ledger, cmd_stop.command_id, 1,
+                                                   owner_token='f05-04-stop-worker', now_utc=clock.now_utc)
+            verdict_stop = gw.dispatch_claimed(claim_stop, owner_token='f05-04-stop-worker')
+            assert verdict_stop['wire'] == 'transmitted', verdict_stop
+            exec_stop = device.process_one(timeout=8)
+            assert exec_stop and receiver.snapshot(node, now=clock())['state'] == 'stopped'
+
+            receipts_stop = []
+            for _ in range(2):
+                delivery = tr.receive(timeout_s=8)
+                assert delivery is not None
+                receipts_stop.append(gw.admit_receipt(delivery, source_id='f05-04-stop'))
+            assert [r['outcome'] for r in receipts_stop] == ['acknowledged', 'recorded'], receipts_stop
+            assert receipts_stop[0]['domain_reconciliation'] == 'stop_correlated_ack'
+            assert receipts_stop[1]['domain_reconciliation'] == 'stop_observed'
+            assert receipts_stop[1]['domain_status'] == 'awaiting_confirmation'
+            awaiting_op = pump.get(prep['operation_id'], now=clock())
+            assert awaiting_op['status'] == 'awaiting_confirmation'
+            assert pump.accounting_for_resource(prep['resource_key'], now=clock())['delivered_today_ml'] == 0
+            with pump.store._connect() as c:
+                proof_row = c.execute('SELECT evidence_json FROM pump_stop_receipt_provenance').fetchone()
+                assert proof_row is not None
+                proof = json.loads(proof_row[0])
+                assert (proof['principal_ref'], proof['credential_id'], proof['device_id']) == (
+                    'principal', 'cred-1', 'dev-1'
+                )
+
+            # 4) Authenticated wire-origin operation_evidence (forged negative + authentic 140.0 mL)
+            oe_raw = receiver.synthetic_operation_evidence(
+                node, run_command_id=cmd_run.command_id,
+                stop_command_id=cmd_stop.command_id, operation_version=awaiting_op['version'],
+            )
+            assert json.loads(oe_raw)['content']['body']['evidence']['delivered_ml'] == 140.0
+
+            forged = json.loads(oe_raw)
+            forged['content']['body']['evidence']['delivered_ml'] = 141.0
+            forged['sha256'] = hashlib.sha256(rfc8785.dumps(forged['content'])).hexdigest()
+            info_bad = device.client.publish(
+                device.up, json.dumps(forged, separators=(',', ':')).encode('utf-8'), qos=1, retain=False,
+            )
+            info_bad.wait_for_publish(timeout=8)
+            assert info_bad.is_published()
+            bad_deliv = tr.receive(timeout_s=8)
+            assert bad_deliv is not None
+            bad_res = gw.admit_receipt(bad_deliv, source_id='f05-04-forged-oe')
+            assert bad_res.get('domain_reconciliation') != 'measurement_confirmed', bad_res
+            assert pump.get(prep['operation_id'], now=clock())['status'] == 'awaiting_confirmation'
+            assert pump.accounting_for_resource(prep['resource_key'], now=clock())['delivered_today_ml'] == 0
+
+            info_ok = device.client.publish(device.up, oe_raw, qos=1, retain=False)
+            info_ok.wait_for_publish(timeout=8)
+            assert info_ok.is_published()
+            oe_deliv = tr.receive(timeout_s=8)
+            assert oe_deliv is not None
+            oe_res = gw.admit_receipt(oe_deliv, source_id='f05-04-oe')
+            assert oe_res['outcome'] == 'recorded', oe_res
+            assert oe_res['applied']['outcome'] == 'recorded_historical', oe_res
+            assert oe_res['domain_reconciliation'] == 'measurement_confirmed', oe_res
+
+            # 5) Durable confirmed accounting + exact replay refusal
+            assert pump.get(prep['operation_id'], now=clock())['status'] == 'confirmed'
+            assert pump.accounting_for_resource(prep['resource_key'], now=clock())['delivered_today_ml'] == 140.0
+            with pump.store._connect() as c:
+                assert c.execute('SELECT state FROM pump_stop_authorizations').fetchone()[0] == 'resolved'
+                assert c.execute(
+                    'SELECT receipt_id FROM pump_measurement_provenance WHERE run_command_id=?',
+                    (cmd_run.command_id,),
+                ).fetchone()[0] == oe_res['applied']['receipt_id']
+
+            info_rep = device.client.publish(device.up, oe_raw, qos=1, retain=False)
+            info_rep.wait_for_publish(timeout=8)
+            assert info_rep.is_published()
+            rep_deliv = tr.receive(timeout_s=8)
+            assert rep_deliv is not None
+            rep_res = gw.admit_receipt(rep_deliv, source_id='f05-04-oe-replay')
+            assert rep_res['applied']['outcome'] == 'duplicate', rep_res
+            assert rep_res['domain_reconciled'] is False
+            assert pump.accounting_for_resource(prep['resource_key'], now=clock())['delivered_today_ml'] == 140.0
+    finally:
+        if tr is not None:
+            try:
+                tr.close()
+            except Exception:  # noqa: BLE001
+                pass
+        ledger.close()
+
+    # 5b) Restart conservation + rollback/expiry isolation under fresh SimulationExecutor
+    ledger2 = L.admitted_ledger(tmp_path, name='f05-04-ledger')
+    store2 = GreenhouseStore(store_path)
+    pump2 = PumpSimulation(store2)
+    bindings2 = domains_for(pump_domain(service=pump2, farm=FARM, plot=PLOT, water_source=_fresh_tank))
+    tr2 = None
+    ex2 = SimulationExecutor(root, environment=BROKER_ENV, capacity=8)
+    try:
+        with ex2:
+            assert pump2.get(prep['operation_id'], now=clock())['status'] == 'confirmed'
+            assert pump2.accounting_for_resource(prep['resource_key'], now=clock())['delivered_today_ml'] == 140.0
+            assert f03_outbox.claim_next(ledger2, owner_token='f05-04-restart', now_utc=clock.now_utc) is None
+
+            tr2, gw2 = _open_gw_up_transport(
+                run, clock, verifier, executor=ex2, ledger=ledger2,
+                client_id='f05-04-gw2', domains=bindings2,
+            )
+            resumed = gw2._domain_coordinator.resume_domain_reconciliation()
+            assert all(not r.get('domain_advanced') for r in resumed), resumed
+
+            # Rollback/expiry isolation: genuinely expired second op fails closed with 0 extra debit
+            clock.advance(305)
+            prep2 = prepare_pump_request(
+                conn=ledger2, request_id='f05-04-rollback', pump=pump2, farm=FARM, plot=PLOT,
+                crop='tomato', stage='vegetative', environment='open_field',
+                decision_inputs={
+                    **_irrigation_block(clock()),
+                    'moisture': {'value': 22.0, 'unit': '%VWC', 'method': 'capacitive_calibrated',
+                                 'timestamp': _iso(clock() - timedelta(seconds=10)), 'quality': 'ok'},
+                },
+                now_utc=clock.now_utc,
+            )
+            cmd2 = gw2.issue_command(
+                submission=_submission(prep2, request_id='f05-04-rollback',
+                                       expires_at=_iso(clock() + timedelta(minutes=15)))
+            ).command
+            clock.advance(310)
+            dev1_raw = _signed_envelope({
+                'protocol_version': PROTOCOL_VERSION_V3, 'mode': 'simulation', 'environment': BROKER_ENV,
+                'node_id': NODE, 'boot_id': 'b1', 'direction': 'up', 'stream': 'ack',
+                'sequence': 99, 'event_id': 'f05-04-rollback-ack', 'kind': 'ack', 'binding_revision': 1,
+                'sent_at': clock.now_utc,
+                'body': {
+                    'command_id': cmd2.command_id,
+                    'command_sha256': f03_connected.issued_wire_digest(ledger2, cmd2.command_id),
+                    'status': 'received',
+                },
+            })
+            info_exp = device.client.publish(device.up, dev1_raw, qos=1, retain=False)
+            info_exp.wait_for_publish(timeout=8)
+            assert info_exp.is_published()
+            exp_deliv = tr2.receive(timeout_s=8)
+            assert exp_deliv is not None
+            gw2.admit_receipt(exp_deliv, source_id='f05-04-exp')
+            assert pump2.get(prep2['operation_id'], now=clock())['status'] == 'failed'
+            assert pump2.accounting_for_resource(prep['resource_key'], now=clock())['delivered_today_ml'] == 140.0
+    finally:
+        verifier._mappings['device-one'] = orig_mapping
+        if tr2 is not None:
+            try:
+                tr2.close()
+            except Exception:  # noqa: BLE001
+                pass
+        protection.close()
+        device.close()
+        ledger2.close()
+        harness.stop()
+
+    assert not protection.is_alive
+    _assert_affirmative_cleanup(
+        harness=harness, port=broker_port,
+        threads=[th for th in (getattr(device.client, '_thread', None), getattr(protection, '_thread', None)) if th is not None],
+        ledger_conns=[ledger, ledger2], stores=[store, store2],
+    )
+
