@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="4" skipped="0" tests="15" time="177.619" timestamp="2026-12-16T18:10:49.100978+00:00" hostname="e2b.local"><testcase classname="tests.test_f04_d38_qos_repeated" name="test_qos_lost_puback_reconnect_trace[0]" time="12.217" /><testcase classname="tests.test_f04_d38_qos_repeated" name="test_qos_lost_puback_reconnect_trace[1]" time="12.117" /><testcase classname="tests.test_f04_d38_qos_repeated" name="test_qos_lost_puback_reconnect_trace[2]" time="12.195" /><testcase classname="tests.test_f04_d38_qos_repeated" name="test_qos_lost_puback_reconnect_trace[3]" time="12.361" /><testcase classname="tests.test_f04_d38_qos_repeated" name="test_qos_lost_puback_reconnect_trace[4]" time="11.997" /><testcase classname="tests.test_f04_d38_qos_repeated" name="test_qos_lost_puback_reconnect_trace[5]" time="11.979" /><testcase classname="tests.test_f04_d38_qos_repeated" name="test_paho_message_state_mutation_reproduces_dup_false_without_application_resend" time="12.172" /><testcase classname="tests.test_f04_d38_qos_repeated" name="test_qos_control_fault_after_publish_return_has_dup[0]" time="12.164" /><testcase classname="tests.test_f04_d38_qos_repeated" name="test_qos_control_fault_after_publish_return_has_dup[1]" time="12.193" /><testcase classname="tests.test_f04_d38_qos_repeated" name="test_qos_control_fault_after_publish_return_has_dup[2]" time="11.981" /><testcase classname="tests.test_f04_d38_qos_repeated" name="test_qos_control_fault_after_publish_return_has_dup[3]" time="11.990" /><testcase classname="tests.test_f04_d38_qos_repeated" name="test_qos_control_fault_before_publish_return_reproduces_wire_dup_false[0]" time="11.086"><failure message="Failed: DID NOT RAISE AssertionError">tmp_path = PosixPath('/tmp/d60r4a_d38_xa4EM4/pytest-of-user/pytest-0/test_qos_control_fault_before_0')
+f04_plugin_path = '/home/user/p1-broker-d60r4a/plugin/f04_identity_forward.so'
+capsys = &lt;_pytest.capture.CaptureFixture object at 0x7f661f176450&gt;
+iteration = 0
+
+    @pytest.mark.parametrize('iteration',range(4))
+    def test_qos_control_fault_before_publish_return_reproduces_wire_dup_false(tmp_path,f04_plugin_path,capsys,iteration):
+        import json
+&gt;       with pytest.raises(AssertionError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE AssertionError
+
+tests/test_f04_d38_qos_repeated.py:43: Failed</failure></testcase><testcase classname="tests.test_f04_d38_qos_repeated" name="test_qos_control_fault_before_publish_return_reproduces_wire_dup_false[1]" time="10.862"><failure message="Failed: DID NOT RAISE AssertionError">tmp_path = PosixPath('/tmp/d60r4a_d38_xa4EM4/pytest-of-user/pytest-0/test_qos_control_fault_before_1')
+f04_plugin_path = '/home/user/p1-broker-d60r4a/plugin/f04_identity_forward.so'
+capsys = &lt;_pytest.capture.CaptureFixture object at 0x7f661f188950&gt;
+iteration = 1
+
+    @pytest.mark.parametrize('iteration',range(4))
+    def test_qos_control_fault_before_publish_return_reproduces_wire_dup_false(tmp_path,f04_plugin_path,capsys,iteration):
+        import json
+&gt;       with pytest.raises(AssertionError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE AssertionError
+
+tests/test_f04_d38_qos_repeated.py:43: Failed</failure></testcase><testcase classname="tests.test_f04_d38_qos_repeated" name="test_qos_control_fault_before_publish_return_reproduces_wire_dup_false[2]" time="11.213"><failure message="Failed: DID NOT RAISE AssertionError">tmp_path = PosixPath('/tmp/d60r4a_d38_xa4EM4/pytest-of-user/pytest-0/test_qos_control_fault_before_2')
+f04_plugin_path = '/home/user/p1-broker-d60r4a/plugin/f04_identity_forward.so'
+capsys = &lt;_pytest.capture.CaptureFixture object at 0x7f661e8d8710&gt;
+iteration = 2
+
+    @pytest.mark.parametrize('iteration',range(4))
+    def test_qos_control_fault_before_publish_return_reproduces_wire_dup_false(tmp_path,f04_plugin_path,capsys,iteration):
+        import json
+&gt;       with pytest.raises(AssertionError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE AssertionError
+
+tests/test_f04_d38_qos_repeated.py:43: Failed</failure></testcase><testcase classname="tests.test_f04_d38_qos_repeated" name="test_qos_control_fault_before_publish_return_reproduces_wire_dup_false[3]" time="10.639"><failure message="Failed: DID NOT RAISE AssertionError">tmp_path = PosixPath('/tmp/d60r4a_d38_xa4EM4/pytest-of-user/pytest-0/test_qos_control_fault_before_3')
+f04_plugin_path = '/home/user/p1-broker-d60r4a/plugin/f04_identity_forward.so'
+capsys = &lt;_pytest.capture.CaptureFixture object at 0x7f661e812bd0&gt;
+iteration = 3
+
+    @pytest.mark.parametrize('iteration',range(4))
+    def test_qos_control_fault_before_publish_return_reproduces_wire_dup_false(tmp_path,f04_plugin_path,capsys,iteration):
+        import json
+&gt;       with pytest.raises(AssertionError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE AssertionError
+
+tests/test_f04_d38_qos_repeated.py:43: Failed</failure></testcase></testsuite></testsuites>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.166" timestamp="2026-12-16T18:08:12.074911+00:00" hostname="e2b.local"><testcase classname="tests.test_f04_d36_canonical_environment" name="test_d36_canonical_composite_environment" time="0.022"><failure message="AssertionError: assert PosixPath('/home/user/p1-runtime-d60r4a/python312/bin/python3.12') == PosixPath('/home/user/p1-runtime-f2b79f45/python312/bin/python3.12')&#10; +  where PosixPath('/home/user/p1-runtime-d60r4a/python312/bin/python3.12') = resolve()&#10; +    where resolve = PosixPath('/home/user/p1-runtime-d60r4a/venv/bin/python').resolve&#10; +      where PosixPath('/home/user/p1-runtime-d60r4a/venv/bin/python') = Path('/home/user/p1-runtime-d60r4a/venv/bin/python')&#10;[+3 more lines; full report in element text]">def test_d36_canonical_composite_environment():
+        import paho.mqtt.client as paho_client
+        import sqlite3
+        import ssl
+        import zlib
+    
+        runtime = Path('/home/user/p1-runtime-f2b79f45')
+        broker = Path('/home/user/p1-broker-f2b79f45')
+        openssl = Path('/usr/bin/openssl')
+        config = Path('/etc/ssl/openssl.cnf')
+&gt;       assert Path(sys.executable).resolve() == (runtime / 'python312/bin/python3.12').resolve()
+E       AssertionError: assert PosixPath('/home/user/p1-runtime-d60r4a/python312/bin/python3.12') == PosixPath('/home/user/p1-runtime-f2b79f45/python312/bin/python3.12')
+E        +  where PosixPath('/home/user/p1-runtime-d60r4a/python312/bin/python3.12') = resolve()
+E        +    where resolve = PosixPath('/home/user/p1-runtime-d60r4a/venv/bin/python').resolve
+E        +      where PosixPath('/home/user/p1-runtime-d60r4a/venv/bin/python') = Path('/home/user/p1-runtime-d60r4a/venv/bin/python')
+E        +        where '/home/user/p1-runtime-d60r4a/venv/bin/python' = sys.executable
+E        +  and   PosixPath('/home/user/p1-runtime-f2b79f45/python312/bin/python3.12') = resolve()
+E        +    where resolve = (PosixPath('/home/user/p1-runtime-f2b79f45') / 'python312/bin/python3.12').resolve
+
+tests/test_f04_d36_canonical_environment.py:24: AssertionError</failure></testcase></testsuite></testsuites>
