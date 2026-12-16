@@ -129,6 +129,10 @@ def _utc_iso(dt):
     return dt.astimezone(timezone.utc).isoformat()
 
 
+def _f03_utc_z(dt):
+    return dt.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
+
+
 def _parse_time(value, field):
     if isinstance(value, datetime):
         ts = value
@@ -2325,7 +2329,7 @@ class PumpSimulation:
         if type(attempt_no) is not int or attempt_no < 1 or not isinstance(owner_token,str) or not owner_token:
             raise PumpSimulationError('an exact reserved attempt and owner token are required')
         now = self._now(now)
-        now_iso = _utc_iso(now)
+        now_iso = _f03_utc_z(now)
         lineage = self._stop_lineage(ledger,submission,now)
         binding = self._stop_command_binding(ledger,submission,command_id)
         token_hash = hashlib.sha256(owner_token.encode()).hexdigest()
@@ -2370,7 +2374,7 @@ class PumpSimulation:
         from iot import f03_clock, f03_ledger, f03_outbox, f03_schema
         from iot.f03_contracts import compare_instants
         now = self._now(now)
-        now_iso = _utc_iso(now)
+        now_iso = _f03_utc_z(now)
         holder = f03_schema.require_live_owned_handle(ledger, consumer='stop handoff')
         high_water = f03_clock.high_water(ledger)
         if high_water is None or compare_instants(now_iso, high_water) < 0:

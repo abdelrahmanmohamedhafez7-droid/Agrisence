@@ -280,9 +280,9 @@ def require_utc_instant(value, *, name: str) -> str:
 
 def instant_sort_key(value: str):
     """Lexical key that agrees with chronological order for validated instants."""
-    body, _, frac = value.partition('.')
+    canonical = require_utc_instant(value, name='instant')
+    body, _, frac = canonical[:-1].partition('.')
     if frac:
-        frac = frac.rstrip('Z')
         frac = (frac + '000000')[:6]
     else:
         frac = '000000'
