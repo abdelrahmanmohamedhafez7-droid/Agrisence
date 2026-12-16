@@ -748,7 +748,7 @@ def test_F05_04_preflight_connected_pump_authenticated_measurement_and_accountin
     """
     harness, run = _start_integrated_broker(tmp_path, f04_plugin_path)
     broker_port = run.port
-    clock, verifier = _dual_verifier(DAYTIME_START)
+    clock, verifier = _dual_verifier(DAYTIME_START.replace(microsecond=123456))
     orig_mapping = verifier._mappings['device-one']
     root = _enroll_main_and_cam(tmp_path, 'f05-04-f02')
     ledger = L.admitted_ledger(tmp_path, name='f05-04-ledger')
@@ -903,7 +903,7 @@ def test_F05_04_preflight_connected_pump_authenticated_measurement_and_accountin
             assert info_rep.is_published()
             rep_deliv = tr.receive(timeout_s=8)
             assert rep_deliv is not None
-            rep_res = gw.admit_receipt(rep_deliv, source_id='f05-04-oe-replay')
+            rep_res = gw.admit_receipt(rep_deliv, source_id='f05-04-oe')
             assert rep_res['applied']['outcome'] == 'duplicate', rep_res
             assert rep_res['domain_reconciled'] is False
             assert pump.accounting_for_resource(prep['resource_key'], now=clock())['delivered_today_ml'] == 140.0

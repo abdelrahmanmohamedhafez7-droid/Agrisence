@@ -2,7 +2,7 @@
   "schema": "f05-d60r2-regression-progress-v1",
   "decision_id": "F05_D60_R2_P1_COLD_RECOVERY_01",
   "branch": "arena/803721a2-agrisence",
-  "replacement_a06_authorization": "PENDING_GENERAL_CENTRAL_DECISION",
+  "replacement_a06_authorization": "AUTHORIZED_F05_D60_R3_EXACT_RUNTIME_REBIND_01",
   "f04_accepted": true,
   "f05_accepted": false,
   "durable_batch_policy_id": "F05_D60_R2_DURABLE_BATCH_POLICY_01",
@@ -33,9 +33,10 @@
   },
   "final_executable_subject": {
     "f04_domain_reconciliation_sha256": "386de3436fee8714f186b41096199d5ad5f1d465fb0a0b9b381d6537812eb3eb",
-    "f05_integrated_test_sha256": "1fa07de0e1c8b3f4479190c755910a7b3f8736beac1c454a8b01bbe806733358",
+    "f05_integrated_test_sha256": "f7d7a557012aacd83dadbbf45d1f77629de146876e79f5f872817ec91607bf79",
     "embedded_supplement_sha256": "04314a150ce681ea0b96c24a1dc7afa730f7eddc21d3f374e6990a6c71473f80",
-    "f01_positive_fixture_vectors_validated_offline": 17
+    "f01_positive_fixture_vectors_validated_offline": 17,
+    "f05_integrated_test_blob": "15f23bb"
   },
   "f05_04_readiness": {
     "causal_forged_before_authentic_verified": true,
@@ -54,22 +55,49 @@
     "f05_test_files": 1,
     "other_test_files": 213,
     "total_planned_batches": 46,
-    "completed_batches": 0,
-    "pending_batches": 46
+    "completed_batches": 1,
+    "pending_batches": 45
   },
   "batches": [
     {
       "batch_id": "F05_INTEGRATED_CAMPAIGN",
-      "status": "PENDING_A06_AUTHORIZATION",
+      "status": "PASSED",
       "launcher": "p1_pytest_broker",
       "junit_file": "junit-d60r2-f05-integrated-campaign.xml",
       "files": [
         "test_f05_d60_integrated_campaign.py"
+      ],
+      "runtime_fingerprint": "776c08005688841cf93d44dd8f023c27db8e0e01abf171eac6e1743ff35564ec",
+      "subject_sha256": "f7d7a557012aacd83dadbbf45d1f77629de146876e79f5f872817ec91607bf79",
+      "junit_bytes": 853,
+      "junit_sha256": "790b72854ae413093f4679ddba0918e13d54691a289dcccdfc2fe74e21937fbd",
+      "initial_failure_junit": {
+        "file": "junit-d60r3-f05-integrated-campaign-initial-failure.xml",
+        "bytes": 7894,
+        "sha256": "56a8a29b94923e645efb4ea41f1cb71212edbe37f10e53e9b8a1903fd60f3e72",
+        "tests": 4,
+        "passed": 3,
+        "failures": 1,
+        "errors": 0,
+        "skipped": 0
+      },
+      "counts": {
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "passed": 4
+      },
+      "collected_nodes": [
+        "tests.test_f05_d60_integrated_campaign::test_F05_01_preflight_ownership_wire_ingestion_conflict_replay_and_cleanup",
+        "tests.test_f05_d60_integrated_campaign::test_F05_02_daytime_dual_window_weather_interlock_and_closure",
+        "tests.test_f05_d60_integrated_campaign::test_F05_03_pump_clock_hazards_boot_restart_and_rollback",
+        "tests.test_f05_d60_integrated_campaign::test_F05_04_preflight_connected_pump_authenticated_measurement_and_accounting"
       ]
     },
     {
       "batch_id": "F04_HEAVY_DOMAIN_RECONCILIATION",
-      "status": "PENDING_A06_AUTHORIZATION",
+      "status": "PENDING_EXECUTION",
       "launcher": "p1_pytest_broker",
       "junit_file": "junit-d60r2-f04-domain-reconciliation.xml",
       "files": [
@@ -78,7 +106,7 @@
     },
     {
       "batch_id": "F04_HEAVY_NORMAL_RECEIVER_RECONCILE",
-      "status": "PENDING_A06_AUTHORIZATION",
+      "status": "PENDING_EXECUTION",
       "launcher": "p1_pytest_broker",
       "junit_file": "junit-d60r2-f04-normal-receiver-reconcile.xml",
       "files": [
@@ -87,7 +115,7 @@
     },
     {
       "batch_id": "F04_HEAVY_D52_DURABLE_COUPLED_RECOVERY",
-      "status": "PENDING_A06_AUTHORIZATION",
+      "status": "PENDING_EXECUTION",
       "launcher": "p1_pytest_broker",
       "junit_file": "junit-d60r2-f04-d52-durable-coupled-recovery.xml",
       "files": [
@@ -96,7 +124,7 @@
     },
     {
       "batch_id": "F04_HEAVY_CONNECTED_LIFECYCLE",
-      "status": "PENDING_A06_AUTHORIZATION",
+      "status": "PENDING_EXECUTION",
       "launcher": "p1_pytest_broker",
       "junit_file": "junit-d60r2-f04-connected-lifecycle.xml",
       "files": [
@@ -105,7 +133,7 @@
     },
     {
       "batch_id": "F04_HEAVY_D50_ACTUAL_REVIEW",
-      "status": "PENDING_A06_AUTHORIZATION",
+      "status": "PENDING_EXECUTION",
       "launcher": "p1_pytest_broker",
       "junit_file": "junit-d60r2-f04-d50-actual-review.xml",
       "files": [
@@ -114,7 +142,7 @@
     },
     {
       "batch_id": "F04_HEAVY_D53_SUPERVISED_SENDER_QUALIFICATION",
-      "status": "PENDING_A06_AUTHORIZATION",
+      "status": "PENDING_EXECUTION",
       "launcher": "p1_pytest_broker",
       "junit_file": "junit-d60r2-f04-d53-supervised-sender-qualification.xml",
       "files": [
@@ -123,7 +151,7 @@
     },
     {
       "batch_id": "F04_HEAVY_D58_CP04_INTEGRATED_CAMPAIGN",
-      "status": "PENDING_A06_AUTHORIZATION",
+      "status": "PENDING_EXECUTION",
       "launcher": "p1_pytest_broker",
       "junit_file": "junit-d60r2-f04-d58-cp04-integrated-campaign.xml",
       "files": [
@@ -132,7 +160,7 @@
     },
     {
       "batch_id": "F04_ORD_01",
-      "status": "PENDING_A06_AUTHORIZATION",
+      "status": "PENDING_EXECUTION",
       "launcher": "p1_pytest_broker",
       "junit_file": "junit-d60r2-f04-ord-01.xml",
       "files": [
@@ -149,7 +177,7 @@
     },
     {
       "batch_id": "F04_ORD_02",
-      "status": "PENDING_A06_AUTHORIZATION",
+      "status": "PENDING_EXECUTION",
       "launcher": "p1_pytest_broker",
       "junit_file": "junit-d60r2-f04-ord-02.xml",
       "files": [
@@ -166,7 +194,7 @@
     },
     {
       "batch_id": "F04_ORD_03",
-      "status": "PENDING_A06_AUTHORIZATION",
+      "status": "PENDING_EXECUTION",
       "launcher": "p1_pytest_broker",
       "junit_file": "junit-d60r2-f04-ord-03.xml",
       "files": [
@@ -183,7 +211,7 @@
     },
     {
       "batch_id": "F04_ORD_04",
-      "status": "PENDING_A06_AUTHORIZATION",
+      "status": "PENDING_EXECUTION",
       "launcher": "p1_pytest_broker",
       "junit_file": "junit-d60r2-f04-ord-04.xml",
       "files": [
@@ -200,7 +228,7 @@
     },
     {
       "batch_id": "F04_ORD_05",
-      "status": "PENDING_A06_AUTHORIZATION",
+      "status": "PENDING_EXECUTION",
       "launcher": "p1_pytest_broker",
       "junit_file": "junit-d60r2-f04-ord-05.xml",
       "files": [
@@ -217,7 +245,7 @@
     },
     {
       "batch_id": "F04_ORD_06",
-      "status": "PENDING_A06_AUTHORIZATION",
+      "status": "PENDING_EXECUTION",
       "launcher": "p1_pytest_broker",
       "junit_file": "junit-d60r2-f04-ord-06.xml",
       "files": [
@@ -234,7 +262,7 @@
     },
     {
       "batch_id": "F04_ORD_07",
-      "status": "PENDING_A06_AUTHORIZATION",
+      "status": "PENDING_EXECUTION",
       "launcher": "p1_pytest_broker",
       "junit_file": "junit-d60r2-f04-ord-07.xml",
       "files": [
@@ -251,7 +279,7 @@
     },
     {
       "batch_id": "F04_ORD_08",
-      "status": "PENDING_A06_AUTHORIZATION",
+      "status": "PENDING_EXECUTION",
       "launcher": "p1_pytest_broker",
       "junit_file": "junit-d60r2-f04-ord-08.xml",
       "files": [
@@ -268,7 +296,7 @@
     },
     {
       "batch_id": "F04_ORD_09",
-      "status": "PENDING_A06_AUTHORIZATION",
+      "status": "PENDING_EXECUTION",
       "launcher": "p1_pytest_broker",
       "junit_file": "junit-d60r2-f04-ord-09.xml",
       "files": [
@@ -727,5 +755,16 @@
         "test_unified_workflow_v2.py"
       ]
     }
-  ]
+  ],
+  "a06_binding_blob": "3c8556432e2c53204e13bd2c51703f34aab7b8da",
+  "a06_gate_junit": {
+    "file": "junit-d60r3-a06-rebind.xml",
+    "bytes": 1486,
+    "sha256": "5251cb2ea193394a6a917d609de8c23de5b58d28dd2e47734ae3ca4495199821",
+    "tests": 10,
+    "passed": 10,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  }
 }
