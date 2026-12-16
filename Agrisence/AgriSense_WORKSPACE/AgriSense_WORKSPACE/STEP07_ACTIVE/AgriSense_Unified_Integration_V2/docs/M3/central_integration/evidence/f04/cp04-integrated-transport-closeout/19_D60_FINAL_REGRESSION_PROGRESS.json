@@ -55,8 +55,8 @@
     "f05_test_files": 1,
     "other_test_files": 213,
     "total_planned_batches": 49,
-    "completed_batches": 2,
-    "pending_batches": 47,
+    "completed_batches": 3,
+    "pending_batches": 46,
     "tests_disease_files": 15,
     "vendor_rules_files": 5,
     "total_applicable_files": 321
@@ -183,11 +183,240 @@
     },
     {
       "batch_id": "F04_HEAVY_NORMAL_RECEIVER_RECONCILE",
-      "status": "PENDING_EXECUTION",
+      "status": "COMPLETED_WITH_NONPASS",
       "launcher": "p1_pytest_broker",
       "junit_file": "junit-d60r2-f04-normal-receiver-reconcile.xml",
       "files": [
         "test_f04_normal_receiver_reconcile.py"
+      ],
+      "returncode": 1,
+      "runtime_fingerprint": "776c08005688841cf93d44dd8f023c27db8e0e01abf171eac6e1743ff35564ec",
+      "a06_binding_blob": "3c8556432e2c53204e13bd2c51703f34aab7b8da",
+      "command": [
+        "/home/user/p1-runtime-d60r2/venv/bin/python",
+        "-B",
+        "-m",
+        "pytest",
+        "-o",
+        "cache_dir=/tmp/pytest_cache_d60r3",
+        "tests/test_f04_normal_receiver_reconcile.py",
+        "--junitxml=/tmp/d57-exec-wt/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f04/cp04-integrated-transport-closeout/junit-d60r2-f04-normal-receiver-reconcile.xml",
+        "-q",
+        "--tb=short"
+      ],
+      "subject_sha256": {
+        "tests/test_f04_normal_receiver_reconcile.py": "ea803cdb30f9cb7a6bd6b5d8fb6999b0ba184d3b3d4f7c18737f3f520a6ee6c2"
+      },
+      "junit_bytes": 38437,
+      "junit_sha256": "a167f1fb58101076249c63d2816d74dbed71b3cd3626ab05465a2c3f950df649",
+      "counts": {
+        "tests": 33,
+        "passed": 0,
+        "failures": 33,
+        "errors": 0,
+        "skipped": 0
+      },
+      "collected_nodes": [
+        "tests.test_f04_normal_receiver_reconcile::test_normal_run_receiver_result_reconciles_original_owner",
+        "tests.test_f04_normal_receiver_reconcile::test_normal_run_stop_without_credential_correspondence_remains_closed",
+        "tests.test_f04_normal_receiver_reconcile::test_normal_stop_revoked_f02_session_cannot_publish",
+        "tests.test_f04_normal_receiver_reconcile::test_normal_stop_admission_cannot_be_consumed_twice",
+        "tests.test_f04_normal_receiver_reconcile::test_normal_stop_superseded_f03_authority_after_admission_cannot_publish",
+        "tests.test_f04_normal_receiver_reconcile::test_normal_stop_clock_regression_after_admission_cannot_publish",
+        "tests.test_f04_normal_receiver_reconcile::test_normal_stop_expired_at_handoff_cannot_publish",
+        "tests.test_f04_normal_receiver_reconcile::test_normal_stop_owner_failure_after_admission_cannot_publish",
+        "tests.test_f04_normal_receiver_reconcile::test_revocation_between_consumption_and_handoff",
+        "tests.test_f04_normal_receiver_reconcile::test_handoff_releases_authority_lease_before_puback",
+        "tests.test_f04_normal_receiver_reconcile::test_owner_failure_after_consumption_before_handoff_refuses",
+        "tests.test_f04_normal_receiver_reconcile::test_stop_receipt_provenance_interrupted_never_upgrades_on_replay",
+        "tests.test_f04_normal_receiver_reconcile::test_stop_receipt_wrong_enrolled_credential_refused",
+        "tests.test_f04_normal_receiver_reconcile::test_stop_observation_recovers_after_owner_interruption",
+        "tests.test_f04_normal_receiver_reconcile::test_late_stop_observation_never_overrides_owner_failure",
+        "tests.test_f04_normal_receiver_reconcile::test_wrong_credential_still_cannot_observe_when_gateway_predicate_removed",
+        "tests.test_f04_normal_receiver_reconcile::test_stop_receipt_wrong_credential_version_refused",
+        "tests.test_f04_normal_receiver_reconcile::test_rehashed_wrong_credential_provenance_refused_on_recovery",
+        "tests.test_f04_normal_receiver_reconcile::test_recovery_discovers_stop_receipt_before_link_creation",
+        "tests.test_f04_normal_receiver_reconcile::test_measurement_missing_provenance_never_upgrades",
+        "tests.test_f04_normal_receiver_reconcile::test_measurement_recovery_before_confirmation",
+        "tests.test_f04_normal_receiver_reconcile::test_measurement_recovery_after_confirmation_before_resolution",
+        "tests.test_f04_normal_receiver_reconcile::test_measurement_wrong_credential_is_refused",
+        "tests.test_f04_normal_receiver_reconcile::test_measurement_wrong_source_is_unqualified",
+        "tests.test_f04_normal_receiver_reconcile::test_measurement_short_duration_produces_protective_fault",
+        "tests.test_f04_normal_receiver_reconcile::test_measurement_excess_produces_protective_fault",
+        "tests.test_f04_normal_receiver_reconcile::test_authenticated_measurement_must_match_sensor_journal",
+        "tests.test_f04_normal_receiver_reconcile::test_measurement_requires_enrolled_source",
+        "tests.test_f04_normal_receiver_reconcile::test_measurement_cannot_override_late_protective_failure",
+        "tests.test_f04_normal_receiver_reconcile::test_measurement_wrong_owner_version_cannot_confirm",
+        "tests.test_f04_normal_receiver_reconcile::test_measurement_consumer_independently_rejects_wrong_credential",
+        "tests.test_f04_normal_receiver_reconcile::test_uncertain_stop_after_broker_acceptance_and_sent_persistence_interruption",
+        "tests.test_f04_normal_receiver_reconcile::test_actual_stop_lost_puback_and_paho_qos1_retransmission"
+      ],
+      "nonpass_details": [
+        {
+          "node": "tests.test_f04_normal_receiver_reconcile::test_normal_run_receiver_result_reconciles_original_owner",
+          "kind": "failure",
+          "message": "scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly."
+        },
+        {
+          "node": "tests.test_f04_normal_receiver_reconcile::test_normal_run_stop_without_credential_correspondence_remains_closed",
+          "kind": "failure",
+          "message": "scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly."
+        },
+        {
+          "node": "tests.test_f04_normal_receiver_reconcile::test_normal_stop_revoked_f02_session_cannot_publish",
+          "kind": "failure",
+          "message": "scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly."
+        },
+        {
+          "node": "tests.test_f04_normal_receiver_reconcile::test_normal_stop_admission_cannot_be_consumed_twice",
+          "kind": "failure",
+          "message": "scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly."
+        },
+        {
+          "node": "tests.test_f04_normal_receiver_reconcile::test_normal_stop_superseded_f03_authority_after_admission_cannot_publish",
+          "kind": "failure",
+          "message": "scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly."
+        },
+        {
+          "node": "tests.test_f04_normal_receiver_reconcile::test_normal_stop_clock_regression_after_admission_cannot_publish",
+          "kind": "failure",
+          "message": "scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly."
+        },
+        {
+          "node": "tests.test_f04_normal_receiver_reconcile::test_normal_stop_expired_at_handoff_cannot_publish",
+          "kind": "failure",
+          "message": "scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly."
+        },
+        {
+          "node": "tests.test_f04_normal_receiver_reconcile::test_normal_stop_owner_failure_after_admission_cannot_publish",
+          "kind": "failure",
+          "message": "scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly."
+        },
+        {
+          "node": "tests.test_f04_normal_receiver_reconcile::test_revocation_between_consumption_and_handoff",
+          "kind": "failure",
+          "message": "scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly."
+        },
+        {
+          "node": "tests.test_f04_normal_receiver_reconcile::test_handoff_releases_authority_lease_before_puback",
+          "kind": "failure",
+          "message": "scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly."
+        },
+        {
+          "node": "tests.test_f04_normal_receiver_reconcile::test_owner_failure_after_consumption_before_handoff_refuses",
+          "kind": "failure",
+          "message": "scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly."
+        },
+        {
+          "node": "tests.test_f04_normal_receiver_reconcile::test_stop_receipt_provenance_interrupted_never_upgrades_on_replay",
+          "kind": "failure",
+          "message": "scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly."
+        },
+        {
+          "node": "tests.test_f04_normal_receiver_reconcile::test_stop_receipt_wrong_enrolled_credential_refused",
+          "kind": "failure",
+          "message": "scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly."
+        },
+        {
+          "node": "tests.test_f04_normal_receiver_reconcile::test_stop_observation_recovers_after_owner_interruption",
+          "kind": "failure",
+          "message": "scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly."
+        },
+        {
+          "node": "tests.test_f04_normal_receiver_reconcile::test_late_stop_observation_never_overrides_owner_failure",
+          "kind": "failure",
+          "message": "scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly."
+        },
+        {
+          "node": "tests.test_f04_normal_receiver_reconcile::test_wrong_credential_still_cannot_observe_when_gateway_predicate_removed",
+          "kind": "failure",
+          "message": "scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly."
+        },
+        {
+          "node": "tests.test_f04_normal_receiver_reconcile::test_stop_receipt_wrong_credential_version_refused",
+          "kind": "failure",
+          "message": "scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly."
+        },
+        {
+          "node": "tests.test_f04_normal_receiver_reconcile::test_rehashed_wrong_credential_provenance_refused_on_recovery",
+          "kind": "failure",
+          "message": "scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly."
+        },
+        {
+          "node": "tests.test_f04_normal_receiver_reconcile::test_recovery_discovers_stop_receipt_before_link_creation",
+          "kind": "failure",
+          "message": "scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly."
+        },
+        {
+          "node": "tests.test_f04_normal_receiver_reconcile::test_measurement_missing_provenance_never_upgrades",
+          "kind": "failure",
+          "message": "scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly."
+        },
+        {
+          "node": "tests.test_f04_normal_receiver_reconcile::test_measurement_recovery_before_confirmation",
+          "kind": "failure",
+          "message": "scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly."
+        },
+        {
+          "node": "tests.test_f04_normal_receiver_reconcile::test_measurement_recovery_after_confirmation_before_resolution",
+          "kind": "failure",
+          "message": "scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly."
+        },
+        {
+          "node": "tests.test_f04_normal_receiver_reconcile::test_measurement_wrong_credential_is_refused",
+          "kind": "failure",
+          "message": "scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly."
+        },
+        {
+          "node": "tests.test_f04_normal_receiver_reconcile::test_measurement_wrong_source_is_unqualified",
+          "kind": "failure",
+          "message": "scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly."
+        },
+        {
+          "node": "tests.test_f04_normal_receiver_reconcile::test_measurement_short_duration_produces_protective_fault",
+          "kind": "failure",
+          "message": "scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly."
+        },
+        {
+          "node": "tests.test_f04_normal_receiver_reconcile::test_measurement_excess_produces_protective_fault",
+          "kind": "failure",
+          "message": "scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly."
+        },
+        {
+          "node": "tests.test_f04_normal_receiver_reconcile::test_authenticated_measurement_must_match_sensor_journal",
+          "kind": "failure",
+          "message": "scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly."
+        },
+        {
+          "node": "tests.test_f04_normal_receiver_reconcile::test_measurement_requires_enrolled_source",
+          "kind": "failure",
+          "message": "scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly."
+        },
+        {
+          "node": "tests.test_f04_normal_receiver_reconcile::test_measurement_cannot_override_late_protective_failure",
+          "kind": "failure",
+          "message": "scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly."
+        },
+        {
+          "node": "tests.test_f04_normal_receiver_reconcile::test_measurement_wrong_owner_version_cannot_confirm",
+          "kind": "failure",
+          "message": "scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly."
+        },
+        {
+          "node": "tests.test_f04_normal_receiver_reconcile::test_measurement_consumer_independently_rejects_wrong_credential",
+          "kind": "failure",
+          "message": "scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly."
+        },
+        {
+          "node": "tests.test_f04_normal_receiver_reconcile::test_uncertain_stop_after_broker_acceptance_and_sent_persistence_interruption",
+          "kind": "failure",
+          "message": "scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly."
+        },
+        {
+          "node": "tests.test_f04_normal_receiver_reconcile::test_actual_stop_lost_puback_and_paho_qos1_retransmission",
+          "kind": "failure",
+          "message": "scripts.f04_broker.broker_harness.BrokerStartFailed: no mosquitto binary found. A mock is not an acceptable substitute for a real broker: build or install Mosquitto and pass its path explicitly."
+        }
       ]
     },
     {
