@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 78784,
+  "archive_payload_sha256": "d8c98c3003259948a3c30b4d27e168b2afc271048b00bdbc8dab36fea289de4b",
+  "archive_record_sha256": "4608b3f758e51f91c6627785c54c09e75abeb0048af80852e96218de5279084f",
+  "archive_seq": 53,
+  "archive_sha256": "2d400746a40668fc9dec9810239072b40b4484b640a8c38fd654a024c7a1bf55",
+  "filename": "httpcore-1.0.9-py3-none-any.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/home/user/p1-runtime-d60r2/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/home/user/p1-runtime-d60r2/.p1-wheel-install-50yh9_lh/wheelhouse",
+      "-r",
+      "/home/user/p1-runtime-d60r2/.p1-wheel-install-50yh9_lh/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 362,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "2c0cf2eed2295fd7582bd9ba2e326c853ba65ee1adbc36461225375079c856bd",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 16823549952,
+      "installation_expansion_reserve_bytes": 576032,
+      "reserved_free_bytes": 805882400
+    },
+    "requirement_lines": [
+      "httpcore==1.0.9 --hash=sha256:2d400746a40668fc9dec9810239072b40b4484b640a8c38fd654a024c7a1bf55"
+    ],
+    "requirements_sha256": "835ab3ac374b336e764315513d48ea2e87929d2dcbc2d081d8e69e407eb0fecc",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "httpcore",
+        "installed_version": "1.0.9",
+        "pin": "httpcore==1.0.9"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "httpcore==1.0.9",
+  "status": "PASS",
+  "wheel_index": 27
+}

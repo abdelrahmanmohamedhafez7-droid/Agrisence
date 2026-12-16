@@ -1,0 +1,28 @@
+{
+  "actual_bytes": 14874,
+  "actual_sha256": "bc210535442b39e1bf2805e0c7a17dfd6a4ace760c84c7f7d16245d23a6b1c39",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 55266,
+  "compatible_tags": [
+    "py3-none-any"
+  ],
+  "declared_bytes": 14874,
+  "dist_info": "typing_inspection-0.4.5.dist-info",
+  "download_attempts": 1,
+  "expected_bytes": null,
+  "expected_bytes_source": null,
+  "expected_sha256": "bc210535442b39e1bf2805e0c7a17dfd6a4ace760c84c7f7d16245d23a6b1c39",
+  "filename": "typing_inspection-0.4.5-py3-none-any.whl",
+  "final_url": "https://files.pythonhosted.org/packages/de/0c/ea2544850a7c135e15033a5c7a8e7211136184b7ae63e2239d557c2b3019/typing_inspection-0.4.5-py3-none-any.whl",
+  "metadata_name": "typing-inspection",
+  "metadata_version": "0.4.5",
+  "pin": "typing-inspection==0.4.5",
+  "redirect_chain": [],
+  "size_source": "HTTPS_Content-Length",
+  "source_url": "https://files.pythonhosted.org/packages/de/0c/ea2544850a7c135e15033a5c7a8e7211136184b7ae63e2239d557c2b3019/typing_inspection-0.4.5-py3-none-any.whl",
+  "status": "PASS",
+  "wheel_index": 108,
+  "wheel_tags": [
+    "py3-none-any"
+  ]
+}

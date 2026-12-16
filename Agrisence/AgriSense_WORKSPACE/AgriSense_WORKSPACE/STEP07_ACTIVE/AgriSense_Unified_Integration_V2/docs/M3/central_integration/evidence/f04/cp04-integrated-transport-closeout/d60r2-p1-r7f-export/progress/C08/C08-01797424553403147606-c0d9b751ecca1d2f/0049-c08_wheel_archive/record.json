@@ -1,0 +1,21 @@
+{
+  "attempt_id": "C08-01797424553403147606-c0d9b751ecca1d2f",
+  "created_ns": 1797424588684543101,
+  "operation": "c08_wheel_archive",
+  "payload_bytes": 1066,
+  "payload_sha256": "a1bc66300382fb2004557415c7213cc7f578eb8ddc2ca9eeaffea994bf3d5219",
+  "schema": "p1-cold-progress-record-v1",
+  "seq": 49,
+  "source_contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+  "source_execution_subject": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+  "stage": "C08",
+  "status": "PASS",
+  "target_bytes": 226,
+  "target_mapping": {
+    "broker": "/home/user/p1-broker-d60r2",
+    "contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+    "entry": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+    "runtime": "/home/user/p1-runtime-d60r2"
+  },
+  "target_sha256": "c09eabad9b774f94cdef06400f12a4355017549d3e41778e620971161419de5b"
+}

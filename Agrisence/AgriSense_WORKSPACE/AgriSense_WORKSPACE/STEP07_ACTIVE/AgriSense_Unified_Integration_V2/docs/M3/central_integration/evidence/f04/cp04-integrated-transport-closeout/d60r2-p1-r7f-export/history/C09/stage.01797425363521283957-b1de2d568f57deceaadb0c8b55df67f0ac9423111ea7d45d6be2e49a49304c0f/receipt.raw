@@ -1,0 +1,49 @@
+{
+  "stage": "C09",
+  "attempt_id": "C09-01797425003077910781-43aa8fbd51990018",
+  "contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+  "attempt_started": true,
+  "status": "PASS",
+  "commands": [
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-B",
+        "/tmp/d60r2-p1-entry/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p1-runtime/qualify_packages.py",
+        "/home/user/p1-runtime-d60r2",
+        "/home/user/p1-evidence-d60r2/qualification-netbt7fo",
+        "--new-runtime"
+      ],
+      "exit": 0,
+      "seconds": 31.556,
+      "raw_output_bytes": 0,
+      "raw_output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tail": "",
+      "tail_bytes": 0,
+      "tail_truncated": false,
+      "preview_truncated_8mib": false,
+      "decoded_with_replacement": false,
+      "redacted": false,
+      "classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES"
+    }
+  ],
+  "prior_status": "PASS",
+  "free_bytes": 8630603776,
+  "data": {
+    "native_binaries": {
+      "python312/bin/python3.12": "d0035a3b6dc22e1637c2f50d8d8c67f4ba7041b34afc4b08a1f205396a815983",
+      "python312/lib/python3.12/lib-dynload/_ssl.cpython-312-x86_64-linux-gnu.so": "3f49f757af0ede31ca6df74b442c991262e4ef445fceb276be1a4f13bb3afa36",
+      "python312/lib/python3.12/lib-dynload/_sqlite3.cpython-312-x86_64-linux-gnu.so": "789c1763f560ab10fcb2f1488d1438869a8bbbce0be7b4d2da8a87dc193dc62d",
+      "python312/lib/python3.12/lib-dynload/zlib.cpython-312-x86_64-linux-gnu.so": "8cdafa205b79d801bf9fe0a8a82b4377a7b6b28a39be4696846b1600fd586206",
+      "python312/lib/python3.12/lib-dynload/_ctypes.cpython-312-x86_64-linux-gnu.so": "c9e9198ce9243477b76b66c73972b220375d3c6df018e0c716c50ec7e3852ef9",
+      "deps/lib/libGL.so.1.7.0": "519cd0831b6c7d66bd03111c6c5d9d4d766d1bbbab967f59e2222f856acb35ef",
+      "deps/lib/libGLX.so.0.0.0": "67542efdc5a2f5aa7cd05c48b72541eedabde7b4c10f2e22c6d21c21d39af0fb",
+      "deps/lib/libGLdispatch.so.0.0.0": "78cf49633d1bc9793e19751a3cba1361dde77643c289afcd11419b804eaa3578",
+      "deps/lib/libsqlite3.so.0": "6d6b691c138bd431f748fcfc76fc40a22ccd57c463aa24978d0dcb9833f56d86",
+      "deps/lib/libz.so.1.3.1": "bc19eb69a6c27e3c1f8cdbbaf5d006e407f5953f5520c81c09bff548a0781eb4",
+      "deps/lib64/libssl.so.3": "d5ec6e5e8e8bf4f5c21145ed673af42e9c3873c288f2edbe50abd15ce99eef0e",
+      "deps/lib64/libcrypto.so.3": "8943dd1d5402547a1941e3ae238fd12c2a0662297038d515ffbf21669151f3d6"
+    },
+    "qualification": "qualification-netbt7fo"
+  }
+}

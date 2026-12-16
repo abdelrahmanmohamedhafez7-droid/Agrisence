@@ -1,0 +1,28 @@
+{
+  "actual_bytes": 5905,
+  "actual_sha256": "e2012a474502f1e2251267062aae3114611f07df4224b6e06334c57b0f2ce87c",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 13058,
+  "compatible_tags": [
+    "py3-none-any"
+  ],
+  "declared_bytes": 5905,
+  "dist_info": "namex-0.1.0.dist-info",
+  "download_attempts": 1,
+  "expected_bytes": null,
+  "expected_bytes_source": null,
+  "expected_sha256": "e2012a474502f1e2251267062aae3114611f07df4224b6e06334c57b0f2ce87c",
+  "filename": "namex-0.1.0-py3-none-any.whl",
+  "final_url": "https://files.pythonhosted.org/packages/b2/bc/465daf1de06409cdd4532082806770ee0d8d7df434da79c76564d0f69741/namex-0.1.0-py3-none-any.whl",
+  "metadata_name": "namex",
+  "metadata_version": "0.1.0",
+  "pin": "namex==0.1.0",
+  "redirect_chain": [],
+  "size_source": "HTTPS_Content-Length",
+  "source_url": "https://files.pythonhosted.org/packages/b2/bc/465daf1de06409cdd4532082806770ee0d8d7df434da79c76564d0f69741/namex-0.1.0-py3-none-any.whl",
+  "status": "PASS",
+  "wheel_index": 46,
+  "wheel_tags": [
+    "py3-none-any"
+  ]
+}

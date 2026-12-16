@@ -1,0 +1,731 @@
+{
+  "schema": "f05-d60r2-regression-progress-v1",
+  "decision_id": "F05_D60_R2_P1_COLD_RECOVERY_01",
+  "branch": "arena/803721a2-agrisence",
+  "replacement_a06_authorization": "PENDING_GENERAL_CENTRAL_DECISION",
+  "f04_accepted": true,
+  "f05_accepted": false,
+  "durable_batch_policy_id": "F05_D60_R2_DURABLE_BATCH_POLICY_01",
+  "max_files_per_batch": 9,
+  "recovered_runtime": {
+    "runtime_prefix": "/home/user/p1-runtime-d60r2",
+    "broker_prefix": "/home/user/p1-broker-d60r2",
+    "evidence_prefix": "/home/user/p1-evidence-d60r2",
+    "export_dir": "d60r2-p1-r7f-export",
+    "export_run_id": "r7-export-20261216T125158Z-bd7553b0",
+    "export_disposition": "FULL_COLD_RUNTIME_QUALIFIED",
+    "exported_file_count": 1052,
+    "export_manifest_sha256": "f0a92b79755715618919e8cb0f191fd0ab7b5d72756d561e2ec15fc8567003b5",
+    "export_verification_sha256": "0da23d8de11b02f41da0ea578e898650b21d181527f89f42c07cea48ec32a253",
+    "target_json_sha256": "c09eabad9b774f94cdef06400f12a4355017549d3e41778e620971161419de5b",
+    "c09_json_sha256": "ef700d7c217c9418b93ec52bc2169a9fc58271957d28c192bb4781422f548f5c",
+    "c13_json_sha256": "a1cce04ddc6c2efe513fe1f4a47fa5950db19b1cca02edb2c37dd07f2d76a142",
+    "campaign_summary_sha256": "58238ae6d2da47f60508d45e48f5e36e6126966ec278f704275c302993e5c551",
+    "new_c13_fingerprint": "776c08005688841cf93d44dd8f023c27db8e0e01abf171eac6e1743ff35564ec",
+    "old_a06_binding_untouched": true,
+    "old_a06_refusals_verified": [
+      "require_target",
+      "require_binding",
+      "verified_export",
+      "verify_live",
+      "require_fingerprint"
+    ]
+  },
+  "final_executable_subject": {
+    "f04_domain_reconciliation_sha256": "386de3436fee8714f186b41096199d5ad5f1d465fb0a0b9b381d6537812eb3eb",
+    "f05_integrated_test_sha256": "1fa07de0e1c8b3f4479190c755910a7b3f8736beac1c454a8b01bbe806733358",
+    "embedded_supplement_sha256": "04314a150ce681ea0b96c24a1dc7afa730f7eddc21d3f374e6990a6c71473f80",
+    "f01_positive_fixture_vectors_validated_offline": 17
+  },
+  "f05_04_readiness": {
+    "causal_forged_before_authentic_verified": true,
+    "gateway_check_order": "SyntheticMeasurementSource.verify executes inside _admit_receipt_ordered BEFORE connected.admit_connected_operation_evidence; forged measurement fails with measurement_source_unverified without consuming sequence or inbox identity of authentic oe_raw."
+  },
+  "historical_nonpass_adjudications": {
+    "r25_g01_g02_6_nodes": "OPEN_BOUNDED_REQUIREMENT (preserved without exclusion or pass relabeling)",
+    "d38_qos_repeated_4_nodes": "Historical pre-P1 assertion probe expects AssertionError; P1 Paho 2.1.0 fixes dup=True on reconnect; preserved transparently without mutating to PASS.",
+    "d36_canonical_environment_1_node": "Hardcodes superseded D36 runtime path /home/user/p1-runtime-f2b79f45; current identity gated separately by A06.",
+    "f03_b07_r14_1_node": "Pre-D52 12-module set vs 14 modules; static scan shows iot/f03_owned_recovery_inspection.py (blob f336bbdf) has 0 FORBIDDEN_SYMBOLS while iot/f03_owned_recovery.py (blob 9d115738) contains subprocess.run([openssl, pkeyutl, -verify, ...]) at line 3467 for memfd Ed25519 signature verification (0 network/GPIO symbols); no blanket repin applied.",
+    "persistence_light_history_1_node": "tests/test_persistence.py::test_light_history_survives_store_restart_and_deduplicates hardcodes 2026-11-15 which crossed add_light_samples 30-day retention purge on 2026-12-15; production retention policy untouched."
+  },
+  "inventory_summary": {
+    "total_test_files": 301,
+    "f04_test_files": 87,
+    "f05_test_files": 1,
+    "other_test_files": 213,
+    "total_planned_batches": 46,
+    "completed_batches": 0,
+    "pending_batches": 46
+  },
+  "batches": [
+    {
+      "batch_id": "F05_INTEGRATED_CAMPAIGN",
+      "status": "PENDING_A06_AUTHORIZATION",
+      "launcher": "p1_pytest_broker",
+      "junit_file": "junit-d60r2-f05-integrated-campaign.xml",
+      "files": [
+        "test_f05_d60_integrated_campaign.py"
+      ]
+    },
+    {
+      "batch_id": "F04_HEAVY_DOMAIN_RECONCILIATION",
+      "status": "PENDING_A06_AUTHORIZATION",
+      "launcher": "p1_pytest_broker",
+      "junit_file": "junit-d60r2-f04-domain-reconciliation.xml",
+      "files": [
+        "test_f04_domain_reconciliation.py"
+      ]
+    },
+    {
+      "batch_id": "F04_HEAVY_NORMAL_RECEIVER_RECONCILE",
+      "status": "PENDING_A06_AUTHORIZATION",
+      "launcher": "p1_pytest_broker",
+      "junit_file": "junit-d60r2-f04-normal-receiver-reconcile.xml",
+      "files": [
+        "test_f04_normal_receiver_reconcile.py"
+      ]
+    },
+    {
+      "batch_id": "F04_HEAVY_D52_DURABLE_COUPLED_RECOVERY",
+      "status": "PENDING_A06_AUTHORIZATION",
+      "launcher": "p1_pytest_broker",
+      "junit_file": "junit-d60r2-f04-d52-durable-coupled-recovery.xml",
+      "files": [
+        "test_f04_d52_durable_coupled_recovery.py"
+      ]
+    },
+    {
+      "batch_id": "F04_HEAVY_CONNECTED_LIFECYCLE",
+      "status": "PENDING_A06_AUTHORIZATION",
+      "launcher": "p1_pytest_broker",
+      "junit_file": "junit-d60r2-f04-connected-lifecycle.xml",
+      "files": [
+        "test_f04_connected_lifecycle.py"
+      ]
+    },
+    {
+      "batch_id": "F04_HEAVY_D50_ACTUAL_REVIEW",
+      "status": "PENDING_A06_AUTHORIZATION",
+      "launcher": "p1_pytest_broker",
+      "junit_file": "junit-d60r2-f04-d50-actual-review.xml",
+      "files": [
+        "test_f04_d50_actual_review.py"
+      ]
+    },
+    {
+      "batch_id": "F04_HEAVY_D53_SUPERVISED_SENDER_QUALIFICATION",
+      "status": "PENDING_A06_AUTHORIZATION",
+      "launcher": "p1_pytest_broker",
+      "junit_file": "junit-d60r2-f04-d53-supervised-sender-qualification.xml",
+      "files": [
+        "test_f04_d53_supervised_sender_qualification.py"
+      ]
+    },
+    {
+      "batch_id": "F04_HEAVY_D58_CP04_INTEGRATED_CAMPAIGN",
+      "status": "PENDING_A06_AUTHORIZATION",
+      "launcher": "p1_pytest_broker",
+      "junit_file": "junit-d60r2-f04-d58-cp04-integrated-campaign.xml",
+      "files": [
+        "test_f04_d58_cp04_integrated_campaign.py"
+      ]
+    },
+    {
+      "batch_id": "F04_ORD_01",
+      "status": "PENDING_A06_AUTHORIZATION",
+      "launcher": "p1_pytest_broker",
+      "junit_file": "junit-d60r2-f04-ord-01.xml",
+      "files": [
+        "test_f04_a5_a6_discharge.py",
+        "test_f04_authority.py",
+        "test_f04_broker_integration.py",
+        "test_f04_broker_to_f02_chain.py",
+        "test_f04_broker_verifier.py",
+        "test_f04_camera_node.py",
+        "test_f04_causal_controls.py",
+        "test_f04_connected_authority.py",
+        "test_f04_continuous_runtime.py"
+      ]
+    },
+    {
+      "batch_id": "F04_ORD_02",
+      "status": "PENDING_A06_AUTHORIZATION",
+      "launcher": "p1_pytest_broker",
+      "junit_file": "junit-d60r2-f04-ord-02.xml",
+      "files": [
+        "test_f04_d36_canonical_environment.py",
+        "test_f04_d36_readonly_inspection.py",
+        "test_f04_d36_stop_exact_provenance.py",
+        "test_f04_d37_connected_stress.py",
+        "test_f04_d37_recovery_index.py",
+        "test_f04_d38_connected_conflict.py",
+        "test_f04_d38_frozen_f01_boundary.py",
+        "test_f04_d38_owner_proposals.py",
+        "test_f04_d38_qos_repeated.py"
+      ]
+    },
+    {
+      "batch_id": "F04_ORD_03",
+      "status": "PENDING_A06_AUTHORIZATION",
+      "launcher": "p1_pytest_broker",
+      "junit_file": "junit-d60r2-f04-ord-03.xml",
+      "files": [
+        "test_f04_d40_a06_binding.py",
+        "test_f04_d40_mqtt_wire.py",
+        "test_f04_d40_network_owner.py",
+        "test_f04_d41_owner_rendezvous.py",
+        "test_f04_d42_candidate_connect_guard.py",
+        "test_f04_d42_disposable_review.py",
+        "test_f04_d42_signed_review_integration.py",
+        "test_f04_d42_test_authorization.py",
+        "test_f04_d42_transport_fence_gap.py"
+      ]
+    },
+    {
+      "batch_id": "F04_ORD_04",
+      "status": "PENDING_A06_AUTHORIZATION",
+      "launcher": "p1_pytest_broker",
+      "junit_file": "junit-d60r2-f04-ord-04.xml",
+      "files": [
+        "test_f04_d43_sender_debug.py",
+        "test_f04_d43_sender_fence.py",
+        "test_f04_d43_supervised_prototype.py",
+        "test_f04_d44_supervised_gateway.py",
+        "test_f04_d45_alternative_sender.py",
+        "test_f04_d45_diagnostic_acl.py",
+        "test_f04_d47_mid_exhaustion.py",
+        "test_f04_d48_mid_budget.py",
+        "test_f04_d54_owner_accounting_measurement.py"
+      ]
+    },
+    {
+      "batch_id": "F04_ORD_05",
+      "status": "PENDING_A06_AUTHORIZATION",
+      "launcher": "p1_pytest_broker",
+      "junit_file": "junit-d60r2-f04-ord-05.xml",
+      "files": [
+        "test_f04_d54_real_session_loss.py",
+        "test_f04_d58_camera_and_vent_scope.py",
+        "test_f04_d59_cp04_gap_closure.py",
+        "test_f04_d60_pump_clock_consistency.py",
+        "test_f04_device_mqtt.py",
+        "test_f04_device_protection.py",
+        "test_f04_device_pump_receiver.py",
+        "test_f04_dual_window.py",
+        "test_f04_durable_issuance.py"
+      ]
+    },
+    {
+      "batch_id": "F04_ORD_06",
+      "status": "PENDING_A06_AUTHORIZATION",
+      "launcher": "p1_pytest_broker",
+      "junit_file": "junit-d60r2-f04-ord-06.xml",
+      "files": [
+        "test_f04_gateway.py",
+        "test_f04_lifecycle_corrections.py",
+        "test_f04_main_node.py",
+        "test_f04_mqtt_adapter.py",
+        "test_f04_mqtt_principal.py",
+        "test_f04_mqtt_reconnect.py",
+        "test_f04_mqtt_tls_acl.py",
+        "test_f04_network_recovery.py",
+        "test_f04_operation_evidence_connected.py"
+      ]
+    },
+    {
+      "batch_id": "F04_ORD_07",
+      "status": "PENDING_A06_AUTHORIZATION",
+      "launcher": "p1_pytest_broker",
+      "junit_file": "junit-d60r2-f04-ord-07.xml",
+      "files": [
+        "test_f04_owner_gateway_submission.py",
+        "test_f04_owner_stop_admission.py",
+        "test_f04_owner_stop_binding.py",
+        "test_f04_owner_stop_lineage.py",
+        "test_f04_owner_stop_race.py",
+        "test_f04_owner_stop_storage.py",
+        "test_f04_pump_connected.py",
+        "test_f04_pump_correlated_lifecycle.py",
+        "test_f04_pump_lifecycle.py"
+      ]
+    },
+    {
+      "batch_id": "F04_ORD_08",
+      "status": "PENDING_A06_AUTHORIZATION",
+      "launcher": "p1_pytest_broker",
+      "junit_file": "junit-d60r2-f04-ord-08.xml",
+      "files": [
+        "test_f04_recovery_cursor.py",
+        "test_f04_restart_recovery.py",
+        "test_f04_reuse_predicates.py",
+        "test_f04_runtime_routing.py",
+        "test_f04_sc01_outbound_wrapper.py",
+        "test_f04_sc02_sc05_controls.py",
+        "test_f04_stop_authority_gap.py",
+        "test_f04_stop_deployment_gate.py",
+        "test_f04_stop_final_admission.py"
+      ]
+    },
+    {
+      "batch_id": "F04_ORD_09",
+      "status": "PENDING_A06_AUTHORIZATION",
+      "launcher": "p1_pytest_broker",
+      "junit_file": "junit-d60r2-f04-ord-09.xml",
+      "files": [
+        "test_f04_stop_projection.py",
+        "test_f04_stop_publication_fence.py",
+        "test_f04_transport.py",
+        "test_f04_transport_outcome_07.py",
+        "test_f04_trust_consumption.py",
+        "test_f04_trusted_publisher.py",
+        "test_f04_ttl01.py",
+        "test_f04_window_connected.py"
+      ]
+    },
+    {
+      "batch_id": "NON_F04_DB_ISOLATION",
+      "status": "PENDING_EXECUTION",
+      "launcher": "isolated_pytest",
+      "junit_file": "junit-d60r2-f02-db-isolation.xml",
+      "files": [
+        "test_f02_b3_2_database_isolation.py"
+      ]
+    },
+    {
+      "batch_id": "NON_F04_B4_INGEST",
+      "status": "PENDING_EXECUTION",
+      "launcher": "isolated_pytest",
+      "junit_file": "junit-d60r2-f02-b4-ingest.xml",
+      "files": [
+        "test_f02_b4_ingest.py"
+      ]
+    },
+    {
+      "batch_id": "NON_F04_REAL_MODELS_GL",
+      "status": "PENDING_EXECUTION",
+      "launcher": "isolated_pytest_native_gl",
+      "junit_file": "junit-d60r2-m3-real-models.xml",
+      "files": [
+        "test_m3_b_real_models.py",
+        "test_m3_b_multipart_rule5.py"
+      ]
+    },
+    {
+      "batch_id": "NON_F04_F03_CP03_ENTRY",
+      "status": "PENDING_EXECUTION",
+      "launcher": "isolated_db_pytest",
+      "junit_file": "junit-d60r2-f03-cp03-entry.xml",
+      "files": [
+        "test_f03_cp03_entry.py"
+      ]
+    },
+    {
+      "batch_id": "NON_F04_R25_GLOBAL_INVENTORY",
+      "status": "PENDING_EXECUTION",
+      "launcher": "isolated_db_pytest",
+      "junit_file": "junit-d60r2-r25-global-inventory.xml",
+      "files": [
+        "test_f02_b3_2_s3_r25_global_inventory.py"
+      ]
+    },
+    {
+      "batch_id": "NON_F04_B07_MATRIX_AND_PERSISTENCE",
+      "status": "PENDING_EXECUTION",
+      "launcher": "isolated_pytest",
+      "junit_file": "junit-d60r2-b07-persistence.xml",
+      "files": [
+        "test_f03_b07_matrix.py",
+        "test_persistence.py"
+      ]
+    },
+    {
+      "batch_id": "NON_F04_ORD_01",
+      "status": "PENDING_EXECUTION",
+      "launcher": "isolated_pytest_native_gl",
+      "junit_file": "junit-d60r2-non-f04-ord-01.xml",
+      "files": [
+        "test_api_controller_routing.py",
+        "test_api_crop_routing.py",
+        "test_api_persistence.py",
+        "test_api_smoke.py",
+        "test_artifact_contract.py",
+        "test_b6_reference_registry.py",
+        "test_common.py",
+        "test_confirmed_dose_trusted_adapter.py",
+        "test_core_lifecycle_unified.py"
+      ]
+    },
+    {
+      "batch_id": "NON_F04_ORD_02",
+      "status": "PENDING_EXECUTION",
+      "launcher": "isolated_pytest_native_gl",
+      "junit_file": "junit-d60r2-non-f04-ord-02.xml",
+      "files": [
+        "test_crop_model_router.py",
+        "test_cucumber_prediction_pipeline.py",
+        "test_dynamic_profile_reload.py",
+        "test_dynamic_registry_crud.py",
+        "test_f01_d1_contracts.py",
+        "test_f01_d2_contracts.py",
+        "test_f01_e2a_contracts.py",
+        "test_f01_e2b_artifacts.py",
+        "test_f01_e2r1_contracts.py"
+      ]
+    },
+    {
+      "batch_id": "NON_F04_ORD_03",
+      "status": "PENDING_EXECUTION",
+      "launcher": "isolated_pytest_native_gl",
+      "junit_file": "junit-d60r2-non-f04-ord-03.xml",
+      "files": [
+        "test_f02_b1_3_database.py",
+        "test_f02_b1_preflight.py",
+        "test_f02_b1_schema.py",
+        "test_f02_b2_2_registry.py",
+        "test_f02_b2_3_r1.py",
+        "test_f02_b2_3_sessions.py",
+        "test_f02_b2_managed_database.py",
+        "test_f02_b2_registry_partial.py",
+        "test_f02_b3_1_r1_math.py"
+      ]
+    },
+    {
+      "batch_id": "NON_F04_ORD_04",
+      "status": "PENDING_EXECUTION",
+      "launcher": "isolated_pytest_native_gl",
+      "junit_file": "junit-d60r2-non-f04-ord-04.xml",
+      "files": [
+        "test_f02_b3_1_r2_partial_guards.py",
+        "test_f02_b3_1_r2a_authority.py",
+        "test_f02_b3_1_r2b_closure.py",
+        "test_f02_b3_1_r2b_partial_dispatch.py",
+        "test_f02_b3_1_r2c_partial_integration.py",
+        "test_f02_b3_1_r2c_priority_b.py",
+        "test_f02_b3_1_r2c_shared_context.py",
+        "test_f02_b3_1_sensor_math.py",
+        "test_f02_b3_2_consumer_adapters.py"
+      ]
+    },
+    {
+      "batch_id": "NON_F04_ORD_05",
+      "status": "PENDING_EXECUTION",
+      "launcher": "isolated_pytest_native_gl",
+      "junit_file": "junit-d60r2-non-f04-ord-05.xml",
+      "files": [
+        "test_f02_b3_2_continuation.py",
+        "test_f02_b3_2_feature_compatibility.py",
+        "test_f02_b3_2_matrix.py",
+        "test_f02_b3_2_s1.py",
+        "test_f02_b3_2_s1_r1.py",
+        "test_f02_b3_2_s1_r2.py",
+        "test_f02_b3_2_s1_r3.py",
+        "test_f02_b3_2_s1_r4.py",
+        "test_f02_b3_2_s1_r5.py"
+      ]
+    },
+    {
+      "batch_id": "NON_F04_ORD_06",
+      "status": "PENDING_EXECUTION",
+      "launcher": "isolated_pytest_native_gl",
+      "junit_file": "junit-d60r2-non-f04-ord-06.xml",
+      "files": [
+        "test_f02_b3_2_s2.py",
+        "test_f02_b3_2_s2_r1.py",
+        "test_f02_b3_2_s3_c01_scratch_controls.py",
+        "test_f02_b3_2_s3_r1.py",
+        "test_f02_b3_2_s3_r10_audit.py",
+        "test_f02_b3_2_s3_r10_policy.py",
+        "test_f02_b3_2_s3_r10_simulation.py",
+        "test_f02_b3_2_s3_r10_water.py",
+        "test_f02_b3_2_s3_r11_scope.py"
+      ]
+    },
+    {
+      "batch_id": "NON_F04_ORD_07",
+      "status": "PENDING_EXECUTION",
+      "launcher": "isolated_pytest_native_gl",
+      "junit_file": "junit-d60r2-non-f04-ord-07.xml",
+      "files": [
+        "test_f02_b3_2_s3_r11_simulation.py",
+        "test_f02_b3_2_s3_r12_callers.py",
+        "test_f02_b3_2_s3_r12_simulation.py",
+        "test_f02_b3_2_s3_r13_flags.py",
+        "test_f02_b3_2_s3_r13_policy.py",
+        "test_f02_b3_2_s3_r13_simulation.py",
+        "test_f02_b3_2_s3_r14_audit.py",
+        "test_f02_b3_2_s3_r14_downstream.py",
+        "test_f02_b3_2_s3_r14_representation.py"
+      ]
+    },
+    {
+      "batch_id": "NON_F04_ORD_08",
+      "status": "PENDING_EXECUTION",
+      "launcher": "isolated_pytest_native_gl",
+      "junit_file": "junit-d60r2-non-f04-ord-08.xml",
+      "files": [
+        "test_f02_b3_2_s3_r14_rounding_discovery.py",
+        "test_f02_b3_2_s3_r14_shared_carrier.py",
+        "test_f02_b3_2_s3_r15_audit.py",
+        "test_f02_b3_2_s3_r15_confirmation_discovery.py",
+        "test_f02_b3_2_s3_r15_numerical.py",
+        "test_f02_b3_2_s3_r16_audit.py",
+        "test_f02_b3_2_s3_r16_numerical.py",
+        "test_f02_b3_2_s3_r17_accounting.py",
+        "test_f02_b3_2_s3_r17_flow_discovery.py"
+      ]
+    },
+    {
+      "batch_id": "NON_F04_ORD_09",
+      "status": "PENDING_EXECUTION",
+      "launcher": "isolated_pytest_native_gl",
+      "junit_file": "junit-d60r2-non-f04-ord-09.xml",
+      "files": [
+        "test_f02_b3_2_s3_r17_simulation.py",
+        "test_f02_b3_2_s3_r18_a06.py",
+        "test_f02_b3_2_s3_r18_accounting.py",
+        "test_f02_b3_2_s3_r18_flow.py",
+        "test_f02_b3_2_s3_r18_numeric_audit.py",
+        "test_f02_b3_2_s3_r18_numeric_domain.py",
+        "test_f02_b3_2_s3_r18_package_b.py",
+        "test_f02_b3_2_s3_r19_c01.py",
+        "test_f02_b3_2_s3_r2.py"
+      ]
+    },
+    {
+      "batch_id": "NON_F04_ORD_10",
+      "status": "PENDING_EXECUTION",
+      "launcher": "isolated_pytest_native_gl",
+      "junit_file": "junit-d60r2-non-f04-ord-10.xml",
+      "files": [
+        "test_f02_b3_2_s3_r20_d01.py",
+        "test_f02_b3_2_s3_r21_d02.py",
+        "test_f02_b3_2_s3_r22_d03.py",
+        "test_f02_b3_2_s3_r23_d04.py",
+        "test_f02_b3_2_s3_r24_d05.py",
+        "test_f02_b3_2_s3_r3.py",
+        "test_f02_b3_2_s3_r4.py",
+        "test_f02_b3_2_s3_r5.py",
+        "test_f02_b3_2_s3_r6.py"
+      ]
+    },
+    {
+      "batch_id": "NON_F04_ORD_11",
+      "status": "PENDING_EXECUTION",
+      "launcher": "isolated_pytest_native_gl",
+      "junit_file": "junit-d60r2-non-f04-ord-11.xml",
+      "files": [
+        "test_f02_b3_2_s3_r7.py",
+        "test_f02_b3_2_s3_r8.py",
+        "test_f02_b3_2_s3_r9.py",
+        "test_f02_b3_2_s3_rule4.py",
+        "test_f02_b4_r1_authority.py",
+        "test_f02_b4_r1_concurrency.py",
+        "test_f02_b4_r1_faults.py",
+        "test_f02_b4_r1_profile.py",
+        "test_f02_b4_r1_restart.py"
+      ]
+    },
+    {
+      "batch_id": "NON_F04_ORD_12",
+      "status": "PENDING_EXECUTION",
+      "launcher": "isolated_pytest_native_gl",
+      "junit_file": "junit-d60r2-non-f04-ord-12.xml",
+      "files": [
+        "test_f02_b4_r2_verification.py",
+        "test_f02_b4_r3_verification.py",
+        "test_f02_b_sensor_math_reference.py",
+        "test_f02_d47_checkpoint_gap.py",
+        "test_f02_d48_managed_store_boundary.py",
+        "test_f02c_closeout.py",
+        "test_f02c_projection.py",
+        "test_f02c_r3_boundary.py",
+        "test_f02c_r4_acceptance.py"
+      ]
+    },
+    {
+      "batch_id": "NON_F04_ORD_13",
+      "status": "PENDING_EXECUTION",
+      "launcher": "isolated_pytest_native_gl",
+      "junit_file": "junit-d60r2-non-f04-ord-13.xml",
+      "files": [
+        "test_f03_cp02_isolated.py",
+        "test_f03_cp03_connected.py",
+        "test_f03_cp03_owner_submission.py",
+        "test_f03_cp03_sc03_outcome.py",
+        "test_f03_d43_interrupted_inspection.py",
+        "test_f03_d44_owner_interlock.py",
+        "test_f03_d45_owner_store_exclusion.py",
+        "test_f03_d45_recovery_admission.py",
+        "test_f03_d50_review_boundary.py"
+      ]
+    },
+    {
+      "batch_id": "NON_F04_ORD_14",
+      "status": "PENDING_EXECUTION",
+      "launcher": "isolated_pytest_native_gl",
+      "junit_file": "junit-d60r2-non-f04-ord-14.xml",
+      "files": [
+        "test_f03_d52_coupled_guard_standalone.py",
+        "test_flow_integration.py",
+        "test_guidance_audit_phase5.py",
+        "test_invalid_irrigation_readings.py",
+        "test_irrigation_conflicts.py",
+        "test_irrigation_limits.py",
+        "test_legacy_rule_scenarios.py",
+        "test_light_conversion.py",
+        "test_m1_irrigation_ordering.py"
+      ]
+    },
+    {
+      "batch_id": "NON_F04_ORD_15",
+      "status": "PENDING_EXECUTION",
+      "launcher": "isolated_pytest_native_gl",
+      "junit_file": "junit-d60r2-non-f04-ord-15.xml",
+      "files": [
+        "test_m1_scope_contract.py",
+        "test_m1_six_journey_config.py",
+        "test_m1_weather_eligibility.py",
+        "test_m2_b2_b4.py",
+        "test_m2_final_corrections.py",
+        "test_m2_scientific_decision_coverage.py",
+        "test_m2_weather_units.py",
+        "test_m3_b_feature_unit_validation.py",
+        "test_m3_b_hardware_limited_inputs.py"
+      ]
+    },
+    {
+      "batch_id": "NON_F04_ORD_16",
+      "status": "PENDING_EXECUTION",
+      "launcher": "isolated_pytest_native_gl",
+      "junit_file": "junit-d60r2-non-f04-ord-16.xml",
+      "files": [
+        "test_m3_b_rule3_end_to_end.py",
+        "test_m3_b_startup.py",
+        "test_m3_c_api_integration.py",
+        "test_m3_c_nutrition_texture.py",
+        "test_m3_c_reference_and_criteria.py",
+        "test_m3_c_workflow.py",
+        "test_m3_d_api_integration.py",
+        "test_m3_d_e2e.py",
+        "test_m3_d_final_corrections.py"
+      ]
+    },
+    {
+      "batch_id": "NON_F04_ORD_17",
+      "status": "PENDING_EXECUTION",
+      "launcher": "isolated_pytest_native_gl",
+      "junit_file": "junit-d60r2-non-f04-ord-17.xml",
+      "files": [
+        "test_m3_d_pump_simulation.py",
+        "test_m3_d_safety_contracts.py",
+        "test_m3_d_water_source.py",
+        "test_m3_e_climate_cycle_vent.py",
+        "test_m3_e_contracts.py",
+        "test_m3_e_real_workflow_lifecycle.py",
+        "test_m3_e_vent_api_integration.py",
+        "test_m3_e_vent_boundary_corrections.py",
+        "test_m3_e_vent_boundary_hardening_cp03c_a.py"
+      ]
+    },
+    {
+      "batch_id": "NON_F04_ORD_18",
+      "status": "PENDING_EXECUTION",
+      "launcher": "isolated_pytest_native_gl",
+      "junit_file": "junit-d60r2-non-f04-ord-18.xml",
+      "files": [
+        "test_m3_e_vent_controller.py",
+        "test_m3_e_vent_cp03cb_review.py",
+        "test_m3_e_vent_defect_regressions.py",
+        "test_m3_e_vent_dual_window.py",
+        "test_m3_e_vent_dual_window_migration.py",
+        "test_m3_e_vent_fault_assessment.py",
+        "test_m3_e_vent_hazard_matrix.py",
+        "test_m3_e_vent_override_api.py",
+        "test_m3_e_vent_override_authority.py"
+      ]
+    },
+    {
+      "batch_id": "NON_F04_ORD_19",
+      "status": "PENDING_EXECUTION",
+      "launcher": "isolated_pytest_native_gl",
+      "junit_file": "junit-d60r2-non-f04-ord-19.xml",
+      "files": [
+        "test_m3_e_vent_override_lifecycle.py",
+        "test_m3_e_vent_persistence.py",
+        "test_m3_e_vent_safety_api.py",
+        "test_m3_e_vent_simulation.py",
+        "test_m3_e_workflow_vent.py",
+        "test_max_runtime.py",
+        "test_model_adapter_registry.py",
+        "test_model_input_validation.py",
+        "test_moisture_response.py"
+      ]
+    },
+    {
+      "batch_id": "NON_F04_ORD_20",
+      "status": "PENDING_EXECUTION",
+      "launcher": "isolated_pytest_native_gl",
+      "junit_file": "junit-d60r2-non-f04-ord-20.xml",
+      "files": [
+        "test_moisture_timestamp_cases.py",
+        "test_outdoor_weather_screening_unified.py",
+        "test_p0_1_trusted_timezone.py",
+        "test_p0_2_location_precedence.py",
+        "test_p0_2_trusted_adapter.py",
+        "test_p0_c_scope_identity.py",
+        "test_p0_cross_endpoint_integration.py",
+        "test_p0_rule2_explicit_missing_air_criteria.py",
+        "test_p0_weather_provider.py"
+      ]
+    },
+    {
+      "batch_id": "NON_F04_ORD_21",
+      "status": "PENDING_EXECUTION",
+      "launcher": "isolated_pytest_native_gl",
+      "junit_file": "junit-d60r2-non-f04-ord-21.xml",
+      "files": [
+        "test_p1_1_provisional_weather.py",
+        "test_p1_1_weather.py",
+        "test_p1_2_rule2_paths.py",
+        "test_p1_regression_weather_rule4_simulation.py",
+        "test_p2_profile_data_and_engine.py",
+        "test_patch_buffer_response.py",
+        "test_patch_greenhouse_validation.py",
+        "test_patch_iot_base.py",
+        "test_patch_rule3_device_safety.py"
+      ]
+    },
+    {
+      "batch_id": "NON_F04_ORD_22",
+      "status": "PENDING_EXECUTION",
+      "launcher": "isolated_pytest_native_gl",
+      "junit_file": "junit-d60r2-non-f04-ord-22.xml",
+      "files": [
+        "test_physical_boundaries.py",
+        "test_pre_dose_moisture.py",
+        "test_profile_production_gate.py",
+        "test_regression_v123_fixes.py",
+        "test_rule1_rule2_preplanting.py",
+        "test_sensor_modularity.py",
+        "test_six_journey_contracts.py",
+        "test_system_orchestrator.py",
+        "test_tank_safety.py"
+      ]
+    },
+    {
+      "batch_id": "NON_F04_ORD_23",
+      "status": "PENDING_EXECUTION",
+      "launcher": "isolated_pytest_native_gl",
+      "junit_file": "junit-d60r2-non-f04-ord-23.xml",
+      "files": [
+        "test_unified_api_phase2.py",
+        "test_unified_dependency_guard.py",
+        "test_unified_disease_phase4.py",
+        "test_unified_profile_gate_phase5.py",
+        "test_unified_release_phase5.py",
+        "test_unified_workflow_phase3.py",
+        "test_unified_workflow_v2.py"
+      ]
+    }
+  ]
+}

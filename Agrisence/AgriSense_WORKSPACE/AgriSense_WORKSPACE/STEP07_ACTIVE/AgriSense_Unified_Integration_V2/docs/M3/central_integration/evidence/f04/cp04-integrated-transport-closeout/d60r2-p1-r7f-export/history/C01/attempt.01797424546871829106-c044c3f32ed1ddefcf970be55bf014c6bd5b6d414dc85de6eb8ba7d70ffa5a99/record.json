@@ -1,0 +1,20 @@
+{
+  "created_ns": 1797424546871829106,
+  "receipt_bytes": 3302,
+  "receipt_sha256": "c044c3f32ed1ddefcf970be55bf014c6bd5b6d414dc85de6eb8ba7d70ffa5a99",
+  "receipt_status": "PASS",
+  "role": "attempt",
+  "schema": "p1-cold-receipt-history-v1",
+  "source_contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+  "source_execution_subject": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+  "source_relative_path": "C01.attempt.json",
+  "stage": "C01",
+  "target_bytes": 226,
+  "target_mapping": {
+    "broker": "/home/user/p1-broker-d60r2",
+    "contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+    "entry": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+    "runtime": "/home/user/p1-runtime-d60r2"
+  },
+  "target_sha256": "c09eabad9b774f94cdef06400f12a4355017549d3e41778e620971161419de5b"
+}

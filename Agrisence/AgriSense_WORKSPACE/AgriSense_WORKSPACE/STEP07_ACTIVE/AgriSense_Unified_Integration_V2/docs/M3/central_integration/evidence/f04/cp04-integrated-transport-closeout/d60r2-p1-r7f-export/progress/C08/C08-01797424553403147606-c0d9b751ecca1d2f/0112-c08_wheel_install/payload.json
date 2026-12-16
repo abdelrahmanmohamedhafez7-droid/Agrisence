@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 1223672,
+  "archive_payload_sha256": "a7b2bc67b3619d181e6f0a662e75bfe6a1a2f6158362621811c8757830624303",
+  "archive_record_sha256": "072c3a0a1724a378cea37d6dc4805fbc91e1c8e89e9e1dd161ce1a6122457709",
+  "archive_seq": 111,
+  "archive_sha256": "08a3ecefae5a01c7f5117351c64f17c7c62efa5fffdbe24fc7d298da19cd0b44",
+  "filename": "nvidia_cufile-1.15.1.6-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/home/user/p1-runtime-d60r2/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/home/user/p1-runtime-d60r2/.p1-wheel-install-_nydr5af/wheelhouse",
+      "-r",
+      "/home/user/p1-runtime-d60r2/.p1-wheel-install-_nydr5af/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 422,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "d15b31ec51b8e026baf5639370e53ea31cbdc78fae6aa13ae5b6b0810ed3b6ed",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 14916534272,
+      "installation_expansion_reserve_bytes": 6643026,
+      "reserved_free_bytes": 811949394
+    },
+    "requirement_lines": [
+      "nvidia-cufile==1.15.1.6 --hash=sha256:08a3ecefae5a01c7f5117351c64f17c7c62efa5fffdbe24fc7d298da19cd0b44"
+    ],
+    "requirements_sha256": "32b7c93c44b3a58b56659edca0076d818f0509256d347cc2f6f388a448212c6e",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "nvidia-cufile",
+        "installed_version": "1.15.1.6",
+        "pin": "nvidia-cufile==1.15.1.6"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "nvidia-cufile==1.15.1.6",
+  "status": "PASS",
+  "wheel_index": 56
+}
