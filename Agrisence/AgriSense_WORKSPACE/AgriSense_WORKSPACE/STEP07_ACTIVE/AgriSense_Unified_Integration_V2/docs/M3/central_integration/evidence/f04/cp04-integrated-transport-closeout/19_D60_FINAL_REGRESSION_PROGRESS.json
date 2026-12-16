@@ -55,8 +55,8 @@
     "f05_test_files": 1,
     "other_test_files": 213,
     "total_planned_batches": 49,
-    "completed_batches": 3,
-    "pending_batches": 46,
+    "completed_batches": 4,
+    "pending_batches": 45,
     "tests_disease_files": 15,
     "vendor_rules_files": 5,
     "total_applicable_files": 321
@@ -268,12 +268,52 @@
     },
     {
       "batch_id": "F04_HEAVY_D52_DURABLE_COUPLED_RECOVERY",
-      "status": "PENDING_EXECUTION",
+      "status": "PASSED",
       "launcher": "p1_pytest_broker",
       "junit_file": "junit-d60r2-f04-d52-durable-coupled-recovery.xml",
       "files": [
         "test_f04_d52_durable_coupled_recovery.py"
-      ]
+      ],
+      "returncode": 0,
+      "runtime_fingerprint": "776c08005688841cf93d44dd8f023c27db8e0e01abf171eac6e1743ff35564ec",
+      "a06_binding_blob": "3c8556432e2c53204e13bd2c51703f34aab7b8da",
+      "command": [
+        "/home/user/p1-runtime-d60r2/venv/bin/python",
+        "-B",
+        "-m",
+        "pytest",
+        "-o",
+        "cache_dir=/tmp/pytest_cache_d60r3",
+        "tests/test_f04_d52_durable_coupled_recovery.py",
+        "--junitxml=/tmp/d57-exec-wt/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/central_integration/evidence/f04/cp04-integrated-transport-closeout/junit-d60r2-f04-d52-durable-coupled-recovery.xml",
+        "-q",
+        "--tb=short"
+      ],
+      "subject_sha256": {
+        "tests/test_f04_d52_durable_coupled_recovery.py": "be1be6338c10c54b6da33a6d3f3acfded752b25d2715211fdb6115c831538551"
+      },
+      "junit_bytes": 1838,
+      "junit_sha256": "fb0fc74e1508618036ea91e7afcecced0626262dd395aad04698abf385c3d093",
+      "counts": {
+        "tests": 10,
+        "passed": 10,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "collected_nodes": [
+        "tests.test_f04_d52_durable_coupled_recovery::test_d52_positive_coupled_recovery_restart_and_audit_chain",
+        "tests.test_f04_d52_durable_coupled_recovery::test_d52_negative_controls_expiration_and_concurrent_writer_exclusion",
+        "tests.test_f04_d52_durable_coupled_recovery::test_d52_sigkill_interruption_at_durable_boundary[after_intent-False]",
+        "tests.test_f04_d52_durable_coupled_recovery::test_d52_sigkill_interruption_at_durable_boundary[after_f03_guard-False]",
+        "tests.test_f04_d52_durable_coupled_recovery::test_d52_sigkill_interruption_at_durable_boundary[after_both_guards-False]",
+        "tests.test_f04_d52_durable_coupled_recovery::test_d52_sigkill_interruption_at_durable_boundary[after_f02_baseline-False]",
+        "tests.test_f04_d52_durable_coupled_recovery::test_d52_sigkill_interruption_at_durable_boundary[after_f03_baseline-False]",
+        "tests.test_f04_d52_durable_coupled_recovery::test_d52_sigkill_interruption_at_durable_boundary[before_final_completion-False]",
+        "tests.test_f04_d52_durable_coupled_recovery::test_d52_sigkill_interruption_at_durable_boundary[after_completion-True]",
+        "tests.test_f04_d52_durable_coupled_recovery::test_d52_confirmed_history_and_nonzero_f02_wal_checkpoint"
+      ],
+      "nonpass_details": []
     },
     {
       "batch_id": "F04_HEAVY_CONNECTED_LIFECYCLE",
