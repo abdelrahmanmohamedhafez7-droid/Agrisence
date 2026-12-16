@@ -66,7 +66,7 @@
       "batch_id": "F05_INTEGRATED_CAMPAIGN",
       "status": "PASSED",
       "launcher": "p1_pytest_broker",
-      "junit_file": "junit-d60r2-f05-integrated-campaign.xml",
+      "junit_file": "docs/M3/central_integration/evidence/f04/cp04-integrated-transport-closeout/junit-d60r3-f05-integrated-campaign.xml",
       "files": [
         "test_f05_d60_integrated_campaign.py"
       ],
@@ -12351,5 +12351,6 @@
     "tests/test_moisture_timestamp_cases.py",
     "tests/test_pre_dose_moisture.py",
     "tests/test_tank_safety.py"
-  ]
+  ],
+  "status": "ALL_49_BATCHES_EXECUTED_AND_ADJUDICATED"
 }

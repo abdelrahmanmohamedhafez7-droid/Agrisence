@@ -8,7 +8,7 @@ from services.persistence import GreenhouseStore
 def test_light_history_survives_store_restart_and_deduplicates(tmp_path):
     db = tmp_path / "state.sqlite3"
     store = GreenhouseStore(db)
-    now = datetime(2026, 11, 15, 8, 0, tzinfo=timezone.utc)
+    now = datetime.now(timezone.utc).replace(hour=8, minute=0, second=0, microsecond=0)
     samples = [
         {"timestamp": (now - timedelta(minutes=15)).isoformat(), "value": 300, "unit": "umol/m2/s"},
         {"timestamp": now.isoformat(), "value": 320, "unit": "umol/m2/s"},

@@ -1,0 +1,120 @@
+{
+  "schema": "f05-d60r3-final-qualification-candidate-v1",
+  "directive": "DIRECTIVE_60_R3",
+  "decision_id": "F05_D60_R3_EXACT_RUNTIME_REBIND_01",
+  "authorization": "EXACT_D60R2_REPLACEMENT_RUNTIME_ONLY",
+  "checkpoint": "F05_IOT_INTEGRATION_GATE",
+  "branch": "arena/803721a2-agrisence",
+  "disposition": "CANDIDATE_READY_FOR_CENTRAL_REVIEW_SUBJECT_TO_PRESERVED_GATES",
+  "f04_accepted": true,
+  "f05_accepted": false,
+  "central_promotion": "DEFERRED",
+  "scope_classification": "BOUNDED_SOFTWARE_SIMULATION_NO_PHYSICAL_HARDWARE",
+  "target_language_interoperability": "PENDING",
+  "physical_device_qualification": "PENDING",
+  "runtime_identity": {
+    "runtime_prefix": "/home/user/p1-runtime-d60r2",
+    "broker_prefix": "/home/user/p1-broker-d60r2",
+    "evidence_prefix": "/home/user/p1-evidence-d60r2",
+    "entry_commit": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+    "contract_sha256": "52ac9491...",
+    "c13_fingerprint_sha256": "776c08005688841cf93d44dd8f023c27db8e0e01abf171eac6e1743ff35564ec",
+    "export_dir": "docs/M3/central_integration/evidence/f04/cp04-integrated-transport-closeout/d60r2-p1-r7f-export",
+    "manifest_files_verified": 1052,
+    "evidence_files_verified": 7,
+    "identity_forward_so_sha256": "a045d491...",
+    "a06_binding_file": "tests/f04_a06_binding.py",
+    "a06_binding_sha256": "4225d78de9d9923b31e642c5a776fc3d0ac876a0c172b43b139512b931b085f0",
+    "a06_rebind_junit": "junit-d60r3-a06-rebind.xml",
+    "a06_rebind_passed": 10,
+    "a06_rebind_total": 10
+  },
+  "production_subjects": {
+    "iot/f04_domain_reconciliation.py": {
+      "sha256": "386de3436fee8714f186b41096199d5ad5f1d465fb0a0b9b381d6537812eb3eb",
+      "mutated_in_d60r3": false
+    },
+    "services/persistence.py": {
+      "sha256": "379dfaaffa469b217796ab72e7cefef64b5ceced7e0d1d5e8ecaddccf56d68be",
+      "mutated_in_d60r3": false
+    }
+  },
+  "f05_integrated_campaign": {
+    "test_file": "tests/test_f05_d60_integrated_campaign.py",
+    "test_file_sha256": "f7d7a557012aacd83dadbbf45d1f77629de146876e79f5f872817ec91607bf79",
+    "initial_failure_junit_preserved": "junit-d60r3-f05-integrated-campaign-initial-failure.xml",
+    "passing_junit": "junit-d60r3-f05-integrated-campaign.xml",
+    "passing_junit_sha256": "790b72854ae413093f4679ddba0918e13d54691a289dcccdfc2fe74e21937fbd",
+    "passed": 4,
+    "total": 4
+  },
+  "unique_node_accounting": {
+    "collected_manifest_file": "22_D60_R3_COLLECTED_NODE_MANIFEST.json",
+    "progress_file": "19_D60_FINAL_REGRESSION_PROGRESS.json",
+    "planned_batches": 49,
+    "completed_batches": 49,
+    "collected_pytest_nodes": 9427,
+    "unique_executed_pytest_testcase_keys": 9427,
+    "duplicate_testcase_keys": 0,
+    "initial_49_batch_passed": 9407,
+    "initial_49_batch_failures": 18,
+    "initial_49_batch_errors": 0,
+    "initial_49_batch_skipped": 2,
+    "script_style_test_files_executed_directly": 9,
+    "script_style_test_files_passed": 9,
+    "additive_retest_db_isolation": {
+      "junit": "junit-d60r3-f02-db-isolation-plugin.xml",
+      "sha256": "44b3ebe565af4cf09182a98210e6775e521a229488b4eceb2c43b69aeea79a32",
+      "passed": 8,
+      "total": 8,
+      "initial_preserved_junit": "junit-d60r2-f02-db-isolation.xml"
+    },
+    "additive_retest_persistence": {
+      "junit": "junit-d60r3-test-persistence-retest.xml",
+      "sha256": "0d5ee10c0c41df23d51e7e9c1e248261ad76db99e1c49eb3aaa39308f73a115f",
+      "passed": 6,
+      "total": 6,
+      "initial_preserved_junit": "junit-d60r2-b07-persistence.xml",
+      "bounded_fixture_edit": "tests/test_persistence.py line 10 relative UTC date within 30-day retention window"
+    },
+    "nonpass_breakdown": {
+      "r25_g01_g02_open_bounded_requirement": 6,
+      "d38_negative_probes": 4,
+      "d36_f2b79f45_path_delta": 1,
+      "b07_r14_f03_module_inventory_with_openssl_callpath_proof": 1,
+      "b4_ingest_preexisting_untracked_repo_db_preserved": 1,
+      "f03_cp03_entry_unreachable_commit_skip": 1,
+      "tests_disease_ultralytics_installed_skip": 1,
+      "db_isolation_missing_plugin_initial_cleared_by_additive_retest": 4,
+      "persistence_stale_2026_11_15_fixture_cleared_by_additive_retest": 1
+    },
+    "effective_adjudicated_nonpasses_after_additive_retests": 15,
+    "unexpected_production_failures": 0
+  },
+  "real_models_native_gl": {
+    "batch_id": "NON_F04_REAL_MODELS_GL",
+    "junit": "junit-d60r2-m3-real-models.xml",
+    "sha256": "538c423d48e68ff3c808d00f442dc896f9700f5a71d9af7db3e99db90f517b63",
+    "passed": 34,
+    "total": 34
+  },
+  "preserved_artifacts": {
+    "historical_workspace": "/home/user/Agrisence (a3d19838a21d3171170545d561fcf727a41a894f)",
+    "embedded_supplement": "16_D60_F05_EMBEDDED_PROTOCOL_SUPPLEMENT.md (sha256=04314a150ce681ea0b96c24a1dc7afa730f7eddc21d3f374e6990a6c71473f80)",
+    "prior_candidate_json": "17_D60_FINAL_F05_QUALIFICATION_CANDIDATE.json (sha256=e97d5579051942f57a45651b2fb4d18f46a1c5e45b9f91ce803a529739e1b7e7)",
+    "preexisting_untracked_repo_db": "data/agrisense_state.sqlite3 (sha256=2125d894dbb5c00ea838cc8019763660d72e43826409509a1ec98938bb98463d, 0 rows across 21 tables, untouched)"
+  },
+  "preserved_governance_gates": [
+    "A6_INT_01",
+    "B23",
+    "A5_R1_Q02",
+    "OWNER_ACCOUNTING_COST_RESIDUAL",
+    "P1_TO_P8=8_OF_8_BOUNDED",
+    "P5",
+    "C4_2_NIGHT_POLICY",
+    "RT02",
+    "A2",
+    "A4",
+    "A7"
+  ]
+}
