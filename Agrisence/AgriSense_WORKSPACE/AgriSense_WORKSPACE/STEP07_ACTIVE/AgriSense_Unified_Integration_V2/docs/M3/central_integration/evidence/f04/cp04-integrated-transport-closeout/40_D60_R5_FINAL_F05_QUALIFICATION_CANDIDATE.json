@@ -1,0 +1,165 @@
+{
+  "schema": "f05-d60r5-final-qualification-candidate-v1",
+  "directive": "DIRECTIVE_60_R5_FINAL_BLOCKER_CLOSURE",
+  "decision_id": "F05_D60_R5_FINAL_BLOCKER_CLOSURE_01",
+  "checkpoint": "F05_IOT_INTEGRATION_GATE",
+  "branch": "arena/803721a2-agrisence",
+  "entry_head": "78d239631654f010f4ddd250fd37ec19942fdb62",
+  "cp01_commit": "d4c3393cab4674fc661c9bb9269dfe9287ea0a25",
+  "disposition": "CANDIDATE_READY_FOR_CENTRAL_ACCEPTANCE_REVIEW",
+  "f04_prior_acceptance": "PRESERVED",
+  "f05_accepted": false,
+  "central_promotion": "DEFERRED",
+  "successor_activation": "NOT_YET",
+  "scope_classification": "BOUNDED_SOFTWARE_SIMULATION_NO_PHYSICAL_HARDWARE",
+  "target_language_interoperability": "PENDING",
+  "physical_device_qualification": "PENDING",
+  "runtime_identity": {
+    "reused_intact": true,
+    "cold_recovery_triggered": false,
+    "runtime_prefix": "/home/user/p1-runtime-d60r4a",
+    "broker_prefix": "/home/user/p1-broker-d60r4a",
+    "evidence_prefix": "/home/user/p1-evidence-d60r4a",
+    "entry_commit": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+    "contract_sha256": "52ac949166e325c6b394e4c70268534bc9e28fb3987d6574c5f3f7a440d0e0b2",
+    "c13_fingerprint_sha256": "1d3207178a95280b40c31096c029d9d68eb3dd9364a0b302509d5b66e659d2a0",
+    "export_run_id": "r7-export-20261216T165426Z-d60r4a",
+    "export_dir": "docs/M3/central_integration/evidence/f04/cp04-integrated-transport-closeout/d60r4a-p1-r7f-export",
+    "a06_binding_file": "tests/f04_a06_binding.py",
+    "a06_binding_sha256": "542a1086b764ca6cd03663bb35f56fe1ac61a9351387291c6ee39962d7c3ef11",
+    "a06_live_junit": "junit-d60r5-a06-10of10.xml",
+    "a06_live_junit_sha256": "c0239161baf26bf42579ef32b70922fd3a7363466669069f005557a2d94c930d",
+    "a06_live_passed": 10,
+    "a06_live_total": 10,
+    "a06_live_skipped": 0
+  },
+  "d60_r5_changes": {
+    "iot/f03_clock.py": {
+      "pre_fix_blob": "9c2bd55f12f0348df988307d95f1d9263859ac36",
+      "post_fix_blob": "25f3c3287ee68ae7aa8456799a14dfd142c815e6",
+      "post_fix_sha256": "20b09a5b8a7b601357aff3b97562b6064ac8f270acb1f4d2a47f51f0110fd5b9",
+      "summary": "Replace SQLite lexical trusted_high_water_utc <= ? with 1-row metadata verification, compare_instants, CAS IS ?, rowcount == 1 enforcement, and in-transaction post-state verification"
+    },
+    "tests/test_f04_reuse_predicates.py": {
+      "pre_fix_blob": "50c90b92125e1b6334ce710a18d140e70f980dd3",
+      "post_fix_blob": "0cdb2c2852a9a0053b106b81f7e8c5633f511884",
+      "post_fix_sha256": "2b293dbe046f28db4d04791f14c6d31cff5343ffdeca626a83f135a972c0b077",
+      "summary": "Preserve CP02/CP03-D1/CP03-OE/D55 pin records verbatim; add bounded A5_D60_R4_AMENDED_PINS mapping iot/f03_contracts.py 7276cc8e... -> 2bec8ce4... plus 1-nibble drift discriminator"
+    },
+    "tests/test_f03_d60_r5_high_water_controls.py": {
+      "blob": "8e043050fc944ecd54d0c1aae992c2b933fcbd5b",
+      "sha256": "1fc14ddbf36bce75833aed1459f2c6bc700aa29852772aaa9706586763defd02",
+      "controls": "HW01-HW14 (21 tests on real SQLite DBs)"
+    }
+  },
+  "unchanged_anchors_and_d60_r4_repairs": {
+    "iot/f03_contracts.py": {
+      "blob": "2bec8ce4bc837b0aeeb58df3c9e477825e42a2b3",
+      "sha256": "68599714b9375f39ad6cf06eb344ebf7b7f1f2981ac7d46fec6832af9b45e132"
+    },
+    "services/pump_simulation.py": {
+      "blob": "c6fa63cf42435d188d53bb60ebf0f8a396b9c804",
+      "sha256": "594a99143943b7e7e75ad76bbd64a33ec10d28b347c5eb26b61be20c68616966"
+    },
+    "iot/f01_contracts.py": {
+      "blob": "33b3d6330de56f6df14e97790a25e30c21a0f45f",
+      "sha256": "2798037d7aad2626723f629da272a2e69f1ff33de180b95a8661a8f9b0a58452"
+    },
+    "iot/f02_ingest.py": {
+      "blob": "8d42790ced6b202bf4705d02aaa2d951c66239d1",
+      "sha256": "629a4495b4397e1ee3819e242d0ae8eb3e134c2ac5f15d5150cb61d53b40472e"
+    },
+    "iot/f02_sessions.py": {
+      "blob": "bcead1bf72989914e2ec3cb73ac03e0d02223b6f",
+      "sha256": "34aece179adcabbc4a8e5179e12a605fb77fe5148d51d3beb85b3526af09c641"
+    },
+    "iot/f02c_read.py": {
+      "blob": "bd49046c25428c68000b8a4a0eb7e54a4c84f573",
+      "sha256": "cba5597b6e51c88c3a800311d1a41433bd188770c16c4779f7a980acb80555ba"
+    },
+    "iot/f04_domain_reconciliation.py": {
+      "blob": "239c048a875497b7d5ad54f37881a841d22a007a",
+      "sha256": "386de3436fee8714f186b41096199d5ad5f1d465fb0a0b9b381d6537812eb3eb"
+    },
+    "services/persistence.py": {
+      "blob": "2a8e6fbb61f18bd0d2e0c2edc4f96f9406a44c09",
+      "sha256": "379dfaaffa469b217796ab72e7cefef64b5ceced7e0d1d5e8ecaddccf56d68be"
+    }
+  },
+  "d60_r5_fresh_verification_junits": {
+    "junit-d60r5-high-water-baseline-failure.xml": {"passed": 12, "failed": 9, "total": 21, "sha256": "878c3adf7fb626b2d6614f9d976d518d2ae040be2854608094ca676dea5b7a86"},
+    "junit-d60r5-high-water-post-fix.xml": {"passed": 21, "failed": 0, "total": 21, "sha256": "c1de4f2cda90c9343a4d46746be73fa599de98327b6afdc01591ffe0f77e5abe"},
+    "junit-d60r5-a5-reuse-predicates-baseline-failure.xml": {"passed": 8, "failed": 2, "total": 10, "sha256": "9e062642b9785fa443dc289705cfebe8b2f3ea95c3a2353944ec61200d70d3c8"},
+    "junit-d60r5-a5-reuse-predicates-post-fix.xml": {"passed": 11, "failed": 0, "total": 11, "sha256": "f6028aa60b4b7ce39187719cea162da452097a96c42ac28f022e5af23318a6ec"},
+    "junit-d60r5-a06-10of10.xml": {"passed": 10, "failed": 0, "total": 10, "sha256": "c0239161baf26bf42579ef32b70922fd3a7363466669069f005557a2d94c930d"},
+    "junit-d60r5-f05-integrated-campaign.xml": {"passed": 5, "failed": 0, "total": 5, "sha256": "92045b04befb87f7096c11b911323c51b6d0e286e20e8eab6bec184fed399725"},
+    "junit-d60r5-clock-discriminators.xml": {"passed": 18, "failed": 0, "total": 18, "sha256": "190d7a2ecf049e1cc478a38575103e93ab15d836c331324233052b47a7d043fa"},
+    "junit-d60r5-f03-cp03-entry.xml": {"passed": 68, "failed": 0, "total": 68, "sha256": "7de32e381d69126fee11c845bea16388f9897946e3f2b295031357d0c4ab5ba1"},
+    "junit-d60r5-impact-f03-suites.xml": {"passed": 202, "failed": 0, "total": 202, "sha256": "f9180b611da0b02011e139bea326027d7665ec3d40ba4c8d9ceb0200b1fa4f37"},
+    "junit-d60r5-impact-f04-clock-stop-owner.xml": {"passed": 235, "failed": 0, "total": 235, "sha256": "38c10de9fb1fe28f9b5b0d17f902fac264bc87519bb1386449eeb20f36e26f5d"},
+    "junit-d60r5-impact-m3-d50-d36.xml": {"passed": 798, "failed": 0, "total": 798, "sha256": "7e8cdbc0bc695d76600cd5be6fc330994de6c35e58472fa42f2213651bf0fda4"},
+    "junit-d60r5-impact-domain-reconciliation.xml": {"passed": 44, "failed": 0, "total": 44, "sha256": "c737cf347ee0cb2ba5551a09f2e641a45bd03823eb144b71204a8dcec9bdf8e2"},
+    "junit-d60r5-impact-f04-remaining.xml": {"passed": 220, "failed": 0, "total": 220, "sha256": "ba656d55e71f0db28ea5eea6c07fbd18b32a6f4854b5bf611be6d7380e723bda"},
+    "junit-d60r5-b07-matrix.xml": {"passed": 16, "failed": 1, "total": 17, "sha256": "f87feafee6f3f0968af9c6fea3fe45ba1243f1aeddfecf96644cce6684b62fb5"},
+    "junit-d60r5-d36-canonical-env.xml": {"passed": 0, "failed": 1, "total": 1, "sha256": "1fbae0bedcab3cb7da8e585a7af5f8137d0c9b6c1404d00bc8823dbc7a0f024d"},
+    "junit-d60r5-d38-qos-repeated.xml": {"passed": 11, "failed": 4, "total": 15, "sha256": "ca2f1edf8fff9eed7bc81c9b9eba512ce1df7155b4c72d62515f272c5a73b4f2"}
+  },
+  "reused_noninterfered_d60_r4_receipts": {
+    "junit-d60r4-f01-conformance.xml": {"passed": 552, "total": 552, "sha256": "6d83acc7fc2e4cd72ef795def1023d49c52266a7df5ec0b2ee64aeef5a73ecc9"},
+    "junit-d60r4-m3-real-models.xml": {"passed": 34, "total": 34, "sha256": "cbc1f3c8465e66a620ce34b9bdd09d36d1923ae2ca43648d1bb9245ab8a7dbd4"},
+    "junit-d60r4-impact-p1-weather-rule4.xml": {"passed": 51, "total": 51},
+    "junit-d60r4-impact-f02-suites.xml": {"passed": 2936, "total": 2936},
+    "junit-d60r4-r25-global-inventory.xml": {"passed": 13, "total": 19, "status": "OPEN_BOUNDED_REQUIREMENT"},
+    "junit-d60r4-test-persistence.xml": {"passed": 6, "total": 6},
+    "junit-d60r4-f02-db-isolation-plugin.xml": {"passed": 8, "total": 8},
+    "junit-d60r4-f02-b4-ingest.xml": {"passed": 41, "total": 41},
+    "junit-d60r4-missing-ultralytics-refusal.xml": {"passed": 1, "total": 1}
+  },
+  "preserved_p5_shared_obligations": {
+    "P5_NO_PRODUCTION_RUNTIME": "BOUNDED_SOFTWARE_SIMULATION_NO_PHYSICAL_HARDWARE",
+    "P5_REAL_MODELS_GL": "34_OF_34_PASSED",
+    "P5_CONFORMANCE_EMBEDDED": "552_OF_552_F01_PLUS_5_OF_5_F05",
+    "P5_TARGET_LANGUAGE_PENDING": "PENDING",
+    "P5_PHYSICAL_QUALIFICATION_PENDING": "PENDING",
+    "P5_ACTUAL_IMPORT": "PENDING",
+    "R25_GLOBAL_INVENTORY": "OPEN",
+    "C4_2_NIGHT_POLICY": "OPEN",
+    "P5_GOVERNANCE_GATES_PRESERVED": [
+      "A6_INT_01",
+      "B23",
+      "A5_R1_Q02",
+      "OWNER_ACCOUNTING_COST_RESIDUAL",
+      "P1_TO_P8=8_OF_8_BOUNDED",
+      "P5_ACTUAL_IMPORT=PENDING",
+      "R25_GLOBAL_INVENTORY=OPEN",
+      "C4_2_NIGHT_POLICY=OPEN",
+      "RT02",
+      "A2",
+      "A4",
+      "A7"
+    ]
+  },
+  "closed_central_dispositions": [
+    "ADDITIONAL_SCOPE_F03_CLOCK_SQL_TEXT_LE",
+    "A5_PIN_GOVERNANCE_AMENDMENT_IOT_F03_CONTRACTS"
+  ],
+  "remaining_non_blocking_open_dispositions": [
+    {
+      "id": "D36_RUNTIME_PREFIX_DELTA",
+      "file": "tests/test_f04_d36_canonical_environment.py",
+      "line": 24,
+      "summary": "Live runtime prefix /home/user/p1-runtime-d60r4a vs historical literal /home/user/p1-runtime-f2b79f45."
+    },
+    {
+      "id": "R25_GLOBAL_INVENTORY_DRIFT",
+      "file": "tests/test_f02_b3_2_s3_r25_global_inventory.py",
+      "summary": "6/19 OPEN_BOUNDED_REQUIREMENT."
+    },
+    {
+      "id": "B07_R14_F03_MODULE_COUNT",
+      "file": "tests/test_f03_b07_matrix.py",
+      "line": 601,
+      "summary": "14 vs 12 iot/f03_*.py modules; bounded OpenSSL Ed25519 verification only."
+    }
+  ]
+}
