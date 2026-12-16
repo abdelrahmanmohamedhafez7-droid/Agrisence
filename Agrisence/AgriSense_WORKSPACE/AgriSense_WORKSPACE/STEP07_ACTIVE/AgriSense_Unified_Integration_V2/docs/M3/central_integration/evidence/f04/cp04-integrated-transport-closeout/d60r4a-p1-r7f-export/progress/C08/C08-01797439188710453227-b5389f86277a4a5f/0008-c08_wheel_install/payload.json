@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 134521,
+  "archive_payload_sha256": "5ddf9633acbec3053ab27685db5a58f2b17d7fdfb327907fbbec36fc254e3470",
+  "archive_record_sha256": "cd472436c6a2f4f342005f1646bb8fa1535c4881e60ae79fe892162668fbace1",
+  "archive_seq": 7,
+  "archive_sha256": "c66ae634e0b8228396b801741beb3294326d4b6102f7bba4041c0dfb58c29026",
+  "filename": "anyio-4.16.0-py3-none-any.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/home/user/p1-runtime-d60r4a/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/home/user/p1-runtime-d60r4a/.p1-wheel-install-9cd45c3d/wheelhouse",
+      "-r",
+      "/home/user/p1-runtime-d60r4a/.p1-wheel-install-9cd45c3d/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 358,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "b5ca1b75b7ac4e88dca0cb24655bb042f251f7620790081a073f8e790b80af25",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 16975208448,
+      "installation_expansion_reserve_bytes": 1106070,
+      "reserved_free_bytes": 806412438
+    },
+    "requirement_lines": [
+      "anyio==4.16.0 --hash=sha256:c66ae634e0b8228396b801741beb3294326d4b6102f7bba4041c0dfb58c29026"
+    ],
+    "requirements_sha256": "45dbad6307c0872d742920c540f4618409cd05ea9e34e699b1aded058cb25f43",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "anyio",
+        "installed_version": "4.16.0",
+        "pin": "anyio==4.16.0"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "anyio==4.16.0",
+  "status": "PASS",
+  "wheel_index": 4
+}

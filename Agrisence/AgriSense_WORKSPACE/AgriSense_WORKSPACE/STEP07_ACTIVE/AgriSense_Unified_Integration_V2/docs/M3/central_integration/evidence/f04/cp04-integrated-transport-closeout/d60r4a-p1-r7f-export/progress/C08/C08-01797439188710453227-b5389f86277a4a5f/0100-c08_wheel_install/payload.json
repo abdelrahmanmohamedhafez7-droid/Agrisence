@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 423133236,
+  "archive_payload_sha256": "2473483855ff1c64e97710832a3e71b0e348c4f6afbbfc508a219867682a0092",
+  "archive_record_sha256": "326dd2822e667dbf5b638139a049ece6dedc642c55b972cb9232433f051ea070",
+  "archive_seq": 99,
+  "archive_sha256": "ee8722c1f0145ab246bccb9e452153b5e0515fd094c3678df50b2a0888b8b171",
+  "filename": "nvidia_cublas-13.1.0.3-py3-none-manylinux_2_27_x86_64.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/home/user/p1-runtime-d60r4a/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/home/user/p1-runtime-d60r4a/.p1-wheel-install-utoavsmg/wheelhouse",
+      "-r",
+      "/home/user/p1-runtime-d60r4a/.p1-wheel-install-utoavsmg/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 404,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "03f0238211956cb8753e30e7267414bb412532d6f3e30e154f4db50e46368c82",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 15874453504,
+      "installation_expansion_reserve_bytes": 1194264884,
+      "reserved_free_bytes": 1999571252
+    },
+    "requirement_lines": [
+      "nvidia-cublas==13.1.0.3 --hash=sha256:ee8722c1f0145ab246bccb9e452153b5e0515fd094c3678df50b2a0888b8b171"
+    ],
+    "requirements_sha256": "2a20b479775c158fff8e2b3d62e55bea90385b79158fbfb40f82a1245ab49d97",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "nvidia-cublas",
+        "installed_version": "13.1.0.3",
+        "pin": "nvidia-cublas==13.1.0.3"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "nvidia-cublas==13.1.0.3",
+  "status": "PASS",
+  "wheel_index": 50
+}

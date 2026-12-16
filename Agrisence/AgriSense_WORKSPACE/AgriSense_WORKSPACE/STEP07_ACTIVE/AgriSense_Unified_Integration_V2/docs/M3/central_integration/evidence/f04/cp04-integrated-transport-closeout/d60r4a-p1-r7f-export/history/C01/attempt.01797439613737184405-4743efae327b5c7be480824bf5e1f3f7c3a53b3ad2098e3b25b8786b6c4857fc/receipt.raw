@@ -1,0 +1,103 @@
+{
+  "stage": "C01",
+  "attempt_id": "C01-01797439542656495801-63021b2b465c8754",
+  "contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+  "attempt_started": true,
+  "status": "PASS",
+  "commands": [
+    {
+      "argv": [
+        "git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "exit": 0,
+      "seconds": 0.004,
+      "raw_output_bytes": 41,
+      "raw_output_sha256": "07649f923fe068f6c91f7e3e94c260a269192e906036da918855c46412b50e22",
+      "tail": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f\n",
+      "tail_bytes": 41,
+      "tail_truncated": false,
+      "preview_truncated_8mib": false,
+      "decoded_with_replacement": false,
+      "redacted": false,
+      "classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES"
+    },
+    {
+      "argv": [
+        "git",
+        "merge-base",
+        "--is-ancestor",
+        "0f04da11ac2de0dd74ea87dc9fcfd8ea07b7361f",
+        "f2b79f4580686f2c9b71614b335bb06bd35d9e1f"
+      ],
+      "exit": 0,
+      "seconds": 0.008,
+      "raw_output_bytes": 0,
+      "raw_output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tail": "",
+      "tail_bytes": 0,
+      "tail_truncated": false,
+      "preview_truncated_8mib": false,
+      "decoded_with_replacement": false,
+      "redacted": false,
+      "classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES"
+    },
+    {
+      "argv": [
+        "git",
+        "status",
+        "--porcelain",
+        "--untracked-files=all"
+      ],
+      "exit": 0,
+      "seconds": 0.032,
+      "raw_output_bytes": 0,
+      "raw_output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tail": "",
+      "tail_bytes": 0,
+      "tail_truncated": false,
+      "preview_truncated_8mib": false,
+      "decoded_with_replacement": false,
+      "redacted": false,
+      "classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES"
+    },
+    {
+      "argv": [
+        "git",
+        "diff",
+        "--exit-code",
+        "0f04da11ac2de0dd74ea87dc9fcfd8ea07b7361f",
+        "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+        "--",
+        "scripts/f02_b3_2_runtime",
+        "scripts/f04_broker",
+        "tests",
+        "artifacts",
+        "models",
+        "agrisense",
+        "config",
+        "model_registry.json",
+        "requirements-unified.txt",
+        "docs/M3/evidence/f02-b3-2-execution/pip-freeze-before-tests.txt",
+        "/tmp/d60r4a-p1-entry/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P1-runtime/RECOVERY_INPUT_LOCK.json",
+        "/tmp/d60r4a-p1-entry/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P1-runtime/RECOVERY_WHEELS.requirements.txt"
+      ],
+      "exit": 0,
+      "seconds": 0.004,
+      "raw_output_bytes": 0,
+      "raw_output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tail": "",
+      "tail_bytes": 0,
+      "tail_truncated": false,
+      "preview_truncated_8mib": false,
+      "decoded_with_replacement": false,
+      "redacted": false,
+      "classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES"
+    }
+  ],
+  "prior_status": "PASS",
+  "data": {
+    "entry": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "actual_bytes": 366066321,
+  "actual_sha256": "d20e1734305e9d68889a96e3f35094d733ff1f83932ebe462753973e53a572bf",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 493809061,
+  "compatible_tags": [
+    "py3-none-manylinux_2_27_x86_64"
+  ],
+  "declared_bytes": 366066321,
+  "dist_info": "nvidia_cudnn_cu13-9.19.0.56.dist-info",
+  "download_attempts": 1,
+  "expected_bytes": null,
+  "expected_bytes_source": null,
+  "expected_sha256": "d20e1734305e9d68889a96e3f35094d733ff1f83932ebe462753973e53a572bf",
+  "filename": "nvidia_cudnn_cu13-9.19.0.56-py3-none-manylinux_2_27_x86_64.whl",
+  "final_url": "https://files.pythonhosted.org/packages/a3/22/0b4b932655d17a6da1b92fa92ab12844b053bb2ac2475e179ba6f043da1e/nvidia_cudnn_cu13-9.19.0.56-py3-none-manylinux_2_27_x86_64.whl",
+  "metadata_name": "nvidia-cudnn-cu13",
+  "metadata_version": "9.19.0.56",
+  "pin": "nvidia-cudnn-cu13==9.19.0.56",
+  "redirect_chain": [],
+  "size_source": "HTTPS_Content-Length",
+  "source_url": "https://files.pythonhosted.org/packages/a3/22/0b4b932655d17a6da1b92fa92ab12844b053bb2ac2475e179ba6f043da1e/nvidia_cudnn_cu13-9.19.0.56-py3-none-manylinux_2_27_x86_64.whl",
+  "status": "PASS",
+  "wheel_index": 54,
+  "wheel_tags": [
+    "py3-none-manylinux_2_27_x86_64"
+  ]
+}

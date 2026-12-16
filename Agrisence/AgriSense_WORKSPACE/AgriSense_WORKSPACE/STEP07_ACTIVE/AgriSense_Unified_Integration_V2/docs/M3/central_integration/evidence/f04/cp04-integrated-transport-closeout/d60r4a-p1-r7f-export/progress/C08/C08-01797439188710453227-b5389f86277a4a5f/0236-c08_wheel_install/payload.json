@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 226321,
+  "archive_payload_sha256": "049231fa8c2fc770f200ca8dea4d692b6d711777aa3e4f687b321c3732d6660d",
+  "archive_record_sha256": "760d4c4b3575d283480ace5a61e93110ea99bc1eb114c58493e6d39c57861286",
+  "archive_seq": 235,
+  "archive_sha256": "9ae1429ee9e52b139167ed0169757806a27ed7307e942e8c62037a9184e9843b",
+  "filename": "websockets-17.4-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/home/user/p1-runtime-d60r4a/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/home/user/p1-runtime-d60r4a/.p1-wheel-install-u2eyf5pp/wheelhouse",
+      "-r",
+      "/home/user/p1-runtime-d60r4a/.p1-wheel-install-u2eyf5pp/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 429,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "39752666598c03fda09610e9610a2f56eb158667c181baf88c988d19285459e9",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 8612704256,
+      "installation_expansion_reserve_bytes": 1672512,
+      "reserved_free_bytes": 806978880
+    },
+    "requirement_lines": [
+      "websockets==17.4 --hash=sha256:9ae1429ee9e52b139167ed0169757806a27ed7307e942e8c62037a9184e9843b"
+    ],
+    "requirements_sha256": "e5e073c2c1fcd648a511dcaaa5dd877089f2d11c098c0f980a17ce04bdcac783",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "websockets",
+        "installed_version": "17.4",
+        "pin": "websockets==17.4"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "websockets==17.4",
+  "status": "PASS",
+  "wheel_index": 118
+}

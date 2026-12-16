@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 32585,
+  "archive_payload_sha256": "9808695ed307c08f5de0d4054f1cc8264b465907e2d2926673df590aba56d57e",
+  "archive_record_sha256": "b2102c869bda3c222bdd79a174f10fa946d386ef033f81101bfe455fb4b9741a",
+  "archive_seq": 175,
+  "archive_sha256": "ebacd224bd686eee2f9aa1066a657affe07435a185834e05e5235e2e59173e91",
+  "filename": "python_multipart-0.0.34-py3-none-any.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/home/user/p1-runtime-d60r4a/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/home/user/p1-runtime-d60r4a/.p1-wheel-install-6vn0dq0s/wheelhouse",
+      "-r",
+      "/home/user/p1-runtime-d60r4a/.p1-wheel-install-6vn0dq0s/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 391,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "7e6233f2e2f05790ced41233cc1292bb881a89c03b09b53ebfc54653d52fd905",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 12749131776,
+      "installation_expansion_reserve_bytes": 226708,
+      "reserved_free_bytes": 805533076
+    },
+    "requirement_lines": [
+      "python-multipart==0.0.34 --hash=sha256:ebacd224bd686eee2f9aa1066a657affe07435a185834e05e5235e2e59173e91"
+    ],
+    "requirements_sha256": "c6d08ab7014faaf568cb756b16db9bccc8c2de67bddf706162bf16c5bc142796",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "python-multipart",
+        "installed_version": "0.0.34",
+        "pin": "python-multipart==0.0.34"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "python-multipart==0.0.34",
+  "status": "PASS",
+  "wheel_index": 88
+}

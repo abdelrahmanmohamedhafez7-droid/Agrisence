@@ -1,0 +1,28 @@
+{
+  "actual_bytes": 126420,
+  "actual_sha256": "ece8c00a69cf01b45d0b1dedabb469c90d8caf996d4fda40f147627a122849a4",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 489016,
+  "compatible_tags": [
+    "py3-none-any"
+  ],
+  "declared_bytes": 126420,
+  "dist_info": "pyparsing-3.3.3.dist-info",
+  "download_attempts": 1,
+  "expected_bytes": null,
+  "expected_bytes_source": null,
+  "expected_sha256": "ece8c00a69cf01b45d0b1dedabb469c90d8caf996d4fda40f147627a122849a4",
+  "filename": "pyparsing-3.3.3-py3-none-any.whl",
+  "final_url": "https://files.pythonhosted.org/packages/38/bb/d215ee7c73b61497b28a5503f9f53523f294fcc936762b7caf90e0c1c2b5/pyparsing-3.3.3-py3-none-any.whl",
+  "metadata_name": "pyparsing",
+  "metadata_version": "3.3.3",
+  "pin": "pyparsing==3.3.3",
+  "redirect_chain": [],
+  "size_source": "HTTPS_Content-Length",
+  "source_url": "https://files.pythonhosted.org/packages/38/bb/d215ee7c73b61497b28a5503f9f53523f294fcc936762b7caf90e0c1c2b5/pyparsing-3.3.3-py3-none-any.whl",
+  "status": "PASS",
+  "wheel_index": 84,
+  "wheel_tags": [
+    "py3-none-any"
+  ]
+}

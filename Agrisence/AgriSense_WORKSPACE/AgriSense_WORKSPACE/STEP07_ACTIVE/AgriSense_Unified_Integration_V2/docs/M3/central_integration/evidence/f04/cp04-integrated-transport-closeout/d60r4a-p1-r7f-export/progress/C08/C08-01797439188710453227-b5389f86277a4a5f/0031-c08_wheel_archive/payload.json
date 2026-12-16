@@ -1,0 +1,28 @@
+{
+  "actual_bytes": 159475,
+  "actual_sha256": "896f48462042bb4f162147eb8fac7e858753dc1f486765709baf105d70e4fc5b",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 944707,
+  "compatible_tags": [
+    "py3-none-any"
+  ],
+  "declared_bytes": 159475,
+  "dist_info": "fastapi-0.165.0.dist-info",
+  "download_attempts": 1,
+  "expected_bytes": null,
+  "expected_bytes_source": null,
+  "expected_sha256": "896f48462042bb4f162147eb8fac7e858753dc1f486765709baf105d70e4fc5b",
+  "filename": "fastapi-0.165.0-py3-none-any.whl",
+  "final_url": "https://files.pythonhosted.org/packages/c4/c1/3b74c030262a1b38b1fee180f80b4007bbc11c9ac12028cb18c7bcecaec9/fastapi-0.165.0-py3-none-any.whl",
+  "metadata_name": "fastapi",
+  "metadata_version": "0.165.0",
+  "pin": "fastapi==0.165.0",
+  "redirect_chain": [],
+  "size_source": "HTTPS_Content-Length",
+  "source_url": "https://files.pythonhosted.org/packages/c4/c1/3b74c030262a1b38b1fee180f80b4007bbc11c9ac12028cb18c7bcecaec9/fastapi-0.165.0-py3-none-any.whl",
+  "status": "PASS",
+  "wheel_index": 16,
+  "wheel_tags": [
+    "py3-none-any"
+  ]
+}

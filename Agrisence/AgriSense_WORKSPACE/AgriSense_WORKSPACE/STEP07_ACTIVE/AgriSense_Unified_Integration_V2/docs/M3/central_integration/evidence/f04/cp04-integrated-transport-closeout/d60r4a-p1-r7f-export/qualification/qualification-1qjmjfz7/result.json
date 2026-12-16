@@ -1,0 +1,192 @@
+{
+  "mode": "new-runtime",
+  "native": {
+    "exit": 0,
+    "seconds": 0.044,
+    "stdout": "{\"prefix\": \"/home/user/p1-runtime-d60r4a/venv\", \"base\": \"/home/user/p1-runtime-d60r4a/python312\", \"python\": \"3.12.12\", \"sqlite\": \"3.50.4\", \"source\": \"2025-07-30 19:33:53 4d8adfb30e03f9cf27f800a2c1ba3c48fb4ca1b08b0f5ed59a4d5ecbf45e20a3\", \"ssl\": \"3.0.20\", \"zlib\": [\"1.3.1\", \"1.3.1\"], \"native\": {\"_ssl\": \"/home/user/p1-runtime-d60r4a/python312/lib/python3.12/lib-dynload/_ssl.cpython-312-x86_64-linux-gnu.so\", \"_sqlite3\": \"/home/user/p1-runtime-d60r4a/python312/lib/python3.12/lib-dynload/_sqlite3.cpython-312-x86_64-linux-gnu.so\", \"zlib\": \"/home/user/p1-runtime-d60r4a/python312/lib/python3.12/lib-dynload/zlib.cpython-312-x86_64-linux-gnu.so\", \"_ctypes\": \"/home/user/p1-runtime-d60r4a/python312/lib/python3.12/lib-dynload/_ctypes.cpython-312-x86_64-linux-gnu.so\"}}",
+    "stderr": ""
+  },
+  "ldd__ssl": {
+    "exit": 0,
+    "seconds": 0.007,
+    "stdout": "linux-vdso.so.1 (0x00007ffee894b000)\n\tlibssl.so.3 => /home/user/p1-runtime-d60r4a/deps/lib64/libssl.so.3 (0x00007fc28f12d000)\n\tlibcrypto.so.3 => /home/user/p1-runtime-d60r4a/deps/lib64/libcrypto.so.3 (0x00007fc28ec00000)\n\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007fc28ea1e000)\n\t/lib64/ld-linux-x86-64.so.2 (0x00007fc28f20e000)",
+    "stderr": ""
+  },
+  "readelf__ssl": {
+    "exit": 0,
+    "seconds": 0.002,
+    "stdout": "Dynamic section at offset 0x2cd30 contains 27 entries:\n  Tag        Type                         Name/Value\n 0x0000000000000001 (NEEDED)             Shared library: [libssl.so.3]\n 0x0000000000000001 (NEEDED)             Shared library: [libcrypto.so.3]\n 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]\n 0x000000000000001d (RUNPATH)            Library runpath: [/home/user/p1-runtime-d60r4a/deps/lib:/home/user/p1-runtime-d60r4a/deps/lib64]\n 0x000000000000000c (INIT)               0x12000\n 0x000000000000000d (FINI)               0x1efec\n 0x0000000000000019 (INIT_ARRAY)         0x2dc10\n 0x000000000000001b (INIT_ARRAYSZ)       8 (bytes)\n 0x000000000000001a (FINI_ARRAY)         0x2dc18\n 0x000000000000001c (FINI_ARRAYSZ)       8 (bytes)\n 0x000000006ffffef5 (GNU_HASH)           0x260\n 0x0000000000000005 (STRTAB)             0x22e0\n 0x0000000000000006 (SYMTAB)             0x288\n 0x000000000000000a (STRSZ)              6689 (bytes)\n 0x000000000000000b (SYMENT)             24 (bytes)\n 0x0000000000000003 (PLTGOT)             0x2dfe8\n 0x0000000000000002 (PLTRELSZ)           7656 (bytes)\n 0x0000000000000014 (PLTREL)             RELA\n 0x0000000000000017 (JMPREL)             0x100d0\n 0x0000000000000007 (RELA)               0x4028\n 0x0000000000000008 (RELASZ)             49320 (bytes)\n 0x0000000000000009 (RELAENT)            24 (bytes)\n 0x000000006ffffffe (VERNEED)            0x3fb8\n 0x000000006fffffff (VERNEEDNUM)         3\n 0x000000006ffffff0 (VERSYM)             0x3d02\n 0x000000006ffffff9 (RELACOUNT)          2031\n 0x0000000000000000 (NULL)               0x0",
+    "stderr": ""
+  },
+  "ldd__sqlite3": {
+    "exit": 0,
+    "seconds": 0.007,
+    "stdout": "linux-vdso.so.1 (0x00007ffe9634e000)\n\tlibsqlite3.so.0 => /home/user/p1-runtime-d60r4a/deps/lib/libsqlite3.so.0 (0x00007fe6c8945000)\n\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007fe6c875f000)\n\tlibm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007fe6c867f000)\n\t/lib64/ld-linux-x86-64.so.2 (0x00007fe6c8ac3000)",
+    "stderr": ""
+  },
+  "readelf__sqlite3": {
+    "exit": 0,
+    "seconds": 0.002,
+    "stdout": "Dynamic section at offset 0x1dd20 contains 26 entries:\n  Tag        Type                         Name/Value\n 0x0000000000000001 (NEEDED)             Shared library: [libsqlite3.so.0]\n 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]\n 0x000000000000001d (RUNPATH)            Library runpath: [/home/user/p1-runtime-d60r4a/deps/lib:/home/user/p1-runtime-d60r4a/deps/lib64]\n 0x000000000000000c (INIT)               0x7000\n 0x000000000000000d (FINI)               0x15510\n 0x0000000000000019 (INIT_ARRAY)         0x1d410\n 0x000000000000001b (INIT_ARRAYSZ)       8 (bytes)\n 0x000000000000001a (FINI_ARRAY)         0x1d418\n 0x000000000000001c (FINI_ARRAYSZ)       8 (bytes)\n 0x000000006ffffef5 (GNU_HASH)           0x260\n 0x0000000000000005 (STRTAB)             0x1848\n 0x0000000000000006 (SYMTAB)             0x288\n 0x000000000000000a (STRSZ)              4572 (bytes)\n 0x000000000000000b (SYMENT)             24 (bytes)\n 0x0000000000000003 (PLTGOT)             0x1dfe8\n 0x0000000000000002 (PLTRELSZ)           4800 (bytes)\n 0x0000000000000014 (PLTREL)             RELA\n 0x0000000000000017 (JMPREL)             0x56a0\n 0x0000000000000007 (RELA)               0x2c28\n 0x0000000000000008 (RELASZ)             10872 (bytes)\n 0x0000000000000009 (RELAENT)            24 (bytes)\n 0x000000006ffffffe (VERNEED)            0x2bf8\n 0x000000006fffffff (VERNEEDNUM)         1\n 0x000000006ffffff0 (VERSYM)             0x2a24\n 0x000000006ffffff9 (RELACOUNT)          423\n 0x0000000000000000 (NULL)               0x0",
+    "stderr": ""
+  },
+  "ldd_zlib": {
+    "exit": 0,
+    "seconds": 0.007,
+    "stdout": "linux-vdso.so.1 (0x00007ffc385a8000)\n\tlibz.so.1 => /home/user/p1-runtime-d60r4a/deps/lib/libz.so.1 (0x00007f3470674000)\n\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f347048e000)\n\t/lib64/ld-linux-x86-64.so.2 (0x00007f34706a2000)",
+    "stderr": ""
+  },
+  "readelf_zlib": {
+    "exit": 0,
+    "seconds": 0.002,
+    "stdout": "Dynamic section at offset 0xbda8 contains 26 entries:\n  Tag        Type                         Name/Value\n 0x0000000000000001 (NEEDED)             Shared library: [libz.so.1]\n 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]\n 0x000000000000001d (RUNPATH)            Library runpath: [/home/user/p1-runtime-d60r4a/deps/lib:/home/user/p1-runtime-d60r4a/deps/lib64]\n 0x000000000000000c (INIT)               0x3000\n 0x000000000000000d (FINI)               0x8c2c\n 0x0000000000000019 (INIT_ARRAY)         0xcc70\n 0x000000000000001b (INIT_ARRAYSZ)       8 (bytes)\n 0x000000000000001a (FINI_ARRAY)         0xcc78\n 0x000000000000001c (FINI_ARRAYSZ)       8 (bytes)\n 0x000000006ffffef5 (GNU_HASH)           0x260\n 0x0000000000000005 (STRTAB)             0x948\n 0x0000000000000006 (SYMTAB)             0x288\n 0x000000000000000a (STRSZ)              1345 (bytes)\n 0x000000000000000b (SYMENT)             24 (bytes)\n 0x0000000000000003 (PLTGOT)             0xcfe8\n 0x0000000000000002 (PLTRELSZ)           1464 (bytes)\n 0x0000000000000014 (PLTREL)             RELA\n 0x0000000000000017 (JMPREL)             0x1cd8\n 0x0000000000000007 (RELA)               0xf70\n 0x0000000000000008 (RELASZ)             3432 (bytes)\n 0x0000000000000009 (RELAENT)            24 (bytes)\n 0x000000006ffffffe (VERNEED)            0xf20\n 0x000000006fffffff (VERNEEDNUM)         2\n 0x000000006ffffff0 (VERSYM)             0xe8a\n 0x000000006ffffff9 (RELACOUNT)          134\n 0x0000000000000000 (NULL)               0x0",
+    "stderr": ""
+  },
+  "ldd__ctypes": {
+    "exit": 0,
+    "seconds": 0.007,
+    "stdout": "linux-vdso.so.1 (0x00007ffd9f731000)\n\tlibffi.so.8 => /lib/x86_64-linux-gnu/libffi.so.8 (0x00007f6afe79a000)\n\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f6afe5b8000)\n\t/lib64/ld-linux-x86-64.so.2 (0x00007f6afe7cd000)",
+    "stderr": ""
+  },
+  "readelf__ctypes": {
+    "exit": 0,
+    "seconds": 0.002,
+    "stdout": "Dynamic section at offset 0x1bce0 contains 26 entries:\n  Tag        Type                         Name/Value\n 0x0000000000000001 (NEEDED)             Shared library: [libffi.so.8]\n 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]\n 0x000000000000001d (RUNPATH)            Library runpath: [/home/user/p1-runtime-d60r4a/deps/lib:/home/user/p1-runtime-d60r4a/deps/lib64]\n 0x000000000000000c (INIT)               0x6000\n 0x000000000000000d (FINI)               0x15d64\n 0x0000000000000019 (INIT_ARRAY)         0x1ccd0\n 0x000000000000001b (INIT_ARRAYSZ)       8 (bytes)\n 0x000000000000001a (FINI_ARRAY)         0x1ccd8\n 0x000000000000001c (FINI_ARRAYSZ)       8 (bytes)\n 0x000000006ffffef5 (GNU_HASH)           0x260\n 0x0000000000000005 (STRTAB)             0x1518\n 0x0000000000000006 (SYMTAB)             0x288\n 0x000000000000000a (STRSZ)              3624 (bytes)\n 0x000000000000000b (SYMENT)             24 (bytes)\n 0x0000000000000003 (PLTGOT)             0x1cfe8\n 0x0000000000000002 (PLTRELSZ)           3792 (bytes)\n 0x0000000000000014 (PLTREL)             RELA\n 0x0000000000000017 (JMPREL)             0x4d48\n 0x0000000000000007 (RELA)               0x2540\n 0x0000000000000008 (RELASZ)             10248 (bytes)\n 0x0000000000000009 (RELAENT)            24 (bytes)\n 0x000000006ffffffe (VERNEED)            0x24d0\n 0x000000006fffffff (VERNEEDNUM)         2\n 0x000000006ffffff0 (VERSYM)             0x2340\n 0x000000006ffffff9 (RELACOUNT)          389\n 0x0000000000000000 (NULL)               0x0",
+    "stderr": ""
+  },
+  "measured_native_binaries": {
+    "python312/bin/python3.12": "e3dba40fb678346188ac957ab75377a5f99c3cea13d444f236edde971d21b772",
+    "python312/lib/python3.12/lib-dynload/_ssl.cpython-312-x86_64-linux-gnu.so": "a91381ffbc06123218e2bee9590ff38bab7034c6aaba13863b14126dfa3e8bf2",
+    "python312/lib/python3.12/lib-dynload/_sqlite3.cpython-312-x86_64-linux-gnu.so": "567d9566185d3fe6555cb51b39500babd2b8db9c44923443d778f7393d68dc16",
+    "python312/lib/python3.12/lib-dynload/zlib.cpython-312-x86_64-linux-gnu.so": "65dfd8efd9c97f00dd329f2e37b8ecc916881b403f376a9ef52913970a538bb0",
+    "python312/lib/python3.12/lib-dynload/_ctypes.cpython-312-x86_64-linux-gnu.so": "ef0029c1790c89014758a58f8d6492e74345aa53c7a387440a87fbe74d2ed927",
+    "deps/lib/libGL.so.1.7.0": "58e2d4502e0c1f88033de18e37d5ae84862ebb654b2384f67b03c33706bf2969",
+    "deps/lib/libGLX.so.0.0.0": "516b642a90013356068ea18fd7afc3eeb3dd31ba3af6d82fe4b93509937144f5",
+    "deps/lib/libGLdispatch.so.0.0.0": "1f439069c70e11d64fd2006d14327177bea5679d47c887e430d9cf341edc3a5a",
+    "deps/lib/libsqlite3.so.0": "6d6b691c138bd431f748fcfc76fc40a22ccd57c463aa24978d0dcb9833f56d86",
+    "deps/lib/libz.so.1.3.1": "bc19eb69a6c27e3c1f8cdbbaf5d006e407f5953f5520c81c09bff548a0781eb4",
+    "deps/lib64/libssl.so.3": "d5ec6e5e8e8bf4f5c21145ed673af42e9c3873c288f2edbe50abd15ce99eef0e",
+    "deps/lib64/libcrypto.so.3": "4a6ebe0c653c21bc77f2f21989c6e0ff636bf0c379ac389fd0f0ad0f89e8d6a1"
+  },
+  "glx": {
+    "exit": 0,
+    "seconds": 0.322,
+    "stdout": "Project version: 1.6.0\nX11/Xlib.h: OK\nX11/extensions/Xext.h: OK\nxcb/xcb.h: OK\nlibx11-6:amd64\t2:1.8.4-2+deb12u2\nlibxext6:amd64\t2:1.3.4-1+b1\n-I/home/user/p1-runtime-d60r4a/deps/include -L/home/user/p1-runtime-d60r4a/deps/lib -lX11 -lXext\n\tlinux-vdso.so.1 (0x00007fffd03fe000)\n\tlibX11.so.6 => /lib/x86_64-linux-gnu/libX11.so.6 (0x00007f30acbab000)\n\tlibXext.so.6 => /lib/x86_64-linux-gnu/libXext.so.6 (0x00007f30acb96000)\n\tlibGL.so.1 => /home/user/p1-runtime-d60r4a/deps/lib/libGL.so.1 (0x00007f30acb0f000)\n\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f30ac92d000)\n\tlibxcb.so.1 => /lib/x86_64-linux-gnu/libxcb.so.1 (0x00007f30ac903000)\n\tlibGLdispatch.so.0 => /home/user/p1-runtime-d60r4a/deps/lib/libGLdispatch.so.0 (0x00007f30ac848000)\n\tlibGLX.so.0 => /home/user/p1-runtime-d60r4a/deps/lib/libGLX.so.0 (0x00007f30ac80b000)\n\t/lib64/ld-linux-x86-64.so.2 (0x00007f30accf8000)\n\tlibXau.so.6 => /lib/x86_64-linux-gnu/libXau.so.6 (0x00007f30ac806000)\n\tlibXdmcp.so.6 => /lib/x86_64-linux-gnu/libXdmcp.so.6 (0x00007f30ac400000)\n\tlibbsd.so.0 => /lib/x86_64-linux-gnu/libbsd.so.0 (0x00007f30ac7f0000)\n\tlibmd.so.0 => /lib/x86_64-linux-gnu/libmd.so.0 (0x00007f30ac7e1000)\nX11/Xext calls and headless GLX symbol resolution passed; no display opened\n58e2d4502e0c1f88033de18e37d5ae84862ebb654b2384f67b03c33706bf2969  /home/user/p1-runtime-d60r4a/deps/lib/libGL.so.1\n\tlinux-vdso.so.1 (0x00007ffe621c1000)\n\tlibGLdispatch.so.0 => /home/user/p1-runtime-d60r4a/deps/lib/libGLdispatch.so.0 (0x00007f1682f79000)\n\tlibGLX.so.0 => /home/user/p1-runtime-d60r4a/deps/lib/libGLX.so.0 (0x00007f1682f3c000)\n\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f1682d56000)\n\tlibX11.so.6 => /lib/x86_64-linux-gnu/libX11.so.6 (0x00007f1682c14000)\n\t/lib64/ld-linux-x86-64.so.2 (0x00007f16830bb000)\n\tlibxcb.so.1 => /lib/x86_64-linux-gnu/libxcb.so.1 (0x00007f1682be8000)\n\tlibXau.so.6 => /lib/x86_64-linux-gnu/libXau.so.6 (0x00007f1682be3000)\n\tlibXdmcp.so.6 => /lib/x86_64-linux-gnu/libXdmcp.so.6 (0x00007f1682800000)\n\tlibbsd.so.0 => /lib/x86_64-linux-gnu/libbsd.so.0 (0x00007f1682bcd000)\n\tlibmd.so.0 => /lib/x86_64-linux-gnu/libmd.so.0 (0x00007f1682bc0000)\n 0x0000000000000001 (NEEDED)             Shared library: [libGLdispatch.so.0]\n 0x0000000000000001 (NEEDED)             Shared library: [libGLX.so.0]\n 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]\n 0x000000000000000e (SONAME)             Library soname: [libGL.so.1]\n 0x000000000000001d (RUNPATH)            Library runpath: [/home/user/p1-runtime-d60r4a/deps/lib:/home/user/p1-runtime-d60r4a/deps/lib64]\n516b642a90013356068ea18fd7afc3eeb3dd31ba3af6d82fe4b93509937144f5  /home/user/p1-runtime-d60r4a/deps/lib/libGLX.so.0\n\tlinux-vdso.so.1 (0x00007ffc205de000)\n\tlibGLdispatch.so.0 => /home/user/p1-runtime-d60r4a/deps/lib/libGLdispatch.so.0 (0x00007f7cf28ea000)\n\tlibX11.so.6 => /lib/x86_64-linux-gnu/libX11.so.6 (0x00007f7cf27a4000)\n\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f7cf25c2000)\n\tlibxcb.so.1 => /lib/x86_64-linux-gnu/libxcb.so.1 (0x00007f7cf2598000)\n\t/lib64/ld-linux-x86-64.so.2 (0x00007f7cf29e2000)\n\tlibXau.so.6 => /lib/x86_64-linux-gnu/libXau.so.6 (0x00007f7cf2591000)\n\tlibXdmcp.so.6 => /lib/x86_64-linux-gnu/libXdmcp.so.6 (0x00007f7cf2200000)\n\tlibbsd.so.0 => /lib/x86_64-linux-gnu/libbsd.so.0 (0x00007f7cf257b000)\n\tlibmd.so.0 => /lib/x86_64-linux-gnu/libmd.so.0 (0x00007f7cf256e000)\n 0x0000000000000001 (NEEDED)             Shared library: [libGLdispatch.so.0]\n 0x0000000000000001 (NEEDED)             Shared library: [libX11.so.6]\n 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]\n 0x000000000000000e (SONAME)             Library soname: [libGLX.so.0]\n 0x000000000000001d (RUNPATH)            Library runpath: [/home/user/p1-runtime-d60r4a/deps/lib:/home/user/p1-runtime-d60r4a/deps/lib64]\n1f439069c70e11d64fd2006d14327177bea5679d47c887e430d9cf341edc3a5a  /home/user/p1-runtime-d60r4a/deps/lib/libGLdispatch.so.0\n\tlinux-vdso.so.1 (0x00007fffdd765000)\n\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f80fe1b1000)\n\t/lib64/ld-linux-x86-64.so.2 (0x00007f80fe452000)\n 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]\n 0x000000000000000e (SONAME)             Library soname: [libGLdispatch.so.0]\n 0x000000000000001d (RUNPATH)            Library runpath: [/home/user/p1-runtime-d60r4a/deps/lib:/home/user/p1-runtime-d60r4a/deps/lib64]\n\tlibGLX.so.0 => /home/user/p1-runtime-d60r4a/deps/lib/libGLX.so.0 (0x00007f5221f0a000)\n\tlibGLdispatch.so.0 => /home/user/p1-runtime-d60r4a/deps/lib/libGLdispatch.so.0 (0x00007f3f95df6000)",
+    "stderr": ""
+  },
+  "build_tools_freeze": {
+    "exit": 0,
+    "seconds": 0.299,
+    "stdout": "meson==1.9.2\nninja==1.13.0\npip==23.0.1\npkgconf==3.0.7.post0\npkgconfig==1.5.5\nsetuptools==66.1.1",
+    "stderr": ""
+  },
+  "freeze": {
+    "exit": 0,
+    "seconds": 0.345,
+    "stdout": "absl-py==2.5.1\nannotated-doc==0.0.7\nannotated-types==0.8.0\nanyio==4.16.0\nastunparse==1.6.3\nattrs==26.1.0\ncatboost==1.2.8\ncertifi==2026.11.20\ncharset-normalizer==3.5.3\nclick==8.5.1\ncontourpy==1.4.0\ncuda-bindings==13.5.0\ncuda-pathfinder==1.9.1\ncuda-toolkit==13.0.2\ncycler==0.12.1\nfastapi==0.165.0\nfilelock==4.3.2\nflatbuffers==25.12.19\nfonttools==4.69.1\nfsspec==2026.9.0\ngast==0.7.0\ngoogle-pasta==0.2.0\ngraphviz==0.21\ngrpcio==1.85.4\nh11==0.16.0\nh5py==3.16.0\nhttpcore==1.0.9\nhttptools==0.9.0\nhttpx==0.29.0\nidna==3.20\niniconfig==2.3.1\nJinja2==3.1.6\njsonschema==4.26.0\njsonschema-specifications==2025.9.1\nkeras==3.13.2\nkiwisolver==1.5.1\nlibclang==18.1.1\nlightgbm==4.6.0\nMarkdown==3.11.4\nmarkdown-it-py==4.3.0\nMarkupSafe==3.0.4\nmatplotlib==3.11.2\nmdurl==0.1.2\nml_dtypes==0.7.0\nmpmath==1.3.0\nnamex==0.1.0\nnarwhals==2.29.0\nnetworkx==3.7\nnumpy==2.1.3\nnvidia-cublas==13.1.0.3\nnvidia-cuda-cupti==13.0.85\nnvidia-cuda-nvrtc==13.0.88\nnvidia-cuda-runtime==13.0.96\nnvidia-cudnn-cu13==9.19.0.56\nnvidia-cufft==12.0.0.61\nnvidia-cufile==1.15.1.6\nnvidia-curand==10.4.0.35\nnvidia-cusolver==12.0.4.66\nnvidia-cusparse==12.6.3.3\nnvidia-cusparselt-cu13==0.8.0\nnvidia-ml-py==13.615.71\nnvidia-nccl-cu12==2.32.6\nnvidia-nccl-cu13==2.28.9\nnvidia-nvjitlink==13.0.88\nnvidia-nvshmem-cu13==3.4.5\nnvidia-nvtx==13.0.85\nopencv-python==5.1.0.95\nopentelemetry-api==1.45.2\nopt_einsum==3.4.0\noptree==0.20.0\npackaging==26.4\npandas==2.2.3\npi_heif==1.4.0\npillow==13.0.0\npip==25.0.1\nplotly==7.2.0\npluggy==1.7.0\npolars==2.2.0\npolars-runtime-32==2.2.0\nprotobuf==7.36.2\npsutil==7.2.2\npydantic==2.14.4\npydantic_core==2.50.5\nPygments==2.21.0\npyparsing==3.3.3\npytest==9.2.0\npython-dateutil==4.0.0\npython-dotenv==1.2.4\npython-multipart==0.0.34\npytz==2026.6\nPyYAML==6.0.4\nreferencing==0.37.0\nrequests==2.34.2\nrfc8785==0.1.4\nrich==15.0.0\nrpds-py==2026.9.1\nscipy==1.18.1\nsetuptools==81.0.0\nsix==1.17.0\nstarlette==1.10.0\nsympy==1.14.0\ntensorboard==2.20.0\ntensorboard-data-server==0.7.2\ntensorflow==2.20.0\ntermcolor==3.3.0\ntorch==2.11.0\ntorchvision==0.26.0\ntriton==3.6.0\ntyping-inspection==0.4.5\ntyping_extensions==4.16.0\ntzdata==2026.6\nultralytics==8.4.192\nultralytics-platform==0.1.121\nultralytics-thop==2.2.5\nurllib3==2.8.0\nuvicorn==0.54.0\nuvloop==0.23.0\nwatchfiles==1.3.0\nwebsockets==17.4\nWerkzeug==3.1.9\nwheel==0.48.0\nwrapt==2.5.2\nxgboost==3.1.3",
+    "stderr": ""
+  },
+  "pth": {
+    "distutils-precedence.pth": "2638ce9e2500e572a5e0de7faed6661eb569d1b696fcba07b0dd223da5f5d224"
+  },
+  "pip_check": {
+    "exit": 0,
+    "seconds": 0.468,
+    "stdout": "No broken requirements found.",
+    "stderr": ""
+  },
+  "torch": {
+    "exit": 0,
+    "seconds": 1.536,
+    "stdout": "2.11.0+cu130 /home/user/p1-runtime-d60r4a/venv/lib/python3.12/site-packages/torch/__init__.py\ncuda_available False",
+    "stderr": ""
+  },
+  "torchvision": {
+    "exit": 0,
+    "seconds": 2.835,
+    "stdout": "0.26.0+cu130 /home/user/p1-runtime-d60r4a/venv/lib/python3.12/site-packages/torchvision/__init__.py",
+    "stderr": ""
+  },
+  "tensorflow": {
+    "exit": 0,
+    "seconds": 3.783,
+    "stdout": "2.20.0 /home/user/p1-runtime-d60r4a/venv/lib/python3.12/site-packages/tensorflow/__init__.py",
+    "stderr": ""
+  },
+  "keras": {
+    "exit": 0,
+    "seconds": 3.646,
+    "stdout": "3.13.2 /home/user/p1-runtime-d60r4a/venv/lib/python3.12/site-packages/keras/__init__.py",
+    "stderr": ""
+  },
+  "cv2": {
+    "exit": 0,
+    "seconds": 0.116,
+    "stdout": "5.1.0 /home/user/p1-runtime-d60r4a/venv/lib/python3.12/site-packages/cv2/__init__.py",
+    "stderr": ""
+  },
+  "catboost": {
+    "exit": 0,
+    "seconds": 0.462,
+    "stdout": "1.2.8 /home/user/p1-runtime-d60r4a/venv/lib/python3.12/site-packages/catboost/__init__.py",
+    "stderr": ""
+  },
+  "lightgbm": {
+    "exit": 0,
+    "seconds": 0.576,
+    "stdout": "4.6.0 /home/user/p1-runtime-d60r4a/venv/lib/python3.12/site-packages/lightgbm/__init__.py",
+    "stderr": ""
+  },
+  "xgboost": {
+    "exit": 0,
+    "seconds": 0.336,
+    "stdout": "3.1.3 /home/user/p1-runtime-d60r4a/venv/lib/python3.12/site-packages/xgboost/__init__.py",
+    "stderr": ""
+  },
+  "pandas": {
+    "exit": 0,
+    "seconds": 0.319,
+    "stdout": "2.2.3 /home/user/p1-runtime-d60r4a/venv/lib/python3.12/site-packages/pandas/__init__.py",
+    "stderr": ""
+  },
+  "numpy": {
+    "exit": 0,
+    "seconds": 0.077,
+    "stdout": "2.1.3 /home/user/p1-runtime-d60r4a/venv/lib/python3.12/site-packages/numpy/__init__.py",
+    "stderr": ""
+  },
+  "ultralytics": {
+    "exit": 0,
+    "seconds": 1.654,
+    "stdout": "Creating new Ultralytics Settings v0.0.8 file \u2705 \nView Ultralytics Settings with 'yolo settings' or at '/tmp/p1-qualify-_7_1o5g0/Ultralytics/settings.json'\nUpdate Settings with 'yolo settings key=value', i.e. 'yolo settings runs_dir=path/to/dir'. For help see https://docs.ultralytics.com/usage/settings.\n8.4.192 /home/user/p1-runtime-d60r4a/venv/lib/python3.12/site-packages/ultralytics/__init__.py\nAUTOINSTALL False",
+    "stderr": ""
+  },
+  "pi_heif": {
+    "exit": 0,
+    "seconds": 0.067,
+    "stdout": "1.4.0 /home/user/p1-runtime-d60r4a/venv/lib/python3.12/site-packages/pi_heif/__init__.py",
+    "stderr": ""
+  },
+  "preflight": {
+    "exit": 0,
+    "seconds": 7.76,
+    "stdout": "No broken requirements found.\n3.12.12 (main, Dec 16 2026, 16:38:47) [GCC 12.2.0] OpenSSL 3.0.20 7 Apr 2026 3.50.4 1.3.1 2.11.0+cu130 0.26.0+cu130 2.20.0 5.1.0\nLOCAL_RUNTIME_PREFLIGHT=PASS; portable deployment and independent approval not established",
+    "stderr": ""
+  },
+  "final_freeze": {
+    "exit": 0,
+    "seconds": 0.31,
+    "stdout": "absl-py==2.5.1\nannotated-doc==0.0.7\nannotated-types==0.8.0\nanyio==4.16.0\nastunparse==1.6.3\nattrs==26.1.0\ncatboost==1.2.8\ncertifi==2026.11.20\ncharset-normalizer==3.5.3\nclick==8.5.1\ncontourpy==1.4.0\ncuda-bindings==13.5.0\ncuda-pathfinder==1.9.1\ncuda-toolkit==13.0.2\ncycler==0.12.1\nfastapi==0.165.0\nfilelock==4.3.2\nflatbuffers==25.12.19\nfonttools==4.69.1\nfsspec==2026.9.0\ngast==0.7.0\ngoogle-pasta==0.2.0\ngraphviz==0.21\ngrpcio==1.85.4\nh11==0.16.0\nh5py==3.16.0\nhttpcore==1.0.9\nhttptools==0.9.0\nhttpx==0.29.0\nidna==3.20\niniconfig==2.3.1\nJinja2==3.1.6\njsonschema==4.26.0\njsonschema-specifications==2025.9.1\nkeras==3.13.2\nkiwisolver==1.5.1\nlibclang==18.1.1\nlightgbm==4.6.0\nMarkdown==3.11.4\nmarkdown-it-py==4.3.0\nMarkupSafe==3.0.4\nmatplotlib==3.11.2\nmdurl==0.1.2\nml_dtypes==0.7.0\nmpmath==1.3.0\nnamex==0.1.0\nnarwhals==2.29.0\nnetworkx==3.7\nnumpy==2.1.3\nnvidia-cublas==13.1.0.3\nnvidia-cuda-cupti==13.0.85\nnvidia-cuda-nvrtc==13.0.88\nnvidia-cuda-runtime==13.0.96\nnvidia-cudnn-cu13==9.19.0.56\nnvidia-cufft==12.0.0.61\nnvidia-cufile==1.15.1.6\nnvidia-curand==10.4.0.35\nnvidia-cusolver==12.0.4.66\nnvidia-cusparse==12.6.3.3\nnvidia-cusparselt-cu13==0.8.0\nnvidia-ml-py==13.615.71\nnvidia-nccl-cu12==2.32.6\nnvidia-nccl-cu13==2.28.9\nnvidia-nvjitlink==13.0.88\nnvidia-nvshmem-cu13==3.4.5\nnvidia-nvtx==13.0.85\nopencv-python==5.1.0.95\nopentelemetry-api==1.45.2\nopt_einsum==3.4.0\noptree==0.20.0\npackaging==26.4\npandas==2.2.3\npi_heif==1.4.0\npillow==13.0.0\npip==25.0.1\nplotly==7.2.0\npluggy==1.7.0\npolars==2.2.0\npolars-runtime-32==2.2.0\nprotobuf==7.36.2\npsutil==7.2.2\npydantic==2.14.4\npydantic_core==2.50.5\nPygments==2.21.0\npyparsing==3.3.3\npytest==9.2.0\npython-dateutil==4.0.0\npython-dotenv==1.2.4\npython-multipart==0.0.34\npytz==2026.6\nPyYAML==6.0.4\nreferencing==0.37.0\nrequests==2.34.2\nrfc8785==0.1.4\nrich==15.0.0\nrpds-py==2026.9.1\nscipy==1.18.1\nsetuptools==81.0.0\nsix==1.17.0\nstarlette==1.10.0\nsympy==1.14.0\ntensorboard==2.20.0\ntensorboard-data-server==0.7.2\ntensorflow==2.20.0\ntermcolor==3.3.0\ntorch==2.11.0\ntorchvision==0.26.0\ntriton==3.6.0\ntyping-inspection==0.4.5\ntyping_extensions==4.16.0\ntzdata==2026.6\nultralytics==8.4.192\nultralytics-platform==0.1.121\nultralytics-thop==2.2.5\nurllib3==2.8.0\nuvicorn==0.54.0\nuvloop==0.23.0\nwatchfiles==1.3.0\nwebsockets==17.4\nWerkzeug==3.1.9\nwheel==0.48.0\nwrapt==2.5.2\nxgboost==3.1.3",
+    "stderr": ""
+  },
+  "qualified": true,
+  "freeze_entries": 123,
+  "freeze_sha256": "75d305cf99f971a5aa434f532cb5b4be1be62551b4deb0796e61f7a1ed339597",
+  "freeze_byte_comparison": true,
+  "final_freeze_preserved": true,
+  "build_tools_sha256": "60a5bf7f3d0c5bace4d07a23c08c9d21c39782512d821e07b113bc17d6ec8dd2",
+  "pth_ok": true,
+  "critical_linkage": true,
+  "native_identity": true,
+  "gpu_devices": []
+}
