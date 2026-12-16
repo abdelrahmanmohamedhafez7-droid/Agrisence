@@ -732,23 +732,11 @@ def _open_gw_up_transport(run, clock, verifier, *, executor, ledger, client_id, 
     return tr, gw
 
 
-def test_F05_04_preflight_connected_pump_authenticated_measurement_and_accounting(
-    tmp_path, f04_plugin_path
-):
-    """D60-R1 §5: Preflight-enforced connected pump STOP + authenticated wire-origin
-    operation_evidence + durable confirmed accounting + forged/replay/rollback/cleanup.
-
-    Explicitly separates and verifies all 5 lifecycle boundaries without direct
-    ``pump.transition`` shortcuts for STOP or confirmation:
-      1. Command dispatch (``pump_run`` outbox claim + broker transmission).
-      2. Device execution (``DurablePumpReceiver`` + ``DeviceMqttReceiver`` + ``SimulationProtectionLoop``).
-      3. Connected STOP dispatch + STOP acknowledgement/result (leaves ``awaiting_confirmation``, 0 mL).
-      4. Authenticated wire-origin ``operation_evidence`` (forged payload refused; genuine measured 140.0 mL confirmed).
-      5. Durable confirmed accounting, exact MQTT replay refusal, restart conservation, rollback & cleanup.
-    """
+def _run_f05_04_connected_pump_campaign(tmp_path, f04_plugin_path, *, clock_start: datetime):
+    """Execute the full F05-04 connected pump RUN -> STOP -> wire evidence -> restart -> rollback campaign."""
     harness, run = _start_integrated_broker(tmp_path, f04_plugin_path)
     broker_port = run.port
-    clock, verifier = _dual_verifier(DAYTIME_START.replace(microsecond=123456))
+    clock, verifier = _dual_verifier(clock_start)
     orig_mapping = verifier._mappings['device-one']
     root = _enroll_main_and_cam(tmp_path, 'f05-04-f02')
     ledger = L.admitted_ledger(tmp_path, name='f05-04-ledger')
@@ -988,5 +976,22 @@ def test_F05_04_preflight_connected_pump_authenticated_measurement_and_accountin
         harness=harness, port=broker_port,
         threads=[th for th in (getattr(device.client, '_thread', None), getattr(protection, '_thread', None)) if th is not None],
         ledger_conns=[ledger, ledger2], stores=[store, store2],
+    )
+
+
+def test_F05_04_preflight_connected_pump_authenticated_measurement_and_accounting(
+    tmp_path, f04_plugin_path
+):
+    """D60-R4 §6: Whole-second (microsecond=0) connected F05-04 campaign."""
+    assert DAYTIME_START.microsecond == 0
+    _run_f05_04_connected_pump_campaign(tmp_path, f04_plugin_path, clock_start=DAYTIME_START)
+
+
+def test_F05_04_fractional_second_clock_connected_pump_authenticated_measurement_and_accounting(
+    tmp_path, f04_plugin_path
+):
+    """D60-R4 §6: Fractional-second (microsecond=123456) connected F05-04 campaign."""
+    _run_f05_04_connected_pump_campaign(
+        tmp_path, f04_plugin_path, clock_start=DAYTIME_START.replace(microsecond=123456)
     )
 
