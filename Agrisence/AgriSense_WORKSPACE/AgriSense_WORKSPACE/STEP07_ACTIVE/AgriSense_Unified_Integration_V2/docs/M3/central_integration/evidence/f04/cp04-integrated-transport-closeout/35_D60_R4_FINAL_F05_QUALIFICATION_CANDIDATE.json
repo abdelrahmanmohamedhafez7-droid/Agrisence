@@ -1,0 +1,137 @@
+{
+  "schema": "f05-d60r4-final-qualification-candidate-v1",
+  "directive": "DIRECTIVE_60_R4_WITH_60_R4A_CONTINUOUS_RECOVERY",
+  "decision_id": "F05_D60_R4A_CONTINUOUS_RECOVERY_01",
+  "a06_rebind_authorization": "F05_D60_R4A_CONDITIONAL_EXACT_REBIND_01",
+  "checkpoint": "F05_IOT_INTEGRATION_GATE",
+  "branch": "arena/803721a2-agrisence",
+  "disposition": "CANDIDATE_READY_FOR_CENTRAL_REVIEW_WITH_OPEN_CENTRAL_DISPOSITIONS",
+  "f04_prior_acceptance": "PRESERVED",
+  "f05_accepted": false,
+  "central_promotion": "DEFERRED",
+  "successor_activation": "NOT_YET",
+  "scope_classification": "BOUNDED_SOFTWARE_SIMULATION_NO_PHYSICAL_HARDWARE",
+  "target_language_interoperability": "PENDING",
+  "physical_device_qualification": "PENDING",
+  "runtime_identity": {
+    "runtime_prefix": "/home/user/p1-runtime-d60r4a",
+    "broker_prefix": "/home/user/p1-broker-d60r4a",
+    "evidence_prefix": "/home/user/p1-evidence-d60r4a",
+    "entry_commit": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+    "contract_sha256": "52ac949166e325c6b394e4c70268534bc9e28fb3987d6574c5f3f7a440d0e0b2",
+    "c13_fingerprint_sha256": "1d3207178a95280b40c31096c029d9d68eb3dd9364a0b302509d5b66e659d2a0",
+    "export_run_id": "r7-export-20261216T165426Z-d60r4a",
+    "export_dir": "docs/M3/central_integration/evidence/f04/cp04-integrated-transport-closeout/d60r4a-p1-r7f-export",
+    "manifest_files_verified": 1052,
+    "evidence_files_verified": 7,
+    "identity_forward_so_sha256": "e2946edb27699ad1fdfa08a573fa05f3e8a1590e0741a860118eb68defe77c6f",
+    "exact_replacement_tuple_json": "28_D60_R4A_EXACT_REPLACEMENT_TUPLE.json",
+    "a06_binding_file": "tests/f04_a06_binding.py",
+    "a06_binding_sha256": "542a1086b764ca6cd03663bb35f56fe1ac61a9351387291c6ee39962d7c3ef11",
+    "a06_rebind_junit": "junit-d60r4a-a06-rebind.xml",
+    "a06_rebind_passed": 10,
+    "a06_rebind_total": 10
+  },
+  "production_corrections": {
+    "iot/f03_contracts.py": {
+      "pre_fix_blob": "7276cc8e6e02c01c830c9f0b876b2679d9dd6794",
+      "post_fix_blob": "2bec8ce4bc837b0aeeb58df3c9e477825e42a2b3",
+      "post_fix_sha256": "68599714b9375f39ad6cf06eb344ebf7b7f1f2981ac7d46fec6832af9b45e132",
+      "summary": "Validate instant via require_utc_instant and strip trailing 'Z' before partition('.') in instant_sort_key"
+    },
+    "services/pump_simulation.py": {
+      "pre_fix_blob": "6c25f05b329686d3fd8a2d4c25e1e95cb1bb3f95",
+      "post_fix_blob": "c6fa63cf42435d188d53bb60ebf0f8a396b9c804",
+      "post_fix_sha256": "594a99143943b7e7e75ad76bbd64a33ec10d28b347c5eb26b61be20c68616966",
+      "summary": "Emit canonical Z via _f03_utc_z at F03 STOP admission/consumption boundaries while preserving _utc_iso for domain tables"
+    },
+    "iot/f04_domain_reconciliation.py": {
+      "blob": "239c048a875497b7d5ad54f37881a841d22a007a",
+      "sha256": "386de3436fee8714f186b41096199d5ad5f1d465fb0a0b9b381d6537812eb3eb",
+      "mutated": false
+    },
+    "services/persistence.py": {
+      "blob": "2a8e6fbb61f18bd0d2e0c2edc4f96f9406a44c09",
+      "sha256": "379dfaaffa469b217796ab72e7cefef64b5ceced7e0d1d5e8ecaddccf56d68be",
+      "mutated": false
+    },
+    "iot/f01_contracts.py": {
+      "blob": "33b3d6330de56f6df14e97790a25e30c21a0f45f",
+      "sha256": "2798037d7aad2626723f629da272a2e69f1ff33de180b95a8661a8f9b0a58452",
+      "mutated": false
+    },
+    "iot/f02c_read.py": {
+      "blob": "bd49046c25428c68000b8a4a0eb7e54a4c84f573",
+      "sha256": "cba5597b6e51c88c3a800311d1a41433bd188770c16c4779f7a980acb80555ba",
+      "mutated": false
+    }
+  },
+  "clock_and_f05_verification": {
+    "baseline_f05_04_whole_second_failure_junit": "junit-d60r4-f05-04-whole-second-baseline-failure.xml",
+    "baseline_clock_discriminators_junit": "junit-d60r4-clock-discriminators-baseline-failure.xml",
+    "baseline_clock_discriminators_failed": 12,
+    "baseline_clock_discriminators_passed": 6,
+    "corrected_clock_discriminators_junit": "junit-d60r4-clock-discriminators-corrected.xml",
+    "corrected_clock_discriminators_passed": 18,
+    "corrected_clock_discriminators_total": 18,
+    "f05_campaign_junit": "junit-d60r4-f05-integrated-campaign.xml",
+    "f05_campaign_passed": 5,
+    "f05_campaign_total": 5,
+    "f05_04_variants_verified": ["microsecond=0", "microsecond=123456"]
+  },
+  "impact_requalification_junits": {
+    "junit-d60r4-impact-clock-stop-owner.xml": {"passed": 159, "total": 159},
+    "junit-d60r4-impact-gateway-f03-m3.xml": {"passed": 638, "total": 646, "note": "2 expected A5 pin tripwires + 6 p1_weather cleared standalone"},
+    "junit-d60r4-impact-p1-weather-rule4.xml": {"passed": 51, "total": 51},
+    "junit-d60r4-impact-a5-reuse-predicates.xml": {"passed": 8, "total": 10, "note": "2 A5 tripwires on authorized iot/f03_contracts.py drift"},
+    "junit-d60r4-impact-heavy-reconcile-d52-lifecycle.xml": {"passed": 81, "total": 81},
+    "junit-d60r4-impact-heavy-d50-d53-d58-d36.xml": {"passed": 36, "total": 36},
+    "junit-d60r4-impact-domain-reconciliation.xml": {"passed": 44, "total": 44},
+    "junit-d60r4-impact-f02-suites.xml": {"passed": 2936, "total": 2936}
+  },
+  "residual_obligations_and_p5": {
+    "r25": {"junit": "junit-d60r4-r25-global-inventory.xml", "passed": 13, "total": 19, "status": "OPEN_BOUNDED_REQUIREMENT"},
+    "d38": {"junit": "junit-d60r4-d38-qos-repeated.xml", "passed": 11, "total": 15, "status": "4_INTENTIONAL_NEGATIVE_PROBES"},
+    "d36": {"junit": "junit-d60r4-d36-canonical-env.xml", "passed": 0, "total": 1, "status": "OPEN_D60R4A_PATH_DELTA"},
+    "b07_r14": {"junit": "junit-d60r4-f03-b07-matrix.xml", "passed": 16, "total": 17, "status": "14_VS_12_MODULES_AST_SCAN_BOUNDED"},
+    "persistence_retention": {"junit": "junit-d60r4-test-persistence.xml", "passed": 6, "total": 6, "boundary_verified": "29d_dedup=0,31d_pruned=1"},
+    "db_isolation": {"junit": "junit-d60r4-f02-db-isolation-plugin.xml", "passed": 8, "total": 8},
+    "b4_ingest_clean_checkout": {"junit": "junit-d60r4-f02-b4-ingest.xml", "passed": 41, "total": 41},
+    "f02c_fee52a1a_entry": {"junit": "junit-d60r4-f03-cp03-entry.xml", "passed": 68, "total": 68, "skipped": 0},
+    "missing_ultralytics_refusal": {"junit": "junit-d60r4-missing-ultralytics-refusal.xml", "passed": 1, "total": 1, "skipped": 0},
+    "real_models_native_gl": {"junit": "junit-d60r4-m3-real-models.xml", "passed": 34, "total": 34},
+    "f01_conformance": {"junit": "junit-d60r4-f01-conformance.xml", "passed": 552, "total": 552},
+    "original_20_nonpass_nodes_reconciled": 20
+  },
+  "open_central_dispositions": [
+    {
+      "id": "ADDITIONAL_SCOPE_F03_CLOCK_SQL_TEXT_LE",
+      "file": "iot/f03_clock.py",
+      "line": 102,
+      "summary": "SQLite text <= in UPDATE f03_ledger_meta refuses sub-second advance from whole-second Z (12:00:08Z -> 12:00:08.500000Z); not modified without Central scope expansion."
+    },
+    {
+      "id": "A5_PIN_GOVERNANCE_AMENDMENT_IOT_F03_CONTRACTS",
+      "file": "tests/test_f04_reuse_predicates.py",
+      "line": 88,
+      "summary": "A5_PROTECTED_UNCHANGED_ANCHORS['iot/f03_contracts.py'] shifted from 7276cc8e... to 2bec8ce4... due to authorized D60-R4 clock repair; tripwire preserved untouched for Central pin governance."
+    },
+    {
+      "id": "D36_RUNTIME_PREFIX_DELTA",
+      "file": "tests/test_f04_d36_canonical_environment.py",
+      "line": 24,
+      "summary": "Live runtime prefix /home/user/p1-runtime-d60r4a vs historical literal /home/user/p1-runtime-f2b79f45."
+    },
+    {
+      "id": "R25_GLOBAL_INVENTORY_DRIFT",
+      "file": "tests/test_f02_b3_2_s3_r25_global_inventory.py",
+      "summary": "6/19 OPEN_BOUNDED_REQUIREMENT."
+    },
+    {
+      "id": "B07_R14_F03_MODULE_COUNT",
+      "file": "tests/test_f03_b07_matrix.py",
+      "line": 601,
+      "summary": "14 vs 12 iot/f03_*.py modules; live AST/regex scan confirms bounded OpenSSL Ed25519 verification only."
+    }
+  ]
+}
