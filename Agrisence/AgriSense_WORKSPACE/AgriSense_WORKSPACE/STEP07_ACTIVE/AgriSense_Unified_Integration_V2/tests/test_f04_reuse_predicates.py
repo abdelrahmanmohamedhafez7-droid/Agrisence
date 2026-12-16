@@ -78,15 +78,35 @@ A5_CP03_OE_AMENDED_PINS = {
     'iot/f03_inbox.py': '42e17ef9',
 }
 
-#: Protected unchanged anchors verified by General Central under D55
-#: (``F04_D55_A5_EXACT_BOUNDED_PIN_AMENDMENT_01``). Full 40-char Git blob SHA-1
-#: identities — never prefix-loosened or auto-repinned.
-A5_PROTECTED_UNCHANGED_ANCHORS = {
+#: Historical D55 protected unchanged anchors verbatim as published under
+#: ``F04_D55_A5_EXACT_BOUNDED_PIN_AMENDMENT_01``. Retained verbatim so historical
+#: pin facts are never overwritten when recording the bounded D60-R4 amendment.
+A5_D55_PROTECTED_UNCHANGED_ANCHORS = {
     'iot/f01_contracts.py': '33b3d6330de56f6df14e97790a25e30c21a0f45f',
     'iot/f02_ingest.py': '8d42790ced6b202bf4705d02aaa2d951c66239d1',
     'iot/f02_sessions.py': 'bcead1bf72989914e2ec3cb73ac03e0d02223b6f',
     'iot/f03_contracts.py': '7276cc8e6e02c01c830c9f0b876b2679d9dd6794',
 }
+
+#: Current protected unchanged anchors (F01/F02 byte-unchanged since CP02). Full
+#: 40-char Git blob SHA-1 identities -- never prefix-loosened or auto-repinned.
+A5_PROTECTED_UNCHANGED_ANCHORS = {
+    'iot/f01_contracts.py': '33b3d6330de56f6df14e97790a25e30c21a0f45f',
+    'iot/f02_ingest.py': '8d42790ced6b202bf4705d02aaa2d951c66239d1',
+    'iot/f02_sessions.py': 'bcead1bf72989914e2ec3cb73ac03e0d02223b6f',
+}
+
+#: Bounded D60-R4 authorized amendment ledger (governed under
+#: ``F05_D60_R5_FINAL_BLOCKER_CLOSURE_01``). Records the exact sub-second contract
+#: amendment of ``iot/f03_contracts.py`` from its D55/OE blob to its D60-R4 blob
+#: without altering the historical CP02/D1/OE/D55 pin dictionaries above.
+A5_D60_R4_AMENDED_PINS = {
+    'iot/f03_contracts.py': {
+        'prior_d55_blob': '7276cc8e6e02c01c830c9f0b876b2679d9dd6794',
+        'current_blob': '2bec8ce4bc837b0aeeb58df3c9e477825e42a2b3',
+    },
+}
+_AUTHORIZED_D60_R4_SET = frozenset({'iot/f03_contracts.py'})
 
 #: Exact six current F03 source blobs authorized by General Central under D55
 #: (``F04_D55_A5_EXACT_BOUNDED_PIN_AMENDMENT_01`` /
@@ -121,6 +141,8 @@ def _verify_a5_unchanged_anchors(blob_fn=_blob) -> None:
     """Verify every protected unchanged anchor against its exact full 40-char SHA-1."""
     assert set(A5_PROTECTED_UNCHANGED_ANCHORS).isdisjoint(A5_CP03_D55_AMENDED_PINS), (
         'protected unchanged anchors must stay disjoint from the D55 amended set')
+    assert set(A5_PROTECTED_UNCHANGED_ANCHORS).isdisjoint(A5_D60_R4_AMENDED_PINS), (
+        'protected unchanged anchors must stay disjoint from the D60-R4 amended set')
     for rel, expected_full in A5_PROTECTED_UNCHANGED_ANCHORS.items():
         _assert_full_sha1(rel, expected_full)
         path = BACKEND / rel
@@ -150,22 +172,49 @@ def _verify_a5_d55_amended_set(blob_fn=_blob) -> None:
             f'got {actual!r}. Drift inside the amended set must fail closed.')
 
 
+def _verify_a5_d60_r4_amended_set(blob_fn=_blob) -> None:
+    """Verify the exact D60-R4 sub-second contract amendment against full 40-char SHA-1."""
+    assert set(A5_D60_R4_AMENDED_PINS) == _AUTHORIZED_D60_R4_SET, (
+        'D60-R4 A5 amendment must cover exactly iot/f03_contracts.py')
+    assert set(A5_D60_R4_AMENDED_PINS).isdisjoint(A5_CP03_D55_AMENDED_PINS), (
+        'D60-R4 A5 amendment ledger must remain distinct from D55')
+    for rel, record in A5_D60_R4_AMENDED_PINS.items():
+        prior_full = record['prior_d55_blob']
+        expected_full = record['current_blob']
+        _assert_full_sha1(rel, prior_full)
+        _assert_full_sha1(rel, expected_full)
+        assert prior_full == A5_D55_PROTECTED_UNCHANGED_ANCHORS[rel], (
+            f'{rel} prior_d55_blob must match historical D55 anchor verbatim')
+        assert expected_full != prior_full, (
+            f'{rel} D60-R4 amendment must record an actual change from D55')
+        path = BACKEND / rel
+        assert path.exists(), rel
+        actual = blob_fn(rel)
+        assert actual == expected_full, (
+            f'{rel} drifted from authorized D60-R4 blob {expected_full!r}: '
+            f'got {actual!r}. Drift inside the D60-R4 amended set must fail closed.')
+
+
 def test_a5_relevant_blobs_are_unchanged_by_cp02():
     """A5's unchanged protected anchors hold at exact full 40-char SHA-1 identities."""
     # Every CP02 pinned module is either an unchanged protected anchor or explicitly
-    # listed in the bounded Central-authorized D55 amendment set -- nothing unmapped.
+    # listed in the bounded Central-authorized D55/D60-R4 amendment sets -- nothing unmapped.
     assert set(A5_CP02_PINS).issubset(
-        set(A5_PROTECTED_UNCHANGED_ANCHORS) | set(A5_CP03_D55_AMENDED_PINS))
+        set(A5_PROTECTED_UNCHANGED_ANCHORS)
+        | set(A5_CP03_D55_AMENDED_PINS)
+        | set(A5_D60_R4_AMENDED_PINS))
     _verify_a5_unchanged_anchors(_blob)
+    _verify_a5_d60_r4_amended_set(_blob)
 
 
 def test_a5_basis_is_amended_only_where_cp03_d1_was_authorized():
-    """Historical D1/OE records remain verbatim and current blobs match exact D55 pins.
+    """Historical D1/OE/D55 records remain verbatim and current blobs match exact pins.
 
-    This keeps the tripwire strict: historical CP02/D1/OE maps are preserved as facts,
-    and current source is verified at exact full 40-char SHA-1 identity for ONLY the
-    six Central-authorized F03 modules under F04_D55_A5_EXACT_BOUNDED_PIN_AMENDMENT_01.
-    Any change outside that set, or any drift inside it, fails closed.
+    This keeps the tripwire strict: historical CP02/D1/OE/D55 maps are preserved as
+    facts, current source is verified at exact full 40-char SHA-1 identity for ONLY
+    the six Central-authorized F03 modules under F04_D55_A5_EXACT_BOUNDED_PIN_AMENDMENT_01
+    plus the bounded D60-R4 ``iot/f03_contracts.py`` amendment under
+    ``F05_D60_R5_FINAL_BLOCKER_CLOSURE_01``. Any change outside or drift inside fails closed.
     """
     assert set(A5_CP03_D1_AMENDED_PINS) == {
         'iot/f03_connected.py', 'iot/f03_contracts.py', 'iot/f03_inbox.py'}, (
@@ -174,6 +223,7 @@ def test_a5_basis_is_amended_only_where_cp03_d1_was_authorized():
         'the OE amendment record must cover exactly its three historical F03 files')
     _verify_a5_unchanged_anchors(_blob)
     _verify_a5_d55_amended_set(_blob)
+    _verify_a5_d60_r4_amended_set(_blob)
 
 
 def test_a5_d55_causal_discriminator_rejects_unauthorized_drift_outside_amended_set():
@@ -197,8 +247,24 @@ def test_a5_d55_causal_discriminator_rejects_drift_inside_amended_set():
             _verify_a5_d55_amended_set(fake_lookup)
 
 
+def test_a5_d60_r4_causal_discriminator_rejects_drift_on_amended_contract():
+    """Causal control: even a 1-nibble drift on the D60-R4 amended contract fails closed."""
+    for target, record in A5_D60_R4_AMENDED_PINS.items():
+        real = record['current_blob']
+        flipped = real[:8] + ('0' if real[8] != '0' else '1') + real[9:]
+        fake_lookup = lambda rel, t=target, f=flipped: f if rel == t else _blob(rel)
+        with pytest.raises(AssertionError, match='Drift inside the D60-R4 amended set'):
+            _verify_a5_d60_r4_amended_set(fake_lookup)
+        # Also prove reverting to the prior D55/OE blob fails closed under D60-R4 governance.
+        prior_lookup = (
+            lambda rel, t=target, p=record['prior_d55_blob']: p if rel == t else _blob(rel)
+        )
+        with pytest.raises(AssertionError, match='Drift inside the D60-R4 amended set'):
+            _verify_a5_d60_r4_amended_set(prior_lookup)
+
+
 def test_a5_d55_historical_pins_remain_preserved_and_non_conflated():
-    """All CP02, D1, and OE historical pin tables stay verbatim; pins != A5 reuse approval."""
+    """All CP02, D1, OE, D55, and D60-R4 pin tables stay verbatim; pins != A5 approval."""
     assert A5_CP02_PINS == {
         'iot/f01_contracts.py': '33b3d633',
         'iot/f02_ingest.py': '8d42790c',
@@ -218,6 +284,18 @@ def test_a5_d55_historical_pins_remain_preserved_and_non_conflated():
         'iot/f03_connected.py': '19ea616c',
         'iot/f03_contracts.py': '7276cc8e',
         'iot/f03_inbox.py': '42e17ef9',
+    }
+    assert A5_D55_PROTECTED_UNCHANGED_ANCHORS == {
+        'iot/f01_contracts.py': '33b3d6330de56f6df14e97790a25e30c21a0f45f',
+        'iot/f02_ingest.py': '8d42790ced6b202bf4705d02aaa2d951c66239d1',
+        'iot/f02_sessions.py': 'bcead1bf72989914e2ec3cb73ac03e0d02223b6f',
+        'iot/f03_contracts.py': '7276cc8e6e02c01c830c9f0b876b2679d9dd6794',
+    }
+    assert A5_D60_R4_AMENDED_PINS == {
+        'iot/f03_contracts.py': {
+            'prior_d55_blob': '7276cc8e6e02c01c830c9f0b876b2679d9dd6794',
+            'current_blob': '2bec8ce4bc837b0aeeb58df3c9e477825e42a2b3',
+        },
     }
     # Every D55-amended module genuinely moved from its historical CP02/OE pin.
     for rel, full_sha in A5_CP03_D55_AMENDED_PINS.items():

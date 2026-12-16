@@ -88,19 +88,41 @@ def admit(conn: sqlite3.Connection, now_utc: str, *, operation: str) -> str:
     # comparison, where its lexical ordering would silently decide the outcome.
     require_utc_instant(now_utc, name='now_utc')
 
-    current = high_water(conn)
+    rows = conn.execute(
+        f'SELECT {HIGH_WATER_COLUMN} FROM f03_ledger_meta '
+        "WHERE component='f03_command_ledger'").fetchall()
+    if len(rows) != 1:
+        raise F03ClockError(
+            f'{operation}: expected exactly 1 f03_ledger_meta row for '
+            f"'f03_command_ledger', found {len(rows)}")
+    current = rows[0][0]
     if current is not None:
+        if not isinstance(current, str):
+            raise F03ClockError(
+                f'{operation}: invalid durable trusted-time high-water {current!r}')
         require_utc_instant(current, name='trusted_high_water_utc')
         if compare_instants(now_utc, current) < 0:
             raise F03ClockError(
                 f'{operation}: supplied instant {now_utc!r} is earlier than the durable '
                 f'trusted-time high-water {current!r}; the ledger will not move backwards')
 
-    conn.execute(
+    cur = conn.execute(
         f'UPDATE f03_ledger_meta SET {HIGH_WATER_COLUMN}=? '
         "WHERE component='f03_command_ledger' "
-        f'AND ({HIGH_WATER_COLUMN} IS NULL OR {HIGH_WATER_COLUMN} <= ?)',
-        (now_utc, now_utc))
+        f'AND {HIGH_WATER_COLUMN} IS ?',
+        (now_utc, current))
+    if cur.rowcount != 1:
+        raise F03ClockError(
+            f'{operation}: failed to persist durable trusted-time high-water '
+            f'(expected {current!r}, rowcount={cur.rowcount})')
+
+    after = conn.execute(
+        f'SELECT {HIGH_WATER_COLUMN} FROM f03_ledger_meta '
+        "WHERE component='f03_command_ledger'").fetchall()
+    if len(after) != 1 or after[0][0] != now_utc:
+        raise F03ClockError(
+            f'{operation}: durable trusted-time high-water post-state mismatch '
+            f'({after!r} != {now_utc!r})')
     return now_utc
 
 

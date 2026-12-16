@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="10" time="0.218" timestamp="2026-12-16T18:34:12.554687+00:00" hostname="e2b.local"><testcase classname="tests.test_f04_reuse_predicates" name="test_a5_relevant_blobs_are_unchanged_by_cp02" time="0.009"><failure message="AssertionError: iot/f03_contracts.py changed: '2bec8ce4bc837b0aeeb58df3c9e477825e42a2b3' != '7276cc8e6e02c01c830c9f0b876b2679d9dd6794'. Any unauthorized change to a protected unchanged anchor invalidates the A5 source basis and must fail closed.&#10;assert '2bec8ce4bc83...477825e42a2b3' == '7276cc8e6e02...b2679d9dd6794'&#10;  &#10;  - 7276cc8e6e02c01c830c9f0b876b2679d9dd6794&#10;  + 2bec8ce4bc837b0aeeb58df3c9e477825e42a2b3">def test_a5_relevant_blobs_are_unchanged_by_cp02():
+        """A5's unchanged protected anchors hold at exact full 40-char SHA-1 identities."""
+        # Every CP02 pinned module is either an unchanged protected anchor or explicitly
+        # listed in the bounded Central-authorized D55 amendment set -- nothing unmapped.
+        assert set(A5_CP02_PINS).issubset(
+            set(A5_PROTECTED_UNCHANGED_ANCHORS) | set(A5_CP03_D55_AMENDED_PINS))
+&gt;       _verify_a5_unchanged_anchors(_blob)
+
+tests/test_f04_reuse_predicates.py:159: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+blob_fn = &lt;function _blob at 0x7f64244740e0&gt;
+
+    def _verify_a5_unchanged_anchors(blob_fn=_blob) -&gt; None:
+        """Verify every protected unchanged anchor against its exact full 40-char SHA-1."""
+        assert set(A5_PROTECTED_UNCHANGED_ANCHORS).isdisjoint(A5_CP03_D55_AMENDED_PINS), (
+            'protected unchanged anchors must stay disjoint from the D55 amended set')
+        for rel, expected_full in A5_PROTECTED_UNCHANGED_ANCHORS.items():
+            _assert_full_sha1(rel, expected_full)
+            path = BACKEND / rel
+            assert path.exists(), rel
+            actual = blob_fn(rel)
+&gt;           assert actual == expected_full, (
+                f'{rel} changed: {actual!r} != {expected_full!r}. Any unauthorized change '
+                f'to a protected unchanged anchor invalidates the A5 source basis and must '
+                f'fail closed.')
+E           AssertionError: iot/f03_contracts.py changed: '2bec8ce4bc837b0aeeb58df3c9e477825e42a2b3' != '7276cc8e6e02c01c830c9f0b876b2679d9dd6794'. Any unauthorized change to a protected unchanged anchor invalidates the A5 source basis and must fail closed.
+E           assert '2bec8ce4bc83...477825e42a2b3' == '7276cc8e6e02...b2679d9dd6794'
+E             
+E             - 7276cc8e6e02c01c830c9f0b876b2679d9dd6794
+E             + 2bec8ce4bc837b0aeeb58df3c9e477825e42a2b3
+
+tests/test_f04_reuse_predicates.py:129: AssertionError</failure></testcase><testcase classname="tests.test_f04_reuse_predicates" name="test_a5_basis_is_amended_only_where_cp03_d1_was_authorized" time="0.009"><failure message="AssertionError: iot/f03_contracts.py changed: '2bec8ce4bc837b0aeeb58df3c9e477825e42a2b3' != '7276cc8e6e02c01c830c9f0b876b2679d9dd6794'. Any unauthorized change to a protected unchanged anchor invalidates the A5 source basis and must fail closed.&#10;assert '2bec8ce4bc83...477825e42a2b3' == '7276cc8e6e02...b2679d9dd6794'&#10;  &#10;  - 7276cc8e6e02c01c830c9f0b876b2679d9dd6794&#10;  + 2bec8ce4bc837b0aeeb58df3c9e477825e42a2b3">def test_a5_basis_is_amended_only_where_cp03_d1_was_authorized():
+        """Historical D1/OE records remain verbatim and current blobs match exact D55 pins.
+    
+        This keeps the tripwire strict: historical CP02/D1/OE maps are preserved as facts,
+        and current source is verified at exact full 40-char SHA-1 identity for ONLY the
+        six Central-authorized F03 modules under F04_D55_A5_EXACT_BOUNDED_PIN_AMENDMENT_01.
+        Any change outside that set, or any drift inside it, fails closed.
+        """
+        assert set(A5_CP03_D1_AMENDED_PINS) == {
+            'iot/f03_connected.py', 'iot/f03_contracts.py', 'iot/f03_inbox.py'}, (
+            'the D1 amendment record must remain confined to its three historical F03 files')
+        assert set(A5_CP03_OE_AMENDED_PINS) == set(A5_CP03_D1_AMENDED_PINS), (
+            'the OE amendment record must cover exactly its three historical F03 files')
+&gt;       _verify_a5_unchanged_anchors(_blob)
+
+tests/test_f04_reuse_predicates.py:175: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+blob_fn = &lt;function _blob at 0x7f64244740e0&gt;
+
+    def _verify_a5_unchanged_anchors(blob_fn=_blob) -&gt; None:
+        """Verify every protected unchanged anchor against its exact full 40-char SHA-1."""
+        assert set(A5_PROTECTED_UNCHANGED_ANCHORS).isdisjoint(A5_CP03_D55_AMENDED_PINS), (
+            'protected unchanged anchors must stay disjoint from the D55 amended set')
+        for rel, expected_full in A5_PROTECTED_UNCHANGED_ANCHORS.items():
+            _assert_full_sha1(rel, expected_full)
+            path = BACKEND / rel
+            assert path.exists(), rel
+            actual = blob_fn(rel)
+&gt;           assert actual == expected_full, (
+                f'{rel} changed: {actual!r} != {expected_full!r}. Any unauthorized change '
+                f'to a protected unchanged anchor invalidates the A5 source basis and must '
+                f'fail closed.')
+E           AssertionError: iot/f03_contracts.py changed: '2bec8ce4bc837b0aeeb58df3c9e477825e42a2b3' != '7276cc8e6e02c01c830c9f0b876b2679d9dd6794'. Any unauthorized change to a protected unchanged anchor invalidates the A5 source basis and must fail closed.
+E           assert '2bec8ce4bc83...477825e42a2b3' == '7276cc8e6e02...b2679d9dd6794'
+E             
+E             - 7276cc8e6e02c01c830c9f0b876b2679d9dd6794
+E             + 2bec8ce4bc837b0aeeb58df3c9e477825e42a2b3
+
+tests/test_f04_reuse_predicates.py:129: AssertionError</failure></testcase><testcase classname="tests.test_f04_reuse_predicates" name="test_a5_d55_causal_discriminator_rejects_unauthorized_drift_outside_amended_set" time="0.014" /><testcase classname="tests.test_f04_reuse_predicates" name="test_a5_d55_causal_discriminator_rejects_drift_inside_amended_set" time="0.032" /><testcase classname="tests.test_f04_reuse_predicates" name="test_a5_d55_historical_pins_remain_preserved_and_non_conflated" time="0.001" /><testcase classname="tests.test_f04_reuse_predicates" name="test_a5_protected_f01_and_f02_are_still_byte_unchanged_by_d1" time="0.022" /><testcase classname="tests.test_f04_reuse_predicates" name="test_the_frozen_ledger_schema_is_unchanged" time="0.001" /><testcase classname="tests.test_f04_reuse_predicates" name="test_cp02_new_modules_consume_no_a6_mechanism" time="0.001" /><testcase classname="tests.test_f04_reuse_predicates" name="test_the_a06_file_is_not_cited_as_a6_evidence_in_cp02" time="0.005" /><testcase classname="tests.test_f04_reuse_predicates" name="test_preserved_a6_facts_are_still_stated_where_they_belong" time="0.001" /></testsuite></testsuites>
