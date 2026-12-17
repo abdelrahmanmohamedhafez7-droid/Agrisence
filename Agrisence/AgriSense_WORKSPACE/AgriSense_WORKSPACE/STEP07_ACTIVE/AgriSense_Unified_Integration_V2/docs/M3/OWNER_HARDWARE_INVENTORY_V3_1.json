@@ -1,0 +1,209 @@
+{
+  "schema_version": "3.1.0-proposal",
+  "artifact_type": "owner_hardware_catalog_alignment",
+  "date": "2026-12-17",
+  "status": "OWNER_LIST_CONFIRMED_AS_REPORTED_NOT_COMMISSIONED_NOT_IMPORTED",
+  "historical_inventory": {
+    "path": "docs/M3/OWNER_HARDWARE_INVENTORY_V2.json",
+    "git_blob": "fcd4ba2314a0c6f4c7cea2cb14d1d98d820bb1a3",
+    "preserve": true
+  },
+  "verified_f05_documentation_head": "cf6ec59634987594c0a07ade0611f405cc4826ee",
+  "quantity_policy": "Only explicit counts are fixed; null means quantity not explicitly supplied. Four LED colours confirmed, individual counts not specified. Historical IDs are references, not automatic new active bindings.",
+  "components": [
+    {
+      "historical_id_reference": [
+        "HW-620"
+      ],
+      "name": "ESP32-WROOM-32",
+      "quantity": null,
+      "role": "Main controller",
+      "backend_boundary": "board profile / independent main node",
+      "verification_status": "OWNER_REPORTED_TEAM_SCOPE_NOT_AS_BUILT_VERIFIED"
+    },
+    {
+      "historical_id_reference": [
+        "HW-611"
+      ],
+      "name": "BME280",
+      "quantity": null,
+      "role": "Air temperature, RH, pressure",
+      "backend_boundary": "indoor readings; no second-location assumption",
+      "verification_status": "OWNER_REPORTED_TEAM_SCOPE_NOT_AS_BUILT_VERIFIED"
+    },
+    {
+      "historical_id_reference": [
+        "HW-615"
+      ],
+      "name": "ZTS-3002",
+      "quantity": null,
+      "role": "Soil sensor",
+      "backend_boundary": "exact variant/registers/units/method pending",
+      "verification_status": "OWNER_REPORTED_TEAM_SCOPE_NOT_AS_BUILT_VERIFIED"
+    },
+    {
+      "historical_id_reference": [
+        "HW-618"
+      ],
+      "name": "RS485-TTL",
+      "quantity": null,
+      "role": "Soil bus bridge",
+      "backend_boundary": "chip, logic level, wiring unverified",
+      "verification_status": "OWNER_REPORTED_TEAM_SCOPE_NOT_AS_BUILT_VERIFIED"
+    },
+    {
+      "historical_id_reference": [
+        "HW-616"
+      ],
+      "name": "BH1750",
+      "quantity": null,
+      "role": "Light in lux",
+      "backend_boundary": "not Iglob or measured PPFD",
+      "verification_status": "OWNER_REPORTED_TEAM_SCOPE_NOT_AS_BUILT_VERIFIED"
+    },
+    {
+      "historical_id_reference": [
+        "HW-614"
+      ],
+      "name": "MQ-135",
+      "quantity": null,
+      "role": "Raw gas response",
+      "backend_boundary": "not CO2 ppm",
+      "verification_status": "OWNER_REPORTED_TEAM_SCOPE_NOT_AS_BUILT_VERIFIED"
+    },
+    {
+      "historical_id_reference": [
+        "HW-612"
+      ],
+      "name": "YF-S401",
+      "quantity": null,
+      "role": "Flow pulses",
+      "backend_boundary": "calibrated flow and volume only",
+      "verification_status": "OWNER_REPORTED_TEAM_SCOPE_NOT_AS_BUILT_VERIFIED"
+    },
+    {
+      "historical_id_reference": [
+        "HW-619"
+      ],
+      "name": "5V relay module",
+      "quantity": null,
+      "role": "Pump switching",
+      "backend_boundary": "polarity/rating pending",
+      "verification_status": "OWNER_REPORTED_TEAM_SCOPE_NOT_AS_BUILT_VERIFIED"
+    },
+    {
+      "historical_id_reference": [
+        "HW-623"
+      ],
+      "name": "SG90",
+      "quantity": 2,
+      "role": "Window A and B",
+      "backend_boundary": "independent commands; no verified position",
+      "verification_status": "OWNER_REPORTED_TEAM_SCOPE_NOT_AS_BUILT_VERIFIED"
+    },
+    {
+      "historical_id_reference": [
+        "HW-621"
+      ],
+      "name": "12V 5A power supply",
+      "quantity": null,
+      "role": "Power",
+      "backend_boundary": "not measured telemetry; load review",
+      "verification_status": "OWNER_REPORTED_TEAM_SCOPE_NOT_AS_BUILT_VERIFIED"
+    },
+    {
+      "historical_id_reference": [
+        "HW-624"
+      ],
+      "name": "ESP32-CAM OV3660",
+      "quantity": null,
+      "role": "Independent color JPEG camera",
+      "backend_boundary": "supersedes OV2640; target driver and image quality pending",
+      "verification_status": "OWNER_REPORTED_TEAM_SCOPE_NOT_AS_BUILT_VERIFIED"
+    },
+    {
+      "historical_id_reference": [
+        "HW-617"
+      ],
+      "name": "12V pump",
+      "quantity": null,
+      "role": "Irrigation",
+      "backend_boundary": "exact model not confirmed; do not assume R385",
+      "verification_status": "OWNER_REPORTED_TEAM_SCOPE_NOT_AS_BUILT_VERIFIED"
+    },
+    {
+      "historical_id_reference": [
+        "HW-625"
+      ],
+      "name": "LEDs: yellow, red, white, green",
+      "quantity": null,
+      "role": "Red/green/yellow status indicators; white greenhouse night camera illumination",
+      "backend_boundary": "Preserve three status meanings; white illumination separate from upload receipt or inference; timing/node/driver/exposure qualification pending; physical output disabled until approved.",
+      "verification_status": "OWNER_REPORTED_TEAM_SCOPE_NOT_AS_BUILT_VERIFIED",
+      "white_role": "OWNER_CONFIRMED_NIGHT_CAMERA_ILLUMINATION",
+      "white_timing_policy": null
+    },
+    {
+      "historical_id_reference": [
+        "HW-626"
+      ],
+      "name": "Buzzer",
+      "quantity": null,
+      "role": "Local critical alarm",
+      "backend_boundary": "type/voltage/driver not inferred",
+      "verification_status": "OWNER_REPORTED_TEAM_SCOPE_NOT_AS_BUILT_VERIFIED"
+    },
+    {
+      "historical_id_reference": [
+        "HW-622"
+      ],
+      "name": "LM2596 adjustable buck converter",
+      "quantity": 3,
+      "role": "Power conversion",
+      "backend_boundary": "supersedes XL4015 x2; branch configuration/load/thermal pending",
+      "verification_status": "OWNER_REPORTED_TEAM_SCOPE_NOT_AS_BUILT_VERIFIED"
+    },
+    {
+      "historical_id_reference": [
+        "HW-633"
+      ],
+      "name": "Hose",
+      "quantity": null,
+      "role": "Water conduit",
+      "backend_boundary": "dimension, length unconfirmed",
+      "verification_status": "OWNER_REPORTED_TEAM_SCOPE_NOT_AS_BUILT_VERIFIED"
+    },
+    {
+      "historical_id_reference": [
+        "HW-627",
+        "HW-629",
+        "HW-630"
+      ],
+      "name": "Transistors, resistors",
+      "quantity": null,
+      "role": "Driver/passive parts",
+      "backend_boundary": "types, values, counts unconfirmed",
+      "verification_status": "OWNER_REPORTED_TEAM_SCOPE_NOT_AS_BUILT_VERIFIED"
+    },
+    {
+      "historical_id_reference": [
+        "HW-613"
+      ],
+      "name": "Float switches (high and low)",
+      "quantity": 2,
+      "role": "Discrete tank level and safety evidence: one lower switch and one upper switch",
+      "backend_boundary": "Independent low/high polarity, quality and freshness; dry/dry below low, wet/dry between, wet/wet at or above high, dry/wet contradictory; no percentage; unknown inhibits affected pump path.",
+      "verification_status": "OWNER_REPORTED_TEAM_SCOPE_NOT_AS_BUILT_VERIFIED",
+      "placement": {
+        "low": "lower tank level",
+        "high": "upper tank level",
+        "exact_heights_verified": false
+      }
+    }
+  ],
+  "not_in_scope": "All parts not explicitly listed by owner; retain safety gaps as pending, do not assume purchase or waive protection.",
+  "physical_actuation_authorized": false,
+  "backend_imported": false,
+  "supersedes_draft": "3.0.0-proposal",
+  "owner_role_clarification": "White LED: greenhouse night illumination for camera captures; exactly one lower and one upper tank float switch."
+}

@@ -1,0 +1,86 @@
+{
+  "schema": "central-integration/hardware-v3-1-provenance/v1",
+  "directive": "GC-S01",
+  "checkpoint": "S01-CP01_VERSIONED_HARDWARE_V3_1_IMPORT",
+  "date": "2026-12-17",
+  "repository": "abdelrahmanmohamedhafez7-droid/Agrisence",
+  "execution_ref": "arena/92fe256e-agrisence",
+  "import_commit": "recorded_in_CP01_IMPORT_RECEIPT.md_because_a_commit_cannot_contain_its_own_identity",
+  "entry_head": "cf6ec59634987594c0a07ade0611f405cc4826ee",
+  "authority": "single integrated General Central execution branch; bounded additive documentation import; NOT a new P4 lane",
+  "imports": [
+    {
+      "role": "owner catalog (versioned active inventory)",
+      "repository_path": "docs/M3/OWNER_HARDWARE_INVENTORY_V3_1.json",
+      "supplied_name": "AgriSense_Owner_Hardware_Catalog_V3_1.json",
+      "sha256": "7ffc73d92e31624515e5f67a97283cece81a4860e05b866bcfadc2690ce7a7de",
+      "bytes": 7350,
+      "git_blob": "be84746753292297ae1decd55396af91efa7febb",
+      "bytes_preserved_exactly": true,
+      "content_modified": false
+    },
+    {
+      "role": "backend alignment companion (read-only audit)",
+      "repository_path": "docs/M3/central_integration/hardware_v3_1/AgriSense_Hardware_V3_1_Backend_Alignment.md",
+      "supplied_name": "AgriSense_Hardware_V3_1_Backend_Alignment.md",
+      "sha256": "cbc0ebc33860414e7d9cf2921855d034e8748a19c6ff65e2a64ec9ce381388c7",
+      "bytes": 14279,
+      "git_blob": "40fdeb7cce90030edc5d2bb79c20ee75da7f52a7",
+      "bytes_preserved_exactly": true,
+      "content_modified": false
+    },
+    {
+      "role": "embedded practical coding guide supplement (read-only)",
+      "repository_path": "docs/M3/central_integration/hardware_v3_1/AgriSense_Embedded_Practical_Coding_Guide_V2_1.md",
+      "supplied_name": "AgriSense_Embedded_Practical_Coding_Guide_V2_1.md",
+      "sha256": "8f312b97e2f1f1d8c24defef5fe9446c13fe8e273416e698c06da326860ca052",
+      "bytes": 58959,
+      "git_blob": "f4979af20a57b42e5c7895747b9d4ef05406d618",
+      "bytes_preserved_exactly": true,
+      "content_modified": false
+    }
+  ],
+  "master_handoff_v7": {
+    "supplied_name": "AGRISENSE_SUCCESSOR_GENERAL_CENTRAL_MASTER_HANDOFF_V7_2026121629.md",
+    "sha256": "31804653ff68c79b7baf736967666865a23a60a181e668af7c4aa7f2b4771602",
+    "bytes": 378701,
+    "verified": true,
+    "note": "Governing handoff input verified by exact bytes. It is the operational authority input for this directive and is NOT imported as a project evidence artifact; the directive authorizes the three artifacts below only."
+  },
+  "historical_inventories_preserved": [
+    {
+      "path": "docs/M3/OWNER_HARDWARE_INVENTORY_V1.json",
+      "status": "PRESERVED_UNMODIFIED",
+      "note": "M3-B record, referenced byte-for-byte by V2 supersession metadata"
+    },
+    {
+      "path": "docs/M3/OWNER_HARDWARE_INVENTORY_V2.json",
+      "git_blob": "fcd4ba2314a0c6f4c7cea2cb14d1d98d820bb1a3",
+      "status": "PRESERVED_UNMODIFIED",
+      "verified_at_entry": true
+    }
+  ],
+  "namespace_collision_check": {
+    "target_catalog_path_existed_before": false,
+    "existing_inventory_files": [
+      "docs/M3/OWNER_HARDWARE_INVENTORY_V1.json",
+      "docs/M3/OWNER_HARDWARE_INVENTORY_V2.json"
+    ],
+    "dedicated_namespace_existed_before": false,
+    "collision": "NONE",
+    "overwritten_bytes": "NONE"
+  },
+  "scope_and_supersession": {
+    "catalog_schema_version": "3.1.0-proposal",
+    "catalog_declared_status": "OWNER_LIST_CONFIRMED_AS_REPORTED_NOT_COMMISSIONED_NOT_IMPORTED",
+    "supersedes_draft": "3.0.0-proposal",
+    "supersession_effect": "Additive owner-reported component scope. Supersedes the older hardware inventories WHERE THEY CONFLICT (camera variant, converter type/count, float placement, pump model wording, RS485 IC specificity, passive specificity). It does NOT invalidate prior bounded software acceptance, P4 acceptance, F05 tested source, or any historical inventory bytes.",
+    "historical_status_fields_rewritten": false,
+    "physical_actuation_authorized": false,
+    "backend_imported_field_in_source_bytes": false,
+    "note": "The supplied catalog retains backend_imported=false and physical_actuation_authorized=false. These source bytes were NOT rewritten to manufacture active-integration evidence. This provenance record and the alignment register are the additive import evidence."
+  },
+  "verification_status_of_all_components": "OWNER_REPORTED_TEAM_SCOPE_NOT_AS_BUILT_VERIFIED",
+  "no_inferred_components": "Only the 18 explicitly listed component groups are recorded. No GPIO, pin map, register map, board revision, calibration, electrical value or hydraulic limit was inferred.",
+  "g02_execution_authorized": false
+}

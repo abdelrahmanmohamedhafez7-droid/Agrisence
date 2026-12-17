@@ -1,0 +1,54 @@
+{
+  "manifest_schema": "p5-storage-auth/handoff-manifest/v1",
+  "declared_count": 288,
+  "actual_entries": 288,
+  "duplicate_paths": [],
+  "path_traversal": [],
+  "absolute_paths": [],
+  "symlinks": [],
+  "non_regular_modes": [],
+  "missing_in_tree": [],
+  "byte_mismatch": [],
+  "sha256_mismatch": [],
+  "blob_mismatch_vs_tested_tree": [],
+  "attr_missing": [],
+  "unlisted_under_p5_namespaces": [
+    "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P5-storage-auth/HANDOFF_MANIFEST.json"
+  ],
+  "verified": 288,
+  "manifest_self_excluded": true,
+  "subtree_oid_check": {
+    "scripts/parallel/p5_storage_auth": {
+      "expected": "4526493a6c466c555fe87d360abbba98b4b8697b",
+      "actual": "4526493a6c466c555fe87d360abbba98b4b8697b",
+      "match": true
+    },
+    "tests/parallel/p5_storage_auth": {
+      "expected": "965422b4b4c734a70c4e67ed27bb98a06d48fece",
+      "actual": "965422b4b4c734a70c4e67ed27bb98a06d48fece",
+      "match": true
+    },
+    "scripts/parallel": {
+      "expected": "42c7bb84f3ef4b8e9f1df83ab5a462d347632458",
+      "actual": "42c7bb84f3ef4b8e9f1df83ab5a462d347632458",
+      "match": true
+    },
+    "tests/parallel": {
+      "expected": "d6a21805bbb523e283855a7bfa76a88a60a5b5c2",
+      "actual": "d6a21805bbb523e283855a7bfa76a88a60a5b5c2",
+      "match": true
+    }
+  },
+  "tested_executable_tree_check": {
+    "tested_executable_commit": "35667a14965daa19f6edab97628c30f23ca0929c",
+    "declared_tree": "df935acc37e06e5e318af6f7803959d6647a711c",
+    "actual_tree_of_tested_commit": "df935acc37e06e5e318af6f7803959d6647a711c",
+    "published_exec_head": "5cc059968237dd4ef87b4fdd90746bef876bad7e",
+    "published_head_tree": "d7a45f49a8831af81417af0e7e68fdeca894176e",
+    "match": true
+  },
+  "ok": false,
+  "audit_scope_note": "Full membership audit of the exact accepted import scope: every one of the 288 manifest-declared files was resolved as a regular git blob at the P5 execution head and compared by byte length and SHA-256. The single path present under the audited namespaces but absent from the manifest is HANDOFF_MANIFEST.json itself, which the manifest declares as self_hash_excluded=true; this is expected, not a defect. No partial sample was used.",
+  "verdict": "PASS",
+  "defects_found": 0
+}

@@ -1,0 +1,240 @@
+{
+  "schema": "s01-cp01/dual-float-truth-table-verification/v1",
+  "subject": "iot/sensor_math_reference.py tank_float_state_independent / interpret_tank",
+  "subject_blob": "7e1072cf7283de49d7c41cec8933056b25bdeb12",
+  "f01_contract_untouched": "iot/f01_contracts.py blob 33b3d6330de56f6df14e97790a25e30c21a0f45f",
+  "method": "read-only import and direct call of the actual accepted source; no source modified",
+  "normalization_invariant": "raw electrical level consistent with declared polarity; state computed from logical wet/dry",
+  "invariant_all_16_combinations_passed": true,
+  "combinations": [
+    {
+      "low_active_high": true,
+      "high_active_high": true,
+      "logical_low_wet": false,
+      "logical_high_wet": false,
+      "raw_low": false,
+      "raw_high": false,
+      "directive_required": "BELOW_LOW",
+      "actual_state": "below_low",
+      "expected_internal": "below_low",
+      "match": true
+    },
+    {
+      "low_active_high": true,
+      "high_active_high": true,
+      "logical_low_wet": true,
+      "logical_high_wet": false,
+      "raw_low": true,
+      "raw_high": false,
+      "directive_required": "BETWEEN",
+      "actual_state": "between_levels",
+      "expected_internal": "between_levels",
+      "match": true
+    },
+    {
+      "low_active_high": true,
+      "high_active_high": true,
+      "logical_low_wet": true,
+      "logical_high_wet": true,
+      "raw_low": true,
+      "raw_high": true,
+      "directive_required": "AT_OR_ABOVE_HIGH",
+      "actual_state": "above_high",
+      "expected_internal": "above_high",
+      "match": true
+    },
+    {
+      "low_active_high": true,
+      "high_active_high": true,
+      "logical_low_wet": false,
+      "logical_high_wet": true,
+      "raw_low": false,
+      "raw_high": true,
+      "directive_required": "CONTRADICTORY_UNKNOWN",
+      "actual_state": "contradiction",
+      "expected_internal": "contradiction",
+      "match": true
+    },
+    {
+      "low_active_high": true,
+      "high_active_high": false,
+      "logical_low_wet": false,
+      "logical_high_wet": false,
+      "raw_low": false,
+      "raw_high": true,
+      "directive_required": "BELOW_LOW",
+      "actual_state": "below_low",
+      "expected_internal": "below_low",
+      "match": true
+    },
+    {
+      "low_active_high": true,
+      "high_active_high": false,
+      "logical_low_wet": true,
+      "logical_high_wet": false,
+      "raw_low": true,
+      "raw_high": true,
+      "directive_required": "BETWEEN",
+      "actual_state": "between_levels",
+      "expected_internal": "between_levels",
+      "match": true
+    },
+    {
+      "low_active_high": true,
+      "high_active_high": false,
+      "logical_low_wet": true,
+      "logical_high_wet": true,
+      "raw_low": true,
+      "raw_high": false,
+      "directive_required": "AT_OR_ABOVE_HIGH",
+      "actual_state": "above_high",
+      "expected_internal": "above_high",
+      "match": true
+    },
+    {
+      "low_active_high": true,
+      "high_active_high": false,
+      "logical_low_wet": false,
+      "logical_high_wet": true,
+      "raw_low": false,
+      "raw_high": false,
+      "directive_required": "CONTRADICTORY_UNKNOWN",
+      "actual_state": "contradiction",
+      "expected_internal": "contradiction",
+      "match": true
+    },
+    {
+      "low_active_high": false,
+      "high_active_high": true,
+      "logical_low_wet": false,
+      "logical_high_wet": false,
+      "raw_low": true,
+      "raw_high": false,
+      "directive_required": "BELOW_LOW",
+      "actual_state": "below_low",
+      "expected_internal": "below_low",
+      "match": true
+    },
+    {
+      "low_active_high": false,
+      "high_active_high": true,
+      "logical_low_wet": true,
+      "logical_high_wet": false,
+      "raw_low": false,
+      "raw_high": false,
+      "directive_required": "BETWEEN",
+      "actual_state": "between_levels",
+      "expected_internal": "between_levels",
+      "match": true
+    },
+    {
+      "low_active_high": false,
+      "high_active_high": true,
+      "logical_low_wet": true,
+      "logical_high_wet": true,
+      "raw_low": false,
+      "raw_high": true,
+      "directive_required": "AT_OR_ABOVE_HIGH",
+      "actual_state": "above_high",
+      "expected_internal": "above_high",
+      "match": true
+    },
+    {
+      "low_active_high": false,
+      "high_active_high": true,
+      "logical_low_wet": false,
+      "logical_high_wet": true,
+      "raw_low": true,
+      "raw_high": true,
+      "directive_required": "CONTRADICTORY_UNKNOWN",
+      "actual_state": "contradiction",
+      "expected_internal": "contradiction",
+      "match": true
+    },
+    {
+      "low_active_high": false,
+      "high_active_high": false,
+      "logical_low_wet": false,
+      "logical_high_wet": false,
+      "raw_low": true,
+      "raw_high": true,
+      "directive_required": "BELOW_LOW",
+      "actual_state": "below_low",
+      "expected_internal": "below_low",
+      "match": true
+    },
+    {
+      "low_active_high": false,
+      "high_active_high": false,
+      "logical_low_wet": true,
+      "logical_high_wet": false,
+      "raw_low": false,
+      "raw_high": true,
+      "directive_required": "BETWEEN",
+      "actual_state": "between_levels",
+      "expected_internal": "between_levels",
+      "match": true
+    },
+    {
+      "low_active_high": false,
+      "high_active_high": false,
+      "logical_low_wet": true,
+      "logical_high_wet": true,
+      "raw_low": false,
+      "raw_high": false,
+      "directive_required": "AT_OR_ABOVE_HIGH",
+      "actual_state": "above_high",
+      "expected_internal": "above_high",
+      "match": true
+    },
+    {
+      "low_active_high": false,
+      "high_active_high": false,
+      "logical_low_wet": false,
+      "logical_high_wet": true,
+      "raw_low": true,
+      "raw_high": false,
+      "directive_required": "CONTRADICTORY_UNKNOWN",
+      "actual_state": "contradiction",
+      "expected_internal": "contradiction",
+      "match": true
+    }
+  ],
+  "fail_closed_results": {
+    "uncommissioned": "uncommissioned",
+    "missing_low": "missing",
+    "missing_high": "missing"
+  },
+  "non_boolean_inputs": [
+    {
+      "input": "('True', True)",
+      "refused": true,
+      "message": "boolean inputs required"
+    },
+    {
+      "input": "(1, True)",
+      "refused": true,
+      "message": "boolean inputs required"
+    },
+    {
+      "input": "(True, 1.0)",
+      "refused": true,
+      "message": "boolean inputs required"
+    }
+  ],
+  "output_vocabulary": [
+    "above_high",
+    "below_low",
+    "between_levels",
+    "contradiction"
+  ],
+  "numeric_or_percentage_path_present": false,
+  "pump_authorization_derived": false,
+  "note": "Semantic equality is with the directive's normalized truth table after polarity normalization. A DECLARED but INCORRECT polarity is not detectable in software; see residual R-S01-HW-POLARITY.",
+  "execution_environment": "host CPython 3.11.2 / SQLite 3.40.1 (NOT the qualified C13 native target)",
+  "supporting_blobs": {
+    "iot/f02_measurement_context.py": "9bdec03086a36edce0b4764f3e0cb8cdd8e0c8d9",
+    "iot/sensor_profile_catalog.py": "3b8ad8a4cf1206f8913e9704aeecd2e3b98d8a91",
+    "config/sensor_reference_profiles/f02-b3-1-r2c-authority-v7.json": "ba3cb0e8e02b28fa850e54a528164a12d1b83238"
+  }
+}

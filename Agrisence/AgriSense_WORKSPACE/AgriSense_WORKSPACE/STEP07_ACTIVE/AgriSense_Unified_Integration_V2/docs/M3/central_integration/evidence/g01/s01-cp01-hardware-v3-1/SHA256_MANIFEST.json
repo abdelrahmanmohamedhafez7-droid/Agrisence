@@ -1,0 +1,60 @@
+{
+  "schema": "central-integration/hardware-v3-1-scoped-manifest/v1",
+  "checkpoint": "S01-CP01_VERSIONED_HARDWARE_V3_1_IMPORT",
+  "date": "2026-12-17",
+  "scope": [
+    "docs/M3/OWNER_HARDWARE_INVENTORY_V3_1.json",
+    "docs/M3/central_integration/hardware_v3_1",
+    "docs/M3/central_integration/evidence/g01/s01-cp01-hardware-v3-1"
+  ],
+  "self_excluded": true,
+  "note": "Scoped SHA-256 manifest of the additive documentation/evidence bytes of this checkpoint. The manifest cannot contain its own hash. No executable path is in scope.",
+  "count": 9,
+  "files": [
+    {
+      "path": "docs/M3/OWNER_HARDWARE_INVENTORY_V3_1.json",
+      "bytes": 7350,
+      "sha256": "7ffc73d92e31624515e5f67a97283cece81a4860e05b866bcfadc2690ce7a7de"
+    },
+    {
+      "path": "docs/M3/central_integration/hardware_v3_1/ALIGNMENT_AND_IMPACT_REGISTER.md",
+      "bytes": 16837,
+      "sha256": "2353cf2dbecd719eba05cc142aacf60f52b1d01e98c0803dbac78419e401b991"
+    },
+    {
+      "path": "docs/M3/central_integration/hardware_v3_1/AgriSense_Embedded_Practical_Coding_Guide_V2_1.md",
+      "bytes": 58959,
+      "sha256": "8f312b97e2f1f1d8c24defef5fe9446c13fe8e273416e698c06da326860ca052"
+    },
+    {
+      "path": "docs/M3/central_integration/hardware_v3_1/AgriSense_Hardware_V3_1_Backend_Alignment.md",
+      "bytes": 14279,
+      "sha256": "cbc0ebc33860414e7d9cf2921855d034e8748a19c6ff65e2a64ec9ce381388c7"
+    },
+    {
+      "path": "docs/M3/central_integration/hardware_v3_1/PROVENANCE.json",
+      "bytes": 4671,
+      "sha256": "63dd4dda1d81f87fd2d666c9536732b7085c08eff14ac23954da20bdc9b2c4f1"
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/g01/s01-cp01-hardware-v3-1/CP01_IMPORT_RECEIPT.md",
+      "bytes": 5595,
+      "sha256": "76f4b51ee9b10a6159d5fb527f75f3762ce33c599ac6dedf030f408c18f26b97"
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/g01/s01-cp01-hardware-v3-1/DUAL_FLOAT_TRUTH_TABLE_VERIFICATION.json",
+      "bytes": 7256,
+      "sha256": "1a5663bb31333d780cae96f71f95c781ce7ce48f116dd6772333b6d73df0c0d1"
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/g01/s01-cp01-hardware-v3-1/F02_FLOAT_SUITE_EXECUTION.txt",
+      "bytes": 490,
+      "sha256": "a3bbc5cfa9d3ff642a806503c8a45fd24d546bfb167b063e37c8bf623fa5df4d"
+    },
+    {
+      "path": "docs/M3/central_integration/evidence/g01/s01-cp01-hardware-v3-1/HOST_RUNTIME_FINGERPRINT.txt",
+      "bytes": 383,
+      "sha256": "352c2b886da72f2f892928efe7edaa2c56419bc59cb626546643c735a28c0667"
+    }
+  ]
+}

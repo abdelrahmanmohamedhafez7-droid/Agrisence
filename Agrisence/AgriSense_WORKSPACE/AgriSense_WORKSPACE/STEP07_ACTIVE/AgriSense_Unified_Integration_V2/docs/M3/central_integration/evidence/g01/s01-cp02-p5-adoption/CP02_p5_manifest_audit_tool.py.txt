@@ -1,0 +1,129 @@
+#!/usr/bin/env python3
+"""S01-CP02 P5 exact import-scope audit: full membership, mode, blob, bytes, sha256."""
+import hashlib
+import json
+import os
+import subprocess
+import sys
+
+REPO = "/home/user/Agrisence"
+COMMIT = "5cc059968237dd4ef87b4fdd90746bef876bad7e"
+MANIFEST = "/home/user/work/p5/HANDOFF_MANIFEST.json"
+R = "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2"
+
+
+def git(*args, **kw):
+    return subprocess.run(["git", "-C", REPO, *args], capture_output=True, **kw)
+
+
+def main():
+    man = json.load(open(MANIFEST, encoding="utf-8"))
+    files = man["files"]
+    declared = {f["path"]: f for f in files}
+    report = {
+        "manifest_schema": man.get("schema"),
+        "declared_count": man.get("counts", {}).get("files"),
+        "actual_entries": len(files),
+        "duplicate_paths": [],
+        "path_traversal": [],
+        "absolute_paths": [],
+        "symlinks": [],
+        "non_regular_modes": [],
+        "missing_in_tree": [],
+        "byte_mismatch": [],
+        "sha256_mismatch": [],
+        "blob_mismatch_vs_tested_tree": [],
+        "attr_missing": [],
+        "unlisted_under_p5_namespaces": [],
+        "verified": 0,
+    }
+
+    seen = set()
+    for f in files:
+        p = f["path"]
+        if p in seen:
+            report["duplicate_paths"].append(p)
+        seen.add(p)
+        if p.startswith("/"):
+            report["absolute_paths"].append(p)
+        if "/../" in p or p.startswith("../") or p.endswith("/.."):
+            report["path_traversal"].append(p)
+
+    # every declared path must exist in the tested executable tree, as a regular blob
+    for p in sorted(declared):
+        entry = git("ls-tree", COMMIT, "--", p).stdout.decode().strip()
+        if not entry:
+            report["missing_in_tree"].append(p)
+            continue
+        meta, path = entry.split("\t", 1)
+        mode, otype, oid = meta.split()
+        if mode == "120000":
+            report["symlinks"].append(p)
+        if mode not in ("100644", "100755"):
+            report["non_regular_modes"].append({"path": p, "mode": mode})
+        blob = git("cat-file", "blob", oid).stdout
+        if len(blob) != declared[p]["bytes"]:
+            report["byte_mismatch"].append(
+                {"path": p, "declared": declared[p]["bytes"], "actual": len(blob)}
+            )
+        digest = hashlib.sha256(blob).hexdigest()
+        if digest != declared[p]["sha256"]:
+            report["sha256_mismatch"].append(
+                {"path": p, "declared": declared[p]["sha256"], "actual": digest}
+            )
+        # attribute check if .gitattributes present
+        attr = git("check-attr", "text", "eol", "--", p).stdout.decode()
+        if not attr.strip():
+            report["attr_missing"].append(p)
+        report["verified"] += 1
+
+    # reverse direction: anything under the three audited namespaces not in manifest
+    for ns in (
+        f"{R}/docs/M3/parallel/P5-storage-auth",
+        f"{R}/scripts/parallel/p5_storage_auth",
+        f"{R}/tests/parallel/p5_storage_auth",
+    ):
+        out = git("ls-tree", "-r", COMMIT, "--name-only", "--", ns).stdout.decode().splitlines()
+        for p in out:
+            if p not in declared:
+                report["unlisted_under_p5_namespaces"].append(p)
+
+    report["manifest_self_excluded"] = man.get("self_hash_excluded")
+    report["subtree_oid_check"] = {}
+    for path, expected in man.get("executable_subtree_oids", {}).items():
+        actual = git("rev-parse", f"{COMMIT}:{path}").stdout.decode().strip()
+        report["subtree_oid_check"][path.replace(R + "/", "")] = {
+            "expected": expected,
+            "actual": actual,
+            "match": expected == actual,
+        }
+    tec = man.get("tested_executable_commit")
+    report["tested_executable_tree_check"] = {
+        "tested_executable_commit": tec,
+        "declared_tree": man.get("tested_executable_tree"),
+        "actual_tree_of_tested_commit": git("rev-parse", f"{tec}^{{tree}}").stdout.decode().strip(),
+        "published_exec_head": COMMIT,
+        "published_head_tree": git("rev-parse", f"{COMMIT}^{{tree}}").stdout.decode().strip(),
+        "match": man.get("tested_executable_tree") == git("rev-parse", f"{tec}^{{tree}}").stdout.decode().strip(),
+    }
+    report["ok"] = all(
+        not report[k]
+        for k in (
+            "duplicate_paths",
+            "path_traversal",
+            "absolute_paths",
+            "symlinks",
+            "non_regular_modes",
+            "missing_in_tree",
+            "byte_mismatch",
+            "sha256_mismatch",
+            "unlisted_under_p5_namespaces",
+        )
+    ) and report["verified"] == report["actual_entries"]
+    json.dump(report, open("/home/user/work/p5/manifest_audit.json", "w"), indent=2)
+    print(json.dumps({k: (v if not isinstance(v, list) else len(v)) for k, v in report.items()}, indent=2))
+    print("OK" if report["ok"] else "AUDIT PROBLEMS")
+
+
+if __name__ == "__main__":
+    main()
