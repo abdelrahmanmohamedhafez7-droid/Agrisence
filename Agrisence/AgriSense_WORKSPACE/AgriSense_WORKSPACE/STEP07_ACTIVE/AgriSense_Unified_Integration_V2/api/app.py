@@ -15,7 +15,7 @@ import os
 from pathlib import Path
 
 import hmac as _hmac
-from fastapi import FastAPI, HTTPException, Body, Request
+from fastapi import Depends, FastAPI, HTTPException, Body, Request
 from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.exception_handlers import (
@@ -35,6 +35,7 @@ from data_collection.data_merger import DataMerger
 from data_collection.data_buffer import DataBuffer, ReadingIntervalRestarted
 from rules.backend_adapter import evaluate_request
 from services.profile_service import ProfileService
+from services.g01 import api_scope as g01_scope
 from services.preplanting_service import evaluate_preplanting
 from rules.greenhouse_observations import OBSERVATION_BOUNDS, validate_observation_payload
 from controllers.base import IrrigationController
@@ -80,6 +81,10 @@ if _trusted_origins:
         allow_headers=['Content-Type'],
         allow_credentials=False,
     )
+
+# G01 governed identity/authorization routes are mounted on the application
+# itself. This is the production surface, not a test-only adapter.
+g01_scope.install(app)
 
 lock = RLock()
 
@@ -596,8 +601,14 @@ def get_crop_model_registry():
 
 
 @app.post("/api/v1/models/reload")
-def reload_crop_models():
-    """Reload crop-to-pipeline configuration without restarting the API."""
+def reload_crop_models(
+    _actor=Depends(g01_scope.require("assets:write", farm="*")),
+):
+    """Reload crop-to-pipeline configuration without restarting the API.
+
+    G01: this mutates the live model routing table, so it requires a verified
+    human session with an operational role. It is not reachable anonymously.
+    """
     global crop_router
     try:
         if crop_router is None:
@@ -717,7 +728,10 @@ def delete_crop(crop_id: str):
 
 
 @app.post("/api/v1/profiles/reload")
-def reload_profiles():
+def reload_profiles(
+    _actor=Depends(g01_scope.require("assets:write", farm="*")),
+):
+    """G01: profile reload is an authenticated operational mutation."""
     try:
         return {"crops": profiles.reload()}
     except Exception as exc:

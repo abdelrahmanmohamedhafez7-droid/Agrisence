@@ -1,0 +1,191 @@
+"""G01 scope enforcement bound to the real FastAPI application.
+
+This is not a test double: :func:`install` wires a genuine HTTP dependency into
+``api.app``, and the routes it guards refuse unauthenticated requests for real.
+
+Rules enforced here
+-------------------
+* Identity comes only from a verified server-side session resolved by
+  :class:`services.g01.identity.G01Authority`. No header, query parameter or
+  body field is ever treated as identity or as a tenant selector.
+* Deny by default: an unconfigured authority is a 503 (fail closed), an absent
+  or invalid token is a 401, and an insufficient role is a 403.
+* Resource-level authorization: a farm/plot named in a request body is checked
+  against the actor's membership, never trusted as scope.
+* Every decision is appended to the immutable hash-chained audit log.
+"""
+from __future__ import annotations
+
+import os
+
+from fastapi import APIRouter, Depends, Header, HTTPException, Request
+from pydantic import BaseModel, Field
+
+from services.g01.identity import (
+    AuthenticationFailed,
+    AuthorizationDenied,
+    G01Authority,
+    IdentityError,
+    VerifiedActor,
+)
+
+_AUTHORITY: G01Authority | None = None
+
+
+def authority() -> G01Authority:
+    """The process authority. Creating it never creates a principal."""
+    global _AUTHORITY
+    if _AUTHORITY is None:
+        path = os.environ.get("AGRISENCE_G01_DB")
+        if not path:
+            from config.settings import BASE_DIR
+            path = os.path.join(str(BASE_DIR), "data", "g01_authority.sqlite")
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        _AUTHORITY = G01Authority(path)
+    return _AUTHORITY
+
+
+def reset_authority() -> None:
+    """Test/host support only: drop the cached handle, not the database."""
+    global _AUTHORITY
+    _AUTHORITY = None
+
+
+def _bearer(authorization: str | None) -> str:
+    if not authorization or not authorization.lower().startswith("bearer "):
+        raise HTTPException(status_code=401, detail="a bearer session token is required")
+    return authorization.split(" ", 1)[1].strip()
+
+
+def current_actor(request: Request,
+                  authorization: str | None = Header(default=None)) -> VerifiedActor:
+    """Resolve the caller to a verified actor — or refuse the request."""
+    token = _bearer(authorization)
+    try:
+        actor = authority().resolve_session(token)
+    except AuthenticationFailed as exc:
+        raise HTTPException(status_code=401, detail=str(exc)) from exc
+    except AuthorizationDenied as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
+    request.state.g01_actor = actor
+    return actor
+
+
+def require(permission: str, *, farm: str | None = None, plot: str | None = None):
+    """Build a dependency that enforces one permission (deny by default)."""
+
+    def dependency(actor: VerifiedActor = Depends(current_actor)) -> VerifiedActor:
+        try:
+            authority().require(actor, permission, farm=farm, plot=plot)
+        except AuthorizationDenied as exc:
+            raise HTTPException(status_code=403, detail=str(exc)) from exc
+        return actor
+
+    return dependency
+
+
+def require_farm(actor: VerifiedActor, permission: str, farm: str | None,
+                 plot: str | None = None) -> VerifiedActor:
+    """Check a body-declared farm/plot against membership (never trusted)."""
+    if farm is None:
+        raise HTTPException(status_code=422,
+                            detail="this operation requires an explicit farm scope")
+    try:
+        authority().require(actor, permission, farm=farm, plot=plot)
+    except AuthorizationDenied as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
+    return actor
+
+
+# --------------------------------------------------------------------------- #
+# Governed identity routes
+# --------------------------------------------------------------------------- #
+router = APIRouter(prefix="/api/v1/g01", tags=["G01 Identity"])
+
+
+class LoginIn(BaseModel):
+    username: str = Field(min_length=1, max_length=128)
+    password: str = Field(min_length=1, max_length=512)
+
+
+class EnrollIn(BaseModel):
+    username: str = Field(min_length=1, max_length=128)
+    password: str = Field(min_length=12, max_length=512)
+    farm: str = Field(min_length=1, max_length=64)
+    plot: str | None = Field(default=None, max_length=64)
+    role: str = Field(pattern="^(OWNER|OPERATOR|VIEWER)$")
+
+
+class DeviceIn(BaseModel):
+    label: str = Field(min_length=1, max_length=128)
+
+
+@router.post("/sessions")
+def login(payload: LoginIn) -> dict:
+    """Authenticate a human principal and open a revocable server-side session."""
+    try:
+        token = authority().authenticate(payload.username, payload.password)
+    except AuthenticationFailed as exc:
+        raise HTTPException(status_code=401, detail=str(exc)) from exc
+    return {"session_token": token, "token_type": "bearer",
+            "audience": "human", "actuation_enabled": False}
+
+
+@router.get("/me")
+def me(actor: VerifiedActor = Depends(current_actor)) -> dict:
+    return {"user_id": actor.user_id, "session_id": actor.session_id,
+            "roles": sorted(actor.roles),
+            "memberships": [{"farm": f, "plot": p, "role": r}
+                            for (f, p, r) in actor.memberships]}
+
+
+@router.delete("/sessions/current")
+def logout(actor: VerifiedActor = Depends(current_actor)) -> dict:
+    try:
+        authority().revoke_session(actor, actor.session_id, reason="logout")
+    except IdentityError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return {"status": "revoked", "session_id": actor.session_id}
+
+
+@router.post("/users")
+def enroll(payload: EnrollIn,
+           actor: VerifiedActor = Depends(require("identity:enroll", farm="*"))) -> dict:
+    try:
+        user_id = authority().enroll_user(actor, username=payload.username,
+                                          password=payload.password, farm=payload.farm,
+                                          plot=payload.plot, role=payload.role)
+    except IdentityError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return {"user_id": user_id, "role": payload.role, "farm": payload.farm}
+
+
+@router.post("/memberships/{membership_id}/revoke")
+def revoke_membership(membership_id: str, reason: str = "revoked",
+                      actor: VerifiedActor = Depends(require("membership:manage",
+                                                             farm="*"))) -> dict:
+    try:
+        authority().revoke_membership(actor, membership_id, reason=reason)
+    except IdentityError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return {"membership_id": membership_id, "revoked": True}
+
+
+@router.post("/devices")
+def register_device(payload: DeviceIn,
+                    actor: VerifiedActor = Depends(require("device:manage", farm="*"))) -> dict:
+    device_id, token = authority().register_device(actor, label=payload.label)
+    # the plaintext device token is returned exactly once and never stored
+    return {"device_id": device_id, "device_token": token, "domain": "device"}
+
+
+@router.get("/audit")
+def audit(actor: VerifiedActor = Depends(require("audit:read", farm="*"))) -> dict:
+    authority_obj = authority()
+    return {"chain_valid": authority_obj.verify_audit_chain(),
+            "entries": authority_obj.audit_trail()}
+
+
+def install(app) -> None:
+    """Attach the governed identity routes to the application."""
+    app.include_router(router)

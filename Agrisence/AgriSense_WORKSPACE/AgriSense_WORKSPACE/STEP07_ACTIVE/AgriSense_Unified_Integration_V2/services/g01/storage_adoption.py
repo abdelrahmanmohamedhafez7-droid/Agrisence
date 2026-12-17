@@ -34,6 +34,7 @@ from __future__ import annotations
 import os
 import sqlite3
 import tempfile
+from contextlib import contextmanager
 from pathlib import Path
 
 from scripts.parallel.p5_storage_auth import cp03_migration as _migration
@@ -47,30 +48,67 @@ from scripts.parallel.p5_storage_auth import cp03_interface as _migration_iface
 P5_SUBJECT_COMMIT = "5cc059968237dd4ef87b4fdd90746bef876bad7e"
 P5_TESTED_EXECUTABLE = "35667a14965daa19f6edab97628c30f23ca0929c"
 
-def _git_blob(path: Path) -> str:
-    """Real git blob identity of an imported file (never a declared constant)."""
+_P5_ROOT = Path(__file__).resolve().parents[2] / "scripts" / "parallel" / "p5_storage_auth"
+_REGISTER_PATH = (Path(__file__).resolve().parents[2] / "docs" / "M3" / "central_integration"
+                  / "evidence" / "g01" / "s02-cp05" / "G01_P5_IMPORT_MAP.json")
+
+_PRIMITIVE_NAMES = ("cp03_migration.py", "cp03_conservation.py",
+                    "cp04_backup.py", "cp04_restore.py")
+
+
+def _load_identity_register() -> dict:
+    """The immutable import register is the authority for provenance.
+
+    Dynamic hashes of whatever bytes happen to be present can only ever prove
+    self-consistency; they cannot prove identity with the audited P5 subject.
+    The register recorded at import time is therefore the reference, and a
+    mismatch is a defect rather than a quietly updated value.
+    """
+    import json
+    if not _REGISTER_PATH.is_file():
+        raise RuntimeError(f"G01 imported-identity register is missing: {_REGISTER_PATH}")
+    payload = json.loads(_REGISTER_PATH.read_text(encoding="utf-8"))
+    return {entry["path"]: entry for entry in payload["files"]}
+
+
+IDENTITY_REGISTER = _load_identity_register()
+
+
+def _current_blob(path: Path) -> str:
     import hashlib
     data = path.read_bytes()
-    header = b"blob %d\x00" % len(data)
-    return hashlib.sha1(header + data).hexdigest()
+    return hashlib.sha1(b"blob %d\x00" % len(data) + data).hexdigest()
 
 
-_P5_ROOT = Path(__file__).resolve().parents[2] / "scripts" / "parallel" / "p5_storage_auth"
+def verify_provenance() -> dict:
+    """Compare present bytes against the immutable imported identity register."""
+    checks = {}
+    for name in _PRIMITIVE_NAMES:
+        rel = f"scripts/parallel/p5_storage_auth/{name}"
+        registered = IDENTITY_REGISTER.get(rel)
+        if registered is None:
+            checks[rel] = {"ok": False, "reason": "not present in the identity register"}
+            continue
+        actual = _current_blob(_P5_ROOT / name)
+        expected = registered.get("git_blob") or registered.get("blob")
+        checks[rel] = {"ok": actual == expected, "expected_blob": expected,
+                       "actual_blob": actual}
+    return {"ok": all(c["ok"] for c in checks.values()),
+            "register": str(_REGISTER_PATH.relative_to(_REGISTER_PATH.parents[4])),
+            "p5_subject_commit": P5_SUBJECT_COMMIT,
+            "files": checks}
 
-PROVENANCE = {
-    f"scripts/parallel/p5_storage_auth/{name}": _git_blob(_P5_ROOT / name)
-    for name in (
-        "cp03_migration.py",
-        "cp03_conservation.py",
-        "cp04_backup.py",
-        "cp04_restore.py",
-    )
-}
+
+# Provenance is only ever reported as verified-against-the-register.
+PROVENANCE = {rel: entry for rel, entry in (
+    (f"scripts/parallel/p5_storage_auth/{n}", IDENTITY_REGISTER.get(
+        f"scripts/parallel/p5_storage_auth/{n}"))
+    for n in _PRIMITIVE_NAMES) if entry}
 PROVENANCE_NOTE = (
-    "Git blob identities are computed from the actual imported bytes at import "
-    "time, so they cannot drift from the files on disk. The import mapping and "
-    "per-file verification against the P5 subject are recorded in "
-    "docs/M3/central_integration/evidence/g01/s02-cp05/G01_P5_IMPORT_MAP.json."
+    "Identity is compared against the immutable import register recorded when the "
+    "83 P5 files were imported at subject 5cc05996; present bytes are never used as "
+    "the reference. See docs/M3/central_integration/evidence/g01/s02-cp05/"
+    "G01_P5_IMPORT_MAP.json and verify_provenance()."
 )
 
 STATUS = {
@@ -89,25 +127,107 @@ class AuthorityActivationRefused(G01PolicyError):
     """A restored database may never become authoritative through this path."""
 
 
-def _is_disposable(path: str | Path) -> bool:
-    candidate = Path(path).resolve()
+_ALLOCATED_ROOTS: dict[Path, dict] = {}
+
+
+def allocate_subject_root(prefix: str = "g01-subject-") -> Path:
+    """Allocate a private subject root and record its provenance."""
+    import time
+    root = Path(tempfile.mkdtemp(prefix=prefix)).resolve()
+    os.chmod(root, 0o700)
+    _ALLOCATED_ROOTS[root] = {"uid": os.geteuid(), "prefix": prefix,
+                              "allocated_at": time.time()}
+    return root
+
+
+def adopt_existing_allocation(path: str | Path) -> Path:
+    """Register an already-created private temp allocation after verifying it.
+
+    A name prefix is not provenance. Registration requires a real OS-temp
+    allocation that we own, that is not a symlink, and that is closed to other
+    users; only then is it treated as a disposable subject root.
+    """
+    candidate = Path(path)
+    if candidate.is_symlink():
+        raise G01PolicyError("refusing a symlinked allocation root")
+    resolved = candidate.resolve(strict=True)
+    if resolved != Path(os.path.abspath(candidate)):
+        raise G01PolicyError("allocation root escapes to a different real path")
     temp_root = Path(tempfile.gettempdir()).resolve()
     try:
-        candidate.relative_to(temp_root)
+        resolved.relative_to(temp_root)
     except ValueError:
-        return False
-    return candidate.name.startswith("p5-") or candidate.parent.name.startswith("p5-")
+        raise G01PolicyError("allocation root is not inside the OS temp root") from None
+    stat = resolved.lstat()
+    if stat.st_uid != os.geteuid():
+        raise G01PolicyError("allocation root is owned by a different user")
+    if stat.st_mode & 0o077:
+        raise G01PolicyError("allocation root is not private (mode must be 0700)")
+    _ALLOCATED_ROOTS[resolved] = {"uid": os.geteuid(), "prefix": resolved.name,
+                                  "adopted": True}
+    return resolved
+
+
+def _containing_allocation(candidate: Path) -> Path | None:
+    for root in _ALLOCATED_ROOTS:
+        try:
+            candidate.relative_to(root)
+        except ValueError:
+            continue
+        return root
+    return None
 
 
 def assert_disposable_subject(path: str | Path) -> Path:
-    """Refuse anything that is not a private disposable OS-temp subject."""
+    """Refuse anything that is not a contained, privately allocated subject."""
     candidate = Path(path)
-    if not candidate.exists():
+    if not candidate.exists() and not candidate.is_symlink():
         raise G01PolicyError(f"subject does not exist: {candidate}")
-    if not _is_disposable(candidate):
+    if candidate.is_symlink():
+        raise G01PolicyError("refusing a symlinked subject")
+    resolved = candidate.resolve(strict=False)
+    root = _containing_allocation(resolved)
+    if root is None:
         raise G01PolicyError(
-            "refusing a non-disposable subject; G01 never operates on the owner database")
-    return candidate
+            "refusing a subject outside this campaign's allocated roots; G01 never "
+            "operates on the owner database and a name prefix is not provenance")
+    provenance = _ALLOCATED_ROOTS[root]
+    if provenance["uid"] != os.geteuid():
+        raise G01PolicyError("refusing a subject owned by a different user")
+    if root.exists() and not root.is_symlink():
+        mode = root.lstat().st_mode
+        if mode & 0o077:
+            raise G01PolicyError("refusing a subject in a non-private allocation root")
+    if root.is_symlink():
+        raise G01PolicyError("refusing a subject whose allocation root is a symlink")
+    return resolved
+
+
+# --------------------------------------------------------------------------- #
+# Managed connections: every operation is an observed managed-path open
+# --------------------------------------------------------------------------- #
+_OPENER = None
+
+
+def opener(campaign_id: str = "g01-storage-adoption"):
+    """The single instrumentation authority for this module's connections."""
+    global _OPENER
+    if _OPENER is None or _OPENER.campaign_id != campaign_id:
+        from services.g01.sqlite_open_reconciliation import ManagedSqliteOpener
+        _OPENER = ManagedSqliteOpener(campaign_id=campaign_id)
+    return _OPENER
+
+
+def qualification_ledger():
+    """The observations produced by the *actual* operations this module ran."""
+    return opener()
+
+
+@contextmanager
+def _managed(path: Path, operation_id: str):
+    """Open the real managed connection used by the operation (never a probe)."""
+    with opener().managed_connection(str(path), operation_id=operation_id) as connection:
+        yield connection
 
 
 # --------------------------------------------------------------------------- #
@@ -116,12 +236,8 @@ def assert_disposable_subject(path: str | Path) -> Path:
 def identify(subject: str | Path) -> dict:
     """Read-only source identification/description. Writes nothing."""
     path = assert_disposable_subject(subject)
-    connection = sqlite3.connect(path)
-    connection.execute("PRAGMA foreign_keys=ON")
-    try:
+    with _managed(path, "identify") as connection:
         described = _migration.describe(connection)
-    finally:
-        connection.close()
     return {
         "subject": str(path),
         "family": described["source"]["family"],
@@ -141,12 +257,8 @@ def migrate_disposable(subject: str | Path, *, fail_at: str | None = None) -> di
     aborts the transaction rather than committing a lossy result.
     """
     path = assert_disposable_subject(subject)
-    connection = sqlite3.connect(path)
-    connection.execute("PRAGMA foreign_keys=ON")
-    try:
+    with _managed(path, "migrate") as connection:
         result = _migration.migrate(connection, fail_at=fail_at)
-    finally:
-        connection.close()
     return {
         "subject": str(path),
         "outcome": result["outcome"],
@@ -161,14 +273,11 @@ def migrate_disposable(subject: str | Path, *, fail_at: str | None = None) -> di
 def migration_refuses_unknown_source(path: str | Path) -> bool:
     """A database that is not a supported source must be refused, not migrated."""
     path = assert_disposable_subject(path)
-    connection = sqlite3.connect(path)
-    connection.execute("PRAGMA foreign_keys=ON")
     try:
-        _migration.identify_source(connection)
+        with _managed(path, "identify-source") as connection:
+            _migration.identify_source(connection)
     except _migration_iface.UnknownSchemaError:
         return True
-    finally:
-        connection.close()
     return False
 
 
@@ -179,6 +288,10 @@ def backup_disposable(subject: str | Path) -> dict:
     """Create a WAL-consistent backup + manifest and verify the artifact bytes."""
     path = assert_disposable_subject(subject)
     _backup.assert_admissible_backup_source(path)
+    # the backup root must itself be a private allocation we can reason about
+    backup_parent = path.parent
+    if _containing_allocation(backup_parent.resolve()) is None:
+        raise G01PolicyError("backup source is not inside an allocated root")
     produced = _backup.backup_snapshot(path)
     artifact = Path(produced["artifact_path"])
     declared_bytes = produced["manifest"]["artifact"]["bytes"]
@@ -207,8 +320,16 @@ def backup_disposable(subject: str | Path) -> dict:
 def restore_isolated(backup_root: str | Path, *,
                      expected_manifest_sha256: str | None = None) -> dict:
     """Restore into a newly allocated private target and verify logical state."""
+    candidate_root = Path(backup_root)
+    if candidate_root.is_symlink():
+        raise G01PolicyError("refusing a symlinked backup root")
+    resolved_backup = candidate_root.resolve(strict=True)
+    if _containing_allocation(resolved_backup) is None:
+        # the primitive allocates its own private temp root; adopt it only after
+        # the allocation provenance checks pass
+        resolved_backup = adopt_existing_allocation(resolved_backup)
     result = _restore.restore_backup(
-        backup_root, expected_manifest_sha256=expected_manifest_sha256)
+        resolved_backup, expected_manifest_sha256=expected_manifest_sha256)
     activation = result["activation"]
     if activation.get("authority_activated") is not False:
         raise AuthorityActivationRefused("restore reported authority activation; refusing")
@@ -248,6 +369,9 @@ def activate_authority(*_args, **_kwargs):
 def build_representative_subject(which: str = "moving") -> dict:
     """Build a representative NONEMPTY disposable migration subject."""
     subject = _subjects.build_greenhouse_subject(which)
+    root = Path(subject["db_path"]).resolve().parent
+    if _containing_allocation(root) is None:
+        adopt_existing_allocation(root)
     path = assert_disposable_subject(subject["db_path"])
     return {
         "db_path": str(path),

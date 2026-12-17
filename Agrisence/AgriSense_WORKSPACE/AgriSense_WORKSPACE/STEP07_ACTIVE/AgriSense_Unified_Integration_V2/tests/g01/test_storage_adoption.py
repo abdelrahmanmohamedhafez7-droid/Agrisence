@@ -59,7 +59,7 @@ def test_representative_nonempty_migration_is_conservation_gated(subject):
 
 
 def test_unknown_source_is_refused_not_migrated(tmp_path):
-    empty = tmp_path / "p5-g01-empty.db"
+    empty = G.allocate_subject_root() / "g01-empty.db"
     sqlite3.connect(str(empty)).close()
     assert G.migration_refuses_unknown_source(empty) is True
 
@@ -194,7 +194,13 @@ def test_status_separates_candidate_host_and_native():
 
 
 def test_provenance_blobs_match_the_imported_files():
-    for relative, blob in G.PROVENANCE.items():
+    """Provenance is compared against the immutable import register."""
+    report = G.verify_provenance()
+    assert report["ok"], report
+    assert report["p5_subject_commit"] == G.P5_SUBJECT_COMMIT
+    for relative, entry in G.PROVENANCE.items():
         actual = Path(G._P5_ROOT).parent.parent.parent / relative
         assert actual.exists(), relative
-        assert G._git_blob(actual) == blob
+        assert entry["git_blob"] == entry["imported_blob"]
+        # a present-bytes recompute is a drift *detector*, never the reference
+        assert G._current_blob(actual) == entry["git_blob"]
