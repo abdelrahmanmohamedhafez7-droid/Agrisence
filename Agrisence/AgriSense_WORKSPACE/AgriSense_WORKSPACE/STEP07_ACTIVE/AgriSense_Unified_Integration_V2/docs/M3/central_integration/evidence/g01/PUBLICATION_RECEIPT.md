@@ -79,3 +79,22 @@ PROTECTED_REFS_ADVANCED=FALSE
 EXECUTABLE_BYTES_PUBLISHED=0
 REMOTE_READBACK=MATCH_16_PATHS_3_IMPORTED_BLOBS_REHASHED_OK
 ```
+
+## 6. Addendum — second (closing) push
+
+The closing documentation commit that carries **this receipt** and
+`S01_FINAL_RETURN_TO_GENERAL_CENTRAL.md` was pushed and read back separately.
+
+| Item | Value |
+|---|---|
+| Closing commit | `b8c10c2419265508db7b2f6cb237a46286493c72` |
+| Tree | `373b51ac1d981435c1ecaf6f7c863fc4d47a07b8` |
+| Parent | `7c8a850a7a28d434f83ce2029f68aedf7d6c8972` |
+| Push type | non-force fast-forward (`7c8a850a..b8c10c24`) |
+| Remote readback | `refs/heads/arena/92fe256e-agrisence` = `b8c10c24…` — **matches local** |
+| Remote tree / parent | `373b51ac…` / `7c8a850a…` — match |
+| Non-`docs/M3` paths in closing commit | **0** |
+| **Full branch delta vs entry `cf6ec596`** | **18 paths, all `docs/M3/`, 0 executable** |
+| Protected refs after closing push | `main` `d80f903e…`, `arena/b7904c38-agrisence` `3649cc69…`, `arena/803721a2-agrisence` `cf6ec596…`, `arena/797cdd6a-agrisence` `0b811b56…`, `parallel/p5-g01-storage-auth` `72f23bf9…` — **all unchanged** |
+
+Final published head of the returned increment: **`b8c10c2419265508db7b2f6cb237a46286493c72`**.
