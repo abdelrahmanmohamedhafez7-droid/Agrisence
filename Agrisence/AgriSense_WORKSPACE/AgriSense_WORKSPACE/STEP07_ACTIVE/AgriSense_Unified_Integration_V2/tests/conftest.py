@@ -167,3 +167,64 @@ def gateway_verifier():
     return {'verifier': verifier, 'clock': clock, 'enrollments': enrollments}
 
 
+
+
+# --------------------------------------------------------------------------- #
+# G01 authentication for historical API suites (GC-S04 CP03)
+# --------------------------------------------------------------------------- #
+# The application now enforces authorization on every classified route. The
+# historical API suites authenticate with a *real* session obtained by real login
+# against the real authority -- never a fabricated principal -- so their domain
+# assertions stay unchanged and meaningful.
+#
+# This must run at import time because several suites build their TestClient at
+# module scope during collection. `tests/g01/conftest.py` disables the default
+# injection so the G01 controls can still assert anonymous refusal.
+import os as _os
+import tempfile as _tempfile
+
+G01_TEST_USERNAME = "qualification-owner"
+G01_TEST_PASSWORD = "qualification-owner-password"
+G01_TEST_BOOTSTRAP = "test-bootstrap-token-0000000000"
+
+
+def _install_g01_default_session():
+    _os.environ.setdefault(
+        "AGRISENCE_G01_DB",
+        _os.path.join(_tempfile.mkdtemp(prefix="g01-tests-"), "authority.sqlite"))
+    _os.environ.setdefault("AGRISENCE_G01_BOOTSTRAP_TOKEN", G01_TEST_BOOTSTRAP)
+    try:
+        from services.g01 import api_scope
+        api_scope.reset_authority()
+        authority = api_scope.authority()
+        if not authority.membership_rows():
+            authority.bootstrap_owner(username=G01_TEST_USERNAME,
+                                      password=G01_TEST_PASSWORD,
+                                      authority_token=G01_TEST_BOOTSTRAP)
+        token = authority.authenticate(G01_TEST_USERNAME, G01_TEST_PASSWORD)
+    except Exception:  # pragma: no cover - a broken authority must not hide tests
+        return None
+
+    _os.environ["G01_TEST_SESSION_TOKEN"] = token
+    from starlette.testclient import TestClient
+    original_init = TestClient.__init__
+
+    def _init(self, *args, **kwargs):
+        if _os.environ.get("G01_INJECT_DEFAULT_SESSION", "1") == "1":
+            headers = dict(kwargs.pop("headers", None) or {})
+            if not any(key.lower() == "authorization" for key in headers):
+                headers["Authorization"] = f"Bearer {_os.environ['G01_TEST_SESSION_TOKEN']}"
+            kwargs["headers"] = headers
+        original_init(self, *args, **kwargs)
+
+    TestClient.__init__ = _init
+    return token
+
+
+G01_TEST_TOKEN = _install_g01_default_session()
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _g01_test_authority():
+    """The authority is established at import; this fixture is the anchor."""
+    yield G01_TEST_TOKEN

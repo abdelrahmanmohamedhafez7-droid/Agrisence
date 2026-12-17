@@ -1,0 +1,265 @@
+"""G01 route classification and enforcement for every registered route.
+
+The middleware here runs on the real application. It matches the request
+against the application's actual route table, looks the matched route up in
+:data:`POLICY`, and refuses the request unless the policy allows it. A route
+that is not explicitly classified is **denied** — that is how a newly
+registered, unclassified route is detected instead of silently exposed.
+
+Classes
+-------
+``PUBLIC_EXPLICIT``
+    Reachable without authentication, with a written justification. Limited to
+    liveness and API schema; never protected data.
+``HUMAN_AUTHENTICATED``
+    Requires a verified server-side session (any role).
+``HUMAN_RESOURCE_SCOPED``
+    Requires a verified session *and* a farm/plot the actor is a member of. When
+    the resource scope is carried in a query parameter the middleware enforces
+    it; scopes carried in a body are enforced by the handler through
+    ``api_scope.require_farm``.
+``DEVICE_AUTHORITY``
+    A device/internal credential domain, not a human session. These keep their
+    existing fail-closed shared-secret behaviour; they are **not** converted to
+    human authentication and are listed as residual device-binding work.
+``DISABLED_PENDING_QUALIFICATION``
+    Not usable in this checkpoint.
+
+Identity always comes from the verified session, never from a header, query
+parameter or body field naming a user, farm or role.
+"""
+from __future__ import annotations
+
+from fastapi import HTTPException
+from starlette.responses import JSONResponse
+
+from services.g01.api_scope import authority
+from services.g01.identity import AuthenticationFailed, AuthorizationDenied
+
+PUBLIC_EXPLICIT = "PUBLIC_EXPLICIT"
+HUMAN_AUTHENTICATED = "HUMAN_AUTHENTICATED"
+HUMAN_RESOURCE_SCOPED = "HUMAN_RESOURCE_SCOPED"
+DEVICE_AUTHORITY = "DEVICE_AUTHORITY"
+DISABLED_PENDING_QUALIFICATION = "DISABLED_PENDING_QUALIFICATION"
+
+#: ``(METHOD, route template) -> (class, justification)``
+POLICY: dict[tuple[str, str], tuple[str, str]] = {}
+
+#: Query parameters that carry a resource scope and are therefore enforced.
+SCOPE_QUERY_PARAMS = ("farm", "plot")
+
+
+def _set(methods, template, kind, why):
+    for method in methods.split():
+        POLICY[(method, template)] = (kind, why)
+
+
+# -- public ---------------------------------------------------------------- #
+_set("GET", "/", PUBLIC_EXPLICIT, "service banner; no data")
+_set("GET", "/health", PUBLIC_EXPLICIT, "liveness probe; no data")
+_set("GET", "/api/v1/health", PUBLIC_EXPLICIT, "liveness probe; no data")
+_set("GET", "/docs", PUBLIC_EXPLICIT, "API schema")
+_set("GET", "/docs/oauth2-redirect", PUBLIC_EXPLICIT, "API schema helper")
+_set("GET", "/openapi.json", PUBLIC_EXPLICIT, "API schema")
+_set("GET", "/redoc", PUBLIC_EXPLICIT, "API schema")
+_set("POST", "/api/v1/g01/sessions", PUBLIC_EXPLICIT,
+     "login endpoint; it is the only way to obtain a session")
+
+# -- governed identity routes (their own dependencies also apply) ---------- #
+_set("GET", "/api/v1/g01/me", HUMAN_AUTHENTICATED, "own principal only")
+_set("DELETE", "/api/v1/g01/sessions/current", HUMAN_AUTHENTICATED, "own session only")
+_set("POST", "/api/v1/g01/users", HUMAN_AUTHENTICATED, "owner-only via dependency")
+_set("POST", "/api/v1/g01/memberships/{membership_id}/revoke", HUMAN_AUTHENTICATED,
+     "owner-only via dependency")
+_set("POST", "/api/v1/g01/devices", HUMAN_AUTHENTICATED, "owner-only via dependency")
+_set("GET", "/api/v1/g01/audit", HUMAN_AUTHENTICATED, "owner-only via dependency")
+
+# -- device / internal credential domain ----------------------------------- #
+_set("PUT", "/api/v1/irrigation/state", DEVICE_AUTHORITY,
+     "trusted adapter shared secret; device domain under D04")
+_set("POST", "/api/v1/irrigation/confirmed-dose", DEVICE_AUTHORITY,
+     "trusted adapter shared secret; device domain under D04")
+_set("POST", "/api/v1/readings", DEVICE_AUTHORITY, "sensor ingestion; device domain")
+_set("POST", "/api/v1/readings/batch", DEVICE_AUTHORITY, "sensor ingestion; device domain")
+_set("DELETE", "/api/v1/readings", DEVICE_AUTHORITY, "sensor buffer reset; device domain")
+
+# -- authenticated reads ---------------------------------------------------- #
+_reads = (
+    ("/api/v1/components", "component inventory"),
+    ("/api/v1/config", "runtime configuration"),
+    ("/api/v1/guidance/coverage", "coverage inventory"),
+    ("/api/v1/integration/status", "integration status"),
+    ("/api/v1/iot/contracts", "device contracts"),
+    ("/api/v1/iot/status", "device status"),
+    ("/api/v1/irrigation/state", "irrigation history"),
+    ("/api/v1/models", "model inventory"),
+    ("/api/v1/models/crops", "crop model routing"),
+    ("/api/v1/models/registry", "model registry"),
+    ("/api/v1/profiles/crops", "crop profiles"),
+    ("/api/v1/profiles/crops/{crop_id}", "crop profile"),
+    ("/api/v1/providers", "provider inventory"),
+    ("/api/v1/sensors/mapping", "sensor mapping"),
+    ("/api/v1/sensors/registry", "sensor registry"),
+    ("/api/v1/pump-simulation/accounting", "operational history"),
+    ("/api/v1/pump-simulation/operations", "operational history"),
+    ("/api/v1/pump-simulation/operations/{operation_id}", "operational history"),
+    ("/api/v1/vent-simulation/operations/{operation_id}", "operational history"),
+    ("/api/v1/vent-simulation/overrides", "operational history"),
+    ("/api/v1/vent-simulation/overrides/{override_id}", "operational history"),
+    ("/api/v1/vent-simulation/state", "simulation state"),
+    ("/api/v1/workflow/dependencies", "workflow metadata"),
+    ("/api/v1/workflow/plan", "workflow metadata"),
+    ("/api/v1/image-guidance/{crop_type}", "guidance text"),
+)
+for _template, _why in _reads:
+    _set("GET", _template, HUMAN_AUTHENTICATED, _why)
+
+# -- authenticated mutations ------------------------------------------------ #
+_mutations = (
+    ("POST", "/api/v1/cycle", "monitoring cycle"),
+    ("POST", "/api/v1/disease/predict", "model inference"),
+    ("POST", "/api/v1/pre-planting/evaluate", "rule evaluation"),
+    ("POST", "/api/v1/rules/5/evaluate", "rule evaluation"),
+    ("POST", "/api/v1/models/reload", "asset reload"),
+    ("PUT", "/api/v1/models/crops/{crop_id}", "asset mutation"),
+    ("DELETE", "/api/v1/models/crops/{crop_id}", "asset mutation"),
+    ("POST", "/api/v1/profiles/reload", "asset reload"),
+    ("PUT", "/api/v1/profiles/crops/{crop_id}", "asset mutation"),
+    ("DELETE", "/api/v1/profiles/crops/{crop_id}", "asset mutation"),
+    ("PUT", "/api/v1/sensors/registry/{sensor_id}", "asset mutation"),
+    ("DELETE", "/api/v1/sensors/registry/{sensor_id}", "asset mutation"),
+    ("POST", "/api/v1/sensors/reload", "asset reload"),
+    ("POST", "/api/v1/pump-simulation/operations", "simulation mutation"),
+    ("POST", "/api/v1/pump-simulation/operations/{operation_id}/transitions",
+     "simulation mutation"),
+    ("POST", "/api/v1/vent-simulation/evaluate", "simulation mutation"),
+    ("POST", "/api/v1/vent-simulation/initialize", "simulation mutation"),
+    ("POST", "/api/v1/vent-simulation/operations", "simulation mutation"),
+    ("POST", "/api/v1/vent-simulation/operations/{operation_id}/safety",
+     "simulation mutation"),
+    ("POST", "/api/v1/vent-simulation/operations/{operation_id}/transitions",
+     "simulation mutation"),
+    ("POST", "/api/v1/vent-simulation/overrides", "simulation mutation"),
+    ("POST", "/api/v1/vent-simulation/overrides/{override_id}/release",
+     "simulation mutation"),
+)
+for _method, _template, _why in _mutations:
+    _set(_method, _template, HUMAN_AUTHENTICATED, _why)
+
+
+def classify(method: str, template: str) -> tuple[str, str] | None:
+    return POLICY.get((method, template))
+
+
+class RouteEnforcer:
+    """ASGI middleware: authenticate every route the policy protects.
+
+    Unclassified routes are refused, so adding a route without classifying it
+    fails closed and is caught by the coverage control.
+    """
+
+    def __init__(self, app):
+        self.app = app
+
+    @staticmethod
+    def _match(app, scope):
+        for route in app.router.routes:
+            methods = getattr(route, "methods", None)
+            template = getattr(route, "path", None)
+            if not template or not methods:
+                continue
+            if scope["method"] not in methods:
+                continue
+            match, _child = route.matches(scope)
+            if match.name == "FULL":
+                return template
+        return None
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            return await self.app(scope, receive, send)
+
+        async def refuse(payload, status_code):
+            response = JSONResponse(payload, status_code=status_code)
+            await response(scope, receive, send)
+
+        template = self._match(_APP_HOLDER["app"], scope)
+        if template is None:
+            return await self.app(scope, receive, send)   # 404/405 downstream
+
+        entry = classify(scope["method"], template)
+        if entry is None:
+            return await refuse(
+                {"detail": "route is not classified by G01 policy; access denied",
+                 "route": template, "method": scope["method"]}, 403)
+        kind = entry[0]
+        if kind in (PUBLIC_EXPLICIT, DEVICE_AUTHORITY):
+            # device/internal routes keep their own fail-closed credential check
+            return await self.app(scope, receive, send)
+        if kind == DISABLED_PENDING_QUALIFICATION:
+            return await refuse({"detail": "route disabled pending qualification"}, 503)
+
+        headers = {k.decode().lower(): v.decode() for k, v in scope.get("headers", [])}
+        authorization = headers.get("authorization", "")
+        if not authorization.lower().startswith("bearer "):
+            return await refuse({"detail": "a bearer session token is required"}, 401)
+        try:
+            actor = authority().resolve_session(authorization.split(" ", 1)[1].strip())
+        except AuthenticationFailed as exc:
+            return await refuse({"detail": str(exc)}, 401)
+        except AuthorizationDenied as exc:
+            return await refuse({"detail": str(exc)}, 403)
+
+        scope.setdefault("state", {})["g01_actor"] = actor
+        if kind == HUMAN_RESOURCE_SCOPED:
+            query = _query(scope)
+            farm = query.get("farm")
+            plot = query.get("plot")
+            if farm is None:
+                return await refuse(
+                    {"detail": "this route requires an explicit farm scope"}, 422)
+            try:
+                authority().require(actor, "inventory:read", farm=farm, plot=plot)
+            except AuthorizationDenied as exc:
+                return await refuse({"detail": str(exc)}, 403)
+        return await self.app(scope, receive, send)
+
+
+_APP_HOLDER: dict = {}
+
+
+def _query(scope) -> dict:
+    from urllib.parse import parse_qs
+    raw = scope.get("query_string", b"").decode("latin-1")
+    return {k: v[0] for k, v in parse_qs(raw).items() if v}
+
+
+def install(app) -> None:
+    """Wrap the application so every classified route is enforced."""
+    _APP_HOLDER["app"] = app
+    app.add_middleware(RouteEnforcer)
+
+
+def coverage_report(app) -> dict:
+    """Executable coverage check used by the qualification controls."""
+    registered = []
+    unclassified = []
+    for route in app.router.routes:
+        methods = getattr(route, "methods", None)
+        template = getattr(route, "path", None)
+        if not template or not methods:
+            continue
+        for method in sorted(methods - {"HEAD", "OPTIONS"}):
+            entry = classify(method, template)
+            registered.append({"method": method, "path": template,
+                               "class": entry[0] if entry else None})
+            if entry is None:
+                unclassified.append({"method": method, "path": template})
+    by_class: dict[str, int] = {}
+    for item in registered:
+        by_class[item["class"] or "UNCLASSIFIED"] = \
+            by_class.get(item["class"] or "UNCLASSIFIED", 0) + 1
+    return {"registered": len(registered), "by_class": by_class,
+            "unclassified": unclassified,
+            "unclassified_count": len(unclassified),
+            "ok": not unclassified, "routes": registered}

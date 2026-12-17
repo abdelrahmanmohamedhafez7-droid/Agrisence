@@ -42,6 +42,7 @@ import os
 import secrets
 import sqlite3
 import time
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from typing import Iterable
 
@@ -50,7 +51,7 @@ ROLE_OPERATOR = "OPERATOR"
 ROLE_VIEWER = "VIEWER"
 ROLES = (ROLE_OWNER, ROLE_OPERATOR, ROLE_VIEWER)
 
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 
 # Deny-by-default matrix: a permission not listed for a role is refused.
 PERMISSION_MATRIX: dict[str, frozenset] = {
@@ -173,14 +174,28 @@ class G01Authority:
     def __init__(self, db_path: str, *, now=None):
         self.db_path = db_path
         self._now = now or (lambda: int(time.time()))
+        # The authority is not a second connection authority: every connection
+        # it opens is an observed managed open of the same instrumentation that
+        # the storage adapter uses, so its opens appear in the A6 population.
+        from services.g01.sqlite_open_reconciliation import ManagedSqliteOpener
+        self._opener = ManagedSqliteOpener(
+            campaign_id=f"g01-authority:{os.path.basename(str(db_path))}")
+        self._operation_seq = 0
         self._ensure_schema()
 
     # -- storage ---------------------------------------------------------- #
+    @contextmanager
     def _connect(self):
-        connection = sqlite3.connect(self.db_path, timeout=10)
-        connection.row_factory = sqlite3.Row
-        connection.execute("PRAGMA foreign_keys=ON")
-        return connection
+        """Every authority connection is a managed, observed open."""
+        self._operation_seq += 1
+        with self._opener.managed_connection(
+                self.db_path, operation_id=f"authority-{self._operation_seq:04d}") as connection:
+            connection.row_factory = sqlite3.Row
+            yield connection
+
+    def opens_ledger(self):
+        """The observations produced by this authority's actual connections."""
+        return self._opener
 
     def _ensure_schema(self) -> None:
         with self._connect() as connection:
@@ -224,7 +239,42 @@ class G01Authority:
                 prev_hash TEXT NOT NULL, entry_hash TEXT NOT NULL)""")
             connection.execute("CREATE INDEX IF NOT EXISTS idx_g01_sessions_token "
                               "ON g01_sessions(token_digest)")
+            connection.execute("""CREATE TABLE IF NOT EXISTS g01_audit_seal (
+                id INTEGER PRIMARY KEY CHECK (id = 1),
+                entry_count INTEGER NOT NULL, head_hash TEXT NOT NULL,
+                updated_at INTEGER NOT NULL)""")
+            self._install_audit_guards(connection)
             connection.execute(f"PRAGMA user_version={SCHEMA_VERSION}")
+
+    @staticmethod
+    def _install_audit_guards(connection) -> None:
+        """Append-only enforcement at the database boundary (D03).
+
+        Triggers reject UPDATE, DELETE and replacement on the audit log and on
+        the seal, so the chain cannot be rewound or re-written through a normal
+        SQL writer. The seal carries the durable sequence/head conservation
+        state, which is what detects a truncated tail. An attacker with
+        unrestricted filesystem access to the database file is outside this
+        threat model and is not claimed to be prevented.
+        """
+        guards = (
+            ("g01_audit_no_update", "UPDATE", "g01_audit_log"),
+            ("g01_audit_no_delete", "DELETE", "g01_audit_log"),
+            ("g01_seal_no_delete", "DELETE", "g01_audit_seal"),
+        )
+        for name, event, table in guards:
+            connection.execute(
+                f"CREATE TRIGGER IF NOT EXISTS {name} BEFORE {event} ON {table} "
+                f"BEGIN SELECT RAISE(ABORT, '{table} is append-only'); END")
+        connection.execute(
+            "CREATE TRIGGER IF NOT EXISTS g01_seal_no_shrink BEFORE UPDATE ON "
+            "g01_audit_seal WHEN NEW.entry_count < OLD.entry_count OR "
+            "NEW.entry_count > OLD.entry_count + 1 OR NEW.id != OLD.id "
+            "BEGIN SELECT RAISE(ABORT, 'audit seal must advance by exactly one'); END")
+        connection.execute(
+            "CREATE TRIGGER IF NOT EXISTS g01_seal_no_insert BEFORE INSERT ON "
+            "g01_audit_seal WHEN EXISTS (SELECT 1 FROM g01_audit_seal) "
+            "BEGIN SELECT RAISE(ABORT, 'audit seal already initialised'); END")
 
     # -- audit ------------------------------------------------------------ #
     def _append_audit(self, connection, *, actor: VerifiedActor | None, action: str,
@@ -243,6 +293,18 @@ class G01Authority:
             (at, actor.user_id if actor else None,
              actor.session_id if actor else None, action, target, outcome, detail,
              prev_hash, entry_hash))
+        seal = connection.execute(
+            "SELECT entry_count, head_hash FROM g01_audit_seal WHERE id = 1").fetchone()
+        if seal is None:
+            count = connection.execute(
+                "SELECT COUNT(*) FROM g01_audit_log").fetchone()[0]
+            connection.execute(
+                "INSERT INTO g01_audit_seal (id, entry_count, head_hash, updated_at) "
+                "VALUES (1,?,?,?)", (count, entry_hash, at))
+        else:
+            connection.execute(
+                "UPDATE g01_audit_seal SET entry_count=?, head_hash=?, updated_at=? "
+                "WHERE id=1", (seal["entry_count"] + 1, entry_hash, at))
 
     def audit_trail(self) -> list[dict]:
         with self._connect() as connection:
@@ -250,8 +312,21 @@ class G01Authority:
         return [dict(row) for row in rows]
 
     def verify_audit_chain(self) -> bool:
+        """Verify the chain *and* that the durable tail is conserved (D03)."""
+        with self._connect() as connection:
+            seal = connection.execute(
+                "SELECT entry_count, head_hash FROM g01_audit_seal WHERE id = 1").fetchone()
+            entries = connection.execute(
+                "SELECT * FROM g01_audit_log ORDER BY seq").fetchall()
+        if seal is None:
+            return not entries
+        if len(entries) != seal["entry_count"]:
+            # a deleted or appended-but-unofficial tail row
+            return False
+        if entries and entries[-1]["entry_hash"] != seal["head_hash"]:
+            return False
         prev = "0" * 64
-        for entry in self.audit_trail():
+        for entry in entries:
             material = "|".join([str(entry["at"]), entry["actor_user_id"] or "-",
                                  entry["actor_session_id"] or "-", entry["action"],
                                  entry["target"] or "", entry["outcome"],
@@ -381,6 +456,11 @@ class G01Authority:
                 raise AuthenticationFailed("session was revoked")
             if row["expires_at"] <= now:
                 raise AuthenticationFailed("session expired")
+            user = connection.execute(
+                "SELECT deactivated_at FROM g01_users WHERE user_id=?",
+                (row["user_id"],)).fetchone()
+            if user is None or user["deactivated_at"] is not None:
+                raise AuthorizationDenied("account is not active")
             memberships = connection.execute(
                 "SELECT farm, plot, role FROM g01_memberships WHERE user_id=? "
                 "AND revoked_at IS NULL", (row["user_id"],)).fetchall()
@@ -410,25 +490,107 @@ class G01Authority:
             self._append_audit(connection, actor=actor, action="session.revoke",
                               target=session_id, outcome="allowed", detail=reason)
 
-    # -- authorization (D07) ---------------------------------------------- #
-    def require(self, actor: VerifiedActor, permission: str, *,
-                farm: str | None = None, plot: str | None = None) -> None:
-        """Deny-by-default permission check with resource-level scoping."""
+    # -- authoritative revalidation (D01/D02) ------------------------------ #
+    def _authoritative_actor(self, connection, actor: VerifiedActor) -> VerifiedActor:
+        """Re-derive the actor from authoritative state.
+
+        A ``VerifiedActor`` is a *snapshot*, never a grant. Public construction
+        of the dataclass, a cached object from an earlier request, or a session
+        that has since been revoked or had its membership removed all fail here.
+        """
         if not isinstance(actor, VerifiedActor):
             raise AuthorizationDenied("no verified actor")
+        row = connection.execute(
+            "SELECT * FROM g01_sessions WHERE session_id = ?",
+            (actor.session_id,)).fetchone()
+        if row is None:
+            raise AuthorizationDenied(
+                "actor names no authoritative session (fabricated identity)")
+        if row["user_id"] != actor.user_id:
+            raise AuthorizationDenied("actor does not match its authoritative session")
+        if row["revoked_at"] is not None:
+            raise AuthorizationDenied("session was revoked")
+        if row["expires_at"] <= self._now():
+            raise AuthorizationDenied("session expired")
+        user = connection.execute(
+            "SELECT deactivated_at FROM g01_users WHERE user_id = ?",
+            (row["user_id"],)).fetchone()
+        if user is None or user["deactivated_at"] is not None:
+            raise AuthorizationDenied("account is not active")
+        members = connection.execute(
+            "SELECT farm, plot, role FROM g01_memberships WHERE user_id = ? "
+            "AND revoked_at IS NULL", (row["user_id"],)).fetchall()
+        if not members:
+            raise AuthorizationDenied("no active membership")
+        return VerifiedActor(
+            user_id=row["user_id"], session_id=row["session_id"], domain="human",
+            memberships=tuple((m["farm"], m["plot"], m["role"]) for m in members),
+            authenticated_at=row["issued_at"])
+
+    def _authorize(self, connection, actor: VerifiedActor, permission: str,
+                   farm: str | None, plot: str | None) -> str:
         allowed_roles = PERMISSION_MATRIX.get(permission)
         if allowed_roles is None:
-            raise AuthorizationDenied(f"unknown permission (deny by default): {permission}")
+            raise AuthorizationDenied(
+                f"unknown permission (deny by default): {permission}")
         role = actor.role_for(farm, plot)
         if role is None:
             raise AuthorizationDenied(
                 f"actor has no membership covering farm={farm!r} plot={plot!r}")
         if role not in allowed_roles:
-            raise AuthorizationDenied(
-                f"role {role} may not perform {permission}")
-        with self._connect() as connection:
-            self._append_audit(connection, actor=actor, action=f"authorize:{permission}",
-                              target=f"{farm}:{plot}", outcome="allowed")
+            raise AuthorizationDenied(f"role {role} may not perform {permission}")
+        self._append_audit(connection, actor=actor, action=f"authorize:{permission}",
+                           target=f"{farm}:{plot}", outcome="allowed")
+        return role
+
+    def _record_denial(self, actor, permission: str, farm, plot, detail: str) -> None:
+        """Denials are audited outside the failed transaction, then re-raised."""
+        try:
+            with self._connect() as connection:
+                self._append_audit(
+                    connection,
+                    actor=actor if isinstance(actor, VerifiedActor) else None,
+                    action=f"authorize:{permission}",
+                    target=f"{farm}:{plot}", outcome="denied", detail=detail[:200])
+        except sqlite3.Error:
+            pass
+
+    def require(self, actor: VerifiedActor, permission: str, *,
+                farm: str | None = None, plot: str | None = None) -> VerifiedActor:
+        """Deny-by-default check against *authoritative* state, not the snapshot."""
+        try:
+            with self._connect() as connection:
+                fresh = self._authoritative_actor(connection, actor)
+                self._authorize(connection, fresh, permission, farm, plot)
+            return fresh
+        except AuthorizationDenied as exc:
+            self._record_denial(actor, permission, farm, plot, str(exc))
+            raise
+
+    @contextmanager
+    def protected_operation(self, actor: VerifiedActor, permission: str, *,
+                            farm: str | None = None, plot: str | None = None):
+        """Admission and mutation in one ``BEGIN IMMEDIATE`` transaction.
+
+        The revalidation of session, account and membership happens inside the
+        same write transaction that the caller's mutation uses, so a revocation
+        that commits before this transaction's admission is seen, and a
+        revocation that commits after it is linearized after the mutation. That
+        is the check-to-use boundary; there is no window in between.
+
+        Yields ``(connection, fresh_actor)``.
+        """
+        self._operation_seq += 1
+        with self._opener.managed_connection(
+                self.db_path,
+                operation_id=f"authority-protected-{self._operation_seq:04d}",
+                isolation_level=None, commit_on_success=False) as connection:
+            connection.row_factory = sqlite3.Row
+            connection.execute("BEGIN IMMEDIATE")
+            fresh = self._authoritative_actor(connection, actor)
+            self._authorize(connection, fresh, permission, farm, plot)
+            yield connection, fresh
+            connection.execute("COMMIT")
 
     def permission_matrix(self) -> dict:
         return {name: sorted(roles) for name, roles in sorted(PERMISSION_MATRIX.items())}

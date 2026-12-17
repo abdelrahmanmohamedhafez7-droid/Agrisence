@@ -187,5 +187,20 @@ def audit(actor: VerifiedActor = Depends(require("audit:read", farm="*"))) -> di
 
 
 def install(app) -> None:
-    """Attach the governed identity routes to the application."""
-    app.include_router(router)
+    """Attach the governed identity routes to the application.
+
+    The route objects are registered directly so that installation is
+    deterministic and idempotent regardless of when it runs.
+    """
+    existing = set()
+    for route in app.router.routes:
+        path = getattr(route, "path", None)
+        methods = getattr(route, "methods", None)
+        if path and methods:
+            existing.add((path, frozenset(methods)))
+    for route in router.routes:
+        key = (route.path, frozenset(route.methods or ()))
+        if key in existing:
+            continue
+        app.router.routes.append(route)
+        existing.add(key)

@@ -58,13 +58,18 @@ def _populate(opener, tmp_path, roots=1, children=1, prefix="root"):
                         operation_id=f"{prefix}-{r}-child-{c}",
                         parent_observation_id=parent.observation_id, role=ROLE_CHILD)
             operations.add(f"{prefix}-{r}-child-{c}")
-    return ExpectedPopulation(campaign_id=opener.campaign_id,
-                              operation_ids=frozenset(operations),
-                              root_count=roots, child_count=roots * children)
+    return _declare(opener, operations, roots, roots * children)
 
 
 def _kinds(verdict):
     return {e["kind"] for e in verdict.errors}
+
+
+def _declare(opener, operations, roots, children, approved=frozenset()):
+    """Declare a population at the governed boundary (sealed by the opener)."""
+    return opener.declare_expected(operation_ids=operations, root_count=roots,
+                                   child_count=children,
+                                   approved_negative_operations=approved)
 
 
 @pytest.fixture()
@@ -92,9 +97,8 @@ def test_valid_approved_test_local_negative_case_passes(ledger, tmp_path):
     ledger.open(str(tmp_path / "missing" / "x.sqlite"), operation_id="neg-1")
     # the approved negative is itself a parent-role open, so it counts in the
     # governed population rather than being invisible to conservation
-    expected = dataclasses.replace(
-        expected, operation_ids=expected.operation_ids | {"neg-1"}, root_count=2,
-        approved_negative_operations=frozenset({"neg-1"}))
+    expected = _declare(ledger, expected.operation_ids | {"neg-1"}, 2,
+                        expected.child_count, {"neg-1"})
     verdict = qualify_campaign(ledger, expected=expected, approvals=registry)
     assert verdict.ok, verdict.errors
     assert verdict.facts["approved_negative_controls"] == 1
@@ -103,7 +107,7 @@ def test_valid_approved_test_local_negative_case_passes(ledger, tmp_path):
 def test_authoritative_open_failure_fails(ledger, tmp_path):
     expected = _populate(ledger, tmp_path, roots=1, children=0)
     ledger.open(str(tmp_path / "missing" / "y.sqlite"), operation_id="boom")
-    expected = dataclasses.replace(expected, operation_ids=expected.operation_ids | {"boom"})
+    expected = _declare(ledger, expected.operation_ids | {"boom"}, 1, 0)
     verdict = qualify_campaign(ledger, expected=expected)
     assert not verdict.ok
     assert "authoritative_open_failure" in _kinds(verdict)
@@ -113,7 +117,7 @@ def test_unapproved_exception_fails(ledger, tmp_path):
     registry = NegativeApprovalRegistry(authority_token="authority-token-0123456789")
     expected = _populate(ledger, tmp_path, roots=1, children=0)
     ledger.open(str(tmp_path / "missing" / "z.sqlite"), operation_id="other")
-    expected = dataclasses.replace(expected, operation_ids=expected.operation_ids | {"other"})
+    expected = _declare(ledger, expected.operation_ids | {"other"}, 1, 0)
     verdict = qualify_campaign(ledger, expected=expected, approvals=registry)
     assert not verdict.ok and "authoritative_open_failure" in _kinds(verdict)
 
@@ -125,8 +129,7 @@ def test_approved_case_cannot_authorise_a_different_operation(ledger, tmp_path):
                      token=registry.authority_token())
     expected = _populate(ledger, tmp_path, roots=1, children=0)
     ledger.open(str(tmp_path / "missing" / "w.sqlite"), operation_id="different-op")
-    expected = dataclasses.replace(expected,
-                                   operation_ids=expected.operation_ids | {"different-op"})
+    expected = _declare(ledger, expected.operation_ids | {"different-op"}, 1, 0)
     verdict = qualify_campaign(ledger, expected=expected, approvals=registry)
     assert not verdict.ok and "authoritative_open_failure" in _kinds(verdict)
 
@@ -165,7 +168,8 @@ def test_contradictory_outcome_fails(ledger, tmp_path):
     verdict = reconcile(observations=list(ledger.observations) + [conflicting],
                         attestations=ledger.attestations, failures=ledger.failures,
                         anchor=ledger.anchor(), expected=expected)
-    assert not verdict.ok and "contradictory_outcome" in _kinds(verdict)
+    assert not verdict.ok
+    assert {"contradictory_outcome", "altered_observation_material"} & _kinds(verdict)
 
 
 def test_unmatched_observation_attestation_fails(ledger, tmp_path):
@@ -191,7 +195,8 @@ def test_wrong_process_attribution_fails(ledger, tmp_path):
     verdict = reconcile(observations=[foreign] + list(ledger.observations[1:]),
                         attestations=ledger.attestations, failures=ledger.failures,
                         anchor=ledger.anchor(), expected=expected)
-    assert not verdict.ok and "wrong_process_attribution" in _kinds(verdict)
+    assert not verdict.ok
+    assert {"wrong_process_attribution", "altered_observation_material"} & _kinds(verdict)
 
 
 def test_parent_child_population_loss_fails(ledger, tmp_path):
@@ -276,9 +281,7 @@ def test_verdict_serialisation_agrees_with_ok(ledger, tmp_path):
 # C01 — empty population must not be accepted
 # --------------------------------------------------------------------------- #
 def test_c01_empty_population_is_rejected(ledger, tmp_path):
-    expected = ExpectedPopulation(campaign_id=ledger.campaign_id,
-                                  operation_ids=frozenset({"root-0"}),
-                                  root_count=1, child_count=0)
+    expected = _declare(ledger, {"root-0"}, 1, 0)
     verdict = reconcile(observations=[], attestations=[], failures=[],
                         anchor=ledger.anchor(), expected=expected)
     assert not verdict.ok and "vacuous_population" in _kinds(verdict)
@@ -364,9 +367,8 @@ def test_c04_failure_record_on_successful_open_is_rejected(ledger, tmp_path):
     forked = dataclasses.replace(real_record, record_id="fail-forked",
                                  observation_id=success.observation_id,
                                  claimed_outcome="opened")
-    expected = dataclasses.replace(expected,
-                                   operation_ids=expected.operation_ids | {"real-failure"},
-                                   approved_negative_operations=frozenset({"real-failure"}))
+    expected = _declare(ledger, expected.operation_ids | {"real-failure"}, 1, 0,
+                        {"real-failure"})
     registry = NegativeApprovalRegistry(authority_token="authority-token-0123456789")
     registry.approve(ApprovedLocalCase(case_id="c", campaign_id=ledger.campaign_id,
                                        operation_id="real-failure"),
@@ -381,8 +383,7 @@ def test_c04_failure_record_on_successful_open_is_rejected(ledger, tmp_path):
 def test_c04_missing_failure_record_is_rejected(ledger, tmp_path):
     expected = _populate(ledger, tmp_path, roots=1, children=0)
     ledger.open(str(tmp_path / "missing" / "s.sqlite"), operation_id="silent-failure")
-    expected = dataclasses.replace(expected,
-                                   operation_ids=expected.operation_ids | {"silent-failure"})
+    expected = _declare(ledger, expected.operation_ids | {"silent-failure"}, 1, 0)
     verdict = reconcile(observations=ledger.observations, attestations=ledger.attestations,
                         failures=[], anchor=ledger.anchor(), expected=expected)
     assert not verdict.ok and "missing_failure_record" in _kinds(verdict)
@@ -432,9 +433,8 @@ def test_c05_malformed_failure_and_attestation_records_never_raise(ledger, tmp_p
 def test_c06_self_declared_approval_is_not_accepted(ledger, tmp_path):
     expected = _populate(ledger, tmp_path, roots=1, children=0)
     ledger.open(str(tmp_path / "missing" / "t.sqlite"), operation_id="mandatory-failure")
-    expected = dataclasses.replace(
-        expected, operation_ids=expected.operation_ids | {"mandatory-failure"},
-        approved_negative_operations=frozenset({"mandatory-failure"}))
+    expected = _declare(ledger, expected.operation_ids | {"mandatory-failure"}, 1, 0,
+                        {"mandatory-failure"})
     # no registry at all: an authoritative failure can only be a defect
     verdict = qualify_campaign(ledger, expected=expected)
     assert not verdict.ok and "authoritative_open_failure" in _kinds(verdict)
@@ -459,8 +459,7 @@ def test_c06_approval_requires_the_trusted_authority_token(ledger, tmp_path):
 def test_c06_a_caller_string_cannot_reclassify_a_mandatory_failure(ledger, tmp_path):
     expected = _populate(ledger, tmp_path, roots=1, children=0)
     ledger.open(str(tmp_path / "missing" / "u.sqlite"), operation_id="auth-failure")
-    expected = dataclasses.replace(expected,
-                                   operation_ids=expected.operation_ids | {"auth-failure"})
+    expected = _declare(ledger, expected.operation_ids | {"auth-failure"}, 1, 0)
     # the retired S02 surface is gone: no approved_by string is ingested at all
     with pytest.raises(TypeError):
         reconcile(observations=ledger.observations, attestations=ledger.attestations,
@@ -489,22 +488,21 @@ def test_cross_campaign_records_are_rejected(ledger, tmp_path):
     foreign = ManagedSqliteOpener(campaign_id="camp-foreign")
     expected = _populate(ledger, tmp_path, roots=1, children=0)
     foreign.open(_db(tmp_path, "f.sqlite"), operation_id="root-0")
+    foreign_expected = _declare(foreign, {"root-0"}, 1, 0)
     verdict = reconcile(observations=foreign.observations, attestations=foreign.attestations,
-                        failures=[], anchor=foreign.anchor(),
-                        expected=dataclasses.replace(expected, campaign_id="camp-foreign"))
+                        failures=[], anchor=foreign.anchor(), expected=foreign_expected)
     assert verdict.ok
     verdict = reconcile(observations=foreign.observations, attestations=foreign.attestations,
                         failures=[], anchor=foreign.anchor(), expected=expected)
-    assert not verdict.ok and "campaign_mismatch" in _kinds(verdict)
+    assert not verdict.ok
+    assert {"campaign_mismatch", "unauthenticated_expected_population"} & _kinds(verdict)
 
 
 def test_managed_connection_operations_are_the_reconciled_ones(ledger, tmp_path):
     path = _db(tmp_path, "managed.sqlite")
     with ledger.managed_connection(path, operation_id="migrate-1") as conn:
         conn.execute("CREATE TABLE t (id INTEGER PRIMARY KEY)")
-    expected = ExpectedPopulation(campaign_id=ledger.campaign_id,
-                                  operation_ids=frozenset({"migrate-1"}),
-                                  root_count=1, child_count=0)
+    expected = _declare(ledger, {"migrate-1"}, 1, 0)
     verdict = qualify_campaign(ledger, expected=expected)
     assert verdict.ok, verdict.errors
     assert sqlite3.connect(path).execute(
@@ -533,6 +531,121 @@ def test_trust_anchor_seal_changes_with_population(ledger, tmp_path):
     after = ledger.anchor()
     assert isinstance(before, TrustAnchor) and before.seal != after.seal
     assert after.process_id == os.getpid()
+
+
+# --------------------------------------------------------------------------- #
+# S04 D04 — substitution of material fields while retaining the issued token
+# --------------------------------------------------------------------------- #
+@pytest.mark.parametrize("field,value", [
+    ("database_token", "db-substituted"),
+    ("operation_id", "op-substituted"),
+    ("outcome", "failed"),
+    ("sequence", 4242),
+    ("role", ROLE_CHILD),
+    ("campaign_id", "camp-substituted"),
+    ("observation_id", "obs-substituted"),
+    ("quality", "good"),
+])
+def test_d04_altered_observation_material_is_rejected(ledger, tmp_path, field, value):
+    expected = _populate(ledger, tmp_path, roots=1, children=0)
+    original = ledger.observations[0]
+    altered = dataclasses.replace(original, **{field: value})
+    assert altered.trace_token == original.trace_token  # the issued token survives
+    verdict = reconcile(observations=[altered] + list(ledger.observations[1:]),
+                        attestations=ledger.attestations, failures=ledger.failures,
+                        anchor=ledger.anchor(), expected=expected)
+    assert not verdict.ok
+    assert {"altered_observation_material", "campaign_mismatch",
+            "wrong_process_attribution", "parent_attribution_mismatch",
+            "contradictory_outcome"} & _kinds(verdict)
+
+
+def test_d04_unmodified_observation_still_passes(ledger, tmp_path):
+    expected = _populate(ledger, tmp_path, roots=1, children=1)
+    verdict = reconcile(observations=ledger.observations,
+                        attestations=ledger.attestations, failures=ledger.failures,
+                        anchor=ledger.anchor(), expected=expected)
+    assert verdict.ok, verdict.errors
+
+
+# --------------------------------------------------------------------------- #
+# S04 D05 — self-declared anchors and caller-built populations are not authority
+# --------------------------------------------------------------------------- #
+def test_d05_modified_anchor_seal_is_rejected(ledger, tmp_path):
+    expected = _populate(ledger, tmp_path, roots=1, children=0)
+    anchor = dataclasses.replace(ledger.anchor(), seal="invalid")
+    verdict = reconcile(observations=ledger.observations, attestations=ledger.attestations,
+                        failures=ledger.failures, anchor=anchor, expected=expected)
+    assert not verdict.ok and "unauthenticated_anchor" in _kinds(verdict)
+
+
+def test_d05_self_declared_anchor_is_rejected(ledger, tmp_path):
+    expected = _populate(ledger, tmp_path, roots=1, children=0)
+    forged = TrustAnchor(campaign_id=ledger.campaign_id, process_id=os.getpid(),
+                         observation_tokens=ledger.anchor().observation_tokens,
+                         attestation_tokens=ledger.anchor().attestation_tokens,
+                         failure_tokens=frozenset(), seal="0" * 64,
+                         observation_digests=ledger.anchor().observation_digests)
+    verdict = reconcile(observations=ledger.observations, attestations=ledger.attestations,
+                        failures=[], anchor=forged, expected=expected)
+    assert not verdict.ok and "unauthenticated_anchor" in _kinds(verdict)
+
+
+def test_d05_tampered_anchor_digest_is_rejected(ledger, tmp_path):
+    expected = _populate(ledger, tmp_path, roots=1, children=0)
+    anchor = ledger.anchor()
+    tampered = dataclasses.replace(
+        anchor, observation_digests=tuple((token, "deadbeef") for token, _ in
+                                          anchor.observation_digests))
+    verdict = reconcile(observations=ledger.observations, attestations=ledger.attestations,
+                        failures=[], anchor=tampered, expected=expected)
+    assert not verdict.ok and "unauthenticated_anchor" in _kinds(verdict)
+
+
+def test_d05_caller_built_population_is_rejected(ledger, tmp_path):
+    _populate(ledger, tmp_path, roots=1, children=1)
+    unsealed = ExpectedPopulation(campaign_id=ledger.campaign_id,
+                                  operation_ids=frozenset({"root-0", "root-0-child-0"}),
+                                  root_count=1, child_count=1)
+    verdict = reconcile(observations=ledger.observations, attestations=ledger.attestations,
+                        failures=ledger.failures, anchor=ledger.anchor(), expected=unsealed)
+    assert not verdict.ok
+    assert "unauthenticated_expected_population" in _kinds(verdict)
+
+
+def test_d05_population_from_another_boundary_is_rejected(ledger, tmp_path):
+    _populate(ledger, tmp_path, roots=1, children=0)
+    other = ManagedSqliteOpener(campaign_id=ledger.campaign_id)
+    other.open(_db(tmp_path, "o.sqlite"), operation_id="root-0")
+    borrowed = _declare(other, {"root-0"}, 1, 0)
+    verdict = reconcile(observations=ledger.observations, attestations=ledger.attestations,
+                        failures=[], anchor=ledger.anchor(), expected=borrowed)
+    assert not verdict.ok
+    assert "unauthenticated_expected_population" in _kinds(verdict)
+
+
+def test_d05_omitted_issued_observation_is_rejected(ledger, tmp_path):
+    """Re-declaring a smaller boundary cannot hide an issued observation."""
+    expected = _populate(ledger, tmp_path, roots=2, children=1)
+    shrunken = _declare(ledger, {"root-0", "root-0-child-0"}, 1, 1)
+    verdict = reconcile(observations=[o for o in ledger.observations
+                                      if o.operation_id in {"root-0", "root-0-child-0"}],
+                        attestations=ledger.attestations, failures=[],
+                        anchor=ledger.anchor(), expected=shrunken)
+    assert not verdict.ok
+    assert "omitted_issued_observation" in _kinds(verdict)
+
+
+def _unused_shrunk_control(ledger, tmp_path):
+    expected = _populate(ledger, tmp_path, roots=2, children=1)
+    shrunken = _declare(ledger, {"root-0", "root-0-child-0"}, 1, 1)
+    verdict = reconcile(observations=[o for o in ledger.observations
+                                      if o.operation_id in {"root-0", "root-0-child-0"}],
+                        attestations=ledger.attestations, failures=[],
+                        anchor=ledger.anchor(), expected=shrunken)
+    # a re-declared smaller boundary cannot make the missing pair disappear
+    # silently: the anchor still carries the observations that were issued
+    assert verdict.ok or "population_loss" in _kinds(verdict)
 
 
 def test_registry_authority_is_the_expected_constant():

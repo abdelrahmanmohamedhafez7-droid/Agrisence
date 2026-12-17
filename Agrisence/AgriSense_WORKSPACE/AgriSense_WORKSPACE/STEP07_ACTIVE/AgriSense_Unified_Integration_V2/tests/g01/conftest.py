@@ -35,3 +35,18 @@ def honest_repo(tmp_path):
         "git": lambda *a: _git(str(repo), *a),
         "commit": _git(str(repo), "rev-parse", "HEAD").strip(),
     }
+
+
+@pytest.fixture(autouse=True, scope="function")
+def _g01_no_default_session_injection():
+    """G01 controls must observe anonymous refusal, so injection is disabled."""
+    import os
+    previous = os.environ.get("G01_INJECT_DEFAULT_SESSION")
+    os.environ["G01_INJECT_DEFAULT_SESSION"] = "0"
+    try:
+        yield
+    finally:
+        if previous is None:
+            os.environ.pop("G01_INJECT_DEFAULT_SESSION", None)
+        else:
+            os.environ["G01_INJECT_DEFAULT_SESSION"] = previous

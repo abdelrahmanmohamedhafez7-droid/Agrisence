@@ -210,6 +210,120 @@ def test_resource_level_scope_blocks_another_farm(authority, owner):
         authority.require(operator, "assets:write", farm="*")
 
 
+def test_d01_stale_actor_is_refused_after_session_revocation(authority, owner):
+    """Central's reproduced sequence: resolve, revoke, then require()."""
+    actor = authority.resolve_session(owner["token"])
+    authority.revoke_session(actor, actor.session_id, reason="central D01")
+    with pytest.raises(AuthorizationDenied):
+        authority.require(actor, "assets:write", farm="*")
+
+
+def test_d01_cached_actor_is_refused_after_membership_revocation(authority, owner):
+    authority.enroll_user(owner["actor"], username="op", password="operator-strong-pass",
+                          farm="giza", plot="p1", role="OPERATOR")
+    token = authority.authenticate("op", "operator-strong-pass")
+    actor = authority.resolve_session(token)
+    authority.require(actor, "irrigation:write", farm="giza", plot="p1")
+    membership = [m for m in authority.membership_rows() if m["role"] == "OPERATOR"][0]
+    authority.revoke_membership(owner["actor"], membership["membership_id"])
+    with pytest.raises(AuthorizationDenied):
+        authority.require(actor, "irrigation:write", farm="giza", plot="p1")
+
+
+def test_d01_account_deactivation_is_observed_by_a_cached_actor(tmp_path, authority, owner):
+    authority.require(owner["actor"], "assets:write", farm="*")
+    connection = sqlite3.connect(str(tmp_path / "authority.sqlite"))
+    connection.execute("UPDATE g01_users SET deactivated_at=1 WHERE user_id=?",
+                       (owner["user_id"],))
+    connection.commit()
+    connection.close()
+    with pytest.raises(AuthorizationDenied):
+        authority.require(owner["actor"], "assets:write", farm="*")
+
+
+def test_d01_role_downgrade_is_observed_by_a_cached_actor(tmp_path, authority, owner):
+    authority.enroll_user(owner["actor"], username="op", password="operator-strong-pass",
+                          farm="giza", plot="p1", role="OPERATOR")
+    actor = authority.resolve_session(authority.authenticate("op", "operator-strong-pass"))
+    authority.require(actor, "irrigation:write", farm="giza", plot="p1")
+    connection = sqlite3.connect(str(tmp_path / "authority.sqlite"))
+    connection.execute("UPDATE g01_memberships SET role='VIEWER' WHERE user_id="
+                       "(SELECT user_id FROM g01_users WHERE username='op')")
+    connection.commit()
+    connection.close()
+    with pytest.raises(AuthorizationDenied):
+        authority.require(actor, "irrigation:write", farm="giza", plot="p1")
+
+
+def test_d01_protected_operation_linearizes_admission_with_the_mutation(tmp_path, authority,
+                                                                      owner):
+    """The check and the mutation share one write transaction."""
+    with authority.protected_operation(owner["actor"], "assets:write", farm="*") as (
+            connection, fresh):
+        connection.execute("CREATE TABLE IF NOT EXISTS d01_probe (id INTEGER)")
+        connection.execute("INSERT INTO d01_probe (id) VALUES (1)")
+    assert fresh.user_id == owner["user_id"]
+    count = sqlite3.connect(str(tmp_path / "authority.sqlite")).execute(
+        "SELECT COUNT(*) FROM d01_probe").fetchone()[0]
+    assert count == 1
+    # the admission audit is committed with the mutation
+    assert any(e["action"] == "authorize:assets:write" for e in authority.audit_trail())
+
+
+def test_d01_revocation_committed_before_admission_is_seen(tmp_path, authority, owner):
+    actor = owner["actor"]
+    other = sqlite3.connect(str(tmp_path / "authority.sqlite"))
+    other.execute("UPDATE g01_sessions SET revoked_at=1 WHERE session_id=?",
+                  (actor.session_id,))
+    other.commit()
+    other.close()
+    with pytest.raises(AuthorizationDenied):
+        with authority.protected_operation(actor, "assets:write", farm="*"):
+            raise AssertionError("mutation must not be admitted")
+
+
+def test_d01_denied_operation_writes_no_mutation(tmp_path, authority, owner):
+    actor = owner["actor"]
+    authority.revoke_session(actor, actor.session_id)
+    with pytest.raises(AuthorizationDenied):
+        with authority.protected_operation(actor, "assets:write", farm="*") as (conn, _):
+            conn.execute("CREATE TABLE d01_leak (id INTEGER)")
+    tables = [r[0] for r in sqlite3.connect(str(tmp_path / "authority.sqlite")).execute(
+        "SELECT name FROM sqlite_master WHERE type='table'")]
+    assert "d01_leak" not in tables
+
+
+def test_d02_fabricated_actor_with_nonexistent_session_is_refused(authority, owner):
+    """Central's reproduction: build an actor for identities that never existed."""
+    forged = VerifiedActor(user_id="usr-does-not-exist",
+                           session_id="ses-does-not-exist", domain="human",
+                           memberships=(("*", None, "OWNER"),), authenticated_at=0)
+    with pytest.raises(AuthorizationDenied):
+        authority.require(forged, "assets:write", farm="*")
+
+
+def test_d02_actor_claiming_memberships_it_does_not_have_is_refused(authority, owner):
+    authority.enroll_user(owner["actor"], username="view", password="viewer-giza-password",
+                          farm="giza", plot="p1", role="VIEWER")
+    viewer_token = authority.authenticate("view", "viewer-giza-password")
+    real = authority.resolve_session(viewer_token)
+    inflated = VerifiedActor(user_id=real.user_id, session_id=real.session_id,
+                             memberships=(("*", None, "OWNER"),))
+    # the claim is ignored; only authoritative membership rows are used
+    with pytest.raises(AuthorizationDenied):
+        authority.require(inflated, "assets:write", farm="*")
+    with pytest.raises(AuthorizationDenied):
+        authority.require(inflated, "membership:manage", farm="*")
+
+
+def test_d02_cross_domain_actor_cannot_borrow_a_device_identity(authority, owner):
+    device_id, token = authority.register_device(owner["actor"], label="probe")
+    cross = VerifiedActor(user_id=device_id, session_id=device_id, domain="human",
+                          memberships=(("*", None, "OWNER"),))
+    with pytest.raises(AuthorizationDenied):
+        authority.require(cross, "assets:write", farm="*")
+
+
 def test_actor_must_be_a_verified_actor_not_a_mapping(authority):
     with pytest.raises(AuthorizationDenied):
         authority.require({"user_id": "forged", "role": "OWNER"}, "assets:write", farm="*")
@@ -225,7 +339,10 @@ def test_verified_actor_cannot_be_constructed_from_a_caller_role_claim():
     assert actor.role_for("delta") is None
 
 
-def test_require_farm_refuses_missing_or_foreign_scope(authority, owner):
+def test_require_farm_refuses_missing_or_foreign_scope(authority, owner, monkeypatch):
+    # bind the process authority to the same database as the fixture
+    monkeypatch.setenv("AGRISENCE_G01_DB", authority.db_path)
+    api_scope.reset_authority()
     with pytest.raises(Exception) as missing:
         api_scope.require_farm(owner["actor"], "irrigation:write", None)
     assert "422" in str(missing.value) or missing.value.__class__.__name__ == "HTTPException"
@@ -253,14 +370,56 @@ def test_no_fixture_principal_provider_is_exposed_as_authentication():
 # audit immutability
 # --------------------------------------------------------------------------- #
 def test_audit_log_is_append_only_and_hash_chained(tmp_path, authority, owner):
+    """D03: the database boundary itself refuses re-write and deletion."""
     authority.require(owner["actor"], "assets:write", farm="*")
     entries = authority.audit_trail()
     assert len(entries) >= 2 and authority.verify_audit_chain() is True
+
     connection = sqlite3.connect(str(tmp_path / "authority.sqlite"))
-    connection.execute("UPDATE g01_audit_log SET outcome='denied' WHERE seq=1")
+    with pytest.raises(sqlite3.IntegrityError):
+        connection.execute("UPDATE g01_audit_log SET outcome='denied' WHERE seq=1")
+    connection.rollback()
+    with pytest.raises(sqlite3.IntegrityError):
+        connection.execute("DELETE FROM g01_audit_log WHERE seq=(SELECT MAX(seq) "
+                           "FROM g01_audit_log)")
+    connection.rollback()
+    with pytest.raises(sqlite3.IntegrityError):
+        connection.execute("DELETE FROM g01_audit_seal")
+    connection.rollback()
+    connection.close()
+    # nothing was removed, and the chain is still intact
+    assert len(authority.audit_trail()) == len(entries)
+    assert authority.verify_audit_chain() is True
+
+
+def test_d03_tail_truncation_is_detected(tmp_path, authority, owner):
+    """A tail removed outside the trigger boundary breaks conservation."""
+    authority.require(owner["actor"], "assets:write", farm="*")
+    assert authority.verify_audit_chain() is True
+    path = str(tmp_path / "authority.sqlite")
+    connection = sqlite3.connect(path)
+    connection.execute("DROP TRIGGER g01_audit_no_delete")
+    connection.execute("DELETE FROM g01_audit_log WHERE seq=(SELECT MAX(seq) "
+                       "FROM g01_audit_log)")
     connection.commit()
     connection.close()
+    # an even number of rows still chains internally, so only the seal can
+    # detect that the durable tail is gone
     assert authority.verify_audit_chain() is False
+
+
+def test_d03_seal_cannot_shrink_or_be_replaced(tmp_path, authority, owner):
+    authority.require(owner["actor"], "assets:write", farm="*")
+    connection = sqlite3.connect(str(tmp_path / "authority.sqlite"))
+    with pytest.raises(sqlite3.IntegrityError):
+        connection.execute("UPDATE g01_audit_seal SET entry_count=0 WHERE id=1")
+    connection.rollback()
+    with pytest.raises(sqlite3.IntegrityError):
+        connection.execute("INSERT INTO g01_audit_seal (id, entry_count, head_hash, "
+                           "updated_at) VALUES (1, 1, 'x', 1)")
+    connection.rollback()
+    connection.close()
+    assert authority.verify_audit_chain() is True
 
 
 # --------------------------------------------------------------------------- #
@@ -268,6 +427,8 @@ def test_audit_log_is_append_only_and_hash_chained(tmp_path, authority, owner):
 # --------------------------------------------------------------------------- #
 @pytest.fixture()
 def app_client(tmp_path, monkeypatch):
+    import os as _os
+    previous_db = _os.environ.get("AGRISENCE_G01_DB")
     monkeypatch.setenv("AGRISENCE_G01_DB", str(tmp_path / "app-authority.sqlite"))
     monkeypatch.setenv("AGRISENCE_G01_BOOTSTRAP_TOKEN", BOOTSTRAP)
     api_scope.reset_authority()
@@ -275,6 +436,10 @@ def app_client(tmp_path, monkeypatch):
     from api.app import app
     client = TestClient(app)
     yield client, api_scope.authority()
+    if previous_db is None:
+        _os.environ.pop("AGRISENCE_G01_DB", None)
+    else:
+        _os.environ["AGRISENCE_G01_DB"] = previous_db
     api_scope.reset_authority()
 
 
@@ -367,3 +532,29 @@ def test_api_audit_chain_remains_valid_across_enforcement(app_client):
     payload = client.get("/api/v1/g01/audit", headers=headers).json()
     assert payload["chain_valid"] is True
     assert any(entry["outcome"] == "allowed" for entry in payload["entries"])
+
+
+# --------------------------------------------------------------------------- #
+# S04 requirement A — the authority is not a second connection authority
+# --------------------------------------------------------------------------- #
+def test_authority_opens_are_observed_by_the_managed_instrumentation(authority, owner):
+    """Every authority connection is an observed managed open, not a probe."""
+    authority.require(owner["actor"], "assets:write", farm="*")
+    ledger = authority.opens_ledger()
+    assert ledger.observations, "no observations were produced"
+    assert all(o.outcome == "opened" for o in ledger.observations)
+    assert all(o.producer == "g01.managed_sqlite_opener/v2" for o in ledger.observations)
+    operations = {o.operation_id for o in ledger.observations}
+    assert any(op.startswith("authority-") for op in operations)
+
+
+def test_authority_opens_reconcile_as_a_governed_population(authority, owner):
+    from services.g01.sqlite_open_reconciliation import qualify_campaign
+    authority.require(owner["actor"], "assets:write", farm="*")
+    ledger = authority.opens_ledger()
+    roots = [o for o in ledger.observations if o.role == "parent"]
+    expected = ledger.declare_expected(
+        operation_ids={o.operation_id for o in ledger.observations},
+        root_count=len(roots), child_count=0)
+    verdict = qualify_campaign(ledger, expected=expected)
+    assert verdict.ok, verdict.errors

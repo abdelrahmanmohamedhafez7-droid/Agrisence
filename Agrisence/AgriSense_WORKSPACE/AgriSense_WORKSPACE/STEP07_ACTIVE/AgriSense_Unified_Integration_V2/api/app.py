@@ -36,6 +36,7 @@ from data_collection.data_buffer import DataBuffer, ReadingIntervalRestarted
 from rules.backend_adapter import evaluate_request
 from services.profile_service import ProfileService
 from services.g01 import api_scope as g01_scope
+from services.g01 import route_policy as g01_route_policy
 from services.preplanting_service import evaluate_preplanting
 from rules.greenhouse_observations import OBSERVATION_BOUNDS, validate_observation_payload
 from controllers.base import IrrigationController
@@ -85,6 +86,9 @@ if _trusted_origins:
 # G01 governed identity/authorization routes are mounted on the application
 # itself. This is the production surface, not a test-only adapter.
 g01_scope.install(app)
+# Every registered route is classified and enforced (deny-by-default for any
+# route that is not explicitly classified).
+g01_route_policy.install(app)
 
 lock = RLock()
 

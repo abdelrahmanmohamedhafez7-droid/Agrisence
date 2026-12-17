@@ -33,10 +33,12 @@ Additional hardening required by the directive:
 from __future__ import annotations
 
 import hashlib
+import hmac
 import os
 import secrets
 import sqlite3
 from contextlib import contextmanager
+import dataclasses
 from dataclasses import dataclass, field
 from typing import Iterable, Sequence
 
@@ -51,6 +53,15 @@ ROLE_PARENT = "parent"
 ROLE_CHILD = "child"
 
 _QUALITY_OK = ("ok", "good")
+
+# Per-process key. Anchors and declared populations are MACed with it, so a
+# self-declared anchor, a modified seal or a caller-built expected population is
+# detectable. This is standard HMAC-SHA256 over a canonical encoding, not a
+# custom protocol, and it claims nothing beyond the in-process instrumentation
+# trust model: an attacker already running inside this process is out of scope.
+_ANCHOR_KEY = os.urandom(32)
+_FIELD_SEP = "\x1f"
+_RECORD_SEP = "\x1e"
 
 
 # --------------------------------------------------------------------------- #
@@ -113,6 +124,9 @@ class TrustAnchor:
     attestation_tokens: frozenset
     failure_tokens: frozenset
     seal: str
+    issuer: str = AUTHORITATIVE_PRODUCER
+    instance: str = ""
+    observation_digests: tuple = ()      # ((trace_token, canonical digest), )
 
 
 @dataclass(frozen=True)
@@ -124,6 +138,8 @@ class ExpectedPopulation:
     root_count: int
     child_count: int
     approved_negative_operations: frozenset = frozenset()
+    seal: str = ""          # set only by ManagedSqliteOpener.declare_expected
+    issuer_instance: str = ""
 
 
 class ReconcileError(RuntimeError):
@@ -192,6 +208,7 @@ class ManagedSqliteOpener:
         self.stage_failures: list[dict] = []
         self._seq = 0
         self._issued = secrets.token_hex(8)
+        self.instance = 'opn-' + secrets.token_hex(8)
 
     # -- internals -------------------------------------------------------- #
     def _record(self, *, operation_id: str, outcome: str, database: str,
@@ -243,14 +260,16 @@ class ManagedSqliteOpener:
     @contextmanager
     def managed_connection(self, database: str, *, operation_id: str,
                            parent_observation_id: str | None = None,
-                           role: str = ROLE_PARENT):
+                           role: str = ROLE_PARENT,
+                           isolation_level: str | None = "DEFERRED",
+                           commit_on_success: bool = True):
         """Yield the *actual* connection an integrated operation will use.
 
         The observation is emitted by this instrumentation, so the reconciled
         population covers real managed-path operations rather than probes.
         """
         try:
-            connection = sqlite3.connect(database)
+            connection = sqlite3.connect(database, isolation_level=isolation_level)
             connection.execute("PRAGMA foreign_keys=ON")
         except sqlite3.Error as exc:
             self._record(operation_id=operation_id, outcome=OUTCOME_FAILED,
@@ -262,6 +281,14 @@ class ManagedSqliteOpener:
                      role=role, error_kind=None)
         try:
             yield connection
+            if commit_on_success and isolation_level != None:
+                connection.commit()
+        except BaseException:
+            try:
+                connection.rollback()
+            except sqlite3.Error:
+                pass
+            raise
         finally:
             connection.close()
 
@@ -275,19 +302,97 @@ class ManagedSqliteOpener:
             return None
 
     def anchor(self) -> TrustAnchor:
-        payload = "|".join([
-            self.campaign_id, str(self.process_id), self._issued,
-            ";".join(o.trace_token for o in self.observations),
-            ";".join(a.trace_token for a in self.attestations),
-            ";".join(f.trace_token for f in self.failures),
+        digests = tuple((o.trace_token, _canonical_observation(o))
+                        for o in self.observations)
+        observation_tokens = frozenset(o.trace_token for o in self.observations)
+        attestation_tokens = frozenset(a.trace_token for a in self.attestations)
+        failure_tokens = frozenset(f.trace_token for f in self.failures)
+        payload = _RECORD_SEP.join([
+            "anchor/v2", self.campaign_id, str(self.process_id),
+            AUTHORITATIVE_PRODUCER, self.instance,
+            _RECORD_SEP.join(sorted(f"{token}={digest}" for token, digest in digests)),
+            ",".join(sorted(observation_tokens)),
+            ",".join(sorted(attestation_tokens)),
+            ",".join(sorted(failure_tokens)),
         ])
         return TrustAnchor(
             campaign_id=self.campaign_id, process_id=self.process_id,
-            observation_tokens=frozenset(o.trace_token for o in self.observations),
-            attestation_tokens=frozenset(a.trace_token for a in self.attestations),
-            failure_tokens=frozenset(f.trace_token for f in self.failures),
-            seal=hashlib.sha256(payload.encode()).hexdigest(),
+            observation_tokens=observation_tokens,
+            attestation_tokens=attestation_tokens, failure_tokens=failure_tokens,
+            seal=_mac("anchor", payload), issuer=AUTHORITATIVE_PRODUCER,
+            instance=self.instance, observation_digests=digests,
         )
+
+    def declare_expected(self, *, operation_ids, root_count: int, child_count: int,
+                         approved_negative_operations=frozenset()) -> ExpectedPopulation:
+        """Seal the expected population at the governed execution boundary.
+
+        A population assembled by a caller is not authority; only one declared
+        here carries the instrumentation MAC that :func:`reconcile` accepts.
+        """
+        expected = ExpectedPopulation(
+            campaign_id=self.campaign_id, operation_ids=frozenset(operation_ids),
+            root_count=root_count, child_count=child_count,
+            approved_negative_operations=frozenset(approved_negative_operations),
+            issuer_instance=self.instance)
+        return dataclasses.replace(expected, seal=_mac("population",
+                                                       _canonical_population(expected)))
+
+
+def _canonical_observation(observation: OpenObservation) -> str:
+    """Complete canonical identity of an observation (D04).
+
+    Every material field participates, so retaining a valid ``trace_token``
+    while substituting the database, operation, campaign, process, sequence,
+    outcome, role or parent relationship changes the digest.
+    """
+    return _FIELD_SEP.join((
+        "obs/v2", observation.observation_id, observation.campaign_id,
+        observation.operation_id, observation.outcome, str(observation.process_id),
+        observation.producer, observation.database_token, str(observation.sequence),
+        observation.trace_token, observation.parent_observation_id or "-",
+        observation.role, observation.quality, observation.error_kind or "-"))
+
+
+def _canonical_population(expected: ExpectedPopulation) -> str:
+    return _FIELD_SEP.join((
+        "pop/v2", expected.campaign_id, expected.issuer_instance,
+        ",".join(sorted(expected.operation_ids)),
+        str(expected.root_count), str(expected.child_count),
+        ",".join(sorted(expected.approved_negative_operations))))
+
+
+def _mac(kind: str, payload: str) -> str:
+    return hmac.new(_ANCHOR_KEY, f"{kind}{_FIELD_SEP}{payload}".encode(),
+                    hashlib.sha256).hexdigest()
+
+
+def verify_anchor(anchor: TrustAnchor) -> bool:
+    """Verify the anchor's binding and seal (D05)."""
+    if not isinstance(anchor, TrustAnchor):
+        return False
+    payload = _RECORD_SEP.join([
+        "anchor/v2", anchor.campaign_id, str(anchor.process_id), anchor.issuer,
+        anchor.instance,
+        _RECORD_SEP.join(sorted(f"{token}={digest}"
+                                for token, digest in anchor.observation_digests)),
+        ",".join(sorted(anchor.observation_tokens)),
+        ",".join(sorted(anchor.attestation_tokens)),
+        ",".join(sorted(anchor.failure_tokens)),
+    ])
+    return hmac.compare_digest(anchor.seal, _mac("anchor", payload))
+
+
+def verify_population(expected: ExpectedPopulation, anchor: TrustAnchor) -> bool:
+    """A declared population is only authoritative if the instrumentation sealed it."""
+    if not isinstance(expected, ExpectedPopulation):
+        return False
+    if expected.campaign_id != anchor.campaign_id:
+        return False
+    if not expected.issuer_instance or expected.issuer_instance != anchor.instance:
+        return False
+    return hmac.compare_digest(expected.seal,
+                               _mac("population", _canonical_population(expected)))
 
 
 def _token(database: str) -> str:
@@ -418,6 +523,16 @@ def reconcile(
     if not isinstance(expected, ExpectedPopulation):
         verdict.fail("missing_expected_population")
         return verdict
+    if not verify_anchor(anchor):
+        verdict.fail("unauthenticated_anchor",
+                     reason="the anchor is not the one this instrumentation issued "
+                            "(seal or canonical material does not verify)")
+        return verdict
+    if not verify_population(expected, anchor):
+        verdict.fail("unauthenticated_expected_population",
+                     reason="the expected population was not declared by the governed "
+                            "execution boundary")
+        return verdict
     if anchor.campaign_id != expected.campaign_id:
         verdict.fail("campaign_mismatch", anchor=anchor.campaign_id,
                      expected=expected.campaign_id)
@@ -436,10 +551,18 @@ def reconcile(
             verdict.fail("unauthorized_producer", observation_id=item.observation_id,
                          producer=item.producer)
             continue
+        issued = dict(anchor.observation_digests)
         if item.trace_token not in anchor.observation_tokens:
             verdict.fail("unauthenticated_observation",
                          observation_id=item.observation_id,
                          reason="trace token was not issued by this instrumentation")
+            continue
+        if item.trace_token not in issued or not hmac.compare_digest(
+                issued[item.trace_token], _canonical_observation(item)):
+            verdict.fail("altered_observation_material",
+                         observation_id=item.observation_id,
+                         reason="a material field was substituted while retaining the "
+                                "issued trace token")
             continue
         if item.campaign_id != anchor.campaign_id:
             verdict.fail("campaign_mismatch", observation_id=item.observation_id,
@@ -476,6 +599,14 @@ def reconcile(
             verdict.fail("campaign_mismatch", record_id=item.record_id)
             continue
         authentic_fail.append(item)
+
+    # ---- an issued observation cannot be omitted from the presentation ---- #
+    presented_tokens = {item.trace_token for item in authentic_obs}
+    omitted = sorted(anchor.observation_tokens - presented_tokens)
+    if omitted:
+        verdict.fail("omitted_issued_observation", count=len(omitted),
+                     reason="the instrumentation issued observations that are absent "
+                            "from the reconciled population")
 
     # ---- predicate 5: duplicates ----------------------------------------- #
     by_id: dict[str, OpenObservation] = {}

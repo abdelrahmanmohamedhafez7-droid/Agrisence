@@ -1,0 +1,72 @@
+{
+  "schema": "g01/s04-recovery-status/v1",
+  "authorization": "GC_S02_SINGLE_CONSUMING_RUNTIME_RECOVERY_01",
+  "targets_started": 1,
+  "target": "/home/user/p1s04-runtime",
+  "entry": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+  "stages": {
+    "C01_attempt": {
+      "status": "PASS",
+      "stage": "C01",
+      "first_failure": null,
+      "free_bytes": null
+    },
+    "C01": {
+      "status": "PASS",
+      "stage": "C01",
+      "first_failure": null,
+      "free_bytes": null
+    },
+    "C02_attempt": {
+      "status": "PASS",
+      "stage": "C02",
+      "first_failure": null,
+      "free_bytes": null
+    },
+    "C02": {
+      "status": "PASS",
+      "stage": "C02",
+      "first_failure": null,
+      "free_bytes": null
+    },
+    "C03_attempt": {
+      "status": "PASS",
+      "stage": "C03",
+      "first_failure": null,
+      "free_bytes": 18874380288
+    },
+    "C03": {
+      "status": "PASS",
+      "stage": "C03",
+      "first_failure": null,
+      "free_bytes": 18874380288
+    },
+    "C04_attempt": {
+      "status": "PASS",
+      "stage": "C04",
+      "first_failure": null,
+      "free_bytes": null
+    },
+    "C04": {
+      "status": "PASS",
+      "stage": "C04",
+      "first_failure": null,
+      "free_bytes": null
+    },
+    "C05_attempt": {
+      "status": "RUNNING",
+      "stage": "C05",
+      "first_failure": null,
+      "free_bytes": null
+    }
+  },
+  "qualified": false,
+  "c13_fingerprint": null,
+  "first_failure": {
+    "stage": "C03",
+    "path": "src/sqlite-header.tar.gz",
+    "curl_exit": 22,
+    "http": 429,
+    "resolution": "same-target resume after throttle window; no digest substitution"
+  }
+}
