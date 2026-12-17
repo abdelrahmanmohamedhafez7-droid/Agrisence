@@ -1,0 +1,55 @@
+{
+  "schema": "g01/finite-manifest-audit/v2",
+  "subject_commit": "5cc059968237dd4ef87b4fdd90746bef876bad7e",
+  "declared_count": 288,
+  "audited_count": 288,
+  "verified_count": 288,
+  "defects_found": 0,
+  "ok": true,
+  "verdict": "PASS",
+  "exit_code": 0,
+  "checks": {
+    "executable_subtree_oids": {
+      "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p5_storage_auth": {
+        "expected": "4526493a6c466c555fe87d360abbba98b4b8697b",
+        "actual": "4526493a6c466c555fe87d360abbba98b4b8697b",
+        "match": true
+      },
+      "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel/p5_storage_auth": {
+        "expected": "965422b4b4c734a70c4e67ed27bb98a06d48fece",
+        "actual": "965422b4b4c734a70c4e67ed27bb98a06d48fece",
+        "match": true
+      },
+      "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel": {
+        "expected": "42c7bb84f3ef4b8e9f1df83ab5a462d347632458",
+        "actual": "42c7bb84f3ef4b8e9f1df83ab5a462d347632458",
+        "match": true
+      },
+      "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/tests/parallel": {
+        "expected": "d6a21805bbb523e283855a7bfa76a88a60a5b5c2",
+        "actual": "d6a21805bbb523e283855a7bfa76a88a60a5b5c2",
+        "match": true
+      }
+    },
+    "tested_executable_tree": {
+      "tested_executable_commit": "35667a14965daa19f6edab97628c30f23ca0929c",
+      "declared_tree": "df935acc37e06e5e318af6f7803959d6647a711c",
+      "actual_tree": "df935acc37e06e5e318af6f7803959d6647a711c",
+      "match": true
+    },
+    "attribute_probe": {
+      "executed": true,
+      "sample_output": "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P5-storage-auth/A6_ADOPTION_APPLICABILITY_MATRIX.md: text: unspecified\nAgrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P5-storage-auth/A6_ADOPTION_APPLICABILITY_MATRIX.md: eol: unspecified",
+      "claim": "attributes resolved for sample path only; NOT a whole-scope collision proof"
+    },
+    "tested_executable_source_note": "files under executable namespaces are attributed to the tested executable tree, not to the publication head; both are reported separately"
+  },
+  "facts": {
+    "self_exclusion_applied": [
+      "Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/docs/M3/parallel/P5-storage-auth/HANDOFF_MANIFEST.json"
+    ],
+    "publication_head_evidence_files": 221,
+    "tested_executable_source_files": 67
+  },
+  "defects": []
+}

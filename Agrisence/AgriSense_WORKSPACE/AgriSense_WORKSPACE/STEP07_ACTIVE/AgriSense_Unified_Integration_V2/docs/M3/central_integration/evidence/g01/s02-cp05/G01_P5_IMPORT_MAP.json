@@ -1,0 +1,677 @@
+{
+  "schema": "g01/p5-import-map/v1",
+  "decision": "GC_S02_CONTINUATION_AND_QUALIFICATION_01",
+  "checkpoint": "S02-CP05_REAL_G01_STORAGE_ADOPTION_INCREMENT",
+  "p5_subject_commit": "5cc059968237dd4ef87b4fdd90746bef876bad7e",
+  "p5_tested_executable": "35667a14965daa19f6edab97628c30f23ca0929c",
+  "p5_tested_tree": "df935acc37e06e5e318af6f7803959d6647a711c",
+  "import_method": "git checkout of exact manifest-audited paths from the P5 execution subject; bytes unmodified",
+  "file_count": 83,
+  "all_identical": true,
+  "files": [
+    {
+      "path": "docs/M3/parallel/P5-storage-auth/CP03_DATA_CONSERVATION.md",
+      "git_blob": "be893c6961c0da58ba9e22fd1075ab80b8a4976e",
+      "imported_blob": "be893c6961c0da58ba9e22fd1075ab80b8a4976e",
+      "bytes": 6744,
+      "sha256": "59d28019f523261dee4b1588d3005b99bc8781647d87e3266acd3ab5f481699d",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "docs/M3/parallel/P5-storage-auth/CP03_MIGRATION_CONTRACT.md",
+      "git_blob": "11eb7a85d5e1b1df897551e6212ee7d089cbb839",
+      "imported_blob": "11eb7a85d5e1b1df897551e6212ee7d089cbb839",
+      "bytes": 8413,
+      "sha256": "c335338e040b4733a8b0ad0b6c6a39711dd53cf367482e8db7473adc9d68e557",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "docs/M3/parallel/P5-storage-auth/CP03_STORAGE_ARCHITECTURE.md",
+      "git_blob": "e66c44f8297b3f3c9915e36944444b04fbfd1ec6",
+      "imported_blob": "e66c44f8297b3f3c9915e36944444b04fbfd1ec6",
+      "bytes": 8358,
+      "sha256": "531d636aea88ac98e11c7d443126a612e4896a30d3083d25d81743167f499382",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "docs/M3/parallel/P5-storage-auth/CP03_TRANSACTION_AND_ROLLBACK_POLICY.md",
+      "git_blob": "2c2942a1eb3dcefa18473dbc7c7b4edd96b9ecb8",
+      "imported_blob": "2c2942a1eb3dcefa18473dbc7c7b4edd96b9ecb8",
+      "bytes": 5996,
+      "sha256": "1677393798e42d0106278ae3c0ce1e92cf2b5fbd1a93e5511a65a8b786c71407",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "docs/M3/parallel/P5-storage-auth/CP04_BACKUP_MANIFEST_CONTRACT.md",
+      "git_blob": "bc6057bb55fdb2a86a7967e642edf2d269c46d35",
+      "imported_blob": "bc6057bb55fdb2a86a7967e642edf2d269c46d35",
+      "bytes": 6458,
+      "sha256": "a554fb3b9aec358eaf15d54e1641abda2e4d326cd1a0dadf327cea57ec206717",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "docs/M3/parallel/P5-storage-auth/CP04_HISTORY_AND_AUDIT_MATRIX.md",
+      "git_blob": "4e2cc8625d737cf1fdce44e5c05e1b61b53fe119",
+      "imported_blob": "4e2cc8625d737cf1fdce44e5c05e1b61b53fe119",
+      "bytes": 5243,
+      "sha256": "6086bcaec1e457567fdf1f58c7764de1da7ebc8da245bd721a2eab52c3a199cc",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "docs/M3/parallel/P5-storage-auth/CP04_RESTORE_AND_REVOCATION_POLICY.md",
+      "git_blob": "a37430c10abbda16469cdd6a67f00bf1028b3567",
+      "imported_blob": "a37430c10abbda16469cdd6a67f00bf1028b3567",
+      "bytes": 7026,
+      "sha256": "e9a82ac8e578277e564d13fc62692c1c78ba64e6954be50e4245cdf4cb86182a",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "docs/M3/parallel/P5-storage-auth/CP04_WAL_SNAPSHOT_POLICY.md",
+      "git_blob": "cea8222799e5c48e1db7c48db5272de84360bccd",
+      "imported_blob": "cea8222799e5c48e1db7c48db5272de84360bccd",
+      "bytes": 4683,
+      "sha256": "de75835f63f21d51faeb6b2e18be6e48aaf11a83bcfceb38bd515d4a5051a64c",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "docs/M3/parallel/P5-storage-auth/CP05_CENTRAL_ADOPTION_ORDER.md",
+      "git_blob": "82d266f88b6ccfa6db5b3f47a399f8d4cb1c9f27",
+      "imported_blob": "82d266f88b6ccfa6db5b3f47a399f8d4cb1c9f27",
+      "bytes": 2371,
+      "sha256": "9998c14fc02ff2984c606a5bc8eaf16a51bfc64a1f28c8a28a306db61adb04e0",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "docs/M3/parallel/P5-storage-auth/CP05_FINAL_REGRESSION_REPORT.md",
+      "git_blob": "6fbe97b34b83b800380e9ff772bb6c77efa5d179",
+      "imported_blob": "6fbe97b34b83b800380e9ff772bb6c77efa5d179",
+      "bytes": 3175,
+      "sha256": "229d018716c5c73c25d6e69534f9ae38579c9b30284c18b43d2c8f6b97c959a4",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "docs/M3/parallel/P5-storage-auth/FINAL_CENTRAL_HANDOFF.md",
+      "git_blob": "bc5b44da18d9293badf4656a0c67894b78a3ac80",
+      "imported_blob": "bc5b44da18d9293badf4656a0c67894b78a3ac80",
+      "bytes": 27882,
+      "sha256": "67616f5f2caee383a291d2cc6dfe27bb094f121215a5d467a481bedf530bb4fa",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "docs/M3/parallel/P5-storage-auth/GOVERNING_SOURCE_INVENTORY.md",
+      "git_blob": "2ef6e2fa63e3c2722dd13046b4495f2ecb7a158c",
+      "imported_blob": "2ef6e2fa63e3c2722dd13046b4495f2ecb7a158c",
+      "bytes": 14105,
+      "sha256": "534ed12409b716ca97155a74a05d64450882c91f3f2c69f322dbd1821315b3e0",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "docs/M3/parallel/P5-storage-auth/HANDOFF_MANIFEST.json",
+      "git_blob": "5540dea08695a0a75c7cd75bbec9d177c4f50632",
+      "imported_blob": "5540dea08695a0a75c7cd75bbec9d177c4f50632",
+      "bytes": 94517,
+      "sha256": "180d9722c13a4ee245c7361e75f6d339c36f56954d768c913a1d6900a3bc5919",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "docs/M3/parallel/P5-storage-auth/P2_DISCREPANCY_REGISTER.md",
+      "git_blob": "a19855b4e43d94a2af54cc2757145a74c8f3da13",
+      "imported_blob": "a19855b4e43d94a2af54cc2757145a74c8f3da13",
+      "bytes": 10627,
+      "sha256": "ed6b54abe440a10d54cda5b691b6d6326bb14cf19182370f9209a98de814d305",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "docs/M3/parallel/P5-storage-auth/PATH_ALLOWLIST.md",
+      "git_blob": "a49860a96ea0764c4cc3ad76fe1c239a47337d0b",
+      "imported_blob": "a49860a96ea0764c4cc3ad76fe1c239a47337d0b",
+      "bytes": 6512,
+      "sha256": "601f757c9fa747d9a8a8f73d81f852268211c72557b679977ab67307508f4380",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "docs/M3/parallel/P5-storage-auth/REQUIREMENT_MATRIX.json",
+      "git_blob": "8110b46f14c760259bfabf504520a4764edc4444",
+      "imported_blob": "8110b46f14c760259bfabf504520a4764edc4444",
+      "bytes": 56797,
+      "sha256": "7a26531f47b7cc56217b351166135ae4f329fd3e183ed22f381bc9d549475430",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "scripts/parallel/p5_storage_auth/__init__.py",
+      "git_blob": "fbaaf1b8473e3ab54e2fe166a2a3459f15d7cb05",
+      "imported_blob": "fbaaf1b8473e3ab54e2fe166a2a3459f15d7cb05",
+      "bytes": 963,
+      "sha256": "cebc1b48d2bc9d2a9117ce3cec7ed0e783d11ce7f3a48d4c5b5aad15dad4e880",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "scripts/parallel/p5_storage_auth/cp01_causal.py",
+      "git_blob": "0d2aacebb7bf527b250fb156fd9eede40dac8862",
+      "imported_blob": "0d2aacebb7bf527b250fb156fd9eede40dac8862",
+      "bytes": 20766,
+      "sha256": "40a980d24defa4f5156bd13fe6c7a7b0ef39a88e50a89d3e028b774ce42b682b",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "scripts/parallel/p5_storage_auth/cp01_f02_authority.py",
+      "git_blob": "615d77487f6f627b92dd0e4413c2b608bbc4ed71",
+      "imported_blob": "615d77487f6f627b92dd0e4413c2b608bbc4ed71",
+      "bytes": 14781,
+      "sha256": "123d18c955c86146f199208d744a876b871d022f84bfc956791eda1a36337714",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "scripts/parallel/p5_storage_auth/cp01_f03_admission.py",
+      "git_blob": "023148759226df8369e2f893788e4aae827ee4cd",
+      "imported_blob": "023148759226df8369e2f893788e4aae827ee4cd",
+      "bytes": 9609,
+      "sha256": "86b875f946a963ebce43e760c5393b5eb93222d9ba0785a9e12fc585cff0095b",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "scripts/parallel/p5_storage_auth/cp01_fixture.py",
+      "git_blob": "0152d523e7e69283b8d9d94c4a5e5bc560ae0029",
+      "imported_blob": "0152d523e7e69283b8d9d94c4a5e5bc560ae0029",
+      "bytes": 7376,
+      "sha256": "b9c1d4c8e0c5af145d100dc59ebf4a3969a2d84ff8cd60731b24b87852d82c4c",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "scripts/parallel/p5_storage_auth/cp02_a6_adoption.py",
+      "git_blob": "017cc24ff45fca4b4a33c4533628b80b2da31ebd",
+      "imported_blob": "017cc24ff45fca4b4a33c4533628b80b2da31ebd",
+      "bytes": 18728,
+      "sha256": "005f5e8b8b06e4b696a927ce682b699d8549072f0db319f8d82b6bbb88392991",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "scripts/parallel/p5_storage_auth/cp02_audit.py",
+      "git_blob": "464e05f8afde64f6077d1b32dc2563c7379898d7",
+      "imported_blob": "464e05f8afde64f6077d1b32dc2563c7379898d7",
+      "bytes": 10132,
+      "sha256": "732af4979b05beba6aebe7ec638b2324828048f70f699681c1d0dfdcc736911e",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "scripts/parallel/p5_storage_auth/cp02_authorization.py",
+      "git_blob": "a5afadbfd6771d804c1ab105120b23c36e5b3823",
+      "imported_blob": "a5afadbfd6771d804c1ab105120b23c36e5b3823",
+      "bytes": 45194,
+      "sha256": "5a3a70df3b3c8947ff809d66d0caf21be970d403d3ecb7c02a5bd73528206b7d",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "scripts/parallel/p5_storage_auth/cp02_cases.py",
+      "git_blob": "4ea3bcff716fb351330329ba80335ded5b8782e9",
+      "imported_blob": "4ea3bcff716fb351330329ba80335ded5b8782e9",
+      "bytes": 24256,
+      "sha256": "75bf5220cf7e726c4580e0f35bf165bae163f92b88250d1c1bd89cf34e2671e7",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "scripts/parallel/p5_storage_auth/cp02_causal.py",
+      "git_blob": "3af0defc06c67e5b0f7b6bec81d295e6ed6ef1bf",
+      "imported_blob": "3af0defc06c67e5b0f7b6bec81d295e6ed6ef1bf",
+      "bytes": 15013,
+      "sha256": "713bad8467edd72694ccda7a17d75bb7f233b8db8366929f7f38a140dc8cadb8",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "scripts/parallel/p5_storage_auth/cp02_correction_causal.py",
+      "git_blob": "322ee827d7a013a4a04ad3ce3d926e812e20bb5c",
+      "imported_blob": "322ee827d7a013a4a04ad3ce3d926e812e20bb5c",
+      "bytes": 17337,
+      "sha256": "cb0b210478c3d79d18491e8247ed76144245e0eb0dc5a3572e4a1fbbae5cd8d7",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "scripts/parallel/p5_storage_auth/cp02_fixture_db.py",
+      "git_blob": "a49c086434a33c09663efa143b023a6de12a6716",
+      "imported_blob": "a49c086434a33c09663efa143b023a6de12a6716",
+      "bytes": 22280,
+      "sha256": "ead07772b7030b1afaaf8290961b0062fe4de23aac81ef677377668f993f76ef",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "scripts/parallel/p5_storage_auth/cp02_interface.py",
+      "git_blob": "4042ae3a2ec56d84c7bde1b31c60ccf1534dccd6",
+      "imported_blob": "4042ae3a2ec56d84c7bde1b31c60ccf1534dccd6",
+      "bytes": 15666,
+      "sha256": "ee0e20a37e7c30b57c58838f27a81756ce02f2a8bcc2a11d5e1fd1eeae997b7b",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "scripts/parallel/p5_storage_auth/cp02_principal.py",
+      "git_blob": "52d07c0dfeaf04cb7ea2fa54eae097bd44146adf",
+      "imported_blob": "52d07c0dfeaf04cb7ea2fa54eae097bd44146adf",
+      "bytes": 8742,
+      "sha256": "59cec5059f0e46f449a4d1caf6a131f7e8c3297acf4fc18ae9d98e4f3b603963",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "scripts/parallel/p5_storage_auth/cp02_revocation.py",
+      "git_blob": "1d84d2ca6df8725378eae707a0a663aa195fbb69",
+      "imported_blob": "1d84d2ca6df8725378eae707a0a663aa195fbb69",
+      "bytes": 16098,
+      "sha256": "2496c1bb9bd8dc01080bb080205df49c0e1c824d33c6157a3ac511737d42c430",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "scripts/parallel/p5_storage_auth/cp03_a6_adoption.py",
+      "git_blob": "a6807363a0bf6825ee3e72797e13c949e6f33b03",
+      "imported_blob": "a6807363a0bf6825ee3e72797e13c949e6f33b03",
+      "bytes": 11050,
+      "sha256": "8a8447e988837b6a1cb23ab306df834dc820b46bdea3ff70859b18f7ad941016",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "scripts/parallel/p5_storage_auth/cp03_cases.py",
+      "git_blob": "47150772e5b97fe7816ec79250cef52dfd087cfe",
+      "imported_blob": "47150772e5b97fe7816ec79250cef52dfd087cfe",
+      "bytes": 8111,
+      "sha256": "f4cd887dfb017a4a924435527e1d898bcc88760cf75e201ef533d8f63a9cd735",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "scripts/parallel/p5_storage_auth/cp03_causal.py",
+      "git_blob": "d9f5dd67440b7d61c2fe932fde4323dc21905936",
+      "imported_blob": "d9f5dd67440b7d61c2fe932fde4323dc21905936",
+      "bytes": 22178,
+      "sha256": "b4832dbb26ed33354a0abf8b2aa8972ea6376bd9b40e33774074018eb0f7b7ce",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "scripts/parallel/p5_storage_auth/cp03_conservation.py",
+      "git_blob": "096e5a9c512025549403be6a1cfffb393ccf02bc",
+      "imported_blob": "096e5a9c512025549403be6a1cfffb393ccf02bc",
+      "bytes": 18233,
+      "sha256": "a0446cd06f369d284824df7e2cf5b28861f00094be8a808f62b7a22756b492eb",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "scripts/parallel/p5_storage_auth/cp03_constraints.py",
+      "git_blob": "1cb6e5a091c4ffbf957613181e3f7894be58e062",
+      "imported_blob": "1cb6e5a091c4ffbf957613181e3f7894be58e062",
+      "bytes": 49877,
+      "sha256": "f317af1ae775b53395e1b7ad792a3d241d0ba6faff9d24b1644cd051d208bf1e",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "scripts/parallel/p5_storage_auth/cp03_controls.py",
+      "git_blob": "f318e5d308a5eca613bf73a17bad4857c0466d54",
+      "imported_blob": "f318e5d308a5eca613bf73a17bad4857c0466d54",
+      "bytes": 25804,
+      "sha256": "9d88d798431fdaf75f6dc4de71cab265bdefab162ec867e18dba298527caa165",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "scripts/parallel/p5_storage_auth/cp03_correction_causal.py",
+      "git_blob": "d40901dce3b9be6721736ed758b5ab94966bff56",
+      "imported_blob": "d40901dce3b9be6721736ed758b5ab94966bff56",
+      "bytes": 19235,
+      "sha256": "82fe2ef8d71bcf8306abf3f42bb7646d31989cbc73fe888a5f14d7bf96f3d000",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "scripts/parallel/p5_storage_auth/cp03_digest.py",
+      "git_blob": "bd555fa4c46d49e5d046684b8736e36bbe134467",
+      "imported_blob": "bd555fa4c46d49e5d046684b8736e36bbe134467",
+      "bytes": 5807,
+      "sha256": "f510d1b427a926ad52b5b78a1a5a6a62c7192f6e5e15458801e268cd0f6b6c59",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "scripts/parallel/p5_storage_auth/cp03_interface.py",
+      "git_blob": "16312c8964013d1349e3960d12beb85c6f10e33f",
+      "imported_blob": "16312c8964013d1349e3960d12beb85c6f10e33f",
+      "bytes": 7414,
+      "sha256": "b742b2889f0199ee058612b0daa84dea382a9aa92f4cc228d5acf5022c72d826",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "scripts/parallel/p5_storage_auth/cp03_migration.py",
+      "git_blob": "d34ec49d2a01c1aa0578d441959c0f2e4696e55c",
+      "imported_blob": "d34ec49d2a01c1aa0578d441959c0f2e4696e55c",
+      "bytes": 66867,
+      "sha256": "6c0aad57b6616f593a4d23415c55922542cf5e257b6df58c5e1a530716dbf735",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "scripts/parallel/p5_storage_auth/cp03_schema_validation.py",
+      "git_blob": "2af150bbfc4aa95095cd3ca03a47dc5e3da820b7",
+      "imported_blob": "2af150bbfc4aa95095cd3ca03a47dc5e3da820b7",
+      "bytes": 14566,
+      "sha256": "206cccc0087433c7ba48cbb543cbbcb1bc22bf26b70454d0cfd547f270d44e57",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "scripts/parallel/p5_storage_auth/cp03_subjects.py",
+      "git_blob": "2110789c800ef5ec5c9d309e1b29e680e702f89e",
+      "imported_blob": "2110789c800ef5ec5c9d309e1b29e680e702f89e",
+      "bytes": 13224,
+      "sha256": "135a864afffb2f22286682882b216d45e61a738a892fd435d9dbd48b8ec3a7a9",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "scripts/parallel/p5_storage_auth/cp04_a6_adoption.py",
+      "git_blob": "f8949187fd4fcde3b3a6453a312e83e88ccb38ae",
+      "imported_blob": "f8949187fd4fcde3b3a6453a312e83e88ccb38ae",
+      "bytes": 15318,
+      "sha256": "06152fab99f2140f5d6fe6105bbc294f848742c2b5eba1460c205e7f89d7f9fa",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "scripts/parallel/p5_storage_auth/cp04_backup.py",
+      "git_blob": "0b012bd137bcdd544ee1571e94b71357347eb95c",
+      "imported_blob": "0b012bd137bcdd544ee1571e94b71357347eb95c",
+      "bytes": 21054,
+      "sha256": "e255d1892b0e96aab79cb458847bb38f55241b92699fd0d34564e2a4dc96c370",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "scripts/parallel/p5_storage_auth/cp04_backup_controls.py",
+      "git_blob": "8932c1c3dd6c9a19a2d7429ce6f630c9ddfe568d",
+      "imported_blob": "8932c1c3dd6c9a19a2d7429ce6f630c9ddfe568d",
+      "bytes": 50116,
+      "sha256": "024a7a67cd22a335c2c71523b8e2f19814f0e8f2693a9113630372900ed53d17",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "scripts/parallel/p5_storage_auth/cp04_causal.py",
+      "git_blob": "ffc4a608491c3a3aeef652e55d947a6b9a030b75",
+      "imported_blob": "ffc4a608491c3a3aeef652e55d947a6b9a030b75",
+      "bytes": 24253,
+      "sha256": "5390c85feba9bd0291f7485754633f11ad93a04ba4eb725cab7ad98016c4b0ed",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "scripts/parallel/p5_storage_auth/cp04_correction_causal.py",
+      "git_blob": "3d29280be63c9962300c953eaefc9e800dc2ecbb",
+      "imported_blob": "3d29280be63c9962300c953eaefc9e800dc2ecbb",
+      "bytes": 5237,
+      "sha256": "1d6e74663170b3e9e06efa95fba87f1367c6258a125b1c86833a7eb6e267dcd9",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "scripts/parallel/p5_storage_auth/cp04_freshness_causal.py",
+      "git_blob": "d41eb6759c9e5352f5c4fb3e6d6796383dd5e300",
+      "imported_blob": "d41eb6759c9e5352f5c4fb3e6d6796383dd5e300",
+      "bytes": 3696,
+      "sha256": "cdb097ed4e228f787bb16332cd368d54e1082051185b2846c89f56a07aebd0de",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "scripts/parallel/p5_storage_auth/cp04_history.py",
+      "git_blob": "f66af3436331c1b0c709d2e9c345ef99fa9b7891",
+      "imported_blob": "f66af3436331c1b0c709d2e9c345ef99fa9b7891",
+      "bytes": 34080,
+      "sha256": "b49db9689a670e656a16475b2aec2fa6c8d7fbf20d1d7e84e2ec6d2edd3b7eb6",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "scripts/parallel/p5_storage_auth/cp04_interface.py",
+      "git_blob": "a8de0c0e773ef1456119baf9b68e4efd085c8d14",
+      "imported_blob": "a8de0c0e773ef1456119baf9b68e4efd085c8d14",
+      "bytes": 10717,
+      "sha256": "c298d205e98b823d7ca9d358161d3594c28c1eb03e10d3ef283e3d319062e34d",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "scripts/parallel/p5_storage_auth/cp04_restore.py",
+      "git_blob": "0de6be9796b22b87c0ee784b8d9ca5bbbe1fbf34",
+      "imported_blob": "0de6be9796b22b87c0ee784b8d9ca5bbbe1fbf34",
+      "bytes": 45748,
+      "sha256": "a9d771c7be0eea90d5b560148b3309a5b169e96a323d168afea9e253622b9e40",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "scripts/parallel/p5_storage_auth/cp04_restore_gate.py",
+      "git_blob": "7965b1b4ee9b01848f1b9967d3378dc7291ee993",
+      "imported_blob": "7965b1b4ee9b01848f1b9967d3378dc7291ee993",
+      "bytes": 17174,
+      "sha256": "da5737775ad286c329033cf96fec3031fa3a76828f98ee1fa71642cfd3d6ea3b",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "scripts/parallel/p5_storage_auth/run_cp01.py",
+      "git_blob": "206226a8d45b011471b717cd90be9d2c6c56a07f",
+      "imported_blob": "206226a8d45b011471b717cd90be9d2c6c56a07f",
+      "bytes": 4908,
+      "sha256": "c4c84232cc780cda300c565d9aae41ec120941688b889af07b01c21cc5c375f5",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "scripts/parallel/p5_storage_auth/run_cp02.py",
+      "git_blob": "46c1ab4c7d30d948df1f68567c79c95782c3620d",
+      "imported_blob": "46c1ab4c7d30d948df1f68567c79c95782c3620d",
+      "bytes": 8556,
+      "sha256": "44aa74ca9271440a13c9369c675a701f56aa34c343c266c890cb684559228baa",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "scripts/parallel/p5_storage_auth/run_cp03.py",
+      "git_blob": "7f99f66cc5f79beff899e24977d91a46934c07bf",
+      "imported_blob": "7f99f66cc5f79beff899e24977d91a46934c07bf",
+      "bytes": 7797,
+      "sha256": "516f1bb1bbf389cfd11b7a23f5353bb9dc187eebf43574a8b3d49ee8bd54f298",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "scripts/parallel/p5_storage_auth/run_cp04.py",
+      "git_blob": "44cd4e362b8f197d4f6355f66a3293e582df93ca",
+      "imported_blob": "44cd4e362b8f197d4f6355f66a3293e582df93ca",
+      "bytes": 6971,
+      "sha256": "3e13eca230df1b38c13925ff8aee7a5f39cf68c2aeaf3ef9f6d7fc6efb30efee",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "tests/parallel/p5_storage_auth/conftest.py",
+      "git_blob": "40a6a95424428d696b6f47826f7d403033da70f8",
+      "imported_blob": "40a6a95424428d696b6f47826f7d403033da70f8",
+      "bytes": 538,
+      "sha256": "d64ea66072c26e20e426ffbb3c087765a94b984b239c0419a94ae38742172f74",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "tests/parallel/p5_storage_auth/test_cp01_causal_control.py",
+      "git_blob": "2d0419785669b9c85f8cebb648c1784ff868773c",
+      "imported_blob": "2d0419785669b9c85f8cebb648c1784ff868773c",
+      "bytes": 4019,
+      "sha256": "d984e7432764fa3afeaaa8659bc71325a12bc7db30c15b1b2435be21abff9937",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "tests/parallel/p5_storage_auth/test_cp01_f02_authority.py",
+      "git_blob": "9ee6fc917759bd757d76b0786ce63d1636918af0",
+      "imported_blob": "9ee6fc917759bd757d76b0786ce63d1636918af0",
+      "bytes": 2055,
+      "sha256": "139fd0c17e46c8110d70250f9f0d877cf1041919608b85cd3629430cc8d74a50",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "tests/parallel/p5_storage_auth/test_cp01_f03_admission.py",
+      "git_blob": "36d05e149bb025793f801233a7095b94fe92ec3e",
+      "imported_blob": "36d05e149bb025793f801233a7095b94fe92ec3e",
+      "bytes": 1959,
+      "sha256": "34c47322e706aa8318a2cc61bfd98297fe464363c87d923a3c1a9976e0087f0e",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "tests/parallel/p5_storage_auth/test_cp02_a6_adoption.py",
+      "git_blob": "b13ccc24b13c64b0bba3e2943d4bed8b1d2c13ea",
+      "imported_blob": "b13ccc24b13c64b0bba3e2943d4bed8b1d2c13ea",
+      "bytes": 3337,
+      "sha256": "b9d165f8dac04a3276c75565a222198a61b6f91c12037a57176637ae97204724",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "tests/parallel/p5_storage_auth/test_cp02_authorization.py",
+      "git_blob": "5aa01324f7067dd70550ff267e521f51fe6c7536",
+      "imported_blob": "5aa01324f7067dd70550ff267e521f51fe6c7536",
+      "bytes": 3358,
+      "sha256": "b7995b8c4261872798a6e1b1d09358c6d283d2e584fb31a4ed5b304f3cfec3b4",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "tests/parallel/p5_storage_auth/test_cp02_causal_mutations.py",
+      "git_blob": "cf5f21363eed3ed097c7b89a7eea55ddd956073f",
+      "imported_blob": "cf5f21363eed3ed097c7b89a7eea55ddd956073f",
+      "bytes": 1989,
+      "sha256": "bc166feb3ee7deafeba39dff4680463daec4743205d73f48b0c9018bbaa91e1a",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "tests/parallel/p5_storage_auth/test_cp02_correction.py",
+      "git_blob": "ddb97f56c51f40260e6bcf7ae4acc9b0ef9efa4d",
+      "imported_blob": "ddb97f56c51f40260e6bcf7ae4acc9b0ef9efa4d",
+      "bytes": 28516,
+      "sha256": "57bb25c4c086e04af62648710eb26a55c68964b105874a9eb2d924f75272960b",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "tests/parallel/p5_storage_auth/test_cp02_correction_causal.py",
+      "git_blob": "300ba2d0d6dd8b8f58a27b949120445f1c955042",
+      "imported_blob": "300ba2d0d6dd8b8f58a27b949120445f1c955042",
+      "bytes": 1848,
+      "sha256": "c47d2076ee83b9f1018693cc8a21ffedcf4dc1ed43f2e458231a1bcbd8d07375",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "tests/parallel/p5_storage_auth/test_cp02_revocation_controls.py",
+      "git_blob": "47c2c3d68b443ce3a30ea02a21d81729fb645f3d",
+      "imported_blob": "47c2c3d68b443ce3a30ea02a21d81729fb645f3d",
+      "bytes": 4648,
+      "sha256": "5203cbbfca2203f4b114dbcf417c84759670f6bf2421136851019d92141f5bc4",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "tests/parallel/p5_storage_auth/test_cp03_a6_adoption.py",
+      "git_blob": "628bc128ab46a862a5c98cf947fdf756731747ac",
+      "imported_blob": "628bc128ab46a862a5c98cf947fdf756731747ac",
+      "bytes": 4632,
+      "sha256": "6acdb24862a1987fb50d03f8566642716a725b4beba26b6ff3695f8be0526cf0",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "tests/parallel/p5_storage_auth/test_cp03_causal.py",
+      "git_blob": "c8fcf53a0ed2e38c338af971dc85f872281fee28",
+      "imported_blob": "c8fcf53a0ed2e38c338af971dc85f872281fee28",
+      "bytes": 2292,
+      "sha256": "3c6c5cef74db9b95184b1091f172aec254df579b84c249ae849058abb0bf06a5",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "tests/parallel/p5_storage_auth/test_cp03_constraints.py",
+      "git_blob": "8418c59db32bb670ee00e30b4f3ddada149c325a",
+      "imported_blob": "8418c59db32bb670ee00e30b4f3ddada149c325a",
+      "bytes": 8940,
+      "sha256": "4cea02af320796b4924ff41fa2a5b06ca812bac800be384acdc548583f58992b",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "tests/parallel/p5_storage_auth/test_cp03_correction.py",
+      "git_blob": "f88b449bb55f4c83cf0b3ecb8b231e60bf6d1f74",
+      "imported_blob": "f88b449bb55f4c83cf0b3ecb8b231e60bf6d1f74",
+      "bytes": 22798,
+      "sha256": "d9e13cb74a812696845225ab2965bbb7132e43a0634520bbee5d6606e04a2766",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "tests/parallel/p5_storage_auth/test_cp03_correction_causal.py",
+      "git_blob": "c0418f98b14be1dab7b7643ea5ba485b310d0d87",
+      "imported_blob": "c0418f98b14be1dab7b7643ea5ba485b310d0d87",
+      "bytes": 2141,
+      "sha256": "9b1691c7312d9e9ccdf0cd742e18c58942d0d436e3a78d79d1bb41b535af3308",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "tests/parallel/p5_storage_auth/test_cp03_migration.py",
+      "git_blob": "0e0ca452f92f4053a590e3778be240a40b11f207",
+      "imported_blob": "0e0ca452f92f4053a590e3778be240a40b11f207",
+      "bytes": 16864,
+      "sha256": "3cc159e0b8e697623fbf35613923c6cc73949276e37123b5374a9532ae44befb",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "tests/parallel/p5_storage_auth/test_cp04_a6_adoption.py",
+      "git_blob": "3b2d7b9031ccee21e5b8f5b618c2e4cb53664201",
+      "imported_blob": "3b2d7b9031ccee21e5b8f5b618c2e4cb53664201",
+      "bytes": 6132,
+      "sha256": "3a42896239b9d506e1ebf9cc811c2fa48ba7a0b8af2d61bf4d323bdf491f7e10",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "tests/parallel/p5_storage_auth/test_cp04_backup.py",
+      "git_blob": "68375a4eb307898698accb65c37ee24b6d1d6a7c",
+      "imported_blob": "68375a4eb307898698accb65c37ee24b6d1d6a7c",
+      "bytes": 18714,
+      "sha256": "227204b3c3cfe7b79f0dd58e623493e140e06ed65d0ea19df1c16bf3bed7403e",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "tests/parallel/p5_storage_auth/test_cp04_causal.py",
+      "git_blob": "bb662e0704c2ab4748c6f2c3eb9a6c0a577b90dc",
+      "imported_blob": "bb662e0704c2ab4748c6f2c3eb9a6c0a577b90dc",
+      "bytes": 2632,
+      "sha256": "043af229d67bc1bb5af2df234b1642bf0a0cfea98adf2f2d8a00b9826394d0fc",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "tests/parallel/p5_storage_auth/test_cp04_correction.py",
+      "git_blob": "df9d4202b1fee7ce1c027828ba6efcca56e96417",
+      "imported_blob": "df9d4202b1fee7ce1c027828ba6efcca56e96417",
+      "bytes": 7820,
+      "sha256": "4c44c7bfbc6c2a67878fa5ec7e121c800a6363c6a806924e1d8a774d3e9a853e",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "tests/parallel/p5_storage_auth/test_cp04_correction_causal.py",
+      "git_blob": "70e7b077b94719162d0669780c734d5311870ca9",
+      "imported_blob": "70e7b077b94719162d0669780c734d5311870ca9",
+      "bytes": 743,
+      "sha256": "f14dd38bb7932f5c44245d43c2041130ca2315f72887ecd7936eef7303282d4a",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "tests/parallel/p5_storage_auth/test_cp04_correction_post_activation.py",
+      "git_blob": "4e3b96b95852fd5229cab2d0e505d0a1dfd5369d",
+      "imported_blob": "4e3b96b95852fd5229cab2d0e505d0a1dfd5369d",
+      "bytes": 2242,
+      "sha256": "66d146e61e331add5ae5c1506e5de4bf210a37825d6db9edb705c3f36f0cdc00",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "tests/parallel/p5_storage_auth/test_cp04_freshness.py",
+      "git_blob": "052e62d841d6344e2949ec0874e303570bf0c908",
+      "imported_blob": "052e62d841d6344e2949ec0874e303570bf0c908",
+      "bytes": 6490,
+      "sha256": "c0b4c2987fcbe319828544e85853818d7ec83eabdd40a07c3d5a2909c0bfe191",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "tests/parallel/p5_storage_auth/test_cp04_freshness_causal.py",
+      "git_blob": "6bfd6d1420cc30dbbd655cd92020b57f1af2874f",
+      "imported_blob": "6bfd6d1420cc30dbbd655cd92020b57f1af2874f",
+      "bytes": 671,
+      "sha256": "47c2d9e59cb010095aa1d669144417abd5e114272af38171d792b4097b5c4a40",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "tests/parallel/p5_storage_auth/test_cp04_history.py",
+      "git_blob": "20e88567e5ce615ecaa63aeb0f82f7fd324d3eec",
+      "imported_blob": "20e88567e5ce615ecaa63aeb0f82f7fd324d3eec",
+      "bytes": 8535,
+      "sha256": "6a1877a34099f3bb19ad6cb10e59cf8b29a3007fc79825bf91f608c378158679",
+      "identical_to_p5_subject": true
+    },
+    {
+      "path": "tests/parallel/p5_storage_auth/test_cp04_restore.py",
+      "git_blob": "44fb0c70e25446da19a4165769bbd6a04fb94fa8",
+      "imported_blob": "44fb0c70e25446da19a4165769bbd6a04fb94fa8",
+      "bytes": 8382,
+      "sha256": "ed42871b99891d748e470c3f5dfe3838e40737f017ea1370b0a93a480b5aa94d",
+      "identical_to_p5_subject": true
+    }
+  ]
+}

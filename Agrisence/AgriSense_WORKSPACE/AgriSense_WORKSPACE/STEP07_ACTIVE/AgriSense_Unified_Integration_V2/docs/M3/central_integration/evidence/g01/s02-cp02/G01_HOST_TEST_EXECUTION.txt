@@ -1,0 +1,11 @@
+command: python -m pytest tests/g01/ -q
+host_python: Python 3.11.2
+host_sqlite: 3.40.1
+pytest: pytest 9.2.0
+HOST_ONLY=TRUE
+NOT_NATIVE_QUALIFICATION=TRUE
+NOT_AUTHORITY_ACTIVATION=TRUE
+---
+..............................................................           [100%]
+62 passed in 2.26s
+exit_code=0
