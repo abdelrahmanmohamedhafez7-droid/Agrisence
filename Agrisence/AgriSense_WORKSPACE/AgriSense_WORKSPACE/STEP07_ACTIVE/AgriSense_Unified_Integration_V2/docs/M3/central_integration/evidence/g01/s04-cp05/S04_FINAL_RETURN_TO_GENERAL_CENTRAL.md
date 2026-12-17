@@ -7,8 +7,8 @@ deployment, no physical actuation, no authority activation.
 |---|---|
 | entry head | `5ebd1aa5785aad12c4b4d2326bd24db89385a04a` |
 | entry tree | `ce40d496c1ec3555ccc004f2b7daaf28dfcf068c` |
-| tested executable `HEAD` | `__TESTED_HEAD__` |
-| tested executable tree | `__TESTED_TREE__` |
+| tested executable `HEAD` | `bb95a5b92d257c17ddb18110bb230102c6fa1759` |
+| tested executable tree | `a4c63f29a7c5444e6030daa640ffb64a264c5525` |
 | tested executable parent | `5ebd1aa5785aad12c4b4d2326bd24db89385a04a` |
 | final published head | this docs-only commit, fixed by the push readback |
 | protected refs | `main` `d80f903e…`, `arena/b7904c38-agrisence` `3649cc69…`, `arena/803721a2-agrisence` `cf6ec596…` — unchanged |
