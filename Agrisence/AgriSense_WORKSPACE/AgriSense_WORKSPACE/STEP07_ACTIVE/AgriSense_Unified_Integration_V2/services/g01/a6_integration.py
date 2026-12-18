@@ -485,3 +485,91 @@ def run_ordering_guard_campaign(root: str | Path, *, campaign_id: str | None = N
         "stage_failures": [dict(s) for s in ledger.stage_failures],
         "status": "HOST_TESTED",
     }
+
+
+# --------------------------------------------------------------------------- #
+# GC-G02: the durable scheduler's own opens
+# --------------------------------------------------------------------------- #
+#: The G02 scheduler store's authoritative call sites, declared additively. The accepted
+#: campaigns above are unchanged; this population is disjoint from them and covers the
+#: newest managed opens in the product (the scheduler's store).
+G02_PLAN: dict[str, tuple[str, str | None]] = {
+    "g02-scheduler-install": (ROLE_PARENT, None),
+    "g02-scheduler-schedule": (ROLE_PARENT, None),
+    "g02-scheduler-enqueue": (ROLE_PARENT, None),
+    "g02-scheduler-claim": (ROLE_PARENT, None),
+    "g02-scheduler-complete": (ROLE_PARENT, None),
+    "g02-scheduler-heartbeat": (ROLE_PARENT, None),
+    "g02-scheduler-reconcile": (ROLE_PARENT, None),
+    "g02-scheduler-camera": (ROLE_PARENT, None),
+    "g02-scheduler-read": (ROLE_PARENT, None),
+}
+
+G02_CAMPAIGN = "g02-scheduler-a6"
+
+
+def run_g02_campaign(root: str | Path, *, campaign_id: str | None = None) -> dict:
+    """Exercise every declared scheduler operation once through the accepted opener.
+
+    The point is not a green verdict: it is that the scheduler's opens are *in* the A6
+    population, observed by the instrumentation rather than asserted by the scheduler,
+    and reconciled against a population declared before execution.
+    """
+    from services.g02.store import SchedulerStore
+
+    base = Path(os.path.abspath(str(root)))
+    if not base.is_dir():
+        raise G.G01PolicyError("the campaign allocation root must exist")
+    campaign = campaign_id or f"{G02_CAMPAIGN}:{int(time.time())}"
+    ledger = ManagedSqliteOpener(campaign_id=campaign)
+    expected = ledger.declare_expected(operation_ids=set(G02_PLAN),
+                                       root_count=len(G02_PLAN), child_count=0)
+    import datetime as _dt
+
+    moment = _dt.datetime.now(_dt.timezone.utc)
+    store = SchedulerStore(base, environment="broker", opener=ledger)
+    stages: list[str] = []
+    store.install(now=moment); stages.append("install")
+    store.upsert_schedule(schedule_id="g02-campaign", job_family="camera.capture.request",
+                          interval_s=60.0, mode="monitor", due_at_utc=moment, now=moment)
+    stages.append("schedule")
+    enqueued = store.enqueue(job_family="camera.capture.request",
+                             payload={"scope": {"farm": "f", "plot": "p"}},
+                             idempotency_key="g02-campaign-key", farm="f", plot="p",
+                             now=moment)
+    stages.append("enqueue")
+    claim = store.claim("g02-campaign-worker", lease_s=60, now=moment)
+    stages.append("claim")
+    store.complete(claim, outcome_code="CAMPAIGN_EFFECT", effect_kind="campaign_effect",
+                   now=moment)
+    stages.append("complete")
+    store.heartbeat("g02-campaign-worker", cycle=True, state="healthy", now=moment)
+    stages.append("heartbeat")
+    store.reconcile_expired(now=moment)
+    stages.append("reconcile")
+    store.record_camera_request(job_id=claim["job_id"],
+                                capture_identity="capture:campaign",
+                                inference_identity="inference:campaign",
+                                state="pending_consumer", consumer_state="UNAVAILABLE",
+                                now=moment)
+    stages.append("camera")
+    final = store.job(claim["job_id"])
+    stages.append("read")
+    verdict = qualify_campaign(ledger, expected=expected)
+    return {
+        "campaign_id": campaign,
+        "verdict_ok": verdict.ok,
+        "verdict_errors": [dict(error) for error in verdict.errors],
+        "verdict_facts": dict(verdict.facts),
+        "stages": stages,
+        "job_state": final["state"] if final else None,
+        "observed": [
+            {"observation_id": o.observation_id, "operation_id": o.operation_id,
+             "outcome": o.outcome, "role": o.role}
+            for o in ledger.observations],
+        "refused_opens": [{"observation_id": f.observation_id, "kind": f.kind}
+                          for f in ledger.failures],
+        "stage_failures": [dict(s) for s in ledger.stage_failures],
+        "plan": {operation: list(entry) for operation, entry in G02_PLAN.items()},
+        "status": "HOST_TESTED",
+    }

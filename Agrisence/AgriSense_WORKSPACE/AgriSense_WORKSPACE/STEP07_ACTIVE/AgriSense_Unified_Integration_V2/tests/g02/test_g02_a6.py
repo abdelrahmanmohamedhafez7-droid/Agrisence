@@ -1,0 +1,85 @@
+"""GC-G02 — the scheduler's opens are inside the A6 population.
+
+Two things are proven here, and they are different:
+
+* the declared population (one open per authoritative call site) reconciles exactly when
+  the scheduler is exercised; and
+* a *real* worker cycle — claims, completions, heartbeats, reconciliation — opens the
+  store only through declared operations. A population that only works in a scripted
+  campaign would be a demonstration, not a property.
+"""
+from __future__ import annotations
+
+from datetime import datetime, timezone
+
+import services.g01.a6_integration as A6
+from services.g01.sqlite_open_reconciliation import ManagedSqliteOpener
+from services.g02 import store as g02store
+from services.g02.runtime import Worker, WorkerConfig
+from services.g02.store import SchedulerStore
+
+NOW = datetime(2026, 5, 1, 12, 0, tzinfo=timezone.utc)
+
+
+def test_the_g02_campaign_reconciles_declared_and_observed_opens(tmp_path):
+    allocation = tmp_path / "allocation"
+    allocation.mkdir(mode=0o700)
+    report = A6.run_g02_campaign(allocation, campaign_id="g02-a6:test")
+    assert report["verdict_ok"] is True, report["verdict_errors"]
+    facts = report["verdict_facts"]
+    assert facts["expected_operations"] == facts["observed_operations"] == 9
+    assert facts["observations"] == facts["roots"] == 9
+    assert facts["children"] == 0
+    assert facts["failures"] == 0 and report["refused_opens"] == []
+    assert [o["operation_id"] for o in report["observed"]] == list(A6.G02_PLAN)
+    assert report["job_state"] == "completed"
+    assert report["stages"] == ["install", "schedule", "enqueue", "claim", "complete",
+                                "heartbeat", "reconcile", "camera", "read"]
+
+
+def test_the_g02_population_is_additive_and_disjoint():
+    accepted = set(A6.PLAN) | set(A6.DEVICE_READ_PLAN) | set(A6.ORDERING_GUARD_PLAN)
+    assert not set(A6.G02_PLAN) & accepted
+    assert len(A6.PLAN) == 11 and A6.ROOT_COUNT == 9 and A6.CHILD_COUNT == 2
+    assert len(A6.DEVICE_READ_PLAN) == 3
+    assert set(g02store.OPERATIONS) == set(A6.G02_PLAN)
+
+
+def test_a_real_worker_cycle_only_opens_through_declared_operations(tmp_path):
+    allocation = tmp_path / "allocation"
+    allocation.mkdir(mode=0o700)
+    ledger = ManagedSqliteOpener(campaign_id="g02-worker-population")
+    store = SchedulerStore(str(allocation), environment="broker", opener=ledger)
+    store.install(now=NOW)
+    store.upsert_schedule(schedule_id="fleet", job_family="soil.irrigation.advisory",
+                          interval_s=60.0, mode="advisory", due_at_utc=NOW, now=NOW)
+    store.enqueue(job_family="soil.irrigation.advisory", payload={},
+                  idempotency_key="worker-a6-1", now=NOW)
+    worker = Worker(WorkerConfig(root=str(allocation), environment="broker",
+                                 worker_id="a6-worker"),
+                    store=store, clock=lambda: NOW)
+    summary = worker.run_once()
+    assert summary["claimed"] == 1
+    observed = {o.operation_id for o in ledger.observations}
+    assert observed <= set(A6.G02_PLAN), observed - set(A6.G02_PLAN)
+    assert {"g02-scheduler-claim", "g02-scheduler-heartbeat",
+            "g02-scheduler-reconcile"} <= observed
+    # a blocked job (missing inputs) is still an observed open, and still a declared one
+    assert store.job(store.jobs()[0]["job_id"])["state"] == "blocked"
+    assert {f.kind for f in ledger.failures} <= {"OperationalError", "ProgrammingError"}
+
+
+def test_an_undeclared_operation_is_refused_before_it_can_open_anything(tmp_path):
+    allocation = tmp_path / "allocation"
+    allocation.mkdir(mode=0o700)
+    ledger = ManagedSqliteOpener(campaign_id="g02-undeclared")
+    store = SchedulerStore(str(allocation), environment="broker", opener=ledger)
+    store.install(now=NOW)
+    before = len(ledger.observations)
+    try:
+        store._connection("g02-not-a-call-site")
+    except g02store.SchedulerError as exc:
+        assert "undeclared" in str(exc)
+    else:                                                     # pragma: no cover
+        raise AssertionError("an undeclared operation was allowed to open the store")
+    assert len(ledger.observations) == before
