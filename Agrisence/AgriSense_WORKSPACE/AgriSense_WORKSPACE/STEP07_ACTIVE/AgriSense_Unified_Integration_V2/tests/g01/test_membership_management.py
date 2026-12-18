@@ -191,18 +191,18 @@ def test_api_assigns_a_membership_and_changes_a_role(app_client):
     token = authority.authenticate("owner", PASSWORD)
     headers = {"Authorization": f"Bearer {token}"}
 
-    enrolled = client.post("/api/v1/users", headers=headers, json={
+    enrolled = client.post("/api/v1/g01/users", headers=headers, json={
         "username": "worker", "password": "another-strong-password",
         "farm": "giza", "plot": "p1", "role": "OPERATOR"})
     assert enrolled.status_code == 200, enrolled.text
     user_id = enrolled.json()["user_id"]
 
-    assigned = client.post("/api/v1/memberships", headers=headers, json={
+    assigned = client.post("/api/v1/g01/memberships", headers=headers, json={
         "user_id": user_id, "farm": "giza", "plot": "p2", "role": "VIEWER"})
     assert assigned.status_code == 200, assigned.text
     membership_id = assigned.json()["membership_id"]
 
-    changed = client.post(f"/api/v1/memberships/{membership_id}/role", headers=headers,
+    changed = client.post(f"/api/v1/g01/memberships/{membership_id}/role", headers=headers,
                           json={"role": "OPERATOR"})
     assert changed.status_code == 200, changed.text
     assert changed.json()["previous_role"] == "VIEWER"
@@ -214,15 +214,15 @@ def test_api_refuses_a_membership_change_for_a_viewer(app_client):
                               authority_token=BOOTSTRAP)
     owner_token = authority.authenticate("owner", PASSWORD)
     owner_headers = {"Authorization": f"Bearer {owner_token}"}
-    client.post("/api/v1/users", headers=owner_headers, json={
+    client.post("/api/v1/g01/users", headers=owner_headers, json={
         "username": "watcher", "password": "another-strong-password",
         "farm": "giza", "plot": "p1", "role": "VIEWER"})
     viewer_token = authority.authenticate("watcher", "another-strong-password")
     viewer_headers = {"Authorization": f"Bearer {viewer_token}"}
 
-    refused = client.post("/api/v1/memberships", headers=viewer_headers, json={
+    refused = client.post("/api/v1/g01/memberships", headers=viewer_headers, json={
         "user_id": "someone", "farm": "giza", "plot": "p2", "role": "OWNER"})
     assert refused.status_code == 403
-    anonymous = client.post("/api/v1/memberships", json={
+    anonymous = client.post("/api/v1/g01/memberships", json={
         "user_id": "someone", "farm": "giza", "plot": "p2", "role": "OWNER"})
     assert anonymous.status_code == 401

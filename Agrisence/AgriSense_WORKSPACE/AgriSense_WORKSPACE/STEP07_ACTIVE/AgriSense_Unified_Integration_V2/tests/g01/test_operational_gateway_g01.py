@@ -421,9 +421,11 @@ def test_a_superseded_binding_revision_refuses_then_recovers_without_a_restart(
     # advance the live F03 authority BEFORE the child takes the ledger lease: this
     # supersedes the ownership grant that was made at revision 1
     with admit_owned(world["assignment"]) as connection:
+        # the new boot and session are recorded by the authority ledger as well: a frame
+        # may only claim a boot/session that the authority actually knows about
         OP.record_live_authority(connection, node_id=NODE, device_id=PRINCIPAL,
                                  credential_id="cred-1", binding_revision=2,
-                                 authority_revision=2)
+                                 authority_revision=2, boot_id="b2", session_id="s2")
 
     # and advance F02 through its own lifecycle, BEFORE the child takes the F02 lease: the
     # new binding revision supersedes the session pinned at revision 1, and the new boot

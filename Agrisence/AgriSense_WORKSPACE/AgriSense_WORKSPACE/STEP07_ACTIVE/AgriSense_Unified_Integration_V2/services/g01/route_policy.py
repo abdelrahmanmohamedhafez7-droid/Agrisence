@@ -79,6 +79,10 @@ _set("POST", "/api/v1/g01/sessions", PUBLIC_EXPLICIT,
 _set("GET", "/api/v1/g01/me", HUMAN_AUTHENTICATED, "own principal only")
 _set("DELETE", "/api/v1/g01/sessions/current", HUMAN_AUTHENTICATED, "own session only")
 _set("POST", "/api/v1/g01/users", HUMAN_AUTHENTICATED, "owner-only via dependency")
+_set("POST", "/api/v1/g01/memberships", HUMAN_AUTHENTICATED,
+     "owner-only via dependency; scope from the membership:manage grant on the farm")
+_set("POST", "/api/v1/g01/memberships/{membership_id}/role", HUMAN_AUTHENTICATED,
+     "owner-only via dependency; target scope read from the stored membership")
 _set("POST", "/api/v1/g01/memberships/{membership_id}/revoke", HUMAN_AUTHENTICATED,
      "owner-only via dependency")
 _set("POST", "/api/v1/g01/devices", HUMAN_AUTHENTICATED, "owner-only via dependency")

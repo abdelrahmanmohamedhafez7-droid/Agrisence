@@ -281,8 +281,8 @@ def test_a_real_renewal_is_admitted_and_a_stale_frame_is_not(operational_world):
     """The positive half: a delivery that names the authority that actually exists.
 
     F02 is advanced through its own lifecycle (new binding revision, new boot, new
-    session), F03 and the G01 grant are advanced to the same revision, and the frame names
-    revision 2 and the session opened at revision 2. That delivery is admitted. The S15
+    session), F03 records that boot and session at the same revision and the G01 grant is
+    advanced to it, so the frame names an authority that actually exists. That delivery is admitted. The S15
     frame -- revision 1, the superseded session -- is refused by the same running process.
     """
     import test_operational_gateway_g01 as OPW
@@ -294,7 +294,7 @@ def test_a_real_renewal_is_admitted_and_a_stale_frame_is_not(operational_world):
     with admit_owned(world["assignment"]) as connection:
         OP.record_live_authority(connection, node_id=NODE, device_id=PRINCIPAL,
                                  credential_id="cred-1", binding_revision=2,
-                                 authority_revision=2)
+                                 authority_revision=2, boot_id="b2", session_id="s2")
     assert L.renew_binding(world["f02_root"]) == 2
     renewed = _regrant_at_the_live_revision(world)
     assert renewed["binding_revision"] == 2
