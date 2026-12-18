@@ -209,7 +209,7 @@ def revoke_binding(actor, binding_id: str, *, reason: str = "revoked") -> dict:
 # --------------------------------------------------------------------------- #
 def admit_authenticated_principal(context, *, declared_farm: str | None = None,
                                   declared_plot: str | None = None,
-                                  opener=None) -> dict:
+                                  opener=None, delivery=None) -> dict:
     """Admit a device principal established by an *authenticated transport*.
 
     A caller-supplied identifier never reaches this function: the principal comes
@@ -235,8 +235,13 @@ def admit_authenticated_principal(context, *, declared_farm: str | None = None,
     # attestation, and is refused rather than trusted.
     from iot.f04_principal import BROKER_ENVIRONMENT, PrincipalRefused, derive_f02_principal
     from iot.f04_transport import TransportError, TransportRefused
+    # GC-S15 §3: on the trusted-forward path the verifier's attestation names the exact
+    # application bytes and topic it authorized, so the consumer MUST present the delivery
+    # it is about to act on. Threading it through here is what makes that binding
+    # checkable; omitting it is refused by the verifier rather than silently skipped.
     try:
-        derived = derive_f02_principal(context, environment=BROKER_ENVIRONMENT)
+        derived = derive_f02_principal(context, environment=BROKER_ENVIRONMENT,
+                                       delivery=delivery)
     except (PrincipalRefused, TransportRefused, TransportError, ValueError) as exc:
         raise DeviceAuthorityRefused(
             f"the transport principal is not verifier-attested: {exc}") from exc
@@ -279,6 +284,9 @@ def admit_authenticated_principal(context, *, declared_farm: str | None = None,
             # derivation of the same context is a replay and is refused (correctly), so
             # the integrated consumer must receive this exact principal.
             "derived_principal": derived.principal,
+            # the derivation RESULT (evidence-shaped) for a caller that already has the
+            # delivery -- the gateway reports it as transport/principal evidence
+            "derived": derived,
             "verified_enrollment": {
                 "tls_subject": getattr(enrollment, "tls_subject", None),
                 "node_id": getattr(enrollment, "node_id", None),

@@ -20,6 +20,21 @@ BACKEND = Path(__file__).resolve().parent.parent
 if str(BACKEND) not in sys.path:
     sys.path.insert(0, str(BACKEND))
 
+# GC-S15 §4: publish the test-module import path to CONTAINED CHILDREN.
+#
+# Several controls configure the supervised gateway with a trusted domain factory that
+# lives in a test module (``test_f04_d52_durable_coupled_recovery:stall_on_publish_domains``).
+# pytest puts that module on THIS process's ``sys.path``, but a ``sys.path`` entry is not
+# inherited by a subprocess: the contained gateway child saw
+# ``ModuleNotFoundError: No module named 'test_f04_d52_durable_coupled_recovery'``, died
+# before reporting readiness, and the readiness assertion then failed 13 times for one
+# cause. The child's environment is the only channel that crosses that boundary, so the
+# harness states it explicitly here instead of relying on how it happened to be invoked.
+_TESTS_DIR = str(BACKEND / 'tests')
+if _TESTS_DIR not in os.environ.get('PYTHONPATH', '').split(os.pathsep):
+    os.environ['PYTHONPATH'] = os.pathsep.join(
+        part for part in (os.environ.get('PYTHONPATH', ''), _TESTS_DIR) if part)
+
 from iot.f04_broker_verifier import BrokerVerifier, EnrollmentMapping  # noqa: E402
 from tests.f04_broker_support import BrokerClock  # noqa: E402
 from scripts.f04_broker.broker_harness import BrokerHarness  # noqa: E402

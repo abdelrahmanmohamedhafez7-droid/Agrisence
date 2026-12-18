@@ -75,7 +75,7 @@ def authorize_delivery(delivery, *, environment: str, declared_farm: str | None 
     try:
         admission = device_authority.admit_authenticated_principal(
             context, declared_farm=declared_farm, declared_plot=declared_plot,
-            opener=opener)
+            opener=opener, delivery=delivery)
     except device_authority.DeviceAuthorityRefused as exc:
         raise ConnectedIngressRefused("authorization", str(exc)) from exc
     except Exception as exc:  # noqa: BLE001 - the F02 boundary raises its own types

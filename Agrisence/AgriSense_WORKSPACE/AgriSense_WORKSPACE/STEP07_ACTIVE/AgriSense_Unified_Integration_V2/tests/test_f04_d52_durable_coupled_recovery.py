@@ -960,10 +960,19 @@ def test_d52_sigkill_interruption_at_durable_boundary(tmp_path, f04_plugin_path,
 #    Checkpointed Through D48 Protected Writer Boundary
 # --------------------------------------------------------------------------- #
 
-def test_d52_confirmed_history_and_nonzero_f02_wal_checkpoint(tmp_path, f04_plugin_path):
-    """Prove actual D48 WAL checkpointing on non-empty F02 WAL + confirmed lifecycle."""
+def test_d52_confirmed_history_and_nonzero_f02_wal_checkpoint(tmp_path, f04_plugin_path,
+                                                             monkeypatch):
+    """Prove actual D48 WAL checkpointing on non-empty F02 WAL + confirmed lifecycle.
+
+    GC-S15 §3: this control drives the OPERATIONAL supervised gateway with a real device
+    telemetry frame, and that gateway now refuses telemetry until G01 has authorized the
+    identity the broker established. The world is therefore provisioned with a real G01
+    ownership grant over the same node (no test seam disables the gate). The subject of
+    this control -- non-empty F02 WAL checkpointing -- is unchanged.
+    """
     assert f04_plugin_path is not None
     import paho.mqtt.client as mqtt
+    import g01_operational_support as OPS
 
     h = BrokerHarness(
         directory=tmp_path / 'broker', devices=[('d1', 'device-one')],
@@ -987,6 +996,18 @@ def test_d52_confirmed_history_and_nonzero_f02_wal_checkpoint(tmp_path, f04_plug
         f02_path = f02_root / DB_NAME
         f02_wal = Path(str(f02_path) + '-wal')
         f02_shm = Path(str(f02_path) + '-shm')
+
+        # the G01 identity the operational gate will require: the F03 live authority must
+        # name the transport principal, and an ownership grant must exist over the node
+        with admit_owned(assignment) as connection:
+            OPS.record_live_authority(connection, node_id=NODE, device_id='principal',
+                                      credential_id='cred-1', binding_revision=1,
+                                      authority_revision=2)
+        g01_owner = OPS.provision_owner(tmp_path)
+        OPS.point_authority_resolution(
+            monkeypatch, authority_db=g01_owner['root'] / 'authority.sqlite3',
+            ledger_db=f03_path)
+        OPS.grant_node(g01_owner['actor'], node_id=NODE, farm='farm-1', plot='plot-1')
 
         cfg = _base_gateway_config(
             f02_root, run, owner_path,

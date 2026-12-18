@@ -58,11 +58,32 @@ def run(holder, config, report):
     if not isinstance(domains, dict) or not domains:
         raise ValueError('explicit nonempty domain reconciliation bindings are required')
     transport = MqttTransport(config=bc, verifier=verifier, clock=clock)
+
+    # GC-S15 §3: G01 authorization is REQUIRED at this entry, not offered as an option.
+    #
+    # This is the operational gateway: the only configuration that runs against a real
+    # broker as a supervised process. A device telemetry or heartbeat delivery reaches
+    # ``Gateway.ingest`` only after the G01 gate has authorized the identity the broker
+    # established, and the gate -- not the gateway -- derives the F02 principal, so the
+    # broker's single-use attestation is redeemed exactly once per delivery.
+    #
+    # There is deliberately no configuration key that turns this off: a deployment that
+    # asked for an unauthorized operational ingress would be asking for a different
+    # product, so the request is refused rather than honoured.
+    if 'g01_authorization' in config and config['g01_authorization'] not in (True, {}):
+        raise ValueError('G01 authorization cannot be disabled for the operational gateway')
+    from services.g01.connected_ingress import ConnectedIngressRefused, authorize_delivery
+
+    def g01_gate(delivery):
+        "Authorize one operational delivery as a G01 device operation."
+        return authorize_delivery(delivery, environment='broker')
+
     try:
         with SimulationExecutor(config['f02_root'], environment='broker', capacity=8) as executor:
             gateway = Gateway(executor=executor, environment='broker', transport=transport,
                 clock=clock, ledger_conn=holder, node_topics=config['node_topics'],
-                backend_root=config['backend_root'], domain_domains=domains, enforce_preflight=True)
+                backend_root=config['backend_root'], domain_domains=domains,
+                enforce_preflight=True, ingress_authorizer=g01_gate)
             runtime = ContinuousRuntime(gateway=gateway, transport=transport, clock=clock,
                 max_loops=int(config.get('max_loops', 200)),
                 receive_timeout_s=float(config.get('receive_timeout_s', 0.25)))

@@ -159,6 +159,16 @@ class _FrameCommand:
         self.node_id = node_id
 
 
+#: GC-S15 §3: the G01 gate's four refusal stages mapped into F04's closed stage
+#: vocabulary, so an operational refusal stays attributable but is never a new stage.
+G01_STAGE_TO_STAGE = {
+    'transport': 'transport',
+    'authorization': 'authority',
+    'enrollment': 'authority',
+    'scope': 'authority',
+    'consumer': 'authority',
+}
+
 #: The profile the domain layer needs in order to produce any scientific verdict.
 #: A transport negative must never pass because this file failed to load.
 REQUIRED_PROFILE = 'profiles_dynamic_draft.json'
@@ -185,7 +195,8 @@ class Gateway:
     def __init__(self, *, executor: SimulationExecutor, environment: str,
                  transport: TransportPort, clock,
                  ledger_conn=None, node_topics=None, backend_root=None,
-                 enforce_preflight: bool = True, domain_domains=None):
+                 enforce_preflight: bool = True, domain_domains=None,
+                 ingress_authorizer=None):
         if not isinstance(environment, str) or not environment:
             raise GatewayRefused(GatewayRefusal('startup', 'environment_required',
                                                 boundary='f04_gateway'))
@@ -197,6 +208,24 @@ class Gateway:
             raise GatewayRefused(GatewayRefusal(
                 'startup', 'clock_required', boundary='f04_gateway'))
         self._executor = executor
+        # GC-S15 §3: the operational ingress authorization gate.
+        #
+        # When supplied, this gateway does NOT derive the principal itself: the gate
+        # derives it (redeeming the broker's single-use attestation exactly once) and
+        # returns the principal the delivery was authorized as. A gateway that derived
+        # as well would redeem a consumed attestation -- a replay -- so the two paths
+        # are mutually exclusive by construction rather than by convention.
+        #
+        # ``None`` keeps the accepted F04 boundary behaviour for in-process controls
+        # that construct a gateway directly; the OPERATIONAL entry
+        # (``iot.f04_supervised_gateway.run``) always supplies the G01 gate and refuses
+        # to run without it, which is where 'no operational ingress path may bypass
+        # G01 authorization' is enforced.
+        if ingress_authorizer is not None and not callable(ingress_authorizer):
+            raise GatewayRefused(GatewayRefusal(
+                'startup', 'ingress_authorizer_not_callable', boundary='f04_gateway',
+                detail=type(ingress_authorizer).__name__))
+        self._ingress_authorizer = ingress_authorizer
         self._environment = environment
         self._transport = transport
         self._clock = clock
@@ -386,15 +415,40 @@ class Gateway:
 
         self._received += 1
 
-        # 1. Principal: the only trusted identity input.
-        try:
-            derived = derive_f02_principal(delivery.principal_context,
-                                           environment=self._environment,
-                                           delivery=delivery)
-        except TransportRefused as exc:
-            return self._refusal(GatewayRefusal(
-                'principal', 'principal_not_derivable', boundary='f04_principal',
-                detail=str(exc)))
+        # 1. Identity. Either the operational G01 gate authorizes the delivery and
+        #    tells us which principal it authorized, or -- for an in-process control
+        #    with no gate installed -- the accepted F04 derivation runs unchanged.
+        receipt = None
+        gate_principal = None
+        if self._ingress_authorizer is not None:
+            try:
+                receipt = self._ingress_authorizer(delivery)
+            except Exception as exc:          # noqa: BLE001 - typed by the gate
+                stage = getattr(exc, 'stage', 'authorization')
+                return self._refusal(GatewayRefusal(
+                    G01_STAGE_TO_STAGE.get(stage, 'authority'),
+                    f'g01_{stage}', boundary='g01_connected_ingress',
+                    detail=str(exc)[:200], side_effect_attempted=False,
+                    context={'g01_stage': stage,
+                             'g01_reason': getattr(exc, 'reason', '')}))
+            admission = (receipt or {}).get('admission') or {}
+            try:
+                derived = admission['derived']
+                gate_principal = admission['derived_principal']
+            except (KeyError, TypeError) as exc:
+                return self._refusal(GatewayRefusal(
+                    'authority', 'g01_receipt_without_principal',
+                    boundary='g01_connected_ingress',
+                    detail=f'the gate returned an unusable receipt: {exc}'[:200]))
+        else:
+            try:
+                derived = derive_f02_principal(delivery.principal_context,
+                                               environment=self._environment,
+                                               delivery=delivery)
+            except TransportRefused as exc:
+                return self._refusal(GatewayRefusal(
+                    'principal', 'principal_not_derivable', boundary='f04_principal',
+                    detail=str(exc)))
 
         # 2. Structural validation *before* the executor, so a malformed frame never
         #    occupies the owner thread and never opens write authority. This is a
@@ -411,8 +465,11 @@ class Gateway:
 
         # 3. The actual durable F02 boundary.
         try:
+            # The gate derived the principal ONCE (that is what redeemed the broker's
+            # single-use attestation); the durable boundary must receive exactly it.
+            principal = gate_principal if gate_principal is not None else derived.principal
             handle = self._executor.submit_ingest(
-                IngressBytes(delivery.raw_payload), principal=derived.principal)
+                IngressBytes(delivery.raw_payload), principal=principal)
             outcome = handle.result(timeout=30)
         except Exception as exc:              # noqa: BLE001
             return self._refusal(GatewayRefusal(
@@ -424,7 +481,28 @@ class Gateway:
         # acceptance. CP01 accepted anything that was not literally 'rejected' and then
         # reported `receipt: None` for a missing receipt -- an unknown or partial
         # executor outcome would have been presented to the caller as accepted.
-        return self._classify_ingress_outcome(outcome, derived=derived, delivery=delivery)
+        result = self._classify_ingress_outcome(outcome, derived=derived,
+                                                delivery=delivery)
+        if receipt is not None:
+            # The gate's own receipt is attached to what the durable boundary said, so
+            # the effect and the authorization that permitted it are reported together
+            # rather than reconstructed later from two places.
+            result = {**result, 'g01_authorization': {
+                'node_id': receipt.get('node_id'),
+                'device_id': receipt.get('device_id'),
+                'principal_ref': receipt.get('principal_ref'),
+                'credential_id': receipt.get('credential_id'),
+                'credential_version': receipt.get('credential_version'),
+                'authority_revision': receipt.get('authority_revision'),
+                'binding_revision': receipt.get('binding_revision'),
+                'farm': receipt.get('farm'),
+                'plot': receipt.get('plot'),
+                'tls_peer_subject': receipt.get('tls_peer_subject'),
+                'verifier_attestation_id': receipt.get('verifier_attestation_id'),
+                'assertion_source': receipt.get('assertion_source'),
+                'topic': (receipt.get('delivery') or {}).get('topic'),
+            }}
+        return result
 
     def _classify_ingress_outcome(self, outcome, *, derived, delivery):
         """Map an F02 ingress outcome onto the gateway's closed vocabulary.
