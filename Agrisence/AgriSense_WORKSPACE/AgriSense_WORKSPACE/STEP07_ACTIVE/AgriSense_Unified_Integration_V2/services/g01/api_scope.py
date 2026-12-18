@@ -33,30 +33,36 @@ _AUTHORITY: G01Authority | None = None
 
 
 def allocate_authority_path() -> str:
-    """The authorized authority allocation, or a refusal (GC-S09 §3L).
+    """The authorized authority allocation, or a refusal (GC-S09 §3L, GC-S10 §3).
 
     The application boundary must not silently initialize an arbitrary database.
-    A configured path is honoured only when it is not a symlink and, if absent, its
-    parent is a private (0700) allocation. Without configuration the default path
-    is opened **only if it already exists** — an absent default is a refusal.
+    A configured path is honoured only when it is a **provisioned G01 allocation**:
+    a private (0700), owned, canonical directory whose marker names this database,
+    and a database file that is regular, owned, private and not a symlink. An
+    existing configured database that this build never allocated is refused — that
+    is Central's D04 defect, and also why a restored artifact cannot become live by
+    pointing ``AGRISENCE_G01_DB`` at it.
     """
+    from services.g01.identity import allocation_provenance, provision_allocation
+
     configured = os.environ.get("AGRISENCE_G01_DB")
     if configured:
         path = os.path.abspath(configured)
         if os.path.islink(path):
             raise IdentityError("a symlinked authority database path is refused")
-        if not os.path.exists(path):
-            parent = os.path.dirname(path) or "."
-            if not os.path.isdir(parent) or (os.stat(parent).st_mode & 0o077):
-                raise IdentityError(
-                    "refusing to create an authority database outside a private "
-                    "allocation (mode 0700 required)")
+        if os.path.exists(path):
+            # provenance is required, never granted: an existing foreign database
+            # is not adopted merely because it was configured.
+            allocation_provenance(path)
+            return path
+        provision_allocation(path)
         return path
     from config.settings import BASE_DIR
     default = os.path.join(str(BASE_DIR), "data", "g01_authority.sqlite")
     if not os.path.exists(default):
         raise IdentityError(
             "no configured G01 authority database; refusing to create one implicitly")
+    allocation_provenance(default)
     return default
 
 

@@ -398,7 +398,19 @@ def _file_sha256(path: Path) -> str:
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
-_FAMILIES = ("app_state.sqlite3", "authority.sqlite3", "f03_ledger.sqlite3", "f02.sqlite3")
+_DOMAIN_NAMES = {
+    "app_state.sqlite3": "application",
+    "authority.sqlite3": "g01-authority",
+    "f03_ledger.sqlite3": "f03-ledger",
+    "f02.sqlite3": "f02-registry",
+    "f02-simulation.sqlite3": "f02-registry",
+}
+
+MAINTENANCE_DIR = ".g01-migration"
+JOURNAL_NAME = "journal.json"
+JOURNAL_SCHEMA = "g01-migration-journal-v2"
+LOCK_NAME = "maintenance.lock"
+BLOCKED_NAME = "RECOVERY_BLOCKED.json"
 
 
 def allocation_files(root: str | Path) -> dict:
@@ -414,13 +426,125 @@ def allocation_files(root: str | Path) -> dict:
         raise G01PolicyError(f"not a disposable allocation: {base}")
     found = {}
     for path in sorted(base.rglob("*.sqlite3")):
+        if MAINTENANCE_DIR in path.relative_to(base).parts:
+            continue  # our own snapshots are not participating domains
+        if path.is_symlink():
+            raise G01PolicyError(f"authoritative file is a symlink: {path}")
         if path.is_file():
-            if path.is_symlink():
-                raise G01PolicyError(f"authoritative file is a symlink: {path}")
             found[path.name] = path
     if not found:
         raise G01PolicyError("the allocation contains no authoritative database")
     return found
+
+
+def allocation_domains(root: str | Path) -> dict[str, dict]:
+    """Canonical domain inventory keyed by relative path, never by bare filename.
+
+    Two files called ``authority.sqlite3`` in different subdirectories are
+    different domains; a filename-keyed dictionary cannot say that, and a
+    journal that cannot say it cannot recover.
+    """
+    base = Path(root)
+    domains = {}
+    for name, path in allocation_files(base).items():
+        rel = path.relative_to(base).as_posix()
+        domains[rel] = {"domain": _DOMAIN_NAMES.get(name, f"aux:{rel}"),
+                        "path": path, "relative": rel, "name": name}
+    return domains
+
+
+def _maintenance_dir(root: Path) -> Path:
+    directory = root / MAINTENANCE_DIR
+    directory.mkdir(mode=0o700, exist_ok=True)
+    os.chmod(directory, 0o700)
+    return directory
+
+
+def _pid_alive(pid) -> bool:
+    if not isinstance(pid, int) or pid <= 0:
+        return False
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    return True
+
+
+@contextmanager
+def maintenance_lease(root: str | Path, *, caller: str = "maintenance",
+                      reclaim_dead: bool = False):
+    """Allocation-wide maintenance admission: one writer, explicitly recorded."""
+    import time
+
+    base = Path(root)
+    directory = _maintenance_dir(base)
+    lock = directory / LOCK_NAME
+    holder = None
+    if lock.exists():
+        try:
+            holder = json.loads(lock.read_text())
+        except (OSError, ValueError):
+            holder = {"pid": None, "caller": "unknown"}
+        if _pid_alive(holder.get("pid")) or not reclaim_dead:
+            raise G01PolicyError(
+                f"the allocation is already under maintenance ({holder.get('caller')} "
+                f"pid {holder.get('pid')}); concurrent maintenance is refused")
+        lock.unlink()
+    descriptor = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+    try:
+        os.write(descriptor, json.dumps({"pid": os.getpid(), "caller": caller,
+                                         "at_utc": time.strftime(
+                                             "%Y-%m-%dT%H:%M:%SZ", time.gmtime())}).encode())
+    finally:
+        os.close(descriptor)
+    try:
+        yield lock
+    finally:
+        lock.unlink(missing_ok=True)
+
+
+def _blocked_marker(root: Path) -> Path:
+    return Path(root) / MAINTENANCE_DIR / BLOCKED_NAME
+
+
+def recovery_blocked(root: str | Path) -> dict | None:
+    """The durable 'authority stays closed' record, if one exists."""
+    marker = _blocked_marker(Path(root))
+    if marker.is_file():
+        try:
+            return json.loads(marker.read_text())
+        except (OSError, ValueError):
+            return {"reason": "unreadable recovery block"}
+    return None
+
+
+def assert_not_blocked(root: str | Path) -> None:
+    blocked = recovery_blocked(root)
+    if blocked is not None:
+        raise G01PolicyError(
+            "the allocation is closed by an incomplete migration recovery: "
+            f"{blocked.get('reason')}")
+
+
+def _assert_quiescent(path: Path) -> dict:
+    """Coordination of one participating database: no other writer may hold it.
+
+    A snapshot of a database another process is actively writing is not a
+    recovery reference. This takes and immediately releases the writer lock, so a
+    concurrent writer is a refusal rather than a silently torn snapshot.
+    """
+    connection = sqlite3.connect(str(path), timeout=0, isolation_level=None)
+    try:
+        connection.execute("BEGIN IMMEDIATE")
+        connection.execute("ROLLBACK")
+    except sqlite3.OperationalError as exc:
+        raise G01PolicyError(
+            f"participating database is not quiescent ({path.name}): {exc}") from exc
+    finally:
+        connection.close()
+    return {"domain_file": path.name, "quiescent": True}
 
 
 def _online_snapshot(source: Path, dest: Path) -> None:
@@ -442,127 +566,256 @@ def _online_snapshot(source: Path, dest: Path) -> None:
 
 
 def _logical_digest(path: Path) -> str:
-    """Ordered logical identity/values digest of every user table."""
-    with sqlite3.connect(path) as connection:
+    """Ordered, typed logical identity/values digest of every user table."""
+    with sqlite3.connect(f"file:{path}?mode=ro", uri=True) as connection:
         connection.row_factory = sqlite3.Row
         names = [row[0] for row in connection.execute(
             "SELECT name FROM sqlite_master WHERE type='table' "
             "AND name NOT LIKE 'sqlite_%' ORDER BY name")]
         payload = {}
         for name in names:
-            rows = connection.execute(f'SELECT * FROM "{name}"').fetchall()
-            payload[name] = [dict(row) for row in rows]
+            rows = [list(row) for row in connection.execute(f'SELECT * FROM "{name}"')]
+            rows.sort(key=lambda row: json.dumps(row, default=str))
+            payload[name] = rows
         version = connection.execute("PRAGMA user_version").fetchone()[0]
     return hashlib.sha256(
         json.dumps({"version": version, "tables": payload},
                    sort_keys=True, default=str).encode()).hexdigest()
 
 
-def migrate_allocation(root: str | Path, *, fail_at: str | None = None) -> dict:
-    """Coordinated migration with WAL-safe snapshots, a journal and recovery.
-
-    Order: journal → snapshots (online backup) → migrate each domain in its own
-    version domain → verify logical digests → clear the journal. A failure, or an
-    interrupted run found on restart, restores every file from its snapshot before
-    any domain is used, so no partially migrated allocation is ever served.
-    """
-    import shutil
-    import tempfile
-
-    files = allocation_files(root)
-    staging = Path(tempfile.mkdtemp(prefix="g01-migrate-snap-"))
-    journal = Path(root) / "g01-migration-journal.json"
+def _write_journal(path: Path, record: dict) -> None:
+    """Durable, fsynced journal: written before any irreversible mutation."""
+    temporary = path.with_suffix(".tmp")
+    with temporary.open("w") as stream:
+        stream.write(json.dumps(record, indent=1, sort_keys=True))
+        stream.flush()
+        os.fsync(stream.fileno())
+    os.replace(temporary, path)
+    descriptor = os.open(path.parent, os.O_RDONLY)
     try:
-        record = {"files": {}, "started": "maintenance"}
-        for name, path in files.items():
-            snapshot = staging / name
-            _online_snapshot(path, snapshot)
-            record["files"][name] = {"sha256": _file_sha256(snapshot),
-                                     "logical_digest": _logical_digest(snapshot)}
-        journal.write_text(json.dumps(record, indent=1, sort_keys=True))
-
-        before = {name: _logical_digest(path) for name, path in files.items()}
-        results = {}
-        for name, path in files.items():
-            if name == "app_state.sqlite3":
-                with _managed(path, "migrate-allocation") as connection:
-                    described = _migration.describe(connection)
-                    result = _migration.migrate(connection, fail_at=fail_at)
-                results[name] = {"family": described["source"]["family"],
-                                 "participated": "MIGRATED",
-                                 "version_after": result["version_after"],
-                                 "conservation_gate": result["conservation_gate"]}
-            elif name == "authority.sqlite3":
-                if fail_at == "after_first_domain":
-                    raise G01PolicyError(
-                        "injected late-domain failure after the application domain committed")
-                from services.g01.identity import G01Authority
-                authority_obj = G01Authority(str(path))
-                with sqlite3.connect(path) as connection:
-                    version = connection.execute("PRAGMA user_version").fetchone()[0]
-                results[name] = {"family": "g01-authority", "participated": "SCHEMA_ENSURED",
-                                 "version_after": version,
-                                 "identity_rows": len(authority_obj.membership_rows())}
-            else:
-                results[name] = {"family": "device-domain", "participated": "UNCHANGED_BY_DESIGN",
-                                 "note": "no schema change; state conservation verified"}
-        after = {name: _logical_digest(path) for name, path in files.items()}
-        for name in files:
-            if name not in ("app_state.sqlite3",):
-                if after[name] != before[name]:
-                    raise G01PolicyError(f"domain {name} changed without a migration")
-        journal.unlink(missing_ok=True)
-        return {"root": str(Path(root)), "domains": results,
-                "file_digests": {name: _file_sha256(path) for name, path in files.items()},
-                "logical_digests_preserved": sorted(
-                    name for name in files if after[name] == before[name]),
-                "journal_cleared": True, "status": "HOST_TESTED"}
-    except Exception:
-        for name, path in files.items():
-            snapshot = staging / name
-            if snapshot.exists():
-                _restore_snapshot(snapshot, path)
-        journal.unlink(missing_ok=True)
-        raise
+        os.fsync(descriptor)
     finally:
-        shutil.rmtree(staging, ignore_errors=True)
+        os.close(descriptor)
 
 
 def _restore_snapshot(snapshot: Path, target: Path) -> None:
-    """Restore a snapshot through the backup API (never a raw file copy)."""
-    for suffix in ("-wal", "-shm"):
-        sidecar = Path(str(target) + suffix)
-        if sidecar.exists():
-            sidecar.unlink()
-    src = sqlite3.connect(str(snapshot))
+    """Restore a snapshot through the backup API (never a raw file copy).
+
+    WAL/SHM sidecars are deliberately *not* deleted here: the backup API writes
+    through the target's own connection, so any surviving WAL belongs to this
+    database and is recovered by SQLite before the restore proceeds. Deleting a
+    WAL that another connection still owns corrupts the very state we restore.
+    """
+    src = sqlite3.connect(f"file:{snapshot}?mode=ro", uri=True)
     try:
         out = sqlite3.connect(str(target))
         try:
             src.backup(out)
+            out.execute("PRAGMA wal_checkpoint(TRUNCATE)")
         finally:
             out.close()
     finally:
         src.close()
 
 
+def _restore_from_journal(root: Path, record: dict, domains: dict) -> dict:
+    """Restore every domain from its verified snapshot, then verify the result."""
+    restored = []
+    for entry in record["domains"]:
+        relative = entry["path"]
+        domain = domains.get(relative)
+        if domain is None:
+            raise G01PolicyError(
+                f"the journal names domain {relative} that is not in the allocation")
+        snapshot = root / entry["snapshot"]
+        if not snapshot.is_file():
+            raise G01PolicyError(f"snapshot for {relative} is missing")
+        if _file_sha256(snapshot) != entry["snapshot_sha256"]:
+            raise G01PolicyError(f"snapshot for {relative} does not match its identity")
+        if _logical_digest(snapshot) != entry["logical_digest"]:
+            raise G01PolicyError(f"snapshot for {relative} is not the recorded state")
+        _restore_snapshot(snapshot, domain["path"])
+        if _logical_digest(domain["path"]) != entry["logical_digest"]:
+            raise G01PolicyError(f"domain {relative} did not restore to its snapshot")
+        restored.append(relative)
+    return {"restored": restored}
+
+
+def migrate_allocation(root: str | Path, *, fail_at: str | None = None,
+                       crash_after_first_domain: bool = False) -> dict:
+    """Coordinated migration: maintenance lease, quiescence, durable snapshots,
+    durable journal, per-domain version migration, verified rollback.
+
+    Order: admission → quiescence → pre-state digests → durable snapshots →
+    durable journal (fsynced) → migrate each domain in its own version domain →
+    verify → clear the journal. A failure restores every file from its verified
+    snapshot before any domain is used again, so a partially migrated allocation
+    is never served.
+    """
+    import shutil
+    import time
+
+    base = Path(root)
+    assert_not_blocked(base)
+    domains = allocation_domains(base)
+    if not domains:
+        raise G01PolicyError("no participating domain")
+    with maintenance_lease(base, caller="migrate"):
+        run_id = f"{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())}-{os.getpid()}"
+        snapshot_dir = _maintenance_dir(base) / "snapshots" / run_id
+        snapshot_dir.mkdir(parents=True, mode=0o700)
+        journal = _maintenance_dir(base) / JOURNAL_NAME
+        try:
+            for relative, domain in domains.items():
+                _assert_quiescent(domain["path"])
+            before = {relative: _logical_digest(domain["path"])
+                      for relative, domain in domains.items()}
+            entries = []
+            for relative, domain in domains.items():
+                snapshot = snapshot_dir / relative.replace("/", "__")
+                _online_snapshot(domain["path"], snapshot)
+                digest = _logical_digest(snapshot)
+                if digest != before[relative]:
+                    raise G01PolicyError(
+                        f"snapshot of {relative} is not the pre-migration state")
+                entries.append({"path": relative, "domain": domain["domain"],
+                                "snapshot": str(snapshot.relative_to(base)),
+                                "snapshot_sha256": _file_sha256(snapshot),
+                                "logical_digest": digest})
+            record = {"schema": JOURNAL_SCHEMA, "run_id": run_id,
+                      "started_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                      "phase": "SNAPSHOTS_VERIFIED", "domains": entries}
+            _write_journal(journal, record)
+
+            results = {}
+            migrated = 0
+            for relative, domain in domains.items():
+                name = domain["name"]
+                path = domain["path"]
+                if name == "app_state.sqlite3":
+                    with _managed(path, "migrate-allocation") as connection:
+                        described = _migration.describe(connection)
+                        result = _migration.migrate(connection, fail_at=fail_at)
+                    results[relative] = {
+                        "family": described["source"]["family"], "domain": "application",
+                        "participated": "MIGRATED",
+                        "version_after": result["version_after"],
+                        "conservation_gate": result["conservation_gate"]}
+                elif name == "authority.sqlite3":
+                    from services.g01.identity import G01Authority
+                    authority_obj = G01Authority(str(path))
+                    with sqlite3.connect(f"file:{path}?mode=ro", uri=True) as connection:
+                        version = connection.execute("PRAGMA user_version").fetchone()[0]
+                    results[relative] = {"family": "g01-authority", "domain": "g01-authority",
+                                         "participated": "SCHEMA_ENSURED",
+                                         "version_after": version,
+                                         "identity_rows": len(authority_obj.membership_rows())}
+                else:
+                    results[relative] = {"family": domain["domain"],
+                                         "domain": domain["domain"],
+                                         "participated": "UNCHANGED_BY_DESIGN",
+                                         "note": "no schema change; conservation verified"}
+                migrated += 1
+                if crash_after_first_domain and migrated == 1:
+                    # a genuine, unrecoverable process death after a committed
+                    # domain: no cleanup runs, the journal and durable snapshots
+                    # are all that remain for restart recovery.
+                    os._exit(17)
+                if fail_at == "after_first_domain" and migrated == 1:
+                    raise G01PolicyError(
+                        "injected late-domain failure after the application domain "
+                        "committed")
+
+            after = {relative: _logical_digest(domain["path"])
+                     for relative, domain in domains.items()}
+            preserved = []
+            for relative in domains:
+                if relative not in ("app_state.sqlite3", "authority.sqlite3"):
+                    if after[relative] != before[relative]:
+                        raise G01PolicyError(
+                            f"domain {relative} changed without a migration")
+                    preserved.append(relative)
+            journal.unlink(missing_ok=True)
+            shutil.rmtree(snapshot_dir, ignore_errors=True)
+            return {"root": str(base), "run_id": run_id, "domains": results,
+                    "file_digests": {relative: _file_sha256(domain["path"])
+                                     for relative, domain in domains.items()},
+                    "logical_digests_preserved": sorted(preserved),
+                    "journal_cleared": True, "status": "HOST_TESTED"}
+        except BaseException:
+            if journal.exists():
+                record = json.loads(journal.read_text())
+                try:
+                    _restore_from_journal(base, record, domains)
+                    journal.unlink(missing_ok=True)
+                    shutil.rmtree(snapshot_dir, ignore_errors=True)
+                except Exception as recovery_error:  # never serve a half state
+                    _write_blocked(base, f"rollback failed: {recovery_error}")
+                    raise G01PolicyError(
+                        "migration rollback failed; the allocation is closed: "
+                        f"{recovery_error}") from recovery_error
+            raise
+
+
+def _write_blocked(root: Path, reason: str) -> None:
+    import time
+
+    marker = _blocked_marker(root)
+    marker.parent.mkdir(mode=0o700, exist_ok=True)
+    marker.write_text(json.dumps(
+        {"schema": "g01-recovery-block-v1", "reason": reason,
+         "at_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())},
+        indent=1, sort_keys=True))
+
+
 def recover_interrupted_migration(root: str | Path) -> dict:
-    """Roll a partially migrated allocation back to its journaled snapshots."""
-    journal = Path(root) / "g01-migration-journal.json"
-    if not journal.exists():
+    """Actually restore a partially migrated allocation from its snapshots.
+
+    Detection without restoration is not recovery (Central's finding): a journal
+    that is acknowledged and deleted while the databases remain diverged leaves a
+    half-migrated allocation in service. This restores every domain from its
+    verified durable snapshot, verifies the complete logical state, and only then
+    removes the journal. Any doubt — a missing snapshot, a digest mismatch, an
+    inventory that no longer matches — closes the allocation instead.
+    """
+    import shutil
+
+    base = Path(root)
+    journal = _maintenance_dir(base) / JOURNAL_NAME if (base / MAINTENANCE_DIR).is_dir() \
+        else base / MAINTENANCE_DIR / JOURNAL_NAME
+    if not journal.is_file():
         return {"recovered": False, "reason": "no journal"}
     record = json.loads(journal.read_text())
-    files = allocation_files(root)
-    restored = []
-    for name, meta in record["files"].items():
-        path = files.get(name)
-        if path is None:
-            continue
-        if _logical_digest(path) != meta["logical_digest"]:
-            restored.append(name)
-    journal.unlink()
-    return {"recovered": True, "domains_diverged": restored,
-            "note": "snapshots retained by the migration call; a real recovery "
-                    "re-runs the migration from a clean snapshot set"}
+    if record.get("schema") != JOURNAL_SCHEMA:
+        _write_blocked(base, "journal schema is not supported")
+        raise G01PolicyError("migration journal schema is not supported; "
+                             "the allocation is closed")
+    domains = allocation_domains(base)
+    journal_paths = {entry.get("path") for entry in record.get("domains", [])}
+    if journal_paths != set(domains):
+        _write_blocked(base, "the journal inventory does not match the allocation")
+        raise G01PolicyError(
+            "the journal inventory does not match the allocation; refusing an "
+            "ambiguous recovery and closing the authority")
+    try:
+        with maintenance_lease(base, caller="recovery", reclaim_dead=True):
+            if not journal.is_file():
+                return {"recovered": False, "reason": "journal disappeared"}
+            outcome = _restore_from_journal(base, record, domains)
+            journal.unlink()
+            shutil.rmtree(base / MAINTENANCE_DIR / "snapshots" / record["run_id"],
+                          ignore_errors=True)
+            _blocked_marker(base).unlink(missing_ok=True)
+    except Exception as exc:
+        # Any doubt closes the allocation; the journal is left in place so the
+        # condition is durable and a later attempt can still recover.
+        _write_blocked(base, f"recovery failed: {exc}")
+        raise G01PolicyError(
+            "migration recovery is incomplete; the authority remains closed: "
+            f"{exc}") from exc
+    return {"recovered": True, "run_id": record.get("run_id"),
+            "domains_restored": outcome["restored"],
+            "journal_removed": True, "status": "HOST_TESTED"}
 
 
 def cross_domain_state(root: str | Path) -> dict:

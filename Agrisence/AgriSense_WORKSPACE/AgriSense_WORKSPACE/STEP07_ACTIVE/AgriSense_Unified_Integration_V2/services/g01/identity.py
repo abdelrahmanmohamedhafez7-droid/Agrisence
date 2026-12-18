@@ -38,12 +38,14 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import json
 import os
 import secrets
 import sqlite3
 import time
 from contextlib import contextmanager
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Iterable
 
 ROLE_OWNER = "OWNER"
@@ -52,6 +54,119 @@ ROLE_VIEWER = "VIEWER"
 ROLES = (ROLE_OWNER, ROLE_OPERATOR, ROLE_VIEWER)
 
 SCHEMA_VERSION = 6
+
+# --------------------------------------------------------------------------- #
+# Allocation provenance (GC-S10 §3, Central defect D04)
+#
+# A path is not provenance and a filename prefix is not provenance. An authority
+# database is authoritative only when it lives in an allocation this build created
+# or adopted: a private (0700), owned, canonical directory carrying a marker that
+# names the database. A restored snapshot therefore cannot become live merely by
+# pointing AGRISENCE_G01_DB at its file, and an arbitrary pre-existing configured
+# database is refused instead of being silently adopted.
+# --------------------------------------------------------------------------- #
+ALLOCATION_MARKER = ".g01-allocation.json"
+ALLOCATION_SCHEMA = "g01-allocation-v1"
+
+
+def _canonical_db_path(db_path) -> "os.PathLike":
+    return Path(os.path.abspath(os.fspath(db_path)))
+
+
+def _assert_private_owned_directory(directory: Path, *, what: str) -> os.stat_result:
+    if directory.is_symlink():
+        raise IdentityError(f"{what} is a symlink")
+    if not directory.is_dir():
+        raise IdentityError(f"{what} is not a directory: {directory}")
+    if Path(os.path.abspath(directory)) != directory:
+        raise IdentityError(f"{what} is not a canonical path")
+    stat = directory.lstat()
+    if stat.st_uid != os.geteuid():
+        raise IdentityError(f"{what} is owned by a different user")
+    if stat.st_mode & 0o077:
+        raise IdentityError(
+            f"{what} is not private (mode {oct(stat.st_mode & 0o777)}); a shared "
+            f"directory is not an authority allocation")
+    return stat
+
+
+def provision_allocation(db_path) -> dict:
+    """Create or extend a private G01 allocation and record its provenance."""
+    path = _canonical_db_path(db_path)
+    parent = path.parent
+    if not parent.exists():
+        parent.mkdir(mode=0o700, parents=True)
+        os.chmod(parent, 0o700)
+    _assert_private_owned_directory(parent, what="authority allocation root")
+    marker = parent / ALLOCATION_MARKER
+    payload = {"schema": ALLOCATION_SCHEMA,
+               "created_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+               "members": []}
+    if marker.exists():
+        if marker.is_symlink():
+            raise IdentityError("the allocation marker is a symlink")
+        payload = json.loads(marker.read_text())
+        if payload.get("schema") != ALLOCATION_SCHEMA:
+            raise IdentityError("the allocation marker schema is not supported")
+        payload.setdefault("members", [])
+    if path.name not in payload["members"]:
+        payload["members"].append(path.name)
+    marker.write_text(json.dumps(payload, indent=1, sort_keys=True))
+    os.chmod(marker, 0o600)
+    # SQLite creates the file with the process umask (usually 0644). An authority
+    # store is private state, so the allocation normalizes it.
+    if path.is_file() and not path.is_symlink():
+        os.chmod(path, 0o600)
+    return {"root": str(parent), "marker": str(marker),
+            "members": sorted(payload["members"])}
+
+
+def allocation_provenance(db_path) -> dict:
+    """Verify and describe the allocation a database belongs to (or refuse)."""
+    path = _canonical_db_path(db_path)
+    parent = path.parent
+    _assert_private_owned_directory(parent, what="authority allocation root")
+    if path.exists() or path.is_symlink():
+        if path.is_symlink():
+            raise IdentityError("the authority database is a symlink")
+        if not path.is_file():
+            raise IdentityError("the authority database is not a regular file")
+        stat = path.lstat()
+        if stat.st_uid != os.geteuid():
+            raise IdentityError("the authority database is owned by a different user")
+        if stat.st_mode & 0o077:
+            raise IdentityError(
+                "the authority database is not private (mode must be 0600)")
+    marker = parent / ALLOCATION_MARKER
+    if not marker.is_file():
+        raise IdentityError(
+            "the database is not in a provisioned G01 allocation; an existing "
+            "configured database that this build did not allocate is refused")
+    payload = json.loads(marker.read_text())
+    if payload.get("schema") != ALLOCATION_SCHEMA:
+        raise IdentityError("the allocation marker schema is not supported")
+    if path.name not in (payload.get("members") or []):
+        raise IdentityError(
+            "the allocation marker does not name this database; it is a foreign "
+            "subject inside an otherwise provisioned allocation")
+    # A closed allocation (an incomplete migration recovery) must not be opened,
+    # even though its provenance marker is intact.
+    from services.g01.storage_adoption import recovery_blocked
+
+    blocked = recovery_blocked(parent)
+    if blocked is not None:
+        raise IdentityError(
+            "the allocation is closed by an incomplete migration recovery: "
+            f"{blocked.get('reason')}")
+    return {"root": str(parent), "marker": str(marker),
+            "members": sorted(payload.get("members") or []),
+            "database": path.name}
+
+
+def assert_allocation_provenance(db_path) -> dict:
+    """The single gate used by every authoritative-open boundary."""
+    return allocation_provenance(db_path)
+
 
 # Deny-by-default matrix: a permission not listed for a role is refused.
 PERMISSION_MATRIX: dict[str, frozenset] = {
@@ -270,6 +385,7 @@ class G01Authority:
                 updated_at INTEGER NOT NULL)""")
             self._install_audit_guards(connection)
             connection.execute(f"PRAGMA user_version={SCHEMA_VERSION}")
+            provision_allocation(self.db_path)
 
     @staticmethod
     def _install_audit_guards(connection) -> None:

@@ -181,3 +181,110 @@ def test_wal_backup_and_isolated_restore_of_the_application_domain(allocation):
 def test_restored_authority_activation_is_always_refused(allocation):
     with pytest.raises(G.AuthorityActivationRefused):
         G.activate_authority(allocation["root"])
+
+
+# --------------------------------------------------------------------------- #
+# GC-S10 §4 — actual interruption, actual recovery, refusal to serve doubt
+# --------------------------------------------------------------------------- #
+CRASH_SCRIPT = """
+import os, sys
+sys.path.insert(0, {repo!r})
+import services.g01.storage_adoption as G
+root = {root!r}
+G.adopt_existing_allocation(root)
+G.migrate_allocation(root, crash_after_first_domain=True)
+os._exit(0)
+"""
+
+
+def _crash_in_a_separate_process(root, repo):
+    import subprocess
+    import sys
+
+    script = root.parent / "crash_migration.py"
+    script.write_text(CRASH_SCRIPT.format(repo=str(repo), root=str(root)))
+    environment = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
+    completed = subprocess.run([sys.executable, "-B", str(script)],
+                               capture_output=True, text=True, env=environment,
+                               cwd=str(repo), timeout=180)
+    return completed
+
+
+def _repo_root():
+    from pathlib import Path
+    return Path(__file__).resolve().parents[2]
+
+
+def test_a_real_process_interruption_is_actually_recovered(allocation):
+    """The process dies after a committed domain; restart recovery restores it."""
+    before = G.cross_domain_state(allocation["root"])
+    completed = _crash_in_a_separate_process(allocation["root"], _repo_root())
+    assert completed.returncode == 17, (completed.returncode, completed.stderr[-800:])
+    journal = allocation["root"] / G.MAINTENANCE_DIR / G.JOURNAL_NAME
+    assert journal.is_file(), "an interrupted migration must leave its journal"
+    diverged = G.cross_domain_state(allocation["root"])
+    assert diverged["app_state.sqlite3"]["logical_digest"] != \
+        before["app_state.sqlite3"]["logical_digest"], "the crash committed a domain"
+
+    outcome = G.recover_interrupted_migration(allocation["root"])
+    assert outcome["recovered"] is True and outcome["journal_removed"] is True
+    assert set(outcome["domains_restored"]) >= {"app_state.sqlite3", "authority.sqlite3"}
+    after = G.cross_domain_state(allocation["root"])
+    for name in before:
+        assert after[name]["logical_digest"] == before[name]["logical_digest"], name
+    assert not journal.exists()
+    assert G.recovery_blocked(allocation["root"]) is None
+
+
+def test_recovery_refuses_a_missing_snapshot_and_closes_the_allocation(allocation):
+    completed = _crash_in_a_separate_process(allocation["root"], _repo_root())
+    assert completed.returncode == 17
+    snapshots = list((allocation["root"] / G.MAINTENANCE_DIR / "snapshots").rglob("*.sqlite3"))
+    assert snapshots
+    snapshots[0].unlink()
+    with pytest.raises(G.G01PolicyError) as exc:
+        G.recover_interrupted_migration(allocation["root"])
+    assert "closed" in str(exc.value) or "missing" in str(exc.value)
+    assert (allocation["root"] / G.MAINTENANCE_DIR / G.JOURNAL_NAME).exists()
+    assert G.recovery_blocked(allocation["root"]) is not None
+    with pytest.raises(G.G01PolicyError):
+        G.assert_not_blocked(allocation["root"])
+    # the closed allocation cannot be opened through the application boundary either
+    from services.g01.identity import IdentityError, allocation_provenance
+    with pytest.raises(IdentityError):
+        allocation_provenance(allocation["authority"])
+
+
+def test_recovery_refuses_a_corrupt_snapshot(allocation):
+    completed = _crash_in_a_separate_process(allocation["root"], _repo_root())
+    assert completed.returncode == 17
+    snapshot = sorted((allocation["root"] / G.MAINTENANCE_DIR / "snapshots").rglob(
+        "authority.sqlite3"))[0]
+    with open(snapshot, "r+b") as stream:
+        stream.seek(0)
+        stream.write(b"corrupt-snapshot-bytes")
+    with pytest.raises(G.G01PolicyError):
+        G.recover_interrupted_migration(allocation["root"])
+    assert (allocation["root"] / G.MAINTENANCE_DIR / G.JOURNAL_NAME).exists()
+
+
+def test_concurrent_maintenance_is_refused(allocation):
+    with G.maintenance_lease(allocation["root"], caller="holder"):
+        with pytest.raises(G.G01PolicyError):
+            with G.maintenance_lease(allocation["root"], caller="second"):
+                pass
+        with pytest.raises(G.G01PolicyError):
+            G.migrate_allocation(allocation["root"])
+
+
+def test_a_foreign_writer_blocks_maintenance(allocation):
+    """Quiescence is coordinated, not assumed: a held write lock is a refusal."""
+    holder = sqlite3.connect(str(allocation["app"]), isolation_level=None)
+    try:
+        holder.execute("BEGIN IMMEDIATE")
+        with pytest.raises(G.G01PolicyError) as exc:
+            G.migrate_allocation(allocation["root"])
+        assert "not quiescent" in str(exc.value)
+    finally:
+        holder.execute("ROLLBACK")
+        holder.close()
