@@ -1,7 +1,15 @@
+import os
 from datetime import datetime, timedelta, timezone
 
 import numpy as np
 from tests.g01_test_support import authenticated_client as TestClient  # GC-S06: real session, private allocation
+
+# GC-S10: ingestion is the trusted internal adapter boundary, so the legacy
+# anonymous postings are adapted to present the configured adapter credential
+# instead of the boundary being weakened to keep them green. A caller with no
+# credential is still refused (tests/g01/test_route_coverage.py proves that).
+os.environ.setdefault("AGRISENCE_TRUSTED_ADAPTER_TOKEN", "s10-crop-routing-adapter")
+ADAPTER = {"x-agrisence-trusted-adapter-token": "s10-crop-routing-adapter"}
 def _six_readings(client):
     start = datetime.now(timezone.utc) - timedelta(minutes=25)
     for index in range(6):
@@ -11,7 +19,7 @@ def _six_readings(client):
             "timestamp": (start + timedelta(minutes=5 * index)).isoformat(),
             "external": {"Tout": 20, "Rhout": 60, "Windsp": 2, "Rain": 0, "Iglob": 100},
         }
-        response = client.post("/api/v1/readings", json=payload)
+        response = client.post("/api/v1/readings", json=payload, headers=ADAPTER)
         assert response.status_code == 200, response.text
 
 

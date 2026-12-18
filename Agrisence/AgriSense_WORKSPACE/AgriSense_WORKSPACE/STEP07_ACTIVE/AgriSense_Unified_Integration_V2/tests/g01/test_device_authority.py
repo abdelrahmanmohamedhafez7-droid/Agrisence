@@ -123,6 +123,95 @@ def _context(source, principal=S.PRINCIPAL, version=1):
         environment=S.ENVIRONMENT, assertion_source=source)
 
 
+# --------------------------------------------------------------------------- #
+# The accepted F04 verifier boundary, executed for real
+#
+# The transport evidence struct below is the *accepted* F04 verification input; the
+# verifier issues a challenge, verifies the evidence against the enrolled subject and
+# mints a context carrying a single-use attestation. That attestation is what G01
+# device admission now requires, so a hand-built context that merely claims
+# ``broker_authenticated_channel`` is refused. The live Mosquitto/TLS leg is NOT
+# executed on this allocation and is not claimed.
+# --------------------------------------------------------------------------- #
+class _Clock:
+    def __init__(self):
+        from datetime import datetime, timezone
+        self._now = datetime(2026, 12, 18, 0, 0, 0, tzinfo=timezone.utc)
+
+    def __call__(self):
+        return self._now
+
+    @property
+    def iso(self):
+        return self._now.isoformat().replace("+00:00", "Z")
+
+
+def _attested_context(principal=S.PRINCIPAL, version=1, subject="device-g01-subject"):
+    from iot.f04_broker_verifier import (BrokerVerifier, EnrollmentMapping,
+                                         TransportEvidence, install)
+    from iot.f04_principal import _reset_attestation_verifier_for_tests
+
+    _reset_attestation_verifier_for_tests()
+    clock = _Clock()
+    verifier = BrokerVerifier(
+        enrollments=[EnrollmentMapping(tls_subject=subject, principal_ref=principal,
+                                       credential_version=version,
+                                       environment="broker", node_id=S.NODE,
+                                       device_id=principal)],
+        clock=clock)
+    install(verifier)
+    challenge = verifier.issue_challenge(connection_id="g01-conn-1")
+    evidence = TransportEvidence(
+        broker_authenticated=True, tls_peer_subject=subject,
+        connection_id="g01-conn-1", broker_instance="mosquitto-2.0.23",
+        tls_protocol="TLSv1.3", tls_cipher="TLS_AES_256_GCM_SHA384", mutual_tls=True,
+        challenge_id=challenge["challenge_id"], decided_at_utc=clock.iso)
+    verified = verifier.verify(evidence, nonce=challenge["nonce"],
+                               presented_connection_id=evidence.connection_id)
+    return verified.context, verifier
+
+
+def test_a_hand_built_broker_context_is_not_authentication(device_world):
+    """Central's point: the assertion_source string is not a mechanism."""
+    _grant(device_world)
+    workflow = _context("broker_authenticated_channel")
+    assert workflow.is_network_authenticated() is True
+    with pytest.raises(device_authority.DeviceAuthorityRefused) as exc:
+        device_authority.admit_authenticated_principal(workflow)
+    assert "verifier-attested" in str(exc.value)
+
+
+def test_an_attested_principal_is_admitted_with_its_authoritative_scope(device_world):
+    """Positive control through the accepted verifier boundary."""
+    _grant(device_world)
+    context, _verifier = _attested_context()
+    admission = device_authority.admit_authenticated_principal(context)
+    assert admission["domain"] == "device"
+    assert admission["farm"] == S.FARM and admission["plot"] == S.PLOT
+    assert admission["device_id"] == S.PRINCIPAL
+    assert admission["verifier_attestation_id"]
+    # the attestation is single use: replay of the same context is refused
+    with pytest.raises(device_authority.DeviceAuthorityRefused):
+        device_authority.admit_authenticated_principal(context)
+
+
+def test_an_attested_but_scopeless_principal_is_refused(device_world):
+    """A verifier attests identity; it never grants ownership."""
+    _grant(device_world)
+    context, _verifier = _attested_context(principal="unbound-device")
+    with pytest.raises(device_authority.DeviceAuthorityRefused) as exc:
+        device_authority.admit_authenticated_principal(context)
+    assert "no live G01 ownership binding" in str(exc.value)
+
+
+def test_a_declared_scope_must_equal_the_attested_binding(device_world):
+    _grant(device_world)
+    context, _verifier = _attested_context()
+    with pytest.raises(device_authority.DeviceAuthorityRefused):
+        device_authority.admit_authenticated_principal(context,
+                                                      declared_farm="other-farm")
+
+
 def test_simulated_transport_is_not_device_authority(device_world):
     _grant(device_world)
     context = _context("simulated_channel")
@@ -138,11 +227,13 @@ def test_no_transport_principal_is_refused(device_world):
 
 
 def test_a_principal_without_an_ownership_binding_is_refused(device_world):
+    """An unattested principal is refused even earlier, and an attested one with no
+    binding is refused at the binding boundary -- the stronger assertion wins."""
     _grant(device_world)
     with pytest.raises(device_authority.DeviceAuthorityRefused) as exc:
         device_authority.admit_authenticated_principal(
             _context("broker_authenticated_channel", principal="some-other-device"))
-    assert "no live G01 ownership binding" in str(exc.value)
+    assert "verifier-attested" in str(exc.value)
 
 
 def test_a_principal_that_is_not_the_live_device_is_refused(device_world):
@@ -159,9 +250,9 @@ def test_a_rotated_credential_invalidates_the_binding(device_world):
     with f03_schema.admit_owned(assignment) as connection:
         S.record_f03_authority(connection, device_id=S.PRINCIPAL,
                                credential_id="cred-rotated", authority_revision=5)
+    context, _verifier = _attested_context()
     with pytest.raises(device_authority.DeviceAuthorityRefused) as exc:
-        device_authority.admit_authenticated_principal(
-            _context("broker_authenticated_channel"))
+        device_authority.admit_authenticated_principal(context)
     assert "credential" in str(exc.value)
 
 

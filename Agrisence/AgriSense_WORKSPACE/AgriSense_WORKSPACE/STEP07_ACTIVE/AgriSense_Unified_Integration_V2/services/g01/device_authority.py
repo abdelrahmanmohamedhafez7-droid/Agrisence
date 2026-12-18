@@ -187,6 +187,23 @@ def admit_authenticated_principal(context, *, declared_farm: str | None = None,
         raise DeviceAuthorityRefused(
             f"transport assertion source {context.assertion_source!r} is not a "
             "network-authenticated channel; simulated identity is not device authority")
+    # GC-S10 §2: a string on the context is not a mechanism (Central, exactly). The
+    # accepted F04 boundary is re-entered here, so admission requires (a) a verifier
+    # installed in this process, (b) a one-time attestation that verifier issued for
+    # THIS context, unredeemed, unexpired and bound to this principal and
+    # environment. A hand-built context reports network-authenticated yet carries no
+    # attestation, and is refused rather than trusted.
+    from iot.f04_principal import BROKER_ENVIRONMENT, PrincipalRefused, derive_f02_principal
+    from iot.f04_transport import TransportError, TransportRefused
+    try:
+        derived = derive_f02_principal(context, environment=BROKER_ENVIRONMENT)
+    except (PrincipalRefused, TransportRefused, TransportError, ValueError) as exc:
+        raise DeviceAuthorityRefused(
+            f"the transport principal is not verifier-attested: {exc}") from exc
+    attestation = context.provenance.get("broker_attestation_id")
+    if derived.principal.principal_ref != context.principal_ref:
+        raise DeviceAuthorityRefused(
+            "the derived principal is not the presented principal")
     binding = binding_for_principal(context.principal_ref)
     if binding is None:
         raise DeviceAuthorityRefused(
@@ -214,4 +231,6 @@ def admit_authenticated_principal(context, *, declared_farm: str | None = None,
             "authority_revision": int(live["authority_revision"]),
             "principal_ref": context.principal_ref,
             "assertion_source": context.assertion_source,
+            "verifier_attestation_id": attestation,
+            "credential_version": derived.principal.credential_version,
             "domain": "device"}
