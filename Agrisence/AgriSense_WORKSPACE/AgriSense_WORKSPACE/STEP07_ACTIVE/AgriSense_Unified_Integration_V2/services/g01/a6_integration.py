@@ -356,3 +356,61 @@ GAPS = [
     "the backup/restore writers are file-level operations; only source and artifacts are observed",
     "no unrelated probe connection is opened by this campaign, by construction",
 ]
+
+
+# --------------------------------------------------------------------------- #
+# GC-S14 §4: the device-authority reads, on their DEFAULT path
+# --------------------------------------------------------------------------- #
+#: The three reads that used a bare ``sqlite3.connect`` until GC-S14. They are a
+#: genuinely unobserved family, so the campaign is extended for them -- as a separate
+#: campaign, so the accepted GC-S13 verdict (11 operations / 9 roots / 2 children)
+#: stays exactly what Central accepted and is not quietly re-defined.
+DEVICE_READ_PLAN: dict[str, tuple[str, str | None]] = {
+    "g01-device-live-authority": (ROLE_PARENT, None),
+    "g01-device-binding-for": (ROLE_PARENT, None),
+    "g01-device-binding-principal": (ROLE_PARENT, None),
+}
+
+DEVICE_READ_CAMPAIGN = "g01-a6-device-reads"
+
+
+def run_device_read_campaign(root: str | Path, *, node_id: str, principal: str,
+                             campaign_id: str | None = None) -> dict:
+    """Observe the three device reads through the boundary the consumers now use.
+
+    The reads are called exactly as production calls them -- no ``connection=``
+    argument, no query, no path supplied by this campaign -- so what is observed is the
+    open the default consumer performs. Nothing here opens a connection of its own.
+    """
+    from services.g01.device_authority import (
+        DeviceAuthorityRefused, binding_for, binding_for_principal, live_authority)
+
+    base = Path(os.path.abspath(str(root)))
+    domains = G.allocation_domains(base)
+    if not domains:
+        raise G.G01PolicyError("no participating domain; an empty campaign proves nothing")
+    campaign = campaign_id or f"{DEVICE_READ_CAMPAIGN}:{int(time.time())}"
+    ledger = ManagedSqliteOpener(campaign_id=campaign)
+    expected = ledger.declare_expected(operation_ids=set(DEVICE_READ_PLAN),
+                                       root_count=len(DEVICE_READ_PLAN), child_count=0)
+    families: dict[str, dict] = {}
+    for name, call in (
+            ("g01-device-live-authority", lambda: live_authority(node_id, opener=ledger)),
+            ("g01-device-binding-for", lambda: binding_for(node_id, opener=ledger)),
+            ("g01-device-binding-principal",
+             lambda: binding_for_principal(principal, opener=ledger))):
+        try:
+            families[name] = {"result": call()}
+        except DeviceAuthorityRefused as exc:
+            families[name] = {"refused": str(exc), "error_kind": "DeviceAuthorityRefused"}
+
+    verdict = qualify_campaign(ledger, expected=expected)
+    return {
+        "campaign_id": campaign,
+        "verdict_ok": verdict.ok,
+        "verdict_errors": [dict(error) for error in verdict.errors],
+        "verdict_facts": dict(verdict.facts),
+        "families": families,
+        "plan": {operation: list(entry) for operation, entry in DEVICE_READ_PLAN.items()},
+        "status": "HOST_TESTED",
+    }

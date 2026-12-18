@@ -216,3 +216,61 @@ def test_a_child_that_does_not_crash_is_a_failure_not_a_recovery(allocation, mon
     refused = report["families"]["interrupted-recovery-verify"]
     assert "did not leave a real journal" in refused["refused"]
     assert "exit 0" in refused["refused"]
+
+
+def test_the_device_reads_are_observed_on_their_default_path(allocation):
+    """GC-S14 §4: the three reads that used a bare connect are now real operations.
+
+    The campaign extension is additive: the accepted GC-S13 plan keeps its exact
+    11/9/2 population, and the family that was previously *outside* the campaign is
+    observed separately through the boundary the consumers now use.
+    """
+    report = A6.run_device_read_campaign(
+        allocation["root"], node_id=S.NODE, principal="dev-1")
+    assert report["verdict_ok"] is True, report["verdict_errors"]
+    facts = report["verdict_facts"]
+    assert facts["observations"] == len(A6.DEVICE_READ_PLAN) == 3
+    assert facts["roots"] == 3 and facts["children"] == 0
+    assert facts["expected_operations"] == 3 and facts["observed_operations"] == 3
+    assert facts["failures"] == 0
+    # the accepted campaign is untouched
+    assert A6.ROOT_COUNT == 9 and A6.CHILD_COUNT == 2 and len(A6.PLAN) == 11
+
+
+def test_each_device_read_returns_what_the_consumer_needs(allocation):
+    report = A6.run_device_read_campaign(
+        allocation["root"], node_id=S.NODE, principal="dev-1")
+    families = report["families"]
+    live = families["g01-device-live-authority"]["result"]
+    assert live["node_id"] == S.NODE and live["authority_revision"] >= 1
+    binding = families["g01-device-binding-for"]["result"]
+    assert binding is not None and binding["node_id"] == S.NODE
+    by_principal = families["g01-device-binding-principal"]["result"]
+    assert by_principal is not None
+    assert by_principal["device_id"] == "dev-1" == live["device_id"]
+    assert by_principal["binding_id"] == binding["binding_id"]
+
+
+def test_the_device_reads_refuse_precisely_and_never_fabricate(allocation):
+    """Two causal negatives on the default path -- not "a ledger was missing".
+
+    * an authorized node read through a transport identity that holds no grant yields
+      ``None`` from ``binding_for_principal`` while the other two reads still answer;
+    * a node with no live F03 authority is refused by the accepted resolver, and the
+      ownership reads then simply find nothing.
+    """
+    unbound = A6.run_device_read_campaign(
+        allocation["root"], node_id=S.NODE, principal="dev-unbound")
+    assert unbound["verdict_facts"]["failures"] == 0
+    assert unbound["families"]["g01-device-live-authority"]["result"]["node_id"] == S.NODE
+    assert unbound["families"]["g01-device-binding-for"]["result"] is not None
+    assert unbound["families"]["g01-device-binding-principal"]["result"] is None
+
+    unauthorised = A6.run_device_read_campaign(
+        allocation["root"], node_id="n-unbound", principal="dev-1")
+    assert unauthorised["verdict_facts"]["failures"] == 0
+    refused = unauthorised["families"]["g01-device-live-authority"]
+    assert refused["error_kind"] == "DeviceAuthorityRefused"
+    assert "authority" in refused["refused"]
+    assert unauthorised["families"]["g01-device-binding-for"]["result"] is None
+    assert unauthorised["families"]["g01-device-binding-principal"]["result"] is not None

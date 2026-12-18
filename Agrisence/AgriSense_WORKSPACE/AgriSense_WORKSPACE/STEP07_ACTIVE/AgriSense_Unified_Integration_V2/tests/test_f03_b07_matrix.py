@@ -626,13 +626,32 @@ def test_B07_R14_no_actuation_or_network_symbol_exists():
                 offenders.append(f'{path.name}: {symbol}')
     assert offenders == [], f'actuation or network symbol present: {offenders}'
 
-    # The single reviewed exception, pinned exactly instead of allowed generally.
+    # The single reviewed exception, pinned as the EXACT executable call site rather
+    # than by occurrence counts: a count cannot distinguish this fixed verification
+    # invocation from arbitrary future subprocess behaviour.
     reviewed = (ROOT / 'iot' / EXACT_REVIEWED_EXCEPTION).read_text()
     assert reviewed.count('subprocess') == 2, 'unexpected subprocess surface'
     assert reviewed.count('subprocess.run(') == 1
-    assert 'shell=True' not in reviewed
-    assert "'openssl', 'pkeyutl', '-verify'" in reviewed
-    assert 'os.system' not in reviewed and 'os.execv' not in reviewed
+    # fixed executable and operation
+    assert re.search(r"\[\s*'openssl',\s*'pkeyutl',\s*'-verify',\s*'-pubin',"
+                     r"\s*'-rawin',", reviewed), 'the verification invocation changed'
+    # only the three memfd paths are passed as arguments -- no caller-selected command
+    assert reviewed.count("'/proc/self/fd/") == 3
+    assert "pass_fds=tuple(fds)" in reviewed
+    assert 'capture_output=True' in reviewed and 'check=False' in reviewed
+    # bounded timeout
+    assert re.search(r'timeout=10\b', reviewed)
+    # no shell, no shell string form, no caller-supplied argv, no other execution API
+    for forbidden in ('shell=True', 'os.system', 'os.popen', 'os.execv', 'os.execve',
+                      'os.spawn', 'subprocess.call', 'subprocess.Popen',
+                      'subprocess.check_output', 'subprocess.run(' ):
+        if forbidden == 'subprocess.run(':
+            continue
+        assert forbidden not in reviewed, forbidden
+    # every memfd is closed on both paths, and a non-zero exit is a refusal, so a failed
+    # verification propagates as RecoveryRefused instead of being interpreted as success
+    assert 'for fd in fds:' in reviewed and 'os.close(fd)' in reviewed
+    assert "raise RecoveryRefused('authorization signature verification failed')" in reviewed
     # and it still may not reach a device or a network
     for symbol in ('socket', 'paho', 'requests', 'RPi.GPIO', 'serial'):
         assert not re.search(rf'(?<!\w){re.escape(symbol)}(?!\w)', reviewed)

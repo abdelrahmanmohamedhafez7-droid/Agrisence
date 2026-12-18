@@ -1,0 +1,1453 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="13" skipped="0" tests="32" time="28.815" timestamp="2026-12-18T15:43:25.139998+00:00" hostname="e2b.local"><testcase classname="tests.test_f04_d50_actual_review" name="test_d51_actual_populated_unresolved_review_and_external_signature" time="2.649"><failure message="AssertionError: ('CONTAINMENT_ESTABLISHED', 'F03_ADMITTED')&#10;assert False&#10; +  where False = wait_for('BROKER_SUBSCRIPTIONS_READY', 20)&#10; +    where wait_for = &lt;iot.f04_gateway_supervision.GatewayProcess object at 0x7f6e35070740&gt;.wait_for">tmp_path = PosixPath('/tmp/pytest-of-user/pytest-148/test_d51_actual_populated_unre0')
+f04_plugin_path = '/tmp/f04plugin-s14/f04_identity_forward.so'
+
+    def test_d51_actual_populated_unresolved_review_and_external_signature(tmp_path, f04_plugin_path):
+        assert f04_plugin_path is not None
+        h = BrokerHarness(
+            directory=tmp_path / 'broker', devices=[('d1', 'device-one')],
+            mosquitto=os.environ.get('F04_MOSQUITTO'),
+            node_for=lambda device: NODE, plugin=f04_plugin_path,
+            source_patterns=('agrisense/up/+', 'agrisense/down/+'),
+            device_trusted_downlinks=True,
+        )
+        run = h.start()
+        process = None
+        device = None
+        protection = None
+        clock = lambda: datetime.now(timezone.utc)
+        try:
+            ledger = L.admitted_ledger(tmp_path, name='ledger')
+            record_f03_authority(ledger, device_id='dev-1')
+            pump = _pump_service(tmp_path, name='owner.sqlite')
+            auth = _prepare(ledger, pump, 'd51-unresolved-run', now=_iso(clock()))
+            root = L.provision(tmp_path, name='f02')
+            L.open_session(root)
+            verifier = L.verifier_for(run, clock, device_id='dev-1', credential_id='cred-1')
+            prep_transport = L.transport(run, clock, verifier, client_id='d51-prep')
+            domains = domains_for(pump_domain(service=pump, farm='farm-1', plot='plot-1',
+                                              water_source=_fresh_tank))
+            with SimulationExecutor(root, environment=L.BROKER_ENV, capacity=8) as executor:
+                gateway = L.integrated_gateway(
+                    executor=executor, environment=L.BROKER_ENV, transport=prep_transport,
+                    clock=clock, ledger_conn=ledger, enforce_preflight=False, domain_domains=domains,
+                )
+                command = gateway.issue_command(
+                    submission=_submission(auth, request_id='d51-unresolved-run',
+                                           expires_at=_iso(clock() + timedelta(hours=1)))
+                ).command
+            prep_transport.close()
+            assignment = ledger.assignment
+            ledger.close()
+    
+            node = MainNodeSimulator(NODE, 'b1', 's1', binding_revision=1)
+            device_path = tmp_path / 'device.sqlite'
+            receiver = DurablePumpReceiver(path=device_path, node=node,
+                                           resource_key=auth['resource_key'], create=True)
+            protection = SimulationProtectionLoop(receiver=receiver, node=node, clock=clock).start()
+            device = DeviceMqttReceiver(
+                node=node, receiver=receiver, host=run.host, port=run.port, supervisor=protection,
+                ca_cert=run.ca_cert, certfile=run.device_certs['d1'], keyfile=run.device_keys['d1'],
+                gateway_principal='f04-gateway', clock=clock,
+            )
+            device.start()
+    
+            config = _base_gateway_config(
+                root, run, tmp_path / 'owner.sqlite',
+                extra_domain_config={'stall_marker': str(tmp_path / 'published')},
+            )
+            private_key, public_key = _ephemeral_ed25519()
+            binding = SupervisedRecoveryBinding(
+                assignment=assignment, gateway_config=config,
+                review_public_key=public_key,
+                external_artifacts=_ext_artifacts(device_path, auth['resource_key']),
+            )
+            process = binding.start()
+&gt;           assert process.wait_for('BROKER_SUBSCRIPTIONS_READY', 20), process.observations
+E           AssertionError: ('CONTAINMENT_ESTABLISHED', 'F03_ADMITTED')
+E           assert False
+E            +  where False = wait_for('BROKER_SUBSCRIPTIONS_READY', 20)
+E            +    where wait_for = &lt;iot.f04_gateway_supervision.GatewayProcess object at 0x7f6e35070740&gt;.wait_for
+
+tests/test_f04_d50_actual_review.py:390: AssertionError</failure></testcase><testcase classname="tests.test_f04_d50_actual_review" name="test_d51_actual_confirmed_lifecycle_review_and_external_signature" time="2.121"><failure message="AssertionError: ('CONTAINMENT_ESTABLISHED', 'F03_ADMITTED')&#10;assert False&#10; +  where False = wait_for('BROKER_SUBSCRIPTIONS_READY', 20)&#10; +    where wait_for = &lt;iot.f04_gateway_supervision.GatewayProcess object at 0x7f6e350180b0&gt;.wait_for">tmp_path = PosixPath('/tmp/pytest-of-user/pytest-148/test_d51_actual_confirmed_life0')
+f04_plugin_path = '/tmp/f04plugin-s14/f04_identity_forward.so'
+
+    def test_d51_actual_confirmed_lifecycle_review_and_external_signature(tmp_path, f04_plugin_path):
+        assert f04_plugin_path is not None
+        h = BrokerHarness(
+            directory=tmp_path / 'broker', devices=[('d1', 'device-one')],
+            mosquitto=os.environ.get('F04_MOSQUITTO'),
+            node_for=lambda device: NODE, plugin=f04_plugin_path,
+            source_patterns=('agrisense/up/+', 'agrisense/down/+'),
+            device_trusted_downlinks=True,
+        )
+        run = h.start()
+        process = None
+        try:
+            world = _build_confirmed_world(tmp_path, run)
+            config = _base_gateway_config(world['f02_root'], run, world['owner_path'])
+            private_key, public_key = _ephemeral_ed25519()
+            binding = SupervisedRecoveryBinding(
+                assignment=world['assignment'], gateway_config=config,
+                review_public_key=public_key,
+                external_artifacts=_ext_artifacts(world['device_path'], world['auth']['resource_key']),
+            )
+            process = binding.start()
+&gt;           assert process.wait_for('BROKER_SUBSCRIPTIONS_READY', 20), process.observations
+E           AssertionError: ('CONTAINMENT_ESTABLISHED', 'F03_ADMITTED')
+E           assert False
+E            +  where False = wait_for('BROKER_SUBSCRIPTIONS_READY', 20)
+E            +    where wait_for = &lt;iot.f04_gateway_supervision.GatewayProcess object at 0x7f6e350180b0&gt;.wait_for
+
+tests/test_f04_d50_actual_review.py:618: AssertionError</failure></testcase><testcase classname="tests.test_f04_d50_actual_review" name="test_d51_causal_negative_wrong_and_spoofed_factory_store[test_f04_d50_actual_review:wrong_owner_domains]" time="1.886" /><testcase classname="tests.test_f04_d50_actual_review" name="test_d51_causal_negative_wrong_and_spoofed_factory_store[test_f04_d50_actual_review:spoofed_owner_domains]" time="1.725" /><testcase classname="tests.test_f04_d50_actual_review" name="test_d51_causal_negative_provenance_accounting_external_and_unsupported_domain" time="2.384"><failure message="AssertionError: ('CONTAINMENT_ESTABLISHED', 'F03_ADMITTED')&#10;assert False&#10; +  where False = wait_for('BROKER_SUBSCRIPTIONS_READY', 20)&#10; +    where wait_for = &lt;iot.f04_gateway_supervision.GatewayProcess object at 0x7f6e354191f0&gt;.wait_for">tmp_path = PosixPath('/tmp/pytest-of-user/pytest-148/test_d51_causal_negative_prove0')
+f04_plugin_path = '/tmp/f04plugin-s14/f04_identity_forward.so'
+
+    def test_d51_causal_negative_provenance_accounting_external_and_unsupported_domain(tmp_path, f04_plugin_path):
+        assert f04_plugin_path is not None
+        h = BrokerHarness(
+            directory=tmp_path / 'broker', devices=[('d1', 'device-one')],
+            mosquitto=os.environ.get('F04_MOSQUITTO'),
+            node_for=lambda device: NODE, plugin=f04_plugin_path,
+            source_patterns=('agrisense/up/+', 'agrisense/down/+'),
+            device_trusted_downlinks=True,
+        )
+        run = h.start()
+        process = None
+        try:
+            world = _build_confirmed_world(tmp_path, run)
+            config = _base_gateway_config(world['f02_root'], run, world['owner_path'])
+            private_key, public_key = _ephemeral_ed25519()
+            binding = SupervisedRecoveryBinding(
+                assignment=world['assignment'], gateway_config=config,
+                review_public_key=public_key,
+                external_artifacts=_ext_artifacts(world['device_path'], world['auth']['resource_key']),
+            )
+            process = binding.start()
+&gt;           assert process.wait_for('BROKER_SUBSCRIPTIONS_READY', 20), process.observations
+E           AssertionError: ('CONTAINMENT_ESTABLISHED', 'F03_ADMITTED')
+E           assert False
+E            +  where False = wait_for('BROKER_SUBSCRIPTIONS_READY', 20)
+E            +    where wait_for = &lt;iot.f04_gateway_supervision.GatewayProcess object at 0x7f6e354191f0&gt;.wait_for
+
+tests/test_f04_d50_actual_review.py:746: AssertionError</failure></testcase><testcase classname="tests.test_f04_d52_durable_coupled_recovery" name="test_d52_positive_coupled_recovery_restart_and_audit_chain" time="1.496"><failure message="AssertionError: ('CONTAINMENT_ESTABLISHED', 'F03_ADMITTED')&#10;assert False&#10; +  where False = wait_for('BROKER_SUBSCRIPTIONS_READY', 20)&#10; +    where wait_for = &lt;iot.f04_gateway_supervision.GatewayProcess object at 0x7f6e350b3c50&gt;.wait_for">tmp_path = PosixPath('/tmp/pytest-of-user/pytest-148/test_d52_positive_coupled_reco0')
+f04_plugin_path = '/tmp/f04plugin-s14/f04_identity_forward.so'
+
+    def test_d52_positive_coupled_recovery_restart_and_audit_chain(tmp_path, f04_plugin_path):
+        assert f04_plugin_path is not None
+&gt;       w = _setup_interrupted_world(
+            tmp_path, f04_plugin_path,
+            include_confirmed_history=False,
+            client_id='d52-supervised-initial',
+            stop_broker_after_kill=False,
+        )
+
+tests/test_f04_d52_durable_coupled_recovery.py:312: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-148/test_d52_positive_coupled_reco0')
+f04_plugin_path = '/tmp/f04plugin-s14/f04_identity_forward.so'
+include_confirmed_history = False, client_id = 'd52-supervised-initial'
+stop_broker_after_kill = False
+
+    def _setup_interrupted_world(tmp_path: Path, f04_plugin_path: Path, *,
+                                 include_confirmed_history: bool = False,
+                                 client_id: str = 'd52-supervised-initial',
+                                 stop_broker_after_kill: bool = False):
+        """Build real F02/F03/Owner/Device state, dispatch via supervised gateway, SIGKILL."""
+        h = BrokerHarness(
+            directory=tmp_path / 'broker', devices=[('d1', 'device-one')],
+            mosquitto=os.environ.get('F04_MOSQUITTO'),
+            node_for=lambda device: NODE, plugin=f04_plugin_path,
+            source_patterns=('agrisense/up/+', 'agrisense/down/+'),
+            device_trusted_downlinks=True,
+        )
+        run = h.start()
+        process = None
+        device = None
+        protection = None
+        clock = lambda: datetime.now(timezone.utc)
+    
+        try:
+            if include_confirmed_history:
+                prior = _build_confirmed_world(tmp_path, run)
+                assignment = prior['assignment']
+                root = prior['f02_root']
+                owner_path = prior['owner_path']
+                device_path = prior['device_path']
+                pump = prior['pump']
+                confirmed_op_id = prior['auth']['operation_id']
+                # Enqueue a second unresolved RUN operation onto the same populated stores.
+                with admit_owned(assignment) as ledger:
+                    auth = _prepare(ledger, pump, 'd52-unresolved-run', now=_iso(clock()))
+                    verifier = L.verifier_for(run, clock, device_id='dev-1', credential_id='cred-1')
+                    prep_transport = L.transport(run, clock, verifier, client_id='d52-prep-2')
+                    domains = domains_for(pump_domain(service=pump, farm='farm-1', plot='plot-1',
+                                                      water_source=_fresh_tank))
+                    with SimulationExecutor(root, environment=L.BROKER_ENV, capacity=8) as executor:
+                        gw = L.integrated_gateway(
+                            executor=executor, environment=L.BROKER_ENV, transport=prep_transport,
+                            clock=clock, ledger_conn=ledger, enforce_preflight=False,
+                            domain_domains=domains,
+                        )
+                        command = gw.issue_command(
+                            submission=_submission(auth, request_id='d52-unresolved-run',
+                                                   expires_at=_iso(clock() + timedelta(hours=1)))
+                        ).command
+                    prep_transport.close()
+                node = MainNodeSimulator(NODE, 'b1', 's1', binding_revision=1)
+                receiver = DurablePumpReceiver(path=device_path, node=node,
+                                               resource_key=auth['resource_key'], create=False)
+            else:
+                confirmed_op_id = None
+                ledger = L.admitted_ledger(tmp_path, name='ledger')
+                record_f03_authority(ledger, device_id='dev-1')
+                pump = _pump_service(tmp_path, name='owner.sqlite')
+                owner_path = tmp_path / 'owner.sqlite'
+                auth = _prepare(ledger, pump, 'd52-unresolved-run', now=_iso(clock()))
+                root = L.provision(tmp_path, name='f02')
+                L.open_session(root)
+                verifier = L.verifier_for(run, clock, device_id='dev-1', credential_id='cred-1')
+                prep_transport = L.transport(run, clock, verifier, client_id='d52-prep')
+                domains = domains_for(pump_domain(service=pump, farm='farm-1', plot='plot-1',
+                                                  water_source=_fresh_tank))
+                with SimulationExecutor(root, environment=L.BROKER_ENV, capacity=8) as executor:
+                    gw = L.integrated_gateway(
+                        executor=executor, environment=L.BROKER_ENV, transport=prep_transport,
+                        clock=clock, ledger_conn=ledger, enforce_preflight=False,
+                        domain_domains=domains,
+                    )
+                    command = gw.issue_command(
+                        submission=_submission(auth, request_id='d52-unresolved-run',
+                                               expires_at=_iso(clock() + timedelta(hours=1)))
+                    ).command
+                prep_transport.close()
+                assignment = ledger.assignment
+                ledger.close()
+                node = MainNodeSimulator(NODE, 'b1', 's1', binding_revision=1)
+                device_path = tmp_path / 'device.sqlite'
+                receiver = DurablePumpReceiver(path=device_path, node=node,
+                                               resource_key=auth['resource_key'], create=True)
+    
+            # Ensure F02 WAL is active with a real committed WAL frame when gateway opens &amp; gets killed:
+            # also create a real pre-existing F02 registry tenant inside ManagedSimulation earlier?
+            # Even better: when GatewayProcess runs SimulationExecutor, ManagedSimulation opens WAL mode;
+            # we verify WAL existence &amp; full checkpointing below.
+            protection = SimulationProtectionLoop(receiver=receiver, node=node, clock=clock).start()
+            device = DeviceMqttReceiver(
+                node=node, receiver=receiver, host=run.host, port=run.port, supervisor=protection,
+                ca_cert=run.ca_cert, certfile=run.device_certs['d1'], keyfile=run.device_keys['d1'],
+                gateway_principal='f04-gateway', clock=clock,
+            )
+            device.start()
+    
+            marker = tmp_path / 'published'
+            config = _base_gateway_config(
+                root, run, owner_path,
+                domain_factory='test_f04_d52_durable_coupled_recovery:stall_on_publish_domains',
+                extra_domain_config={'stall_marker': str(marker), 'stall_after_publish': 1},
+            )
+            config['broker']['client_id'] = client_id
+            private_key, public_key = _ephemeral_ed25519()
+            binding = SupervisedRecoveryBinding(
+                assignment=assignment,
+                gateway_config=config,
+                review_public_key=public_key,
+                external_artifacts=_ext_artifacts(device_path, auth['resource_key']),
+            )
+            process = binding.start()
+&gt;           assert process.wait_for('BROKER_SUBSCRIPTIONS_READY', 20), process.observations
+E           AssertionError: ('CONTAINMENT_ESTABLISHED', 'F03_ADMITTED')
+E           assert False
+E            +  where False = wait_for('BROKER_SUBSCRIPTIONS_READY', 20)
+E            +    where wait_for = &lt;iot.f04_gateway_supervision.GatewayProcess object at 0x7f6e350b3c50&gt;.wait_for
+
+tests/test_f04_d52_durable_coupled_recovery.py:222: AssertionError</failure></testcase><testcase classname="tests.test_f04_d52_durable_coupled_recovery" name="test_d52_negative_controls_expiration_and_concurrent_writer_exclusion" time="1.786"><failure message="AssertionError: ('CONTAINMENT_ESTABLISHED', 'F03_ADMITTED')&#10;assert False&#10; +  where False = wait_for('BROKER_SUBSCRIPTIONS_READY', 20)&#10; +    where wait_for = &lt;iot.f04_gateway_supervision.GatewayProcess object at 0x7f6e35072ff0&gt;.wait_for">tmp_path = PosixPath('/tmp/pytest-of-user/pytest-148/test_d52_negative_controls_exp0')
+f04_plugin_path = '/tmp/f04plugin-s14/f04_identity_forward.so'
+
+    def test_d52_negative_controls_expiration_and_concurrent_writer_exclusion(tmp_path, f04_plugin_path):
+        assert f04_plugin_path is not None
+&gt;       w = _setup_interrupted_world(
+            tmp_path, f04_plugin_path,
+            include_confirmed_history=False,
+            client_id='d52-neg-initial',
+            stop_broker_after_kill=True,
+        )
+
+tests/test_f04_d52_durable_coupled_recovery.py:614: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-148/test_d52_negative_controls_exp0')
+f04_plugin_path = '/tmp/f04plugin-s14/f04_identity_forward.so'
+include_confirmed_history = False, client_id = 'd52-neg-initial'
+stop_broker_after_kill = True
+
+    def _setup_interrupted_world(tmp_path: Path, f04_plugin_path: Path, *,
+                                 include_confirmed_history: bool = False,
+                                 client_id: str = 'd52-supervised-initial',
+                                 stop_broker_after_kill: bool = False):
+        """Build real F02/F03/Owner/Device state, dispatch via supervised gateway, SIGKILL."""
+        h = BrokerHarness(
+            directory=tmp_path / 'broker', devices=[('d1', 'device-one')],
+            mosquitto=os.environ.get('F04_MOSQUITTO'),
+            node_for=lambda device: NODE, plugin=f04_plugin_path,
+            source_patterns=('agrisense/up/+', 'agrisense/down/+'),
+            device_trusted_downlinks=True,
+        )
+        run = h.start()
+        process = None
+        device = None
+        protection = None
+        clock = lambda: datetime.now(timezone.utc)
+    
+        try:
+            if include_confirmed_history:
+                prior = _build_confirmed_world(tmp_path, run)
+                assignment = prior['assignment']
+                root = prior['f02_root']
+                owner_path = prior['owner_path']
+                device_path = prior['device_path']
+                pump = prior['pump']
+                confirmed_op_id = prior['auth']['operation_id']
+                # Enqueue a second unresolved RUN operation onto the same populated stores.
+                with admit_owned(assignment) as ledger:
+                    auth = _prepare(ledger, pump, 'd52-unresolved-run', now=_iso(clock()))
+                    verifier = L.verifier_for(run, clock, device_id='dev-1', credential_id='cred-1')
+                    prep_transport = L.transport(run, clock, verifier, client_id='d52-prep-2')
+                    domains = domains_for(pump_domain(service=pump, farm='farm-1', plot='plot-1',
+                                                      water_source=_fresh_tank))
+                    with SimulationExecutor(root, environment=L.BROKER_ENV, capacity=8) as executor:
+                        gw = L.integrated_gateway(
+                            executor=executor, environment=L.BROKER_ENV, transport=prep_transport,
+                            clock=clock, ledger_conn=ledger, enforce_preflight=False,
+                            domain_domains=domains,
+                        )
+                        command = gw.issue_command(
+                            submission=_submission(auth, request_id='d52-unresolved-run',
+                                                   expires_at=_iso(clock() + timedelta(hours=1)))
+                        ).command
+                    prep_transport.close()
+                node = MainNodeSimulator(NODE, 'b1', 's1', binding_revision=1)
+                receiver = DurablePumpReceiver(path=device_path, node=node,
+                                               resource_key=auth['resource_key'], create=False)
+            else:
+                confirmed_op_id = None
+                ledger = L.admitted_ledger(tmp_path, name='ledger')
+                record_f03_authority(ledger, device_id='dev-1')
+                pump = _pump_service(tmp_path, name='owner.sqlite')
+                owner_path = tmp_path / 'owner.sqlite'
+                auth = _prepare(ledger, pump, 'd52-unresolved-run', now=_iso(clock()))
+                root = L.provision(tmp_path, name='f02')
+                L.open_session(root)
+                verifier = L.verifier_for(run, clock, device_id='dev-1', credential_id='cred-1')
+                prep_transport = L.transport(run, clock, verifier, client_id='d52-prep')
+                domains = domains_for(pump_domain(service=pump, farm='farm-1', plot='plot-1',
+                                                  water_source=_fresh_tank))
+                with SimulationExecutor(root, environment=L.BROKER_ENV, capacity=8) as executor:
+                    gw = L.integrated_gateway(
+                        executor=executor, environment=L.BROKER_ENV, transport=prep_transport,
+                        clock=clock, ledger_conn=ledger, enforce_preflight=False,
+                        domain_domains=domains,
+                    )
+                    command = gw.issue_command(
+                        submission=_submission(auth, request_id='d52-unresolved-run',
+                                               expires_at=_iso(clock() + timedelta(hours=1)))
+                    ).command
+                prep_transport.close()
+                assignment = ledger.assignment
+                ledger.close()
+                node = MainNodeSimulator(NODE, 'b1', 's1', binding_revision=1)
+                device_path = tmp_path / 'device.sqlite'
+                receiver = DurablePumpReceiver(path=device_path, node=node,
+                                               resource_key=auth['resource_key'], create=True)
+    
+            # Ensure F02 WAL is active with a real committed WAL frame when gateway opens &amp; gets killed:
+            # also create a real pre-existing F02 registry tenant inside ManagedSimulation earlier?
+            # Even better: when GatewayProcess runs SimulationExecutor, ManagedSimulation opens WAL mode;
+            # we verify WAL existence &amp; full checkpointing below.
+            protection = SimulationProtectionLoop(receiver=receiver, node=node, clock=clock).start()
+            device = DeviceMqttReceiver(
+                node=node, receiver=receiver, host=run.host, port=run.port, supervisor=protection,
+                ca_cert=run.ca_cert, certfile=run.device_certs['d1'], keyfile=run.device_keys['d1'],
+                gateway_principal='f04-gateway', clock=clock,
+            )
+            device.start()
+    
+            marker = tmp_path / 'published'
+            config = _base_gateway_config(
+                root, run, owner_path,
+                domain_factory='test_f04_d52_durable_coupled_recovery:stall_on_publish_domains',
+                extra_domain_config={'stall_marker': str(marker), 'stall_after_publish': 1},
+            )
+            config['broker']['client_id'] = client_id
+            private_key, public_key = _ephemeral_ed25519()
+            binding = SupervisedRecoveryBinding(
+                assignment=assignment,
+                gateway_config=config,
+                review_public_key=public_key,
+                external_artifacts=_ext_artifacts(device_path, auth['resource_key']),
+            )
+            process = binding.start()
+&gt;           assert process.wait_for('BROKER_SUBSCRIPTIONS_READY', 20), process.observations
+E           AssertionError: ('CONTAINMENT_ESTABLISHED', 'F03_ADMITTED')
+E           assert False
+E            +  where False = wait_for('BROKER_SUBSCRIPTIONS_READY', 20)
+E            +    where wait_for = &lt;iot.f04_gateway_supervision.GatewayProcess object at 0x7f6e35072ff0&gt;.wait_for
+
+tests/test_f04_d52_durable_coupled_recovery.py:222: AssertionError</failure></testcase><testcase classname="tests.test_f04_d52_durable_coupled_recovery" name="test_d52_sigkill_interruption_at_durable_boundary[after_intent-False]" time="1.496"><failure message="AssertionError: ('CONTAINMENT_ESTABLISHED', 'F03_ADMITTED')&#10;assert False&#10; +  where False = wait_for('BROKER_SUBSCRIPTIONS_READY', 20)&#10; +    where wait_for = &lt;iot.f04_gateway_supervision.GatewayProcess object at 0x7f6e3591d0a0&gt;.wait_for">tmp_path = PosixPath('/tmp/pytest-of-user/pytest-148/test_d52_sigkill_interruption_0')
+f04_plugin_path = '/tmp/f04plugin-s14/f04_identity_forward.so'
+boundary = 'after_intent', expect_admitted = False
+
+    @pytest.mark.parametrize('boundary,expect_admitted', [
+        ('after_intent', False),
+        ('after_f03_guard', False),
+        ('after_both_guards', False),
+        ('after_f02_baseline', False),
+        ('after_f03_baseline', False),
+        ('before_final_completion', False),
+        ('after_completion', True),
+    ])
+    def test_d52_sigkill_interruption_at_durable_boundary(tmp_path, f04_plugin_path,
+                                                          boundary, expect_admitted):
+        assert f04_plugin_path is not None
+        # Stop broker/device/protection cleanly BEFORE os.fork() so parent is strictly single-threaded.
+&gt;       w = _setup_interrupted_world(
+            tmp_path, f04_plugin_path,
+            include_confirmed_history=False,
+            client_id=f'd52-kill-{boundary}',
+            stop_broker_after_kill=True,
+        )
+
+tests/test_f04_d52_durable_coupled_recovery.py:881: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-148/test_d52_sigkill_interruption_0')
+f04_plugin_path = '/tmp/f04plugin-s14/f04_identity_forward.so'
+include_confirmed_history = False, client_id = 'd52-kill-after_intent'
+stop_broker_after_kill = True
+
+    def _setup_interrupted_world(tmp_path: Path, f04_plugin_path: Path, *,
+                                 include_confirmed_history: bool = False,
+                                 client_id: str = 'd52-supervised-initial',
+                                 stop_broker_after_kill: bool = False):
+        """Build real F02/F03/Owner/Device state, dispatch via supervised gateway, SIGKILL."""
+        h = BrokerHarness(
+            directory=tmp_path / 'broker', devices=[('d1', 'device-one')],
+            mosquitto=os.environ.get('F04_MOSQUITTO'),
+            node_for=lambda device: NODE, plugin=f04_plugin_path,
+            source_patterns=('agrisense/up/+', 'agrisense/down/+'),
+            device_trusted_downlinks=True,
+        )
+        run = h.start()
+        process = None
+        device = None
+        protection = None
+        clock = lambda: datetime.now(timezone.utc)
+    
+        try:
+            if include_confirmed_history:
+                prior = _build_confirmed_world(tmp_path, run)
+                assignment = prior['assignment']
+                root = prior['f02_root']
+                owner_path = prior['owner_path']
+                device_path = prior['device_path']
+                pump = prior['pump']
+                confirmed_op_id = prior['auth']['operation_id']
+                # Enqueue a second unresolved RUN operation onto the same populated stores.
+                with admit_owned(assignment) as ledger:
+                    auth = _prepare(ledger, pump, 'd52-unresolved-run', now=_iso(clock()))
+                    verifier = L.verifier_for(run, clock, device_id='dev-1', credential_id='cred-1')
+                    prep_transport = L.transport(run, clock, verifier, client_id='d52-prep-2')
+                    domains = domains_for(pump_domain(service=pump, farm='farm-1', plot='plot-1',
+                                                      water_source=_fresh_tank))
+                    with SimulationExecutor(root, environment=L.BROKER_ENV, capacity=8) as executor:
+                        gw = L.integrated_gateway(
+                            executor=executor, environment=L.BROKER_ENV, transport=prep_transport,
+                            clock=clock, ledger_conn=ledger, enforce_preflight=False,
+                            domain_domains=domains,
+                        )
+                        command = gw.issue_command(
+                            submission=_submission(auth, request_id='d52-unresolved-run',
+                                                   expires_at=_iso(clock() + timedelta(hours=1)))
+                        ).command
+                    prep_transport.close()
+                node = MainNodeSimulator(NODE, 'b1', 's1', binding_revision=1)
+                receiver = DurablePumpReceiver(path=device_path, node=node,
+                                               resource_key=auth['resource_key'], create=False)
+            else:
+                confirmed_op_id = None
+                ledger = L.admitted_ledger(tmp_path, name='ledger')
+                record_f03_authority(ledger, device_id='dev-1')
+                pump = _pump_service(tmp_path, name='owner.sqlite')
+                owner_path = tmp_path / 'owner.sqlite'
+                auth = _prepare(ledger, pump, 'd52-unresolved-run', now=_iso(clock()))
+                root = L.provision(tmp_path, name='f02')
+                L.open_session(root)
+                verifier = L.verifier_for(run, clock, device_id='dev-1', credential_id='cred-1')
+                prep_transport = L.transport(run, clock, verifier, client_id='d52-prep')
+                domains = domains_for(pump_domain(service=pump, farm='farm-1', plot='plot-1',
+                                                  water_source=_fresh_tank))
+                with SimulationExecutor(root, environment=L.BROKER_ENV, capacity=8) as executor:
+                    gw = L.integrated_gateway(
+                        executor=executor, environment=L.BROKER_ENV, transport=prep_transport,
+                        clock=clock, ledger_conn=ledger, enforce_preflight=False,
+                        domain_domains=domains,
+                    )
+                    command = gw.issue_command(
+                        submission=_submission(auth, request_id='d52-unresolved-run',
+                                               expires_at=_iso(clock() + timedelta(hours=1)))
+                    ).command
+                prep_transport.close()
+                assignment = ledger.assignment
+                ledger.close()
+                node = MainNodeSimulator(NODE, 'b1', 's1', binding_revision=1)
+                device_path = tmp_path / 'device.sqlite'
+                receiver = DurablePumpReceiver(path=device_path, node=node,
+                                               resource_key=auth['resource_key'], create=True)
+    
+            # Ensure F02 WAL is active with a real committed WAL frame when gateway opens &amp; gets killed:
+            # also create a real pre-existing F02 registry tenant inside ManagedSimulation earlier?
+            # Even better: when GatewayProcess runs SimulationExecutor, ManagedSimulation opens WAL mode;
+            # we verify WAL existence &amp; full checkpointing below.
+            protection = SimulationProtectionLoop(receiver=receiver, node=node, clock=clock).start()
+            device = DeviceMqttReceiver(
+                node=node, receiver=receiver, host=run.host, port=run.port, supervisor=protection,
+                ca_cert=run.ca_cert, certfile=run.device_certs['d1'], keyfile=run.device_keys['d1'],
+                gateway_principal='f04-gateway', clock=clock,
+            )
+            device.start()
+    
+            marker = tmp_path / 'published'
+            config = _base_gateway_config(
+                root, run, owner_path,
+                domain_factory='test_f04_d52_durable_coupled_recovery:stall_on_publish_domains',
+                extra_domain_config={'stall_marker': str(marker), 'stall_after_publish': 1},
+            )
+            config['broker']['client_id'] = client_id
+            private_key, public_key = _ephemeral_ed25519()
+            binding = SupervisedRecoveryBinding(
+                assignment=assignment,
+                gateway_config=config,
+                review_public_key=public_key,
+                external_artifacts=_ext_artifacts(device_path, auth['resource_key']),
+            )
+            process = binding.start()
+&gt;           assert process.wait_for('BROKER_SUBSCRIPTIONS_READY', 20), process.observations
+E           AssertionError: ('CONTAINMENT_ESTABLISHED', 'F03_ADMITTED')
+E           assert False
+E            +  where False = wait_for('BROKER_SUBSCRIPTIONS_READY', 20)
+E            +    where wait_for = &lt;iot.f04_gateway_supervision.GatewayProcess object at 0x7f6e3591d0a0&gt;.wait_for
+
+tests/test_f04_d52_durable_coupled_recovery.py:222: AssertionError</failure></testcase><testcase classname="tests.test_f04_d52_durable_coupled_recovery" name="test_d52_sigkill_interruption_at_durable_boundary[after_f03_guard-False]" time="1.457"><failure message="AssertionError: ('CONTAINMENT_ESTABLISHED', 'F03_ADMITTED')&#10;assert False&#10; +  where False = wait_for('BROKER_SUBSCRIPTIONS_READY', 20)&#10; +    where wait_for = &lt;iot.f04_gateway_supervision.GatewayProcess object at 0x7f6e350fb590&gt;.wait_for">tmp_path = PosixPath('/tmp/pytest-of-user/pytest-148/test_d52_sigkill_interruption_1')
+f04_plugin_path = '/tmp/f04plugin-s14/f04_identity_forward.so'
+boundary = 'after_f03_guard', expect_admitted = False
+
+    @pytest.mark.parametrize('boundary,expect_admitted', [
+        ('after_intent', False),
+        ('after_f03_guard', False),
+        ('after_both_guards', False),
+        ('after_f02_baseline', False),
+        ('after_f03_baseline', False),
+        ('before_final_completion', False),
+        ('after_completion', True),
+    ])
+    def test_d52_sigkill_interruption_at_durable_boundary(tmp_path, f04_plugin_path,
+                                                          boundary, expect_admitted):
+        assert f04_plugin_path is not None
+        # Stop broker/device/protection cleanly BEFORE os.fork() so parent is strictly single-threaded.
+&gt;       w = _setup_interrupted_world(
+            tmp_path, f04_plugin_path,
+            include_confirmed_history=False,
+            client_id=f'd52-kill-{boundary}',
+            stop_broker_after_kill=True,
+        )
+
+tests/test_f04_d52_durable_coupled_recovery.py:881: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-148/test_d52_sigkill_interruption_1')
+f04_plugin_path = '/tmp/f04plugin-s14/f04_identity_forward.so'
+include_confirmed_history = False, client_id = 'd52-kill-after_f03_guard'
+stop_broker_after_kill = True
+
+    def _setup_interrupted_world(tmp_path: Path, f04_plugin_path: Path, *,
+                                 include_confirmed_history: bool = False,
+                                 client_id: str = 'd52-supervised-initial',
+                                 stop_broker_after_kill: bool = False):
+        """Build real F02/F03/Owner/Device state, dispatch via supervised gateway, SIGKILL."""
+        h = BrokerHarness(
+            directory=tmp_path / 'broker', devices=[('d1', 'device-one')],
+            mosquitto=os.environ.get('F04_MOSQUITTO'),
+            node_for=lambda device: NODE, plugin=f04_plugin_path,
+            source_patterns=('agrisense/up/+', 'agrisense/down/+'),
+            device_trusted_downlinks=True,
+        )
+        run = h.start()
+        process = None
+        device = None
+        protection = None
+        clock = lambda: datetime.now(timezone.utc)
+    
+        try:
+            if include_confirmed_history:
+                prior = _build_confirmed_world(tmp_path, run)
+                assignment = prior['assignment']
+                root = prior['f02_root']
+                owner_path = prior['owner_path']
+                device_path = prior['device_path']
+                pump = prior['pump']
+                confirmed_op_id = prior['auth']['operation_id']
+                # Enqueue a second unresolved RUN operation onto the same populated stores.
+                with admit_owned(assignment) as ledger:
+                    auth = _prepare(ledger, pump, 'd52-unresolved-run', now=_iso(clock()))
+                    verifier = L.verifier_for(run, clock, device_id='dev-1', credential_id='cred-1')
+                    prep_transport = L.transport(run, clock, verifier, client_id='d52-prep-2')
+                    domains = domains_for(pump_domain(service=pump, farm='farm-1', plot='plot-1',
+                                                      water_source=_fresh_tank))
+                    with SimulationExecutor(root, environment=L.BROKER_ENV, capacity=8) as executor:
+                        gw = L.integrated_gateway(
+                            executor=executor, environment=L.BROKER_ENV, transport=prep_transport,
+                            clock=clock, ledger_conn=ledger, enforce_preflight=False,
+                            domain_domains=domains,
+                        )
+                        command = gw.issue_command(
+                            submission=_submission(auth, request_id='d52-unresolved-run',
+                                                   expires_at=_iso(clock() + timedelta(hours=1)))
+                        ).command
+                    prep_transport.close()
+                node = MainNodeSimulator(NODE, 'b1', 's1', binding_revision=1)
+                receiver = DurablePumpReceiver(path=device_path, node=node,
+                                               resource_key=auth['resource_key'], create=False)
+            else:
+                confirmed_op_id = None
+                ledger = L.admitted_ledger(tmp_path, name='ledger')
+                record_f03_authority(ledger, device_id='dev-1')
+                pump = _pump_service(tmp_path, name='owner.sqlite')
+                owner_path = tmp_path / 'owner.sqlite'
+                auth = _prepare(ledger, pump, 'd52-unresolved-run', now=_iso(clock()))
+                root = L.provision(tmp_path, name='f02')
+                L.open_session(root)
+                verifier = L.verifier_for(run, clock, device_id='dev-1', credential_id='cred-1')
+                prep_transport = L.transport(run, clock, verifier, client_id='d52-prep')
+                domains = domains_for(pump_domain(service=pump, farm='farm-1', plot='plot-1',
+                                                  water_source=_fresh_tank))
+                with SimulationExecutor(root, environment=L.BROKER_ENV, capacity=8) as executor:
+                    gw = L.integrated_gateway(
+                        executor=executor, environment=L.BROKER_ENV, transport=prep_transport,
+                        clock=clock, ledger_conn=ledger, enforce_preflight=False,
+                        domain_domains=domains,
+                    )
+                    command = gw.issue_command(
+                        submission=_submission(auth, request_id='d52-unresolved-run',
+                                               expires_at=_iso(clock() + timedelta(hours=1)))
+                    ).command
+                prep_transport.close()
+                assignment = ledger.assignment
+                ledger.close()
+                node = MainNodeSimulator(NODE, 'b1', 's1', binding_revision=1)
+                device_path = tmp_path / 'device.sqlite'
+                receiver = DurablePumpReceiver(path=device_path, node=node,
+                                               resource_key=auth['resource_key'], create=True)
+    
+            # Ensure F02 WAL is active with a real committed WAL frame when gateway opens &amp; gets killed:
+            # also create a real pre-existing F02 registry tenant inside ManagedSimulation earlier?
+            # Even better: when GatewayProcess runs SimulationExecutor, ManagedSimulation opens WAL mode;
+            # we verify WAL existence &amp; full checkpointing below.
+            protection = SimulationProtectionLoop(receiver=receiver, node=node, clock=clock).start()
+            device = DeviceMqttReceiver(
+                node=node, receiver=receiver, host=run.host, port=run.port, supervisor=protection,
+                ca_cert=run.ca_cert, certfile=run.device_certs['d1'], keyfile=run.device_keys['d1'],
+                gateway_principal='f04-gateway', clock=clock,
+            )
+            device.start()
+    
+            marker = tmp_path / 'published'
+            config = _base_gateway_config(
+                root, run, owner_path,
+                domain_factory='test_f04_d52_durable_coupled_recovery:stall_on_publish_domains',
+                extra_domain_config={'stall_marker': str(marker), 'stall_after_publish': 1},
+            )
+            config['broker']['client_id'] = client_id
+            private_key, public_key = _ephemeral_ed25519()
+            binding = SupervisedRecoveryBinding(
+                assignment=assignment,
+                gateway_config=config,
+                review_public_key=public_key,
+                external_artifacts=_ext_artifacts(device_path, auth['resource_key']),
+            )
+            process = binding.start()
+&gt;           assert process.wait_for('BROKER_SUBSCRIPTIONS_READY', 20), process.observations
+E           AssertionError: ('CONTAINMENT_ESTABLISHED', 'F03_ADMITTED')
+E           assert False
+E            +  where False = wait_for('BROKER_SUBSCRIPTIONS_READY', 20)
+E            +    where wait_for = &lt;iot.f04_gateway_supervision.GatewayProcess object at 0x7f6e350fb590&gt;.wait_for
+
+tests/test_f04_d52_durable_coupled_recovery.py:222: AssertionError</failure></testcase><testcase classname="tests.test_f04_d52_durable_coupled_recovery" name="test_d52_sigkill_interruption_at_durable_boundary[after_both_guards-False]" time="1.393"><failure message="AssertionError: ('CONTAINMENT_ESTABLISHED', 'F03_ADMITTED')&#10;assert False&#10; +  where False = wait_for('BROKER_SUBSCRIPTIONS_READY', 20)&#10; +    where wait_for = &lt;iot.f04_gateway_supervision.GatewayProcess object at 0x7f6e350bc290&gt;.wait_for">tmp_path = PosixPath('/tmp/pytest-of-user/pytest-148/test_d52_sigkill_interruption_2')
+f04_plugin_path = '/tmp/f04plugin-s14/f04_identity_forward.so'
+boundary = 'after_both_guards', expect_admitted = False
+
+    @pytest.mark.parametrize('boundary,expect_admitted', [
+        ('after_intent', False),
+        ('after_f03_guard', False),
+        ('after_both_guards', False),
+        ('after_f02_baseline', False),
+        ('after_f03_baseline', False),
+        ('before_final_completion', False),
+        ('after_completion', True),
+    ])
+    def test_d52_sigkill_interruption_at_durable_boundary(tmp_path, f04_plugin_path,
+                                                          boundary, expect_admitted):
+        assert f04_plugin_path is not None
+        # Stop broker/device/protection cleanly BEFORE os.fork() so parent is strictly single-threaded.
+&gt;       w = _setup_interrupted_world(
+            tmp_path, f04_plugin_path,
+            include_confirmed_history=False,
+            client_id=f'd52-kill-{boundary}',
+            stop_broker_after_kill=True,
+        )
+
+tests/test_f04_d52_durable_coupled_recovery.py:881: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-148/test_d52_sigkill_interruption_2')
+f04_plugin_path = '/tmp/f04plugin-s14/f04_identity_forward.so'
+include_confirmed_history = False, client_id = 'd52-kill-after_both_guards'
+stop_broker_after_kill = True
+
+    def _setup_interrupted_world(tmp_path: Path, f04_plugin_path: Path, *,
+                                 include_confirmed_history: bool = False,
+                                 client_id: str = 'd52-supervised-initial',
+                                 stop_broker_after_kill: bool = False):
+        """Build real F02/F03/Owner/Device state, dispatch via supervised gateway, SIGKILL."""
+        h = BrokerHarness(
+            directory=tmp_path / 'broker', devices=[('d1', 'device-one')],
+            mosquitto=os.environ.get('F04_MOSQUITTO'),
+            node_for=lambda device: NODE, plugin=f04_plugin_path,
+            source_patterns=('agrisense/up/+', 'agrisense/down/+'),
+            device_trusted_downlinks=True,
+        )
+        run = h.start()
+        process = None
+        device = None
+        protection = None
+        clock = lambda: datetime.now(timezone.utc)
+    
+        try:
+            if include_confirmed_history:
+                prior = _build_confirmed_world(tmp_path, run)
+                assignment = prior['assignment']
+                root = prior['f02_root']
+                owner_path = prior['owner_path']
+                device_path = prior['device_path']
+                pump = prior['pump']
+                confirmed_op_id = prior['auth']['operation_id']
+                # Enqueue a second unresolved RUN operation onto the same populated stores.
+                with admit_owned(assignment) as ledger:
+                    auth = _prepare(ledger, pump, 'd52-unresolved-run', now=_iso(clock()))
+                    verifier = L.verifier_for(run, clock, device_id='dev-1', credential_id='cred-1')
+                    prep_transport = L.transport(run, clock, verifier, client_id='d52-prep-2')
+                    domains = domains_for(pump_domain(service=pump, farm='farm-1', plot='plot-1',
+                                                      water_source=_fresh_tank))
+                    with SimulationExecutor(root, environment=L.BROKER_ENV, capacity=8) as executor:
+                        gw = L.integrated_gateway(
+                            executor=executor, environment=L.BROKER_ENV, transport=prep_transport,
+                            clock=clock, ledger_conn=ledger, enforce_preflight=False,
+                            domain_domains=domains,
+                        )
+                        command = gw.issue_command(
+                            submission=_submission(auth, request_id='d52-unresolved-run',
+                                                   expires_at=_iso(clock() + timedelta(hours=1)))
+                        ).command
+                    prep_transport.close()
+                node = MainNodeSimulator(NODE, 'b1', 's1', binding_revision=1)
+                receiver = DurablePumpReceiver(path=device_path, node=node,
+                                               resource_key=auth['resource_key'], create=False)
+            else:
+                confirmed_op_id = None
+                ledger = L.admitted_ledger(tmp_path, name='ledger')
+                record_f03_authority(ledger, device_id='dev-1')
+                pump = _pump_service(tmp_path, name='owner.sqlite')
+                owner_path = tmp_path / 'owner.sqlite'
+                auth = _prepare(ledger, pump, 'd52-unresolved-run', now=_iso(clock()))
+                root = L.provision(tmp_path, name='f02')
+                L.open_session(root)
+                verifier = L.verifier_for(run, clock, device_id='dev-1', credential_id='cred-1')
+                prep_transport = L.transport(run, clock, verifier, client_id='d52-prep')
+                domains = domains_for(pump_domain(service=pump, farm='farm-1', plot='plot-1',
+                                                  water_source=_fresh_tank))
+                with SimulationExecutor(root, environment=L.BROKER_ENV, capacity=8) as executor:
+                    gw = L.integrated_gateway(
+                        executor=executor, environment=L.BROKER_ENV, transport=prep_transport,
+                        clock=clock, ledger_conn=ledger, enforce_preflight=False,
+                        domain_domains=domains,
+                    )
+                    command = gw.issue_command(
+                        submission=_submission(auth, request_id='d52-unresolved-run',
+                                               expires_at=_iso(clock() + timedelta(hours=1)))
+                    ).command
+                prep_transport.close()
+                assignment = ledger.assignment
+                ledger.close()
+                node = MainNodeSimulator(NODE, 'b1', 's1', binding_revision=1)
+                device_path = tmp_path / 'device.sqlite'
+                receiver = DurablePumpReceiver(path=device_path, node=node,
+                                               resource_key=auth['resource_key'], create=True)
+    
+            # Ensure F02 WAL is active with a real committed WAL frame when gateway opens &amp; gets killed:
+            # also create a real pre-existing F02 registry tenant inside ManagedSimulation earlier?
+            # Even better: when GatewayProcess runs SimulationExecutor, ManagedSimulation opens WAL mode;
+            # we verify WAL existence &amp; full checkpointing below.
+            protection = SimulationProtectionLoop(receiver=receiver, node=node, clock=clock).start()
+            device = DeviceMqttReceiver(
+                node=node, receiver=receiver, host=run.host, port=run.port, supervisor=protection,
+                ca_cert=run.ca_cert, certfile=run.device_certs['d1'], keyfile=run.device_keys['d1'],
+                gateway_principal='f04-gateway', clock=clock,
+            )
+            device.start()
+    
+            marker = tmp_path / 'published'
+            config = _base_gateway_config(
+                root, run, owner_path,
+                domain_factory='test_f04_d52_durable_coupled_recovery:stall_on_publish_domains',
+                extra_domain_config={'stall_marker': str(marker), 'stall_after_publish': 1},
+            )
+            config['broker']['client_id'] = client_id
+            private_key, public_key = _ephemeral_ed25519()
+            binding = SupervisedRecoveryBinding(
+                assignment=assignment,
+                gateway_config=config,
+                review_public_key=public_key,
+                external_artifacts=_ext_artifacts(device_path, auth['resource_key']),
+            )
+            process = binding.start()
+&gt;           assert process.wait_for('BROKER_SUBSCRIPTIONS_READY', 20), process.observations
+E           AssertionError: ('CONTAINMENT_ESTABLISHED', 'F03_ADMITTED')
+E           assert False
+E            +  where False = wait_for('BROKER_SUBSCRIPTIONS_READY', 20)
+E            +    where wait_for = &lt;iot.f04_gateway_supervision.GatewayProcess object at 0x7f6e350bc290&gt;.wait_for
+
+tests/test_f04_d52_durable_coupled_recovery.py:222: AssertionError</failure></testcase><testcase classname="tests.test_f04_d52_durable_coupled_recovery" name="test_d52_sigkill_interruption_at_durable_boundary[after_f02_baseline-False]" time="2.046"><failure message="AssertionError: ('CONTAINMENT_ESTABLISHED', 'F03_ADMITTED')&#10;assert False&#10; +  where False = wait_for('BROKER_SUBSCRIPTIONS_READY', 20)&#10; +    where wait_for = &lt;iot.f04_gateway_supervision.GatewayProcess object at 0x7f6e350f9ca0&gt;.wait_for">tmp_path = PosixPath('/tmp/pytest-of-user/pytest-148/test_d52_sigkill_interruption_3')
+f04_plugin_path = '/tmp/f04plugin-s14/f04_identity_forward.so'
+boundary = 'after_f02_baseline', expect_admitted = False
+
+    @pytest.mark.parametrize('boundary,expect_admitted', [
+        ('after_intent', False),
+        ('after_f03_guard', False),
+        ('after_both_guards', False),
+        ('after_f02_baseline', False),
+        ('after_f03_baseline', False),
+        ('before_final_completion', False),
+        ('after_completion', True),
+    ])
+    def test_d52_sigkill_interruption_at_durable_boundary(tmp_path, f04_plugin_path,
+                                                          boundary, expect_admitted):
+        assert f04_plugin_path is not None
+        # Stop broker/device/protection cleanly BEFORE os.fork() so parent is strictly single-threaded.
+&gt;       w = _setup_interrupted_world(
+            tmp_path, f04_plugin_path,
+            include_confirmed_history=False,
+            client_id=f'd52-kill-{boundary}',
+            stop_broker_after_kill=True,
+        )
+
+tests/test_f04_d52_durable_coupled_recovery.py:881: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-148/test_d52_sigkill_interruption_3')
+f04_plugin_path = '/tmp/f04plugin-s14/f04_identity_forward.so'
+include_confirmed_history = False, client_id = 'd52-kill-after_f02_baseline'
+stop_broker_after_kill = True
+
+    def _setup_interrupted_world(tmp_path: Path, f04_plugin_path: Path, *,
+                                 include_confirmed_history: bool = False,
+                                 client_id: str = 'd52-supervised-initial',
+                                 stop_broker_after_kill: bool = False):
+        """Build real F02/F03/Owner/Device state, dispatch via supervised gateway, SIGKILL."""
+        h = BrokerHarness(
+            directory=tmp_path / 'broker', devices=[('d1', 'device-one')],
+            mosquitto=os.environ.get('F04_MOSQUITTO'),
+            node_for=lambda device: NODE, plugin=f04_plugin_path,
+            source_patterns=('agrisense/up/+', 'agrisense/down/+'),
+            device_trusted_downlinks=True,
+        )
+        run = h.start()
+        process = None
+        device = None
+        protection = None
+        clock = lambda: datetime.now(timezone.utc)
+    
+        try:
+            if include_confirmed_history:
+                prior = _build_confirmed_world(tmp_path, run)
+                assignment = prior['assignment']
+                root = prior['f02_root']
+                owner_path = prior['owner_path']
+                device_path = prior['device_path']
+                pump = prior['pump']
+                confirmed_op_id = prior['auth']['operation_id']
+                # Enqueue a second unresolved RUN operation onto the same populated stores.
+                with admit_owned(assignment) as ledger:
+                    auth = _prepare(ledger, pump, 'd52-unresolved-run', now=_iso(clock()))
+                    verifier = L.verifier_for(run, clock, device_id='dev-1', credential_id='cred-1')
+                    prep_transport = L.transport(run, clock, verifier, client_id='d52-prep-2')
+                    domains = domains_for(pump_domain(service=pump, farm='farm-1', plot='plot-1',
+                                                      water_source=_fresh_tank))
+                    with SimulationExecutor(root, environment=L.BROKER_ENV, capacity=8) as executor:
+                        gw = L.integrated_gateway(
+                            executor=executor, environment=L.BROKER_ENV, transport=prep_transport,
+                            clock=clock, ledger_conn=ledger, enforce_preflight=False,
+                            domain_domains=domains,
+                        )
+                        command = gw.issue_command(
+                            submission=_submission(auth, request_id='d52-unresolved-run',
+                                                   expires_at=_iso(clock() + timedelta(hours=1)))
+                        ).command
+                    prep_transport.close()
+                node = MainNodeSimulator(NODE, 'b1', 's1', binding_revision=1)
+                receiver = DurablePumpReceiver(path=device_path, node=node,
+                                               resource_key=auth['resource_key'], create=False)
+            else:
+                confirmed_op_id = None
+                ledger = L.admitted_ledger(tmp_path, name='ledger')
+                record_f03_authority(ledger, device_id='dev-1')
+                pump = _pump_service(tmp_path, name='owner.sqlite')
+                owner_path = tmp_path / 'owner.sqlite'
+                auth = _prepare(ledger, pump, 'd52-unresolved-run', now=_iso(clock()))
+                root = L.provision(tmp_path, name='f02')
+                L.open_session(root)
+                verifier = L.verifier_for(run, clock, device_id='dev-1', credential_id='cred-1')
+                prep_transport = L.transport(run, clock, verifier, client_id='d52-prep')
+                domains = domains_for(pump_domain(service=pump, farm='farm-1', plot='plot-1',
+                                                  water_source=_fresh_tank))
+                with SimulationExecutor(root, environment=L.BROKER_ENV, capacity=8) as executor:
+                    gw = L.integrated_gateway(
+                        executor=executor, environment=L.BROKER_ENV, transport=prep_transport,
+                        clock=clock, ledger_conn=ledger, enforce_preflight=False,
+                        domain_domains=domains,
+                    )
+                    command = gw.issue_command(
+                        submission=_submission(auth, request_id='d52-unresolved-run',
+                                               expires_at=_iso(clock() + timedelta(hours=1)))
+                    ).command
+                prep_transport.close()
+                assignment = ledger.assignment
+                ledger.close()
+                node = MainNodeSimulator(NODE, 'b1', 's1', binding_revision=1)
+                device_path = tmp_path / 'device.sqlite'
+                receiver = DurablePumpReceiver(path=device_path, node=node,
+                                               resource_key=auth['resource_key'], create=True)
+    
+            # Ensure F02 WAL is active with a real committed WAL frame when gateway opens &amp; gets killed:
+            # also create a real pre-existing F02 registry tenant inside ManagedSimulation earlier?
+            # Even better: when GatewayProcess runs SimulationExecutor, ManagedSimulation opens WAL mode;
+            # we verify WAL existence &amp; full checkpointing below.
+            protection = SimulationProtectionLoop(receiver=receiver, node=node, clock=clock).start()
+            device = DeviceMqttReceiver(
+                node=node, receiver=receiver, host=run.host, port=run.port, supervisor=protection,
+                ca_cert=run.ca_cert, certfile=run.device_certs['d1'], keyfile=run.device_keys['d1'],
+                gateway_principal='f04-gateway', clock=clock,
+            )
+            device.start()
+    
+            marker = tmp_path / 'published'
+            config = _base_gateway_config(
+                root, run, owner_path,
+                domain_factory='test_f04_d52_durable_coupled_recovery:stall_on_publish_domains',
+                extra_domain_config={'stall_marker': str(marker), 'stall_after_publish': 1},
+            )
+            config['broker']['client_id'] = client_id
+            private_key, public_key = _ephemeral_ed25519()
+            binding = SupervisedRecoveryBinding(
+                assignment=assignment,
+                gateway_config=config,
+                review_public_key=public_key,
+                external_artifacts=_ext_artifacts(device_path, auth['resource_key']),
+            )
+            process = binding.start()
+&gt;           assert process.wait_for('BROKER_SUBSCRIPTIONS_READY', 20), process.observations
+E           AssertionError: ('CONTAINMENT_ESTABLISHED', 'F03_ADMITTED')
+E           assert False
+E            +  where False = wait_for('BROKER_SUBSCRIPTIONS_READY', 20)
+E            +    where wait_for = &lt;iot.f04_gateway_supervision.GatewayProcess object at 0x7f6e350f9ca0&gt;.wait_for
+
+tests/test_f04_d52_durable_coupled_recovery.py:222: AssertionError</failure></testcase><testcase classname="tests.test_f04_d52_durable_coupled_recovery" name="test_d52_sigkill_interruption_at_durable_boundary[after_f03_baseline-False]" time="1.552"><failure message="AssertionError: ('CONTAINMENT_ESTABLISHED', 'F03_ADMITTED')&#10;assert False&#10; +  where False = wait_for('BROKER_SUBSCRIPTIONS_READY', 20)&#10; +    where wait_for = &lt;iot.f04_gateway_supervision.GatewayProcess object at 0x7f6e3543a120&gt;.wait_for">tmp_path = PosixPath('/tmp/pytest-of-user/pytest-148/test_d52_sigkill_interruption_4')
+f04_plugin_path = '/tmp/f04plugin-s14/f04_identity_forward.so'
+boundary = 'after_f03_baseline', expect_admitted = False
+
+    @pytest.mark.parametrize('boundary,expect_admitted', [
+        ('after_intent', False),
+        ('after_f03_guard', False),
+        ('after_both_guards', False),
+        ('after_f02_baseline', False),
+        ('after_f03_baseline', False),
+        ('before_final_completion', False),
+        ('after_completion', True),
+    ])
+    def test_d52_sigkill_interruption_at_durable_boundary(tmp_path, f04_plugin_path,
+                                                          boundary, expect_admitted):
+        assert f04_plugin_path is not None
+        # Stop broker/device/protection cleanly BEFORE os.fork() so parent is strictly single-threaded.
+&gt;       w = _setup_interrupted_world(
+            tmp_path, f04_plugin_path,
+            include_confirmed_history=False,
+            client_id=f'd52-kill-{boundary}',
+            stop_broker_after_kill=True,
+        )
+
+tests/test_f04_d52_durable_coupled_recovery.py:881: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-148/test_d52_sigkill_interruption_4')
+f04_plugin_path = '/tmp/f04plugin-s14/f04_identity_forward.so'
+include_confirmed_history = False, client_id = 'd52-kill-after_f03_baseline'
+stop_broker_after_kill = True
+
+    def _setup_interrupted_world(tmp_path: Path, f04_plugin_path: Path, *,
+                                 include_confirmed_history: bool = False,
+                                 client_id: str = 'd52-supervised-initial',
+                                 stop_broker_after_kill: bool = False):
+        """Build real F02/F03/Owner/Device state, dispatch via supervised gateway, SIGKILL."""
+        h = BrokerHarness(
+            directory=tmp_path / 'broker', devices=[('d1', 'device-one')],
+            mosquitto=os.environ.get('F04_MOSQUITTO'),
+            node_for=lambda device: NODE, plugin=f04_plugin_path,
+            source_patterns=('agrisense/up/+', 'agrisense/down/+'),
+            device_trusted_downlinks=True,
+        )
+        run = h.start()
+        process = None
+        device = None
+        protection = None
+        clock = lambda: datetime.now(timezone.utc)
+    
+        try:
+            if include_confirmed_history:
+                prior = _build_confirmed_world(tmp_path, run)
+                assignment = prior['assignment']
+                root = prior['f02_root']
+                owner_path = prior['owner_path']
+                device_path = prior['device_path']
+                pump = prior['pump']
+                confirmed_op_id = prior['auth']['operation_id']
+                # Enqueue a second unresolved RUN operation onto the same populated stores.
+                with admit_owned(assignment) as ledger:
+                    auth = _prepare(ledger, pump, 'd52-unresolved-run', now=_iso(clock()))
+                    verifier = L.verifier_for(run, clock, device_id='dev-1', credential_id='cred-1')
+                    prep_transport = L.transport(run, clock, verifier, client_id='d52-prep-2')
+                    domains = domains_for(pump_domain(service=pump, farm='farm-1', plot='plot-1',
+                                                      water_source=_fresh_tank))
+                    with SimulationExecutor(root, environment=L.BROKER_ENV, capacity=8) as executor:
+                        gw = L.integrated_gateway(
+                            executor=executor, environment=L.BROKER_ENV, transport=prep_transport,
+                            clock=clock, ledger_conn=ledger, enforce_preflight=False,
+                            domain_domains=domains,
+                        )
+                        command = gw.issue_command(
+                            submission=_submission(auth, request_id='d52-unresolved-run',
+                                                   expires_at=_iso(clock() + timedelta(hours=1)))
+                        ).command
+                    prep_transport.close()
+                node = MainNodeSimulator(NODE, 'b1', 's1', binding_revision=1)
+                receiver = DurablePumpReceiver(path=device_path, node=node,
+                                               resource_key=auth['resource_key'], create=False)
+            else:
+                confirmed_op_id = None
+                ledger = L.admitted_ledger(tmp_path, name='ledger')
+                record_f03_authority(ledger, device_id='dev-1')
+                pump = _pump_service(tmp_path, name='owner.sqlite')
+                owner_path = tmp_path / 'owner.sqlite'
+                auth = _prepare(ledger, pump, 'd52-unresolved-run', now=_iso(clock()))
+                root = L.provision(tmp_path, name='f02')
+                L.open_session(root)
+                verifier = L.verifier_for(run, clock, device_id='dev-1', credential_id='cred-1')
+                prep_transport = L.transport(run, clock, verifier, client_id='d52-prep')
+                domains = domains_for(pump_domain(service=pump, farm='farm-1', plot='plot-1',
+                                                  water_source=_fresh_tank))
+                with SimulationExecutor(root, environment=L.BROKER_ENV, capacity=8) as executor:
+                    gw = L.integrated_gateway(
+                        executor=executor, environment=L.BROKER_ENV, transport=prep_transport,
+                        clock=clock, ledger_conn=ledger, enforce_preflight=False,
+                        domain_domains=domains,
+                    )
+                    command = gw.issue_command(
+                        submission=_submission(auth, request_id='d52-unresolved-run',
+                                               expires_at=_iso(clock() + timedelta(hours=1)))
+                    ).command
+                prep_transport.close()
+                assignment = ledger.assignment
+                ledger.close()
+                node = MainNodeSimulator(NODE, 'b1', 's1', binding_revision=1)
+                device_path = tmp_path / 'device.sqlite'
+                receiver = DurablePumpReceiver(path=device_path, node=node,
+                                               resource_key=auth['resource_key'], create=True)
+    
+            # Ensure F02 WAL is active with a real committed WAL frame when gateway opens &amp; gets killed:
+            # also create a real pre-existing F02 registry tenant inside ManagedSimulation earlier?
+            # Even better: when GatewayProcess runs SimulationExecutor, ManagedSimulation opens WAL mode;
+            # we verify WAL existence &amp; full checkpointing below.
+            protection = SimulationProtectionLoop(receiver=receiver, node=node, clock=clock).start()
+            device = DeviceMqttReceiver(
+                node=node, receiver=receiver, host=run.host, port=run.port, supervisor=protection,
+                ca_cert=run.ca_cert, certfile=run.device_certs['d1'], keyfile=run.device_keys['d1'],
+                gateway_principal='f04-gateway', clock=clock,
+            )
+            device.start()
+    
+            marker = tmp_path / 'published'
+            config = _base_gateway_config(
+                root, run, owner_path,
+                domain_factory='test_f04_d52_durable_coupled_recovery:stall_on_publish_domains',
+                extra_domain_config={'stall_marker': str(marker), 'stall_after_publish': 1},
+            )
+            config['broker']['client_id'] = client_id
+            private_key, public_key = _ephemeral_ed25519()
+            binding = SupervisedRecoveryBinding(
+                assignment=assignment,
+                gateway_config=config,
+                review_public_key=public_key,
+                external_artifacts=_ext_artifacts(device_path, auth['resource_key']),
+            )
+            process = binding.start()
+&gt;           assert process.wait_for('BROKER_SUBSCRIPTIONS_READY', 20), process.observations
+E           AssertionError: ('CONTAINMENT_ESTABLISHED', 'F03_ADMITTED')
+E           assert False
+E            +  where False = wait_for('BROKER_SUBSCRIPTIONS_READY', 20)
+E            +    where wait_for = &lt;iot.f04_gateway_supervision.GatewayProcess object at 0x7f6e3543a120&gt;.wait_for
+
+tests/test_f04_d52_durable_coupled_recovery.py:222: AssertionError</failure></testcase><testcase classname="tests.test_f04_d52_durable_coupled_recovery" name="test_d52_sigkill_interruption_at_durable_boundary[before_final_completion-False]" time="1.616"><failure message="AssertionError: ('CONTAINMENT_ESTABLISHED', 'F03_ADMITTED')&#10;assert False&#10; +  where False = wait_for('BROKER_SUBSCRIPTIONS_READY', 20)&#10; +    where wait_for = &lt;iot.f04_gateway_supervision.GatewayProcess object at 0x7f6e3521bfb0&gt;.wait_for">tmp_path = PosixPath('/tmp/pytest-of-user/pytest-148/test_d52_sigkill_interruption_5')
+f04_plugin_path = '/tmp/f04plugin-s14/f04_identity_forward.so'
+boundary = 'before_final_completion', expect_admitted = False
+
+    @pytest.mark.parametrize('boundary,expect_admitted', [
+        ('after_intent', False),
+        ('after_f03_guard', False),
+        ('after_both_guards', False),
+        ('after_f02_baseline', False),
+        ('after_f03_baseline', False),
+        ('before_final_completion', False),
+        ('after_completion', True),
+    ])
+    def test_d52_sigkill_interruption_at_durable_boundary(tmp_path, f04_plugin_path,
+                                                          boundary, expect_admitted):
+        assert f04_plugin_path is not None
+        # Stop broker/device/protection cleanly BEFORE os.fork() so parent is strictly single-threaded.
+&gt;       w = _setup_interrupted_world(
+            tmp_path, f04_plugin_path,
+            include_confirmed_history=False,
+            client_id=f'd52-kill-{boundary}',
+            stop_broker_after_kill=True,
+        )
+
+tests/test_f04_d52_durable_coupled_recovery.py:881: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-148/test_d52_sigkill_interruption_5')
+f04_plugin_path = '/tmp/f04plugin-s14/f04_identity_forward.so'
+include_confirmed_history = False
+client_id = 'd52-kill-before_final_completion', stop_broker_after_kill = True
+
+    def _setup_interrupted_world(tmp_path: Path, f04_plugin_path: Path, *,
+                                 include_confirmed_history: bool = False,
+                                 client_id: str = 'd52-supervised-initial',
+                                 stop_broker_after_kill: bool = False):
+        """Build real F02/F03/Owner/Device state, dispatch via supervised gateway, SIGKILL."""
+        h = BrokerHarness(
+            directory=tmp_path / 'broker', devices=[('d1', 'device-one')],
+            mosquitto=os.environ.get('F04_MOSQUITTO'),
+            node_for=lambda device: NODE, plugin=f04_plugin_path,
+            source_patterns=('agrisense/up/+', 'agrisense/down/+'),
+            device_trusted_downlinks=True,
+        )
+        run = h.start()
+        process = None
+        device = None
+        protection = None
+        clock = lambda: datetime.now(timezone.utc)
+    
+        try:
+            if include_confirmed_history:
+                prior = _build_confirmed_world(tmp_path, run)
+                assignment = prior['assignment']
+                root = prior['f02_root']
+                owner_path = prior['owner_path']
+                device_path = prior['device_path']
+                pump = prior['pump']
+                confirmed_op_id = prior['auth']['operation_id']
+                # Enqueue a second unresolved RUN operation onto the same populated stores.
+                with admit_owned(assignment) as ledger:
+                    auth = _prepare(ledger, pump, 'd52-unresolved-run', now=_iso(clock()))
+                    verifier = L.verifier_for(run, clock, device_id='dev-1', credential_id='cred-1')
+                    prep_transport = L.transport(run, clock, verifier, client_id='d52-prep-2')
+                    domains = domains_for(pump_domain(service=pump, farm='farm-1', plot='plot-1',
+                                                      water_source=_fresh_tank))
+                    with SimulationExecutor(root, environment=L.BROKER_ENV, capacity=8) as executor:
+                        gw = L.integrated_gateway(
+                            executor=executor, environment=L.BROKER_ENV, transport=prep_transport,
+                            clock=clock, ledger_conn=ledger, enforce_preflight=False,
+                            domain_domains=domains,
+                        )
+                        command = gw.issue_command(
+                            submission=_submission(auth, request_id='d52-unresolved-run',
+                                                   expires_at=_iso(clock() + timedelta(hours=1)))
+                        ).command
+                    prep_transport.close()
+                node = MainNodeSimulator(NODE, 'b1', 's1', binding_revision=1)
+                receiver = DurablePumpReceiver(path=device_path, node=node,
+                                               resource_key=auth['resource_key'], create=False)
+            else:
+                confirmed_op_id = None
+                ledger = L.admitted_ledger(tmp_path, name='ledger')
+                record_f03_authority(ledger, device_id='dev-1')
+                pump = _pump_service(tmp_path, name='owner.sqlite')
+                owner_path = tmp_path / 'owner.sqlite'
+                auth = _prepare(ledger, pump, 'd52-unresolved-run', now=_iso(clock()))
+                root = L.provision(tmp_path, name='f02')
+                L.open_session(root)
+                verifier = L.verifier_for(run, clock, device_id='dev-1', credential_id='cred-1')
+                prep_transport = L.transport(run, clock, verifier, client_id='d52-prep')
+                domains = domains_for(pump_domain(service=pump, farm='farm-1', plot='plot-1',
+                                                  water_source=_fresh_tank))
+                with SimulationExecutor(root, environment=L.BROKER_ENV, capacity=8) as executor:
+                    gw = L.integrated_gateway(
+                        executor=executor, environment=L.BROKER_ENV, transport=prep_transport,
+                        clock=clock, ledger_conn=ledger, enforce_preflight=False,
+                        domain_domains=domains,
+                    )
+                    command = gw.issue_command(
+                        submission=_submission(auth, request_id='d52-unresolved-run',
+                                               expires_at=_iso(clock() + timedelta(hours=1)))
+                    ).command
+                prep_transport.close()
+                assignment = ledger.assignment
+                ledger.close()
+                node = MainNodeSimulator(NODE, 'b1', 's1', binding_revision=1)
+                device_path = tmp_path / 'device.sqlite'
+                receiver = DurablePumpReceiver(path=device_path, node=node,
+                                               resource_key=auth['resource_key'], create=True)
+    
+            # Ensure F02 WAL is active with a real committed WAL frame when gateway opens &amp; gets killed:
+            # also create a real pre-existing F02 registry tenant inside ManagedSimulation earlier?
+            # Even better: when GatewayProcess runs SimulationExecutor, ManagedSimulation opens WAL mode;
+            # we verify WAL existence &amp; full checkpointing below.
+            protection = SimulationProtectionLoop(receiver=receiver, node=node, clock=clock).start()
+            device = DeviceMqttReceiver(
+                node=node, receiver=receiver, host=run.host, port=run.port, supervisor=protection,
+                ca_cert=run.ca_cert, certfile=run.device_certs['d1'], keyfile=run.device_keys['d1'],
+                gateway_principal='f04-gateway', clock=clock,
+            )
+            device.start()
+    
+            marker = tmp_path / 'published'
+            config = _base_gateway_config(
+                root, run, owner_path,
+                domain_factory='test_f04_d52_durable_coupled_recovery:stall_on_publish_domains',
+                extra_domain_config={'stall_marker': str(marker), 'stall_after_publish': 1},
+            )
+            config['broker']['client_id'] = client_id
+            private_key, public_key = _ephemeral_ed25519()
+            binding = SupervisedRecoveryBinding(
+                assignment=assignment,
+                gateway_config=config,
+                review_public_key=public_key,
+                external_artifacts=_ext_artifacts(device_path, auth['resource_key']),
+            )
+            process = binding.start()
+&gt;           assert process.wait_for('BROKER_SUBSCRIPTIONS_READY', 20), process.observations
+E           AssertionError: ('CONTAINMENT_ESTABLISHED', 'F03_ADMITTED')
+E           assert False
+E            +  where False = wait_for('BROKER_SUBSCRIPTIONS_READY', 20)
+E            +    where wait_for = &lt;iot.f04_gateway_supervision.GatewayProcess object at 0x7f6e3521bfb0&gt;.wait_for
+
+tests/test_f04_d52_durable_coupled_recovery.py:222: AssertionError</failure></testcase><testcase classname="tests.test_f04_d52_durable_coupled_recovery" name="test_d52_sigkill_interruption_at_durable_boundary[after_completion-True]" time="1.571"><failure message="AssertionError: ('CONTAINMENT_ESTABLISHED', 'F03_ADMITTED')&#10;assert False&#10; +  where False = wait_for('BROKER_SUBSCRIPTIONS_READY', 20)&#10; +    where wait_for = &lt;iot.f04_gateway_supervision.GatewayProcess object at 0x7f6e3521af00&gt;.wait_for">tmp_path = PosixPath('/tmp/pytest-of-user/pytest-148/test_d52_sigkill_interruption_6')
+f04_plugin_path = '/tmp/f04plugin-s14/f04_identity_forward.so'
+boundary = 'after_completion', expect_admitted = True
+
+    @pytest.mark.parametrize('boundary,expect_admitted', [
+        ('after_intent', False),
+        ('after_f03_guard', False),
+        ('after_both_guards', False),
+        ('after_f02_baseline', False),
+        ('after_f03_baseline', False),
+        ('before_final_completion', False),
+        ('after_completion', True),
+    ])
+    def test_d52_sigkill_interruption_at_durable_boundary(tmp_path, f04_plugin_path,
+                                                          boundary, expect_admitted):
+        assert f04_plugin_path is not None
+        # Stop broker/device/protection cleanly BEFORE os.fork() so parent is strictly single-threaded.
+&gt;       w = _setup_interrupted_world(
+            tmp_path, f04_plugin_path,
+            include_confirmed_history=False,
+            client_id=f'd52-kill-{boundary}',
+            stop_broker_after_kill=True,
+        )
+
+tests/test_f04_d52_durable_coupled_recovery.py:881: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+tmp_path = PosixPath('/tmp/pytest-of-user/pytest-148/test_d52_sigkill_interruption_6')
+f04_plugin_path = '/tmp/f04plugin-s14/f04_identity_forward.so'
+include_confirmed_history = False, client_id = 'd52-kill-after_completion'
+stop_broker_after_kill = True
+
+    def _setup_interrupted_world(tmp_path: Path, f04_plugin_path: Path, *,
+                                 include_confirmed_history: bool = False,
+                                 client_id: str = 'd52-supervised-initial',
+                                 stop_broker_after_kill: bool = False):
+        """Build real F02/F03/Owner/Device state, dispatch via supervised gateway, SIGKILL."""
+        h = BrokerHarness(
+            directory=tmp_path / 'broker', devices=[('d1', 'device-one')],
+            mosquitto=os.environ.get('F04_MOSQUITTO'),
+            node_for=lambda device: NODE, plugin=f04_plugin_path,
+            source_patterns=('agrisense/up/+', 'agrisense/down/+'),
+            device_trusted_downlinks=True,
+        )
+        run = h.start()
+        process = None
+        device = None
+        protection = None
+        clock = lambda: datetime.now(timezone.utc)
+    
+        try:
+            if include_confirmed_history:
+                prior = _build_confirmed_world(tmp_path, run)
+                assignment = prior['assignment']
+                root = prior['f02_root']
+                owner_path = prior['owner_path']
+                device_path = prior['device_path']
+                pump = prior['pump']
+                confirmed_op_id = prior['auth']['operation_id']
+                # Enqueue a second unresolved RUN operation onto the same populated stores.
+                with admit_owned(assignment) as ledger:
+                    auth = _prepare(ledger, pump, 'd52-unresolved-run', now=_iso(clock()))
+                    verifier = L.verifier_for(run, clock, device_id='dev-1', credential_id='cred-1')
+                    prep_transport = L.transport(run, clock, verifier, client_id='d52-prep-2')
+                    domains = domains_for(pump_domain(service=pump, farm='farm-1', plot='plot-1',
+                                                      water_source=_fresh_tank))
+                    with SimulationExecutor(root, environment=L.BROKER_ENV, capacity=8) as executor:
+                        gw = L.integrated_gateway(
+                            executor=executor, environment=L.BROKER_ENV, transport=prep_transport,
+                            clock=clock, ledger_conn=ledger, enforce_preflight=False,
+                            domain_domains=domains,
+                        )
+                        command = gw.issue_command(
+                            submission=_submission(auth, request_id='d52-unresolved-run',
+                                                   expires_at=_iso(clock() + timedelta(hours=1)))
+                        ).command
+                    prep_transport.close()
+                node = MainNodeSimulator(NODE, 'b1', 's1', binding_revision=1)
+                receiver = DurablePumpReceiver(path=device_path, node=node,
+                                               resource_key=auth['resource_key'], create=False)
+            else:
+                confirmed_op_id = None
+                ledger = L.admitted_ledger(tmp_path, name='ledger')
+                record_f03_authority(ledger, device_id='dev-1')
+                pump = _pump_service(tmp_path, name='owner.sqlite')
+                owner_path = tmp_path / 'owner.sqlite'
+                auth = _prepare(ledger, pump, 'd52-unresolved-run', now=_iso(clock()))
+                root = L.provision(tmp_path, name='f02')
+                L.open_session(root)
+                verifier = L.verifier_for(run, clock, device_id='dev-1', credential_id='cred-1')
+                prep_transport = L.transport(run, clock, verifier, client_id='d52-prep')
+                domains = domains_for(pump_domain(service=pump, farm='farm-1', plot='plot-1',
+                                                  water_source=_fresh_tank))
+                with SimulationExecutor(root, environment=L.BROKER_ENV, capacity=8) as executor:
+                    gw = L.integrated_gateway(
+                        executor=executor, environment=L.BROKER_ENV, transport=prep_transport,
+                        clock=clock, ledger_conn=ledger, enforce_preflight=False,
+                        domain_domains=domains,
+                    )
+                    command = gw.issue_command(
+                        submission=_submission(auth, request_id='d52-unresolved-run',
+                                               expires_at=_iso(clock() + timedelta(hours=1)))
+                    ).command
+                prep_transport.close()
+                assignment = ledger.assignment
+                ledger.close()
+                node = MainNodeSimulator(NODE, 'b1', 's1', binding_revision=1)
+                device_path = tmp_path / 'device.sqlite'
+                receiver = DurablePumpReceiver(path=device_path, node=node,
+                                               resource_key=auth['resource_key'], create=True)
+    
+            # Ensure F02 WAL is active with a real committed WAL frame when gateway opens &amp; gets killed:
+            # also create a real pre-existing F02 registry tenant inside ManagedSimulation earlier?
+            # Even better: when GatewayProcess runs SimulationExecutor, ManagedSimulation opens WAL mode;
+            # we verify WAL existence &amp; full checkpointing below.
+            protection = SimulationProtectionLoop(receiver=receiver, node=node, clock=clock).start()
+            device = DeviceMqttReceiver(
+                node=node, receiver=receiver, host=run.host, port=run.port, supervisor=protection,
+                ca_cert=run.ca_cert, certfile=run.device_certs['d1'], keyfile=run.device_keys['d1'],
+                gateway_principal='f04-gateway', clock=clock,
+            )
+            device.start()
+    
+            marker = tmp_path / 'published'
+            config = _base_gateway_config(
+                root, run, owner_path,
+                domain_factory='test_f04_d52_durable_coupled_recovery:stall_on_publish_domains',
+                extra_domain_config={'stall_marker': str(marker), 'stall_after_publish': 1},
+            )
+            config['broker']['client_id'] = client_id
+            private_key, public_key = _ephemeral_ed25519()
+            binding = SupervisedRecoveryBinding(
+                assignment=assignment,
+                gateway_config=config,
+                review_public_key=public_key,
+                external_artifacts=_ext_artifacts(device_path, auth['resource_key']),
+            )
+            process = binding.start()
+&gt;           assert process.wait_for('BROKER_SUBSCRIPTIONS_READY', 20), process.observations
+E           AssertionError: ('CONTAINMENT_ESTABLISHED', 'F03_ADMITTED')
+E           assert False
+E            +  where False = wait_for('BROKER_SUBSCRIPTIONS_READY', 20)
+E            +    where wait_for = &lt;iot.f04_gateway_supervision.GatewayProcess object at 0x7f6e3521af00&gt;.wait_for
+
+tests/test_f04_d52_durable_coupled_recovery.py:222: AssertionError</failure></testcase><testcase classname="tests.test_f04_d52_durable_coupled_recovery" name="test_d52_confirmed_history_and_nonzero_f02_wal_checkpoint" time="2.090"><failure message="AssertionError: ('CONTAINMENT_ESTABLISHED', 'F03_ADMITTED')&#10;assert False&#10; +  where False = wait_for('BROKER_SUBSCRIPTIONS_READY', 20)&#10; +    where wait_for = &lt;iot.f04_gateway_supervision.GatewayProcess object at 0x7f6e350b0950&gt;.wait_for">tmp_path = PosixPath('/tmp/pytest-of-user/pytest-148/test_d52_confirmed_history_and0')
+f04_plugin_path = '/tmp/f04plugin-s14/f04_identity_forward.so'
+
+    def test_d52_confirmed_history_and_nonzero_f02_wal_checkpoint(tmp_path, f04_plugin_path):
+        """Prove actual D48 WAL checkpointing on non-empty F02 WAL + confirmed lifecycle."""
+        assert f04_plugin_path is not None
+        import paho.mqtt.client as mqtt
+    
+        h = BrokerHarness(
+            directory=tmp_path / 'broker', devices=[('d1', 'device-one')],
+            mosquitto=os.environ.get('F04_MOSQUITTO'),
+            node_for=lambda device: NODE, plugin=f04_plugin_path,
+            source_patterns=('agrisense/up/+', 'agrisense/down/+'),
+            device_trusted_downlinks=True,
+        )
+        run = h.start()
+        proc = None
+        pub = None
+        try:
+            prior = _build_confirmed_world(tmp_path, run)
+            assignment = prior['assignment']
+            f02_root = prior['f02_root']
+            owner_path = prior['owner_path']
+            device_path = prior['device_path']
+            auth = prior['auth']
+    
+            f03_path = assignment.root / f03_schema.LEDGER_FILENAME
+            f02_path = f02_root / DB_NAME
+            f02_wal = Path(str(f02_path) + '-wal')
+            f02_shm = Path(str(f02_path) + '-shm')
+    
+            cfg = _base_gateway_config(
+                f02_root, run, owner_path,
+                domain_factory='f04_d44_connected_support:domains',
+            )
+            cfg['broker']['client_id'] = 'd52-confirmed-wal-gw'
+            cfg['broker']['clean_start'] = True
+            private_key, public_key = _ephemeral_ed25519()
+            binding = SupervisedRecoveryBinding(
+                assignment=assignment, gateway_config=cfg,
+                review_public_key=public_key,
+                external_artifacts=_ext_artifacts(device_path, auth['resource_key']),
+            )
+            proc = binding.start()
+&gt;           assert proc.wait_for('BROKER_SUBSCRIPTIONS_READY', 20), proc.observations
+E           AssertionError: ('CONTAINMENT_ESTABLISHED', 'F03_ADMITTED')
+E           assert False
+E            +  where False = wait_for('BROKER_SUBSCRIPTIONS_READY', 20)
+E            +    where wait_for = &lt;iot.f04_gateway_supervision.GatewayProcess object at 0x7f6e350b0950&gt;.wait_for
+
+tests/test_f04_d52_durable_coupled_recovery.py:1004: AssertionError</failure></testcase><testcase classname="tests.test_f03_b07_matrix" name="test_B07_R01_command_identity_is_not_operation_identity" time="0.012" /><testcase classname="tests.test_f03_b07_matrix" name="test_B07_R02_window_a_and_b_are_independent" time="0.013" /><testcase classname="tests.test_f03_b07_matrix" name="test_B07_R03_windowless_window_is_refused_with_no_row" time="0.010" /><testcase classname="tests.test_f03_b07_matrix" name="test_B07_R04_clock_advance_between_authorize_and_dispatch" time="0.011" /><testcase classname="tests.test_f03_b07_matrix" name="test_B07_R05_reconnect_abandons_expired_before_dispatch" time="0.012" /><testcase classname="tests.test_f03_b07_matrix" name="test_B07_R06_duplicate_ack_changes_no_durable_state" time="0.013" /><testcase classname="tests.test_f03_b07_matrix" name="test_B07_R07_ack_never_becomes_a_physical_outcome" time="0.014" /><testcase classname="tests.test_f03_b07_matrix" name="test_B07_R08_absence_never_writes_a_physical_state" time="0.010" /><testcase classname="tests.test_f03_b07_matrix" name="test_B07_R09_unknown_domain_position_is_refused_upstream" time="0.011" /><testcase classname="tests.test_f03_b07_matrix" name="test_B07_R10_uncertain_dispatch_is_never_reissued" time="0.012" /><testcase classname="tests.test_f03_b07_matrix" name="test_B07_R11_restart_at_boundary_is_detectable_and_idempotent[boundary-1-after-submit]" time="0.017" /><testcase classname="tests.test_f03_b07_matrix" name="test_B07_R11_restart_at_boundary_is_detectable_and_idempotent[boundary-2-after-claim]" time="0.016" /><testcase classname="tests.test_f03_b07_matrix" name="test_B07_R11_restart_at_boundary_is_detectable_and_idempotent[boundary-3-after-accept-before-sent]" time="0.016" /><testcase classname="tests.test_f03_b07_matrix" name="test_B07_R12_version_advance_supersedes_but_contradiction_is_refused" time="0.010" /><testcase classname="tests.test_f03_b07_matrix" name="test_B07_R13_request_identity_does_not_cross_scopes" time="0.008" /><testcase classname="tests.test_f03_b07_matrix" name="test_B07_R14_no_actuation_or_network_symbol_exists" time="0.326" /><testcase classname="tests.test_f03_b07_matrix" name="test_B07_R15_reconnect_offers_only_fresh_work" time="0.013" /></testsuite></testsuites>

@@ -1,0 +1,23 @@
+{
+ "call_site": "iot/f03_owned_recovery.py::verify_coupled_review_signature",
+ "argv": [
+  "openssl",
+  "pkeyutl",
+  "-verify",
+  "-pubin",
+  "-rawin",
+  "-inkey",
+  "/proc/self/fd/<key>",
+  "-in",
+  "/proc/self/fd/<payload>",
+  "-sigfile",
+  "/proc/self/fd/<signature>"
+ ],
+ "shell": false,
+ "timeout_s": 10,
+ "valid_signature_exit": 0,
+ "wrong_signature_exit": 1,
+ "wrong_payload_exit": 1,
+ "fails_closed": true,
+ "openssl_version": "OpenSSL 3.0.20 7 Apr 2026 (Library: OpenSSL 3.0.20 7 Apr 2026)"
+}
