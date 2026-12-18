@@ -180,6 +180,20 @@ def _enforce(method, template, permission, why, farm="*"):
     REQUIRED_PERMISSION[(method, template)] = (permission, farm)
 
 
+# GC-G02 S02 / CP06: the scoped scheduler interface. Status is readable by any verified
+# member of the scope (the handler filters to that scope); schedule operations require an
+# operational write permission and are additionally scope-admitted by the handler.
+_set("GET", "/api/v1/g02/scheduler/status", HUMAN_AUTHENTICATED,
+     "durable scheduler state, filtered to the caller's own scope")
+# Scope is admitted in the handler against the *request's* farm/plot (the accepted
+# vent/pump pattern): a wildcard policy entry would silently make every schedule
+# operation Owner-only, which is neither the intent nor a scope check.
+_set("POST", "/api/v1/g02/scheduler/schedules", HUMAN_AUTHENTICATED,
+     "schedule definition creation/revision; crops:write admitted per scope in the handler")
+_set("POST", "/api/v1/g02/scheduler/schedules/{schedule_id}/enabled", HUMAN_AUTHENTICATED,
+     "schedule enablement; crops:write admitted per scope in the handler")
+
+
 # GC-S05 §2A: authentication alone is not authorization to mutate global assets.
 for _method, _template in (
         ("POST", "/api/v1/models/reload"),

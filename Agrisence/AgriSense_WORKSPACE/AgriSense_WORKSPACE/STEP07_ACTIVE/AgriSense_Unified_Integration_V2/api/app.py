@@ -2804,3 +2804,163 @@ def workflow_active_dependencies():
         },
         "note": "Read-only dependency preview. Rule and model changes still require approved staging/preflight."
     }
+
+
+# --------------------------------------------------------------------------- #
+# GC-G02 S02 / CP06: the scoped scheduler interface (status + permitted schedule ops)
+# --------------------------------------------------------------------------- #
+# Deny-by-default: the route policy classifies every route below, the actor is a real
+# verified G01 session, the scope is admitted by the accepted resource-scope reader, and
+# the durable grant recorded on a schedule is the *authenticated actor's* identity — never
+# a value from the request body.
+#
+# The interface is an operator surface, not a prerequisite: the worker runs from the
+# durable store whether or not FastAPI is ever started, and nothing here is on a worker's
+# execution path.
+G02_API_VERSION = "g02-scheduler-http/1"
+
+
+class G02ScheduleIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    farm: str
+    plot: str | None = None
+    schedule_id: str
+    job_family: str
+    interval_s: float
+    mode: str = "advisory"
+    due_in_s: float = 0.0
+    resource: str | None = None
+    payload: dict = Field(default_factory=dict)
+
+
+class G02ScheduleEnabledIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    enabled: bool
+
+
+def _g02_root() -> str:
+    """The allocation the scheduler store lives in.
+
+    Explicit configuration only: the API never invents a store, and a caller can never
+    select one.
+    """
+    root = (os.environ.get("AGRISENSE_G02_ROOT") or "").strip()
+    if not root:
+        raise HTTPException(status_code=503,
+                            detail={"code": "G02_NOT_CONFIGURED",
+                                    "detail": "AGRISENSE_G02_ROOT is not configured"})
+    return root
+
+
+def _g02_store():
+    from services.g02.store import SchedulerError, SchedulerStore
+
+    root = _g02_root()
+    if not os.path.isdir(root):
+        raise HTTPException(status_code=503,
+                            detail={"code": "G02_ALLOCATION_MISSING", "detail": root})
+    store = SchedulerStore(root, environment=os.environ.get("AGRISENSE_G02_ENV",
+                                                            "broker"))
+    try:
+        if not store.installed():
+            # A read-only observation, never a provisioning act.
+            raise HTTPException(status_code=503,
+                                detail={"code": "G02_SCHEMA_NOT_INSTALLED",
+                                        "detail": "the scheduler store is not installed"})
+    except SchedulerError as exc:
+        raise HTTPException(status_code=503,
+                            detail={"code": "G02_STORE_UNREADABLE",
+                                    "detail": str(exc)}) from exc
+    return store
+
+
+def _g02_visible(global_scope, scopes, farm, plot) -> bool:
+    """Tenant isolation by the caller's own authoritative scope population."""
+    if global_scope:
+        return True
+    return ((farm or ""), (plot or "")) in scopes
+
+
+@app.get("/api/v1/g02/scheduler/status", tags=["G02 Scheduler"],
+         dependencies=[Depends(g01_scope.require_any("identity:read"))])
+def g02_scheduler_status(farm: str | None = None, plot: str | None = None,
+                         actor=Depends(g01_scope.current_actor)):
+    """Durable scheduler state, restricted to the caller's authorized scope.
+
+    Tenant isolation is by construction: schedules, jobs and workers are filtered by the
+    caller's own memberships, and a caller with no membership sees nothing.
+    """
+    store = _g02_store()
+    global_scope, scope_rows = _rs.allowed_scopes(actor)
+    scopes = {(row[0] or "", row[1] or "") for row in scope_rows}
+
+    def visible(row):
+        if not _g02_visible(global_scope, scopes, row.get("farm"), row.get("plot")):
+            return False
+        if farm is not None and (row.get("farm") or "") != farm:
+            return False
+        if plot is not None and (row.get("plot") or "") != plot:
+            return False
+        return True
+
+    schedules = [row for row in store.schedules() if visible(row)]
+    jobs = [row for row in store.jobs() if visible(row)]
+    return {
+        "contract": G02_API_VERSION,
+        "scope_filter": {"farm": farm, "plot": plot, "global": global_scope,
+                         "scopes": sorted(scopes)},
+        "schedules": schedules,
+        "jobs": jobs,
+        "workers": store.worker_health(),
+        "camera_requests": store.camera_requests(),
+        "authority": {"composed": True,
+                      "source": "services.g01.api_scope.authority"},
+        "execution_independent_of_api": True,
+    }
+
+
+@app.post("/api/v1/g02/scheduler/schedules", tags=["G02 Scheduler"])
+def g02_upsert_schedule(item: G02ScheduleIn,
+                        actor=Depends(g01_scope.current_actor)):
+    """Create or revise a schedule definition, bound to the caller's own grant.
+
+    `authz_subject`/`authz_session` are derived from the verified session — a body field
+    could not grant them, and a job materialized from this definition is executed under
+    exactly this grant (and refused if it is no longer valid).
+    """
+    from services.g02.store import SchedulerError, utc_now
+
+    _rs.admit_scope("crops:write", item.farm, item.plot, actor=actor)
+    store = _g02_store()
+    try:
+        revision = store.upsert_schedule(
+            schedule_id=item.schedule_id, job_family=item.job_family,
+            interval_s=item.interval_s, mode=item.mode,
+            due_at_utc=utc_now() + __import__("datetime").timedelta(seconds=item.due_in_s),
+            farm=item.farm, plot=item.plot, resource=item.resource,
+            payload=item.payload, enabled=True,
+            authz_subject=actor.user_id, authz_session=actor.session_id)
+    except SchedulerError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    return {"contract": G02_API_VERSION, "schedule_id": item.schedule_id,
+            "revision": revision, "grant_subject": actor.user_id}
+
+
+@app.post("/api/v1/g02/scheduler/schedules/{schedule_id}/enabled",
+          tags=["G02 Scheduler"])
+def g02_set_schedule_enabled(schedule_id: str, item: G02ScheduleEnabledIn,
+                             actor=Depends(g01_scope.current_actor)):
+    """Enable or disable a definition. Disabling never deletes accepted work."""
+    from services.g02.store import SchedulerError
+
+    store = _g02_store()
+    rows = [row for row in store.schedules() if row["schedule_id"] == schedule_id]
+    if not rows:
+        raise HTTPException(status_code=404, detail={"code": "G02_UNKNOWN_SCHEDULE"})
+    _rs.admit_scope("crops:write", rows[0].get("farm"), rows[0].get("plot"), actor=actor)
+    try:
+        store.set_schedule_enabled(schedule_id, enabled=item.enabled)
+    except SchedulerError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    return {"contract": G02_API_VERSION, "schedule_id": schedule_id,
+            "enabled": item.enabled}

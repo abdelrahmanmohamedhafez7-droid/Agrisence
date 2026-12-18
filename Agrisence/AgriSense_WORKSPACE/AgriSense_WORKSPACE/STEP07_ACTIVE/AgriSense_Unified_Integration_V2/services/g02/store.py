@@ -242,7 +242,7 @@ class SchedulerStore:
             rows = conn.execute(
                 "SELECT schedule_id, job_family, scope_farm, scope_plot, scope_resource,"
                 " interval_s, due_at_utc, mode, policy_id, policy_version, payload_json,"
-                " revision FROM g02_schedule ORDER BY schedule_id").fetchall()
+                " revision, enabled FROM g02_schedule ORDER BY schedule_id").fetchall()
         return [self._schedule_row(row) for row in rows]
 
     @staticmethod
@@ -252,7 +252,30 @@ class SchedulerStore:
             "resource": row[4], "interval_s": row[5], "due_at_utc": row[6], "mode": row[7],
             "policy_id": row[8], "policy_version": row[9],
             "payload": json.loads(row[10] or "{}"), "revision": row[11],
+            "enabled": bool(row[12]) if len(row) > 12 else True,
         }
+
+    def set_schedule_enabled(self, schedule_id: str, *, enabled: bool,
+                             now: datetime | None = None) -> None:
+        """Enable or disable a definition. Accepted work is never deleted."""
+        moment = now or utc_now()
+        with self._connection(OP_SCHEDULE) as conn:
+            try:
+                self._begin(conn)
+                changed = conn.execute(
+                    "UPDATE g02_schedule SET enabled=?, updated_at_utc=?,"
+                    " revision=revision+1 WHERE schedule_id=?",
+                    (1 if enabled else 0, iso(moment), schedule_id))
+                if changed.rowcount != 1:
+                    raise SchedulerError(f"unknown schedule {schedule_id!r}")
+                self._audit(conn, actor="operator", action="schedule_enabled",
+                            subject=schedule_id, detail={"enabled": bool(enabled)},
+                            now=moment)
+                conn.commit()
+            except BaseException:
+                if conn.in_transaction:
+                    conn.execute("ROLLBACK")
+                raise
 
     def advance_schedule(self, schedule_id: str, *, next_due: datetime,
                          now: datetime | None = None) -> None:
