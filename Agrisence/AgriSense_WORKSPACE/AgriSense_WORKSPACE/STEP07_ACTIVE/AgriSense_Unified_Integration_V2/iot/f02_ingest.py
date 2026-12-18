@@ -27,6 +27,7 @@ Owner-approved bounded decisions (B4-D01..D05) are implemented literally; see
 from __future__ import annotations
 
 import hashlib
+import contextlib
 import hmac
 import json
 import uuid
@@ -622,7 +623,60 @@ def _persist_event(c, *, environment, message, raw, authority, scope,
         raise IngressRejected('sequence_rejected', 'cursor advancement failed')
 
 
-def _require_g01_correspondence(*, authorization, binding_reader, environment, raw,
+class _AuthorityOrdering:
+    """Hold the authority stores' writer exclusion from the last read to the commit.
+
+    GC-S17-R1. The guard is server-owned and injected by the operational entry; it is the
+    accepted ``services.g01.device_authority.binding_ordering_guard``, which takes the
+    allocation admission and the G01 authority store's own ``BEGIN IMMEDIATE``. F02's
+    transaction locks only F02's database, so without this the interval between the last
+    authority read and the commit would be exactly the hole Central reproduced.
+
+    It is entered BEFORE the durable reads and released only after this transaction has
+    committed or rolled back, which is what makes the ordering an enforced one rather than
+    a claim about how fast the reads are.
+    """
+
+    def __init__(self, factory):
+        self._factory = factory
+        self._cm = None
+        self._handle = None
+
+    def __enter__(self):
+        if self._factory is None:
+            raise AuthorizationRefusedForOrdering(
+                'authority_ordering', 'no authority ordering guard was supplied')
+        try:
+            self._cm = self._factory()
+            self._handle = self._cm.__enter__()
+        except Exception as exc:                  # noqa: BLE001 - fail closed
+            raise AuthorizationRefusedForOrdering(
+                'authority_ordering',
+                f'the authority ordering guard could not be held: {type(exc).__name__}'
+            ) from exc
+        return self._handle
+
+    def __exit__(self, *exc_info):
+        if self._cm is None:
+            return False
+        try:
+            return self._cm.__exit__(*exc_info)
+        finally:
+            self._cm = None
+            self._handle = None
+
+
+class AuthorizationRefusedForOrdering(RuntimeError):
+    """An ordering refusal raised before the authorization module is consulted."""
+
+    def __init__(self, field, detail):
+        super().__init__(f'{field}: {detail}')
+        self.field = field
+        self.detail = detail
+
+
+def _require_g01_correspondence(*, authorization, binding_reader, live_reader,
+                               ordering_guard, stack, environment, raw,
                                message, authority, scope, principal):
     """GC-S17 CP01: the trusted G01 authorization, checked in THIS transaction.
 
@@ -639,21 +693,33 @@ def _require_g01_correspondence(*, authorization, binding_reader, environment, r
         AuthorizationRefused,
         require_correspondence,
         require_durable_g01_agreement,
+        require_live_authority_agreement,
     )
 
     try:
+        # (a) The sealed authorization against what F02 itself just resolved. No database
+        #     is read here, so there is no window to close.
         report = require_correspondence(
             authorization, environment=environment, raw=raw, message=message,
             authority=authority, scope=scope, principal=principal)
+        # (b) The durable revalidation, performed INSIDE the injected guard so that no
+        #     G01 or F03 writer can commit between it and this transaction's commit. The
+        #     guard is entered on the caller's stack, which is closed only AFTER the
+        #     commit -- holding it across the commit is the whole point.
+        stack.enter_context(_AuthorityOrdering(ordering_guard))
         report.update(require_durable_g01_agreement(
             authorization, binding_reader=binding_reader))
-    except AuthorizationRefused as exc:
+        report.update(require_live_authority_agreement(
+            authorization, live_reader=live_reader))
+        report['authority_ordering'] = 'HELD_ACROSS_COMMIT'
+        report['_stack'] = None
+    except (AuthorizationRefused, AuthorizationRefusedForOrdering) as exc:
         raise IngressRejected('not_authorized', f'g01 correspondence: {exc}') from None
     return report
 
 
 def _consume(*, lease, environment, principal, raw, authorization=None,
-             binding_reader=None):
+             binding_reader=None, live_reader=None, ordering_guard=None):
     """Run one documented ingress attempt inside the caller's managed lease.
 
     The lease is the existing `ManagedSimulation`. This function acquires the
@@ -679,6 +745,9 @@ def _consume(*, lease, environment, principal, raw, authorization=None,
         raise ProvisioningError('no pre-existing transaction at the ingress boundary')
 
     attempt_id = uuid.uuid4().hex
+    # GC-S17-R1: the authority ordering guard lives on this stack so that it is released
+    # only after the F02 transaction has committed or rolled back below.
+    guard_stack = contextlib.ExitStack()
     # Structural validation happens before any transaction so a malformed frame
     # never opens write authority.
     try:
@@ -713,7 +782,8 @@ def _consume(*, lease, environment, principal, raw, authorization=None,
         if authorization is not None or binding_reader is not None:
             correspondence = _require_g01_correspondence(
                 authorization=authorization, binding_reader=binding_reader,
-                environment=environment, raw=raw, message=message,
+                live_reader=live_reader, ordering_guard=ordering_guard,
+                stack=guard_stack, environment=environment, raw=raw, message=message,
                 authority=authority, scope=scope, principal=principal)
 
         # B4-D03: capture the trusted receipt instant exactly once, from the
@@ -867,6 +937,10 @@ def _consume(*, lease, environment, principal, raw, authorization=None,
         if c.in_transaction:
             lease._rollback()
         raise
+    finally:
+        # GC-S17-R1: released only now -- after the commit or the rollback -- so no
+        # authority writer could have committed inside the interval the boundary covers.
+        guard_stack.close()
 
 
 class IngressSession:
@@ -882,7 +956,8 @@ class IngressSession:
     cleanly published and the runtime restartable.
     """
 
-    def __init__(self, *, lease, environment: str, g01_binding_reader=None):
+    def __init__(self, *, lease, environment: str, g01_binding_reader=None,
+                 g01_live_authority_reader=None, g01_ordering_guard=None):
         if not isinstance(environment, str) or not environment:
             raise ProvisioningError('environment required')
         self._lease = lease
@@ -891,6 +966,11 @@ class IngressSession:
         # It is injected by the executor that the operational entry constructed; there is
         # no caller-visible parameter and no default that would silently pass.
         self._g01_binding_reader = g01_binding_reader
+        # GC-S17-R1: the live F03 revalidation reader and the cross-store ordering guard.
+        # Both are server-owned and injected by the operational executor; neither has a
+        # default that would silently pass.
+        self._g01_live_reader = g01_live_authority_reader
+        self._g01_ordering_guard = g01_ordering_guard
 
     def accept(self, raw: bytes, *, principal: SyntheticPrincipal,
                authorization=None) -> IngressOutcome:
@@ -903,7 +983,9 @@ class IngressSession:
         try:
             return _consume(lease=self._lease, environment=self._environment,
                             principal=principal, raw=raw, authorization=authorization,
-                            binding_reader=self._g01_binding_reader)
+                            binding_reader=self._g01_binding_reader,
+                            live_reader=self._g01_live_reader,
+                            ordering_guard=self._g01_ordering_guard)
         except IngressRejected as rejected:
             # Bounded, non-enumerating refusal with no durable side effect on
             # accepted history and no exception crossing the lease boundary.

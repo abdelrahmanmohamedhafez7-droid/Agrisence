@@ -58,7 +58,8 @@ CREDENTIAL_ID = "cred-1"
 def receipt(**over):
     """A G01 admission receipt with the shape the real gate returns."""
     value = {
-        "node_id": NODE, "principal_ref": PRINCIPAL, "credential_id": CREDENTIAL_ID,
+        "node_id": NODE, "principal_ref": PRINCIPAL, "binding_id": "dbind-test",
+        "credential_id": CREDENTIAL_ID,
         "credential_version": 1, "binding_revision": 1, "authority_revision": 1,
         "farm": FARM, "plot": PLOT, "verifier_attestation_id": "att-0001",
         "admission": {"boot_id": "b1", "session_id": "s1"},
@@ -156,11 +157,56 @@ def g01(tmp_path, monkeypatch):
     return {"owner": owner, "binding": binding, "assignment": assignment}
 
 
-def run_ingest(root, raw, *, authorization, reader, capacity=4):
+def live(**over):
+    """The live F03 authority row this boundary revalidates."""
+    value = {"node_id": NODE, "device_id": PRINCIPAL, "credential_id": CREDENTIAL_ID,
+             "binding_revision": 1, "authority_revision": 1, "boot_id": "b1",
+             "session_id": "s1", "effective_at_utc": "2026-12-18T00:00:00.000Z"}
+    value.update(over)
+    return value
+
+
+class Live:
+    """A controllable stand-in for ``live_authority`` with the same contract."""
+
+    def __init__(self, value=_DEFAULT):
+        self.value = live() if value is _DEFAULT else value
+        self.calls = 0
+
+    def __call__(self, node_id):
+        self.calls += 1
+        return self.value
+
+
+class Guard:
+    """A test-owned stand-in for the authority ordering guard.
+
+    The real guard is exercised by ``tests/test_f02_g01_ordering.py``; here the controls are
+    about correspondence, so this one holds nothing and simply has to be present.
+    """
+
+    def __init__(self):
+        self.entries = 0
+
+    def __call__(self):
+        import contextlib
+
+        @contextlib.contextmanager
+        def _held():
+            self.entries += 1
+            yield None
+
+        return _held()
+
+
+def run_ingest(root, raw, *, authorization, reader, live_reader=None, guard=None,
+               capacity=4):
     """Submit one frame to an OPERATIONAL executor and return the outcome."""
     with SimulationExecutor(root, environment=BROKER_ENV, capacity=capacity,
                             require_g01_authorization=True,
-                            g01_binding_reader=reader) as executor:
+                            g01_binding_reader=reader,
+                            g01_live_authority_reader=live_reader or Live(),
+                            g01_ordering_guard=guard or Guard()) as executor:
         return executor.submit_ingest(
             IngressBytes(raw), principal=_principal(),
             authorization=authorization).result(timeout=30)
@@ -192,7 +238,8 @@ def test_a_corresponding_delivery_is_admitted_and_reports_its_correspondence(wor
 def test_the_operational_executor_refuses_a_delivery_without_an_authorization(world):
     with SimulationExecutor(world["root"], environment=BROKER_ENV,
                             require_g01_authorization=True,
-                            g01_binding_reader=Reader()) as executor:
+                            g01_binding_reader=Reader(), g01_live_authority_reader=Live(),
+                            g01_ordering_guard=Guard()) as executor:
         with pytest.raises(ProvisioningError, match="sealed G01 authorization"):
             executor.submit_ingest(IngressBytes(frame()), principal=_principal())
     assert counts(world["root"]) == {"observations": 0, "attempts": 0}
@@ -202,6 +249,21 @@ def test_an_operational_executor_cannot_be_opened_without_a_reader(world):
     with pytest.raises(ProvisioningError, match="G01 binding reader"):
         SimulationExecutor(world["root"], environment=BROKER_ENV,
                            require_g01_authorization=True)
+
+
+def test_an_operational_executor_cannot_be_opened_without_the_live_reader(world):
+    """GC-S17-R1: the live F03 revalidation is not optional either."""
+    with pytest.raises(ProvisioningError, match="live F03 authority reader"):
+        SimulationExecutor(world["root"], environment=BROKER_ENV,
+                           require_g01_authorization=True,
+                           g01_binding_reader=Reader())
+
+
+def test_an_operational_executor_cannot_be_opened_without_the_ordering_guard(world):
+    with pytest.raises(ProvisioningError, match="authority ordering guard"):
+        SimulationExecutor(world["root"], environment=BROKER_ENV,
+                           require_g01_authorization=True,
+                           g01_binding_reader=Reader(), g01_live_authority_reader=Live())
 
 
 def test_an_authorization_sealed_for_other_bytes_is_refused(world):
@@ -311,6 +373,7 @@ def test_a_sealed_authorization_cannot_be_constructed_directly():
     with pytest.raises(AuthorizationRefused, match="seal"):
         G01DeviceAuthorization(
             environment=BROKER_ENV, node_id=NODE, principal_ref=PRINCIPAL,
+            binding_id="dbind-test",
             credential_id=CREDENTIAL_ID, credential_version=1, binding_revision=1,
             authority_revision=1, boot_id="b1", session_id="s1", farm=FARM, plot=PLOT,
             resource_kind="telemetry", frame_sha256="0" * 64, attestation_id="att")
@@ -362,7 +425,7 @@ def test_a_g01_revocation_committed_while_the_delivery_is_paused_refuses_it(worl
     import services.g01.device_authority as device_authority
 
     raw = frame()
-    authorization = seal(raw)
+    authorization = seal(raw, binding_id=g01["binding"]["binding_id"])
     real = device_authority.binding_for
     paused = {"entered": threading.Event(), "release": threading.Event()}
 
@@ -399,7 +462,8 @@ def test_a_revocation_after_an_admitted_delivery_is_ordered_after_it(world, g01)
     import services.g01.device_authority as device_authority
 
     first = frame(sequence=0, event_id="e-before")
-    admitted = run_ingest(world["root"], first, authorization=seal(first),
+    admitted = run_ingest(world["root"], first,
+                          authorization=seal(first, binding_id=g01["binding"]["binding_id"]),
                           reader=device_authority.binding_for)
     assert admitted.disposition == "accepted"
 
@@ -407,7 +471,8 @@ def test_a_revocation_after_an_admitted_delivery_is_ordered_after_it(world, g01)
                                     reason="gc-s17 post-admission revocation")
 
     second = frame(sequence=1, event_id="e-after")
-    refused = run_ingest(world["root"], second, authorization=seal(second),
+    refused = run_ingest(world["root"], second,
+                         authorization=seal(second, binding_id=g01["binding"]["binding_id"]),
                          reader=device_authority.binding_for)
     assert refused.disposition == "rejected"
     assert refused.reason == "not_authorized"

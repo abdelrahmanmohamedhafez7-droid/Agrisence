@@ -441,7 +441,8 @@ def test_a_superseded_binding_revision_refuses_then_recovers_without_a_restart(
                                           environment=BROKER_ENV),
              f"agrisense/up/{NODE}")
     _settle(2.5)
-    assert _accepted(world["f02_root"]) == [], (
+    stale_rows = _state(world["f02_root"])
+    assert stale_rows["attempts"] == [] and stale_rows["observations"] == [], (
         "a delivery over a superseded binding revision was committed")
     assert process.process.poll() is None, "the gateway must stay alive, not crash"
 
@@ -460,6 +461,48 @@ def test_a_superseded_binding_revision_refuses_then_recovers_without_a_restart(
                                           revision=2, boot="b2", session="s2"),
              f"agrisense/up/{NODE}")
     assert [row[0] for row in _wait_accepted(world["f02_root"], 1)] == [good]
+
+
+@requires_broker
+def test_a_guard_held_in_another_process_is_taken_by_the_supervised_boundary(
+        operational_world):
+    """The supervised child takes the SAME cross-process exclusion the parent can hold.
+
+    GC-S17-R1. The parent holds the G01 authority store's writer exclusion -- the guard the
+    operational boundary itself takes -- for longer than the child's bounded acquisition
+    timeout. A delivery that reaches the child's boundary therefore cannot hold the
+    exclusion, and the child refuses it: no attempt row, no observation, no cursor move.
+    After the release the same running gateway admits the next delivery. Nothing is
+    restarted and nothing is slept on: the hold is bounded by the guard's own stated
+    timeout, which is the only duration this control depends on.
+    """
+    import services.g01.device_authority as device_authority
+
+    world = operational_world
+    process = _start(world, client_id="s17r1-guard-held")
+    assert process.wait_for("BROKER_SUBSCRIPTIONS_READY", 25), process.observations
+
+    blocked = f"s17r1-blocked-{uuid.uuid4().hex[:10]}"
+    with device_authority.binding_ordering_guard(timeout_s=15.0):
+        _publish(world["run"], telemetry_frame(sequence=0, event_id=blocked,
+                                              channel="temperature", unit="°C",
+                                              environment=BROKER_ENV),
+                 f"agrisense/up/{NODE}")
+        # hold past the child boundary's own bounded acquisition (5 s), so the outcome is
+        # its refusal rather than a wait that ends in an admission
+        _settle(6.5)
+    assert _state(world["f02_root"])["observations"] == [], (
+        "a delivery was committed while another process held the authority exclusion")
+    assert _accepted(world["f02_root"]) == []
+    assert process.process.poll() is None, "the gateway must stay alive, not crash"
+
+    good = f"s17r1-after-{uuid.uuid4().hex[:10]}"
+    _publish(world["run"], telemetry_frame(sequence=1, event_id=good,
+                                          channel="temperature", unit="°C",
+                                          environment=BROKER_ENV),
+             f"agrisense/up/{NODE}")
+    assert [row[0] for row in _wait_accepted(world["f02_root"], 1)] == [good]
+    assert len(_state(world["f02_root"])["observations"]) == 1
 
 
 @requires_broker

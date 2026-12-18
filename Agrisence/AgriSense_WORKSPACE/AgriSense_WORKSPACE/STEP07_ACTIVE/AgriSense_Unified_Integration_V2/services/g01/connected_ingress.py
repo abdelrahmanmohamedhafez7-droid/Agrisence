@@ -117,6 +117,8 @@ def authorize_delivery(delivery, *, environment: str, declared_farm: str | None 
     return {
         "domain": DEVICE_DOMAIN,
         "node_id": admission["node_id"],
+        # GC-S17-R1: the grant identity is part of the admission the delivery carries.
+        "binding_id": admission["binding_id"],
         "device_id": admission["device_id"],
         "principal_ref": admission["principal_ref"],
         "credential_id": admission["credential_id"],

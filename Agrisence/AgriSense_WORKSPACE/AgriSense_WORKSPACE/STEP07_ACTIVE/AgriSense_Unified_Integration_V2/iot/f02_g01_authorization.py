@@ -88,6 +88,10 @@ class G01DeviceAuthorization:
     environment: str
     node_id: str
     principal_ref: str
+    #: GC-S17-R1: the G01 grant this operation was authorized under. Scope and revisions
+    #: alone cannot distinguish a revoked grant from a replacement granted with the same
+    #: values, so the identity is sealed with the authorization and compared durably.
+    binding_id: str
     credential_id: str
     credential_version: int
     binding_revision: int
@@ -105,8 +109,8 @@ class G01DeviceAuthorization:
         if self.seal is not _SEAL:
             raise AuthorizationRefused(
                 "seal", "a G01 authorization can only be issued by the G01 gate")
-        for name in ("environment", "node_id", "principal_ref", "credential_id",
-                     "boot_id", "session_id", "attestation_id"):
+        for name in ("environment", "node_id", "principal_ref", "binding_id",
+                     "credential_id", "boot_id", "session_id", "attestation_id"):
             _text(getattr(self, name), name)
         for name in ("credential_version", "binding_revision", "authority_revision"):
             _counter(getattr(self, name), name)
@@ -125,6 +129,7 @@ class G01DeviceAuthorization:
         """The authorization as evidence: no secrets, no enumeration of the chain."""
         return {
             "node_id": self.node_id, "principal_ref": self.principal_ref,
+            "binding_id": self.binding_id,
             "credential_id": self.credential_id,
             "credential_version": self.credential_version,
             "binding_revision": self.binding_revision,
@@ -182,6 +187,7 @@ def seal_from_receipt(receipt: dict, *, environment: str, raw: bytes,
         environment=environment,
         node_id=_text(receipt.get("node_id"), "node_id"),
         principal_ref=_text(receipt.get("principal_ref"), "principal_ref"),
+        binding_id=_text(receipt.get("binding_id"), "binding_id"),
         credential_id=_text(receipt.get("credential_id"), "credential_id"),
         credential_version=_counter(receipt.get("credential_version"), "credential_version"),
         binding_revision=_counter(receipt.get("binding_revision"), "binding_revision"),
@@ -287,7 +293,8 @@ def require_durable_g01_agreement(authorization, *, binding_reader) -> dict:
             "g01_binding", "no live G01 ownership binding for the authorized node")
     if binding.get("revoked_at"):
         raise AuthorizationRefused("g01_binding", "the G01 ownership binding is revoked")
-    for field, expected in (("node_id", authorization.node_id),
+    for field, expected in (("binding_id", authorization.binding_id),
+                            ("node_id", authorization.node_id),
                             ("binding_revision", authorization.binding_revision),
                             ("authority_revision", authorization.authority_revision),
                             ("device_id", authorization.principal_ref),
@@ -303,3 +310,45 @@ def require_durable_g01_agreement(authorization, *, binding_reader) -> dict:
             "resource_scope", "the durable G01 binding no longer covers this resource")
     return {"g01_binding": "MATCHED", "binding_id": binding.get("binding_id"),
             "authority_revision": binding.get("authority_revision")}
+
+
+def require_live_authority_agreement(authorization, *, live_reader) -> dict:
+    """Re-read the LIVE F03 authority at the mutation boundary and require agreement.
+
+    GC-S17-R1. The gate authorized a delivery against the F03 authority it read *then*; the
+    sealed value therefore carries that authority's boot, session, credential, binding
+    revision and authority revision. Revalidating only the G01 ownership row leaves the F03
+    half of the authority unverified at the point of mutation: an F03 transition committed
+    after the gate would be ignored.
+
+    ``live_reader`` is server-owned: the operational entry supplies the accepted
+    ``services.g01.device_authority.live_authority``, which reads the ledger's own
+    revision-ordered ``current_authority`` row and refuses when it is absent. A read
+    failure is a refusal, never a pass.
+    """
+    try:
+        live = live_reader(authorization.node_id)
+    except Exception as exc:                      # noqa: BLE001 - fail closed
+        raise AuthorizationRefused(
+            "f03_authority",
+            "the live F03 authority could not be re-read: "
+            f"{type(exc).__name__}") from exc
+    if not isinstance(live, dict) or not live:
+        raise AuthorizationRefused(
+            "f03_authority", "the live F03 authority is absent for the authorized node")
+    for field, expected in (("node_id", authorization.node_id),
+                            ("device_id", authorization.principal_ref),
+                            ("credential_id", authorization.credential_id),
+                            ("binding_revision", authorization.binding_revision),
+                            ("authority_revision", authorization.authority_revision),
+                            ("boot_id", authorization.boot_id),
+                            ("session_id", authorization.session_id)):
+        if live.get(field) != expected:
+            raise AuthorizationRefused(
+                field,
+                f"the live F03 authority says {live.get(field)!r} while the "
+                f"authorization says {expected!r}")
+    return {"f03_authority": "MATCHED",
+            "f03_authority_revision": int(live["authority_revision"]),
+            "f03_binding_revision": int(live["binding_revision"]),
+            "f03_effective_at_utc": live.get("effective_at_utc")}

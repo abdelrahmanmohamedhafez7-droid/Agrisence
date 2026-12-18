@@ -207,7 +207,8 @@ class ResultHandle:
 
 class SimulationExecutor:
     def __init__(self, directory, *, environment: str, capacity: int=64,
-                 require_g01_authorization: bool=False, g01_binding_reader=None):
+                 require_g01_authorization: bool=False, g01_binding_reader=None,
+                 g01_live_authority_reader=None, g01_ordering_guard=None):
         if type(capacity) is not int or not 1<=capacity<=256:raise ValueError('capacity must be 1..256')
         # GC-S17 CP01/CP02. An executor opened for the OPERATIONAL ingress requires a sealed
         # G01 authorization on every ingest and a server-owned G01 binding reader, and it
@@ -220,9 +221,25 @@ class SimulationExecutor:
             raise ProvisioningError('operational ingress requires a G01 binding reader')
         if g01_binding_reader is not None and not callable(g01_binding_reader):
             raise ProvisioningError('g01_binding_reader must be callable')
+        # GC-S17-R1: the boundary must revalidate the LIVE F03 authority and must hold the
+        # cross-store ordering guard across the commit. Both are required for the
+        # operational ingress, so an executor opened in a state where either is missing is
+        # refused here rather than degrading the boundary at delivery time.
+        if require_g01_authorization and not callable(g01_live_authority_reader):
+            raise ProvisioningError(
+                'operational ingress requires a live F03 authority reader')
+        if require_g01_authorization and not callable(g01_ordering_guard):
+            raise ProvisioningError(
+                'operational ingress requires an authority ordering guard')
+        if g01_live_authority_reader is not None and not callable(g01_live_authority_reader):
+            raise ProvisioningError('g01_live_authority_reader must be callable')
+        if g01_ordering_guard is not None and not callable(g01_ordering_guard):
+            raise ProvisioningError('g01_ordering_guard must be callable')
         self._directory=directory;self._environment=environment
         self._require_g01_authorization=require_g01_authorization
         self._g01_binding_reader=g01_binding_reader
+        self._g01_live_reader=g01_live_authority_reader
+        self._g01_ordering_guard=g01_ordering_guard
         self._queue=queue.Queue(maxsize=capacity)
         self._mutex=threading.Lock();self._started=threading.Event()
         self._thread=None;self._accepting=False;self._error=None
@@ -265,7 +282,9 @@ class SimulationExecutor:
                             # carrier; the carrier itself is never a request field.
                             future._finish(value=IngressSession(
                                 lease=lease,environment=self._environment,
-                                g01_binding_reader=self._g01_binding_reader).accept(
+                                g01_binding_reader=self._g01_binding_reader,
+                                g01_live_authority_reader=self._g01_live_reader,
+                                g01_ordering_guard=self._g01_ordering_guard).accept(
                                     args[0].payload(),**kwargs))
                         else:
                             obj=registry if target=='registry' else sessions

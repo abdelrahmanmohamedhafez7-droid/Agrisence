@@ -74,6 +74,8 @@ def run(holder, config, report):
         raise ValueError('G01 authorization cannot be disabled for the operational gateway')
     from services.g01.connected_ingress import ConnectedIngressRefused, authorize_delivery
     from services.g01.device_authority import binding_for as _g01_binding_for
+    from services.g01.device_authority import live_authority as _g01_live_authority
+    from services.g01.device_authority import binding_ordering_guard as _g01_ordering_guard
 
     def g01_gate(delivery):
         "Authorize one operational delivery as a G01 device operation."
@@ -90,10 +92,32 @@ def run(holder, config, report):
         """
         return _g01_binding_for(node_id)
 
+    def g01_live_authority_reader(node_id):
+        """Server-owned re-read of the LIVE F03 authority at the mutation boundary.
+
+        GC-S17-R1: the sealed authorization carries the F03 boot, session, credential and
+        revisions the gate saw. This re-reads the ledger's own revision-ordered current
+        authority inside F02's transaction, so an F03 transition committed after the gate
+        is refused instead of being ignored.
+        """
+        return _g01_live_authority(node_id)
+
+    def g01_ordering_guard():
+        """The cross-store writer exclusion held from the last read to the F02 commit.
+
+        GC-S17-R1: F02's ``BEGIN IMMEDIATE`` locks only F02's database, so the G01 store is
+        held by its own mechanism (allocation admission + ``BEGIN IMMEDIATE``) for the
+        duration of the boundary. A revocation either committed before it -- and is seen by
+        the reads inside -- or waits for it and is ordered after the delivery.
+        """
+        return _g01_ordering_guard()
+
     try:
         with SimulationExecutor(config['f02_root'], environment='broker', capacity=8,
                                 require_g01_authorization=True,
-                                g01_binding_reader=g01_binding_reader) as executor:
+                                g01_binding_reader=g01_binding_reader,
+                                g01_live_authority_reader=g01_live_authority_reader,
+                                g01_ordering_guard=g01_ordering_guard) as executor:
             gateway = Gateway(executor=executor, environment='broker', transport=transport,
                 clock=clock, ledger_conn=holder, node_topics=config['node_topics'],
                 backend_root=config['backend_root'], domain_domains=domains,

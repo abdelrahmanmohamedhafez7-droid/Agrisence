@@ -20,6 +20,7 @@ the alternate G01 device issuer stays unreachable from the application.
 from __future__ import annotations
 
 import os
+import contextlib
 import sqlite3
 
 DEVICE_AUTHORITY_DB_ENV = "AGRISENCE_DEVICE_AUTHORITY_DB"
@@ -133,6 +134,49 @@ def binding_for_principal(device_id: str, *, db_path: str | None = None,
             "SELECT * FROM g01_device_bindings WHERE device_id = ? AND revoked_at IS NULL",
             (device_id,)).fetchone()
     return dict(row) if row is not None else None
+
+
+@contextlib.contextmanager
+def binding_ordering_guard(*, timeout_s: float = 5.0, db_path: str | None = None):
+    """Hold the G01 authority store's WRITER exclusion across a protected admission.
+
+    GC-S17-R1. The mutation boundary re-reads G01 and F03 authority inside F02's write
+    transaction, but F02's ``BEGIN IMMEDIATE`` locks only F02's database: the G01 store and
+    the F03 ledger are separate files, so a revocation could commit between the last
+    authority read and F02's commit and be silently ignored. A second unprotected read
+    cannot fix that.
+
+    This guard closes the interval with the store's OWN mechanism rather than a new one: it
+    takes the allocation admission the accepted code already uses for every authoritative
+    operation, and then ``BEGIN IMMEDIATE`` on the G01 authority database, which is exactly
+    the lock every G01 mutation (``protected_operation``) must also take. While it is held,
+    no G01 write can commit in any process. A revocation therefore either committed before
+    the guard (and the reads performed inside it observe it) or must wait for the guard and
+    is ordered after the committed delivery -- never ignored in the interval.
+
+    A guard that cannot be acquired within ``timeout_s`` is a refusal, not a bypass: the
+    caller may not proceed to mutate on the strength of a read whose exclusion it does not
+    hold. No row is written and the transaction is rolled back on exit.
+    """
+    from services.g01.api_scope import authority
+    from services.g01.storage_adoption import admission
+
+    path = db_path or authority().db_path
+    with admission(path, operation_id="g01-admission-ordering"):
+        connection = sqlite3.connect(path, timeout=timeout_s, isolation_level=None)
+        try:
+            connection.execute(f"PRAGMA busy_timeout = {int(timeout_s * 1000)}")
+            try:
+                connection.execute("BEGIN IMMEDIATE")
+            except sqlite3.OperationalError as exc:
+                raise DeviceAuthorityRefused(
+                    "the G01 authority store could not be held for the admission boundary: "
+                    f"{exc}") from exc
+            yield connection
+        finally:
+            if connection.in_transaction:
+                connection.execute("ROLLBACK")
+            connection.close()
 
 
 def grant_binding(actor, *, node_id: str, farm: str, plot: str | None,
@@ -272,6 +316,11 @@ def admit_authenticated_principal(context, *, declared_farm: str | None = None,
                 f"declared {label} does not match the authoritative device binding")
     enrollment = getattr(derived, "verified_enrollment", None)
     return {"node_id": binding["node_id"], "farm": farm, "plot": plot,
+            # GC-S17-R1: the GRANT IDENTITY travels with the receipt. A revoked grant that
+            # is replaced by a new one with identical scope and identical revision values is
+            # otherwise indistinguishable from the grant that was authorized, which is
+            # exactly the substitution the mutation boundary must be able to refuse.
+            "binding_id": binding["binding_id"],
             "device_id": live["device_id"], "credential_id": live["credential_id"],
             # GC-S16 §2: the live F03 boot/session are reported so the ingress can require
             # the delivered frame to claim the SAME session and boot it authorized. They
