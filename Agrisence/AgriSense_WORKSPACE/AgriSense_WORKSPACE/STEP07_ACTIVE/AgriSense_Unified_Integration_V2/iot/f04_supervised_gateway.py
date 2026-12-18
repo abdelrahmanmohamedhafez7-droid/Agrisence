@@ -37,6 +37,14 @@ def run(holder, config, report):
 
     if holder.assignment.environment != 'broker':
         raise ValueError('supervised MQTT gateway requires broker assignment')
+
+    # GC-S17-R2: the F03 authority resolution is BOUND to the ledger this lease protects,
+    # before anything is constructed, before readiness and before any protected effect. A
+    # configured ledger that is not the admitted one is refused here -- two independently
+    # valid ledgers must never let the gate authorize against an authority nobody holds.
+    from services.g01.device_authority import (bind_admitted_ledger as _bind_admitted_ledger,
+                                               live_authority as _bound_live_authority)
+    admitted_ledger = _bind_admitted_ledger(holder)
     clock = lambda: datetime.now(timezone.utc)
     broker = dict(config['broker'])
     if broker.get('diagnostic_only') or broker.get('require_trusted_forwarding') is not True:
@@ -74,7 +82,6 @@ def run(holder, config, report):
         raise ValueError('G01 authorization cannot be disabled for the operational gateway')
     from services.g01.connected_ingress import ConnectedIngressRefused, authorize_delivery
     from services.g01.device_authority import binding_for as _g01_binding_for
-    from services.g01.device_authority import live_authority as _g01_live_authority
     from services.g01.device_authority import binding_ordering_guard as _g01_ordering_guard
 
     def g01_gate(delivery):
@@ -99,8 +106,11 @@ def run(holder, config, report):
         revisions the gate saw. This re-reads the ledger's own revision-ordered current
         authority inside F02's transaction, so an F03 transition committed after the gate
         is refused instead of being ignored.
+
+        GC-S17-R2: the path is the one bound to the admitted lease, passed explicitly, so
+        the boundary cannot resolve a different ledger than the gate did.
         """
-        return _g01_live_authority(node_id)
+        return _bound_live_authority(node_id, db_path=admitted_ledger)
 
     def g01_ordering_guard():
         """The cross-store writer exclusion held from the last read to the F02 commit.

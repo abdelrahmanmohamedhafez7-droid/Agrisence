@@ -274,3 +274,85 @@ def test_the_device_reads_refuse_precisely_and_never_fabricate(allocation):
     assert "authority" in refused["refused"]
     assert unauthorised["families"]["g01-device-binding-for"]["result"] is None
     assert unauthorised["families"]["g01-device-binding-principal"]["result"] is not None
+
+
+def test_the_ordering_guard_open_is_inside_the_observed_population(allocation):
+    """GC-S17-R2: the guard's own open is declared, observed and reconciled.
+
+    R1's guard called ``sqlite3.connect`` directly, so the newest managed open of the
+    product -- the connection the boundary holds across the F02 commit -- was outside the A6
+    population. The campaign below declares exactly that operation and holds the real guard
+    once; the opener's instrumentation, not a probe, is what observes it.
+    """
+    import hashlib
+
+    store = allocation["root"] / "authority.sqlite3"
+    before = hashlib.sha256(store.read_bytes()).hexdigest()
+    report = A6.run_ordering_guard_campaign(allocation["root"],
+                                            campaign_id="g01-a6-ordering-guard:positive")
+    assert report["verdict_ok"] is True, report["verdict_errors"]
+    facts = report["verdict_facts"]
+    assert facts["expected_operations"] == 1 and facts["observed_operations"] == 1
+    assert facts["observations"] == 1 and facts["roots"] == 1 and facts["children"] == 0
+    assert facts["failures"] == 0 and facts["attestations"] == 1
+    assert report["refused_opens"] == [] and report["stage_failures"] == []
+    assert [(o["operation_id"], o["outcome"], o["role"], o["parent"])
+            for o in report["observed"]] == [("g01-admission-ordering", "opened", "parent",
+                                              None)]
+    assert report["families"]["g01-admission-ordering"] == {
+        "held": True, "in_transaction": True, "read_ok": True}
+    # the guard holds a transaction and takes no durable decision of its own
+    assert hashlib.sha256(store.read_bytes()).hexdigest() == before
+    # and the extension is additive: the accepted populations are unchanged
+    assert len(A6.PLAN) == 11 and A6.ROOT_COUNT == 9 and A6.CHILD_COUNT == 2
+    assert len(A6.DEVICE_READ_PLAN) == 3
+    assert set(A6.ORDERING_GUARD_PLAN) == {"g01-admission-ordering"}
+    assert not set(A6.ORDERING_GUARD_PLAN) & set(A6.PLAN)
+
+
+def test_a_refused_guard_open_is_accounted_not_silently_absent(allocation):
+    """The population must fail closed when the guard cannot open, not shrink quietly.
+
+    The maintenance interval is held by ANOTHER thread: the admission's owner-context is
+    per-thread, so a lease taken here would legitimately admit this thread's own guard and
+    prove nothing about exclusion.
+    """
+    import threading
+
+    root = allocation["root"]
+    started, release, state = threading.Event(), threading.Event(), {}
+
+    def hold():
+        try:
+            with G.maintenance_lease(root, caller="a6-ordering-refused"):
+                state["entered"] = True
+                started.set()
+                release.wait(30)
+        except BaseException as exc:          # noqa: BLE001 - surfaced below
+            state["error"] = repr(exc)
+            started.set()
+
+    worker = threading.Thread(target=hold, daemon=True, name="a6-maintenance")
+    worker.start()
+    try:
+        assert started.wait(15) and state.get("entered"), state
+        report = A6.run_ordering_guard_campaign(root,
+                                                campaign_id="g01-a6-ordering-guard:refused")
+    finally:
+        release.set()
+        worker.join(30)
+    assert report["verdict_ok"] is False
+    assert [(f["operation_id"], f["kind"], f["claimed_outcome"])
+            for f in report["refused_opens"]] == [("g01-admission-ordering",
+                                                   "G01PolicyError", "failed")]
+    assert report["families"]["g01-admission-ordering"]["error_kind"] == "G01PolicyError"
+    assert "maintenance_in_progress" in report["families"]["g01-admission-ordering"]["refused"]
+    kinds = {e["kind"] for e in report["verdict_errors"]}
+    assert kinds == {"authoritative_open_failure", "stage_failure"}, kinds
+    assert [o["outcome"] for o in report["observed"]] == ["failed"]
+    assert report["verdict_facts"]["failures"] == 1
+
+    # the store is intact and the same guard opens for real once the interval has ended
+    after = A6.run_ordering_guard_campaign(root, campaign_id="g01-a6-ordering-guard:after")
+    assert after["verdict_ok"] is True, after["verdict_errors"]
+    assert after["verdict_facts"]["failures"] == 0 and after["refused_opens"] == []

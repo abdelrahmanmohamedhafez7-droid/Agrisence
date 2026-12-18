@@ -40,7 +40,7 @@ from pathlib import Path
 
 import services.g01.storage_adoption as G
 from services.g01.sqlite_open_reconciliation import (
-    ManagedSqliteOpener, ROLE_CHILD, ROLE_PARENT, qualify_campaign)
+    ManagedSqliteOpener, PolicyRefusal, ROLE_CHILD, ROLE_PARENT, qualify_campaign)
 
 CAMPAIGN_PREFIX = "g01-a6-integration"
 
@@ -412,5 +412,76 @@ def run_device_read_campaign(root: str | Path, *, node_id: str, principal: str,
         "verdict_facts": dict(verdict.facts),
         "families": families,
         "plan": {operation: list(entry) for operation, entry in DEVICE_READ_PLAN.items()},
+        "status": "HOST_TESTED",
+    }
+
+
+# --------------------------------------------------------------------------- #
+# GC-S17-R2 — the ordering guard is a managed open too
+# --------------------------------------------------------------------------- #
+ORDERING_GUARD_PLAN: dict[str, tuple[str, str | None]] = {
+    "g01-admission-ordering": (ROLE_PARENT, None),
+}
+
+ORDERING_GUARD_CAMPAIGN = "g01-a6-ordering-guard"
+
+
+def run_ordering_guard_campaign(root: str | Path, *, campaign_id: str | None = None) -> dict:
+    """Observe the authority ordering guard's own open through the accepted opener.
+
+    GC-S17-R2. ``binding_ordering_guard`` was introduced by R1 with a bare
+    ``sqlite3.connect``, so the newest managed open in the product was outside the A6
+    population: the campaign could pass while an operation it does not know about opened the
+    authority store. The guard now opens through ``ManagedSqliteOpener``, and this campaign
+    declares that operation, holds the guard once exactly as the operational boundary does,
+    and reconciles what was declared against what the instrumentation actually observed.
+
+    The guard is exercised with the injected opener, so the observation is the open of the
+    real guard -- not a probe connection opened by the campaign.
+    """
+    from services.g01.device_authority import DeviceAuthorityRefused, binding_ordering_guard
+
+    base = Path(os.path.abspath(str(root)))
+    domains = G.allocation_domains(base)
+    if not domains:
+        raise G.G01PolicyError("no participating domain; an empty campaign proves nothing")
+    campaign = campaign_id or f"{ORDERING_GUARD_CAMPAIGN}:{int(time.time())}"
+    ledger = ManagedSqliteOpener(campaign_id=campaign)
+    expected = ledger.declare_expected(operation_ids=set(ORDERING_GUARD_PLAN),
+                                       root_count=len(ORDERING_GUARD_PLAN), child_count=0)
+    families: dict[str, dict] = {}
+    try:
+        with binding_ordering_guard(opener=ledger) as connection:
+            families["g01-admission-ordering"] = {
+                "held": True,
+                "in_transaction": bool(connection.in_transaction),
+                "read_ok": connection.execute("SELECT 1").fetchone()[0] == 1,
+            }
+    except (DeviceAuthorityRefused, PolicyRefusal, G.G01PolicyError) as exc:
+        # A refused open is a FAILED open, not an absent one: the ledger recorded it as a
+        # failure and the reconciled verdict below must see that population decrease.
+        families["g01-admission-ordering"] = {"refused": str(exc),
+                                              "error_kind": type(exc).__name__}
+
+    verdict = qualify_campaign(ledger, expected=expected)
+    by_observation = {o.observation_id: o.operation_id for o in ledger.observations}
+    return {
+        "campaign_id": campaign,
+        "verdict_ok": verdict.ok,
+        "verdict_errors": [dict(error) for error in verdict.errors],
+        "verdict_facts": dict(verdict.facts),
+        "families": families,
+        "plan": {operation: list(entry) for operation, entry in ORDERING_GUARD_PLAN.items()},
+        "observed": [
+            {"observation_id": o.observation_id, "operation_id": o.operation_id,
+             "outcome": o.outcome, "role": o.role, "parent": o.parent_observation_id,
+             "error_kind": o.error_kind}
+            for o in ledger.observations],
+        "refused_opens": [
+            {"observation_id": f.observation_id,
+             "operation_id": by_observation.get(f.observation_id),
+             "kind": f.kind, "claimed_outcome": f.claimed_outcome}
+            for f in ledger.failures],
+        "stage_failures": [dict(s) for s in ledger.stage_failures],
         "status": "HOST_TESTED",
     }

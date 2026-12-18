@@ -137,7 +137,8 @@ def binding_for_principal(device_id: str, *, db_path: str | None = None,
 
 
 @contextlib.contextmanager
-def binding_ordering_guard(*, timeout_s: float = 5.0, db_path: str | None = None):
+def binding_ordering_guard(*, timeout_s: float = 5.0, db_path: str | None = None,
+                           opener=None):
     """Hold the G01 authority store's WRITER exclusion across a protected admission.
 
     GC-S17-R1. The mutation boundary re-reads G01 and F03 authority inside F02's write
@@ -146,24 +147,30 @@ def binding_ordering_guard(*, timeout_s: float = 5.0, db_path: str | None = None
     authority read and F02's commit and be silently ignored. A second unprotected read
     cannot fix that.
 
-    This guard closes the interval with the store's OWN mechanism rather than a new one: it
-    takes the allocation admission the accepted code already uses for every authoritative
-    operation, and then ``BEGIN IMMEDIATE`` on the G01 authority database, which is exactly
+    This guard closes the interval with the store's OWN mechanism rather than a new one: the
+    accepted allocation admission (shared, cross-process, held for the whole connection
+    lifetime) and then ``BEGIN IMMEDIATE`` on the G01 authority database, which is exactly
     the lock every G01 mutation (``protected_operation``) must also take. While it is held,
     no G01 write can commit in any process. A revocation therefore either committed before
-    the guard (and the reads performed inside it observe it) or must wait for the guard and
-    is ordered after the committed delivery -- never ignored in the interval.
+    the guard (and the reads performed inside it observe it) or cannot commit inside it.
+
+    GC-S17-R2. The connection is opened through the accepted ``ManagedSqliteOpener`` -- the
+    same instrumentation every other managed open in the product uses -- so this open is
+    *observed* (operation, root, parent, outcome, and the refusal when admission refuses)
+    rather than being an uninstrumented ``sqlite3.connect`` outside the A6 population.
 
     A guard that cannot be acquired within ``timeout_s`` is a refusal, not a bypass: the
     caller may not proceed to mutate on the strength of a read whose exclusion it does not
     hold. No row is written and the transaction is rolled back on exit.
     """
     from services.g01.api_scope import authority
-    from services.g01.storage_adoption import admission
+    from services.g01.sqlite_open_reconciliation import ManagedSqliteOpener
 
-    path = db_path or authority().db_path
-    with admission(path, operation_id="g01-admission-ordering"):
-        connection = sqlite3.connect(path, timeout=timeout_s, isolation_level=None)
+    path = os.path.abspath(str(db_path or authority().db_path))
+    ledger = opener or ManagedSqliteOpener(campaign_id=f"g01-admission-ordering:{os.getpid()}")
+    operation_id = "g01-admission-ordering"
+    with ledger.managed_connection(path, operation_id=operation_id,
+                                   isolation_level=None, commit_on_success=False) as connection:
         try:
             connection.execute(f"PRAGMA busy_timeout = {int(timeout_s * 1000)}")
             try:
@@ -176,7 +183,70 @@ def binding_ordering_guard(*, timeout_s: float = 5.0, db_path: str | None = None
         finally:
             if connection.in_transaction:
                 connection.execute("ROLLBACK")
-            connection.close()
+
+
+def bind_admitted_ledger(holder, *, environment: str = "broker") -> str:
+    """Bind the F03 authority resolution to the ledger the admitted lease protects.
+
+    GC-S17-R2. The supervised gateway receives an admitted F03 holder, but
+    ``live_authority`` resolves its database through ``AGRISENCE_DEVICE_AUTHORITY_DB``. Two
+    independently valid ledgers therefore existed: the one the operational lease protected,
+    and whichever one the environment named. A gate that authorized against the wrong file
+    would be authorizing against an authority nobody protects -- and the boundary's
+    revalidation would agree with it, because both would be reading the same wrong file.
+
+    So the path is DERIVED from the admitted assignment, PROVEN against the file the
+    admitted connection actually has open, and then required to be what the environment
+    says. A mismatch is refused here, before readiness and before any protected effect.
+    The verified path is pinned into the environment so every later resolution in this
+    process -- the gate's included -- is stable for the gateway's lifetime.
+
+    An UNCONFIGURED resolution is not a bypass and not a default path: the derivation IS the
+    resolution, so a process that never named a ledger still resolves the one its lease
+    protects. Refusal is reserved for the case Central named -- a configured ledger that is
+    not the admitted one.
+
+    Nothing is opened here beyond the holder's own connection, and nothing is written.
+    """
+    from iot import f03_schema
+
+    if getattr(holder, "assignment", None) is None or \
+            getattr(holder, "conn", None) is None:
+        raise DeviceAuthorityRefused(
+            "the operational entry requires an ADMITTED F03 holder, not a bare assignment")
+    assignment = holder.assignment
+    if getattr(assignment, "environment", None) != environment:
+        raise DeviceAuthorityRefused(
+            f"the admitted F03 assignment is for {getattr(assignment, 'environment', None)!r}, "
+            f"not {environment!r}")
+    if getattr(holder, "_closed", True):
+        raise DeviceAuthorityRefused(
+            "the F03 holder is closed; a closed handle protects no ledger")
+    admitted = os.path.realpath(
+        os.path.join(str(assignment.root), f03_schema.LEDGER_FILENAME))
+    if not os.path.isfile(admitted):
+        raise DeviceAuthorityRefused(
+            "the admitted F03 assignment names no ledger file; authority resolution is closed")
+    # PROVE the derivation against the connection the lease was granted over.
+    try:
+        rows = holder.conn.execute("PRAGMA database_list").fetchall()
+    except Exception as exc:                      # noqa: BLE001 - fail closed
+        raise DeviceAuthorityRefused(
+            f"the admitted F03 connection could not report its database: "
+            f"{type(exc).__name__}") from exc
+    main_files = [row[2] for row in rows if row[1] == "main"]
+    if not main_files or os.path.realpath(main_files[0]) != admitted:
+        raise DeviceAuthorityRefused(
+            "the admitted F03 handle is not open on the ledger its assignment names")
+    configured = _db_path()
+    if configured is not None and os.path.realpath(configured) != admitted:
+        raise DeviceAuthorityRefused(
+            "the configured device authority ledger is not the ledger the operational "
+            f"lease protects (configured {os.path.realpath(configured)!r}, admitted "
+            f"{admitted!r}); refusing before readiness rather than authorizing against "
+            "an unprotected authority")
+    os.environ[DEVICE_AUTHORITY_DB_ENV] = admitted
+    return admitted
 
 
 def grant_binding(actor, *, node_id: str, farm: str, plot: str | None,

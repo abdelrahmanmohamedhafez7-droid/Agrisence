@@ -225,6 +225,22 @@ def operational_world(tmp_path, monkeypatch):
         harness.stop()
 
 
+def _second_valid_ledger(tmp_path):
+    """A second INDEPENDENTLY VALID F03 ledger, admitted, with live authority, then closed.
+
+    Both files are real: same schema, same authority row, same node. The point of the control
+    below is that validity is not the question -- the admitted lease is.
+    """
+    from iot import f03_schema
+
+    other = L.admitted_ledger(tmp_path, name="ledger-other")
+    OP.record_live_authority(other, node_id=NODE, device_id=PRINCIPAL,
+                             credential_id="cred-1")
+    path = str(other.assignment.root / f03_schema.LEDGER_FILENAME)
+    other.close()
+    return path
+
+
 def _start(world, *, client_id, disable_gate=False):
     config = _config(world["f02_root"], world["run"], world["owner_db"],
                      client_id=client_id, disable_gate=disable_gate)
@@ -503,6 +519,55 @@ def test_a_guard_held_in_another_process_is_taken_by_the_supervised_boundary(
              f"agrisense/up/{NODE}")
     assert [row[0] for row in _wait_accepted(world["f02_root"], 1)] == [good]
     assert len(_state(world["f02_root"])["observations"]) == 1
+
+
+@requires_broker
+def test_a_configured_ledger_that_is_not_the_admitted_one_is_refused_before_readiness(
+        operational_world):
+    """GC-S17-R2 negative control, operationally: two valid ledgers, the wrong one configured.
+
+    The child is given an admitted lease over ledger A while the environment names the
+    independently valid ledger B. It must refuse before readiness and before any protected
+    effect -- not authorize against an authority nobody holds. When the environment names the
+    admitted ledger again, the same entry reaches readiness and persists one effect.
+    """
+    import os
+    from iot import f03_schema
+
+    world = operational_world
+    admitted_path = str(world["assignment"].root / f03_schema.LEDGER_FILENAME)
+    wrong_path = _second_valid_ledger(world["tmp_path"])
+    assert os.path.realpath(wrong_path) != os.path.realpath(admitted_path)
+
+    os.environ["AGRISENCE_DEVICE_AUTHORITY_DB"] = wrong_path
+    try:
+        refused = _start(world, client_id="s17r2-wrong-ledger")
+        assert not refused.wait_for("BROKER_SUBSCRIPTIONS_READY", 20), refused.observations
+        assert refused.wait_death(15) not in (None, 0), "the child must die, not degrade"
+        # refused at the first statement of the entry: the status stream never left admission
+        assert refused.observations == ("CONTAINMENT_ESTABLISHED", "F03_ADMITTED"), \
+            refused.observations
+    finally:
+        os.environ["AGRISENCE_DEVICE_AUTHORITY_DB"] = admitted_path
+
+    # The admitted correspondence, operationally: same entry, correct ledger, real effect.
+    # The parent must NOT read the F02 store between the two children: an F02 read leaves WAL
+    # sidecars, and the next admission refuses a non-quiescent snapshot. That is the store's
+    # own rule, so the refused child's absence of effect is established below from the durable
+    # rows of the run that did deliver.
+    accepted = _start(world, client_id="s17r2-right-ledger")
+    assert accepted.wait_for("BROKER_SUBSCRIPTIONS_READY", 25), accepted.observations
+    event_id = f"s17r2-bound-{uuid.uuid4().hex[:10]}"
+    _publish(world["run"], telemetry_frame(sequence=0, event_id=event_id,
+                                          channel="temperature", unit="°C",
+                                          environment=BROKER_ENV),
+             f"agrisense/up/{NODE}")
+    assert [row[0] for row in _wait_accepted(world["f02_root"], 1)] == [event_id]
+    _settle(1.0)
+    state = _state(world["f02_root"])
+    assert len(state["observations"]) == 1, (
+        "the refused child left a durable effect behind", state)
+    assert {row[0] for row in state["attempts"]} == {event_id}
 
 
 @requires_broker
