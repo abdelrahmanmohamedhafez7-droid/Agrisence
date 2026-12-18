@@ -88,14 +88,18 @@ def test_missing_inputs_are_blocked_precisely_and_do_not_stop_other_jobs(store):
     assert states["irr-good"][0] == "completed"
 
 
-def test_an_uninstalled_family_is_blocked_rather_than_faked(store):
-    store.enqueue(job_family="climate.ventilation.advisory", payload={},
-                  idempotency_key="climate-1", **store.grant, now=NOW)
+def test_an_undeclared_family_is_blocked_rather_than_faked(store):
+    """S02: climate is a real handler now, so the control uses a family nobody declares."""
+    store.enqueue(job_family="fertigation.dosing.advisory", payload={},
+                  idempotency_key="dose-1", **store.grant, now=NOW)
     summary = _worker(store).run_once()
     assert summary["blocked"] == 1
     job = store.jobs()[0]
-    assert job["state"] == "blocked" and job["outcome_code"] == "HANDLER_NOT_INSTALLED"
-    assert handlers.handler_for("climate.ventilation.advisory") is None
+    assert job["state"] == "blocked"
+    # an undeclared family declares no permission either: deny by default, precisely
+    assert job["outcome_code"] == "PERMISSION_NOT_DECLARED"
+    assert handlers.handler_for("fertigation.dosing.advisory") is None
+    assert handlers.handler_for("climate.ventilation.advisory") is handlers.climate_vent_advisory
 
 
 def test_the_camera_dependency_is_absent_and_does_not_block_irrigation(store):

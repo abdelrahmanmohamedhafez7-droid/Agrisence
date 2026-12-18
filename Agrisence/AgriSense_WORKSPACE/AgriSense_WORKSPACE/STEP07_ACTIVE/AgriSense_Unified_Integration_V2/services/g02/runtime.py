@@ -67,12 +67,18 @@ class ExecutionContext:
     #: least-privilege test harness, never in the operational path.
     effect_gate: object = None
     authorization: object = None
+    #: Authoritative-reading seam. The operational default reads the accepted F02-C
+    #: projection; a control may substitute a reader, but nothing in production may
+    #: pass a reading in through the job payload.
+    sensor_reader: object = None
+    vent_projection: object = None
 
 
 class Worker:
     def __init__(self, config: WorkerConfig, *, store: SchedulerStore | None = None,
                  clock=None, binding_reader=None, scope_reader=None, dispatcher=None,
-                 authorize=None, authority=None):
+                 authorize=None, authority=None, sensor_reader=None,
+                 vent_projection=None):
         config.validate()
         self.config = config
         self.store = store or SchedulerStore(config.root, environment=config.environment)
@@ -86,6 +92,8 @@ class Worker:
         self.authority = authority or authz.OperationalAuthority.from_allocation(
             config.root, binding_reader=binding_reader, scope_reader=scope_reader)
         self._authorize = authorize or self._default_authorize
+        self._sensor_reader = sensor_reader
+        self._vent_projection = vent_projection
         self._stop = threading.Event()
         self.summaries: list[dict] = []
 
@@ -200,6 +208,21 @@ class Worker:
     def _default_authorize(self, job: dict):
         return self.authority.authorize(job)
 
+    def vent_projection(self, job: dict, window):
+        """The accepted vent state projection, read-only, for one lane."""
+        if self._vent_projection is not None:
+            return self._vent_projection(job, window)
+        path = os.environ.get("AGRISENSE_DB_PATH") or os.path.join(
+            self.config.root, "agrisense_state.sqlite3")
+        if not os.path.isfile(path):
+            # Absent state is not "closed": the controller receives no reported state
+            # and reports its own refusal, rather than the scheduler inventing one.
+            return None
+        from services.persistence import GreenhouseStore
+        from services.vent_simulation import VentSimulation
+        return VentSimulation(GreenhouseStore(path)).controller_input_projection(
+            job.get("farm"), job.get("plot"), window=window, now=self.now())
+
     def authority_status(self) -> dict:
         describe = getattr(self.authority, "describe", None)
         if describe is None:
@@ -219,7 +242,10 @@ class Worker:
         context = ExecutionContext(root=self.config.root,
                                    environment=self.config.environment,
                                    now=self.now(), store=self.store,
-                                   effect_gate=gate, authorization=decision)
+                                   effect_gate=gate, authorization=decision,
+                                   sensor_reader=self._sensor_reader,
+                                   vent_projection=lambda window: self.vent_projection(
+                                       claim, window))
         handler = handlers.handler_for(claim["job_family"])
         if handler is None:
             code = "HANDLER_NOT_INSTALLED"
