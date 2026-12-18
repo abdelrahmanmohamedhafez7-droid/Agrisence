@@ -1,0 +1,1 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="0" skipped="0" tests="1" time="30.649" timestamp="2026-12-18T23:42:29.981086+00:00" hostname="e2b.local"><testcase classname="tests.g02.test_g02_s02_soak" name="test_sustained_operation_over_real_elapsed_time" time="30.503" /></testsuite></testsuites>

@@ -1,0 +1,116 @@
+{
+  "allocation": "/tmp/g02-a06-evidence-caaN",
+  "campaign_id": "g02-scheduler-a6:1797637451",
+  "declared_plan_size": 11,
+  "declared_root_opens": 13,
+  "facts": {
+    "approved_negative_controls": 0,
+    "approved_negative_observations": [],
+    "attestations": 13,
+    "campaign_id": "g02-scheduler-a6:1797637451",
+    "children": 0,
+    "expected_operations": 11,
+    "failures": 0,
+    "observations": 13,
+    "observed_operations": 11,
+    "roots": 13
+  },
+  "job_effect_state": "EFFECT_COMMITTED",
+  "job_state": "completed",
+  "observed": [
+    {
+      "observation_id": "obs-0001",
+      "operation_id": "g02-scheduler-install",
+      "outcome": "opened",
+      "role": "parent"
+    },
+    {
+      "observation_id": "obs-0002",
+      "operation_id": "g02-scheduler-schedule",
+      "outcome": "opened",
+      "role": "parent"
+    },
+    {
+      "observation_id": "obs-0003",
+      "operation_id": "g02-scheduler-materialize",
+      "outcome": "opened",
+      "role": "parent"
+    },
+    {
+      "observation_id": "obs-0004",
+      "operation_id": "g02-scheduler-claim",
+      "outcome": "opened",
+      "role": "parent"
+    },
+    {
+      "observation_id": "obs-0005",
+      "operation_id": "g02-scheduler-heartbeat",
+      "outcome": "opened",
+      "role": "parent"
+    },
+    {
+      "observation_id": "obs-0006",
+      "operation_id": "g02-scheduler-reconcile",
+      "outcome": "opened",
+      "role": "parent"
+    },
+    {
+      "observation_id": "obs-0007",
+      "operation_id": "g02-scheduler-effect-probe",
+      "outcome": "opened",
+      "role": "parent"
+    },
+    {
+      "observation_id": "obs-0008",
+      "operation_id": "g02-scheduler-reconcile",
+      "outcome": "opened",
+      "role": "parent"
+    },
+    {
+      "observation_id": "obs-0009",
+      "operation_id": "g02-scheduler-claim",
+      "outcome": "opened",
+      "role": "parent"
+    },
+    {
+      "observation_id": "obs-0010",
+      "operation_id": "g02-scheduler-complete",
+      "outcome": "opened",
+      "role": "parent"
+    },
+    {
+      "observation_id": "obs-0011",
+      "operation_id": "g02-scheduler-enqueue",
+      "outcome": "opened",
+      "role": "parent"
+    },
+    {
+      "observation_id": "obs-0012",
+      "operation_id": "g02-scheduler-camera",
+      "outcome": "opened",
+      "role": "parent"
+    },
+    {
+      "observation_id": "obs-0013",
+      "operation_id": "g02-scheduler-read",
+      "outcome": "opened",
+      "role": "parent"
+    }
+  ],
+  "stages": [
+    "install",
+    "schedule",
+    "materialize",
+    "claim",
+    "heartbeat",
+    "reconcile",
+    "reclaim",
+    "complete",
+    "enqueue",
+    "camera",
+    "read"
+  ],
+  "status": "HOST_TESTED",
+  "verdict_errors": [],
+  "verdict_ok": true
+}

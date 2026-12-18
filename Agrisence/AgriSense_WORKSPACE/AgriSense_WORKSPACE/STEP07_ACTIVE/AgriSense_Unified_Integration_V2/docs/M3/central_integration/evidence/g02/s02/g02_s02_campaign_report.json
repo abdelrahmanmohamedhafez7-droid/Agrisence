@@ -1,0 +1,489 @@
+{
+  "api_samples": [
+    {
+      "at_cycle": 4,
+      "contract": "g02-scheduler-http/1",
+      "execution_independent_of_api": true,
+      "status": 200
+    },
+    {
+      "at_cycle": 8,
+      "contract": "g02-scheduler-http/1",
+      "execution_independent_of_api": true,
+      "status": 200
+    },
+    {
+      "at_cycle": 12,
+      "contract": "g02-scheduler-http/1",
+      "execution_independent_of_api": true,
+      "status": 200
+    },
+    {
+      "at_cycle": 16,
+      "contract": "g02-scheduler-http/1",
+      "execution_independent_of_api": true,
+      "status": 200
+    },
+    {
+      "at_cycle": 20,
+      "contract": "g02-scheduler-http/1",
+      "execution_independent_of_api": true,
+      "status": 200
+    },
+    {
+      "at_cycle": 24,
+      "contract": "g02-scheduler-http/1",
+      "execution_independent_of_api": true,
+      "status": 200
+    },
+    {
+      "at_cycle": 28,
+      "contract": "g02-scheduler-http/1",
+      "execution_independent_of_api": true,
+      "status": 200
+    },
+    {
+      "at_cycle": 32,
+      "contract": "g02-scheduler-http/1",
+      "execution_independent_of_api": true,
+      "status": 200
+    },
+    {
+      "at_cycle": 36,
+      "contract": "g02-scheduler-http/1",
+      "execution_independent_of_api": true,
+      "status": 200
+    },
+    {
+      "at_cycle": 40,
+      "contract": "g02-scheduler-http/1",
+      "execution_independent_of_api": true,
+      "status": 200
+    },
+    {
+      "at_cycle": 44,
+      "contract": "g02-scheduler-http/1",
+      "execution_independent_of_api": true,
+      "status": 200
+    },
+    {
+      "at_cycle": 48,
+      "contract": "g02-scheduler-http/1",
+      "execution_independent_of_api": true,
+      "status": 200
+    },
+    {
+      "at_cycle": 52,
+      "contract": "g02-scheduler-http/1",
+      "execution_independent_of_api": true,
+      "status": 200
+    },
+    {
+      "at_cycle": 56,
+      "contract": "g02-scheduler-http/1",
+      "execution_independent_of_api": true,
+      "status": 200
+    },
+    {
+      "at_cycle": 60,
+      "contract": "g02-scheduler-http/1",
+      "execution_independent_of_api": true,
+      "status": 200
+    },
+    {
+      "at_cycle": 64,
+      "contract": "g02-scheduler-http/1",
+      "execution_independent_of_api": true,
+      "status": 200
+    },
+    {
+      "at_cycle": 68,
+      "contract": "g02-scheduler-http/1",
+      "execution_independent_of_api": true,
+      "status": 200
+    },
+    {
+      "at_cycle": 72,
+      "contract": "g02-scheduler-http/1",
+      "execution_independent_of_api": true,
+      "status": 200
+    },
+    {
+      "at_cycle": 76,
+      "contract": "g02-scheduler-http/1",
+      "execution_independent_of_api": true,
+      "status": 200
+    },
+    {
+      "at_cycle": 80,
+      "contract": "g02-scheduler-http/1",
+      "execution_independent_of_api": true,
+      "status": 200
+    },
+    {
+      "at_cycle": 84,
+      "contract": "g02-scheduler-http/1",
+      "execution_independent_of_api": true,
+      "status": 200
+    },
+    {
+      "at_cycle": 88,
+      "contract": "g02-scheduler-http/1",
+      "execution_independent_of_api": true,
+      "status": 200
+    },
+    {
+      "at_cycle": 92,
+      "contract": "g02-scheduler-http/1",
+      "execution_independent_of_api": true,
+      "status": 200
+    },
+    {
+      "at_cycle": 96,
+      "contract": "g02-scheduler-http/1",
+      "execution_independent_of_api": true,
+      "status": 200
+    },
+    {
+      "at_cycle": 100,
+      "contract": "g02-scheduler-http/1",
+      "execution_independent_of_api": true,
+      "status": 200
+    },
+    {
+      "at_cycle": 104,
+      "contract": "g02-scheduler-http/1",
+      "execution_independent_of_api": true,
+      "status": 200
+    },
+    {
+      "at_cycle": 108,
+      "contract": "g02-scheduler-http/1",
+      "execution_independent_of_api": true,
+      "status": 200
+    },
+    {
+      "at_cycle": 112,
+      "contract": "g02-scheduler-http/1",
+      "execution_independent_of_api": true,
+      "status": 200
+    },
+    {
+      "at_cycle": 116,
+      "contract": "g02-scheduler-http/1",
+      "execution_independent_of_api": true,
+      "status": 200
+    },
+    {
+      "at_cycle": 120,
+      "contract": "g02-scheduler-http/1",
+      "execution_independent_of_api": true,
+      "status": 200
+    },
+    {
+      "at_cycle": 124,
+      "contract": "g02-scheduler-http/1",
+      "execution_independent_of_api": true,
+      "status": 200
+    },
+    {
+      "at_cycle": 128,
+      "contract": "g02-scheduler-http/1",
+      "execution_independent_of_api": true,
+      "status": 200
+    },
+    {
+      "at_cycle": 132,
+      "contract": "g02-scheduler-http/1",
+      "execution_independent_of_api": true,
+      "status": 200
+    },
+    {
+      "at_cycle": 136,
+      "contract": "g02-scheduler-http/1",
+      "execution_independent_of_api": true,
+      "status": 200
+    },
+    {
+      "at_cycle": 140,
+      "contract": "g02-scheduler-http/1",
+      "execution_independent_of_api": true,
+      "status": 200
+    },
+    {
+      "at_cycle": 144,
+      "contract": "g02-scheduler-http/1",
+      "execution_independent_of_api": true,
+      "status": 200
+    },
+    {
+      "at_cycle": 148,
+      "contract": "g02-scheduler-http/1",
+      "execution_independent_of_api": true,
+      "status": 200
+    },
+    {
+      "at_cycle": 152,
+      "contract": "g02-scheduler-http/1",
+      "execution_independent_of_api": true,
+      "status": 200
+    },
+    {
+      "at_cycle": 156,
+      "contract": "g02-scheduler-http/1",
+      "execution_independent_of_api": true,
+      "status": 200
+    },
+    {
+      "at_cycle": 160,
+      "contract": "g02-scheduler-http/1",
+      "execution_independent_of_api": true,
+      "status": 200
+    },
+    {
+      "at_cycle": 164,
+      "contract": "g02-scheduler-http/1",
+      "execution_independent_of_api": true,
+      "status": 200
+    },
+    {
+      "at_cycle": 168,
+      "contract": "g02-scheduler-http/1",
+      "execution_independent_of_api": true,
+      "status": 200
+    },
+    {
+      "at_cycle": 172,
+      "contract": "g02-scheduler-http/1",
+      "execution_independent_of_api": true,
+      "status": 200
+    },
+    {
+      "at_cycle": 176,
+      "contract": "g02-scheduler-http/1",
+      "execution_independent_of_api": true,
+      "status": 200
+    },
+    {
+      "at_cycle": 180,
+      "contract": "g02-scheduler-http/1",
+      "execution_independent_of_api": true,
+      "status": 200
+    },
+    {
+      "at_cycle": 184,
+      "contract": "g02-scheduler-http/1",
+      "execution_independent_of_api": true,
+      "status": 200
+    },
+    {
+      "at_cycle": 188,
+      "contract": "g02-scheduler-http/1",
+      "execution_independent_of_api": true,
+      "status": 200
+    },
+    {
+      "at_cycle": 192,
+      "contract": "g02-scheduler-http/1",
+      "execution_independent_of_api": true,
+      "status": 200
+    },
+    {
+      "at_cycle": 196,
+      "contract": "g02-scheduler-http/1",
+      "execution_independent_of_api": true,
+      "status": 200
+    },
+    {
+      "at_cycle": 200,
+      "contract": "g02-scheduler-http/1",
+      "execution_independent_of_api": true,
+      "status": 200
+    },
+    {
+      "at_cycle": 204,
+      "contract": "g02-scheduler-http/1",
+      "execution_independent_of_api": true,
+      "status": 200
+    },
+    {
+      "at_cycle": 208,
+      "contract": "g02-scheduler-http/1",
+      "execution_independent_of_api": true,
+      "status": 200
+    },
+    {
+      "at_cycle": 212,
+      "contract": "g02-scheduler-http/1",
+      "execution_independent_of_api": true,
+      "status": 200
+    },
+    {
+      "at_cycle": 216,
+      "contract": "g02-scheduler-http/1",
+      "execution_independent_of_api": true,
+      "status": 200
+    }
+  ],
+  "blocked": 20,
+  "blocked_codes": [
+    "CAMERA_CONSUMER_UNAVAILABLE"
+  ],
+  "blocked_families": [
+    "camera.capture.request"
+  ],
+  "camera_receipts": 0,
+  "campaign": {
+    "api_sample_every_cycles": 4,
+    "campaign_id": "g02-s02-native-cp08",
+    "doomed_worker": {
+      "lease_s": 1.0,
+      "worker_id": "campaign-doomed"
+    },
+    "expected": {
+      "blocked_families": [
+        "camera.capture.request"
+      ],
+      "completed_families": [
+        "monitoring.projection",
+        "soil.irrigation.advisory"
+      ],
+      "families": [
+        "camera.capture.request",
+        "monitoring.projection",
+        "soil.irrigation.advisory"
+      ],
+      "farms": [
+        "farm-a",
+        "farm-b"
+      ],
+      "http_contract": "g02-scheduler-http/1"
+    },
+    "schedules": [
+      {
+        "farm": "farm-a",
+        "interval_s": 2.0,
+        "job_family": "monitoring.projection",
+        "mode": "monitor",
+        "payload": {},
+        "plot": "plot-1",
+        "schedule_id": "camp-monitor-a"
+      },
+      {
+        "farm": "farm-a",
+        "interval_s": 2.0,
+        "job_family": "soil.irrigation.advisory",
+        "mode": "advisory",
+        "payload": {
+          "crop": "tomato",
+          "dose": {
+            "target_mm": 4.0
+          },
+          "medium": "soil",
+          "method": "drip",
+          "moisture": {
+            "unit": "pct",
+            "value": 22.0
+          },
+          "stage": "fruiting",
+          "state": {}
+        },
+        "plot": "plot-1",
+        "schedule_id": "camp-irrigation-a"
+      },
+      {
+        "farm": "farm-b",
+        "interval_s": 3.0,
+        "job_family": "camera.capture.request",
+        "mode": "advisory",
+        "payload": {
+          "scope": {}
+        },
+        "plot": "plot-2",
+        "schedule_id": "camp-camera-b"
+      }
+    ],
+    "worker": {
+      "interval_s": 0.25,
+      "lease_s": 3.0,
+      "max_jobs_per_cycle": 4,
+      "worker_id": "campaign-runner"
+    }
+  },
+  "completed": 60,
+  "completed_families": [
+    "monitoring.projection",
+    "soil.irrigation.advisory"
+  ],
+  "cycles": 217,
+  "doomed_recovered": {
+    "attempt_count": 2,
+    "authz_session": "ses-629613c62b84b6ee91ff11a0",
+    "effect_state": "NO_EFFECT",
+    "farm": "farm-b",
+    "fence": 2,
+    "idempotency_key": "camp-camera-b|2026-12-18T23:43:05.148136Z|r1",
+    "job_family": "camera.capture.request",
+    "job_id": "job-3c7ab2a9e2eb6b870b0bc369",
+    "last_error_kind": "LeaseExpired",
+    "lease_expires_at_utc": null,
+    "lease_owner": null,
+    "max_attempts": 3,
+    "mode": "advisory",
+    "occurrence_key": "camp-camera-b|2026-12-18T23:43:05.148136Z|r1",
+    "outcome_code": "CAMERA_CONSUMER_UNAVAILABLE",
+    "outcome_detail": "the G03 capture consumer is not installed; the request is durable and pending, no image or inference result was produced",
+    "payload": {
+      "scope": {}
+    },
+    "plot": "plot-2",
+    "resource": null,
+    "schedule_id": "camp-camera-b",
+    "state": "blocked",
+    "subject": "usr-af5d725479dad19d"
+  },
+  "elapsed_s": 60.141,
+  "families": [
+    "camera.capture.request",
+    "monitoring.projection",
+    "soil.irrigation.advisory"
+  ],
+  "farms": [
+    "farm-a",
+    "farm-b"
+  ],
+  "http": {
+    "anonymous_status": 401,
+    "contract": "g02-scheduler-http/1",
+    "operator_status": 200,
+    "owner_status": 200
+  },
+  "jobs": 80,
+  "monitoring_cycle_rows": 30,
+  "monitoring_cycles": 30,
+  "occurrences": 80,
+  "operator_scope_filter": {
+    "farm": null,
+    "global": false,
+    "plot": null,
+    "scopes": [
+      [
+        "farm-b",
+        ""
+      ]
+    ]
+  },
+  "owner_scope_filter": {
+    "farm": null,
+    "global": true,
+    "plot": null,
+    "scopes": [
+      [
+        "*",
+        ""
+      ]
+    ]
+  },
+  "receipts": 60,
+  "reconciliation_events": 1
+}
