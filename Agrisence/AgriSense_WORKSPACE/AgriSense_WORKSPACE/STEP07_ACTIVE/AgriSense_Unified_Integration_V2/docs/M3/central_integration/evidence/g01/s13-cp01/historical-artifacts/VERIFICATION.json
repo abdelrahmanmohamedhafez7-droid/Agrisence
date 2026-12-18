@@ -1,0 +1,38 @@
+{
+ "D01_HISTORICAL_S10_JOURNAL": {
+  "journal_schema": "g01-migration-journal-v2",
+  "representation": "g01-canonical-v0",
+  "legacy_digest": true,
+  "recovered": true,
+  "domains_restored": 4,
+  "original_journal_sha256": "066ee3dd396205bba0cc4cf059616588b155340aecf7e46c8f1b5b1de7c1bb71",
+  "journal_removed_after_recovery": true,
+  "preserved_original_equals_archived": true
+ },
+ "D01_HISTORICAL_S10_BACKUP": {
+  "representation": "g01-canonical-v0",
+  "provenance": "resolved-from-artifacts",
+  "domain_count": 4,
+  "integrity_ok": true,
+  "authority_activated": false,
+  "manifest_sha256": "707d3a6d298bc2fdf548de2ef91749be9d8a6fc32e37b33e461fac386baa582f"
+ },
+ "D01_HISTORICAL_S11_JOURNAL": {
+  "journal_schema": "g01-migration-journal-v3",
+  "representation": "g01-canonical-v1",
+  "legacy_digest": true,
+  "recovered": true,
+  "domains_restored": 4,
+  "original_journal_sha256": "0c5ef010057eaa87ec65afc8e6472b7f75718ff6ddc507fde2cee46651290150",
+  "journal_removed_after_recovery": true,
+  "preserved_original_equals_archived": true
+ },
+ "D01_HISTORICAL_S11_BACKUP": {
+  "representation": "g01-canonical-v1",
+  "provenance": "resolved-from-artifacts",
+  "domain_count": 4,
+  "integrity_ok": true,
+  "authority_activated": false,
+  "manifest_sha256": "a529fdce67c0c4e2d79a266c9b102e53f3e651291771a6e64b2c092d68699551"
+ }
+}

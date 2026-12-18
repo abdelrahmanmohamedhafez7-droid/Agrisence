@@ -30,6 +30,7 @@ from pathlib import Path
 import pytest
 
 import services.g01.storage_adoption as G
+from services.g01.backup_adapter import digest_for_path
 from iot import f03_schema
 import tests.f04_test_support as S
 
@@ -246,8 +247,8 @@ def test_d01_a_legacy_journal_is_recovered_never_discarded(allocation):
             "path": relative, "domain": domain["domain"],
             "snapshot": str(snapshot.relative_to(root)),
             "snapshot_sha256": G._file_sha256(snapshot),
-            # written the way the historical implementation wrote it
-            "logical_digest": G._legacy_logical_digest(snapshot)})
+            # written the way the historical implementation wrote it (S11: v1)
+            "logical_digest": digest_for_path(snapshot, "g01-canonical-v1")})
     journal = root / G.MAINTENANCE_DIR / G.JOURNAL_NAME
     journal.write_text(json.dumps({
         "schema": "g01-migration-journal-v3", "run_id": run_id,
@@ -269,6 +270,7 @@ def test_d01_a_legacy_journal_is_recovered_never_discarded(allocation):
     assert outcome["recovered"] is True
     assert outcome["legacy_digest"] is True
     assert outcome["journal_schema"] == "g01-migration-journal-v3"
+    assert outcome["digest_representation"] == "g01-canonical-v1"
     assert "historical" in outcome["disposition"]
     assert not journal.exists()
     assert _digests(root) == before
@@ -287,7 +289,7 @@ def test_d01_a_legacy_journal_that_fails_verification_is_preserved(allocation):
         entries.append({"path": relative, "domain": domain["domain"],
                         "snapshot": str(snapshot.relative_to(root)),
                         "snapshot_sha256": G._file_sha256(snapshot),
-                        "logical_digest": G._legacy_logical_digest(snapshot)})
+                        "logical_digest": digest_for_path(snapshot, "g01-canonical-v1")})
     journal = root / G.MAINTENANCE_DIR / G.JOURNAL_NAME
     journal.write_text(json.dumps({"schema": "g01-migration-journal-v3",
                                    "run_id": run_id, "domains": entries}))
@@ -428,7 +430,12 @@ def test_d02_malformed_ownership_state_fails_closed(allocation):
     directory = allocation["root"] / G.MAINTENANCE_DIR
     directory.mkdir(mode=0o700, exist_ok=True)
     lock = directory / G.LOCK_NAME
-    bodies = ["{not-json", "[]", json.dumps({"pid": os.getpid(), "caller": "x"})]
+    # GC-S13 §4: a record carrying pid+caller (and nothing else) is a KNOWN historical
+    # format, not corruption, so it is exercised separately below. These bodies are
+    # genuinely unreadable or genuinely unknown in shape.
+    bodies = ["{not-json", "[]", json.dumps({"pid": os.getpid()}),
+              json.dumps({"caller": "x", "operation_id": ""}),
+              json.dumps({"pid": os.getpid(), "caller": "x", "extra": 1})]
     for body in bodies:
         lock.write_text(body)
         with pytest.raises(G.G01PolicyError) as normal:
@@ -448,6 +455,54 @@ def test_d02_malformed_ownership_state_fails_closed(allocation):
     lock.unlink()
     with allocation["authority"]._connect() as connection:
         assert connection.execute("SELECT 1").fetchone()[0] == 1
+
+
+def test_d02_historical_ownership_record_is_a_known_claim_not_corruption(allocation):
+    """GC-S13 §4: a pre-S12 record (pid/caller/at_utc) is honoured, not relabelled.
+
+    A crashed historical migration left exactly that shape. Treating it as malformed
+    would wedge every genuine historical allocation, so the record is read as a KNOWN
+    older claim: a live holder refuses (same cause as any live holder), and a dead
+    holder may only be reclaimed by the verified recovery path.
+    """
+    directory = allocation["root"] / G.MAINTENANCE_DIR
+    directory.mkdir(mode=0o700, exist_ok=True)
+    lock = directory / G.LOCK_NAME
+    legacy = {"pid": os.getpid(), "caller": "migrate", "at_utc": "2026-01-01T00:00:00Z"}
+    lock.write_text(json.dumps(legacy))
+    state = G.read_maintenance_state(allocation["root"])
+    assert state["state"] == "held"
+    assert state["record_format"] == "g01-maintenance-record-v1"
+    assert state["operation_id"] == f"legacy-{os.getpid()}-2026-01-01T00:00:00Z"
+    with pytest.raises(G.G01PolicyError) as live:
+        with G.maintenance_lease(allocation["root"], caller="migrate"):
+            pass
+    assert "maintenance_in_progress" in str(live.value)
+    # a dead historical holder: refused for anyone but verified recovery. Liveness is
+    # stubbed here because this control is about the RECORD FORMAT; real process death
+    # is exercised by the SIGKILL control in test_cross_process_exclusion.py.
+    dead = dict(legacy, pid=4242)
+    lock.write_text(json.dumps(dead))
+    original = G._pid_alive
+    G._pid_alive = lambda pid: False
+    try:
+        with pytest.raises(G.G01PolicyError) as stale:
+            with G.maintenance_lease(allocation["root"], caller="migrate",
+                                     reclaim_dead=True):
+                pass
+        assert "dead_holder_requires_recovery" in str(stale.value)
+        token = G._MAINTENANCE_TOKEN.set(G.RECOVERY_TOKEN)
+        try:
+            # the recovery path reclaims the stale claim and publishes its own
+            with G.maintenance_lease(allocation["root"], caller="recovery",
+                                     reclaim_dead=True):
+                assert (allocation["root"] / G.MAINTENANCE_DIR / G.LOCK_NAME).exists()
+        finally:
+            G._MAINTENANCE_TOKEN.reset(token)
+    finally:
+        G._pid_alive = original
+    state = G.read_maintenance_state(allocation["root"])
+    assert state["state"] == "absent"
 
 
 def test_d02_f03_ledger_is_refused_during_maintenance(allocation):

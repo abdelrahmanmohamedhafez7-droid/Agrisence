@@ -32,6 +32,7 @@ Additional hardening required by the directive:
 """
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import hmac
 import os
@@ -283,19 +284,19 @@ class ManagedSqliteOpener:
             # ledger -- passes here, so a normal operation cannot write after a
             # maintenance admission merely because a momentary quiescence check
             # succeeded earlier.
-            from services.g01.storage_adoption import (
-                assert_not_under_maintenance, register_authoritative_open,
-                unregister_authoritative_open)
-            # registration and the admission check are one atomic step against
-            # maintenance admission, so an operation either drains before the lease
-            # or is refused by it -- it cannot straddle the boundary.
-            allocation_root, operation = register_authoritative_open(database)
+            from services.g01.storage_adoption import admission
+            # GC-S13 §3: the admission is a cross-process POSIX lock held for the WHOLE
+            # lifetime of this connection, so a maintenance lease cannot be granted
+            # while this operation is open in any process, and this operation cannot be
+            # admitted while a lease is held -- by any process.
+            stack = contextlib.ExitStack()
             try:
-                assert_not_under_maintenance(database, operation_id=operation_id)
+                allocation_root = stack.enter_context(
+                    admission(database, operation_id=operation_id))
                 connection = sqlite3.connect(database, isolation_level=isolation_level)
                 connection.execute("PRAGMA foreign_keys=ON")
             except BaseException:
-                unregister_authoritative_open(allocation_root)
+                stack.close()
                 raise
         except (sqlite3.Error, PolicyRefusal) as exc:
             # GC-S12 §7: a REFUSED required operation is a failed open. It must be
@@ -323,11 +324,7 @@ class ManagedSqliteOpener:
             raise
         finally:
             connection.close()
-            try:
-                from services.g01.storage_adoption import unregister_authoritative_open
-                unregister_authoritative_open(allocation_root)
-            except UnboundLocalError:      # refused before registration completed
-                pass
+            stack.close()      # releases the admission only after the connection is closed
 
     def guard(self, stage: str, function, *args, **kwargs):
         """Run a producer/logger/verifier stage; failures are recorded, not lost."""

@@ -139,6 +139,84 @@ def canonical_state(connection) -> dict:
             "tables": tables}
 
 
+# --------------------------------------------------------------------------- #
+# Historical logical representations (verification only — GC-S13 §4)
+#
+# Three representations exist in the evidence, and they are not interchangeable:
+#
+#   g01-canonical-v0  S10: ``json.dumps(default=str)`` over ``{"version", "tables"}``
+#                     keyed by table name. Collapses BLOB/TEXT and other types.
+#   g01-canonical-v1  S11: type-tagged values, ``{"user_version", "tables"[...]}``,
+#                     no schema element.
+#   g01-canonical-v2  S12+: adds the per-table schema identity and the declaration.
+#
+# A verifier must use the representation the artifact was WRITTEN with. These functions
+# exist only for that, are never used to make a new claim, and the caller records which
+# representation matched so the weaker proof is visible instead of being relabelled.
+# --------------------------------------------------------------------------- #
+class UnknownRepresentation(ValueError):
+    """An artifact declares a representation this build cannot verify."""
+
+
+HISTORICAL_REPRESENTATIONS = ("g01-canonical-v0", "g01-canonical-v1")
+
+
+def canonical_state_v1(connection) -> dict:
+    """The S11 state shape exactly: type-tagged values, no schema identity."""
+    tables = []
+    for name in _user_tables(connection):
+        columns = [row[1] for row in connection.execute(f'PRAGMA table_info("{name}")')]
+        rows = [[_encode(value) for value in row]
+                for row in connection.execute(f'SELECT * FROM "{name}"')]
+        rows.sort(key=lambda row: json.dumps(row, sort_keys=True, separators=(",", ":")))
+        tables.append({"name": name, "columns": columns, "rows": rows})
+    return {"user_version": connection.execute("PRAGMA user_version").fetchone()[0],
+            "tables": tables}
+
+
+def canonical_digest_v1(connection) -> str:
+    payload = json.dumps(canonical_state_v1(connection), sort_keys=True,
+                         separators=(",", ":"))
+    return hashlib.sha256(payload.encode()).hexdigest()
+
+
+def legacy_digest_v0(path) -> str:
+    """The S10 digest of a database file, byte-for-byte as S10 computed it."""
+    import sqlite3
+    with sqlite3.connect(f"file:{path}?mode=ro", uri=True) as connection:
+        connection.row_factory = sqlite3.Row
+        names = [row[0] for row in connection.execute(
+            "SELECT name FROM sqlite_master WHERE type='table' "
+            "AND name NOT LIKE 'sqlite_%' ORDER BY name")]
+        payload = {}
+        for name in names:
+            rows = [list(row) for row in connection.execute(f'SELECT * FROM "{name}"')]
+            rows.sort(key=lambda row: json.dumps(row, default=str))
+            payload[name] = rows
+        version = connection.execute("PRAGMA user_version").fetchone()[0]
+    return hashlib.sha256(
+        json.dumps({"version": version, "tables": payload},
+                   sort_keys=True, default=str).encode()).hexdigest()
+
+
+def digest_for(connection, representation: str) -> str:
+    """Compute an artifact's digest in a DECLARED representation."""
+    if representation == CANONICAL_REPRESENTATION:
+        return canonical_digest(connection)
+    if representation == "g01-canonical-v1":
+        return canonical_digest_v1(connection)
+    raise UnknownRepresentation(f"unknown logical representation {representation!r}")
+
+
+def digest_for_path(path, representation: str) -> str:
+    """The same, for a database path (v0 is defined over a file)."""
+    if representation == "g01-canonical-v0":
+        return legacy_digest_v0(path)
+    import sqlite3
+    with sqlite3.connect(f"file:{path}?mode=ro", uri=True) as connection:
+        return digest_for(connection, representation)
+
+
 def canonical_digest(connection) -> str:
     payload = json.dumps(canonical_state(connection), sort_keys=True,
                          separators=(",", ":"))

@@ -928,6 +928,23 @@ def _assert_coupled_recovery_peer(root: Path, record: dict, journal: dict | None
             refuse('F03 recovered ownership record contradicts coupled recovery baseline')
 
 
+def _admission_boundary(ledger_path: str, operation_id: str):
+    """The allocation-wide admission for this ledger, or a refusal.
+
+    GC-S12 §6 D02-E: enforcement is REQUIRED -- an unimportable boundary must not
+    leave the ownership path unguarded.
+    GC-S13 §3: the admission is held for the whole admitted span, so maintenance
+    cannot start while this ledger is in use, in this process or any other.
+    """
+    try:
+        from services.g01.storage_adoption import admission
+    except ImportError as exc:  # pragma: no cover - dependency must exist
+        raise F03SchemaError(
+            'the maintenance exclusion boundary is unavailable; refusing to admit '
+            f'an unguarded ledger ({exc})') from exc
+    return admission(ledger_path, operation_id=operation_id)
+
+
 def admit_owned(assignment: 'LedgerAssignment') -> AdmittedLedger:
     """Admit the connected path for the whole span of use, holding the lease.
 
@@ -956,9 +973,8 @@ def admit_owned(assignment: 'LedgerAssignment') -> AdmittedLedger:
         raise F03SchemaError(
             'the maintenance exclusion boundary is unavailable; refusing to admit '
             f'an unguarded ledger ({exc})') from exc
-    assert_not_under_maintenance(
-        os.path.join(str(assignment.root), LEDGER_FILENAME),
-        operation_id='f03-admit-owned')
+    admission = _admission_boundary(
+        os.path.join(str(assignment.root), LEDGER_FILENAME), 'f03-admit-owned')
 
     root = _check_owned_directory(assignment.root)
     ensure_ownership_files(root)
@@ -967,6 +983,10 @@ def admit_owned(assignment: 'LedgerAssignment') -> AdmittedLedger:
     # a clean baseline and both conclude they may proceed.
     stack = contextlib.ExitStack()
     try:
+        # the F03 ledger lives in a NESTED directory of the allocation; the admission
+        # resolves the same canonical allocation identity as the maintenance lease, so
+        # this connection participates in the allocation-wide drain (GC-S13 §3)
+        stack.enter_context(admission)
         lock = stack.enter_context(ownership_lock(root))
         journal, journal_tail = _read_recovery_journal(root)
         # A record is REQUIRED for re-admission. ``provision()`` establishes one as a trusted

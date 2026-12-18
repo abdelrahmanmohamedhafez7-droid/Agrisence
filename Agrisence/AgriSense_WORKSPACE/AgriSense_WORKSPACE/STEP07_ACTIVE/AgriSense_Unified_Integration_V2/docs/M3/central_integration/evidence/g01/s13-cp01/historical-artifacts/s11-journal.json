@@ -1,0 +1,36 @@
+{
+ "domains": [
+  {
+   "domain": "application",
+   "logical_digest": "fb8a4bb6d998754f9bf324b8d4a6bce0358e09b60a827729ec6ad630803a17a3",
+   "path": "app_state.sqlite3",
+   "snapshot": ".g01-migration/snapshots/20261218T151116Z-66816/app_state.sqlite3",
+   "snapshot_sha256": "d03fa2b39d7207050b7df297e82a94524d114b97227894ceebe85ca9468ac42f"
+  },
+  {
+   "domain": "g01-authority",
+   "logical_digest": "6326f3dd599deadc5c2a03cc9ecf65bcd7444c716d6470d571e774bd7495cdc7",
+   "path": "authority.sqlite3",
+   "snapshot": ".g01-migration/snapshots/20261218T151116Z-66816/authority.sqlite3",
+   "snapshot_sha256": "062ca97b4a9449b0077abd88bf5d0d7b0a630d186b7ad769963f43a7232afdc4"
+  },
+  {
+   "domain": "f02-registry",
+   "logical_digest": "8648bef8fdda9fe959b6353ab32bd33190ef72503ea9d561670b3037660b9f99",
+   "path": "f04-f02-0/f02-simulation.sqlite3",
+   "snapshot": ".g01-migration/snapshots/20261218T151116Z-66816/f04-f02-0__f02-simulation.sqlite3",
+   "snapshot_sha256": "69b21df523af1ceab81d367c669d1e34aace5faf70ec23a7d74f4e85148187da"
+  },
+  {
+   "domain": "f03-ledger",
+   "logical_digest": "2ddcbe8cf1d469052c0114fd04b9d02bc121af00fcf12c454035e62576f17c6b",
+   "path": "ledger/f03_ledger.sqlite3",
+   "snapshot": ".g01-migration/snapshots/20261218T151116Z-66816/ledger__f03_ledger.sqlite3",
+   "snapshot_sha256": "e7ef312c9ff4d003e505359316dc25fe7503433b40cd6fc00992878264ae7cf8"
+  }
+ ],
+ "phase": "SNAPSHOTS_VERIFIED",
+ "run_id": "20261218T151116Z-66816",
+ "schema": "g01-migration-journal-v3",
+ "started_utc": "2026-12-18T15:11:16Z"
+}

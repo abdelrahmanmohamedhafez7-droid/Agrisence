@@ -90,7 +90,63 @@ def _normalize_artifact(path: Path) -> None:
             sidecar.unlink()
 
 
-def _describe_artifact(path: Path, *, domain: str, relative: str) -> dict:
+def _artifact_digest(path: Path, representation: str) -> str:
+    """The logical digest of an artifact in a DECLARED representation."""
+    from services.g01.backup_adapter import digest_for_path
+    return digest_for_path(path, representation)
+
+
+def _manifest_representation(manifest: dict, backup_root: Path) -> tuple[str, str]:
+    """Resolve which representation a manifest's digests were written with.
+
+    GC-S13 §4(A): the allocation manifest schema stayed ``v1`` while the logical digest
+    representation changed underneath it, so the manifest cannot be trusted to mean the
+    current algorithm. New manifests DECLARE their representation; a historical manifest
+    that declares nothing is resolved by trying the known historical representations
+    against the artifacts, and the resolution is reported instead of being assumed.
+
+    Unknown or self-contradictory declarations fail closed.
+    """
+    from services.g01.backup_adapter import (
+        CANONICAL_REPRESENTATION, HISTORICAL_REPRESENTATIONS, UnknownRepresentation)
+
+    declared = manifest.get("digest_representation")
+    known = (CANONICAL_REPRESENTATION, *HISTORICAL_REPRESENTATIONS)
+    if declared is not None:
+        if declared not in known:
+            raise AllocationBackupRefused(
+                f"the manifest declares an unknown digest representation {declared!r}")
+        for relative, meta in (manifest.get("domains") or {}).items():
+            try:
+                actual = _artifact_digest(backup_root / meta["artifact"], declared)
+            except UnknownRepresentation as exc:  # pragma: no cover - guarded above
+                raise AllocationBackupRefused(str(exc)) from exc
+            if actual != meta["logical_digest"]:
+                raise AllocationBackupRefused(
+                    f"artifact {relative} does not match its declared representation "
+                    f"{declared!r}")
+        return declared, "declared"
+    # a historical manifest: resolve, never assume
+    candidates = []
+    for representation in (*HISTORICAL_REPRESENTATIONS, CANONICAL_REPRESENTATION):
+        try:
+            if all(_artifact_digest(backup_root / meta["artifact"], representation)
+                   == meta["logical_digest"]
+                   for meta in (manifest.get("domains") or {}).values()):
+                candidates.append(representation)
+        except UnknownRepresentation:  # pragma: no cover
+            continue
+    if not candidates:
+        raise AllocationBackupRefused(
+            "the manifest declares no representation and its digests match none of the "
+            "known representations; refusing an unverifiable backup")
+    if len(candidates) > 1:
+        return candidates[0], f"ambiguous-but-consistent:{','.join(candidates)}"
+    return candidates[0], "resolved-from-artifacts"
+
+
+def _describe_artifact(path: Path, *, domain: str, relative: str,
+                       representation: str | None = None) -> dict:
     with sqlite3.connect(f"file:{path}?mode=ro", uri=True) as connection:
         integrity = connection.execute("PRAGMA integrity_check").fetchone()[0]
         if integrity != "ok":
@@ -101,7 +157,9 @@ def _describe_artifact(path: Path, *, domain: str, relative: str) -> dict:
         version = connection.execute("PRAGMA user_version").fetchone()[0]
         return {"integrity": integrity, "foreign_keys_clean": True,
                 "user_version": version, "tables": sorted(_user_tables(connection)),
-                "logical_digest": _storage._logical_digest(path),
+                "logical_digest": (_artifact_digest(path, representation)
+                                   if representation is not None
+                                   else _storage._logical_digest(path)),
                 "bytes": path.stat().st_size, "sha256": _sha256_file(path)}
 
 
@@ -139,8 +197,10 @@ def backup_allocation(root: str | Path, *, destination: str | Path | None = None
                                                 if domain["domain"] == "g01-authority"
                                                 else "p5-imported-domain")
 
+    from services.g01.backup_adapter import CANONICAL_REPRESENTATION
     manifest = {
         "schema": ALLOCATION_MANIFEST_SCHEMA,
+        "digest_representation": CANONICAL_REPRESENTATION,
         "created_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "allocation": base.name,
         "domain_count": len(members),
@@ -211,6 +271,7 @@ def restore_allocation_isolated(backup_root: str | Path, *,
     if manifest.get("schema") != ALLOCATION_MANIFEST_SCHEMA:
         raise AllocationBackupRefused("unsupported allocation manifest schema")
     _assert_membership(backup_root, manifest)
+    representation, provenance = _manifest_representation(manifest, backup_root)
 
     target = _private_dir("g01-allocation-restore-")
     restored = {}
@@ -222,7 +283,8 @@ def restore_allocation_isolated(backup_root: str | Path, *,
             _storage._restore_snapshot(artifact, destination)
             os.chmod(destination, 0o600)
             observed = _describe_artifact(destination, domain=meta["domain"],
-                                          relative=relative)
+                                          relative=relative,
+                                          representation=representation)
             if observed["logical_digest"] != meta["logical_digest"]:
                 raise AllocationBackupRefused(
                     f"restored logical state of {relative} does not match the manifest")
@@ -256,6 +318,8 @@ def restore_allocation_isolated(backup_root: str | Path, *,
             "integrity_ok": all(meta["integrity"] == "ok" for meta in restored.values()),
             "foreign_keys_clean": all(meta["foreign_keys_clean"]
                                       for meta in restored.values()),
+            "digest_representation": representation,
+            "representation_provenance": provenance,
             "authority_activated": False,
             "activation_state": "NOT_ACTIVATED",
             "allocation_marker_written": False,
