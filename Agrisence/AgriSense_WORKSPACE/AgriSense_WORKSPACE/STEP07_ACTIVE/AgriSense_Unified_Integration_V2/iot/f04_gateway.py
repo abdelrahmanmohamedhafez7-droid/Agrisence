@@ -479,29 +479,32 @@ class Gateway:
         #     later authority that only compares its own counters.
         correspondence = None
         if receipt is not None:
+            # (a) the frame against the authorization G01 just issued.
+            try:
+                correspondence = require_authoritative_correspondence(receipt, message)
+            except ConnectedIngressRefused as exc:
+                return self._correspondence_refusal(exc, message)
+
+            # (b) the frame against F02's own transactional authority. If that authority
+            #     cannot be read, the delivery is NOT passed as if it had been compared:
+            #     it proceeds to the durable boundary, which applies F02's own refusal and
+            #     writes F02's own denial record. Substituting a gate-side refusal here
+            #     would replace F02's denial semantics with ours, which is not this
+            #     layer's to change.
             try:
                 f02_authority = self._executor.authorize_session(
                     gate_principal, message.session_id,
                     claimed_node=message.node_id).result(timeout=30)
             except Exception as exc:              # noqa: BLE001 - F02 raises its own types
-                return self._refusal(GatewayRefusal(
-                    'authority', 'f02_authority_unavailable',
-                    boundary='f02_b23_executor', side_effect_attempted=False,
-                    detail=f'{type(exc).__name__}: {exc}'[:200],
-                    context={'node_id': message.node_id,
-                             'session_id': message.session_id,
-                             'binding_revision': message.binding_revision}))
-            try:
-                correspondence = require_authoritative_correspondence(
-                    receipt, message, f02_authority=f02_authority)
-            except ConnectedIngressRefused as exc:
-                return self._refusal(GatewayRefusal(
-                    G01_STAGE_TO_STAGE.get(exc.stage, 'authority'),
-                    f'g01_{exc.stage}', boundary='g01_connected_ingress',
-                    detail=str(exc)[:200], side_effect_attempted=False,
-                    context={'g01_stage': exc.stage, 'g01_reason': exc.reason,
-                             'node_id': message.node_id,
-                             'binding_revision': message.binding_revision}))
+                correspondence['f02_authority'] = 'UNAVAILABLE'
+                correspondence['f02_authority_detail'] = (
+                    f'{type(exc).__name__}: {exc}'[:200])
+            else:
+                try:
+                    correspondence = require_authoritative_correspondence(
+                        receipt, message, f02_authority=f02_authority)
+                except ConnectedIngressRefused as exc:
+                    return self._correspondence_refusal(exc, message)
 
         # 3. The actual durable F02 boundary.
         try:
@@ -1621,6 +1624,16 @@ class Gateway:
         return template.format(node_id=command.node_id)
 
     # ------------------------------------------------------------------ #
+    def _correspondence_refusal(self, exc, message) -> dict:
+        """Refuse a delivery whose wire claim is not the authorized operation."""
+        return self._refusal(GatewayRefusal(
+            G01_STAGE_TO_STAGE.get(exc.stage, 'authority'),
+            f'g01_{exc.stage}', boundary='g01_connected_ingress',
+            detail=str(exc)[:200], side_effect_attempted=False,
+            context={'g01_stage': exc.stage, 'g01_reason': exc.reason,
+                     'node_id': getattr(message, 'node_id', None),
+                     'binding_revision': getattr(message, 'binding_revision', None)}))
+
     def _refusal(self, refusal: GatewayRefusal) -> dict:
         self._count(refusal)
         return {'outcome': 'refused', 'stage': refusal.stage,

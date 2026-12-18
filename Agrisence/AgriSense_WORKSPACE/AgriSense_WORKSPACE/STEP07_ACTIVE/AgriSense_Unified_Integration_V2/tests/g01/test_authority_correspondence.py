@@ -263,8 +263,10 @@ def test_the_s15_mismatched_revision_is_refused_by_the_running_gateway(
     assert OPW._state(world["f02_root"])["observations"] == []
     assert process.process.poll() is None, "the gateway must stay alive, not crash"
 
-    # and the same process refuses a revision-2 frame too, because F02 holds no session
-    # at revision 2 in this world: the check is correspondence, not a wire filter
+    # and the same process refuses a revision-2 frame too: it matches the gate's revision
+    # but claims the boot/session F03 does not hold (F03 is still at b1/s1 in this world),
+    # and F02 holds no session at revision 2 either. The check is correspondence, not a
+    # wire-revision filter.
     OPW._publish(world["run"], telemetry_frame(sequence=1, event_id=event_id + "-2",
                                               channel="temperature", unit="°C",
                                               environment=BROKER_ENV, revision=2,
