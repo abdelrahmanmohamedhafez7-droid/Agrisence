@@ -269,6 +269,13 @@ class ManagedSqliteOpener:
         population covers real managed-path operations rather than probes.
         """
         try:
+            # GC-S11 §3 D02: the real exclusion boundary. Every managed open -- the
+            # application store, the G01 authority, the F02 registry and the F03
+            # ledger -- passes here, so a normal operation cannot write after a
+            # maintenance admission merely because a momentary quiescence check
+            # succeeded earlier.
+            from services.g01.storage_adoption import assert_not_under_maintenance
+            assert_not_under_maintenance(database, operation_id=operation_id)
             connection = sqlite3.connect(database, isolation_level=isolation_level)
             connection.execute("PRAGMA foreign_keys=ON")
         except sqlite3.Error as exc:

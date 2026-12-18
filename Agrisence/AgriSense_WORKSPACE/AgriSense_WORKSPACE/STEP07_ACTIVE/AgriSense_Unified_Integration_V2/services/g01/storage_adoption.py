@@ -408,7 +408,7 @@ _DOMAIN_NAMES = {
 
 MAINTENANCE_DIR = ".g01-migration"
 JOURNAL_NAME = "journal.json"
-JOURNAL_SCHEMA = "g01-migration-journal-v2"
+JOURNAL_SCHEMA = "g01-migration-journal-v3"
 LOCK_NAME = "maintenance.lock"
 BLOCKED_NAME = "RECOVERY_BLOCKED.json"
 
@@ -493,6 +493,66 @@ def _pid_alive(pid) -> bool:
     return True
 
 
+#: Allocations this process currently owns the maintenance lease for. Only the
+#: owner may open a participating database while maintenance is in progress; every
+#: other operation, in this process or another one, is refused at the open boundary
+#: (GC-S11 §3 D02). A momentarily quiescent database is not an excluded one.
+_OWNED_MAINTENANCE: dict[Path, dict] = {}
+
+
+def _maintenance_holder(root: Path) -> dict | None:
+    """The live maintenance holder for an allocation, if any."""
+    lock = root / MAINTENANCE_DIR / LOCK_NAME
+    if not lock.is_file():
+        return None
+    try:
+        holder = json.loads(lock.read_text())
+    except (OSError, ValueError):
+        holder = {"pid": None, "caller": "unreadable"}
+    if not _pid_alive(holder.get("pid")):
+        return None            # a dead holder is not a holder; recovery reclaims it
+    return holder
+
+
+def maintenance_owner_of(path: str | Path) -> dict | None:
+    """The maintenance holder that owns the allocation containing ``path``."""
+    candidate = Path(os.path.abspath(str(path)))
+    root = candidate.parent if candidate.suffix else candidate
+    # A participating database may live in a subdirectory of the allocation (the F03
+    # ledger does), so the boundary is the nearest ancestor under maintenance.
+    holder = None
+    for ancestor in [root, *root.parents][:4]:
+        holder = _maintenance_holder(ancestor)
+        if holder is not None:
+            root = ancestor
+            break
+    if holder is None:
+        return None
+    owned = _OWNED_MAINTENANCE.get(root)
+    holder = dict(holder)
+    holder["root"] = str(root)
+    holder["owned_by_this_process"] = bool(owned and owned.get("pid") == os.getpid())
+    return holder
+
+
+def assert_not_under_maintenance(path: str | Path, *, operation_id: str = "") -> None:
+    """The single exclusion predicate for every authoritative open.
+
+    Called by the managed opener that the application, the G01 authority, the F02
+    registry and the F03 ledger all use, so a normal operation cannot slip a write
+    past a maintenance boundary merely because the database looked idle a moment ago.
+    """
+    holder = maintenance_owner_of(path)
+    if holder is None:
+        return
+    if holder["owned_by_this_process"]:
+        return
+    raise G01PolicyError(
+        "the allocation is under maintenance by pid "
+        f"{holder.get('pid')} ({holder.get('caller')}); authoritative operation "
+        f"{operation_id or 'request'} is refused until maintenance completes")
+
+
 @contextmanager
 def maintenance_lease(root: str | Path, *, caller: str = "maintenance",
                       reclaim_dead: bool = False):
@@ -520,9 +580,11 @@ def maintenance_lease(root: str | Path, *, caller: str = "maintenance",
                                              "%Y-%m-%dT%H:%M:%SZ", time.gmtime())}).encode())
     finally:
         os.close(descriptor)
+    _OWNED_MAINTENANCE[base.resolve()] = {"pid": os.getpid(), "caller": caller}
     try:
         yield lock
     finally:
+        _OWNED_MAINTENANCE.pop(base.resolve(), None)
         lock.unlink(missing_ok=True)
 
 
@@ -587,21 +649,21 @@ def _online_snapshot(source: Path, dest: Path) -> None:
 
 
 def _logical_digest(path: Path) -> str:
-    """Ordered, typed logical identity/values digest of every user table."""
+    """Ordered, typed logical identity/values digest of every user table.
+
+    GC-S11 §3 D01: the previous implementation used ``json.dumps(default=str)``, so a
+    BLOB ``b'x'`` and a TEXT ``"b'x'"`` produced the same digest — Central reproduced
+    ``BLOB_TEXT_DIGEST_COLLISION=TRUE``. This delegates to the existing
+    type-preserving canonical representation in
+    :mod:`services.g01.backup_adapter` (one serializer, not a second one): every value
+    carries a type tag, rows are ordered by their canonical encoding, and the
+    database's ``user_version`` is part of the digest, so the schema/version identity
+    is covered too.
+    """
+    from services.g01.backup_adapter import canonical_digest
+
     with sqlite3.connect(f"file:{path}?mode=ro", uri=True) as connection:
-        connection.row_factory = sqlite3.Row
-        names = [row[0] for row in connection.execute(
-            "SELECT name FROM sqlite_master WHERE type='table' "
-            "AND name NOT LIKE 'sqlite_%' ORDER BY name")]
-        payload = {}
-        for name in names:
-            rows = [list(row) for row in connection.execute(f'SELECT * FROM "{name}"')]
-            rows.sort(key=lambda row: json.dumps(row, default=str))
-            payload[name] = rows
-        version = connection.execute("PRAGMA user_version").fetchone()[0]
-    return hashlib.sha256(
-        json.dumps({"version": version, "tables": payload},
-                   sort_keys=True, default=str).encode()).hexdigest()
+        return canonical_digest(connection)
 
 
 def _write_journal(path: Path, record: dict) -> None:

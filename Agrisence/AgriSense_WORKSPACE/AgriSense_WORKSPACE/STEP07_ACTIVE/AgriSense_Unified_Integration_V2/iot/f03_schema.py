@@ -943,6 +943,17 @@ def admit_owned(assignment: 'LedgerAssignment') -> AdmittedLedger:
         raise F03SchemaError('the connected path requires an explicit assignment')
     if assignment.environment == FIXTURE_ENVIRONMENT:
         raise F03SchemaError('the fixture environment cannot be admitted')
+    # GC-S11 §3 D02: the F03 ownership boundary observes the G01 maintenance
+    # exclusion. The maintenance owner may proceed; every other open of this ledger is
+    # refused for the whole window, so a momentary quiescence check cannot be raced by
+    # a fresh admitted lease.
+    try:
+        from services.g01.storage_adoption import assert_not_under_maintenance
+        assert_not_under_maintenance(
+            os.path.join(str(assignment.root), LEDGER_FILENAME),
+            operation_id='f03-admit-owned')
+    except ImportError:
+        pass
 
     root = _check_owned_directory(assignment.root)
     ensure_ownership_files(root)
