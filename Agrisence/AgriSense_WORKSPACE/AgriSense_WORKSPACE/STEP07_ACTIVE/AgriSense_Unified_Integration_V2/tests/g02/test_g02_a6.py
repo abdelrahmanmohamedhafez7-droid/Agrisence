@@ -10,9 +10,10 @@ Two things are proven here, and they are different:
 """
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import services.g01.a6_integration as A6
+import services.g02.handlers as handlers
 from tests.g02 import _support
 from services.g01.sqlite_open_reconciliation import ManagedSqliteOpener
 from services.g02 import store as g02store
@@ -83,6 +84,48 @@ def test_a_real_worker_cycle_only_opens_through_declared_operations(tmp_path):
     assert len(scheduled) == 1
     assert scheduled[0]["state"] == "blocked"
     assert {f.kind for f in ledger.failures} <= {"OperationalError", "ProgrammingError"}
+
+
+def test_the_s02_seams_open_only_declared_operations(tmp_path):
+    """Two-phase reconciliation and the effect probe are call sites, not exceptions.
+
+    S02 added a probe read (``OP_PROBE``) and a two-pass reconcile. Both open the store,
+    so both must be declared population members -- and the population must stay the size
+    Central reconciled, which is what makes the campaign count meaningful.
+    """
+    allocation = tmp_path / "allocation"
+    allocation.mkdir(mode=0o700)
+    ledger = ManagedSqliteOpener(campaign_id="g02-s02-seams")
+    store = SchedulerStore(str(allocation), environment="broker", opener=ledger)
+    store.install(now=NOW)
+    auth = _support.provision_authority(str(allocation))
+    grant = auth["grant"]
+    enqueued = store.enqueue(job_family="soil.irrigation.advisory", payload={},
+                             idempotency_key="seam-1", **grant, farm="f", plot="p", now=NOW)
+    assert enqueued["state"] == "created"
+    job_id = enqueued["job"]["job_id"]
+    assert store.claim("seam-worker", lease_s=1, now=NOW)["job_id"] == job_id
+
+    # a lease that expires without a completion, reconciled through the declared probes
+    later = NOW + timedelta(seconds=5)
+    reconciled = store.reconcile_expired(now=later, probes=handlers.EFFECT_PROBES)
+    assert reconciled["count"] == 1, reconciled
+    recovered = reconciled["recovered"][0]
+    assert recovered["effect_state"] == "NO_EFFECT"
+    assert recovered["code"] == "LEASE_EXPIRED_NO_EFFECT"
+
+    # the declared probe read, straight from durable state
+    assert handlers.probe_irrigation(store, job_id) == "NO_EFFECT"
+
+    observed = [observation.operation_id for observation in ledger.observations]
+    assert observed, "the store was never opened; this control would prove nothing"
+    assert set(observed) <= set(A6.G02_PLAN), set(observed) - set(A6.G02_PLAN)
+    assert "g02-scheduler-effect-probe" in observed
+    assert observed.count("g02-scheduler-reconcile") >= 2
+
+    # the population Central reconciled is unchanged by S02
+    assert len(A6.G02_PLAN) == 11 and A6.G02_CAMPAIGN_OPENS == 13
+    assert set(g02store.OPERATIONS) == set(A6.G02_PLAN)
 
 
 def test_an_undeclared_operation_is_refused_before_it_can_open_anything(tmp_path):
