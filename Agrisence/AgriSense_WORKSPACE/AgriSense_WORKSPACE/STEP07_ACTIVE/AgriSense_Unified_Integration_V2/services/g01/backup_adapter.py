@@ -117,14 +117,34 @@ def canonical_digest(connection) -> str:
     return hashlib.sha256(payload.encode()).hexdigest()
 
 
-def _sha256_file(path: Path) -> str:
-    with path.open("rb") as stream:
+def _sha256_file(path) -> str:
+    with Path(path).open("rb") as stream:
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
 def _logical_digest(path: Path) -> str:
     with sqlite3.connect(f"file:{path}?mode=ro", uri=True) as connection:
         return canonical_digest(connection)
+
+
+def _normalize_artifact(path: Path) -> None:
+    """Make a snapshot a single self-contained file.
+
+    ``Connection.backup`` copies the source's journal mode, so a WAL source yields
+    a WAL artifact that grows ``-wal``/``-shm`` sidecars as soon as anyone reads it.
+    A backup member must be one verifiable file, so the artifact is checkpointed and
+    returned to rollback-journal mode before it is hashed into the manifest.
+    """
+    connection = sqlite3.connect(str(path))
+    try:
+        connection.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+        connection.execute("PRAGMA journal_mode=DELETE")
+    finally:
+        connection.close()
+    for suffix in ("-wal", "-shm"):
+        sidecar = Path(str(path) + suffix)
+        if sidecar.exists():
+            sidecar.unlink()
 
 
 # --------------------------------------------------------------------------- #
@@ -254,6 +274,7 @@ def backup_authority(source: str | Path, *, root: str | Path | None = None) -> d
             src.execute("ROLLBACK")
     finally:
         src.close()
+    _normalize_artifact(artifact)
 
     with sqlite3.connect(f"file:{artifact}?mode=ro", uri=True) as connection:
         integrity = connection.execute("PRAGMA integrity_check").fetchone()[0]
