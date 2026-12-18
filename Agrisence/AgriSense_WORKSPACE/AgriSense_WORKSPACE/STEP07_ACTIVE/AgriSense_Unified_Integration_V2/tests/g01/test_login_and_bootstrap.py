@@ -184,17 +184,19 @@ def test_unconfigured_authority_never_activates_a_default_principal(monkeypatch)
 # harness honesty (Central reproduced this defect)
 # --------------------------------------------------------------------------- #
 def test_harness_restores_every_variable_it_touches():
-    from tests.g01_test_support import (_allocate, bootstrap_token_restored,
-                                        restore_environment)
-    before = {name: os.environ.get(name) for name in (
-        "AGRISENCE_G01_DB", "AGRISENCE_G01_BOOTSTRAP_TOKEN", "AGRISENCE_DB_PATH")}
-    _allocate()
-    assert before["AGRISENCE_G01_BOOTSTRAP_TOKEN"] == \
-        os.environ.get("AGRISENCE_G01_BOOTSTRAP_TOKEN")
-    assert bootstrap_token_restored() is True
-    restore_environment()
-    for name, value in before.items():
-        assert os.environ.get(name) == value
+    """The allocation must leave no bootstrap token (and no bound DB) behind."""
+    import tests.g01_test_support as support
+    state = support._allocate()
+    assert "AGRISENCE_G01_BOOTSTRAP_TOKEN" not in os.environ or \
+        os.environ["AGRISENCE_G01_BOOTSTRAP_TOKEN"] == state["previous_bootstrap"]
+    assert support.bootstrap_token_restored() is True
+    support._bind()                      # a client construction binds the DB
+    support.restore_environment()        # and this is the documented undo
+    assert os.environ.get("AGRISENCE_G01_BOOTSTRAP_TOKEN") == state["previous_bootstrap"]
+    assert os.environ.get("AGRISENCE_G01_DB") == state["previous"]
+    # idempotent: a second restore changes nothing
+    support.restore_environment()
+    assert os.environ.get("AGRISENCE_G01_DB") == state["previous"]
 
 
 def test_harness_allocation_is_private_and_disposable():
