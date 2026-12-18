@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 24515943,
+  "archive_payload_sha256": "139f1638f3b2573a8ebae005bd3f664132114f67a32059f5069db6b483e332ca",
+  "archive_record_sha256": "b492feec8981b598b6f91c78e7df22fb38a0cef63e0f15cb02bee50650ae2276",
+  "archive_seq": 73,
+  "archive_sha256": "c533091d8a3bbf7460a00cb6c1a71da93bffe148f172c7d03b1c31fbf8aa2a0b",
+  "filename": "libclang-18.1.1-py2.py3-none-manylinux2010_x86_64.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/home/user/p1s10-runtime/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/home/user/p1s10-runtime/.p1-wheel-install-v1zjzgmb/wheelhouse",
+      "-r",
+      "/home/user/p1s10-runtime/.p1-wheel-install-v1zjzgmb/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 376,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "c8cb6cc6dd927250517198a069fcde800f879bdf117cc33bb9c0fa85e30819bd",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 16386482176,
+      "installation_expansion_reserve_bytes": 127719298,
+      "reserved_free_bytes": 933025666
+    },
+    "requirement_lines": [
+      "libclang==18.1.1 --hash=sha256:c533091d8a3bbf7460a00cb6c1a71da93bffe148f172c7d03b1c31fbf8aa2a0b"
+    ],
+    "requirements_sha256": "6500cc274b4461cc491373930dc51dccb4aa19f2cb772d6de55a38a84ce21576",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "libclang",
+        "installed_version": "18.1.1",
+        "pin": "libclang==18.1.1"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "libclang==18.1.1",
+  "status": "PASS",
+  "wheel_index": 37
+}

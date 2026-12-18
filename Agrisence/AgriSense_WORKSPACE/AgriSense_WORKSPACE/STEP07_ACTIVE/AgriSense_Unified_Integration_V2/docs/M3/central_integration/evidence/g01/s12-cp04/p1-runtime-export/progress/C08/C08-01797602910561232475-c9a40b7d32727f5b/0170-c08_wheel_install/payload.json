@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 411776,
+  "archive_payload_sha256": "342e6a45449ed4a6cd4ebf5f30a8a685c57e190080f18879b880e0727161a978",
+  "archive_record_sha256": "1de320c299406015e97ab8953d24a41bdb72fdc79666ee3574254acf3fe8a2fe",
+  "archive_seq": 169,
+  "archive_sha256": "07acdcf88ec174f907dc01af70bf52d49b014bbab03faeeade31c96b18c2e588",
+  "filename": "pytest-9.2.0-py3-none-any.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/home/user/p1s10-runtime/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/home/user/p1s10-runtime/.p1-wheel-install-e_sqarkx/wheelhouse",
+      "-r",
+      "/home/user/p1s10-runtime/.p1-wheel-install-e_sqarkx/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 347,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "6dd5b4b258313baf22f6e98262d393a58e09ce5d9c9f2e80cefaaef0fe5e6a03",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 12422569984,
+      "installation_expansion_reserve_bytes": 2897460,
+      "reserved_free_bytes": 808203828
+    },
+    "requirement_lines": [
+      "pytest==9.2.0 --hash=sha256:07acdcf88ec174f907dc01af70bf52d49b014bbab03faeeade31c96b18c2e588"
+    ],
+    "requirements_sha256": "55ac701430a794ce9d72bb918846ca99f0d12b1175e1eaeda3c9cbe674f898a6",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "pytest",
+        "installed_version": "9.2.0",
+        "pin": "pytest==9.2.0"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "pytest==9.2.0",
+  "status": "PASS",
+  "wheel_index": 85
+}

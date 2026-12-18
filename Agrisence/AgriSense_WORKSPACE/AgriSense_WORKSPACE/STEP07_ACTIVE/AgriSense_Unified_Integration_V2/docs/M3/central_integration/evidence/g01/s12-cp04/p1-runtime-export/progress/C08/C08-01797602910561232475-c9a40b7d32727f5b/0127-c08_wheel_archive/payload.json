@@ -1,0 +1,30 @@
+{
+  "actual_bytes": 40713933,
+  "actual_sha256": "13a74f429e23b921c1109976abefacc69835f2f433ebd323d3946e11d804e47b",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 98885715,
+  "compatible_tags": [
+    "py3-none-manylinux2010_x86_64",
+    "py3-none-manylinux_2_12_x86_64"
+  ],
+  "declared_bytes": 40713933,
+  "dist_info": "nvidia_nvjitlink-13.0.88.dist-info",
+  "download_attempts": 1,
+  "expected_bytes": null,
+  "expected_bytes_source": null,
+  "expected_sha256": "13a74f429e23b921c1109976abefacc69835f2f433ebd323d3946e11d804e47b",
+  "filename": "nvidia_nvjitlink-13.0.88-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl",
+  "final_url": "https://files.pythonhosted.org/packages/56/7a/123e033aaff487c77107195fa5a2b8686795ca537935a24efae476c41f05/nvidia_nvjitlink-13.0.88-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl",
+  "metadata_name": "nvidia-nvjitlink",
+  "metadata_version": "13.0.88",
+  "pin": "nvidia-nvjitlink==13.0.88",
+  "redirect_chain": [],
+  "size_source": "HTTPS_Content-Length",
+  "source_url": "https://files.pythonhosted.org/packages/56/7a/123e033aaff487c77107195fa5a2b8686795ca537935a24efae476c41f05/nvidia_nvjitlink-13.0.88-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl",
+  "status": "PASS",
+  "wheel_index": 64,
+  "wheel_tags": [
+    "py3-none-manylinux2010_x86_64",
+    "py3-none-manylinux_2_12_x86_64"
+  ]
+}

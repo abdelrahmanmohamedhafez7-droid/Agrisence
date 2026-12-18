@@ -1,0 +1,28 @@
+{
+  "actual_bytes": 530712279,
+  "actual_sha256": "0f68f4ac6d95d12e896c3b7a912b5871619542ec54d3649cf48cc1edd4dd2756",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 1136868110,
+  "compatible_tags": [
+    "cp312-cp312-manylinux_2_28_x86_64"
+  ],
+  "declared_bytes": 530712279,
+  "dist_info": "torch-2.11.0.dist-info",
+  "download_attempts": 1,
+  "expected_bytes": null,
+  "expected_bytes_source": null,
+  "expected_sha256": "0f68f4ac6d95d12e896c3b7a912b5871619542ec54d3649cf48cc1edd4dd2756",
+  "filename": "torch-2.11.0-cp312-cp312-manylinux_2_28_x86_64.whl",
+  "final_url": "https://files.pythonhosted.org/packages/1a/c9/82638ef24d7877510f83baf821f5619a61b45568ce21c0a87a91576510aa/torch-2.11.0-cp312-cp312-manylinux_2_28_x86_64.whl",
+  "metadata_name": "torch",
+  "metadata_version": "2.11.0",
+  "pin": "torch==2.11.0",
+  "redirect_chain": [],
+  "size_source": "HTTPS_Content-Length",
+  "source_url": "https://files.pythonhosted.org/packages/1a/c9/82638ef24d7877510f83baf821f5619a61b45568ce21c0a87a91576510aa/torch-2.11.0-cp312-cp312-manylinux_2_28_x86_64.whl",
+  "status": "PASS",
+  "wheel_index": 105,
+  "wheel_tags": [
+    "cp312-cp312-manylinux_2_28_x86_64"
+  ]
+}

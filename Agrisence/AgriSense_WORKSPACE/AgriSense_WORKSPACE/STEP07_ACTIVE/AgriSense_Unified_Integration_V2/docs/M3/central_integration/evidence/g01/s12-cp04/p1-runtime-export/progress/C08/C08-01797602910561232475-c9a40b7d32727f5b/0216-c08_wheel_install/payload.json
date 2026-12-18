@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 14874,
+  "archive_payload_sha256": "fa843b8cc880acd8d136c81082bc34c3ad02dfc0ad68f5d8bcfa5de1329f61a3",
+  "archive_record_sha256": "5effe2800f5dcc4aa3225e004fa353bfce894cad48cbdcc618a2b671685b53ac",
+  "archive_seq": 215,
+  "archive_sha256": "bc210535442b39e1bf2805e0c7a17dfd6a4ace760c84c7f7d16245d23a6b1c39",
+  "filename": "typing_inspection-0.4.5-py3-none-any.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/home/user/p1s10-runtime/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/home/user/p1s10-runtime/.p1-wheel-install-r2y4h5d2/wheelhouse",
+      "-r",
+      "/home/user/p1s10-runtime/.p1-wheel-install-r2y4h5d2/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 380,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "b2acfa7ff7c82add2ff1319b312a8c70d418bbbab3f000d54b3a0e84452c8278",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 8348528640,
+      "installation_expansion_reserve_bytes": 110532,
+      "reserved_free_bytes": 805416900
+    },
+    "requirement_lines": [
+      "typing-inspection==0.4.5 --hash=sha256:bc210535442b39e1bf2805e0c7a17dfd6a4ace760c84c7f7d16245d23a6b1c39"
+    ],
+    "requirements_sha256": "a34a7ddefd4e7c8ad544e3a26a281cca15c745168d039f9f1184bb80336f0e45",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "typing-inspection",
+        "installed_version": "0.4.5",
+        "pin": "typing-inspection==0.4.5"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "typing-inspection==0.4.5",
+  "status": "PASS",
+  "wheel_index": 108
+}

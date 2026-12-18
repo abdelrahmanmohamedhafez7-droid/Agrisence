@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 2264846,
+  "archive_payload_sha256": "aec3218a3805f8366dec8d79f436815fa9aee5902c68ca7804ba4b8dd691494b",
+  "archive_record_sha256": "92f039cd140295687fd5b8653843809a9cd81e3c4543e5e2e4aa1759124b56e6",
+  "archive_seq": 163,
+  "archive_sha256": "470bbc2495367f60d3ca849a8039e4c164701d10637e7743f4427d92651bdb6d",
+  "filename": "pydantic_core-2.50.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/home/user/p1s10-runtime/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/home/user/p1s10-runtime/.p1-wheel-install-43wnb4xc/wheelhouse",
+      "-r",
+      "/home/user/p1s10-runtime/.p1-wheel-install-43wnb4xc/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 412,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "1ff4b23b20f8e131f10ba356c69b025e9978ed0aebdaf992849db0ebc1aa976b",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 12437450752,
+      "installation_expansion_reserve_bytes": 10807726,
+      "reserved_free_bytes": 816114094
+    },
+    "requirement_lines": [
+      "pydantic_core==2.50.5 --hash=sha256:470bbc2495367f60d3ca849a8039e4c164701d10637e7743f4427d92651bdb6d"
+    ],
+    "requirements_sha256": "aa83cfe4ae21165862a36ad36807fa47dfc74df3a83e15bf91fbfb59530f457a",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "pydantic_core",
+        "installed_version": "2.50.5",
+        "pin": "pydantic_core==2.50.5"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "pydantic_core==2.50.5",
+  "status": "PASS",
+  "wheel_index": 82
+}

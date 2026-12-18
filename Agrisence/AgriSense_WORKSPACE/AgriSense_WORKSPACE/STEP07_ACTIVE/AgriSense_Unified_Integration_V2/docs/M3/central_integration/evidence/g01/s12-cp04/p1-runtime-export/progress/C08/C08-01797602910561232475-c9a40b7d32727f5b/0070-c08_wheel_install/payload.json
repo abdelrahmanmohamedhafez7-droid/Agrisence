@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 1513769,
+  "archive_payload_sha256": "c4a3cf83c5153dd7ffe9f896c5d3e102a10cb592f37250b9b59f0e2da6abafc3",
+  "archive_record_sha256": "35bd523a65f77fbbc2388334a0317e2c9ecfdf3d01e0319eac3a8fa15cc5418f",
+  "archive_seq": 69,
+  "archive_sha256": "14b2afc0f9c636cc295d28efc36aae42fc52e7b892c950eec33f3befe4d22fb5",
+  "filename": "keras-3.13.2-py3-none-any.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/home/user/p1s10-runtime/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/home/user/p1s10-runtime/.p1-wheel-install-jf9i9iw0/wheelhouse",
+      "-r",
+      "/home/user/p1s10-runtime/.p1-wheel-install-jf9i9iw0/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 346,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "f70743fecfae382db81bc66e709c11866ff6d6fbf18af8ceb50a547aefca7e30",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 16431722496,
+      "installation_expansion_reserve_bytes": 12161210,
+      "reserved_free_bytes": 817467578
+    },
+    "requirement_lines": [
+      "keras==3.13.2 --hash=sha256:14b2afc0f9c636cc295d28efc36aae42fc52e7b892c950eec33f3befe4d22fb5"
+    ],
+    "requirements_sha256": "d38cb380a0ae74fad5b477ed0529c43ee82bdbd790c863744ce1b1e33a3be5b0",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "keras",
+        "installed_version": "3.13.2",
+        "pin": "keras==3.13.2"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "keras==3.13.2",
+  "status": "PASS",
+  "wheel_index": 35
+}

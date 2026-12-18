@@ -1,0 +1,28 @@
+{
+  "actual_bytes": 78784,
+  "actual_sha256": "2d400746a40668fc9dec9810239072b40b4484b640a8c38fd654a024c7a1bf55",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 288016,
+  "compatible_tags": [
+    "py3-none-any"
+  ],
+  "declared_bytes": 78784,
+  "dist_info": "httpcore-1.0.9.dist-info",
+  "download_attempts": 1,
+  "expected_bytes": null,
+  "expected_bytes_source": null,
+  "expected_sha256": "2d400746a40668fc9dec9810239072b40b4484b640a8c38fd654a024c7a1bf55",
+  "filename": "httpcore-1.0.9-py3-none-any.whl",
+  "final_url": "https://files.pythonhosted.org/packages/7e/f5/f66802a942d491edb555dd61e3a9961140fd64c90bce1eafd741609d334d/httpcore-1.0.9-py3-none-any.whl",
+  "metadata_name": "httpcore",
+  "metadata_version": "1.0.9",
+  "pin": "httpcore==1.0.9",
+  "redirect_chain": [],
+  "size_source": "HTTPS_Content-Length",
+  "source_url": "https://files.pythonhosted.org/packages/7e/f5/f66802a942d491edb555dd61e3a9961140fd64c90bce1eafd741609d334d/httpcore-1.0.9-py3-none-any.whl",
+  "status": "PASS",
+  "wheel_index": 27,
+  "wheel_tags": [
+    "py3-none-any"
+  ]
+}

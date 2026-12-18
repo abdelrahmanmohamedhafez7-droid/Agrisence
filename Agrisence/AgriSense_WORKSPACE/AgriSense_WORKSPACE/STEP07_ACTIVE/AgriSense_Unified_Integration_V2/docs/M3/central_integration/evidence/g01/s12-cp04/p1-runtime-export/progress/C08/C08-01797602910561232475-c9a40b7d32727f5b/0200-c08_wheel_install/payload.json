@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 6299353,
+  "archive_payload_sha256": "d495c11a1a7e1486888732c7aa149daad1765822e98967928b2b7e314f5c207d",
+  "archive_record_sha256": "38f27ef60964bf63ebc0a75f41136049e656b44c095259dc1f00fc3264020dc1",
+  "archive_seq": 199,
+  "archive_sha256": "e091cc3e99d2141a0ba2847328f5479b05d94a6635cb96148ccb3f34671bd8f5",
+  "filename": "sympy-1.14.0-py3-none-any.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/home/user/p1s10-runtime/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/home/user/p1s10-runtime/.p1-wheel-install-dm1gclws/wheelhouse",
+      "-r",
+      "/home/user/p1s10-runtime/.p1-wheel-install-dm1gclws/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 346,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "b90aca563e1728e021936b8b6b3d2654abbdc287fdb4966d8ea90144a5bf0e22",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 12224053248,
+      "installation_expansion_reserve_bytes": 53683722,
+      "reserved_free_bytes": 858990090
+    },
+    "requirement_lines": [
+      "sympy==1.14.0 --hash=sha256:e091cc3e99d2141a0ba2847328f5479b05d94a6635cb96148ccb3f34671bd8f5"
+    ],
+    "requirements_sha256": "bcc61197c0f60503c7149e513d92cc7ba49430eb37f8ddc58c5f91abf97e6b44",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "sympy",
+        "installed_version": "1.14.0",
+        "pin": "sympy==1.14.0"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "sympy==1.14.0",
+  "status": "PASS",
+  "wheel_index": 100
+}

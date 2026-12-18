@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 9702562,
+  "archive_payload_sha256": "46276901632d56a60812b41e712d6d2744dcedbde6d9ae2880d6bb4c78817785",
+  "archive_record_sha256": "1930c257142fa298da80d6caaa7fc37ecee049348cff250f81ac3bd222ad9482",
+  "archive_seq": 149,
+  "archive_sha256": "51ed86a5e71b0abfe4df9679a1da0564f9e7e93d5dc7cb35d433256b2cfce854",
+  "filename": "plotly-7.2.0-py3-none-any.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/home/user/p1s10-runtime/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/home/user/p1s10-runtime/.p1-wheel-install-gjh27nxm/wheelhouse",
+      "-r",
+      "/home/user/p1s10-runtime/.p1-wheel-install-gjh27nxm/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 347,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "1682b3d370a632f021159202f0f4de6a0af8aacc2472e20fba3a0fa3dd732ce3",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 12708081664,
+      "installation_expansion_reserve_bytes": 80887516,
+      "reserved_free_bytes": 886193884
+    },
+    "requirement_lines": [
+      "plotly==7.2.0 --hash=sha256:51ed86a5e71b0abfe4df9679a1da0564f9e7e93d5dc7cb35d433256b2cfce854"
+    ],
+    "requirements_sha256": "d7c68d7bd21aa318045b0467f811040532a286444fd30dc2be80f2aa18199fd3",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "plotly",
+        "installed_version": "7.2.0",
+        "pin": "plotly==7.2.0"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "plotly==7.2.0",
+  "status": "PASS",
+  "wheel_index": 75
+}

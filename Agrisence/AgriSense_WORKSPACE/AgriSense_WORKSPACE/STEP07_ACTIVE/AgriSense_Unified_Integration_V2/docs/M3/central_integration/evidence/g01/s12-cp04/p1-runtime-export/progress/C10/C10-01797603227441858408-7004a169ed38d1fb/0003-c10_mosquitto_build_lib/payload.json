@@ -1,0 +1,6 @@
+{
+  "output_bytes": 503624,
+  "output_rel": "mosquitto-2.0.23/lib/libmosquitto.so.1",
+  "output_sha256": "1c7156de891ff9583d1bf1fa7f220dae09a540e5708b899c661290eb21657305",
+  "part": "lib"
+}

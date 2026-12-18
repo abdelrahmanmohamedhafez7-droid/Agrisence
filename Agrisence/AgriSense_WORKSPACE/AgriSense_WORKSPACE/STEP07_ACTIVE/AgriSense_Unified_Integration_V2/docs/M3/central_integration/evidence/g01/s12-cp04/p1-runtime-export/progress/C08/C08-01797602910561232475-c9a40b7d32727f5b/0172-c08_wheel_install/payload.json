@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 92853,
+  "archive_payload_sha256": "533c4701fbb77338cafe3a43ff570ad392adad33ad71e1562ea3b257b14f6d7b",
+  "archive_record_sha256": "b3c7d070c056697f6043ef194046bb3dd350159da653598cbf34eb9bcad4da57",
+  "archive_seq": 171,
+  "archive_sha256": "a5e246f79eb80475e691bf93862cead98decd8a498cf53ba0516fcdc0f50dc1c",
+  "filename": "python_dateutil-4.0.0-py3-none-any.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/home/user/p1s10-runtime/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/home/user/p1s10-runtime/.p1-wheel-install-12a_xdk0/wheelhouse",
+      "-r",
+      "/home/user/p1s10-runtime/.p1-wheel-install-12a_xdk0/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 374,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "bf3cb2c33034a257f58a7625eb342dd29eb0ff069fb1f4224442022f653e6de0",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 12418064384,
+      "installation_expansion_reserve_bytes": 648594,
+      "reserved_free_bytes": 805954962
+    },
+    "requirement_lines": [
+      "python-dateutil==4.0.0 --hash=sha256:a5e246f79eb80475e691bf93862cead98decd8a498cf53ba0516fcdc0f50dc1c"
+    ],
+    "requirements_sha256": "44d6130ab8e423059bfa1abf3473e99fe70336a44a6e98b8e623d7226621b1d2",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "python-dateutil",
+        "installed_version": "4.0.0",
+        "pin": "python-dateutil==4.0.0"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "python-dateutil==4.0.0",
+  "status": "PASS",
+  "wheel_index": 86
+}

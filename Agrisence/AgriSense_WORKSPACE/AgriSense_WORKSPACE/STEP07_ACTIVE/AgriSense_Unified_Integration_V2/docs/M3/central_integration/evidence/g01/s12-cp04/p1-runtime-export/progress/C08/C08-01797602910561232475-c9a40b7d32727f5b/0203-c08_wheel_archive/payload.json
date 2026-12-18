@@ -1,0 +1,28 @@
+{
+  "actual_bytes": 6590363,
+  "actual_sha256": "ef687163c24185ae9754ed5650eb5bc4d84ff257aabdc33f0cc6f74d8ba54530",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 20825353,
+  "compatible_tags": [
+    "py3-none-manylinux_2_31_x86_64"
+  ],
+  "declared_bytes": 6590363,
+  "dist_info": "tensorboard_data_server-0.7.2.dist-info",
+  "download_attempts": 1,
+  "expected_bytes": null,
+  "expected_bytes_source": null,
+  "expected_sha256": "ef687163c24185ae9754ed5650eb5bc4d84ff257aabdc33f0cc6f74d8ba54530",
+  "filename": "tensorboard_data_server-0.7.2-py3-none-manylinux_2_31_x86_64.whl",
+  "final_url": "https://files.pythonhosted.org/packages/73/c6/825dab04195756cf8ff2e12698f22513b3db2f64925bdd41671bfb33aaa5/tensorboard_data_server-0.7.2-py3-none-manylinux_2_31_x86_64.whl",
+  "metadata_name": "tensorboard-data-server",
+  "metadata_version": "0.7.2",
+  "pin": "tensorboard-data-server==0.7.2",
+  "redirect_chain": [],
+  "size_source": "HTTPS_Content-Length",
+  "source_url": "https://files.pythonhosted.org/packages/73/c6/825dab04195756cf8ff2e12698f22513b3db2f64925bdd41671bfb33aaa5/tensorboard_data_server-0.7.2-py3-none-manylinux_2_31_x86_64.whl",
+  "status": "PASS",
+  "wheel_index": 102,
+  "wheel_tags": [
+    "py3-none-manylinux_2_31_x86_64"
+  ]
+}

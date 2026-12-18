@@ -1,0 +1,28 @@
+{
+  "actual_bytes": 92853,
+  "actual_sha256": "a5e246f79eb80475e691bf93862cead98decd8a498cf53ba0516fcdc0f50dc1c",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 324297,
+  "compatible_tags": [
+    "py3-none-any"
+  ],
+  "declared_bytes": 92853,
+  "dist_info": "python_dateutil-4.0.0.dist-info",
+  "download_attempts": 1,
+  "expected_bytes": null,
+  "expected_bytes_source": null,
+  "expected_sha256": "a5e246f79eb80475e691bf93862cead98decd8a498cf53ba0516fcdc0f50dc1c",
+  "filename": "python_dateutil-4.0.0-py3-none-any.whl",
+  "final_url": "https://files.pythonhosted.org/packages/2f/a9/52b89563d154433d79b51ed1eb4842bf7334cb2696891a7fe135618853d7/python_dateutil-4.0.0-py3-none-any.whl",
+  "metadata_name": "python-dateutil",
+  "metadata_version": "4.0.0",
+  "pin": "python-dateutil==4.0.0",
+  "redirect_chain": [],
+  "size_source": "HTTPS_Content-Length",
+  "source_url": "https://files.pythonhosted.org/packages/2f/a9/52b89563d154433d79b51ed1eb4842bf7334cb2696891a7fe135618853d7/python_dateutil-4.0.0-py3-none-any.whl",
+  "status": "PASS",
+  "wheel_index": 86,
+  "wheel_tags": [
+    "py3-none-any"
+  ]
+}

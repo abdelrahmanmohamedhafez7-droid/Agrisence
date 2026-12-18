@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 10715597,
+  "archive_payload_sha256": "ad36f4a3eea3cad763a760d5da420b0a536a31df6818ad3ec0a86b7d5cb307fe",
+  "archive_record_sha256": "2065cc281e5385e4bb95012cf3ba2989ac479c11a15647822b73293e0a30d878",
+  "archive_seq": 101,
+  "archive_sha256": "4eb01c08e859bf924d222250d2e8f8b8ff6d3db4721288cf35d14252a4d933c8",
+  "filename": "nvidia_cuda_cupti-13.0.85-py3-none-manylinux_2_25_x86_64.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/home/user/p1s10-runtime/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/home/user/p1s10-runtime/.p1-wheel-install-c4ojbrkw/wheelhouse",
+      "-r",
+      "/home/user/p1s10-runtime/.p1-wheel-install-c4ojbrkw/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 402,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "eab9267cf7bc02f73a9f20f098d6764ca53aecc45ae5ad37e18c53a6b579b15b",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 15515635712,
+      "installation_expansion_reserve_bytes": 90467870,
+      "reserved_free_bytes": 895774238
+    },
+    "requirement_lines": [
+      "nvidia-cuda-cupti==13.0.85 --hash=sha256:4eb01c08e859bf924d222250d2e8f8b8ff6d3db4721288cf35d14252a4d933c8"
+    ],
+    "requirements_sha256": "aff372efc19c899b9b1366e2a10ce0a42516449c1f1a55e3300d47177cb6f213",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "nvidia-cuda-cupti",
+        "installed_version": "13.0.85",
+        "pin": "nvidia-cuda-cupti==13.0.85"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "nvidia-cuda-cupti==13.0.85",
+  "status": "PASS",
+  "wheel_index": 51
+}

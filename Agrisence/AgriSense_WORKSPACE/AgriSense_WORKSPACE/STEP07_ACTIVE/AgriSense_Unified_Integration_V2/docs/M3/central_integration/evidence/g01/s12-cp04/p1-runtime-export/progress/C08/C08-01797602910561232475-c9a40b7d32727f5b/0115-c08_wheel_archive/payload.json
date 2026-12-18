@@ -1,0 +1,28 @@
+{
+  "actual_bytes": 200941980,
+  "actual_sha256": "0a759da5dea5c0ea10fd307de75cdeb59e7ea4fcb8add0924859b944babf1112",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 245427965,
+  "compatible_tags": [
+    "py3-none-manylinux_2_27_x86_64"
+  ],
+  "declared_bytes": 200941980,
+  "dist_info": "nvidia_cusolver-12.0.4.66.dist-info",
+  "download_attempts": 1,
+  "expected_bytes": null,
+  "expected_bytes_source": null,
+  "expected_sha256": "0a759da5dea5c0ea10fd307de75cdeb59e7ea4fcb8add0924859b944babf1112",
+  "filename": "nvidia_cusolver-12.0.4.66-py3-none-manylinux_2_27_x86_64.whl",
+  "final_url": "https://files.pythonhosted.org/packages/5f/67/cba3777620cdacb99102da4042883709c41c709f4b6323c10781a9c3aa34/nvidia_cusolver-12.0.4.66-py3-none-manylinux_2_27_x86_64.whl",
+  "metadata_name": "nvidia-cusolver",
+  "metadata_version": "12.0.4.66",
+  "pin": "nvidia-cusolver==12.0.4.66",
+  "redirect_chain": [],
+  "size_source": "HTTPS_Content-Length",
+  "source_url": "https://files.pythonhosted.org/packages/5f/67/cba3777620cdacb99102da4042883709c41c709f4b6323c10781a9c3aa34/nvidia_cusolver-12.0.4.66-py3-none-manylinux_2_27_x86_64.whl",
+  "status": "PASS",
+  "wheel_index": 58,
+  "wheel_tags": [
+    "py3-none-manylinux_2_27_x86_64"
+  ]
+}
