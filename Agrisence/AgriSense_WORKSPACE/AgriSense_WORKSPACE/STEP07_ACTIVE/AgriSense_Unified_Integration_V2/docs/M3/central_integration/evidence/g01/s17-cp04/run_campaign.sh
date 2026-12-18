@@ -8,7 +8,10 @@
 #   /tmp/mqbuild: symlink to /home/user/p1s17-broker, the discovery path several
 #                 historical harnesses use; it resolves to the SAME recovered build.
 set -u
-cd "$(dirname "$0")/../../../.." || exit 9
+cd "$(dirname "$0")" || exit 9
+ROOT=$(git rev-parse --show-toplevel) || exit 9
+cd "$ROOT" || exit 9
+cd "$(ls -d */AgriSense_WORKSPACE/*/STEP07_ACTIVE/*)" || exit 9
 export F04_MOSQUITTO=/home/user/p1s17-broker/mosquitto-2.0.23/src/mosquitto
 export F04_PLUGIN_DIR=/home/user/p1s17-broker
 export OPENSSL_CONF=/etc/ssl/openssl.cnf
