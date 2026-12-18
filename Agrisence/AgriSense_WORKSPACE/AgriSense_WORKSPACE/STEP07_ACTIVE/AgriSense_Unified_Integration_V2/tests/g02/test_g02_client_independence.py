@@ -45,7 +45,7 @@ def test_the_cli_installs_and_runs_a_cycle_in_an_isolated_allocation(tmp_path):
     allocation.mkdir(mode=0o700)
     installed = _run(["--root", str(allocation), "--environment", "broker", "--install"])
     assert installed.returncode == 0, installed.stderr
-    assert json.loads(installed.stdout)["G02_INSTALL"]["schema_version"] == 1
+    assert json.loads(installed.stdout)["G02_INSTALL"]["schema_version"] == 2
     once = _run(["--root", str(allocation), "--environment", "broker", "--once",
                  "--worker-id", "cli-worker"])
     assert once.returncode == 0, once.stderr

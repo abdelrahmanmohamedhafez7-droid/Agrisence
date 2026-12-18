@@ -19,6 +19,7 @@ Outcome vocabulary (and why it is this small):
 """
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass, field
 
 FAMILY_MONITORING = "monitoring.projection"
@@ -27,28 +28,32 @@ FAMILY_CAMERA = "camera.capture.request"
 FAMILY_CLIMATE = "climate.ventilation.advisory"
 
 #: Families this build actually implements, with the property that makes retry safe.
+#: ``probe`` names the function that can *prove* what a crashed attempt did. A family
+#: without a probe can never be re-run after an interrupted attempt: reconciliation can
+#: only mark it ``EFFECT_OUTCOME_UNCERTAIN``. Retry safety is therefore a property of the
+#: real handler, not of a boolean declaration.
 FAMILIES = {
     FAMILY_MONITORING: {
         "effect": "f02c_projection",
-        "idempotent_effect": True,
+        "probe": "monitoring",
         "real_handler": True,
         "description": "F02-C status projection through the accepted worker",
     },
     FAMILY_IRRIGATION: {
         "effect": "rule4_advisory",
-        "idempotent_effect": True,
+        "probe": "irrigation",
         "real_handler": True,
         "description": "Rule 4 software-only irrigation advisory (never actuates)",
     },
     FAMILY_CAMERA: {
         "effect": "camera_capture_request",
-        "idempotent_effect": True,
+        "probe": "camera",
         "real_handler": True,
         "description": "scoped capture request bound to the P6 contract",
     },
     FAMILY_CLIMATE: {
         "effect": None,
-        "idempotent_effect": True,
+        "probe": None,
         "real_handler": False,
         "description": "declared, not installed in this build",
     },
@@ -63,6 +68,19 @@ class HandlerOutcome:
     effect_kind: str | None = None
     detail_json: dict = field(default_factory=dict)
     retryable: bool = True
+
+
+def _effect_gate(context):
+    """The protected-effect boundary, as a callable.
+
+    Handlers call it *immediately before* the durable effect, never once at the top:
+    the whole point is that authority is re-derived at the boundary, not carried from
+    the start of the cycle.
+    """
+    gate = getattr(context, "effect_gate", None)
+    if gate is None:
+        return lambda: None
+    return gate
 
 
 def _policy_from_selector(selector):
@@ -96,7 +114,10 @@ def monitoring_projection(job, context) -> HandlerOutcome:
         policy = _policy_from_selector(payload.get("policy_selector"))
     except ValueError as exc:
         return HandlerOutcome("blocked", "POLICY_NOT_APPROVED", str(exc))
-    summary = f02c_worker.evaluate_once(root=root, environment=environment, policy=policy)
+    cycle_id = projection_cycle_id(job)
+    _effect_gate(context)()          # re-derived authority, immediately before the effect
+    summary = f02c_worker.evaluate_once(root=root, environment=environment, policy=policy,
+                                        cycle_id=cycle_id)
     outcome = summary.get("outcome")
     if outcome == "completed":
         return HandlerOutcome(
@@ -172,6 +193,7 @@ def irrigation_advisory(job, context) -> HandlerOutcome:
                 ("tank_unit", "low_tank_pct", "flow_tolerance_pct", "require_flow_feedback",
                  "max_age_s", "tank_max_age_s")
                 if payload.get(name) is not None}
+    _effect_gate(context)()          # re-derived authority, immediately before the effect
     try:
         result = rule4_simulation.simulation_irrigation_decision(
             payload["crop"], payload["stage"], payload["medium"], moisture, water_level,
@@ -212,6 +234,7 @@ def camera_capture(job, context) -> HandlerOutcome:
     if not isinstance(scope, dict):
         return HandlerOutcome("blocked", "INPUTS_INVALID", "scope must be an object",
                               retryable=False)
+    _effect_gate(context)()          # re-derived authority, immediately before the effect
     consumer_state = camera.consumer_state()
     record = camera.request_capture(
         store=context.store, job=job, scope=scope, consumer_state=consumer_state,
@@ -226,11 +249,88 @@ def camera_capture(job, context) -> HandlerOutcome:
                           effect_kind="camera_capture_request", detail_json=record)
 
 
+# --------------------------------------------------------------------------- #
+# effect probes: what can actually be proven after an interrupted attempt
+# --------------------------------------------------------------------------- #
+def projection_cycle_id(job: dict) -> str:
+    """The projection cycle identity a scheduled occurrence asks for.
+
+    Stable, server-derived and unique per attempt: the F02-C cycle row written by a
+    successful projection therefore names the attempt that produced it, which is what
+    makes ``EFFECT_COMMITTED`` provable rather than guessed.
+    """
+    return f"g02:{job['job_id']}:{job.get('attempt_no') or 1}"
+
+
+def probe_monitoring(store, job_id: str) -> str:
+    """Did the projection commit for this job's attempt?"""
+    from services.g02.store import (EFFECT_COMMITTED, EFFECT_OUTCOME_UNCERTAIN, NO_EFFECT,
+                                    parse)
+    job = store.job(job_id)
+    attempt = (store.attempts(job_id) or [None])[-1]
+    if job is None or not attempt:
+        return EFFECT_OUTCOME_UNCERTAIN
+    cycle_id = projection_cycle_id({**job, "attempt_no": attempt["attempt_no"]})
+    db_path = os.path.join(str(store.root), "f02.sqlite3")
+    try:
+        from iot.f02_database import DB_NAME
+        db_path = os.path.join(str(store.root), DB_NAME)
+    except Exception:                                          # noqa: BLE001
+        pass
+    if not os.path.isfile(db_path):
+        # No F02 sandbox at this root: nothing could have been projected.
+        return NO_EFFECT
+    from services.g01.sqlite_open_reconciliation import ManagedSqliteOpener
+    opener = ManagedSqliteOpener(campaign_id=f"g02-probe:{os.getpid()}")
+    try:
+        with opener.managed_connection(db_path, operation_id="g02-scheduler-effect-probe",
+                                       isolation_level=None, commit_on_success=False) as read:
+            row = read.execute(
+                "SELECT outcome FROM f02c_evaluation_cycle WHERE cycle_id=?",
+                (cycle_id,)).fetchone()
+    except Exception:                                          # noqa: BLE001
+        return EFFECT_OUTCOME_UNCERTAIN
+    if row is None:
+        return NO_EFFECT
+    return EFFECT_COMMITTED if row[0] == "completed" else NO_EFFECT
+
+
+def probe_irrigation(store, job_id: str) -> str:
+    """Rule 4 is a pure function over the payload: it writes nothing outside the receipt.
+
+    So "no receipt" *provably* means no effect — this is a property of the handler, not
+    an assumption about the crash.
+    """
+    from services.g02.store import EFFECT_COMMITTED, NO_EFFECT, OP_PROBE
+    with store._connection(OP_PROBE) as conn:
+        row = conn.execute(
+            "SELECT 1 FROM g02_effect_receipt r JOIN g02_job j"
+            " ON r.idempotency_key=j.idempotency_key WHERE j.job_id=?",
+            (job_id,)).fetchone()
+    return EFFECT_COMMITTED if row else NO_EFFECT
+
+
+def probe_camera(store, job_id: str) -> str:
+    """The durable capture request is the camera effect; its identity is the job's."""
+    from services.g02.store import EFFECT_COMMITTED, NO_EFFECT, OP_PROBE
+    with store._connection(OP_PROBE) as conn:
+        row = conn.execute(
+            "SELECT 1 FROM g02_camera_request WHERE job_id=?", (job_id,)).fetchone()
+    return EFFECT_COMMITTED if row else NO_EFFECT
+
+
 #: The registry the worker dispatches through. Absence is a first-class outcome.
 HANDLERS = {
     FAMILY_MONITORING: monitoring_projection,
     FAMILY_IRRIGATION: irrigation_advisory,
     FAMILY_CAMERA: camera_capture,
+}
+
+#: family -> probe. Used by reconciliation; a missing entry means "uncertain".
+EFFECT_PROBES = {
+    FAMILY_MONITORING: probe_monitoring,
+    FAMILY_IRRIGATION: probe_irrigation,
+    FAMILY_CAMERA: probe_camera,
 }
 
 

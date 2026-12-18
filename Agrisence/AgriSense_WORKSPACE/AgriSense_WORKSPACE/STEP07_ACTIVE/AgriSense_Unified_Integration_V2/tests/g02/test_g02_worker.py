@@ -11,6 +11,8 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
+from tests.g02 import _support
+
 from services.g02 import handlers
 from services.g02.runtime import Worker, WorkerConfig
 from services.g02.store import SchedulerStore
@@ -29,6 +31,8 @@ def store(tmp_path):
     instance = SchedulerStore(str(allocation), environment="broker")
     instance.install(now=NOW)
     instance.root = str(allocation)
+    instance.auth = _support.provision_authority(instance.root)
+    instance.grant = instance.auth["grant"]
     return instance
 
 
@@ -55,7 +59,7 @@ IRRIGATION = {
 
 def test_an_irrigation_job_produces_the_accepted_advisory_and_never_actuates(store):
     created = store.enqueue(job_family="soil.irrigation.advisory", payload=IRRIGATION,
-                            idempotency_key="irr-1", farm="f1", plot="p1", now=NOW)
+                            idempotency_key="irr-1", **store.grant, farm="f1", plot="p1", now=NOW)
     summary = _worker(store).run_once()
     assert summary["completed"] == 1 and summary["blocked"] == 0
     job = store.job(created["job"]["job_id"])
@@ -73,9 +77,9 @@ def test_an_irrigation_job_produces_the_accepted_advisory_and_never_actuates(sto
 
 def test_missing_inputs_are_blocked_precisely_and_do_not_stop_other_jobs(store):
     store.enqueue(job_family="soil.irrigation.advisory", payload={"crop": "tomato"},
-                  idempotency_key="irr-bad", now=NOW)
+                  idempotency_key="irr-bad", **store.grant, now=NOW)
     store.enqueue(job_family="soil.irrigation.advisory", payload=IRRIGATION,
-                  idempotency_key="irr-good", now=NOW)
+                  idempotency_key="irr-good", **store.grant, now=NOW)
     summary = _worker(store, families=("soil.irrigation.advisory",)).run_once()
     assert summary["completed"] == 1 and summary["blocked"] == 1
     states = {job["idempotency_key"]: (job["state"], job["outcome_code"])
@@ -86,7 +90,7 @@ def test_missing_inputs_are_blocked_precisely_and_do_not_stop_other_jobs(store):
 
 def test_an_uninstalled_family_is_blocked_rather_than_faked(store):
     store.enqueue(job_family="climate.ventilation.advisory", payload={},
-                  idempotency_key="climate-1", now=NOW)
+                  idempotency_key="climate-1", **store.grant, now=NOW)
     summary = _worker(store).run_once()
     assert summary["blocked"] == 1
     job = store.jobs()[0]
@@ -97,9 +101,9 @@ def test_an_uninstalled_family_is_blocked_rather_than_faked(store):
 def test_the_camera_dependency_is_absent_and_does_not_block_irrigation(store):
     store.enqueue(job_family="camera.capture.request",
                   payload={"scope": {"farm": "f1", "plot": "p1"}},
-                  idempotency_key="cam-1", farm="f1", plot="p1", now=NOW)
+                  idempotency_key="cam-1", **store.grant, farm="f1", plot="p1", now=NOW)
     store.enqueue(job_family="soil.irrigation.advisory", payload=IRRIGATION,
-                  idempotency_key="irr-2", farm="f1", plot="p1", now=NOW)
+                  idempotency_key="irr-2", **store.grant, farm="f1", plot="p1", now=NOW)
     summary = _worker(store).run_once()
     assert summary["blocked"] == 1 and summary["completed"] == 1
     camera = store.camera_requests()
@@ -116,7 +120,7 @@ def test_a_configured_camera_consumer_turns_the_request_into_an_effect(store, mo
     monkeypatch.setenv("AGRISENSE_G03_CAMERA_CONSUMER", "json")
     store.enqueue(job_family="camera.capture.request",
                   payload={"scope": {"farm": "f1", "plot": "p1"}},
-                  idempotency_key="cam-2", farm="f1", plot="p1", now=NOW)
+                  idempotency_key="cam-2", **store.grant, farm="f1", plot="p1", now=NOW)
     summary = _worker(store).run_once()
     assert summary["completed"] == 1
     assert store.camera_requests()[0]["state"] == "issued"
@@ -126,19 +130,20 @@ def test_a_configured_camera_consumer_turns_the_request_into_an_effect(store, mo
 def test_device_scoped_work_is_refused_when_its_binding_is_revoked(store):
     payload = dict(IRRIGATION)
     store.enqueue(job_family="soil.irrigation.advisory", payload=payload,
-                  idempotency_key="irr-revoked", farm="f1", plot="p1", now=NOW)
+                  idempotency_key="irr-revoked", **store.grant, farm="f1", plot="p1", now=NOW)
     # the job names no device, so the device reader is not consulted: nothing to re-derive
     assert _worker(store, binding_reader=lambda node: None).run_once()["completed"] == 1
 
     store.enqueue(job_family="monitoring.projection",
-                  payload={"node_id": "node-1"}, idempotency_key="mon-revoked",
+                  payload={"node_id": "node-1"}, idempotency_key="mon-revoked", **store.grant,
                   farm="f1", plot="p1", now=NOW)
     summary = _worker(store, families=("monitoring.projection",),
                       binding_reader=lambda node: None).run_once()
     assert summary["blocked"] == 1
     job = store.job([j for j in store.jobs()
                      if j["idempotency_key"] == "mon-revoked"][0]["job_id"])
-    assert job["outcome_code"] == "REVOKED_BEFORE_EXECUTION"
+    # S02: the device dimension is one of several, and its own refusal is named
+    assert job["outcome_code"] == "DEVICE_NOT_BOUND"
 
 
 def test_a_live_binding_lets_the_monitoring_job_reach_the_worker(store, tmp_path):
@@ -148,7 +153,7 @@ def test_a_live_binding_lets_the_monitoring_job_reach_the_worker(store, tmp_path
     refusal is reported as a precise blocked/failed outcome rather than a success.
     """
     store.enqueue(job_family="monitoring.projection",
-                  payload={"node_id": "node-1"}, idempotency_key="mon-live",
+                  payload={"node_id": "node-1"}, idempotency_key="mon-live", **store.grant,
                   farm="f1", plot="p1", now=NOW)
     summary = _worker(store, families=("monitoring.projection",),
                       binding_reader=lambda node: {"farm": "f1", "plot": "p1"}).run_once()
@@ -163,7 +168,7 @@ def test_a_live_binding_lets_the_monitoring_job_reach_the_worker(store, tmp_path
 
 def test_scope_reassignment_is_refused_before_execution(store):
     store.enqueue(job_family="monitoring.projection", payload={"node_id": "node-1"},
-                  idempotency_key="mon-moved", farm="f1", plot="p1", now=NOW)
+                  idempotency_key="mon-moved", **store.grant, farm="f1", plot="p1", now=NOW)
     summary = _worker(store, families=("monitoring.projection",),
                       binding_reader=lambda node: {"farm": "f2", "plot": "p9"}).run_once()
     assert summary["blocked"] == 1
@@ -177,19 +182,19 @@ def test_a_deferred_owner_is_not_a_successful_cycle(store, monkeypatch):
                         lambda **kwargs: {"outcome": "refused",
                                           "reason": "OWNERSHIP: runtime ownership is held"})
     store.enqueue(job_family="monitoring.projection", payload={},
-                  idempotency_key="mon-busy", now=NOW)
+                  idempotency_key="mon-busy", **store.grant, now=NOW)
     summary = _worker(store, families=("monitoring.projection",)).run_once()
     assert summary["deferred"] == 1 and summary["completed"] == 0
     job = store.jobs()[0]
     assert job["state"] == "retry_wait" and job["last_error_kind"] == "OWNER_BUSY"
     health = store.worker_health("worker-1")[0]
     assert health["state"] == "degraded"
-    assert "no successful job" in (health["degraded_reason"] or "")
+    assert "no successful domain result" in (health["degraded_reason"] or "")
 
 
 def test_a_worker_cycle_reports_health_and_last_cycle(store):
     store.enqueue(job_family="soil.irrigation.advisory", payload=IRRIGATION,
-                  idempotency_key="irr-3", now=NOW)
+                  idempotency_key="irr-3", **store.grant, now=NOW)
     _worker(store).run_once()
     health = store.worker_health("worker-1")[0]
     assert health["state"] == "healthy"
@@ -202,6 +207,6 @@ def test_a_regressed_clock_is_visible_in_the_store(store):
     """A scheduler must not accept an instant before what it has already durably seen."""
     later = NOW + timedelta(hours=1)
     store.enqueue(job_family="camera.capture.request", payload={"scope": {}},
-                  idempotency_key="clock-1", available_at=later, now=later)
+                  idempotency_key="clock-1", **store.grant, available_at=later, now=later)
     assert store.claim("worker-1", now=NOW) is None       # not due yet, not "overdue"
     assert store.claim("worker-1", now=later) is not None

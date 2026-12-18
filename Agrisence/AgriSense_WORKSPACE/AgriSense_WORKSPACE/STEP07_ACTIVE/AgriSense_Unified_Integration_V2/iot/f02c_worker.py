@@ -184,14 +184,18 @@ def _durable_identity_refusal(root, environment: str, policy) -> str | None:
 
 
 def evaluate_once(*, root, environment: str,
-                  policy: FreshnessPolicy | None = None) -> dict:
+                  policy: FreshnessPolicy | None = None,
+                  cycle_id: str | None = None) -> dict:
     """One complete cycle inside one managed transaction.
 
     Nothing is written when the lease is unavailable, so a refusal can never
     half-update the projection.
     """
     policy = _resolve_policy(policy)
-    cycle_id = uuid.uuid4().hex
+    # GC-G02 S02: an invoker may supply the cycle identity so the durable cycle row is
+    # attributable to the scheduled occurrence that asked for it. The default is
+    # unchanged (a fresh identifier), so the existing external-cron usage is untouched.
+    cycle_id = cycle_id or uuid.uuid4().hex
     started = _iso(_CLOCK())
     now = canonical_instant(started)
     summary = {'cycle_id': cycle_id, 'environment': environment,

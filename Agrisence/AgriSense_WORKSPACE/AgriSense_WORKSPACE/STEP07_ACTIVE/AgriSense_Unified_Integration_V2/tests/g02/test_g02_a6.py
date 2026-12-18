@@ -13,6 +13,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 
 import services.g01.a6_integration as A6
+from tests.g02 import _support
 from services.g01.sqlite_open_reconciliation import ManagedSqliteOpener
 from services.g02 import store as g02store
 from services.g02.runtime import Worker, WorkerConfig
@@ -27,14 +28,20 @@ def test_the_g02_campaign_reconciles_declared_and_observed_opens(tmp_path):
     report = A6.run_g02_campaign(allocation, campaign_id="g02-a6:test")
     assert report["verdict_ok"] is True, report["verdict_errors"]
     facts = report["verdict_facts"]
-    assert facts["expected_operations"] == facts["observed_operations"] == 9
-    assert facts["observations"] == facts["roots"] == 9
+    assert facts["expected_operations"] == facts["observed_operations"] == 11
+    assert facts["observations"] == facts["roots"] == A6.G02_CAMPAIGN_OPENS == 13
     assert facts["children"] == 0
     assert facts["failures"] == 0 and report["refused_opens"] == []
-    assert [o["operation_id"] for o in report["observed"]] == list(A6.G02_PLAN)
+    observed = [o["operation_id"] for o in report["observed"]]
+    assert set(observed) == set(A6.G02_PLAN)
+    # reconcile is opened twice per pass (read, then apply) — a real sequence, counted
+    assert observed.count("g02-scheduler-reconcile") == 2
     assert report["job_state"] == "completed"
-    assert report["stages"] == ["install", "schedule", "enqueue", "claim", "complete",
-                                "heartbeat", "reconcile", "camera", "read"]
+    assert report["job_effect_state"] == "EFFECT_COMMITTED"
+    assert report["materialized_occurrences"] == 1
+    assert report["stages"] == ["install", "schedule", "materialize", "claim", "heartbeat",
+                                "reconcile", "reclaim", "complete", "enqueue", "camera",
+                                "read"]
 
 
 def test_the_g02_population_is_additive_and_disjoint():
@@ -51,21 +58,30 @@ def test_a_real_worker_cycle_only_opens_through_declared_operations(tmp_path):
     ledger = ManagedSqliteOpener(campaign_id="g02-worker-population")
     store = SchedulerStore(str(allocation), environment="broker", opener=ledger)
     store.install(now=NOW)
+    auth = _support.provision_authority(str(allocation))
+    grant = auth["grant"]
     store.upsert_schedule(schedule_id="fleet", job_family="soil.irrigation.advisory",
-                          interval_s=60.0, mode="advisory", due_at_utc=NOW, now=NOW)
+                          interval_s=60.0, mode="advisory", due_at_utc=NOW, now=NOW,
+                          authz_subject=grant["subject"],
+                          authz_session=grant["authz_session"])
     store.enqueue(job_family="soil.irrigation.advisory", payload={},
-                  idempotency_key="worker-a6-1", now=NOW)
+                  idempotency_key="worker-a6-1", **grant, now=NOW)
     worker = Worker(WorkerConfig(root=str(allocation), environment="broker",
                                  worker_id="a6-worker"),
-                    store=store, clock=lambda: NOW)
+                    store=store, clock=lambda: NOW,
+                    authority=_support.operational_authority(str(allocation)))
     summary = worker.run_once()
-    assert summary["claimed"] == 1
+    # the due definition materialized inside the cycle as well as the explicit job
+    assert summary["claimed"] == 2
+    assert summary["materialized"] == 1
     observed = {o.operation_id for o in ledger.observations}
     assert observed <= set(A6.G02_PLAN), observed - set(A6.G02_PLAN)
-    assert {"g02-scheduler-claim", "g02-scheduler-heartbeat",
+    assert {"g02-scheduler-claim", "g02-scheduler-heartbeat", "g02-scheduler-materialize",
             "g02-scheduler-reconcile"} <= observed
     # a blocked job (missing inputs) is still an observed open, and still a declared one
-    assert store.job(store.jobs()[0]["job_id"])["state"] == "blocked"
+    scheduled = [job for job in store.jobs() if job.get("occurrence_key")]
+    assert len(scheduled) == 1
+    assert scheduled[0]["state"] == "blocked"
     assert {f.kind for f in ledger.failures} <= {"OperationalError", "ProgrammingError"}
 
 

@@ -40,10 +40,22 @@ OP_HEARTBEAT = "g02-scheduler-heartbeat"
 OP_RECONCILE = "g02-scheduler-reconcile"
 OP_CAMERA = "g02-scheduler-camera"
 OP_READ = "g02-scheduler-read"
+OP_MATERIALIZE = "g02-scheduler-materialize"
+OP_PROBE = "g02-scheduler-effect-probe"
 
 #: Operations the scheduler may open. Every one of them is instrumented.
 OPERATIONS = (OP_INSTALL, OP_SCHEDULE, OP_ENQUEUE, OP_CLAIM, OP_COMPLETE,
-              OP_HEARTBEAT, OP_RECONCILE, OP_CAMERA, OP_READ)
+              OP_HEARTBEAT, OP_RECONCILE, OP_CAMERA, OP_READ, OP_MATERIALIZE, OP_PROBE)
+
+#: Effect dispositions. "Unknown" is a state, not a synonym for "nothing happened".
+NO_EFFECT = "NO_EFFECT"
+EFFECT_COMMITTED = "EFFECT_COMMITTED"
+EFFECT_OUTCOME_UNCERTAIN = "EFFECT_OUTCOME_UNCERTAIN"
+EFFECT_RECONCILED = "EFFECT_RECONCILED"
+EFFECT_STATES = (NO_EFFECT, EFFECT_COMMITTED, EFFECT_OUTCOME_UNCERTAIN, EFFECT_RECONCILED)
+
+#: ``g02_meta`` component row that holds the scheduler's durable trusted-time high water.
+CLOCK_COMPONENT = "g02_clock_high_water"
 
 DEFAULT_MAX_ATTEMPTS = 3
 DEFAULT_BACKOFF_S = 2.0
@@ -63,14 +75,30 @@ class StaleWorkerRefused(SchedulerError):
     """The worker no longer holds this job: its lease expired or was fenced."""
 
 
+class LeaseExpiredRefused(StaleWorkerRefused):
+    """The worker still matches owner/token/fence, but its deadline has passed.
+
+    Matching identity is not permission to write: a deadline the worker let lapse is
+    the whole reason a second worker may re-claim the row.
+    """
+
+
 def utc_now() -> datetime:
     return datetime.now(timezone.utc)
 
 
 def iso(value: datetime) -> str:
+    """Canonical, fixed-width UTC instant.
+
+    Fixed width matters because these strings are compared in SQL. ``isoformat()``
+    drops trailing zeros, so ``…:00Z`` (no fraction) sorts *after* ``…:00.5Z``
+    lexicographically — a fractional-second boundary would order backwards. Every
+    instant is therefore written with exactly six fractional digits.
+    """
     if not isinstance(value, datetime) or value.tzinfo is None or value.utcoffset() is None:
         raise SchedulerError("scheduler instants must be timezone-aware")
-    return value.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
+    moment = value.astimezone(timezone.utc)
+    return moment.strftime("%Y-%m-%dT%H:%M:%S.") + f"{moment.microsecond:06d}Z"
 
 
 def parse(text: str) -> datetime:
@@ -159,6 +187,7 @@ class SchedulerStore:
                         mode: str, due_at_utc: datetime, farm=None, plot=None,
                         resource=None, policy_id=None, policy_version=None,
                         payload: dict | None = None, enabled: bool = True,
+                        authz_subject=None, authz_session=None,
                         now: datetime | None = None) -> int:
         if not schedule_id or not job_family:
             raise SchedulerError("schedule identity and family are required")
@@ -174,18 +203,22 @@ class SchedulerStore:
                 conn.execute(
                     "INSERT INTO g02_schedule (schedule_id, job_family, scope_farm, scope_plot,"
                     " scope_resource, interval_s, due_at_utc, mode, enabled, policy_id,"
-                    " policy_version, payload_json, revision, created_at_utc, updated_at_utc)"
-                    " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,1,?,?)"
+                    " policy_version, payload_json, revision, created_at_utc, updated_at_utc,"
+                    " authz_subject, authz_session)"
+                    " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,1,?,?,?,?)"
                     " ON CONFLICT(schedule_id) DO UPDATE SET job_family=excluded.job_family,"
                     "  scope_farm=excluded.scope_farm, scope_plot=excluded.scope_plot,"
                     "  scope_resource=excluded.scope_resource, interval_s=excluded.interval_s,"
                     "  due_at_utc=excluded.due_at_utc, mode=excluded.mode,"
                     "  enabled=excluded.enabled, policy_id=excluded.policy_id,"
                     "  policy_version=excluded.policy_version, payload_json=excluded.payload_json,"
-                    "  revision=g02_schedule.revision+1, updated_at_utc=excluded.updated_at_utc",
+                    "  revision=g02_schedule.revision+1, updated_at_utc=excluded.updated_at_utc,"
+                    "  authz_subject=excluded.authz_subject,"
+                    "  authz_session=excluded.authz_session",
                     (schedule_id, job_family, farm, plot, resource, float(interval_s),
                      iso(due_at_utc), mode, 1 if enabled else 0, policy_id, policy_version,
-                     json.dumps(payload or {}, sort_keys=True), iso(moment), iso(moment)))
+                     json.dumps(payload or {}, sort_keys=True), iso(moment), iso(moment),
+                     authz_subject, authz_session))
                 row = conn.execute("SELECT revision FROM g02_schedule WHERE schedule_id=?",
                                    (schedule_id,)).fetchone()
                 conn.commit()
@@ -238,6 +271,7 @@ class SchedulerStore:
     # -- enqueue ----------------------------------------------------------- #
     def enqueue(self, *, job_family: str, payload: dict, idempotency_key: str,
                 farm=None, plot=None, resource=None, subject=None,
+                authz_session=None, mode=None,
                 max_attempts: int = DEFAULT_MAX_ATTEMPTS, schedule_id=None,
                 available_at: datetime | None = None, job_id: str | None = None,
                 now: datetime | None = None) -> dict:
@@ -276,11 +310,12 @@ class SchedulerStore:
                                     "state": existing[6]}}
                 conn.execute(
                     "INSERT INTO g02_job (job_id, job_family, scope_farm, scope_plot,"
-                    " scope_resource, subject, payload_json, payload_sha256, idempotency_key,"
-                    " state, attempt_count, max_attempts, scheduled_at_utc, available_at_utc,"
-                    " fence, schedule_id, created_at_utc, updated_at_utc)"
-                    " VALUES (?,?,?,?,?,?,?,?,?, 'pending', 0, ?, ?, ?, 0, ?, ?, ?)",
-                    (job_id, job_family, farm, plot, resource, subject,
+                    " scope_resource, subject, authz_session, mode, payload_json,"
+                    " payload_sha256, idempotency_key, state, attempt_count, max_attempts,"
+                    " scheduled_at_utc, available_at_utc, fence, schedule_id,"
+                    " created_at_utc, updated_at_utc)"
+                    " VALUES (?,?,?,?,?,?,?,?,?,?,?, 'pending', 0, ?, ?, ?, 0, ?, ?, ?)",
+                    (job_id, job_family, farm, plot, resource, subject, authz_session, mode,
                      json.dumps(payload or {}, sort_keys=True), digest, idempotency_key,
                      max_attempts, iso(moment), iso(available_at or moment), schedule_id,
                      iso(moment), iso(moment)))
@@ -295,6 +330,115 @@ class SchedulerStore:
                 raise
         return {"state": "created", "job": {"job_id": job_id, "job_family": job_family,
                                             "state": "pending"}}
+
+    # -- occurrence materialization ---------------------------------------- #
+    def materialize_due(self, *, now: datetime | None = None, default_catchup: int = 3) -> dict:
+        """Turn every due schedule definition into durable jobs, exactly once per occurrence.
+
+        This is the piece S01 was missing: the worker claimed jobs, but nothing ever
+        turned a *schedule* into one. The sequence is one ``BEGIN IMMEDIATE``
+        transaction, so two schedulers racing over the same definition cannot both
+        materialize the same occurrence (the second ``INSERT OR IGNORE`` matches no row,
+        and the occurrence key is unique in any case).
+
+        Occurrence identity is server-derived and stable:
+
+            occurrence_key = schedule_id | canonical due instant | definition revision
+
+        Illegal-for-a-caller-to-choose: it comes from the durable definition, not from
+        the payload. A revision produces a new identity on purpose — a redefined
+        schedule is a different instruction, not a repeat of the old one.
+
+        Catch-up policy (explicit, bounded, and recorded):
+
+        * up to ``catchup_limit`` (default 3, column on the schedule) missed occurrences
+          are materialized — a short outage does not silently skip work;
+        * anything beyond that is *counted* in ``g02_schedule.missed_occurrences`` and
+          audited, then the next due instant is advanced past ``now`` — a long outage
+          cannot create an unbounded backlog of stale work;
+        * a disabled schedule materializes nothing, and accepted (already materialized)
+          work is never deleted.
+        """
+        moment = now or utc_now()
+        stamp = iso(moment)
+        report = {"materialized": [], "duplicates": [], "skipped_missed": 0,
+                  "clock_regressed": False, "advanced": []}
+        with self._connection(OP_MATERIALIZE) as conn:
+            try:
+                self._begin(conn)
+                high_water = self._clock_high_water(conn)
+                if high_water is not None and moment < parse(high_water):
+                    # A backward clock must not re-materialize occurrences that were
+                    # already produced; nothing is claimed and the anomaly is durable.
+                    self._audit(conn, actor="scheduler", action="clock_regression",
+                                subject="materialize",
+                                detail={"now": stamp, "high_water": high_water}, now=moment)
+                    conn.commit()
+                    report["clock_regressed"] = True
+                    return report
+                rows = conn.execute(
+                    "SELECT schedule_id, job_family, scope_farm, scope_plot, scope_resource,"
+                    " interval_s, due_at_utc, mode, policy_id, policy_version, payload_json,"
+                    " revision, catchup_limit, authz_subject, authz_session"
+                " FROM g02_schedule WHERE enabled=1"
+                    " AND due_at_utc<=? ORDER BY due_at_utc, schedule_id", (stamp,)).fetchall()
+                for (schedule_id, family, farm, plot, resource, interval_s, due_text, mode,
+                     policy_id, policy_version, payload_json, revision, catchup_limit,
+                     grant_subject, grant_session) in rows:
+                    interval = float(interval_s)
+                    catchup = max(1, int(catchup_limit or default_catchup))
+                    due = parse(due_text)
+                    occurrences: list[datetime] = []
+                    cursor = due
+                    while cursor <= moment and len(occurrences) < catchup:
+                        occurrences.append(cursor)
+                        cursor = cursor + timedelta(seconds=interval)
+                    missed = 0
+                    if cursor <= moment:
+                        gap = (moment - cursor).total_seconds()
+                        missed = int(gap // interval) + 1
+                        steps = int((moment - due).total_seconds() // interval) + 1
+                        cursor = due + timedelta(seconds=interval * steps)
+                    for occurrence in occurrences:
+                        occurrence_key = f"{schedule_id}|{iso(occurrence)}|r{revision}"
+                        job_id = "job-" + hashlib.sha256(
+                            occurrence_key.encode("utf-8")).hexdigest()[:24]
+                        payload = json.loads(payload_json or "{}")
+                        changed = conn.execute(
+                            "INSERT OR IGNORE INTO g02_job (job_id, job_family, scope_farm,"
+                            " scope_plot, scope_resource, subject, authz_session, mode,"
+                            " payload_json, payload_sha256, idempotency_key, state,"
+                            " attempt_count, max_attempts, scheduled_at_utc,"
+                            " available_at_utc, fence, schedule_id, occurrence_key,"
+                            " created_at_utc, updated_at_utc)"
+                            " VALUES (?,?,?,?,?,?,?,?,?,?,?, 'pending', 0, 3, ?, ?, 0, ?, ?,"
+                            " ?, ?)",
+                            (job_id, family, farm, plot, resource, grant_subject,
+                             grant_session, mode, json.dumps(payload, sort_keys=True),
+                             payload_digest(payload), occurrence_key, iso(occurrence),
+                             iso(occurrence), schedule_id, occurrence_key, stamp, stamp))
+                        if changed.rowcount == 1:
+                            report["materialized"].append(
+                                {"job_id": job_id, "schedule_id": schedule_id,
+                                 "occurrence": iso(occurrence), "family": family})
+                        else:
+                            report["duplicates"].append(
+                                {"job_id": job_id, "occurrence_key": occurrence_key})
+                    conn.execute(
+                        "UPDATE g02_schedule SET due_at_utc=?, updated_at_utc=?,"
+                        " missed_occurrences=missed_occurrences+?"
+                        " WHERE schedule_id=? AND revision=?",
+                        (iso(cursor), stamp, missed, schedule_id, revision))
+                    report["advanced"].append({"schedule_id": schedule_id,
+                                               "next_due": iso(cursor), "missed": missed})
+                    report["skipped_missed"] += missed
+                self._set_clock_high_water(conn, stamp)
+                conn.commit()
+            except BaseException:
+                if conn.in_transaction:
+                    conn.execute("ROLLBACK")
+                raise
+        return report
 
     # -- claim ------------------------------------------------------------- #
     def claim(self, worker_id: str, *, families=None, lease_s: float = 60.0,
@@ -317,7 +461,8 @@ class SchedulerStore:
                 self._begin(conn)
                 sql = ("SELECT job_id, job_family, scope_farm, scope_plot, scope_resource,"
                        " subject, payload_json, idempotency_key, attempt_count, max_attempts,"
-                       " fence FROM g02_job WHERE state IN ('pending','retry_wait')"
+                       " fence, authz_session, mode FROM g02_job"
+                       " WHERE state IN ('pending','retry_wait')"
                        " AND available_at_utc<=? AND (lease_expires_at_utc IS NULL"
                        " OR lease_expires_at_utc<=?)")
                 params: list = [stamp, stamp]
@@ -355,6 +500,7 @@ class SchedulerStore:
                         "max_attempts": row[9], "fence": fence,
                         "lease_owner": worker_id, "lease_token": token,
                         "lease_expires_at_utc": expires,
+                        "authz_session": row[11], "mode": row[12],
                     }
                     break
                 conn.commit()
@@ -370,6 +516,7 @@ class SchedulerStore:
         with self._connection(OP_HEARTBEAT) as conn:
             try:
                 self._begin(conn)
+                self._assert_fence(conn, claim, now=moment)
                 changed = conn.execute(
                     "UPDATE g02_job SET lease_expires_at_utc=?, updated_at_utc=?"
                     " WHERE job_id=? AND state='leased' AND lease_owner=? AND lease_token=?"
@@ -399,7 +546,8 @@ class SchedulerStore:
 
     # -- completion -------------------------------------------------------- #
     def complete(self, claim: dict, *, outcome_code: str, effect_kind: str,
-                 detail: dict | None = None, now: datetime | None = None) -> dict:
+                 detail: dict | None = None, now: datetime | None = None,
+                 effect_state: str = EFFECT_COMMITTED) -> dict:
         """Record the effect receipt and the terminal state in ONE transaction.
 
         Either both are durable or neither is. That is what makes "terminated after the
@@ -410,7 +558,7 @@ class SchedulerStore:
         with self._connection(OP_COMPLETE) as conn:
             try:
                 self._begin(conn)
-                self._assert_fence(conn, claim)
+                self._assert_fence(conn, claim, now=moment)
                 conn.execute(
                     "INSERT INTO g02_effect_receipt (idempotency_key, job_id, job_family,"
                     " effect_kind, recorded_at_utc, detail_json) VALUES (?,?,?,?,?,?)"
@@ -419,11 +567,11 @@ class SchedulerStore:
                      effect_kind, iso(moment), json.dumps(detail or {}, sort_keys=True)))
                 conn.execute(
                     "UPDATE g02_job SET state='completed', outcome_code=?, outcome_detail=?,"
-                    " completed_at_utc=?, lease_owner=NULL, lease_token=NULL,"
-                    " lease_expires_at_utc=NULL, updated_at_utc=?"
+                    " effect_state=?, completed_at_utc=?, lease_owner=NULL,"
+                    " lease_token=NULL, lease_expires_at_utc=NULL, updated_at_utc=?"
                     " WHERE job_id=? AND state='leased' AND fence=?",
-                    (outcome_code, json.dumps(detail or {}, sort_keys=True), iso(moment),
-                     iso(moment), claim["job_id"], claim["fence"]))
+                    (outcome_code, json.dumps(detail or {}, sort_keys=True), effect_state,
+                     iso(moment), iso(moment), claim["job_id"], claim["fence"]))
                 conn.execute(
                     "UPDATE g02_attempt SET finished_at_utc=?, outcome='completed', detail=?"
                     " WHERE job_id=? AND attempt_no=?",
@@ -447,7 +595,7 @@ class SchedulerStore:
         with self._connection(OP_COMPLETE) as conn:
             try:
                 self._begin(conn)
-                self._assert_fence(conn, claim)
+                self._assert_fence(conn, claim, now=moment)
                 row = conn.execute(
                     "SELECT attempt_count, max_attempts FROM g02_job WHERE job_id=?",
                     (claim["job_id"],)).fetchone()
@@ -497,7 +645,7 @@ class SchedulerStore:
         with self._connection(OP_CLAIM) as conn:
             try:
                 self._begin(conn)
-                self._assert_fence(conn, claim)
+                self._assert_fence(conn, claim, now=moment)
                 conn.execute(
                     "UPDATE g02_job SET state='blocked', outcome_code=?, outcome_detail=?,"
                     " completed_at_utc=?, lease_owner=NULL, lease_token=NULL,"
@@ -517,80 +665,138 @@ class SchedulerStore:
         return {"job_id": claim["job_id"], "state": "blocked", "code": code}
 
     # -- reconciliation ----------------------------------------------------- #
-    def reconcile_expired(self, *, now: datetime | None = None) -> dict:
-        """Recover jobs whose worker died holding a lease.
+    def reconcile_expired(self, *, now: datetime | None = None, probes=None) -> dict:
+        """Resolve jobs whose worker died holding a lease — without guessing.
 
-        Two outcomes, and the distinction is the whole point:
+        Four dispositions, and the difference between them is the whole point:
 
-        * a receipt exists ⇒ the effect is durable, so the job is *completed* from the
-          evidence: ``RECONCILED_AFTER_EFFECT``. Nothing is executed again.
-        * no receipt ⇒ the effect is unknown, so the job returns to ``retry_wait`` with
-          its attempt consumed and its fence bumped (or ``failed`` if attempts are
-          exhausted). Execution is safe to repeat only because the handler's effect is
-          idempotent, which each family declares.
+        ``NO_EFFECT``              the domain probe proved nothing was committed ⇒ the
+                                   job may be retried (fence bumped, attempt consumed).
+        ``EFFECT_COMMITTED``       the domain probe found the effect ⇒ completed as
+                                   ``RECONCILED_AFTER_EFFECT``; never executed again.
+        ``EFFECT_RECONCILED``      the scheduler receipt itself is the evidence.
+        ``EFFECT_OUTCOME_UNCERTAIN`` nothing can prove either way ⇒ the job is *blocked*
+                                   with that code and left for review. S01 called this
+                                   "no effect" and retried; that silently re-ran work whose
+                                   effect may already exist.
+
+        ``probes`` maps a job family to ``probe(store, job_id)`` returning one of the four
+        states. A family without a probe can only ever reach ``UNCERTAIN``: an undeclared
+        retry is exactly the unsafe case Central named.
+
+        The probe runs *outside* this store's transaction, on its own declared
+        connection: evidence about a durable effect must be read from the durable state,
+        not from the snapshot the reconciler happens to be holding.
         """
         moment = now or utc_now()
         stamp = iso(moment)
+        probes = probes or {}
+
+        # Phase 1 — read the expired leases, then close. Nothing mutates yet.
+        with self._connection(OP_RECONCILE) as conn:
+            rows = conn.execute(
+                "SELECT j.job_id, j.lease_owner, j.fence, j.idempotency_key,"
+                " j.attempt_count, j.max_attempts, j.job_family, r.effect_kind"
+                " FROM g02_job j LEFT JOIN g02_effect_receipt r"
+                " ON r.idempotency_key=j.idempotency_key"
+                " WHERE j.state='leased' AND j.lease_expires_at_utc IS NOT NULL"
+                " AND j.lease_expires_at_utc<=?", (stamp,)).fetchall()
+
+        # Phase 2 — ask the domain, per expired lease.
+        plan = []
+        for (job_id, owner, fence, key, attempt_count, max_attempts, family,
+             receipt_kind) in rows:
+            disposition, detail = EFFECT_RECONCILED, None
+            if receipt_kind is None:
+                probe = probes.get(family)
+                if probe is None:
+                    disposition = EFFECT_OUTCOME_UNCERTAIN
+                    detail = ("no domain probe is declared for this family; the "
+                              "effect cannot be proven either way")
+                else:
+                    try:
+                        disposition = probe(self, job_id)
+                    except Exception as exc:                  # noqa: BLE001
+                        disposition = EFFECT_OUTCOME_UNCERTAIN
+                        detail = f"probe raised {type(exc).__name__}: {exc}"
+                    if disposition not in EFFECT_STATES:
+                        disposition = EFFECT_OUTCOME_UNCERTAIN
+                        detail = f"probe returned an unknown state {disposition!r}"
+            plan.append({"job_id": job_id, "owner": owner, "fence": fence,
+                         "attempt_count": attempt_count, "max_attempts": max_attempts,
+                         "family": family, "disposition": disposition, "detail": detail})
+
+        # Phase 3 — apply, each conditional on the lease still being the expired one.
         recovered = []
         with self._connection(OP_RECONCILE) as conn:
             try:
                 self._begin(conn)
-                rows = conn.execute(
-                    "SELECT job_id, lease_owner, fence, idempotency_key, attempt_count,"
-                    " max_attempts, job_family FROM g02_job WHERE state='leased'"
-                    " AND lease_expires_at_utc IS NOT NULL AND lease_expires_at_utc<=?",
-                    (stamp,)).fetchall()
-                for job_id, owner, fence, key, attempt_count, max_attempts, family in rows:
-                    receipt = conn.execute(
-                        "SELECT effect_kind FROM g02_effect_receipt WHERE idempotency_key=?",
-                        (key,)).fetchone()
-                    if receipt is not None:
-                        conn.execute(
+                for item in plan:
+                    job_id, fence = item["job_id"], item["fence"]
+                    disposition = item["disposition"]
+                    guard = (" WHERE job_id=? AND fence=? AND state='leased'"
+                             " AND lease_expires_at_utc IS NOT NULL"
+                             " AND lease_expires_at_utc<=?")
+                    if disposition in (EFFECT_RECONCILED, EFFECT_COMMITTED):
+                        cursor = conn.execute(
                             "UPDATE g02_job SET state='completed',"
                             " outcome_code='RECONCILED_AFTER_EFFECT', outcome_detail=?,"
-                            " completed_at_utc=?, lease_owner=NULL, lease_token=NULL,"
-                            " lease_expires_at_utc=NULL, updated_at_utc=?"
-                            " WHERE job_id=? AND fence=?",
-                            (f"effect {receipt[0]} was durable before the lease expired",
-                             stamp, stamp, job_id, fence))
-                        conn.execute(
-                            "UPDATE g02_attempt SET finished_at_utc=?,"
-                            " outcome='reconciled_after_effect'"
-                            " WHERE job_id=? AND outcome='executing'",
-                            (stamp, job_id))
-                        recovered.append({"job_id": job_id, "state": "completed",
-                                          "code": "RECONCILED_AFTER_EFFECT"})
-                    elif attempt_count >= max_attempts:
-                        conn.execute(
-                            "UPDATE g02_job SET state='failed',"
-                            " outcome_code='LEASE_EXPIRED_ATTEMPTS_EXHAUSTED',"
-                            " last_error_kind='LeaseExpired', lease_owner=NULL,"
-                            " lease_token=NULL, lease_expires_at_utc=NULL, updated_at_utc=?"
-                            " WHERE job_id=? AND fence=?", (stamp, job_id, fence))
-                        conn.execute(
-                            "UPDATE g02_attempt SET finished_at_utc=?, outcome='interrupted',"
-                            " error_kind='LeaseExpired' WHERE job_id=? AND outcome='executing'",
-                            (stamp, job_id))
-                        recovered.append({"job_id": job_id, "state": "failed",
-                                          "code": "LEASE_EXPIRED_ATTEMPTS_EXHAUSTED"})
+                            " effect_state=?, completed_at_utc=?, lease_owner=NULL,"
+                            " lease_token=NULL, lease_expires_at_utc=NULL,"
+                            " updated_at_utc=?" + guard,
+                            (f"effect proven durable before the lease expired ({disposition})",
+                             disposition, stamp, stamp, job_id, fence, stamp))
+                        attempt_outcome = "reconciled_after_effect"
+                        state, code = "completed", "RECONCILED_AFTER_EFFECT"
+                    elif disposition == NO_EFFECT:
+                        if item["attempt_count"] >= item["max_attempts"]:
+                            cursor = conn.execute(
+                                "UPDATE g02_job SET state='failed',"
+                                " outcome_code='LEASE_EXPIRED_ATTEMPTS_EXHAUSTED',"
+                                " last_error_kind='LeaseExpired', effect_state=?,"
+                                " lease_owner=NULL, lease_token=NULL,"
+                                " lease_expires_at_utc=NULL, updated_at_utc=?" + guard,
+                                (NO_EFFECT, stamp, job_id, fence, stamp))
+                            state, code = "failed", "LEASE_EXPIRED_ATTEMPTS_EXHAUSTED"
+                        else:
+                            cursor = conn.execute(
+                                "UPDATE g02_job SET state='retry_wait',"
+                                " last_error_kind='LeaseExpired',"
+                                " last_error_detail='probe proved no domain effect',"
+                                " effect_state=?, available_at_utc=?, lease_owner=NULL,"
+                                " lease_token=NULL, lease_expires_at_utc=NULL,"
+                                " updated_at_utc=?" + guard,
+                                (NO_EFFECT, stamp, stamp, job_id, fence, stamp))
+                            state, code = "retry_wait", "LEASE_EXPIRED_NO_EFFECT"
+                        attempt_outcome = "interrupted"
                     else:
-                        conn.execute(
-                            "UPDATE g02_job SET state='retry_wait',"
-                            " last_error_kind='LeaseExpired',"
-                            " last_error_detail='worker did not finish before the lease expired',"
-                            " available_at_utc=?, lease_owner=NULL, lease_token=NULL,"
-                            " lease_expires_at_utc=NULL, updated_at_utc=?"
-                            " WHERE job_id=? AND fence=?",
-                            (stamp, stamp, job_id, fence))
-                        conn.execute(
-                            "UPDATE g02_attempt SET finished_at_utc=?, outcome='interrupted',"
-                            " error_kind='LeaseExpired' WHERE job_id=? AND outcome='executing'",
-                            (stamp, job_id))
-                        recovered.append({"job_id": job_id, "state": "retry_wait",
-                                          "code": "LEASE_EXPIRED_NO_EFFECT"})
+                        # UNCERTAIN: terminal, visible, and deliberately NOT retried.
+                        cursor = conn.execute(
+                            "UPDATE g02_job SET state='blocked',"
+                            " outcome_code='EFFECT_OUTCOME_UNCERTAIN', outcome_detail=?,"
+                            " effect_state=?, lease_owner=NULL, lease_token=NULL,"
+                            " lease_expires_at_utc=NULL, updated_at_utc=?" + guard,
+                            (item["detail"] or
+                             "the domain effect could not be proven either way",
+                             EFFECT_OUTCOME_UNCERTAIN, stamp, job_id, fence, stamp))
+                        state, code = "blocked", "EFFECT_OUTCOME_UNCERTAIN"
+                        attempt_outcome, disposition = (
+                            "effect_uncertain", EFFECT_OUTCOME_UNCERTAIN)
+                    if cursor.rowcount != 1:
+                        # Another worker or reconciler already moved it; do not claim it.
+                        recovered.append({"job_id": job_id, "state": "raced",
+                                          "code": "RECONCILE_RACED", "effect_state": None})
+                        continue
+                    conn.execute(
+                        "UPDATE g02_attempt SET finished_at_utc=?, outcome=?"
+                        " WHERE job_id=? AND outcome='executing'",
+                        (stamp, attempt_outcome, job_id))
                     self._audit(conn, actor="reconciler", action="reconcile", subject=job_id,
-                                detail={"family": family, "owner": owner, "fence": fence},
+                                detail={"family": item["family"], "owner": item["owner"],
+                                        "fence": fence, "disposition": disposition},
                                 now=moment)
+                    recovered.append({"job_id": job_id, "state": state, "code": code,
+                                      "effect_state": disposition})
                 conn.commit()
             except BaseException:
                 if conn.in_transaction:
@@ -622,6 +828,7 @@ class SchedulerStore:
 
     def heartbeat(self, worker_id: str, *, state: str | None = None,
                   degraded_reason: str | None = None, cycle: bool = False,
+                  preserve_degraded: bool = False,
                   now: datetime | None = None) -> None:
         moment = now or utc_now()
         with self._connection(OP_HEARTBEAT) as conn:
@@ -631,10 +838,34 @@ class SchedulerStore:
                     "UPDATE g02_worker SET last_heartbeat_utc=?,"
                     " last_cycle_at_utc=CASE WHEN ? THEN ? ELSE last_cycle_at_utc END,"
                     " cycles=cycles+CASE WHEN ? THEN 1 ELSE 0 END,"
-                    " state=COALESCE(?, state), degraded_reason=?,"
+                    " state=COALESCE(?, state),"
+                    " degraded_reason=CASE WHEN ? THEN degraded_reason ELSE ? END,"
                     " environment=COALESCE(environment, ?) WHERE worker_id=?",
                     (iso(moment), 1 if cycle else 0, iso(moment), 1 if cycle else 0,
-                     state, degraded_reason, self.environment, worker_id))
+                     state, 1 if preserve_degraded else 0, degraded_reason,
+                     self.environment, worker_id))
+                conn.commit()
+            except BaseException:
+                if conn.in_transaction:
+                    conn.execute("ROLLBACK")
+                raise
+
+    def record_deferred(self, worker_id: str, *, detail: str | None = None,
+                        now: datetime | None = None) -> None:
+        """A deferred job is not a successful domain result and not a failure either.
+
+        It leaves ``last_success_at_utc`` alone and keeps the worker visibly degraded,
+        so a permanently owned sandbox cannot look like healthy autonomy.
+        """
+        moment = now or utc_now()
+        with self._connection(OP_HEARTBEAT) as conn:
+            try:
+                self._begin(conn)
+                conn.execute(
+                    "UPDATE g02_worker SET last_heartbeat_utc=?, state='degraded',"
+                    " degraded_reason=? WHERE worker_id=?",
+                    (iso(moment), detail or "work deferred: the resource is owned by "
+                                            "another live owner", worker_id))
                 conn.commit()
             except BaseException:
                 if conn.in_transaction:
@@ -735,8 +966,8 @@ class SchedulerStore:
                 "SELECT job_id, job_family, scope_farm, scope_plot, scope_resource, subject,"
                 " payload_json, idempotency_key, state, attempt_count, max_attempts,"
                 " fence, lease_owner, lease_expires_at_utc, outcome_code, outcome_detail,"
-                " last_error_kind, schedule_id FROM g02_job WHERE job_id=?",
-                (job_id,)).fetchone()
+                " last_error_kind, schedule_id, occurrence_key, effect_state,"
+                " authz_session, mode FROM g02_job WHERE job_id=?", (job_id,)).fetchone()
         if row is None:
             return None
         return {"job_id": row[0], "job_family": row[1], "farm": row[2], "plot": row[3],
@@ -745,7 +976,8 @@ class SchedulerStore:
                 "max_attempts": row[10], "fence": row[11], "lease_owner": row[12],
                 "lease_expires_at_utc": row[13], "outcome_code": row[14],
                 "outcome_detail": row[15], "last_error_kind": row[16],
-                "schedule_id": row[17]}
+                "schedule_id": row[17], "occurrence_key": row[18],
+                "effect_state": row[19], "authz_session": row[20], "mode": row[21]}
 
     def jobs(self, *, state: str | None = None) -> list[dict]:
         with self._connection(OP_READ) as conn:
@@ -776,6 +1008,18 @@ class SchedulerStore:
         return [{"audit_id": r[0], "at_utc": r[1], "actor": r[2], "action": r[3],
                  "subject": r[4], "detail": json.loads(r[5] or "{}")} for r in rows]
 
+    # -- clock high water --------------------------------------------------- #
+    def _clock_high_water(self, conn: sqlite3.Connection) -> str | None:
+        row = conn.execute("SELECT environment FROM g02_meta WHERE component=?",
+                           (CLOCK_COMPONENT,)).fetchone()
+        return row[0] if row else None
+
+    def _set_clock_high_water(self, conn: sqlite3.Connection, stamp: str) -> None:
+        conn.execute(
+            "INSERT INTO g02_meta (component, schema_version, installed_at_utc, environment)"
+            " VALUES (?, 0, ?, ?) ON CONFLICT(component) DO UPDATE SET"
+            " installed_at_utc=excluded.installed_at_utc", (CLOCK_COMPONENT, stamp, stamp))
+
     # -- internals --------------------------------------------------------- #
     @staticmethod
     def _backoff(attempt_count: int) -> float:
@@ -783,16 +1027,29 @@ class SchedulerStore:
         return min(delay, MAX_BACKOFF_S)
 
     @staticmethod
-    def _assert_fence(conn: sqlite3.Connection, claim: dict) -> None:
+    def _assert_fence(conn: sqlite3.Connection, claim: dict, *,
+                      now: datetime) -> None:
+        """Prove the worker may still write: identity AND deadline.
+
+        S01 checked owner/token/fence only. That let a worker whose lease had already
+        lapsed finish a job another worker was entitled to re-claim — the fence alone
+        forbids a *newer* lease, not an *expired* one. The deadline is checked here, at
+        the mutation boundary, against the caller's trusted instant.
+        """
         row = conn.execute(
-            "SELECT state, lease_owner, lease_token, fence FROM g02_job WHERE job_id=?",
-            (claim["job_id"],)).fetchone()
+            "SELECT state, lease_owner, lease_token, fence, lease_expires_at_utc"
+            " FROM g02_job WHERE job_id=?", (claim["job_id"],)).fetchone()
         if row is None:
             raise StaleWorkerRefused("the job no longer exists")
         if row[0] != "leased" or row[1] != claim["lease_owner"] \
                 or row[2] != claim["lease_token"] or int(row[3]) != int(claim["fence"]):
             raise StaleWorkerRefused(
                 "the worker no longer holds this job (fenced by a newer lease)")
+        deadline = row[4]
+        if deadline is None or parse(deadline) <= now:
+            raise LeaseExpiredRefused(
+                f"the lease expired at {deadline}; a lapsed deadline is not permission "
+                "to write, whoever still matches the fence")
 
     @staticmethod
     def _audit(conn: sqlite3.Connection, *, actor: str, action: str, subject: str | None,

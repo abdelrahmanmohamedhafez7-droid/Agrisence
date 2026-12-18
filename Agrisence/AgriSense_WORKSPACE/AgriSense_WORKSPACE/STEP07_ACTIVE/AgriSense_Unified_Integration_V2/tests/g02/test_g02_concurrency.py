@@ -15,6 +15,8 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
+from tests.g02 import _support
+
 from services.g02.runtime import Worker, WorkerConfig
 from services.g02.store import SchedulerStore, StaleWorkerRefused
 
@@ -29,12 +31,14 @@ def store(tmp_path):
     instance = SchedulerStore(str(allocation), environment="broker")
     instance.install(now=NOW)
     instance.root = str(allocation)
+    instance.auth = _support.provision_authority(instance.root)
+    instance.grant = instance.auth["grant"]
     return instance
 
 
 def test_two_workers_racing_for_one_job_never_both_win(store):
     store.enqueue(job_family="camera.capture.request", payload={"scope": {}},
-                  idempotency_key="race-1", now=NOW)
+                  idempotency_key="race-1", **store.grant, now=NOW)
     barrier = threading.Barrier(2)
     results: dict[str, dict | None] = {}
 
@@ -82,9 +86,9 @@ def test_concurrent_distinct_scopes_are_all_claimed_once(store):
 
 def test_family_filters_keep_job_families_independent(store):
     store.enqueue(job_family="camera.capture.request", payload={"scope": {}},
-                  idempotency_key="fam-cam", now=NOW)
+                  idempotency_key="fam-cam", **store.grant, now=NOW)
     store.enqueue(job_family="soil.irrigation.advisory", payload={},
-                  idempotency_key="fam-irr", now=NOW)
+                  idempotency_key="fam-irr", **store.grant, now=NOW)
     claim = store.claim("worker-irrigation", families=("soil.irrigation.advisory",),
                         lease_s=30, now=NOW)
     assert claim["job_family"] == "soil.irrigation.advisory"
@@ -113,7 +117,7 @@ WORKER_SCRIPT = textwrap.dedent(
 
 def test_a_worker_killed_after_claim_is_recovered_not_lost(store):
     store.enqueue(job_family="camera.capture.request", payload={"scope": {}},
-                  idempotency_key="kill-1", now=NOW)
+                  idempotency_key="kill-1", **store.grant, now=NOW)
     process = subprocess.Popen([sys.executable, "-c", WORKER_SCRIPT, store.root,
                                 "worker-killed", "1"], cwd=ROOT,
                                stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
@@ -132,7 +136,11 @@ def test_a_worker_killed_after_claim_is_recovered_not_lost(store):
     # The killed worker used the real clock, so recovery is evaluated against the real
     # clock too: a test-owned instant must not be used to fabricate an expiry.
     after_death = datetime.now(timezone.utc) + timedelta(seconds=5)
-    report = store.reconcile_expired(now=after_death)
+    # The killed worker produced no camera request, and the declared camera probe is what
+    # proves that; without a probe the same lease would have to stay UNCERTAIN.
+    from services.g02.handlers import EFFECT_PROBES
+    report = store.reconcile_expired(now=after_death,
+                                     probes={k: v for k, v in EFFECT_PROBES.items()})
     assert report["recovered"][0]["code"] == "LEASE_EXPIRED_NO_EFFECT"
     assert store.job(job["job_id"])["state"] == "retry_wait"
 
@@ -145,6 +153,30 @@ def test_a_worker_killed_after_claim_is_recovered_not_lost(store):
     assert store.job(job["job_id"])["attempt_count"] == 2
 
 
+def test_a_worker_killed_after_the_real_effect_is_reconciled_not_rerun(store):
+    """The mirror control: the domain effect exists, so the occurrence is never re-executed."""
+    store.enqueue(job_family="camera.capture.request", payload={"scope": {}},
+                  idempotency_key="kill-2", **store.grant, now=NOW)
+    claim = store.claim("worker-effect", lease_s=10, now=NOW)
+    store.record_camera_request(job_id=claim["job_id"], capture_identity="capture:kill-2",
+                                inference_identity="inference:kill-2",
+                                state="pending_consumer", consumer_state="UNAVAILABLE",
+                                now=NOW)
+    from services.g02.handlers import EFFECT_PROBES
+    report = store.reconcile_expired(now=NOW + timedelta(seconds=11),
+                                     probes=dict(EFFECT_PROBES))
+    assert report["recovered"][0]["code"] == "RECONCILED_AFTER_EFFECT"
+    assert report["recovered"][0]["effect_state"] == "EFFECT_COMMITTED"
+    job = store.job(claim["job_id"])
+    assert job["state"] == "completed" and job["effect_state"] == "EFFECT_COMMITTED"
+    assert store.claim("worker-other", lease_s=30, now=NOW + timedelta(seconds=12)) is None
+    assert store.attempts(claim["job_id"])[0]["outcome"] == "reconciled_after_effect"
+    # and reconciliation is repeatable without inventing a second effect
+    again = store.reconcile_expired(now=NOW + timedelta(seconds=60), probes=dict(EFFECT_PROBES))
+    assert again["count"] == 0
+    assert len([c for c in store.jobs()]) == 1
+
+
 def test_an_effect_recorded_before_the_acknowledgement_is_never_duplicated(store):
     """Exactly-once *acknowledgement* is atomic; the effect itself is idempotent.
 
@@ -152,7 +184,7 @@ def test_an_effect_recorded_before_the_acknowledgement_is_never_duplicated(store
     exactly one receipt, and reconciliation finds nothing to redo.
     """
     store.enqueue(job_family="camera.capture.request", payload={"scope": {}},
-                  idempotency_key="ack-1", now=NOW)
+                  idempotency_key="ack-1", **store.grant, now=NOW)
 
     def completes_then_crashes(claim):
         store.complete(claim, outcome_code="EFFECT_DURABLE", effect_kind="test_effect",
@@ -175,7 +207,7 @@ def test_an_effect_recorded_before_the_acknowledgement_is_never_duplicated(store
 
 def test_a_fenced_worker_cannot_renew_or_complete(store):
     store.enqueue(job_family="camera.capture.request", payload={"scope": {}},
-                  idempotency_key="fence-1", now=NOW)
+                  idempotency_key="fence-1", **store.grant, now=NOW)
     stale = store.claim("worker-a", lease_s=1, now=NOW)
     store.reconcile_expired(now=NOW + timedelta(seconds=2))
     store.claim("worker-b", lease_s=30, now=NOW + timedelta(seconds=3))

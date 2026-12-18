@@ -33,7 +33,7 @@ from __future__ import annotations
 
 import sqlite3
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 COMPONENT = "g02_durable_scheduler"
 
 #: The store file, inside the allocation root.
@@ -102,6 +102,8 @@ _SCHEMA = (
         created_at_utc    TEXT NOT NULL,
         updated_at_utc    TEXT NOT NULL,
         completed_at_utc  TEXT,
+        occurrence_key    TEXT,
+        effect_state      TEXT NOT NULL DEFAULT 'NO_EFFECT',
         CHECK (state IN ('pending','leased','retry_wait','completed','failed','blocked')),
         CHECK (attempt_count >= 0),
         CHECK (max_attempts >= 1)
@@ -176,11 +178,26 @@ _SCHEMA = (
     """,
 )
 
+#: Additive v1 -> v2 migration. A store created by S01 keeps every row; the new
+#: columns are added in place and the version row is advanced. There is no rewrite,
+#: no table copy and no destructive statement.
+_V2_COLUMNS = (
+    ("g02_job", "occurrence_key", "TEXT"),
+    ("g02_job", "effect_state", "TEXT NOT NULL DEFAULT 'NO_EFFECT'"),
+    ("g02_job", "authz_session", "TEXT"),
+    ("g02_job", "mode", "TEXT"),
+    ("g02_schedule", "catchup_limit", "INTEGER NOT NULL DEFAULT 3"),
+    ("g02_schedule", "missed_occurrences", "INTEGER NOT NULL DEFAULT 0"),
+    ("g02_schedule", "authz_subject", "TEXT"),
+    ("g02_schedule", "authz_session", "TEXT"),
+)
+
 _INDEXES = (
     "CREATE INDEX IF NOT EXISTS g02_job_claimable ON g02_job (state, available_at_utc)",
     "CREATE INDEX IF NOT EXISTS g02_job_scope ON g02_job (scope_farm, scope_plot, job_family)",
     "CREATE INDEX IF NOT EXISTS g02_job_schedule ON g02_job (schedule_id)",
     "CREATE INDEX IF NOT EXISTS g02_attempt_job ON g02_attempt (job_id)",
+    "CREATE UNIQUE INDEX IF NOT EXISTS g02_job_occurrence ON g02_job (occurrence_key)",
 )
 
 #: The complete set of tables this component owns.
@@ -205,22 +222,36 @@ def install(conn: sqlite3.Connection, *, environment: str, installed_at_utc: str
             "SELECT schema_version FROM g02_meta WHERE component=?", (COMPONENT,)).fetchone()
         if row is None:
             raise SchemaError("g02_meta exists without this component's version row")
-        if int(row[0]) != SCHEMA_VERSION:
+        version = int(row[0])
+        if version not in (1, SCHEMA_VERSION):
             raise SchemaError(
-                f"durable scheduler store is version {row[0]}, this build requires "
+                f"durable scheduler store is version {version}, this build requires "
                 f"{SCHEMA_VERSION}")
     for statement in _SCHEMA:
         conn.execute(statement)
     for statement in _INDEXES:
         conn.execute(statement)
-    if "g02_meta" not in existing or conn.execute(
-            "SELECT 1 FROM g02_meta WHERE component=?", (COMPONENT,)).fetchone() is None:
+    _migrate(conn)
+    if conn.execute("SELECT 1 FROM g02_meta WHERE component=?",
+                    (COMPONENT,)).fetchone() is None:
         conn.execute(
             "INSERT INTO g02_meta (component, schema_version, installed_at_utc, environment) "
             "VALUES (?, ?, ?, ?)",
             (COMPONENT, SCHEMA_VERSION, installed_at_utc, environment))
+    conn.execute("UPDATE g02_meta SET schema_version=? WHERE component=?",
+                 (SCHEMA_VERSION, COMPONENT))
     conn.commit()
     return SCHEMA_VERSION
+
+
+def _migrate(conn: sqlite3.Connection) -> None:
+    """Add the v2 columns to a v1 store in place (additive, idempotent)."""
+    for table, column, definition in _V2_COLUMNS:
+        columns = {row[1] for row in conn.execute(f"PRAGMA table_info({table})")}
+        if not columns:
+            continue                      # table not created yet; CREATE covers it
+        if column not in columns:
+            conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {definition}")
 
 
 def validate(conn: sqlite3.Connection, *, required: bool = True) -> int:

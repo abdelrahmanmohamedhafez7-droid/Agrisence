@@ -491,8 +491,7 @@ def run_ordering_guard_campaign(root: str | Path, *, campaign_id: str | None = N
 # GC-G02: the durable scheduler's own opens
 # --------------------------------------------------------------------------- #
 #: The G02 scheduler store's authoritative call sites, declared additively. The accepted
-#: campaigns above are unchanged; this population is disjoint from them and covers the
-#: newest managed opens in the product (the scheduler's store).
+#: campaigns above are unchanged; this population is disjoint from them.
 G02_PLAN: dict[str, tuple[str, str | None]] = {
     "g02-scheduler-install": (ROLE_PARENT, None),
     "g02-scheduler-schedule": (ROLE_PARENT, None),
@@ -503,18 +502,29 @@ G02_PLAN: dict[str, tuple[str, str | None]] = {
     "g02-scheduler-reconcile": (ROLE_PARENT, None),
     "g02-scheduler-camera": (ROLE_PARENT, None),
     "g02-scheduler-read": (ROLE_PARENT, None),
+    "g02-scheduler-materialize": (ROLE_PARENT, None),
+    "g02-scheduler-effect-probe": (ROLE_PARENT, None),
 }
+
+#: The campaign script opens the store a fixed number of times. Declared before it runs,
+#: so the reconciled root count is a real expectation rather than a post-hoc count.
+G02_CAMPAIGN_OPENS = 13
 
 G02_CAMPAIGN = "g02-scheduler-a6"
 
 
 def run_g02_campaign(root: str | Path, *, campaign_id: str | None = None) -> dict:
-    """Exercise every declared scheduler operation once through the accepted opener.
+    """Exercise every declared scheduler operation through the accepted opener.
 
-    The point is not a green verdict: it is that the scheduler's opens are *in* the A6
-    population, observed by the instrumentation rather than asserted by the scheduler,
-    and reconciled against a population declared before execution.
+    The sequence is the operational one, not a catalogue: a due definition is
+    materialized into an occurrence, claimed, its lease is allowed to expire, the
+    declared domain probe resolves the unknown outcome, the occurrence is re-claimed and
+    completed, and a second job plus its camera request are recorded. Every step is an
+    authoritative open and every open is declared before execution.
     """
+    import datetime as _dt
+
+    from services.g02 import handlers as _handlers
     from services.g02.store import SchedulerStore
 
     base = Path(os.path.abspath(str(root)))
@@ -523,37 +533,40 @@ def run_g02_campaign(root: str | Path, *, campaign_id: str | None = None) -> dic
     campaign = campaign_id or f"{G02_CAMPAIGN}:{int(time.time())}"
     ledger = ManagedSqliteOpener(campaign_id=campaign)
     expected = ledger.declare_expected(operation_ids=set(G02_PLAN),
-                                       root_count=len(G02_PLAN), child_count=0)
-    import datetime as _dt
-
+                                       root_count=G02_CAMPAIGN_OPENS, child_count=0)
     moment = _dt.datetime.now(_dt.timezone.utc)
+    later = moment + _dt.timedelta(seconds=2)
     store = SchedulerStore(base, environment="broker", opener=ledger)
     stages: list[str] = []
     store.install(now=moment); stages.append("install")
     store.upsert_schedule(schedule_id="g02-campaign", job_family="camera.capture.request",
                           interval_s=60.0, mode="monitor", due_at_utc=moment, now=moment)
     stages.append("schedule")
-    enqueued = store.enqueue(job_family="camera.capture.request",
-                             payload={"scope": {"farm": "f", "plot": "p"}},
-                             idempotency_key="g02-campaign-key", farm="f", plot="p",
-                             now=moment)
-    stages.append("enqueue")
-    claim = store.claim("g02-campaign-worker", lease_s=60, now=moment)
+    materialized = store.materialize_due(now=moment)
+    stages.append("materialize")
+    claim = store.claim("g02-campaign-worker", lease_s=1, now=moment)
     stages.append("claim")
-    store.complete(claim, outcome_code="CAMPAIGN_EFFECT", effect_kind="campaign_effect",
-                   now=moment)
-    stages.append("complete")
     store.heartbeat("g02-campaign-worker", cycle=True, state="healthy", now=moment)
     stages.append("heartbeat")
-    store.reconcile_expired(now=moment)
+    store.reconcile_expired(now=later, probes=_handlers.EFFECT_PROBES)
     stages.append("reconcile")
-    store.record_camera_request(job_id=claim["job_id"],
+    retry = store.claim("g02-campaign-worker", lease_s=60, now=later)
+    stages.append("reclaim")
+    final_claim = retry or claim
+    store.complete(final_claim, outcome_code="CAMPAIGN_EFFECT",
+                   effect_kind="campaign_effect", now=later)
+    stages.append("complete")
+    store.enqueue(job_family="camera.capture.request",
+                  payload={"scope": {"farm": "f", "plot": "p"}},
+                  idempotency_key="g02-campaign-key", farm="f", plot="p", now=later)
+    stages.append("enqueue")
+    store.record_camera_request(job_id=final_claim["job_id"],
                                 capture_identity="capture:campaign",
                                 inference_identity="inference:campaign",
                                 state="pending_consumer", consumer_state="UNAVAILABLE",
-                                now=moment)
+                                now=later)
     stages.append("camera")
-    final = store.job(claim["job_id"])
+    final = store.job(final_claim["job_id"])
     stages.append("read")
     verdict = qualify_campaign(ledger, expected=expected)
     return {
@@ -562,7 +575,9 @@ def run_g02_campaign(root: str | Path, *, campaign_id: str | None = None) -> dic
         "verdict_errors": [dict(error) for error in verdict.errors],
         "verdict_facts": dict(verdict.facts),
         "stages": stages,
+        "materialized_occurrences": len(materialized["materialized"]),
         "job_state": final["state"] if final else None,
+        "job_effect_state": final["effect_state"] if final else None,
         "observed": [
             {"observation_id": o.observation_id, "operation_id": o.operation_id,
              "outcome": o.outcome, "role": o.role}

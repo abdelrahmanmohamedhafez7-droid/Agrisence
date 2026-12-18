@@ -21,6 +21,7 @@ import json
 import os
 import sys
 
+from services.g02 import authz
 from services.g02.runtime import Worker, WorkerConfig
 from services.g02.store import SchedulerError, SchedulerStore
 
@@ -84,9 +85,13 @@ def main(argv=None) -> int:
                                               "store": store.path}}), flush=True)
             return 0
         if args.status:
+            # The status is a read. It reports the composed authority so an operator can
+            # see "configured: false" instead of inferring it from blocked jobs.
+            authority = authz.OperationalAuthority.from_allocation(args.root)
             print(json.dumps({"G02_STATUS": {
                 "schedules": store.schedules(), "workers": store.worker_health(),
-                "jobs": store.jobs(), "camera_requests": store.camera_requests()}},
+                "jobs": store.jobs(), "camera_requests": store.camera_requests(),
+                "authority": authority.describe()}},
                 sort_keys=True, default=str), flush=True)
             return 0
         if not store.installed():
@@ -100,7 +105,10 @@ def main(argv=None) -> int:
                              worker_id=worker_id, families=families,
                              lease_s=args.lease, interval_s=args.interval,
                              max_cycles=1 if args.once else args.max_cycles)
-        worker = Worker(config, store=store)
+        # CP03: the standalone entry composes the allocation's accepted G01 authority.
+        # It is not a special case with fewer checks; it is the same composition.
+        authority = authz.OperationalAuthority.from_allocation(args.root)
+        worker = Worker(config, store=store, authority=authority)
         if args.once:
             summary = worker.run_once()
             print(json.dumps({"G02_CYCLE": summary}, sort_keys=True, default=str), flush=True)

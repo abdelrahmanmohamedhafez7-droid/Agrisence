@@ -1,0 +1,54 @@
+"""Test support: a *real* allocation authority for the G02 controls.
+
+Nothing here stubs authority. Each allocation gets an accepted G01 authority store
+(``authority.sqlite3``) with a bootstrapped owner, a real session and real memberships,
+because the S02 contract is that protected scheduled work is authorized by exactly that.
+"""
+from __future__ import annotations
+
+import os
+
+BOOTSTRAP_TOKEN = "g02-host-control-bootstrap-token-01"
+PASSWORD = "correct-horse-battery-staple-g02"
+
+
+def provision_authority(allocation: str) -> dict:
+    """Create (once) the allocation's accepted authority and return the job grant."""
+    from services.g01.identity import G01Authority
+
+    os.environ.setdefault("AGRISENCE_G01_BOOTSTRAP_TOKEN", BOOTSTRAP_TOKEN)
+    path = os.path.join(str(allocation), "authority.sqlite3")
+    authority = G01Authority(path)
+    from services.g01.identity import IdentityError
+    try:
+        authority.bootstrap_owner(username="owner", password=PASSWORD,
+                                  authority_token=BOOTSTRAP_TOKEN)
+    except IdentityError as exc:
+        if "already exists" not in str(exc):
+            raise
+    session = authority.authenticate("owner", PASSWORD)
+    actor = authority.resolve_session(session)
+    # Only the durable grant travels with the job; the scope travels with the job row.
+    return {"grant": {"subject": actor.user_id, "authz_session": actor.session_id,
+                      "mode": "advisory"},
+            "authority": authority, "actor": actor, "allocation": str(allocation),
+            "subject": actor.user_id, "session": actor.session_id}
+
+
+def operational_authority(allocation: str, **kwargs):
+    from services.g02.authz import OperationalAuthority
+    return OperationalAuthority.from_allocation(str(allocation), **kwargs)
+
+
+def add_operator(grant: dict, *, farm: str, plot: str | None = None,
+                 username: str = "operator") -> dict:  # noqa: D401
+    """A second real principal with a narrower membership (cross-tenant controls)."""
+    authority = grant["authority"]
+    user_id = authority.enroll_user(grant["actor"], username=username, password=PASSWORD,
+                                    farm=farm, plot=plot, role="OPERATOR")
+    token = authority.authenticate(username, PASSWORD)
+    actor = authority.resolve_session(token)
+    return {"grant": {"subject": user_id, "authz_session": actor.session_id,
+                      "mode": "advisory"},
+            "authority": authority, "actor": actor, "subject": user_id,
+            "session": actor.session_id, "farm": farm, "plot": plot}

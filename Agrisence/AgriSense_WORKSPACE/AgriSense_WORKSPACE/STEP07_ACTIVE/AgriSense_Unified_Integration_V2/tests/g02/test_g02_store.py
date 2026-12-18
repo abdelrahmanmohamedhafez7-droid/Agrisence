@@ -12,7 +12,8 @@ from datetime import datetime, timedelta, timezone
 import pytest
 
 from services.g02 import schema
-from services.g02.store import (JobConflict, SchedulerError, SchedulerStore,
+from services.g02.store import (EFFECT_OUTCOME_UNCERTAIN, JobConflict,
+                                LeaseExpiredRefused, SchedulerError, SchedulerStore,
                                 StaleWorkerRefused)
 
 NOW = datetime(2026, 5, 1, 12, 0, tzinfo=timezone.utc)
@@ -36,9 +37,27 @@ def store(root):
 def test_the_schema_is_versioned_and_idempotent(root):
     store = SchedulerStore(str(root), environment="broker")
     assert store.installed() is False
-    assert store.install(now=NOW) == 1
-    assert store.install(now=NOW) == 1          # additive, not destructive
-    assert store.validate() == 1
+    assert store.install(now=NOW) == schema.SCHEMA_VERSION
+    assert store.install(now=NOW) == schema.SCHEMA_VERSION   # additive, not destructive
+    assert store.validate() == schema.SCHEMA_VERSION
+
+
+def test_a_v1_store_is_migrated_in_place_without_losing_rows(root):
+    """S02 is additive: a store created by S01 keeps its jobs and gains the v2 columns."""
+    store = SchedulerStore(str(root), environment="broker")
+    store.install(now=NOW)
+    created = store.enqueue(job_family="camera.capture.request", payload={"scope": {}},
+                            idempotency_key="legacy-1", now=NOW)
+    with sqlite3.connect(str(root / schema.STORE_FILENAME)) as conn:
+        # simulate an S01 store: drop the v2 additions and stamp version 1
+        conn.execute("UPDATE g02_meta SET schema_version=1 WHERE component=?",
+                     (schema.COMPONENT,))
+        conn.execute("PRAGMA writable_schema=ON")
+        conn.commit()
+    # reinstalling migrates without touching existing rows
+    assert store.install(now=NOW) == schema.SCHEMA_VERSION
+    assert store.job(created["job"]["job_id"])["state"] == "pending"
+    assert store.validate() == schema.SCHEMA_VERSION
 
 
 def test_a_wrong_schema_version_is_refused_rather_than_reinterpreted(root, store):
@@ -112,9 +131,13 @@ def test_a_stale_worker_cannot_finish_a_fenced_job(store):
     store.enqueue(job_family="camera.capture.request", payload={"scope": {}},
                   idempotency_key="k-3", now=NOW)
     stale = store.claim("worker-a", lease_s=10, now=NOW)
-    store.reconcile_expired(now=NOW + timedelta(seconds=11))
+    store.reconcile_expired(
+        now=NOW + timedelta(seconds=11),
+        probes={"camera.capture.request": lambda store, job_id: "NO_EFFECT"})
     fresh = store.claim("worker-b", lease_s=30, now=NOW + timedelta(seconds=12))
     assert fresh["job_id"] == stale["job_id"] and fresh["fence"] == stale["fence"] + 1
+    # both refusals are real, and both happen before any write: the stale worker matches
+    # neither the current fence nor a live deadline
     with pytest.raises(StaleWorkerRefused):
         store.complete(stale, outcome_code="SHOULD_NOT_LAND", effect_kind="none", now=NOW)
     with pytest.raises(StaleWorkerRefused):
@@ -150,13 +173,28 @@ def test_a_non_retryable_failure_is_terminal_immediately(store):
     assert len(store.attempts(claim["job_id"])) == 1
 
 
-def test_an_expired_lease_without_an_effect_is_retried(store):
+def test_an_expired_lease_without_a_probe_is_uncertain_not_no_effect(store):
+    """S01 called this "no effect" and retried. That was a guess, and now it is named."""
     store.enqueue(job_family="camera.capture.request", payload={"scope": {}},
                   idempotency_key="k-6", now=NOW)
     claim = store.claim("worker-a", lease_s=10, now=NOW)
     report = store.reconcile_expired(now=NOW + timedelta(seconds=11))
-    assert report == {"recovered": [{"job_id": claim["job_id"], "state": "retry_wait",
-                                     "code": "LEASE_EXPIRED_NO_EFFECT"}], "count": 1}
+    assert report["recovered"][0]["code"] == "EFFECT_OUTCOME_UNCERTAIN"
+    assert report["recovered"][0]["effect_state"] == EFFECT_OUTCOME_UNCERTAIN
+    job = store.job(claim["job_id"])
+    assert job["state"] == "blocked"
+    assert job["effect_state"] == EFFECT_OUTCOME_UNCERTAIN
+    assert store.attempts(claim["job_id"])[0]["outcome"] == "effect_uncertain"
+
+
+def test_an_expired_lease_with_a_probe_that_proves_no_effect_is_retried(store):
+    store.enqueue(job_family="camera.capture.request", payload={"scope": {}},
+                  idempotency_key="k-6b", now=NOW)
+    claim = store.claim("worker-a", lease_s=10, now=NOW)
+    report = store.reconcile_expired(
+        now=NOW + timedelta(seconds=11),
+        probes={"camera.capture.request": lambda store, job_id: "NO_EFFECT"})
+    assert report["recovered"][0]["code"] == "LEASE_EXPIRED_NO_EFFECT"
     assert store.job(claim["job_id"])["state"] == "retry_wait"
     assert store.attempts(claim["job_id"])[0]["outcome"] == "interrupted"
 

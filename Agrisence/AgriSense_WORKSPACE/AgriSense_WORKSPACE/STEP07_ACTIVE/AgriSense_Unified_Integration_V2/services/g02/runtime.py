@@ -21,7 +21,7 @@ import threading
 import uuid
 from dataclasses import dataclass, field
 
-from services.g02 import handlers
+from services.g02 import authz, handlers
 from services.g02.store import SchedulerError, SchedulerStore, iso, utc_now
 
 
@@ -36,6 +36,7 @@ class WorkerConfig:
     max_cycles: int | None = None
     max_jobs_per_cycle: int = 4
     reconcile: bool = True
+    materialize: bool = True
 
     def validate(self) -> None:
         if not self.root or not os.path.isdir(self.root):
@@ -62,12 +63,16 @@ class ExecutionContext:
     environment: str
     now: object
     store: SchedulerStore
+    #: Re-derives authority at the protected-effect boundary. ``None`` only in the
+    #: least-privilege test harness, never in the operational path.
+    effect_gate: object = None
+    authorization: object = None
 
 
 class Worker:
     def __init__(self, config: WorkerConfig, *, store: SchedulerStore | None = None,
                  clock=None, binding_reader=None, scope_reader=None, dispatcher=None,
-                 authorize=None):
+                 authorize=None, authority=None):
         config.validate()
         self.config = config
         self.store = store or SchedulerStore(config.root, environment=config.environment)
@@ -75,9 +80,18 @@ class Worker:
         self._binding_reader = binding_reader
         self._scope_reader = scope_reader
         self._dispatcher = dispatcher or self._execute
+        # S02/CP03: the operational composition is the default. A worker that is handed
+        # no authority composes the allocation's accepted G01 authority, and refuses
+        # protected work when that authority is absent — it never falls back to "allow".
+        self.authority = authority or authz.OperationalAuthority.from_allocation(
+            config.root, binding_reader=binding_reader, scope_reader=scope_reader)
         self._authorize = authorize or self._default_authorize
         self._stop = threading.Event()
         self.summaries: list[dict] = []
+
+    def effect_probes(self) -> dict:
+        """The per-family probes reconciliation uses. Absent family => uncertain."""
+        return dict(handlers.EFFECT_PROBES)
 
     # -- lifecycle --------------------------------------------------------- #
     def request_stop(self) -> None:
@@ -104,11 +118,21 @@ class Worker:
                                    environment=self.config.environment, now=moment)
         recovered = {"count": 0}
         if self.config.reconcile:
-            recovered = self.store.reconcile_expired(now=moment)
+            recovered = self.store.reconcile_expired(now=moment,
+                                                     probes=self.effect_probes())
+        # GC-G02 S02: a schedule that is never materialized is a definition, not work.
+        # Every cycle first turns due definitions into durable jobs (transactionally,
+        # once per occurrence), then claims them.
+        materialized = {"materialized": [], "duplicates": [], "clock_regressed": False}
+        if self.config.materialize:
+            materialized = self.store.materialize_due(now=moment)
         outcome = {"cycle_id": cycle_id, "worker_id": self.config.worker_id,
                    "recovered": recovered["count"], "claimed": 0, "completed": 0,
-                   "deferred": 0, "blocked": 0, "failed": 0, "stopped": self._stop.is_set(),
-                   "jobs": []}
+                   "deferred": 0, "blocked": 0, "failed": 0,
+                   "materialized": len(materialized["materialized"]),
+                   "occurrence_duplicates": len(materialized["duplicates"]),
+                   "clock_regressed": materialized.get("clock_regressed", False),
+                   "stopped": self._stop.is_set(), "jobs": []}
         for _ in range(self.config.max_jobs_per_cycle):
             if self._stop.is_set():
                 break
@@ -125,23 +149,33 @@ class Worker:
                                     "family": claim["job_family"],
                                     "result": result["result"],
                                     "code": result.get("code")})
-            if result["result"] in ("blocked", "failed"):
+            if result["result"] == "completed":
+                self.store.record_result(self.config.worker_id, completed=True,
+                                         now=self.now())
+            elif result["result"] == "deferred":
+                # A deferred job is not a domain result. It must never move the worker
+                # into "healthy".
+                self.store.record_deferred(
+                    self.config.worker_id,
+                    detail=f"{claim['job_family']}: {result.get('code')}", now=self.now())
+            else:
                 self.store.record_result(self.config.worker_id, completed=False,
                                          detail=f"{claim['job_id']}:{result.get('code')}",
                                          now=self.now())
-            else:
-                self.store.record_result(self.config.worker_id, completed=True,
-                                         now=self.now())
-        # Health is derived from what happened, not asserted: a cycle that only blocked
-        # or only deferred never claims to be healthy on the strength of having run.
-        healthy = outcome["completed"] > 0 or (outcome["claimed"] == 0)
+        # Health states what happened. An idle cycle preserves an unresolved
+        # degradation instead of clearing it, so a persistent dependency failure stays
+        # visible until something actually succeeds.
+        any_success = outcome["completed"] > 0
+        any_attempt = outcome["claimed"] > 0
         self.store.heartbeat(
             self.config.worker_id,
-            state="healthy" if healthy else "degraded",
-            degraded_reason=None if healthy else (
-                "no successful job in the last cycle (blocked=%d deferred=%d failed=%d)"
-                % (outcome["blocked"], outcome["deferred"], outcome["failed"])),
-            cycle=True, now=self.now())
+            state="healthy" if any_success else ("degraded" if any_attempt else None),
+            degraded_reason=None if any_success else (
+                "no successful domain result (blocked=%d deferred=%d failed=%d)"
+                % (outcome["blocked"], outcome["deferred"], outcome["failed"])
+                if any_attempt else None),
+            cycle=True, preserve_degraded=not any_attempt and not any_success,
+            now=self.now())
         self.summaries.append(outcome)
         return outcome
 
@@ -164,20 +198,28 @@ class Worker:
 
     # -- execution --------------------------------------------------------- #
     def _default_authorize(self, job: dict):
-        from services.g02 import authz
-        return authz.authorize(job, binding_reader=self._binding_reader,
-                               scope_reader=self._scope_reader)
+        return self.authority.authorize(job)
+
+    def authority_status(self) -> dict:
+        describe = getattr(self.authority, "describe", None)
+        if describe is None:
+            return {"configured": True, "composed": type(self.authority).__name__}
+        return dict(describe())
 
     def _execute(self, claim: dict) -> dict:
         """Authorize, run the handler, and record exactly one truthful outcome."""
-        context = ExecutionContext(root=self.config.root,
-                                   environment=self.config.environment,
-                                   now=self.now(), store=self.store)
         decision = self._authorize(claim)
         if not getattr(decision, "allowed", False):
-            self.store.block(claim, code=getattr(decision, "code", "NOT_AUTHORIZED"),
+            code = getattr(decision, "code", "NOT_AUTHORIZED")
+            self.store.block(claim, code=code,
                              detail=getattr(decision, "detail", ""), now=self.now())
-            return {"result": "blocked", "code": getattr(decision, "code", "NOT_AUTHORIZED")}
+            return {"result": "blocked", "code": code}
+        gate = (self.authority.effect_gate(claim)
+                if hasattr(self.authority, "effect_gate") else None)
+        context = ExecutionContext(root=self.config.root,
+                                   environment=self.config.environment,
+                                   now=self.now(), store=self.store,
+                                   effect_gate=gate, authorization=decision)
         handler = handlers.handler_for(claim["job_family"])
         if handler is None:
             code = "HANDLER_NOT_INSTALLED"
@@ -187,6 +229,11 @@ class Worker:
             return {"result": "blocked", "code": code}
         try:
             outcome = handler(claim, context)
+        except authz.EffectRefused as exc:
+            # The boundary refused *before* the effect: the job is blocked, not failed,
+            # and nothing protected was produced.
+            self.store.block(claim, code=exc.code, detail=exc.detail, now=self.now())
+            return {"result": "blocked", "code": exc.code}
         except Exception as exc:                              # noqa: BLE001 - recorded
             code = f"HANDLER_ERROR:{type(exc).__name__}"
             self.store.fail(claim, error_kind=code, detail=str(exc), retryable=True,
@@ -195,7 +242,7 @@ class Worker:
         if outcome.kind == "effect":
             self.store.complete(claim, outcome_code=outcome.code,
                                 effect_kind=outcome.effect_kind or claim["job_family"],
-                                detail=outcome.detail_json or {"detail": outcome.detail},
+                                detail=self._effect_detail(decision, outcome),
                                 now=self.now())
             return {"result": "completed", "code": outcome.code}
         if outcome.kind == "deferred":
@@ -208,6 +255,19 @@ class Worker:
         self.store.fail(claim, error_kind=outcome.code, detail=outcome.detail,
                         retryable=outcome.retryable, now=self.now())
         return {"result": "failed", "code": outcome.code}
+
+    @staticmethod
+    def _effect_detail(decision, outcome) -> dict:
+        """Every durable effect names the grant that authorized it."""
+        detail = dict(outcome.detail_json or {"detail": outcome.detail})
+        detail["authorization"] = {
+            "subject": getattr(decision, "subject", None),
+            "permission": getattr(decision, "permission", None),
+            "mode": getattr(decision, "mode", None),
+            "dimensions": dict(getattr(decision, "dimensions", {}) or {}),
+            "identity": dict(getattr(decision, "identity", {}) or {}),
+        }
+        return detail
 
     # -- terminal disposition for a job whose worker dies mid-execution ----- #
     def abandon(self, claim: dict) -> None:
