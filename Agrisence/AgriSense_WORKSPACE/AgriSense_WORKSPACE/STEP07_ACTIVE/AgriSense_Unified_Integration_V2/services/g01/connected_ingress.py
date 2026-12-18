@@ -138,6 +138,114 @@ def authorize_delivery(delivery, *, environment: str, declared_farm: str | None 
     }
 
 
+def require_authoritative_correspondence(receipt: dict, message, *, f02_authority=None,
+                                         f02_scope=None) -> dict:
+    """Require one accepted delivery to name ONE authorized operation in every authority.
+
+    GC-S16 §2/§3. Until this existed, each authority checked only itself:
+
+    * the wire frame carried a ``binding_revision`` that F02 compared with *its own*
+      session/binding revision;
+    * G01 compared the *F03* live authority with the ownership grant;
+    * nobody compared the wire claim with the F03/G01 authorization.
+
+    A renewal that advanced F03 and the G01 grant to revision 2 therefore left the frame
+    at revision 1, and the delivery was admitted: F02 saw its own revision 1, G01 saw its
+    own revision 2, and the discrepancy was invisible because the two counters were never
+    compared.
+
+    The identities that participate here are the ones each authority actually owns. Where
+    they are the same identity (node, binding revision, boot, session, credential version)
+    they must be equal; where they are different kinds of counter they are not equated --
+    G01's ``authority_revision`` is a grant revision, ``binding_revision`` is the node
+    binding revision, and F02's ``credential_version`` is a credential row version. Only
+    the same-named field in each authority is compared, and a field an authority does not
+    own is not invented.
+
+    ``f02_authority`` is the accepted ``SessionAuthority`` snapshot
+    (``SimulationExecutor.authorize_session``) read in F02's own transaction. ``f02_scope``
+    is the (tenant, farm, plot) F02 resolves for the frame's channels; F02 exposes that only
+    *inside* its ingest transaction, so a caller that cannot obtain it passes ``None`` and
+    the scope comparison is reported as ``NOT_COMPARED`` rather than assumed equal.
+
+    Raises :class:`ConnectedIngressRefused` with stage ``correspondence`` and a reason that
+    names the disagreeing authority. Nothing is mutated: this runs before the consumer.
+    """
+    def _refuse(field: str, detail: str):
+        raise ConnectedIngressRefused("correspondence", f"{field}: {detail}")
+
+    def _int(value):
+        try:
+            return int(value)
+        except (TypeError, ValueError):
+            return None
+
+    live = receipt.get("admission") or {}
+    compared: dict = {"fields": [], "scope": "NOT_COMPARED"}
+
+    # 1. The frame must be about the node G01 authorized.
+    node = getattr(message, "node_id", None)
+    if node != receipt.get("node_id"):
+        _refuse("node_id", f"the frame names node {node!r} but G01 authorized "
+                           f"{receipt.get('node_id')!r}")
+
+    # 2. The frame's binding revision must be the revision G01 authorized.
+    wire_revision = _int(getattr(message, "binding_revision", None))
+    g01_revision = _int(receipt.get("binding_revision"))
+    if wire_revision is None or g01_revision is None or wire_revision != g01_revision:
+        _refuse("binding_revision",
+                f"the frame claims binding revision {wire_revision!r} but the authorized "
+                f"G01/F03 binding revision is {g01_revision!r}")
+    compared["fields"].append("binding_revision")
+
+    # 3. The frame must claim the boot and session the F03 live authority holds. A frame
+    #    from a superseded session is the same identity making an unauthorised claim.
+    for field in ("boot_id", "session_id"):
+        claimed = getattr(message, field, None)
+        authoritative = live.get(field) or receipt.get(field)
+        if authoritative and claimed != authoritative:
+            _refuse(field, f"the frame claims {field} {claimed!r} but the authorized F03 "
+                           f"live authority holds {authoritative!r}")
+        if authoritative:
+            compared["fields"].append(field)
+
+    # 4. F02's own transactional authority for this principal and session.
+    if f02_authority is not None:
+        pairs = (("node_id", getattr(f02_authority, "node_id", None), receipt.get("node_id")),
+                 ("binding_revision", _int(getattr(f02_authority, "binding_revision", None)),
+                  g01_revision),
+                 ("boot_id", getattr(f02_authority, "boot_id", None), getattr(message, "boot_id", None)),
+                 ("session_id", getattr(f02_authority, "session_id", None),
+                  getattr(message, "session_id", None)),
+                 ("credential_version",
+                  _int(getattr(f02_authority, "credential_version", None)),
+                  _int(receipt.get("credential_version"))))
+        for field, f02_value, authorized in pairs:
+            if f02_value is None:
+                continue
+            if authorized is not None and f02_value != authorized:
+                _refuse(field,
+                        f"F02's transactional authority says {field}={f02_value!r} while the "
+                        f"authorized operation says {authorized!r}")
+            compared["fields"].append("f02." + field)
+
+    # 5. Resource scope, only when the caller could obtain F02's own resolution.
+    if f02_scope is not None:
+        tenant, farm, plot = f02_scope
+        g01_farm = (receipt.get("farm") or "").strip().lower() or None
+        g01_plot = (receipt.get("plot") or "").strip().lower() or None
+        f02_farm = (farm or "").strip().lower() or None
+        f02_plot = (plot or "").strip().lower() or None
+        if g01_farm != f02_farm or g01_plot != f02_plot:
+            _refuse("resource_scope",
+                    f"G01 authorized farm/plot {(g01_farm, g01_plot)!r} but F02 resolves "
+                    f"{(f02_farm, f02_plot)!r} for this node's channel grant")
+        compared["scope"] = "MATCHED"
+        compared["tenant_id"] = tenant
+        compared["farm"], compared["plot"] = f02_farm, f02_plot
+    return compared
+
+
 def admit_connected_delivery(delivery, *, environment: str, consumer,
                              declared_farm: str | None = None,
                              declared_plot: str | None = None, opener=None) -> dict:

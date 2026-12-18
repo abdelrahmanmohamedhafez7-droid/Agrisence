@@ -74,6 +74,12 @@ from pathlib import Path
 from iot import f01_contracts as F01
 from iot.f02_b23_executor import IngressBytes, SimulationExecutor
 from iot.f04_principal import BROKER_ENVIRONMENT, derive_f02_principal
+#: GC-S16 §2: the gate's own correspondence requirement and its refusal type, imported
+#: here (module scope) so a refactor of the gate signature fails at import, not at runtime.
+from services.g01.connected_ingress import (
+    ConnectedIngressRefused,
+    require_authoritative_correspondence,
+)
 from iot.f04_stages import (
     F02_REASON_TO_STAGE,
     GatewayRefused,
@@ -166,6 +172,7 @@ G01_STAGE_TO_STAGE = {
     'authorization': 'authority',
     'enrollment': 'authority',
     'scope': 'authority',
+    'correspondence': 'authority',
     'consumer': 'authority',
 }
 
@@ -454,14 +461,47 @@ class Gateway:
         #    occupies the owner thread and never opens write authority. This is a
         #    pre-check of the same validator F02 will run; it does not replace it.
         try:
-            F01.validate_message(delivery.raw_payload,
-                                 expected_deployment=F01.Deployment('simulation',
-                                                                    self._environment),
-                                 expected_protocol_version=F01.PROTOCOL_VERSION_V3)
+            message = F01.validate_message(
+                delivery.raw_payload,
+                expected_deployment=F01.Deployment('simulation', self._environment),
+                expected_protocol_version=F01.PROTOCOL_VERSION_V3)
         except F01.ContractRejected as exc:
             return self._refusal(GatewayRefusal(
                 'structure', 'f01_validation_failed', boundary='f01_contracts',
                 detail=str(exc)[:200], side_effect_attempted=False))
+
+        # 2b. GC-S16 §2: one accepted delivery must name ONE authorized operation. The
+        #     frame's node/binding revision/boot/session claims are compared with the
+        #     authorization G01 just issued AND with F02's own transactional authority
+        #     (read through the accepted `authorize_session`, which reads and commits
+        #     nothing). This runs before the consumer boundary: a contradiction is
+        #     refused while no protected effect exists, instead of being discovered by a
+        #     later authority that only compares its own counters.
+        correspondence = None
+        if receipt is not None:
+            try:
+                f02_authority = self._executor.authorize_session(
+                    gate_principal, message.session_id,
+                    claimed_node=message.node_id).result(timeout=30)
+            except Exception as exc:              # noqa: BLE001 - F02 raises its own types
+                return self._refusal(GatewayRefusal(
+                    'authority', 'f02_authority_unavailable',
+                    boundary='f02_b23_executor', side_effect_attempted=False,
+                    detail=f'{type(exc).__name__}: {exc}'[:200],
+                    context={'node_id': message.node_id,
+                             'session_id': message.session_id,
+                             'binding_revision': message.binding_revision}))
+            try:
+                correspondence = require_authoritative_correspondence(
+                    receipt, message, f02_authority=f02_authority)
+            except ConnectedIngressRefused as exc:
+                return self._refusal(GatewayRefusal(
+                    G01_STAGE_TO_STAGE.get(exc.stage, 'authority'),
+                    f'g01_{exc.stage}', boundary='g01_connected_ingress',
+                    detail=str(exc)[:200], side_effect_attempted=False,
+                    context={'g01_stage': exc.stage, 'g01_reason': exc.reason,
+                             'node_id': message.node_id,
+                             'binding_revision': message.binding_revision}))
 
         # 3. The actual durable F02 boundary.
         try:

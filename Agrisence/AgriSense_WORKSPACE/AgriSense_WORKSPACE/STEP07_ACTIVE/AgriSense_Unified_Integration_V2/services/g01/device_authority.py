@@ -273,6 +273,10 @@ def admit_authenticated_principal(context, *, declared_farm: str | None = None,
     enrollment = getattr(derived, "verified_enrollment", None)
     return {"node_id": binding["node_id"], "farm": farm, "plot": plot,
             "device_id": live["device_id"], "credential_id": live["credential_id"],
+            # GC-S16 §2: the live F03 boot/session are reported so the ingress can require
+            # the delivered frame to claim the SAME session and boot it authorized. They
+            # are the F03-owned identities, not a copy of anything on the wire.
+            "boot_id": live.get("boot_id"), "session_id": live.get("session_id"),
             "binding_revision": int(live["binding_revision"]),
             "authority_revision": int(live["authority_revision"]),
             "principal_ref": context.principal_ref,

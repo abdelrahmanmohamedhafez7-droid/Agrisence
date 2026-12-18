@@ -405,6 +405,17 @@ def test_a_superseded_binding_revision_refuses_then_recovers_without_a_restart(
     which makes the outstanding ownership grant stale. The running gateway must refuse on
     that basis -- and must accept again once ownership is re-granted at the new revision,
     without being restarted.
+
+    GC-S16 correction. The S15 form of this control re-granted G01 at revision 2 and then
+    published a frame still carrying ``binding_revision=1``, and called the admission a
+    recovery. Two authorities were read there and neither compared the wire claim with the
+    other: F02 checked the frame against the session it had pinned at revision 1, and G01
+    checked its own grant at revision 2. The delivery that was "recovered" did not name the
+    revision G01 had authorized. The F02 side is now advanced through its own lifecycle
+    (``renew_binding`` -> new binding revision, new boot, new session) and the recovering
+    frame names that authority -- so the admission below is correspondence, not coincidence.
+    The old mismatched frame is preserved as an explicit refusal in
+    ``test_authority_correspondence.py::test_the_s15_mismatched_revision_is_refused``.
     """
     world = operational_world
     # advance the live F03 authority BEFORE the child takes the ledger lease: this
@@ -413,6 +424,11 @@ def test_a_superseded_binding_revision_refuses_then_recovers_without_a_restart(
         OP.record_live_authority(connection, node_id=NODE, device_id=PRINCIPAL,
                                  credential_id="cred-1", binding_revision=2,
                                  authority_revision=2)
+
+    # and advance F02 through its own lifecycle, BEFORE the child takes the F02 lease: the
+    # new binding revision supersedes the session pinned at revision 1, and the new boot
+    # opens the session that a revision-2 frame can legally claim
+    assert L.renew_binding(world["f02_root"]) == 2
 
     process = _start(world, client_id="s15-op-revision")
     assert process.wait_for("BROKER_SUBSCRIPTIONS_READY", 25), process.observations
@@ -433,10 +449,13 @@ def test_a_superseded_binding_revision_refuses_then_recovers_without_a_restart(
     renewed = OP.grant_node(world["owner"]["actor"], node_id=NODE, farm=FARM, plot=PLOT)
     assert renewed["binding_revision"] == 2
 
+    # the recovering frame claims the authority that actually exists now: revision 2, and
+    # the boot/session F02 opened at revision 2
     good = f"s15-op-{uuid.uuid4().hex[:10]}"
     _publish(world["run"], telemetry_frame(sequence=1, event_id=good,
                                           channel="temperature", unit="°C",
-                                          environment=BROKER_ENV),
+                                          environment=BROKER_ENV,
+                                          revision=2, boot="b2", session="s2"),
              f"agrisense/up/{NODE}")
     assert [row[0] for row in _wait_accepted(world["f02_root"], 1)] == [good]
 

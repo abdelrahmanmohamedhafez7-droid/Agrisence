@@ -54,13 +54,33 @@ INVENTORY = {
 }
 
 
+def binding(node=NODE, *, channels=None):
+    """The exact binding ``provision`` activates, rebuilt on demand.
+
+    GC-S16: a *renewal* must present the same binding again so that the registry advances
+    its binding revision without silently widening or narrowing the grant. Rebuilding it
+    here (rather than keeping a mutable object) means a renewal cannot carry a grant that
+    was never provisioned.
+    """
+    granted = INVENTORY if channels is None else {k: INVENTORY[k] for k in channels}
+    return Binding(
+        channels=tuple(
+            ChannelBinding(name, 'farm-1', 'plot-1',
+                           hardware_inventory_ref=ref,
+                           measurement_type=name, native_unit=unit,
+                           canonical_unit=canonical, method='synthetic',
+                           profile_id='profile', profile_version='1',
+                           verification_status='synthetic', telemetry=True)
+            for name, (ref, unit, canonical) in granted.items()),
+        resources=(), heartbeat=True)
+
+
 def provision(tmp_path, *, name='f04-g3', node=NODE, channels=None):
     """Provision a real F02 store whose binding grants every emitted channel.
 
     Binding a subset would make an admission control pass only by never exercising
     the grant for the channels it omitted.
     """
-    granted = INVENTORY if channels is None else {k: INVENTORY[k] for k in channels}
     root = f02_root(tmp_path, name=name)
     create_new(root, environment=BROKER_ENV)
     with ManagedSimulation(root, environment=BROKER_ENV) as lease:
@@ -72,18 +92,29 @@ def provision(tmp_path, *, name='f04-g3', node=NODE, channels=None):
         registry.enroll_node('t1', node, 'main')
         registry.register_credential(node, 'principal')
         registry.transition_credential(node, 1, 'active')
-        registry.activate_binding(node, Binding(
-            channels=tuple(
-                ChannelBinding(name, 'farm-1', 'plot-1',
-                               hardware_inventory_ref=ref,
-                               measurement_type=name, native_unit=unit,
-                               canonical_unit=canonical, method='synthetic',
-                               profile_id='profile', profile_version='1',
-                               verification_status='synthetic', telemetry=True)
-                for name, (ref, unit, canonical) in granted.items()),
-            resources=(), heartbeat=True))
+        registry.activate_binding(node, binding(node, channels=channels))
         registry.transition_node(node, 'active')
     return root
+
+
+def renew_binding(root, *, boot='b2', session='s2', node=NODE, channels=None,
+                  principal='principal', version=1):
+    """Advance F02 to a new binding revision and open a new boot/session, no SQL.
+
+    GC-S16 §2. This is the *real* F02 lifecycle for a superseding binding: the registry
+    activates the next binding revision (which invalidates every live session for the
+    node, because a session is pinned to the revision it was opened under) and a new boot
+    opens a session pinned to that revision. The supported way to obtain a delivery
+    authority that is *at* a later revision -- as opposed to the S15 control, which
+    advanced F03 and G01 while the F02 session stayed pinned at revision 1.
+    """
+    with ManagedSimulation(root, environment=BROKER_ENV) as lease:
+        registry = Registry(lease, administrator=SyntheticAdministrator())
+        revision = registry.activate_binding(node, binding(node, channels=channels))
+        Sessions(registry).start_boot(
+            SyntheticPrincipal(BROKER_ENV, principal, version), boot, session,
+            authorization=SyntheticAdministrator(), new_boot=True)
+    return revision
 
 
 def admitted_ledger(tmp_path, *, name='g4-ledger', environment=BROKER_ENV):
