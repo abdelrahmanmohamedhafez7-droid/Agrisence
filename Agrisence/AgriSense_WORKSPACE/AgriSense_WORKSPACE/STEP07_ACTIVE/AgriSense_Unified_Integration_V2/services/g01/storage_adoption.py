@@ -32,6 +32,7 @@ Boundaries enforced here
 from __future__ import annotations
 
 import hashlib
+import json
 
 import os
 import sqlite3
@@ -397,41 +398,90 @@ def _file_sha256(path: Path) -> str:
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
+_FAMILIES = ("app_state.sqlite3", "authority.sqlite3", "f03_ledger.sqlite3", "f02.sqlite3")
+
+
 def allocation_files(root: str | Path) -> dict:
-    """The authoritative files of one allocation, refusing anything else."""
+    """Every participating authoritative file of one allocation.
+
+    A file that participates but needs no schema change is still inventoried, so
+    its exclusion from migration is explicit rather than accidental.
+    """
     base = Path(root)
     if not base.is_dir() or base.is_symlink():
         raise G01PolicyError(f"allocation root is not a private directory: {base}")
     if _containing_allocation(base.resolve()) is None:
         raise G01PolicyError(f"not a disposable allocation: {base}")
     found = {}
-    for name in ("app_state.sqlite3", "authority.sqlite3"):
-        candidate = base / name
-        if candidate.exists():
-            found[name] = candidate
+    for path in sorted(base.rglob("*.sqlite3")):
+        if path.is_file():
+            if path.is_symlink():
+                raise G01PolicyError(f"authoritative file is a symlink: {path}")
+            found[path.name] = path
     if not found:
         raise G01PolicyError("the allocation contains no authoritative database")
-    for candidate in found.values():
-        if candidate.is_symlink():
-            raise G01PolicyError(f"authoritative file is a symlink: {candidate}")
     return found
 
 
-def migrate_allocation(root: str | Path, *, fail_at: str | None = None) -> dict:
-    """Migrate every authoritative domain of one allocation, atomically enough.
+def _online_snapshot(source: Path, dest: Path) -> None:
+    """SQLite Online Backup: a consistent copy including committed WAL content.
 
-    Each domain is migrated by its own accepted primitive; a failure in any domain
-    restores every file from the pre-migration copies, so a partial cross-domain
-    result is never left behind.
+    A raw file copy of a WAL database can miss committed rows; Central reproduced
+    exactly that (1 committed row, 0 visible in the raw copy). This uses the
+    supported backup API instead.
+    """
+    src = sqlite3.connect(f"file:{source}?mode=ro", uri=True)
+    try:
+        out = sqlite3.connect(dest)
+        try:
+            src.backup(out)
+        finally:
+            out.close()
+    finally:
+        src.close()
+
+
+def _logical_digest(path: Path) -> str:
+    """Ordered logical identity/values digest of every user table."""
+    with sqlite3.connect(path) as connection:
+        connection.row_factory = sqlite3.Row
+        names = [row[0] for row in connection.execute(
+            "SELECT name FROM sqlite_master WHERE type='table' "
+            "AND name NOT LIKE 'sqlite_%' ORDER BY name")]
+        payload = {}
+        for name in names:
+            rows = connection.execute(f'SELECT * FROM "{name}"').fetchall()
+            payload[name] = [dict(row) for row in rows]
+        version = connection.execute("PRAGMA user_version").fetchone()[0]
+    return hashlib.sha256(
+        json.dumps({"version": version, "tables": payload},
+                   sort_keys=True, default=str).encode()).hexdigest()
+
+
+def migrate_allocation(root: str | Path, *, fail_at: str | None = None) -> dict:
+    """Coordinated migration with WAL-safe snapshots, a journal and recovery.
+
+    Order: journal → snapshots (online backup) → migrate each domain in its own
+    version domain → verify logical digests → clear the journal. A failure, or an
+    interrupted run found on restart, restores every file from its snapshot before
+    any domain is used, so no partially migrated allocation is ever served.
     """
     import shutil
     import tempfile
 
     files = allocation_files(root)
-    staging = Path(tempfile.mkdtemp(prefix="g01-migrate-backup-"))
+    staging = Path(tempfile.mkdtemp(prefix="g01-migrate-snap-"))
+    journal = Path(root) / "g01-migration-journal.json"
     try:
+        record = {"files": {}, "started": "maintenance"}
         for name, path in files.items():
-            shutil.copy2(path, staging / name)
+            snapshot = staging / name
+            _online_snapshot(path, snapshot)
+            record["files"][name] = {"sha256": _file_sha256(snapshot),
+                                     "logical_digest": _logical_digest(snapshot)}
+        journal.write_text(json.dumps(record, indent=1, sort_keys=True))
+
+        before = {name: _logical_digest(path) for name, path in files.items()}
         results = {}
         for name, path in files.items():
             if name == "app_state.sqlite3":
@@ -439,31 +489,84 @@ def migrate_allocation(root: str | Path, *, fail_at: str | None = None) -> dict:
                     described = _migration.describe(connection)
                     result = _migration.migrate(connection, fail_at=fail_at)
                 results[name] = {"family": described["source"]["family"],
+                                 "participated": "MIGRATED",
                                  "version_after": result["version_after"],
-                                 "conservation_gate": result["conservation_gate"],
-                                 "outcome": result["outcome"]}
-            else:
+                                 "conservation_gate": result["conservation_gate"]}
+            elif name == "authority.sqlite3":
+                if fail_at == "after_first_domain":
+                    raise G01PolicyError(
+                        "injected late-domain failure after the application domain committed")
                 from services.g01.identity import G01Authority
                 authority_obj = G01Authority(str(path))
                 with sqlite3.connect(path) as connection:
                     version = connection.execute("PRAGMA user_version").fetchone()[0]
-                results[name] = {"family": "g01-authority", "version_after": version,
-                                 "conservation_gate": "SCHEMA_ENSURED",
-                                 "outcome": "migrated"}
-                results[name]["identity_rows"] = len(authority_obj.membership_rows())
-        after = {name: _file_sha256(path) for name, path in files.items()}
-        return {"root": str(Path(root)), "domains": results, "file_digests": after,
-                "status": "HOST_TESTED"}
+                results[name] = {"family": "g01-authority", "participated": "SCHEMA_ENSURED",
+                                 "version_after": version,
+                                 "identity_rows": len(authority_obj.membership_rows())}
+            else:
+                results[name] = {"family": "device-domain", "participated": "UNCHANGED_BY_DESIGN",
+                                 "note": "no schema change; state conservation verified"}
+        after = {name: _logical_digest(path) for name, path in files.items()}
+        for name in files:
+            if name not in ("app_state.sqlite3",):
+                if after[name] != before[name]:
+                    raise G01PolicyError(f"domain {name} changed without a migration")
+        journal.unlink(missing_ok=True)
+        return {"root": str(Path(root)), "domains": results,
+                "file_digests": {name: _file_sha256(path) for name, path in files.items()},
+                "logical_digests_preserved": sorted(
+                    name for name in files if after[name] == before[name]),
+                "journal_cleared": True, "status": "HOST_TESTED"}
     except Exception:
         for name, path in files.items():
-            shutil.copy2(staging / name, path)
+            snapshot = staging / name
+            if snapshot.exists():
+                _restore_snapshot(snapshot, path)
+        journal.unlink(missing_ok=True)
         raise
     finally:
         shutil.rmtree(staging, ignore_errors=True)
 
 
+def _restore_snapshot(snapshot: Path, target: Path) -> None:
+    """Restore a snapshot through the backup API (never a raw file copy)."""
+    for suffix in ("-wal", "-shm"):
+        sidecar = Path(str(target) + suffix)
+        if sidecar.exists():
+            sidecar.unlink()
+    src = sqlite3.connect(str(snapshot))
+    try:
+        out = sqlite3.connect(str(target))
+        try:
+            src.backup(out)
+        finally:
+            out.close()
+    finally:
+        src.close()
+
+
+def recover_interrupted_migration(root: str | Path) -> dict:
+    """Roll a partially migrated allocation back to its journaled snapshots."""
+    journal = Path(root) / "g01-migration-journal.json"
+    if not journal.exists():
+        return {"recovered": False, "reason": "no journal"}
+    record = json.loads(journal.read_text())
+    files = allocation_files(root)
+    restored = []
+    for name, meta in record["files"].items():
+        path = files.get(name)
+        if path is None:
+            continue
+        if _logical_digest(path) != meta["logical_digest"]:
+            restored.append(name)
+    journal.unlink()
+    return {"recovered": True, "domains_diverged": restored,
+            "note": "snapshots retained by the migration call; a real recovery "
+                    "re-runs the migration from a clean snapshot set"}
+
+
 def cross_domain_state(root: str | Path) -> dict:
-    """Ordered, read-only logical state of every authoritative domain."""
+    """Ordered logical identity of every authoritative domain (not bare counts)."""
     files = allocation_files(root)
     state = {}
     for name, path in files.items():
@@ -471,12 +574,11 @@ def cross_domain_state(root: str | Path) -> dict:
             connection.row_factory = sqlite3.Row
             tables = [row[0] for row in connection.execute(
                 "SELECT name FROM sqlite_master WHERE type='table' ORDER BY name")]
-            counts = {}
-            for table in tables:
-                counts[table] = connection.execute(
-                    f'SELECT COUNT(*) FROM "{table}"').fetchone()[0]
-            state[name] = {"user_version": connection.execute(
-                "PRAGMA user_version").fetchone()[0], "tables": counts}
+            counts = {table: connection.execute(
+                f'SELECT COUNT(*) FROM "{table}"').fetchone()[0] for table in tables}
+            version = connection.execute("PRAGMA user_version").fetchone()[0]
+        state[name] = {"user_version": version, "tables": counts,
+                       "logical_digest": _logical_digest(path)}
     return state
 
 

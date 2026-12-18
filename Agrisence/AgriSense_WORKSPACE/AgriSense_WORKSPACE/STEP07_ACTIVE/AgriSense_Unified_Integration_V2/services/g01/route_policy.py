@@ -278,12 +278,19 @@ class RouteEnforcer:
         if kind == PUBLIC_EXPLICIT:
             return await self.app(scope, receive, send)
         if kind in (DEVICE_AUTHORITY, TRUSTED_INTERNAL_ENFORCED):
+            # GC-S09 §2: a caller-supplied node identifier is a CLAIM, not a
+            # credential. It never satisfies this boundary and never selects a
+            # device principal on an HTTP route: no qualified device
+            # authentication carrier exists on HTTP, so a device-labelled request
+            # is refused outright rather than admitted as a device.
+            if headers.get("x-agrisence-device-node"):
+                return await refuse(
+                    {"detail": "a node identifier is not device authentication; this "
+                               "route has no qualified device authentication carrier"},
+                    403)
             # enforced here, not delegated to the handler: the S04 readings
             # handlers did not establish any credential boundary at all.
-            # A device-node header selects the F02/F03 device authority path,
-            # which the handler admits against the live ledger (GC-S08 §2).
-            if not (_trusted_internal_ok(headers)
-                    or headers.get("x-agrisence-device-node")):
+            if not _trusted_internal_ok(headers):
                 return await refuse(
                     {"detail": "a trusted internal adapter credential is required for "
                                "this route"}, 403)

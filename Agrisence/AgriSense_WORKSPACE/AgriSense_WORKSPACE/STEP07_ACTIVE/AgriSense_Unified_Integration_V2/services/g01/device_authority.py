@@ -83,6 +83,19 @@ def binding_for(node_id: str, *, db_path: str | None = None) -> dict | None:
     return dict(row) if row is not None else None
 
 
+def binding_for_principal(device_id: str, *, db_path: str | None = None) -> dict | None:
+    """The live ownership grant for a device principal (transport identity)."""
+    from services.g01.api_scope import authority
+
+    path = db_path or authority().db_path
+    with sqlite3.connect(path) as connection:
+        connection.row_factory = sqlite3.Row
+        row = connection.execute(
+            "SELECT * FROM g01_device_bindings WHERE device_id = ? AND revoked_at IS NULL",
+            (device_id,)).fetchone()
+    return dict(row) if row is not None else None
+
+
 def grant_binding(actor, *, node_id: str, farm: str, plot: str | None,
                   authority_revision: int | None = None) -> dict:
     """An Owner binds an existing device identity to a farm/plot scope.
@@ -99,6 +112,9 @@ def grant_binding(actor, *, node_id: str, farm: str, plot: str | None,
     if authority_revision is not None and int(authority_revision) != int(live["authority_revision"]):
         raise DeviceAuthorityRefused(
             "the requested authority_revision is not the node's current authority")
+    # authorization first: an idempotent re-grant must not be a path around the
+    # permission check (GC-S09 §2)
+    authority().require(actor, "device:manage", farm="*")
     existing = binding_for(node_id)
     if existing is not None:
         same = (existing["farm"] == (farm or "").strip().lower()
@@ -150,34 +166,52 @@ def revoke_binding(actor, binding_id: str, *, reason: str = "revoked") -> dict:
 
 
 # --------------------------------------------------------------------------- #
-# Admission for actual ingestion
+# Admission
 # --------------------------------------------------------------------------- #
-def admit_device_node(node_id: str, *, declared_farm: str | None = None,
-                      declared_plot: str | None = None) -> dict:
-    """Resolve a live, bound device identity to its authoritative scope.
+def admit_authenticated_principal(context, *, declared_farm: str | None = None,
+                                  declared_plot: str | None = None) -> dict:
+    """Admit a device principal established by an *authenticated transport*.
 
-    Every refusal happens before the caller touches any buffer, so a refused
-    request mutates nothing.
+    A caller-supplied identifier never reaches this function: the principal comes
+    from ``AuthenticatedPrincipalContext``, which only a transport may construct,
+    and only a broker-authenticated channel reports
+    ``is_network_authenticated() is True``. The simulated transport explicitly
+    reports ``False``, so simulated identity can never be presented as device
+    authentication.
     """
-    live = live_authority(node_id)
-    binding = binding_for(node_id)
+    if context is None:
+        raise DeviceAuthorityRefused(
+            "no transport principal presented; a device operation requires an "
+            "authenticated transport")
+    if not context.is_network_authenticated():
+        raise DeviceAuthorityRefused(
+            f"transport assertion source {context.assertion_source!r} is not a "
+            "network-authenticated channel; simulated identity is not device authority")
+    binding = binding_for_principal(context.principal_ref)
     if binding is None:
         raise DeviceAuthorityRefused(
-            f"node {node_id!r} has no live G01 ownership binding")
-    if int(binding["binding_revision"]) != int(live["binding_revision"]):
+            f"principal {context.principal_ref!r} has no live G01 ownership binding")
+    live = live_authority(binding["node_id"])
+    if live["device_id"] != context.principal_ref:
         raise DeviceAuthorityRefused(
-            "the node binding was superseded by a newer F03 binding revision; "
-            "re-grant ownership before ingesting")
+            "the transport principal is not the device the live authority holds")
+    if live["credential_id"] != binding["credential_id"]:
+        raise DeviceAuthorityRefused(
+            "the live credential differs from the credential the ownership binding "
+            "was granted against")
+    if int(live["binding_revision"]) != int(binding["binding_revision"]):
+        raise DeviceAuthorityRefused(
+            "the node binding was superseded by a newer F03 binding revision")
     farm, plot = binding["farm"], binding["plot"]
     for label, declared, authoritative in (("farm", declared_farm, farm),
                                            ("plot", declared_plot, plot)):
-        if declared is None:
-            continue
-        if (declared or "").strip().lower() != (authoritative or ""):
+        if declared is not None and (declared or "").strip().lower() != (authoritative or ""):
             raise DeviceAuthorityRefused(
                 f"declared {label} does not match the authoritative device binding")
-    return {"node_id": node_id, "farm": farm, "plot": plot,
+    return {"node_id": binding["node_id"], "farm": farm, "plot": plot,
             "device_id": live["device_id"], "credential_id": live["credential_id"],
             "binding_revision": int(live["binding_revision"]),
             "authority_revision": int(live["authority_revision"]),
+            "principal_ref": context.principal_ref,
+            "assertion_source": context.assertion_source,
             "domain": "device"}

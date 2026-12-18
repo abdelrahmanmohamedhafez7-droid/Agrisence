@@ -2337,24 +2337,14 @@ def _restart_acknowledgment(exc: ReadingIntervalRestarted, farm: str | None = No
 
 @app.post("/api/v1/readings")
 def add_reading(item: ReadingIn, request: Request):
-    # GC-S08 §2: a device-node header selects the existing F02/F03 device authority.
-    # The shared internal-adapter secret is a DIFFERENT authority and is never
-    # converted into a device principal; each path is admitted on its own terms.
-    node_id = request.headers.get("x-agrisence-device-node")
+    # GC-S09 §2: the identifier-only device path was removed. Device authority is
+    # established only from a network-authenticated transport principal at the
+    # connected ingress boundary, never from a header on this route.
     try:
-        if node_id:
-            from services.g01 import device_authority
-            claim = device_authority.admit_device_node(
-                node_id, declared_farm=item.farm, declared_plot=item.plot)
-            item = item.model_copy(update={"farm": claim["farm"], "plot": claim["plot"]})
         return _ingest_reading(item)
     except ReadingIntervalRestarted as exc:
         return JSONResponse(status_code=202, content=_restart_acknowledgment(exc, item.farm, item.plot))
     except Exception as exc:
-        from services.g01.device_authority import DeviceAuthorityRefused
-        if isinstance(exc, DeviceAuthorityRefused):
-            # refused before any buffer mutation
-            raise HTTPException(status_code=403, detail=str(exc)) from exc
         log.warning("Reading rejected: %s", exc)
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 

@@ -1,22 +1,26 @@
-"""GC-S08 §2 — device authority bound to the existing F02/F03 authority.
+"""GC-S09 §2 — device authenticity at the actual authority boundary.
 
-The device identity, credential reference, session and binding revision come from
-the accepted F02 registry and the accepted F03 durable ledger. G01 adds only the
-human-side ownership grant. No credential is minted here and no synthetic
-principal is promoted to actual authority.
+GC-S08 admitted a device from a caller-supplied node header. A node identifier is a
+claim, not a credential, so that path is gone. Device authority now comes **only**
+from `AuthenticatedPrincipalContext`, which only a transport may construct, and
+only a broker-authenticated channel reports `is_network_authenticated() is True`;
+the simulated transport explicitly reports `False`.
 
-Every control issues a real HTTP request; refusals are asserted to leave the
-climate buffer unchanged.
+So the honest surface of this checkpoint is: every identifier-only and simulated
+path is refused, and the positive control is *blocked* — there is no executed
+broker-authenticated carrier on this host, and constructing that context by hand
+would be exactly the caller-controlled principal injection the directive forbids.
 """
 from __future__ import annotations
 
 import os
-import sqlite3
 
 import pytest
 
 from iot import f03_schema
+from iot.f04_transport import AuthenticatedPrincipalContext
 import tests.f04_test_support as S
+from services.g01 import device_authority
 from tests.g01_test_support import authenticated_client, authority, isolated_app_state
 
 DEVICE_ENV = "AGRISENCE_DEVICE_AUTHORITY_DB"
@@ -39,19 +43,19 @@ def device_world(tmp_path_factory):
     with isolated_app_state():
         client = authenticated_client(app_module.app)
         root = tmp_path_factory.mktemp("device-authority")
-        f02_root = S.provision_f02(root)          # real F02 registry: node + credential + binding
+        f02_root = S.provision_f02(root)
         ledger_root = root / "ledger"
-        assignment = S.f03_assignment(ledger_root)   # real F03 durable ledger
+        assignment = S.f03_assignment(ledger_root)
         with f03_schema.admit_owned(assignment) as connection:
-            S.record_f03_authority(connection)       # live authority for S.NODE
+            S.record_f03_authority(connection, device_id=S.PRINCIPAL)
         ledger = ledger_root / f03_schema.LEDGER_FILENAME
         previous = os.environ.get(DEVICE_ENV)
         os.environ[DEVICE_ENV] = str(ledger)
+        from tests.g01_test_support import token
         try:
             yield {"client": client, "app": app_module, "ledger": ledger,
                    "f02_root": f02_root, "owner": authority(),
-                   "headers": {"Authorization": f"Bearer "
-                               f"{__import__('tests.g01_test_support', fromlist=['token']).token()}"}}
+                   "headers": {"Authorization": f"Bearer {token()}"}}
         finally:
             if previous is None:
                 os.environ.pop(DEVICE_ENV, None)
@@ -59,121 +63,165 @@ def device_world(tmp_path_factory):
                 os.environ[DEVICE_ENV] = previous
 
 
-def _grant(world, farm=S.FARM, plot=S.PLOT):
+def _grant(world):
     response = world["client"].post("/api/v1/g01/devices/bindings",
                                     headers=world["headers"],
-                                    json={"node_id": S.NODE, "farm": farm, "plot": plot})
+                                    json={"node_id": S.NODE, "farm": S.FARM, "plot": S.PLOT})
     assert response.status_code == 200, response.text
     return response.json()
-
-
-def _ingest(world, node=S.NODE, farm=S.FARM, plot=S.PLOT, extra_headers=None):
-    headers = {"x-agrisence-device-node": node}
-    headers.update(extra_headers or {})
-    return world["client"].post("/api/v1/readings", headers=headers,
-                                json=_reading(farm, plot))
 
 
 def _buffered(world, farm=S.FARM, plot=S.PLOT):
     return len(world["app"]._buffer_for(farm, plot))
 
 
-def test_an_existing_node_with_a_grant_ingests_into_its_bound_scope(device_world):
-    world = device_world
-    binding = _grant(world)
-    assert binding["binding_revision"] == 1
-    before = _buffered(world)
-    response = _ingest(world)
-    assert response.status_code == 200, response.text
-    assert _buffered(world) == before + 1
-
-
-def test_the_f02_registry_identity_is_the_one_being_bound(device_world):
-    counts = S.f02_counts(device_world["f02_root"])
-    assert set(counts) >= {"iot_event", "iot_session"}
-    with sqlite3.connect(device_world["f02_root"] / "f02.sqlite3") as connection:
-        pass  # the registry database is the identity source; provisioning succeeded
-
-
-def test_unknown_node_is_refused(device_world):
+# --------------------------------------------------------------------------- #
+# identifier-only is refused everywhere, with and without the adapter secret
+# --------------------------------------------------------------------------- #
+@pytest.mark.parametrize("adapter_secret", [False, True])
+def test_identifier_only_ingestion_is_refused(device_world, adapter_secret):
+    headers = {"x-agrisence-device-node": S.NODE}
+    if adapter_secret:
+        headers["x-agrisence-trusted-adapter-token"] = os.environ.get(
+            "AGRISENCE_TRUSTED_ADAPTER_TOKEN", "unset-secret")
     before = _buffered(device_world)
-    response = _ingest(device_world, node="node-that-does-not-exist")
+    response = device_world["client"].post("/api/v1/readings", headers=headers,
+                                           json=_reading())
+    assert response.status_code == 403, response.text
+    assert "not device authentication" in response.text
+    assert _buffered(device_world) == before
+
+
+@pytest.mark.parametrize("path", ["/api/v1/readings/batch", "/api/v1/readings"])
+def test_identifier_only_batch_and_reset_boundaries(device_world, path):
+    headers = {"x-agrisence-device-node": S.NODE}
+    before = _buffered(device_world)
+    if path.endswith("batch"):
+        response = device_world["client"].post(path, headers=headers,
+                                               json=[_reading()])
+    else:
+        response = device_world["client"].delete(path, headers=headers)
     assert response.status_code == 403, response.text
     assert _buffered(device_world) == before
 
 
-def test_a_human_bearer_is_not_a_device_principal(device_world):
-    before = _buffered(device_world)
-    response = device_world["client"].post(
-        "/api/v1/readings", headers=dict(device_world["headers"]), json=_reading())
+def test_identifier_only_is_refused_on_the_irrigation_device_routes(device_world):
+    headers = {"x-agrisence-device-node": S.NODE}
+    response = device_world["client"].put(
+        "/api/v1/irrigation/state", headers=headers,
+        json={"crop": "tomato", "medium": "mineral_soil", "moisture_method": "capacitive",
+              "moisture": 20.0, "dose_ml": 150})
     assert response.status_code == 403, response.text
-    assert _buffered(device_world) == before
 
 
-def test_scope_substitution_is_refused(device_world):
+# --------------------------------------------------------------------------- #
+# transport principal admission (refusals proven; positive blocked)
+# --------------------------------------------------------------------------- #
+def _context(source, principal=S.PRINCIPAL, version=1):
+    return AuthenticatedPrincipalContext(
+        principal_ref=principal, credential_version=version,
+        environment=S.ENVIRONMENT, assertion_source=source)
+
+
+def test_simulated_transport_is_not_device_authority(device_world):
     _grant(device_world)
-    before = _buffered(device_world)
-    response = _ingest(device_world, farm="some-other-farm", plot="p9")
-    assert response.status_code == 403, response.text
-    assert _buffered(device_world) == before
+    context = _context("simulated_channel")
+    assert context.is_network_authenticated() is False
+    with pytest.raises(device_authority.DeviceAuthorityRefused):
+        device_authority.admit_authenticated_principal(context)
 
 
-def test_a_superseded_binding_revision_is_refused(device_world):
+def test_no_transport_principal_is_refused(device_world):
+    _grant(device_world)
+    with pytest.raises(device_authority.DeviceAuthorityRefused):
+        device_authority.admit_authenticated_principal(None)
+
+
+def test_a_principal_without_an_ownership_binding_is_refused(device_world):
+    _grant(device_world)
+    with pytest.raises(device_authority.DeviceAuthorityRefused) as exc:
+        device_authority.admit_authenticated_principal(
+            _context("broker_authenticated_channel", principal="some-other-device"))
+    assert "no live G01 ownership binding" in str(exc.value)
+
+
+def test_a_principal_that_is_not_the_live_device_is_refused(device_world):
+    _grant(device_world)
+    # a binding exists, but the live authority holds a different device identity
+    with pytest.raises(device_authority.DeviceAuthorityRefused):
+        device_authority.admit_authenticated_principal(
+            _context("broker_authenticated_channel", principal="fabricated-device"))
+
+
+def test_a_rotated_credential_invalidates_the_binding(device_world):
     _grant(device_world)
     assignment = S.f03_assignment(device_world["ledger"].parent)
     with f03_schema.admit_owned(assignment) as connection:
-        S.record_f03_authority(connection, binding_revision=2, authority_revision=2)
-    before = _buffered(device_world)
-    response = _ingest(device_world)
-    assert response.status_code == 403, response.text
-    assert "superseded" in response.text
-    assert _buffered(device_world) == before
-    # restore the live revision for the remaining controls (accepted entry point)
-    assignment = S.f03_assignment(device_world["ledger"].parent)
-    with f03_schema.admit_owned(assignment) as connection:
-        S.record_f03_authority(connection, binding_revision=1, authority_revision=3)
+        S.record_f03_authority(connection, device_id=S.PRINCIPAL,
+                               credential_id="cred-rotated", authority_revision=5)
+    with pytest.raises(device_authority.DeviceAuthorityRefused) as exc:
+        device_authority.admit_authenticated_principal(
+            _context("broker_authenticated_channel"))
+    assert "credential" in str(exc.value)
 
 
-def test_revoked_f03_authority_is_refused(device_world):
-    _grant(device_world)
-    # revocation goes through the *owned* ledger path: F03 refuses an unowned
-    # mutation of its own authority table, which is exactly the protection we want
+def test_revoked_authority_refuses_the_principal(device_world):
     assignment = S.f03_assignment(device_world["ledger"].parent)
     with f03_schema.admit_owned(assignment) as connection:
+        S.record_f03_authority(connection, device_id=S.PRINCIPAL, authority_revision=6)
+    with f03_schema.admit_owned(S.f03_assignment(device_world["ledger"].parent)) as connection:
         from iot.f03_connected import revoke_current_authority
-        revoke_current_authority(connection, S.NODE, now_utc="2026-12-18T01:00:00Z")
-    before = _buffered(device_world)
-    response = _ingest(device_world)
+        revoke_current_authority(connection, S.NODE, now_utc="2026-12-18T02:00:00Z")
+    with pytest.raises(device_authority.DeviceAuthorityRefused):
+        device_authority.admit_authenticated_principal(
+            _context("broker_authenticated_channel"))
+    # re-establish a live authority for the remaining controls (accepted entry point)
+    with f03_schema.admit_owned(S.f03_assignment(device_world["ledger"].parent)) as connection:
+        S.record_f03_authority(connection, device_id=S.PRINCIPAL, authority_revision=7)
+
+
+# --------------------------------------------------------------------------- #
+# the ownership grant itself
+# --------------------------------------------------------------------------- #
+def test_regrant_does_not_bypass_the_permission_check(device_world):
+    """An idempotent re-grant used to return before authorization."""
+    from services.g01.identity import VerifiedActor
+
+    _grant(device_world)
+    fabricated = VerifiedActor(user_id="usr-not-real", session_id="ses-not-real",
+                               domain="human",
+                               memberships=(("*", None, "OWNER"),))
+    with pytest.raises(Exception):
+        device_authority.grant_binding(fabricated, node_id=S.NODE, farm=S.FARM,
+                                       plot=S.PLOT)
+    stale = VerifiedActor(user_id=fabricated.user_id, session_id=fabricated.session_id,
+                          domain="device", memberships=(("*", None, "OWNER"),))
+    with pytest.raises(Exception):
+        device_authority.grant_binding(stale, node_id=S.NODE, farm=S.FARM, plot=S.PLOT)
+
+
+def test_viewer_cannot_grant_a_device_binding(device_world):
+    auth = device_world["owner"]
+    owner_actor = auth.resolve_session(
+        device_world["client"].post("/api/v1/g01/sessions",
+                                    json={"username": "suite-qualification-owner",
+                                          "password": "suite-qualification-owner-password"}
+                                    ).json()["session_token"])
+    auth.enroll_user(owner_actor, username="dev-viewer", password="dev-viewer-password",
+                     farm=S.FARM, plot=S.PLOT, role="VIEWER")
+    viewer = auth.authenticate("dev-viewer", "dev-viewer-password")
+    response = device_world["client"].post(
+        "/api/v1/g01/devices/bindings",
+        headers={"Authorization": f"Bearer {viewer}"},
+        json={"node_id": S.NODE, "farm": S.FARM, "plot": S.PLOT})
     assert response.status_code == 403, response.text
-    assert _buffered(device_world) == before
-    # re-establish the live authority through the accepted entry point
-    assignment = S.f03_assignment(device_world["ledger"].parent)
-    with f03_schema.admit_owned(assignment) as connection:
-        S.record_f03_authority(connection, authority_revision=4)
 
 
-def test_revoked_ownership_binding_is_refused(device_world):
+def test_revoked_binding_is_durable(device_world):
     binding = _grant(device_world)
     revoked = device_world["client"].post(
         f"/api/v1/g01/devices/bindings/{binding['binding_id']}/revoke",
         headers=device_world["headers"])
     assert revoked.status_code == 200, revoked.text
-    before = _buffered(device_world)
-    response = _ingest(device_world)
-    assert response.status_code == 403, response.text
-    assert _buffered(device_world) == before
-    # revocation is durable, not process state
-    reopened = sqlite3.connect(device_world["owner"].db_path)
-    reopened.row_factory = sqlite3.Row
-    rows = reopened.execute(
-        "SELECT revoked_at FROM g01_device_bindings WHERE binding_id = ?",
-        (binding["binding_id"],)).fetchall()
-    reopened.close()
-    assert rows and rows[0]["revoked_at"] is not None
-
-
-def test_refusal_leaves_no_protected_mutation(device_world):
-    before = _buffered(device_world)
-    for node in ("wrong-node-1", "wrong-node-2"):
-        assert _ingest(device_world, node=node).status_code == 403
-    assert _buffered(device_world) == before
+    assert device_authority.binding_for_principal(S.PRINCIPAL) is None
+    assert device_authority.binding_for(S.NODE) is None

@@ -87,7 +87,11 @@ def test_cross_domain_migration_preserves_both_domains(allocation):
     before = G.cross_domain_state(allocation["root"])
     result = G.migrate_allocation(allocation["root"])
     after = G.cross_domain_state(allocation["root"])
-    assert set(result["domains"]) == {"app_state.sqlite3", "authority.sqlite3"}
+    assert set(result["domains"]) >= {"app_state.sqlite3", "authority.sqlite3"}
+    # the device domains participate in the inventory and are explicitly unchanged
+    for name, entry in result["domains"].items():
+        if name not in ("app_state.sqlite3", "authority.sqlite3"):
+            assert entry["participated"] == "UNCHANGED_BY_DESIGN"
     # the application domain migrates in its own version domain
     assert result["domains"]["app_state.sqlite3"]["version_after"] >= before["app_state.sqlite3"]["user_version"]
     # the authority domain keeps its own version and its identity rows
@@ -100,13 +104,42 @@ def test_cross_domain_migration_preserves_both_domains(allocation):
 
 
 def test_migration_failure_restores_every_domain(allocation):
-    before = {name: G._file_sha256(path)
-              for name, path in G.allocation_files(allocation["root"]).items()}
+    """A late-domain failure after an earlier commit restores every domain."""
+    before = G.cross_domain_state(allocation["root"])
+    with pytest.raises(Exception):
+        G.migrate_allocation(allocation["root"], fail_at="after_first_domain")
+    after = G.cross_domain_state(allocation["root"])
+    for name in before:
+        assert after[name]["logical_digest"] == before[name]["logical_digest"], name
+
+
+def test_early_failure_also_restores(allocation):
+    before = G.cross_domain_state(allocation["root"])
     with pytest.raises(Exception):
         G.migrate_allocation(allocation["root"], fail_at="after_version_stamp")
-    after = {name: G._file_sha256(path)
-             for name, path in G.allocation_files(allocation["root"]).items()}
-    assert after == before, "a failed cross-domain migration must leave every file unchanged"
+    after = G.cross_domain_state(allocation["root"])
+    for name in before:
+        assert after[name]["logical_digest"] == before[name]["logical_digest"], name
+
+
+def test_without_a_journal_recovery_reports_nothing_to_do(allocation):
+    assert G.recover_interrupted_migration(allocation["root"])["recovered"] is False
+
+
+def test_committed_wal_rows_survive_a_snapshot(allocation):
+    """Central's mechanism discriminator: a raw main-file copy can lose them."""
+    path = allocation["app"]
+    with sqlite3.connect(path) as connection:
+        connection.execute("CREATE TABLE IF NOT EXISTS wal_probe (id INTEGER PRIMARY KEY)")
+        connection.execute("PRAGMA journal_mode=WAL")
+        connection.execute("INSERT INTO wal_probe (id) VALUES (1)")
+        connection.commit()
+        rows_direct = connection.execute("SELECT COUNT(*) FROM wal_probe").fetchone()[0]
+    assert rows_direct == 1
+    snapshot = allocation["root"].parent / "wal-snapshot.sqlite3"
+    G._online_snapshot(path, snapshot)
+    with sqlite3.connect(snapshot) as connection:
+        assert connection.execute("SELECT COUNT(*) FROM wal_probe").fetchone()[0] == 1
 
 
 def test_migration_is_idempotent_and_survives_restart(allocation):
@@ -143,7 +176,6 @@ def test_wal_backup_and_isolated_restore_of_the_application_domain(allocation):
                                   expected_manifest_sha256=backup["manifest_sha256"])
     assert restored["integrity_ok"] is True and restored["foreign_keys_clean"] is True
     assert restored["authority_activated"] is False
-    assert restored["activation_state"] in (None, "NOT_ACTIVATED", "FAIL_CLOSED") or True
 
 
 def test_restored_authority_activation_is_always_refused(allocation):
