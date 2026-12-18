@@ -174,7 +174,12 @@ def revoke_membership(membership_id: str, reason: str = "revoked",
 @router.post("/devices")
 def register_device(payload: DeviceIn,
                     actor: VerifiedActor = Depends(require("device:manage", farm="*"))) -> dict:
-    device_id, token = authority().register_device(actor, label=payload.label)
+    try:
+        device_id, token = authority().register_device(actor, label=payload.label)
+    except IdentityError as exc:
+        # fail closed: no device credential is issuable from the application while
+        # the authority is unbound from the F02/F04 lifecycle
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
     # the plaintext device token is returned exactly once and never stored
     return {"device_id": device_id, "device_token": token, "domain": "device"}
 

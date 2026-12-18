@@ -360,7 +360,7 @@ def test_d03_delivery_on_cancel_is_not_a_confirmed_delivery(tmp_path):
 
 @pytest.mark.parametrize("delivered", (float("nan"), float("inf")), ids=("nan", "infinity"))
 def test_d03_nonfinite_delivery_http_is_controlled_422(tmp_path, monkeypatch, delivered):
-    from fastapi.testclient import TestClient
+    from tests.g01_test_support import authenticated_client as TestClient  # GC-S06: real session, private allocation
     import api.app as app
     from test_m3_d_pump_simulation import _confirm, _good_confirm_evidence
 

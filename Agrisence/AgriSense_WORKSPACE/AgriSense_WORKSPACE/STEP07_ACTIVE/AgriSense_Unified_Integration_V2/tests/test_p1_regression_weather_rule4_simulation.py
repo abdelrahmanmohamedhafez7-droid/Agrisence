@@ -12,8 +12,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
-from fastapi.testclient import TestClient
-
+from tests.g01_test_support import authenticated_client as TestClient  # GC-S06: real session, private allocation
 from rules.common import Reading
 from rules.rule4_dynamic import greenhouse_irrigation_decision
 import api.app as api_module

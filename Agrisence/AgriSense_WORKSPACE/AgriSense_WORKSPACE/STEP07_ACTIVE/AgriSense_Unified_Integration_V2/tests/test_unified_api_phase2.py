@@ -5,7 +5,7 @@ import subprocess
 import sys
 from collections import Counter
 from fastapi.routing import APIRoute
-from fastapi.testclient import TestClient
+from tests.g01_test_support import authenticated_client as TestClient  # GC-S06: real session, private allocation
 from api.app import app
 
 

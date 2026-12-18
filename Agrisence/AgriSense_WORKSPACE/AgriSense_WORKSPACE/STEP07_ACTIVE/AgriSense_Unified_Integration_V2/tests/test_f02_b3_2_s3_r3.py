@@ -98,7 +98,7 @@ def test_trusted_timezone_unreadable_and_unexpected_are_distinguished(tmp_path,m
 
 def test_invalid_timezone_blocks_actual_workflow_and_pump_without_mutation(tmp_path,monkeypatch):
     from datetime import datetime,timezone
-    from fastapi.testclient import TestClient
+    from tests.g01_test_support import authenticated_client as TestClient  # GC-S06: real session, private allocation
     import api.app as app
     from services.persistence import GreenhouseStore,TrustedTimezoneUnavailable
     from services.pump_simulation import PumpSimulation

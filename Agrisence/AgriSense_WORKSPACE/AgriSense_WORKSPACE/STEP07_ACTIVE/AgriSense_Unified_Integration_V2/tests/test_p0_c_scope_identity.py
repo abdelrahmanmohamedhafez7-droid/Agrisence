@@ -45,8 +45,7 @@ def _scope_buffers(api_module):
 
 def test_readings_buffer_is_scoped_by_farm_and_plot(tmp_path, monkeypatch):
     import api.app as api_module
-    from fastapi.testclient import TestClient
-
+    from tests.g01_test_support import authenticated_client as TestClient  # GC-S06: real session, private allocation
     _fake_predictor(api_module, monkeypatch)
     client = TestClient(api_module.app)
     api_module.buffer.clear()

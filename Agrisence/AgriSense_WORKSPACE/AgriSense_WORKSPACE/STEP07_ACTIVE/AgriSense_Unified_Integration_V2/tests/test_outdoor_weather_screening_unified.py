@@ -1,7 +1,7 @@
 """Outdoor stress screening is explicitly separate from crop suitability certification."""
 from datetime import datetime, timezone
 import pytest
-from fastapi.testclient import TestClient
+from tests.g01_test_support import authenticated_client as TestClient  # GC-S06: real session, private allocation
 from api.app import app
 from services.outdoor_weather_screening import screen_outdoor_weather
 

@@ -5,8 +5,7 @@ import shutil
 from pathlib import Path
 
 import pytest
-from fastapi.testclient import TestClient
-
+from tests.g01_test_support import authenticated_client as TestClient  # GC-S06: real session, private allocation
 from api.app import app
 from services import core_component_registry as core
 

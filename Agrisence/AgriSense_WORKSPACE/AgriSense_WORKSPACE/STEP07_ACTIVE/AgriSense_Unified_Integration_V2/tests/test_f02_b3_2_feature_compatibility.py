@@ -3,8 +3,7 @@ from datetime import datetime, timedelta, timezone
 from dataclasses import replace
 
 import pytest
-from fastapi.testclient import TestClient
-
+from tests.g01_test_support import authenticated_client as TestClient  # GC-S06: real session, private allocation
 from iot.f02_registry import _scope_key
 from iot.sensor_math_reference import SourceEvidence, ProfileIdentity, source_result, Quantity
 from iot.f02_measurement_context import SimulationEvidence

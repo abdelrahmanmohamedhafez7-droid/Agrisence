@@ -15,8 +15,7 @@ than the internal `_result(WorkflowRequest(...))` helper only. They lock in:
 import json
 from datetime import datetime, timezone, timedelta
 
-from fastapi.testclient import TestClient
-
+from tests.g01_test_support import authenticated_client as TestClient  # GC-S06: real session, private allocation
 import api.app as api_module
 from api.app import app
 from services.persistence import GreenhouseStore

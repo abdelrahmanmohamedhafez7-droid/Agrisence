@@ -33,6 +33,7 @@ from __future__ import annotations
 from fastapi import HTTPException
 from starlette.responses import JSONResponse
 
+from services.g01 import resource_scope
 from services.g01.api_scope import authority
 from services.g01.identity import AuthenticationFailed, AuthorizationDenied
 
@@ -42,6 +43,10 @@ HUMAN_RESOURCE_SCOPED = "HUMAN_RESOURCE_SCOPED"
 DEVICE_AUTHORITY = "DEVICE_AUTHORITY"
 TRUSTED_INTERNAL_ENFORCED = "TRUSTED_INTERNAL_ENFORCED"
 HUMAN_PERMISSION_ENFORCED = "HUMAN_PERMISSION_ENFORCED"
+
+#: Sentinel meaning "the permission is checked unscoped here; the handler binds
+#: the check to the farm/plot scope stored on the actual resource".
+ANY_SCOPE = None
 
 #: ``(method, template) -> (permission, farm scope)`` for permission-enforced routes
 REQUIRED_PERMISSION: dict[tuple[str, str], tuple[str, str]] = {}
@@ -192,6 +197,33 @@ for _method, _template in (
     _enforce(_method, _template, "pump:simulate", "operational simulation mutation")
 
 
+# GC-S06 §2: resource routes. Reads with a mandatory (farm, plot) query scope are
+# enforced by the middleware against membership; writes check the permission
+# unscoped here and bind it to the resource scope inside the handler.
+for _template in ("/api/v1/vent-simulation/state",
+                  "/api/v1/vent-simulation/operations/{operation_id}",
+                  "/api/v1/vent-simulation/overrides",
+                  "/api/v1/vent-simulation/overrides/{override_id}",
+                  "/api/v1/pump-simulation/accounting"):
+    POLICY[("GET", _template)] = (HUMAN_RESOURCE_SCOPED,
+                                  "resource read: farm/plot membership enforced")
+
+for _method, _template, _permission in (
+        ("POST", "/api/v1/vent-simulation/initialize", "vent:simulate"),
+        ("POST", "/api/v1/vent-simulation/evaluate", "vent:simulate"),
+        ("POST", "/api/v1/vent-simulation/operations", "vent:simulate"),
+        ("POST", "/api/v1/vent-simulation/operations/{operation_id}/transitions", "vent:simulate"),
+        ("POST", "/api/v1/vent-simulation/operations/{operation_id}/safety", "vent:simulate"),
+        ("POST", "/api/v1/vent-simulation/overrides", "vent:simulate"),
+        ("POST", "/api/v1/vent-simulation/overrides/{override_id}/release", "vent:simulate"),
+        ("POST", "/api/v1/pump-simulation/operations", "pump:simulate"),
+        ("POST", "/api/v1/pump-simulation/operations/{operation_id}/transitions",
+         "pump:simulate")):
+    REQUIRED_PERMISSION[(_method, _template)] = (_permission, ANY_SCOPE)
+    POLICY[(_method, _template)] = (HUMAN_PERMISSION_ENFORCED,
+                                    "resource mutation: scope bound in the handler")
+
+
 def classify(method: str, template: str) -> tuple[str, str] | None:
     return POLICY.get((method, template))
 
@@ -266,7 +298,10 @@ class RouteEnforcer:
         if kind == HUMAN_PERMISSION_ENFORCED:
             permission, farm = REQUIRED_PERMISSION[(scope["method"], template)]
             try:
-                authority().require(actor, permission, farm=farm)
+                if farm is ANY_SCOPE:
+                    authority().require_any(actor, permission)
+                else:
+                    authority().require(actor, permission, farm=farm)
             except AuthorizationDenied as exc:
                 return await refuse({"detail": str(exc)}, 403)
         if kind == HUMAN_RESOURCE_SCOPED:
@@ -280,7 +315,11 @@ class RouteEnforcer:
                 authority().require(actor, "inventory:read", farm=farm, plot=plot)
             except AuthorizationDenied as exc:
                 return await refuse({"detail": str(exc)}, 403)
-        return await self.app(scope, receive, send)
+        token = resource_scope.set_current_actor(actor)
+        try:
+            return await self.app(scope, receive, send)
+        finally:
+            resource_scope.reset_current_actor(token)
 
 
 _APP_HOLDER: dict = {}
@@ -330,11 +369,20 @@ def coverage_report(app) -> dict:
                                "class": entry[0] if entry else None})
             if entry is None:
                 unclassified.append({"method": method, "path": template})
+    # Policy entries that are not bound to any registered (method, path) pair are
+    # reported separately: a stale entry must never inflate the census.
+    registered_keys = {(item["method"], item["path"]) for item in registered}
+    unbound = sorted(f"{m} {t}" for (m, t) in POLICY if (m, t) not in registered_keys)
     by_class: dict[str, int] = {}
     for item in registered:
         by_class[item["class"] or "UNCLASSIFIED"] = \
             by_class.get(item["class"] or "UNCLASSIFIED", 0) + 1
     return {"registered": len(registered), "by_class": by_class,
+            "policy_entries": len(POLICY), "unbound_policy_entries": unbound,
+            "resource_scoped": sum(1 for item in registered
+                                   if item["class"] == HUMAN_RESOURCE_SCOPED),
+            "permission_enforced": sum(1 for item in registered
+                                       if item["class"] == HUMAN_PERMISSION_ENFORCED),
             "unclassified": unclassified,
             "unclassified_count": len(unclassified),
             "ok": not unclassified, "routes": registered}

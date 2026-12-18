@@ -17,8 +17,7 @@ import json
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
-from fastapi.testclient import TestClient
-
+from tests.g01_test_support import authenticated_client as TestClient  # GC-S06: real session, private allocation
 from rules.rule2_comprehensive import evaluate_crops
 
 BASE = Path(__file__).resolve().parents[1]

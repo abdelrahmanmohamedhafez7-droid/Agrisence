@@ -3,8 +3,7 @@ import math
 from datetime import datetime, timezone, timedelta
 
 import pytest
-from fastapi.testclient import TestClient
-
+from tests.g01_test_support import authenticated_client as TestClient  # GC-S06: real session, private allocation
 import api.app as api_module
 from api.app import app
 from services.weather_provider import weather_scoring_eligible, resolve_weather

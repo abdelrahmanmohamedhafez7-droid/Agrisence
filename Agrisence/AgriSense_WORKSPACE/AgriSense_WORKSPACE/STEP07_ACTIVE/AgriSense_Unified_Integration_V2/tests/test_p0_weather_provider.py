@@ -183,7 +183,7 @@ def test_request_without_hourly_does_not_fabricate_forecast():
 def test_stale_weather_is_not_screened_and_does_not_reach_advisory_ordering():
     import json
     from datetime import datetime, timezone, timedelta
-    from fastapi.testclient import TestClient
+    from tests.g01_test_support import authenticated_client as TestClient  # GC-S06: real session, private allocation
     from api.app import app
 
     c = TestClient(app)

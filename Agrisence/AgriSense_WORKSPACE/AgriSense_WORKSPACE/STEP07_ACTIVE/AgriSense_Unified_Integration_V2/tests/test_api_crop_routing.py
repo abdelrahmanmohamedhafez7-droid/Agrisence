@@ -1,9 +1,7 @@
 from datetime import datetime, timedelta, timezone
 
 import numpy as np
-from fastapi.testclient import TestClient
-
-
+from tests.g01_test_support import authenticated_client as TestClient  # GC-S06: real session, private allocation
 def _six_readings(client):
     start = datetime.now(timezone.utc) - timedelta(minutes=25)
     for index in range(6):

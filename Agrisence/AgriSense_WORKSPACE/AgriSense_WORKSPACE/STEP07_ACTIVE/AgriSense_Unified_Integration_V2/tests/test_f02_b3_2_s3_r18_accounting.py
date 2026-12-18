@@ -119,7 +119,7 @@ def test_selected_malformed_persisted_accounting_value_is_controlled_and_not_wri
 
 def test_malformed_confirmed_delivery_direct_http_workflow_fails_closed_and_mutation_recreates(tmp_path,monkeypatch):
     from datetime import datetime,timezone,timedelta
-    from fastapi.testclient import TestClient
+    from tests.g01_test_support import authenticated_client as TestClient  # GC-S06: real session, private allocation
     import api.app as app
     from api.unified_workflow import _independent_rule4
     from test_f02_b3_2_s3_r16_numerical import history,set_limit,request

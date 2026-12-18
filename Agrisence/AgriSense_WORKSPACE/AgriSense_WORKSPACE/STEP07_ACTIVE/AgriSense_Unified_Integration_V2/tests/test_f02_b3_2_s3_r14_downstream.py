@@ -25,7 +25,7 @@ def test_actual_pump_transaction_rejects_blocked_recommendation_without_records(
 @pytest.mark.parametrize('which',['dose','runtime'])
 def test_actual_workflow_http_reports_block_without_recommendation_or_write(tmp_path,monkeypatch,which):
     import api.app as app
-    from fastapi.testclient import TestClient
+    from tests.g01_test_support import authenticated_client as TestClient  # GC-S06: real session, private allocation
     from services.persistence import GreenhouseStore
     from test_f02_b3_2_s3_r2 import dump
     store=GreenhouseStore(tmp_path/'db');monkeypatch.setattr(app,'store',store);now=datetime.now(timezone.utc);before=dump(store)

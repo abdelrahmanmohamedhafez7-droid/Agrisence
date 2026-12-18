@@ -83,7 +83,7 @@ def test_water_source_semantics_independent_oracle(root,field,category,consumer,
 def test_inner_unexpected_errors_are_internal_sanitized_and_read_only(tmp_path,monkeypatch,seam,simulation,error_type,endpoint):
     import json
     from datetime import datetime, timezone
-    from fastapi.testclient import TestClient
+    from tests.g01_test_support import authenticated_client as TestClient  # GC-S06: real session, private allocation
     import api.app as api_module
     import api.unified_workflow as workflow
     from test_m3_d_safety_contracts import _mk_block, _tank

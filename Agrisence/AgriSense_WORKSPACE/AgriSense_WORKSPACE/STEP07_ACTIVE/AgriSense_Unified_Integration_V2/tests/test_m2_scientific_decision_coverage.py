@@ -11,8 +11,7 @@ specific, source-backed reason and the precise missing evidence.
 from datetime import datetime, timedelta, timezone
 
 import api.app as api_module
-from fastapi.testclient import TestClient
-
+from tests.g01_test_support import authenticated_client as TestClient  # GC-S06: real session, private allocation
 from services.preplanting_service import evaluate_preplanting
 from services.greenhouse_structural_context import (
     greenhouse_outdoor_heat_context,

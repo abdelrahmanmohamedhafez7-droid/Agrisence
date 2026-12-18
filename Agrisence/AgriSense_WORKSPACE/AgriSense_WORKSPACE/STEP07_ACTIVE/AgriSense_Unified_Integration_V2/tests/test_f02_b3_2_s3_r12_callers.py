@@ -5,7 +5,7 @@ import pytest
 
 def test_workflow_explicit_absent_component_cannot_override_top_scope(tmp_path,monkeypatch):
     import api.app as app
-    from fastapi.testclient import TestClient
+    from tests.g01_test_support import authenticated_client as TestClient  # GC-S06: real session, private allocation
     from services.persistence import GreenhouseStore
     from services.pump_simulation import resource_key
     from test_m3_d_safety_contracts import _mk_block,_tank

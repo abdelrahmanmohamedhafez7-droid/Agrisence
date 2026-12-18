@@ -51,7 +51,7 @@ ROLE_OPERATOR = "OPERATOR"
 ROLE_VIEWER = "VIEWER"
 ROLES = (ROLE_OWNER, ROLE_OPERATOR, ROLE_VIEWER)
 
-SCHEMA_VERSION = 4
+SCHEMA_VERSION = 5
 
 # Deny-by-default matrix: a permission not listed for a role is refused.
 PERMISSION_MATRIX: dict[str, frozenset] = {
@@ -60,6 +60,7 @@ PERMISSION_MATRIX: dict[str, frozenset] = {
     "irrigation:read": frozenset({ROLE_OWNER, ROLE_OPERATOR, ROLE_VIEWER}),
     "irrigation:write": frozenset({ROLE_OWNER, ROLE_OPERATOR}),
     "pump:simulate": frozenset({ROLE_OWNER, ROLE_OPERATOR}),
+    "vent:simulate": frozenset({ROLE_OWNER, ROLE_OPERATOR}),
     "assets:write": frozenset({ROLE_OWNER, ROLE_OPERATOR}),
     "membership:manage": frozenset({ROLE_OWNER}),
     "identity:enroll": frozenset({ROLE_OWNER}),
@@ -71,6 +72,15 @@ SCRYPT_N = 2 ** 14
 SCRYPT_R = 8
 SCRYPT_P = 1
 SESSION_TTL_SECONDS = 8 * 60 * 60
+
+#: Bounded local login-abuse policy. Small, durable and deliberately blunt: an
+#: attacker cannot buy unlimited guesses, and a legitimate user recovers from a
+#: temporary restriction without an operator.
+LOGIN_FAILURE_LIMIT = 5
+LOGIN_FAILURE_WINDOW_SECONDS = 15 * 60
+LOGIN_LOCK_SECONDS = 5 * 60
+#: One message for every authentication outcome so responses never enumerate users.
+LOGIN_FAILURE_MESSAGE = "credentials do not verify"
 
 
 class IdentityError(RuntimeError):
@@ -239,6 +249,9 @@ class G01Authority:
                 prev_hash TEXT NOT NULL, entry_hash TEXT NOT NULL)""")
             connection.execute("CREATE INDEX IF NOT EXISTS idx_g01_sessions_token "
                               "ON g01_sessions(token_digest)")
+            connection.execute("""CREATE TABLE IF NOT EXISTS g01_login_attempts (
+                username TEXT PRIMARY KEY, failures INTEGER NOT NULL,
+                first_failure_at INTEGER NOT NULL, locked_until INTEGER)""")
             connection.execute("""CREATE TABLE IF NOT EXISTS g01_audit_seal (
                 id INTEGER PRIMARY KEY CHECK (id = 1),
                 entry_count INTEGER NOT NULL, head_hash TEXT NOT NULL,
@@ -347,7 +360,16 @@ class G01Authority:
             raise IdentityError("no bootstrap token configured; enrollment is closed")
         if not hmac.compare_digest(authority_token, expected):
             raise IdentityError("bootstrap token does not verify")
-        with self._connect() as connection:
+        self._ensure_schema()
+        self._operation_seq += 1
+        with self._opener.managed_connection(
+                self.db_path,
+                operation_id=f"authority-bootstrap-{self._operation_seq:04d}",
+                isolation_level=None, commit_on_success=False) as connection:
+            connection.row_factory = sqlite3.Row
+            # single-use is enforced inside the write transaction, so two
+            # concurrent bootstraps cannot both observe an empty table
+            connection.execute("BEGIN IMMEDIATE")
             if connection.execute("SELECT 1 FROM g01_users LIMIT 1").fetchone():
                 raise IdentityError("owner already exists; bootstrap is single-use")
             user_id = "usr-" + secrets.token_hex(8)
@@ -365,6 +387,7 @@ class G01Authority:
                  self._now(), "bootstrap"))
             self._append_audit(connection, actor=None, action="identity.bootstrap_owner",
                               target=user_id, outcome="allowed", detail=username)
+            connection.execute("COMMIT")
         return user_id
 
     def enroll_user(self, actor: VerifiedActor, *, username: str, password: str,
@@ -399,10 +422,19 @@ class G01Authority:
         deployment explicitly re-enables it for host qualification. It never
         constitutes device authentication while the binding is incomplete.
         """
-        if os.environ.get("AGRISENCE_G01_UNQUALIFIED_DEVICE_ISSUER") != "enabled":
-            raise IdentityError(
-                "G01_DEVICE_AUTHORITY_UNBOUND: the alternate device credential issuer "
-                "is disabled; device identity must come from the F02/F04 lifecycle")
+        raise IdentityError(
+            "G01_DEVICE_AUTHORITY_UNBOUND: no device credential may be issued here; "
+            "device identity must come from the F02/F04 lifecycle")
+
+    def issue_unqualified_device_for_qualification(self, actor: VerifiedActor, *,
+                                                   label: str) -> tuple[str, str]:
+        """TEST-ONLY negative-control factory. Never reachable from the application.
+
+        It exists so a host-only test can prove that a credential minted outside
+        the F02/F04 lifecycle is *not* accepted as device authority. It is not
+        bound to any environment switch, so no deployment configuration can
+        reopen the alternate issuer.
+        """
         token = issue_token()
         device_id = "dev-" + secrets.token_hex(8)
         with self.protected_operation(actor, "device:manage", farm="*") as (
@@ -427,21 +459,78 @@ class G01Authority:
 
     # -- authentication (D03) --------------------------------------------- #
     def authenticate(self, username: str, password: str) -> str:
-        """Verify credentials and open a server-side session. Returns the token."""
-        with self._connect() as connection:
+        """Verify credentials and open a server-side session. Returns the token.
+
+        Login abuse is bounded durably and atomically: the failure counter, the
+        lock and the session are decided inside one ``BEGIN IMMEDIATE``
+        transaction, so concurrent attempts cannot slip past the limit and a
+        restart preserves a temporary restriction. Every failure — unknown user,
+        wrong password, active restriction — returns the same message.
+        """
+        key = (username or "").strip().lower()
+        now = self._now()
+        self._ensure_schema()
+        self._operation_seq += 1
+        with self._opener.managed_connection(
+                self.db_path,
+                operation_id=f"authority-login-{self._operation_seq:04d}",
+                isolation_level=None, commit_on_success=False) as connection:
+            connection.row_factory = sqlite3.Row
+            connection.execute("BEGIN IMMEDIATE")
+            attempt = connection.execute(
+                "SELECT failures, first_failure_at, locked_until FROM g01_login_attempts "
+                "WHERE username = ?", (key,)).fetchone()
+            locked_until = attempt["locked_until"] if attempt else None
+            if locked_until is not None and locked_until <= now:
+                # a temporary restriction expires on its own; recoverable
+                connection.execute("DELETE FROM g01_login_attempts WHERE username = ?",
+                                   (key,))
+                attempt, locked_until = None, None
+            if locked_until is not None:
+                connection.execute("COMMIT")
+                verify_password(password, hash_password("placeholder-password-value"))
+                raise AuthenticationFailed(LOGIN_FAILURE_MESSAGE)
+
             row = connection.execute(
                 "SELECT u.user_id, u.deactivated_at, c.verifier FROM g01_users u "
                 "LEFT JOIN g01_human_credentials c ON c.user_id = u.user_id "
                 "WHERE u.username = ?", (username,)).fetchone()
-            if row is None or row["verifier"] is None or row["deactivated_at"] is not None:
+            verified = False
+            if row is not None and row["verifier"] is not None \
+                    and row["deactivated_at"] is None:
+                verified = verify_password(password, row["verifier"])
+            if not verified:
                 # constant work whether or not the user exists
-                verify_password(password, hash_password("placeholder-password-value"))
-                raise AuthenticationFailed("credentials do not verify")
-            if not verify_password(password, row["verifier"]):
-                raise AuthenticationFailed("credentials do not verify")
+                if row is None or row["verifier"] is None:
+                    verify_password(password, hash_password("placeholder-password-value"))
+                failures = (attempt["failures"] if attempt else 0) + 1
+                window_start = (attempt["first_failure_at"] if attempt else now)
+                if failures >= LOGIN_FAILURE_LIMIT:
+                    connection.execute(
+                        "INSERT INTO g01_login_attempts "
+                        "(username, failures, first_failure_at, locked_until) "
+                        "VALUES (?,?,?,?) ON CONFLICT(username) DO UPDATE SET "
+                        "failures=excluded.failures, first_failure_at=excluded.first_failure_at, "
+                        "locked_until=excluded.locked_until",
+                        (key, failures, window_start, now + LOGIN_LOCK_SECONDS))
+                    connection.execute("COMMIT")
+                    self._record_login_failure(key)
+                    raise AuthenticationFailed(LOGIN_FAILURE_MESSAGE)
+                if now - window_start > LOGIN_FAILURE_WINDOW_SECONDS:
+                    failures, window_start = 1, now
+                connection.execute(
+                    "INSERT INTO g01_login_attempts "
+                    "(username, failures, first_failure_at, locked_until) "
+                    "VALUES (?,?,?,NULL) ON CONFLICT(username) DO UPDATE SET "
+                    "failures=excluded.failures, first_failure_at=excluded.first_failure_at",
+                    (key, failures, window_start))
+                connection.execute("COMMIT")
+                self._record_login_failure(key)
+                raise AuthenticationFailed(LOGIN_FAILURE_MESSAGE)
+
             token = issue_token()
             session_id = "ses-" + secrets.token_hex(12)
-            now = self._now()
+            connection.execute("DELETE FROM g01_login_attempts WHERE username = ?", (key,))
             connection.execute(
                 "INSERT INTO g01_sessions (session_id, user_id, token_digest, issued_at, "
                 "expires_at) VALUES (?,?,?,?,?)",
@@ -450,7 +539,18 @@ class G01Authority:
             self._append_audit(connection, actor=None, action="identity.authenticate",
                               target=row["user_id"], outcome="allowed",
                               detail=session_id)
+            connection.execute("COMMIT")
         return token
+
+    def _record_login_failure(self, key: str) -> None:
+        """Audit a refusal outside the transaction that recorded the counter."""
+        try:
+            with self._connect() as connection:
+                self._append_audit(connection, actor=None,
+                                   action="identity.authenticate", target=key,
+                                   outcome="refused", detail="bounded-failure")
+        except Exception:          # auditing must never change the refusal
+            pass
 
     def resolve_session(self, token: str) -> VerifiedActor:
         """Resolve a bearer token to a verified actor, or refuse."""
@@ -609,6 +709,29 @@ class G01Authority:
         except AuthorizationDenied as exc:
             self._record_denial(actor, permission, farm, plot, str(exc))
             raise
+
+    def require_any(self, actor: VerifiedActor, permission: str) -> VerifiedActor:
+        """Permission held in *at least one* membership scope.
+
+        Used only by the route middleware for operations whose real scope is a
+        resource that is resolved later: the middleware proves the principal
+        holds the permission somewhere and the handler binds it to the actual
+        farm/plot. It never substitutes for the scoped check.
+        """
+        with self._connect() as connection:
+            fresh = self._authoritative_actor(connection, actor)
+            allowed_roles = PERMISSION_MATRIX.get(permission)
+            if allowed_roles is None:
+                raise AuthorizationDenied(
+                    f"unknown permission (deny by default): {permission}")
+            held = {role for (_farm, _plot, role) in fresh.memberships}
+            if not (held & set(allowed_roles)):
+                raise AuthorizationDenied(
+                    f"no membership of this principal grants {permission}")
+            self._append_audit(connection, actor=fresh,
+                               action=f"authorize:{permission}", target="any-scope",
+                               outcome="allowed")
+            return fresh
 
     @contextmanager
     def _admitted_transaction(self, actor: VerifiedActor):

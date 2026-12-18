@@ -18,7 +18,7 @@ def _run_order(order: str):
 import sys, io, math
 from datetime import datetime, timezone, timedelta
 from PIL import Image
-from fastapi.testclient import TestClient
+from tests.g01_test_support import authenticated_client as TestClient  # GC-S06: real session, private allocation
 from api.app import app
 
 print('IMPORTED {order}')

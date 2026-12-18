@@ -14,8 +14,7 @@ from datetime import timedelta
 from types import SimpleNamespace
 
 import pytest
-from fastapi.testclient import TestClient
-
+from tests.g01_test_support import authenticated_client as TestClient  # GC-S06: real session, private allocation
 import api.app as api_module
 from services.persistence import GreenhouseStore
 from services.vent_simulation import VentSimulation

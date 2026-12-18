@@ -164,7 +164,7 @@ def test_normal_operation_exact_reservation_bounds(tmp_path):
 @pytest.mark.parametrize('route',['workflow','pump'])
 def test_actual_http_limits_reject_binary_overshoot_without_writes(tmp_path,monkeypatch,route):
     import api.app as app
-    from fastapi.testclient import TestClient
+    from tests.g01_test_support import authenticated_client as TestClient  # GC-S06: real session, private allocation
     from services.persistence import GreenhouseStore
     from services.pump_simulation import PumpSimulation
     from test_m3_d_api_integration import _create_body

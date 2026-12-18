@@ -2,8 +2,7 @@
 from copy import deepcopy
 
 import pytest
-from fastapi.testclient import TestClient
-
+from tests.g01_test_support import authenticated_client as TestClient  # GC-S06: real session, private allocation
 from rules.rule2_crop_suitability import assess_crop
 from services.preplanting_service import evaluate_preplanting
 from api.app import app

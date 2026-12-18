@@ -8,7 +8,7 @@ import io
 
 import pytest
 from fastapi import HTTPException
-from fastapi.testclient import TestClient
+from tests.g01_test_support import authenticated_client as TestClient  # GC-S06: real session, private allocation
 from PIL import Image
 
 from iot.f02_measurement_context import SimulationEvidence

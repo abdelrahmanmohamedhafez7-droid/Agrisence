@@ -365,7 +365,7 @@ def test_unexpected_irrigation_value_error_is_not_relabelled_as_absence(tmp_path
 def test_preplanting_journeys_do_not_call_independent_irrigation_or_vent(tmp_path,monkeypatch,environment,scenario):
     import api.app as api_module
     import api.unified_workflow as workflow
-    from fastapi.testclient import TestClient
+    from tests.g01_test_support import authenticated_client as TestClient  # GC-S06: real session, private allocation
     from services.persistence import GreenhouseStore
     from test_six_journey_contracts import _req
     monkeypatch.setattr(api_module,'store',GreenhouseStore(tmp_path/'journey.sqlite'))

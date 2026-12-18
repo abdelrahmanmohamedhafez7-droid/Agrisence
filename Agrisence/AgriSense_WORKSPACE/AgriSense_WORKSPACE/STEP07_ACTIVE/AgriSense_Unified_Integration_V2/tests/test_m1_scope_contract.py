@@ -4,8 +4,7 @@ from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
 import pytest
-from fastapi.testclient import TestClient
-
+from tests.g01_test_support import authenticated_client as TestClient  # GC-S06: real session, private allocation
 import api.app as api_module
 import api.unified_workflow as workflow_module
 from api.app import app

@@ -36,6 +36,7 @@ from data_collection.data_buffer import DataBuffer, ReadingIntervalRestarted
 from rules.backend_adapter import evaluate_request
 from services.profile_service import ProfileService
 from services.g01 import api_scope as g01_scope
+from services.g01 import resource_scope as _rs
 from services.g01 import route_policy as g01_route_policy
 from services.preplanting_service import evaluate_preplanting
 from rules.greenhouse_observations import OBSERVATION_BOUNDS, validate_observation_payload
@@ -848,6 +849,9 @@ def get_irrigation_state(crop: str, medium: str | None = None, moisture_method: 
     Future-dated selector values are rejected (rollover uses the trusted clock).
     """
     try:
+        # GC-S06 §2: an ambiguous (scope-less) read is refused rather than
+        # silently served from the legacy default buffer.
+        _rs.admit_scope("irrigation:read", farm, plot)
         for label, value in (("farm", farm), ("plot", plot)):
             if value is not None and (not isinstance(value, str) or not value.strip()):
                 raise ValueError(f"{label} must be a non-empty string when provided")
@@ -897,6 +901,7 @@ def create_pump_simulation_operation(item: CreatePumpOperationIn, request: Reque
     proposed values. Transactional, idempotent by event_id, isolated per
     (farm, plot) scope. Requires the software-only simulation double opt-in.
     """
+    _rs.admit_scope("pump:simulate", item.farm, item.plot)      # GC-S06 §2
     irrigation = {
         "medium": item.medium,
         "moisture_method": item.moisture_method,
@@ -957,6 +962,14 @@ def record_pump_simulation_transition(operation_id: str, item: TransitionPumpOpe
     context (double opt-in literals + resource/crop/medium/method/environment match).
     """
     try:
+        _record = pump_sim.get(operation_id, now=datetime.now(timezone.utc))
+    except PumpSimulationError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    _rs.admit_record("pump:simulate", _record,
+                     not_found=f"unknown operation {operation_id!r}")
+    _rs.require_declared_match(_record, item.farm, item.plot,
+                               not_found=f"unknown operation {operation_id!r}")
+    try:
         op = pump_sim.transition(
             operation_id,
             event_type=item.event_type,
@@ -992,8 +1005,18 @@ def record_pump_simulation_transition(operation_id: str, item: TransitionPumpOpe
 
 
 @app.get("/api/v1/pump-simulation/operations/{operation_id}", tags=["Pump Simulation"])
-def get_pump_simulation_operation(operation_id: str):
+def get_pump_simulation_operation(operation_id: str, farm: str | None = None,
+                                  plot: str | None = None):
     try:
+        _record = pump_sim.get(operation_id, now=datetime.now(timezone.utc))
+        # ownership comes from the stored record; a caller-supplied scope must
+        # match it and must itself be covered by membership
+        if farm is not None or plot is not None:
+            _rs.admit_scope("inventory:read", farm, plot)
+            _rs.require_declared_match(_record, farm, plot,
+                                       not_found=f"unknown operation {operation_id!r}")
+        _rs.admit_record("inventory:read", _record,
+                         not_found=f"unknown operation {operation_id!r}")
         return {"operation": pump_sim.get(operation_id, now=datetime.now(timezone.utc)),
                 "simulated": True, "physical_pump_command": False, "actuation_enabled": False}
     except TrustedTimezoneUnavailable as exc:
@@ -1007,6 +1030,9 @@ def get_pump_simulation_operation(operation_id: str):
 @app.get("/api/v1/pump-simulation/operations", tags=["Pump Simulation"])
 def list_pump_simulation_operations(resource_key_query: str | None = None, status: str | None = None):
     out = pump_sim.list_operations(resource_key=resource_key_query, status=status)
+    # GC-S06 §2: the record set is constrained before count/pagination, never
+    # filtered afterwards as a display concern.
+    out = _rs.filter_records(out)
     return {"operations": out, "count": len(out),
             "simulated": True, "physical_pump_command": False, "actuation_enabled": False}
 
@@ -1020,6 +1046,8 @@ def get_pump_simulation_accounting(farm: str | None = None, plot: str | None = N
     per plot). Crop/medium/method/environment deliberately do NOT participate
     in resource identity — they are descriptive metadata, not a reset boundary.
     """
+    if farm is None and plot is None and resource_key_query is not None:
+        _rs.admit_scope("inventory:read", None, None)   # global lane: owner only
     try:
         if resource_key_query is not None:
             # Optional explicit key must match any supplied scope.
@@ -1921,6 +1949,7 @@ def _vent_service_error(exc, *, operation_id=None, override_id=None):
 @app.post("/api/v1/vent-simulation/initialize", tags=["Vent Simulation"])
 def initialize_vent_simulation(item: InitializeVentIn):
     farm, plot = _scope_for(item, "initialize")
+    _rs.admit_scope("vent:simulate", farm, plot)          # GC-S06 §2
     try:
         out = vent_sim.initialize_state(
             farm=farm, plot=plot, window=item.window,
@@ -1944,6 +1973,7 @@ def initialize_vent_simulation(item: InitializeVentIn):
 def evaluate_vent_simulation(item: EvaluateVentIn, request: Request):
     _strict_safety_query(request, set())
     farm, plot = _scope_for(item, "evaluate")
+    _rs.admit_scope("vent:simulate", farm, plot)          # GC-S06 §2
     weather = _vent_weather_dict(item.weather_safety)
     wscope = weather["scope"]
     if (wscope["farm"] or "").lower() != farm.lower() or (wscope["plot"] or "").lower() != plot.lower():
@@ -1983,6 +2013,7 @@ def evaluate_vent_simulation(item: EvaluateVentIn, request: Request):
 @app.post("/api/v1/vent-simulation/operations", tags=["Vent Simulation"])
 def create_vent_simulation_operation(item: CreateVentOperationIn):
     farm, plot = _scope_for(item, "operations")
+    _rs.admit_scope("vent:simulate", farm, plot)          # GC-S06 §2
     weather = _vent_weather_dict(item.weather_safety)
     wscope = weather["scope"]
     if (wscope["farm"] or "").lower() != farm.lower() or (wscope["plot"] or "").lower() != plot.lower():
@@ -2018,6 +2049,7 @@ def create_vent_simulation_operation(item: CreateVentOperationIn):
 @app.post("/api/v1/vent-simulation/operations/{operation_id}/transitions", tags=["Vent Simulation"])
 def transition_vent_simulation_operation(operation_id: str, item: TransitionVentIn):
     farm, plot = _scope_for(item, "transitions")
+    _rs.admit_scope("vent:simulate", farm, plot)          # GC-S06 §2
     weather = _vent_weather_dict(item.weather_safety) if item.weather_safety is not None else None
     if weather is not None:
         wscope = weather["scope"]
@@ -2089,6 +2121,7 @@ def transition_vent_simulation_operation(operation_id: str, item: TransitionVent
 def observe_vent_operation_safety(operation_id: str, item: ObserveVentSafetyIn, request: Request):
     _strict_safety_query(request, set())
     farm, plot = _scope_for(item, "safety")
+    _rs.admit_scope("vent:simulate", farm, plot)          # GC-S06 §2
     weather = _vent_weather_dict(item.weather_safety)
     wscope = weather["scope"]
     if wscope["farm"].lower() != farm.lower() or wscope["plot"].lower() != plot.lower():
@@ -2161,6 +2194,7 @@ def get_vent_simulation_state(request: Request, farm: str | None = None, plot: s
 def activate_vent_override(item: ActivateOverrideIn):
     """Activate a persistent manual override (CP04A, simulation-only)."""
     farm, plot = _scope_for(item, "overrides")
+    _rs.admit_scope("vent:simulate", farm, plot)          # GC-S06 §2
     try:
         out = vent_sim.activate_override(
             farm=farm, plot=plot, window=item.window,
@@ -2184,6 +2218,7 @@ def activate_vent_override(item: ActivateOverrideIn):
           tags=["Vent Simulation"])
 def release_vent_override(override_id: str, item: ReleaseOverrideIn):
     """Release an active override — idempotent, version-checked (CP04A)."""
+    _rs.admit_scope("vent:simulate", item.farm, item.plot)     # GC-S06 §2
     try:
         out = vent_sim.release_override(
             override_id=override_id, event_id=item.event_id,

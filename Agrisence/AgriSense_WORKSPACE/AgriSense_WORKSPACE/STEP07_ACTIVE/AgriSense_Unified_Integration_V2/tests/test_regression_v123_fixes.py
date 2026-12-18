@@ -152,7 +152,7 @@ def test_soil_texture_is_explicitly_context_only_not_scored():
 
 
 def test_api_preplanting_ec_unit_conversion_and_partial_score_contract():
-    from fastapi.testclient import TestClient
+    from tests.g01_test_support import authenticated_client as TestClient  # GC-S06: real session, private allocation
     from api.app import app
     response = TestClient(app).post("/api/v1/pre-planting/evaluate", json={
         "environment": "greenhouse", "target_crop": "tomato",

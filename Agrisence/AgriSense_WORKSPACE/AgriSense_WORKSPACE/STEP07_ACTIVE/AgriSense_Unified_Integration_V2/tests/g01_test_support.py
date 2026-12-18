@@ -18,6 +18,7 @@ Properties of this helper:
 """
 from __future__ import annotations
 
+import contextlib
 import os
 import tempfile
 
@@ -34,6 +35,7 @@ def _allocate() -> dict:
     os.chmod(root, 0o700)
     db_path = os.path.join(root, "authority.sqlite")
     previous = os.environ.get("AGRISENCE_G01_DB")
+    previous_bootstrap = os.environ.get("AGRISENCE_G01_BOOTSTRAP_TOKEN")
     os.environ["AGRISENCE_G01_DB"] = db_path
     os.environ["AGRISENCE_G01_BOOTSTRAP_TOKEN"] = _BOOTSTRAP
     try:
@@ -46,14 +48,61 @@ def _allocate() -> dict:
         token = authority.authenticate(_USERNAME, _PASSWORD)
     finally:
         # the ambient environment is not left pointing at this allocation; the
-        # authority object is already bound to its own path
-        if previous is None:
-            os.environ.pop("AGRISENCE_G01_DB", None)
-        else:
-            os.environ["AGRISENCE_G01_DB"] = previous
+        # authority object is already bound to its own path. Every variable this
+        # helper touched is restored, including the bootstrap token (Central
+        # reproduced the S05 defect: the token was left set).
+        _restore_variable("AGRISENCE_G01_DB", previous)
+        _restore_variable("AGRISENCE_G01_BOOTSTRAP_TOKEN", previous_bootstrap)
     _state.update(root=root, db_path=db_path, token=token, authority=authority,
-                  previous=previous)
+                  previous=previous, previous_bootstrap=previous_bootstrap)
     return _state
+
+
+def _restore_variable(name: str, previous) -> None:
+    if previous is None:
+        os.environ.pop(name, None)
+    else:
+        os.environ[name] = previous
+
+
+def bootstrap_token_restored() -> bool:
+    """True when the allocation left no bootstrap token in the environment."""
+    return "AGRISENCE_G01_BOOTSTRAP_TOKEN" not in os.environ or \
+        os.environ.get("AGRISENCE_G01_BOOTSTRAP_TOKEN") == _state.get("previous_bootstrap")
+
+
+@contextlib.contextmanager
+def isolated_app_state():
+    """Point the application's persistence at a private disposable database.
+
+    The G01 authority allocation only covered the identity database; the
+    application store (pump/vent/irrigation records) still resolved to the
+    configured path. Resource-qualification suites need real nonempty records, so
+    they must not write into a configured or owner-owned database. Originals are
+    restored on exit.
+    """
+    import api.app as appmod
+    from services.persistence import GreenhouseStore
+    from services.pump_simulation import PumpSimulation
+    from services.vent_simulation import VentSimulation
+
+    root = tempfile.mkdtemp(prefix="g01-app-state-")
+    os.chmod(root, 0o700)
+    db_path = os.path.join(root, "app_state.sqlite3")
+    previous = (appmod.store, appmod.pump_sim, appmod.vent_sim,
+                os.environ.get("AGRISENSE_DB_PATH"))
+    store = GreenhouseStore(db_path, timezone=appmod._irrigation_tz)
+    appmod.store = store
+    appmod.pump_sim = PumpSimulation(store)
+    appmod.vent_sim = VentSimulation(store)
+    os.environ["AGRISENSE_DB_PATH"] = db_path
+    try:
+        yield {"root": root, "db_path": db_path}
+    finally:
+        appmod.store, appmod.pump_sim, appmod.vent_sim = previous[:3]
+        _restore_variable("AGRISENSE_DB_PATH", previous[3])
+        import shutil
+        shutil.rmtree(root, ignore_errors=True)
 
 
 def token() -> str:
@@ -102,9 +151,7 @@ def restore_environment() -> None:
     from services.g01 import api_scope
     if not _state:
         return
-    previous = _state.get("previous")
-    if previous is None:
-        os.environ.pop("AGRISENCE_G01_DB", None)
-    else:
-        os.environ["AGRISENCE_G01_DB"] = previous
+    _restore_variable("AGRISENCE_G01_DB", _state.get("previous"))
+    _restore_variable("AGRISENCE_G01_BOOTSTRAP_TOKEN",
+                      _state.get("previous_bootstrap"))
     api_scope.reset_authority()

@@ -43,8 +43,7 @@ from types import SimpleNamespace
 import pytest
 
 import api.app as api_module
-from fastapi.testclient import TestClient
-
+from tests.g01_test_support import authenticated_client as TestClient  # GC-S06: real session, private allocation
 from services.persistence import GreenhouseStore, PersistenceError
 from services.vent_simulation import VentSimulationError
 from services.vent_contracts import vent_resource_key

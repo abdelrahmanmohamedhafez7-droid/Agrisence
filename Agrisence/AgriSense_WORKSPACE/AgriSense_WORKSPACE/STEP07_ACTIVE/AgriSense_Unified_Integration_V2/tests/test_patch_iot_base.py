@@ -2,8 +2,7 @@
 from datetime import datetime, timedelta, timezone
 
 import pytest
-from fastapi.testclient import TestClient
-
+from tests.g01_test_support import authenticated_client as TestClient  # GC-S06: real session, private allocation
 from api.app import app
 from iot.adapters import DisabledESP32Adapter, HardwareNotCommissioned, SimulatedESP32Adapter
 from iot.contracts import TelemetryRejected, validate_telemetry

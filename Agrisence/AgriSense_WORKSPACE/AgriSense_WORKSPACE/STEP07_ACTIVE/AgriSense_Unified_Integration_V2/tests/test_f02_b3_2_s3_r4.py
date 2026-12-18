@@ -251,7 +251,7 @@ def test_missing_climate_model_preserves_independent_irrigation(cycle_env, monke
 
 @pytest.mark.parametrize('environment,scenario', [('open_field','plant_selected_crop'),('open_field','recommend_crop'),('greenhouse','plant_selected_crop'),('greenhouse','recommend_crop')])
 def test_preplant_journey_control_rejection_and_evaluation_are_durable_read_only(tmp_path,monkeypatch,environment,scenario):
-    from fastapi.testclient import TestClient
+    from tests.g01_test_support import authenticated_client as TestClient  # GC-S06: real session, private allocation
     import api.app as app
     from services.persistence import GreenhouseStore
     from test_f02_b3_2_s3_r2 import dump

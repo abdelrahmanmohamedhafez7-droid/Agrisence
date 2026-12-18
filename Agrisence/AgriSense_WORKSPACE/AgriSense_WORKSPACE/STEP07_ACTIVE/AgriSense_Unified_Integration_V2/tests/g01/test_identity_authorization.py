@@ -317,10 +317,11 @@ def test_d02_actor_claiming_memberships_it_does_not_have_is_refused(authority, o
         authority.require(inflated, "membership:manage", farm="*")
 
 
-def test_d02_cross_domain_actor_cannot_borrow_a_device_identity(authority, owner,
-                                                               monkeypatch):
-    monkeypatch.setenv("AGRISENCE_G01_UNQUALIFIED_DEVICE_ISSUER", "enabled")
-    device_id, token = authority.register_device(owner["actor"], label="probe")
+def test_d02_cross_domain_actor_cannot_borrow_a_device_identity(authority, owner):
+    # GC-S06 §3: the alternate issuer has no live switch; the test-only factory is
+    # the only way to mint a credential that must not become authority.
+    device_id, token = authority.issue_unqualified_device_for_qualification(
+        owner["actor"], label="probe")
     cross = VerifiedActor(user_id=device_id, session_id=device_id, domain="human",
                           memberships=(("*", None, "OWNER"),))
     with pytest.raises(AuthorizationDenied):
@@ -587,15 +588,18 @@ def test_alternate_device_issuer_is_disabled_by_default(authority, owner):
         "SELECT COUNT(*) FROM g01_device_credentials").fetchone()[0] == 0
 
 
-def test_api_device_domain_is_separate_from_human_sessions(app_client, monkeypatch):
+def test_api_device_domain_is_separate_from_human_sessions(app_client):
+    """The API route is closed; the domain separation is proven at the seam."""
     client, authority = app_client
-    monkeypatch.setenv("AGRISENCE_G01_UNQUALIFIED_DEVICE_ISSUER", "enabled")
     authority.bootstrap_owner(username="owner", password=PASSWORD, authority_token=BOOTSTRAP)
     owner_token = authority.authenticate("owner", PASSWORD)
     owner_headers = {"Authorization": f"Bearer {owner_token}"}
-    issued = client.post("/api/v1/g01/devices", headers=owner_headers, json={"label": "esp32"})
-    assert issued.status_code == 200
-    device_token = issued.json()["device_token"]
+    closed = client.post("/api/v1/g01/devices", headers=owner_headers,
+                         json={"label": "esp32"})
+    assert closed.status_code != 200          # no issuer reachable from the API
+    actor = authority.resolve_session(owner_token)
+    _device_id, device_token = authority.issue_unqualified_device_for_qualification(
+        actor, label="esp32")
     assert authority.authenticate_device(device_token).startswith("dev-")
     # a device token is not a human session
     with pytest.raises(AuthenticationFailed):
