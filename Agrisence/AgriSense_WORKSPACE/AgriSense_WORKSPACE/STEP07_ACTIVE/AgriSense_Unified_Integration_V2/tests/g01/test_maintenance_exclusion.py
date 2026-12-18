@@ -547,6 +547,35 @@ def test_d02_refusal_leaves_no_protected_mutation(allocation):
     assert _digests(allocation["root"]) == before
 
 
+def test_d02_a_refused_required_operation_is_accounted_not_lost(allocation):
+    """§7: a rejected required operation must not disappear from the population."""
+    from services.g01.sqlite_open_reconciliation import qualify_campaign
+    opener = allocation["authority"].opens_ledger()
+    observations, failures, stages = (len(opener.observations), len(opener.failures),
+                                     len(opener.stage_failures))
+    with _ProcessHolder(allocation["root"]):
+        with pytest.raises(G.G01PolicyError):
+            with opener.managed_connection(str(allocation["authority"].db_path),
+                                           operation_id="required-authoritative-op") as connection:
+                connection.execute("SELECT 1").fetchone()
+    assert len(opener.observations) == observations + 1
+    assert len(opener.failures) == failures + 1
+    recorded = opener.observations[-1]
+    assert recorded.outcome == "failed" and recorded.operation_id == \
+        "required-authoritative-op"
+    assert opener.failures[-1].kind == "G01PolicyError"
+    assert any(stage.get("refusal") for stage in opener.stage_failures[stages:])
+    # the campaign verdict is therefore NOT a pass: the refusal is visible in accounting
+    approved = opener.declare_expected(operation_ids={"required-authoritative-op"},
+                                       root_count=1, child_count=0)
+    verdict = qualify_campaign(opener, expected=approved)
+    assert verdict.ok is False
+    # and the refusal really was a refusal, with its exact cause recorded
+    causes = [stage["detail"] for stage in opener.stage_failures
+              if stage.get("operation_id") == "required-authoritative-op"]
+    assert causes and "maintenance_" in causes[0]
+
+
 def test_d02_interrupted_migration_leaves_the_authority_closed(allocation):
     G._write_blocked(allocation["root"], "test closure")
     try:

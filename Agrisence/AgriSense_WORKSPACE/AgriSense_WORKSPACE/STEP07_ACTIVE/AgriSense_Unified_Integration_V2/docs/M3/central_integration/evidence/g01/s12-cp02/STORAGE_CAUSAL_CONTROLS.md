@@ -76,6 +76,11 @@ Implementation (`services/g01/storage_adoption.py`,
 * `D02-E` — the F03 bypass is gone: `iot/f03_schema.py::admit_owned` raises `F03SchemaError`
   (`"refusing to admit an unguarded ledger"`) if the boundary cannot be imported. There is no
   `except ImportError: pass` on any authoritative path.
+* `D02-E (accounting)` — a refused required open is now a **failed observation**:
+  `G01PolicyError` derives from `PolicyRefusal`, so `managed_connection` records one failed
+  observation, one failure record with `kind=G01PolicyError` and a stage failure carrying the
+  exact refusal cause. Previously a policy refusal raised before `connect` and produced **no
+  record at all**, so the refused operation disappeared from the reconciled population.
 * `D02-F` — conserved: interrupted-migration recovery, verified snapshots, rollback, blocked
   allocation and coordinated backup all still behave as accepted.
 
@@ -91,7 +96,7 @@ refused: operations_in_flight - N authoritative operation(s) are still open in t
 
 ## 3. Causal controls (real threads, real processes, actual consumers)
 
-File: `tests/g01/test_maintenance_exclusion.py` — **20 passed**, 0 failures, 0 errors,
+File: `tests/g01/test_maintenance_exclusion.py` — **21 passed**, 0 failures, 0 errors,
 0 skips. Every exclusion control uses the real G01 authority (`G01Authority._connect`), the
 real F03 owned ledger (`f03_schema.admit_owned`) or the real coordinator
 (`migrate_allocation`, `recover_interrupted_migration`). No foreign-lock fixture stands in for
@@ -110,7 +115,7 @@ a causal claim: where a second party is needed, a **second process** holds the l
 | `test_d01_a_legacy_journal_is_recovered_never_discarded` (v3 journal, real divergence, `legacy_digest=True`) | PASS |
 | `test_d01_a_legacy_journal_that_fails_verification_is_preserved` (journal kept, allocation closed) | PASS |
 
-### D02 (11 controls)
+### D02 (12 controls)
 
 | Control | Result |
 | --- | --- |
@@ -124,6 +129,7 @@ a causal claim: where a second party is needed, a **second process** holds the l
 | `test_d02_f03_required_enforcement_cannot_silently_disappear` — blocked import ⇒ `F03SchemaError`, ledger untouched | PASS |
 | `test_d02_a_crashed_holder_is_reclaimed_only_by_verified_recovery` — real `SIGKILL` of a real holder process | PASS |
 | `test_d02_refusal_leaves_no_protected_mutation` — digests identical before/after three refused authoritative attempts | PASS |
+| `test_d02_a_refused_required_operation_is_accounted_not_lost` — a maintenance refusal of a required open produces one failed observation, one `G01PolicyError` failure record and a recorded refusal cause, and its campaign verdict is **not** ok (§7: rejected operations must not vanish from accounting) | PASS |
 | `test_d02_interrupted_migration_leaves_the_authority_closed` | PASS |
 | `test_d02_migration_and_coordinated_backup_still_work` | PASS |
 
@@ -140,10 +146,10 @@ in-memory revocation.
 
 | Population | Command shape | Result |
 | --- | --- | --- |
-| Affected G01 + 10 adjacent suites (the S11 population) | `pytest tests/g01/ tests/test_api_{controller_routing,persistence,smoke}.py tests/test_confirmed_dose_trusted_adapter.py tests/test_core_lifecycle_unified.py tests/test_f04_{authority,broker_verifier,connected_authority}.py tests/test_unified_workflow_{phase3,v2}.py` | **423 passed**, 0 failures, 0 errors, 0 skips (`junit-g01-s12-host.xml`) |
+| Affected G01 + 10 adjacent suites (the S11 population) | `pytest tests/g01/ tests/test_api_{controller_routing,persistence,smoke}.py tests/test_confirmed_dose_trusted_adapter.py tests/test_core_lifecycle_unified.py tests/test_f04_{authority,broker_verifier,connected_authority}.py tests/test_unified_workflow_{phase3,v2}.py` | **424 passed**, 0 failures, 0 errors, 0 skips (`junit-g01-s12-host.xml`) |
 | F03 population (wider collection than S11, run because `iot/f03_schema.py` changed) | `pytest tests/test_f03_*.py` | 306 passed, **2 failed** — see the ledger below (`junit-f03-s12-host.xml`) |
 
-`tests/g01/` alone: 295 passed (was 286 at S11; the 11 S11 controls became 20 causal
+`tests/g01/` alone: 295 passed (was 286 at S11; the 11 S11 controls became 21 causal
 controls).
 
 ### 4.1 Nonpass ledger — exact IDs, causes, dispositions
@@ -161,7 +167,7 @@ No aggregate green claim is made for a population that contains a nonpass.
 | --- | --- |
 | `services/g01/backup_adapter.py` | `CANONICAL_REPRESENTATION`, `_schema_identity`, schema element in `canonical_state` |
 | `services/g01/storage_adoption.py` | operation-token exclusion, malformed fails closed, drain, pending gate, `read_maintenance_state`, `in_flight_operations`, `register/unregister_authoritative_open`, journal v4 + representation, legacy journal acceptance, `_legacy_logical_digest` (verification only), `_journal_digest`, `verify_journal_snapshots` before any lease, recovery reports its disposition |
-| `services/g01/sqlite_open_reconciliation.py` | every managed open registers/unregisters (paired on refusal and on close) |
+| `services/g01/sqlite_open_reconciliation.py` | `PolicyRefusal`, refusal accounting (failed observation + failure record + stage failure), and register/unregister paired on refusal and on close |
 | `iot/f03_schema.py` | required enforcement, no silent `ImportError` bypass |
 | `tests/g01/test_maintenance_exclusion.py` | 20 causal controls (replaces the 11 S11 controls) |
 

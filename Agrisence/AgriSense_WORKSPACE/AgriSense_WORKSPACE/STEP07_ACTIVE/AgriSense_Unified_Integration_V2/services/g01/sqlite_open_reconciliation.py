@@ -42,6 +42,15 @@ import dataclasses
 from dataclasses import dataclass, field
 from typing import Iterable, Sequence
 
+class PolicyRefusal(RuntimeError):
+    """A required authoritative open was refused by the maintenance boundary.
+
+    Declared here so the opener can account for a refusal without importing the
+    storage module at module import time (no cycle), and so the refusal is never
+    confused with a SQLite error.
+    """
+
+
 AUTHORITATIVE_PRODUCER = "g01.managed_sqlite_opener/v2"
 ATTESTATION_ISSUER = "g01.sqlite_open_attestor/v2"
 NEGATIVE_AUTHORITY = "g01.trusted_negative_authority/v1"
@@ -288,10 +297,16 @@ class ManagedSqliteOpener:
             except BaseException:
                 unregister_authoritative_open(allocation_root)
                 raise
-        except sqlite3.Error as exc:
+        except (sqlite3.Error, PolicyRefusal) as exc:
+            # GC-S12 §7: a REFUSED required operation is a failed open. It must be
+            # accounted here, or a policy refusal would vanish from the population and
+            # the reconciled verdict would describe a campaign that never happened.
             self._record(operation_id=operation_id, outcome=OUTCOME_FAILED,
                          database=database, parent_observation_id=parent_observation_id,
                          role=role, error_kind=type(exc).__name__)
+            self.stage_failures.append(
+                {"stage": "admission", "error": type(exc).__name__, "detail": str(exc),
+                 "operation_id": operation_id, "refusal": True})
             raise
         self._record(operation_id=operation_id, outcome=OUTCOME_OPENED,
                      database=database, parent_observation_id=parent_observation_id,

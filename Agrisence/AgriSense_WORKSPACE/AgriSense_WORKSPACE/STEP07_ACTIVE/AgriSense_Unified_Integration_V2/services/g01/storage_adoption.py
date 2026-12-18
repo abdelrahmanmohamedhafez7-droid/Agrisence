@@ -43,6 +43,7 @@ import uuid
 from contextlib import contextmanager
 
 from services.g01.backup_adapter import CANONICAL_REPRESENTATION
+from services.g01.sqlite_open_reconciliation import PolicyRefusal as _PolicyRefusal
 from pathlib import Path
 
 from scripts.parallel.p5_storage_auth import cp03_migration as _migration
@@ -127,8 +128,12 @@ STATUS = {
 }
 
 
-class G01PolicyError(RuntimeError):
-    """Raised when a G01 storage boundary is violated."""
+class G01PolicyError(_PolicyRefusal):
+    """Raised when a G01 storage boundary is violated.
+
+    It IS a policy refusal, so the opener's observation ledger accounts for a refused
+    authoritative open instead of losing it (GC-S12 §7).
+    """
 
 
 class AuthorityActivationRefused(G01PolicyError):
