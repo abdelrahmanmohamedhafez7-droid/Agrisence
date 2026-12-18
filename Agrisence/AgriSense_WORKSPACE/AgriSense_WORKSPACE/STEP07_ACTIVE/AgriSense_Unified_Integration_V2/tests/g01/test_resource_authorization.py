@@ -249,3 +249,82 @@ def test_census_is_derived_from_the_executable_application():
     assert report["policy_entries"] == len(POLICY)
     assert report["resource_scoped"] >= 5
     assert report["permission_enforced"] >= 18
+
+# --------------------------------------------------------------------------- #
+# GC-S07 §4 — coverage is directional; a plot grant never broadens
+# --------------------------------------------------------------------------- #
+def _actor(memberships, user="u-1"):
+    from services.g01.identity import VerifiedActor
+    return VerifiedActor(user_id=user, session_id="s-1", domain="human",
+                         memberships=tuple(memberships))
+
+
+def test_plot_grant_does_not_cover_the_farm_wide_scope():
+    from services.g01.resource_scope import covers
+    plot_only = _actor([("farm-a", "plot-1", "VIEWER")])
+    assert covers(plot_only, "farm-a", "plot-1") is True          # positive
+    assert covers(plot_only, "farm-a", None) is False             # Central's defect
+    assert covers(plot_only, "farm-a", "plot-2") is False
+    assert covers(plot_only, "farm-b", "plot-1") is False
+
+
+def test_explicit_farm_wide_membership_stays_legitimate():
+    from services.g01.resource_scope import covers
+    farm_wide = _actor([("farm-a", None, "OPERATOR")])
+    assert covers(farm_wide, "farm-a", "plot-1") is True
+    assert covers(farm_wide, "farm-a", "plot-9") is True
+    assert covers(farm_wide, "farm-a", None) is True
+    assert covers(farm_wide, "farm-b", "plot-1") is False
+
+
+def test_global_membership_covers_everything():
+    from services.g01.resource_scope import covers
+    global_owner = _actor([("*", None, "OWNER")])
+    assert covers(global_owner, "anything", "anywhere") is True
+
+
+def test_record_filter_drops_the_farm_wide_record_for_a_plot_grant():
+    from services.g01.resource_scope import filter_records
+    plot_only = _actor([("farm-a", "plot-1", "VIEWER")])
+    records = [{"farm": "farm-a", "plot": "plot-1"},
+               {"farm": "farm-a", "plot": None},
+               {"farm": "farm-a", "plot": "plot-2"},
+               {"farm": "farm-b", "plot": "plot-1"}]
+    kept = filter_records(records, actor=plot_only)
+    assert kept == [{"farm": "farm-a", "plot": "plot-1"}]
+
+
+def test_resource_key_round_trip_is_scope_exact():
+    from services.g01.resource_scope import resource_keys_for, split_resource_key
+    from services.pump_simulation import resource_key
+    keys = resource_keys_for((("farm-a", "plot-1"),))
+    assert keys == [resource_key("farm-a", "plot-1")]
+    assert split_resource_key(keys[0]) == ("farm-a", "plot-1")
+
+
+def test_list_selection_uses_the_authoritative_scope_population(world):
+    """The constraint is derived from fresh authority, not from a caller or a snapshot."""
+    from services.g01.resource_scope import allowed_scopes, resource_keys_for
+    from services.pump_simulation import resource_key
+    auth = world["auth"]
+    actor = auth.resolve_session(world["people"]["tenant-a"])
+    global_scope, scopes_now = allowed_scopes(actor)
+    assert global_scope is False
+    assert scopes_now == ((FARM_A, PLOT_A),)
+    # the key population contains exactly the authorized plot, never the farm-wide lane
+    assert resource_keys_for(scopes_now) == [resource_key(FARM_A, PLOT_A)]
+    owner_global, owner_scopes = allowed_scopes(auth.resolve_session(world["people"]["owner"]))
+    assert owner_global is True          # the global principal keeps the global lane
+
+
+def test_revocation_before_selection_refuses_the_list(world):
+    auth = world["auth"]
+    login = world["client"].post("/api/v1/g01/sessions",
+                                 json={"username": "viewer-a",
+                                       "password": "viewer-a-strong-pass"})
+    session = login.json()["session_token"]
+    actor = auth.resolve_session(session)
+    auth.revoke_session(actor, actor.session_id, reason="qualification")
+    refused = world["client"].get("/api/v1/pump-simulation/operations",
+                                  headers={"Authorization": f"Bearer {session}"})
+    assert refused.status_code == 401, refused.text

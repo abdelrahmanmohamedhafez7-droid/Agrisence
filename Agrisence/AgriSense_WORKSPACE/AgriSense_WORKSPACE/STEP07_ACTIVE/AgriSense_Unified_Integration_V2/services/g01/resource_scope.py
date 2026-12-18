@@ -83,7 +83,19 @@ def is_global(actor: VerifiedActor) -> bool:
 
 
 def covers(actor: VerifiedActor, farm, plot) -> bool:
-    """Does a membership of *actor* cover this concrete resource scope?"""
+    """Does a membership of *actor* cover this concrete resource scope?
+
+    Coverage is **directional** (GC-S07 §4, demonstrated by Central):
+
+    * a global ``*`` membership covers every scope;
+    * a farm-wide membership ``(farm, None)`` covers that farm *and* any plot of
+      it — an explicitly farm-wide grant stays legitimate;
+    * a plot membership ``(farm, plot)`` covers exactly that plot and **never**
+      the farm-wide scope, so a plot-specific grant cannot silently broaden into
+      "all plots of the farm" by omitting the plot;
+    * an absent plot on the *requested* side is only covered by a farm-wide or
+      global membership, never by a plot-specific one.
+    """
     farm, plot = _norm(farm), _norm(plot)
     if farm is None:
         return False
@@ -92,8 +104,9 @@ def covers(actor: VerifiedActor, farm, plot) -> bool:
     for (f, p) in scopes(actor):
         if f != farm:
             continue
-        # a farm-wide membership covers every plot of that farm
-        if p is None or plot is None or p == plot:
+        if p is None:                       # explicit farm-wide grant
+            return True
+        if plot is not None and p == plot:  # exact plot grant
             return True
     return False
 
@@ -147,6 +160,47 @@ def record_scope(record) -> tuple[str | None, str | None]:
     if isinstance(record, dict):
         return record.get("farm"), record.get("plot")
     return getattr(record, "farm", None), getattr(record, "plot", None)
+
+
+def allowed_scopes(actor: VerifiedActor | None = None) -> tuple[bool, tuple]:
+    """The authoritative scope population for a data-selection constraint.
+
+    Returns ``(is_global, ((farm, plot), ...))`` so a store can constrain its own
+    query instead of returning every tenant's rows for later filtering.
+    """
+    actor = actor or actor_of()
+    # fresh authoritative membership: a revocation that commits before this
+    # selection is observed, and nothing is selected from a stale snapshot
+    memberships = authority().fresh_memberships(actor)
+    global_scope = any((f or "") == "*" for (f, _p, _r) in memberships)
+    return global_scope, tuple(sorted((f or "", p or "") for (f, p, _r) in memberships))
+
+
+def resource_keys_for(scopes_now) -> list[str]:
+    """Canonical ``resource_key`` values for a scope population."""
+    from services.pump_simulation import resource_key
+    keys = []
+    for farm, plot in scopes_now:
+        try:
+            keys.append(resource_key(farm or None, plot or None))
+        except Exception:
+            continue
+    return sorted(set(keys))
+
+
+def split_resource_key(encoded):
+    """Decode a canonical resource key back to ``(farm, plot)`` for admission."""
+    import json
+    text = encoded[3:] if isinstance(encoded, str) and encoded.startswith("v1:") else encoded
+    try:
+        payload = json.loads(text)
+    except Exception:
+        return None, None
+    if isinstance(payload, dict):
+        return payload.get("farm"), payload.get("plot")
+    if isinstance(payload, (list, tuple)) and len(payload) == 2:
+        return payload[0], payload[1]
+    return None, None
 
 
 def filter_records(records, *, actor: VerifiedActor | None = None):

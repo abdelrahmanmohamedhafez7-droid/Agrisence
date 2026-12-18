@@ -1,0 +1,28 @@
+{
+  "actual_bytes": 90630,
+  "actual_sha256": "d489f15263b8d200f8387e64b4c3a75f06629559fb73deb8fdfb525f2dab50ce",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 476081,
+  "compatible_tags": [
+    "py3-none-any"
+  ],
+  "declared_bytes": 90630,
+  "dist_info": "jsonschema-4.26.0.dist-info",
+  "download_attempts": 1,
+  "expected_bytes": null,
+  "expected_bytes_source": null,
+  "expected_sha256": "d489f15263b8d200f8387e64b4c3a75f06629559fb73deb8fdfb525f2dab50ce",
+  "filename": "jsonschema-4.26.0-py3-none-any.whl",
+  "final_url": "https://files.pythonhosted.org/packages/69/90/f63fb5873511e014207a475e2bb4e8b2e570d655b00ac19a9a0ca0a385ee/jsonschema-4.26.0-py3-none-any.whl",
+  "metadata_name": "jsonschema",
+  "metadata_version": "4.26.0",
+  "pin": "jsonschema==4.26.0",
+  "redirect_chain": [],
+  "size_source": "HTTPS_Content-Length",
+  "source_url": "https://files.pythonhosted.org/packages/69/90/f63fb5873511e014207a475e2bb4e8b2e570d655b00ac19a9a0ca0a385ee/jsonschema-4.26.0-py3-none-any.whl",
+  "status": "PASS",
+  "wheel_index": 33,
+  "wheel_tags": [
+    "py3-none-any"
+  ]
+}

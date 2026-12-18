@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 137673,
+  "archive_payload_sha256": "1371c4bc185991de6888b6fd4954cba554c6ace228886a56f72947f5aa547cc1",
+  "archive_record_sha256": "dc2cfb2156ba8c7beb4699112f80be3ff246338653d6fabdc3b32d617cd5e333",
+  "archive_seq": 1,
+  "archive_sha256": "721200f2f0e9960f2ca9dc3a2a706b201f5f75d812c158f059cbbe29eeafbdb8",
+  "filename": "absl_py-2.5.1-py3-none-any.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/home/user/p1s04-runtime/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/home/user/p1s04-runtime/.p1-wheel-install-fy8ha8dy/wheelhouse",
+      "-r",
+      "/home/user/p1s04-runtime/.p1-wheel-install-fy8ha8dy/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 350,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "6236808ca294df4fd9aa2406fe33eaf9bf438abe1e72baf85dad051050d84240",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 17607983104,
+      "installation_expansion_reserve_bytes": 965798,
+      "reserved_free_bytes": 806272166
+    },
+    "requirement_lines": [
+      "absl-py==2.5.1 --hash=sha256:721200f2f0e9960f2ca9dc3a2a706b201f5f75d812c158f059cbbe29eeafbdb8"
+    ],
+    "requirements_sha256": "950d0502ed668990ba37c37602e698a05085a91369b8daa97382244ddab7b45b",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "absl-py",
+        "installed_version": "2.5.1",
+        "pin": "absl-py==2.5.1"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "absl-py==2.5.1",
+  "status": "PASS",
+  "wheel_index": 1
+}

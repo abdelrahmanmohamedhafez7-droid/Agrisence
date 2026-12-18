@@ -1,0 +1,28 @@
+{
+  "actual_bytes": 135717,
+  "actual_sha256": "0cf3cae568d36aa9576b28dfb35f11328f1cb974ca7647d9475ebb86c75ac6e3",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 450461,
+  "compatible_tags": [
+    "py3-none-any"
+  ],
+  "declared_bytes": 135717,
+  "dist_info": "urllib3-2.8.0.dist-info",
+  "download_attempts": 1,
+  "expected_bytes": null,
+  "expected_bytes_source": null,
+  "expected_sha256": "0cf3cae568d36aa9576b28dfb35f11328f1cb974ca7647d9475ebb86c75ac6e3",
+  "filename": "urllib3-2.8.0-py3-none-any.whl",
+  "final_url": "https://files.pythonhosted.org/packages/92/9d/c4e665119135114480843e7ab388fa94d8480650450e6f8e26b70d323a4c/urllib3-2.8.0-py3-none-any.whl",
+  "metadata_name": "urllib3",
+  "metadata_version": "2.8.0",
+  "pin": "urllib3==2.8.0",
+  "redirect_chain": [],
+  "size_source": "HTTPS_Content-Length",
+  "source_url": "https://files.pythonhosted.org/packages/92/9d/c4e665119135114480843e7ab388fa94d8480650450e6f8e26b70d323a4c/urllib3-2.8.0-py3-none-any.whl",
+  "status": "PASS",
+  "wheel_index": 114,
+  "wheel_tags": [
+    "py3-none-any"
+  ]
+}

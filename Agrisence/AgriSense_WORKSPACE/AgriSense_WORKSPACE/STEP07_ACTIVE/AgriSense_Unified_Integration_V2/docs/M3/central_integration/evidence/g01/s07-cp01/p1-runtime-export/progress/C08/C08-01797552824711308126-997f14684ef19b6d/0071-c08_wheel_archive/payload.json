@@ -1,0 +1,30 @@
+{
+  "actual_bytes": 1477929,
+  "actual_sha256": "34633ecf50d16187ab8e5528b7a2530f2feb4e23f300db4672538b51cfc5cd38",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 5759906,
+  "compatible_tags": [
+    "cp312-cp312-manylinux2014_x86_64",
+    "cp312-cp312-manylinux_2_17_x86_64"
+  ],
+  "declared_bytes": 1477929,
+  "dist_info": "kiwisolver-1.5.1.dist-info",
+  "download_attempts": 1,
+  "expected_bytes": null,
+  "expected_bytes_source": null,
+  "expected_sha256": "34633ecf50d16187ab8e5528b7a2530f2feb4e23f300db4672538b51cfc5cd38",
+  "filename": "kiwisolver-1.5.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+  "final_url": "https://files.pythonhosted.org/packages/fc/f4/dadfec469313c7f428efa7e84b4aba9732f813c13ea7131a24b7b008ef57/kiwisolver-1.5.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+  "metadata_name": "kiwisolver",
+  "metadata_version": "1.5.1",
+  "pin": "kiwisolver==1.5.1",
+  "redirect_chain": [],
+  "size_source": "HTTPS_Content-Length",
+  "source_url": "https://files.pythonhosted.org/packages/fc/f4/dadfec469313c7f428efa7e84b4aba9732f813c13ea7131a24b7b008ef57/kiwisolver-1.5.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+  "status": "PASS",
+  "wheel_index": 36,
+  "wheel_tags": [
+    "cp312-cp312-manylinux2014_x86_64",
+    "cp312-cp312-manylinux_2_17_x86_64"
+  ]
+}

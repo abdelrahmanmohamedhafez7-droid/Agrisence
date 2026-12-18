@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 3569831,
+  "archive_payload_sha256": "d5452d2dd2b6e812c69e6980f60c3b17d7d9b9bfc0f1c86eb708cc2e7fb672cd",
+  "archive_record_sha256": "868be53e071dd9ea7b3439e926d494f01146d3ed3155c1e9d9de0ca01ddc3f17",
+  "archive_seq": 75,
+  "archive_sha256": "cb19b5afea55b5b61cbb2131095f50538bd608a00655f23ad5d25ae3e3bf1c8d",
+  "filename": "lightgbm-4.6.0-py3-none-manylinux_2_28_x86_64.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/home/user/p1s04-runtime/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/home/user/p1s04-runtime/.p1-wheel-install-90ps8ti6/wheelhouse",
+      "-r",
+      "/home/user/p1s04-runtime/.p1-wheel-install-90ps8ti6/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 371,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "23403101e496331bb7e7b94e8c44746a970ecdda33bb4f04affd2f1eda586d5c",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 17073426432,
+      "installation_expansion_reserve_bytes": 21184902,
+      "reserved_free_bytes": 826491270
+    },
+    "requirement_lines": [
+      "lightgbm==4.6.0 --hash=sha256:cb19b5afea55b5b61cbb2131095f50538bd608a00655f23ad5d25ae3e3bf1c8d"
+    ],
+    "requirements_sha256": "84b86c021473857cc06016c7d3e308fbbae0e453ed1a23420fbfc88706a6ece8",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "lightgbm",
+        "installed_version": "4.6.0",
+        "pin": "lightgbm==4.6.0"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "lightgbm==4.6.0",
+  "status": "PASS",
+  "wheel_index": 38
+}

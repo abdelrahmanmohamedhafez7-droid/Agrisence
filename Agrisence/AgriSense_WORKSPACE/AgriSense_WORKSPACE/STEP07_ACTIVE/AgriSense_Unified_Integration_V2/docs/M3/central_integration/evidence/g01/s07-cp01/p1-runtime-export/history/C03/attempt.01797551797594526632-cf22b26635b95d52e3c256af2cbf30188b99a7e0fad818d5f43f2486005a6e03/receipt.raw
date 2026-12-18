@@ -1,0 +1,26 @@
+{
+  "stage": "C03",
+  "attempt_id": "C03-01797551758601275440-dbfe71e386085cd4",
+  "contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+  "attempt_started": true,
+  "status": "FAIL",
+  "commands": [],
+  "prior_status": null,
+  "free_bytes": 18876289024,
+  "intake": [
+    {
+      "name": "sqlite-header.tar.gz",
+      "url": "https://codeload.github.com/nodejs/node/tar.gz/d795edb56765d4ec743bcda5a0c1452bed74de0c",
+      "version_or_ref": "d795edb56765d4ec743bcda5a0c1452bed74de0c",
+      "expected_sha256": "6791cbe6a8232acd046dca71e70f44a287620e68066e2897c79f91932e926e9d",
+      "distribution": "https://codeload.github.com/nodejs/node",
+      "extraction": "deps/sqlite/sqlite3.h (verify extracted hash)",
+      "status": "BLOCKED",
+      "acquisition_exit": 22,
+      "acquisition": "new download",
+      "error": "curl: (22) The requested URL returned error: 429"
+    }
+  ],
+  "first_failure": "Blocked: native input unavailable: src/sqlite-header.tar.gz; expected 122998606 bytes SHA-256 6791cbe6a8232acd046dca71e70f44a287620e68066e2897c79f91932e926e9d",
+  "cleanup": "controller scratch removed on unwind; verified inputs and partial outputs retained"
+}

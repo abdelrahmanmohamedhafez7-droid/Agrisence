@@ -1,0 +1,28 @@
+{
+  "actual_bytes": 336541086,
+  "actual_sha256": "2a6e6d5ddfc08970eca872be3dfa2650b24fa10a2043974465a9cae9c64ed6d8",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 436830810,
+  "compatible_tags": [
+    "py3-none-manylinux_2_27_x86_64"
+  ],
+  "declared_bytes": 336541086,
+  "dist_info": "nvidia_nccl_cu12-2.32.6.dist-info",
+  "download_attempts": 2,
+  "expected_bytes": null,
+  "expected_bytes_source": null,
+  "expected_sha256": "2a6e6d5ddfc08970eca872be3dfa2650b24fa10a2043974465a9cae9c64ed6d8",
+  "filename": "nvidia_nccl_cu12-2.32.6-py3-none-manylinux_2_27_x86_64.whl",
+  "final_url": "https://files.pythonhosted.org/packages/95/9f/ba87c8199a53ea3058640607c242174c8537e9e64d7a17991f332cd1c391/nvidia_nccl_cu12-2.32.6-py3-none-manylinux_2_27_x86_64.whl",
+  "metadata_name": "nvidia-nccl-cu12",
+  "metadata_version": "2.32.6",
+  "pin": "nvidia-nccl-cu12==2.32.6",
+  "redirect_chain": [],
+  "size_source": "HTTPS_Content-Length",
+  "source_url": "https://files.pythonhosted.org/packages/95/9f/ba87c8199a53ea3058640607c242174c8537e9e64d7a17991f332cd1c391/nvidia_nccl_cu12-2.32.6-py3-none-manylinux_2_27_x86_64.whl",
+  "status": "PASS",
+  "wheel_index": 62,
+  "wheel_tags": [
+    "py3-none-manylinux_2_27_x86_64"
+  ]
+}

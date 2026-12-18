@@ -710,6 +710,17 @@ class G01Authority:
             self._record_denial(actor, permission, farm, plot, str(exc))
             raise
 
+    def fresh_memberships(self, actor: VerifiedActor):
+        """Authoritative memberships of a still-valid session.
+
+        Used by data-selection constraints so the scope population is read from
+        the authority at the moment of selection, not from a request-time
+        snapshot. A revoked session or membership raises here.
+        """
+        with self._connect() as connection:
+            fresh = self._authoritative_actor(connection, actor)
+        return tuple(fresh.memberships)
+
     def require_any(self, actor: VerifiedActor, permission: str) -> VerifiedActor:
         """Permission held in *at least one* membership scope.
 

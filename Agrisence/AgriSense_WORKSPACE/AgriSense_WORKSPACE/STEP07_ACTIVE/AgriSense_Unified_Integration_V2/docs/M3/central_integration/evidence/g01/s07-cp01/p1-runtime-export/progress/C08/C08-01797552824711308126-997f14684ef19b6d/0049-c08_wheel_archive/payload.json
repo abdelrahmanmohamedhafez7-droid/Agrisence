@@ -1,0 +1,28 @@
+{
+  "actual_bytes": 37515,
+  "actual_sha256": "63cf8bbe7522de3bf65932fda1d9c2772064ffb3dae62d55932da54b31cb6c86",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 103935,
+  "compatible_tags": [
+    "py3-none-any"
+  ],
+  "declared_bytes": 37515,
+  "dist_info": "h11-0.16.0.dist-info",
+  "download_attempts": 1,
+  "expected_bytes": null,
+  "expected_bytes_source": null,
+  "expected_sha256": "63cf8bbe7522de3bf65932fda1d9c2772064ffb3dae62d55932da54b31cb6c86",
+  "filename": "h11-0.16.0-py3-none-any.whl",
+  "final_url": "https://files.pythonhosted.org/packages/04/4b/29cac41a4d98d144bf5f6d33995617b185d14b22401f75ca86f384e87ff1/h11-0.16.0-py3-none-any.whl",
+  "metadata_name": "h11",
+  "metadata_version": "0.16.0",
+  "pin": "h11==0.16.0",
+  "redirect_chain": [],
+  "size_source": "HTTPS_Content-Length",
+  "source_url": "https://files.pythonhosted.org/packages/04/4b/29cac41a4d98d144bf5f6d33995617b185d14b22401f75ca86f384e87ff1/h11-0.16.0-py3-none-any.whl",
+  "status": "PASS",
+  "wheel_index": 25,
+  "wheel_tags": [
+    "py3-none-any"
+  ]
+}

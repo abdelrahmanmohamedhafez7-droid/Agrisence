@@ -1,0 +1,142 @@
+{
+  "stage": "C03",
+  "attempt_id": "C03-01797551797592300499-cd43bf7c31d4e7bf",
+  "contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+  "attempt_started": true,
+  "status": "PASS",
+  "commands": [],
+  "prior_status": null,
+  "free_bytes": 18874380288,
+  "intake": [
+    {
+      "name": "sqlite-header.tar.gz",
+      "url": "https://codeload.github.com/nodejs/node/tar.gz/d795edb56765d4ec743bcda5a0c1452bed74de0c",
+      "version_or_ref": "d795edb56765d4ec743bcda5a0c1452bed74de0c",
+      "expected_sha256": "6791cbe6a8232acd046dca71e70f44a287620e68066e2897c79f91932e926e9d",
+      "distribution": "https://codeload.github.com/nodejs/node",
+      "extraction": "deps/sqlite/sqlite3.h (verify extracted hash)",
+      "status": "VERIFIED",
+      "acquisition_exit": 0,
+      "acquisition": "new download",
+      "actual_sha256": "6791cbe6a8232acd046dca71e70f44a287620e68066e2897c79f91932e926e9d",
+      "actual_bytes": 122998606,
+      "license_members": [
+        "node-d795edb56765d4ec743bcda5a0c1452bed74de0c/LICENSE",
+        "node-d795edb56765d4ec743bcda5a0c1452bed74de0c/tools/license-builder.sh",
+        "node-d795edb56765d4ec743bcda5a0c1452bed74de0c/tools/license2rtf.mjs"
+      ],
+      "header_file_count": 0,
+      "required_headers": {},
+      "cache_path": "/home/user/p1s04-runtime/src/sqlite-header.tar.gz"
+    },
+    {
+      "name": "bzip.tar.gz",
+      "url": "https://codeload.github.com/libarchive/bzip2/tar.gz/refs/tags/bzip2-1.0.8",
+      "version_or_ref": "bzip2-1.0.8",
+      "expected_sha256": "db106b740252669664fd8f3a1c69fe7f689d5cd4b132f82ba82b9afba27627df",
+      "distribution": "https://codeload.github.com/libarchive/bzip2",
+      "extraction": "Source tree per recipe",
+      "status": "VERIFIED",
+      "acquisition_exit": 0,
+      "acquisition": "new download",
+      "actual_sha256": "db106b740252669664fd8f3a1c69fe7f689d5cd4b132f82ba82b9afba27627df",
+      "actual_bytes": 365300,
+      "license_members": [
+        "bzip2-bzip2-1.0.8/LICENSE"
+      ],
+      "header_file_count": 0,
+      "required_headers": {},
+      "cache_path": "/home/user/p1s04-runtime/src/bzip.tar.gz"
+    },
+    {
+      "name": "xz.tar.gz",
+      "url": "https://codeload.github.com/tukaani-project/xz/tar.gz/refs/tags/v5.4.1",
+      "version_or_ref": "v5.4.1",
+      "expected_sha256": "65909aecb4a82556b19cead60ea6b10ae93332162ad2406f9639c10ac62d2ad1",
+      "distribution": "https://codeload.github.com/tukaani-project/xz",
+      "extraction": "Source tree per recipe",
+      "status": "VERIFIED",
+      "acquisition_exit": 0,
+      "acquisition": "new download",
+      "actual_sha256": "65909aecb4a82556b19cead60ea6b10ae93332162ad2406f9639c10ac62d2ad1",
+      "actual_bytes": 1231671,
+      "license_members": [
+        "xz-5.4.1/COPYING",
+        "xz-5.4.1/COPYING.GPLv2",
+        "xz-5.4.1/COPYING.GPLv3",
+        "xz-5.4.1/COPYING.LGPLv2.1"
+      ],
+      "header_file_count": 0,
+      "required_headers": {},
+      "cache_path": "/home/user/p1s04-runtime/src/xz.tar.gz"
+    },
+    {
+      "name": "ffi.tar.gz",
+      "url": "https://codeload.github.com/libffi/libffi/tar.gz/refs/tags/v3.4.4",
+      "version_or_ref": "v3.4.4",
+      "expected_sha256": "828639972716ed18833df7b659b32060591fe0eb625a8d34078920d33c2dc867",
+      "distribution": "https://codeload.github.com/libffi/libffi",
+      "extraction": "include/ffi.h.in and src/x86/ffitarget.h",
+      "status": "VERIFIED",
+      "acquisition_exit": 0,
+      "acquisition": "new download",
+      "actual_sha256": "828639972716ed18833df7b659b32060591fe0eb625a8d34078920d33c2dc867",
+      "actual_bytes": 574196,
+      "license_members": [
+        "libffi-3.4.4/LICENSE",
+        "libffi-3.4.4/LICENSE-BUILDTOOLS"
+      ],
+      "header_file_count": 0,
+      "required_headers": {},
+      "cache_path": "/home/user/p1s04-runtime/src/ffi.tar.gz"
+    }
+  ],
+  "data": {
+    "archives": [
+      [
+        "src/chromium-net.tar.gz",
+        "REUSED"
+      ],
+      [
+        "cpython-3.12.12.tar.gz",
+        "REUSED"
+      ],
+      [
+        "src/glvnd.tar.gz",
+        "REUSED"
+      ],
+      [
+        "src/xorgproto.tar.gz",
+        "REUSED"
+      ],
+      [
+        "src/zlib.tar.gz",
+        "REUSED"
+      ],
+      [
+        "src/openssl.tar.gz",
+        "REUSED"
+      ],
+      [
+        "src/sqlite.tar.gz",
+        "REUSED"
+      ],
+      [
+        "src/sqlite-header.tar.gz",
+        "ACQUIRED"
+      ],
+      [
+        "src/bzip.tar.gz",
+        "ACQUIRED"
+      ],
+      [
+        "src/xz.tar.gz",
+        "ACQUIRED"
+      ],
+      [
+        "src/ffi.tar.gz",
+        "ACQUIRED"
+      ]
+    ]
+  }
+}

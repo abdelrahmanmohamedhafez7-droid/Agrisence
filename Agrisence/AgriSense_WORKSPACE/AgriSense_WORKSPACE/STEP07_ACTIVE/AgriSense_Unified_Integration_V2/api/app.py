@@ -1029,9 +1029,16 @@ def get_pump_simulation_operation(operation_id: str, farm: str | None = None,
 
 @app.get("/api/v1/pump-simulation/operations", tags=["Pump Simulation"])
 def list_pump_simulation_operations(resource_key_query: str | None = None, status: str | None = None):
-    out = pump_sim.list_operations(resource_key=resource_key_query, status=status)
-    # GC-S06 §2: the record set is constrained before count/pagination, never
-    # filtered afterwards as a display concern.
+    # GC-S07 §4A: the *query* is constrained to the caller's authoritative scope
+    # population, so other tenants' rows are never retrieved at all; the record
+    # filter below then removes nothing but is kept as a defence in depth.
+    if resource_key_query is None:
+        _global, scopes_now = _rs.allowed_scopes()
+        keys = None if _global else _rs.resource_keys_for(scopes_now)
+        out = pump_sim.list_operations(status=status, resource_keys=keys)
+    else:
+        _rs.admit_scope("inventory:read", *_rs.split_resource_key(resource_key_query))
+        out = pump_sim.list_operations(resource_key=resource_key_query, status=status)
     out = _rs.filter_records(out)
     return {"operations": out, "count": len(out),
             "simulated": True, "physical_pump_command": False, "actuation_enabled": False}

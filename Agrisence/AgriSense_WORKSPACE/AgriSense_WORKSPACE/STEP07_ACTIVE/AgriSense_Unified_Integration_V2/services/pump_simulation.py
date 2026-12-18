@@ -3124,10 +3124,37 @@ class PumpSimulation:
             out["events"] = self._events(conn, operation_id)
             return out
 
-    def list_operations(self, resource_key=None, *, status=None, now=None):
+    def list_operations(self, resource_key=None, *, status=None, now=None,
+                        resource_keys=None):
+        """List operations, optionally constrained to an authorized key population.
+
+        ``resource_keys`` constrains the **query** to the scopes the caller is
+        authorized for (GC-S07 §4A), so another tenant's rows are never fetched
+        and then filtered in the response. ``None`` keeps the unrestricted
+        service behaviour for internal/administrative callers.
+        """
         now = self._now(now)
         with self.store._lock, self.store._connect() as conn:
             conn.execute("BEGIN IMMEDIATE")
+            if resource_keys is not None and resource_key is None:
+                allowed = sorted({key for key in resource_keys})
+                if not allowed:
+                    return []
+                marks = ",".join("?" for _ in allowed)
+                rows = [json.loads(r["payload"]) for r in conn.execute(
+                    "SELECT payload FROM pump_simulation_operations "
+                    f"WHERE resource_key IN ({marks}) ORDER BY created_at DESC",
+                    allowed).fetchall()]
+                out = []
+                for record in rows:
+                    record = self._reconcile_one(conn, record, now)
+                    if status is not None:
+                        if status == "non_terminal" and record["status"] in TERMINAL_STATES:
+                            continue
+                        if status != "non_terminal" and record["status"] != status:
+                            continue
+                    out.append(self._dict(record))
+                return out
             if resource_key is not None:
                 self._reconcile_resource(conn, resource_key, now)
                 rows = self._row_for_resource(conn, resource_key)
