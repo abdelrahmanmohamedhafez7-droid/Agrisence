@@ -80,6 +80,10 @@ from services.g01.connected_ingress import (
     ConnectedIngressRefused,
     require_authoritative_correspondence,
 )
+from iot.f02_g01_authorization import (
+    AuthorizationRefused,
+    seal_from_receipt,
+)
 from iot.f04_stages import (
     F02_REASON_TO_STAGE,
     GatewayRefused,
@@ -478,33 +482,37 @@ class Gateway:
         #     refused while no protected effect exists, instead of being discovered by a
         #     later authority that only compares its own counters.
         correspondence = None
+        authorization = None
         if receipt is not None:
-            # (a) the frame against the authorization G01 just issued.
+            # The frame against the authorization G01 just issued: a cheap early refusal
+            # that costs no owner-thread work.
             try:
                 correspondence = require_authoritative_correspondence(receipt, message)
             except ConnectedIngressRefused as exc:
                 return self._correspondence_refusal(exc, message)
 
-            # (b) the frame against F02's own transactional authority. If that authority
-            #     cannot be read, the delivery is NOT passed as if it had been compared:
-            #     it proceeds to the durable boundary, which applies F02's own refusal and
-            #     writes F02's own denial record. Substituting a gate-side refusal here
-            #     would replace F02's denial semantics with ours, which is not this
-            #     layer's to change.
+            # The authoritative form of the same statement. The trusted G01 authorization
+            # is SEALED to these exact bytes and travels with the delivery into F02's own
+            # write transaction, where it is compared against the authority, channel scope
+            # and heartbeat scope F02 resolves there, plus a durable G01 re-read at the
+            # mutation boundary. GC-S17 removed the previous separate read: a check that
+            # happens before the transaction is a check-to-use window, and its failure must
+            # never fall through to an unconstrained write.
+            if not getattr(self._executor, 'requires_g01_authorization', False):
+                # A gate-authorized delivery must be enforceable by the boundary that
+                # commits it. An executor that cannot enforce the sealed authorization
+                # would be authorization theatre, so the delivery is refused here rather
+                # than submitted with a check that nothing downstream honours.
+                return self._refusal(GatewayRefusal(
+                    'authority', 'g01_authorization_unenforceable',
+                    boundary='f02_b23_executor', side_effect_attempted=False,
+                    detail='the ingress executor does not enforce the G01 authorization'))
             try:
-                f02_authority = self._executor.authorize_session(
-                    gate_principal, message.session_id,
-                    claimed_node=message.node_id).result(timeout=30)
-            except Exception as exc:              # noqa: BLE001 - F02 raises its own types
-                correspondence['f02_authority'] = 'UNAVAILABLE'
-                correspondence['f02_authority_detail'] = (
-                    f'{type(exc).__name__}: {exc}'[:200])
-            else:
-                try:
-                    correspondence = require_authoritative_correspondence(
-                        receipt, message, f02_authority=f02_authority)
-                except ConnectedIngressRefused as exc:
-                    return self._correspondence_refusal(exc, message)
+                authorization = seal_from_receipt(
+                    receipt, environment=self._environment,
+                    raw=delivery.raw_payload, resource_kind=message.kind)
+            except AuthorizationRefused as exc:
+                return self._authorization_refusal(exc, message)
 
         # 3. The actual durable F02 boundary.
         try:
@@ -512,7 +520,8 @@ class Gateway:
             # single-use attestation); the durable boundary must receive exactly it.
             principal = gate_principal if gate_principal is not None else derived.principal
             handle = self._executor.submit_ingest(
-                IngressBytes(delivery.raw_payload), principal=principal)
+                IngressBytes(delivery.raw_payload), principal=principal,
+                authorization=authorization)
             outcome = handle.result(timeout=30)
         except Exception as exc:              # noqa: BLE001
             return self._refusal(GatewayRefusal(
@@ -1624,6 +1633,16 @@ class Gateway:
         return template.format(node_id=command.node_id)
 
     # ------------------------------------------------------------------ #
+    def _authorization_refusal(self, exc, message) -> dict:
+        """Refuse when a sealed G01 authorization cannot be built. Nothing was written."""
+        return self._refusal(GatewayRefusal(
+            'authority', 'g01_authorization_unavailable',
+            boundary='g01_connected_ingress', side_effect_attempted=False,
+            detail=f'{exc.field}: {exc.detail}'[:200],
+            context={'g01_field': exc.field,
+                     'node_id': getattr(message, 'node_id', None),
+                     'kind': getattr(message, 'kind', None)}))
+
     def _correspondence_refusal(self, exc, message) -> dict:
         """Refuse a delivery whose wire claim is not the authorized operation."""
         return self._refusal(GatewayRefusal(

@@ -15,6 +15,7 @@ from iot.f02_b23_validation import validate_boundary
 from iot.f02_database import ProvisioningError
 from iot.f02_managed_database import ManagedSimulation
 from iot.f02_registry import Registry, SyntheticAdministrator, Binding, ChannelBinding, ResourceBinding
+from iot.f02_g01_authorization import G01DeviceAuthorization
 from iot.f02_sessions import Sessions, SyntheticPrincipal
 
 
@@ -138,6 +139,16 @@ def _check_request_bounds(args, kwargs):
             remaining-=len(obj)
             if remaining<0:raise ProvisioningError('request too large')
             return
+        if type(obj) is G01DeviceAuthorization:
+            # GC-S17 CP01: the sealed G01 authorization is bounded field by field. Its
+            # private construction sentinel is not a request field and is not visited.
+            for name in ('environment','node_id','principal_ref','credential_id',
+                         'boot_id','session_id','farm','plot','resource_kind',
+                         'frame_sha256','attestation_id'):
+                visit(getattr(obj,name),depth+1)
+            for name in ('credential_version','binding_revision','authority_revision'):
+                visit(getattr(obj,name),depth+1)
+            return
         if type(obj) in (Binding,ChannelBinding,ResourceBinding,SyntheticPrincipal,SyntheticAdministrator):
             for field in fields(obj):visit(getattr(obj,field.name),depth+1)
             return
@@ -195,9 +206,23 @@ class ResultHandle:
 
 
 class SimulationExecutor:
-    def __init__(self, directory, *, environment: str, capacity: int=64):
+    def __init__(self, directory, *, environment: str, capacity: int=64,
+                 require_g01_authorization: bool=False, g01_binding_reader=None):
         if type(capacity) is not int or not 1<=capacity<=256:raise ValueError('capacity must be 1..256')
+        # GC-S17 CP01/CP02. An executor opened for the OPERATIONAL ingress requires a sealed
+        # G01 authorization on every ingest and a server-owned G01 binding reader, and it
+        # refuses to start without them: the operational path cannot be opened in a state
+        # where the constraint could be omitted. The bounded non-operational simulation
+        # consumers keep the default and are unchanged.
+        if type(require_g01_authorization) is not bool:
+            raise ProvisioningError('require_g01_authorization must be a bool')
+        if require_g01_authorization and not callable(g01_binding_reader):
+            raise ProvisioningError('operational ingress requires a G01 binding reader')
+        if g01_binding_reader is not None and not callable(g01_binding_reader):
+            raise ProvisioningError('g01_binding_reader must be callable')
         self._directory=directory;self._environment=environment
+        self._require_g01_authorization=require_g01_authorization
+        self._g01_binding_reader=g01_binding_reader
         self._queue=queue.Queue(maxsize=capacity)
         self._mutex=threading.Lock();self._started=threading.Event()
         self._thread=None;self._accepting=False;self._error=None
@@ -239,7 +264,8 @@ class SimulationExecutor:
                             # The exact bytes reach the ingress unwrapped from the
                             # carrier; the carrier itself is never a request field.
                             future._finish(value=IngressSession(
-                                lease=lease,environment=self._environment).accept(
+                                lease=lease,environment=self._environment,
+                                g01_binding_reader=self._g01_binding_reader).accept(
                                     args[0].payload(),**kwargs))
                         else:
                             obj=registry if target=='registry' else sessions
@@ -292,7 +318,12 @@ class SimulationExecutor:
         return self._submit('sessions','revoke_session',(principal,session_id),{'claimed_node':claimed_node})
     def authorize_session(self,principal,session_id,*,claimed_node=None):
         return self._submit('sessions','authorize_session',(principal,session_id),{'claimed_node':claimed_node})
-    def submit_ingest(self,frame,*,principal):
+    @property
+    def requires_g01_authorization(self):
+        """True for the operational ingress, which cannot be opened without it."""
+        return self._require_g01_authorization
+
+    def submit_ingest(self,frame,*,principal,authorization=None):
         """Submit one exact byte frame to the dedicated ingress operation.
 
         Typed on purpose: the carrier must be IngressBytes and the caller identity
@@ -307,9 +338,19 @@ class SimulationExecutor:
         # Seal at submission time: what enters the queue is an executor-owned
         # immutable snapshot, so nothing the caller does afterwards can change the
         # bytes that are eventually executed.
+        if authorization is not None and type(authorization) is not G01DeviceAuthorization:
+            raise ProvisioningError('submit_ingest authorization must be a sealed G01 authorization')
+        if self._require_g01_authorization and authorization is None:
+            # Not a policy that can be relaxed by the caller: this executor was opened for
+            # the operational ingress, and an unaccompanied delivery is refused here,
+            # before it occupies the owner thread.
+            raise ProvisioningError('operational ingress requires a sealed G01 authorization')
         sealed = frame.seal()
-        _check_request_bounds((sealed,), {'principal': principal})
-        return self._submit('ingress','accept',(sealed,),{'principal':principal})
+        request = {'principal': principal}
+        if authorization is not None:
+            request['authorization'] = authorization
+        _check_request_bounds((sealed,), request)
+        return self._submit('ingress','accept',(sealed,),request)
 
     def replay_state(self,principal,boot_id,*,claimed_node=None):
         return self._submit('sessions','replay_state',(principal,boot_id),{'claimed_node':claimed_node})

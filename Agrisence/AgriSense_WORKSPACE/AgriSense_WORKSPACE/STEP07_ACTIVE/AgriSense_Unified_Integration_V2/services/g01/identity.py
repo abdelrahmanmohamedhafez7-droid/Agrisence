@@ -1060,6 +1060,94 @@ class G01Authority:
             self._append_audit(connection, actor=actor, action="membership.revoke",
                               target=membership_id, outcome="allowed", detail=reason)
 
+    def assign_membership(self, actor: VerifiedActor, *, user_id: str, farm: str,
+                          plot: str | None, role: str) -> dict:
+        """Give an EXISTING user a membership, on the Owner's authority (A6-G02).
+
+        GC-S17 CP03. Until this existed a membership could only be created at enrolment,
+        so managing the membership of an existing user -- which is what A6-G02 asks for --
+        had no entry point. The scope comes from the caller's own authority, never from a
+        body claim: ``membership:manage`` is checked against the farm/plot being granted,
+        and a caller cannot grant beyond their own scope.
+
+        ``g01_memberships`` is unique on ``(user_id, farm, plot)`` and revocation is soft,
+        so a re-grant of a previously revoked membership reactivates that row rather than
+        failing on the unique key. An already-active membership is refused: silently
+        rewriting a role through an assign call would change authority without an audit
+        entry of its own.
+        """
+        import secrets
+
+        if role not in ROLES:
+            raise IdentityError(f"unknown role: {role}")
+        farm = (farm or "").strip().lower()
+        plot = (plot or "").strip().lower() or None
+        if not farm:
+            raise IdentityError("a membership requires a farm")
+        with self.protected_operation(actor, "membership:manage", farm=farm,
+                                      plot=plot) as (connection, actor):
+            user = connection.execute(
+                "SELECT deactivated_at FROM g01_users WHERE user_id = ?",
+                (user_id,)).fetchone()
+            if user is None:
+                raise IdentityError("unknown user")
+            if user["deactivated_at"] is not None:
+                raise IdentityError("user is deactivated")
+            existing = connection.execute(
+                "SELECT membership_id, revoked_at FROM g01_memberships "
+                "WHERE user_id = ? AND farm = ? AND plot IS ?",
+                (user_id, farm, plot)).fetchone()
+            now = self._now()
+            if existing is not None and existing["revoked_at"] is None:
+                raise IdentityError("an active membership already exists for that scope")
+            if existing is not None:
+                membership_id = existing["membership_id"]
+                connection.execute(
+                    "UPDATE g01_memberships SET revoked_at = NULL, revoked_reason = NULL, "
+                    "role = ?, granted_at = ?, granted_by = ? WHERE membership_id = ?",
+                    (role, now, actor.user_id, membership_id))
+            else:
+                membership_id = "mem-" + secrets.token_hex(8)
+                connection.execute(
+                    "INSERT INTO g01_memberships (membership_id, user_id, farm, plot, "
+                    "role, granted_at, granted_by) VALUES (?,?,?,?,?,?,?)",
+                    (membership_id, user_id, farm, plot, role, now, actor.user_id))
+            self._append_audit(connection, actor=actor, action="identity.membership_assign",
+                              target=membership_id, outcome="allowed",
+                              detail=f"{user_id}:{farm}:{plot}:{role}")
+        return {"membership_id": membership_id, "user_id": user_id, "farm": farm,
+                "plot": plot, "role": role}
+
+    def change_membership_role(self, actor: VerifiedActor, membership_id: str, *,
+                               role: str) -> dict:
+        """Change the role of an existing live membership (A6-G03).
+
+        Audit-preserving by construction: the previous role is recorded in the audit
+        detail, so a downgrade is reconstructible rather than being a silent overwrite.
+        """
+        if role not in ROLES:
+            raise IdentityError(f"unknown role: {role}")
+        with self.protected_operation(actor, "membership:manage",
+                                      farm="*") as (connection, actor):
+            row = connection.execute(
+                "SELECT user_id, farm, plot, role, revoked_at FROM g01_memberships "
+                "WHERE membership_id = ?", (membership_id,)).fetchone()
+            if row is None or row["revoked_at"] is not None:
+                raise IdentityError("unknown or revoked membership")
+            previous = row["role"]
+            if previous == role:
+                return {"membership_id": membership_id, "previous_role": previous,
+                        "role": role, "changed": False}
+            connection.execute(
+                "UPDATE g01_memberships SET role = ? WHERE membership_id = ?",
+                (role, membership_id))
+            self._append_audit(connection, actor=actor,
+                              action="identity.membership_role_change",
+                              target=membership_id, outcome="allowed",
+                              detail=f"{previous}->{role}")
+        return {"membership_id": membership_id, "previous_role": previous,
+                "role": role, "changed": True}
+
     def membership_rows(self) -> list[dict]:
         with self._connect() as connection:
             rows = connection.execute(

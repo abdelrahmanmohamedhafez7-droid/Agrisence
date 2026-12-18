@@ -129,6 +129,9 @@ class IngressOutcome:
     receipt: DurableReceipt | None
     attempt_id: str
     gap_recorded: bool = False
+    #: GC-S17 CP01: the correspondence report of an operational delivery (None for the
+    #: bounded non-operational simulation consumers, which carry no G01 authorization).
+    correspondence: dict | None = None
 
 
 # The reviewed internal clock seam. Production callers never supply a receipt
@@ -613,7 +616,38 @@ def _persist_event(c, *, environment, message, raw, authority, scope,
         raise IngressRejected('sequence_rejected', 'cursor advancement failed')
 
 
-def _consume(*, lease, environment, principal, raw):
+def _require_g01_correspondence(*, authorization, binding_reader, environment, raw,
+                               message, authority, scope, principal):
+    """GC-S17 CP01: the trusted G01 authorization, checked in THIS transaction.
+
+    Runs after ``_load_authority``/``_channel_scope``/``_heartbeat_scope`` and before
+    replay disclosure and ``_persist_event``. Two authorities that each consider their own
+    data valid must agree here, or the frame is refused before any protected mutation.
+
+    A refusal is F02's own established ``not_authorized`` rejection: the transaction rolls
+    back, no attempt row is written and no receipt exists, which is exactly how every other
+    authorization refusal at this boundary behaves. F02's audit semantics are therefore
+    preserved rather than replaced by a gate-side classification.
+    """
+    from iot.f02_g01_authorization import (
+        AuthorizationRefused,
+        require_correspondence,
+        require_durable_g01_agreement,
+    )
+
+    try:
+        report = require_correspondence(
+            authorization, environment=environment, raw=raw, message=message,
+            authority=authority, scope=scope, principal=principal)
+        report.update(require_durable_g01_agreement(
+            authorization, binding_reader=binding_reader))
+    except AuthorizationRefused as exc:
+        raise IngressRejected('not_authorized', f'g01 correspondence: {exc}') from None
+    return report
+
+
+def _consume(*, lease, environment, principal, raw, authorization=None,
+             binding_reader=None):
     """Run one documented ingress attempt inside the caller's managed lease.
 
     The lease is the existing `ManagedSimulation`. This function acquires the
@@ -665,6 +699,17 @@ def _consume(*, lease, environment, principal, raw):
             scopes, scope = [], _heartbeat_scope(
                 c, environment=environment, message=message, authority=authority)
 
+        # GC-S17 CP01: the trusted G01 authorization is compared against the authority and
+        # scope F02 just read, inside this transaction. An operational delivery cannot
+        # reach the replay check, the cursor, the gap writer or the persisted effect
+        # without it; an unexpected failure anywhere in the comparison is a refusal.
+        correspondence = None
+        if authorization is not None or binding_reader is not None:
+            correspondence = _require_g01_correspondence(
+                authorization=authorization, binding_reader=binding_reader,
+                environment=environment, raw=raw, message=message,
+                authority=authority, scope=scope, principal=principal)
+
         # B4-D03: capture the trusted receipt instant exactly once, from the
         # reviewed server-owned clock, and only now that the frame is authorized.
         # No caller-supplied timestamp reaches this point.
@@ -698,6 +743,7 @@ def _consume(*, lease, environment, principal, raw):
                 lease._commit()
                 return IngressOutcome(
                     disposition='duplicate', reason='',
+                    correspondence=correspondence,
                     receipt=DurableReceipt(
                         event_id=event_id, mode='simulation',
                         environment=environment, node_id=message.node_id,
@@ -796,6 +842,7 @@ def _consume(*, lease, environment, principal, raw):
         lease._commit()
         return IngressOutcome(
             disposition='accepted', reason='',
+            correspondence=correspondence,
             receipt=DurableReceipt(
                 event_id=message.event_id, mode='simulation',
                 environment=environment, node_id=message.node_id,
@@ -829,13 +876,18 @@ class IngressSession:
     cleanly published and the runtime restartable.
     """
 
-    def __init__(self, *, lease, environment: str):
+    def __init__(self, *, lease, environment: str, g01_binding_reader=None):
         if not isinstance(environment, str) or not environment:
             raise ProvisioningError('environment required')
         self._lease = lease
         self._environment = environment
+        # GC-S17 CP02: the server-owned G01 binding re-read used at the mutation boundary.
+        # It is injected by the executor that the operational entry constructed; there is
+        # no caller-visible parameter and no default that would silently pass.
+        self._g01_binding_reader = g01_binding_reader
 
-    def accept(self, raw: bytes, *, principal: SyntheticPrincipal) -> IngressOutcome:
+    def accept(self, raw: bytes, *, principal: SyntheticPrincipal,
+               authorization=None) -> IngressOutcome:
         """Accept one exact byte frame from the trusted synthetic principal.
 
         There is deliberately no receipt-time parameter: receipt time is
@@ -844,7 +896,8 @@ class IngressSession:
         """
         try:
             return _consume(lease=self._lease, environment=self._environment,
-                            principal=principal, raw=raw)
+                            principal=principal, raw=raw, authorization=authorization,
+                            binding_reader=self._g01_binding_reader)
         except IngressRejected as rejected:
             # Bounded, non-enumerating refusal with no durable side effect on
             # accepted history and no exception crossing the lease boundary.

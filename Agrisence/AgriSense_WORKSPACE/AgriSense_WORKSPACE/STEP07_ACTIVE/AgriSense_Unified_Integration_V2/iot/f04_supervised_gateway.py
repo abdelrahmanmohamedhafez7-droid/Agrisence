@@ -73,13 +73,27 @@ def run(holder, config, report):
     if 'g01_authorization' in config and config['g01_authorization'] not in (True, {}):
         raise ValueError('G01 authorization cannot be disabled for the operational gateway')
     from services.g01.connected_ingress import ConnectedIngressRefused, authorize_delivery
+    from services.g01.device_authority import binding_for as _g01_binding_for
 
     def g01_gate(delivery):
         "Authorize one operational delivery as a G01 device operation."
         return authorize_delivery(delivery, environment='broker')
 
+    def g01_binding_reader(node_id):
+        """Server-owned re-read of the G01 ownership binding at the mutation boundary.
+
+        GC-S17 CP02: F02 calls this inside its own write transaction, so a revocation that
+        committed before that point refuses the mutation. It is the accepted read-only
+        ``g01-device-binding-for`` operation, not a new one, and it is injected here -- the
+        operational entry -- so no caller of ``submit_ingest`` can choose a different
+        reader or omit the check.
+        """
+        return _g01_binding_for(node_id)
+
     try:
-        with SimulationExecutor(config['f02_root'], environment='broker', capacity=8) as executor:
+        with SimulationExecutor(config['f02_root'], environment='broker', capacity=8,
+                                require_g01_authorization=True,
+                                g01_binding_reader=g01_binding_reader) as executor:
             gateway = Gateway(executor=executor, environment='broker', transport=transport,
                 clock=clock, ledger_conn=holder, node_topics=config['node_topics'],
                 backend_root=config['backend_root'], domain_domains=domains,

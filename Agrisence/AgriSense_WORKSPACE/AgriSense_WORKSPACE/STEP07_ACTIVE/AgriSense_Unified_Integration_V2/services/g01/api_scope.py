@@ -163,6 +163,19 @@ class EnrollIn(BaseModel):
     role: str = Field(pattern="^(OWNER|OPERATOR|VIEWER)$")
 
 
+class MembershipIn(BaseModel):
+    """GC-S17 CP03: an EXISTING user given a membership on the Owner's authority."""
+
+    user_id: str = Field(min_length=1, max_length=128)
+    farm: str = Field(min_length=1, max_length=64)
+    plot: str | None = Field(default=None, max_length=64)
+    role: str = Field(pattern="^(OWNER|OPERATOR|VIEWER)$")
+
+
+class MembershipRoleIn(BaseModel):
+    role: str = Field(pattern="^(OWNER|OPERATOR|VIEWER)$")
+
+
 class DeviceIn(BaseModel):
     label: str = Field(min_length=1, max_length=128)
 
@@ -205,6 +218,31 @@ def enroll(payload: EnrollIn,
     except IdentityError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     return {"user_id": user_id, "role": payload.role, "farm": payload.farm}
+
+
+@router.post("/memberships")
+def assign_membership(payload: MembershipIn,
+                      actor: VerifiedActor = Depends(require("membership:manage",
+                                                             farm="*"))) -> dict:
+    """Grant an existing user a membership. The scope is checked, never trusted."""
+    try:
+        return authority().assign_membership(actor, user_id=payload.user_id,
+                                             farm=payload.farm, plot=payload.plot,
+                                             role=payload.role)
+    except IdentityError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.post("/memberships/{membership_id}/role")
+def change_membership_role(membership_id: str, payload: MembershipRoleIn,
+                           actor: VerifiedActor = Depends(require("membership:manage",
+                                                                  farm="*"))) -> dict:
+    """Change a live membership's role, recording the previous role in the audit log."""
+    try:
+        return authority().change_membership_role(actor, membership_id,
+                                                  role=payload.role)
+    except IdentityError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
 @router.post("/memberships/{membership_id}/revoke")
