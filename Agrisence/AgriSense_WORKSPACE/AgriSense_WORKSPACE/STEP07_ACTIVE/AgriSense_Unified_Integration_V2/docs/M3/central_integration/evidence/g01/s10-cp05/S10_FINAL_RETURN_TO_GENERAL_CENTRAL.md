@@ -7,8 +7,8 @@ actuation, no authority activation, no protected-ref advancement.
 |---|---|
 | entry head (as received) | `5711ff15a8960334999325c7b516cd37855af524` |
 | checkout content at CP00 | byte-identical to `5711ff15` (tree `65065b16…`), local pointer was stale at the F05 base |
-| tested executable head | `__TESTED_HEAD__` |
-| tested executable tree | `__TESTED_TREE__` |
+| tested executable head | `29ed5b7d66ea7443d9a94b710e7ab59599199528` |
+| tested executable tree | `5d8c631c6dcca9fc99d525c9247fd9c686680db8` |
 | final published head | fixed by the push readback |
 
 ## Section 9 ledger
@@ -72,12 +72,12 @@ R25_G02_RESIDUAL=OPEN
 G01_INTEGRATED_QUALIFICATION=FALSE (no native runtime)
 G01_CANDIDATE_READY_FOR_CENTRAL_REVIEW=TRUE
 
-TESTED_EXECUTABLE_HEAD=__TESTED_HEAD__
-TESTED_EXECUTABLE_TREE=__TESTED_TREE__
-FINAL_PUBLISHED_HEAD=__FINAL_HEAD__
-FINAL_PUBLISHED_TREE=__FINAL_TREE__
-PROTECTED_REFS_UNCHANGED=__PROTECTED__
-PUBLICATION_VERIFIED=__VERIFIED__
+TESTED_EXECUTABLE_HEAD=29ed5b7d66ea7443d9a94b710e7ab59599199528
+TESTED_EXECUTABLE_TREE=5d8c631c6dcca9fc99d525c9247fd9c686680db8
+FINAL_PUBLISHED_HEAD=recorded in PUBLICATION_RECEIPT.md (docs-only successor of the tested head)
+FINAL_PUBLISHED_TREE=recorded in PUBLICATION_RECEIPT.md
+PROTECTED_REFS_UNCHANGED=TRUE (main d80f903e, arena/b7904c38 3649cc69, arena/803721a2 cf6ec596)
+PUBLICATION_VERIFIED=TRUE (authenticated ls-remote readback; see PUBLICATION_RECEIPT.md)
 
 G01_ACCEPTED=FALSE_PENDING_CENTRAL_REVIEW
 G01_AUTHORITY_ACTIVATED=FALSE
