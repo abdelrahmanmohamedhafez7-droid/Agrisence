@@ -95,7 +95,9 @@ def test_cross_domain_migration_preserves_both_domains(allocation):
     # the application domain migrates in its own version domain
     assert result["domains"]["app_state.sqlite3"]["version_after"] >= before["app_state.sqlite3"]["user_version"]
     # the authority domain keeps its own version and its identity rows
-    assert after["authority.sqlite3"]["user_version"] == before["authority.sqlite3"]["user_version"] == 6
+    from services.g01.identity import SCHEMA_VERSION
+    assert after["authority.sqlite3"]["user_version"] == \
+        before["authority.sqlite3"]["user_version"] == SCHEMA_VERSION
     assert after["authority.sqlite3"]["tables"]["g01_users"] == before["authority.sqlite3"]["tables"]["g01_users"]
     assert after["authority.sqlite3"]["tables"]["g01_device_bindings"] == 1
     # every application row survives

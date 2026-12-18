@@ -115,6 +115,22 @@ def require(permission: str, *, farm: str | None = None, plot: str | None = None
     return dependency
 
 
+def require_any(permission: str):
+    """A dependency proving the permission is held *somewhere*, nothing more.
+
+    Used for operations whose real scope is a resource resolved by the handler
+    from the database; the handler binds the actor to that resource's own scope.
+    """
+
+    def dependency(actor: VerifiedActor = Depends(current_actor)) -> VerifiedActor:
+        try:
+            return authority().require_any(actor, permission)
+        except AuthorizationDenied as exc:
+            raise HTTPException(status_code=403, detail=str(exc)) from exc
+
+    return dependency
+
+
 def require_farm(actor: VerifiedActor, permission: str, farm: str | None,
                  plot: str | None = None) -> VerifiedActor:
     """Check a body-declared farm/plot against membership (never trusted)."""
@@ -249,6 +265,54 @@ def unbind_device(binding_id: str, reason: str = "revoked",
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     except IdentityError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+class CropSessionIn(BaseModel):
+    farm: str = Field(min_length=1, max_length=64)
+    plot: str | None = Field(default=None, max_length=64)
+    crop: str = Field(min_length=1, max_length=96)
+
+
+@router.post("/crops/sessions")
+def create_crop_session(payload: CropSessionIn,
+                        actor: VerifiedActor = Depends(require_any("crops:write"))) -> dict:
+    """Persist a crop session inside the caller's authoritative scope."""
+    try:
+        return authority().create_crop_session(actor, farm=payload.farm,
+                                               plot=payload.plot, crop=payload.crop)
+    except AuthorizationDenied as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
+    except IdentityError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.get("/crops/sessions")
+def list_crop_sessions(actor: VerifiedActor = Depends(require_any("crops:read"))) -> dict:
+    sessions = authority().crop_sessions(actor)
+    return {"count": len(sessions), "crop_sessions": sessions}
+
+
+@router.get("/crops/sessions/{crop_session_id}")
+def read_crop_session(crop_session_id: str,
+                      actor: VerifiedActor = Depends(require_any("crops:read"))) -> dict:
+    try:
+        return authority().crop_session(actor, crop_session_id)
+    except AuthorizationDenied as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
+    except IdentityError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@router.post("/crops/sessions/{crop_session_id}/close")
+def close_crop_session(crop_session_id: str, reason: str = "ended",
+                       actor: VerifiedActor = Depends(require_any("crops:write"))) -> dict:
+    try:
+        return authority().close_crop_session(actor, crop_session_id, reason=reason)
+    except AuthorizationDenied as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
+    except IdentityError as exc:
+        status_code = 404 if "unknown" in str(exc) else 409
+        raise HTTPException(status_code=status_code, detail=str(exc)) from exc
 
 
 @router.get("/audit")

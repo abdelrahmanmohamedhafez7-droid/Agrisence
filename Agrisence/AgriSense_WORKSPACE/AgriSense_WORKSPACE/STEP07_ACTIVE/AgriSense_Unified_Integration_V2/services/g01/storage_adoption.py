@@ -425,16 +425,37 @@ def allocation_files(root: str | Path) -> dict:
     if _containing_allocation(base.resolve()) is None:
         raise G01PolicyError(f"not a disposable allocation: {base}")
     found = {}
-    for path in sorted(base.rglob("*.sqlite3")):
+    for path in sorted(base.rglob("*")):
+        if not path.is_file() and not path.is_symlink():
+            continue
         if MAINTENANCE_DIR in path.relative_to(base).parts:
             continue  # our own snapshots are not participating domains
+        # A participating database is identified by its format suffix, not by one
+        # spelling of it: `authority.sqlite` and `authority.sqlite3` are the same
+        # kind of subject. Sidecars (`-wal`, `-shm`, `-journal`) belong to a
+        # database and are never domains of their own.
+        if path.name.endswith(("-wal", "-shm", "-journal")):
+            continue
+        if path.suffix not in (".sqlite3", ".sqlite", ".db"):
+            continue
         if path.is_symlink():
             raise G01PolicyError(f"authoritative file is a symlink: {path}")
-        if path.is_file():
-            found[path.name] = path
+        found[path.name] = path
     if not found:
         raise G01PolicyError("the allocation contains no authoritative database")
     return found
+
+
+def _domain_for(name: str, relative: str) -> str:
+    """The logical domain of a member, by stem so the suffix does not matter."""
+    canonical = name[:-1] if name.endswith(".sqlite") else name
+    if canonical in _DOMAIN_NAMES:
+        return _DOMAIN_NAMES[canonical]
+    stem = name.rsplit(".", 1)[0]
+    for known, domain in _DOMAIN_NAMES.items():
+        if stem == known.rsplit(".", 1)[0]:
+            return domain
+    return f"aux:{relative}"
 
 
 def allocation_domains(root: str | Path) -> dict[str, dict]:
@@ -448,7 +469,7 @@ def allocation_domains(root: str | Path) -> dict[str, dict]:
     domains = {}
     for name, path in allocation_files(base).items():
         rel = path.relative_to(base).as_posix()
-        domains[rel] = {"domain": _DOMAIN_NAMES.get(name, f"aux:{rel}"),
+        domains[rel] = {"domain": _domain_for(name, rel),
                         "path": path, "relative": rel, "name": name}
     return domains
 

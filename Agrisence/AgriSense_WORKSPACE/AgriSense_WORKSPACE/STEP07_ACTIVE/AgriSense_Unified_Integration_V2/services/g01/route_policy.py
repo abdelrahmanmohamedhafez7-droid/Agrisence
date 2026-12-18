@@ -228,6 +228,19 @@ for _method, _template, _permission in (
                                     "resource mutation: scope bound in the handler")
 
 
+# GC-S10 §7: the persisted crop-session resource. The middleware proves the
+# principal holds the permission somewhere; the handler binds it to the session's
+# own authoritative (farm, plot) scope, so a nested id is never a scope claim.
+for _method, _template, _permission in (
+        ("POST", "/api/v1/g01/crops/sessions", "crops:write"),
+        ("GET", "/api/v1/g01/crops/sessions", "crops:read"),
+        ("GET", "/api/v1/g01/crops/sessions/{crop_session_id}", "crops:read"),
+        ("POST", "/api/v1/g01/crops/sessions/{crop_session_id}/close", "crops:write")):
+    REQUIRED_PERMISSION[(_method, _template)] = (_permission, ANY_SCOPE)
+    POLICY[(_method, _template)] = (HUMAN_PERMISSION_ENFORCED,
+                                    "crop session: scope bound in the handler")
+
+
 def classify(method: str, template: str) -> tuple[str, str] | None:
     return POLICY.get((method, template))
 

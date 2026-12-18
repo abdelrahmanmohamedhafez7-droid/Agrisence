@@ -53,7 +53,7 @@ ROLE_OPERATOR = "OPERATOR"
 ROLE_VIEWER = "VIEWER"
 ROLES = (ROLE_OWNER, ROLE_OPERATOR, ROLE_VIEWER)
 
-SCHEMA_VERSION = 6
+SCHEMA_VERSION = 7
 
 # --------------------------------------------------------------------------- #
 # Allocation provenance (GC-S10 §3, Central defect D04)
@@ -180,6 +180,8 @@ PERMISSION_MATRIX: dict[str, frozenset] = {
     "membership:manage": frozenset({ROLE_OWNER}),
     "identity:enroll": frozenset({ROLE_OWNER}),
     "device:manage": frozenset({ROLE_OWNER}),
+    "crops:read": frozenset({ROLE_OWNER, ROLE_OPERATOR, ROLE_VIEWER}),
+    "crops:write": frozenset({ROLE_OWNER, ROLE_OPERATOR}),
     "audit:read": frozenset({ROLE_OWNER}),
 }
 
@@ -383,6 +385,19 @@ class G01Authority:
                 id INTEGER PRIMARY KEY CHECK (id = 1),
                 entry_count INTEGER NOT NULL, head_hash TEXT NOT NULL,
                 updated_at INTEGER NOT NULL)""")
+            # GC-S10 §7: the persisted crop-session resource the V7 handoff
+            # requires. It introduces no second farm/plot authority: ownership is
+            # the existing membership scope, and the (farm, plot) pair on the row
+            # is the authoritative nested resource identity.
+            connection.execute("""CREATE TABLE IF NOT EXISTS g01_crop_sessions (
+                crop_session_id TEXT PRIMARY KEY, farm TEXT NOT NULL, plot TEXT,
+                crop TEXT NOT NULL, status TEXT NOT NULL CHECK (status IN
+                ('ACTIVE','ENDED')), started_at INTEGER NOT NULL, ended_at INTEGER,
+                close_reason TEXT, created_by TEXT NOT NULL, revision INTEGER NOT NULL,
+                FOREIGN KEY (created_by) REFERENCES g01_users(user_id))""")
+            connection.execute("""CREATE UNIQUE INDEX IF NOT EXISTS
+                g01_crop_sessions_live ON g01_crop_sessions(farm, plot, crop)
+                WHERE status = 'ACTIVE'""")
             self._install_audit_guards(connection)
             connection.execute(f"PRAGMA user_version={SCHEMA_VERSION}")
             provision_allocation(self.db_path)
@@ -914,6 +929,121 @@ class G01Authority:
             self._authorize(connection, fresh, permission, farm, plot)
             yield connection, fresh
             connection.execute("COMMIT")
+
+    # -- crop sessions (GC-S10 §7) ----------------------------------------- #
+    def _crop_session_row(self, connection, crop_session_id: str) -> dict | None:
+        row = connection.execute(
+            "SELECT * FROM g01_crop_sessions WHERE crop_session_id=?",
+            (str(crop_session_id),)).fetchone()
+        return dict(row) if row is not None else None
+
+    @staticmethod
+    def _crop_scope_covers(memberships, farm, plot) -> bool:
+        """Directional coverage, identical to :mod:`services.g01.resource_scope`.
+
+        A global ``*`` membership covers everything, a farm-wide membership covers
+        that farm and its plots, a plot membership covers exactly that plot and
+        never the farm-wide scope.
+        """
+        farm = (farm or "").strip().lower()
+        plot = ((plot or "").strip().lower() or None)
+        if any((f or "").strip().lower() == "*" for (f, _p, _r) in memberships):
+            return True
+        for (f, p, _role) in memberships:
+            if (f or "").strip().lower() != farm:
+                continue
+            if (p or "").strip().lower() in ("", "*") or p is None:
+                return True
+            if plot is not None and (p or "").strip().lower() == plot:
+                return True
+        return False
+
+    def create_crop_session(self, actor: VerifiedActor, *, farm: str, plot: str | None,
+                            crop: str, now: int | None = None) -> dict:
+        """Create one persisted crop session inside an authoritative scope."""
+        farm_n = str(farm or "").strip().lower()
+        plot_n = (str(plot).strip().lower() or None) if plot is not None else None
+        crop_n = str(crop or "").strip()
+        if not farm_n:
+            raise IdentityError("a crop session requires an explicit farm")
+        if not crop_n or len(crop_n) > 96:
+            raise IdentityError("a crop session requires a bounded crop name")
+        with self.protected_operation(actor, "crops:write", farm=farm_n,
+                                      plot=plot_n) as (connection, fresh):
+            # the farm/plot pair must already exist as an authoritative membership
+            # resource: a crop session cannot invent a tenant or a plot.
+            exists = connection.execute(
+                "SELECT 1 FROM g01_memberships WHERE revoked_at IS NULL AND farm=? "
+                "AND (plot IS NULL OR plot=?)", (farm_n, plot_n)).fetchone()
+            if exists is None:
+                raise AuthorizationDenied(
+                    f"no authoritative farm/plot resource {farm_n}/{plot_n}")
+            live = connection.execute(
+                "SELECT crop_session_id FROM g01_crop_sessions WHERE farm=? AND "
+                "plot IS ? AND crop=? AND status='ACTIVE'",
+                (farm_n, plot_n, crop_n)).fetchone()
+            if live is not None:
+                raise IdentityError(
+                    "an active crop session already exists for this farm/plot/crop")
+            session_id = "cs_" + secrets.token_hex(8)
+            at = int(now if now is not None else self._now())
+            connection.execute(
+                "INSERT INTO g01_crop_sessions (crop_session_id, farm, plot, crop, "
+                "status, started_at, created_by, revision) VALUES (?,?,?,?,?,?,?,1)",
+                (session_id, farm_n, plot_n, crop_n, "ACTIVE", at, fresh.user_id))
+            self._append_audit(connection, actor=fresh, action="crop_session.create",
+                               target=session_id, outcome="allowed",
+                               detail=f"{farm_n}:{plot_n}:{crop_n}")
+            return {"crop_session_id": session_id, "farm": farm_n, "plot": plot_n,
+                    "crop": crop_n, "status": "ACTIVE", "started_at": at,
+                    "ended_at": None, "revision": 1}
+
+    def crop_sessions(self, actor: VerifiedActor) -> list[dict]:
+        """Selection constrained at the source by the authoritative scope."""
+        memberships = self.fresh_memberships(actor)
+        global_scope = any((f or "").strip().lower() == "*"
+                           for (f, _p, _r) in memberships)
+        with self._connect() as connection:
+            rows = [dict(row) for row in connection.execute(
+                "SELECT * FROM g01_crop_sessions ORDER BY started_at, crop_session_id")]
+        if global_scope:
+            return rows
+        return [row for row in rows
+                if self._crop_scope_covers(memberships, row["farm"], row["plot"])]
+
+    def crop_session(self, actor: VerifiedActor, crop_session_id: str) -> dict:
+        """Resolve one crop session by identity, then admit its own scope."""
+        memberships = self.fresh_memberships(actor)
+        with self._connect() as connection:
+            row = self._crop_session_row(connection, crop_session_id)
+        if row is None:
+            raise IdentityError("unknown crop session")
+        if not self._crop_scope_covers(memberships, row["farm"], row["plot"]):
+            # an authorized farm never authorizes another tenant's session
+            raise AuthorizationDenied(
+                "the caller's scope does not cover this crop session")
+        return row
+
+    def close_crop_session(self, actor: VerifiedActor, crop_session_id: str, *,
+                           reason: str = "ended", now: int | None = None) -> dict:
+        with self._connect() as connection:
+            row = self._crop_session_row(connection, crop_session_id)
+        if row is None:
+            raise IdentityError("unknown crop session")
+        with self.protected_operation(actor, "crops:write", farm=row["farm"],
+                                      plot=row["plot"]) as (connection, fresh):
+            current = self._crop_session_row(connection, crop_session_id)
+            if current is None or current["status"] != "ACTIVE":
+                raise IdentityError("crop session is not active")
+            at = int(now if now is not None else self._now())
+            connection.execute(
+                "UPDATE g01_crop_sessions SET status='ENDED', ended_at=?, "
+                "close_reason=?, revision=revision+1 WHERE crop_session_id=?",
+                (at, reason, crop_session_id))
+            self._append_audit(connection, actor=fresh, action="crop_session.close",
+                               target=crop_session_id, outcome="allowed", detail=reason)
+            closed = self._crop_session_row(connection, crop_session_id)
+        return dict(closed)
 
     def permission_matrix(self) -> dict:
         return {name: sorted(roles) for name, roles in sorted(PERMISSION_MATRIX.items())}
