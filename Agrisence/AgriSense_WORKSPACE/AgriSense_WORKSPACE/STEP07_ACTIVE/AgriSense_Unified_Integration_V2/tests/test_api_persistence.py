@@ -1,5 +1,11 @@
 from datetime import datetime, timezone, timedelta
 
+import os as _os
+from tests.g01_test_support import authenticated_client
+_os.environ.setdefault("AGRISENCE_TRUSTED_ADAPTER_TOKEN", "sensor-suite-adapter-secret-01")
+TRUSTED_HEADERS = {
+    "X-Agrisence-Trusted-Adapter-Token":
+        _os.environ["AGRISENCE_TRUSTED_ADAPTER_TOKEN"]}
 from fastapi.testclient import TestClient
 
 
@@ -11,7 +17,7 @@ def test_irrigation_state_api_persists_confirmed_dose_and_rejects_duplicate(tmp_
     monkeypatch.setenv("AGRISENCE_TRUSTED_ADAPTER_TOKEN", "test-trust-token")
     adapter = {"x-agrisence-trusted-adapter-token": "test-trust-token"}
     monkeypatch.setattr(api_module, "store", GreenhouseStore(tmp_path / "api.sqlite3"))
-    client = TestClient(api_module.app)
+    client = authenticated_client(api_module.app, headers=TRUSTED_HEADERS)
     ts = datetime(2026, 11, 15, 7, tzinfo=timezone.utc)
     payload = {
         "crop": "tomato", "medium": "peat_perlite", "moisture_method": "capacitive_calibrated",
@@ -43,7 +49,7 @@ def test_irrigation_state_snapshot_endpoint_validates_and_persists(tmp_path, mon
     adapter = {"x-agrisence-trusted-adapter-token": "test-trust-token"}
 
     monkeypatch.setattr(api_module, "store", GreenhouseStore(tmp_path / "api.sqlite3"))
-    client = TestClient(api_module.app)
+    client = authenticated_client(api_module.app, headers=TRUSTED_HEADERS)
     payload = {
         "crop": "cucumber", "medium": "coco", "moisture_method": "vwc",
         "state": {"daily_used_ml": 75, "cycle_used_ml": 200, "irrigating": False},
@@ -70,7 +76,7 @@ def test_cycle_reuses_persisted_light_history_without_resending_samples(tmp_path
     monkeypatch.setattr(api_module, "predictor", FakePredictor())
     monkeypatch.setattr(api_module, "models_loaded", True)
     api_module.buffer.clear()
-    client = TestClient(api_module.app)
+    client = authenticated_client(api_module.app, headers=TRUSTED_HEADERS)
     now = datetime.now(timezone.utc)
     start = now - timedelta(hours=24)
     # 15-minute samples spanning a rolling 24-hour window.

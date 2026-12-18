@@ -14,6 +14,7 @@ import pytest
 from services.g01 import api_scope
 from services.g01.route_policy import (
     DEVICE_AUTHORITY,
+    TRUSTED_INTERNAL_ENFORCED,
     HUMAN_AUTHENTICATED,
     POLICY,
     PUBLIC_EXPLICIT,
@@ -64,7 +65,9 @@ def test_every_registered_route_is_classified(client_and_authority):
     assert report["unclassified_count"] == 0
     assert report["registered"] >= 60
     assert report["by_class"].get(PUBLIC_EXPLICIT, 0) >= 1
-    assert report["by_class"].get(HUMAN_AUTHENTICATED, 0) >= 40
+    authorised = (report["by_class"].get(HUMAN_AUTHENTICATED, 0)
+                  + report["by_class"].get("HUMAN_PERMISSION_ENFORCED", 0))
+    assert authorised >= 40
     assert report["by_class"].get(DEVICE_AUTHORITY, 0) >= 2
 
 
@@ -121,7 +124,7 @@ def test_device_authority_routes_are_not_converted_to_human_authentication(
     assert response.status_code != 200
     # and the device path is classified as a device domain, not human auth
     assert POLICY[("PUT", "/api/v1/irrigation/state")][0] == DEVICE_AUTHORITY
-    assert POLICY[("POST", "/api/v1/readings")][0] == DEVICE_AUTHORITY
+    assert POLICY[("POST", "/api/v1/readings")][0] == TRUSTED_INTERNAL_ENFORCED
 
 
 def test_a_newly_registered_unclassified_route_is_denied(client_and_authority):
@@ -164,3 +167,108 @@ def test_revoked_session_is_refused_by_the_route_boundary(client_and_authority):
     actor = authority.resolve_session(token)
     authority.revoke_session(actor, actor.session_id, reason="route coverage")
     assert client.get("/api/v1/config", headers=headers).status_code == 401
+
+
+# --------------------------------------------------------------------------- #
+# GC-S05 §2 — sensor ingestion/reset authority (the S04 demonstrated gap)
+# --------------------------------------------------------------------------- #
+@pytest.fixture()
+def buffer_state(client_and_authority):
+    """Snapshot the scope buffer so a refused request can be shown to mutate nothing."""
+    from api.app import buffer
+    return buffer
+
+
+def test_sensor_ingestion_refuses_requests_without_internal_credentials(
+        client_and_authority, monkeypatch):
+    client, _authority, token = client_and_authority
+    monkeypatch.setenv("AGRISENCE_TRUSTED_ADAPTER_TOKEN", "internal-adapter-secret-09")
+    payload = {"Tair": 25, "Rhair": 65, "CO2air": 500, "VentLee": 0, "Ventwind": 0}
+    for headers in ({}, {"Authorization": f"Bearer {token}"},
+                    {"X-Agrisence-Trusted-Adapter-Token": "wrong-secret"}):
+        response = client.post("/api/v1/readings", json=payload, headers=headers)
+        assert response.status_code == 403, (headers, response.status_code)
+        assert client.post("/api/v1/readings/batch", json=[payload],
+                           headers=headers).status_code == 403
+        assert client.delete("/api/v1/readings", headers=headers).status_code == 403
+
+
+def test_refused_sensor_request_causes_no_buffer_mutation(client_and_authority,
+                                                          monkeypatch):
+    from api.app import buffer
+    client, _authority, _token = client_and_authority
+    monkeypatch.setenv("AGRISENCE_TRUSTED_ADAPTER_TOKEN", "internal-adapter-secret-09")
+    buffer.clear()
+    before = len(buffer.get_history()) if hasattr(buffer, "get_history") else 0
+    payload = {"Tair": 25, "Rhair": 65, "CO2air": 500, "VentLee": 0, "Ventwind": 0}
+    assert client.post("/api/v1/readings", json=payload).status_code == 403
+    after = len(buffer.get_history()) if hasattr(buffer, "get_history") else 0
+    assert after == before == 0
+
+
+def test_sensor_ingestion_accepts_the_configured_internal_adapter(client_and_authority,
+                                                                  monkeypatch):
+    client, _authority, _token = client_and_authority
+    monkeypatch.setenv("AGRISENCE_TRUSTED_ADAPTER_TOKEN", "internal-adapter-secret-09")
+    headers = {"X-Agrisence-Trusted-Adapter-Token": "internal-adapter-secret-09"}
+    payload = {"Tair": 25, "Rhair": 65, "CO2air": 500, "VentLee": 0, "Ventwind": 0,
+               "timestamp": "2026-01-01T00:00:00+00:00",
+               "external": {"Tout": 20, "Rhout": 60, "Windsp": 2, "Rain": 0, "Iglob": 100}}
+    assert client.post("/api/v1/readings", json=payload, headers=headers).status_code == 200
+    assert client.delete("/api/v1/readings", headers=headers).status_code == 200
+
+
+def test_sensor_ingestion_is_closed_when_no_secret_is_configured(client_and_authority,
+                                                                 monkeypatch):
+    client, _authority, _token = client_and_authority
+    monkeypatch.delenv("AGRISENCE_TRUSTED_ADAPTER_TOKEN", raising=False)
+    payload = {"Tair": 25, "Rhair": 65, "CO2air": 500, "VentLee": 0, "Ventwind": 0}
+    assert client.post("/api/v1/readings", json=payload).status_code == 403
+    assert client.delete("/api/v1/readings").status_code == 403
+
+# --------------------------------------------------------------------------- #
+# GC-S05 §2A — authentication is not authorization to mutate global assets
+# --------------------------------------------------------------------------- #
+@pytest.fixture(scope="module")
+def role_tokens(client_and_authority):
+    _client, authority, owner_token = client_and_authority
+    owner_actor = authority.resolve_session(owner_token)
+    for username, password, role in (("rc-viewer", "route-viewer-password", "VIEWER"),
+                                     ("rc-operator", "route-operator-password", "OPERATOR")):
+        from services.g01.identity import IdentityError
+        try:
+            authority.enroll_user(owner_actor, username=username, password=password,
+                                  farm="giza", plot="p1", role=role)
+        except IdentityError:
+            pass  # already enrolled in this module's allocation
+    return {"owner": owner_token,
+            "viewer": authority.authenticate("rc-viewer", "route-viewer-password"),
+            "operator": authority.authenticate("rc-operator", "route-operator-password")}
+
+
+def test_global_asset_mutations_require_the_permission(client_and_authority, role_tokens):
+    client, _authority, _token = client_and_authority
+    for who, expected in (("viewer", 403), ("operator", 403)):
+        headers = {"Authorization": f"Bearer {role_tokens[who]}"}
+        assert client.delete("/api/v1/models/crops/tomato", headers=headers).status_code == expected
+        assert client.put("/api/v1/models/crops/tomato", headers=headers,
+                          json={}).status_code == expected
+        assert client.post("/api/v1/models/reload", headers=headers).status_code == expected
+        assert client.post("/api/v1/sensors/reload", headers=headers).status_code == expected
+
+
+def test_owner_reaches_the_handler_for_global_assets(client_and_authority, role_tokens):
+    client, _authority, _token = client_and_authority
+    headers = {"Authorization": f"Bearer {role_tokens['owner']}"}
+    # the owner is admitted by the policy; the handler then applies its own rules
+    status = client.delete("/api/v1/models/crops/tomato", headers=headers).status_code
+    assert status not in (401, 403), status
+    assert client.post("/api/v1/models/reload", headers=headers).status_code == 200
+
+
+def test_permission_class_is_counted_in_the_report(client_and_authority):
+    client, _authority, _token = client_and_authority
+    from api.app import app
+    report = coverage_report(app)
+    assert report["by_class"].get("HUMAN_PERMISSION_ENFORCED", 0) >= 15
+    assert report["unclassified_count"] == 0

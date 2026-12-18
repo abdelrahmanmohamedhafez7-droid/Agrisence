@@ -371,8 +371,8 @@ class G01Authority:
                     farm: str, plot: str | None, role: str) -> str:
         if role not in ROLES:
             raise IdentityError(f"unknown role: {role}")
-        self.require(actor, "identity:enroll", farm=farm, plot=plot)
-        with self._connect() as connection:
+        with self.protected_operation(actor, "identity:enroll", farm=farm,
+                                      plot=plot) as (connection, actor):
             user_id = "usr-" + secrets.token_hex(8)
             connection.execute(
                 "INSERT INTO g01_users (user_id, username, display_name, created_at, "
@@ -392,10 +392,21 @@ class G01Authority:
         return user_id
 
     def register_device(self, actor: VerifiedActor, *, label: str) -> tuple[str, str]:
-        self.require(actor, "device:manage", farm="*")
+        """Issue a device credential.
+
+        3B: the G01 device table is **not** bound to the F02/F04 device
+        lifecycle, so this unqualified alternate issuer is closed unless the
+        deployment explicitly re-enables it for host qualification. It never
+        constitutes device authentication while the binding is incomplete.
+        """
+        if os.environ.get("AGRISENCE_G01_UNQUALIFIED_DEVICE_ISSUER") != "enabled":
+            raise IdentityError(
+                "G01_DEVICE_AUTHORITY_UNBOUND: the alternate device credential issuer "
+                "is disabled; device identity must come from the F02/F04 lifecycle")
         token = issue_token()
         device_id = "dev-" + secrets.token_hex(8)
-        with self._connect() as connection:
+        with self.protected_operation(actor, "device:manage", farm="*") as (
+                connection, actor):
             connection.execute(
                 "INSERT INTO g01_device_credentials (device_id, label, token_digest, "
                 "created_at, created_by) VALUES (?,?,?,?,?)",
@@ -476,19 +487,36 @@ class G01Authority:
 
     def revoke_session(self, actor: VerifiedActor, session_id: str,
                        *, reason: str = "operator requested") -> None:
-        with self._connect() as connection:
-            row = connection.execute("SELECT user_id FROM g01_sessions WHERE session_id=?",
-                                     (session_id,)).fetchone()
-            if row is None:
-                raise IdentityError("unknown session")
-            if row["user_id"] != actor.user_id and ROLE_OWNER not in actor.roles:
-                raise AuthorizationDenied("cannot revoke another user's session")
-            connection.execute(
-                "UPDATE g01_sessions SET revoked_at=?, revoked_reason=? "
-                "WHERE session_id=? AND revoked_at IS NULL",
-                (self._now(), reason, session_id))
-            self._append_audit(connection, actor=actor, action="session.revoke",
-                              target=session_id, outcome="allowed", detail=reason)
+        """Revoke a session with authoritative admission, in one transaction.
+
+        I02: the previous implementation trusted ``actor.user_id`` and
+        ``actor.roles`` from the caller's snapshot, so a fabricated actor could
+        revoke a real user's session. Admission now uses the authoritative
+        actor, and self-logout still works.
+        """
+        try:
+            with self._admitted_transaction(actor) as (connection, fresh):
+                row = connection.execute(
+                    "SELECT user_id FROM g01_sessions WHERE session_id=?",
+                    (session_id,)).fetchone()
+                if row is None:
+                    raise IdentityError("unknown session")
+                if row["user_id"] != fresh.user_id:
+                    # operator-level revocation of another principal's session is
+                    # an administrative act, not an identity-read side effect
+                    if ROLE_OWNER not in fresh.roles:
+                        raise AuthorizationDenied(
+                            "cannot revoke another user's session")
+                    self._check_permission(fresh, "membership:manage", "*", None)
+                connection.execute(
+                    "UPDATE g01_sessions SET revoked_at=?, revoked_reason=? "
+                    "WHERE session_id=? AND revoked_at IS NULL",
+                    (self._now(), reason, session_id))
+                self._append_audit(connection, actor=fresh, action="session.revoke",
+                                  target=session_id, outcome="allowed", detail=reason)
+        except AuthorizationDenied as exc:
+            self._record_denial(actor, "identity:read", "*", None, str(exc))
+            raise
 
     # -- authoritative revalidation (D01/D02) ------------------------------ #
     def _authoritative_actor(self, connection, actor: VerifiedActor) -> VerifiedActor:
@@ -500,6 +528,12 @@ class G01Authority:
         """
         if not isinstance(actor, VerifiedActor):
             raise AuthorizationDenied("no verified actor")
+        # I01: an actor claiming another credential domain must not be silently
+        # normalized into a human grant. The domain is validated, not rewritten.
+        if actor.domain != "human":
+            raise AuthorizationDenied(
+                f"actor claims domain {actor.domain!r}; this boundary admits only "
+                "verified human sessions")
         row = connection.execute(
             "SELECT * FROM g01_sessions WHERE session_id = ?",
             (actor.session_id,)).fetchone()
@@ -543,6 +577,15 @@ class G01Authority:
                            target=f"{farm}:{plot}", outcome="allowed")
         return role
 
+    def _check_permission(self, actor: VerifiedActor, permission: str,
+                          farm, plot) -> None:
+        allowed_roles = PERMISSION_MATRIX.get(permission)
+        if allowed_roles is None:
+            raise AuthorizationDenied(f"unknown permission: {permission}")
+        role = actor.role_for(farm, plot)
+        if role is None or role not in allowed_roles:
+            raise AuthorizationDenied(f"role {role} may not perform {permission}")
+
     def _record_denial(self, actor, permission: str, farm, plot, detail: str) -> None:
         """Denials are audited outside the failed transaction, then re-raised."""
         try:
@@ -566,6 +609,24 @@ class G01Authority:
         except AuthorizationDenied as exc:
             self._record_denial(actor, permission, farm, plot, str(exc))
             raise
+
+    @contextmanager
+    def _admitted_transaction(self, actor: VerifiedActor):
+        """Revalidate the actor inside the write transaction, without a farm scope.
+
+        Used for acts that are authorized by identity relationship (self-logout)
+        or by an administrative role checked explicitly by the caller.
+        """
+        self._operation_seq += 1
+        with self._opener.managed_connection(
+                self.db_path,
+                operation_id=f"authority-admitted-{self._operation_seq:04d}",
+                isolation_level=None, commit_on_success=False) as connection:
+            connection.row_factory = sqlite3.Row
+            connection.execute("BEGIN IMMEDIATE")
+            fresh = self._authoritative_actor(connection, actor)
+            yield connection, fresh
+            connection.execute("COMMIT")
 
     @contextmanager
     def protected_operation(self, actor: VerifiedActor, permission: str, *,
@@ -598,8 +659,8 @@ class G01Authority:
     # -- membership lifecycle (D05/D08) ----------------------------------- #
     def revoke_membership(self, actor: VerifiedActor, membership_id: str,
                           *, reason: str = "revoked") -> None:
-        self.require(actor, "membership:manage", farm="*")
-        with self._connect() as connection:
+        with self.protected_operation(actor, "membership:manage", farm="*") as (
+                connection, actor):
             connection.execute(
                 "UPDATE g01_memberships SET revoked_at=?, revoked_reason=? "
                 "WHERE membership_id=? AND revoked_at IS NULL",

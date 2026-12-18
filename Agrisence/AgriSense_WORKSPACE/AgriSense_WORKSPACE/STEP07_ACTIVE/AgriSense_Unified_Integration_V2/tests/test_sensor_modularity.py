@@ -10,7 +10,18 @@ from data_collection.data_merger import DataMerger
 from data_collection.data_buffer import DataBuffer
 from api.app import app
 
-client = TestClient(app)
+import os as _os
+
+# DS-GC-S05 §2: sensor ingestion/reset are trusted internal-adapter routes. The
+# suite presents that configured secret for its authorized cases; the anonymous
+# and human-token refusal controls live in tests/g01/test_route_coverage.py.
+_os.environ.setdefault("AGRISENCE_TRUSTED_ADAPTER_TOKEN", "sensor-suite-adapter-secret-01")
+TRUSTED_HEADERS = {
+    "X-Agrisence-Trusted-Adapter-Token":
+        _os.environ["AGRISENCE_TRUSTED_ADAPTER_TOKEN"]}
+
+from tests.g01_test_support import authenticated_client
+client = authenticated_client(app, headers=TRUSTED_HEADERS)
 
 
 def _full_payload(ts):

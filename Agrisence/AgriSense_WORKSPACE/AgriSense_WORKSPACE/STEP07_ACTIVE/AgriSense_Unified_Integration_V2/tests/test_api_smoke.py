@@ -1,7 +1,13 @@
 from fastapi.testclient import TestClient
 from api.app import app
 
-client = TestClient(app)
+import os as _os
+from tests.g01_test_support import authenticated_client
+_os.environ.setdefault("AGRISENCE_TRUSTED_ADAPTER_TOKEN", "sensor-suite-adapter-secret-01")
+TRUSTED_HEADERS = {
+    "X-Agrisence-Trusted-Adapter-Token":
+        _os.environ["AGRISENCE_TRUSTED_ADAPTER_TOKEN"]}
+client = authenticated_client(app, headers=TRUSTED_HEADERS)
 
 def test_health_endpoint_is_safe_and_available():
     response = client.get("/api/v1/health")
@@ -46,7 +52,7 @@ def test_cycle_reuses_loaded_prediction_pipeline(monkeypatch):
     monkeypatch.setattr(api_module, "predictor", fake)
     monkeypatch.setattr(api_module, "models_loaded", False)
     api_module.buffer.clear()
-    client = TestClient(api_module.app)
+    client = authenticated_client(api_module.app, headers=TRUSTED_HEADERS)
 
     start = datetime.now(timezone.utc) - timedelta(minutes=25)
     for index in range(6):
@@ -84,7 +90,7 @@ def test_cycle_accepts_bh1750_lux_series_and_returns_dli_conversion(monkeypatch)
     monkeypatch.setattr(api_module, "predictor", FakePredictor())
     monkeypatch.setattr(api_module, "models_loaded", False)
     api_module.buffer.clear()
-    test_client = TestClient(api_module.app)
+    test_client = authenticated_client(api_module.app, headers=TRUSTED_HEADERS)
     start = datetime.now(timezone.utc) - timedelta(minutes=25)
     for index in range(6):
         payload = {
@@ -124,7 +130,7 @@ def test_model_registry_endpoint_exposes_contract_and_adapter_types():
 
 
 def test_preplanting_endpoint_handles_open_field_and_greenhouse_without_model_buffer():
-    client = TestClient(app)
+    client = authenticated_client(app, headers=TRUSTED_HEADERS)
     for environment in ("open_field", "greenhouse"):
         response = client.post("/api/v1/pre-planting/evaluate", json={
             "environment": environment, "soil_type": "sandy", "growing_medium": "mineral_soil",
@@ -139,7 +145,7 @@ def test_preplanting_endpoint_handles_open_field_and_greenhouse_without_model_bu
 
 
 def test_preplanting_endpoint_rejects_invalid_environment():
-    response = TestClient(app).post("/api/v1/pre-planting/evaluate", json={
+    response = authenticated_client(app, headers=TRUSTED_HEADERS).post("/api/v1/pre-planting/evaluate", json={
         "environment": "farm", "soil": {"measurements": {"ph": 6.2}}
     })
     assert response.status_code == 422

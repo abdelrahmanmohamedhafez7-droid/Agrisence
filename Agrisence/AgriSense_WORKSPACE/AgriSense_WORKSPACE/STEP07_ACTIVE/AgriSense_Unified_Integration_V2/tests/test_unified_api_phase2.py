@@ -72,13 +72,12 @@ def test_unified_openapi_has_no_duplicate_method_paths():
 def test_flutter_web_cors_uses_explicit_allowlist_and_denies_other_origins():
     code = '''
 import os
-from fastapi.testclient import TestClient
 from api.app import app
-c=TestClient(app)
-# GC-S04: /api/v1/components is a protected route, so the authorized cases
-# present the real session token obtained by the harness; the CORS assertions
-# below are unchanged.
-H={'Authorization':'Bearer '+os.environ['G01_TEST_SESSION_TOKEN']}
+from tests.g01_test_support import authenticated_client
+# GC-S05: the CORS control authenticates itself with a real login against a
+# private disposable authority; the CORS assertions below are unchanged.
+c = authenticated_client(app)
+H = {}
 p='/api/v1/components'
 a=c.get(p,headers={**H,'Origin':'https://flutter.example.test'})
 b=c.get(p,headers={**H,'Origin':'https://untrusted.example.test'})

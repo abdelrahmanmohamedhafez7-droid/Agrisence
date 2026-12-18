@@ -1,5 +1,6 @@
 """Keep canonical crops alive while allowing profile-only improvements."""
 import copy
+from tests.g01_test_support import authenticated_client
 from fastapi.testclient import TestClient
 from api.app import app
 from services.integration_dependency_gate import check_profile_change
@@ -7,7 +8,7 @@ from services.profile_service import ProfileService
 
 
 def test_cannot_delete_or_disable_active_crop_profile_through_api():
-    c=TestClient(app)
+    c=authenticated_client(app)
     for crop in ('tomato','cucumber'):
         assert c.delete(f'/api/v1/profiles/crops/{crop}').status_code==422
         original=c.get(f'/api/v1/profiles/crops/{crop}').json()

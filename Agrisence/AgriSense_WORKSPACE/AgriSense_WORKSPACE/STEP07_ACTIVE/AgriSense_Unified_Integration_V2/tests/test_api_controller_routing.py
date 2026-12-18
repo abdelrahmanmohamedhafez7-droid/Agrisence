@@ -1,4 +1,10 @@
 ﻿from datetime import datetime, timezone, timedelta
+import os as _os
+from tests.g01_test_support import authenticated_client
+_os.environ.setdefault("AGRISENCE_TRUSTED_ADAPTER_TOKEN", "sensor-suite-adapter-secret-01")
+TRUSTED_HEADERS = {
+    "X-Agrisence-Trusted-Adapter-Token":
+        _os.environ["AGRISENCE_TRUSTED_ADAPTER_TOKEN"]}
 from fastapi.testclient import TestClient
 import api.app as api_module
 
@@ -62,7 +68,7 @@ def test_rule_results_reach_correct_controllers(monkeypatch):
     monkeypatch.setattr(api_module, "_now_utc", lambda: now)
 
     api_module.buffer.clear()
-    client = TestClient(api_module.app)
+    client = authenticated_client(api_module.app, headers=TRUSTED_HEADERS)
 
     start = now - timedelta(minutes=25)
 

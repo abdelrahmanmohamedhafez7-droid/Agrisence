@@ -7,6 +7,7 @@ establish native qualification and do not activate authority.
 Every control exercises production code: ``services/g01/identity``,
 ``services/g01/api_scope`` and the routes mounted on ``api.app``.
 """
+import dataclasses
 import os
 import sqlite3
 import tempfile
@@ -316,12 +317,87 @@ def test_d02_actor_claiming_memberships_it_does_not_have_is_refused(authority, o
         authority.require(inflated, "membership:manage", farm="*")
 
 
-def test_d02_cross_domain_actor_cannot_borrow_a_device_identity(authority, owner):
+def test_d02_cross_domain_actor_cannot_borrow_a_device_identity(authority, owner,
+                                                               monkeypatch):
+    monkeypatch.setenv("AGRISENCE_G01_UNQUALIFIED_DEVICE_ISSUER", "enabled")
     device_id, token = authority.register_device(owner["actor"], label="probe")
     cross = VerifiedActor(user_id=device_id, session_id=device_id, domain="human",
                           memberships=(("*", None, "OWNER"),))
     with pytest.raises(AuthorizationDenied):
         authority.require(cross, "assets:write", farm="*")
+
+
+def test_i01_cross_domain_actor_is_refused(authority, owner):
+    """Central I01: a real human session relabelled as a device is not a grant."""
+    real = authority.resolve_session(owner["token"])
+    authority.require(real, "identity:enroll", farm="*")   # positive control
+    relabelled = dataclasses.replace(real, domain="device")
+    with pytest.raises(AuthorizationDenied):
+        authority.require(relabelled, "identity:enroll", farm="*")
+    for domain in ("device", "system", "internal", "", "HUMAN"):
+        with pytest.raises(AuthorizationDenied):
+            authority.require(dataclasses.replace(real, domain=domain),
+                              "identity:enroll", farm="*")
+
+
+def test_i01_cross_domain_actor_is_refused_inside_a_protected_operation(authority, owner):
+    real = authority.resolve_session(owner["token"])
+    with pytest.raises(AuthorizationDenied):
+        with authority.protected_operation(dataclasses.replace(real, domain="device"),
+                                          "identity:enroll", farm="*") as (conn, _):
+            conn.execute("CREATE TABLE i01_leak (id INTEGER)")
+    tables = [r[0] for r in sqlite3.connect(authority.db_path).execute(
+        "SELECT name FROM sqlite_master WHERE type='table'")]
+    assert "i01_leak" not in tables
+
+
+def test_i02_fabricated_actor_cannot_revoke_a_real_session(authority, owner):
+    """Central I02: a fabricated global-OWNER actor must not revoke anything."""
+    victim = owner["actor"]
+    forged = VerifiedActor(user_id="usr-fabricated", session_id="ses-fabricated",
+                           memberships=(("*", None, "OWNER"),))
+    with pytest.raises(AuthorizationDenied):
+        authority.revoke_session(forged, victim.session_id)
+    # the victim's session is untouched
+    assert authority.resolve_session(owner["token"]).user_id == owner["user_id"]
+
+
+def test_i02_stale_actor_cannot_revoke(authority, owner):
+    authority.enroll_user(owner["actor"], username="op2", password="operator-second-pass",
+                          farm="giza", plot="p1", role="OPERATOR")
+    token = authority.authenticate("op2", "operator-second-pass")
+    stale = authority.resolve_session(token)
+    authority.revoke_session(stale, stale.session_id, reason="self logout")
+    with pytest.raises(AuthorizationDenied):
+        authority.revoke_session(stale, stale.session_id)
+
+
+def test_i02_authorized_self_logout_and_owner_revocation_still_work(authority, owner):
+    authority.enroll_user(owner["actor"], username="op3", password="operator-third-pass",
+                          farm="giza", plot="p1", role="OPERATOR")
+    op_token = authority.authenticate("op3", "operator-third-pass")
+    op_actor = authority.resolve_session(op_token)
+    # self logout
+    authority.revoke_session(op_actor, op_actor.session_id, reason="self")
+    with pytest.raises(AuthenticationFailed):
+        authority.resolve_session(op_token)
+    # owner revoking another principal's session is an administrative act
+    second = authority.authenticate("op3", "operator-third-pass")
+    second_actor = authority.resolve_session(second)
+    authority.revoke_session(owner["actor"], second_actor.session_id, reason="admin")
+    with pytest.raises(AuthenticationFailed):
+        authority.resolve_session(second)
+
+
+def test_i02_session_revocation_is_audited_with_the_authoritative_actor(authority, owner):
+    authority.enroll_user(owner["actor"], username="op4", password="operator-fourth-pass",
+                          farm="giza", plot="p1", role="OPERATOR")
+    token = authority.authenticate("op4", "operator-fourth-pass")
+    actor = authority.resolve_session(token)
+    authority.revoke_session(owner["actor"], actor.session_id, reason="admin revoke")
+    entries = [e for e in authority.audit_trail() if e["action"] == "session.revoke"]
+    assert entries and entries[-1]["actor_user_id"] == owner["user_id"]
+    assert authority.verify_audit_chain() is True
 
 
 def test_actor_must_be_a_verified_actor_not_a_mapping(authority):
@@ -503,8 +579,17 @@ def test_api_revoked_session_and_revoked_membership_are_refused(app_client):
     assert client.get("/api/v1/g01/me", headers=owner_headers).status_code == 401
 
 
-def test_api_device_domain_is_separate_from_human_sessions(app_client):
+def test_alternate_device_issuer_is_disabled_by_default(authority, owner):
+    """3B: G01 must not issue an unqualified alternate device authority."""
+    with pytest.raises(IdentityError):
+        authority.register_device(owner["actor"], label="unqualified")
+    assert sqlite3.connect(authority.db_path).execute(
+        "SELECT COUNT(*) FROM g01_device_credentials").fetchone()[0] == 0
+
+
+def test_api_device_domain_is_separate_from_human_sessions(app_client, monkeypatch):
     client, authority = app_client
+    monkeypatch.setenv("AGRISENCE_G01_UNQUALIFIED_DEVICE_ISSUER", "enabled")
     authority.bootstrap_owner(username="owner", password=PASSWORD, authority_token=BOOTSTRAP)
     owner_token = authority.authenticate("owner", PASSWORD)
     owner_headers = {"Authorization": f"Bearer {owner_token}"}

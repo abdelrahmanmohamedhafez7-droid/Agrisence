@@ -40,6 +40,11 @@ PUBLIC_EXPLICIT = "PUBLIC_EXPLICIT"
 HUMAN_AUTHENTICATED = "HUMAN_AUTHENTICATED"
 HUMAN_RESOURCE_SCOPED = "HUMAN_RESOURCE_SCOPED"
 DEVICE_AUTHORITY = "DEVICE_AUTHORITY"
+TRUSTED_INTERNAL_ENFORCED = "TRUSTED_INTERNAL_ENFORCED"
+HUMAN_PERMISSION_ENFORCED = "HUMAN_PERMISSION_ENFORCED"
+
+#: ``(method, template) -> (permission, farm scope)`` for permission-enforced routes
+REQUIRED_PERMISSION: dict[tuple[str, str], tuple[str, str]] = {}
 DISABLED_PENDING_QUALIFICATION = "DISABLED_PENDING_QUALIFICATION"
 
 #: ``(METHOD, route template) -> (class, justification)``
@@ -79,9 +84,18 @@ _set("PUT", "/api/v1/irrigation/state", DEVICE_AUTHORITY,
      "trusted adapter shared secret; device domain under D04")
 _set("POST", "/api/v1/irrigation/confirmed-dose", DEVICE_AUTHORITY,
      "trusted adapter shared secret; device domain under D04")
-_set("POST", "/api/v1/readings", DEVICE_AUTHORITY, "sensor ingestion; device domain")
-_set("POST", "/api/v1/readings/batch", DEVICE_AUTHORITY, "sensor ingestion; device domain")
-_set("DELETE", "/api/v1/readings", DEVICE_AUTHORITY, "sensor buffer reset; device domain")
+# GC-S05 §2: the ingestion handlers established no credential boundary. They are
+# now enforced here by the existing fail-closed internal-adapter mechanism, so a
+# request without the configured secret is refused before any buffer mutation.
+# This is a trusted *internal adapter* boundary, not a device principal identity:
+# binding ingestion to the F04 wire-credential lifecycle is still outstanding and
+# is not claimed.
+_set("POST", "/api/v1/readings", TRUSTED_INTERNAL_ENFORCED,
+     "sensor ingestion via trusted internal adapter; no device principal claimed")
+_set("POST", "/api/v1/readings/batch", TRUSTED_INTERNAL_ENFORCED,
+     "batch ingestion via trusted internal adapter")
+_set("DELETE", "/api/v1/readings", TRUSTED_INTERNAL_ENFORCED,
+     "buffer reset via trusted internal adapter")
 
 # -- authenticated reads ---------------------------------------------------- #
 _reads = (
@@ -147,6 +161,37 @@ for _method, _template, _why in _mutations:
     _set(_method, _template, HUMAN_AUTHENTICATED, _why)
 
 
+def _enforce(method, template, permission, why, farm="*"):
+    """A protected mutation that requires a specific permission, not just a session."""
+    POLICY[(method, template)] = (HUMAN_PERMISSION_ENFORCED, why)
+    REQUIRED_PERMISSION[(method, template)] = (permission, farm)
+
+
+# GC-S05 §2A: authentication alone is not authorization to mutate global assets.
+for _method, _template in (
+        ("POST", "/api/v1/models/reload"),
+        ("PUT", "/api/v1/models/crops/{crop_id}"),
+        ("DELETE", "/api/v1/models/crops/{crop_id}"),
+        ("POST", "/api/v1/profiles/reload"),
+        ("PUT", "/api/v1/profiles/crops/{crop_id}"),
+        ("DELETE", "/api/v1/profiles/crops/{crop_id}"),
+        ("PUT", "/api/v1/sensors/registry/{sensor_id}"),
+        ("DELETE", "/api/v1/sensors/registry/{sensor_id}"),
+        ("POST", "/api/v1/sensors/reload")):
+    _enforce(_method, _template, "assets:write", "global asset mutation")
+
+for _method, _template in (
+        ("POST", "/api/v1/pump-simulation/operations"),
+        ("POST", "/api/v1/pump-simulation/operations/{operation_id}/transitions"),
+        ("POST", "/api/v1/vent-simulation/operations"),
+        ("POST", "/api/v1/vent-simulation/operations/{operation_id}/transitions"),
+        ("POST", "/api/v1/vent-simulation/operations/{operation_id}/safety"),
+        ("POST", "/api/v1/vent-simulation/overrides"),
+        ("POST", "/api/v1/vent-simulation/overrides/{override_id}/release"),
+        ("POST", "/api/v1/vent-simulation/initialize")):
+    _enforce(_method, _template, "pump:simulate", "operational simulation mutation")
+
+
 def classify(method: str, template: str) -> tuple[str, str] | None:
     return POLICY.get((method, template))
 
@@ -187,19 +232,26 @@ class RouteEnforcer:
         if template is None:
             return await self.app(scope, receive, send)   # 404/405 downstream
 
+        headers = {k.decode().lower(): v.decode() for k, v in scope.get("headers", [])}
         entry = classify(scope["method"], template)
         if entry is None:
             return await refuse(
                 {"detail": "route is not classified by G01 policy; access denied",
                  "route": template, "method": scope["method"]}, 403)
         kind = entry[0]
-        if kind in (PUBLIC_EXPLICIT, DEVICE_AUTHORITY):
-            # device/internal routes keep their own fail-closed credential check
+        if kind == PUBLIC_EXPLICIT:
+            return await self.app(scope, receive, send)
+        if kind in (DEVICE_AUTHORITY, TRUSTED_INTERNAL_ENFORCED):
+            # enforced here, not delegated to the handler: the S04 readings
+            # handlers did not establish any credential boundary at all
+            if not _trusted_internal_ok(headers):
+                return await refuse(
+                    {"detail": "a trusted internal adapter credential is required for "
+                               "this route"}, 403)
             return await self.app(scope, receive, send)
         if kind == DISABLED_PENDING_QUALIFICATION:
             return await refuse({"detail": "route disabled pending qualification"}, 503)
 
-        headers = {k.decode().lower(): v.decode() for k, v in scope.get("headers", [])}
         authorization = headers.get("authorization", "")
         if not authorization.lower().startswith("bearer "):
             return await refuse({"detail": "a bearer session token is required"}, 401)
@@ -211,6 +263,12 @@ class RouteEnforcer:
             return await refuse({"detail": str(exc)}, 403)
 
         scope.setdefault("state", {})["g01_actor"] = actor
+        if kind == HUMAN_PERMISSION_ENFORCED:
+            permission, farm = REQUIRED_PERMISSION[(scope["method"], template)]
+            try:
+                authority().require(actor, permission, farm=farm)
+            except AuthorizationDenied as exc:
+                return await refuse({"detail": str(exc)}, 403)
         if kind == HUMAN_RESOURCE_SCOPED:
             query = _query(scope)
             farm = query.get("farm")
@@ -226,6 +284,23 @@ class RouteEnforcer:
 
 
 _APP_HOLDER: dict = {}
+
+
+def _trusted_internal_ok(headers: dict) -> bool:
+    """The existing fail-closed internal-adapter boundary.
+
+    No configured secret means no external caller may use the route. The secret
+    proves an internal adapter, not a scoped device identity.
+    """
+    import hmac
+    import os
+    configured = os.environ.get("AGRISENCE_TRUSTED_ADAPTER_TOKEN")
+    if not configured:
+        return False
+    supplied = headers.get("x-agrisence-trusted-adapter-token")
+    if not supplied:
+        return False
+    return hmac.compare_digest(supplied, configured)
 
 
 def _query(scope) -> dict:
