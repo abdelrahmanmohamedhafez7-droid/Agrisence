@@ -1,0 +1,28 @@
+{
+  "actual_bytes": 96951,
+  "actual_sha256": "7aa1511a46c39138de78d9eba92ce47e63124d8003fc98b3a351909e04239efa",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 258772,
+  "compatible_tags": [
+    "py3-none-any"
+  ],
+  "declared_bytes": 96951,
+  "dist_info": "markdown_it_py-4.3.0.dist-info",
+  "download_attempts": 1,
+  "expected_bytes": null,
+  "expected_bytes_source": null,
+  "expected_sha256": "7aa1511a46c39138de78d9eba92ce47e63124d8003fc98b3a351909e04239efa",
+  "filename": "markdown_it_py-4.3.0-py3-none-any.whl",
+  "final_url": "https://files.pythonhosted.org/packages/c9/31/5f0ac2f1a1c67423c995c731a11cd4ad05d081a2be969d74f868bdb9cc70/markdown_it_py-4.3.0-py3-none-any.whl",
+  "metadata_name": "markdown-it-py",
+  "metadata_version": "4.3.0",
+  "pin": "markdown-it-py==4.3.0",
+  "redirect_chain": [],
+  "size_source": "HTTPS_Content-Length",
+  "source_url": "https://files.pythonhosted.org/packages/c9/31/5f0ac2f1a1c67423c995c731a11cd4ad05d081a2be969d74f868bdb9cc70/markdown_it_py-4.3.0-py3-none-any.whl",
+  "status": "PASS",
+  "wheel_index": 40,
+  "wheel_tags": [
+    "py3-none-any"
+  ]
+}

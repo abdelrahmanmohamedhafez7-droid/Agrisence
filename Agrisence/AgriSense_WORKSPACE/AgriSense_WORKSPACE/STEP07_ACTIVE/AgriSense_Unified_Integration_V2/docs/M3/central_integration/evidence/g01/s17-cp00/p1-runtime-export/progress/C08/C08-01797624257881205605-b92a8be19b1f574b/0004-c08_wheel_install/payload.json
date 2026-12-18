@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 5286,
+  "archive_payload_sha256": "7f8ad58f06b1f5b8312e9101089f002bd86ff6eb5b75c3079ff031bcac10e1c6",
+  "archive_record_sha256": "b2f58fff2f3095aa9720ff5d7bb5b8347805f99aa0490811fadc06b5e3ed396b",
+  "archive_seq": 3,
+  "archive_sha256": "6bc31bbbec6dfaaedc1676dbc11dbda96fe22a2b5c400e9ebad113fec44a9dc6",
+  "filename": "annotated_doc-0.0.7-py3-none-any.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/home/user/p1s17-runtime/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/home/user/p1s17-runtime/.p1-wheel-install-bsacuicc/wheelhouse",
+      "-r",
+      "/home/user/p1s17-runtime/.p1-wheel-install-bsacuicc/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 368,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "7a012b7f7764b87ce19be9b049714d26b461afa92e307dfdf63d8d59a9383857",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 17789546496,
+      "installation_expansion_reserve_bytes": 18896,
+      "reserved_free_bytes": 805325264
+    },
+    "requirement_lines": [
+      "annotated-doc==0.0.7 --hash=sha256:6bc31bbbec6dfaaedc1676dbc11dbda96fe22a2b5c400e9ebad113fec44a9dc6"
+    ],
+    "requirements_sha256": "090b9b97883214b0982a14445e349baea3f5005cca43e8784621b647032e685f",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "annotated-doc",
+        "installed_version": "0.0.7",
+        "pin": "annotated-doc==0.0.7"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "annotated-doc==0.0.7",
+  "status": "PASS",
+  "wheel_index": 2
+}

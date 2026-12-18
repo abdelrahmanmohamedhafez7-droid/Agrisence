@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 506321,
+  "archive_payload_sha256": "b9736e9a5a16035ea655b5dcc4532e925035f0230816f921811e0699891ab4f0",
+  "archive_record_sha256": "290c05fd90aad5f0b69d9a753c3bc42426283f956becd36a2273826c76a8a0d6",
+  "archive_seq": 177,
+  "archive_sha256": "7fed3fee8fd6bd4a2b7b75a8d56021d0624127bf69bd5691f115db929ac570b3",
+  "filename": "pytz-2026.6-py2.py3-none-any.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/home/user/p1s17-runtime/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/home/user/p1s17-runtime/.p1-wheel-install-l6zwzfhx/wheelhouse",
+      "-r",
+      "/home/user/p1s17-runtime/.p1-wheel-install-l6zwzfhx/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 347,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "e18799f85b729d21fe24087a10005628acb7da06a0c66d0a4497492fe8da3c18",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 13562232832,
+      "installation_expansion_reserve_bytes": 2005318,
+      "reserved_free_bytes": 807311686
+    },
+    "requirement_lines": [
+      "pytz==2026.6 --hash=sha256:7fed3fee8fd6bd4a2b7b75a8d56021d0624127bf69bd5691f115db929ac570b3"
+    ],
+    "requirements_sha256": "316b1db08c43ac9ee71cdf6df1278ca58ba3340d5a36051cfef1f719bf7a6a24",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "pytz",
+        "installed_version": "2026.6",
+        "pin": "pytz==2026.6"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "pytz==2026.6",
+  "status": "PASS",
+  "wheel_index": 89
+}

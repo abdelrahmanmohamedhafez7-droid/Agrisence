@@ -1,0 +1,4196 @@
+{
+  "batch_id": null,
+  "campaign_disposition": "FULL_COLD_RUNTIME_QUALIFIED",
+  "campaign_identity": {
+    "execution_checkout_verified": true,
+    "exporter_repo_head": "020d50edeed16f6effe0e3fa5bcc6a6d67a336a7",
+    "exporter_repo_tree": "0ffa875d9b60ef7de378355464709fbeb8c156b2",
+    "immutable_execution_commit": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+    "immutable_execution_tree": "00fbfa908edb1cc0da76b8ddca8ef21e2c68f1d7",
+    "input_contract_sha256": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+    "publication_repo_head": "020d50edeed16f6effe0e3fa5bcc6a6d67a336a7",
+    "publication_repo_tree": "0ffa875d9b60ef7de378355464709fbeb8c156b2",
+    "target_bytes": 220,
+    "target_mapping": {
+      "broker": "/home/user/p1s17-broker",
+      "contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+      "entry": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+      "runtime": "/home/user/p1s17-runtime"
+    },
+    "target_sha256": "d3529c42837197888ee550703b80bb0332cbe58538c712cfaf0f8a88148eab94"
+  },
+  "command_output_classifications": [
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C01.attempt.json:commands[0]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 41,
+      "raw_output_sha256": "07649f923fe068f6c91f7e3e94c260a269192e906036da918855c46412b50e22",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 41,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C01.attempt.json:commands[1]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 0,
+      "raw_output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 0,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C01.attempt.json:commands[2]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 0,
+      "raw_output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 0,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C01.attempt.json:commands[3]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 0,
+      "raw_output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 0,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C01.json:commands[0]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 41,
+      "raw_output_sha256": "07649f923fe068f6c91f7e3e94c260a269192e906036da918855c46412b50e22",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 41,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C01.json:commands[1]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 0,
+      "raw_output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 0,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C01.json:commands[2]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 0,
+      "raw_output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 0,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C01.json:commands[3]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 0,
+      "raw_output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 0,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C02.attempt.json:commands[0]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 7,
+      "raw_output_sha256": "40929e168e97da7133c4450c6efa492091ecb11813c07bd0ed8225c3824a908c",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 7,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C02.attempt.json:commands[1]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 7,
+      "raw_output_sha256": "f2d4d3f07e46b1ce440549b3862c443b7bdbeee2190f67e8484888ac9a8b2199",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 7,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C02.attempt.json:commands[2]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 11,
+      "raw_output_sha256": "c4abccc56d859a00c96f490a3166c8d9707ffa7645ccd9edc916e397005daab4",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 11,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C02.attempt.json:commands[3]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 0,
+      "raw_output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 0,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C02.json:commands[0]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 7,
+      "raw_output_sha256": "40929e168e97da7133c4450c6efa492091ecb11813c07bd0ed8225c3824a908c",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 7,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C02.json:commands[1]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 7,
+      "raw_output_sha256": "f2d4d3f07e46b1ce440549b3862c443b7bdbeee2190f67e8484888ac9a8b2199",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 7,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C02.json:commands[2]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 11,
+      "raw_output_sha256": "c4abccc56d859a00c96f490a3166c8d9707ffa7645ccd9edc916e397005daab4",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 11,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C02.json:commands[3]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 0,
+      "raw_output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 0,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C04.attempt.json:commands[0]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 96,
+      "raw_output_sha256": "60a5bf7f3d0c5bace4d07a23c08c9d21c39782512d821e07b113bc17d6ec8dd2",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 96,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C04.attempt.json:commands[1]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 30,
+      "raw_output_sha256": "9261363b733079a641c2e4cc9bc46ffa1d8336945a87f807b6cf68847dbc9b09",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 30,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C04.attempt.json:commands[2]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 0,
+      "raw_output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 0,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C04.attempt.json:commands[3]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 6,
+      "raw_output_sha256": "bb59919018ee76482c23f1ce44219ce4c9c6393c65ef0ddae40d32d79d413bb5",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 6,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C04.attempt.json:commands[4]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 36,
+      "raw_output_sha256": "9c46b773819ff3ae8b121720c79fb91cde59f3159650bc30e67537dca71a542c",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 36,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C04.attempt.json:commands[5]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 468,
+      "raw_output_sha256": "a3134b242b1e73e0d6028f26c7429b6e54e8ae63d62e84643c7365c623388cc9",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 468,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C04.attempt.json:commands[6]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 471,
+      "raw_output_sha256": "d3fab9e571d4f4c0ac9afcd899974f10bf455ce63a2b27c996f93c10827b2878",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 471,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C04.json:commands[0]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 96,
+      "raw_output_sha256": "60a5bf7f3d0c5bace4d07a23c08c9d21c39782512d821e07b113bc17d6ec8dd2",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 96,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C04.json:commands[1]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 30,
+      "raw_output_sha256": "9261363b733079a641c2e4cc9bc46ffa1d8336945a87f807b6cf68847dbc9b09",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 30,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C04.json:commands[2]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 0,
+      "raw_output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 0,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C04.json:commands[3]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 6,
+      "raw_output_sha256": "bb59919018ee76482c23f1ce44219ce4c9c6393c65ef0ddae40d32d79d413bb5",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 6,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C04.json:commands[4]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 36,
+      "raw_output_sha256": "9c46b773819ff3ae8b121720c79fb91cde59f3159650bc30e67537dca71a542c",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 36,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C04.json:commands[5]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 468,
+      "raw_output_sha256": "a3134b242b1e73e0d6028f26c7429b6e54e8ae63d62e84643c7365c623388cc9",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 468,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C04.json:commands[6]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 471,
+      "raw_output_sha256": "d3fab9e571d4f4c0ac9afcd899974f10bf455ce63a2b27c996f93c10827b2878",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 471,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C05.attempt.json:commands[0]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 1999,
+      "raw_output_sha256": "b4bd64342202f9127369c78c327d030e4a9e26bcb8533fd89b483636c6388a4f",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 1999,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C05.json:commands[0]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 1999,
+      "raw_output_sha256": "b4bd64342202f9127369c78c327d030e4a9e26bcb8533fd89b483636c6388a4f",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 1999,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C06.attempt.json:commands[0]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 120,
+      "raw_output_sha256": "7f9749ce04b54184f1a3ceba2198c5075a404bc50f9406bafdba800a5bd2a9e9",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 120,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C06.json:commands[0]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 120,
+      "raw_output_sha256": "7f9749ce04b54184f1a3ceba2198c5075a404bc50f9406bafdba800a5bd2a9e9",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 120,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C07.attempt.json:commands[0]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 4455,
+      "raw_output_sha256": "44250c0be6579bfc73162222619b7cf6e5911137a687db994544945f779e6e27",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 4455,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C07.json:commands[0]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 4455,
+      "raw_output_sha256": "44250c0be6579bfc73162222619b7cf6e5911137a687db994544945f779e6e27",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 4455,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C08.attempt.json:commands[0]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 2292,
+      "raw_output_sha256": "75d305cf99f971a5aa434f532cb5b4be1be62551b4deb0796e61f7a1ed339597",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 2292,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C08.attempt.json:commands[1]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 30,
+      "raw_output_sha256": "9261363b733079a641c2e4cc9bc46ffa1d8336945a87f807b6cf68847dbc9b09",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 30,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C08.json:commands[0]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 2292,
+      "raw_output_sha256": "75d305cf99f971a5aa434f532cb5b4be1be62551b4deb0796e61f7a1ed339597",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 2292,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C08.json:commands[1]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 30,
+      "raw_output_sha256": "9261363b733079a641c2e4cc9bc46ffa1d8336945a87f807b6cf68847dbc9b09",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 30,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C09.attempt.json:commands[0]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 0,
+      "raw_output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 0,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C09.json:commands[0]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 0,
+      "raw_output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 0,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C10.attempt.json:commands[0]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 526,
+      "raw_output_sha256": "454a30ac38781516ad96c27633955c9d62f2e18c25a28d15e6e8b1af76c64df8",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 526,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C10.attempt.json:commands[1]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 398,
+      "raw_output_sha256": "27aff58ebcccef27b9a6eab6355f51383f530e92ea46ff849fa3df9c34f34d48",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 398,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C10.attempt.json:commands[2]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 331,
+      "raw_output_sha256": "ac24b63070bfbcf3578c3837236edaa7b96b35605b6e6e31b21fe1e2e5e975e4",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 331,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C10.attempt.json:commands[3]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 437,
+      "raw_output_sha256": "f587dbe1846d72a44bf6bf2bf9a685e2c38258bc82e326fee07d93c6225d637b",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 437,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C10.attempt.json:commands[4]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 0,
+      "raw_output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 0,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C10.attempt.json:commands[5]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 0,
+      "raw_output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 0,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C10.json:commands[0]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 526,
+      "raw_output_sha256": "454a30ac38781516ad96c27633955c9d62f2e18c25a28d15e6e8b1af76c64df8",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 526,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C10.json:commands[1]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 398,
+      "raw_output_sha256": "27aff58ebcccef27b9a6eab6355f51383f530e92ea46ff849fa3df9c34f34d48",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 398,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C10.json:commands[2]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 331,
+      "raw_output_sha256": "ac24b63070bfbcf3578c3837236edaa7b96b35605b6e6e31b21fe1e2e5e975e4",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 331,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C10.json:commands[3]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 437,
+      "raw_output_sha256": "f587dbe1846d72a44bf6bf2bf9a685e2c38258bc82e326fee07d93c6225d637b",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 437,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C10.json:commands[4]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 0,
+      "raw_output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 0,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C10.json:commands[5]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 0,
+      "raw_output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 0,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C11.attempt.json:commands[0]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 2755,
+      "raw_output_sha256": "2cd13967750d207bfdbf48eb1f587933e30bab4b34879a5139ea8aace1b3f17d",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 2755,
+      "truncated": false
+    },
+    {
+      "classification": "TRUNCATED_OUTPUT",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "C11.attempt.json:commands[1]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 9488,
+      "raw_output_sha256": "a759ec838560b3109506ea816ff64315ab57e9dc877b2821f76292f44de9b0c5",
+      "redacted": false,
+      "source_classification": "TRUNCATED_OR_TRANSFORMED_PREVIEW_NOT_RAW_COMPLETE",
+      "tail_bytes": 5000,
+      "truncated": true
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C11.attempt.json:commands[2]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 4709,
+      "raw_output_sha256": "82d014be4d761608fcffdb824ffcdebc21aea23ba33b36d3b21e1e7f9315e20c",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 4709,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C11.json:commands[0]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 2755,
+      "raw_output_sha256": "2cd13967750d207bfdbf48eb1f587933e30bab4b34879a5139ea8aace1b3f17d",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 2755,
+      "truncated": false
+    },
+    {
+      "classification": "TRUNCATED_OUTPUT",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "C11.json:commands[1]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 9488,
+      "raw_output_sha256": "a759ec838560b3109506ea816ff64315ab57e9dc877b2821f76292f44de9b0c5",
+      "redacted": false,
+      "source_classification": "TRUNCATED_OR_TRANSFORMED_PREVIEW_NOT_RAW_COMPLETE",
+      "tail_bytes": 5000,
+      "truncated": true
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C11.json:commands[2]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 4709,
+      "raw_output_sha256": "82d014be4d761608fcffdb824ffcdebc21aea23ba33b36d3b21e1e7f9315e20c",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 4709,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C12.attempt.json:commands[0]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 1351,
+      "raw_output_sha256": "7551821006709bd93bd962309940ca94b99939c8cdb7139c9d4b58ac3b28045b",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 1351,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C12.attempt.json:commands[1]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 1323,
+      "raw_output_sha256": "0b40e3e329eb9d2196b2aa7e5b5cb96abb28e3418eb55bd01c1f2001a5c91c26",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 1323,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C12.attempt.json:commands[2]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 1663,
+      "raw_output_sha256": "b3db0706994ae577923878624b3f0add5930c5c839e93a1b9f42509f3fad14f7",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 1663,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C12.attempt.json:commands[3]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 1634,
+      "raw_output_sha256": "56463a35d0e069f36f26d841fcdbd8dc7ccc1f631db476cc562350cce03dbc27",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 1634,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C12.attempt.json:commands[4]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 1357,
+      "raw_output_sha256": "e8d5fc45d67906468482b5d50570f437c12d56ef22c6556365606bc8153e3d40",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 1357,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C12.attempt.json:commands[5]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 914,
+      "raw_output_sha256": "e151bb74234c76cc6934ac8fe4c97008b1c66295da93a621b58bc3bd2f8ba722",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 914,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C12.attempt.json:commands[6]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 900,
+      "raw_output_sha256": "cff6aff56da74dd2247110219cb02655807f093168ae45164fd34f3693654863",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 900,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C12.attempt.json:commands[7]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 913,
+      "raw_output_sha256": "aacc241c11a6ef34fecdba56d76f7dc3b838540db963e141990e672100ada6b4",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 913,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C12.attempt.json:commands[8]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 913,
+      "raw_output_sha256": "e0c87d8bee9f27b0426e1267ceff32f734845227ad6897026d93644252afae6a",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 913,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C12.attempt.json:commands[9]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 910,
+      "raw_output_sha256": "5230849765d91ba4f2e73591a0e82f7e7f518b8573a1aef83e66ae4945cbd5af",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 910,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C12.json:commands[0]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 1351,
+      "raw_output_sha256": "7551821006709bd93bd962309940ca94b99939c8cdb7139c9d4b58ac3b28045b",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 1351,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C12.json:commands[1]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 1323,
+      "raw_output_sha256": "0b40e3e329eb9d2196b2aa7e5b5cb96abb28e3418eb55bd01c1f2001a5c91c26",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 1323,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C12.json:commands[2]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 1663,
+      "raw_output_sha256": "b3db0706994ae577923878624b3f0add5930c5c839e93a1b9f42509f3fad14f7",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 1663,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C12.json:commands[3]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 1634,
+      "raw_output_sha256": "56463a35d0e069f36f26d841fcdbd8dc7ccc1f631db476cc562350cce03dbc27",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 1634,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C12.json:commands[4]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 1357,
+      "raw_output_sha256": "e8d5fc45d67906468482b5d50570f437c12d56ef22c6556365606bc8153e3d40",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 1357,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C12.json:commands[5]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 914,
+      "raw_output_sha256": "e151bb74234c76cc6934ac8fe4c97008b1c66295da93a621b58bc3bd2f8ba722",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 914,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C12.json:commands[6]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 900,
+      "raw_output_sha256": "cff6aff56da74dd2247110219cb02655807f093168ae45164fd34f3693654863",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 900,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C12.json:commands[7]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 913,
+      "raw_output_sha256": "aacc241c11a6ef34fecdba56d76f7dc3b838540db963e141990e672100ada6b4",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 913,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C12.json:commands[8]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 913,
+      "raw_output_sha256": "e0c87d8bee9f27b0426e1267ceff32f734845227ad6897026d93644252afae6a",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 913,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C12.json:commands[9]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 910,
+      "raw_output_sha256": "5230849765d91ba4f2e73591a0e82f7e7f518b8573a1aef83e66ae4945cbd5af",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 910,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C13.attempt.json:commands[0]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 2292,
+      "raw_output_sha256": "75d305cf99f971a5aa434f532cb5b4be1be62551b4deb0796e61f7a1ed339597",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 2292,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C13.attempt.json:commands[1]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 30,
+      "raw_output_sha256": "9261363b733079a641c2e4cc9bc46ffa1d8336945a87f807b6cf68847dbc9b09",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 30,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C13.attempt.json:commands[2]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 106,
+      "raw_output_sha256": "3bdad0aa9f46299c8b3e828fc7b317914320c917231876363c1a5a6af808b274",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 106,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C13.attempt.json:commands[3]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 526,
+      "raw_output_sha256": "454a30ac38781516ad96c27633955c9d62f2e18c25a28d15e6e8b1af76c64df8",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 526,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C13.attempt.json:commands[4]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 398,
+      "raw_output_sha256": "bf68964c0d249012cac8b738afe47f9f9a4ade3edce7380843cad09f9d1b1e01",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 398,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C13.attempt.json:commands[5]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 331,
+      "raw_output_sha256": "7e3396812826546ad17d4d7caaf38c6ad26ec4a14fe94dc080f2ff5fd8011a06",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 331,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C13.attempt.json:commands[6]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 437,
+      "raw_output_sha256": "ad45dd53871911a10f117b3be161770fe921ced19a451b27b6b611f97a1b011c",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 437,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C13.attempt.json:commands[7]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 0,
+      "raw_output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 0,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C13.attempt.json:commands[8]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 0,
+      "raw_output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 0,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C13.json:commands[0]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 2292,
+      "raw_output_sha256": "75d305cf99f971a5aa434f532cb5b4be1be62551b4deb0796e61f7a1ed339597",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 2292,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C13.json:commands[1]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 30,
+      "raw_output_sha256": "9261363b733079a641c2e4cc9bc46ffa1d8336945a87f807b6cf68847dbc9b09",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 30,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C13.json:commands[2]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 106,
+      "raw_output_sha256": "3bdad0aa9f46299c8b3e828fc7b317914320c917231876363c1a5a6af808b274",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 106,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C13.json:commands[3]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 526,
+      "raw_output_sha256": "454a30ac38781516ad96c27633955c9d62f2e18c25a28d15e6e8b1af76c64df8",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 526,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C13.json:commands[4]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 398,
+      "raw_output_sha256": "bf68964c0d249012cac8b738afe47f9f9a4ade3edce7380843cad09f9d1b1e01",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 398,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C13.json:commands[5]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 331,
+      "raw_output_sha256": "7e3396812826546ad17d4d7caaf38c6ad26ec4a14fe94dc080f2ff5fd8011a06",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 331,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C13.json:commands[6]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 437,
+      "raw_output_sha256": "ad45dd53871911a10f117b3be161770fe921ced19a451b27b6b611f97a1b011c",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 437,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C13.json:commands[7]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 0,
+      "raw_output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 0,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": true,
+      "context": "C13.json:commands[8]",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 0,
+      "raw_output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "tail_bytes": 0,
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/2.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 350,
+      "raw_output_sha256": "2d0a3cb36b50a179d3e56057ee4ff9a1846c974441397cf2ae55f5f1cc0bde1d",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/4.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 368,
+      "raw_output_sha256": "7a012b7f7764b87ce19be9b049714d26b461afa92e307dfdf63d8d59a9383857",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/6.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 374,
+      "raw_output_sha256": "c6d397b19dab506cd32583af0d94b4acc048e5f9968357f45018e1b88d615929",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/8.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 346,
+      "raw_output_sha256": "3016995d535fddae14675c1c5f5e3f575ca1b1e3773199ed7239d20be9ba970d",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/10.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 363,
+      "raw_output_sha256": "b7fe24d5f6b7d674a04af11172eb4d801114c22381192217d509c46ddb7d356b",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/12.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 346,
+      "raw_output_sha256": "49c89b2a8059c119d7746b82ff83fb320b50cee87d04680c017885d26096b474",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/14.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 373,
+      "raw_output_sha256": "1edf2585972813423db64e12f0663c02cd1f51688a319889f4a485f7831da7a7",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/16.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 360,
+      "raw_output_sha256": "65a2b22858beec7aaf4a95ec3b70ae705ea8be5316ffed3edb1ff93a76dcf4ae",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/18.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 443,
+      "raw_output_sha256": "52174faac06f33ebb92e0a7b65e059ca5f3d8edba8e45f96fdc2d65eb50be205",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/20.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 344,
+      "raw_output_sha256": "0bf6bc87bb1b7ad211b77b6dbbd39853cc9d3f244b8d9b01ade09911aa9b8463",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/22.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 399,
+      "raw_output_sha256": "ec97c8f870c13bcf4b6c20c75a1dcab2a2d3e2a75f67405d1262c29b4e6e90d1",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/24.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 413,
+      "raw_output_sha256": "dc4d53c8113851cdcfdb2905f410a7c2d06c15531ddfd73011e205a0118f0116",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/26.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 374,
+      "raw_output_sha256": "9db51f885db0816b66a5271f6119da50fc7be359f1e77d1f8d7e8d814de7ef7b",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/28.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 371,
+      "raw_output_sha256": "d27e73f09d7d40e9b5f51ad87462ee2dc793a7e11732dfb57367052acf66835f",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/30.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 349,
+      "raw_output_sha256": "ac7a8152618db3f77d2077781a03481f915d40085b1fe4a186656cbd5580ee78",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/32.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 354,
+      "raw_output_sha256": "731fa94bb1932101e1527751d62cab8343bc8b8e4331f0977006f7bf5d99ac65",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/34.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 353,
+      "raw_output_sha256": "a02bcf11ed383478aef6ccbb2cbcff5590c6a37ba73ea0ce52f7bee3a19e080e",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/36.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 372,
+      "raw_output_sha256": "9ee630738fd1db9af1cb8f9b9e09fa6c4d662d959fd81ebe90ede2252051d11d",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/38.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 400,
+      "raw_output_sha256": "f0c1238ba3c14c5e17dc4c63c7dae50a6d0afc64ca93e815ae32ed6b7bfc391b",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/40.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 353,
+      "raw_output_sha256": "0c8f8264ea4ab6d763f92581ea36f9dd53ad0a9c757beebe2986aadb8484e73d",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/42.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 341,
+      "raw_output_sha256": "38adc69bd78c14a3dc4ddd59b3c7c6d42993b6157dc3ace98f7ac597523a00ae",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/44.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 365,
+      "raw_output_sha256": "612097643044a0e27c0272f1a1630c95afae049eaf85da250509102e2a466393",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/46.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 351,
+      "raw_output_sha256": "3d21ea918c32b6e39ba053c10ceaa69840faefc9444912b45f5bd03d90b79de1",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/48.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 391,
+      "raw_output_sha256": "e245635bd4ad10d53c93aeafaf0aa22c089703be24f51c8c5c05fd9f3f8e28ec",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/50.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 340,
+      "raw_output_sha256": "82b2edf4f64287012bc41138d00bf7a42129ee63cc9de0f61ab4f8f94efc8cd0",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/52.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 364,
+      "raw_output_sha256": "bf3fbe4fe052f3bebe731d940975ca51a04fb7fd9bdbb3ad004e770fe81a60d9",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/54.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 353,
+      "raw_output_sha256": "e09fee26de9d93895c93450432613701c2e71a744e80a9124674c41160e98ad7",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/56.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 416,
+      "raw_output_sha256": "b2197b8401a99a461ebcc53774179b9078c9441d80c91a94aab94faccfec1c0b",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/58.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 346,
+      "raw_output_sha256": "6606dfcbd4396816cb9cded06d6122f6eaddc3fc7ab83dc8e9b1ffa1b6e5bf5e",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/60.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 339,
+      "raw_output_sha256": "439cdcbef904924b5c98f6d29362812648d8a123599ae4d6c1c1e1f8fa94fe3f",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/62.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 356,
+      "raw_output_sha256": "87cd9cc0dd993dd8530101ca793e2bfaaed9ac0126f79a5b3089fcdf627eac36",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/64.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 347,
+      "raw_output_sha256": "41d255e95166336cb0eb5b7917337003d172b1bd3e752e3d4c3fc799534e6f63",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/66.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 361,
+      "raw_output_sha256": "4f23629758d564db6b80090fd1891d7153945d7cf079bf2a7c050560a4409a1b",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/68.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 410,
+      "raw_output_sha256": "8b29cff71a6b3c14a9e672bfd438e3ae643e38c8bcbd4ae63dc58b0f31ac8f2b",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/70.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 346,
+      "raw_output_sha256": "f266e536709742e3e3107da768923de44cd9e04ab4cdeba693b211ccc2fa4ccc",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/72.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 401,
+      "raw_output_sha256": "709ba7c88e63f1fe6d8ba9935958a17245d0c506b4142b1c9f311d3dbd48a718",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/74.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 376,
+      "raw_output_sha256": "d5ed73dd746b406af84552f7c833412fd671076fe1c88673c48af86d1de8f5c0",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/76.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 371,
+      "raw_output_sha256": "d9b055043ea43f66c67ec317174875d17ea5e55cd8a06fc12f07b7f303c39236",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/78.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 355,
+      "raw_output_sha256": "f3c361aaf2d1508b0ec65038bfce6223de92aa4f96e9eb88852d7ed58dc1c10e",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/80.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 371,
+      "raw_output_sha256": "f4d5f51143f8f3e9c4934848c262c7568f72879b6113c46d7471bbd8b87b6d74",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/82.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 423,
+      "raw_output_sha256": "17ee1ce0eed1cfd80777598d6f0d9d2da2fca80f52cf92941edbd1efbdaa70b7",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/84.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 403,
+      "raw_output_sha256": "f882e624e0bd53074fabe06760bab01ed8bea26adf7f1534b80f1047c2e35054",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/86.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 344,
+      "raw_output_sha256": "986c3cdacad80296f6e564653807858d863af626c574908a6ee5367dccfde567",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/88.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 399,
+      "raw_output_sha256": "14ba338714bd152c03047b1618094fc6649af1fa0da474f9503c1053b4d289d4",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/90.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 347,
+      "raw_output_sha256": "abf71e24592b6f862f751647afd1baee277480d9d1534546c07ddba966a43247",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/92.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 344,
+      "raw_output_sha256": "a3516a6ed1bc01a762fbc2b9e597383fb40c84fcafb250de5a4e1f6ede203b31",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/94.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 355,
+      "raw_output_sha256": "49ece1231eeaf90ab25e7453c09b52d59bc1565cac8b1e692781724bddb80622",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/96.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 349,
+      "raw_output_sha256": "98483122062819436d699e3f666911bba7efc26b7ce1023d83ab66a172feeeda",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/98.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 386,
+      "raw_output_sha256": "99ddf4426db02bda2f4795b4378398c5e4ad03e04cd37044c67290bcb76ed5b0",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/100.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 392,
+      "raw_output_sha256": "93a5c23fbb6dc331df8ca4a2638e73a9129a031b72b9358f5a7d382602fa570f",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/102.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 402,
+      "raw_output_sha256": "58f99981ea097671f11541f08207050786a62bba68da27f5f78de6307fa03c1f",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/104.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 423,
+      "raw_output_sha256": "a1ee5c2812ded0c05ef08f3c98d600b97650a455478d7c2f872bcaf345596ef6",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/106.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 429,
+      "raw_output_sha256": "0c7ea5427d1c2cd95483472a86f5121759ea5a85539aef4d6d16ce8c290f3abb",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/108.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 406,
+      "raw_output_sha256": "a55e68f64063cd3ae426b82f19af1e4a4973ddfd02ea2febc81b171c350aaf40",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/110.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 412,
+      "raw_output_sha256": "b9b765b0407df942afe852df8d5e5f0d3dc8573f9259a2b2c992420ef6e07916",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/112.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 413,
+      "raw_output_sha256": "6878fe229161eb188ed008576de3641f2c57888a01ee021cf394d7a3361edd8b",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/114.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 394,
+      "raw_output_sha256": "dbd3d13254c8363832481bc8aa7d9a80454fa423ead45b394d330bd08ece295b",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/116.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 400,
+      "raw_output_sha256": "97f101e9e0337693c957ec3fd4c0b64b25e9b7d382211d3871e4dd93e622ac75",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/118.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 419,
+      "raw_output_sha256": "0a073355875de9a07b676611068755ca765a12c0ab072054d1fe8c556bd00237",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/120.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 412,
+      "raw_output_sha256": "6bdc85037ba3446b0b426669d211d457f98829b01db8961791dcb6ba7f9f88a2",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/122.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 373,
+      "raw_output_sha256": "593b3ebfdfaf2d35fc96b21a23af1984fb8250974c9220f3ec0c48b630568f04",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/124.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 397,
+      "raw_output_sha256": "b0be6ef012ffb46902416b982e940a60283f6e09756aec8ba758ae2eea4845b9",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/126.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 397,
+      "raw_output_sha256": "3acb8bf058d30721bdb6f50c046398394d1f5183b835216936ddeac3cd4473bf",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/128.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 420,
+      "raw_output_sha256": "f8ced84f1446bcae5a013610fc701288c23eb4a51c907e7b31974d1643017899",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/130.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 425,
+      "raw_output_sha256": "dddb8b23671cff325d5935aee77708dc4964f687cee8307a88ceabb8caa6b70f",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/132.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 401,
+      "raw_output_sha256": "446039cf5523f5abe13ed4082cdbe3a4df95e3d8e2619d3e9ab570ddb8a33d36",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/134.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 393,
+      "raw_output_sha256": "1b821d34c8916e3580ff1216c4c1624006eb9c81863620fc34dee083b28eba0a",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/136.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 382,
+      "raw_output_sha256": "c27e4a443a6948e0a5d0076df440c4d238a20555040b2695ada776b6e0927adf",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/138.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 359,
+      "raw_output_sha256": "d8bf53ccee85b26d812027c170c938c9b8cdc0ed3c0b9efe528a0caf7b97d283",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/140.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 392,
+      "raw_output_sha256": "71d74e128d6462e36d4189af704a6b5d0ba110164ec8b8471ed23d4896873458",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/142.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 354,
+      "raw_output_sha256": "02f2a4f229dc537a2b2b29579cc15c1a2751b66df06b1a55ecc5e9cf8b445f11",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/144.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 389,
+      "raw_output_sha256": "50fb8cc19356c77c2090e0972efe6467427cb35a896091a066e06ed6d4ab3ba6",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/146.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 393,
+      "raw_output_sha256": "7ceba9f75def65b9f93288b6ebaa18382a69ded1a4579f0f53a7faa54a9f0dfc",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/148.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 392,
+      "raw_output_sha256": "c09951a0c8b7d5ea9d99eb07625dbfc4aba5b9aa91e9aa37116791db20ce0eef",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/150.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 347,
+      "raw_output_sha256": "4a920eaa7242fbbc8f1ea7db7d4f21ee46053d8961653f352b486c5d27213d25",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/152.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 347,
+      "raw_output_sha256": "187984f7221e4061af42cdfb6e069e18fddfd3b7f0dbd3b74065e431f84944e1",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/154.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 347,
+      "raw_output_sha256": "b07af0f1992654bfdf2ebf08755e35cab30fad55d54f2bf985ccb7e3e3df7492",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/156.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 421,
+      "raw_output_sha256": "c818a12ca24f91208db8e98081f74f2c61808a4cd306ec1a73908935dfe95039",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/158.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 374,
+      "raw_output_sha256": "5f00f5a65ce2c8b76a9d2f549b05dd2c91a7a88b110a3041862116f8967a5b2b",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/160.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 409,
+      "raw_output_sha256": "888374d98bcb334c3ec8e725534734d80ffc3a182b1a9d01cc3cf546ef1f91d9",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/162.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 355,
+      "raw_output_sha256": "647727fcee4fa53a4435e390e77b629bc41fc1d63b10a1cd886718edced043ff",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/164.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 412,
+      "raw_output_sha256": "ce7bcb19c8ada80a8d3ccd52a70bc0b2b048d872856594be2c178fcd50a5c774",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/166.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 355,
+      "raw_output_sha256": "599e58c1ab9a5525306fb9028fb6104f78820c8b0c20f9b3420f5ff87f5b8487",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/168.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 356,
+      "raw_output_sha256": "70eea916d0158855097418e623691b21458452425d6bb96a3705349ef8dc291e",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/170.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 347,
+      "raw_output_sha256": "527ff2c1e52ae367243ece19326ae54a9b94daadb9e377686d56f2c28a219685",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/172.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 374,
+      "raw_output_sha256": "a74662cf6af41749c93650753f07c16192d637afa5fd24958e385acf79f3c540",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/174.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 368,
+      "raw_output_sha256": "7c7d851397538d2c8a775908970bf1e785cf9e833bb4a38b602de8be600272b2",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/176.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 379,
+      "raw_output_sha256": "245805efff336fa76258a99e3d21fe2acd80bbce6af9aa4e5e2e34a9bfe069d3",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/178.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 347,
+      "raw_output_sha256": "e18799f85b729d21fe24087a10005628acb7da06a0c66d0a4497492fe8da3c18",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/180.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 411,
+      "raw_output_sha256": "84e598bea205c7b5b3377e6d70ea8f0876c0cc00c00e4a6b391945eac3879f0f",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/182.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 364,
+      "raw_output_sha256": "966ed03c6131f11ddc13355eb1a8e2b0d2f08b50682c46e5292207267e6bc000",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/184.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 355,
+      "raw_output_sha256": "7508f646f1ce51b036cc0741059c401ad96bd6d658794f3856359cd25496843a",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/186.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 350,
+      "raw_output_sha256": "12bd9ddc89a1aaedf6607037fdb1e6a723b51836c87b5aa937cbb60b6f28abad",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/188.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 343,
+      "raw_output_sha256": "6733c087038e9d94fc4e72536d9ebc38970f78880f8d25cb6723b500309cf0a6",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/190.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 398,
+      "raw_output_sha256": "3439273a368cdea4d6c5ad897c0d40bf541c0aad473706bc00754fe954205593",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/192.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 389,
+      "raw_output_sha256": "f71d2449ec4feacf1d1cb02471ec74aa54e5d4f789b71c31c96bc702a9ffb9c9",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/194.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 361,
+      "raw_output_sha256": "fb85e3103fde319355537082b5fc382f996d00cf7354e9a8c18f5d37ca426259",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/196.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 344,
+      "raw_output_sha256": "01897df119a0f3791fa2f49faae416209aa035e49cd4796f2bcd85ea3b5a97ad",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/198.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 358,
+      "raw_output_sha256": "058522a09ea34982465b2491223f83f707775f984f7ae2bd43d8f9acf9927cfc",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/200.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 346,
+      "raw_output_sha256": "e8b759a4dc79313fecf19f641c70bd2010db84ca6e8cab73232f184885da99f2",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/202.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 364,
+      "raw_output_sha256": "22b5f9d2b671730724edfab2a5aef4a6c6d0a3d7ec82985837fae23744469603",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/204.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 416,
+      "raw_output_sha256": "3aa362446c735640b60eddba2a623db11730466b0498ec6a6ad2d82c9b96de26",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/206.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 403,
+      "raw_output_sha256": "a7bf5e56dd1ceaefc2fa700295eec07a2d34f4e264acff85bc703312ba05e193",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/208.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 356,
+      "raw_output_sha256": "5fb1197b74d9c972338d50374ca55f978edd29c2fdd4c2504db425f87b3b2fd9",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/210.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 367,
+      "raw_output_sha256": "d299a3226260fcf836082533bed2623ed46d11634224917ccd6bf5073cd9a8e1",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/212.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 385,
+      "raw_output_sha256": "d1431028d9ad51155d3a98ed8f31a6fb9aa42dcf3a02e872fb9bcdd908170670",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/214.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 390,
+      "raw_output_sha256": "25e48188d1611f389fa81a1c6866d51b30ef26d6ee4d20a0658962ece8c57368",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/216.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 380,
+      "raw_output_sha256": "498061ce41841a3340295639a92edaf64ee28fa33f717233a9f368ab52a0ded0",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/218.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 382,
+      "raw_output_sha256": "4707776f46e437c3a3453224d7dfa20438a2b938953cfe8e26ae017b3065a796",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/220.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 353,
+      "raw_output_sha256": "90eeb65c2fba3a99a807c1835358593a2395bcd689176cd6abbc37983287fedb",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/222.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 366,
+      "raw_output_sha256": "69784c60a4956fe95ef9d59478dd0d8a02e59e42153d192ea0e31f97e12ea206",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/224.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 393,
+      "raw_output_sha256": "caa866789b6416d045f3641e98cb7b774d0414acd597be18365605e96d7d0e33",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/226.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 377,
+      "raw_output_sha256": "16350d19110519a156f0f4ea100e9a5d65db28d4e960364337c0e678a6c1995a",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/228.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 350,
+      "raw_output_sha256": "211f8f0dc68031c29ec42a1eaa863f7f417802fc1f5e31fb9d784b7e7e47bfaf",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/230.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 352,
+      "raw_output_sha256": "17d9347aa6bf58a4c93c2831a1abc56cd5fad5d8b4ca35fcdde00635f250f52f",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/232.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 413,
+      "raw_output_sha256": "5cbf6e62feec8b5898073072d1403fcccfd1279b7143b9215e0ede2383ea6171",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/234.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 400,
+      "raw_output_sha256": "3e52826b763631a9b45a83aa224fb8b9a9e8d7996e1415776badf23bfb3eeee8",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/236.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 417,
+      "raw_output_sha256": "2ade62c950973f4b05f10f18710f8dfcaaa1d088bd49412a9b8aa47b3eba07bf",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/238.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 353,
+      "raw_output_sha256": "3dd83834c260f98efd86b5a7011a79b58b88298506d28cc1342dcd47af6fbcae",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/240.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 346,
+      "raw_output_sha256": "a4e52431e9e65423a30ea3cefcc0e85d2ddc143b548cf4571d23d15e23f71be8",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/242.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 404,
+      "raw_output_sha256": "cbd6f741eec689ecd21c7270e87d3feb76818506c735e9da5d56ed8f8282f28d",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b/244.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 368,
+      "raw_output_sha256": "4ae8fdc8796defdcd250c1bf740ac3f0320c0ee7e55df1b9b6cefa31c1d62a69",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    },
+    {
+      "classification": "COMPLETE_RAW_OUTPUT_MEASURED_NOT_RETAINED",
+      "complete_raw_measured": true,
+      "complete_raw_retained": false,
+      "context": "progress/C10/C10-01797624630398208324-1f666d27720a6ee0/9.install_command_result",
+      "decoded_with_replacement": false,
+      "raw_output_bytes": 353,
+      "raw_output_sha256": "4c4326296b2228dbc430f93820bbfa961bbeb6295dd9292ae5e4db11fd3ee826",
+      "redacted": false,
+      "source_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+      "truncated": false
+    }
+  ],
+  "evidence_origin": "ACTUAL_RUNTIME_EVIDENCE",
+  "exported_utc": "2026-12-18T20:24:42Z",
+  "full_qualification_claimed": true,
+  "history_summary": {
+    "records": [
+      {
+        "created_ns": 1797625000978860063,
+        "receipt_bytes": 3284,
+        "receipt_sha256": "e68bbb0300586da64fd058fafe380220bd120e8a5fb7589c65f4ecf11f059d68",
+        "receipt_status": "PASS",
+        "role": "attempt",
+        "schema": "p1-cold-receipt-history-v1",
+        "source_contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+        "source_execution_subject": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+        "source_relative_path": "C01.attempt.json",
+        "stage": "C01",
+        "target_bytes": 220,
+        "target_mapping": {
+          "broker": "/home/user/p1s17-broker",
+          "contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+          "entry": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+          "runtime": "/home/user/p1s17-runtime"
+        },
+        "target_sha256": "d3529c42837197888ee550703b80bb0332cbe58538c712cfaf0f8a88148eab94"
+      },
+      {
+        "created_ns": 1797625000975967288,
+        "receipt_bytes": 3284,
+        "receipt_sha256": "e68bbb0300586da64fd058fafe380220bd120e8a5fb7589c65f4ecf11f059d68",
+        "receipt_status": "PASS",
+        "role": "stage",
+        "schema": "p1-cold-receipt-history-v1",
+        "source_contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+        "source_execution_subject": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+        "source_relative_path": "C01.json",
+        "stage": "C01",
+        "target_bytes": 220,
+        "target_mapping": {
+          "broker": "/home/user/p1s17-broker",
+          "contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+          "entry": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+          "runtime": "/home/user/p1s17-runtime"
+        },
+        "target_sha256": "d3529c42837197888ee550703b80bb0332cbe58538c712cfaf0f8a88148eab94"
+      },
+      {
+        "created_ns": 1797625001049797539,
+        "receipt_bytes": 2580,
+        "receipt_sha256": "f3fcb2cc688eb1be9cdb79c42d7b94bf355bf103e318396de80dad55216322a4",
+        "receipt_status": "PASS",
+        "role": "attempt",
+        "schema": "p1-cold-receipt-history-v1",
+        "source_contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+        "source_execution_subject": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+        "source_relative_path": "C02.attempt.json",
+        "stage": "C02",
+        "target_bytes": 220,
+        "target_mapping": {
+          "broker": "/home/user/p1s17-broker",
+          "contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+          "entry": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+          "runtime": "/home/user/p1s17-runtime"
+        },
+        "target_sha256": "d3529c42837197888ee550703b80bb0332cbe58538c712cfaf0f8a88148eab94"
+      },
+      {
+        "created_ns": 1797625001047101580,
+        "receipt_bytes": 2580,
+        "receipt_sha256": "f3fcb2cc688eb1be9cdb79c42d7b94bf355bf103e318396de80dad55216322a4",
+        "receipt_status": "PASS",
+        "role": "stage",
+        "schema": "p1-cold-receipt-history-v1",
+        "source_contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+        "source_execution_subject": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+        "source_relative_path": "C02.json",
+        "stage": "C02",
+        "target_bytes": 220,
+        "target_mapping": {
+          "broker": "/home/user/p1s17-broker",
+          "contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+          "entry": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+          "runtime": "/home/user/p1s17-runtime"
+        },
+        "target_sha256": "d3529c42837197888ee550703b80bb0332cbe58538c712cfaf0f8a88148eab94"
+      },
+      {
+        "created_ns": 1797625004025366141,
+        "receipt_bytes": 12098,
+        "receipt_sha256": "9787735812aa2af7b2f083f5b633507e2af17fa296c499fb69285da25967b8c8",
+        "receipt_status": "PASS",
+        "role": "attempt",
+        "schema": "p1-cold-receipt-history-v1",
+        "source_contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+        "source_execution_subject": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+        "source_relative_path": "C03.attempt.json",
+        "stage": "C03",
+        "target_bytes": 220,
+        "target_mapping": {
+          "broker": "/home/user/p1s17-broker",
+          "contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+          "entry": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+          "runtime": "/home/user/p1s17-runtime"
+        },
+        "target_sha256": "d3529c42837197888ee550703b80bb0332cbe58538c712cfaf0f8a88148eab94"
+      },
+      {
+        "created_ns": 1797625004022839935,
+        "receipt_bytes": 12098,
+        "receipt_sha256": "9787735812aa2af7b2f083f5b633507e2af17fa296c499fb69285da25967b8c8",
+        "receipt_status": "PASS",
+        "role": "stage",
+        "schema": "p1-cold-receipt-history-v1",
+        "source_contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+        "source_execution_subject": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+        "source_relative_path": "C03.json",
+        "stage": "C03",
+        "target_bytes": 220,
+        "target_mapping": {
+          "broker": "/home/user/p1s17-broker",
+          "contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+          "entry": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+          "runtime": "/home/user/p1s17-runtime"
+        },
+        "target_sha256": "d3529c42837197888ee550703b80bb0332cbe58538c712cfaf0f8a88148eab94"
+      },
+      {
+        "created_ns": 1797625005250695875,
+        "receipt_bytes": 28992,
+        "receipt_sha256": "6f37cba3d75bc97bd1e124d45161447be4f33b3212096638201216ca4778105a",
+        "receipt_status": "PASS",
+        "role": "attempt",
+        "schema": "p1-cold-receipt-history-v1",
+        "source_contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+        "source_execution_subject": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+        "source_relative_path": "C04.attempt.json",
+        "stage": "C04",
+        "target_bytes": 220,
+        "target_mapping": {
+          "broker": "/home/user/p1s17-broker",
+          "contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+          "entry": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+          "runtime": "/home/user/p1s17-runtime"
+        },
+        "target_sha256": "d3529c42837197888ee550703b80bb0332cbe58538c712cfaf0f8a88148eab94"
+      },
+      {
+        "created_ns": 1797625005247687640,
+        "receipt_bytes": 28992,
+        "receipt_sha256": "6f37cba3d75bc97bd1e124d45161447be4f33b3212096638201216ca4778105a",
+        "receipt_status": "PASS",
+        "role": "stage",
+        "schema": "p1-cold-receipt-history-v1",
+        "source_contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+        "source_execution_subject": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+        "source_relative_path": "C04.json",
+        "stage": "C04",
+        "target_bytes": 220,
+        "target_mapping": {
+          "broker": "/home/user/p1s17-broker",
+          "contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+          "entry": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+          "runtime": "/home/user/p1s17-runtime"
+        },
+        "target_sha256": "d3529c42837197888ee550703b80bb0332cbe58538c712cfaf0f8a88148eab94"
+      },
+      {
+        "created_ns": 1797625006463106049,
+        "receipt_bytes": 8738,
+        "receipt_sha256": "5ad8e379cd3d8c542f958df644ab65ccc5c9f2d75699f9a831808d3c6be8f1c5",
+        "receipt_status": "PASS",
+        "role": "attempt",
+        "schema": "p1-cold-receipt-history-v1",
+        "source_contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+        "source_execution_subject": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+        "source_relative_path": "C05.attempt.json",
+        "stage": "C05",
+        "target_bytes": 220,
+        "target_mapping": {
+          "broker": "/home/user/p1s17-broker",
+          "contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+          "entry": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+          "runtime": "/home/user/p1s17-runtime"
+        },
+        "target_sha256": "d3529c42837197888ee550703b80bb0332cbe58538c712cfaf0f8a88148eab94"
+      },
+      {
+        "created_ns": 1797625006460827547,
+        "receipt_bytes": 8738,
+        "receipt_sha256": "5ad8e379cd3d8c542f958df644ab65ccc5c9f2d75699f9a831808d3c6be8f1c5",
+        "receipt_status": "PASS",
+        "role": "stage",
+        "schema": "p1-cold-receipt-history-v1",
+        "source_contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+        "source_execution_subject": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+        "source_relative_path": "C05.json",
+        "stage": "C05",
+        "target_bytes": 220,
+        "target_mapping": {
+          "broker": "/home/user/p1s17-broker",
+          "contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+          "entry": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+          "runtime": "/home/user/p1s17-runtime"
+        },
+        "target_sha256": "d3529c42837197888ee550703b80bb0332cbe58538c712cfaf0f8a88148eab94"
+      },
+      {
+        "created_ns": 1797625006740012758,
+        "receipt_bytes": 13245,
+        "receipt_sha256": "47fa00af0ed69f98c61ae6423fc0e80ed8c2d0bd79b7d13a8050889c6bc4375e",
+        "receipt_status": "PASS",
+        "role": "attempt",
+        "schema": "p1-cold-receipt-history-v1",
+        "source_contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+        "source_execution_subject": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+        "source_relative_path": "C06.attempt.json",
+        "stage": "C06",
+        "target_bytes": 220,
+        "target_mapping": {
+          "broker": "/home/user/p1s17-broker",
+          "contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+          "entry": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+          "runtime": "/home/user/p1s17-runtime"
+        },
+        "target_sha256": "d3529c42837197888ee550703b80bb0332cbe58538c712cfaf0f8a88148eab94"
+      },
+      {
+        "created_ns": 1797625006737212880,
+        "receipt_bytes": 13245,
+        "receipt_sha256": "47fa00af0ed69f98c61ae6423fc0e80ed8c2d0bd79b7d13a8050889c6bc4375e",
+        "receipt_status": "PASS",
+        "role": "stage",
+        "schema": "p1-cold-receipt-history-v1",
+        "source_contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+        "source_execution_subject": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+        "source_relative_path": "C06.json",
+        "stage": "C06",
+        "target_bytes": 220,
+        "target_mapping": {
+          "broker": "/home/user/p1s17-broker",
+          "contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+          "entry": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+          "runtime": "/home/user/p1s17-runtime"
+        },
+        "target_sha256": "d3529c42837197888ee550703b80bb0332cbe58538c712cfaf0f8a88148eab94"
+      },
+      {
+        "created_ns": 1797625006825976009,
+        "receipt_bytes": 11233,
+        "receipt_sha256": "eb7963889663f190fa73f996b4e166b3e0561ea50fa4eda4797e32230172752f",
+        "receipt_status": "PASS",
+        "role": "attempt",
+        "schema": "p1-cold-receipt-history-v1",
+        "source_contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+        "source_execution_subject": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+        "source_relative_path": "C07.attempt.json",
+        "stage": "C07",
+        "target_bytes": 220,
+        "target_mapping": {
+          "broker": "/home/user/p1s17-broker",
+          "contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+          "entry": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+          "runtime": "/home/user/p1s17-runtime"
+        },
+        "target_sha256": "d3529c42837197888ee550703b80bb0332cbe58538c712cfaf0f8a88148eab94"
+      },
+      {
+        "created_ns": 1797625006823318874,
+        "receipt_bytes": 11233,
+        "receipt_sha256": "eb7963889663f190fa73f996b4e166b3e0561ea50fa4eda4797e32230172752f",
+        "receipt_status": "PASS",
+        "role": "stage",
+        "schema": "p1-cold-receipt-history-v1",
+        "source_contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+        "source_execution_subject": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+        "source_relative_path": "C07.json",
+        "stage": "C07",
+        "target_bytes": 220,
+        "target_mapping": {
+          "broker": "/home/user/p1s17-broker",
+          "contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+          "entry": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+          "runtime": "/home/user/p1s17-runtime"
+        },
+        "target_sha256": "d3529c42837197888ee550703b80bb0332cbe58538c712cfaf0f8a88148eab94"
+      },
+      {
+        "created_ns": 1797625007210058972,
+        "receipt_bytes": 1995945,
+        "receipt_sha256": "a534f3f533d7d1175090f42202749c9503e1e812c4781a9825af4f620a4cb6eb",
+        "receipt_status": "PASS",
+        "role": "attempt",
+        "schema": "p1-cold-receipt-history-v1",
+        "source_contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+        "source_execution_subject": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+        "source_relative_path": "C08.attempt.json",
+        "stage": "C08",
+        "target_bytes": 220,
+        "target_mapping": {
+          "broker": "/home/user/p1s17-broker",
+          "contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+          "entry": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+          "runtime": "/home/user/p1s17-runtime"
+        },
+        "target_sha256": "d3529c42837197888ee550703b80bb0332cbe58538c712cfaf0f8a88148eab94"
+      },
+      {
+        "created_ns": 1797625007184774611,
+        "receipt_bytes": 1995945,
+        "receipt_sha256": "a534f3f533d7d1175090f42202749c9503e1e812c4781a9825af4f620a4cb6eb",
+        "receipt_status": "PASS",
+        "role": "stage",
+        "schema": "p1-cold-receipt-history-v1",
+        "source_contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+        "source_execution_subject": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+        "source_relative_path": "C08.json",
+        "stage": "C08",
+        "target_bytes": 220,
+        "target_mapping": {
+          "broker": "/home/user/p1s17-broker",
+          "contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+          "entry": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+          "runtime": "/home/user/p1s17-runtime"
+        },
+        "target_sha256": "d3529c42837197888ee550703b80bb0332cbe58538c712cfaf0f8a88148eab94"
+      },
+      {
+        "created_ns": 1797625031211872686,
+        "receipt_bytes": 2583,
+        "receipt_sha256": "d54947cb064709fd3a1f72a08c1a906fd9af2cc959d167108b65576350a253bf",
+        "receipt_status": "PASS",
+        "role": "attempt",
+        "schema": "p1-cold-receipt-history-v1",
+        "source_contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+        "source_execution_subject": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+        "source_relative_path": "C09.attempt.json",
+        "stage": "C09",
+        "target_bytes": 220,
+        "target_mapping": {
+          "broker": "/home/user/p1s17-broker",
+          "contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+          "entry": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+          "runtime": "/home/user/p1s17-runtime"
+        },
+        "target_sha256": "d3529c42837197888ee550703b80bb0332cbe58538c712cfaf0f8a88148eab94"
+      },
+      {
+        "created_ns": 1797625031209142237,
+        "receipt_bytes": 2583,
+        "receipt_sha256": "d54947cb064709fd3a1f72a08c1a906fd9af2cc959d167108b65576350a253bf",
+        "receipt_status": "PASS",
+        "role": "stage",
+        "schema": "p1-cold-receipt-history-v1",
+        "source_contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+        "source_execution_subject": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+        "source_relative_path": "C09.json",
+        "stage": "C09",
+        "target_bytes": 220,
+        "target_mapping": {
+          "broker": "/home/user/p1s17-broker",
+          "contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+          "entry": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+          "runtime": "/home/user/p1s17-runtime"
+        },
+        "target_sha256": "d3529c42837197888ee550703b80bb0332cbe58538c712cfaf0f8a88148eab94"
+      },
+      {
+        "created_ns": 1797625057301224130,
+        "receipt_bytes": 37704,
+        "receipt_sha256": "a7ad4fa9cd6d1d3076136c8ee10ed020142e5d2be61208628d21ed9fe27d2e66",
+        "receipt_status": "PASS",
+        "role": "attempt",
+        "schema": "p1-cold-receipt-history-v1",
+        "source_contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+        "source_execution_subject": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+        "source_relative_path": "C10.attempt.json",
+        "stage": "C10",
+        "target_bytes": 220,
+        "target_mapping": {
+          "broker": "/home/user/p1s17-broker",
+          "contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+          "entry": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+          "runtime": "/home/user/p1s17-runtime"
+        },
+        "target_sha256": "d3529c42837197888ee550703b80bb0332cbe58538c712cfaf0f8a88148eab94"
+      },
+      {
+        "created_ns": 1797625057298194898,
+        "receipt_bytes": 37704,
+        "receipt_sha256": "a7ad4fa9cd6d1d3076136c8ee10ed020142e5d2be61208628d21ed9fe27d2e66",
+        "receipt_status": "PASS",
+        "role": "stage",
+        "schema": "p1-cold-receipt-history-v1",
+        "source_contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+        "source_execution_subject": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+        "source_relative_path": "C10.json",
+        "stage": "C10",
+        "target_bytes": 220,
+        "target_mapping": {
+          "broker": "/home/user/p1s17-broker",
+          "contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+          "entry": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+          "runtime": "/home/user/p1s17-runtime"
+        },
+        "target_sha256": "d3529c42837197888ee550703b80bb0332cbe58538c712cfaf0f8a88148eab94"
+      },
+      {
+        "created_ns": 1797625057775990021,
+        "receipt_bytes": 9170,
+        "receipt_sha256": "1c3e9c1ba62875366a684a68f8cf9ece0e7e55fade44817d26d5bf5cf8938b34",
+        "receipt_status": "FAIL",
+        "role": "attempt",
+        "schema": "p1-cold-receipt-history-v1",
+        "source_contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+        "source_execution_subject": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+        "source_relative_path": "C11.attempt.json",
+        "stage": "C11",
+        "target_bytes": 220,
+        "target_mapping": {
+          "broker": "/home/user/p1s17-broker",
+          "contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+          "entry": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f",
+          "runtime": "/home/user/p1s17-runtime"
+        },
+        "target_sha256": "d3529c42837197888ee550703b80bb0332cbe58538c712cfaf0f8a88148eab94"
+      }
+    ],
+    "validated_archive_count": 21
+  },
+  "progressive_summary": {
+    "c08_verified_install": {
+      "last_record_sha256": "07c9d9a3e9dcd55dc75a45768a92b61794db943829f86f765ab6992880ce8683",
+      "original_attempt_id": "C08-01797624257881205605-b92a8be19b1f574b",
+      "progress_dir": "progress/C08/C08-01797624257881205605-b92a8be19b1f574b",
+      "record_count": 245,
+      "venv_identity": {
+        "external_wheel_count": 122,
+        "freeze_sha256": "75d305cf99f971a5aa434f532cb5b4be1be62551b4deb0796e61f7a1ed339597",
+        "pth_sha256": "2638ce9e2500e572a5e0de7faed6661eb569d1b696fcba07b0dd223da5f5d224",
+        "python_bytes": 31457240,
+        "python_sha256": "33f4d4d2aacca0f01196b24c35dd4cb9f14e2ba7fd06a9e2d76ca12b4d7d0be3",
+        "resolved_python": "/home/user/p1s17-runtime/python312/bin/python3.12",
+        "venv_content": {
+          "content_sha256": "c62e10ce4bc591a6ee3e269533b34b3b4b14374c6926a840674efe72901fb221",
+          "exclusions": [],
+          "file_count": 63181,
+          "symlink_count": 4,
+          "total_bytes": 8440784064
+        },
+        "venv_prefix": "/home/user/p1s17-runtime/venv"
+      },
+      "wheel_count": 122
+    },
+    "c10_verified_build": {
+      "binaries": {
+        "f04_identity_forward.so": "9d3508b7ceab90cf8141f7c44545de1b3c00f807a7582c99a498c4e20b8cf316",
+        "mosquitto-2.0.23/lib/libmosquitto.so.1": "d32467852cbb8526bf2280a441cda25c0052c6d1e21534ba5e79e6a768256157",
+        "mosquitto-2.0.23/src/mosquitto": "6a11eb95e7608c483f7dcb0cbec56bace32438074efbee982d179ca2c7e16449"
+      },
+      "last_record_sha256": "10e09da44cd8e24b095ee42459f0a25c64f18d088f94d032f45c1d6d45dbe393",
+      "live_identity": {
+        "binaries": {
+          "f04_identity_forward.so": "9d3508b7ceab90cf8141f7c44545de1b3c00f807a7582c99a498c4e20b8cf316",
+          "mosquitto-2.0.23/lib/libmosquitto.so.1": "d32467852cbb8526bf2280a441cda25c0052c6d1e21534ba5e79e6a768256157",
+          "mosquitto-2.0.23/src/mosquitto": "6a11eb95e7608c483f7dcb0cbec56bace32438074efbee982d179ca2c7e16449"
+        },
+        "binary_sizes": {
+          "f04_identity_forward.so": 21136,
+          "mosquitto-2.0.23/lib/libmosquitto.so.1": 503624,
+          "mosquitto-2.0.23/src/mosquitto": 1633832
+        },
+        "client_content": {
+          "content_sha256": "0c4410254e664cbc8b08ef5cbc2ac9af9ca1108b7bf4f0505f545f89c4557251",
+          "exclusions": [],
+          "file_count": 888,
+          "symlink_count": 4,
+          "total_bytes": 11711862
+        },
+        "client_python_bytes": 31457240,
+        "client_python_sha256": "33f4d4d2aacca0f01196b24c35dd4cb9f14e2ba7fd06a9e2d76ca12b4d7d0be3",
+        "mosquitto_archive_bytes": 2175181,
+        "mosquitto_archive_sha256": "891a7002b8b42c3509f0005005bcc2232152cbd1208b1d95199abe3912269b21",
+        "paho_pin": "paho-mqtt==2.1.0",
+        "scientific_venv_excludes_paho": true
+      },
+      "original_attempt_id": "C10-01797624630398208324-1f666d27720a6ee0",
+      "progress_dir": "progress/C10/C10-01797624630398208324-1f666d27720a6ee0",
+      "record_count": 10
+    },
+    "stages": {
+      "C08": [
+        {
+          "attempt_id": "C08-01797624257881205605-b92a8be19b1f574b",
+          "last_operation": "c08_environment_identity",
+          "last_status": "PASS",
+          "record_count": 245
+        }
+      ],
+      "C10": [
+        {
+          "attempt_id": "C10-01797624630398208324-1f666d27720a6ee0",
+          "last_operation": "c10_final_validation",
+          "last_status": "PASS",
+          "record_count": 10
+        }
+      ]
+    }
+  },
+  "qualification_evidence": {
+    "C09": {
+      "data": {
+        "native_binaries": {
+          "deps/lib/libGL.so.1.7.0": "5696d7a0e6a1e1592cc181db23bd309594b1aec1e30a5a685ad297f08139acd3",
+          "deps/lib/libGLX.so.0.0.0": "df04b05e1ee30ecfb706aef7564528c26c449479397dafc32d3063c89b0f4e6c",
+          "deps/lib/libGLdispatch.so.0.0.0": "4513643975cdf183c08e3fa48561afaaa77c8700e3ed7dbb7c0b62811ba275ed",
+          "deps/lib/libsqlite3.so.0": "6d6b691c138bd431f748fcfc76fc40a22ccd57c463aa24978d0dcb9833f56d86",
+          "deps/lib/libz.so.1.3.1": "bc19eb69a6c27e3c1f8cdbbaf5d006e407f5953f5520c81c09bff548a0781eb4",
+          "deps/lib64/libcrypto.so.3": "cd33db9f03949b6d2aafc1b7e7489abe9ac195370890daf0898b454a5a832489",
+          "deps/lib64/libssl.so.3": "d5ec6e5e8e8bf4f5c21145ed673af42e9c3873c288f2edbe50abd15ce99eef0e",
+          "python312/bin/python3.12": "33f4d4d2aacca0f01196b24c35dd4cb9f14e2ba7fd06a9e2d76ca12b4d7d0be3",
+          "python312/lib/python3.12/lib-dynload/_ctypes.cpython-312-x86_64-linux-gnu.so": "b37cc3bbab865f180acc2cf590cad8e253eb2376b189d082ee5bc2ee10bf5d40",
+          "python312/lib/python3.12/lib-dynload/_sqlite3.cpython-312-x86_64-linux-gnu.so": "b6c2951255c3afaf3e2aef53838476ead3243bde5824a1efa3a872c17a9cea46",
+          "python312/lib/python3.12/lib-dynload/_ssl.cpython-312-x86_64-linux-gnu.so": "f32bf11686aed350db49818610abcc9360a73141b4f0f13b9badcaf44c57a29b",
+          "python312/lib/python3.12/lib-dynload/zlib.cpython-312-x86_64-linux-gnu.so": "aeefdfe200763c77531e31b3a02fe280a3c43f551c64891e8c5f07574489c340"
+        },
+        "qualification": "qualification-cvm35rx2"
+      },
+      "status": "PASS"
+    },
+    "C11": {
+      "data": {
+        "action": "EXECUTE",
+        "fingerprint": "2fcde1483f6fc16b88b3dbe15521e4188fe1a294ddc4ad84a95ae408d300f860",
+        "forwarding_log": "Selected: tests/test_f04_mqtt_tls_acl.py::test_the_negotiated_protocol_is_never_below_tls_1_2\nSelected: tests/test_f04_mqtt_tls_acl.py::test_a_device_cannot_subscribe_to_another_devices_down_topic\nSelected: tests/test_f04_mqtt_tls_acl.py::test_the_gateway_can_read_every_devices_up_topic\nSelected: tests/test_f04_trusted_publisher.py::test_T1_each_device_resolves_from_the_broker_named_publisher\nSelected: tests/test_f04_trusted_publisher.py::test_T5_exact_bytes_source_topic_and_publisher_arrive_together\n.....                                                                    [100%]\n5 passed in 8.88s\npytest_exit=0\nlistener 33037 127.0.0.1\nallow_anonymous false\nrequire_certificate true\n1797625081: Opening ipv4 listen socket on port 33037.\n1797625081: New client connected from 127.0.0.1:43605 as tls-probe (p5, c1, k30, u'device-one').\n1797625081: mosquitto version 2.0.23 terminating\nlistener removed: 33037\nlistener 60913 127.0.0.1\nallow_anonymous false\nrequire_certificate true\n1797625082: Opening ipv4 listen socket on port 60913.\n1797625082: New client connected from 127.0.0.1:37869 as legit-d1 (p5, c1, k30, u'device-one').\n1797625083: New client connected from 127.0.0.1:47483 as d2-reader (p5, c1, k30, u'device-two').\n1797625083: New client connected from 127.0.0.1:50155 as gw (p5, c1, k30, u'f04-gateway').\n1797625083: mosquitto version 2.0.23 terminating\nlistener removed: 60913\nlistener 42795 127.0.0.1\nallow_anonymous false\nrequire_certificate true\n1797625084: Opening ipv4 listen socket on port 42795.\n1797625085: New client connected from 127.0.0.1:50193 as gw-reader (p5, c1, k30, u'f04-gateway').\n1797625085: New client connected from 127.0.0.1:60049 as pub-d1 (p5, c1, k30, u'device-one').\n1797625085: New client connected from 127.0.0.1:34289 as pub-d2 (p5, c1, k30, u'device-two').\n1797625085: mosquitto version 2.0.23 terminating\nlistener removed: 42795\nlistener 56317 127.0.0.1\nallow_anonymous false\nrequire_certificate true\n1797625086: Opening ipv4 listen socket on port 56317.\n1797625086: New client connected from 127.0.0.1:34901 as witness-T1 (p5, c1, k30, u'f04-gateway').\n1797625086: New client connected from 127.0.0.1:45163 as pub-d1 (p5, c1, k30, u'device-one').\n1797625086: New client connected from 127.0.0.1:40783 as pub-d2 (p5, c1, k30, u'device-two').\n1797625087: mosquitto version 2.0.23 terminating\nlistener removed: 56317\nlistener 49365 127.0.0.1\nallow_anonymous false\nrequire_certificate true\n1797625088: Opening ipv4 listen socket on port 49365.\n1797625088: New client connected from 127.0.0.1:40087 as gw-r2 (p5, c0, k30, u'f04-gateway').\n1797625089: New client connected from 127.0.0.1:44171 as pub-d1 (p5, c1, k30, u'device-one').\n1797625089: mosquitto version 2.0.23 terminating\nlistener removed: 49365\n",
+        "mqtt": {
+          "broker_live": {
+            "children": [],
+            "exe": "/home/user/p1s17-broker/mosquitto-2.0.23/src/mosquitto",
+            "fds": [
+              {
+                "fd": 0,
+                "kind": "redacted_other",
+                "target": "redacted"
+              },
+              {
+                "fd": 1,
+                "kind": "pipe",
+                "target": "pipe:[41909]"
+              },
+              {
+                "fd": 2,
+                "kind": "pipe",
+                "target": "pipe:[41909]"
+              },
+              {
+                "fd": 3,
+                "kind": "other_socket",
+                "target": "socket:[42548]",
+                "tcp": null
+              },
+              {
+                "fd": 4,
+                "kind": "log",
+                "target": "/tmp/p1-cold-0k0ig8mn/p1-r1-mqtt-zi24hs5t/broker/mosquitto.log"
+              },
+              {
+                "fd": 5,
+                "kind": "listener",
+                "target": "socket:[41912]",
+                "tcp": {
+                  "address": "127.0.0.1",
+                  "inode": "41912",
+                  "port": 54717,
+                  "state": "0A"
+                }
+              },
+              {
+                "fd": 6,
+                "kind": "redacted_other",
+                "target": "redacted"
+              },
+              {
+                "fd": 7,
+                "kind": "connected_tcp",
+                "target": "socket:[42551]",
+                "tcp": {
+                  "address": "127.0.0.1",
+                  "inode": "42551",
+                  "port": 54717,
+                  "state": "01"
+                }
+              },
+              {
+                "fd": 8,
+                "kind": "connected_tcp",
+                "target": "socket:[41936]",
+                "tcp": {
+                  "address": "127.0.0.1",
+                  "inode": "41936",
+                  "port": 54717,
+                  "state": "01"
+                }
+              },
+              {
+                "fd": 9,
+                "kind": "connected_tcp",
+                "target": "socket:[41938]",
+                "tcp": {
+                  "address": "127.0.0.1",
+                  "inode": "41938",
+                  "port": 54717,
+                  "state": "01"
+                }
+              }
+            ],
+            "group": 35344,
+            "parent": 35344,
+            "pid": 35359,
+            "session": 35344,
+            "start_ticks": 176450,
+            "state": "S"
+          },
+          "broker_stop": {
+            "exit_code": 0,
+            "port": 54717,
+            "port_released": true,
+            "stopped": true
+          },
+          "cleanup": {
+            "controller_after": {
+              "children": [],
+              "exe": "/home/user/p1s17-runtime/python312/bin/python3.12",
+              "fds": [
+                {
+                  "fd": 0,
+                  "kind": "redacted_other",
+                  "target": "redacted"
+                },
+                {
+                  "fd": 1,
+                  "kind": "redacted_other",
+                  "target": "redacted"
+                },
+                {
+                  "fd": 2,
+                  "kind": "redacted_other",
+                  "target": "redacted"
+                }
+              ],
+              "group": 35344,
+              "parent": 34546,
+              "pid": 35344,
+              "session": 35344,
+              "start_ticks": 176324,
+              "state": "R"
+            },
+            "extra_descriptors": [],
+            "pass_": true,
+            "surviving_connected_sockets": [],
+            "surviving_listeners": [],
+            "surviving_pids": []
+          },
+          "cleanup_errors": [],
+          "connections": {
+            "d1": {
+              "connected": true,
+              "peer_verified": true,
+              "protocol": 5,
+              "tls": "TLSv1.3"
+            },
+            "d2": {
+              "connected": true,
+              "peer_verified": true,
+              "protocol": 5,
+              "tls": "TLSv1.3"
+            },
+            "gateway": {
+              "connected": true,
+              "peer_verified": true,
+              "protocol": 5,
+              "tls": "TLSv1.3"
+            }
+          },
+          "controller_baseline": {
+            "children": [],
+            "exe": "/home/user/p1s17-runtime/python312/bin/python3.12",
+            "fds": [
+              {
+                "fd": 0,
+                "kind": "redacted_other",
+                "target": "redacted"
+              },
+              {
+                "fd": 1,
+                "kind": "redacted_other",
+                "target": "redacted"
+              },
+              {
+                "fd": 2,
+                "kind": "redacted_other",
+                "target": "redacted"
+              }
+            ],
+            "group": 35344,
+            "parent": 34546,
+            "pid": 35344,
+            "session": 35344,
+            "start_ticks": 176324,
+            "state": "R"
+          },
+          "controller_live": {
+            "children": [
+              {
+                "children": [],
+                "exe": "/home/user/p1s17-broker/mosquitto-2.0.23/src/mosquitto",
+                "fds": [
+                  {
+                    "fd": 0,
+                    "kind": "redacted_other",
+                    "target": "redacted"
+                  },
+                  {
+                    "fd": 1,
+                    "kind": "pipe",
+                    "target": "pipe:[41909]"
+                  },
+                  {
+                    "fd": 2,
+                    "kind": "pipe",
+                    "target": "pipe:[41909]"
+                  },
+                  {
+                    "fd": 3,
+                    "kind": "other_socket",
+                    "target": "socket:[42548]",
+                    "tcp": null
+                  },
+                  {
+                    "fd": 4,
+                    "kind": "log",
+                    "target": "/tmp/p1-cold-0k0ig8mn/p1-r1-mqtt-zi24hs5t/broker/mosquitto.log"
+                  },
+                  {
+                    "fd": 5,
+                    "kind": "listener",
+                    "target": "socket:[41912]",
+                    "tcp": {
+                      "address": "127.0.0.1",
+                      "inode": "41912",
+                      "port": 54717,
+                      "state": "0A"
+                    }
+                  },
+                  {
+                    "fd": 6,
+                    "kind": "redacted_other",
+                    "target": "redacted"
+                  },
+                  {
+                    "fd": 7,
+                    "kind": "connected_tcp",
+                    "target": "socket:[42551]",
+                    "tcp": {
+                      "address": "127.0.0.1",
+                      "inode": "42551",
+                      "port": 54717,
+                      "state": "01"
+                    }
+                  },
+                  {
+                    "fd": 8,
+                    "kind": "connected_tcp",
+                    "target": "socket:[41936]",
+                    "tcp": {
+                      "address": "127.0.0.1",
+                      "inode": "41936",
+                      "port": 54717,
+                      "state": "01"
+                    }
+                  },
+                  {
+                    "fd": 9,
+                    "kind": "connected_tcp",
+                    "target": "socket:[41938]",
+                    "tcp": {
+                      "address": "127.0.0.1",
+                      "inode": "41938",
+                      "port": 54717,
+                      "state": "01"
+                    }
+                  }
+                ],
+                "group": 35344,
+                "parent": 35344,
+                "pid": 35359,
+                "session": 35344,
+                "start_ticks": 176450,
+                "state": "S"
+              }
+            ],
+            "exe": "/home/user/p1s17-runtime/python312/bin/python3.12",
+            "fds": [
+              {
+                "fd": 0,
+                "kind": "redacted_other",
+                "target": "redacted"
+              },
+              {
+                "fd": 1,
+                "kind": "redacted_other",
+                "target": "redacted"
+              },
+              {
+                "fd": 2,
+                "kind": "redacted_other",
+                "target": "redacted"
+              },
+              {
+                "fd": 3,
+                "kind": "pipe",
+                "target": "pipe:[41909]"
+              },
+              {
+                "fd": 4,
+                "kind": "connected_tcp",
+                "target": "socket:[41932]",
+                "tcp": {
+                  "address": "127.0.0.1",
+                  "inode": "41932",
+                  "port": 34301,
+                  "state": "01"
+                }
+              },
+              {
+                "fd": 5,
+                "kind": "connected_tcp",
+                "target": "socket:[42553]",
+                "tcp": {
+                  "address": "127.0.0.1",
+                  "inode": "42553",
+                  "port": 43547,
+                  "state": "01"
+                }
+              },
+              {
+                "fd": 6,
+                "kind": "connected_tcp",
+                "target": "socket:[41934]",
+                "tcp": {
+                  "address": "127.0.0.1",
+                  "inode": "41934",
+                  "port": 53420,
+                  "state": "01"
+                }
+              },
+              {
+                "fd": 7,
+                "kind": "connected_tcp",
+                "target": "socket:[41935]",
+                "tcp": {
+                  "address": "127.0.0.1",
+                  "inode": "41935",
+                  "port": 37331,
+                  "state": "01"
+                }
+              },
+              {
+                "fd": 8,
+                "kind": "connected_tcp",
+                "target": "socket:[42557]",
+                "tcp": {
+                  "address": "127.0.0.1",
+                  "inode": "42557",
+                  "port": 52149,
+                  "state": "01"
+                }
+              },
+              {
+                "fd": 9,
+                "kind": "connected_tcp",
+                "target": "socket:[42555]",
+                "tcp": {
+                  "address": "127.0.0.1",
+                  "inode": "42555",
+                  "port": 45474,
+                  "state": "01"
+                }
+              },
+              {
+                "fd": 10,
+                "kind": "connected_tcp",
+                "target": "socket:[42556]",
+                "tcp": {
+                  "address": "127.0.0.1",
+                  "inode": "42556",
+                  "port": 44465,
+                  "state": "01"
+                }
+              },
+              {
+                "fd": 12,
+                "kind": "connected_tcp",
+                "target": "socket:[42559]",
+                "tcp": {
+                  "address": "127.0.0.1",
+                  "inode": "42559",
+                  "port": 58120,
+                  "state": "01"
+                }
+              },
+              {
+                "fd": 13,
+                "kind": "connected_tcp",
+                "target": "socket:[42560]",
+                "tcp": {
+                  "address": "127.0.0.1",
+                  "inode": "42560",
+                  "port": 35845,
+                  "state": "01"
+                }
+              }
+            ],
+            "group": 35344,
+            "parent": 34546,
+            "pid": 35344,
+            "session": 35344,
+            "start_ticks": 176324,
+            "state": "R"
+          },
+          "disposable_pki_removed": true,
+          "disposition": "PASS",
+          "expected_port": 54717,
+          "expected_sha256": "67306a8ffd2257fd0d9162ac2e8f7bb8f8ba006bbbfb65812935ca7c7df22796",
+          "observation_end": 1769.6558339,
+          "observation_start": 1764.644542975,
+          "puback": {
+            "code": 0,
+            "mid": 1,
+            "published": true
+          },
+          "received_sha256": "67306a8ffd2257fd0d9162ac2e8f7bb8f8ba006bbbfb65812935ca7c7df22796",
+          "rightful_payload_match": true,
+          "rightful_timestamp": 1764.645289341,
+          "scratch_removed": true,
+          "seconds": 5.011290925000139,
+          "suback": {
+            "d1": {
+              "codes": [
+                1
+              ],
+              "mid": 1
+            },
+            "d2": {
+              "codes": [
+                1
+              ],
+              "mid": 1
+            }
+          },
+          "unauthorized_continuity": true,
+          "unauthorized_count": 0,
+          "version": "mosquitto version 2.0.23"
+        },
+        "startup": {
+          "assigned_db": "/tmp/p1-cp05-a3-r9bcf5u1/assignments/proc-cp05/state.sqlite3",
+          "assigned_identity": {
+            "dev": 65024,
+            "ino": 15753
+          },
+          "backend_live": {
+            "children": [],
+            "exe": "/home/user/p1s17-runtime/python312/bin/python3.12",
+            "fds": [
+              {
+                "fd": 0,
+                "kind": "redacted_other",
+                "target": "redacted"
+              },
+              {
+                "fd": 1,
+                "kind": "log",
+                "target": "/tmp/p1-cp05-a3-r9bcf5u1/startup.log"
+              },
+              {
+                "fd": 2,
+                "kind": "log",
+                "target": "/tmp/p1-cp05-a3-r9bcf5u1/startup.log"
+              },
+              {
+                "fd": 3,
+                "kind": "redacted_other",
+                "target": "redacted"
+              },
+              {
+                "fd": 4,
+                "kind": "redacted_other",
+                "target": "redacted"
+              },
+              {
+                "fd": 5,
+                "kind": "pipe",
+                "target": "pipe:[41952]"
+              },
+              {
+                "fd": 6,
+                "kind": "pipe",
+                "target": "pipe:[41952]"
+              },
+              {
+                "fd": 7,
+                "kind": "pipe",
+                "target": "pipe:[41953]"
+              },
+              {
+                "fd": 8,
+                "kind": "pipe",
+                "target": "pipe:[41953]"
+              },
+              {
+                "fd": 9,
+                "kind": "redacted_other",
+                "target": "redacted"
+              },
+              {
+                "fd": 10,
+                "kind": "other_socket",
+                "target": "socket:[41954]",
+                "tcp": null
+              },
+              {
+                "fd": 11,
+                "kind": "other_socket",
+                "target": "socket:[41955]",
+                "tcp": null
+              },
+              {
+                "fd": 12,
+                "kind": "listener",
+                "target": "socket:[41956]",
+                "tcp": {
+                  "address": "127.0.0.1",
+                  "inode": "41956",
+                  "port": 48263,
+                  "state": "0A"
+                }
+              },
+              {
+                "fd": 13,
+                "kind": "redacted_other",
+                "target": "redacted"
+              }
+            ],
+            "group": 35366,
+            "parent": 35365,
+            "pid": 35366,
+            "session": 35366,
+            "start_ticks": 177052,
+            "state": "S"
+          },
+          "cleanup": {
+            "controller_after": {
+              "children": [],
+              "exe": "/home/user/p1s17-runtime/python312/bin/python3.12",
+              "fds": [
+                {
+                  "fd": 0,
+                  "kind": "redacted_other",
+                  "target": "redacted"
+                },
+                {
+                  "fd": 1,
+                  "kind": "redacted_other",
+                  "target": "redacted"
+                },
+                {
+                  "fd": 2,
+                  "kind": "redacted_other",
+                  "target": "redacted"
+                }
+              ],
+              "group": 35365,
+              "parent": 34546,
+              "pid": 35365,
+              "session": 35365,
+              "start_ticks": 177043,
+              "state": "R"
+            },
+            "extra_descriptors": [],
+            "pass_": true,
+            "surviving_connected_sockets": [],
+            "surviving_listeners": [],
+            "surviving_pids": []
+          },
+          "command": [
+            "/home/user/p1s17-runtime/venv/bin/python",
+            "-E",
+            "-s",
+            "-S",
+            "-B",
+            "/tmp/p1-s17/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/parallel_a3/a3_launch.py",
+            "--mode",
+            "server",
+            "--port",
+            "48263"
+          ],
+          "controller_baseline": {
+            "children": [],
+            "exe": "/home/user/p1s17-runtime/python312/bin/python3.12",
+            "fds": [
+              {
+                "fd": 0,
+                "kind": "redacted_other",
+                "target": "redacted"
+              },
+              {
+                "fd": 1,
+                "kind": "redacted_other",
+                "target": "redacted"
+              },
+              {
+                "fd": 2,
+                "kind": "redacted_other",
+                "target": "redacted"
+              }
+            ],
+            "group": 35365,
+            "parent": 34546,
+            "pid": 35365,
+            "session": 35365,
+            "start_ticks": 177043,
+            "state": "R"
+          },
+          "database_descriptors_pass": true,
+          "db_absent_before": true,
+          "disposition": "PASS",
+          "exit": -15,
+          "guard_pass": true,
+          "health_status": 200,
+          "listener": true,
+          "pid": 35366,
+          "repository_database_comparison_fields": [
+            "device",
+            "inode",
+            "mode",
+            "size",
+            "mtime_ns",
+            "ctime_ns"
+          ],
+          "repository_database_count": 2,
+          "repository_databases_unchanged": true,
+          "scratch_removed": true,
+          "startup_log_tail": "{\"A3_LAUNCH\": \"READY\", \"duration_seconds\": 0.016, \"mode\": \"server\", \"pth_verified\": [\"distutils-precedence.pth\"], \"sys_path\": [\"/tmp/p1-s17/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2\", \"/tmp/p1-s17/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/f02_b3_2_runtime/parallel_a3\", \"/home/user/p1s17-runtime/python312/lib/python312.zip\", \"/home/user/p1s17-runtime/python312/lib/python3.12\", \"/home/user/p1s17-runtime/python312/lib/python3.12/lib-dynload\", \"/home/user/p1s17-runtime/venv/lib/python3.12/site-packages\"]}\n"
+        }
+      },
+      "status": "PASS"
+    },
+    "C12": {
+      "data": {
+        "action": "EXECUTE",
+        "fingerprint": "2fcde1483f6fc16b88b3dbe15521e4188fe1a294ddc4ad84a95ae408d300f860",
+        "model_cases": [
+          {
+            "executable": "/home/user/p1s17-runtime/venv/bin/python",
+            "exit": 0,
+            "max_rss_kib": 1264028,
+            "node": "test_tomato_climate_real_pipeline_loads_and_predicts",
+            "outputs": [
+              {
+                "sha256": "fa8f35976f1c2208afa064c69c45285bd2122ab105d868a2abb57dd60299ee97",
+                "source": "models/prediction_pipeline.py",
+                "values": {
+                  "Current_Rhair": 78.9,
+                  "Current_Tair": 23.6,
+                  "Predicted_Rhair": 79.34280899167061,
+                  "Predicted_Tair": 23.6,
+                  "Predicted_Tair_CatBoost": 23.63269347838821,
+                  "input_diagnostics": {
+                    "has_distribution_shift_warning": false,
+                    "out_of_training_range": {}
+                  },
+                  "temperature_forecast_method": "persistence_fallback"
+                }
+              }
+            ],
+            "resolved": "/home/user/p1s17-runtime/python312/bin/python3.12",
+            "seconds": 14.342975914999897
+          },
+          {
+            "executable": "/home/user/p1s17-runtime/venv/bin/python",
+            "exit": 0,
+            "max_rss_kib": 880712,
+            "node": "test_cucumber_climate_real_inference",
+            "outputs": [
+              {
+                "sha256": "b04ec4767283d5e2f0fa47d022956b1674b5913b54f45f18f4b5597ccd04da18",
+                "source": "models/cucumber_prediction_pipeline.py",
+                "values": {
+                  "Current_Rhair": 83.8,
+                  "Current_Tair": 19.9,
+                  "Predicted_Rhair": 83.91680405100635,
+                  "Predicted_Tair": 19.917275375609464,
+                  "input_diagnostics": {
+                    "crop_model": "cucumber_ensemble_v1_native",
+                    "feature_count": 122,
+                    "model_artifacts": "native_json_text_npz",
+                    "rain_binary_encoded": true
+                  }
+                }
+              }
+            ],
+            "resolved": "/home/user/p1s17-runtime/python312/bin/python3.12",
+            "seconds": 8.342173940999828
+          },
+          {
+            "executable": "/home/user/p1s17-runtime/venv/bin/python",
+            "exit": 0,
+            "max_rss_kib": 721900,
+            "node": "test_tomato_disease_real_inference_real_weights",
+            "outputs": [
+              {
+                "sha256": "0a763a518372cbeb317f21d1f943e3c5b562b986dc990c4d95346ce627569726",
+                "source": "agrisense/adapters.py",
+                "values": {
+                  "confidence": 0.4643312692642212,
+                  "model_version": "tomato-model-v1.0.0-integration",
+                  "predicted_class": "Tomato___Leaf_Mold",
+                  "status": "accepted"
+                }
+              },
+              {
+                "sha256": "51250693d9a940813d6029adb4e1b2849c0a30f19afb91d4f13e15311624f1d7",
+                "source": "agrisense/adapters.py",
+                "values": {
+                  "confidence": 0.464331,
+                  "crop_type": "tomato",
+                  "model_registry_key": "v1",
+                  "model_release_status": "validation_blocked_development_only",
+                  "model_version": "tomato-model-v1.0.0-integration",
+                  "predicted_class": "Tomato___Leaf_Mold",
+                  "raw_predicted_class": "Tomato___Leaf_Mold",
+                  "raw_status": "accepted",
+                  "rule_label": "leaf_mold",
+                  "status": "classified"
+                }
+              }
+            ],
+            "resolved": "/home/user/p1s17-runtime/python312/bin/python3.12",
+            "seconds": 6.323511018999852
+          },
+          {
+            "executable": "/home/user/p1s17-runtime/venv/bin/python",
+            "exit": 0,
+            "max_rss_kib": 804168,
+            "node": "test_cucumber_disease_real_inference_real_weights",
+            "outputs": [
+              {
+                "sha256": "2b826235ecd68d74e5f6f83f96c441c098d095e7c109d5c6b5567ce74d8d6e05",
+                "source": "agrisense/adapters.py",
+                "values": {
+                  "confidence": 21.45,
+                  "model_version": "cucumber-model-v1.0.0",
+                  "predicted_class": "Powdery_Mildew",
+                  "status": "accepted"
+                }
+              },
+              {
+                "sha256": "f10350b29cd37c11f3d4e498285aaf5a9b3bab5487b1fde20aec1ffbb98527dc",
+                "source": "agrisense/adapters.py",
+                "values": {
+                  "confidence": 0.2145,
+                  "crop_type": "cucumber",
+                  "model_registry_key": "v1",
+                  "model_release_status": "development_only_external_validation_pending",
+                  "model_version": "cucumber-model-v1.0.0",
+                  "predicted_class": "Powdery_Mildew",
+                  "raw_predicted_class": "Powdery_Mildew",
+                  "raw_status": "accepted",
+                  "rule_label": "powdery_mildew",
+                  "status": "classified"
+                }
+              }
+            ],
+            "resolved": "/home/user/p1s17-runtime/python312/bin/python3.12",
+            "seconds": 7.333936967999989
+          },
+          {
+            "executable": "/home/user/p1s17-runtime/venv/bin/python",
+            "exit": 0,
+            "max_rss_kib": 1263928,
+            "node": "test_tomato_gru_real_inference_does_not_silently_fall_back",
+            "outputs": [
+              {
+                "sha256": "fa8f35976f1c2208afa064c69c45285bd2122ab105d868a2abb57dd60299ee97",
+                "source": "models/prediction_pipeline.py",
+                "values": {
+                  "Current_Rhair": 78.9,
+                  "Current_Tair": 23.6,
+                  "Predicted_Rhair": 79.34280899167061,
+                  "Predicted_Tair": 23.6,
+                  "Predicted_Tair_CatBoost": 23.63269347838821,
+                  "input_diagnostics": {
+                    "has_distribution_shift_warning": false,
+                    "out_of_training_range": {}
+                  },
+                  "temperature_forecast_method": "persistence_fallback"
+                }
+              }
+            ],
+            "resolved": "/home/user/p1s17-runtime/python312/bin/python3.12",
+            "seconds": 14.161071993000178
+          },
+          {
+            "executable": "/home/user/p1s17-runtime/venv/bin/python",
+            "exit": 0,
+            "max_rss_kib": 658752,
+            "node": "test_cucumber_pipeline_missing_artifact_fails_closed",
+            "outputs": [],
+            "resolved": "/home/user/p1s17-runtime/python312/bin/python3.12",
+            "seconds": 5.905836445999967
+          },
+          {
+            "executable": "/home/user/p1s17-runtime/venv/bin/python",
+            "exit": 0,
+            "max_rss_kib": 658860,
+            "node": "test_missing_gru_artifact_fails_closed",
+            "outputs": [],
+            "resolved": "/home/user/p1s17-runtime/python312/bin/python3.12",
+            "seconds": 6.085719658000016
+          },
+          {
+            "executable": "/home/user/p1s17-runtime/venv/bin/python",
+            "exit": 0,
+            "max_rss_kib": 1247704,
+            "node": "test_tomato_pipeline_rejects_wrong_reading_count",
+            "outputs": [],
+            "resolved": "/home/user/p1s17-runtime/python312/bin/python3.12",
+            "seconds": 15.117708579999999
+          },
+          {
+            "executable": "/home/user/p1s17-runtime/venv/bin/python",
+            "exit": 0,
+            "max_rss_kib": 666228,
+            "node": "test_disease_endpoint_rejects_unsupported_crop_422",
+            "outputs": [],
+            "resolved": "/home/user/p1s17-runtime/python312/bin/python3.12",
+            "seconds": 6.4138136569999915
+          },
+          {
+            "executable": "/home/user/p1s17-runtime/venv/bin/python",
+            "exit": 0,
+            "max_rss_kib": 877192,
+            "node": "test_disease_endpoint_real_end_to_end_both_crops",
+            "outputs": [],
+            "resolved": "/home/user/p1s17-runtime/python312/bin/python3.12",
+            "seconds": 7.146081405999894
+          }
+        ]
+      },
+      "status": "PASS"
+    },
+    "C13": {
+      "data": {
+        "disposition": "COLD_RUNTIME_QUALIFIED",
+        "fingerprint": "2fcde1483f6fc16b88b3dbe15521e4188fe1a294ddc4ad84a95ae408d300f860",
+        "subject": "f2b79f4580686f2c9b71614b335bb06bd35d9e1f"
+      },
+      "status": "PASS"
+    }
+  },
+  "run_id": "r7-export-20261218T202442Z-dbc8b4a7",
+  "schema": "p1-cold-durable-export-v1",
+  "stage_summary": {
+    "failed_stages": [],
+    "first_failure": null,
+    "passed_stages": [
+      "C01",
+      "C02",
+      "C03",
+      "C04",
+      "C05",
+      "C06",
+      "C07",
+      "C08",
+      "C09",
+      "C10",
+      "C11",
+      "C12",
+      "C13"
+    ],
+    "present_attempt_journals": [
+      "C01",
+      "C02",
+      "C03",
+      "C04",
+      "C05",
+      "C06",
+      "C07",
+      "C08",
+      "C09",
+      "C10",
+      "C11",
+      "C12",
+      "C13"
+    ],
+    "present_stage_receipts": [
+      "C01",
+      "C02",
+      "C03",
+      "C04",
+      "C05",
+      "C06",
+      "C07",
+      "C08",
+      "C09",
+      "C10",
+      "C11",
+      "C12",
+      "C13"
+    ],
+    "prior_pass_stages_with_later_failed_attempt": {},
+    "prior_pass_stages_with_later_running_attempt": {},
+    "running_stages": []
+  }
+}

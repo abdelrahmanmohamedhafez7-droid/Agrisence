@@ -1,0 +1,51 @@
+{
+  "stage": "C11",
+  "attempt_id": "C11-01797624645920436598-e6911810a283b6d0",
+  "contract": "52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a",
+  "attempt_started": true,
+  "status": "FAIL",
+  "commands": [
+    {
+      "argv": [
+        "bash",
+        "/tmp/p1-s17/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p1-runtime/transport_controls.sh",
+        "/home/user/p1s17-runtime",
+        "/home/user/p1s17-broker"
+      ],
+      "exit": 0,
+      "seconds": 9.244,
+      "raw_output_bytes": 2755,
+      "raw_output_sha256": "27f1c6db9d22069ec07374b1f243a3ab19d3805a15b47d03bfa1539162a41906",
+      "tail": "Selected: tests/test_f04_mqtt_tls_acl.py::test_the_negotiated_protocol_is_never_below_tls_1_2\nSelected: tests/test_f04_mqtt_tls_acl.py::test_a_device_cannot_subscribe_to_another_devices_down_topic\nSelected: tests/test_f04_mqtt_tls_acl.py::test_the_gateway_can_read_every_devices_up_topic\nSelected: tests/test_f04_trusted_publisher.py::test_T1_each_device_resolves_from_the_broker_named_publisher\nSelected: tests/test_f04_trusted_publisher.py::test_T5_exact_bytes_source_topic_and_publisher_arrive_together\n.....                                                                    [100%]\n5 passed in 8.32s\npytest_exit=0\nlistener 45755 127.0.0.1\nallow_anonymous false\nrequire_certificate true\n1797624669: Opening ipv4 listen socket on port 45755.\n1797624669: New client connected from 127.0.0.1:46543 as tls-probe (p5, c1, k30, u'device-one').\n1797624669: mosquitto version 2.0.23 terminating\nlistener removed: 45755\nlistener 53455 127.0.0.1\nallow_anonymous false\nrequire_certificate true\n1797624670: Opening ipv4 listen socket on port 53455.\n1797624670: New client connected from 127.0.0.1:33915 as legit-d1 (p5, c1, k30, u'device-one').\n1797624671: New client connected from 127.0.0.1:49579 as d2-reader (p5, c1, k30, u'device-two').\n1797624671: New client connected from 127.0.0.1:51735 as gw (p5, c1, k30, u'f04-gateway').\n1797624671: mosquitto version 2.0.23 terminating\nlistener removed: 53455\nlistener 55579 127.0.0.1\nallow_anonymous false\nrequire_certificate true\n1797624672: Opening ipv4 listen socket on port 55579.\n1797624672: New client connected from 127.0.0.1:33225 as gw-reader (p5, c1, k30, u'f04-gateway').\n1797624673: New client connected from 127.0.0.1:36163 as pub-d1 (p5, c1, k30, u'device-one').\n1797624673: New client connected from 127.0.0.1:45395 as pub-d2 (p5, c1, k30, u'device-two').\n1797624673: mosquitto version 2.0.23 terminating\nlistener removed: 55579\nlistener 41887 127.0.0.1\nallow_anonymous false\nrequire_certificate true\n1797624674: Opening ipv4 listen socket on port 41887.\n1797624674: New client connected from 127.0.0.1:53425 as witness-T1 (p5, c1, k30, u'f04-gateway').\n1797624674: New client connected from 127.0.0.1:50191 as pub-d1 (p5, c1, k30, u'device-one').\n1797624674: New client connected from 127.0.0.1:42745 as pub-d2 (p5, c1, k30, u'device-two').\n1797624674: mosquitto version 2.0.23 terminating\nlistener removed: 41887\nlistener 44495 127.0.0.1\nallow_anonymous false\nrequire_certificate true\n1797624675: Opening ipv4 listen socket on port 44495.\n1797624675: New client connected from 127.0.0.1:43439 as gw-r2 (p5, c0, k30, u'f04-gateway').\n1797624676: New client connected from 127.0.0.1:34089 as pub-d1 (p5, c1, k30, u'device-one').\n1797624676: mosquitto version 2.0.23 terminating\nlistener removed: 44495\n",
+      "tail_bytes": 2755,
+      "tail_truncated": false,
+      "preview_truncated_8mib": false,
+      "decoded_with_replacement": false,
+      "redacted": false,
+      "classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES"
+    },
+    {
+      "argv": [
+        "/home/user/p1s17-runtime/venv/bin/python",
+        "-EBs",
+        "/tmp/p1-s17/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2/scripts/parallel/p1-runtime/transport_r1.py",
+        "/home/user/p1s17-broker"
+      ],
+      "exit": 17,
+      "seconds": 1.619,
+      "raw_output_bytes": 3347,
+      "raw_output_sha256": "4106848a8dca52b5f1a98d5cea9b68247e54f1c1958bd977fbb113d82dde9d24",
+      "tail": "{\n  \"controller_baseline\": {\n    \"pid\": 34470,\n    \"state\": \"R\",\n    \"parent\": 2536,\n    \"group\": 34470,\n    \"session\": 34470,\n    \"start_ticks\": 135072,\n    \"exe\": \"/home/user/p1s17-runtime/python312/bin/python3.12\",\n    \"fds\": [\n      {\n        \"fd\": 0,\n        \"target\": \"redacted\",\n        \"kind\": \"redacted_other\"\n      },\n      {\n        \"fd\": 1,\n        \"target\": \"redacted\",\n        \"kind\": \"redacted_other\"\n      },\n      {\n        \"fd\": 2,\n        \"target\": \"redacted\",\n        \"kind\": \"redacted_other\"\n      }\n    ],\n    \"children\": []\n  },\n  \"broker_live\": {\n    \"pid\": 34485,\n    \"state\": \"S\",\n    \"parent\": 34470,\n    \"group\": 34470,\n    \"session\": 34470,\n    \"start_ticks\": 135203,\n    \"exe\": \"/home/user/p1s17-broker/mosquitto-2.0.23/src/mosquitto\",\n    \"fds\": [\n      {\n        \"fd\": 0,\n        \"target\": \"redacted\",\n        \"kind\": \"redacted_other\"\n      },\n      {\n        \"fd\": 1,\n        \"target\": \"pipe:[40249]\",\n        \"kind\": \"pipe\"\n      },\n      {\n        \"fd\": 2,\n        \"target\": \"pipe:[40249]\",\n        \"kind\": \"pipe\"\n      },\n      {\n        \"fd\": 3,\n        \"target\": \"socket:[39654]\",\n        \"tcp\": null,\n        \"kind\": \"other_socket\"\n      },\n      {\n        \"fd\": 4,\n        \"target\": \"/tmp/p1-cold-xpuwigvk/p1-r1-mqtt-83k01upb/broker/mosquitto.log\",\n        \"kind\": \"log\"\n      },\n      {\n        \"fd\": 5,\n        \"target\": \"socket:[39655]\",\n        \"tcp\": {\n          \"address\": \"127.0.0.1\",\n          \"port\": 55525,\n          \"state\": \"0A\",\n          \"inode\": \"39655\"\n        },\n        \"kind\": \"listener\"\n      },\n      {\n        \"fd\": 6,\n        \"target\": \"redacted\",\n        \"kind\": \"redacted_other\"\n      }\n    ],\n    \"children\": []\n  },\n  \"expected_port\": 55525,\n  \"version\": \"mosquitto version 2.0.23\",\n  \"suback\": {\n    \"d2\": {\n      \"mid\": 1,\n      \"codes\": [\n        1\n      ]\n    },\n    \"d1\": {\n      \"mid\": 1,\n      \"codes\": [\n        1\n      ]\n    }\n  },\n  \"connections\": {\n    \"d2\": {\n      \"protocol\": 5,\n      \"tls\": \"TLSv1.3\",\n      \"peer_verified\": true,\n      \"connected\": true\n    },\n    \"d1\": {\n      \"protocol\": 5,\n      \"tls\": \"TLSv1.3\",\n      \"peer_verified\": true,\n      \"connected\": true\n    },\n    \"gateway\": {\n      \"protocol\": 5,\n      \"tls\": \"TLSv1.3\",\n      \"peer_verified\": true,\n      \"connected\": false\n    }\n  },\n  \"first_failure\": \"RuntimeError: validated MQTT 5 connections required\",\n  \"broker_stop\": {\n    \"stopped\": true,\n    \"exit_code\": 0,\n    \"port\": 55525,\n    \"port_released\": true\n  },\n  \"cleanup_errors\": [],\n  \"cleanup\": {\n    \"pass_\": true,\n    \"surviving_pids\": [],\n    \"extra_descriptors\": [],\n    \"surviving_listeners\": [],\n    \"surviving_connected_sockets\": [],\n    \"controller_after\": {\n      \"pid\": 34470,\n      \"state\": \"R\",\n      \"parent\": 2536,\n      \"group\": 34470,\n      \"session\": 34470,\n      \"start_ticks\": 135072,\n      \"exe\": \"/home/user/p1s17-runtime/python312/bin/python3.12\",\n      \"fds\": [\n        {\n          \"fd\": 0,\n          \"target\": \"redacted\",\n          \"kind\": \"redacted_other\"\n        },\n        {\n          \"fd\": 1,\n          \"target\": \"redacted\",\n          \"kind\": \"redacted_other\"\n        },\n        {\n          \"fd\": 2,\n          \"target\": \"redacted\",\n          \"kind\": \"redacted_other\"\n        }\n      ],\n      \"children\": []\n    }\n  },\n  \"disposable_pki_removed\": true,\n  \"scratch_removed\": true,\n  \"disposition\": \"FAIL\"\n}\n",
+      "tail_bytes": 3347,
+      "tail_truncated": false,
+      "preview_truncated_8mib": false,
+      "decoded_with_replacement": false,
+      "redacted": false,
+      "classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES"
+    }
+  ],
+  "prior_status": null,
+  "free_bytes": 9165107200,
+  "first_failure": "Blocked: C11: python exit 17:   \"group\": 34470,\n      \"session\": 34470,\n      \"start_ticks\": 135072,\n      \"exe\": \"/home/user/p1s17-runtime/python312/bin/python3.12\",\n      \"fds\": [\n        {\n          \"fd\": 0,\n          \"target\": \"redacted\",\n          \"kind\": \"redacted_other\"\n        },\n        {\n          \"fd\": 1,\n          \"target\": \"redacted\",\n          \"kind\": \"redacted_other\"\n        },\n        {\n          \"fd\": 2,\n          \"target\": \"redacted\",\n          \"kind\": \"redacted_other\"\n        }\n      ],\n      \"children\": []\n    }\n  },\n  \"disposable_pki_removed\": true,\n  \"scratch_removed\": true,\n  \"disposition\": \"FAIL\"\n}\n",
+  "cleanup": "controller scratch removed on unwind; verified inputs and partial outputs retained"
+}

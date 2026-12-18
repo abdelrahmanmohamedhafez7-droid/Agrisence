@@ -1,0 +1,32 @@
+{
+  "actual_bytes": 849249,
+  "actual_sha256": "93bfb2459195406a518e2f487a9bbf01df240175f31e06f5a252ac6734c7bbf0",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 3054801,
+  "compatible_tags": [
+    "cp312-cp312-manylinux2014_x86_64",
+    "cp312-cp312-manylinux_2_17_x86_64",
+    "cp312-cp312-manylinux_2_28_x86_64"
+  ],
+  "declared_bytes": 849249,
+  "dist_info": "pyyaml-6.0.4.dist-info",
+  "download_attempts": 1,
+  "expected_bytes": null,
+  "expected_bytes_source": null,
+  "expected_sha256": "93bfb2459195406a518e2f487a9bbf01df240175f31e06f5a252ac6734c7bbf0",
+  "filename": "pyyaml-6.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+  "final_url": "https://files.pythonhosted.org/packages/94/80/1d27f7084b983b7cfd1fb35e65a38276d9eddfdcdabc0922bb26cf9521bc/pyyaml-6.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+  "metadata_name": "PyYAML",
+  "metadata_version": "6.0.4",
+  "pin": "PyYAML==6.0.4",
+  "redirect_chain": [],
+  "size_source": "HTTPS_Content-Length",
+  "source_url": "https://files.pythonhosted.org/packages/94/80/1d27f7084b983b7cfd1fb35e65a38276d9eddfdcdabc0922bb26cf9521bc/pyyaml-6.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+  "status": "PASS",
+  "wheel_index": 90,
+  "wheel_tags": [
+    "cp312-cp312-manylinux2014_x86_64",
+    "cp312-cp312-manylinux_2_17_x86_64",
+    "cp312-cp312-manylinux_2_28_x86_64"
+  ]
+}

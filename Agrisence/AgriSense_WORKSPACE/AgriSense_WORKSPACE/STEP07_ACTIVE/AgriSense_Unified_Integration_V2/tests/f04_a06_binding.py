@@ -1,14 +1,21 @@
-"""D60-R4A Central-authorized A06 consuming-runtime binding (test harness only).
+"""GC-S17 CP00 Central-authorized A06 consuming-runtime binding (test harness only).
 
-Decision GC_S10_CONDITIONAL_REPLACEMENT_A06_REBIND_01 re-pins exactly the one qualified
-target below: the replacement cold runtime that reached C13 on 2026-12-18 with fingerprint
-53f551c5…. The earlier S07/p1s04 binding (c4405921…) and D35, D39, D51, D53, D57, D60-R2,
-D60R4A evidence remain **historical**; these constants authorize exactly this target, not an
-arbitrary environment and not a self-declared replacement record.
+The runtime this module binds was **recovered in this campaign**, not inherited: the
+authorized S15 target (/home/user/p1s10-runtime, fingerprint 53f551c5…) did not survive the
+sandbox and CP00 re-established it from the immutable P1 executable entry
+f2b79f4580686f2c9b71614b335bb06bd35d9e1f through the official cold pipeline
+(C01–C13 `COLD_RUNTIME_QUALIFIED`, exit 0, contract 52ac9491…). The new target is
+/home/user/p1s17-runtime + /home/user/p1s17-broker, fingerprint 2fcde148….
 
-Every literal below was measured from the produced artifacts, not copied from a plan:
-the C13 receipt of the cold campaign, the accepted exporter's manifest and verification
-record, and the live broker/client/plugin bytes.
+Every earlier binding is now **historical and is not claimed**: S07/p1s04 (c4405921…),
+S12/D60-R4A (53f551c5…), and the D35/D39/D51/D53/D57/D60-R2/R4A evidence. The fingerprint
+differs from the S15 value because the fingerprint is a digest over absolute paths as well
+as bytes; the C09/C13 receipts and the exporter's manifest bind THIS target, and the
+identity is re-derived from the artifacts at every run rather than carried over.
+
+Every literal below was measured from the produced artifacts of this campaign, not copied
+from a plan: the C13 receipt, the exporter's manifest and verification record, and the live
+broker/client/plugin bytes.
 """
 from pathlib import Path
 import hashlib
@@ -18,26 +25,26 @@ import os
 import platform
 import sys
 
-RUNTIME = Path('/home/user/p1s10-runtime')
-BROKER = Path('/home/user/p1s10-broker')
+RUNTIME = Path('/home/user/p1s17-runtime')
+BROKER = Path('/home/user/p1s17-broker')
 EVIDENCE_RELATIVE = ('docs/M3/central_integration/evidence/g01/'
-                     's12-cp04/p1-runtime-export')
-MANIFEST_SHA = 'e1ae5b22a1aacc5983a1b28234116d8da8f5ec87c2a030b860d851d9c8d9e99d'
-MANIFEST_BYTES = 279606
-RUN_ID = 'r12-export-20261218T163000Z-p1s10'
-FILE_COUNT = 815
-FINGERPRINT = '53f551c5b8673a3fa3c2aea95e6089912c1af8853985277fa2f3f12b467bba35'
+                     's17-cp00/p1-runtime-export')
+MANIFEST_SHA = 'b78d912e1ce095382cf609484c2255308c2154ba553016c0a85b945e84e4a800'
+MANIFEST_BYTES = 299600
+RUN_ID = 'r7-export-20261218T202442Z-dbc8b4a7'
+FILE_COUNT = 866
+FINGERPRINT = '2fcde1483f6fc16b88b3dbe15521e4188fe1a294ddc4ad84a95ae408d300f860'
 TARGET = {'runtime': str(RUNTIME), 'broker': str(BROKER),
           'entry': 'f2b79f4580686f2c9b71614b335bb06bd35d9e1f',
           'contract': '52ac9491aa1e709b891ce701b1f5580450216942e6fc74d306a0109f6d6cc84a'}
-BROKER_SHA = '7659ed68678405d1089602d015971a0a5b59aee57d2532cb9be5dd7cb753addf'
-PLUGIN_SHA = '74da3de1ca42bc1e30268f44563696641b49cdf8bd9ec69d6284d62fd5caa0aa'
+BROKER_SHA = '6a11eb95e7608c483f7dcb0cbec56bace32438074efbee982d179ca2c7e16449'
+PLUGIN_SHA = '9d3508b7ceab90cf8141f7c44545de1b3c00f807a7582c99a498c4e20b8cf316'
 PAHO_SHA = '5a3f0f73b344541828586a90f79a6beecb8e4396d8b81064bc2920c1a853618a'
-EXPORT_VERIFICATION_SHA = '281a71b5451f180bd1b9b5583ccc73571b6022338c2e78dbb4a8b0ca691b82bd'
-CAMPAIGN_SUMMARY_SHA = '780b974ba4bc3b2e7078a1908643a2d1439d9c44ca406309ac76a4e8cc7dc5b6'
-TARGET_RECORD_SHA = 'f79e548ff2fb706095b14b95c91dd358678f88d265ed6d56ff6c38d127d4a343'
-C09_RECEIPT_SHA = '166508bc90b3de6048c85d8a51e3fa80b9697d487dd9fd4c4347d2374cee9af7'
-C13_RECEIPT_SHA = '8a6670763952a216896ffb2334e2043a794c98edb201c6384b4146666605302f'
+EXPORT_VERIFICATION_SHA = 'd77ff2f38cc2c4dc7cd4066b8417cb131b41496f1ba67812509ed87373c94125'
+CAMPAIGN_SUMMARY_SHA = '8b1608b567567e03c448b2f1a6669cd6cd788b61a087587b25725c292a6c4987'
+TARGET_RECORD_SHA = 'd3529c42837197888ee550703b80bb0332cbe58538c712cfaf0f8a88148eab94'
+C09_RECEIPT_SHA = '1d84b12f0a6286fc5cc83f03b76c1f76cc6da30a2afd7dc04633db443794432f'
+C13_RECEIPT_SHA = '26b3bd89fa59a4b7d5da8dcd9d47d6a06fed4ec22f17ea13712c0c98b0f31142'
 
 
 def sha(path):

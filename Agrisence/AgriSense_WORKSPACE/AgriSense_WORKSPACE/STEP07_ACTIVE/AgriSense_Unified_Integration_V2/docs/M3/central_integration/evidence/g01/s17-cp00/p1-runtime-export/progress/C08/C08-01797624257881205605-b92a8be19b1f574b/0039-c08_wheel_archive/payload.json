@@ -1,0 +1,28 @@
+{
+  "actual_bytes": 221738,
+  "actual_sha256": "8dd6e646e99ea382bd85f97a45e6b526a442d79423a7dc673f1e2756d05fcb5f",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 810582,
+  "compatible_tags": [
+    "py3-none-any"
+  ],
+  "declared_bytes": 221738,
+  "dist_info": "fsspec-2026.9.0.dist-info",
+  "download_attempts": 1,
+  "expected_bytes": null,
+  "expected_bytes_source": null,
+  "expected_sha256": "8dd6e646e99ea382bd85f97a45e6b526a442d79423a7dc673f1e2756d05fcb5f",
+  "filename": "fsspec-2026.9.0-py3-none-any.whl",
+  "final_url": "https://files.pythonhosted.org/packages/6c/c0/a98505f18594f1bce828bb159cec0fcf9860562f1a2c85913409fc8f3d9e/fsspec-2026.9.0-py3-none-any.whl",
+  "metadata_name": "fsspec",
+  "metadata_version": "2026.9.0",
+  "pin": "fsspec==2026.9.0",
+  "redirect_chain": [],
+  "size_source": "HTTPS_Content-Length",
+  "source_url": "https://files.pythonhosted.org/packages/6c/c0/a98505f18594f1bce828bb159cec0fcf9860562f1a2c85913409fc8f3d9e/fsspec-2026.9.0-py3-none-any.whl",
+  "status": "PASS",
+  "wheel_index": 20,
+  "wheel_tags": [
+    "py3-none-any"
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 488981,
+  "archive_payload_sha256": "e6a5d7ec9a4b1a7c42308d07b1edb98d2618fd8ed456e9e1f794fe9c0ebcec13",
+  "archive_record_sha256": "0bdb298bbb91650211b82cd3256f9687776ad1c11f06bc72a878eac252f77a7e",
+  "archive_seq": 139,
+  "archive_sha256": "5c4ed341ea1ee7eb04eff01527b88a868cb19aac672a667e0aefadf7d14c0260",
+  "filename": "optree-0.20.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/home/user/p1s17-runtime/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/home/user/p1s17-runtime/.p1-wheel-install-u2aay63d/wheelhouse",
+      "-r",
+      "/home/user/p1s17-runtime/.p1-wheel-install-u2aay63d/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 392,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "71d74e128d6462e36d4189af704a6b5d0ba110164ec8b8471ed23d4896873458",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 13952696320,
+      "installation_expansion_reserve_bytes": 2680354,
+      "reserved_free_bytes": 807986722
+    },
+    "requirement_lines": [
+      "optree==0.20.0 --hash=sha256:5c4ed341ea1ee7eb04eff01527b88a868cb19aac672a667e0aefadf7d14c0260"
+    ],
+    "requirements_sha256": "827d1e16ec5767bf4bfddae7039fb48195a6a995b657ca47e1e9e1747cee80dd",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "optree",
+        "installed_version": "0.20.0",
+        "pin": "optree==0.20.0"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "optree==0.20.0",
+  "status": "PASS",
+  "wheel_index": 70
+}

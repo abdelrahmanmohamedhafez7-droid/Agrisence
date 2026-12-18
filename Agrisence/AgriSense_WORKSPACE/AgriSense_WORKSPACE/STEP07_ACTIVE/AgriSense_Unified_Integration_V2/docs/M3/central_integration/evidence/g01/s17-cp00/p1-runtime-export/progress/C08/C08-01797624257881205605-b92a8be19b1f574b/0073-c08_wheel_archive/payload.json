@@ -1,0 +1,29 @@
+{
+  "actual_bytes": 24515943,
+  "actual_sha256": "c533091d8a3bbf7460a00cb6c1a71da93bffe148f172c7d03b1c31fbf8aa2a0b",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 63859649,
+  "compatible_tags": [
+    "py3-none-manylinux2010_x86_64"
+  ],
+  "declared_bytes": 24515943,
+  "dist_info": "libclang-18.1.1.dist-info",
+  "download_attempts": 1,
+  "expected_bytes": null,
+  "expected_bytes_source": null,
+  "expected_sha256": "c533091d8a3bbf7460a00cb6c1a71da93bffe148f172c7d03b1c31fbf8aa2a0b",
+  "filename": "libclang-18.1.1-py2.py3-none-manylinux2010_x86_64.whl",
+  "final_url": "https://files.pythonhosted.org/packages/1d/fc/716c1e62e512ef1c160e7984a73a5fc7df45166f2ff3f254e71c58076f7c/libclang-18.1.1-py2.py3-none-manylinux2010_x86_64.whl",
+  "metadata_name": "libclang",
+  "metadata_version": "18.1.1",
+  "pin": "libclang==18.1.1",
+  "redirect_chain": [],
+  "size_source": "HTTPS_Content-Length",
+  "source_url": "https://files.pythonhosted.org/packages/1d/fc/716c1e62e512ef1c160e7984a73a5fc7df45166f2ff3f254e71c58076f7c/libclang-18.1.1-py2.py3-none-manylinux2010_x86_64.whl",
+  "status": "PASS",
+  "wheel_index": 37,
+  "wheel_tags": [
+    "py2-none-manylinux2010_x86_64",
+    "py3-none-manylinux2010_x86_64"
+  ]
+}

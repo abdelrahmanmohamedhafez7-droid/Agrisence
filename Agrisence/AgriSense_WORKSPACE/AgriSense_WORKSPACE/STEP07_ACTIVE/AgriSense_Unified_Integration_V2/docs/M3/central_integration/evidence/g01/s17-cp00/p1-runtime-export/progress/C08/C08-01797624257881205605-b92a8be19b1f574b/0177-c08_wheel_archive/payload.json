@@ -1,0 +1,29 @@
+{
+  "actual_bytes": 506321,
+  "actual_sha256": "7fed3fee8fd6bd4a2b7b75a8d56021d0624127bf69bd5691f115db929ac570b3",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 1002659,
+  "compatible_tags": [
+    "py3-none-any"
+  ],
+  "declared_bytes": 506321,
+  "dist_info": "pytz-2026.6.dist-info",
+  "download_attempts": 1,
+  "expected_bytes": null,
+  "expected_bytes_source": null,
+  "expected_sha256": "7fed3fee8fd6bd4a2b7b75a8d56021d0624127bf69bd5691f115db929ac570b3",
+  "filename": "pytz-2026.6-py2.py3-none-any.whl",
+  "final_url": "https://files.pythonhosted.org/packages/b6/25/564f3fc5b70c1398d706c51f2b1470d0ea0b1b2f96fee67877b6f5bdf3b6/pytz-2026.6-py2.py3-none-any.whl",
+  "metadata_name": "pytz",
+  "metadata_version": "2026.6",
+  "pin": "pytz==2026.6",
+  "redirect_chain": [],
+  "size_source": "HTTPS_Content-Length",
+  "source_url": "https://files.pythonhosted.org/packages/b6/25/564f3fc5b70c1398d706c51f2b1470d0ea0b1b2f96fee67877b6f5bdf3b6/pytz-2026.6-py2.py3-none-any.whl",
+  "status": "PASS",
+  "wheel_index": 89,
+  "wheel_tags": [
+    "py2-none-any",
+    "py3-none-any"
+  ]
+}

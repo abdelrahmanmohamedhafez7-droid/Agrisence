@@ -1,0 +1,85 @@
+{
+  "archive_bytes": 5405250,
+  "archive_payload_sha256": "75ddd0d212b72a3a082ce3ce5ca1c491479a6f465a3a5c9c7d68ef6c497ee38d",
+  "archive_record_sha256": "024cfe2001341c80bf6cab8e480c31803fdc9ee9870ecff0626b781102a0c83f",
+  "archive_seq": 51,
+  "archive_sha256": "dfc21898ff025f1e8e67e194965a95a8d4754f452f83454538f98f8a3fcb207e",
+  "filename": "h5py-3.16.0-cp312-cp312-manylinux_2_28_x86_64.whl",
+  "install_command_result": {
+    "auth_material_persisted": false,
+    "console_tail_substituted": false,
+    "install_arguments": [
+      "/home/user/p1s17-runtime/venv/bin/python",
+      "-IB",
+      "-m",
+      "pip",
+      "--isolated",
+      "install",
+      "--disable-pip-version-check",
+      "--no-cache-dir",
+      "--no-index",
+      "--no-deps",
+      "--require-hashes",
+      "--only-binary=:all:",
+      "--retries",
+      "1",
+      "--timeout",
+      "60",
+      "--find-links",
+      "/home/user/p1s17-runtime/.p1-wheel-install-gyyf58c3/wheelhouse",
+      "-r",
+      "/home/user/p1s17-runtime/.p1-wheel-install-gyyf58c3/requirements.txt"
+    ],
+    "pip_exit_code": 0,
+    "pip_output_bytes": 364,
+    "pip_output_classification": "EXACT_COMPLETE_TEXT_MATCHING_RAW_BYTES",
+    "pip_output_decoded_with_replacement": false,
+    "pip_output_redacted": false,
+    "pip_output_sha256": "bf3fbe4fe052f3bebe731d940975ca51a04fb7fd9bdbb3ad004e770fe81a60d9",
+    "pip_output_truncated": false,
+    "pip_policy": {
+      "direct_url_or_wheel_path_requirements": false,
+      "isolated": true,
+      "named_pins_only": true,
+      "no_deps": true,
+      "no_index": true,
+      "only_binary": true,
+      "private_find_links": true,
+      "require_hashes": true
+    },
+    "pre_install_space_check": {
+      "expansion_reserve_multiplier": 2,
+      "free_bytes": 17370992640,
+      "installation_expansion_reserve_bytes": 34456686,
+      "reserved_free_bytes": 839763054
+    },
+    "requirement_lines": [
+      "h5py==3.16.0 --hash=sha256:dfc21898ff025f1e8e67e194965a95a8d4754f452f83454538f98f8a3fcb207e"
+    ],
+    "requirements_sha256": "d921b5aaa4ebb8590b551a786d132bc48a179508acba2c59258ef94f192cff94",
+    "wheelhouse_removed_after_install": true
+  },
+  "install_verification": {
+    "install_source": "verified private --find-links wheelhouse",
+    "installed_pins": [
+      {
+        "direct_url_json_present": false,
+        "installed_name": "h5py",
+        "installed_version": "3.16.0",
+        "pin": "h5py==3.16.0"
+      }
+    ],
+    "target_interpreter": {
+      "compatible_tag_count": 987,
+      "implementation": "cpython",
+      "version": [
+        3,
+        12,
+        12
+      ]
+    }
+  },
+  "pin": "h5py==3.16.0",
+  "status": "PASS",
+  "wheel_index": 26
+}

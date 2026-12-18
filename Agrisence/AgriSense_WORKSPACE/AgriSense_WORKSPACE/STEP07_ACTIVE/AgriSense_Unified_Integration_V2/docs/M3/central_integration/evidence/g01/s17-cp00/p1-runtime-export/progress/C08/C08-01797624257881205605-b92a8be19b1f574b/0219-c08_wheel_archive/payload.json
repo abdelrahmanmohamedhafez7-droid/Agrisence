@@ -1,0 +1,29 @@
+{
+  "actual_bytes": 348210,
+  "actual_sha256": "0a10eec6e13ef16b627fabed9a5f2ba61a62b1c67f327305f4e7e412a70b4aec",
+  "archive_status": "HASH_AND_SIZE_VERIFIED",
+  "archive_unpacked_bytes": 582438,
+  "compatible_tags": [
+    "py3-none-any"
+  ],
+  "declared_bytes": 348210,
+  "dist_info": "tzdata-2026.6.dist-info",
+  "download_attempts": 1,
+  "expected_bytes": null,
+  "expected_bytes_source": null,
+  "expected_sha256": "0a10eec6e13ef16b627fabed9a5f2ba61a62b1c67f327305f4e7e412a70b4aec",
+  "filename": "tzdata-2026.6-py2.py3-none-any.whl",
+  "final_url": "https://files.pythonhosted.org/packages/0a/66/9a06c2227fedfd4919f0eaaa8b94377d9730882a7e4f95823c9a331ab5e1/tzdata-2026.6-py2.py3-none-any.whl",
+  "metadata_name": "tzdata",
+  "metadata_version": "2026.6",
+  "pin": "tzdata==2026.6",
+  "redirect_chain": [],
+  "size_source": "HTTPS_Content-Length",
+  "source_url": "https://files.pythonhosted.org/packages/0a/66/9a06c2227fedfd4919f0eaaa8b94377d9730882a7e4f95823c9a331ab5e1/tzdata-2026.6-py2.py3-none-any.whl",
+  "status": "PASS",
+  "wheel_index": 110,
+  "wheel_tags": [
+    "py2-none-any",
+    "py3-none-any"
+  ]
+}
