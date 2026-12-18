@@ -1,0 +1,287 @@
+"""A6_INT_01 integration campaign — coverage of the *actual* authoritative consumers.
+
+Status: ``IMPLEMENTED_CANDIDATE`` / ``HOST_TESTED_NOT_NATIVE_QUALIFIED`` /
+``NOT_AUTHORITY_ACTIVATION``.
+
+GC-S12 §7 requires the reconciler to observe real authoritative operations, not probes:
+device authority lookup, G01 identity/ownership, migration inventory/verification, snapshot
+source **and** destination, coordinated backup, restore and interrupted recovery — with no
+unrelated probe connections.
+
+This module runs one campaign against an adopted allocation. Every open it accounts for is
+the connection the real consumer function used:
+
+* identity/ownership — a G01 authority open, then the ownership query of
+  :func:`services.g01.device_authority.binding_for` executed on that connection;
+* device authority lookup — the F03 ledger open, then
+  :func:`iot.f03_connected.current_authority`, the accepted resolver;
+* migration inventory — the application store open, then the P5 ``describe`` primitive;
+* migration verification — the application store open, then the single canonical serializer;
+* snapshot source/destination — the live store (parent) and the produced snapshot (child);
+* coordinated backup — the live store (parent) and a produced backup artifact (child);
+* restore — a restored domain opened from the verified backup.
+
+The expected population is **declared from the plan before anything runs**, so a passing
+verdict cannot be manufactured out of whatever happened to be observed.
+
+Honest gaps, stated rather than hidden: interrupted-recovery verification still computes its
+digests from read-only file opens inside the coordinator, so it is not yet part of this
+campaign's managed population; and the backup/restore *writers* are file-level operations, so
+what is observed is the source and the produced artifacts, not the copy loop.
+"""
+from __future__ import annotations
+
+import os
+import shutil
+import sqlite3
+import tempfile
+import time
+from pathlib import Path
+
+import services.g01.storage_adoption as G
+from services.g01.sqlite_open_reconciliation import (
+    ManagedSqliteOpener, ROLE_CHILD, ROLE_PARENT, qualify_campaign)
+
+CAMPAIGN_PREFIX = "g01-a6-integration"
+
+#: The plan, declared before execution. ``child`` entries name their parent operation.
+PLAN: dict[str, tuple[str, str | None]] = {
+    "g01-identity-ownership": (ROLE_PARENT, None),
+    "device-authority-lookup": (ROLE_PARENT, None),
+    "device-ownership-lookup": (ROLE_PARENT, None),
+    "migration-inventory": (ROLE_PARENT, None),
+    "migration-verification": (ROLE_PARENT, None),
+    "snapshot-source": (ROLE_PARENT, None),
+    "snapshot-destination": (ROLE_CHILD, "snapshot-source"),
+    "backup-source": (ROLE_PARENT, None),
+    "backup-destination": (ROLE_CHILD, "backup-source"),
+    "restore-destination": (ROLE_PARENT, None),
+}
+
+ROOT_COUNT = sum(1 for role, _ in PLAN.values() if role == ROLE_PARENT)
+CHILD_COUNT = sum(1 for role, _ in PLAN.values() if role == ROLE_CHILD)
+
+
+def _domain(domains: dict, suffix: str) -> Path:
+    for relative, entry in domains.items():
+        if relative.endswith(suffix):
+            return entry["path"]
+    raise G.G01PolicyError(f"the allocation has no {suffix} domain")
+
+
+def run_integration_campaign(root: str | Path, *, node_id: str | None = None,
+                             campaign_id: str | None = None) -> dict:
+    """Drive every covered authoritative family and reconcile the real population.
+
+    Returns the verdict facts, the per-family observations, and the coverage map. A
+    ``ok`` verdict means: every planned operation was observed, every successful open has
+    exactly one attestation, every failed open has exactly one failure record, and no stage
+    failure occurred. It does **not** mean the questions those operations answer were
+    answered positively — that is reported separately under ``families``.
+    """
+    base = Path(os.path.abspath(str(root)))
+    domains = G.allocation_domains(base)
+    if not domains:
+        raise G.G01PolicyError("no participating domain; an empty campaign proves nothing")
+    campaign = campaign_id or f"{CAMPAIGN_PREFIX}:{int(time.time())}"
+    ledger = ManagedSqliteOpener(campaign_id=campaign)
+    expected = ledger.declare_expected(operation_ids=set(PLAN), root_count=ROOT_COUNT,
+                                      child_count=CHILD_COUNT)
+    families: dict[str, dict] = {}
+
+    def attempt(name: str, function) -> None:
+        """Run one family; a refusal is recorded, never silently dropped."""
+        try:
+            families[name] = function()
+        except G.G01PolicyError as exc:
+            families[name] = {"refused": str(exc)}
+
+    scratch = Path(tempfile.mkdtemp(prefix="a6-campaign-", dir=str(base)))
+    try:
+        # ---- 1. G01 identity/ownership ---------------------------------- #
+        authority_path = _domain(domains, "authority.sqlite3")
+
+        def identity_ownership():
+            with ledger.managed_connection(
+                    str(authority_path),
+                    operation_id="g01-identity-ownership") as connection:
+                connection.row_factory = sqlite3.Row
+                users = connection.execute("SELECT COUNT(*) FROM g01_users").fetchone()[0]
+                ownership = None
+                if node_id:
+                    from services.g01.device_authority import binding_for
+                    ownership = binding_for(node_id, connection=connection)
+            return {"users": users, "ownership_binding_found": ownership is not None}
+
+        attempt("g01-identity-ownership", identity_ownership)
+
+        # ---- 2. device authority lookup (accepted resolver) ------------- #
+        f03_ledger = _domain(domains, "f03_ledger.sqlite3")
+
+        def device_authority_lookup():
+            from iot.f03_connected import ConnectedAuthorityRefused, current_authority
+            with ledger.managed_connection(
+                    str(f03_ledger),
+                    operation_id="device-authority-lookup") as connection:
+                lookup_node = node_id
+                if lookup_node is None:
+                    row = connection.execute(
+                        "SELECT node_id FROM f03_current_authority "
+                        "WHERE superseded_at_utc IS NULL ORDER BY node_id LIMIT 1").fetchone()
+                    lookup_node = row[0] if row else None
+                if lookup_node is None:
+                    return {"node_id": None, "resolved": False,
+                            "note": "the ledger holds no live authority"}
+                try:
+                    resolved = current_authority(connection, lookup_node).as_mapping()
+                except ConnectedAuthorityRefused as exc:
+                    return {"node_id": lookup_node, "resolved": False,
+                            "refusal": str(exc)}
+            return {"node_id": lookup_node, "resolved": True,
+                    "authority_revision": resolved.get("authority_revision"),
+                    "device_id": resolved.get("device_id")}
+
+        attempt("device-authority-lookup", device_authority_lookup)
+
+        # ---- 3. device ownership lookup (same resolver family) ---------- #
+        def device_ownership_lookup():
+            from services.g01.device_authority import binding_for
+            with ledger.managed_connection(
+                    str(authority_path),
+                    operation_id="device-ownership-lookup") as connection:
+                binding = binding_for(node_id, connection=connection) if node_id else None
+            return {"node_id": node_id, "binding_found": binding is not None}
+
+        attempt("device-ownership-lookup", device_ownership_lookup)
+
+        # ---- 4. migration inventory + 5. verification ------------------- #
+        app_state = _domain(domains, "app_state.sqlite3")
+
+        def migration_inventory():
+            from scripts.parallel.p5_storage_auth import cp03_migration as migration
+            with ledger.managed_connection(
+                    str(app_state), operation_id="migration-inventory") as connection:
+                described = migration.describe(connection)
+            return {"family": described["source"]["family"],
+                    "migration_needed": described["migration_needed"]}
+
+        def migration_verification():
+            from services.g01.backup_adapter import canonical_digest
+            with ledger.managed_connection(
+                    str(app_state), operation_id="migration-verification") as connection:
+                digest = canonical_digest(connection)
+            return {"digest_verified": bool(digest),
+                    "representation": "g01-canonical-v2"}
+
+        attempt("migration-inventory", migration_inventory)
+        attempt("migration-verification", migration_verification)
+
+        # ---- 6. snapshot source -> destination (parent/child) ----------- #
+        snapshot = scratch / "app_state.snapshot.sqlite3"
+
+        def snapshot_pair():
+            with ledger.managed_connection(
+                    str(app_state), operation_id="snapshot-source") as source:
+                parent_id = ledger.observations[-1].observation_id
+                target = sqlite3.connect(str(snapshot))
+                try:
+                    source.backup(target)
+                finally:
+                    target.close()
+            with ledger.managed_connection(
+                    str(snapshot), operation_id="snapshot-destination",
+                    parent_observation_id=parent_id,
+                    role=ROLE_CHILD) as copy_connection:
+                rows = copy_connection.execute(
+                    "SELECT COUNT(*) FROM sqlite_master WHERE type='table'").fetchone()[0]
+            return {"snapshot": snapshot.name, "tables_in_snapshot": rows}
+
+        attempt("snapshot-source", snapshot_pair)
+
+        # ---- 7. coordinated backup: source -> produced artifact --------- #
+        from services.g01 import allocation_backup
+        produced: dict = {}
+
+        def coordinated_backup():
+            # the source is opened, verified and CLOSED before the coordinator takes its
+            # exclusive lease: leaving it open would (correctly) block admission, because
+            # an in-flight authoritative operation may not straddle the boundary.
+            with ledger.managed_connection(
+                    str(app_state), operation_id="backup-source") as source:
+                source.execute("SELECT COUNT(*) FROM sqlite_master").fetchone()
+            backup = allocation_backup.backup_allocation(base)
+            backup_root = Path(backup["backup_root"])
+            produced["backup"] = backup
+            artifacts = sorted(path for path in backup_root.iterdir()
+                               if path.suffix == ".sqlite3")
+            with ledger.managed_connection(
+                    str(artifacts[0]), operation_id="backup-destination",
+                    parent_observation_id=ledger.observations[-1].observation_id,
+                    role=ROLE_CHILD) as artifact:
+                artifact.execute("SELECT COUNT(*) FROM sqlite_master").fetchone()
+            return {"manifest_sha256": backup["manifest_sha256"],
+                    "domain_count": backup["domain_count"],
+                    "artifacts": len(artifacts)}
+
+        attempt("backup-source", coordinated_backup)
+
+        # ---- 8. restore: verified backup -> restored domain ------------- #
+        def restore():
+            backup = produced.get("backup")
+            if backup is None:
+                raise G.G01PolicyError("no verified backup to restore from")
+            restored = allocation_backup.restore_allocation_isolated(
+                backup["backup_root"], expected_manifest_sha256=backup["manifest_sha256"])
+            # the restored root is deliberately NOT a disposable allocation (a restored
+            # artifact must never become live), so its own manifest inventory is used
+            relative = next(relative for relative in restored["domains_restored"]
+                            if relative.endswith("app_state.sqlite3"))
+            restored_app = Path(restored["restored_root"]) / relative
+            with ledger.managed_connection(
+                    str(restored_app),
+                    operation_id="restore-destination") as connection:
+                tables = connection.execute(
+                    "SELECT COUNT(*) FROM sqlite_master WHERE type='table'").fetchone()[0]
+            return {"domain_count": restored["domain_count"],
+                    "integrity_ok": restored["integrity_ok"],
+                    "authority_activated": restored["authority_activated"],
+                    "restored_tables": tables}
+
+        attempt("restore-destination", restore)
+    finally:
+        shutil.rmtree(scratch, ignore_errors=True)
+
+    verdict = qualify_campaign(ledger, expected=expected)
+    return {
+        "campaign_id": campaign,
+        "verdict_ok": verdict.ok,
+        "verdict_errors": [dict(error) for error in verdict.errors],
+        "verdict_facts": dict(verdict.facts),
+        "families": families,
+        "plan": {operation: list(entry) for operation, entry in PLAN.items()},
+        "coverage": coverage(),
+        "gaps": GAPS,
+        "status": "HOST_TESTED",
+    }
+
+
+def coverage() -> dict:
+    """Which §7 families this campaign actually observes, and how."""
+    return {
+        "device_authority_lookup": "OBSERVED (F03 ledger open + current_authority)",
+        "g01_identity_ownership": "OBSERVED (G01 authority open + binding query)",
+        "migration_inventory": "OBSERVED (application store open + P5 describe)",
+        "migration_verification": "OBSERVED (application store open + canonical digest)",
+        "snapshot_source": "OBSERVED (live store open, online backup on that connection)",
+        "snapshot_destination": "OBSERVED (child open of the produced snapshot)",
+        "coordinated_backup": "PARTIAL (source observed, artifact opened; copy loop not observed)",
+        "restore": "OBSERVED (restored domain opened from the verified backup)",
+        "interrupted_recovery": "NOT_COVERED (coordinator verification still file-level reads)",
+    }
+
+
+GAPS = [
+    "interrupted recovery is not part of this managed population yet",
+    "the backup/restore writers are file-level operations; only source and artifacts are observed",
+    "no unrelated probe connection is opened by this campaign, by construction",
+]

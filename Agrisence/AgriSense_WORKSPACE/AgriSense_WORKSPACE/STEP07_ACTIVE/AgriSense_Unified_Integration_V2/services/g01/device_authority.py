@@ -69,10 +69,22 @@ def live_authority(node_id: str, *, db_path: str | None = None) -> dict:
 # --------------------------------------------------------------------------- #
 # Human-side ownership (G01 authority, existing membership rules)
 # --------------------------------------------------------------------------- #
-def binding_for(node_id: str, *, db_path: str | None = None) -> dict | None:
-    """The live ownership grant for an existing device node, if any."""
+def binding_for(node_id: str, *, db_path: str | None = None,
+                connection: sqlite3.Connection | None = None) -> dict | None:
+    """The live ownership grant for an existing device node, if any.
+
+    ``connection`` lets the *actual* consumer run on an observed, managed connection
+    instead of opening its own (GC-S12 §7). The query is unchanged either way, so the
+    caller cannot get a different answer by supplying one.
+    """
     from services.g01.api_scope import authority
 
+    if connection is not None:
+        connection.row_factory = sqlite3.Row
+        row = connection.execute(
+            "SELECT * FROM g01_device_bindings WHERE node_id = ? AND revoked_at IS NULL",
+            (node_id,)).fetchone()
+        return dict(row) if row is not None else None
     authority_obj = authority()
     path = db_path or authority_obj.db_path
     with sqlite3.connect(path) as connection:
