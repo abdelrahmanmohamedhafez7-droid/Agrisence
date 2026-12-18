@@ -1033,9 +1033,9 @@ def list_pump_simulation_operations(resource_key_query: str | None = None, statu
     # population, so other tenants' rows are never retrieved at all; the record
     # filter below then removes nothing but is kept as a defence in depth.
     if resource_key_query is None:
-        _global, scopes_now = _rs.allowed_scopes()
-        keys = None if _global else _rs.resource_keys_for(scopes_now)
-        out = pump_sim.list_operations(status=status, resource_keys=keys)
+        _global, constraints = _rs.selection_constraints()
+        out = pump_sim.list_operations(
+            status=status, scope_constraints=None if _global else constraints)
     else:
         _rs.admit_scope("inventory:read", *_rs.split_resource_key(resource_key_query))
         out = pump_sim.list_operations(resource_key=resource_key_query, status=status)
@@ -2336,12 +2336,25 @@ def _restart_acknowledgment(exc: ReadingIntervalRestarted, farm: str | None = No
 
 
 @app.post("/api/v1/readings")
-def add_reading(item: ReadingIn):
+def add_reading(item: ReadingIn, request: Request):
+    # GC-S08 §2: a device-node header selects the existing F02/F03 device authority.
+    # The shared internal-adapter secret is a DIFFERENT authority and is never
+    # converted into a device principal; each path is admitted on its own terms.
+    node_id = request.headers.get("x-agrisence-device-node")
     try:
+        if node_id:
+            from services.g01 import device_authority
+            claim = device_authority.admit_device_node(
+                node_id, declared_farm=item.farm, declared_plot=item.plot)
+            item = item.model_copy(update={"farm": claim["farm"], "plot": claim["plot"]})
         return _ingest_reading(item)
     except ReadingIntervalRestarted as exc:
         return JSONResponse(status_code=202, content=_restart_acknowledgment(exc, item.farm, item.plot))
     except Exception as exc:
+        from services.g01.device_authority import DeviceAuthorityRefused
+        if isinstance(exc, DeviceAuthorityRefused):
+            # refused before any buffer mutation
+            raise HTTPException(status_code=403, detail=str(exc)) from exc
         log.warning("Reading rejected: %s", exc)
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 

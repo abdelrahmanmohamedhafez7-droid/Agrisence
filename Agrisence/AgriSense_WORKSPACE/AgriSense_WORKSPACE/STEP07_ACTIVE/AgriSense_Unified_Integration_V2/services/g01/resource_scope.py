@@ -176,6 +176,21 @@ def allowed_scopes(actor: VerifiedActor | None = None) -> tuple[bool, tuple]:
     return global_scope, tuple(sorted((f or "", p or "") for (f, p, _r) in memberships))
 
 
+def selection_constraints(actor: VerifiedActor | None = None):
+    """``(is_global, ((farm, plot|None), ...))`` for a source-level constraint.
+
+    A farm-wide membership yields ``(farm, None)`` so the store selects every
+    authorized plot of that farm; a plot membership yields its exact plot.
+    """
+    actor = actor or actor_of()
+    memberships = authority().fresh_memberships(actor)
+    global_scope = any((f or "") == "*" for (f, _p, _r) in memberships)
+    constraints = tuple(sorted({((f or "").strip().lower(),
+                                  ((p or "").strip().lower() or None))
+                                 for (f, p, _r) in memberships}))
+    return global_scope, constraints
+
+
 def resource_keys_for(scopes_now) -> list[str]:
     """Canonical ``resource_key`` values for a scope population."""
     from services.pump_simulation import resource_key

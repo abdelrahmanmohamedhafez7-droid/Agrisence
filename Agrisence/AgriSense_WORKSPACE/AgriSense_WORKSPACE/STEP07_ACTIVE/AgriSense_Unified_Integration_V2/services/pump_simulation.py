@@ -3125,7 +3125,7 @@ class PumpSimulation:
             return out
 
     def list_operations(self, resource_key=None, *, status=None, now=None,
-                        resource_keys=None):
+                        resource_keys=None, scope_constraints=None):
         """List operations, optionally constrained to an authorized key population.
 
         ``resource_keys`` constrains the **query** to the scopes the caller is
@@ -3136,6 +3136,37 @@ class PumpSimulation:
         now = self._now(now)
         with self.store._lock, self.store._connect() as conn:
             conn.execute("BEGIN IMMEDIATE")
+            if scope_constraints is not None and resource_key is None:
+                # canonical stored identity: (farm, plot) columns, never a string
+                # prefix of the encoded resource key. A farm-wide membership is a
+                # farm constraint, so every plot of that farm is selected
+                # (GC-S08 §5: the S07 exact-key form under-selected).
+                clauses, params = [], []
+                for farm, plot in scope_constraints:
+                    if farm in (None, ""):
+                        continue
+                    if plot in (None, ""):
+                        clauses.append("farm = ?")
+                        params.append(farm)
+                    else:
+                        clauses.append("(farm = ? AND plot = ?)")
+                        params.extend([farm, plot])
+                if not clauses:
+                    return []
+                rows = [json.loads(r["payload"]) for r in conn.execute(
+                    "SELECT payload FROM pump_simulation_operations WHERE "
+                    + " OR ".join(clauses) + " ORDER BY created_at DESC",
+                    params).fetchall()]
+                out = []
+                for record in rows:
+                    record = self._reconcile_one(conn, record, now)
+                    if status is not None:
+                        if status == "non_terminal" and record["status"] in TERMINAL_STATES:
+                            continue
+                        if status != "non_terminal" and record["status"] != status:
+                            continue
+                    out.append(self._dict(record))
+                return out
             if resource_keys is not None and resource_key is None:
                 allowed = sorted({key for key in resource_keys})
                 if not allowed:

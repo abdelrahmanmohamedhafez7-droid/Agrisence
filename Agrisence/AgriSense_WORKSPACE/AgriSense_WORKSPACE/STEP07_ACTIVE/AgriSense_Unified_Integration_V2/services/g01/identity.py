@@ -51,7 +51,7 @@ ROLE_OPERATOR = "OPERATOR"
 ROLE_VIEWER = "VIEWER"
 ROLES = (ROLE_OWNER, ROLE_OPERATOR, ROLE_VIEWER)
 
-SCHEMA_VERSION = 5
+SCHEMA_VERSION = 6
 
 # Deny-by-default matrix: a permission not listed for a role is refused.
 PERMISSION_MATRIX: dict[str, frozenset] = {
@@ -249,6 +249,18 @@ class G01Authority:
                 prev_hash TEXT NOT NULL, entry_hash TEXT NOT NULL)""")
             connection.execute("CREATE INDEX IF NOT EXISTS idx_g01_sessions_token "
                               "ON g01_sessions(token_digest)")
+            # GC-S08 §2: human-side ownership of an EXISTING device identity. This
+            # table mints nothing; it records which farm/plot an Owner granted to a
+            # node whose credential/session/binding authority already exists in F02/F03.
+            connection.execute("""CREATE TABLE IF NOT EXISTS g01_device_bindings (
+                binding_id TEXT PRIMARY KEY, node_id TEXT NOT NULL, farm TEXT NOT NULL,
+                plot TEXT, device_id TEXT NOT NULL, credential_id TEXT NOT NULL,
+                binding_revision INTEGER NOT NULL, authority_revision INTEGER NOT NULL,
+                granted_at INTEGER NOT NULL, granted_by TEXT NOT NULL,
+                revoked_at INTEGER, revoke_reason TEXT)""")
+            connection.execute("""CREATE UNIQUE INDEX IF NOT EXISTS
+                g01_device_bindings_live ON g01_device_bindings(node_id)
+                WHERE revoked_at IS NULL""")
             connection.execute("""CREATE TABLE IF NOT EXISTS g01_login_attempts (
                 username TEXT PRIMARY KEY, failures INTEGER NOT NULL,
                 first_failure_at INTEGER NOT NULL, locked_until INTEGER)""")

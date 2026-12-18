@@ -328,3 +328,66 @@ def test_revocation_before_selection_refuses_the_list(world):
     refused = world["client"].get("/api/v1/pump-simulation/operations",
                                   headers={"Authorization": f"Bearer {session}"})
     assert refused.status_code == 401, refused.text
+
+
+# --------------------------------------------------------------------------- #
+# GC-S08 §5 — farm-wide selection must include every authorized plot
+# --------------------------------------------------------------------------- #
+@pytest.fixture(scope="module")
+def farm_world(world):
+    """Farm A x {plot-1, plot-2} and Farm B x plot-1, with real records."""
+    auth = world["auth"]
+    owner_actor = auth.resolve_session(world["people"]["owner"])
+    for username, password, farm, plot, role in (
+            ("wide-a", "wide-a-strong-pass", FARM_A, None, "OPERATOR"),
+            ("plot2-a", "plot2-a-strong-pass", FARM_A, "p2", "OPERATOR"),
+            ("tenant-b2", "tenant-b2-strong-pass", FARM_B, PLOT_B, "OPERATOR")):
+        try:
+            auth.enroll_user(owner_actor, username=username, password=password,
+                             farm=farm, plot=plot, role=role)
+        except Exception:
+            pass
+        world["people"].setdefault(username, auth.authenticate(username, password))
+    unique = uuid.uuid4().hex[:8]
+    # one active operation per resource: (FARM_A, PLOT_A) and (FARM_B, PLOT_B)
+    # already hold the records created by the module fixture, so only the second
+    # plot of Farm A is new here.
+    response = _create(world, "plot2-a", f"evt-a2-{unique}", FARM_A, "p2")
+    assert response.status_code == 200, response.text
+    return {"a2": response.json()["operation"]}
+
+
+def test_farm_wide_grant_selects_every_plot_of_that_farm(world, farm_world):
+    wide = world["client"].get("/api/v1/pump-simulation/operations",
+                               headers=world["hdr"]("wide-a")).json()
+    plots = sorted(op["plot"] for op in wide["operations"] if op["farm"].lower() == FARM_A)
+    assert plots == sorted([PLOT_A, "p2"]), plots
+    assert wide["count"] == len(wide["operations"]) == 2
+    assert all(op["farm"].lower() == FARM_A for op in wide["operations"])
+
+
+def test_plot_specific_grant_selects_that_plot_only(world, farm_world):
+    narrow = world["client"].get("/api/v1/pump-simulation/operations",
+                                 headers=world["hdr"]("tenant-a")).json()
+    assert narrow["count"] == 1
+    assert narrow["operations"][0]["plot"] == PLOT_A
+    other = world["client"].get("/api/v1/pump-simulation/operations",
+                                headers=world["hdr"]("plot2-a")).json()
+    assert other["count"] == 1 and other["operations"][0]["plot"] == "p2"
+
+
+def test_foreign_farm_records_are_never_selected(world, farm_world):
+    wide = world["client"].get("/api/v1/pump-simulation/operations",
+                               headers=world["hdr"]("wide-a")).json()
+    assert all(op["farm"].lower() != FARM_B for op in wide["operations"])
+    b = world["client"].get("/api/v1/pump-simulation/operations",
+                            headers=world["hdr"]("tenant-b2")).json()
+    assert b["count"] == 1 and b["operations"][0]["farm"].lower() == FARM_B
+
+
+def test_farm_wide_record_remains_unreachable_from_a_plot_grant(world, farm_world):
+    """The S07 direction stays fixed: plot grants never widen."""
+    from services.g01.resource_scope import covers
+    plot_only = _actor([(FARM_A, PLOT_A, "OPERATOR")])
+    assert covers(plot_only, FARM_A, None) is False
+    assert covers(plot_only, FARM_A, PLOT_A) is True

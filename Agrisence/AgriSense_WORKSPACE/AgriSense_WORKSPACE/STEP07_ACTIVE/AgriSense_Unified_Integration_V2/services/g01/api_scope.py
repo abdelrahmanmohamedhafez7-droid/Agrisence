@@ -184,6 +184,42 @@ def register_device(payload: DeviceIn,
     return {"device_id": device_id, "device_token": token, "domain": "device"}
 
 
+class DeviceBindingIn(BaseModel):
+    node_id: str = Field(min_length=1, max_length=128)
+    farm: str = Field(min_length=1, max_length=64)
+    plot: str | None = Field(default=None, max_length=64)
+    authority_revision: int | None = None
+
+
+@router.post("/devices/bindings")
+def bind_device(payload: DeviceBindingIn,
+                actor: VerifiedActor = Depends(require("device:manage", farm="*"))) -> dict:
+    """Bind an existing device identity to a farm/plot (ownership only, no issuance)."""
+    from services.g01 import device_authority
+
+    try:
+        return device_authority.grant_binding(actor, node_id=payload.node_id,
+                                              farm=payload.farm, plot=payload.plot,
+                                              authority_revision=payload.authority_revision)
+    except device_authority.DeviceAuthorityRefused as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    except IdentityError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.post("/devices/bindings/{binding_id}/revoke")
+def unbind_device(binding_id: str, reason: str = "revoked",
+                  actor: VerifiedActor = Depends(require("device:manage", farm="*"))) -> dict:
+    from services.g01 import device_authority
+
+    try:
+        return device_authority.revoke_binding(actor, binding_id, reason=reason)
+    except device_authority.DeviceAuthorityRefused as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except IdentityError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
 @router.get("/audit")
 def audit(actor: VerifiedActor = Depends(require("audit:read", farm="*"))) -> dict:
     authority_obj = authority()

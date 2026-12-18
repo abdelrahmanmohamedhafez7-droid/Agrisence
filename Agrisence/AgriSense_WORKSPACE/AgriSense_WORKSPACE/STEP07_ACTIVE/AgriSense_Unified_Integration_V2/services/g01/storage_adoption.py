@@ -31,6 +31,8 @@ Boundaries enforced here
 """
 from __future__ import annotations
 
+import hashlib
+
 import os
 import sqlite3
 import tempfile
@@ -380,6 +382,102 @@ def build_representative_subject(which: str = "moving") -> dict:
         "source_sha256": subject.get("source_sha256"),
         "classification": "SYNTHETIC_DISPOSABLE_FIXTURE",
     }
+
+
+# --------------------------------------------------------------------------- #
+# Coordinated cross-domain migration (GC-S08 §3)
+#
+# One allocation, two authoritative files, each migrated in its own version
+# domain: the application store through the imported P5 migration primitive and
+# the G01 authority through its own additive schema. Neither is merged into the
+# other and neither `user_version` is overwritten by the other domain.
+# --------------------------------------------------------------------------- #
+def _file_sha256(path: Path) -> str:
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def allocation_files(root: str | Path) -> dict:
+    """The authoritative files of one allocation, refusing anything else."""
+    base = Path(root)
+    if not base.is_dir() or base.is_symlink():
+        raise G01PolicyError(f"allocation root is not a private directory: {base}")
+    if _containing_allocation(base.resolve()) is None:
+        raise G01PolicyError(f"not a disposable allocation: {base}")
+    found = {}
+    for name in ("app_state.sqlite3", "authority.sqlite3"):
+        candidate = base / name
+        if candidate.exists():
+            found[name] = candidate
+    if not found:
+        raise G01PolicyError("the allocation contains no authoritative database")
+    for candidate in found.values():
+        if candidate.is_symlink():
+            raise G01PolicyError(f"authoritative file is a symlink: {candidate}")
+    return found
+
+
+def migrate_allocation(root: str | Path, *, fail_at: str | None = None) -> dict:
+    """Migrate every authoritative domain of one allocation, atomically enough.
+
+    Each domain is migrated by its own accepted primitive; a failure in any domain
+    restores every file from the pre-migration copies, so a partial cross-domain
+    result is never left behind.
+    """
+    import shutil
+    import tempfile
+
+    files = allocation_files(root)
+    staging = Path(tempfile.mkdtemp(prefix="g01-migrate-backup-"))
+    try:
+        for name, path in files.items():
+            shutil.copy2(path, staging / name)
+        results = {}
+        for name, path in files.items():
+            if name == "app_state.sqlite3":
+                with _managed(path, "migrate-allocation") as connection:
+                    described = _migration.describe(connection)
+                    result = _migration.migrate(connection, fail_at=fail_at)
+                results[name] = {"family": described["source"]["family"],
+                                 "version_after": result["version_after"],
+                                 "conservation_gate": result["conservation_gate"],
+                                 "outcome": result["outcome"]}
+            else:
+                from services.g01.identity import G01Authority
+                authority_obj = G01Authority(str(path))
+                with sqlite3.connect(path) as connection:
+                    version = connection.execute("PRAGMA user_version").fetchone()[0]
+                results[name] = {"family": "g01-authority", "version_after": version,
+                                 "conservation_gate": "SCHEMA_ENSURED",
+                                 "outcome": "migrated"}
+                results[name]["identity_rows"] = len(authority_obj.membership_rows())
+        after = {name: _file_sha256(path) for name, path in files.items()}
+        return {"root": str(Path(root)), "domains": results, "file_digests": after,
+                "status": "HOST_TESTED"}
+    except Exception:
+        for name, path in files.items():
+            shutil.copy2(staging / name, path)
+        raise
+    finally:
+        shutil.rmtree(staging, ignore_errors=True)
+
+
+def cross_domain_state(root: str | Path) -> dict:
+    """Ordered, read-only logical state of every authoritative domain."""
+    files = allocation_files(root)
+    state = {}
+    for name, path in files.items():
+        with sqlite3.connect(path) as connection:
+            connection.row_factory = sqlite3.Row
+            tables = [row[0] for row in connection.execute(
+                "SELECT name FROM sqlite_master WHERE type='table' ORDER BY name")]
+            counts = {}
+            for table in tables:
+                counts[table] = connection.execute(
+                    f'SELECT COUNT(*) FROM "{table}"').fetchone()[0]
+            state[name] = {"user_version": connection.execute(
+                "PRAGMA user_version").fetchone()[0], "tables": counts}
+    return state
 
 
 def integrated_status() -> dict:

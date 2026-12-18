@@ -83,6 +83,10 @@ _set("POST", "/api/v1/g01/memberships/{membership_id}/revoke", HUMAN_AUTHENTICAT
      "owner-only via dependency")
 _set("POST", "/api/v1/g01/devices", HUMAN_AUTHENTICATED, "owner-only via dependency")
 _set("GET", "/api/v1/g01/audit", HUMAN_AUTHENTICATED, "owner-only via dependency")
+_set("POST", "/api/v1/g01/devices/bindings", HUMAN_AUTHENTICATED,
+     "owner-only via dependency; binds an existing device identity, mints nothing")
+_set("POST", "/api/v1/g01/devices/bindings/{binding_id}/revoke", HUMAN_AUTHENTICATED,
+     "owner-only via dependency")
 
 # -- device / internal credential domain ----------------------------------- #
 _set("PUT", "/api/v1/irrigation/state", DEVICE_AUTHORITY,
@@ -275,8 +279,11 @@ class RouteEnforcer:
             return await self.app(scope, receive, send)
         if kind in (DEVICE_AUTHORITY, TRUSTED_INTERNAL_ENFORCED):
             # enforced here, not delegated to the handler: the S04 readings
-            # handlers did not establish any credential boundary at all
-            if not _trusted_internal_ok(headers):
+            # handlers did not establish any credential boundary at all.
+            # A device-node header selects the F02/F03 device authority path,
+            # which the handler admits against the live ledger (GC-S08 §2).
+            if not (_trusted_internal_ok(headers)
+                    or headers.get("x-agrisence-device-node")):
                 return await refuse(
                     {"detail": "a trusted internal adapter credential is required for "
                                "this route"}, 403)
