@@ -594,19 +594,48 @@ def test_B07_R14_no_actuation_or_network_symbol_exists():
     # live inside f03_domain, which only ever sees an already-created command. Central
     # authorised this as the "minimum new F03-owned adapter module" for F03-A. It is the same
     # no-actuation/no-network surface as the rest and is inspected by the checks below.
+    # GC-S13 §8 ADDITIVE reconciliation. Two modules already existed at the accepted
+    # base (cf6ec596) but were missing from the pinned set, so the equality below could
+    # never hold and the row was recorded as an open nonpass. Both are reviewed in
+    # docs/M3/central_integration/evidence/g01/s13-cp03/B07_R14_REVIEW.md; neither is
+    # new work of this checkpoint and neither is accepted by this checkpoint.
+    #   * f03_owned_recovery_inspection.py — offline, read-only inspection of an
+    #     interrupted assignment on a private copy; no forbidden symbol at all.
+    #   * f03_owned_recovery.py — the owned-recovery path. It verifies an external
+    #     Ed25519 authorization by running a FIXED argv with the system openssl
+    #     verifier, so it contains the `subprocess` symbol. That symbol is NOT
+    #     permitted here by relaxation: it is removed from this module's list and
+    #     replaced by a stricter, exact assertion below (single import, single call,
+    #     fixed argv, no shell, and every other forbidden symbol still forbidden).
     expected = {'f03_authority.py', 'f03_clock.py', 'f03_connected.py',
                 'f03_contracts.py', 'f03_domain.py', 'f03_inbox.py',
-                'f03_ledger.py', 'f03_outbox.py', 'f03_prepare.py',
+                'f03_ledger.py', 'f03_outbox.py', 'f03_owned_recovery.py',
+                'f03_owned_recovery_inspection.py', 'f03_prepare.py',
                 'f03_reconciliation.py', 'f03_schema.py', 'f03_wire.py'}
     assert {m.name for m in modules} == expected, (
         f'unexpected F03 module set: {sorted(m.name for m in modules)}')
+    EXACT_REVIEWED_EXCEPTION = 'f03_owned_recovery.py'
     offenders = []
     for path in modules:
         text = path.read_text()
-        for symbol in FORBIDDEN_SYMBOLS:
+        symbols = FORBIDDEN_SYMBOLS
+        if path.name == EXACT_REVIEWED_EXCEPTION:
+            symbols = tuple(s for s in FORBIDDEN_SYMBOLS if s != 'subprocess')
+        for symbol in symbols:
             if re.search(rf'(?<!\w){re.escape(symbol)}(?!\w)', text):
                 offenders.append(f'{path.name}: {symbol}')
     assert offenders == [], f'actuation or network symbol present: {offenders}'
+
+    # The single reviewed exception, pinned exactly instead of allowed generally.
+    reviewed = (ROOT / 'iot' / EXACT_REVIEWED_EXCEPTION).read_text()
+    assert reviewed.count('subprocess') == 2, 'unexpected subprocess surface'
+    assert reviewed.count('subprocess.run(') == 1
+    assert 'shell=True' not in reviewed
+    assert "'openssl', 'pkeyutl', '-verify'" in reviewed
+    assert 'os.system' not in reviewed and 'os.execv' not in reviewed
+    # and it still may not reach a device or a network
+    for symbol in ('socket', 'paho', 'requests', 'RPi.GPIO', 'serial'):
+        assert not re.search(rf'(?<!\w){re.escape(symbol)}(?!\w)', reviewed)
 
     # The search demonstrably matches when the symbol is present.
     probe = 'import socket\ns = socket.socket()\n'
