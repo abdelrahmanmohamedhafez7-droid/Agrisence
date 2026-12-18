@@ -6,8 +6,8 @@ actuation, no authority activation.
 | identity | value |
 |---|---|
 | entry head | `df66402d8540b9c388fa2a5cde03e30eeaddd180` |
-| tested executable head | `__TESTED_HEAD__` |
-| tested executable tree | `__TESTED_TREE__` |
+| tested executable head | `8b58287ed4cc8bf4897f31beb466bd56d7f8ac0f` |
+| tested executable tree | `cfdf563e91af515097f4639b77e6db09082c048c` |
 | tested executable parent | `df66402d8540b9c388fa2a5cde03e30eeaddd180` |
 | final published head | fixed by the push readback |
 
@@ -56,7 +56,7 @@ actuation, no authority activation.
 1. **Positive device authentication** requires the broker/TLS carrier; not executed
    here and not faked. Everything reachable is refused.
 2. **A6_INT_01 / A5_R1_Q02** — reconciler conserved, integration not extended.
-3. **Nonpass classes C (adapter fixture setup), E (artifact/环境), F (unresolved)** in
+3. **Nonpass classes C (adapter fixture setup), E (missing model artifacts / environment), F (unresolved)** in
    the historical suites.
 4. **Coordinated single backup** across application + authority + device domains —
    the adapter covers the authority domain; unifying the artifact set is the next step.
