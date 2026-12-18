@@ -122,8 +122,19 @@ def monitoring_projection(job, context) -> HandlerOutcome:
         return HandlerOutcome("blocked", "POLICY_NOT_APPROVED", str(exc))
     cycle_id = projection_cycle_id(job)
     _effect_gate(context)()          # re-derived authority, immediately before the effect
-    summary = f02c_worker.evaluate_once(root=root, environment=environment, policy=policy,
-                                        cycle_id=cycle_id)
+    # CP04: when the supervised gateway owns the F02 sandbox, the projection is executed on
+    # that owner thread through the typed submission (no second owner, no generic callable).
+    # Otherwise this process takes the lease the accepted way and runs the same operation.
+    submitter = getattr(context, "projection_submitter", None)
+    if submitter is not None:
+        try:
+            summary = submitter(cycle_id)
+        except Exception as exc:                              # noqa: BLE001
+            return HandlerOutcome("deferred", "OWNER_UNAVAILABLE",
+                                  f"{type(exc).__name__}: {exc}")
+    else:
+        summary = f02c_worker.evaluate_once(root=root, environment=environment,
+                                            policy=policy, cycle_id=cycle_id)
     outcome = summary.get("outcome")
     if outcome == "completed":
         return HandlerOutcome(

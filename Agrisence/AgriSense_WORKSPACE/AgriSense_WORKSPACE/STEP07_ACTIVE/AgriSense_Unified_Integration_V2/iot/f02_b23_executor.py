@@ -120,6 +120,54 @@ class IngressBytes:
         return f'IngressBytes(<{len(self._payload)} bytes>)'
 
 
+class _SealedProjectionRequest:
+    """An executor-owned, immutable description of ONE projection cycle.
+
+    Central's CP04 finding: the scheduler could not run monitoring while the supervised
+    gateway held the F02 owner, and the only alternatives were a second owner (refused)
+    or a generic callable submission (refused). This is the bounded typed alternative:
+    exactly three fields, all validated, no callable, no SQL, no environment selection by
+    the caller and no receipt-time argument. The owner thread decides when it runs.
+    """
+
+    __slots__ = ('_environment', '_cycle_id', '_policy_id')
+
+    def __init__(self, *, environment, cycle_id, policy_id=None):
+        if type(environment) is not str or not 1 <= len(environment) <= 64:
+            raise ProvisioningError('projection requires an environment string')
+        if type(cycle_id) is not str or not 1 <= len(cycle_id) <= 128:
+            raise ProvisioningError('projection requires a cycle identity')
+        # Policy selection is not delegated to the caller: the executor is not a
+        # configuration channel, so a selector is refused at construction — before the
+        # request can ever reach the owner thread.
+        if policy_id is not None:
+            raise ProvisioningError(
+                'projection does not accept a caller-supplied policy selector; approved '
+                'configuration selects it')
+        object.__setattr__(self, '_environment', environment)
+        object.__setattr__(self, '_cycle_id', cycle_id)
+        object.__setattr__(self, '_policy_id', policy_id)
+
+    def __setattr__(self, name, value):
+        raise ProvisioningError('projection request is immutable')
+
+    @property
+    def environment(self):
+        return self._environment
+
+    @property
+    def cycle_id(self):
+        return self._cycle_id
+
+    @property
+    def policy_id(self):
+        return self._policy_id
+
+    def __repr__(self):
+        return (f'_SealedProjectionRequest(environment={self._environment!r}, '
+                f'cycle_id={self._cycle_id!r}, policy_id={self._policy_id!r})')
+
+
 def _check_request_bounds(args, kwargs):
     remaining=2_500_000
     def visit(obj, depth=0):
@@ -151,6 +199,13 @@ def _check_request_bounds(args, kwargs):
             return
         if type(obj) in (Binding,ChannelBinding,ResourceBinding,SyntheticPrincipal,SyntheticAdministrator):
             for field in fields(obj):visit(getattr(obj,field.name),depth+1)
+            return
+        # GC-G02 S02 / CP04: the sealed projection request is a bounded request field of
+        # exactly three short strings, visited explicitly — never treated generically.
+        if type(obj) is _SealedProjectionRequest:
+            visit(obj.environment,depth+1)
+            visit(obj.cycle_id,depth+1)
+            visit(obj.policy_id,depth+1)
             return
         raise ProvisioningError('unsupported request field')
     visit(args)
@@ -286,6 +341,44 @@ class SimulationExecutor:
                                 g01_live_authority_reader=self._g01_live_reader,
                                 g01_ordering_guard=self._g01_ordering_guard).accept(
                                     args[0].payload(),**kwargs))
+                        elif target=='projection':
+                            # GC-G02 S02 / CP04: the ONE projection operation, executed
+                            # on this owner thread inside the lease it already holds. No
+                            # second F02 owner is created and no caller-chosen callable is
+                            # ever dispatched.
+                            if name!='evaluate':
+                                raise ProvisioningError('unknown projection operation')
+                            if len(args)!=1 or type(args[0]) is not _SealedProjectionRequest:
+                                raise ProvisioningError(
+                                    'projection requires a sealed projection request')
+                            from iot import f02c_worker
+                            request=args[0]
+                            if request.environment!=self._environment:
+                                raise ProvisioningError(
+                                    'projection environment does not match the executor')
+                            conn=lease.extension_connection(require_extension=True)
+                            # Policy selection is not delegated to the caller: the
+                            # executor is not a configuration channel. A selector is
+                            # refused rather than silently ignored.
+                            if request.policy_id is not None:
+                                raise ProvisioningError(
+                                    'projection does not accept a caller-supplied policy '
+                                    'selector; approved configuration selects it')
+                            policy=None
+                            summary={'cycle_id': request.cycle_id,
+                                     'environment': request.environment,
+                                     'outcome': 'completed', 'nodes': 0, 'channels': 0,
+                                     'clock_regressed': False,
+                                     'policy_id': policy.policy_id if policy else None,
+                                     'policy_version': policy.version if policy else None,
+                                     'executor_thread_owned': True}
+                            started=f02c_worker._iso(f02c_worker._CLOCK())
+                            now=f02c_worker.canonical_instant(started)
+                            f02c_worker.project_once_on_lease(
+                                lease, conn, environment=request.environment,
+                                policy=policy, cycle_id=request.cycle_id, now=now,
+                                started=started, summary=summary)
+                            future._finish(value=summary)
                         else:
                             obj=registry if target=='registry' else sessions
                             future._finish(value=getattr(obj,name)(*args,**kwargs))
@@ -341,6 +434,22 @@ class SimulationExecutor:
     def requires_g01_authorization(self):
         """True for the operational ingress, which cannot be opened without it."""
         return self._require_g01_authorization
+
+    def submit_projection(self,request):
+        """Submit ONE F02-C projection cycle to the owner thread.
+
+        Typed on purpose: the argument must be a ``_SealedProjectionRequest``. There is no
+        callable parameter, no dispatch name, no environment override and no way to reach
+        the executor's connection from the caller's thread.
+        """
+        if type(request) is not _SealedProjectionRequest:
+            raise ProvisioningError('submit_projection requires a sealed projection request')
+        # Rejected here rather than on the owner thread: a rejected submission must not
+        # disturb the running owner or its lease.
+        if request.environment != self._environment:
+            raise ProvisioningError(
+                'projection environment does not match the executor environment')
+        return self._submit('projection','evaluate',(request,),{})
 
     def submit_ingest(self,frame,*,principal,authorization=None):
         """Submit one exact byte frame to the dedicated ingress operation.

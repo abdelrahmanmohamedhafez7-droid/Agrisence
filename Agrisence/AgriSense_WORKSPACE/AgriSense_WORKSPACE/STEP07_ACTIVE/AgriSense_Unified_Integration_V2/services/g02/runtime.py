@@ -72,13 +72,15 @@ class ExecutionContext:
     #: pass a reading in through the job payload.
     sensor_reader: object = None
     vent_projection: object = None
+    #: Typed projection submission to a running F02 owner thread, when one exists.
+    projection_submitter: object = None
 
 
 class Worker:
     def __init__(self, config: WorkerConfig, *, store: SchedulerStore | None = None,
                  clock=None, binding_reader=None, scope_reader=None, dispatcher=None,
                  authorize=None, authority=None, sensor_reader=None,
-                 vent_projection=None):
+                 vent_projection=None, projection_submitter=None):
         config.validate()
         self.config = config
         self.store = store or SchedulerStore(config.root, environment=config.environment)
@@ -94,6 +96,7 @@ class Worker:
         self._authorize = authorize or self._default_authorize
         self._sensor_reader = sensor_reader
         self._vent_projection = vent_projection
+        self._projection_submitter = projection_submitter
         self._stop = threading.Event()
         self.summaries: list[dict] = []
 
@@ -245,7 +248,8 @@ class Worker:
                                    effect_gate=gate, authorization=decision,
                                    sensor_reader=self._sensor_reader,
                                    vent_projection=lambda window: self.vent_projection(
-                                       claim, window))
+                                       claim, window),
+                                   projection_submitter=self._projection_submitter)
         handler = handlers.handler_for(claim["job_family"])
         if handler is None:
             code = "HANDLER_NOT_INSTALLED"

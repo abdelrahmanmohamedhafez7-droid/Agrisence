@@ -233,56 +233,13 @@ def evaluate_once(*, root, environment: str,
                                require_b23=True) as managed:
             conn = managed.extension_connection(require_extension=True)
 
-            # One consistent snapshot: high-water read, evidence reads and writes.
-            conn.execute('BEGIN IMMEDIATE')
-            try:
-                high_water = read_clock_high_water(conn)
-                # D5: zero grace. Any backward move is an anomaly.
-                regressed = high_water is not None and parse_instant(now) < parse_instant(high_water)
-                if regressed:
-                    summary['clock_regressed'] = True
-
-                nodes = conn.execute(
-                    "SELECT node_id FROM iot_node WHERE mode='simulation' AND "
-                    "environment=? ORDER BY node_id", (environment,)).fetchall()
-
-                for (node_id,) in nodes:
-                    _evaluate_node(conn, environment=environment, node_id=node_id,
-                                   policy=policy, now=now, regressed=regressed,
-                                   summary=summary)
-
-                write_cycle(conn, {
-                    'cycle_id': cycle_id, 'environment': environment,
-                    'started_at_utc': canonical_instant(started),
-                    'finished_at_utc': canonical_instant(_iso(_CLOCK())),
-                    'outcome': 'completed',
-                    'reason_code': 'CLOCK_REGRESSION' if regressed else None,
-                    'nodes_evaluated': summary['nodes'],
-                    'channels_evaluated': summary['channels'],
-                    'clock_regressed': 1 if regressed else 0,
-                    'policy_id': policy.policy_id if policy else None,
-                    'policy_version': policy.version if policy else None})
-                if not regressed:
-                    advance_clock_high_water(conn, now)
-                if _COMMIT_REFUSAL_PROBE is not None:
-                    # Deferred: the INSERT succeeds now and SQLite refuses at COMMIT.
-                    # The probe lives in the main schema because a TEMP table cannot
-                    # reference a main-schema parent. It is created inside this same
-                    # transaction, so a refused commit discards it with everything
-                    # else and a successful commit never publishes it (the rollback
-                    # path drops it explicitly).
-                    conn.execute(
-                        f'CREATE TABLE IF NOT EXISTS _r05_probe '
-                        f'(audit_id TEXT REFERENCES {_COMMIT_REFUSAL_PROBE}(audit_id) '
-                        f'DEFERRABLE INITIALLY DEFERRED)')
-                    conn.execute("INSERT INTO _r05_probe VALUES ('no-such-audit-r05')")
-                managed._commit()
-            except BaseException:
-                try:
-                    managed._rollback()
-                except BaseException:
-                    pass
-                raise
+            # GC-G02 S02 / CP04: the projection itself is one reusable operation on an
+            # already-owned lease. The supervised gateway's executor calls exactly this
+            # function on its own owner thread, so the scheduler does not open a second
+            # owner: one code path, one transaction boundary, one lease.
+            project_once_on_lease(managed, conn, environment=environment, policy=policy,
+                                  cycle_id=cycle_id, now=now, started=started,
+                                  summary=summary)
     except ProvisioningError as exc:
         summary.update(outcome='refused', reason=f'OWNERSHIP: {exc}')
     except Exception as exc:  # noqa: BLE001 - report, never hide
@@ -504,3 +461,66 @@ def main(argv=None) -> int:
 
 if __name__ == '__main__':
     raise SystemExit(main())
+
+
+def project_once_on_lease(managed, conn, *, environment: str, policy, cycle_id: str,
+                          now: str, started: str, summary: dict) -> dict:
+    """Run one projection cycle inside a lease the caller already owns.
+
+    This is the *only* implementation of a projection cycle. ``evaluate_once`` takes the
+    lease itself and calls it; a supervised owner thread that already holds the lease
+    calls it directly. Extracting it is what makes owner-thread execution possible
+    without a second F02 owner, a second transaction boundary or a second implementation.
+
+    The transaction (`BEGIN IMMEDIATE` … commit/rollback) is owned here, so the cycle is
+    atomic whether the caller is a cron-like invoker or an executor owner thread.
+    """
+    conn.execute('BEGIN IMMEDIATE')
+    try:
+        high_water = read_clock_high_water(conn)
+        # D5: zero grace. Any backward move is an anomaly.
+        regressed = high_water is not None and parse_instant(now) < parse_instant(high_water)
+        if regressed:
+            summary['clock_regressed'] = True
+
+        nodes = conn.execute(
+            "SELECT node_id FROM iot_node WHERE mode='simulation' AND "
+            "environment=? ORDER BY node_id", (environment,)).fetchall()
+
+        for (node_id,) in nodes:
+            _evaluate_node(conn, environment=environment, node_id=node_id,
+                           policy=policy, now=now, regressed=regressed,
+                           summary=summary)
+
+        write_cycle(conn, {
+            'cycle_id': cycle_id, 'environment': environment,
+            'started_at_utc': canonical_instant(started),
+            'finished_at_utc': canonical_instant(_iso(_CLOCK())),
+            'outcome': 'completed',
+            'reason_code': 'CLOCK_REGRESSION' if regressed else None,
+            'nodes_evaluated': summary['nodes'],
+            'channels_evaluated': summary['channels'],
+            'clock_regressed': 1 if regressed else 0,
+            'policy_id': policy.policy_id if policy else None,
+            'policy_version': policy.version if policy else None})
+        if not regressed:
+            advance_clock_high_water(conn, now)
+        if _COMMIT_REFUSAL_PROBE is not None:
+            # Deferred: the INSERT succeeds now and SQLite refuses at COMMIT. The probe
+            # lives in the main schema because a TEMP table cannot reference a
+            # main-schema parent. It is created inside this same transaction, so a
+            # refused commit discards it with everything else and a successful commit
+            # never publishes it (the rollback path drops it explicitly).
+            conn.execute(
+                f'CREATE TABLE IF NOT EXISTS _r05_probe '
+                f'(audit_id TEXT REFERENCES {_COMMIT_REFUSAL_PROBE}(audit_id) '
+                f'DEFERRABLE INITIALLY DEFERRED)')
+            conn.execute("INSERT INTO _r05_probe VALUES ('no-such-audit-r05')")
+        managed._commit()
+    except BaseException:
+        try:
+            managed._rollback()
+        except BaseException:
+            pass
+        raise
+    return summary
