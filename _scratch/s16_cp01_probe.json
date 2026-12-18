@@ -1,0 +1,85 @@
+{
+  "campaign": "GC-S16 CP01 probe",
+  "qualification": "NON_QUALIFIED_INTERPRETER",
+  "why": "/home/user/p1s10-{runtime,broker,evidence} are absent and dependency installation is prohibited; this exercises the production function, it does not qualify the runtime",
+  "interpreter": "/usr/bin/python3",
+  "python_version": "3.11.2",
+  "backend_root": "/home/user/Agrisence/Agrisence/AgriSense_WORKSPACE/AgriSense_WORKSPACE/STEP07_ACTIVE/AgriSense_Unified_Integration_V2",
+  "cases": 12,
+  "passed": 12,
+  "failed": 0,
+  "results": [
+    {
+      "case": "matched_delivery",
+      "expected": "admit",
+      "passed": true,
+      "observed": "fields=8 scope=NOT_COMPARED"
+    },
+    {
+      "case": "s15_mismatched_revision",
+      "expected": "refuse",
+      "passed": true,
+      "observed": "binding_revision: the frame claims binding revision 1 but the authorized G01/F03 binding revision is 2"
+    },
+    {
+      "case": "wire_revision_ahead",
+      "expected": "refuse",
+      "passed": true,
+      "observed": "binding_revision: the frame claims binding revision 3 but the authorized G01/F03 binding revision is 2"
+    },
+    {
+      "case": "another_node",
+      "expected": "refuse",
+      "passed": true,
+      "observed": "node_id: the frame names node 'node-two' but G01 authorized 'node-1'"
+    },
+    {
+      "case": "superseded_session",
+      "expected": "refuse",
+      "passed": true,
+      "observed": "session_id: the frame claims session_id 's1' but the authorized F03 live authority holds 's2'"
+    },
+    {
+      "case": "superseded_boot",
+      "expected": "refuse",
+      "passed": true,
+      "observed": "boot_id: the frame claims boot_id 'b1' but the authorized F03 live authority holds 'b2'"
+    },
+    {
+      "case": "f02_revision_disagrees",
+      "expected": "refuse",
+      "passed": true,
+      "observed": "binding_revision: F02's transactional authority says binding_revision=1 while the authorized operation says 2"
+    },
+    {
+      "case": "f02_session_disagrees",
+      "expected": "refuse",
+      "passed": true,
+      "observed": "session_id: F02's transactional authority says session_id='s9' while the authorized operation says 's2'"
+    },
+    {
+      "case": "f02_credential_version_disagrees",
+      "expected": "refuse",
+      "passed": true,
+      "observed": "credential_version: F02's transactional authority says credential_version=1 while the authorized operation says 2"
+    },
+    {
+      "case": "contradictory_scope",
+      "expected": "refuse",
+      "passed": true,
+      "observed": "resource_scope: G01 authorized farm/plot ('farm-1', 'plot-1') but F02 resolves ('farm-2', 'plot-1') for this node's channel grant"
+    },
+    {
+      "case": "matched_scope",
+      "expected": "admit",
+      "passed": true,
+      "observed": "scope=MATCHED"
+    },
+    {
+      "case": "scope_unavailable",
+      "expected": "admit",
+      "passed": true,
+      "observed": "scope=NOT_COMPARED"
+    }
+  ]
+}

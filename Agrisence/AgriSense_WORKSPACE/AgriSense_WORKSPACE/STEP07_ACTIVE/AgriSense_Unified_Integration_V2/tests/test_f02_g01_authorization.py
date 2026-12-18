@@ -30,6 +30,7 @@ from __future__ import annotations
 
 import sqlite3
 import threading
+from urllib.parse import quote
 
 import pytest
 
@@ -89,11 +90,19 @@ def binding_row(**over):
     return value
 
 
-class Reader:
-    """A controllable stand-in for ``binding_for`` with an optional barrier."""
+_DEFAULT = object()
 
-    def __init__(self, row=None):
-        self.row = binding_row() if row is None else row
+
+class Reader:
+    """A controllable stand-in for ``binding_for`` with an optional barrier.
+
+    ``Reader()`` returns a well-formed binding row; ``Reader(None)`` returns *no* row,
+    which is the missing-authority case. The two must not be confused, so the default is
+    a private sentinel rather than ``None``.
+    """
+
+    def __init__(self, row=_DEFAULT):
+        self.row = binding_row() if row is _DEFAULT else row
         self.entered = threading.Event()
         self.release = threading.Event()
         self.pause = False
@@ -109,8 +118,14 @@ class Reader:
 
 
 def counts(root):
-    """Durable counts, read-only: what was attempted and what was committed."""
-    conn = sqlite3.connect(f"file:{root / DB_NAME}?mode=ro", uri=True)
+    """Durable counts, read-only: what was attempted and what was committed.
+
+    ``immutable=1`` on purpose: a plain read-only connection to a WAL database leaves a
+    ``-shm`` sidecar behind, and the next managed admission (correctly) refuses a store
+    with a sidecar. The reader must not perturb the store it is reading.
+    """
+    uri = "file:" + quote(str(root / DB_NAME), safe="/") + "?mode=ro&immutable=1"
+    conn = sqlite3.connect(uri, uri=True)
     try:
         observations = conn.execute("SELECT COUNT(*) FROM iot_observation").fetchone()[0]
         attempts = conn.execute("SELECT COUNT(*) FROM iot_ingest_attempt").fetchone()[0]
@@ -195,7 +210,8 @@ def test_an_authorization_sealed_for_other_bytes_is_refused(world):
     outcome = run_ingest(world["root"], other, authorization=seal(authorized),
                          reader=Reader())
     assert outcome.disposition == "rejected"
-    assert "frame_sha256" in outcome.reason
+    assert outcome.reason == "not_authorized"
+    assert "frame_sha256" in outcome.refusal_detail
     assert counts(world["root"]) == {"observations": 0, "attempts": 0}
 
 
@@ -204,7 +220,8 @@ def test_a_binding_revision_mismatch_is_refused_in_the_transaction(world):
     outcome = run_ingest(world["root"], raw,
                          authorization=seal(raw, binding_revision=2), reader=Reader())
     assert outcome.disposition == "rejected"
-    assert "binding_revision" in outcome.reason
+    assert outcome.reason == "not_authorized"
+    assert "binding_revision" in outcome.refusal_detail
     assert counts(world["root"]) == {"observations": 0, "attempts": 0}
 
 
@@ -218,7 +235,8 @@ def test_a_contradictory_resource_scope_is_refused_before_any_protected_effect(w
     outcome = run_ingest(world["root"], raw,
                          authorization=seal(raw, farm="farm-2"), reader=Reader())
     assert outcome.disposition == "rejected"
-    assert "farm" in outcome.reason
+    assert outcome.reason == "not_authorized"
+    assert "farm" in outcome.refusal_detail
     assert counts(world["root"]) == {"observations": 0, "attempts": 0}
 
     # the same frame with the scope the channel grant actually has IS admitted, so the
@@ -235,7 +253,8 @@ def test_a_durable_binding_at_another_revision_is_refused(world):
     outcome = run_ingest(world["root"], raw, authorization=seal(raw),
                          reader=Reader(binding_row(authority_revision=9)))
     assert outcome.disposition == "rejected"
-    assert "authority_revision" in outcome.reason
+    assert outcome.reason == "not_authorized"
+    assert "authority_revision" in outcome.refusal_detail
     assert counts(world["root"]) == {"observations": 0, "attempts": 0}
 
 
@@ -243,7 +262,8 @@ def test_a_missing_durable_binding_is_refused(world):
     raw = frame()
     outcome = run_ingest(world["root"], raw, authorization=seal(raw), reader=Reader(None))
     assert outcome.disposition == "rejected"
-    assert "g01_binding" in outcome.reason
+    assert outcome.reason == "not_authorized"
+    assert "g01_binding" in outcome.refusal_detail
     assert counts(world["root"]) == {"observations": 0, "attempts": 0}
 
 
@@ -256,7 +276,8 @@ def test_an_authority_read_failure_fails_closed(world):
     raw = frame()
     outcome = run_ingest(world["root"], raw, authorization=seal(raw), reader=Broken())
     assert outcome.disposition == "rejected"
-    assert "g01_binding" in outcome.reason
+    assert outcome.reason == "not_authorized"
+    assert "g01_binding" in outcome.refusal_detail
     assert counts(world["root"]) == {"observations": 0, "attempts": 0}
 
 
@@ -265,7 +286,8 @@ def test_a_telemetry_authorization_cannot_authorize_a_heartbeat(world):
     outcome = run_ingest(world["root"], raw,
                          authorization=seal(raw, kind="telemetry"), reader=Reader())
     assert outcome.disposition == "rejected"
-    assert "resource_kind" in outcome.reason
+    assert outcome.reason == "not_authorized"
+    assert "resource_kind" in outcome.refusal_detail
     assert counts(world["root"]) == {"observations": 0, "attempts": 0}
 
 
@@ -304,17 +326,27 @@ def test_replay_cannot_produce_a_second_protected_effect(world):
     assert counts(world["root"]) == {"observations": 1, "attempts": 2}
 
 
-def test_the_legacy_non_operational_ingest_path_is_unchanged(world):
-    """Bounded simulation consumers keep their contract: no G01 authorization is involved."""
-    from f04_test_support import ingress_executor
+def test_the_legacy_non_operational_ingest_path_is_unchanged(tmp_path):
+    """Bounded simulation consumers keep their contract: no G01 authorization is involved.
 
-    raw = frame()
-    with ingress_executor(world["root"]) as executor:
+    The legacy executor runs in the ``sim`` environment and refuses to open over a store
+    provisioned for another one, so this control provisions its own: the point is that the
+    *unchanged* consumer path still works, without a reader and without a sealed
+    authorization.
+    """
+    from f04_test_support import ENVIRONMENT, ingress_executor
+    from iot.f02_sessions import SyntheticPrincipal
+
+    root = L.provision(tmp_path, name="f02-legacy", environment=ENVIRONMENT)
+    L.open_session(root, environment=ENVIRONMENT)
+    raw = frame(environment=ENVIRONMENT)
+    with ingress_executor(root) as executor:
         outcome = executor.submit_ingest(
-            IngressBytes(raw), principal=_principal()).result(timeout=30)
-    assert outcome.disposition == "accepted"
+            IngressBytes(raw),
+            principal=SyntheticPrincipal(ENVIRONMENT, PRINCIPAL, 1)).result(timeout=30)
+    assert outcome.disposition == "accepted", outcome.reason
     assert outcome.correspondence is None
-    assert counts(world["root"])["observations"] == 1
+    assert counts(root)["observations"] == 1
 
 
 # --------------------------------------------------------------------------- #
@@ -357,7 +389,8 @@ def test_a_g01_revocation_committed_while_the_delivery_is_paused_refuses_it(worl
 
     outcome = result["outcome"]
     assert outcome.disposition == "rejected", outcome.reason
-    assert "g01_binding" in outcome.reason
+    assert outcome.reason == "not_authorized"
+    assert "g01_binding" in outcome.refusal_detail
     assert counts(world["root"]) == {"observations": 0, "attempts": 0}
 
 
@@ -377,7 +410,8 @@ def test_a_revocation_after_an_admitted_delivery_is_ordered_after_it(world, g01)
     refused = run_ingest(world["root"], second, authorization=seal(second),
                          reader=device_authority.binding_for)
     assert refused.disposition == "rejected"
-    assert "g01_binding" in refused.reason
+    assert refused.reason == "not_authorized"
+    assert "g01_binding" in refused.refusal_detail
     assert counts(world["root"])["observations"] == 1
 
 

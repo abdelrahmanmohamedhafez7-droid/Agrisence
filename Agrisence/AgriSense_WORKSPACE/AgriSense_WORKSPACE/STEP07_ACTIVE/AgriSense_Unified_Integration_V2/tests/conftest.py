@@ -30,6 +30,19 @@ if str(BACKEND) not in sys.path:
 # before reporting readiness, and the readiness assertion then failed 13 times for one
 # cause. The child's environment is the only channel that crosses that boundary, so the
 # harness states it explicitly here instead of relying on how it happened to be invoked.
+# GC-S17 CP04: importing ``api.app`` constructs the application state store, and that
+# store creates its database eagerly. Without an explicit path the test process would
+# create the repository's own default database (``data/agrisense_state.sqlite3``), which
+# the project treats as a stop-and-report invariant -- and rightly so: a test run must not
+# leave application state in the tree it is qualifying. Redirect the whole session to a
+# disposable path, once, before any test module imports the app. Production paths are
+# untouched: this only applies when the variable is unset, as it is for a test run.
+if 'AGRISENSE_DB_PATH' not in os.environ:
+    import tempfile
+
+    os.environ['AGRISENSE_DB_PATH'] = str(
+        Path(tempfile.mkdtemp(prefix='agrisense-test-state-')) / 'state.sqlite3')
+
 _TESTS_DIR = str(BACKEND / 'tests')
 if _TESTS_DIR not in os.environ.get('PYTHONPATH', '').split(os.pathsep):
     os.environ['PYTHONPATH'] = os.pathsep.join(

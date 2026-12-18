@@ -78,10 +78,13 @@ import os, sys, time
 import services.g01.storage_adoption as G
 payload = sys.argv[2]
 with G.admission(sys.argv[1], operation_id="cross-process-holder"):
-    print("HELD", flush=True)
+    # GC-S17 CP04: publish the readiness file BEFORE announcing HELD. Announcing first
+    # left the parent racing the child's next statement: the line could arrive while the
+    # file did not yet exist, which failed one run out of many for no product reason.
     ready = sys.argv[3]
     with open(ready + ".holding", "w") as stream:
         stream.write(str(os.getpid()))
+    print("HELD", flush=True)
     while not os.path.exists(ready):
         time.sleep(0.01)
     # a real committed write THROUGH an admitted authoritative connection

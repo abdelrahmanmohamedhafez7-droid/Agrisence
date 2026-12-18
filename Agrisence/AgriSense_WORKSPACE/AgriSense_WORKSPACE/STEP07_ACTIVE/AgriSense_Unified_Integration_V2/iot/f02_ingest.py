@@ -132,6 +132,12 @@ class IngressOutcome:
     #: GC-S17 CP01: the correspondence report of an operational delivery (None for the
     #: bounded non-operational simulation consumers, which carry no G01 authorization).
     correspondence: dict | None = None
+    #: GC-S17 CP01: the bounded internal attribution of a refusal -- which authority or
+    #: field disagreed. It is the ``IngressRejected.detail`` the durable audited path
+    #: already recorded; it stays in-process only, is never sent to a device, and does not
+    #: change the bounded outward ``reason``. Without it an operator cannot tell a
+    #: correspondence refusal from an ordinary one, which would be a hidden refusal.
+    refusal_detail: str = ''
 
 
 # The reviewed internal clock seam. Production callers never supply a receipt
@@ -903,4 +909,5 @@ class IngressSession:
             # accepted history and no exception crossing the lease boundary.
             return IngressOutcome(disposition='rejected', reason=rejected.reason,
                                   receipt=None, attempt_id='',
-                                  gap_recorded=False)
+                                  gap_recorded=False,
+                                  refusal_detail=rejected.detail)

@@ -75,15 +75,16 @@ def binding(node=NODE, *, channels=None):
         resources=(), heartbeat=True)
 
 
-def provision(tmp_path, *, name='f04-g3', node=NODE, channels=None):
+def provision(tmp_path, *, name='f04-g3', node=NODE, channels=None,
+              environment=BROKER_ENV):
     """Provision a real F02 store whose binding grants every emitted channel.
 
     Binding a subset would make an admission control pass only by never exercising
     the grant for the channels it omitted.
     """
     root = f02_root(tmp_path, name=name)
-    create_new(root, environment=BROKER_ENV)
-    with ManagedSimulation(root, environment=BROKER_ENV) as lease:
+    create_new(root, environment=environment)
+    with ManagedSimulation(root, environment=environment) as lease:
         lease.install_registry_extension()
         lease.install_b23_boundary()
         registry = Registry(lease, administrator=SyntheticAdministrator())
@@ -132,11 +133,12 @@ def admitted_ledger(tmp_path, *, name='g4-ledger', environment=BROKER_ENV):
     return admit_owned(f03_assignment(ledger, environment=environment))
 
 
-def open_session(root, *, boot='b1', session='s1', node=NODE):
+def open_session(root, *, boot='b1', session='s1', node=NODE,
+                 environment=BROKER_ENV):
     """Open the F02 session the node's frames will claim."""
-    with ManagedSimulation(root, environment=BROKER_ENV) as lease:
+    with ManagedSimulation(root, environment=environment) as lease:
         Sessions(Registry(lease, administrator=SyntheticAdministrator())).start_boot(
-            SyntheticPrincipal(BROKER_ENV, 'principal', 1), boot, session,
+            SyntheticPrincipal(environment, 'principal', 1), boot, session,
             authorization=SyntheticAdministrator(), new_boot=False)
 
 
