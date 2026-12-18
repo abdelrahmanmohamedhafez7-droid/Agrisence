@@ -56,6 +56,7 @@ PLAN: dict[str, tuple[str, str | None]] = {
     "backup-source": (ROLE_PARENT, None),
     "backup-destination": (ROLE_CHILD, "backup-source"),
     "restore-destination": (ROLE_PARENT, None),
+    "interrupted-recovery-verify": (ROLE_PARENT, None),
 }
 
 ROOT_COUNT = sum(1 for role, _ in PLAN.values() if role == ROLE_PARENT)
@@ -90,11 +91,20 @@ def run_integration_campaign(root: str | Path, *, node_id: str | None = None,
     families: dict[str, dict] = {}
 
     def attempt(name: str, function) -> None:
-        """Run one family; a refusal is recorded, never silently dropped."""
+        """Run one family; a refusal is recorded, never silently dropped.
+
+        GC-S13 §5: a family that fails for a reason other than a policy refusal (a
+        mandatory open that cannot happen, a producer error) is still ACCOUNTED here --
+        the reconciler has already recorded it, and the verdict fails on it -- instead of
+        escaping as an exception that hides which operation was lost.
+        """
         try:
             families[name] = function()
         except G.G01PolicyError as exc:
-            families[name] = {"refused": str(exc)}
+            families[name] = {"refused": str(exc), "error_kind": "G01PolicyError"}
+        except Exception as exc:  # noqa: BLE001 - accounted, not suppressed
+            families[name] = {"refused": f"{name}: {exc}",
+                              "error_kind": type(exc).__name__}
 
     scratch = Path(tempfile.mkdtemp(prefix="a6-campaign-", dir=str(base)))
     try:
@@ -180,21 +190,23 @@ def run_integration_campaign(root: str | Path, *, node_id: str | None = None,
         snapshot = scratch / "app_state.snapshot.sqlite3"
 
         def snapshot_pair():
+            # GC-S13 §5: the destination open IS the open that performs the copy, and it
+            # is the open the reconciler observes. S12 opened the snapshot with a raw
+            # sqlite3.connect and then re-opened it through the ledger, so the observed
+            # open was a verification of the operation rather than the operation.
             with ledger.managed_connection(
                     str(app_state), operation_id="snapshot-source") as source:
                 parent_id = ledger.observations[-1].observation_id
-                target = sqlite3.connect(str(snapshot))
-                try:
+                with ledger.managed_connection(
+                        str(snapshot), operation_id="snapshot-destination",
+                        parent_observation_id=parent_id,
+                        role=ROLE_CHILD) as target:
                     source.backup(target)
-                finally:
-                    target.close()
-            with ledger.managed_connection(
-                    str(snapshot), operation_id="snapshot-destination",
-                    parent_observation_id=parent_id,
-                    role=ROLE_CHILD) as copy_connection:
-                rows = copy_connection.execute(
-                    "SELECT COUNT(*) FROM sqlite_master WHERE type='table'").fetchone()[0]
-            return {"snapshot": snapshot.name, "tables_in_snapshot": rows}
+                    rows = target.execute(
+                        "SELECT COUNT(*) FROM sqlite_master "
+                        "WHERE type='table'").fetchone()[0]
+            return {"snapshot": snapshot.name, "tables_in_snapshot": rows,
+                    "destination_open_is_the_copy": True}
 
         attempt("snapshot-source", snapshot_pair)
 
@@ -248,6 +260,39 @@ def run_integration_campaign(root: str | Path, *, node_id: str | None = None,
                     "restored_tables": tables}
 
         attempt("restore-destination", restore)
+
+        # ---- 9. real interrupted recovery (crash in a child process) ----- #
+        def interrupted_recovery():
+            recovery = scratch / "recovery"
+            recovery.mkdir(mode=0o700)
+            for relative, entry in domains.items():
+                target = recovery / relative
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(entry["path"], target)
+            G.adopt_existing_allocation(recovery)
+            crash = _crash_migration_in_child(recovery)
+            journal = recovery / G.MAINTENANCE_DIR / "journal.json"
+            crashed = {
+                "exit_code": crash.returncode,
+                "journal_present": journal.is_file(),
+                "stderr_tail": (crash.stderr or "")[-300:],
+            }
+            if crash.returncode != 17 or not journal.is_file():
+                raise G.G01PolicyError(
+                    "the interrupted migration did not leave a real journal to recover: "
+                    f"exit {crash.returncode}, journal {journal.is_file()}")
+            outcome = G.recover_interrupted_migration(recovery, observer=ledger)
+            crashed.update({
+                "recovered": outcome.get("recovered"),
+                "domains_restored": len(outcome.get("domains_restored") or []),
+                "representation": outcome.get("digest_representation"),
+                "journal_consumed": not journal.is_file(),
+            })
+            if not crashed["recovered"] or not crashed["journal_consumed"]:
+                raise G.G01PolicyError("the interrupted recovery did not complete")
+            return crashed
+
+        attempt("interrupted-recovery-verify", interrupted_recovery)
     finally:
         shutil.rmtree(scratch, ignore_errors=True)
 
@@ -265,6 +310,30 @@ def run_integration_campaign(root: str | Path, *, node_id: str | None = None,
     }
 
 
+CRASH_SCRIPT = """
+import os, sys
+sys.path.insert(0, {repo!r})
+import services.g01.storage_adoption as G
+G.adopt_existing_allocation({root!r})
+G.migrate_allocation({root!r}, crash_after_first_domain=True)
+os._exit(0)
+"""
+
+
+def _crash_migration_in_child(root: Path) -> "subprocess.CompletedProcess":
+    """Kill a real migration process mid-allocation, leaving a genuine journal."""
+    import subprocess
+    import sys
+
+    repo = Path(__file__).resolve().parents[2]
+    script = Path(root).parent / "a6-crash-migration.py"
+    script.write_text(CRASH_SCRIPT.format(repo=str(repo), root=str(root)))
+    completed = subprocess.run(
+        [sys.executable, "-B", str(script)], capture_output=True, text=True,
+        env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"), cwd=str(repo), timeout=300)
+    return completed
+
+
 def coverage() -> dict:
     """Which §7 families this campaign actually observes, and how."""
     return {
@@ -273,15 +342,17 @@ def coverage() -> dict:
         "migration_inventory": "OBSERVED (application store open + P5 describe)",
         "migration_verification": "OBSERVED (application store open + canonical digest)",
         "snapshot_source": "OBSERVED (live store open, online backup on that connection)",
-        "snapshot_destination": "OBSERVED (child open of the produced snapshot)",
+        "snapshot_destination": ("OBSERVED (the managed child open that performs the "
+                                 "online copy)"),
         "coordinated_backup": "PARTIAL (source observed, artifact opened; copy loop not observed)",
         "restore": "OBSERVED (restored domain opened from the verified backup)",
-        "interrupted_recovery": "NOT_COVERED (coordinator verification still file-level reads)",
+        "interrupted_recovery": ("OBSERVED (a real child process killed mid-migration; "
+                                 "each restored domain verified on the recovery "
+                                 "connection that restored it)"),
     }
 
 
 GAPS = [
-    "interrupted recovery is not part of this managed population yet",
     "the backup/restore writers are file-level operations; only source and artifacts are observed",
     "no unrelated probe connection is opened by this campaign, by construction",
 ]

@@ -1,0 +1,14 @@
+# A5_R1_Q02 call-path evidence (G01 lane)
+
+accepted wrapper: scripts/f02_b3_2_runtime/parallel_a3/a3_run.py
+sha256: 204501756b89bb18e7dd933a3877639ef8412d8232c9ad242e22343680fd3a1b
+
+## in-tree importers of the accepted wrapper (excluding docs/evidence copies)
+./scripts/f02_b3_2_runtime/parallel_a3/a3_f04_probe.py:17:import a3_run  # noqa: E402
+
+## G01 / IoT / connected consumers of a3_run
+
+## who spawns child processes from G01 code
+services/g01/a6_integration.py:323:def _crash_migration_in_child(root: Path) -> "subprocess.CompletedProcess":
+services/g01/a6_integration.py:325:    import subprocess
+services/g01/a6_integration.py:331:    completed = subprocess.run(

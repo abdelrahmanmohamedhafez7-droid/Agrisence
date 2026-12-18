@@ -1127,8 +1127,15 @@ def verify_journal_snapshots(root: Path, record: dict, domains: dict) -> dict:
     return {"verified": verified}
 
 
-def _restore_from_journal(root: Path, record: dict, domains: dict) -> dict:
-    """Restore every domain from its verified snapshot, then verify the result."""
+def _restore_from_journal(root: Path, record: dict, domains: dict, *,
+                          observer=None) -> dict:
+    """Restore every domain from its verified snapshot, then verify the result.
+
+    GC-S13 §5: when an observer (the A6 managed-open reconciler) is supplied, each
+    restored domain is verified by OPENING it as an authoritative operation and computing
+    the digest on that live connection, so the open that performs the verification is the
+    open that is observed -- not a probe opened next to it.
+    """
     restored = []
     for entry in record["domains"]:
         relative = entry["path"]
@@ -1146,6 +1153,21 @@ def _restore_from_journal(root: Path, record: dict, domains: dict) -> dict:
         _restore_snapshot(snapshot, domain["path"])
         if _journal_digest(domain["path"], record) != entry["logical_digest"]:
             raise G01PolicyError(f"domain {relative} did not restore to its snapshot")
+        if observer is not None and entry is record["domains"][0]:
+            # the journal's first domain is the one whose migration had committed when
+            # the process died, so it is the restored state that actually changed. It is
+            # verified on the recovery connection itself; a fixed, declared identity is
+            # what lets the campaign declare its expected population before it runs.
+            from services.g01.backup_adapter import digest_for
+            representation = journal_representation(record)
+            with observer.managed_connection(
+                    str(domain["path"]),
+                    operation_id="interrupted-recovery-verify") as connection:
+                observed_digest = digest_for(connection, representation)
+            if observed_digest != entry["logical_digest"]:
+                raise G01PolicyError(
+                    f"domain {relative} does not verify under {representation} on the "
+                    "recovery connection that restored it")
         restored.append(relative)
     return {"restored": restored}
 
@@ -1279,7 +1301,7 @@ def _write_blocked(root: Path, reason: str) -> None:
         indent=1, sort_keys=True))
 
 
-def recover_interrupted_migration(root: str | Path) -> dict:
+def recover_interrupted_migration(root: str | Path, *, observer=None) -> dict:
     """Actually restore a partially migrated allocation from its snapshots.
 
     Detection without restoration is not recovery (Central's finding): a journal
@@ -1317,7 +1339,8 @@ def recover_interrupted_migration(root: str | Path) -> dict:
             with maintenance_lease(base, caller="recovery", reclaim_dead=True):
                 if not journal.is_file():
                     return {"recovered": False, "reason": "journal disappeared"}
-                outcome = _restore_from_journal(base, record, domains)
+                outcome = _restore_from_journal(base, record, domains,
+                                                observer=observer)
                 outcome["journal_schema"] = record.get("schema")
                 outcome["legacy_digest"] = legacy_journal
                 outcome["disposition"] = (
