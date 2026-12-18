@@ -98,6 +98,32 @@ def _table_ddl(connection) -> dict[str, str]:
     return ddl
 
 
+#: The representation identity is part of every digest, so a change of algorithm can
+#: never be mistaken for a change of data and an older journal can be recognised
+#: instead of silently mis-verified.
+CANONICAL_REPRESENTATION = "g01-canonical-v2"
+
+
+def _schema_identity(connection, table: str) -> dict:
+    """The table's declared constraints, which ``columns`` and rows cannot express.
+
+    GC-S12 §5: a table with a CHECK constraint and the same table without it produced
+    identical digests. DDL text carries CHECK/UNIQUE/FOREIGN KEY declarations, and the
+    index set carries SQL-level uniqueness that lives outside the CREATE TABLE text.
+    """
+    row = connection.execute(
+        "SELECT sql FROM sqlite_master WHERE type='table' AND name=?", (table,)).fetchone()
+    indexes = []
+    for name, index_sql in connection.execute(
+            "SELECT name, sql FROM sqlite_master WHERE type='index' AND tbl_name=? "
+            "ORDER BY name", (table,)):
+        indexes.append({"name": name,
+                        "sql": " ".join((index_sql or "").split()),
+                        "unique": not (index_sql or "").lower().startswith(
+                            "create index")})
+    return {"ddl": " ".join((row[0] or "").split()), "indexes": indexes}
+
+
 def canonical_state(connection) -> dict:
     """Ordered logical identity/values of every user table, with type tags."""
     tables = []
@@ -106,8 +132,10 @@ def canonical_state(connection) -> dict:
         rows = [[_encode(value) for value in row]
                 for row in connection.execute(f'SELECT * FROM "{name}"')]
         rows.sort(key=lambda row: json.dumps(row, sort_keys=True, separators=(",", ":")))
-        tables.append({"name": name, "columns": columns, "rows": rows})
-    return {"user_version": connection.execute("PRAGMA user_version").fetchone()[0],
+        tables.append({"name": name, "columns": columns, "rows": rows,
+                       "schema": _schema_identity(connection, name)})
+    return {"representation": CANONICAL_REPRESENTATION,
+            "user_version": connection.execute("PRAGMA user_version").fetchone()[0],
             "tables": tables}
 
 

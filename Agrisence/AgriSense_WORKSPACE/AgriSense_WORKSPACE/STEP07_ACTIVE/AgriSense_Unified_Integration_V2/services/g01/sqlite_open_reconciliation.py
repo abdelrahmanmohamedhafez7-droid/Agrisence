@@ -274,10 +274,20 @@ class ManagedSqliteOpener:
             # ledger -- passes here, so a normal operation cannot write after a
             # maintenance admission merely because a momentary quiescence check
             # succeeded earlier.
-            from services.g01.storage_adoption import assert_not_under_maintenance
-            assert_not_under_maintenance(database, operation_id=operation_id)
-            connection = sqlite3.connect(database, isolation_level=isolation_level)
-            connection.execute("PRAGMA foreign_keys=ON")
+            from services.g01.storage_adoption import (
+                assert_not_under_maintenance, register_authoritative_open,
+                unregister_authoritative_open)
+            # registration and the admission check are one atomic step against
+            # maintenance admission, so an operation either drains before the lease
+            # or is refused by it -- it cannot straddle the boundary.
+            allocation_root, operation = register_authoritative_open(database)
+            try:
+                assert_not_under_maintenance(database, operation_id=operation_id)
+                connection = sqlite3.connect(database, isolation_level=isolation_level)
+                connection.execute("PRAGMA foreign_keys=ON")
+            except BaseException:
+                unregister_authoritative_open(allocation_root)
+                raise
         except sqlite3.Error as exc:
             self._record(operation_id=operation_id, outcome=OUTCOME_FAILED,
                          database=database, parent_observation_id=parent_observation_id,
@@ -298,6 +308,11 @@ class ManagedSqliteOpener:
             raise
         finally:
             connection.close()
+            try:
+                from services.g01.storage_adoption import unregister_authoritative_open
+                unregister_authoritative_open(allocation_root)
+            except UnboundLocalError:      # refused before registration completed
+                pass
 
     def guard(self, stage: str, function, *args, **kwargs):
         """Run a producer/logger/verifier stage; failures are recorded, not lost."""

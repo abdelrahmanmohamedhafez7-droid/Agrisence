@@ -947,13 +947,18 @@ def admit_owned(assignment: 'LedgerAssignment') -> AdmittedLedger:
     # exclusion. The maintenance owner may proceed; every other open of this ledger is
     # refused for the whole window, so a momentary quiescence check cannot be raced by
     # a fresh admitted lease.
+    # GC-S12 §6 D02-E: this enforcement is REQUIRED. A missing boundary is a refusal,
+    # never a silent bypass -- an unimportable exclusion module must not leave the F03
+    # ownership path unguarded.
     try:
         from services.g01.storage_adoption import assert_not_under_maintenance
-        assert_not_under_maintenance(
-            os.path.join(str(assignment.root), LEDGER_FILENAME),
-            operation_id='f03-admit-owned')
-    except ImportError:
-        pass
+    except ImportError as exc:  # pragma: no cover - dependency must exist
+        raise F03SchemaError(
+            'the maintenance exclusion boundary is unavailable; refusing to admit '
+            f'an unguarded ledger ({exc})') from exc
+    assert_not_under_maintenance(
+        os.path.join(str(assignment.root), LEDGER_FILENAME),
+        operation_id='f03-admit-owned')
 
     root = _check_owned_directory(assignment.root)
     ensure_ownership_files(root)

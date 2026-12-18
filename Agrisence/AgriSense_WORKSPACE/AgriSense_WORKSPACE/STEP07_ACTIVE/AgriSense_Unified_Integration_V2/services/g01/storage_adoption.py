@@ -31,13 +31,18 @@ Boundaries enforced here
 """
 from __future__ import annotations
 
+import contextvars
 import hashlib
 import json
 
 import os
 import sqlite3
 import tempfile
+import threading
+import uuid
 from contextlib import contextmanager
+
+from services.g01.backup_adapter import CANONICAL_REPRESENTATION
 from pathlib import Path
 
 from scripts.parallel.p5_storage_auth import cp03_migration as _migration
@@ -393,6 +398,37 @@ def build_representative_subject(which: str = "moving") -> dict:
 # the G01 authority through its own additive schema. Neither is merged into the
 # other and neither `user_version` is overwritten by the other domain.
 # --------------------------------------------------------------------------- #
+def _legacy_logical_digest(path: Path) -> str:
+    """The representation historical (pre-GC-S12) journals were written with.
+
+    Retained ONLY to verify a journal that predates the schema-aware representation.
+    It is never used for new conservation, and a recovery that relies on it records
+    ``legacy_digest=True`` so the weaker proof is visible instead of being relabelled
+    as the current one.
+    """
+    with sqlite3.connect(f"file:{path}?mode=ro", uri=True) as connection:
+        connection.row_factory = sqlite3.Row
+        names = [row[0] for row in connection.execute(
+            "SELECT name FROM sqlite_master WHERE type='table' "
+            "AND name NOT LIKE 'sqlite_%' ORDER BY name")]
+        payload = {}
+        for name in names:
+            rows = [list(row) for row in connection.execute(f'SELECT * FROM "{name}"')]
+            rows.sort(key=lambda row: json.dumps(row, default=str))
+            payload[name] = rows
+        version = connection.execute("PRAGMA user_version").fetchone()[0]
+    return hashlib.sha256(
+        json.dumps({"version": version, "tables": payload},
+                   sort_keys=True, default=str).encode()).hexdigest()
+
+
+def _journal_digest(snapshot: Path, record: dict) -> str:
+    """The digest a journal expects, chosen by the journal's own declaration."""
+    if record.get("digest_representation") == "g01-canonical-v2":
+        return _logical_digest(snapshot)
+    return _legacy_logical_digest(snapshot)
+
+
 def _file_sha256(path: Path) -> str:
     with path.open("rb") as stream:
         return hashlib.file_digest(stream, "sha256").hexdigest()
@@ -408,7 +444,11 @@ _DOMAIN_NAMES = {
 
 MAINTENANCE_DIR = ".g01-migration"
 JOURNAL_NAME = "journal.json"
-JOURNAL_SCHEMA = "g01-migration-journal-v3"
+JOURNAL_SCHEMA = "g01-migration-journal-v4"
+#: Journals written before GC-S12 recorded digests without schema identity and
+#: without declaring their representation. They are verified with the historical
+#: representation and are never discarded or relabelled for being older.
+LEGACY_JOURNAL_SCHEMAS = ("g01-migration-journal-v2", "g01-migration-journal-v3")
 LOCK_NAME = "maintenance.lock"
 BLOCKED_NAME = "RECOVERY_BLOCKED.json"
 
@@ -493,33 +533,91 @@ def _pid_alive(pid) -> bool:
     return True
 
 
-#: Allocations this process currently owns the maintenance lease for. Only the
-#: owner may open a participating database while maintenance is in progress; every
-#: other operation, in this process or another one, is refused at the open boundary
-#: (GC-S11 §3 D02). A momentarily quiescent database is not an excluded one.
-_OWNED_MAINTENANCE: dict[Path, dict] = {}
+# --------------------------------------------------------------------------- #
+# Maintenance exclusion (GC-S11 §3 D02, completed in GC-S12 §6)
+#
+# Central reproduced three escapes from the S11 design:
+#   SAME_PROCESS_UNRELATED_THREAD_WRITE=ALLOWED  (ownership was keyed on the pid)
+#   MALFORMED_LOCK_ADMISSION=ALLOWED            (an unreadable lock proved nothing)
+#   PREEXISTING_CONNECTION_WRITE_DURING_LEASE    (the check ran only before connect)
+#
+# The authority is now an OPERATION token, not a pid:
+#   * the lease mints one token and publishes it in the lock file;
+#   * only code running inside that operation carries the token (a ContextVar, so an
+#     unrelated thread in the same process does not inherit it);
+#   * admission is atomic against real in-flight work: opening a participating
+#     database registers with the allocation, and the lease refuses to be granted
+#     while any managed operation is still in flight (drain), so a pre-existing
+#     managed connection cannot straddle the boundary;
+#   * unreadable, malformed or ambiguous ownership state fails closed for normal
+#     operations AND for new maintenance;
+#   * a dead holder is reclaimed only by a verified recovery path.
+# --------------------------------------------------------------------------- #
+_MAINTENANCE_TOKEN = contextvars.ContextVar("g01_maintenance_token", default=None)
+_MAINTENANCE_OPERATIONS: dict[tuple[str, str], dict] = {}
+_ACTIVE_OPERATIONS: dict[Path, int] = {}
+_OPERATION_LOCK = threading.RLock()
+#: root -> (caller, operation_id) while a lease is being established or held
+_PENDING_MAINTENANCE: dict[Path, tuple[str, str]] = {}
+_recovery_context = threading.local()
+
+#: Token used by the recovery path when it must reclaim a crashed holder's lease.
+RECOVERY_TOKEN = "recovery-reclaim"
+
+
+def _allocation_root_of(path: str | Path) -> Path:
+    candidate = Path(os.path.abspath(str(path)))
+    root = candidate.parent if candidate.suffix else candidate
+    return root
+
+
+def _lock_path(root: Path) -> Path:
+    return root / MAINTENANCE_DIR / LOCK_NAME
+
+
+def read_maintenance_state(root: str | Path) -> dict:
+    """Parse the ownership state, failing closed on anything unreadable.
+
+    Returns ``{"state": "absent"|"held"|"malformed", ...}``. A malformed state never
+    degrades to "absent": an ownership claim that cannot be read might be a live
+    maintenance operation, so both normal operations and new maintenance are refused.
+    """
+    lock = _lock_path(Path(root))
+    if not lock.exists():
+        return {"state": "absent"}
+    try:
+        payload = json.loads(lock.read_text())
+    except (OSError, ValueError) as exc:
+        return {"state": "malformed", "reason": f"unreadable ownership state: {exc}"}
+    if not isinstance(payload, dict):
+        return {"state": "malformed", "reason": "ownership state is not an object"}
+    required = ("operation_id", "pid", "caller")
+    missing = [key for key in required if not payload.get(key)]
+    if missing:
+        return {"state": "malformed", "reason": f"ownership state lacks {missing}"}
+    payload["state"] = "held"
+    payload["alive"] = _pid_alive(payload.get("pid"))
+    return payload
 
 
 def _maintenance_holder(root: Path) -> dict | None:
-    """The live maintenance holder for an allocation, if any."""
-    lock = root / MAINTENANCE_DIR / LOCK_NAME
-    if not lock.is_file():
+    state = read_maintenance_state(root)
+    if state["state"] == "absent":
         return None
-    try:
-        holder = json.loads(lock.read_text())
-    except (OSError, ValueError):
-        holder = {"pid": None, "caller": "unreadable"}
-    if not _pid_alive(holder.get("pid")):
-        return None            # a dead holder is not a holder; recovery reclaims it
-    return holder
+    if state["state"] == "malformed":
+        # fail closed: an unreadable claim is treated as a live claim
+        return {"malformed": True, "reason": state["reason"], "pid": None,
+                "caller": "unreadable", "root": str(root)}
+    if not state["alive"]:
+        return None
+    state["root"] = str(root)
+    return state
 
 
 def maintenance_owner_of(path: str | Path) -> dict | None:
-    """The maintenance holder that owns the allocation containing ``path``."""
+    """The maintenance claim covering the allocation that contains ``path``."""
     candidate = Path(os.path.abspath(str(path)))
     root = candidate.parent if candidate.suffix else candidate
-    # A participating database may live in a subdirectory of the allocation (the F03
-    # ledger does), so the boundary is the nearest ancestor under maintenance.
     holder = None
     for ancestor in [root, *root.parents][:4]:
         holder = _maintenance_holder(ancestor)
@@ -528,64 +626,155 @@ def maintenance_owner_of(path: str | Path) -> dict | None:
             break
     if holder is None:
         return None
-    owned = _OWNED_MAINTENANCE.get(root)
     holder = dict(holder)
     holder["root"] = str(root)
-    holder["owned_by_this_process"] = bool(owned and owned.get("pid") == os.getpid())
+    token = _MAINTENANCE_TOKEN.get()
+    holder["owned_by_this_operation"] = bool(
+        holder.get("operation_id") and token == holder["operation_id"])
     return holder
+
+
+def register_authoritative_open(path: str | Path) -> tuple[Path, str]:
+    """Register an in-flight operation against its allocation (drain accounting).
+
+    Atomic with maintenance admission: while a lease is being established, new
+    registrations are refused, so the in-flight set can only shrink and the drain
+    terminates. An operation therefore either registers before the boundary or is
+    refused by it -- never admitted inside it.
+    """
+    root = _allocation_root_of(path)
+    operation = f"op-{uuid.uuid4().hex[:16]}"
+    with _OPERATION_LOCK:
+        pending = _PENDING_MAINTENANCE.get(root)
+        if pending is not None:
+            caller, pending_operation = pending
+            token = _MAINTENANCE_TOKEN.get()
+            if token not in (pending_operation, RECOVERY_TOKEN):
+                raise G01PolicyError(
+                    "refused: maintenance_pending - the allocation is closing for "
+                    f"maintenance by {caller}; this operation cannot be admitted "
+                    "until maintenance completes")
+        _ACTIVE_OPERATIONS[root] = _ACTIVE_OPERATIONS.get(root, 0) + 1
+    return root, operation
+
+
+def unregister_authoritative_open(root: Path) -> None:
+    with _OPERATION_LOCK:
+        remaining = _ACTIVE_OPERATIONS.get(root, 0) - 1
+        if remaining <= 0:
+            _ACTIVE_OPERATIONS.pop(root, None)
+        else:
+            _ACTIVE_OPERATIONS[root] = remaining
+
+
+def in_flight_operations(root: str | Path) -> int:
+    with _OPERATION_LOCK:
+        return _ACTIVE_OPERATIONS.get(Path(root).resolve(), 0)
 
 
 def assert_not_under_maintenance(path: str | Path, *, operation_id: str = "") -> None:
     """The single exclusion predicate for every authoritative open.
 
-    Called by the managed opener that the application, the G01 authority, the F02
-    registry and the F03 ledger all use, so a normal operation cannot slip a write
-    past a maintenance boundary merely because the database looked idle a moment ago.
+    Refusal causes are explicit: ``malformed_ownership_state``,
+    ``maintenance_in_progress``. Only the operation that holds the token for this
+    allocation may proceed.
     """
     holder = maintenance_owner_of(path)
     if holder is None:
         return
-    if holder["owned_by_this_process"]:
+    if holder.get("malformed"):
+        raise G01PolicyError(
+            "refused: malformed_ownership_state - the maintenance ownership record of "
+            f"{holder['root']} is unreadable ({holder.get('reason')}); failing closed")
+    if holder["owned_by_this_operation"]:
         return
     raise G01PolicyError(
-        "the allocation is under maintenance by pid "
-        f"{holder.get('pid')} ({holder.get('caller')}); authoritative operation "
+        "refused: maintenance_in_progress - the allocation is under maintenance by "
+        f"operation {holder.get('operation_id')} (pid {holder.get('pid')}, "
+        f"{holder.get('caller')}); authoritative operation "
         f"{operation_id or 'request'} is refused until maintenance completes")
 
 
 @contextmanager
 def maintenance_lease(root: str | Path, *, caller: str = "maintenance",
-                      reclaim_dead: bool = False):
-    """Allocation-wide maintenance admission: one writer, explicitly recorded."""
+                      reclaim_dead: bool = False, drain_timeout_s: float = 5.0):
+    """Allocation-wide maintenance admission: one operation, atomically.
+
+    Order, and why each step is where it is:
+
+    1. read the ownership state -- unreadable/malformed FAILS CLOSED (refused, never
+       admitted) and a live holder refuses a second maintenance operation;
+    2. close the gate, so no new authoritative operation can register from here on;
+    3. drain the operations already in flight, so none straddles the boundary;
+    4. publish the operation token in the lock file (the durable claim), and make it
+       current-context-only, so an unrelated thread in this process has no authority.
+
+    Refusal causes are explicit: ``malformed_ownership_state``,
+    ``maintenance_in_progress``, ``dead_holder_requires_recovery``,
+    ``operations_in_flight``.
+    """
     import time
 
-    base = Path(root)
+    base = Path(root).resolve()
     directory = _maintenance_dir(base)
-    lock = directory / LOCK_NAME
-    holder = None
-    if lock.exists():
-        try:
-            holder = json.loads(lock.read_text())
-        except (OSError, ValueError):
-            holder = {"pid": None, "caller": "unknown"}
-        if _pid_alive(holder.get("pid")) or not reclaim_dead:
+    lock = _lock_path(base)
+    directory.mkdir(mode=0o700, exist_ok=True)
+    with _OPERATION_LOCK:
+        state = read_maintenance_state(base)
+        if state["state"] == "malformed":
             raise G01PolicyError(
-                f"the allocation is already under maintenance ({holder.get('caller')} "
-                f"pid {holder.get('pid')}); concurrent maintenance is refused")
-        lock.unlink()
-    descriptor = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+                "refused: malformed_ownership_state - the ownership record is "
+                f"unreadable ({state.get('reason')}); failing closed")
+        if state["state"] == "held":
+            if state.get("alive") or not reclaim_dead:
+                raise G01PolicyError(
+                    "refused: maintenance_in_progress - the allocation is already "
+                    f"under maintenance by operation {state.get('operation_id')} "
+                    f"(pid {state.get('pid')}, caller {state.get('caller')})")
+            # a dead holder may only be reclaimed by a verified recovery operation
+            if _MAINTENANCE_TOKEN.get() != RECOVERY_TOKEN:
+                raise G01PolicyError(
+                    "refused: dead_holder_requires_recovery - a stale ownership record "
+                    "may only be reclaimed by the verified recovery path")
+            lock.unlink()
+        operation_id = f"maint-{uuid.uuid4().hex}"
+        _PENDING_MAINTENANCE[base] = (caller, operation_id)
     try:
-        os.write(descriptor, json.dumps({"pid": os.getpid(), "caller": caller,
-                                         "at_utc": time.strftime(
-                                             "%Y-%m-%dT%H:%M:%SZ", time.gmtime())}).encode())
+        deadline = time.monotonic() + drain_timeout_s
+        while True:
+            with _OPERATION_LOCK:
+                pending = _ACTIVE_OPERATIONS.get(base, 0)
+            if pending == 0:
+                break
+            if time.monotonic() >= deadline:
+                raise G01PolicyError(
+                    f"refused: operations_in_flight - {pending} authoritative "
+                    "operation(s) are still open in this allocation; maintenance "
+                    "admission requires them to drain")
+            time.sleep(0.01)
+        with _OPERATION_LOCK:
+            descriptor = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+            try:
+                os.write(descriptor, json.dumps({
+                    "operation_id": operation_id, "pid": os.getpid(), "caller": caller,
+                    "at_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}).encode())
+                os.fsync(descriptor)
+            finally:
+                os.close(descriptor)
+            _MAINTENANCE_OPERATIONS[(str(base), operation_id)] = {"pid": os.getpid()}
+        token = _MAINTENANCE_TOKEN.set(operation_id)
+        try:
+            yield lock
+        finally:
+            _MAINTENANCE_TOKEN.reset(token)
+            with _OPERATION_LOCK:
+                _MAINTENANCE_OPERATIONS.pop((str(base), operation_id), None)
+                lock.unlink(missing_ok=True)
     finally:
-        os.close(descriptor)
-    _OWNED_MAINTENANCE[base.resolve()] = {"pid": os.getpid(), "caller": caller}
-    try:
-        yield lock
-    finally:
-        _OWNED_MAINTENANCE.pop(base.resolve(), None)
-        lock.unlink(missing_ok=True)
+        with _OPERATION_LOCK:
+            pending = _PENDING_MAINTENANCE.get(base)
+            if pending is not None and pending[1] == operation_id:
+                _PENDING_MAINTENANCE.pop(base, None)
 
 
 def _blocked_marker(root: Path) -> Path:
@@ -701,6 +890,30 @@ def _restore_snapshot(snapshot: Path, target: Path) -> None:
         src.close()
 
 
+def verify_journal_snapshots(root: Path, record: dict, domains: dict) -> dict:
+    """Verify every snapshot identity WITHOUT writing anything.
+
+    A dead holder's lease may only be reclaimed by a recovery that has already proved
+    the snapshot set is exactly the recorded one; this is that proof.
+    """
+    verified = []
+    for entry in record.get("domains", []):
+        relative = entry.get("path")
+        domain = domains.get(relative)
+        if domain is None:
+            raise G01PolicyError(
+                f"the journal names domain {relative} that is not in the allocation")
+        snapshot = root / entry["snapshot"]
+        if not snapshot.is_file():
+            raise G01PolicyError(f"snapshot for {relative} is missing")
+        if _file_sha256(snapshot) != entry["snapshot_sha256"]:
+            raise G01PolicyError(f"snapshot for {relative} does not match its identity")
+        if _journal_digest(snapshot, record) != entry["logical_digest"]:
+            raise G01PolicyError(f"snapshot for {relative} is not the recorded state")
+        verified.append(relative)
+    return {"verified": verified}
+
+
 def _restore_from_journal(root: Path, record: dict, domains: dict) -> dict:
     """Restore every domain from its verified snapshot, then verify the result."""
     restored = []
@@ -715,10 +928,10 @@ def _restore_from_journal(root: Path, record: dict, domains: dict) -> dict:
             raise G01PolicyError(f"snapshot for {relative} is missing")
         if _file_sha256(snapshot) != entry["snapshot_sha256"]:
             raise G01PolicyError(f"snapshot for {relative} does not match its identity")
-        if _logical_digest(snapshot) != entry["logical_digest"]:
+        if _journal_digest(snapshot, record) != entry["logical_digest"]:
             raise G01PolicyError(f"snapshot for {relative} is not the recorded state")
         _restore_snapshot(snapshot, domain["path"])
-        if _logical_digest(domain["path"]) != entry["logical_digest"]:
+        if _journal_digest(domain["path"], record) != entry["logical_digest"]:
             raise G01PolicyError(f"domain {relative} did not restore to its snapshot")
         restored.append(relative)
     return {"restored": restored}
@@ -765,7 +978,9 @@ def migrate_allocation(root: str | Path, *, fail_at: str | None = None,
                                 "snapshot": str(snapshot.relative_to(base)),
                                 "snapshot_sha256": _file_sha256(snapshot),
                                 "logical_digest": digest})
-            record = {"schema": JOURNAL_SCHEMA, "run_id": run_id,
+            record = {"schema": JOURNAL_SCHEMA,
+                      "digest_representation": CANONICAL_REPRESENTATION,
+                      "run_id": run_id,
                       "started_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
                       "phase": "SNAPSHOTS_VERIFIED", "domains": entries}
             _write_journal(journal, record)
@@ -869,10 +1084,11 @@ def recover_interrupted_migration(root: str | Path) -> dict:
     if not journal.is_file():
         return {"recovered": False, "reason": "no journal"}
     record = json.loads(journal.read_text())
-    if record.get("schema") != JOURNAL_SCHEMA:
+    if record.get("schema") not in (JOURNAL_SCHEMA, *LEGACY_JOURNAL_SCHEMAS):
         _write_blocked(base, "journal schema is not supported")
         raise G01PolicyError("migration journal schema is not supported; "
                              "the allocation is closed")
+    legacy_journal = record.get("schema") in LEGACY_JOURNAL_SCHEMAS
     domains = allocation_domains(base)
     journal_paths = {entry.get("path") for entry in record.get("domains", [])}
     if journal_paths != set(domains):
@@ -881,10 +1097,21 @@ def recover_interrupted_migration(root: str | Path) -> dict:
             "the journal inventory does not match the allocation; refusing an "
             "ambiguous recovery and closing the authority")
     try:
-        with maintenance_lease(base, caller="recovery", reclaim_dead=True):
-            if not journal.is_file():
-                return {"recovered": False, "reason": "journal disappeared"}
-            outcome = _restore_from_journal(base, record, domains)
+        # proof before power: the snapshot set is verified before any lease is taken
+        verify_journal_snapshots(base, record, domains)
+        token = _MAINTENANCE_TOKEN.set(RECOVERY_TOKEN)
+        try:
+            with maintenance_lease(base, caller="recovery", reclaim_dead=True):
+                if not journal.is_file():
+                    return {"recovered": False, "reason": "journal disappeared"}
+                outcome = _restore_from_journal(base, record, domains)
+                outcome["journal_schema"] = record.get("schema")
+                outcome["legacy_digest"] = legacy_journal
+                outcome["disposition"] = (
+                    "recovered under its declared historical representation"
+                    if legacy_journal else "recovered under the current representation")
+        finally:
+            _MAINTENANCE_TOKEN.reset(token)
             journal.unlink()
             shutil.rmtree(base / MAINTENANCE_DIR / "snapshots" / record["run_id"],
                           ignore_errors=True)
@@ -898,6 +1125,11 @@ def recover_interrupted_migration(root: str | Path) -> dict:
             f"{exc}") from exc
     return {"recovered": True, "run_id": record.get("run_id"),
             "domains_restored": outcome["restored"],
+            "journal_schema": record.get("schema"),
+            "legacy_digest": legacy_journal,
+            "disposition": ("recovered under its declared historical representation"
+                            if legacy_journal
+                            else "recovered under the current representation"),
             "journal_removed": True, "status": "HOST_TESTED"}
 
 
