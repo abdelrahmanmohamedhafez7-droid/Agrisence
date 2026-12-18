@@ -39,10 +39,31 @@ def _connect(path: str) -> sqlite3.Connection:
     return connection
 
 
+def read_connection(path: str, *, operation_id: str, opener=None, **kwargs):
+    """Open an authoritative read through the ONE managed admission boundary.
+
+    GC-S14 §4: ``live_authority``, ``binding_for`` and ``binding_for_principal`` used a
+    bare ``sqlite3.connect``, so a default consumer could read the authority while a
+    maintenance interval was in progress -- the optional managed connection in the A6
+    campaign did not prove anything about the *default* path. The default path now goes
+    through the existing managed opener, which holds the cross-process admission lock for
+    the whole connection lifetime and is released only after the connection closes.
+
+    This adds no storage or lock authority: the opener and the admission are the ones
+    accepted in GC-S13. Nothing else about the queries changes.
+    """
+    from services.g01.sqlite_open_reconciliation import ManagedSqliteOpener
+
+    ledger = opener or ManagedSqliteOpener(campaign_id=f"g01-device-authority:{operation_id}")
+    return ledger.managed_connection(path, operation_id=operation_id,
+                                     commit_on_success=False, **kwargs)
+
+
 # --------------------------------------------------------------------------- #
 # The existing authority (read-only)
 # --------------------------------------------------------------------------- #
-def live_authority(node_id: str, *, db_path: str | None = None) -> dict:
+def live_authority(node_id: str, *, db_path: str | None = None,
+                   opener=None) -> dict:
     """The current F03 authority for a node, or refuse.
 
     ``CurrentAuthority`` is the accepted authority record: it is durable, it is
@@ -57,7 +78,9 @@ def live_authority(node_id: str, *, db_path: str | None = None) -> dict:
         raise DeviceAuthorityRefused("a node identifier is required")
     from iot.f03_connected import ConnectedAuthorityRefused, current_authority
     try:
-        with _connect(path) as connection:
+        with read_connection(path, operation_id="g01-device-live-authority",
+                             opener=opener) as connection:
+            connection.row_factory = sqlite3.Row
             authority = current_authority(connection, node_id)
     except ConnectedAuthorityRefused as exc:
         raise DeviceAuthorityRefused(str(exc)) from exc
@@ -70,7 +93,8 @@ def live_authority(node_id: str, *, db_path: str | None = None) -> dict:
 # Human-side ownership (G01 authority, existing membership rules)
 # --------------------------------------------------------------------------- #
 def binding_for(node_id: str, *, db_path: str | None = None,
-                connection: sqlite3.Connection | None = None) -> dict | None:
+                connection: sqlite3.Connection | None = None,
+                opener=None) -> dict | None:
     """The live ownership grant for an existing device node, if any.
 
     ``connection`` lets the *actual* consumer run on an observed, managed connection
@@ -87,7 +111,8 @@ def binding_for(node_id: str, *, db_path: str | None = None,
         return dict(row) if row is not None else None
     authority_obj = authority()
     path = db_path or authority_obj.db_path
-    with sqlite3.connect(path) as connection:
+    with read_connection(path, operation_id="g01-device-binding-for",
+                         opener=opener) as connection:
         connection.row_factory = sqlite3.Row
         row = connection.execute(
             "SELECT * FROM g01_device_bindings WHERE node_id = ? AND revoked_at IS NULL",
@@ -95,12 +120,14 @@ def binding_for(node_id: str, *, db_path: str | None = None,
     return dict(row) if row is not None else None
 
 
-def binding_for_principal(device_id: str, *, db_path: str | None = None) -> dict | None:
+def binding_for_principal(device_id: str, *, db_path: str | None = None,
+                          opener=None) -> dict | None:
     """The live ownership grant for a device principal (transport identity)."""
     from services.g01.api_scope import authority
 
     path = db_path or authority().db_path
-    with sqlite3.connect(path) as connection:
+    with read_connection(path, operation_id="g01-device-binding-principal",
+                         opener=opener) as connection:
         connection.row_factory = sqlite3.Row
         row = connection.execute(
             "SELECT * FROM g01_device_bindings WHERE device_id = ? AND revoked_at IS NULL",
@@ -181,7 +208,8 @@ def revoke_binding(actor, binding_id: str, *, reason: str = "revoked") -> dict:
 # Admission
 # --------------------------------------------------------------------------- #
 def admit_authenticated_principal(context, *, declared_farm: str | None = None,
-                                  declared_plot: str | None = None) -> dict:
+                                  declared_plot: str | None = None,
+                                  opener=None) -> dict:
     """Admit a device principal established by an *authenticated transport*.
 
     A caller-supplied identifier never reaches this function: the principal comes
@@ -216,11 +244,11 @@ def admit_authenticated_principal(context, *, declared_farm: str | None = None,
     if derived.principal.principal_ref != context.principal_ref:
         raise DeviceAuthorityRefused(
             "the derived principal is not the presented principal")
-    binding = binding_for_principal(context.principal_ref)
+    binding = binding_for_principal(context.principal_ref, opener=opener)
     if binding is None:
         raise DeviceAuthorityRefused(
             f"principal {context.principal_ref!r} has no live G01 ownership binding")
-    live = live_authority(binding["node_id"])
+    live = live_authority(binding["node_id"], opener=opener)
     if live["device_id"] != context.principal_ref:
         raise DeviceAuthorityRefused(
             "the transport principal is not the device the live authority holds")
@@ -237,6 +265,7 @@ def admit_authenticated_principal(context, *, declared_farm: str | None = None,
         if declared is not None and (declared or "").strip().lower() != (authoritative or ""):
             raise DeviceAuthorityRefused(
                 f"declared {label} does not match the authoritative device binding")
+    enrollment = getattr(derived, "verified_enrollment", None)
     return {"node_id": binding["node_id"], "farm": farm, "plot": plot,
             "device_id": live["device_id"], "credential_id": live["credential_id"],
             "binding_revision": int(live["binding_revision"]),
@@ -245,4 +274,16 @@ def admit_authenticated_principal(context, *, declared_farm: str | None = None,
             "assertion_source": context.assertion_source,
             "verifier_attestation_id": attestation,
             "credential_version": derived.principal.credential_version,
+            # GC-S14 §3: the attestation is SINGLE USE, so the principal this boundary
+            # already derived is reported rather than derived again downstream. A second
+            # derivation of the same context is a replay and is refused (correctly), so
+            # the integrated consumer must receive this exact principal.
+            "derived_principal": derived.principal,
+            "verified_enrollment": {
+                "tls_subject": getattr(enrollment, "tls_subject", None),
+                "node_id": getattr(enrollment, "node_id", None),
+                "device_id": getattr(enrollment, "device_id", None),
+                "credential_version": getattr(enrollment, "credential_version", None),
+                "environment": getattr(enrollment, "environment", None),
+            } if enrollment is not None else None,
             "domain": "device"}
