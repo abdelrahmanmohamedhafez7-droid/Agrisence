@@ -315,10 +315,32 @@ def durable_recovery_evidence(*, allocation_root: str, opener, source_job_id: st
 # --------------------------------------------------------------------------- #
 # Health evidence -- R1.2
 # --------------------------------------------------------------------------- #
+def fact_key(fact: ProducerFact) -> str:
+    """A canonical digest of the *complete* fact.
+
+    Two facts are the same claim about the world only if every field agrees. This is the identity a
+    durable readback must reproduce: comparing a digest, a label, or an event id alone would let a
+    different fact ride on someone else's evidence.
+    """
+    import hashlib
+
+    payload = json.dumps({"kind": fact.kind, "farm": fact.farm, "plot": fact.plot,
+                          "source_family": fact.source_family,
+                          "source_record_id": fact.source_record_id,
+                          "source_event_id": fact.source_event_id,
+                          "source_state": fact.source_state,
+                          "observed_at_utc": fact.observed_at_utc,
+                          "availability": fact.availability,
+                          "producer": (fact.provenance or {}).get("producer")},
+                         sort_keys=True, default=str)
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
 def health_evidence(facts: list[ProducerFact], *, allocation: AllocationScope | None,
                     farm_id: str | None, plot_id: str | None,
                     now: datetime | None = None,
-                    verified_producers_only: bool = False) -> dict:
+                    verified_producers_only: bool = False,
+                    verified_facts: set[str] | None = None) -> dict:
     """Complete, fresh, authoritative, scope-corresponding health evidence -- or a refusal.
 
     R1.2. `green` is a claim about a node, so it needs every applicable condition to be present,
@@ -340,9 +362,16 @@ def health_evidence(facts: list[ProducerFact], *, allocation: AllocationScope | 
         if not producer:
             unattributed.append(label)
             continue
-        if verified_producers_only and producer not in C.VERIFIED_PRODUCERS:
-            # a label this candidate cannot re-derive from durable evidence is never health
-            unverified.append({**label, "reason": C.PRODUCER_UNVERIFIED})
+        if verified_producers_only and (verified_facts is None
+                                        or fact_key(fact) not in verified_facts):
+            # GC-G06-S01 R1: membership of the label in an allowlist proved nothing -- a fabricated
+            # fact carrying a verified producer's name was accepted as health. Now the *fact* must
+            # have been re-derived from that producer's durable record by the caller's readback, and
+            # an absent readback is fail-closed rather than permissive.
+            unverified.append({**label,
+                               "reason": (C.PRODUCER_UNVERIFIED if producer not in
+                                          C.VERIFIED_PRODUCERS
+                                          else C.PRODUCER_EVIDENCE_MISMATCH)})
             continue
         if farm_id is not None and (fact.farm != farm_id or
                                     (plot_id is not None and fact.plot != plot_id)):
@@ -373,6 +402,7 @@ def health_evidence(facts: list[ProducerFact], *, allocation: AllocationScope | 
             "unavailable": unavailable, "unattributed": unattributed,
             "unverified": unverified,
             "verified_producers_only": bool(verified_producers_only),
+            "verified_fact_count": len(verified_facts or ()),
             "evidence_count": len(present), "evaluated_at_utc": iso(now),
             "standard": "complete+fresh+attributed+in-scope"}
 

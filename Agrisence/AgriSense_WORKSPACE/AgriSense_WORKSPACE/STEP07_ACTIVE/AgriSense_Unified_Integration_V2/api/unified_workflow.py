@@ -30,6 +30,28 @@ from rules.nutrition_assessment import assess_nutrition as _pinned_assess_nutrit
 from rules.soil_texture import analyze_texture as _pinned_analyze_texture
 
 
+def _routing_record(*names):
+    """The reviewed versions that answered, resolved at request time.
+
+    Reported on every journey, not only the monitoring branch: a route a caller cannot see is a
+    route a caller cannot check. The value is read from the registry, which is the same registry the
+    execution used, in the same request.
+    """
+    out = {}
+    for name in names:
+        try:
+            key, _entry = selected(name)
+            out[name] = {"component_key": key,
+                         "route": "services.core_component_registry.invoke",
+                         "direct_module_import": False}
+        except Exception as exc:                               # noqa: BLE001 - recorded, not hidden
+            out[name] = {"component_key": None,
+                         "route": "unavailable",
+                         "direct_module_import": False,
+                         "reason": type(exc).__name__}
+    return out
+
+
 def _active_rule1_auxiliary(attribute, fallback):
     """Resolve an auxiliary analysis from the active rule1 version, else the pinned helper."""
     try:
@@ -1105,6 +1127,11 @@ def _result(item: WorkflowRequest) -> dict[str, Any]:
                 "farm_region_trusted": season_block.get("farm_region_trusted"),
             }
         result["recommendation_policy"] = "Advisory ranked selection, not a planting permit; profiles are provisional and unverified."
+        # CP01(b) correspondence: pre-planting executes Rules 1 and 2 through the same reviewed
+        # lifecycle, so it reports the same route as the monitoring branch.
+        result["rule_routing"] = _routing_record("rule1", "rule2")
+        if result["rule_routing"]["rule1"]["component_key"] is not None:
+            result["rule1_routing"] = result["rule_routing"]["rule1"]
         # --- weather provenance + sourcing (honest) ---
         weather_assessment = output.get("context", {}).get("weather_assessment", {})
         result["weather_provenance"] = weather_assessment.get("provenance")

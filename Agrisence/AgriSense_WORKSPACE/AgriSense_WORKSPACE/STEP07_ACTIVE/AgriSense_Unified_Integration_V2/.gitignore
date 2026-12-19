@@ -15,3 +15,6 @@ logs/
 data/*.sqlite3
 data/*.sqlite3-wal
 data/*.sqlite3-shm
+
+# Offline maintenance capability audit trail (runtime persistence, appended per issuance)
+data/offline_maintenance_audit.jsonl

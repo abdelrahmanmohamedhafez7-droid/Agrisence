@@ -49,8 +49,11 @@ G04_CAMPAIGN = "g04-alerts-a6"
 #: (53 -> 55) because admission now re-derives each fact's origin instead of believing its
 #: producer label: one extra G02 handoff read, one extra G03 durable capture read. It is 56, not
 #: 55, because the absolute claim-expiry settlement opens the state database once per worker pass
-#: before anything is claimed -- a late notification is settled, never delivered late.)
-G04_CAMPAIGN_OPENS = 56
+#: before anything is claimed -- a late notification is settled, never delivered late.
+#: GC-G06-S01 R1 raised it 56 -> 59: the campaign now declares the node's authoritative assignment
+#: (one write plus the readback that confirms it) and the indicator reads that assignment instead of
+#: trusting a caller-supplied scope.)
+G04_CAMPAIGN_OPENS = 59
 
 
 def g04_population_sources() -> dict:
@@ -137,8 +140,12 @@ def run_g04_campaign(*, g04_root: str, g02_root: str, g03_root: str, capture_id:
     stages.append("resolve-on-durable-recovery")
     muted = lifecycle.mute(alert["alert_id"], actor=actor, seconds=60)
     stages.append("mute")
+    # R1: the node's operational scope is an authoritative assignment recorded by an authorized
+    # act. The campaign declares it instead of letting the indicator inherit a caller's scope.
+    lifecycle.assign_node(node_id="node-1", farm_id="farm-a", plot_id="plot-1", actor=actor)
+    stages.append("assign-node")
     intent = lifecycle.indicator_intent(
-        node_id="node-1", facts=[], capture_id=capture_id, farm_id="farm-a", plot_id="plot-1",
+        node_id="node-1", facts=[], capture_id=capture_id,
         moment=parse_utc(projection["receipt"]["receipt_at_utc"]) if projection else moment)
     stages.append("indicator-intent")
     dispatched = MemoryDispatcher()

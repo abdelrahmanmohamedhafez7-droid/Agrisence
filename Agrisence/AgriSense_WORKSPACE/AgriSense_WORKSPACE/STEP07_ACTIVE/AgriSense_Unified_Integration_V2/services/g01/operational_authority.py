@@ -27,6 +27,9 @@ from __future__ import annotations
 
 import json
 import os
+import secrets
+import threading
+import time
 import uuid
 from contextlib import contextmanager
 from datetime import datetime, timezone
@@ -43,6 +46,17 @@ PRODUCTION_DEPLOYMENTS = ("production", "prod", "live")
 
 MODE_OPERATOR = "operator-authority"
 MODE_MAINTENANCE = "offline-maintenance"
+
+#: An issued grant is only valid inside the process that issued it, and only while it is the *same*
+#: object. This sentinel is the issuance identity: it is never exported, so a caller cannot mint one.
+_ISSUER = object()
+#: Grants this process has issued and not yet consumed or abandoned.
+_ISSUED: dict[str, "MaintenanceGrant"] = {}
+_ISSUE_LOCK = threading.Lock()
+_CONSUME_LOCK = threading.Lock()
+
+#: An issued capability expires on its own. A grant that waited is not a grant that still counts.
+GRANT_TTL_S = 900
 
 
 class OperationalAuthorityError(RuntimeError):
@@ -85,28 +99,124 @@ def _verified_actor(authority, actor):
 
 
 class MaintenanceGrant:
-    """One single-use, operation-bound offline maintenance admission."""
+    """One single-use, operation-bound offline maintenance admission.
 
-    def __init__(self, *, operation: str, target: str, reason: str, audit_path: Path) -> None:
+    GC-G06-S01 R1 (Central reproduction): a *directly constructed* ``MaintenanceGrant`` used to pass
+    ``require_operational``. A capability that a caller can build is not a capability, so issuance is
+    now an identity, not a shape:
+
+    * the constructor is internal to :func:`offline_maintenance`; a caller-built instance is
+      **unissued** and refuses;
+    * the grant must still find its own issuance row in the audit ledger, so a copied instance in a
+      fresh process refuses as well;
+    * the isolation context (switch on, non-production deployment) is re-checked at **consumption**,
+      not only at issuance, so a grant cannot outlive the environment it was issued in;
+    * it expires;
+    * consumption is atomic and single-use: the ledger row is written under a lock and a second
+      consumption of the same grant is refused, including after abandonment.
+    """
+
+    def __init__(self, *, operation: str, target: str, reason: str, audit_path: Path,
+                 issuer=None) -> None:
         self.operation = operation
         self.target = target
         self.reason = reason
         self.audit_path = audit_path
         self.grant_id = f"mnt-{uuid.uuid4().hex[:16]}"
+        #: a secret that only the issued object knows; it travels into the ledger row so a
+        #: reconstructed instance cannot claim an issuance it never received
+        self.nonce = f"nonce-{secrets.token_hex(16)}"
         self.issued_utc = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        self.expires_epoch = time.time() + GRANT_TTL_S
+        self._issued = issuer is _ISSUER
         self._used = False
 
     # -- use ---------------------------------------------------------------- #
-    def validate(self, *, operation: str, target: str) -> dict:
-        if self._used:
+    def _ledger_rows(self) -> list[dict]:
+        try:
+            lines = self.audit_path.read_text(encoding="utf-8").splitlines()
+        except OSError:
+            return []
+        rows = []
+        for line in lines:
+            try:
+                row = json.loads(line)
+            except ValueError:
+                continue
+            if row.get("grant_id") == self.grant_id:
+                rows.append(row)
+        return rows
+
+    def _require_issued(self, rows: list[dict]) -> None:
+        """Identity first: nothing constructed by a caller is a capability, in any environment."""
+        if not self._issued:
             raise OperationalAuthorityError(
-                "MAINTENANCE_GRANT_REUSED",
-                "an offline maintenance grant is single-use")
+                "MAINTENANCE_GRANT_UNISSUED",
+                "this object was not issued by offline_maintenance(); a caller-constructed grant is "
+                "not a capability")
+        issuance = [row for row in rows if row.get("event", "issued") == "issued"]
+        if not issuance:
+            raise OperationalAuthorityError(
+                "MAINTENANCE_GRANT_UNISSUED",
+                "this grant has no issuance record in the maintenance ledger")
+        row = issuance[0]
+        if row.get("nonce") != self.nonce:
+            raise OperationalAuthorityError(
+                "MAINTENANCE_GRANT_UNISSUED",
+                "the issuance record does not belong to this grant instance")
+        if (row.get("operation"), row.get("target")) != (self.operation, self.target):
+            raise OperationalAuthorityError(
+                "MAINTENANCE_GRANT_MISMATCH",
+                "the issued grant is bound to a different operation or target")
+        if _ISSUED.get(self.grant_id) is not self:
+            # the ledger knows this grant, but this process no longer holds it open: it was
+            # consumed or closed unused, and neither state is revocable
+            events = {row.get("event") for row in rows}
+            if "consumed" in events:
+                raise OperationalAuthorityError("MAINTENANCE_GRANT_REUSED",
+                                                "this grant was already consumed")
+            if "abandoned" in events:
+                raise OperationalAuthorityError(
+                    "MAINTENANCE_GRANT_ABANDONED",
+                    "this grant was closed unused; it cannot be revived")
+            raise OperationalAuthorityError(
+                "MAINTENANCE_GRANT_UNISSUED",
+                "no issuance of this grant is registered in this process")
+
+    def validate(self, *, operation: str, target: str) -> dict:
+        """Consume this grant for exactly one operation on exactly one target, or refuse.
+
+        Order is deliberate: identity, then isolation, then currency, then binding, then atomic
+        single use. A caller can never reach the environment checks with something that was not
+        issued, and can never spend one grant twice.
+        """
+        if self._used:
+            raise OperationalAuthorityError("MAINTENANCE_GRANT_REUSED",
+                                            "an offline maintenance grant is single-use")
+        rows = self._ledger_rows()
+        self._require_issued(rows)
+        # the environment must still be the one the capability was issued in
+        _require_isolation()
+        if time.time() > self.expires_epoch:
+            raise OperationalAuthorityError(
+                "MAINTENANCE_GRANT_EXPIRED",
+                "the offline maintenance grant expired before it was used")
         if operation != self.operation or target != self.target:
             raise OperationalAuthorityError(
                 "MAINTENANCE_GRANT_MISMATCH",
                 f"the grant is for {self.operation}:{self.target}, not {operation}:{target}")
-        self._used = True
+        with _CONSUME_LOCK:
+            # atomic single-use: re-check under the lock, then record the consumption
+            again = {row.get("event") for row in self._ledger_rows()}
+            if again & {"consumed", "abandoned"}:
+                raise OperationalAuthorityError("MAINTENANCE_GRANT_REUSED",
+                                                "this grant was consumed concurrently")
+            _append_audit_row(self.audit_path, {
+                "timestamp_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                "event": "consumed", "grant_id": self.grant_id, "nonce": self.nonce,
+                "operation": operation, "target": target, "mode": MODE_MAINTENANCE})
+            self._used = True
+            _ISSUED.pop(self.grant_id, None)
         return {"mode": MODE_MAINTENANCE, "grant_id": self.grant_id,
                 "operation": operation, "target": target, "reason": self.reason,
                 "issued_utc": self.issued_utc}
@@ -115,7 +225,33 @@ class MaintenanceGrant:
         return {"mode": MODE_MAINTENANCE, "grant_id": self.grant_id,
                 "operation": self.operation, "target": self.target,
                 "reason": self.reason, "issued_utc": self.issued_utc,
-                "used": self._used}
+                "issued": self._issued, "used": self._used,
+                "expires_epoch": self.expires_epoch}
+
+
+def _append_audit_row(audit_path: Path, row: dict) -> None:
+    try:
+        audit_path.parent.mkdir(parents=True, exist_ok=True)
+        with audit_path.open("a", encoding="utf-8") as handle:
+            handle.write(json.dumps(row) + "\n")
+    except OSError as exc:
+        raise OperationalAuthorityError(
+            "MAINTENANCE_AUDIT_UNAVAILABLE",
+            f"the offline capability cannot write its audit row: {exc}") from exc
+
+
+def _require_isolation() -> str:
+    """The offline capability exists only in an explicitly isolated, non-production process."""
+    if os.environ.get(MAINTENANCE_ENV, "").strip() not in ("1", "true", "TRUE", "yes"):
+        raise OperationalAuthorityError(
+            "MAINTENANCE_NOT_ENABLED",
+            f"offline maintenance requires {MAINTENANCE_ENV}=1 in the offline process")
+    deployment = os.environ.get(DEPLOYMENT_ENV, "").strip().lower()
+    if deployment in PRODUCTION_DEPLOYMENTS:
+        raise OperationalAuthorityError(
+            "MAINTENANCE_REFUSED_ON_PRODUCTION",
+            f"{DEPLOYMENT_ENV}={deployment}: the offline capability is not available here")
+    return deployment
 
 
 def _audit_root() -> Path:
@@ -134,46 +270,35 @@ def offline_maintenance(*, operation: str, target: str, reason: str):
     Refusals are deliberate: an unset environment switch, a production deployment, an empty reason,
     or a caller that merely *wants* the capability without declaring why.
     """
-    if os.environ.get(MAINTENANCE_ENV, "").strip() not in ("1", "true", "TRUE", "yes"):
-        raise OperationalAuthorityError(
-            "MAINTENANCE_NOT_ENABLED",
-            f"offline maintenance requires {MAINTENANCE_ENV}=1 in the offline process")
-    deployment = os.environ.get(DEPLOYMENT_ENV, "").strip().lower()
-    if deployment in PRODUCTION_DEPLOYMENTS:
-        raise OperationalAuthorityError(
-            "MAINTENANCE_REFUSED_ON_PRODUCTION",
-            f"{DEPLOYMENT_ENV}={deployment}: the offline capability is not available here")
+    deployment = _require_isolation()
     if not isinstance(reason, str) or len(reason.strip()) < 8:
         raise OperationalAuthorityError(
             "MAINTENANCE_REASON_REQUIRED",
             "an offline maintenance grant must declare why it exists")
-    root = _audit_root()
-    audit_path = root / "data" / "offline_maintenance_audit.jsonl"
+    audit_path = _audit_root() / "data" / "offline_maintenance_audit.jsonl"
     grant = MaintenanceGrant(operation=operation, target=target, reason=reason.strip(),
-                             audit_path=audit_path)
-    try:
-        audit_path.parent.mkdir(parents=True, exist_ok=True)
-        with audit_path.open("a", encoding="utf-8") as handle:
-            handle.write(json.dumps({"timestamp_utc": grant.issued_utc, "grant_id": grant.grant_id,
-                                     "operation": operation, "target": target,
-                                     "reason": grant.reason, "mode": MODE_MAINTENANCE,
-                                     "deployment": deployment or "unspecified"}) + "\n")
-    except OSError as exc:
-        raise OperationalAuthorityError(
-            "MAINTENANCE_AUDIT_UNAVAILABLE",
-            f"the offline capability cannot write its audit row: {exc}") from exc
+                             audit_path=audit_path, issuer=_ISSUER)
+    _append_audit_row(audit_path, {
+        "timestamp_utc": grant.issued_utc, "event": "issued", "grant_id": grant.grant_id,
+        "nonce": grant.nonce, "operation": operation, "target": target,
+        "reason": grant.reason, "mode": MODE_MAINTENANCE,
+        "deployment": deployment or "unspecified",
+        "expires_epoch": grant.expires_epoch})
+    with _ISSUE_LOCK:
+        _ISSUED[grant.grant_id] = grant
     try:
         yield grant
     finally:
-        if not grant._used:
+        with _ISSUE_LOCK:
+            still_open = _ISSUED.pop(grant.grant_id, None) is not None
+        if still_open and not grant._used:
             # an unused grant is recorded, so a capability that was opened and abandoned is visible
             try:
-                with audit_path.open("a", encoding="utf-8") as handle:
-                    handle.write(json.dumps({"timestamp_utc": grant.issued_utc,
-                                             "grant_id": grant.grant_id, "operation": operation,
-                                             "target": target, "mode": MODE_MAINTENANCE,
-                                             "unused": True}) + "\n")
-            except OSError:
+                _append_audit_row(audit_path, {
+                    "timestamp_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                    "event": "abandoned", "grant_id": grant.grant_id, "nonce": grant.nonce,
+                    "operation": operation, "target": target, "mode": MODE_MAINTENANCE})
+            except OperationalAuthorityError:
                 pass
 
 
@@ -189,6 +314,7 @@ def require_operational(*, operation: str, target: str, actor=None,
             raise OperationalAuthorityError(
                 "MAINTENANCE_GRANT_INVALID",
                 "the maintenance argument must be a grant issued by offline_maintenance()")
+        # the grant validates *and consumes* itself here: authorization and single-use are one act
         return maintenance.validate(operation=operation, target=target)
     if actor is None:
         raise OperationalAuthorityError(
@@ -213,5 +339,5 @@ def stamp(mode: dict) -> dict:
 
 
 __all__ = ["PERMISSION_ASSETS", "MAINTENANCE_ENV", "DEPLOYMENT_ENV", "MODE_OPERATOR",
-           "MODE_MAINTENANCE", "OperationalAuthorityError", "MaintenanceGrant",
+           "MODE_MAINTENANCE", "GRANT_TTL_S", "OperationalAuthorityError", "MaintenanceGrant",
            "offline_maintenance", "require_operational", "stamp"]

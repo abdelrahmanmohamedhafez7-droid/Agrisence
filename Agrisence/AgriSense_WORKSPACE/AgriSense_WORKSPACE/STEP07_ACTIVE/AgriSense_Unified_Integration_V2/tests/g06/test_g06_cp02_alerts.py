@@ -32,8 +32,12 @@ from tests.g04 import _support as support4
 # fixtures
 # --------------------------------------------------------------------------- #
 def strict(tmp_path, *, g02_root=None, g03_root=None, node_scopes=None, permissions=None,
-           clock=None):
-    """A lifecycle in the *operational* provenance mode, on a synthetic fixture authority."""
+           clock=None, assign=True, node_id="node-1", farm="farm-a", plot="plot-1"):
+    """A lifecycle in the *operational* provenance mode, on a synthetic fixture authority.
+
+    ``assign`` declares the node's authoritative scope through the same authorized act a deployment
+    uses: the operational mode has no other way to learn a node's (farm, plot).
+    """
     clock = clock or support4.FakeClock()
     store = G04Store(str(tmp_path / "g04"), clock=clock)
     store.install()
@@ -41,6 +45,8 @@ def strict(tmp_path, *, g02_root=None, g03_root=None, node_scopes=None, permissi
         store, allocation=support4.allocation_scope(), clock=clock,
         authority=support4.fixture_authority(permissions=permissions),
         g02_root=g02_root, g03_root=g03_root, strict_provenance=True, node_scopes=node_scopes)
+    if assign:
+        lifecycle.assign_node(node_id=node_id, farm_id=farm, plot_id=plot, actor="owner-a")
     return store, lifecycle, clock
 
 
@@ -86,12 +92,12 @@ def test_an_unrelated_permission_does_not_admit_an_alert_action(tmp_path):
 
 
 def test_reading_acting_and_administering_are_three_different_grants(tmp_path):
-    _, lifecycle, clock = strict(tmp_path, permissions=("alerts:read", "alerts:act"))
+    _, lifecycle, clock = strict(tmp_path, permissions=("alerts:read", "alerts:act"), assign=False)
     with pytest.raises(G04Refused) as refused:
         recipient(lifecycle)
     assert "notifications:manage" in refused.value.detail
 
-    _, reader, clock = strict(tmp_path / "reader", permissions=("alerts:read",))
+    _, reader, clock = strict(tmp_path / "reader", permissions=("alerts:read",), assign=False)
     reader_alert = reader.admit(support4.fact(observed=clock()))
     with pytest.raises(G04Refused) as reader_refused:
         reader.acknowledge(reader_alert.alert["alert_id"], actor="owner-a")
@@ -225,26 +231,63 @@ def test_the_relaxed_fixture_mode_is_declared_and_never_the_product_default():
 # --------------------------------------------------------------------------- #
 # 3. exact node / farm / plot correspondence
 # --------------------------------------------------------------------------- #
-def test_a_node_must_correspond_to_the_scope_it_reports_on(tmp_path):
-    _, lifecycle, clock = strict(tmp_path, node_scopes={"node-1": ("farm-a", "plot-1")})
+def test_a_node_must_correspond_to_the_assignment_it_reports_on(tmp_path):
+    """The scope comes from the assignment, and a caller cannot widen or move it."""
+    _, lifecycle, clock = strict(tmp_path)
     with pytest.raises(G04Refused) as refused:
         lifecycle.indicator_intent(node_id="node-1", facts=[], farm_id="farm-a", plot_id="plot-9")
     assert refused.value.code == C.SCOPE_MISMATCH
-    with pytest.raises(G04Refused) as undeclared:
+    with pytest.raises(G04Refused) as unassigned:
         lifecycle.indicator_intent(node_id="node-unknown", facts=[])
-    assert undeclared.value.code == C.NODE_SCOPE_UNDECLARED
-    # the declared correspondence is used when the caller supplies none
+    assert unassigned.value.code == C.NODE_NOT_ASSIGNED
     intent = lifecycle.indicator_intent(node_id="node-1", facts=[])
     assert intent["detail"]["node_scope"] == {"farm": "farm-a", "plot": "plot-1"}
+    # and the assignment is authoritative over a caller who agrees: it is still the source
+    agreeing = lifecycle.indicator_intent(node_id="node-1", facts=[], farm_id="farm-a",
+                                          plot_id="plot-1")
+    assert agreeing["detail"]["node_scope"] == {"farm": "farm-a", "plot": "plot-1"}
 
 
-def test_evidence_from_two_scopes_has_no_correspondence_to_attest_to(tmp_path):
+def test_a_revoked_assignment_stops_the_node_from_reporting(tmp_path):
+    _, lifecycle, clock = strict(tmp_path)
+    lifecycle.revoke_node(node_id="node-1", actor="owner-a")
+    with pytest.raises(G04Refused) as refused:
+        lifecycle.indicator_intent(node_id="node-1", facts=[])
+    assert refused.value.code == C.NODE_NOT_ASSIGNED
+
+
+def test_a_fixture_node_map_is_refused_in_the_operational_mode(tmp_path):
+    """Explicit isolation: the synthetic map cannot stand in for an authoritative assignment."""
+    _, lifecycle, clock = strict(tmp_path, node_scopes={"node-1": ("farm-a", "plot-1")})
+    with pytest.raises(G04Refused) as refused:
+        lifecycle.indicator_intent(node_id="node-1", facts=[])
+    assert refused.value.code == C.NODE_SCOPE_UNDECLARED
+    assert "fixture node map" in refused.value.detail
+
+
+def test_evidence_from_two_scopes_is_not_counted_for_the_assigned_one(tmp_path):
+    """Two plots' evidence cannot add up to one node's health."""
     _, lifecycle, clock = strict(tmp_path)
     mixed = support4.health_facts(now=clock()) + support4.health_facts(now=clock(), plot="plot-2")
-    with pytest.raises(G04Refused) as refused:
-        lifecycle.indicator_intent(node_id="node-1", facts=mixed)
-    assert refused.value.code == C.SCOPE_MISMATCH
-    assert "exactly one (farm, plot)" in refused.value.detail
+    intent = lifecycle.indicator_intent(node_id="node-1", facts=mixed)
+    health = intent["detail"]["health"]
+    assert intent["colour"] != C.COLOUR_GREEN
+    assert health["healthy"] is False
+    # every one of the eight facts is accounted for, and none of them makes the node healthy
+    assert len(health["unverified"]) + len(health["foreign"]) == len(mixed)
+
+
+def test_a_plot_that_is_not_the_assigned_one_is_foreign(tmp_path):
+    """The scope check compares both labels, not only the farm."""
+    store = G04Store(str(tmp_path / "relaxed"), clock=support4.FakeClock())
+    store.install()
+    clock = support4.FakeClock()
+    relaxed = support4.lifecycle(store, clock=clock)
+    mixed = support4.health_facts(now=clock()) + support4.health_facts(now=clock(), plot="plot-2")
+    health = health_evidence(mixed, allocation=support4.allocation_scope(), farm_id="farm-a",
+                             plot_id="plot-1", now=clock())
+    assert health["healthy"] is False
+    assert {entry["kind"] for entry in health["foreign"]} == set(C.REQUIRED_HEALTH_KINDS)
 
 
 def test_evidence_that_declares_no_scope_cannot_support_a_claim(tmp_path):
@@ -256,7 +299,8 @@ def test_evidence_that_declares_no_scope_cannot_support_a_claim(tmp_path):
                           provenance={"producer": "f01-sensor-gateway"})]
     intent = lifecycle.indicator_intent(node_id="node-1", facts=facts)
     assert intent["colour"] != C.COLOUR_GREEN
-    assert intent["detail"]["node_scope"] == {"farm": "", "plot": ""}   # nothing was declared
+    # the reported scope is the assignment, not the fact's empty one
+    assert intent["detail"]["node_scope"] == {"farm": "farm-a", "plot": "plot-1"}
     assert intent["detail"]["health"]["healthy"] is False
     health = health_evidence(facts, allocation=support4.allocation_scope(), farm_id="farm-a",
                              plot_id="plot-1", now=clock())

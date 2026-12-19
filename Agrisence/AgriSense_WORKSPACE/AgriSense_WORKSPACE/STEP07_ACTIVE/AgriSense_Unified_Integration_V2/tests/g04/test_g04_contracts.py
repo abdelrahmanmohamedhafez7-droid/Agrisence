@@ -141,7 +141,8 @@ def test_g04_has_no_physical_actuation_path(tmp_path):
     clock = support.FakeClock()
     store = G04Store(str(tmp_path / "gpio"), clock=clock)
     store.install()
-    lifecycle = AlertLifecycle(store, allocation=support.allocation_scope(), clock=clock)
+    # the operational path needs the node's authoritative assignment; this is that act
+    lifecycle = support.strict_lifecycle(store, clock=clock)
     intent = lifecycle.indicator_intent(node_id="node-1", facts=[])
     assert intent["detail"]["physical_actuation_performed"] is False
 

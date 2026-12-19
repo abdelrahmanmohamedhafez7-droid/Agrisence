@@ -48,7 +48,7 @@ class FixtureAuthority:
         # GC-G06-S01 CP02: the alert-specific permission family, not the borrowed
         # inventory/device permissions this fixture used to grant.
         self.permissions = set(permissions or (C.PERMISSION_READ, C.PERMISSION_ACT,
-                                               C.PERMISSION_NOTIFY))
+                                               C.PERMISSION_NOTIFY, C.PERMISSION_DEVICE))
         self.revoked = set(revoked)
 
     def require(self, actor, permission: str, *, farm=None, plot=None) -> None:
@@ -173,6 +173,25 @@ def provision_g03(tmp_path, *, name: str = "g03", ingest: bool = True) -> dict:
             "g03_root": os.path.join(str(tmp_path), name),
             "capture_id": (captured or {}).get("capture_id"),
             "receipt_id": (captured or {}).get("receipt_id"), "ingested": captured}
+
+
+def strict_lifecycle(store, *, clock, node_id: str = "node-1", farm: str = "farm-a",
+                     plot: str = "plot-1", assign: bool = True, **kwargs):
+    """An *operational* lifecycle, with the node assignment the boundary now requires.
+
+    GC-G06-S01 R1: the operational path reports on a node's scope only when the node has an
+    authoritative assignment, so a test that exercises that path declares one -- through the same
+    authorized act a deployment uses, not by handing the lifecycle a scope.
+    """
+    from services.g04.lifecycle import AlertLifecycle
+
+    lifecycle = AlertLifecycle(
+        store, allocation=kwargs.pop("allocation", None) or allocation_scope(), clock=clock,
+        authority=kwargs.pop("authority", None) or fixture_authority(),
+        strict_provenance=kwargs.pop("strict_provenance", True), **kwargs)
+    if assign:
+        lifecycle.assign_node(node_id=node_id, farm_id=farm, plot_id=plot, actor="owner-a")
+    return lifecycle
 
 
 def allocation_scope(**overrides) -> AllocationScope:

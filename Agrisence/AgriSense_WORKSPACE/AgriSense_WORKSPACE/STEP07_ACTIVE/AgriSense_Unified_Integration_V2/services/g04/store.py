@@ -88,6 +88,14 @@ SCHEMA = (
         buzzer TEXT NOT NULL, reason TEXT NOT NULL, alert_id TEXT,
         created_utc TEXT NOT NULL, expires_utc TEXT,
         muted_until_utc TEXT, detail_json TEXT NOT NULL DEFAULT '{}')""",
+    """CREATE TABLE IF NOT EXISTS g04_node_assignment (
+        -- GC-G06-S01 R1: the operational scope of a node is an authoritative fact about the
+        -- installation, recorded here by an authorized device-management act. It is never derived
+        -- from the caller's request and never inferred from the evidence a caller supplied.
+        node_id TEXT PRIMARY KEY,
+        tenant_id TEXT NOT NULL, farm_id TEXT NOT NULL, plot_id TEXT NOT NULL,
+        device_id TEXT NOT NULL, state TEXT NOT NULL,
+        assigned_by TEXT NOT NULL, assigned_utc TEXT NOT NULL, revoked_utc TEXT)""",
     """CREATE TABLE IF NOT EXISTS g04_audit (
         seq INTEGER PRIMARY KEY AUTOINCREMENT,
         at_utc TEXT NOT NULL, kind TEXT NOT NULL, actor TEXT NOT NULL,
@@ -484,6 +492,61 @@ class G04Store:
                                        "authority_mode": authority_mode})
         return self.recipient(recipient_id) or {}
 
+    # -- authoritative node assignment ------------------------------------- #
+    def assign_node(self, *, assignment: dict, actor: str) -> dict:
+        """Record the node's operational scope. One assignment per node; a replacement is audited."""
+        stamp = iso(self.clock())
+        with self._write() as connection:
+            existing = connection.execute(
+                "SELECT * FROM g04_node_assignment WHERE node_id=?",
+                (assignment["node_id"],)).fetchone()
+            connection.execute(
+                "INSERT INTO g04_node_assignment (node_id, tenant_id, farm_id, plot_id, device_id,"
+                " state, assigned_by, assigned_utc, revoked_utc) VALUES (?,?,?,?,?,?,?,?,NULL)"
+                " ON CONFLICT(node_id) DO UPDATE SET tenant_id=excluded.tenant_id,"
+                " farm_id=excluded.farm_id, plot_id=excluded.plot_id, device_id=excluded.device_id,"
+                " state=excluded.state, assigned_by=excluded.assigned_by,"
+                " assigned_utc=excluded.assigned_utc, revoked_utc=NULL",
+                (assignment["node_id"], assignment["tenant_id"], assignment["farm_id"],
+                 assignment["plot_id"], assignment["device_id"], assignment.get("state", "ACTIVE"),
+                 actor, stamp))
+            self._append_audit(connection, at_utc=stamp, kind="node.assigned", actor=actor,
+                               detail={"node_id": assignment["node_id"],
+                                       "farm_id": assignment["farm_id"],
+                                       "plot_id": assignment["plot_id"],
+                                       "device_id": assignment["device_id"],
+                                       "replaced": bool(existing)})
+        return self.node_assignment(assignment["node_id"]) or {}
+
+    def revoke_node(self, *, node_id: str, actor: str) -> dict:
+        stamp = iso(self.clock())
+        with self._write() as connection:
+            updated = connection.execute(
+                "UPDATE g04_node_assignment SET state=?, revoked_utc=? WHERE node_id=?",
+                ("REVOKED", stamp, node_id))
+            if not updated.rowcount:
+                raise G04Refused(C.NODE_NOT_ASSIGNED, f"no assignment for node {node_id!r}")
+            self._append_audit(connection, at_utc=stamp, kind="node.revoked", actor=actor,
+                               detail={"node_id": node_id})
+        return self.node_assignment(node_id) or {}
+
+    def node_assignment(self, node_id: str, *, active_only: bool = True) -> dict | None:
+        with self._read() as connection:
+            row = connection.execute("SELECT * FROM g04_node_assignment WHERE node_id=?",
+                                     (node_id,)).fetchone()
+        if row is None:
+            return None
+        record = dict(row)
+        if active_only and record.get("state") != "ACTIVE":
+            return None
+        return record
+
+    def node_assignments(self) -> list[dict]:
+        with self._read() as connection:
+            rows = connection.execute(
+                "SELECT * FROM g04_node_assignment ORDER BY node_id").fetchall()
+        return [dict(row) for row in rows]
+
     def recipient(self, recipient_id: str) -> dict | None:
         with self._read() as connection:
             row = connection.execute("SELECT * FROM g04_recipient WHERE recipient_id=?",
@@ -736,7 +799,8 @@ class G04Store:
                 f"SELECT COUNT(*) AS n FROM {table}").fetchone()["n"])
                 for table in ("g04_alert", "g04_incident", "g04_outbox",
                               "g04_delivery_attempt", "g04_recipient",
-                              "g04_indicator_intent", "g04_audit")}
+                              "g04_indicator_intent", "g04_audit",
+                              "g04_node_assignment")}
             open_alerts = int(connection.execute(
                 "SELECT COUNT(*) AS n FROM g04_alert WHERE state IN ('ACTIVE','ACKNOWLEDGED')"
             ).fetchone()["n"])

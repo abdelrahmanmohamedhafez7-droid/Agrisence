@@ -151,6 +151,9 @@ BUZZER_CRITICAL = "CRITICAL"
 PERMISSION_READ = "alerts:read"
 PERMISSION_ACT = "alerts:act"
 PERMISSION_NOTIFY = "notifications:manage"
+#: Node assignment is device administration, not an alert action: a node's (farm, plot) is an
+#: authoritative fact about the installation, and the operator who manages devices declares it.
+PERMISSION_DEVICE = "device:manage"
 
 # --------------------------------------------------------------------------- #
 # Refusal codes -- one per failed correspondence, so a control can assert the reason
@@ -202,6 +205,13 @@ PRODUCER_UNVERIFIED = "PRODUCER_UNVERIFIED"
 PRODUCER_UNSUPPORTED = "PRODUCER_UNSUPPORTED"
 NODE_SCOPE_UNDECLARED = "NODE_SCOPE_UNDECLARED"
 CLAIM_EXPIRED = "CLAIM_EXPIRED"
+#: GC-G06-S01 R1: a health fact must be re-derivable from its producer's durable record.
+PRODUCER_EVIDENCE_MISMATCH = "PRODUCER_EVIDENCE_MISMATCH"
+#: No authoritative sensor producer is integrated in this candidate, so a sensor health claim has
+#: nothing that can attest it.
+SENSOR_PRODUCER_UNAVAILABLE = "SENSOR_PRODUCER_UNAVAILABLE"
+#: A node's operational scope must come from an authoritative assignment, not from the caller.
+NODE_NOT_ASSIGNED = "NODE_NOT_ASSIGNED"
 CLAIM_SUPERSEDED = "CLAIM_SUPERSEDED"
 
 #: An absolute bound on how long a notification claim may live before dispatch. Not a retry policy:

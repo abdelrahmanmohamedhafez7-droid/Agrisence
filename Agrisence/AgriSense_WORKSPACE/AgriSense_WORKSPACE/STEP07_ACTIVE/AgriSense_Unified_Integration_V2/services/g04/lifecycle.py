@@ -33,7 +33,7 @@ from services.g04 import p7_adoption
 from services.g04.authority import G04Authority, ProducerContract, as_actor
 from services.g04.errors import G04Refused
 from services.g04.facts import (AllocationScope, ProducerFact, durable_recovery_evidence,
-                                g03_capture_evidence, g03_facts, health_evidence, iso,
+                                fact_key, g03_capture_evidence, g03_facts, health_evidence, iso,
                                 parse_utc, utc_now, verified_receipt, verify_receipt_claim,
                                 yellow_eligible)
 
@@ -93,8 +93,9 @@ class AlertLifecycle:
         # GC-G06-S01 CP02: origin is proven, not asserted. The default is strict; a fixture harness
         # that wants label-only mechanics must say so explicitly and is then visibly non-operational.
         self.strict_provenance = bool(strict_provenance)
-        #: Optional node -> (farm, plot) map. When configured, an indicator intent must correspond
-        #: exactly; an undeclared node is a refusal, never a default.
+        #: Fixture-only node -> (farm, plot) map. It exists so a *synthetic* harness can state a
+        #: correspondence without a database, and it is refused in the operational mode: the real
+        #: correspondence is the durable assignment in the store, recorded by an authorized act.
         self.node_scopes = dict(node_scopes or {})
         if authority is None or isinstance(authority, G04Authority):
             self.authority = authority
@@ -397,6 +398,119 @@ class AlertLifecycle:
                                authority_mode=self.authority_mode)
 
     # -- recipients --------------------------------------------------------- #
+    def assign_node(self, *, node_id: str, farm_id: str, plot_id: str, actor: str,
+                    device_id: str | None = None) -> dict:
+        """Declare a node's operational scope. Device administration, not an alert action."""
+        if not isinstance(node_id, str) or not node_id.strip():
+            raise G04Refused(C.SCOPE_UNAVAILABLE, "an assignment must name the node it binds")
+        if not (farm_id or "").strip() or not (plot_id or "").strip():
+            raise G04Refused(C.SCOPE_UNAVAILABLE,
+                             "an assignment must declare both the farm and the plot")
+        scope = {"farm_id": farm_id, "plot_id": plot_id}
+        self._operational(actor, C.PERMISSION_DEVICE, scope)
+        # the audit records a principal identity, never a session snapshot
+        principal = getattr(actor, "user_id", None) or str(actor)
+        return self.store.assign_node(assignment={
+            "node_id": node_id, "tenant_id": self.allocation.tenant_id,
+            "farm_id": farm_id, "plot_id": plot_id,
+            "device_id": device_id or self.allocation.device_id, "state": "ACTIVE"},
+            actor=principal)
+
+    def revoke_node(self, *, node_id: str, actor: str) -> dict:
+        assignment = self.store.node_assignment(node_id, active_only=False)
+        if assignment is None:
+            raise G04Refused(C.NODE_NOT_ASSIGNED, f"no assignment for node {node_id!r}")
+        self._operational(actor, C.PERMISSION_DEVICE,
+                          {"farm_id": assignment["farm_id"], "plot_id": assignment["plot_id"]})
+        return self.store.revoke_node(node_id=node_id,
+                                      actor=getattr(actor, "user_id", None) or str(actor))
+
+    def node_scope(self, node_id: str) -> dict | None:
+        """The authoritative scope of a node, or None. Never derived from a request."""
+        assignment = self.store.node_assignment(node_id)
+        if assignment is None:
+            return None
+        return {"farm": assignment["farm_id"], "plot": assignment["plot_id"],
+                "device_id": assignment["device_id"], "assigned_by": assignment["assigned_by"],
+                "assigned_utc": assignment["assigned_utc"]}
+
+    # -- authoritative readback of health facts ---------------------------------- #
+    def verify_health_facts(self, facts: list[ProducerFact], *,
+                            moment: datetime | None = None) -> dict[str, dict]:
+        """Re-derive each fact from its producer's durable record.
+
+        GC-G06-S01 R1: ``health_evidence`` used to accept a fact because its ``producer`` label was
+        in an allowlist, so a complete fabricated health set carrying ``g03-camera-lifecycle`` was
+        healthy. A label is a claim; this method is the readback that turns a claim into evidence,
+        and it compares the *complete* fact -- kind, scope, source identity, state, availability,
+        observation -- with what the producer's own store says.
+        """
+        moment = moment or self._clock()
+        verified: dict[str, dict] = {}
+        for fact in facts:
+            producer = ((fact.provenance or {}).get("producer") or "").strip()
+            proof = (fact.provenance or {}).get("evidence") or {}
+            try:
+                if producer == "g03-camera-lifecycle":
+                    verified[fact_key(fact)] = self._readback_g03(fact, proof, moment)
+                elif producer == "g02-durable-scheduler":
+                    verified[fact_key(fact)] = self._readback_g02(fact, proof, moment)
+                else:
+                    continue      # unverifiable producer: never health, and that is the answer
+            except G04Refused:
+                continue
+        return verified
+
+    def _readback_g03(self, fact: ProducerFact, proof: dict, moment: datetime) -> dict:
+        """A G03 fact counts only if G03's durable capture re-derives the same fact."""
+        capture_id = str((proof or {}).get("capture_id") or "")
+        if not capture_id:
+            raise G04Refused(C.PRODUCER_EVIDENCE_MISMATCH, "the fact names no durable capture")
+        evidence = self.capture_evidence(capture_id)
+        if not evidence:
+            raise G04Refused(C.PRODUCER_EVIDENCE_MISMATCH, f"no capture {capture_id!r}")
+        if fact.source_record_id and fact.source_record_id != capture_id:
+            # the fact's stated origin must be the record it points at
+            raise G04Refused(C.PRODUCER_EVIDENCE_MISMATCH,
+                             "the fact's source record is not the capture its evidence names")
+        derived = g03_facts(evidence, allocation=self.allocation, moment=moment)
+        for candidate in derived:
+            if fact_key(candidate) == fact_key(fact):
+                receipt = verified_receipt(evidence)
+                return {"producer": "g03-camera-lifecycle", "capture_id": capture_id,
+                        "receipt_sha256": receipt["bytes_sha256"],
+                        "stage": evidence.get("stage"), "kind": fact.kind}
+        raise G04Refused(
+            C.PRODUCER_EVIDENCE_MISMATCH,
+            "the durable capture does not derive this fact (a receipt for one condition cannot "
+            "establish another)")
+
+    def _readback_g02(self, fact: ProducerFact, proof: dict, moment: datetime) -> dict:
+        """A G02 fact counts only if G02's durable ledger contains the same handoff."""
+        from services.g04.facts import g02_facts, g02_handoff_events
+
+        event_id = str((proof or {}).get("event_id") or "")
+        if not event_id:
+            raise G04Refused(C.PRODUCER_EVIDENCE_MISMATCH, "the fact names no durable handoff")
+        if not self.g02_root:
+            raise G04Refused(C.EVIDENCE_NOT_DURABLE,
+                             "no G02 allocation root is configured; the fact cannot be re-derived")
+        # the read happens on *our* ledger when the caller supplied none, so the census stays honest
+        if fact.source_event_id != event_id:
+            # the fact must point at the handoff it claims: an event id that names a different
+            # record is a claim about evidence the fact does not have
+            raise G04Refused(C.PRODUCER_EVIDENCE_MISMATCH,
+                             "the fact's source event is not the handoff its evidence names")
+        derived = g02_facts(self.g02_root, opener=self.opener or self.store.opener, moment=moment)
+        for candidate in derived:
+            if fact_key(candidate) == fact_key(fact):
+                return {"producer": "g02-durable-scheduler", "event_id": event_id,
+                        "kind": fact.kind, "job_id": candidate.source_record_id}
+        raise G04Refused(
+            C.PRODUCER_EVIDENCE_MISMATCH,
+            "the durable G02 ledger does not contain this handoff with this scope, kind, source "
+            "identity and state")
+
     def register_recipient(self, *, recipient_id: str, principal_id: str, farm_id: str,
                            plot_id: str, actor, channel: str = "fcm",
                            principal_session: str | None = None) -> dict:
@@ -511,7 +625,30 @@ class AlertLifecycle:
             raise G04Refused(C.SCOPE_UNAVAILABLE,
                              "an indicator intent must name the node it is intended for")
         moment = moment or self._clock()
-        if self.node_scopes:
+        # -- authoritative node scope ---------------------------------------- #
+        # The node's operational scope is an assignment made by an authorized act, not the caller's
+        # request and not a scope read off the evidence. In the operational mode an unassigned node
+        # has no scope to report on, and a caller cannot supply one by asking for it.
+        assignment = self.node_scope(node_id)
+        if self.strict_provenance:
+            if self.node_scopes:
+                raise G04Refused(
+                    C.NODE_SCOPE_UNDECLARED,
+                    "a fixture node map is not an authoritative assignment; the operational mode "
+                    "reads the durable assignment instead")
+            if assignment is None:
+                raise G04Refused(
+                    C.NODE_NOT_ASSIGNED,
+                    f"node {node_id!r} has no authoritative (farm, plot) assignment; G04 will not "
+                    f"report on a scope nobody declared")
+            if (farm_id is not None and farm_id != assignment["farm"]) or \
+                    (plot_id is not None and plot_id != assignment["plot"]):
+                raise G04Refused(
+                    C.SCOPE_MISMATCH,
+                    f"node {node_id!r} is assigned to {assignment['farm']}/{assignment['plot']}, "
+                    f"not {farm_id}/{plot_id}")
+            farm_id, plot_id = assignment["farm"], assignment["plot"]
+        elif self.node_scopes:
             declared = self.node_scopes.get(node_id)
             if declared is None:
                 raise G04Refused(C.NODE_SCOPE_UNDECLARED,
@@ -524,9 +661,8 @@ class AlertLifecycle:
                                  f"node {node_id!r} belongs to {declared_farm}/{declared_plot}, "
                                  f"not {farm_id}/{plot_id}")
         elif farm_id is None and plot_id is None:
-            # The evidence may declare the scope itself, but only unanimously: one farm/plot across
-            # every fact. A mixed or undeclared set has no correspondence G04 can attest to, and an
-            # indicator computed over it would be a claim about a scope nobody declared.
+            # Relaxed (synthetic) mode only: the evidence may declare the scope itself, and only
+            # unanimously. An operational caller never reaches this branch.
             declared = {(fact.farm, fact.plot) for fact in facts
                         if fact.availability != C.FACT_UNAVAILABLE}
             if len(declared) > 1:
@@ -545,9 +681,18 @@ class AlertLifecycle:
                        and (plot_id is None or alert["plot_id"] == plot_id)]
         critical = [alert for alert in open_alerts if alert["severity"] == C.SEVERITY_S1]
         unmuted_critical = [alert for alert in critical if not _muted(alert, moment)]
+        # GC-G06-S01 R1: the operational boundary re-derives every health fact from its producer's
+        # durable record. Allowlist membership is not evidence: a complete fabricated set carrying a
+        # verified producer's label used to be healthy.
+        readback = self.verify_health_facts(facts, moment=moment) if self.strict_provenance else {}
         health = health_evidence(facts, allocation=self.allocation, farm_id=farm_id,
                                  plot_id=plot_id, now=moment,
-                                 verified_producers_only=self.strict_provenance)
+                                 verified_producers_only=self.strict_provenance,
+                                 verified_facts=set(readback))
+        health["producer_readback"] = {"verified": sorted(readback.values(), key=lambda item: (
+            item.get("kind") or "", item.get("capture_id") or item.get("event_id") or "")),
+            "sensor_producer": (None if readback else C.SENSOR_PRODUCER_UNAVAILABLE),
+            "unverifiable_producers": list(C.UNVERIFIED_PRODUCERS)}
 
         receipt, receipt_detail = self._verified_receipt(capture_id, farm_id=farm_id,
                                                          plot_id=plot_id, moment=moment)
@@ -561,6 +706,8 @@ class AlertLifecycle:
         elif open_alerts:
             colour, reason, alert_id = C.COLOUR_RED, "OPEN_ALERT", open_alerts[0]["alert_id"]
         elif health["healthy"]:
+            # green requires re-derived evidence in the operational mode; in the synthetic mode the
+            # relaxed readback simply has nothing to add
             colour, reason, alert_id = C.COLOUR_GREEN, "CONDITIONS_HEALTHY_AND_FRESH", None
         else:
             colour, reason, alert_id = C.COLOUR_UNKNOWN, "INSUFFICIENT_EVIDENCE", None

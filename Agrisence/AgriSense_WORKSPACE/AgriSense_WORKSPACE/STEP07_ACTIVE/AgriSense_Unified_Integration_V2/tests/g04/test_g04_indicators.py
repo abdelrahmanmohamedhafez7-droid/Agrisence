@@ -218,8 +218,7 @@ def test_an_unknown_capture_and_an_unconfigured_g03_root_both_fail_closed(tmp_pa
     assert unknown["colour"] == C.COLOUR_UNKNOWN
     assert unknown["detail"]["receipt"]["reason"] == C.RECEIPT_UNVERIFIED
     from services.g04.lifecycle import AlertLifecycle
-    unconfigured = AlertLifecycle(lifecycle.store, allocation=support.allocation_scope(),
-                                  clock=clock, authority=support.fixture_authority())
+    unconfigured = support.strict_lifecycle(lifecycle.store, clock=clock)
     intent = unconfigured.indicator_intent(node_id="node-1", facts=[],
                                            capture_id=world["capture_id"], farm_id="farm-a",
                                            plot_id="plot-1")

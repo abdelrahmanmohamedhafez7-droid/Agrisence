@@ -66,7 +66,7 @@ def test_no_operation_is_undeclared_and_both_classes_are_populated(campaign):
 def test_the_campaign_exercised_the_behaviour_it_reports(campaign):
     assert campaign["stages"] == [
         "install", "admit-local-fault", "register-recipient", "admit-duplicate", "admit-g02",
-        "project-g03", "acknowledge", "resolve-on-durable-recovery", "mute",
+        "project-g03", "acknowledge", "resolve-on-durable-recovery", "mute", "assign-node",
         "indicator-intent", "drain-outbox", "summary"]
     assert campaign["admission"]["state"] == C.STATE_ACTIVE
     assert campaign["duplicate_admission"]["duplicate"] is True
@@ -95,7 +95,9 @@ def test_the_population_is_pinned_so_a_control_flow_drift_fails():
     # GC-G06-S01 CP02: 53 -> 56, because admission now re-derives each fact's origin (one extra
     # G02 handoff read, one extra G03 durable capture read) instead of believing a producer label,
     # and the absolute claim-expiry settlement opens the state database once per worker pass.
-    assert a6.G04_CAMPAIGN_OPENS == 56
+    # GC-G06-S01 R1: 56 -> 59, because the campaign declares the node's authoritative assignment
+    # (write + readback) and the indicator reads that assignment rather than a caller's scope.
+    assert a6.G04_CAMPAIGN_OPENS == 59
 
 
 def test_a_wrong_declaration_fails_the_same_reconciler(tmp_path):
